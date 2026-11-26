@@ -30,7 +30,11 @@ import {
   ShipMaterialSources,
 } from "../../src/game/shipMaterials.ts";
 
-const rounded = process.argv.includes("--rounded-profile");
+const longer = process.argv.includes("--longer-end-on");
+const rounded = longer || process.argv.includes("--rounded-profile");
+const roundedProof = resolve(".check-results/ship-keyline-rounded-profile");
+const endOnExtra = 0.26;
+const fixedCap = 0.1;
 const spacing = rounded || process.argv.includes("--oriented-spacing");
 const spacingProof = resolve(".check-results/ship-keyline-oriented-spacing");
 const roundedOptions = [
@@ -60,23 +64,26 @@ const output = resolve(
           "--profile-seam",
           "--oriented-spacing",
           "--rounded-profile",
+          "--longer-end-on",
         ].includes(arg),
     ) ??
-    (rounded
-      ? ".check-results/ship-keyline-rounded-profile"
-      : spacing
-        ? spacingProof
-        : profileSeam
-          ? seamProof
-          : inset
-            ? insetProof
-            : relocated
-              ? outboard
-              : alternate
-                ? ".check-results/ship-keyline-field-role-swap"
-                : revision
-                  ? rearBand
-                  : baseline),
+    (longer
+      ? ".check-results/ship-keyline-longer-end-on"
+      : rounded
+        ? roundedProof
+        : spacing
+          ? spacingProof
+          : profileSeam
+            ? seamProof
+            : inset
+              ? insetProof
+              : relocated
+                ? outboard
+                : alternate
+                  ? ".check-results/ship-keyline-field-role-swap"
+                  : revision
+                    ? rearBand
+                    : baseline),
 );
 const retained = alternate ? [baseline, rearBand] : [baseline];
 if (relocated) retained.push(resolve(".check-results/ship-keyline-field-role-swap"));
@@ -84,21 +91,24 @@ if (inset) retained.push(outboard);
 if (profileSeam) retained.push(insetProof);
 if (spacing) retained.push(seamProof);
 if (rounded) retained.push(spacingProof);
+if (longer) retained.push(roundedProof);
 assert.ok(!revision || retained.every((dir) => output !== dir && !output.startsWith(dir + "/")));
 const art = new URL("../../public/art/", import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, art), "utf8"));
 const display = { displayWidth: 42, displayHeight: 42, pivot: { x: 0.5, y: 0.5 } };
 const previousHeadings = [0, 8, 16, 24, 32, 40, 48, 56];
 const previousFields = ["sunflower", "whirlpool", "andromeda", "cartwheel", "needle", "phantom"];
-const headings = profileSeam
-  ? [24, 56, 40, 8]
-  : inset
-    ? [40, 8, 24]
-    : relocated
-      ? [8, 24, 40]
-      : revision
-        ? [24, 40]
-        : previousHeadings;
+const headings = longer
+  ? [40, 8, 24, 56]
+  : profileSeam
+    ? [24, 56, 40, 8]
+    : inset
+      ? [40, 8, 24]
+      : relocated
+        ? [8, 24, 40]
+        : revision
+          ? [24, 40]
+          : previousHeadings;
 const fields = inset ? ["sunflower"] : revision ? ["sunflower", "phantom"] : previousFields;
 const fieldArt = read("galaxies.json");
 const galaxies = fieldArt.galaxies;
@@ -360,7 +370,43 @@ function profilePlumes(jets, heading, plumes, spaced, roundBase) {
   };
 }
 
-function sample(jets, heading, speed, restoreRear, edgeGrowth, alignProfile, spaced, roundBase) {
+function extendEndOn(jets, heading, plumes) {
+  const { x, y } = jets.headings[heading][0].axis;
+  const scale = Math.hypot(x, y);
+  const axis = { x: x / scale, y: y / scale };
+  const extra = endOnExtra * axis.y ** 4;
+  const at = (point) => point.x * axis.x + point.y * axis.y;
+  const stretched =
+    extra === 0
+      ? plumes
+      : plumes.map((plume) => {
+          const points = plume.points;
+          const start = at(points[0]);
+          const span = Math.max(...points.map(at)) - start;
+          return {
+            ...plume,
+            points: points.map((point) => {
+              const pastCap = (at(point) - start) / span - fixedCap;
+              if (pastCap <= 0) return point;
+              const drift = (span * extra * pastCap) / (1 - fixedCap);
+              return { x: point.x + axis.x * drift, y: point.y + axis.y * drift };
+            }),
+          };
+        });
+  return { plumes: stretched, axis, extra };
+}
+
+function sample(
+  jets,
+  heading,
+  speed,
+  restoreRear,
+  edgeGrowth,
+  alignProfile,
+  spaced,
+  roundBase,
+  stretch,
+) {
   if (spaced) jets = adjustedJets(jets, heading);
   if (roundBase)
     jets = {
@@ -377,12 +423,18 @@ function sample(jets, heading, speed, restoreRear, edgeGrowth, alignProfile, spa
       .map(({ path }) => materials.paths[path])
       .filter(Boolean);
   const rear = paths(rearSlots);
-  const plumes = jetPlumes(jets, display, heading, speed).map(({ alpha, color, points }) => ({
+  const basePlumes = jetPlumes(jets, display, heading, speed).map(({ alpha, color, points }) => ({
     alpha,
     color,
     points,
   }));
+  const extension = stretch === undefined ? null : extendEndOn(jets, heading, basePlumes);
+  const plumes = stretch ? extension.plumes : basePlumes;
   const posed = alignProfile ? profilePlumes(jets, heading, plumes, spaced, roundBase) : { plumes };
+  if (extension) {
+    posed.reachAxis = extension.axis;
+    posed.extraLength = stretch ? extension.extra : 0;
+  }
   let insetProbes;
   if (spaced) {
     const { x, y } = jets.headings[heading][0].axis;
@@ -442,6 +494,7 @@ const comparison = revision
       profileSeam,
       spacing,
       rounded,
+      longer,
     }
   : null;
 let palettesForReview;
@@ -585,8 +638,15 @@ for (const [mode, file] of [
           headings.map((heading) => {
             const jets = engineJets(after, 1);
             const { x, y } = jets.headings[heading][0].axis;
-            if (Math.abs(x) < Math.abs(y))
-              return [sample(jets, heading, speed, true, 0.25, true, true)];
+            if (Math.abs(x) < Math.abs(y)) {
+              return longer
+                ? [
+                    sample(jets, heading, speed, true, 0.25, true, true, undefined, false),
+                    sample(jets, heading, speed, true, 0.25, true, true, undefined, true),
+                  ]
+                : [sample(jets, heading, speed, true, 0.25, true, true)];
+            }
+            if (longer) assert.equal(extendEndOn(jets, heading, []).extra, 0);
             return [
               sample(jets, heading, speed, true, 0.25, true),
               ...roundedOptions.map((option) =>
@@ -600,7 +660,9 @@ for (const [mode, file] of [
         [1, 4].map((dpr) => [
           dpr,
           "data:image/png;base64," +
-            readFileSync(resolve(spacingProof, "forward-" + dpr + "x.png")).toString("base64"),
+            readFileSync(
+              resolve(longer ? roundedProof : spacingProof, "forward-" + dpr + "x.png"),
+            ).toString("base64"),
         ]),
       );
     } else
@@ -765,6 +827,7 @@ async function render({
         const probe = sprite.insetProbes?.[index];
         const midpoint = nonTail ? sprite.rootMoves[index].midpoint : null;
         let outerSample = -Infinity;
+        let visibleTip = -Infinity;
         measure.clearRect(-side / 2, -side / 2, side, side);
         measure.fill(polygon(points));
         const plume = measure.getImageData(0, 0, n, n).data;
@@ -785,6 +848,12 @@ async function render({
               outerSample,
               probe.outward * (x * probe.lateral.x + y * probe.lateral.y),
             );
+          }
+          if (sprite.reachAxis && restoreAlpha[i] < 128) {
+            const pixel = (i - 3) / 4;
+            const x = ((pixel % n) + 0.5 - n / 2) / scale;
+            const y = (Math.floor(pixel / n) + 0.5 - n / 2) / scale;
+            visibleTip = Math.max(visibleTip, x * sprite.reachAxis.x + y * sprite.reachAxis.y);
           }
           if (bodyAlpha[i] >= 128) {
             overlap++;
@@ -822,6 +891,7 @@ async function render({
           overlapLogicalPx2: overlap / scale ** 2,
           occludedLogicalPx2: occluded / scale ** 2,
           plumeLogicalPx2: samples / scale ** 2,
+          ...(sprite.reachAxis ? { visibleTipFromPivotLogical: visibleTip } : {}),
           ...(midpoint
             ? {
                 midpointContactLogicalPx2: midpointContact / scale ** 2,
@@ -1052,9 +1122,16 @@ async function render({
         const tile = side * dpr;
         const gutter = 130;
         const top = 45;
-        const labels = comparison.rounded
-          ? [["Before", "A", "B"], ["Before", "A", "B"], ["Ref"], ["Ref"]]
-          : headings.map(() => ["Before", "After"]);
+        const labels = comparison.longer
+          ? [
+              ["Before", "After"],
+              ["Before", "After"],
+              ["Before", "A", "B"],
+              ["Before", "A", "B"],
+            ]
+          : comparison.rounded
+            ? [["Before", "A", "B"], ["Before", "A", "B"], ["Ref"], ["Ref"]]
+            : headings.map(() => ["Before", "After"]);
         const starts = labels.map((_, i) =>
           labels.slice(0, i).reduce((sum, row) => sum + row.length, 0),
         );
@@ -1123,6 +1200,22 @@ async function render({
                 }
               }
             }
+            if (comparison.longer) {
+              for (const [before, after] of set.slice(0, 2)) {
+                if (
+                  after.metrics.tail.visible !== before.metrics.tail.visible ||
+                  after.metrics.wings.visible !== before.metrics.wings.visible ||
+                  after.metrics.attachment.some(
+                    (plume, i) =>
+                      plume.visibleTipFromPivotLogical -
+                        before.metrics.attachment[i].visibleTipFromPivotLogical <
+                      1,
+                  )
+                ) {
+                  throw Error("End-on length or tail visibility regressed");
+                }
+              }
+            }
             if (comparison.rounded) {
               for (const pair of set)
                 for (const crop of pair.slice(1)) {
@@ -1166,7 +1259,19 @@ async function render({
                 const x = gutter + (starts[column] + version) * tile;
                 const { actual, delta } = pasteCrop(sheet, crop, field, x, y, tile);
                 maxCompositingDelta = Math.max(delta, maxCompositingDelta);
-                if (comparison.rounded && version === 0) {
+                if (comparison.longer && (column >= 2 || version === 0)) {
+                  const sourceColumn = [6, 7, 0, 3][column] + version;
+                  const reference = controls.getImageData(
+                    130 + sourceColumn * tile,
+                    45 + speedIndex * tile,
+                    tile,
+                    tile,
+                  ).data;
+                  if (reference.some((value, i) => value !== actual[i]))
+                    throw Error("Frozen profile option or end-on Before changed");
+                  comparedPixels += tile * tile;
+                }
+                if (comparison.rounded && !comparison.longer && version === 0) {
                   const oldTile = 56 * dpr;
                   const padding = (tile - oldTile) / 2;
                   const reference = (column < 2 ? oldSheet : controls).getImageData(
@@ -1319,19 +1424,21 @@ try {
     color;
   const paletteTable = comparison
     ? "<h2>Engine 1 palette reference</h2>" +
-      (rounded
-        ? "<p>Forward profiles at 42 logical px. Before is 77fb19b9. A and B move the flame bodies back along exhaust. End-on references are pixel-identical to c0e4bddc.</p>"
-        : spacing
-          ? "<p>Before matches 77fb19b9 exactly. The new forward plumes narrow in profile and widen inward in end-on views. The profile cap still follows the projected hull.</p>"
-          : profileSeam
-            ? "<p>24, 40 and 8 Before match the frozen bca70eaf sheet. Heading 56 Before uses the same recipe mirrored through the model. The two profile starts follow the projected rear hull edge.</p>"
-            : inset
-              ? "<p>Before is the exact ba59f2a9 After crop. New widens the forward outer plume inward while retaining the previous colours and thin ink. Heading 40 is north/tail-on; 8 is opposite; 24 checks profile contact.</p>"
-              : relocated
-                ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
-                : alternate
-                  ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
-                  : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
+      (longer
+        ? "<p>Only the end-on forward plumes change. Profile Before, A and B match bcfbe3a7 pixel-for-pixel.</p>"
+        : rounded
+          ? "<p>Forward profiles at 42 logical px. Before is 77fb19b9. A and B move the flame bodies back along exhaust. End-on references are pixel-identical to c0e4bddc.</p>"
+          : spacing
+            ? "<p>Before matches 77fb19b9 exactly. The new forward plumes narrow in profile and widen inward in end-on views. The profile cap still follows the projected hull.</p>"
+            : profileSeam
+              ? "<p>24, 40 and 8 Before match the frozen bca70eaf sheet. Heading 56 Before uses the same recipe mirrored through the model. The two profile starts follow the projected rear hull edge.</p>"
+              : inset
+                ? "<p>Before is the exact ba59f2a9 After crop. New widens the forward outer plume inward while retaining the previous colours and thin ink. Heading 40 is north/tail-on; 8 is opposite; 24 checks profile contact.</p>"
+                : relocated
+                  ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
+                  : alternate
+                    ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
+                    : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
       "<table><thead><tr><th>Source</th><th>Range (f = 0 → 1)</th><th>60%</th><th>100%</th></tr></thead><tbody>" +
       Object.entries(palettesForReview)
         .map(([key, [level]]) => {
@@ -1420,6 +1527,7 @@ try {
           ? { outerHalfWidth: insetWidth, beforeOuterHalfWidth: 4.2, inkGrowthLogical: 0.25 }
           : {}),
         ...(rounded ? { roundedOptions } : {}),
+        ...(longer ? { extension: { endOnExtra, exponent: 4, fixedCap, profileExtra: 0 } } : {}),
         ...(spacing && !rounded
           ? {
               orientation: {
@@ -1477,21 +1585,23 @@ try {
     ) + "\n",
   );
   console.log(
-    rounded
-      ? "Rendered 32 rounded-profile crops. Matched all Before and end-on reference crops to their frozen sheets."
-      : spacing
-        ? "Rendered 32 orientation-spacing crops and matched every Before crop to 77fb19b9."
-        : profileSeam
-          ? "Rendered 32 profile-seam crops, matched frozen bca Before cells and checked end-on controls."
-          : inset
-            ? "Rendered 24 inset-jet cells and matched every Before crop to ba59f2a9."
-            : relocated
-              ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
-              : alternate
-                ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
-                : revision
-                  ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
-                  : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
+    longer
+      ? "Rendered 40 end-on comparison and profile control crops. Both profile variants match bcfbe3a7."
+      : rounded
+        ? "Rendered 32 rounded-profile crops. Matched all Before and end-on reference crops to their frozen sheets."
+        : spacing
+          ? "Rendered 32 orientation-spacing crops and matched every Before crop to 77fb19b9."
+          : profileSeam
+            ? "Rendered 32 profile-seam crops, matched frozen bca Before cells and checked end-on controls."
+            : inset
+              ? "Rendered 24 inset-jet cells and matched every Before crop to ba59f2a9."
+              : relocated
+                ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
+                : alternate
+                  ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
+                  : revision
+                    ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
+                    : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
   );
 } finally {
   await browser.close();
