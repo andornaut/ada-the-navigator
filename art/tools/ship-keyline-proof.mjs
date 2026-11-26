@@ -15,6 +15,7 @@ import {
   jetPlumes,
   jetsInFront,
   readEngineJets,
+  travelJets,
 } from "../../src/game/shipJets.ts";
 import {
   readShipMaterialPalettes,
@@ -22,13 +23,16 @@ import {
   ShipMaterialSources,
 } from "../../src/game/shipMaterials.ts";
 
-const revision = process.argv.includes("--rear-band");
+const alternate = process.argv.includes("--field-role-swap");
+const revision = alternate || process.argv.includes("--rear-band");
 const baseline = resolve(".check-results/ship-keyline");
+const rearBand = resolve(".check-results/ship-keyline-rear-band");
 const output = resolve(
-  process.argv.slice(2).find((arg) => arg !== "--rear-band") ??
-    (revision ? ".check-results/ship-keyline-rear-band" : baseline),
+  process.argv.slice(2).find((arg) => !["--rear-band", "--field-role-swap"].includes(arg)) ??
+    (alternate ? ".check-results/ship-keyline-field-role-swap" : revision ? rearBand : baseline),
 );
-assert.ok(!revision || (output !== baseline && !output.startsWith(baseline + "/")));
+const retained = alternate ? [baseline, rearBand] : [baseline];
+assert.ok(!revision || retained.every((dir) => output !== dir && !output.startsWith(dir + "/")));
 const art = new URL("../../public/art/", import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, art), "utf8"));
 const display = { displayWidth: 42, displayHeight: 42, pivot: { x: 0.5, y: 0.5 } };
@@ -68,7 +72,7 @@ function withoutHalo(shipJets) {
 
 const rearSlots = ["engineOpening", "tailLeft", "tailRight"];
 
-function darkerJets(shipJets) {
+function darkerJets(shipJets, mix = 0.65) {
   return {
     ...shipJets,
     engineLevels: shipJets.engineLevels.map(({ level, layers }) => {
@@ -82,7 +86,7 @@ function darkerJets(shipJets) {
         layers: [
           {
             ...outer,
-            colors: outer.colors.map((color, i) => plumeColor([color, halo.colors[i]], 0.65)),
+            colors: outer.colors.map((color, i) => plumeColor([color, halo.colors[i]], mix)),
           },
           { ...core, colors: outer.colors },
         ],
@@ -124,6 +128,7 @@ const comparison = revision
       fieldRows: fields.map((id) => previousFields.indexOf(id)),
       headingColumns: headings.map((heading) => previousHeadings.indexOf(heading)),
       previous: {},
+      alternate,
     }
   : null;
 let palettesForReview;
@@ -156,6 +161,66 @@ for (const [mode, file] of [
         assert.deepEqual(geometry(current), geometry(old));
       }
     }
+  }
+  if (alternate) {
+    const selectedByField = backgrounds.map(({ id }) => {
+      const light = galaxies[id].tint.light === true;
+      const selected = light ? fieldArt.lightField.jets.shipLevels : fileData.engineLevels;
+      const source = {
+        ...fileData,
+        engineLevels: selected.map(({ level, layers }) => ({
+          level,
+          layers: fileData.engineLevels[level - 1].layers.map((layer) => ({
+            ...layer,
+            colors: layers.find(({ name }) => name === layer.name).colors,
+          })),
+        })),
+      };
+      const before = readEngineJets(withoutHalo(source));
+      const afterData = darkerJets(source, 0.5);
+      const after = readEngineJets(afterData);
+      for (const level of [1, 2, 3]) {
+        const live = travelJets(
+          previous,
+          previous,
+          light ? LIGHT_FIELD.jets.shipLevels : undefined,
+          level,
+          mode === "forward" ? "forward" : "reverse",
+        );
+        const original = engineJets(before, level);
+        const swapped = engineJets(after, level);
+        assert.deepEqual(
+          original.layers,
+          live.layers.filter(({ name }) => name !== "halo"),
+        );
+        assert.deepEqual(swapped.layers[1].colors, original.layers[0].colors);
+      }
+      return {
+        before,
+        after,
+        beforeRamps: ramps(source.engineLevels),
+        afterRamps: ramps(afterData.engineLevels),
+      };
+    });
+    const review = Object.fromEntries(
+      backgrounds.flatMap(({ id }, i) => [
+        [id + "Before", selectedByField[i].beforeRamps],
+        [id + "After", selectedByField[i].afterRamps],
+      ]),
+    );
+    assert.deepEqual(review.sunflowerAfter[0].core, ["#1767b3", "#1767b3"]);
+    if (palettesForReview) assert.deepEqual(review, palettesForReview);
+    palettesForReview = review;
+    samples[mode] = comparison.speeds.map((speed) =>
+      selectedByField.map(({ before, after }) =>
+        headings.map((heading) =>
+          [before, after].map((variant) =>
+            sample(engineJets(variant, 1), heading, speed, mode === "forward"),
+          ),
+        ),
+      ),
+    );
+    continue;
   }
   await writeFile(resolve(output, file), json(candidate));
   const jets = engineJets(next, 1);
@@ -417,7 +482,8 @@ async function render({
         const top = 45;
         const sheet = canvas(gutter + headings.length * 2 * tile, top + 4 * tile);
         const oldSheet = canvas(112 + 8 * tile, 43 + 6 * tile);
-        oldSheet.drawImage(await load(comparison.previous[mode][dpr]), 0, 0);
+        if (!comparison.alternate)
+          oldSheet.drawImage(await load(comparison.previous[mode][dpr]), 0, 0);
         sheet.fillStyle = "#191724";
         sheet.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
         sheet.font = "13px sans-serif";
@@ -437,21 +503,32 @@ async function render({
         let maxCompositingDelta = 0;
         for (const [speedIndex, sprites] of speedGroups.entries()) {
           const speed = comparison.speeds[speedIndex];
-          const set = sprites.map((pair, column) =>
-            pair.map((sprite) => foreground(sprite, hullImages[column], dpr)),
-          );
-          set.forEach((pair, column) =>
-            pair.forEach(({ metrics, native }, version) =>
-              crops.push({
-                ...metrics,
-                heading: headings[column],
-                speed,
-                variant: version ? "after" : "before",
-                png: native.canvas.toDataURL(),
-              }),
-            ),
-          );
           for (const [fieldIndex, { id, color }] of backgrounds.entries()) {
+            const fieldSprites = comparison.alternate ? sprites[fieldIndex] : sprites;
+            const set = fieldSprites.map((pair, column) =>
+              pair.map((sprite) => foreground(sprite, hullImages[column], dpr)),
+            );
+            if (comparison.alternate) {
+              for (const [before, after] of set) {
+                if (before.rgba.some((value, i) => i % 4 === 3 && value !== after.rgba[i])) {
+                  throw Error("Palette swap changed the foreground alpha mask");
+                }
+              }
+            }
+            if (comparison.alternate || fieldIndex === 0) {
+              set.forEach((pair, column) =>
+                pair.forEach(({ metrics, native }, version) =>
+                  crops.push({
+                    ...metrics,
+                    heading: headings[column],
+                    speed,
+                    variant: version ? "after" : "before",
+                    ...(comparison.alternate ? { field: id } : {}),
+                    png: native.canvas.toDataURL(),
+                  }),
+                ),
+              );
+            }
             const y = top + (speedIndex * backgrounds.length + fieldIndex) * tile;
             sheet.fillStyle = "#f3efe7";
             sheet.fillText(id + " · " + Math.round(speed * 100) + "%", 8, y + tile / 2);
@@ -463,7 +540,7 @@ async function render({
                 const x = gutter + (column * 2 + version) * tile;
                 const { actual, delta } = pasteCrop(sheet, crop, field, x, y, tile);
                 maxCompositingDelta = Math.max(delta, maxCompositingDelta);
-                if (speed !== 1 || version !== 0) continue;
+                if (comparison.alternate || speed !== 1 || version !== 0) continue;
                 const prior = oldSheet.getImageData(
                   112 + comparison.headingColumns[column] * tile,
                   43 + comparison.fieldRows[fieldIndex] * tile,
@@ -577,7 +654,9 @@ try {
     color;
   const paletteTable = comparison
     ? "<h2>Engine 1 palette reference</h2>" +
-      "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>" +
+      (alternate
+        ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
+        : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
       "<table><thead><tr><th>Source</th><th>Range (f = 0 → 1)</th><th>60%</th><th>100%</th></tr></thead><tbody>" +
       Object.entries(palettesForReview)
         .map(([key, [level]]) => {
@@ -585,6 +664,10 @@ try {
             priorMockAndProductionPhantom: "Shipped Phantom / prior mock on both fields",
             productionSunflower: "Shipped Sunflower override",
             proposedAllFields: "Proposed shared palette",
+            sunflowerBefore: "Sunflower · shipped colours",
+            sunflowerAfter: "Sunflower · role swap",
+            phantomBefore: "Phantom · shipped colours",
+            phantomAfter: "Phantom · role swap",
           }[key];
           return (
             "<tr><th>" +
@@ -621,7 +704,9 @@ try {
       mode +
       " plumes at " +
       dpr +
-      '×, eight headings on six fields"></figure>'
+      (revision
+        ? '×, before and after on Sunflower and Phantom"></figure>'
+        : '×, eight headings on six fields"></figure>')
     );
   });
   await writeFile(
@@ -651,9 +736,11 @@ try {
     ) + "\n",
   );
   console.log(
-    revision
-      ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
-      : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
+    alternate
+      ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
+      : revision
+        ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
+        : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
   );
 } finally {
   await browser.close();
