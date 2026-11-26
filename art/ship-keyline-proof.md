@@ -33,3 +33,29 @@ The six PNG sheets cover headings 0, 8, 16, 24, 32, 40, 48 and 56 across Sunflow
 The measurement compares the four extrema of the thresholded browser mask with the four extrema of the painted ink mask. All 48 foreground masks are connected and all six sheets reuse the foreground for matching columns. Across all 288 cells the browser deviates by at most one RGB code value from compositing the shared foreground over each background. `measurements.json` records per-heading crop bounds, painted pixel counts and foreground PNG digests. At 1×, forward heading 40 spans x 16–39 and y 17–41 with 318 covered pixels. Retro heading 24 spans x 10–41 and y 19–36 with 368 covered pixels. Coordinates are inclusive and crop-local.
 
 The proof samples the game palettes as solid backdrops and uses the browser's Canvas 2D rasterizer. Final in-game WebGL rasterization, depth interaction and contrast over live scenery require Tech verification.
+
+## Rear housing and darker flight exhaust
+
+Run the same producer with `--rear-band` for the paired Sunflower and Phantom sheets at headings 24 and 40, at 60% and 100% strength. The default destination is `.check-results/ship-keyline-rear-band`. Full-strength Before crops match the original `797c0eac2` sheets pixel for pixel. The mid-speed Before uses the same recipe.
+
+The forward mock restores the existing visible `engineOpening`, `tailLeft` and `tailRight` material paths over the overlapping parts of the plumes. Apply this in the existing hull-restore pass after the forward plume fill. It adds no distance at the roots. Retro already draws behind the hull and gets the colour change only. The combined silhouette still receives the one exterior keyline. No material, mouth anchor, wing or tail geometry, speed curve, collision, title or warp asset is edited.
+
+The colour proposal below interprets “current outer” as the standard ramp shown in the prior unified mock on both fields. It matches deployed Phantom. The recorded deployed source `f6e961916` and local main `d7f110d77` have identical relevant ship and galaxy data. Both call `travelJets` with the light-field override when `this.light` is true. Sunflower's actual current Engine 1 outer is fixed blue, and its actual core is a darker blue ramp. The proposed common core is therefore lighter than Sunflower's shipped core at the sampled speeds. Copying each shipped outer to its own core would keep a field-specific image.
+
+| Engine 1 reference             | Outer at 60% / 100%   | Core at 60% / 100%    |
+| ------------------------------ | --------------------- | --------------------- |
+| Shipped Sunflower              | `#1767B3` / `#1767B3` | `#4BAEEC` / `#64CAFF` |
+| Shipped Phantom and prior mock | `#93C8EB` / `#B9ECFF` | `#D1E7F9` / `#FFFFFF` |
+| Proposed shared                | `#3E5770` / `#4B6477` | `#93C8EB` / `#B9ECFF` |
+
+For both directions copy the standard outer endpoints to the core exactly. Mix 35% of each old outer endpoint with 65% of its former halo colour in sRGB for the new outer endpoint. This uses the existing deep-blue, red and amber anchors. Interpolate the resulting endpoints with the established speed fraction and RGB rounding.
+
+| Engine  | Proposed outer f = 0 → 1 | Proposed core f = 0 → 1 |
+| ------- | ------------------------ | ----------------------- |
+| 1 blue  | `#2A4465` → `#4B6477`    | `#5B93CC` → `#B9ECFF`   |
+| 2 red   | `#732F2F` → `#8A3936`    | `#A62C22` → `#E74B35`   |
+| 3 amber | `#795C30` → `#8A7139`    | `#B77D22` → `#E8BA3C`   |
+
+The native forward heading-24 crop gains one housing pixel at 60% and two at full strength. At 4×, heading 40 gains 22 and 30 housing pixels respectively. At 1× the heading-40 count stays at 24 with both treatments. These counts compare the rendered RGB with the same hull rendered alone, within the existing rear material paths, with a tolerance of eight codes per channel. All sampled alpha bounds and nonzero pixel counts match before and after. The sheets show Classic with Engine 1; the producer checks the geometry and exact palette mapping at all three levels.
+
+The colour change belongs to the flight-only jet selection in [GameScene](../src/game/scene.ts), at the `travelJets` call and its light-field override. The proposed separation belongs to the forward `jetOccluderRegions` / `drawOccludedHull` seam. Supply the selected visible rear paths to the existing restore and form the combined alpha mask after that pass. Keep the common palette and the existing 0.5 logical px keyline through the compose. Candidate JSON and measurements are proof outputs. Final WebGL layering and the shared colour choice against the shipped Sunflower override still need review.

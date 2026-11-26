@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { json } from "./projection.ts";
+import { plumeColor } from "./ship-plume.ts";
 import { WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
 import { KEYLINE_ALPHA, keylineWidth, LIGHT_FIELD } from "../../src/game/lightField.ts";
 import {
@@ -21,13 +22,22 @@ import {
   ShipMaterialSources,
 } from "../../src/game/shipMaterials.ts";
 
-const output = resolve(process.argv[2] ?? ".check-results/ship-keyline");
+const revision = process.argv.includes("--rear-band");
+const baseline = resolve(".check-results/ship-keyline");
+const output = resolve(
+  process.argv.slice(2).find((arg) => arg !== "--rear-band") ??
+    (revision ? ".check-results/ship-keyline-rear-band" : baseline),
+);
+assert.ok(!revision || (output !== baseline && !output.startsWith(baseline + "/")));
 const art = new URL("../../public/art/", import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, art), "utf8"));
 const display = { displayWidth: 42, displayHeight: 42, pivot: { x: 0.5, y: 0.5 } };
-const headings = [0, 8, 16, 24, 32, 40, 48, 56];
-const fields = ["sunflower", "whirlpool", "andromeda", "cartwheel", "needle", "phantom"];
-const galaxies = read("galaxies.json").galaxies;
+const previousHeadings = [0, 8, 16, 24, 32, 40, 48, 56];
+const previousFields = ["sunflower", "whirlpool", "andromeda", "cartwheel", "needle", "phantom"];
+const headings = revision ? [24, 40] : previousHeadings;
+const fields = revision ? ["sunflower", "phantom"] : previousFields;
+const fieldArt = read("galaxies.json");
+const galaxies = fieldArt.galaxies;
 const backgrounds = fields.map((id) => ({ id, color: galaxies[id].colors.background }));
 const paintFile = read("ship-paint.json");
 const materials = readShipMaterials(
@@ -56,58 +66,138 @@ function withoutHalo(shipJets) {
   };
 }
 
+const rearSlots = ["engineOpening", "tailLeft", "tailRight"];
+
+function darkerJets(shipJets) {
+  return {
+    ...shipJets,
+    engineLevels: shipJets.engineLevels.map(({ level, layers }) => {
+      const [halo, outer, core] = layers;
+      assert.deepEqual(
+        layers.map(({ name }) => name),
+        ["halo", "outer", "core"],
+      );
+      return {
+        level,
+        layers: [
+          {
+            ...outer,
+            colors: outer.colors.map((color, i) => plumeColor([color, halo.colors[i]], 0.65)),
+          },
+          { ...core, colors: outer.colors },
+        ],
+      };
+    }),
+  };
+}
+
+function sample(jets, heading, speed, restoreRear) {
+  const rear = materials.headings
+    .get(heading)
+    .filter(({ slot }) => rearSlots.includes(slot))
+    .map(({ path }) => materials.paths[path])
+    .filter(Boolean);
+  return {
+    front: jetsInFront(jets, heading),
+    mask: jetOccluderRegions(jets, display, heading),
+    plumes: jetPlumes(jets, display, heading, speed).map(({ alpha, color, points }) => ({
+      alpha,
+      color,
+      points,
+    })),
+    ...(revision ? { rear, restoreRear } : {}),
+  };
+}
+
+const ramps = (levels) =>
+  levels.map(({ level, layers }) => ({
+    level,
+    ...Object.fromEntries(
+      layers.filter(({ name }) => name !== "halo").map(({ name, colors }) => [name, colors]),
+    ),
+  }));
 await mkdir(output, { recursive: true });
 const samples = {};
+const comparison = revision
+  ? {
+      speeds: [0.6, 1],
+      fieldRows: fields.map((id) => previousFields.indexOf(id)),
+      headingColumns: headings.map((heading) => previousHeadings.indexOf(heading)),
+      previous: {},
+    }
+  : null;
+let palettesForReview;
 for (const [mode, file] of [
   ["forward", "ship-jets.json"],
   ["retro", "ship-retro-jets.json"],
 ]) {
   const fileData = read(file);
-  const candidate = withoutHalo(fileData);
+  const candidate = revision ? darkerJets(fileData) : withoutHalo(fileData);
   const previous = readEngineJets(fileData);
+  const before = readEngineJets(withoutHalo(fileData));
   const next = readEngineJets(candidate);
-  assert.ok(previous && next);
+  assert.ok(previous && before && next);
   assert.deepEqual(next.headings, previous.headings);
   assert.deepEqual(next.profile, previous.profile);
   assert.deepEqual(next.length, previous.length);
   for (const level of [1, 2, 3]) {
-    const old = engineJets(previous, level);
+    const old = engineJets(before, level);
     const current = engineJets(next, level);
     assert.deepEqual(
       current.layers.map(({ name }) => name),
       ["outer", "core"],
     );
-    assert.deepEqual(
-      current.layers,
-      old.layers.filter(({ name }) => name !== "halo"),
-    );
     for (const heading of current.headings.keys()) {
       for (const speed of [0.25, 0.6, 1]) {
-        const oldPlumes = jetPlumes(old, display, heading, speed);
-        const newPlumes = jetPlumes(current, display, heading, speed);
-        assert.deepEqual(
-          newPlumes,
-          oldPlumes.filter((_, index) => index % 3 !== 0),
-        );
+        const geometry = (jets) =>
+          jetPlumes(jets, display, heading, speed).map(({ color, ...plume }) =>
+            revision ? plume : { ...plume, color },
+          );
+        assert.deepEqual(geometry(current), geometry(old));
       }
     }
   }
   await writeFile(resolve(output, file), json(candidate));
   const jets = engineJets(next, 1);
-  samples[mode] = headings.map((heading) => ({
-    front: jetsInFront(jets, heading),
-    mask: jetOccluderRegions(jets, display, heading),
-    plumes: jetPlumes(jets, display, heading, 1).map(({ alpha, color, points }) => ({
-      alpha,
-      color,
-      points,
-    })),
-  }));
+  if (!comparison) {
+    samples[mode] = headings.map((heading) => sample(jets, heading, 1, false));
+    continue;
+  }
+  const reviewRamps = {
+    priorMockAndProductionPhantom: ramps(fileData.engineLevels),
+    productionSunflower: ramps(fieldArt.lightField.jets.shipLevels),
+    proposedAllFields: ramps(candidate.engineLevels),
+  };
+  if (palettesForReview) assert.deepEqual(reviewRamps, palettesForReview);
+  palettesForReview = reviewRamps;
+  const original = engineJets(before, 1);
+  samples[mode] = comparison.speeds.map((speed) =>
+    headings.map((heading) => [
+      sample(original, heading, speed, false),
+      sample(jets, heading, speed, mode === "forward"),
+    ]),
+  );
+  comparison.previous[mode] = Object.fromEntries(
+    [1, 4].map((dpr) => [
+      dpr,
+      "data:image/png;base64," +
+        readFileSync(resolve(baseline, mode + "-" + dpr + "x.png")).toString("base64"),
+    ]),
+  );
 }
 
 // Chromium rasterizes the existing material SVG and plume paths. A half-device-pixel sample grid
 // makes the hull's half-logical-pixel offset integral even in the 1x crop.
-async function render({ ink, growth, threshold, hulls, samples, headings, backgrounds }) {
+async function render({
+  ink,
+  growth,
+  threshold,
+  hulls,
+  samples,
+  headings,
+  backgrounds,
+  comparison,
+}) {
   const side = 56;
   const oversample = 2;
   const displaySide = 42;
@@ -127,14 +217,13 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
   function hex(color) {
     return "#" + color.toString(16).padStart(6, "0");
   }
-  const hullImages = await Promise.all(
-    hulls.map(async (url) => {
-      const image = new Image();
-      image.src = url;
-      await image.decode();
-      return image;
-    }),
-  );
+  async function load(url) {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image;
+  }
+  const hullImages = await Promise.all(hulls.map(load));
 
   function alphaBounds(rgba, size) {
     const bounds = [size, size, -1, -1, 0];
@@ -180,6 +269,17 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
     base.setTransform(scale, 0, 0, scale, n / 2, n / 2);
     const hull = () =>
       base.drawImage(image, -displaySide / 2, -displaySide / 2, displaySide, displaySide);
+    const rear = new Path2D();
+    const frame = 96;
+    const frameToDisplay = new DOMMatrix()
+      .translate(-displaySide / 2, -displaySide / 2)
+      .scale(displaySide / frame);
+    for (const path of sprite.rear ?? []) rear.addPath(new Path2D(path), frameToDisplay);
+    if (sprite.rear) hull();
+    const nativeHull = canvas(deviceSide);
+    if (sprite.rear) nativeHull.drawImage(base.canvas, 0, 0, deviceSide, deviceSide);
+    base.clearRect(-side / 2, -side / 2, side, side);
+
     const exhaust = () => {
       for (const { alpha, color, points } of sprite.plumes) {
         base.globalAlpha = alpha;
@@ -194,6 +294,12 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
       for (const points of sprite.mask) {
         base.save();
         base.clip(polygon(points));
+        hull();
+        base.restore();
+      }
+      if (sprite.restoreRear) {
+        base.save();
+        base.clip(rear);
         hull();
         base.restore();
       }
@@ -259,10 +365,26 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
     ) {
       throw Error("Empty or clipped crop");
     }
+    let visibleRearPixels;
+    if (sprite.rear) {
+      const rearMask = canvas(deviceSide);
+      rearMask.setTransform(dpr, 0, 0, dpr, deviceSide / 2, deviceSide / 2);
+      rearMask.fill(rear);
+      const region = rearMask.getImageData(0, 0, deviceSide, deviceSide).data;
+      const body = nativeHull.getImageData(0, 0, deviceSide, deviceSide).data;
+      visibleRearPixels = 0;
+      for (let i = 0; i < rgba.length; i += 4) {
+        if (region[i + 3] < 128 || body[i + 3] < 250) continue;
+        if ([0, 1, 2].every((channel) => Math.abs(body[i + channel] - rgba[i + channel]) <= 8)) {
+          visibleRearPixels++;
+        }
+      }
+    }
     return {
       native,
       rgba,
       metrics: {
+        ...(visibleRearPixels === undefined ? {} : { visibleRearPixels }),
         bounds: [left, top, right, bottom],
         covered,
         dilatedSamples,
@@ -270,6 +392,104 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
         connectedSamples: connected,
       },
     };
+  }
+
+  function pasteCrop(sheet, { native, rgba }, field, x, y, tile) {
+    sheet.drawImage(native.canvas, x, y);
+    const actual = sheet.getImageData(x, y, tile, tile).data;
+    let delta = 0;
+    for (let i = 0; i < actual.length; i += 4) {
+      const alpha = rgba[i + 3] / 255;
+      for (let c = 0; c < 3; c++) {
+        const expected = Math.round(rgba[i + c] * alpha + field[c] * (1 - alpha));
+        delta = Math.max(Math.abs(expected - actual[i + c]), delta);
+      }
+    }
+    return { actual, delta };
+  }
+
+  if (comparison) {
+    const results = [];
+    for (const [mode, speedGroups] of Object.entries(samples)) {
+      for (const dpr of [1, 4]) {
+        const tile = side * dpr;
+        const gutter = 130;
+        const top = 45;
+        const sheet = canvas(gutter + headings.length * 2 * tile, top + 4 * tile);
+        const oldSheet = canvas(112 + 8 * tile, 43 + 6 * tile);
+        oldSheet.drawImage(await load(comparison.previous[mode][dpr]), 0, 0);
+        sheet.fillStyle = "#191724";
+        sheet.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
+        sheet.font = "13px sans-serif";
+        sheet.textBaseline = "middle";
+        sheet.fillStyle = "#f3efe7";
+        sheet.fillText(mode + " · " + dpr + "× · 42 logical px", 8, 14);
+        sheet.font = "11px sans-serif";
+        headings.forEach((heading, column) => {
+          ["Before", "After"].forEach((label, version) => {
+            const x = gutter + (column * 2 + version) * tile;
+            sheet.fillText(heading + " " + label, x + 2, 32);
+          });
+        });
+        sheet.font = "13px sans-serif";
+        const crops = [];
+        let comparedPixels = 0;
+        let maxCompositingDelta = 0;
+        for (const [speedIndex, sprites] of speedGroups.entries()) {
+          const speed = comparison.speeds[speedIndex];
+          const set = sprites.map((pair, column) =>
+            pair.map((sprite) => foreground(sprite, hullImages[column], dpr)),
+          );
+          set.forEach((pair, column) =>
+            pair.forEach(({ metrics, native }, version) =>
+              crops.push({
+                ...metrics,
+                heading: headings[column],
+                speed,
+                variant: version ? "after" : "before",
+                png: native.canvas.toDataURL(),
+              }),
+            ),
+          );
+          for (const [fieldIndex, { id, color }] of backgrounds.entries()) {
+            const y = top + (speedIndex * backgrounds.length + fieldIndex) * tile;
+            sheet.fillStyle = "#f3efe7";
+            sheet.fillText(id + " · " + Math.round(speed * 100) + "%", 8, y + tile / 2);
+            sheet.fillStyle = color;
+            sheet.fillRect(gutter, y, headings.length * 2 * tile, tile);
+            const field = [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
+            for (const [column, pair] of set.entries()) {
+              for (const [version, crop] of pair.entries()) {
+                const x = gutter + (column * 2 + version) * tile;
+                const { actual, delta } = pasteCrop(sheet, crop, field, x, y, tile);
+                maxCompositingDelta = Math.max(delta, maxCompositingDelta);
+                if (speed !== 1 || version !== 0) continue;
+                const prior = oldSheet.getImageData(
+                  112 + comparison.headingColumns[column] * tile,
+                  43 + comparison.fieldRows[fieldIndex] * tile,
+                  tile,
+                  tile,
+                ).data;
+                if (prior.some((value, i) => value !== actual[i]))
+                  throw Error("797c0eac2 crop mismatch");
+                comparedPixels += tile * tile;
+              }
+            }
+          }
+        }
+        if (maxCompositingDelta > 2) throw Error("Field changed foreground beyond blend rounding");
+        results.push({
+          mode,
+          dpr,
+          tile,
+          comparedPixels,
+          maxCompositingDelta,
+          crops,
+          png: sheet.canvas.toDataURL(),
+        });
+      }
+    }
+    return results;
   }
 
   const results = [];
@@ -298,20 +518,10 @@ async function render({ ink, growth, threshold, hulls, samples, headings, backgr
         sheet.fillStyle = color;
         sheet.fillRect(gutter, y, headings.length * tile, tile);
         const field = [1, 3, 5].map((i) => Number.parseInt(color.slice(i, i + 2), 16));
-        crops.forEach(({ native, rgba }, column) => {
+        crops.forEach((crop, column) => {
           const x = gutter + column * tile;
-          sheet.drawImage(native.canvas, x, y);
-          const actual = sheet.getImageData(x, y, tile, tile).data;
-          for (let i = 0; i < actual.length; i += 4) {
-            const alpha = rgba[i + 3] / 255;
-            for (let c = 0; c < 3; c++) {
-              const expected = Math.round(rgba[i + c] * alpha + field[c] * (1 - alpha));
-              maxCompositingDelta = Math.max(
-                Math.abs(expected - actual[i + c]),
-                maxCompositingDelta,
-              );
-            }
-          }
+          const { delta } = pasteCrop(sheet, crop, field, x, y, tile);
+          maxCompositingDelta = Math.max(delta, maxCompositingDelta);
         });
       });
       if (maxCompositingDelta > 2) throw Error("Field changed foreground beyond blend rounding");
@@ -343,6 +553,7 @@ try {
   const page = await browser.newPage();
   const results = await page.evaluate(render, {
     backgrounds,
+    comparison,
     growth,
     headings,
     hulls,
@@ -359,6 +570,44 @@ try {
       delete crop.png;
     }
   }
+  const swatch = (color) =>
+    '<span style="display:inline-block;background:' +
+    color +
+    ';width:1em;height:1em;border:1px solid #aaa;vertical-align:middle"></span> ' +
+    color;
+  const paletteTable = comparison
+    ? "<h2>Engine 1 palette reference</h2>" +
+      "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>" +
+      "<table><thead><tr><th>Source</th><th>Range (f = 0 → 1)</th><th>60%</th><th>100%</th></tr></thead><tbody>" +
+      Object.entries(palettesForReview)
+        .map(([key, [level]]) => {
+          const label = {
+            priorMockAndProductionPhantom: "Shipped Phantom / prior mock on both fields",
+            productionSunflower: "Shipped Sunflower override",
+            proposedAllFields: "Proposed shared palette",
+          }[key];
+          return (
+            "<tr><th>" +
+            label +
+            "</th><td>" +
+            [level.outer, level.core].map((pair) => pair.map(swatch).join(" → ")).join("<br>") +
+            "</td>" +
+            comparison.speeds
+              .map(
+                (speed) =>
+                  "<td>" +
+                  [level.outer, level.core]
+                    .map((pair) => swatch(plumeColor(pair, speed)))
+                    .join("<br>") +
+                  "</td>",
+              )
+              .join("") +
+            "</tr>"
+          );
+        })
+        .join("") +
+      "</tbody></table>"
+    : "";
   const labels = results.map(({ mode, dpr }) => {
     const image = mode + "-" + dpr + "x.png";
     return (
@@ -379,22 +628,32 @@ try {
     resolve(output, "index.html"),
     '<!doctype html><html lang="en"><meta charset="utf-8"><title>Ada flight keyline</title>' +
       "<style>body{background:#191724;color:#f3efe7;font:16px system-ui;margin:24px}" +
-      "figure{margin:22px 0;overflow:auto}img{display:block;margin-top:8px}</style>" +
+      "figure{margin:22px 0;overflow:auto}img{display:block;margin-top:8px}th,td{text-align:left;padding:4px 12px}</style>" +
       "<h1>Ada flight keyline</h1><p>Classic paint, Engine 1, full-strength exhaust. " +
       "Each image uses its native browser pixels.</p>" +
+      paletteTable +
       labels.join("\n") +
       "</html>\n",
   );
   await writeFile(
     resolve(output, "measurements.json"),
     JSON.stringify(
-      { backgrounds, growth, ink: "#" + ink.toString(16), threshold: KEYLINE_ALPHA, results },
+      {
+        backgrounds,
+        growth,
+        ink: "#" + ink.toString(16),
+        threshold: KEYLINE_ALPHA,
+        ...(revision ? { palette: palettesForReview } : {}),
+        results,
+      },
       null,
       2,
     ) + "\n",
   );
   console.log(
-    "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
+    revision
+      ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
+      : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
   );
 } finally {
   await browser.close();
