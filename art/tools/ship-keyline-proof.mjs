@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { anchor, json, rotate, SHIP_HEADINGS } from "./projection.ts";
-import { plumeOccluders, plumeRoot, shipVertices } from "./ship-model.ts";
+import { forwardJetMouthGeometry, plumeOccluders, plumeRoot, shipVertices } from "./ship-model.ts";
 import { plumeColor } from "./ship-plume.ts";
 import { WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
 import { KEYLINE_ALPHA, keylineWidth, LIGHT_FIELD } from "../../src/game/lightField.ts";
@@ -24,7 +24,9 @@ import {
   ShipMaterialSources,
 } from "../../src/game/shipMaterials.ts";
 
-const relocated = process.argv.includes("--outboard-roots");
+const inset = process.argv.includes("--inset-jets");
+const relocated = inset || process.argv.includes("--outboard-roots");
+const outboard = resolve(".check-results/ship-keyline-outboard-roots");
 const alternate = relocated || process.argv.includes("--field-role-swap");
 const revision = alternate || process.argv.includes("--rear-band");
 const baseline = resolve(".check-results/ship-keyline");
@@ -32,25 +34,37 @@ const rearBand = resolve(".check-results/ship-keyline-rear-band");
 const output = resolve(
   process.argv
     .slice(2)
-    .find((arg) => !["--rear-band", "--field-role-swap", "--outboard-roots"].includes(arg)) ??
-    (relocated
-      ? ".check-results/ship-keyline-outboard-roots"
-      : alternate
-        ? ".check-results/ship-keyline-field-role-swap"
-        : revision
-          ? rearBand
-          : baseline),
+    .find(
+      (arg) =>
+        !["--rear-band", "--field-role-swap", "--outboard-roots", "--inset-jets"].includes(arg),
+    ) ??
+    (inset
+      ? ".check-results/ship-keyline-inset-jets"
+      : relocated
+        ? outboard
+        : alternate
+          ? ".check-results/ship-keyline-field-role-swap"
+          : revision
+            ? rearBand
+            : baseline),
 );
 const retained = alternate ? [baseline, rearBand] : [baseline];
 if (relocated) retained.push(resolve(".check-results/ship-keyline-field-role-swap"));
+if (inset) retained.push(outboard);
 assert.ok(!revision || retained.every((dir) => output !== dir && !output.startsWith(dir + "/")));
 const art = new URL("../../public/art/", import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, art), "utf8"));
 const display = { displayWidth: 42, displayHeight: 42, pivot: { x: 0.5, y: 0.5 } };
 const previousHeadings = [0, 8, 16, 24, 32, 40, 48, 56];
 const previousFields = ["sunflower", "whirlpool", "andromeda", "cartwheel", "needle", "phantom"];
-const headings = relocated ? [8, 24, 40] : revision ? [24, 40] : previousHeadings;
-const fields = revision ? ["sunflower", "phantom"] : previousFields;
+const headings = inset
+  ? [40, 8, 24]
+  : relocated
+    ? [8, 24, 40]
+    : revision
+      ? [24, 40]
+      : previousHeadings;
+const fields = inset ? ["sunflower"] : revision ? ["sunflower", "phantom"] : previousFields;
 const fieldArt = read("galaxies.json");
 const galaxies = fieldArt.galaxies;
 const backgrounds = fields.map((id) => ({ id, color: galaxies[id].colors.background }));
@@ -81,9 +95,11 @@ function withoutHalo(shipJets) {
   };
 }
 
-const rootPosition = [17.6, 20.2, 1.0];
+const outboardRoot = [17.6, 20.2, 1.0];
+const rootPosition = inset ? [15.65, 20.2, 1.0] : outboardRoot;
+const insetWidth = 5.15;
 const projectRoot = (heading, point) => anchor(SHIP_HEADINGS, 48, heading, point);
-const relocatedMouth = (reach, heading, mouth, index) => {
+const relocatedMouth = (rootPosition, reach, heading, mouth, index) => {
   const sign = index === 0 ? -1 : 1;
   const root = [sign * rootPosition[0], rootPosition[1], rootPosition[2]];
   return {
@@ -98,6 +114,22 @@ const relocatedMouth = (reach, heading, mouth, index) => {
     ),
   };
 };
+function flightRoots(data, position) {
+  const reach = {
+    halfWidth: data.engineLevels[0].layers[0].width,
+    length: data.length.base + data.length.scale,
+  };
+  return {
+    ...data,
+    headings: data.headings.map(({ index, mouths }) => ({
+      index,
+      mouths: headings.includes(index)
+        ? mouths.map((mouth, i) => relocatedMouth(position, reach, index, mouth, i))
+        : mouths,
+    })),
+  };
+}
+
 const rearSlots = ["engineOpening", "tailLeft", "tailRight"];
 
 function darkerJets(shipJets, mix = 0.65) {
@@ -124,11 +156,13 @@ function darkerJets(shipJets, mix = 0.65) {
 }
 
 function sample(jets, heading, speed, restoreRear, edgeGrowth) {
-  const rear = materials.headings
-    .get(heading)
-    .filter(({ slot }) => rearSlots.includes(slot))
-    .map(({ path }) => materials.paths[path])
-    .filter(Boolean);
+  const paths = (slots) =>
+    materials.headings
+      .get(heading)
+      .filter(({ slot }) => slots.includes(slot))
+      .map(({ path }) => materials.paths[path])
+      .filter(Boolean);
+  const rear = paths(rearSlots);
   return {
     front: jetsInFront(jets, heading),
     mask: jetOccluderRegions(jets, display, heading),
@@ -138,6 +172,7 @@ function sample(jets, heading, speed, restoreRear, edgeGrowth) {
       points,
     })),
     ...(revision ? { rear, restoreRear } : {}),
+    ...(inset ? { tail: paths(["tailLeft", "tailRight"]) } : {}),
     ...(edgeGrowth === undefined ? {} : { edgeGrowth }),
   };
 }
@@ -159,6 +194,7 @@ const comparison = revision
       previous: {},
       alternate,
       relocated,
+      inset,
     }
   : null;
 let palettesForReview;
@@ -166,6 +202,7 @@ for (const [mode, file] of [
   ["forward", "ship-jets.json"],
   ["retro", "ship-retro-jets.json"],
 ]) {
+  if (inset && mode !== "forward") continue;
   const fileData = read(file);
   const candidate = revision ? darkerJets(fileData) : withoutHalo(fileData);
   const previous = readEngineJets(fileData);
@@ -206,7 +243,7 @@ for (const [mode, file] of [
           })),
         })),
       };
-      const before = readEngineJets(withoutHalo(source));
+      const selectedBefore = readEngineJets(withoutHalo(source));
       const afterData = relocated
         ? {
             ...withoutHalo(source),
@@ -225,19 +262,22 @@ for (const [mode, file] of [
             ),
           }
         : darkerJets(source, 0.5);
-      if (relocated && mode === "forward") {
-        const reach = {
-          halfWidth: afterData.engineLevels[0].layers[0].width,
-          length: afterData.length.base + afterData.length.scale,
-        };
-        afterData.headings = afterData.headings.map(({ index, mouths }) => ({
-          index,
-          mouths: headings.includes(index)
-            ? mouths.map((mouth, i) => relocatedMouth(reach, index, mouth, i))
-            : mouths,
-        }));
-      }
-      const after = readEngineJets(afterData);
+      const beforeData = inset ? flightRoots(afterData, outboardRoot) : withoutHalo(source);
+      const candidateData = inset
+        ? {
+            ...afterData,
+            engineLevels: afterData.engineLevels.map((entry) => ({
+              ...entry,
+              layers: entry.layers.map((layer) =>
+                layer.name === "outer" ? { ...layer, width: insetWidth } : layer,
+              ),
+            })),
+          }
+        : afterData;
+      const before = readEngineJets(beforeData);
+      const after = readEngineJets(
+        relocated && mode === "forward" ? flightRoots(candidateData, rootPosition) : candidateData,
+      );
       for (const level of [1, 2, 3]) {
         const live = travelJets(
           previous,
@@ -246,20 +286,25 @@ for (const [mode, file] of [
           level,
           mode === "forward" ? "forward" : "reverse",
         );
-        const original = engineJets(before, level);
+        const original = engineJets(selectedBefore, level);
         const swapped = engineJets(after, level);
         assert.deepEqual(
           original.layers,
           live.layers.filter(({ name }) => name !== "halo"),
         );
         if (!relocated) assert.deepEqual(swapped.layers[1].colors, original.layers[0].colors);
-        if (relocated && level > 1) assert.deepEqual(swapped.layers, original.layers);
+        if (relocated && level > 1 && !inset) assert.deepEqual(swapped.layers, original.layers);
+        if (inset) {
+          const base = engineJets(before, level);
+          assert.deepEqual(swapped.layers[0], { ...base.layers[0], width: insetWidth });
+          assert.deepEqual(swapped.layers[1], base.layers[1]);
+        }
         if (relocated && mode === "retro") assert.deepEqual(swapped.headings, original.headings);
       }
       return {
         before,
         after,
-        beforeRamps: ramps(source.engineLevels),
+        beforeRamps: ramps(inset ? beforeData.engineLevels : source.engineLevels),
         afterRamps: ramps(afterData.engineLevels),
       };
     });
@@ -270,7 +315,8 @@ for (const [mode, file] of [
       ]),
     );
     if (relocated) {
-      for (const row of [review.sunflowerAfter[0], review.phantomAfter[0]]) {
+      for (const { id } of backgrounds) {
+        const row = review[id + "After"][0];
         assert.deepEqual(row.outer, ["#2585d0", "#2585d0"]);
         assert.deepEqual(row.core, ["#64caff", "#64caff"]);
       }
@@ -280,7 +326,13 @@ for (const [mode, file] of [
     samples[mode] = comparison.speeds.map((speed) =>
       selectedByField.map(({ before, after }) =>
         headings.map((heading) => [
-          sample(engineJets(before, 1), heading, speed, mode === "forward"),
+          sample(
+            engineJets(before, 1),
+            heading,
+            speed,
+            mode === "forward",
+            inset ? 0.25 : undefined,
+          ),
           sample(
             engineJets(after, 1),
             heading,
@@ -291,6 +343,14 @@ for (const [mode, file] of [
         ]),
       ),
     );
+    if (inset)
+      comparison.previous[mode] = Object.fromEntries(
+        [1, 4].map((dpr) => [
+          dpr,
+          "data:image/png;base64," +
+            readFileSync(resolve(outboard, mode + "-" + dpr + "x.png")).toString("base64"),
+        ]),
+      );
     continue;
   }
   await writeFile(resolve(output, file), json(candidate));
@@ -545,20 +605,29 @@ async function render({
     ) {
       throw Error("Empty or clipped crop");
     }
-    let visibleRearPixels;
-    if (sprite.rear) {
-      const rearMask = canvas(deviceSide);
-      rearMask.setTransform(dpr, 0, 0, dpr, deviceSide / 2, deviceSide / 2);
-      rearMask.fill(rear);
-      const region = rearMask.getImageData(0, 0, deviceSide, deviceSide).data;
+    function visibleMaterial(path) {
+      const mask = canvas(deviceSide);
+      mask.setTransform(dpr, 0, 0, dpr, deviceSide / 2, deviceSide / 2);
+      mask.fill(path);
+      const region = mask.getImageData(0, 0, deviceSide, deviceSide).data;
       const body = nativeHull.getImageData(0, 0, deviceSide, deviceSide).data;
-      visibleRearPixels = 0;
+      let eligible = 0;
+      let visible = 0;
       for (let i = 0; i < rgba.length; i += 4) {
         if (region[i + 3] < 128 || body[i + 3] < 250) continue;
+        eligible++;
         if ([0, 1, 2].every((channel) => Math.abs(body[i + channel] - rgba[i + channel]) <= 8)) {
-          visibleRearPixels++;
+          visible++;
         }
       }
+      return { eligible, visible };
+    }
+    const visibleRearPixels = sprite.rear ? visibleMaterial(rear).visible : undefined;
+    let tail;
+    if (sprite.tail) {
+      const path = new Path2D();
+      for (const fragment of sprite.tail) path.addPath(new Path2D(fragment), frameToDisplay);
+      tail = visibleMaterial(path);
     }
     return {
       native,
@@ -566,6 +635,7 @@ async function render({
       metrics: {
         ...(visibleRearPixels === undefined ? {} : { visibleRearPixels }),
         ...(attachment ? { attachment } : {}),
+        ...(tail ? { tail } : {}),
         bounds: [left, top, right, bottom],
         covered,
         dilatedSamples,
@@ -596,10 +666,15 @@ async function render({
         const tile = side * dpr;
         const gutter = 130;
         const top = 45;
-        const sheet = canvas(gutter + headings.length * 2 * tile, top + 4 * tile);
-        const oldSheet = canvas(112 + 8 * tile, 43 + 6 * tile);
-        if (!comparison.alternate)
-          oldSheet.drawImage(await load(comparison.previous[mode][dpr]), 0, 0);
+        const sheet = canvas(
+          gutter + headings.length * 2 * tile,
+          top + backgrounds.length * 2 * tile,
+        );
+        const priorImage = comparison.previous[mode]
+          ? await load(comparison.previous[mode][dpr])
+          : null;
+        const oldSheet = priorImage ? canvas(priorImage.width, priorImage.height) : null;
+        if (oldSheet) oldSheet.drawImage(priorImage, 0, 0);
         sheet.fillStyle = "#191724";
         sheet.fillRect(0, 0, sheet.canvas.width, sheet.canvas.height);
         sheet.font = "13px sans-serif";
@@ -624,6 +699,13 @@ async function render({
             const set = fieldSprites.map((pair, column) =>
               pair.map((sprite) => foreground(sprite, hullImages[column], dpr)),
             );
+            if (comparison.inset) {
+              for (const [before, after] of set) {
+                if (after.metrics.tail.visible < before.metrics.tail.visible) {
+                  throw Error("Wider plume obscured visible tail");
+                }
+              }
+            }
             if (comparison.alternate && !comparison.relocated) {
               for (const [before, after] of set) {
                 if (before.rgba.some((value, i) => i % 4 === 3 && value !== after.rgba[i])) {
@@ -656,6 +738,18 @@ async function render({
                 const x = gutter + (column * 2 + version) * tile;
                 const { actual, delta } = pasteCrop(sheet, crop, field, x, y, tile);
                 maxCompositingDelta = Math.max(delta, maxCompositingDelta);
+                if (comparison.inset && version === 0) {
+                  const previousColumn = [8, 24, 40].indexOf(headings[column]) * 2 + 1;
+                  const prior = oldSheet.getImageData(
+                    130 + previousColumn * tile,
+                    45 + speedIndex * 2 * tile,
+                    tile,
+                    tile,
+                  ).data;
+                  if (prior.some((value, i) => value !== actual[i]))
+                    throw Error("ba59f2a9 crop mismatch");
+                  comparedPixels += tile * tile;
+                }
                 if (comparison.alternate || speed !== 1 || version !== 0) continue;
                 const prior = oldSheet.getImageData(
                   112 + comparison.headingColumns[column] * tile,
@@ -770,11 +864,13 @@ try {
     color;
   const paletteTable = comparison
     ? "<h2>Engine 1 palette reference</h2>" +
-      (relocated
-        ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
-        : alternate
-          ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
-          : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
+      (inset
+        ? "<p>Before is the exact ba59f2a9 After crop. New widens the forward outer plume inward while retaining the previous colours and thin ink. Heading 40 is north/tail-on; 8 is opposite; 24 checks profile contact.</p>"
+        : relocated
+          ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
+          : alternate
+            ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
+            : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
       "<table><thead><tr><th>Source</th><th>Range (f = 0 → 1)</th><th>60%</th><th>100%</th></tr></thead><tbody>" +
       Object.entries(palettesForReview)
         .map(([key, [level]]) => {
@@ -782,8 +878,8 @@ try {
             priorMockAndProductionPhantom: "Shipped Phantom / prior mock on both fields",
             productionSunflower: "Shipped Sunflower override",
             proposedAllFields: "Proposed shared palette",
-            sunflowerBefore: "Sunflower · shipped colours",
-            sunflowerAfter: "Sunflower · role swap",
+            sunflowerBefore: inset ? "ba59f2a9" : "Sunflower · shipped colours",
+            sunflowerAfter: inset ? "New inset mock" : "Sunflower · role swap",
             phantomBefore: "Phantom · shipped colours",
             phantomAfter: "Phantom · role swap",
           }[key];
@@ -847,6 +943,9 @@ try {
         ink: "#" + ink.toString(16),
         threshold: KEYLINE_ALPHA,
         ...(revision ? { palette: palettesForReview } : {}),
+        ...(inset
+          ? { outerHalfWidth: insetWidth, beforeOuterHalfWidth: 4.2, inkGrowthLogical: 0.25 }
+          : {}),
         ...(relocated
           ? {
               roots: headings.map((heading) => ({
@@ -855,14 +954,32 @@ try {
                   const root = [sign * rootPosition[0], rootPosition[1], rootPosition[2]];
                   const tip = sign < 0 ? shipVertices().tipL : shipVertices().tipR;
                   const [x, y, z] = rotate(SHIP_HEADINGS, heading, root);
+                  const anchor = projectRoot(heading, root);
+                  const projectedTip = projectRoot(heading, tip);
+                  const insetAt = (width) => {
+                    const mouth = forwardJetMouthGeometry(48, { yaw: heading })[sign < 0 ? 0 : 1];
+                    return (
+                      ((Math.abs(anchor[0] - projectedTip[0]) - Math.abs(mouth.half[0]) * width) *
+                        42) /
+                      96
+                    );
+                  };
                   return {
                     sign,
                     root,
                     priorRoot: plumeRoot(sign),
                     tip,
                     cameraDepth: x + y + z,
-                    anchor: projectRoot(heading, root),
-                    projectedTip: projectRoot(heading, tip),
+                    anchor,
+                    projectedTip,
+                    ...(inset && heading !== 24
+                      ? {
+                          outerRootInsetLogical: insetAt(insetWidth * 0.85),
+                          shoulderInsetLogical: insetAt(insetWidth),
+                          outerRootInsetIncludingInkLogical: insetAt(insetWidth * 0.85) - 0.25,
+                          shoulderInsetIncludingInkLogical: insetAt(insetWidth) - 0.25,
+                        }
+                      : {}),
                   };
                 }),
               })),
@@ -875,13 +992,15 @@ try {
     ) + "\n",
   );
   console.log(
-    relocated
-      ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
-      : alternate
-        ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
-        : revision
-          ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
-          : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
+    inset
+      ? "Rendered 24 inset-jet cells and matched every Before crop to ba59f2a9."
+      : relocated
+        ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
+        : alternate
+          ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
+          : revision
+            ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
+            : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
   );
 } finally {
   await browser.close();
