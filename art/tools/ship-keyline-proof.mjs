@@ -6,7 +6,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { anchor, json, rotate, SHIP_HEADINGS } from "./projection.ts";
-import { forwardJetMouthGeometry, plumeOccluders, plumeRoot, shipVertices } from "./ship-model.ts";
+import {
+  drawnParts,
+  forwardJetMouthGeometry,
+  plumeOccluders,
+  plumeRoot,
+  shipVertices,
+} from "./ship-model.ts";
 import { plumeColor } from "./ship-plume.ts";
 import { WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
 import { KEYLINE_ALPHA, keylineWidth, LIGHT_FIELD } from "../../src/game/lightField.ts";
@@ -24,7 +30,9 @@ import {
   ShipMaterialSources,
 } from "../../src/game/shipMaterials.ts";
 
-const inset = process.argv.includes("--inset-jets");
+const profileSeam = process.argv.includes("--profile-seam");
+const inset = profileSeam || process.argv.includes("--inset-jets");
+const insetProof = resolve(".check-results/ship-keyline-inset-jets");
 const relocated = inset || process.argv.includes("--outboard-roots");
 const outboard = resolve(".check-results/ship-keyline-outboard-roots");
 const alternate = relocated || process.argv.includes("--field-role-swap");
@@ -36,34 +44,45 @@ const output = resolve(
     .slice(2)
     .find(
       (arg) =>
-        !["--rear-band", "--field-role-swap", "--outboard-roots", "--inset-jets"].includes(arg),
+        ![
+          "--rear-band",
+          "--field-role-swap",
+          "--outboard-roots",
+          "--inset-jets",
+          "--profile-seam",
+        ].includes(arg),
     ) ??
-    (inset
-      ? ".check-results/ship-keyline-inset-jets"
-      : relocated
-        ? outboard
-        : alternate
-          ? ".check-results/ship-keyline-field-role-swap"
-          : revision
-            ? rearBand
-            : baseline),
+    (profileSeam
+      ? ".check-results/ship-keyline-profile-seam"
+      : inset
+        ? insetProof
+        : relocated
+          ? outboard
+          : alternate
+            ? ".check-results/ship-keyline-field-role-swap"
+            : revision
+              ? rearBand
+              : baseline),
 );
 const retained = alternate ? [baseline, rearBand] : [baseline];
 if (relocated) retained.push(resolve(".check-results/ship-keyline-field-role-swap"));
 if (inset) retained.push(outboard);
+if (profileSeam) retained.push(insetProof);
 assert.ok(!revision || retained.every((dir) => output !== dir && !output.startsWith(dir + "/")));
 const art = new URL("../../public/art/", import.meta.url);
 const read = (file) => JSON.parse(readFileSync(new URL(file, art), "utf8"));
 const display = { displayWidth: 42, displayHeight: 42, pivot: { x: 0.5, y: 0.5 } };
 const previousHeadings = [0, 8, 16, 24, 32, 40, 48, 56];
 const previousFields = ["sunflower", "whirlpool", "andromeda", "cartwheel", "needle", "phantom"];
-const headings = inset
-  ? [40, 8, 24]
-  : relocated
-    ? [8, 24, 40]
-    : revision
-      ? [24, 40]
-      : previousHeadings;
+const headings = profileSeam
+  ? [24, 56, 40, 8]
+  : inset
+    ? [40, 8, 24]
+    : relocated
+      ? [8, 24, 40]
+      : revision
+        ? [24, 40]
+        : previousHeadings;
 const fields = inset ? ["sunflower"] : revision ? ["sunflower", "phantom"] : previousFields;
 const fieldArt = read("galaxies.json");
 const galaxies = fieldArt.galaxies;
@@ -155,7 +174,86 @@ function darkerJets(shipJets, mix = 0.65) {
   };
 }
 
-function sample(jets, heading, speed, restoreRear, edgeGrowth) {
+const seamOverlap = 0.28;
+const blend = (a, b, t) => a + (b - a) * t;
+const projectedWall = new Map();
+
+function profilePlumes(jets, heading, plumes) {
+  const { x, y } = jets.headings[heading][0].axis;
+  const length = Math.hypot(x, y);
+  const u = { x: x / length, y: y / length };
+  const v = { x: -u.y, y: u.x };
+  const lateral = Math.abs(u.x);
+  const t = Math.max(0, Math.min(1, (lateral - 0.55) / 0.45));
+  const weight = t * t * (3 - 2 * t);
+  if (weight < 0.000001) return { plumes };
+  const dot = (p, d) => p.x * d.x + p.y * d.y;
+  if (!projectedWall.has(heading)) {
+    const scale = display.displayWidth / 96;
+    projectedWall.set(
+      heading,
+      drawnParts(48, { yaw: heading }).map(({ outline }) =>
+        outline.map(([x, y]) => {
+          const point = { x: (x - 48) * scale, y: (y - 48) * scale };
+          return { u: dot(point, u), v: dot(point, v) };
+        }),
+      ),
+    );
+  }
+  const hull = projectedWall.get(heading);
+  const boundary = (cross) => {
+    let last = -Infinity;
+    for (const outline of hull) {
+      let a = outline.at(-1);
+      for (const b of outline) {
+        if (a.v <= cross !== b.v <= cross) {
+          last = Math.max(last, blend(a.u, b.u, (cross - a.v) / (b.v - a.v)));
+        }
+        a = b;
+      }
+    }
+    return last;
+  };
+  const rootMoves = [];
+  const reshaped = plumes.map(({ points, ...plume }, index) => {
+    const mouthIndex = Math.floor(index / jets.layers.length);
+    const sign = mouthIndex ? 1 : -1;
+    const depth = rotate(SHIP_HEADINGS, heading, [sign, 0, 0]);
+    const inboard = depth[0] + depth[1] < 0 ? 2.2 : 0.6;
+    const old = projectRoot(heading, [sign * rootPosition[0], rootPosition[1], rootPosition[2]]);
+    const shifted = projectRoot(heading, [
+      sign * (rootPosition[0] - inboard),
+      rootPosition[1],
+      rootPosition[2],
+    ]);
+    const scale = display.displayWidth / 96;
+    const shift = {
+      x: (shifted[0] - old[0]) * scale * weight,
+      y: (shifted[1] - old[1]) * scale * weight,
+    };
+    const shiftedPoints = points.map((p) => ({ x: p.x + shift.x, y: p.y + shift.y }));
+    const cap = (p) => {
+      const end = boundary(dot(p, v));
+      if (!Number.isFinite(end)) return p;
+      const travel = (end - seamOverlap - dot(p, u)) * weight;
+      return { x: p.x + travel * u.x, y: p.y + travel * u.y };
+    };
+    const first = shiftedPoints[0];
+    const last = shiftedPoints.at(-1);
+    const n = Math.ceil(Math.hypot(first.x - last.x, first.y - last.y) * 8);
+    const face = Array.from({ length: n + 1 }, (_, i) =>
+      cap({
+        x: blend(last.x, first.x, i / n),
+        y: blend(last.y, first.y, i / n),
+      }),
+    );
+    if (index % jets.layers.length === 0) rootMoves.push({ sign, shift, cap: face });
+    return { ...plume, points: [face.at(-1), ...shiftedPoints.slice(1, -1), ...face.slice(0, -1)] };
+  });
+  return { plumes: reshaped, rootMoves, restoreProfile: weight };
+}
+
+function sample(jets, heading, speed, restoreRear, edgeGrowth, alignProfile) {
   const paths = (slots) =>
     materials.headings
       .get(heading)
@@ -163,14 +261,18 @@ function sample(jets, heading, speed, restoreRear, edgeGrowth) {
       .map(({ path }) => materials.paths[path])
       .filter(Boolean);
   const rear = paths(rearSlots);
+  const plumes = jetPlumes(jets, display, heading, speed).map(({ alpha, color, points }) => ({
+    alpha,
+    color,
+    points,
+  }));
   return {
     front: jetsInFront(jets, heading),
     mask: jetOccluderRegions(jets, display, heading),
-    plumes: jetPlumes(jets, display, heading, speed).map(({ alpha, color, points }) => ({
-      alpha,
-      color,
-      points,
-    })),
+    ...(alignProfile ? profilePlumes(jets, heading, plumes) : { plumes }),
+    ...(profileSeam
+      ? { wing: paths(["top", "topTurned", "accent", "accentTurned", "accentLeft", "accentRight"]) }
+      : {}),
     ...(revision ? { rear, restoreRear } : {}),
     ...(inset ? { tail: paths(["tailLeft", "tailRight"]) } : {}),
     ...(edgeGrowth === undefined ? {} : { edgeGrowth }),
@@ -195,6 +297,7 @@ const comparison = revision
       alternate,
       relocated,
       inset,
+      profileSeam,
     }
   : null;
 let palettesForReview;
@@ -262,7 +365,8 @@ for (const [mode, file] of [
             ),
           }
         : darkerJets(source, 0.5);
-      const beforeData = inset ? flightRoots(afterData, outboardRoot) : withoutHalo(source);
+      const beforeData =
+        inset && !profileSeam ? flightRoots(afterData, outboardRoot) : withoutHalo(source);
       const candidateData = inset
         ? {
             ...afterData,
@@ -274,7 +378,9 @@ for (const [mode, file] of [
             })),
           }
         : afterData;
-      const before = readEngineJets(beforeData);
+      const before = readEngineJets(
+        profileSeam ? flightRoots(candidateData, rootPosition) : beforeData,
+      );
       const after = readEngineJets(
         relocated && mode === "forward" ? flightRoots(candidateData, rootPosition) : candidateData,
       );
@@ -304,7 +410,13 @@ for (const [mode, file] of [
       return {
         before,
         after,
-        beforeRamps: ramps(inset ? beforeData.engineLevels : source.engineLevels),
+        beforeRamps: ramps(
+          profileSeam
+            ? candidateData.engineLevels
+            : inset
+              ? beforeData.engineLevels
+              : source.engineLevels,
+        ),
         afterRamps: ramps(afterData.engineLevels),
       };
     });
@@ -339,6 +451,7 @@ for (const [mode, file] of [
             speed,
             mode === "forward",
             relocated ? 0.25 : undefined,
+            profileSeam,
           ),
         ]),
       ),
@@ -348,7 +461,9 @@ for (const [mode, file] of [
         [1, 4].map((dpr) => [
           dpr,
           "data:image/png;base64," +
-            readFileSync(resolve(outboard, mode + "-" + dpr + "x.png")).toString("base64"),
+            readFileSync(
+              resolve(profileSeam ? insetProof : outboard, mode + "-" + dpr + "x.png"),
+            ).toString("base64"),
         ]),
       );
     continue;
@@ -466,7 +581,7 @@ async function render({
     const restore = new Path2D();
     for (const points of sprite.mask) restore.addPath(polygon(points));
     if (sprite.restoreRear) restore.addPath(rear);
-    mask.clip(restore);
+    if (sprite.restoreProfile !== 1) mask.clip(restore);
     mask.drawImage(image, -displaySide / 2, -displaySide / 2, displaySide, displaySide);
     const restoreAlpha = mask.getImageData(0, 0, n, n).data;
     return sprite.plumes
@@ -478,15 +593,23 @@ async function render({
         let samples = 0;
         let overlap = 0;
         let occluded = 0;
+        const overlapRows = new Set();
         for (let i = 3; i < plume.length; i += 4) {
           if (plume[i] < 128) continue;
           samples++;
-          if (bodyAlpha[i] >= 128) overlap++;
+          if (bodyAlpha[i] >= 128) {
+            overlap++;
+            overlapRows.add(Math.floor(i / 4 / n));
+          }
           if (restoreAlpha[i] >= 128) occluded++;
         }
         if (!overlap || occluded >= samples)
           throw Error("Forward plume detached or fully occluded");
+        if (sprite.restoreProfile === 1 && (overlapRows.size / scale < 4 || occluded !== overlap)) {
+          throw Error("Profile base contact broke or covered the hull");
+        }
         return {
+          ...(comparison?.profileSeam ? { overlapRowsLogical: overlapRows.size / scale } : {}),
           overlapLogicalPx2: overlap / scale ** 2,
           occludedLogicalPx2: occluded / scale ** 2,
           plumeLogicalPx2: samples / scale ** 2,
@@ -528,7 +651,10 @@ async function render({
       }
       base.globalAlpha = 1;
     };
-    if (sprite.front) {
+    if (sprite.restoreProfile === 1) {
+      exhaust();
+      hull();
+    } else if (sprite.front) {
       hull();
       exhaust();
       for (const points of sprite.mask) {
@@ -540,6 +666,12 @@ async function render({
       if (sprite.restoreRear) {
         base.save();
         base.clip(rear);
+        hull();
+        base.restore();
+      }
+      if (sprite.restoreProfile) {
+        base.save();
+        base.globalAlpha = sprite.restoreProfile;
         hull();
         base.restore();
       }
@@ -605,7 +737,7 @@ async function render({
     ) {
       throw Error("Empty or clipped crop");
     }
-    function visibleMaterial(path) {
+    function visibleMaterial(path, topOnly = false) {
       const mask = canvas(deviceSide);
       mask.setTransform(dpr, 0, 0, dpr, deviceSide / 2, deviceSide / 2);
       mask.fill(path);
@@ -613,7 +745,8 @@ async function render({
       const body = nativeHull.getImageData(0, 0, deviceSide, deviceSide).data;
       let eligible = 0;
       let visible = 0;
-      for (let i = 0; i < rgba.length; i += 4) {
+      const limit = topOnly ? rgba.length / 2 : rgba.length;
+      for (let i = 0; i < limit; i += 4) {
         if (region[i + 3] < 128 || body[i + 3] < 250) continue;
         eligible++;
         if ([0, 1, 2].every((channel) => Math.abs(body[i + channel] - rgba[i + channel]) <= 8)) {
@@ -629,6 +762,12 @@ async function render({
       for (const fragment of sprite.tail) path.addPath(new Path2D(fragment), frameToDisplay);
       tail = visibleMaterial(path);
     }
+    let upperWing;
+    if (sprite.wing) {
+      const path = new Path2D();
+      for (const fragment of sprite.wing) path.addPath(new Path2D(fragment), frameToDisplay);
+      upperWing = visibleMaterial(path, true);
+    }
     return {
       native,
       rgba,
@@ -636,6 +775,8 @@ async function render({
         ...(visibleRearPixels === undefined ? {} : { visibleRearPixels }),
         ...(attachment ? { attachment } : {}),
         ...(tail ? { tail } : {}),
+        ...(upperWing ? { upperWing } : {}),
+        ...(sprite.rootMoves ? { rootMoves: sprite.rootMoves } : {}),
         bounds: [left, top, right, bottom],
         covered,
         dilatedSamples,
@@ -701,6 +842,20 @@ async function render({
             );
             if (comparison.inset) {
               for (const [before, after] of set) {
+                if (
+                  comparison.profileSeam &&
+                  !after.metrics.rootMoves &&
+                  after.rgba.some((value, i) => value !== before.rgba[i])
+                ) {
+                  throw Error("End-on control changed");
+                }
+                if (
+                  comparison.profileSeam &&
+                  after.metrics.rootMoves &&
+                  after.metrics.upperWing.visible < before.metrics.upperWing.visible
+                ) {
+                  throw Error("Profile plume obscured the upper wing");
+                }
                 if (after.metrics.tail.visible < before.metrics.tail.visible) {
                   throw Error("Wider plume obscured visible tail");
                 }
@@ -739,16 +894,20 @@ async function render({
                 const { actual, delta } = pasteCrop(sheet, crop, field, x, y, tile);
                 maxCompositingDelta = Math.max(delta, maxCompositingDelta);
                 if (comparison.inset && version === 0) {
-                  const previousColumn = [8, 24, 40].indexOf(headings[column]) * 2 + 1;
-                  const prior = oldSheet.getImageData(
-                    130 + previousColumn * tile,
-                    45 + speedIndex * 2 * tile,
-                    tile,
-                    tile,
-                  ).data;
-                  if (prior.some((value, i) => value !== actual[i]))
-                    throw Error("ba59f2a9 crop mismatch");
-                  comparedPixels += tile * tile;
+                  const oldHeadings = comparison.profileSeam ? [40, 8, 24] : [8, 24, 40];
+                  const oldIndex = oldHeadings.indexOf(headings[column]);
+                  if (oldIndex >= 0) {
+                    const oldColumn = oldIndex * 2 + 1;
+                    const prior = oldSheet.getImageData(
+                      130 + oldColumn * tile,
+                      45 + speedIndex * (comparison.profileSeam ? 1 : 2) * tile,
+                      tile,
+                      tile,
+                    ).data;
+                    if (prior.some((value, i) => value !== actual[i]))
+                      throw Error("Frozen before crop mismatch");
+                    comparedPixels += tile * tile;
+                  }
                 }
                 if (comparison.alternate || speed !== 1 || version !== 0) continue;
                 const prior = oldSheet.getImageData(
@@ -864,13 +1023,15 @@ try {
     color;
   const paletteTable = comparison
     ? "<h2>Engine 1 palette reference</h2>" +
-      (inset
-        ? "<p>Before is the exact ba59f2a9 After crop. New widens the forward outer plume inward while retaining the previous colours and thin ink. Heading 40 is north/tail-on; 8 is opposite; 24 checks profile contact.</p>"
-        : relocated
-          ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
-          : alternate
-            ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
-            : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
+      (profileSeam
+        ? "<p>24, 40 and 8 Before match the frozen bca70eaf sheet. Heading 56 Before uses the same recipe mirrored through the model. The two profile starts follow the projected rear hull edge.</p>"
+        : inset
+          ? "<p>Before is the exact ba59f2a9 After crop. New widens the forward outer plume inward while retaining the previous colours and thin ink. Heading 40 is north/tail-on; 8 is opposite; 24 checks profile contact.</p>"
+          : relocated
+            ? "<p>Before shows shipped field-selected colours with the prior root and housing restore. After shows the new flight roots, blue plume and thinner ink. Heading 8 is nose-on; 24 is profile; 40 is tail-on.</p>"
+            : alternate
+              ? "<p>Both columns use be98 rear housing and keyline geometry. Before uses the shipped field-selected outer and core colours; After swaps roles and darkens the outer. Values are shown outer first, then core.</p>"
+              : "<p>Outer and core values are shown in that order. Full before crops reuse the 797c0eac2 sheet; the mid-speed before uses its same recipe.</p>") +
       "<table><thead><tr><th>Source</th><th>Range (f = 0 → 1)</th><th>60%</th><th>100%</th></tr></thead><tbody>" +
       Object.entries(palettesForReview)
         .map(([key, [level]]) => {
@@ -878,8 +1039,16 @@ try {
             priorMockAndProductionPhantom: "Shipped Phantom / prior mock on both fields",
             productionSunflower: "Shipped Sunflower override",
             proposedAllFields: "Proposed shared palette",
-            sunflowerBefore: inset ? "ba59f2a9" : "Sunflower · shipped colours",
-            sunflowerAfter: inset ? "New inset mock" : "Sunflower · role swap",
+            sunflowerBefore: profileSeam
+              ? "bca70eaf"
+              : inset
+                ? "ba59f2a9"
+                : "Sunflower · shipped colours",
+            sunflowerAfter: profileSeam
+              ? "Profile seam mock"
+              : inset
+                ? "New inset mock"
+                : "Sunflower · role swap",
             phantomBefore: "Phantom · shipped colours",
             phantomAfter: "Phantom · role swap",
           }[key];
@@ -992,15 +1161,17 @@ try {
     ) + "\n",
   );
   console.log(
-    inset
-      ? "Rendered 24 inset-jet cells and matched every Before crop to ba59f2a9."
-      : relocated
-        ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
-        : alternate
-          ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
-          : revision
-            ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
-            : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
+    profileSeam
+      ? "Rendered 32 profile-seam crops, matched frozen bca Before cells and checked end-on controls."
+      : inset
+        ? "Rendered 24 inset-jet cells and matched every Before crop to ba59f2a9."
+        : relocated
+          ? "Rendered 96 outboard-root comparison cells and checked combined silhouettes."
+          : alternate
+            ? "Rendered 64 field-selected comparison cells with identical before/after alpha masks."
+            : revision
+              ? "Rendered 64 paired comparison cells and verified the full-strength before pixels against 797c0eac2."
+              : "Rendered 288 crop cells from 48 transparent foregrounds and verified browser keyline and field composition.",
   );
 } finally {
   await browser.close();
