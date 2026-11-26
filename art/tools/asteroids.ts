@@ -3,7 +3,7 @@
 // (frame, display, pivot, drawn collision parts, world footprints, drift and spin data, backdrop
 // tints, and the crystal variants with their selection rule under `crystals`) and links it from
 // the root manifest. The crystal variants of the plain shapes go to their own sheets.
-// Usage: node art/tools/asteroids.ts [--backdrop-only|--m1-sheet|--rotating-sheets|--static-sheets]
+// Usage: node art/tools/asteroids.ts [--backdrop-only|--m1-sheet|--rotating-sheets|--static-sheets|--crystal-sheets]
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -157,8 +157,8 @@ const BACKDROP: readonly { id: string; width: number; seed: number; aspect: numb
 // Crystal variants of the medium and larger shapes. Each draws its plain shape's stone with ore
 // set into the crown, inside the plain rock's drawn silhouette in every frame, so its frame,
 // pivot, collision and footprints are the plain shape's. A spinning medium rock has room only for
-// a flush vein (VEIN_AREA); a large or huge rock carries standing crystals. `full` is for an
-// ore-field rock (a full vein on a medium rock, five crystals on a large one); ore fields place
+// flush veins; a large or huge rock carries standing crystals. `full` is for an
+// ore-field rock (more veins on a medium rock, five crystals on a large one); ore fields place
 // only medium and large rocks. `small` (a small vein, or two crystals on a
 // large or huge rock) is for the share of other rocks `CRYSTAL_SELECTION` picks. Small rocks have
 // none.
@@ -337,7 +337,6 @@ function yawed(faces: readonly Face[], yaw: number, scale: number): Face[] {
 
 // ------------------------------------------------------------------ crystals
 
-// A facet with the ramp its tones come from.
 // A facet with the ramp its tones come from. `on` is the index of the facet it lies on, in the
 // same list: it draws just after that facet.
 type Painted = { face: Face; ramp: readonly string[]; on?: number };
@@ -361,101 +360,68 @@ const cross3 = (a: Point, b: Point): Point => [
   a[0] * b[1] - a[1] * b[0],
 ];
 
-// The ore ramp's shadow tones, for crown facets that seat crystals.
-const seatOf = (ore: readonly string[]) => [ore[2]!, ore[3]!, ore[4]!, ore[4]!, ore[4]!];
-
-// A cluster of `count` hexagonal ore crystals growing from the crown facets nearest the highest
-// one, each tilted out along its facet's normal. A smaller cluster is the first crystals of a
-// larger one, largest first. Compact seat facets under the cluster take the ore ramp's shadow
-// tones; long slivers stay stone so no stripe runs down the flank. Crystals never lean down-screen
-// past the rock. Model units, before the yaw and scale, so the cluster turns with the rock. Each
-// crystal builds at a size `s` about its base, so a fit can shrink it; `seat` is the index of the
-// facet it seats on, if that facet takes the seat tones.
+// Visible crown and upper shoulder facets are candidate seats for a pointed hexagonal prism.
+// Keeping the base below the stone surface makes each prism emerge directly from the rock.
 function crystalParts(
   faces: readonly Face[],
   spec: ClassSpec,
   seed: number,
   ore: readonly string[],
-  count: number,
-): {
-  stone: Painted[];
-  crystals: {
-    seat?: number;
-    faces: (s: number) => Painted[];
-    axis: (s: number) => { from: Point; to: Point; radius: number };
-  }[];
-} {
-  const rnd = mulberry(seed * 13 + 5);
-  const big = spec.vertices[0] >= 12;
-  const seatRamp = seatOf(ore);
-  const stone: Painted[] = faces.map((face) => ({ face, ramp: STONE }));
-  const tops = faces
-    .map((face, i) => ({ c: centroid(face), face, i, n: unit(normal(face)) }))
-    .filter(({ c, n }) => n[2] > 0.6 && c[2] > spec.height * 0.8)
-    .sort((a, b) => b.c[2] - a.c[2]);
-  // The crown facets nearest the yaw axis turn least across the frames.
-  const reach = (c: Point) => Math.hypot(c[0], c[1]);
-  const chosen = tops.toSorted((a, b) => reach(a.c) - reach(b.c)).slice(0, count);
-  const seats = chosen.map(({ c, face, i, n }) => {
-    const seated =
-      Math.min(...face.map((p) => p[2])) > spec.height * 0.62 && n[2] > 0.85 && c[2] > 0;
-    if (seated) stone[i]!.ramp = seatRamp;
-    return seated ? i : undefined;
-  });
-  const crystals = chosen.map(({ c, n }, k) => {
-    let [lx, ly] = [n[0] * 0.9 + (rnd() - 0.5) * 0.6, n[1] * 0.9 + (rnd() - 0.5) * 0.6];
-    const lh = Math.hypot(lx, ly);
-    if (lh > 0.55) [lx, ly] = [(lx * 0.55) / lh, (ly * 0.55) / lh];
-    if (lx + ly > 0.35) [lx, ly] = [lx - (lx + ly - 0.35) / 2, ly - (lx + ly - 0.35) / 2];
-    const lean = unit([lx, ly, 1]);
-    const r = (big ? 0.06 : 0.085) * (0.8 + rnd() * 0.4) * (k === 0 ? 1.2 : 1);
-    const length = (big ? 0.4 : 0.52) * (0.7 + rnd() * 0.45) * (k === 0 ? 1.3 : 1);
-    // Each ring vertex draws once from the sequence, unused, so the approved cluster's later
-    // crystals keep their sizes.
-    for (let i = 0; i < 12; i++) rnd();
-    const ref: Point = Math.abs(lean[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
-    const u = unit(cross3(lean, ref));
-    const v = cross3(lean, u);
-    const base = add(c, lean, -0.04);
-    // Length scales by `s`; the width keeps at least CRYSTAL_MIN_WIDTH of itself, so a short
-    // crystal reads as a stubby gem rather than a needle.
-    const build = (s: number): Painted[] => {
-      const w = Math.max(s, CRYSTAL_MIN_WIDTH);
-      const ring = (along: number, scale: number) =>
-        Array.from({ length: 6 }, (_, i) => {
-          const a = (i * Math.PI) / 3;
-          return add(
-            add(add(base, lean, along * s), u, Math.cos(a) * r * scale * w),
-            v,
-            Math.sin(a) * r * scale * w,
-          );
-        });
-      const b0 = ring(0, 1);
-      const t0 = ring(length * 0.68, 0.92);
-      const tip = add(base, lean, length * s);
-      const axisAt = (p: Point) =>
-        add(base, lean, dot([p[0] - base[0], p[1] - base[1], p[2] - base[2]], lean));
-      const outward = (f: Face): Face => {
-        const fc = centroid(f);
-        const o = axisAt(fc);
-        return dot(normal(f), [fc[0] - o[0], fc[1] - o[1], fc[2] - o[2]]) >= 0 ? f : f.toReversed();
+  index: number,
+) {
+  const rnd = mulberry(seed * 13 + index * 61 + 5);
+  const radius = (0.058 + rnd() * 0.022) * (index === 0 ? 1.14 : 1);
+  const length = (0.44 + rnd() * 0.14) * (index === 0 ? 1.18 : 1);
+  const tilt = (rnd() - 0.5) * 0.36;
+  return faces
+    .map((face) => ({ c: centroid(face), n: unit(normal(face)) }))
+    .filter(({ c, n }) => n[2] > 0.55 && c[2] > spec.height * 0.7 && dot(n, [1, 1, 1]) > 0.4)
+    .map(({ c, n }) => {
+      const lean = unit([n[0] * 0.35 + tilt, n[1] * 0.35 - tilt, 1]);
+      const ref: Point = Math.abs(lean[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      const u = unit(cross3(lean, ref));
+      const v = cross3(lean, u);
+      const base = add(c, lean, -0.055);
+      // Length scales by `s`; the width keeps at least CRYSTAL_MIN_WIDTH of itself, so a short
+      // crystal reads as a stubby gem rather than a needle.
+      const build = (s: number): Painted[] => {
+        const w = Math.max(s, CRYSTAL_MIN_WIDTH);
+        const ring = (along: number, scale: number) =>
+          Array.from({ length: 6 }, (_, i) => {
+            const a = (i * Math.PI) / 3;
+            return add(
+              add(add(base, lean, along * s), u, Math.cos(a) * radius * scale * w),
+              v,
+              Math.sin(a) * radius * scale * w,
+            );
+          });
+        const b0 = ring(0, 1);
+        const t0 = ring(length * 0.73, 0.9);
+        const tip = add(base, lean, length * s);
+        const axisAt = (p: Point) =>
+          add(base, lean, dot([p[0] - base[0], p[1] - base[1], p[2] - base[2]], lean));
+        const outward = (f: Face): Face => {
+          const fc = centroid(f);
+          const o = axisAt(fc);
+          return dot(normal(f), [fc[0] - o[0], fc[1] - o[1], fc[2] - o[2]]) >= 0
+            ? f
+            : f.toReversed();
+        };
+        return Array.from({ length: 6 }, (_, i) => {
+          const j = (i + 1) % 6;
+          return [
+            { face: outward([b0[i]!, b0[j]!, t0[j]!, t0[i]!]), ramp: ore },
+            { face: outward([t0[i]!, t0[j]!, tip]), ramp: ore },
+          ];
+        }).flat();
       };
-      return Array.from({ length: 6 }, (_, i) => {
-        const j = (i + 1) % 6;
-        return [
-          { face: outward([b0[i]!, b0[j]!, t0[j]!, t0[i]!]), ramp: ore },
-          { face: outward([t0[i]!, t0[j]!, tip]), ramp: ore },
-        ];
-      }).flat();
-    };
-    const axis = (s: number) => ({
-      from: base,
-      to: add(base, lean, length * s),
-      radius: r * Math.max(s, CRYSTAL_MIN_WIDTH),
+      const axis = (s: number) => ({
+        from: base,
+        to: add(base, lean, length * s),
+        radius: radius * Math.max(s, CRYSTAL_MIN_WIDTH),
+      });
+      return { axis, faces: build };
     });
-    return { axis, faces: build, ...(seats[k] === undefined ? {} : { seat: seats[k] }) };
-  });
-  return { crystals, stone };
 }
 
 const CRYSTAL_MIN_WIDTH = 0.7;
@@ -756,171 +722,168 @@ function outside(mask: Mask, polys: readonly V2[][]): number {
   return count;
 }
 
-// The closest approach of two crystal axes, sampled along both.
-function apart(a: { from: Point; to: Point }, b: { from: Point; to: Point }): number {
-  const at = (p: { from: Point; to: Point }, t: number): Point => [
-    p.from[0] + (p.to[0] - p.from[0]) * t,
-    p.from[1] + (p.to[1] - p.from[1]) * t,
-    p.from[2] + (p.to[2] - p.from[2]) * t,
-  ];
-  let best = Infinity;
-  for (let i = 0; i <= 20; i++) {
-    for (let j = 0; j <= 20; j++) {
-      const [p, q] = [at(a, i / 20), at(b, j / 20)];
-      best = Math.min(best, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
-    }
+// Use screen-space axes so two separate prisms cannot hide one another at play scale.
+type CrystalProfile = { from: V2; to: V2; radius: number };
+
+function apart(a: CrystalProfile, b: CrystalProfile): boolean {
+  if (
+    cross(a.from, a.to, b.from) * cross(a.from, a.to, b.to) < 0 &&
+    cross(b.from, b.to, a.from) * cross(b.from, b.to, a.to) < 0
+  ) {
+    return false;
   }
-  return best;
+  const gap = Math.min(
+    segDist(a.from, b.from, b.to),
+    segDist(a.to, b.from, b.to),
+    segDist(b.from, a.from, a.to),
+    segDist(b.to, a.from, a.to),
+  );
+  return gap >= a.radius + b.radius + 0.015;
 }
 
-// Crystal sizes a fit tries, largest first; a crystal that fits at none is left out.
 const CRYSTAL_SCALES = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2];
-// Each crystal variant's fitted crystal sizes, in cluster order (0 for one left out).
 export const CRYSTAL_FITS = new Map<string, number[]>();
 
-// The variant's cluster with each crystal at the largest tried size that keeps it inside the
-// plain rock's drawn silhouette in every frame, so collision stays the plain rock's. A crystal
-// with no fitting size is left out, with its seat. `plain` is the plain rock's build.
-function fittedCrystals(
-  shape: (typeof SHAPES)[number],
-  model: { base: Point[]; faces: Face[] },
-  count: number,
-  plain: ReturnType<typeof build>,
-): { drawn: Painted[]; sizes: number[] } {
-  const spec = CLASSES[shape.size];
+// Fit ore against the plain drawing in every frame at the rock's existing scale.
+function oreFit(model: readonly Face[], width: number, plain: ReturnType<typeof build>) {
+  const { minX, maxX } = extent(model);
+  const scale = width / DISPLAY / (maxX - minX);
   const frames = plain.built.length;
-  const e0 = extent(model.faces);
-  const scale = shape.width / DISPLAY / (e0.maxX - e0.minX);
   const yaws = Array.from({ length: frames }, (_, k) => (k * 2 * Math.PI) / frames);
   const front = (faces: readonly Face[], yaw: number) =>
     yawed(faces, yaw, scale)
       .filter(facesViewer)
-      .map((face) => face.map((q) => projectAt(plain.pivot[0], plain.pivot[1], q)));
-  const masks = yaws.map((yaw) => rasterize(front(model.faces, yaw), plain.w, plain.h));
-  // The crown facets nearest the yaw axis turn least across the frames, so they hold the
-  // largest crystals that stay inside the silhouette.
-  const { stone, crystals } = crystalParts(model.faces, spec, shape.seed, ORE, count);
-  // A crystal also keeps clear of the crystals already placed, so no two pass through each other.
-  const placed: ReturnType<(typeof crystals)[number]["axis"]>[] = [];
-  const sizes = crystals.map(({ axis, faces }) => {
-    const size =
-      CRYSTAL_SCALES.find((s) => {
-        const own = axis(s);
-        if (placed.some((other) => apart(own, other) < own.radius + other.radius)) return false;
-        const drawn = faces(s).map(({ face }) => face);
-        return yaws.every((yaw, k) => outside(masks[k]!, front(drawn, yaw)) === 0);
-      }) ?? 0;
-    if (size) placed.push(axis(size));
-    return size;
-  });
-  crystals.forEach(({ seat }, k) => {
-    if (!sizes[k] && seat !== undefined) stone[seat]!.ramp = STONE;
-  });
-  return {
-    drawn: [...stone, ...crystals.flatMap(({ faces }, k) => (sizes[k] ? faces(sizes[k]) : []))],
-    sizes,
-  };
+      .map((face) => face.map((q) => projectAt(...plain.pivot, q)));
+  const masks = yaws.map((yaw) => rasterize(front(model, yaw), plain.w, plain.h));
+  return (faces: readonly Face[]) =>
+    yaws.every((yaw, k) => outside(masks[k]!, front(faces, yaw)) === 0);
 }
 
-// A vein's share of the rock's upward facet area: a small vein one patch, a full vein about two
-// and a half times as much.
-const VEIN_AREA: Readonly<Record<Cluster, number>> = { small: 0.12, full: 0.3 };
-// Heights a vein facet's crystal point rises to, as a share of the facet's size (the square root
-// of twice its area), highest first.
-const VEIN_LIFTS = [0.35, 0.28, 0.21, 0.14, 0.07];
-// The inset crystal's margin inside its vein facet, as a share of the facet.
-const VEIN_INSET = 0.22;
-
-// A flush ore vein: a connected patch of upward crown facets, grown from the one nearest the
-// yaw axis toward the nearest neighbours that are not thin slivers, until it covers
-// VEIN_AREA[cluster] of the upward area. `crystal(i, lift)` is the crystal set on vein facet `i`,
-// inset by VEIN_INSET of its size: three facets meeting at a point raised `lift` times the facet's
-// size along its normal, drawn just after the facet. The vein's facets and crystals take the ore
-// ramp's shadow tones, as the crown facets under standing crystals do, so a vein shows the same
-// darker purples as a large rock's standing crystals under the same light.
-function vein(faces: readonly Face[], seed: number, cluster: Cluster) {
-  const rnd = mulberry(seed * 29 + 11);
-  const key = (p: Point) => p.map((v) => v.toFixed(6)).join(",");
-  const area3 = (f: Face) => Math.hypot(...normal(f)) / 2;
-  const info = faces.map((face, i) => {
-    const c = centroid(face);
-    const n = unit(normal(face));
-    const edges = face.map((p, k) => [key(p), key(face[(k + 1) % face.length]!)].sort().join("|"));
-    const longest = Math.max(
-      ...face.map((p, k) => {
-        const q = face[(k + 1) % face.length]!;
-        return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-      }),
+// Try different seats at each size. Within a size, prefer the most upright projected crystal
+// and then the nearer root, so rear facets cannot hide a crystal's base.
+function fittedCrystals(
+  shape: (typeof SHAPES)[number],
+  model: readonly Face[],
+  count: number,
+  plain: ReturnType<typeof build>,
+): Painted[] {
+  const inside = oreFit(model, shape.width, plain);
+  const drawn = model.map((face) => ({ face, ramp: STONE }));
+  const sizes: number[] = [];
+  const placed: CrystalProfile[] = [];
+  for (let index = 0; index < count; index++) {
+    const candidates = crystalParts(model, CLASSES[shape.size], shape.seed, ORE, index);
+    const fit = CRYSTAL_SCALES.flatMap((size) =>
+      candidates
+        .map(({ axis, faces }) => {
+          const { from, to, radius } = axis(size);
+          // Projection scales both screen axes by sqrt(3/2).
+          const profile = {
+            from: projectAt(0, 0, from),
+            to: projectAt(0, 0, to),
+            radius: radius * Math.sqrt(1.5),
+          };
+          const rise = profile.from[1] - profile.to[1];
+          return { profile, faces, size, score: rise - 0.12 * depth([from]) };
+        })
+        .sort((a, b) => b.score - a.score),
+    ).find(
+      ({ profile, faces, size }) =>
+        placed.every((other) => apart(profile, other)) &&
+        inside(faces(size).map(({ face }) => face)),
     );
-    // Height over the longest edge: a sliver's is small.
-    const stout = (2 * area3(face)) / longest / longest;
-    return { area: area3(face), c, edges, i, n, ok: n[2] > 0.35 && stout > 0.18 };
-  });
-  const upward = info.filter(({ ok }) => ok);
-  const total = upward.reduce((sum, { area }) => sum + area, 0);
-  const start = upward.toSorted(
-    (a, b) => Math.hypot(a.c[0], a.c[1]) - Math.hypot(b.c[0], b.c[1]),
-  )[0]!;
-  const chosen = [start.i];
-  let covered = start.area;
-  while (covered < VEIN_AREA[cluster] * total) {
-    const edges = new Set(chosen.flatMap((i) => info[i]!.edges));
-    const next = upward
-      .filter(({ i, edges: own }) => !chosen.includes(i) && own.some((e) => edges.has(e)))
-      .toSorted(
-        (a, b) =>
-          Math.hypot(a.c[0] - start.c[0], a.c[1] - start.c[1]) -
-          Math.hypot(b.c[0] - start.c[0], b.c[1] - start.c[1]),
-      )[0];
-    if (!next) break;
-    chosen.push(next.i);
-    covered += next.area;
+    if (!fit) throw new Error(`${shape.id} cannot fit crystal ${index + 1} of ${count}`);
+    placed.push(fit.profile);
+    sizes.push(fit.size);
+    drawn.push(...fit.faces(fit.size));
   }
-  const height = new Map(chosen.map((i) => [i, 0.7 + rnd() * 0.3]));
-  const crystal = (i: number, lift: number): Face[] => {
-    const face = faces[i]!;
-    const { c, n } = info[i]!;
-    if (!lift) return [];
-    const apex = add(c, n, lift * Math.sqrt(2 * area3(face)) * height.get(i)!);
-    const inset = face.map((p) => add(c, [p[0] - c[0], p[1] - c[1], p[2] - c[2]], 1 - VEIN_INSET));
-    return inset.map((p, k): Face => [p, inset[(k + 1) % inset.length]!, apex]);
-  };
-  return { chosen, crystal };
+  CRYSTAL_FITS.set(shape.id, sizes);
+  return drawn;
 }
 
-// Each vein variant's facets and their crystal lifts, in vein order.
+// Clip a plan-view vein segment to one crown triangle, then lift it to that triangle's plane.
+// The clipped pieces meet at facet boundaries and travel with the rock through every spin frame.
+function veinOnFacet(plan: V2[], face: Face, n: Point): Face {
+  const triangle = face.map(([x, y]): V2 => [x, y]);
+  for (const [i, a] of triangle.entries()) {
+    const b = triangle[(i + 1) % triangle.length]!;
+    plan = plan.flatMap((p, j): V2[] => {
+      const q = plan[(j + 1) % plan.length]!;
+      const from = cross(a, b, p);
+      const to = cross(a, b, q);
+      const points = from >= 0 ? [p] : [];
+      if (from >= 0 !== to >= 0) {
+        const t = from / (from - to);
+        points.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]);
+      }
+      return points;
+    });
+  }
+  if (Math.abs(area(plan)) < 1e-7) return [];
+  const [fx, fy, fz] = face[0]!;
+  return plan.map(([x, y]) => [x, y, fz - (n[0] * (x - fx) + n[1] * (y - fy)) / n[2]]);
+}
+
+const VEIN_ORE = [ORE[2]!, ORE[2]!, ORE[3]!, ORE[3]!, ORE[4]!];
+const VEIN_WALL = [ORE[4]!, ORE[4]!, ORE[4]!, "#3D2334", "#3D2334"];
+const VEIN_SCALES = [1, 0.9, 0.8, 0.7, 0.6];
 export const VEIN_FITS = new Map<string, number[]>();
 
-// The vein with each facet's crystal at the highest VEIN_LIFTS height that keeps FIT_MARGIN
-// inside the plain silhouette in every frame; a facet whose crystal fits at none is a flat ore
-// facet. Vein facets are the plain facets recoloured, so the outline is the plain rock's.
+// A tapered, angular seam with a dark wall along one side. Coordinates are along and across
+// the seam in the rock's plan, before posing. Keep stone between strands even on full rocks.
 function fittedVein(
   shape: (typeof SHAPES)[number],
-  model: { base: Point[]; faces: Face[] },
+  model: readonly Face[],
   cluster: Cluster,
   plain: ReturnType<typeof build>,
 ): Painted[] {
-  const frames = plain.built.length;
-  const e0 = extent(model.faces);
-  const scale = shape.width / DISPLAY / (e0.maxX - e0.minX);
-  const yaws = Array.from({ length: frames }, (_, k) => (k * 2 * Math.PI) / frames);
-  const front = (faces: readonly Face[], yaw: number) =>
-    yawed(faces, yaw, scale)
-      .filter(facesViewer)
-      .map((face) => face.map((q) => projectAt(plain.pivot[0], plain.pivot[1], q)));
-  const masks = yaws.map((yaw) => rasterize(front(model.faces, yaw), plain.w, plain.h));
-  const inside = (faces: readonly Face[]) =>
-    yaws.every((yaw, k) => outside(masks[k]!, front(faces, yaw)) === 0);
-  const { chosen, crystal } = vein(model.faces, shape.seed, cluster);
-  const lifts = chosen.map((i) => VEIN_LIFTS.find((lift) => inside(crystal(i, lift))) ?? 0);
-  VEIN_FITS.set(shape.id, lifts);
-  const veined = new Set(chosen);
-  return [
-    ...model.faces.map((face, i) => ({ face, ramp: veined.has(i) ? seatOf(ORE) : STONE })),
-    ...chosen.flatMap((i, k) =>
-      crystal(i, lifts[k]!).map((face): Painted => ({ face, on: i, ramp: seatOf(ORE) })),
-    ),
-  ];
+  const rnd = mulberry(shape.seed * 29 + 11);
+  const angle = rnd() * Math.PI;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const crown = model
+    .map((face, on) => ({ face, on, n: unit(normal(face)) }))
+    .filter(({ n }) => n[2] > 0.35);
+  const inside = oreFit(model, shape.width, plain);
+  const drawn = model.map((face) => ({ face, ramp: STONE }));
+  const scales: number[] = [];
+  const strands = [
+    { offset: -0.1, from: -0.43, to: 0.34 },
+    { offset: 0.17, from: -0.27, to: 0.42 },
+    { offset: -0.31, from: -0.31, to: 0.07 },
+  ].slice(0, cluster === "small" ? 1 : 3);
+  for (const { offset, from, to } of strands) {
+    const knots = [0, 0.23, 0.5, 0.77, 1].map((t, i) => ({
+      along: from + (to - from) * t,
+      across: offset + (rnd() - 0.5) * 0.17,
+      width: i === 0 || i === 4 ? 0 : 0.037 + rnd() * 0.021,
+    }));
+    const pieces = (scale: number) => {
+      const point = ({ along, across, width }: (typeof knots)[number], edge: number): V2 => {
+        const y = across + edge * width;
+        return [scale * (along * cos - y * sin), scale * (along * sin + y * cos)];
+      };
+      return knots.slice(1).flatMap((end, i) => {
+        const start = knots[i]!;
+        return [
+          { lo: -0.7, hi: 0, ramp: VEIN_WALL },
+          { lo: 0, hi: 0.65, ramp: VEIN_ORE },
+        ].flatMap(({ lo, hi, ramp }) => {
+          const plan = [point(start, lo), point(end, lo), point(end, hi), point(start, hi)];
+          return crown.flatMap(({ face, on, n }) => {
+            const strip = veinOnFacet(plan, face, n);
+            return strip.length ? [{ face: strip, on, ramp }] : [];
+          });
+        });
+      });
+    };
+    const size = VEIN_SCALES.find((scale) => inside(pieces(scale).map(({ face }) => face)));
+    if (!size) throw new Error(`${shape.id} cannot fit vein ${scales.length + 1}`);
+    scales.push(size);
+    drawn.push(...pieces(size));
+  }
+  VEIN_FITS.set(shape.id, scales);
+  return drawn;
 }
 
 function rock(write: FrameWriter, look: Look, shape: (typeof SHAPES)[number]) {
@@ -933,11 +896,9 @@ function rock(write: FrameWriter, look: Look, shape: (typeof SHAPES)[number]) {
     : undefined;
   let drawn: Painted[] | undefined;
   if (look.cluster && plain && look.vein) {
-    drawn = fittedVein(shape, model, look.cluster, plain);
+    drawn = fittedVein(shape, model.faces, look.cluster, plain);
   } else if (look.cluster && plain) {
-    const fit = fittedCrystals(shape, model, CLUSTER_CRYSTALS[look.cluster][shape.size], plain);
-    CRYSTAL_FITS.set(shape.id, fit.sizes);
-    drawn = fit.drawn;
+    drawn = fittedCrystals(shape, model.faces, CLUSTER_CRYSTALS[look.cluster][shape.size], plain);
   }
   const { built, footprintRadius, h, pivot, w } = build(
     shape.id,
@@ -1283,10 +1244,18 @@ if (import.meta.main) {
   const m1Only = args.includes("--m1-sheet");
   const rotatingOnly = args.includes("--rotating-sheets");
   const staticOnly = args.includes("--static-sheets");
-  if ([backdropOnly, m1Only, rotatingOnly, staticOnly].filter(Boolean).length > 1) {
+  const crystalsOnly = args.includes("--crystal-sheets");
+  if ([backdropOnly, m1Only, rotatingOnly, staticOnly, crystalsOnly].filter(Boolean).length > 1) {
     throw new Error("Choose one asteroid export mode");
   }
-  if (staticOnly) {
+  if (crystalsOnly) {
+    const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
+    const { crystals, sheets } = crystalVariants(catalog.asteroids);
+    if (!isDeepStrictEqual(JSON.parse(json(crystals)), catalog.crystals)) {
+      throw new Error("Crystal sheet export requires the existing catalog contract");
+    }
+    for (const { file, text } of sheets) writeChanged(svgDir + file, text);
+  } else if (staticOnly) {
     const plain = JSON.parse(readFileSync(catalogPath, "utf8")) as Catalog;
     const page = staticRockSheet(plain, true)!;
     for (const row of page.rows) row.svgSheet = page.path;
