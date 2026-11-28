@@ -1,0 +1,71 @@
+import { isNeedleCourseStart } from "../../data/needle.ts";
+import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import {
+  INDICATOR_SOURCES,
+  type IndicatorTarget,
+  indicatorTargets,
+  questItemDestination,
+} from "../indicators.ts";
+import type { NeedleTrackedObjective } from "../needle/runtime.ts";
+import type { FlightState, GalaxyProgress, Vec } from "../types.ts";
+import { flightWorldContext, worldPoint } from "../world/index.ts";
+
+interface FlightIndicatorReads {
+  readonly hasChapter: boolean;
+  readonly progress: Readonly<
+    Pick<GalaxyProgress, "holodisk" | "known" | "questItem" | "stations">
+  >;
+  readonly storyObjective: string | null;
+  chapterWaypoint(): Vec | null;
+  holodiskWaypoint(): boolean;
+  whirlpoolDiskWaypoint(): Vec | null;
+}
+
+/** Shared indicator coordinates and priority for the HUD and marker validation. */
+export function projectFlightIndicators(
+  reads: FlightIndicatorReads,
+  f: FlightState,
+  job: IndicatorTarget | null,
+  needle: NeedleTrackedObjective | null,
+): IndicatorTarget[] {
+  const objective =
+    f.galaxy === 4 && reads.storyObjective && isNeedleCourseStart(reads.storyObjective)
+      ? null
+      : reads.storyObjective;
+  const point =
+    reads.hasChapter && objective
+      ? (f.objects.find((object) => object.id === objective) ?? f.world.notables[objective])
+      : null;
+  const waypoint = reads.hasChapter ? reads.chapterWaypoint() : null;
+  const marked = indicatorTargets(INDICATOR_SOURCES, {
+    flight: f,
+    galaxy: f.galaxy,
+    holodiskWaypoint: reads.holodiskWaypoint(),
+    job,
+    objective,
+    ...(needle
+      ? {
+          objectivePoint: {
+            id: needle.id,
+            ...worldPoint(flightWorldContext(f), f.player, needle.point),
+          },
+        }
+      : point
+        ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
+        : {}),
+    progress: reads.progress,
+    questItem: questItemDestination(reads.progress),
+  });
+  const whirlpoolDisk = reads.whirlpoolDiskWaypoint();
+  if (whirlpoolDisk && !marked.some((target) => target.id === "holodisk")) {
+    marked.unshift({ ...whirlpoolDisk, id: "holodisk", kind: "holodisk" });
+  }
+  if (waypoint && !reads.progress.holodisk) {
+    const existing = marked.findIndex((target) => target.id === PHANTOM_FLAGSHIP);
+    if (existing !== -1) {
+      marked.splice(existing, 1);
+    }
+    marked.unshift({ ...waypoint, id: PHANTOM_FLAGSHIP, kind: "holodisk" });
+  }
+  return marked;
+}

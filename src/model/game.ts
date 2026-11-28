@@ -197,6 +197,7 @@ import { earlyRequiredDestination, galaxyRoute, newGameState } from "./game/camp
 import { dockedExchange } from "./game/dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./game/dockedShop.ts";
 import { encounterCues, stationsInRange } from "./game/encounterCues.ts";
+import { projectFlightIndicators } from "./game/flightIndicators.ts";
 import { projectFlightLog } from "./game/flightLog.ts";
 import { dockedJobRows, type JobRow } from "./game/jobBoard.ts";
 import {
@@ -245,13 +246,7 @@ import {
   stationPopulationObjects,
 } from "./hostileStations/index.ts";
 import { materializeGeneratedHostileStations } from "./hostileStations/materialization.ts";
-import {
-  INDICATOR_SOURCES,
-  type IndicatorTarget,
-  indicatorTargets,
-  objectiveDestination,
-  questItemDestination,
-} from "./indicators.ts";
+import { type IndicatorTarget, objectiveDestination, questItemDestination } from "./indicators.ts";
 import type { ItemGain } from "./itemGains.ts";
 import {
   acceptJob,
@@ -4537,50 +4532,25 @@ export class GameModel {
     job: IndicatorTarget | null,
     needle: NeedleTrackedObjective | null,
   ): IndicatorTarget[] {
-    const p = this.current;
+    const progress = this.current;
     const chapter = chapterRuntime(f.galaxy);
     const storyObjective = this.objectiveId(f.galaxy);
-    const objective =
-      f.galaxy === 4 && storyObjective && isNeedleCourseStart(storyObjective)
-        ? null
-        : storyObjective;
-    const point =
-      chapter && objective
-        ? (f.objects.find((object) => object.id === objective) ?? f.world.notables[objective])
-        : null;
-    const context = chapter && this.chapterContext();
-    const waypoint = context && f.galaxy === 6 ? phantomWaypoint(context) : null;
-    const marked = indicatorTargets(INDICATOR_SOURCES, {
-      flight: f,
-      galaxy: f.galaxy,
-      holodiskWaypoint: this.holodiskWaypoint,
+    return projectFlightIndicators(
+      {
+        chapterWaypoint: () => {
+          const context = this.chapterContext();
+          return context && f.galaxy === 6 ? phantomWaypoint(context) : null;
+        },
+        hasChapter: chapter !== undefined,
+        holodiskWaypoint: () => this.holodiskWaypoint,
+        progress,
+        storyObjective,
+        whirlpoolDiskWaypoint: () => this.whirlpoolDiskWaypoint(f),
+      },
+      f,
       job,
-      objective,
-      ...(needle
-        ? {
-            objectivePoint: {
-              id: needle.id,
-              ...worldPoint(flightWorldContext(f), f.player, needle.point),
-            },
-          }
-        : point
-          ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
-          : {}),
-      progress: p,
-      questItem: questItemDestination(p),
-    });
-    const whirlpoolDisk = this.whirlpoolDiskWaypoint(f);
-    if (whirlpoolDisk && !marked.some((target) => target.id === "holodisk")) {
-      marked.unshift({ ...whirlpoolDisk, id: "holodisk", kind: "holodisk" });
-    }
-    if (waypoint && !p.holodisk) {
-      const existing = marked.findIndex((target) => target.id === PHANTOM_FLAGSHIP);
-      if (existing !== -1) {
-        marked.splice(existing, 1);
-      }
-      marked.unshift({ ...waypoint, id: PHANTOM_FLAGSHIP, kind: "holodisk" });
-    }
-    return marked;
+      needle,
+    );
   }
   /**
    * The pause menu's Map of the current galaxy (map.ts), or null outside a flight: with its
