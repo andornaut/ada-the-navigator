@@ -34,10 +34,17 @@ interface DebrisMotion {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
-interface DebrisRiverGeneration {
-  readonly canonicalObject: (flight: FlightState, object: SpaceObject) => void;
-  readonly hash: (seed: number, x: number, y: number) => number;
-  readonly random: (seed: number) => () => number;
+function hash(seed: number, x: number, y: number): number {
+  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+function random(seed: number): () => number {
+  let n = seed;
+  return () => {
+    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
+    return n / 4294967296;
+  };
 }
 
 /**
@@ -45,7 +52,7 @@ interface DebrisRiverGeneration {
  * spaced along the current, each at a seeded offset across it.
  */
 export function ensureDebrisRivers(
-  { canonicalObject, hash, random }: DebrisRiverGeneration,
+  canonicalObject: (flight: FlightState, object: SpaceObject) => void,
   content: GameContent,
   point: Vec,
   flight: FlightState,
