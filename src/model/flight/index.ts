@@ -370,19 +370,6 @@ function frameOf(flight: FlightState, object: SpaceObject): number {
 const projectileScenery = { drawnOf, frameOf };
 const debrisMotion = { ...projectileScenery, arrivalPoints, bumpAda };
 
-function hash(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return (n ^ (n >>> 16)) >>> 0;
-}
-function random(seed: number): () => number {
-  let n = seed;
-  return () => {
-    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
-    return n / 4294967296;
-  };
-}
-
 /** Whether a point lies inside an existing friendly protected place. */
 function pendingRequiredRoutes(flight: FlightState): readonly RequiredWorldReservation[] {
   return Object.values(flight.requiredPlans ?? {}).flatMap((plan) =>
@@ -602,8 +589,6 @@ function generatedChunks(flight: FlightState): Set<string> {
 const planningRequiredWorld = new WeakSet<FlightState>();
 const initializingRequiredChapter = new WeakSet<FlightState>();
 
-const debrisRiverGeneration = { canonicalObject, hash, random };
-
 function generate(
   content: GameContent,
   point: Vec,
@@ -619,7 +604,7 @@ function generate(
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
   ensureStations(content, point, flight);
-  ensureDebrisRivers(debrisRiverGeneration, content, point, flight);
+  ensureDebrisRivers(canonicalObject, content, point, flight);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   const size = content.tuning.chunkSize;
