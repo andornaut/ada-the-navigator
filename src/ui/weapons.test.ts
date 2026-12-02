@@ -262,6 +262,15 @@ describe("HUD weapon buttons", () => {
       );
     });
 
+    it("keeps a focused disc, its pips and its count opaque over Kit's focus fade", () => {
+      const opaque = WEAPON_STYLE.split("}").find((part) =>
+        part.includes(
+          '.ada-controls .ada-weapon-group > .ada-weapon:focus-visible > [aria-hidden="true"]{',
+        ),
+      );
+      expect(opaque).toContain("opacity:1");
+    });
+
     it("keeps the cream focus face for Local Map tools and Weapon Details", () => {
       const shared = hudDiscStyle(".shared-button", ".disc");
       expect(shared).toContain(":focus-visible .disc{\n  background:#ead4aa");

@@ -1871,6 +1871,12 @@ export function batchCaptures(ctx) {
           await page
             .locator(`.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]:focus-visible`)
             .waitFor();
+          const faded = await weaponButton(page, weapon).evaluate((button) =>
+            [...button.querySelectorAll(':scope > [aria-hidden="true"]')]
+              .filter((part) => getComputedStyle(part).opacity !== "1")
+              .map((part) => part.className),
+          );
+          assert.deepEqual(faded, [], `Focused ${weapon} keeps its disc, pips and count opaque`);
           await weaponHud(`${name}-${state}`);
         },
       );

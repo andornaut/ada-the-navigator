@@ -281,6 +281,11 @@ ${hudDiscStyle(".ada-controls span.ada-weapon", ".ada-disc")}
   background:${WEAPON_FOCUS_FACE};
   --disc-focus-glyph:${INK}
 }
+/* Kit fades a focused standard button's hidden artwork to show its focus fill. The weapon face
+   is the focus fill, so the disc, pips and count stay opaque. */
+.ada-controls .ada-weapon-group > .ada-weapon:focus-visible > [aria-hidden="true"]{
+  opacity:1
+}
 /* The scaled mask's asymmetric ink bearings leave the darts left of the disc centre. */
 @media ${EXPANDED_VIEWPORT}{
   .ada-controls .ada-weapon[data-weapon="rapidMissile"] .ada-weapon-glyph,
