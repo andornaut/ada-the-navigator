@@ -1113,7 +1113,7 @@ try {
     const card = page.locator('[data-dialog="achievements"]');
     await card.waitFor({ state: "visible" });
     return {
-      count: (await card.locator(".ada-achievement-pager > p").textContent())?.trim(),
+      count: (await card.locator(".ada-achievement-pager > .ui-pager-count").textContent())?.trim(),
       entries: await card
         .locator(".ada-achievement")
         .evaluateAll((nodes) =>

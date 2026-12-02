@@ -14,10 +14,7 @@ export interface AchievementsTreeData {
   readonly entries: readonly AchievementEntry[];
   readonly entryOffset: number;
   readonly labels: AchievementsLabels;
-  readonly nextHidden: boolean;
-  readonly pageText: string;
   readonly pagerHidden: boolean;
-  readonly previousHidden: boolean;
   readonly rows: number;
 }
 
@@ -33,19 +30,10 @@ export type AchievementsLayoutSchema = {
       };
       readonly pagerHidden: boolean;
     };
-    slots: "entries" | "pager";
+    slots: "entries";
   };
   entry: {
     props: { readonly entry: AchievementEntry; readonly labels: AchievementsLabels };
-    slots: never;
-  };
-  pageCount: { props: { readonly text: string }; slots: never };
-  pagerAction: {
-    props: {
-      readonly actionId: "achievements-previous" | "achievements-next";
-      readonly hidden: boolean;
-      readonly label: string;
-    };
     slots: never;
   };
 };
@@ -86,7 +74,7 @@ function entryColumns(data: AchievementsTreeData): readonly LayoutNode<Achieveme
   ];
 }
 
-/** The caller supplies page content and owns the native pager. */
+/** The caller supplies page content and owns the Kit pager in the footer. */
 export function achievementsTree(
   data: AchievementsTreeData,
 ): Extract<ComponentNode<AchievementsLayoutSchema>, { component: "achievements" }> {
@@ -106,34 +94,6 @@ export function achievementsTree(
     },
     slots: {
       entries: entryColumns(data),
-      pager: [
-        {
-          component: "pagerAction",
-          key: "previous",
-          kind: "component",
-          props: {
-            actionId: "achievements-previous",
-            hidden: data.previousHidden,
-            label: data.labels.previous,
-          },
-        },
-        {
-          component: "pageCount",
-          key: "page-count",
-          kind: "component",
-          props: { text: data.pageText },
-        },
-        {
-          component: "pagerAction",
-          key: "next",
-          kind: "component",
-          props: {
-            actionId: "achievements-next",
-            hidden: data.nextHidden,
-            label: data.labels.next,
-          },
-        },
-      ],
     },
   };
 }

@@ -50,6 +50,10 @@ class Element {
   readonly listeners = new Map<string, ((event: Event) => void)[]>();
   parent: Element | undefined;
   readonly style = { getPropertyValue: () => "", removeProperty: vi.fn(), setProperty: vi.fn() };
+  // Unlaid-out: Kit groups measure nothing and leave their arrangement to the browser checks.
+  getClientRects() {
+    return [];
+  }
   private text = "";
   get textContent(): string {
     return this.text + this.children.map((child) => child.textContent).join("");
@@ -159,6 +163,9 @@ class Element {
       );
     });
   }
+  querySelector(selector: string): Element | null {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
   querySelectorAll(selector: string): Element[] {
     return this.children.flatMap((child) => [
       ...(child.matches(selector) ? [child] : []),
@@ -214,7 +221,11 @@ beforeEach(() => {
   active = null;
   corruption.factory = false;
   corruption.row = false;
-  const view = Object.assign(new EventTarget(), { HTMLElement: Element, Node: Element });
+  const view = Object.assign(new EventTarget(), {
+    HTMLElement: Element,
+    Node: Element,
+    getComputedStyle: () => ({ getPropertyValue: () => "" }),
+  });
   const page = Object.assign(new EventTarget(), {
     createElement: (tag: string) => new Element(tag),
     defaultView: view,
@@ -267,13 +278,15 @@ function setup(onPublish?: (modal: Element) => void) {
   const modal = root.children[0]!;
   const frame = modal.children[0]!;
   const body = frame.children[0]!.children[0]!;
-  const pager = body.children[1]!.children[0]!;
+  const footer = body.children[1]!;
+  const pager = footer.children[0]!;
   const [previous, count, next] = pager.children;
   return {
     card,
     close: frame.children[1]!,
     count: count!,
-    dismiss: body.children[1]!.children[1]!.children[0]!,
+    dismiss: footer.children[1]!.children[0]!,
+    footer,
     next: next!,
     onOpenChange,
     pager,
@@ -315,11 +328,6 @@ describe("Achievements page actions", () => {
     const resolve = (button: Element) =>
       resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
     expect(resolve(previous)?.available()).toBe(false);
-    next.disabled = true;
-    next.click();
-    expect(count.textContent).toBe("1/2");
-    expect(resolve(next)?.available()).toBe(false);
-    next.disabled = false;
     resolve(next)?.activate();
     expect(count.textContent).toBe("2/2");
     expect(resolve(next)?.available()).toBe(false);
@@ -332,31 +340,55 @@ describe("Achievements page actions", () => {
     }
   });
 
-  it("hides Previous on the first page and ignores its unavailable action", () => {
+  it("disables Previous in place on the first page and ignores its unavailable action", () => {
     const { card, count, next, previous } = setup();
     expect(count.textContent).toBe("1/2");
-    expect(previous.hidden).toBe(true);
-    expect(next.hidden).toBe(false);
+    expect(previous.hidden).toBe(false);
+    expect(previous.disabled).toBe(true);
+    expect(next.disabled).toBe(false);
+    expect(previous.getAttribute("aria-disabled")).not.toBe("true");
     previous.click();
     expect(count.textContent).toBe("1/2");
     card.dispose();
   });
 
-  it("shows Previous only when it can go back and hides Next at the end", () => {
+  it("disables Next in place at the end and moves focus to the other step", () => {
     const { card, count, next, previous } = setup();
     active = next;
     next.click();
     expect(count.textContent).toBe("2/2");
-    expect(previous.hidden).toBe(false);
-    expect(next.hidden).toBe(true);
+    expect([previous.hidden, next.hidden]).toEqual([false, false]);
+    expect([previous.disabled, next.disabled]).toEqual([false, true]);
     expect(active).toBe(previous);
     next.click();
     expect(count.textContent).toBe("2/2");
     previous.click();
     expect(count.textContent).toBe("1/2");
-    expect(previous.hidden).toBe(true);
-    expect(next.hidden).toBe(false);
+    expect([previous.disabled, next.disabled]).toEqual([true, false]);
     expect(active).toBe(next);
+    card.dispose();
+  });
+
+  it("pages once per hold through the shared registry and not at either end", () => {
+    const { card, count, next, previous, root } = setup();
+    const resolve = (button: Element) =>
+      resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
+    expect(resolve(previous)?.available()).toBe(false);
+    resolve(next)?.activate();
+    expect(count.textContent).toBe("2/2");
+    expect(resolve(next)?.available()).toBe(false);
+    resolve(previous)?.activate();
+    expect(count.textContent).toBe("1/2");
+    card.dispose();
+  });
+
+  it("keeps Previous, the count and Next in focus order before the footer Close", () => {
+    const { card, dismiss, footer, next, pager, previous } = setup();
+    expect(footer.className).toBe("ada-action-footer ui-action-group");
+    expect(pager.className).toBe("ada-pager ada-achievement-pager ui-pager ui-action-group");
+    expect(pager.children.map((node) => node.tagName)).toEqual(["BUTTON", "P", "BUTTON"]);
+    expect(pager.children[1]!.getAttribute("aria-live")).toBe("polite");
+    expect(footer.querySelectorAll("button")).toEqual([previous, next, dismiss]);
     card.dispose();
   });
 
@@ -367,8 +399,7 @@ describe("Achievements page actions", () => {
     card.setEntries(entries(1));
     expect(count.textContent).toBe("1/1");
     expect(pager.hidden).toBe(true);
-    expect(previous.hidden).toBe(true);
-    expect(next.hidden).toBe(true);
+    expect([previous.disabled, next.disabled]).toEqual([true, true]);
     expect(active).toBe(close);
     close.click();
     expect(card.isOpen()).toBe(false);
@@ -376,8 +407,8 @@ describe("Achievements page actions", () => {
     card.setEntries(entries(7));
     card.open();
     expect(count.textContent).toBe("1/2");
-    expect(previous.hidden).toBe(true);
-    expect(next.hidden).toBe(false);
+    expect(pager.hidden).toBe(false);
+    expect([previous.disabled, next.disabled]).toEqual([true, false]);
     expect(active).toBe(close);
     card.dispose();
     for (const control of [previous, next, close]) {
@@ -402,17 +433,15 @@ describe("Achievements page actions", () => {
     dismiss.click();
     expect(onOpenChange).toHaveBeenCalledTimes(4);
   });
-  it("centers the single Close row and retains the right action beside visible pager buttons", () => {
-    const { card, dismiss, pager } = setup();
-    const actions = dismiss.parent!;
+  it("shows the pager in the footer's middle slot only with more than one page", () => {
+    const { card, dismiss, footer, pager } = setup();
+    expect(dismiss.parent!.parent).toBe(footer);
+    expect(pager.parent).toBe(footer);
     expect(pager.hidden).toBe(false);
-    expect(actions.style).toMatchObject({ gridColumn: "3", justifySelf: "end" });
     card.setEntries(entries(1));
     expect(pager.hidden).toBe(true);
-    expect(actions.style).toMatchObject({ gridColumn: "1 / -1", justifySelf: "center" });
     card.setEntries(entries(7));
     expect(pager.hidden).toBe(false);
-    expect(actions.style).toMatchObject({ gridColumn: "3", justifySelf: "end" });
     card.dispose();
   });
   it("labels an actual parent return Back while root opening remains Close and X stays equivalent", () => {
@@ -421,7 +450,7 @@ describe("Achievements page actions", () => {
     card.close();
     card.open({ intent: "back", label: "Back" });
     expect(dismiss.textContent).toBe("Back");
-    expect(dismiss.parent!.dataset.footerAction).toBe("back");
+    expect(dismiss.parent!.parent!.dataset.footerAction).toBe("back");
     card.open();
     expect(dismiss.textContent).toBe("Back");
     dismiss.click();
@@ -432,7 +461,7 @@ describe("Achievements page actions", () => {
     expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
     card.open();
     expect(dismiss.textContent).toBe("Close");
-    expect(dismiss.parent!.dataset.footerAction).toBe("close");
+    expect(dismiss.parent!.parent!.dataset.footerAction).toBe("close");
     card.dispose();
   });
 });

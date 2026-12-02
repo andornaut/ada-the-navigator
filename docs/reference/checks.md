@@ -331,7 +331,9 @@ with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the
 reverse, each after a fresh open at the size it reaches, and requires the
 resized text column to match the fresh one's width. The action footer sets `ada-0390-cheats`, `ada-0390-settings`
 and `ada-0390-ship-paint` open their card at 1280x720 and 720x360 and take it
-idle and with its footer action pressed. The nose sets
+idle and with its footer action pressed. `ada-0390-pagers` opens each paged card
+at both sizes on its first page, with Next pressed, then on its last page. The
+nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
 headings 0 to 56 of 64 in steps of 8: Ada's idle hull, then the first four

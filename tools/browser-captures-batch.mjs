@@ -2852,18 +2852,21 @@ export function batchCaptures(ctx) {
     { height: 720, width: 1280 },
     { height: 360, width: 720 },
   ];
+  // A canonical Sunflower save at viewport: the start screen, or with flight the running flight.
+  async function openView(shot, viewport, flight) {
+    const serialized = canonical(flightModel(1), shot);
+    if (!flight) {
+      return ctx.openHome(serialized, { viewport });
+    }
+    await ctx.openFixture(serialized, { frozen: false, viewport });
+    const page = ctx.page();
+    await page.clock.resume();
+    return page;
+  }
   async function footerCard(name, { flight = false, open, press }) {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const shot = `${name}-${viewport.width}x${viewport.height}`;
-      const serialized = canonical(flightModel(1), shot);
-      let page;
-      if (flight) {
-        await ctx.openFixture(serialized, { frozen: false, viewport });
-        page = ctx.page();
-        await page.clock.resume();
-      } else {
-        page = await ctx.openHome(serialized, { viewport });
-      }
+      const page = await openView(shot, viewport, flight);
       await open(page);
       const action = page.locator(`[data-action="${press}"]`);
       await action.waitFor({ state: "visible" });
@@ -2889,11 +2892,50 @@ export function batchCaptures(ctx) {
     await page.locator('[data-action="pause-ship"]').click();
     await page.locator('[data-dialog="ship"] [data-item="equipment:paint"]').click();
   }
+  // Ada-0390 pagers: each paged card at both views on its first page (Previous disabled in
+  // place), with Next held down, then on its last page (Next disabled in place).
+  async function pagerCard(name, { flight = false, next, open, previous }) {
+    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
+      const shot = `${name}-${viewport.width}x${viewport.height}`;
+      const page = await openView(shot, viewport, flight);
+      await open(page);
+      const nextStep = page.locator(next);
+      await nextStep.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      assert.equal(await page.locator(previous).isDisabled(), true, `${name} starts at page one`);
+      await ctx.pageShot(`${shot}-first.png`);
+      const box = await nextStep.boundingBox();
+      assert.ok(box, `${name} Next has a box`);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(100);
+      await ctx.pageShot(`${shot}-next-pressed.png`);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      const toLast = async () => {
+        if (!(await nextStep.isDisabled())) {
+          await nextStep.click();
+          await toLast();
+        }
+      };
+      await toLast();
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-last.png`);
+    });
+  }
+  async function pagers() {
+    await pagerCard("ada-0390-pagers-achievements", {
+      next: '[data-action="achievements-next"]',
+      open: openFromMenu("menu-achievements"),
+      previous: '[data-action="achievements-previous"]',
+    });
+  }
 
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
+    "ada-0390-pagers": pagers,
     "ada-0390-settings": () =>
       footerCard("ada-0390-settings", {
         open: openFromMenu("menu-settings"),

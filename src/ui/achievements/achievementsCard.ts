@@ -1,9 +1,11 @@
+import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 
 import { SCREEN } from "../../data/screen.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -21,8 +23,9 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit, TEXT_BUTTON, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { createActions, createCard, setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
+import { createCard, setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
+import { createAdaPager } from "../pager.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import {
   ACHIEVEMENT_COLUMNS,
@@ -158,18 +161,7 @@ ${UI_SCOPE} .ada-achievement-condition{
 ${UI_SCOPE} .ada-achievement[data-unlocked="true"] .ada-achievement-condition{
   color:${TEXT_TOKENS.supporting}
 }
-${UI_SCOPE} .ada-achievement-pager{
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  column-gap:${units(SPACING.gap)}
-}
-${UI_SCOPE} .ada-achievement-pager > [data-action=achievements-previous]{grid-column:1;grid-row:1}
-${UI_SCOPE} .ada-achievement-pager > [data-action=achievements-next]{grid-column:3;grid-row:1}
-${UI_SCOPE} .ada-achievement-pager > p{
-  grid-column:2;
-  grid-row:1;
-  margin:0;
+${UI_SCOPE} .ada-achievement-pager > .ui-pager-count{
   color:${TEXT_TOKENS.supporting}
 }
 `;
@@ -213,11 +205,7 @@ export function createAchievementsCard(
   let disposed = false;
   let leavePressView: (() => void) | undefined;
   const bindings: { dispose(): void }[] = [];
-  const textAction = (
-    id: "achievements-previous" | "achievements-next" | "achievements-close-footer",
-    label: string,
-    run: () => void,
-  ) => {
+  const textAction = (id: "achievements-close-footer", label: string, run: () => void) => {
     const action = createStandardTextAction(root, label, {
       availability: (button) =>
         button?.disabled
@@ -251,10 +239,7 @@ export function createAchievementsCard(
     entries: [],
     entryOffset: 0,
     labels,
-    nextHidden: true,
-    pageText: fillPage(labels.page, 1, 1),
     pagerHidden: true,
-    previousHidden: true,
     rows: 0,
   });
   const { closeAction, closeLabel, size, title } = initialTree.props.card;
@@ -271,34 +256,41 @@ export function createAchievementsCard(
   list.className = "ada-achievement-list";
   list.setAttribute("role", "list");
   list.dataset.inkTop = "0";
-  const pager = document.createElement("div");
-  pager.className = "ada-achievement-pager";
-  pager.dataset.inkTop = "0";
-  const previousAction = textAction("achievements-previous", labels.previous, () => {
-    page = Math.max(0, page - 1);
-    render();
-  });
-  const previous = previousAction.element;
-  const pageCount = document.createElement("p");
-  const nextAction = textAction("achievements-next", labels.next, () => {
-    page = Math.min(achievementPages(entries.length, perPage) - 1, page + 1);
-    render();
-  });
-  const next = nextAction.element;
+  let entries: readonly AchievementEntry[] = [];
+  let page = 0;
+  let perPage = ACHIEVEMENTS_PER_PAGE;
   const dismissAction = textAction("achievements-close-footer", labels.close, () => close());
   const dismiss = dismissAction.element;
-  const actions = createActions([{ button: dismiss, role: "primary" }]);
-  setFooterAction("close", actions);
-  actions.style.gridRow = "1";
-  const footer = document.createElement("div");
-  footer.style.display = "grid";
-  footer.style.gridTemplateColumns = "1fr auto 1fr";
-  footer.style.alignItems = "center";
-  footer.style.width = "100%";
-  pager.style.gridColumn = "2";
-  pager.style.gridRow = "1";
-  footer.append(pager, actions);
-  card.body.append(list, footer);
+  const pager = createAdaPager(document, {
+    actionIds: { next: "achievements-next", previous: "achievements-previous" },
+    className: "ada-achievement-pager",
+    countText: (state) => fillPage(labels.page, state.page + 1, state.pages),
+    current: () => !disposed && !modal.hidden,
+    labels: { next: labels.next, previous: labels.previous },
+    separateFace: true,
+    state: () => pagerState(page, achievementPages(entries.length, perPage)),
+    step: (direction) => {
+      page = Math.max(0, Math.min(achievementPages(entries.length, perPage) - 1, page + direction));
+      render();
+    },
+  });
+  bindings.push(pager);
+  // Previous, the count and Next centred between the edges, Close pinned at the right.
+  const footer = createActionFooter(
+    document,
+    {
+      middle: () => {
+        const size = pager.element.hidden ? undefined : pager.fit();
+        return size && { element: pager.element, size };
+      },
+      shown: () => !modal.hidden,
+    },
+    () => [{ button: dismiss, role: "primary" }],
+  );
+  bindings.push(footer);
+  footer.element.append(pager.element, createFooterFace(dismiss));
+  setFooterAction("close", footer.element);
+  card.body.append(list, footer.element);
   modal.append(card.frame);
   const mount = () =>
     mountLayout<AchievementsLayoutSchema>(
@@ -307,14 +299,12 @@ export function createAchievementsCard(
           achievements: {
             create(initial) {
               const update = (data: AchievementsLayoutSchema["achievements"]["props"]) => {
-                pager.hidden = data.pagerHidden;
-                actions.style.gridColumn = data.pagerHidden ? "1 / -1" : "3";
-                actions.style.justifySelf = data.pagerHidden ? "center" : "end";
+                pager.element.hidden = data.pagerHidden;
               };
               update(initial);
-              return { dispose() {}, element: card.frame, slots: { entries: list, pager }, update };
+              return { dispose() {}, element: card.frame, slots: { entries: list }, update };
             },
-            slots: ["entries", "pager"],
+            slots: ["entries"],
           },
           entry: {
             create(initial) {
@@ -330,39 +320,12 @@ export function createAchievementsCard(
             },
             slots: [],
           },
-          pageCount: {
-            create(initial) {
-              const update = (data: AchievementsLayoutSchema["pageCount"]["props"]) => {
-                pageCount.textContent = data.text;
-              };
-              update(initial);
-              return { dispose() {}, element: pageCount, slots: {}, update };
-            },
-            slots: [],
-          },
-          pagerAction: {
-            create(initial) {
-              const action =
-                initial.actionId === "achievements-previous" ? previousAction : nextAction;
-              const update = (data: AchievementsLayoutSchema["pagerAction"]["props"]) => {
-                action.setLabel(data.label);
-                action.element.hidden = data.hidden;
-                action.refresh();
-              };
-              update(initial);
-              return { dispose() {}, element: action.element, slots: {}, update };
-            },
-            slots: [],
-          },
         },
         host: modal,
       },
       initialTree,
     );
   let mounted: ReturnType<typeof mount> | undefined;
-  let entries: readonly AchievementEntry[] = [];
-  let page = 0;
-  let perPage = ACHIEVEMENTS_PER_PAGE;
   let columnWidth = LARGE_COLUMN_WIDTH;
   // The page safe rect, measured as the card measures it: the columns narrow to its width and
   // the rows fit its height, every page keeping the first page's rows.
@@ -393,10 +356,7 @@ export function createAchievementsCard(
         entries: achievementPage(entries, page, perPage),
         entryOffset: page * perPage,
         labels,
-        nextHidden: page === pages - 1,
-        pageText: fillPage(labels.page, page + 1, pages),
         pagerHidden: pages === 1,
-        previousHidden: page === 0,
         rows,
       }),
     );
@@ -408,10 +368,20 @@ export function createAchievementsCard(
       leavePressView = undefined;
       throw error;
     }
+    pager.refresh();
     if (!modal.hidden) {
+      footer.fit();
       card.fit();
-      if ((focused === previous && previous.hidden) || (focused === next && next.hidden)) {
-        focusTarget(!previous.hidden ? previous : !next.hidden ? next : card.close);
+      // A step that reaches its end is disabled in place: focus moves to the other step.
+      const { next, previous } = pager;
+      if ((focused === previous && previous.disabled) || (focused === next && next.disabled)) {
+        focusTarget(
+          !previous.disabled && !pager.element.hidden
+            ? previous
+            : !next.disabled && !pager.element.hidden
+              ? next
+              : card.close,
+        );
       }
     }
   };
@@ -477,7 +447,7 @@ export function createAchievementsCard(
         return;
       }
       dismissAction.setLabel(dismissal?.label ?? labels.close);
-      setFooterAction(dismissal?.intent ?? "close", actions);
+      setFooterAction(dismissal?.intent ?? "close", footer.element);
       setOpen(true);
     },
     /** The entries to list; an open card redraws its page. */

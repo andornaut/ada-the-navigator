@@ -2,6 +2,7 @@ import "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css";
 import "./actionFooter.css";
 
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
@@ -15,6 +16,11 @@ export interface FooterAction {
 
 export interface ActionFooterOptions {
   readonly className?: string;
+  /**
+   * A shown middle slot, such as a pager, centred between the pinned edges; its element is a
+   * direct child of the footer, already arranged at size. Undefined leaves the row unpinned.
+   */
+  readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
   /** Whether the footer is on screen, so its buttons measure. */
   readonly shown: () => boolean;
 }
@@ -39,8 +45,9 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
 /**
  * A card footer on the Game Kit action group: secondary actions at the left, the primary at the
  * right and a sole action centred, each face as wide as its button and the standard gap apart.
- * The footer is as wide as its row, so the card body centres it; a row wider than the footer's
- * parent stacks the faces at one width. Press areas are the faces. The caller appends each
+ * The footer is as wide as its row, so the card body centres it; with a middle slot it fills its
+ * parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
+ * the faces at one width. Press areas are the faces. The caller appends each
  * button's face to element in focus order; the footer follows view resizes, and the caller fits
  * it when it shows.
  */
@@ -73,13 +80,17 @@ export function createActionFooter(
     const widest = Math.max(0, ...visible.map((size) => size.width));
     const parent = element.parentElement;
     const room = parent ? Math.floor(parent.clientWidth / readViewUnit(parent)) : row;
+    const middle = options.middle?.();
     group.arrange(
       {
         gap: "standard",
+        ...(middle ? { middle } : {}),
         press: { margin: 0 },
         variant: "footer",
         // A face wider than the room overflows it rather than failing the layout.
-        width: Math.max(widest, Math.min(row, room)),
+        width: middle
+          ? Math.max(widest, middle.size.width, room)
+          : Math.max(widest, Math.min(row, room)),
       },
       current.map(({ role }, index) => ({
         element: faces[index]!,

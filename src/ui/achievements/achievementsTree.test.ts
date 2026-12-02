@@ -19,22 +19,17 @@ const entry = {
 };
 
 describe("production Achievements configuration", () => {
-  it("arranges native entries and Previous/count/Next without deriving progress or page size", () => {
+  it("arranges native entries and leaves the Kit pager to the card", () => {
     const tree = achievementsTree({
       columnWidth: 293,
       entries: [entry, { ...entry, name: "Second" }, { ...entry, name: "Third" }],
       entryOffset: 6,
       labels,
-      nextHidden: true,
-      pageText: "2/2",
       pagerHidden: false,
-      previousHidden: false,
       rows: 2,
     });
-    validateLayoutTree(
-      { achievements: ["entries", "pager"], entry: [], pageCount: [], pagerAction: [] },
-      tree,
-    );
+    validateLayoutTree({ achievements: ["entries"], entry: [] }, tree);
+    expect(Object.keys(tree.slots!)).toEqual(["entries"]);
     expect(tree.props).toEqual({
       card: {
         closeAction: "close-achievements",
@@ -73,36 +68,17 @@ describe("production Achievements configuration", () => {
       throw new Error("Expected native entry");
     }
     expect(item.props.entry).toBe(entry);
-    expect(tree.slots!.pager).toEqual([
-      {
-        component: "pagerAction",
-        key: "previous",
-        kind: "component",
-        props: { actionId: "achievements-previous", hidden: false, label: "Previous" },
-      },
-      { component: "pageCount", key: "page-count", kind: "component", props: { text: "2/2" } },
-      {
-        component: "pagerAction",
-        key: "next",
-        kind: "component",
-        props: { actionId: "achievements-next", hidden: true, label: "Next" },
-      },
-    ]);
   });
-  it("retains pager nodes and labels even for empty/single-page content", () => {
+  it("hides the pager for empty or single-page content", () => {
     const tree = achievementsTree({
       columnWidth: 320,
       entries: [],
       entryOffset: 0,
       labels,
-      nextHidden: true,
-      pageText: "1/1",
       pagerHidden: true,
-      previousHidden: true,
       rows: 0,
     });
     expect(tree.slots!.entries).toEqual([]);
     expect(tree.props.pagerHidden).toBe(true);
-    expect(tree.slots!.pager!.map((node) => node.key)).toEqual(["previous", "page-count", "next"]);
   });
 });
