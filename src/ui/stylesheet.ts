@@ -10,7 +10,6 @@ import { CONVERSATION_STYLE } from "./conversation/index.ts";
 import { DISABLED_BANNER_STYLE } from "./disabledBanner.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
-import { KEEPER_STYLE } from "./keeperBlock.ts";
 import { UNLISTED_COLOURS } from "./layout/colours.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
 import { DETAIL_CARD_STYLE } from "./layout/detailCard.ts";
@@ -54,7 +53,6 @@ export const UI_STYLESHEET = [
   NOTICE_STYLE,
   START_SCREEN_STYLE,
   STATION_STYLE,
-  KEEPER_STYLE,
   WEAPON_STYLE,
   DETAIL_CARD_STYLE,
   STATUS_PILL_STYLE,
