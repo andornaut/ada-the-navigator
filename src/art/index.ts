@@ -292,7 +292,6 @@ export {
   type JetDisplay,
   type JetGeometry,
   type JetLayer,
-  jetLayerPass,
   jetLength,
   type JetMouth,
   jetOccluderRegions,

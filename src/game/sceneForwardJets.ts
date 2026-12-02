@@ -223,8 +223,6 @@ export class ForwardJetComposition {
           old.alpha === layer.alpha &&
           old.colors === layer.colors &&
           old.length === layer.length &&
-          old.maxDisplay === layer.maxDisplay &&
-          old.underHull === layer.underHull &&
           old.width === layer.width
         );
       })

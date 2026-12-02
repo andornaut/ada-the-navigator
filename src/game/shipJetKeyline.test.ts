@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 
 import { joinsJets, LIGHT_FIELD } from "../art/index.ts";
 
-it("draws no keyline round Ada's plumes unless the light field joins her jets", () => {
+it("keylines Ada's plumes on a light field that joins her jets to her silhouette", () => {
   const source = ts.createSourceFile(
     "scene.ts",
     readFileSync(new URL("./scene.ts", import.meta.url), "utf8"),
@@ -29,10 +29,10 @@ it("draws no keyline round Ada's plumes unless the light field joins her jets", 
       }).outputText,
       createContext({ LIGHT_FIELD: rule, joinsJets }),
     ).call({ light }) as boolean;
-  // Art exempts the ship: her plumes take no keyline on a light field.
-  expect(LIGHT_FIELD.jetKeyline.exempt).toContain("ship");
-  expect(select(LIGHT_FIELD, true)).toBe(false);
-  const joined = { ...LIGHT_FIELD, jetKeyline: { ...LIGHT_FIELD.jetKeyline, exempt: [] } };
-  expect(select(joined, true)).toBe(true);
-  expect(select(joined, false)).toBe(false);
+  // Art exempts no kind: her plumes join her hull's keyline wherever the field draws keylines.
+  expect(LIGHT_FIELD.jetKeyline.exempt).toEqual([]);
+  expect(select(LIGHT_FIELD, true)).toBe(true);
+  expect(select(LIGHT_FIELD, false)).toBe(false);
+  const exempt = { ...LIGHT_FIELD, jetKeyline: { ...LIGHT_FIELD.jetKeyline, exempt: ["ship"] } };
+  expect(select(exempt, true)).toBe(false);
 });

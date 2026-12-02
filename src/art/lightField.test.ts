@@ -52,38 +52,15 @@ describe("light-field rule", () => {
         "ammoPickup",
       ]),
     );
-    // Field materials consume the canonical per-engine data without a local palette copy.
-    const source = (
-      galaxies as {
-        lightField: {
-          jets: {
-            shipLevels: {
-              level: number;
-              layers: { name?: string; color?: string; colors?: [string, string] }[];
-            }[];
-          };
-        };
-      }
-    ).lightField.jets.shipLevels;
-    const color = (value: string) => Number.parseInt(value.slice(1), 16);
-    expect(
-      LIGHT_FIELD.jets.shipLevels.map((layers) =>
-        layers.flatMap((layer) => [layerColor(layer, 0), layerColor(layer, 1)]),
-      ),
-    ).toEqual(
-      source.map(({ layers }) =>
-        layers.flatMap((layer) =>
-          layer.color ? [color(layer.color), color(layer.color)] : layer.colors!.map(color),
-        ),
-      ),
-    );
+    // Ada's plumes keep their one palette in every galaxy: the field recolours enemy jets only.
+    expect(Object.keys(LIGHT_FIELD.jets)).toEqual(["enemy"]);
     expect(LIGHT_FIELD.jets.enemy.map((layer) => layerColor(layer, 1))).toEqual([
       0x7f4b3d, 0xd68b72,
     ]);
     expect(LIGHT_FIELD.phaser).toEqual({ edge: 1 });
   });
 
-  it("keylines destinations 2 px, Ada 0.5 px and other keylined kinds 1 px", () => {
+  it("keylines destinations 2 px, Ada 0.25 px and other keylined kinds 1 px", () => {
     expect(LIGHT_FIELD.destinationKeyline).toEqual({
       kinds: ["station", "outpost", "storyPlace"],
       width: 2,
@@ -91,8 +68,8 @@ describe("light-field rule", () => {
     expect(
       ["station", "outpost", "storyPlace"].map((kind) => keylineWidth(LIGHT_FIELD, kind)),
     ).toEqual([2, 2, 2]);
-    expect(keylineWidth(LIGHT_FIELD, "ship")).toBe(0.5);
-    expect(keylineWidth({ ...LIGHT_FIELD, keyline: 2 }, "ship")).toBe(1);
+    expect(keylineWidth(LIGHT_FIELD, "ship")).toBe(0.25);
+    expect(keylineWidth({ ...LIGHT_FIELD, keyline: 2 }, "ship")).toBe(0.5);
     expect(keylineWidth(LIGHT_FIELD, "discoveryCache")).toBe(1);
     expect(keylineOffsets(2).every(({ x, y }) => Math.max(Math.abs(x), Math.abs(y)) === 2)).toBe(
       true,
@@ -149,10 +126,7 @@ describe("light-field rule", () => {
   it("reads no rule from malformed data", () => {
     const rule = (galaxies as { lightField: Record<string, unknown> }).lightField;
     expect(readLightField({ lightField: { ...rule, ink: "ink" } })).toBeUndefined();
-    const jets = rule.jets as Record<string, unknown>;
-    expect(
-      readLightField({ lightField: { ...rule, jets: { ...jets, shipLevels: [] } } }),
-    ).toBeUndefined();
+    expect(readLightField({ lightField: { ...rule, jets: { enemy: [] } } })).toBeUndefined();
     expect(readLightField({ lightField: { ...rule, keyline: 0 } })).toBeUndefined();
     expect(readLightField({ lightField: { ...rule, markerOutline: 0 } })).toBeUndefined();
     expect(
@@ -165,12 +139,22 @@ describe("light-field rule", () => {
     expect(readLightGalaxies(null).size).toBe(0);
   });
 
-  it("joins every keylined craft's jets to its keyline but Ada's", () => {
-    expect(LIGHT_FIELD.jetKeyline).toEqual({ exempt: ["ship"], join: true });
-    for (const kind of ["fighter", "frigate", "capital", "archie", "platform", "storyCraft"]) {
+  it("joins every keylined craft's jets to its keyline, Ada's too", () => {
+    expect(LIGHT_FIELD.jetKeyline).toEqual({ exempt: [], join: true });
+    for (const kind of [
+      "ship",
+      "fighter",
+      "frigate",
+      "capital",
+      "archie",
+      "platform",
+      "storyCraft",
+    ]) {
       expect(joinsJets(LIGHT_FIELD, kind), kind).toBe(true);
     }
-    expect(joinsJets(LIGHT_FIELD, "ship")).toBe(false);
+    expect(
+      joinsJets({ ...LIGHT_FIELD, jetKeyline: { exempt: ["ship"], join: true } }, "ship"),
+    ).toBe(false);
     expect(joinsJets(LIGHT_FIELD, "holodiskBeacon")).toBe(false);
     expect(joinsJets({ ...LIGHT_FIELD, jetKeyline: { exempt: [], join: false } }, "fighter")).toBe(
       false,

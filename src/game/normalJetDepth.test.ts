@@ -8,7 +8,7 @@ import { playDepth } from "../art/asteroidArt.ts";
 import { ADA_LAYERS, adaDepth, boxWith, drawnBox } from "../art/drawOrder.ts";
 import { jetsInFront } from "../art/index.ts";
 
-it("places forward occluded plumes above the hull and the halo below every jet and hull layer", () => {
+it("places forward occluded plumes above the hull and their ink with the hull keyline", () => {
   const source = ts.createSourceFile(
     "scene.ts",
     readFileSync(new URL("./scene.ts", import.meta.url), "utf8"),
@@ -57,7 +57,6 @@ it("places forward occluded plumes above the hull and the halo below every jet a
       }) as boolean;
       expect(front).toBe(occluded && travel === "forward");
       const fixture = {
-        jetHalo: { setDepth: vi.fn() },
         jetKeyline: { setDepth: vi.fn() },
         jets: { setDepth: vi.fn() },
         passable: [],
@@ -77,19 +76,15 @@ it("places forward occluded plumes above the hull and the halo below every jet a
       const depth = fixture.ship.setDepth.mock.calls[0]![0] as number;
       const fill = fixture.jets.setDepth.mock.calls[0]![0] as number;
       const ink = fixture.jetKeyline.setDepth.mock.calls[0]![0] as number;
-      const halo = fixture.jetHalo.setDepth.mock.calls[0]![0] as number;
       expect(ink).toBeLessThan(fill);
-      // The under-hull layers sit below the hull, its keyline (drawKeylines' depth - 2e-6) and
-      // every plume layer, front or behind, and above the tow line.
-      expect(halo).toBe(depth + ADA_LAYERS.underHull);
-      expect(halo).toBeLessThan(depth - 2e-6);
-      expect(halo).toBeLessThan(Math.min(ink, fill));
-      expect(halo).toBeGreaterThan(depth + ADA_LAYERS.towLine);
+      // The plumes' ink shares the hull keyline's depth (drawKeylines' depth - 2e-6), front or
+      // behind, so no ink falls between hull and plume; it stays above the tow line.
+      expect(ink).toBe(depth + ADA_LAYERS.jetKeyline);
+      expect(ink).toBe(depth - 2e-6);
+      expect(ink).toBeGreaterThan(depth + ADA_LAYERS.towLine);
+      expect(fill).toBe(depth + (front ? -ADA_LAYERS.jetKeyline : ADA_LAYERS.jets));
       if (front) {
-        expect(ink).toBeGreaterThan(depth);
-      } else {
-        expect(fill).toBe(depth + ADA_LAYERS.jets);
-        expect(ink).toBe(depth + ADA_LAYERS.jetKeyline);
+        expect(fill).toBeGreaterThan(depth);
       }
       expect(fixture.towInk.setDepth).toHaveBeenCalledWith(
         Math.min(depth, fixture.towDepth) - 1e-6,

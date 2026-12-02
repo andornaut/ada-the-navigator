@@ -87,16 +87,8 @@ describe("forward flight sidecar", () => {
     const headings = readForwardFlightJets(data)!;
     const display = { displayHeight: 96, displayWidth: 96, pivot: { x: 0, y: 0 } };
     const normalJets = readEngineJets(normal)!;
-    const colors = { core: [0x64caff, 0x64caff], outer: [0x2585d0, 0x2585d0] } as const;
     for (const level of [1, 2, 3]) {
-      const jets = travelJets(
-        normalJets,
-        undefined,
-        undefined,
-        level,
-        "forward",
-        level === 1 ? colors : undefined,
-      )!;
+      const jets = travelJets(normalJets, undefined, level, "forward")!;
       const plumes = forwardFlightPlumes(jets, headings[8]!, 8, display, 1)!;
       const { anchor, axis } = jets.headings[8]![0]!;
       const reach = Math.max(...plumes[0]!.points.map(({ y }) => (y - anchor.y) / axis.y));
@@ -125,7 +117,7 @@ describe("forward flight sidecar", () => {
     };
     const headings = readForwardFlightJets(data)!;
     const display = { displayHeight: 42, displayWidth: 42, pivot: { x: 0.5, y: 0.5 } };
-    const jets = travelJets(readEngineJets(normal), undefined, undefined, 1, "forward")!;
+    const jets = travelJets(readEngineJets(normal), undefined, 1, "forward")!;
     for (const [speed, length] of [
       [0.6, 14.64],
       [1, 30],

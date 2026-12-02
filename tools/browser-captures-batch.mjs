@@ -1356,11 +1356,11 @@ export function batchCaptures(ctx) {
   // Plume sizes as fractions of her top speed.
   const PLUME_SIZES = { l: 1, m: 0.6, s: 0.25 };
   /**
-   * A galaxy-one flight with nothing in view, Ada facing `heading` of 64 and moving at `fraction`
+   * A flight in `galaxy` with nothing in view, Ada facing `heading` of 64 and moving at `fraction`
    * of her top speed along it, or against it in `reverse`.
    */
-  function underWay(fraction, reverse, heading) {
-    const model = flightModel(1);
+  function underWay(galaxy, fraction, reverse, heading) {
+    const model = flightModel(galaxy);
     const flight = model.state.flight;
     flight.objects = [];
     const angle = (heading * 2 * Math.PI) / 64;
@@ -1397,41 +1397,43 @@ export function batchCaptures(ctx) {
       FIX_HEADINGS.flatMap((heading) => [false, true].map((reverse) => [reverse, heading])),
       async ([reverse, heading]) => {
         const name = `ship-fixes-${reverse ? "retro" : "forward"}-${size}-${heading}`;
-        await open(canonical(underWay(PLUME_SIZES[size], reverse, heading), name), FIX_SCALE);
+        await open(canonical(underWay(1, PLUME_SIZES[size], reverse, heading), name), FIX_SCALE);
         await ctx.frames(name);
         await ctx.closeUp(`art-${name}-close.png`, { side: 160 });
       },
     );
 
-  // Ada's jet halo at 2 device px per CSS px: under way forward at headings 0, 16, 32 and 48 of
-  // 64 at each plume size, where the 42 px flight sprite draws the halo under her hull, then the
-  // 280 px start screen ship and the warp's settle-24 pose, which draw none. Each view adds a
-  // close-up of her tail and plume roots.
-  async function jetHalo() {
+  // Ada's one keyline round hull and plumes at 2 device px per CSS px: under way forward at 0.6
+  // of her top speed at headings 0, 16, 32 and 48 of 64 in Sunflower's light field and Phantom's
+  // dark one, then the 280 px start screen ship, the Galaxy Map ship and the warp's settle-24
+  // pose. Each view adds a close-up of her hull and plumes.
+  async function shipKeyline() {
     await inTurn(
-      Object.keys(PLUME_SIZES).flatMap((size) => FIX_HEADINGS.map((heading) => [size, heading])),
-      async ([size, heading]) => {
-        const name = `jet-halo-${size}-${heading}`;
-        await open(canonical(underWay(PLUME_SIZES[size], false, heading), name), FIX_SCALE);
+      [1, 6].flatMap((galaxy) => FIX_HEADINGS.map((heading) => [galaxy, heading])),
+      async ([galaxy, heading]) => {
+        const name = `ship-keyline-${GALAXY_ID[galaxy]}-${heading}`;
+        await open(canonical(underWay(galaxy, PLUME_SIZES.m, false, heading), name), FIX_SCALE);
         await ctx.frames(name);
         await ctx.closeUp(`art-${name}-close.png`, { side: 160 });
       },
     );
-    const title = canonical(painted(flightModel(1), "classic"), "jet-halo-title");
+    const title = canonical(painted(flightModel(1), "classic"), "ship-keyline-title");
     const home = await ctx.openHome(title, FIX_SCALE);
     await home.locator(".ada-start > .ui-layout-row > button").first().waitFor();
     await home.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
     await home.waitForTimeout(500);
-    await ctx.pageShot("jet-halo-title.png");
-    await ctx.closeUp("jet-halo-title-close.png", { selector: ".ada-start-ship" });
-    const page = await galaxyMap("jet-halo-jump", FIX_SCALE);
+    await ctx.pageShot("ship-keyline-title.png");
+    await ctx.closeUp("ship-keyline-title-close.png", { selector: ".ada-start-ship" });
+    const page = await galaxyMap("ship-keyline-jump", FIX_SCALE);
+    await ctx.pageShot("ship-keyline-map.png");
+    await ctx.closeUp("ship-keyline-map-close.png", { selector: ".ada-route-ship", side: 160 });
     await selectWhirlpool(page);
     await pauseClock(page);
     await page.locator('[data-action="galaxy-jump"]').click();
     // settle-24 holds 50 ms from 600 ms of the jump; one shot at its midpoint.
     await page.clock.runFor(625);
-    await ctx.pageShot("jet-halo-settle-24.png");
-    await ctx.closeUp("jet-halo-settle-24-close.png", { side: 320 });
+    await ctx.pageShot("ship-keyline-settle-24.png");
+    await ctx.closeUp("ship-keyline-settle-24-close.png", { side: 320 });
   }
 
   // Ada's hull shape at 2 device px per CSS px: flight under way at 0.6 of her top speed at
@@ -1442,7 +1444,7 @@ export function batchCaptures(ctx) {
   async function shipShape() {
     await inTurn(FIX_HEADINGS, async (heading) => {
       const name = `ship-shape-${heading}`;
-      await open(canonical(underWay(PLUME_SIZES.m, false, heading), name), FIX_SCALE);
+      await open(canonical(underWay(1, PLUME_SIZES.m, false, heading), name), FIX_SCALE);
       await ctx.frames(name);
       await ctx.closeUp(`art-${name}-close.png`, { side: 160 });
     });
@@ -2759,7 +2761,6 @@ export function batchCaptures(ctx) {
     "focus-and-galaxy-action": focusAndGalaxyAction,
     "heavy-front-lasers": heavyFrontLasers,
     "holodisk-icon": holodiskIcon,
-    "jet-halo": jetHalo,
     "jobs-board": jobsBoard,
     hostile,
     "hostile-tops": hostileTops,
@@ -2781,6 +2782,7 @@ export function batchCaptures(ctx) {
     resources,
     ship,
     "ship-fixes": shipFixes,
+    "ship-keyline": shipKeyline,
     "ship-motion": shipMotion,
     "ship-shape": shipShape,
     "ship-fixes-l": plumeSet("l"),

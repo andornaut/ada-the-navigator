@@ -71,9 +71,10 @@ describe("title screen art", () => {
     expect(art.jets.every(({ alpha }) => alpha === 1)).toBe(true);
     const scale = START_SCREEN.ship.size / jets.frame;
     const polygons = jetPolygons(art);
-    // The 280 px ship is past the halo's maxDisplay: only the outer flame and core draw.
-    const shown = jets.layers.filter(({ underHull }) => !underHull);
+    // The outer flame and core in Engine 1's flight colours.
+    const shown = jets.layers;
     expect(shown.map(({ name }) => name)).toEqual(["outer", "core"]);
+    expect(new Set(polygons.map(({ fill }) => fill))).toEqual(new Set(["#2585d0", "#64caff"]));
     expect(polygons).toHaveLength(mouths.length * shown.length);
     polygons.forEach((polygon, index) => {
       const mouth = mouths[Math.floor(index / shown.length)]!;
@@ -154,18 +155,18 @@ describe("title screen art", () => {
     expect(readTitleScreen(manifest.assets, jets, changed)).toBeNull();
   });
 
-  it("draws no halo on the start screen ship and marks an under-hull layer it does draw", () => {
-    expect(START_SCREEN.ship.size).toBeGreaterThan(jets.layers[0]!.maxDisplay!);
-    expect(jetPolygons(art).some(({ underHull }) => underHull)).toBe(false);
-    const ungated = {
-      ...jets,
-      layers: jets.layers.map((layer) => ({ ...layer, maxDisplay: Infinity })),
-    };
-    const polygons = jetPolygons(readTitleScreen(manifest.assets, ungated, data)!);
-    expect(polygons.map(({ underHull }) => underHull === true)).toEqual([
-      ...[true, false, false],
-      ...[true, false, false],
-    ]);
+  it("scales Ada's 0.25 px flight keyline with the ship, 1.67 px at 280", () => {
+    const frame = manifest.assets.find(({ id }) => id === "ship-52")!;
+    expect(frame.displayWidth).toBe(42);
+    expect(art.keyline).toBeCloseTo((0.25 * 280) / 42, 12);
+    const unsized = manifest.assets.map((asset) =>
+      asset.id === "ship-52"
+        ? (Object.fromEntries(
+            Object.entries(asset).filter(([key]) => key !== "displayWidth"),
+          ) as TitleAsset)
+        : asset,
+    );
+    expect(readTitleScreen(unsized, jets, data)).toBeNull();
   });
 
   it("translates every plume with its mouth root", () => {

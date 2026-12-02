@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { type JetTriangle, KEYLINE_ALPHA, keylineOffsets, LIGHT_FIELD } from "../art/index.ts";
-import { drawCraftJets, drawKeylines, keylineSprite } from "./sceneHud.ts";
+import { drawCraftJets, drawKeylines, fillJetKeyline, keylineSprite } from "./sceneHud.ts";
 
 vi.mock("phaser", () => ({
   GameObjects: { Image: class {} },
@@ -109,9 +109,20 @@ describe("light-field craft jets", () => {
     ]);
   });
 
-  it("keeps Ada's jets and every dark field's jets on the shared jets layer", () => {
+  it("inks Ada's plumes at her 0.25 px keyline, the hull's width, round every opaque triangle", () => {
+    const graphics = new Graphics();
+    fillJetKeyline(graphics as never, "ship", POINT, triangles);
+    expect(
+      graphics.fills.every(({ alpha, color }) => alpha === 1 && color === LIGHT_FIELD.ink),
+    ).toBe(true);
+    expect(graphics.fills.map(({ points }) => [points[0]! - 90, points[1]! - 50])).toEqual(
+      keylineOffsets(0.25).map(({ x, y }) => [x, y]),
+    );
+  });
+
+  it("keeps an unkeylined kind's jets and every dark field's jets on the shared jets layer", () => {
     for (const [light, kind] of [
-      [true, "ship"],
+      [true, "holodiskBeacon"],
       [false, "frigate"],
     ] as const) {
       const scene = jetsScene(light);

@@ -224,6 +224,7 @@ function render(masked: boolean): Element {
           ]
         : []),
     ],
+    keyline: 1.67,
     pivot: { x: 0.5, y: 0.5 },
     ships: new Map([[null, "/ship.png"]]),
     wordmark: { height: 102, url: "/wordmark.svg", width: 270 },
@@ -247,14 +248,16 @@ afterEach(() => {
 describe("title plume draw layers", () => {
   it("keeps old-data plumes behind the complete ship without an unmasked foreground layer", () => {
     const root = render(false);
-    expect(root.children.map(({ tag }) => tag)).toEqual(["div", "svg", "img", "h1", "div"]);
-    expect(root.children[1]!.children).toHaveLength(1);
-    expect(root.children[1]!.children[0]!.attributes.has("mask")).toBe(false);
+    expect(root.children.map(({ tag }) => tag)).toEqual(["div", "svg", "svg", "img", "h1", "div"]);
+    // The ink keyline draws first, under the plumes and the ship.
+    expect(root.children[1]!.className).toBe("ada-start-keyline");
+    expect(root.children[2]!.children).toHaveLength(1);
+    expect(root.children[2]!.children[0]!.attributes.has("mask")).toBe(false);
   });
 
   it("reveals only authored depth-masked mouths above the sprite, without duplicating legacy jets", () => {
     const root = render(true);
-    const [, behind, ship, front] = root.children;
+    const [, , behind, ship, front] = root.children;
     expect(ship!.tag).toBe("img");
     expect(behind!.children).toHaveLength(1);
     expect(front!.className).toContain("ada-start-jets-front");
@@ -269,7 +272,7 @@ describe("title plume draw layers", () => {
       reference,
       reference,
     ]);
-    const other = render(true).children[3]!.children[0]!.children[0]!;
+    const other = render(true).children[4]!.children[0]!.children[0]!;
     expect(other.attributes.get("id")).not.toBe(mask.attributes.get("id"));
   });
 });

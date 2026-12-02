@@ -2,6 +2,8 @@ import {
   type JetPlume,
   jetPlumes,
   jetsInFront,
+  keylineWidth,
+  LIGHT_FIELD,
   readJetMouths,
   type ShipJets,
 } from "../../art/index.ts";
@@ -35,13 +37,15 @@ export interface TitleScreenArt {
     readonly url: string;
     readonly width: number;
   };
-  /**
-   * Plumes and optional nearer-surface masks in logical px from the ship's pivot, without layers
-   * whose maxDisplay is below the ship's size; `underHull` plumes draw before the hull.
-   */
+  /** Plumes and optional nearer-surface masks in logical px from the ship's pivot. */
   readonly jets: readonly JetPlume[];
   /** The plumes draw above the hull, which is redrawn inside their occluders. */
   readonly frontJets?: true;
+  /**
+   * The width in logical px of the ink keyline round the composed hull and plumes: Ada's flight
+   * keyline scaled with the ship, from the frame's flight display size to the title's.
+   */
+  readonly keyline: number;
   readonly pivot: Vec;
   /** Each paint's ship frame, by scheme; Classic's under null. */
   readonly ships: ReadonlyMap<string | null, string>;
@@ -108,7 +112,7 @@ export function readTitleScreen(
       !asset.id.startsWith("ship-thrust"),
   );
   const classic = frames.find((asset) => asset.paint === undefined);
-  if (!classic) {
+  if (!classic || !positive(classic.displayWidth)) {
     return null;
   }
   const pivot = classic.pivot ?? { x: 0.5, y: 0.5 };
@@ -141,6 +145,7 @@ export function readTitleScreen(
     },
     jets: plumes,
     ...(jetsInFront(titleJets, frame as number) ? { frontJets: true as const } : {}),
+    keyline: (keylineWidth(LIGHT_FIELD, "ship") * size) / classic.displayWidth,
     pivot,
     ships: new Map(frames.map((asset) => [asset.paint ?? null, asset.path])),
     wordmark: {
@@ -162,18 +167,15 @@ export function jetPolygons(art: TitleScreenArt): {
   readonly occluders?: readonly string[];
   readonly opacity: number;
   readonly points: string;
-  /** Draws before the hull frame, whatever the plume's order about the hull. */
-  readonly underHull?: true;
 }[] {
   const size = START_SCREEN.ship.size;
   const origin = { x: art.pivot.x * size, y: art.pivot.y * size };
   const onFrame = (points: readonly Vec[]) =>
     points.map(({ x, y }) => `${origin.x + x},${origin.y + y}`).join(" ");
-  return art.jets.map(({ alpha, color, occluders, points, underHull }) => ({
+  return art.jets.map(({ alpha, color, occluders, points }) => ({
     fill: `#${color.toString(16).padStart(6, "0")}`,
     ...(occluders === undefined ? {} : { occluders: occluders.map(onFrame) }),
     opacity: alpha,
     points: onFrame(points),
-    ...(underHull ? { underHull } : {}),
   }));
 }

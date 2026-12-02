@@ -1,39 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  JET_LEVELS,
-  JET_PROFILE,
-  jetLayers,
-  LIGHT_FIELD_JET_LEVELS,
-  RETRO_JET,
-} from "../../art/tools/ship-jet-layers.ts";
+import { JET_LEVELS, JET_PROFILE, jetLayers, RETRO_JET } from "../../art/tools/ship-jet-layers.ts";
 import { jetLength as artJetLength, plumePolygon } from "../../art/tools/ship-plume.ts";
 import mainArt from "../../public/art/ship-jets.json";
 import reverseArt from "../../public/art/ship-retro-jets.json";
-import {
-  jetPlumes,
-  layerColor,
-  LIGHT_FIELD,
-  readEngineJets,
-  type ShipJets,
-  travelJets,
-} from "../art/index.ts";
+import { jetPlumes, readEngineJets, travelJets } from "../art/index.ts";
 
 const main = readEngineJets(mainArt)!;
 const reverse = readEngineJets(reverseArt)!;
 const framePixels = { displayHeight: 96, displayWidth: 96, pivot: { x: 0, y: 0 } };
-// Shape checks map frame pixels 1:1 (96 px), past the halo's maxDisplay, so they lift the gate.
-const ungated = (source: ShipJets): ShipJets => ({
-  ...source,
-  layers: source.layers.map((layer) => ({ ...layer, maxDisplay: Infinity })),
-});
-const color = (value: string) => Number.parseInt(value.slice(1), 16);
 
 describe("reverse plume profile", () => {
   it("draws Art's full teardrop at the reverse widths, with no clip, at every heading", () => {
     const shapes = jetLayers(JET_LEVELS[0], RETRO_JET.width);
     for (const f of [0.2, 1]) {
-      const jets = ungated(travelJets(main, reverse, undefined, 1, "reverse")!);
+      const jets = travelJets(main, reverse, 1, "reverse")!;
       const length = artJetLength(reverseArt.length, f);
       reverseArt.headings.forEach(({ index, mouths }) => {
         const plumes = jetPlumes(jets, framePixels, index, f);
@@ -60,30 +41,16 @@ describe("reverse plume profile", () => {
     }
   });
 
-  it("keeps the reverse widths and takes light field colours by layer name", () => {
+  it("takes the reverse geometry with its own layers at each Engine level", () => {
     for (const level of [1, 2, 3]) {
-      const dark = travelJets(main, reverse, undefined, level, "reverse")!;
-      const light = travelJets(main, reverse, LIGHT_FIELD.jets.shipLevels, level, "reverse")!;
-      const field = LIGHT_FIELD.jets.shipLevels[level - 1]!;
-      expect(light.layers.map(({ length, name, width }) => ({ length, name, width }))).toEqual(
-        dark.layers.map(({ length, name, width }) => ({ length, name, width })),
-      );
-      expect(light.layers.map(({ width }) => width)).not.toEqual(field.map(({ width }) => width));
-      light.layers.forEach((layer) =>
-        expect(layer.colors).toEqual(field.find(({ name }) => name === layer.name)!.colors),
-      );
+      const jets = travelJets(main, reverse, level, "reverse")!;
+      expect(jets.headings).toBe(reverse.headings);
+      expect(jets.layers).toEqual(reverse.engineLevels[level - 1]);
     }
-    const light = travelJets(main, reverse, LIGHT_FIELD.jets.shipLevels, 1, "reverse")!;
-    const outer = light.layers.find(({ name }) => name === "outer")!;
-    expect(layerColor(outer, 1)).toBe(color(LIGHT_FIELD_JET_LEVELS[0].outer[1]));
   });
 
-  it("disables the plume when a field level lacks one of the geometry's layers", () => {
-    const partial = LIGHT_FIELD.jets.shipLevels.map((layers) =>
-      layers.filter(({ name }) => name !== "core"),
-    );
-    expect(travelJets(main, reverse, partial, 1, "reverse")).toBeUndefined();
-    expect(travelJets(main, undefined, undefined, 1, "reverse")).toBeUndefined();
-    expect(travelJets(undefined, reverse, undefined, 1, "forward")).toBeUndefined();
+  it("disables the plume when the selected direction has no geometry", () => {
+    expect(travelJets(main, undefined, 1, "reverse")).toBeUndefined();
+    expect(travelJets(undefined, reverse, 1, "forward")).toBeUndefined();
   });
 });

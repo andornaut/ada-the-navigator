@@ -58,7 +58,6 @@ import {
   type JetDisplay,
   jetOccluderRegions,
   jetsInFront,
-  type JetTriangle,
   jetTriangles,
   type JobArt,
   joinsJets,
@@ -188,6 +187,8 @@ import {
   drawIndicators,
   drawKeylines,
   drawUseCallout,
+  fillJetKeyline,
+  fillJets,
   keylineEdges,
   keylineSprite,
 } from "./sceneHud.ts";
@@ -209,11 +210,6 @@ import {
 } from "./sceneUi.ts";
 import { drawCurrents, drawJobs, drawStoryShips, drawWhirlpoolProjects } from "./sceneWorld.ts";
 
-const ENGINE_ONE_FLIGHT_JET_COLORS = {
-  core: [0x64caff, 0x64caff],
-  outer: [0x2585d0, 0x2585d0],
-} as const;
-
 export class GameScene extends Scene {
   // Read from the save once the launch's update check lets the first screen show (build).
   model!: GameModel;
@@ -225,8 +221,6 @@ export class GameScene extends Scene {
   // What Ada held last frame in this flight, for the item notices' gains.
   held: { readonly flight: object; readonly snapshot: GainSnapshot } | undefined;
   jets!: GameObjects.Graphics;
-  /** Ada's under-hull jet layers and their keyline, below her hull and its keyline. */
-  jetHalo!: GameObjects.Graphics;
   private occludedHull: { image: GameObjects.Image; shape: GameObjects.Graphics } | undefined;
   shipJets: EngineJets | undefined;
   shipRetroJets: EngineJets | undefined;
@@ -1151,7 +1145,6 @@ export class GameScene extends Scene {
     clearPhantomSong(this);
     clearPhantomJump(this);
     this.jets.clear();
-    this.jetHalo.clear();
     this.forwardJetComposition?.hide();
     this.occludedHull?.image.setVisible(false);
     this.occludedHull?.shape.clear();
@@ -1342,14 +1335,7 @@ export class GameScene extends Scene {
     this.ship.setPosition(SCREEN.width / 2, SCREEN.height / 2);
     const travel = shipJetDirection(flight.facing, flight.velocity);
     // Ada's flight uses the same direction-specific engine colors in every galaxy.
-    const activeJets = travelJets(
-      this.shipJets,
-      this.shipRetroJets,
-      undefined,
-      flight.levels.engine,
-      travel,
-      flight.levels.engine === 1 ? ENGINE_ONE_FLIGHT_JET_COLORS : undefined,
-    );
+    const activeJets = travelJets(this.shipJets, this.shipRetroJets, flight.levels.engine, travel);
     const speed = travel ? shipSpeedFraction(CONTENT, flight) : 0;
     const ship = selectPaintedShipAsset(this.shipAssets, paintInUse(this), flight.facing);
     this.ship.setTexture(ship?.id ?? "ship");
@@ -1362,7 +1348,6 @@ export class GameScene extends Scene {
     let tailRegions: readonly (readonly Vec[])[] = [];
     if (activeJets && ship?.directionIndex !== undefined) {
       this.jets.setPosition(this.ship.x, this.ship.y);
-      this.jetHalo.setPosition(this.ship.x, this.ship.y);
       this.jetKeyline.setPosition(this.ship.x, this.ship.y);
       const display = {
         displayHeight: ship.displayHeight ?? 42,
@@ -1376,49 +1361,20 @@ export class GameScene extends Scene {
         if (travel === "forward") {
           tailRegions = jetOccluderRegions(activeJets, display, ship.directionIndex);
         }
-        // Ada's plumes take a keyline only when the light field joins her jets to her silhouette.
-        const keyline = this.light && joinsJets(LIGHT_FIELD, "ship");
-        const under: JetTriangle[] = [];
-        for (const triangle of jetTriangles(activeJets, display, ship.directionIndex, speed)) {
-          const { alpha, color, points } = triangle;
+        // The jet graphics sit at Ada's pivot, so the triangles draw at their own coordinates.
+        const pivot = { x: 0, y: 0 };
+        const triangles = jetTriangles(activeJets, display, ship.directionIndex, speed);
+        for (const { points } of triangles) {
           for (const corner of points) {
             flames.push({ x: this.ship.x + corner.x, y: this.ship.y + corner.y });
           }
-          if (triangle.underHull) {
-            under.push(triangle);
-            continue;
-          }
-          if (keyline) {
-            this.jetKeyline.fillStyle(LIGHT_FIELD.ink, alpha);
-            this.jetKeyline.lineStyle(2 * LIGHT_FIELD.keyline, LIGHT_FIELD.ink, alpha);
-            this.jetKeyline.fillTriangle(
-              points[0].x,
-              points[0].y,
-              points[1].x,
-              points[1].y,
-              points[2].x,
-              points[2].y,
-            );
-            this.jetKeyline.strokeTriangle(
-              points[0].x,
-              points[0].y,
-              points[1].x,
-              points[1].y,
-              points[2].x,
-              points[2].y,
-            );
-          }
-          this.jets.fillStyle(color, alpha);
-          this.jets.fillTriangle(
-            points[0].x,
-            points[0].y,
-            points[1].x,
-            points[1].y,
-            points[2].x,
-            points[2].y,
-          );
         }
-        this.drawUnderHullJets(under, keyline);
+        // On a light field Ada's plumes join her hull keyline as one shape, at its depth.
+        const keyline = this.light && joinsJets(LIGHT_FIELD, "ship");
+        if (keyline) {
+          fillJetKeyline(this.jetKeyline, "ship", pivot, triangles);
+        }
+        fillJets(this.jets, pivot, triangles);
       }
     }
     keylineSprite(this, "ship", "player-ship", this.ship);
@@ -1473,28 +1429,6 @@ export class GameScene extends Scene {
   /** Records a drawn fly-through object, which Ada draws above while she overlaps it. */
   passes(sprite: Placed & { readonly depth: number }): void {
     this.passable.push({ box: drawnBox(sprite), depth: sprite.depth });
-  }
-
-  /**
-   * Ada's under-hull jet layers on their own graphics below the hull and its keyline: their
-   * keyline ink first, where the light field joins her jets to her silhouette, then their fills.
-   */
-  private drawUnderHullJets(triangles: readonly JetTriangle[], keyline: boolean): void {
-    const ink = this.jetHalo;
-    if (keyline) {
-      for (const { alpha, points } of triangles) {
-        const [a, b, c] = points;
-        ink.fillStyle(LIGHT_FIELD.ink, alpha);
-        ink.lineStyle(2 * LIGHT_FIELD.keyline, LIGHT_FIELD.ink, alpha);
-        ink.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
-        ink.strokeTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
-      }
-    }
-    for (const { alpha, color, points } of triangles) {
-      const [a, b, c] = points;
-      ink.fillStyle(color, alpha);
-      ink.fillTriangle(a.x, a.y, b.x, b.y, c.x, c.y);
-    }
   }
 
   /** Redraws the loaded hull image inside the plume occluders, over the plumes drawn in front. */
@@ -1622,9 +1556,9 @@ export class GameScene extends Scene {
     const pivot = playDepth(this.ship.y);
     const depth = adaDepth(this.passable, boxWith(drawnBox(this.ship), flames), pivot);
     this.ship.setDepth(depth);
-    this.jetHalo.setDepth(depth + ADA_LAYERS.underHull);
     this.jets.setDepth(depth + (normalFront ? -ADA_LAYERS.jetKeyline : ADA_LAYERS.jets));
-    this.jetKeyline.setDepth(depth + (normalFront ? -ADA_LAYERS.jets : ADA_LAYERS.jetKeyline));
+    // The plumes' ink sits with the hull keyline, so no ink falls between hull and plume.
+    this.jetKeyline.setDepth(depth + ADA_LAYERS.jetKeyline);
     if (this.towDepth !== undefined) {
       // Lifted, the line rides above what Ada overlaps; otherwise behind both of its ends.
       this.towInk.setDepth(

@@ -243,23 +243,8 @@ export function drawCraftJets(
   depth: number,
   triangles: readonly JetTriangle[],
 ): void {
-  const fill = (graphics: GameObjects.Graphics, triangle: JetTriangle, offset: Vec) => {
-    const [a, b, c] = triangle.points;
-    graphics.fillTriangle(
-      point.x + a.x + offset.x,
-      point.y + a.y + offset.y,
-      point.x + b.x + offset.x,
-      point.y + b.y + offset.y,
-      point.x + c.x + offset.x,
-      point.y + c.y + offset.y,
-    );
-  };
-  const still = { x: 0, y: 0 };
   if (!scene.light || !joinsJets(LIGHT_FIELD, kind)) {
-    for (const triangle of triangles) {
-      scene.enemyJets.fillStyle(triangle.color, triangle.alpha);
-      fill(scene.enemyJets, triangle, still);
-    }
+    fillJets(scene.enemyJets, point, triangles);
     return;
   }
   let graphics = scene.craftJets.get(key);
@@ -272,17 +257,57 @@ export function drawCraftJets(
     .clear()
     .setDepth(depth - 1e-6)
     .setVisible(true);
+  fillJetKeyline(graphics, kind, point, triangles);
+  fillJets(graphics, point, triangles);
+}
+
+function fillTriangle(
+  graphics: GameObjects.Graphics,
+  point: Vec,
+  offset: Vec,
+  triangle: JetTriangle,
+): void {
+  const [a, b, c] = triangle.points;
+  graphics.fillTriangle(
+    point.x + a.x + offset.x,
+    point.y + a.y + offset.y,
+    point.x + b.x + offset.x,
+    point.y + b.y + offset.y,
+    point.x + c.x + offset.x,
+    point.y + c.y + offset.y,
+  );
+}
+
+/** Jet triangles at screen `point` in their own colours and alphas. */
+export function fillJets(
+  graphics: GameObjects.Graphics,
+  point: Vec,
+  triangles: readonly JetTriangle[],
+): void {
+  const still = { x: 0, y: 0 };
+  for (const triangle of triangles) {
+    graphics.fillStyle(triangle.color, triangle.alpha);
+    fillTriangle(graphics, point, still, triangle);
+  }
+}
+
+/**
+ * A kind's jet keyline at screen `point`: opaque ink under every triangle of alpha 0.5 or more,
+ * grown by the kind's keyline width in all eight directions (a square kernel).
+ */
+export function fillJetKeyline(
+  graphics: GameObjects.Graphics,
+  kind: string,
+  point: Vec,
+  triangles: readonly JetTriangle[],
+): void {
   graphics.fillStyle(LIGHT_FIELD.ink, 1);
   for (const offset of keylineOffsets(keylineWidth(LIGHT_FIELD, kind))) {
     for (const triangle of triangles) {
       if (triangle.alpha >= KEYLINE_ALPHA) {
-        fill(graphics, triangle, offset);
+        fillTriangle(graphics, point, offset, triangle);
       }
     }
-  }
-  for (const triangle of triangles) {
-    graphics.fillStyle(triangle.color, triangle.alpha);
-    fill(graphics, triangle, still);
   }
 }
 

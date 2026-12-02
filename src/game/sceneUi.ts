@@ -19,7 +19,6 @@ import {
   HIT_FLASH_DEPTH,
   HIT_SHAKE_SHARE,
   HOLODISK_FRAMES,
-  LIGHT_FIELD,
   lightGalaxy,
   markerHue,
   RASTER_SCALE_EVENT,
@@ -223,7 +222,6 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "hubArt"
     | "indicatorInk"
     | "ink"
-    | "jetHalo"
     | "jetKeyline"
     | "jets"
     | "jobArt"
@@ -398,7 +396,6 @@ export function buildScene(scene: UiContext): void {
   };
   scene.events.on(Scenes.Events.PRE_RENDER, holdHitFlash);
   partial.push(() => scene.events.off(Scenes.Events.PRE_RENDER, holdHitFlash));
-  scene.jetHalo = scene.add.graphics();
   scene.jetKeyline = scene.add.graphics();
   scene.jets = scene.add.graphics().setDepth(9);
   scene.ship = scene.add.image(0, 0, "ship").setDepth(10);
@@ -1226,11 +1223,7 @@ export function buildScene(scene: UiContext): void {
   const travelMaterial = () => {
     const state = scene.model.state;
     const flight = state.mode === "space" ? state.flight : null;
-    return staticShipJets(
-      scene.shipJets,
-      lightGalaxy(scene.lightGalaxies, flight?.galaxy) ? LIGHT_FIELD.jets.shipLevels : undefined,
-      flight?.levels.engine ?? state.economy.levels.engine,
-    );
+    return staticShipJets(scene.shipJets, flight?.levels.engine ?? state.economy.levels.engine);
   };
   const routeArt = readRouteArt(routeAssets, markers, () =>
     materialShipFrames(scene, paintInUse(scene)),

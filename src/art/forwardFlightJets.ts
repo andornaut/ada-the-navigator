@@ -195,12 +195,6 @@ export function forwardFlightPlumes(
       jets.profile,
     )) {
       const layer = layers[layerIndex]!;
-      if (
-        layer.underHull ||
-        Math.max(display.displayWidth, display.displayHeight) > (layer.maxDisplay ?? Infinity)
-      ) {
-        continue;
-      }
       plumes.push({
         alpha: layerAlpha(layer, fraction),
         color: layerColor(layer, fraction),

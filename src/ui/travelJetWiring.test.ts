@@ -5,7 +5,6 @@ import data from "../../public/art/quantum-jump.json";
 import mainData from "../../public/art/ship-jets.json";
 import {
   type JetGeometry,
-  LIGHT_FIELD,
   type QuantumJump,
   readEngineJets,
   readQuantumJump,
@@ -22,12 +21,7 @@ import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
 
 const events = vi.hoisted(() => [] as string[]);
 vi.mock("./shipJetCanvas.ts", () => ({
-  // The under-hull pass (the halo) logs apart from the plume pass.
-  drawShipJets: vi.fn((_context: unknown, jets: { layers: { underHull?: boolean }[] }) =>
-    events.push(
-      jets.layers.length > 0 && jets.layers.every(({ underHull }) => underHull) ? "under" : "jets",
-    ),
-  ),
+  drawShipJets: vi.fn(() => events.push("jets")),
   drawShipTail: vi.fn(() => events.push("tail")),
 }));
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({ focusTarget: vi.fn() }));
@@ -343,21 +337,10 @@ function behindGeometry(geometry: JetGeometry): JetGeometry {
   };
 }
 
-/** The layers of the last under-hull and plume passes drawn, in that order. */
-function lastPasses() {
-  const calls = vi.mocked(drawShipJets).mock.calls;
-  const [under, plume] = calls.slice(-2).map(([, jets]) => jets.layers);
-  expect(under!.every(({ underHull }) => underHull)).toBe(true);
-  expect(plume!.some(({ underHull }) => underHull)).toBe(false);
-  return [...under!, ...plume!];
+/** The layers of the last plume pass drawn. */
+function lastLayers() {
+  return vi.mocked(drawShipJets).mock.calls.at(-1)![1].layers;
 }
-
-// Level `level`'s layers in the light field's colours.
-const fieldLayers = (level: number) =>
-  main.engineLevels[level - 1]!.map((layer) => ({
-    ...layer,
-    colors: LIGHT_FIELD.jets.shipLevels[level - 1]!.find(({ name }) => name === layer.name)!.colors,
-  }));
 
 function play(reducedMotion = false) {
   const scene = { center: { x: 480, y: 270 }, heading: 0, specks: [] };
@@ -373,7 +356,7 @@ function play(reducedMotion = false) {
 }
 
 describe("warp material wiring", () => {
-  it("draws full-pose jets before the hull and reads engine/field changes without paint reload", () => {
+  it("draws full-pose jets before the hull and reads engine changes without paint reload", () => {
     const fixture = dom();
     const jump = effect();
     const behind = {
@@ -396,43 +379,34 @@ describe("warp material wiring", () => {
     let level = 1;
     const sprites = Array.from({ length: 64 }, () => "idle.svg");
     overlay.setPaint({
-      jets: () => staticShipJets(main, undefined, level),
+      jets: () => staticShipJets(main, level),
       scheme: "classic",
       sprites,
     });
     const running = play();
     overlay.play(running);
     fixture.tick(10);
-    const [under, plume] = vi.mocked(drawShipJets).mock.calls;
-    expect(under![1].layers).toEqual(main.engineLevels[0]!.filter(({ underHull }) => underHull));
-    expect(plume![1].layers).toEqual(main.engineLevels[0]!.filter(({ underHull }) => !underHull));
+    const [plume] = vi.mocked(drawShipJets).mock.calls;
+    expect(plume![1].layers).toEqual(main.engineLevels[0]);
     expect(plume![1].frame).toBe(256);
     expect(plume![1].profile).toBe(main.profile);
-    expect(events.indexOf("under")).toBeLessThan(events.indexOf("jets"));
     expect(events.indexOf("jets")).toBeLessThan(events.indexOf("image"));
     level = 3;
     fixture.tick(20);
-    expect(lastPasses()).toEqual(main.engineLevels[2]);
+    expect(lastLayers()).toEqual(main.engineLevels[2]);
     overlay.setPaint({
-      jets: () => staticShipJets(main, LIGHT_FIELD.jets.shipLevels, 2),
-      scheme: "classic",
-      sprites,
-    });
-    fixture.tick(30);
-    expect(lastPasses()).toEqual(fieldLayers(2));
-    overlay.setPaint({
-      jets: () => staticShipJets(main, undefined, 2),
+      jets: () => staticShipJets(main, 2),
       scheme: "classic",
       sprites,
     });
     fixture.tick(50);
-    expect(lastPasses()).toEqual(main.engineLevels[1]);
+    expect(lastLayers()).toEqual(main.engineLevels[1]);
     expect(running.onCover).toHaveBeenCalledTimes(1);
     overlay.dispose();
     expect(fixture.callbacks.size).toBe(0);
   });
 
-  it("draws the halo pass, the hull, Art's occluded warp plumes, then the hull in the occluders", () => {
+  it("draws the hull, Art's occluded warp plumes, then the hull in the occluders", () => {
     const fixture = dom();
     const jump = effect();
     const overlay = createJumpOverlay(() => performance.now(), fixture.host, {
@@ -443,7 +417,7 @@ describe("warp material wiring", () => {
       tunnel: sheet,
     });
     overlay.setPaint({
-      jets: () => staticShipJets(main, undefined, 1),
+      jets: () => staticShipJets(main, 1),
       scheme: "classic",
       sprites: Array.from({ length: 64 }, () => "idle.svg"),
     });
@@ -451,7 +425,6 @@ describe("warp material wiring", () => {
     fixture.tick(10);
     expect(drawShipJets).toHaveBeenCalled();
     expect(events.lastIndexOf("jets")).toBeGreaterThan(events.lastIndexOf("image"));
-    expect(events.lastIndexOf("under")).toBeLessThan(events.lastIndexOf("image"));
     expect(drawShipTail).toHaveBeenCalled();
     expect(events.lastIndexOf("tail")).toBeGreaterThan(events.lastIndexOf("jets"));
     overlay.dispose();
@@ -469,7 +442,7 @@ describe("warp material wiring", () => {
         tunnel: sheet,
       });
       overlay.setPaint({
-        jets: () => staticShipJets(main, undefined, 3),
+        jets: () => staticShipJets(main, 3),
         scheme: "classic",
         sprites: Array.from({ length: 64 }, () => "idle.svg"),
       });
@@ -734,9 +707,7 @@ it("draws route thrust below the painted hull and hides it under reduced motion"
   expect(earthMarker.attributes.get("aria-label")).toBe("Earth");
   let front = false;
   const behindMain = { ...main, ...behindGeometry(main) };
-  const provider = vi.fn(() =>
-    staticShipJets(front ? main : behindMain, LIGHT_FIELD.jets.shipLevels, 3),
-  );
+  const provider = vi.fn(() => staticShipJets(front ? main : behindMain, 3));
   map.setArt({
     figures: [],
     ground: "",
@@ -748,19 +719,16 @@ it("draws route thrust below the painted hull and hides it under reduced motion"
   map.show(mapView({ from: 1, opened: [2], to: 2 }));
   fixture.tick(500);
   expect(drawShipJets).toHaveBeenCalled();
-  expect(lastPasses()).toEqual(fieldLayers(3));
-  // The under-hull canvas, the plume canvas, then the hull.
+  expect(lastLayers()).toEqual(main.engineLevels[2]);
+  // The plume canvas, then the hull.
   const ship = fixture.nodes.find(({ className }) => className === "ada-route-ship")!;
-  const [halo, plume, hull] = ship.children;
-  expect(halo!.tag).toBe("canvas");
+  const [plume, hull] = ship.children;
   expect(plume!.tag).toBe("canvas");
   expect(hull!.style.backgroundImage).toContain("cobalt-");
-  expect(halo!.style.zIndex).toBe("");
   expect(plume!.style.zIndex).toBe("");
   front = true;
   fixture.tick(550);
   expect(plume!.style.zIndex).toBe("1");
-  expect(halo!.style.zIndex).toBe("");
   front = false;
   fixture.tick(575);
   expect(plume!.style.zIndex).toBe("");
@@ -768,7 +736,6 @@ it("draws route thrust below the painted hull and hides it under reduced motion"
   reduced = true;
   fixture.tick(600);
   expect(vi.mocked(drawShipJets).mock.calls).toHaveLength(calls);
-  expect(halo!.hidden).toBe(true);
   expect(plume!.hidden).toBe(true);
   map.dispose();
   expect(fixture.callbacks.size).toBe(0);

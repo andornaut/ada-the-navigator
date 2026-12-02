@@ -2,7 +2,7 @@ import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" }
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import type { Vec } from "../model/types.ts";
-import { type JetLayer, readJetLayers, readLevelLayers } from "./shipJets.ts";
+import { type JetLayer, readJetLayers } from "./shipJets.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 
 // Art's light-field rule (art/galaxies.md "Light fields"): in every galaxy, light field or
@@ -19,14 +19,11 @@ export interface LightField {
   readonly ink: number;
   /**
    * Whether a keylined craft's drawn jets join its keyline silhouette, and the kinds whose jets
-   * stay outside it (Ada's ship).
+   * stay outside it.
    */
   readonly jetKeyline: { readonly exempt: readonly string[]; readonly join: boolean };
-  readonly jets: {
-    readonly enemy: readonly JetLayer[];
-    /** Ada's layers by Engine level, index 0 for level 1 (`shipLevels`). */
-    readonly shipLevels: readonly (readonly JetLayer[])[];
-  };
+  /** Every enemy's jet layers; Ada's plumes keep their one palette in every galaxy. */
+  readonly jets: { readonly enemy: readonly JetLayer[] };
   readonly keyline: number;
   readonly keylined: readonly string[];
   /** The ink outline around each edge marker on a light field. */
@@ -59,12 +56,10 @@ export function readLightField(value: unknown): LightField | undefined {
   const jetKeyline = fields(rule?.jetKeyline);
   const ink = colour(rule?.ink);
   const enemy = readJetLayers(jets?.enemy);
-  const shipLevels = readLevelLayers(jets?.shipLevels);
   if (
     !rule ||
     ink === undefined ||
     !enemy ||
-    !shipLevels ||
     !positive(rule.keyline) ||
     !positive(rule.shotEdge) ||
     !positive(rule.indicatorStroke) ||
@@ -89,7 +84,7 @@ export function readLightField(value: unknown): LightField | undefined {
     indicatorStroke: rule.indicatorStroke,
     ink,
     jetKeyline: { exempt: jetKeyline.exempt, join: jetKeyline.join },
-    jets: { enemy, shipLevels },
+    jets: { enemy },
     keyline: rule.keyline,
     keylined: rule.keylined,
     markerOutline: rule.markerOutline,
@@ -119,7 +114,6 @@ export function alphaTopRow(
   return height;
 }
 
-/** Destinations use their wider outline; Ada uses half the ordinary silhouette growth. */
 /** Whether a keylined kind's drawn jets join its keyline silhouette (`jetKeyline`). */
 export function joinsJets(rule: LightField, kind: string): boolean {
   return (
@@ -127,9 +121,10 @@ export function joinsJets(rule: LightField, kind: string): boolean {
   );
 }
 
+/** Destinations use their wider outline; Ada takes a quarter width round her hull and plumes. */
 export function keylineWidth(rule: LightField, kind: string): number {
   if (kind === "ship") {
-    return rule.keyline / 2;
+    return rule.keyline / 4;
   }
   return rule.destinationKeyline.kinds.includes(kind)
     ? rule.destinationKeyline.width

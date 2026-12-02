@@ -5,7 +5,7 @@ import { jetPolygons, type TitleScreenArt } from "./start/titleScreen.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("orders the painted hull above front Title plumes, masks the rest and keeps the halo under it", () => {
+it("orders the keyline under the Title ship, the painted hull above front plumes, and masks the rest", () => {
   class Node {
     readonly attrs = new Map<string, string>();
     children: Node[] = [];
@@ -57,32 +57,8 @@ it("orders the painted hull above front Title plumes, masks the rest and keeps t
           ],
         ],
       },
-      // An under-hull halo draws behind the hull frame, never in front or masked.
-      {
-        alpha: 1,
-        color: 2,
-        occluders: [
-          [
-            { x: 0, y: 0 },
-            { x: 1, y: 0 },
-            { x: 1, y: 1 },
-          ],
-        ],
-        points: [
-          { x: 5, y: 5 },
-          { x: 6, y: 6 },
-          { x: 7, y: 5 },
-        ],
-        triangles: [
-          [
-            { x: 5, y: 5 },
-            { x: 6, y: 6 },
-            { x: 7, y: 5 },
-          ],
-        ],
-        underHull: true,
-      },
     ],
+    keyline: 1.5,
     pivot: { x: 0.5, y: 0.5 },
     ships: new Map([
       [null, "classic.svg"],
@@ -93,20 +69,33 @@ it("orders the painted hull above front Title plumes, masks the rest and keeps t
   for (const inFront of [false, true]) {
     const art = { ...base, ...(inFront ? { frontJets: true as const } : {}) };
     const nodes = titleShipView(art, "cobalt") as unknown as Node[];
-    const front = nodes[2]!;
+    const [plume] = jetPolygons(art);
+    // The keyline first, under everything: the painted hull and every plume as one silhouette,
+    // thresholded at alpha 0.5, grown by the keyline width and filled with ink.
+    const keyline = nodes[0]!;
+    expect(keyline.classes.has("ada-start-keyline")).toBe(true);
+    const [defs, group] = keyline.children;
+    const [solid, grown, ink, cut] = defs!.children[0]!.children;
+    expect(solid!.attrs.get("in")).toBe("SourceAlpha");
+    expect(solid!.children[0]!.attrs.get("tableValues")).toBe("0 1");
+    expect(grown!.attrs.get("operator")).toBe("dilate");
+    expect(grown!.attrs.get("radius")).toBe("1.5");
+    expect(ink!.attrs.get("flood-color")).toBe("#181425");
+    expect(cut!.attrs.get("operator")).toBe("in");
+    expect(group!.attrs.get("filter")).toBe(`url(#${defs!.children[0]!.attrs.get("id")})`);
+    expect(group!.children.map((n) => n.attrs.get("href") ?? n.attrs.get("points"))).toEqual([
+      "cobalt.svg",
+      plume!.points,
+    ]);
+    // The jets SVG behind, then the hull frame, then the front plumes.
+    expect(nodes[1]!.children.filter((n) => n.tag === "polygon")).toEqual([]);
+    expect(nodes[2]!.tag).toBe("img");
+    const front = nodes[3]!;
     const triangle = front.children.find((n) => n.tag === "polygon")!;
-    expect(triangle.attrs.get("points")).toBe(jetPolygons(art)[0]!.points);
-    const halo = jetPolygons(art)[1]!;
-    expect(halo.underHull).toBe(true);
-    // The jets SVG behind, then the hull frame.
-    expect(nodes[1]!.tag).toBe("img");
-    const back = nodes[0]!.children.filter((n) => n.tag === "polygon");
-    expect(back.map((n) => n.attrs.get("points"))).toEqual([halo.points]);
-    expect(back[0]!.attrs.has("mask")).toBe(false);
-    expect(front.children.some((n) => n.attrs.get("points") === halo.points)).toBe(false);
+    expect(triangle.attrs.get("points")).toBe(plume!.points);
     if (inFront) {
       expect(triangle.attrs.has("mask")).toBe(false);
-      const tail = nodes[3]!;
+      const tail = nodes[4]!;
       expect(tail.classes.has("ada-start-tail")).toBe(true);
       const image = tail.children.find((n) => n.tag === "image")!;
       expect(image.attrs.get("href")).toBe("cobalt.svg");
@@ -115,7 +104,7 @@ it("orders the painted hull above front Title plumes, masks the rest and keeps t
       expect(region.attrs.get("points")).toBe(jetPolygons(art)[0]!.occluders![0]);
     } else {
       expect(triangle.attrs.get("mask")).toMatch(/^url\(/);
-      expect(nodes).toHaveLength(3);
+      expect(nodes).toHaveLength(4);
     }
   }
 });

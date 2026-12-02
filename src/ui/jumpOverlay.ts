@@ -3,7 +3,6 @@ import {
   emergencyGlow,
   emergencyStartMs,
   irisRadius,
-  jetLayerPass,
   jetsInFront,
   type JumpFrame,
   type JumpStep,
@@ -252,12 +251,12 @@ export function createJumpOverlay(
           }
         : undefined;
     const front = jetsInFront(jets, 0);
-    // Under-hull layers draw first; the rest keep the plume's order about the hull.
-    const drawJets = (underHull: boolean) => {
+    // The plumes keep their order about the hull.
+    const drawJets = () => {
       if (jets) {
         drawShipJets(
           context,
-          jetLayerPass(underHull, jets),
+          jets,
           { displayHeight: size, displayWidth: size, pivot: { x: 0.5, y: 0.5 } },
           0,
           options.centre,
@@ -266,9 +265,8 @@ export function createJumpOverlay(
         );
       }
     };
-    drawJets(true);
     if (!front) {
-      drawJets(false);
+      drawJets();
     }
     const drawHull = () => {
       context.globalAlpha = options.alpha;
@@ -280,7 +278,7 @@ export function createJumpOverlay(
     };
     drawHull();
     if (front && jets) {
-      drawJets(false);
+      drawJets();
       drawShipTail(
         context,
         jets,
