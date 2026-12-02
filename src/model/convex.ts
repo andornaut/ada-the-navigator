@@ -103,6 +103,20 @@ export function inside(part: readonly Vec[], point: Vec): boolean {
   return true;
 }
 
+const CENTROIDS = new WeakMap<readonly Vec[], Vec>();
+/** The mean of a part's vertices, computed once per immutable part. */
+function centroidOf(part: readonly Vec[]): Vec {
+  let centroid = CENTROIDS.get(part);
+  if (!centroid) {
+    centroid = {
+      x: part.reduce((sum, at) => sum + at.x, 0) / part.length,
+      y: part.reduce((sum, at) => sum + at.y, 0) / part.length,
+    };
+    CENTROIDS.set(part, centroid);
+  }
+  return centroid;
+}
+
 /** Circle against one convex part, in the part's local frame. */
 export function partContact(part: readonly Vec[], center: Vec, radius: number): Contact | null {
   let nearest: Vec | null = null;
@@ -118,16 +132,12 @@ export function partContact(part: readonly Vec[], center: Vec, radius: number): 
   if (!nearest) {
     return null;
   }
-  const centroid = {
-    x: part.reduce((sum, at) => sum + at.x, 0) / part.length,
-    y: part.reduce((sum, at) => sum + at.y, 0) / part.length,
-  };
   if (inside(part, center)) {
     // A center inside the part leaves through the nearest edge.
     const out =
       best > 1e-9
         ? { x: nearest.x - center.x, y: nearest.y - center.y }
-        : { x: center.x - centroid.x, y: center.y - centroid.y };
+        : { x: center.x - centroidOf(part).x, y: center.y - centroidOf(part).y };
     const scale = Math.hypot(out.x, out.y) || 1;
     return { depth: best + radius, normal: { x: out.x / scale, y: out.y / scale } };
   }
@@ -138,6 +148,26 @@ export function partContact(part: readonly Vec[], center: Vec, radius: number): 
     depth: radius - best,
     normal: { x: (center.x - nearest.x) / best, y: (center.y - nearest.y) / best },
   };
+}
+
+const BOXES = new WeakMap<readonly Vec[], readonly [number, number, number, number]>();
+/**
+ * Whether a point outside a part lies clearly more than `radius` from its bounding box, so
+ * partContact finds no edge within `radius`. The slack keeps rounding in the edge distances on
+ * the side of testing the part.
+ */
+function beyondBox(part: readonly Vec[], center: Vec, radius: number): boolean {
+  let box = BOXES.get(part);
+  if (!box) {
+    const xs = part.map(({ x }) => x);
+    const ys = part.map(({ y }) => y);
+    box = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    BOXES.set(part, box);
+  }
+  const dx = Math.max(box[0] - center.x, 0, center.x - box[1]);
+  const dy = Math.max(box[2] - center.y, 0, center.y - box[3]);
+  const slack = 1e-6 * (1 + radius + Math.abs(center.x) + Math.abs(center.y));
+  return Math.hypot(dx, dy) > radius + slack;
 }
 
 /**
@@ -154,6 +184,9 @@ export function unionContact(parts: Parts, center: Vec, radius: number): Contact
     }
     let deepest: Contact | null = null;
     for (const part of parts) {
+      if (beyondBox(part, center, radius)) {
+        continue;
+      }
       const contact = partContact(part, center, radius);
       if (contact && (!deepest || contact.depth > deepest.depth)) {
         deepest = contact;
@@ -174,10 +207,7 @@ export function unionContact(parts: Parts, center: Vec, radius: number): Contact
   candidates.sort((p, q) => p.gap - q.gap);
   for (const { a, at, b, gap, part } of candidates) {
     // The edge's outward unit normal, away from its part's centroid.
-    const centroid = {
-      x: part.reduce((sum, point) => sum + point.x, 0) / part.length,
-      y: part.reduce((sum, point) => sum + point.y, 0) / part.length,
-    };
+    const centroid = centroidOf(part);
     const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     let normal = { x: (b.y - a.y) / length, y: (a.x - b.x) / length };
     if (normal.x * (at.x - centroid.x) + normal.y * (at.y - centroid.y) < 0) {
