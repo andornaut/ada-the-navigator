@@ -449,6 +449,10 @@ Full all-edge rendered acceptance remains unverified here.
 - Known targets use their real icon, with no Penny question mark. An unknown
   sensed target uses `?`; actual visual identification changes that same entry
   to its real icon. Sensing alone does not identify the target.
+- A target's edge marker and its local map chip always match: the same glyph
+  from one shared icon set, the same `?` or real-icon state and the same task
+  tint. Only the frame differs, with the edge marker's pointer showing
+  direction.
 - An eligible task tint describes the task category. A shared physical target
   draws one marker. Among eligible contributors, use story quest first, then
   station job, then community project. Targets with no eligible task category
