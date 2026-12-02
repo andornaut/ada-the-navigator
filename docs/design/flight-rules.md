@@ -73,3 +73,4 @@ and scan feedback.
 | ada-0442 | Shift the Local Map zoom range two steps outward                                                           | [ada-0442.md](../work/ada-0442.md) |
 | ada-0451 | Recharge Shields after 20 seconds at 5 percent per second                                                  | [ada-0451.md](../work/ada-0451.md) |
 | ada-0457 | Refine the damage flash at the viewport edge                                                               | [ada-0457.md](../work/ada-0457.md) |
+| ada-0462 | Restore 2 percent of shield capacity per Ore                                                               | [ada-0462.md](../work/ada-0462.md) |
