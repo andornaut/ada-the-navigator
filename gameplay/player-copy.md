@@ -1216,9 +1216,7 @@ Each cue shows once in the small conversation box. Runtime strings are in
 and `src/model/phantom/blockadeCue.ts` (Phantom).
 
 Under [hull-only damage](ships.md#heavy-hull-and-defeat) a mount takes no
-separate damage, so no cue tells Ada to target a mount. The runtime Hammer cue
-still ends with "Aim for the glowing mount."; Tech removes that sentence to
-match the approved cue above.
+separate damage, so no cue tells Ada to target a mount.
 
 ## Greeters
 
