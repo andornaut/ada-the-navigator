@@ -1325,13 +1325,14 @@ beacon light. Welcome!"
 
 Runtime strings are in `src/data/landmarkScanCopy.ts`.
 
-| Key                 | Exact copy                                     | Token source                                       |
-| ------------------- | ---------------------------------------------- | -------------------------------------------------- |
-| `outcomeScan`       | `Scan complete: {target}.`                     | `ScanOutcome.target.name`                          |
-| `outcomeRemembered` | `We've already scanned {target}.`              | `ScanOutcome.target.name`                          |
-| `outcomeTask`       | `Task complete: {task}.`                       | `ScanCompletion.task.text`, only for kind `task`   |
-| `outcomeQuest`      | `Quest complete: {quest}.`                     | `ScanCompletion.quest.name`, only for kind `quest` |
-| `outcomeLead`       | `Someone needs help. The job is at {station}.` | The posted lead's issuing station display name     |
+| Key                 | Exact copy                                      | Token source                                       |
+| ------------------- | ----------------------------------------------- | -------------------------------------------------- |
+| `outcomeScan`       | `Scan complete: {target}.`                      | `ScanOutcome.target.name`                          |
+| `outcomeRemembered` | `We've already scanned {target}.`               | `ScanOutcome.target.name`                          |
+| `outcomeTask`       | `Task complete: {task}.`                        | `ScanCompletion.task.text`, only for kind `task`   |
+| `outcomeQuest`      | `Quest complete: {quest}.`                      | `ScanCompletion.quest.name`, only for kind `quest` |
+| `outcomeLead`       | `Someone needs help. The job is at {station}.`  | The posted lead's issuing station display name     |
+| `outcomePatrol`     | `Drones are patrolling nearby. Give them room.` | None                                               |
 
 Astra receives one dialogue receipt per actual outcome. Select exactly one intro
 from source `scan` or `remembered`, using the wreck recovery receipt below
@@ -1344,6 +1345,11 @@ completion only, never a synthetic task completion.
 A Scan that posts an [exploration lead](quests.md#posted-leads) appends
 `outcomeLead` after the intro. It names the station whose board now holds the
 job and claims no acceptance or reward.
+
+A Scan that neither recovers a wreck nor posts a lead appends `outcomePatrol`
+after the intro when an identified drone patrol is within the known-target
+range of both the site and Ada
+([Actionable scan results](quests.md#actionable-scan-results)).
 
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
 brief in-flight receipt “I recovered supplies from the wreck.” A repeat uses
@@ -1393,6 +1399,12 @@ or replay rewards.
   otherwise show no reason. Keep the locked row visible and preserve the
   existing purchase guard, prices, unlocks, rates and quantities. Runtime
   placement remains with the existing shop consumer.
+- Survey job details, in the accepted survey's Quests detail: "Fly close to
+  {landmark}, then use Scan to chart it." `{landmark}` is the landmark's map
+  name. Runtime key `questSurveyDetail`.
+- Project donation details at a balance of 0 Stardust: the contribution shows
+  0, followed by the status note "You have 0 Stardust. Any amount helps when you
+  return." Accept then refuses with the shared refusal feedback.
 - Exchange: Buy ore and Sell ore offer immediate amounts 1, 10 and 100.
   No amount input or confirmation. Rates remain buy 2 and sell 1 Stardust per ore.
 - Scan outcome copy follows [Scan feedback](#canonical-astra-outcome-copy).
