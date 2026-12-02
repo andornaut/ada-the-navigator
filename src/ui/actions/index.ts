@@ -1,6 +1,7 @@
 /** Action ownership and native dispatch shared by startup and gameplay. */
 export {
   ADA_ACTION_HOLD_MS,
+  ADA_LEGACY_CLICK_MS,
   type AdaActionOptions,
   assertAdaActionBindings,
   assertAdaActionMetadata,

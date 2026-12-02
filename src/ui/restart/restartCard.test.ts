@@ -170,7 +170,6 @@ const native = vi.hoisted(() => ({
   dispose: vi.fn(),
   fit: vi.fn(),
   present: vi.fn(),
-  tap: vi.fn(),
 }));
 vi.mock("../modal.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../modal.ts")>()),
@@ -195,7 +194,6 @@ vi.mock("../modal.ts", async (importOriginal) => ({
     frame.append(card, close);
     return { body, card, close, dispose: native.dispose, fit: native.fit, frame, header, title };
   },
-  isTap: native.tap,
   setFooterAction: (intent: string, root: Element) => {
     root.dataset.footerAction = intent;
   },
@@ -241,7 +239,6 @@ const focusTarget = vi.hoisted(() => vi.fn((element: Element) => element.focus()
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({ focusTarget }));
 
 beforeEach(() => {
-  native.tap.mockReturnValue(true);
   doc = Object.assign(new EventTarget(), {
     activeElement: null,
     createElement: (tag: string) => new Element(tag),

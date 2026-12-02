@@ -16,6 +16,12 @@ import {
 /** Shared with the weapon detail override; duration is independent of display scale. */
 export const ADA_ACTION_HOLD_MS = 500;
 
+/**
+ * A pointerless compatibility click within this window of a drag's release, on the release
+ * element, belongs to that drag. It bounds the Station list drag guard's legacy match.
+ */
+export const ADA_LEGACY_CLICK_MS = 500;
+
 export interface AdaActionOptions extends AdaActionBinding {
   /** Only this control may expose its guarded refusal action while announcing aria-disabled. */
   readonly ownAriaDisabled?: HoldAction["ownAriaDisabled"];
