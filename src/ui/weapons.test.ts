@@ -216,18 +216,13 @@ describe("HUD weapon buttons", () => {
       expect(rules(".ada-controls .ada-weapon:disabled")[0]).toContain("color:#75748c");
     });
 
-    it("draws the ring in Highlight in forced colours, GrayText disabled, HighlightText focused", () => {
+    it("draws the ring in Highlight in forced colours and GrayText disabled", () => {
       const [, forced] = rules(`${selected} .ada-disc::after`);
       expect(forced).toContain("forced-color-adjust:none");
       expect(forced).toContain("border-color:Highlight");
       expect(rules(`${selected}:disabled .ada-disc::after`)).toEqual([
         "\n    border-color:GrayText\n  ",
       ]);
-      const focused = rules(
-        ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
-          ":focus-visible:not(:active,[data-weapon-pressed]) .ada-disc::after",
-      );
-      expect(focused).toEqual(["\n    border-color:HighlightText\n  "]);
       // The disabled colour follows the forced ring, so it overrides it at equal specificity.
       const at = (selector: string) => WEAPON_STYLE.indexOf(`${selector}{\n    `);
       expect(at(`${selected} .ada-disc::after`)).toBeLessThan(
@@ -235,14 +230,33 @@ describe("HUD weapon buttons", () => {
       );
     });
 
-    it("fills a pressed selected disc ButtonText in forced colours, inside the Highlight ring", () => {
+    it("fills a focused or pressed selected disc Highlight under a HighlightText glyph and ring", () => {
+      const active =
+        ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
+        ":is(:focus-visible,:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
+      expect(rules(active)).toEqual([
+        "\n    forced-color-adjust:none;\n    background:Highlight;\n    --disc-focus-glyph:HighlightText\n  ",
+      ]);
+      expect(rules(`${active}::after`)).toEqual(["\n    border-color:HighlightText\n  "]);
+      // Both follow the forced selected ring, the idle press and the idle focus they override.
+      const after = WEAPON_STYLE.indexOf(`${active}{`);
+      for (const earlier of [
+        `${selected} .ada-disc::after{\n    `,
+        ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc{\n    ",
+        ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc{",
+      ]) {
+        expect(WEAPON_STYLE.indexOf(earlier)).toBeGreaterThan(-1);
+        expect(WEAPON_STYLE.indexOf(earlier)).toBeLessThan(after);
+      }
+    });
+
+    it("fills an unselected pressed disc ButtonText under a ButtonFace glyph in forced colours", () => {
       const pressed =
         ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
       const [face, forced] = rules(pressed);
       expect(face).toContain("background:#3a4466");
       expect(forced).toContain("background:ButtonText");
-      // Only the focus ring rule recolours the forced ring, and it excludes a press.
-      expect(WEAPON_STYLE).not.toMatch(/data-state=selected\]:(?:active|is\(:active)/u);
+      expect(forced).toContain("--disc-focus-glyph:ButtonFace");
     });
   });
 

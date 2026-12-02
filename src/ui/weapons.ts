@@ -134,8 +134,8 @@ const INK = COLOURS.ink;
 export const WEAPON_FOCUS_FACE = COLOURS.supporting;
 // A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
-// Keyboard focus without a press, which shows the pressed face instead.
-const UNPRESSED_FOCUS = ":focus-visible:not(:active,[data-weapon-pressed])";
+// An enabled disc with keyboard focus or a press.
+const FOCUSED_OR_PRESSED = ":is(:focus-visible,:active,[data-weapon-pressed]):not(:disabled)";
 const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
@@ -425,7 +425,8 @@ ${PRESSED_WEAPON}{
 }
 /* The selected weapon's annulus becomes one solid teal ring reaching past the disc, with no
    band, ink fringes or outer ring, and keeps it when disabled. In forced colours it draws in
-   Highlight, GrayText when disabled and HighlightText on the Highlight focus face. */
+   Highlight and GrayText when disabled. Focused or pressed, the disc fills Highlight under a
+   HighlightText glyph and ring, since Highlight has no guaranteed contrast against ButtonText. */
 .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
   inset:${units(-EQUIPPED_WEAPON_RING_OUTSET)};
   border:${units(EQUIPPED_WEAPON_RING_WIDTH)} solid ${TASK_COLORS.story};
@@ -439,7 +440,12 @@ ${PRESSED_WEAPON}{
   .ada-controls .ada-weapon[data-state=selected]:disabled .ada-disc::after{
     border-color:GrayText
   }
-  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${UNPRESSED_FOCUS} .ada-disc::after{
+  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${FOCUSED_OR_PRESSED} .ada-disc{
+    forced-color-adjust:none;
+    background:Highlight;
+    --disc-focus-glyph:HighlightText
+  }
+  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${FOCUSED_OR_PRESSED} .ada-disc::after{
     border-color:HighlightText
   }
 }
