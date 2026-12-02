@@ -325,6 +325,10 @@ discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 (its close X disabled) and Cartwheel hub's station pages, with the docking bay
 funded and no Stardust; in forced colors every line of the shop's locked packs
 must resolve to GrayText.
+`weapon-selected` (1280x720) and `weapon-selected-720` (720x360) take the
+weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
+pressed, Multi-Laser focused and every disc disabled, in normal and forced
+colors.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the

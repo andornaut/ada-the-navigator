@@ -1731,7 +1731,7 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Ada's narrowed Phaser and the 2 px equipped weapon ring: the Phaser fired into open space
+  // Ada's narrowed Phaser and the selected weapon ring: the Phaser fired into open space
   // toward screen right and up-left in Sunflower at the weapons sets' scale, each with a close-up
   // of its root; then the weapon HUD with every weapon owned (Laser level 1, Multi-Laser 2, the
   // rest 3) and each equipped in turn, at 1280x720 at 2 device px per CSS px, on a light field
@@ -1839,6 +1839,64 @@ export function batchCaptures(ctx) {
       "Laser follows the last round",
     );
     await weaponHud(`${name}-laser`);
+  }
+
+  // The selected weapon disc's solid teal ring (art/controls.md "Top-right HUD icon buttons"): the
+  // weapon HUD with Rapid Missile selected, then with it focused, Multi-Laser focused, Rapid
+  // Missile pressed and every disc disabled, on Sunflower and Phantom at 2 device px per CSS px,
+  // each in normal and forced colours. `weapon-selected` takes 1280x720, `weapon-selected-720`
+  // 720x360, so each set stays within the run's limit.
+  async function weaponSelected(viewport) {
+    await inTurn([1, 6], async (galaxy) => {
+      const name = `weapon-selected-${viewport.width}x${viewport.height}-${GALAXY_ID[galaxy]}`;
+      await open(canonical(fullRack(galaxy, "rapidMissile"), name), {
+        deviceScaleFactor: 2,
+        viewport,
+      });
+      const page = ctx.page();
+      await ctx.release();
+      const selected = weaponButton(page, "rapidMissile");
+      const isSelected = async () => (await selected.getAttribute("data-state")) === "selected";
+      assert.ok(await isSelected(), "Rapid Missile is equipped");
+      await weaponHud(`${name}-selected`);
+      // Keyboard focus, as the focus audit takes it: a key press, then focus.
+      await inTurn(
+        [
+          ["selected-focused", "rapidMissile"],
+          ["idle-focused", "multiLaser"],
+        ],
+        async ([state, weapon]) => {
+          await page.keyboard.press("Shift");
+          await weaponButton(page, weapon).focus();
+          await page
+            .locator(`.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]:focus-visible`)
+            .waitFor();
+          await weaponHud(`${name}-${state}`);
+        },
+      );
+      await page.evaluate(() => document.activeElement?.blur?.());
+      // A press held on the paused clock, short of the hold that opens Weapon Details.
+      const target = await selected.boundingBox();
+      await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+      await page.mouse.down();
+      assert.ok(
+        await selected.evaluate((button) => button.matches(":active,[data-weapon-pressed]")),
+        "The selected disc shows its press",
+      );
+      await weaponHud(`${name}-selected-pressed`);
+      await page.mouse.up();
+      // Every disc disabled, as the controls are off, on the paused clock so no render restores it.
+      const disable = (on) =>
+        page.evaluate((disabled) => {
+          for (const button of document.querySelectorAll(".ada-weapon-group > .ada-weapon")) {
+            button.disabled = disabled;
+          }
+        }, on);
+      await disable(true);
+      await weaponHud(`${name}-disabled`);
+      await disable(false);
+      assert.ok(await isSelected(), "Rapid Missile stays equipped");
+    });
   }
 
   // The enemy Rapid and Heavy Missiles' frames over their coral flames, each at two headings,
@@ -3055,6 +3113,8 @@ export function batchCaptures(ctx) {
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,
     "story-resize": storyResize,
+    "weapon-selected": () => weaponSelected({ height: 720, width: 1280 }),
+    "weapon-selected-720": () => weaponSelected({ height: 360, width: 720 }),
     weapons,
     "weapons-flat": weaponsFlat,
   };
