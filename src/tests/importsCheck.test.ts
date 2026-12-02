@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -8,7 +9,6 @@ import {
   layerFindings,
   layerOf,
   LAYERS,
-  readGraph,
   readImports,
   runtimeCycleFindings,
   runtimeEdges,
@@ -243,14 +243,26 @@ describe("layers", () => {
 
   it("loads save codecs and integrity checks without loading chapter or flight runtimes", () => {
     const root = fileURLToPath(new URL("../..", import.meta.url));
-    const edges = runtimeEdges(readGraph(root));
+    // The runtime edges of readGraph's sources (src/ and tools/ modules), read only for the
+    // modules this walk reaches rather than for the whole repository.
+    const edges = (path: string): readonly string[] => {
+      if (
+        !/^(?:src|tools)\/.*\.(?:mjs|mts|ts)$/u.test(path) ||
+        /\.d\.m?ts$/u.test(path) ||
+        !existsSync(join(root, path))
+      ) {
+        return [];
+      }
+      const imports = readImports(path, readFileSync(join(root, path), "utf8"));
+      return runtimeEdges(new Map([[path, imports]])).get(path)!;
+    };
     const reached = new Set<string>();
     const visit = (path: string): void => {
       if (reached.has(path)) {
         return;
       }
       reached.add(path);
-      for (const target of edges.get(path) ?? []) {
+      for (const target of edges(path)) {
         visit(target);
       }
     };
