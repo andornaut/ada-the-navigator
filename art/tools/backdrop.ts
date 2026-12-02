@@ -25,9 +25,6 @@ import {
   layerOrigin,
   type MotifRules,
   motifPlates,
-  type Pattern,
-  type PlateRules,
-  plates,
   type Rect,
   type Ring,
   unit,
@@ -160,12 +157,6 @@ const CAPS = {
   rocks: 1.8,
 };
 
-const PLATE_RULES: PlateRules = {
-  patternWeight: 0.75,
-  jitterWeight: 1,
-  edges: [-0.42, -0.05, 0.05, 0.45],
-};
-
 // Value compression toward the field background, baked into each galaxy's tones after the caps
 // fix them (`muted`): a plate step keeps `plates` of its offset (multiply 1 - k (1 - m), screen
 // channels times k); planet colours keep `planets` of their sRGB distance from the background;
@@ -173,8 +164,20 @@ const PLATE_RULES: PlateRules = {
 // decorations keep the full-strength planet tones.
 const MUTE = { plates: 0.6, planets: 0.55, stars: 0.75, clusterStars: 0.8, streaks: 0.8 };
 
+// The motif lattice (art/backdrop.md, Generation): node (i, j) at i e1 + j e2, two of every three
+// nodes holding a plate.
+const MOTIF_RULES: MotifRules = {
+  lattice: [
+    [250, 125],
+    [-250, 125],
+  ],
+  empty: { i: 1, j: 2, modulus: 3 },
+};
+// The motif's unit length in layer px.
+const MOTIF_SIZE = 118;
+
 const RULES = {
-  version: 1,
+  version: 2,
   view: VIEW,
   order: ["sky", "phenomena", "plates", "stars", "debris"],
   sky: { parallax: 0, anchor: "view" },
@@ -186,20 +189,14 @@ const RULES = {
       chunk: [800, 560],
       chance: 0.92,
       salt: "planet",
+      // A planet draws only in the chunks whose i + j is even.
+      checker: true,
       radius: [26, 90],
       light: [-0.62, -0.78],
-      facets: 14,
-      push: { crescent: 0.42, gibbous: 0.7 },
-      lit: { push: 1.9, inset: 1.02 },
-      moonLitAlpha: 0.9,
-      ring: {
-        radii: [2, 0.42],
-        tilt: [-14, 6],
-        bands: [
-          { from: 0.66, to: 0.74, alpha: 0.5 },
-          { from: 0.78, to: 0.98, alpha: 0.85 },
-        ],
-      },
+      // The lit disc: `radius` times the planet's, its centre `push` radii toward the light,
+      // clipped to the planet.
+      lit: { radius: 1.04, push: { crescent: 0.55, gibbous: 0.9 } },
+      ring: { radii: [2, 0.42], tilt: -14, band: { from: 0.78, to: 0.98 } },
     },
     // `alpha`: the veil's and the core's peak alpha, baked into the textures.
     nebula: { display: [768, 320], scale: 4, filter: "linear", alpha: { veil: 0.4125, core: 0.6 } },
@@ -210,7 +207,8 @@ const RULES = {
   },
   plates: {
     parallax: 0.15,
-    ...PLATE_RULES,
+    ...MOTIF_RULES,
+    size: MOTIF_SIZE,
     blend: { darker: "multiply", lighter: "screen" },
   },
   stars: {
@@ -225,36 +223,31 @@ const RULES = {
     twinkle: { period: [3, 6], range: [0.7, 1], reducedMotion: 0.85 },
   },
   debris: {
-    streaks: {
-      parallax: 0.6,
-      chunk: [180, 180],
-      chance: 0.8,
-      salt: "streak",
-      length: [26, 72],
-      width: 1,
-      spread: 11.5,
-    },
+    // One streak at the centre of every `cell` layer px cell whose i + j is even.
+    streaks: { parallax: 0.6, cell: 240, length: 44, width: 1 },
     // Dust specks: one per `cell` layer px, a 1 px disc in backdropSide at `alpha`.
     specks: { parallax: 0.7, cell: 112, alpha: 0.45 },
-    // Backdrop rock depths (art/asteroids.md, Backdrop): one rock in `chance` of the `cell` world
-    // cells, hashed with `salt`, `salt-sprite`, `salt-x`, `salt-y` and `salt-scale`, at `scale`
-    // times its display size, tinted backdropLit and then compressed to `value` of its distance
-    // from the field background while staying opaque. `farRocks` draws under `rocks`.
+    // Backdrop rock depths (art/asteroids.md, Backdrop): one rock in every `cell` world cell whose
+    // i + j is even, hashed with `salt`, `salt-sprite`, `salt-x`, `salt-y` and `salt-scale`, at
+    // `scale` times its display size, tinted backdropLit and then compressed to `value` of its
+    // distance from the field background while staying opaque. `farRocks` draws under `rocks`.
     rocks: {
       parallax: 0.8,
       salt: "backdrop",
       cell: 320,
-      chance: 0.7,
+      chance: 1,
       scale: [0.6, 1],
       value: 0.75,
+      checker: true,
     },
     farRocks: {
       parallax: 0.45,
       salt: "backdrop-far",
       cell: 240,
-      chance: 0.7,
+      chance: 1,
       scale: [0.3, 0.5],
       value: 0.4,
+      checker: true,
     },
   },
   caps: CAPS,
@@ -265,13 +258,10 @@ const RULES = {
 
 type PlanetLook = "crescent" | "gibbous" | "ringed" | "moon";
 type GalaxyConfig = {
-  lattice: readonly [Xy, Xy];
-  split: boolean;
-  jitter: number;
+  // Whether the plates take the first lighter and first darker steps; false takes the two darker.
   lighter: boolean;
-  pattern: Pattern;
+  // The lighter steps' hue offset.
   lightHue: number;
-  darkHue: number;
   skyFlip: boolean;
   star: string | null;
   streakAngle: number;
@@ -286,24 +276,12 @@ type GalaxyConfig = {
 };
 
 const RAD6 = (6 * Math.PI) / 180;
-const fbm = (weight: number) => [
-  { scale: 1100, weight: round(weight * 0.65), salt: "plate-n1" },
-  { scale: 478, weight: round(weight * 0.35), salt: "plate-n2" },
-];
-// The placeholder recipe a galaxy flies until its art is built: noise-toned triangles, one grey
-// gibbous planet, no far items. Each galaxy's own seed still gives it its own sky. Every galaxy
-// has its own recipe now.
+// The placeholder recipe a galaxy flies until its art is built: one grey gibbous planet, no far
+// items. Its plates still take a motif from MOTIFS. Each galaxy's own seed gives it its own sky.
+// Every galaxy has its own recipe now.
 export const PLACEHOLDER: GalaxyConfig = {
-  lattice: [
-    [210, 0],
-    [105, 182.5],
-  ],
-  split: true,
-  jitter: 0.3,
   lighter: true,
-  pattern: { noise: fbm(1) },
   lightHue: 0,
-  darkHue: 0,
   skyFlip: false,
   star: null,
   streakAngle: -18,
@@ -325,18 +303,9 @@ const SEEDS: Record<GalaxyId, number> = {
 };
 
 const CONFIG: Record<GalaxyId, GalaxyConfig> = {
-  // Diamond plots, as farm fields seen from above in the isometric view.
   sunflower: {
-    lattice: [
-      [170, 85],
-      [-170, 85],
-    ],
-    split: false,
-    jitter: 0.08,
     lighter: true,
-    pattern: { noise: fbm(0.85), wave: { weight: 0.35, direction: [1, 1.8], period: 900 } },
     lightHue: -10,
-    darkHue: 8,
     skyFlip: false,
     star: "#FFF7DC",
     streakAngle: -12,
@@ -349,21 +318,9 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     nebula: null,
     placeholder: false,
   },
-  // Spokes round far hubs.
   cartwheel: {
-    lattice: [
-      [190, 0],
-      [95, 165],
-    ],
-    split: true,
-    jitter: 0.28,
     lighter: true,
-    pattern: {
-      noise: fbm(0.45),
-      spokes: { weight: 0.8, cell: [2600, 2000], count: 5, twist: 520, squash: 1.4, fade: 900 },
-    },
     lightHue: 14,
-    darkHue: -12,
     skyFlip: false,
     star: null,
     streakAngle: 22,
@@ -376,26 +333,9 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     nebula: null,
     placeholder: false,
   },
-  // Flowing wave bands.
   whirlpool: {
-    lattice: [
-      [200, 0],
-      [100, 175],
-    ],
-    split: true,
-    jitter: 0.3,
     lighter: true,
-    pattern: {
-      noise: fbm(0.45),
-      wave: {
-        weight: 0.75,
-        direction: [0.45, 1],
-        period: 260,
-        warp: { kind: "sine", weight: 1.6, direction: [1, 0], period: 520 },
-      },
-    },
     lightHue: -16,
-    darkHue: 14,
     skyFlip: false,
     star: null,
     streakAngle: -24,
@@ -411,16 +351,8 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
   // Shadow plates only, so the spiral haze stays Andromeda's light and its core is never
   // brightened (art/andromeda.md).
   andromeda: {
-    lattice: [
-      [230, 0],
-      [115, 200],
-    ],
-    split: true,
-    jitter: 0.34,
     lighter: false,
-    pattern: { noise: fbm(1.05) },
     lightHue: 16,
-    darkHue: -14,
     skyFlip: true,
     star: null,
     streakAngle: -30,
@@ -430,26 +362,9 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     nebula: null,
     placeholder: false,
   },
-  // Long slivers parallel to the band.
   needle: {
-    lattice: [
-      [450 * Math.cos(-RAD6), 450 * Math.sin(-RAD6)],
-      [15, 75],
-    ],
-    split: false,
-    jitter: 0.06,
     lighter: true,
-    pattern: {
-      noise: [{ scale: 300, weight: 0.55, salt: "plate-n1", angle: -6, stretch: 6 }],
-      wave: {
-        weight: 0.75,
-        direction: [Math.sin(RAD6), Math.cos(RAD6)],
-        period: 70,
-        warp: { kind: "noise", weight: 1.2, octave: { scale: 900, weight: 1, salt: "plate-warp" } },
-      },
-    },
     lightHue: 20,
-    darkHue: -10,
     skyFlip: false,
     star: null,
     streakAngle: -6,
@@ -459,26 +374,9 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
     nebula: null,
     placeholder: false,
   },
-  // Smoke: noise-warped drifting bands, lighter wisps over shadow, and violet smoke banks.
   phantom: {
-    lattice: [
-      [210, 0],
-      [105, 180],
-    ],
-    split: true,
-    jitter: 0.32,
     lighter: true,
-    pattern: {
-      noise: fbm(0.5),
-      wave: {
-        weight: 0.8,
-        direction: [0.85, -0.4],
-        period: 300,
-        warp: { kind: "noise", weight: 2.4, octave: { scale: 760, weight: 1, salt: "plate-warp" } },
-      },
-    },
     lightHue: -14,
-    darkHue: 10,
     skyFlip: true,
     star: null,
     streakAngle: 16,
@@ -491,58 +389,9 @@ const CONFIG: Record<GalaxyId, GalaxyConfig> = {
   },
 };
 
-const roundXy = (xy: Xy): Xy => [round(xy[0]), round(xy[1])];
-
-// ---------------------------------------------------------------- the motif field
-// The motif field (art/backdrop.md, Motif field): one themed motif per galaxy on a regular
-// isometric lattice in two flat plate steps, round two-tone planets in every second chunk,
-// streaks of one length at one angle on a checker, and the backdrop rocks in every second cell.
-
-const MOTIF_RULES: MotifRules = {
-  lattice: [
-    [250, 125],
-    [-250, 125],
-  ],
-  empty: { i: 1, j: 2, modulus: 3 },
-};
-// The motif's unit length in layer px.
-const MOTIF_SIZE = 118;
-
-const FIELD_RULES = {
-  ...RULES,
-  version: 2,
-  phenomena: {
-    ...RULES.phenomena,
-    planets: {
-      parallax: RULES.phenomena.planets.parallax,
-      chunk: RULES.phenomena.planets.chunk,
-      chance: RULES.phenomena.planets.chance,
-      salt: RULES.phenomena.planets.salt,
-      // A planet draws only in the chunks whose i + j is even.
-      checker: true,
-      radius: RULES.phenomena.planets.radius,
-      light: RULES.phenomena.planets.light,
-      // The lit disc: `radius` times the planet's, its centre `push` radii toward the light,
-      // clipped to the planet.
-      lit: { radius: 1.04, push: { crescent: 0.55, gibbous: 0.9 } },
-      ring: { radii: [2, 0.42], tilt: -14, band: { from: 0.78, to: 0.98 } },
-    },
-  },
-  plates: {
-    parallax: RULES.plates.parallax,
-    ...MOTIF_RULES,
-    size: MOTIF_SIZE,
-    blend: RULES.plates.blend,
-  },
-  debris: {
-    ...RULES.debris,
-    // One streak at the centre of every `cell` layer px cell whose i + j is even.
-    streaks: { parallax: RULES.debris.streaks.parallax, cell: 240, length: 44, width: 1 },
-    // One rock in every cell whose i + j is even.
-    rocks: { ...RULES.debris.rocks, chance: 1, checker: true },
-    farRocks: { ...RULES.debris.farRocks, chance: 1, checker: true },
-  },
-};
+// ---------------------------------------------------------------- motifs
+// One themed motif per galaxy on the motif lattice in two flat plate steps (art/backdrop.md,
+// Generation).
 
 const ellipse = (radius: number, count = 72): Xy[] =>
   Array.from({ length: count }, (_, k): Xy => {
@@ -639,12 +488,6 @@ type FieldPlates = {
   steps: [StepPaint, StepPaint];
 };
 
-function roundPattern(pattern: Pattern): Pattern {
-  return JSON.parse(JSON.stringify(pattern), (_, value: unknown) =>
-    typeof value === "number" ? round(value) : value,
-  ) as Pattern;
-}
-
 // ---------------------------------------------------------------- per-galaxy data
 
 type Planet = { look: PlanetLook; hue: number; size: number; colors: Record<string, string> };
@@ -656,14 +499,7 @@ type GalaxyBackdrop = {
   seed: number;
   background: string;
   sky: { from: string; to: string; weights: Xy; offset: number; flip: boolean };
-  plates: {
-    lattice: readonly [Xy, Xy];
-    split: boolean;
-    jitter: number;
-    lighter: boolean;
-    pattern: Pattern;
-    steps: StepPaint[];
-  };
+  plates: { lighter: boolean; steps: StepPaint[] };
   planets: Planet[];
   decorations: DecorationRecipe;
   far: { look: "nebula" | "cluster"; [key: string]: unknown }[];
@@ -848,14 +684,7 @@ function build(galaxy: GalaxyId): GalaxyBackdrop {
       offset: -0.1,
       flip: cfg.skyFlip,
     },
-    plates: {
-      lattice: [roundXy(cfg.lattice[0]), roundXy(cfg.lattice[1])],
-      split: cfg.split,
-      jitter: cfg.jitter,
-      lighter: cfg.lighter,
-      pattern: roundPattern(cfg.pattern),
-      steps,
-    },
+    plates: { lighter: cfg.lighter, steps },
     planets,
     decorations: decorationRecipe(galaxy),
     far,
@@ -1051,8 +880,8 @@ function writeTexture(path: string, t: Texture) {
 type Raster = { rgb: Float32Array };
 const [W, H] = VIEW;
 
-/** The view-space planet for a chunk item in the planets layer. */
-function planetsInView(data: GalaxyBackdrop, camera: Xy, checker = false) {
+/** The view-space planets of the drawn chunks, those whose i + j is even. */
+function planetsInView(data: GalaxyBackdrop, camera: Xy) {
   const rule = RULES.phenomena.planets;
   const origin = layerOrigin(camera, rule.parallax);
   const rect: Rect = [
@@ -1062,7 +891,7 @@ function planetsInView(data: GalaxyBackdrop, camera: Xy, checker = false) {
     origin[1] + H / 2 + 120,
   ];
   return chunkItems(data.seed, rule.salt, rule as unknown as { chunk: Xy; chance: number }, rect)
-    .filter((item) => !checker || (item.i + item.j) % 2 === 0)
+    .filter((item) => (item.i + item.j) % 2 === 0)
     .map((item) => {
       const planet =
         data.planets[Math.floor(unit(data.seed, item.id, "planet-look") * data.planets.length)]!;
@@ -1070,10 +899,7 @@ function planetsInView(data: GalaxyBackdrop, camera: Xy, checker = false) {
         (rule.radius[0] +
           (rule.radius[1] - rule.radius[0]) * unit(data.seed, item.id, "planet-r")) *
         planet.size;
-      const tilt =
-        rule.ring.tilt[0] +
-        (rule.ring.tilt[1] - rule.ring.tilt[0]) * unit(data.seed, item.id, "planet-tilt");
-      return { planet, r, tilt, x: item.x - origin[0] + W / 2, y: item.y - origin[1] + H / 2 };
+      return { planet, r, x: item.x - origin[0] + W / 2, y: item.y - origin[1] + H / 2 };
     });
 }
 
@@ -1102,17 +928,11 @@ function farInView(data: GalaxyBackdrop, camera: Xy) {
   }));
 }
 
-const facet = (angle: number, n: number) =>
-  Math.cos(Math.PI / n) /
-  Math.cos(
-    (((angle % ((2 * Math.PI) / n)) + (2 * Math.PI) / n) % ((2 * Math.PI) / n)) - Math.PI / n,
-  );
-
 function renderArea(
   data: GalaxyBackdrop,
   camera: Xy,
   nebulae: Texture[],
-  field?: FieldPlates,
+  field: FieldPlates,
 ): Raster {
   const rgbOut = new Float32Array(W * H * 3);
   const sky = data.sky;
@@ -1209,12 +1029,11 @@ function renderArea(
   // L2 planets.
   const rule = RULES.phenomena.planets;
   const [lx, ly] = rule.light;
-  const fieldPlanets = FIELD_RULES.phenomena.planets;
-  for (const { planet, r, x: cx, y: cy } of field ? planetsInView(data, camera, true) : []) {
+  for (const { planet, r, x: cx, y: cy } of planetsInView(data, camera)) {
     const c = Object.fromEntries(Object.entries(planet.colors).map(([k, v]) => [k, float(v)]));
-    const push = fieldPlanets.lit.push[planet.look === "crescent" ? "crescent" : "gibbous"];
+    const push = rule.lit.push[planet.look === "crescent" ? "crescent" : "gibbous"];
     const ringed = planet.look === "ringed";
-    const tilt = (fieldPlanets.ring.tilt * Math.PI) / 180;
+    const tilt = (rule.ring.tilt * Math.PI) / 180;
     const ext = r * 2.15;
     for (let y = Math.max(0, Math.floor(cy - ext)); y < Math.min(H, cy + ext); y++) {
       for (let x = Math.max(0, Math.floor(cx - ext)); x < Math.min(W, cx + ext); x++) {
@@ -1222,15 +1041,12 @@ function renderArea(
         const p = y * W + x;
         const ru = dx * Math.cos(tilt) + dy * Math.sin(tilt);
         const rv = -dx * Math.sin(tilt) + dy * Math.cos(tilt);
-        const e = Math.hypot(
-          ru / (r * fieldPlanets.ring.radii[0]!),
-          rv / (r * fieldPlanets.ring.radii[1]!),
-        );
-        const onRing = ringed && e > fieldPlanets.ring.band.from && e < fieldPlanets.ring.band.to;
+        const e = Math.hypot(ru / (r * rule.ring.radii[0]!), rv / (r * rule.ring.radii[1]!));
+        const onRing = ringed && e > rule.ring.band.from && e < rule.ring.band.to;
         if (onRing && rv < 0) put(p, c.ring!, 1);
         if (Math.hypot(dx, dy) <= r) {
           put(p, c.night!, 1);
-          if (Math.hypot(dx - lx * push * r, dy - ly * push * r) <= r * fieldPlanets.lit.radius) {
+          if (Math.hypot(dx - lx * push * r, dy - ly * push * r) <= r * rule.lit.radius) {
             put(p, c.lit!, 1);
           }
         }
@@ -1238,67 +1054,12 @@ function renderArea(
       }
     }
   }
-  for (const { planet, r, tilt, x: cx, y: cy } of field ? [] : planetsInView(data, camera)) {
-    const c = Object.fromEntries(Object.entries(planet.colors).map(([k, v]) => [k, float(v)]));
-    const push = planet.look === "crescent" ? rule.push.crescent : rule.push.gibbous;
-    const ringed = planet.look === "ringed";
-    const [ca, sa] = [Math.cos((tilt * Math.PI) / 180), Math.sin((tilt * Math.PI) / 180)];
-    const ext = r * 2.15;
-    for (let y = Math.max(0, Math.floor(cy - ext)); y < Math.min(H, cy + ext); y++) {
-      for (let x = Math.max(0, Math.floor(cx - ext)); x < Math.min(W, cx + ext); x++) {
-        const [dx, dy] = [x + 0.5 - cx, y + 0.5 - cy];
-        const p = y * W + x;
-        let ringAlpha = 0;
-        let front = false;
-        if (ringed) {
-          const ru = dx * ca + dy * sa;
-          const rv = -dx * sa + dy * ca;
-          const e = Math.hypot(ru / (r * rule.ring.radii[0]!), rv / (r * rule.ring.radii[1]!));
-          for (const b of rule.ring.bands) {
-            if (e > b.from && e < b.to) {
-              ringAlpha = b.alpha;
-            }
-          }
-          front = rv >= 0;
-          if (!front && ringAlpha > 0) {
-            put(p, c.ring!, ringAlpha);
-          }
-        }
-        if (Math.hypot(dx, dy) <= r) {
-          put(p, c.night!, 1);
-          const [s1x, s1y] = [dx + lx * r * push, dy + ly * r * push];
-          if (Math.hypot(s1x, s1y) / facet(Math.atan2(s1y, s1x), rule.facets) > r) {
-            put(p, c.body!, 1);
-          }
-          const [s2x, s2y] = [
-            dx + lx * r * push * rule.lit.push,
-            dy + ly * r * push * rule.lit.push,
-          ];
-          if (
-            Math.hypot(s2x, s2y) / facet(Math.atan2(s2y, s2x), rule.facets) >
-            r * rule.lit.inset
-          ) {
-            put(p, c.lit!, planet.look === "moon" ? rule.moonLitAlpha : 1);
-          }
-        }
-        if (ringed && front && ringAlpha > 0) {
-          put(p, c.ring!, ringAlpha);
-        }
-      }
-    }
-  }
   // L1 plates: grey multiply for darker steps, screen for lighter ones.
   const origin = layerOrigin(camera, RULES.plates.parallax);
   const rect: Rect = [origin[0] - W / 2, origin[1] - H / 2, origin[0] + W / 2, origin[1] + H / 2];
-  const drawn = field
-    ? motifPlates(MOTIF_RULES, field.motif.rings, rect, 2 * MOTIF_SIZE).map(({ even, rings }) => ({
-        paint: field.steps[even ? 0 : 1],
-        rings,
-      }))
-    : plates(data.seed, PLATE_RULES, data.plates, rect).map((plate) => ({
-        paint: data.plates.steps.find((s) => s.step === plate.step)!,
-        rings: [plate.points],
-      }));
+  const drawn = motifPlates(MOTIF_RULES, field.motif.rings, rect, 2 * MOTIF_SIZE).map(
+    ({ even, rings }) => ({ paint: field.steps[even ? 0 : 1], rings }),
+  );
   for (const { paint, rings } of drawn) {
     const shape = rings.map((ring) => ring.map(([u, v]): Xy => [u - rect[0], v - rect[1]]));
     const pts = shape[0]!;
@@ -1364,7 +1125,7 @@ function opening(values: Float64Array, size: number, light: boolean): Float64Arr
  * Preview only: the stars (twinkle at rest, 0.85) and dust streaks over an area raster, by the
  * rules in art/backdrop.md, with 4 by 4 supersampled coverage.
  */
-function drawPoints(data: GalaxyBackdrop, camera: Xy, raster: Raster, field = false) {
+function drawPoints(data: GalaxyBackdrop, camera: Xy, raster: Raster) {
   const put = (x: number, y: number, c: readonly number[], a: number) => {
     const [px, py] = [Math.floor(x), Math.floor(y)];
     if (px < 0 || py < 0 || px >= W || py >= H) {
@@ -1414,56 +1175,24 @@ function drawPoints(data: GalaxyBackdrop, camera: Xy, raster: Raster, field = fa
       }
     }
   }
-  const rule = RULES.debris.streaks;
-  const origin = layerOrigin(camera, rule.parallax);
-  const rect: Rect = [
-    origin[0] - W / 2 - 80,
-    origin[1] - H / 2 - 80,
-    origin[0] + W / 2 + 80,
-    origin[1] + H / 2 + 80,
-  ];
+  const { cell, length, parallax } = RULES.debris.streaks;
+  const base = layerOrigin(camera, parallax);
+  const angle = (data.streaks.angle * Math.PI) / 180;
   const streakColour = float(data.streaks.color);
-  if (field) {
-    const { cell, length, parallax } = FIELD_RULES.debris.streaks;
-    const base = layerOrigin(camera, parallax);
-    const angle = (data.streaks.angle * Math.PI) / 180;
-    for (const item of checkerItems(cell, [
-      base[0] - W / 2 - 80,
-      base[1] - H / 2 - 80,
-      base[0] + W / 2 + 80,
-      base[1] + H / 2 + 80,
-    ])) {
-      const [cx, cy] = [item.x - base[0] + W / 2, item.y - base[1] + H / 2];
-      for (let t = 0; t <= length; t += 0.5) {
-        put(
-          cx + Math.cos(angle) * (t - length / 2),
-          cy + Math.sin(angle) * (t - length / 2),
-          streakColour,
-          data.streaks.alpha * 0.5,
-        );
-      }
-    }
-    return;
-  }
-  for (const item of chunkItems(
-    data.seed,
-    rule.salt,
-    rule as unknown as { chunk: Xy; chance: number },
-    rect,
-  )) {
-    const length =
-      rule.length[0]! +
-      (rule.length[1]! - rule.length[0]!) * unit(data.seed, item.id, "streak-length");
-    const angle =
-      ((data.streaks.angle + (unit(data.seed, item.id, "streak-angle") - 0.5) * rule.spread) *
-        Math.PI) /
-      180;
-    const [cx, cy] = [item.x - origin[0] + W / 2, item.y - origin[1] + H / 2];
+  for (const item of checkerItems(cell, [
+    base[0] - W / 2 - 80,
+    base[1] - H / 2 - 80,
+    base[0] + W / 2 + 80,
+    base[1] + H / 2 + 80,
+  ])) {
+    const [cx, cy] = [item.x - base[0] + W / 2, item.y - base[1] + H / 2];
     for (let t = 0; t <= length; t += 0.5) {
-      const fade = Math.sin((Math.PI * t) / length);
-      const x = cx + Math.cos(angle) * (t - length / 2);
-      const y = cy + Math.sin(angle) * (t - length / 2);
-      put(x, y, streakColour, data.streaks.alpha * fade * 0.5);
+      put(
+        cx + Math.cos(angle) * (t - length / 2),
+        cy + Math.sin(angle) * (t - length / 2),
+        streakColour,
+        data.streaks.alpha * 0.5,
+      );
     }
   }
 }
@@ -1588,29 +1317,6 @@ for (const galaxy of GALAXIES) {
     unit(data.seed, `${k}`, "camera-x") * 120000 - 60000,
     unit(data.seed, `${k}`, "camera-y") * 120000 - 60000,
   ]);
-  for (const look of new Set(data.planets.map((p) => p.look))) {
-    const camera = centring(
-      data,
-      "planets",
-      (id) =>
-        data.planets[Math.floor(unit(data.seed, id, "planet-look") * data.planets.length)]!.look ===
-        look,
-    );
-    if (camera) {
-      cameras.push(camera);
-    }
-  }
-  for (const look of new Set(data.far.map((f) => f.look))) {
-    const camera = centring(
-      data,
-      "far",
-      (id) =>
-        data.far[Math.floor(unit(data.seed, id, "far-look") * data.far.length)]!.look === look,
-    );
-    if (camera) {
-      cameras.push(camera);
-    }
-  }
   // The area check of one field over its cameras: each signal's sampled minimum against today's,
   // and the extreme tone. `tag` names the field in previews and failures.
   const measure = (
@@ -1749,7 +1455,7 @@ for (const galaxy of GALAXIES) {
     return (i + j) % 2 === 0;
   };
   const fieldCameras = [
-    ...cameras.slice(0, RULES.check.cameras),
+    ...cameras,
     ...[...new Set(data.planets.map((p) => p.look))].flatMap((look) => {
       const camera = centring(
         data,
@@ -1775,7 +1481,7 @@ for (const galaxy of GALAXIES) {
     "-lattice",
     fieldCameras,
     (camera) => renderArea(data, camera, nebulae, field),
-    (camera, raster) => drawPoints(data, camera, raster, true),
+    (camera, raster) => drawPoints(data, camera, raster),
   );
   const { plates: shipped, ...kept } = rest;
   const fieldText = json({
@@ -1811,5 +1517,5 @@ editManifest("core", (manifest) => {
 for (const write of writes) {
   write();
 }
-writeFileSync(`${art}backdrop-lattice.json`, json(FIELD_RULES));
+writeFileSync(`${art}backdrop-lattice.json`, json(RULES));
 linkData("core", { backdropLayers: "/art/backdrop-lattice.json" });
