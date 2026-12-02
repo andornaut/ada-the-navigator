@@ -11,7 +11,7 @@ import { enemyPhysicalBody } from "./enemyBody.ts";
 import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
-import type { PlannedHostileStation } from "./hostileStations/placement.ts";
+import type { PlannedHostileStation } from "./hostileStations/placement/index.ts";
 import {
   type HostileStationScheduleContext,
   planHostileStationFormation,

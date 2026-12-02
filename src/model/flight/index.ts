@@ -127,8 +127,8 @@ import {
   materializeHostileStation,
   type PlannedHostileStation,
   type StationMaterialization,
-} from "../hostileStations/placement.ts";
-import { queueHostileStationReward } from "../hostileStations/reward.ts";
+} from "../hostileStations/placement/index.ts";
+import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import type { NeedleCadencePlacement } from "../needle/routePlan/index.ts";
 import { activePhantomSong, phantomSongSpeed, stepPhantomAllies } from "../phantom/allies/index.ts";
 import { readPendingPhantomEncounter } from "../phantom/pending/index.ts";

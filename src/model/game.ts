@@ -245,7 +245,7 @@ import {
   hostileStationMapPlaces,
   stationPopulationObjects,
 } from "./hostileStations/index.ts";
-import { materializeGeneratedHostileStations } from "./hostileStations/materialization.ts";
+import { materializeGeneratedHostileStations } from "./hostileStations/materialization/index.ts";
 import { type IndicatorTarget, objectiveDestination, questItemDestination } from "./indicators.ts";
 import type { ItemGain } from "./itemGains.ts";
 import {

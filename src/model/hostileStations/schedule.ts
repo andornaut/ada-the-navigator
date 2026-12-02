@@ -7,7 +7,7 @@ import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import { memberPosition } from "../spawn/encounters/index.ts";
 import { wrapPoint } from "../world/index.ts";
-import type { PlannedHostileStation, StationMaterialization } from "./placement.ts";
+import type { PlannedHostileStation, StationMaterialization } from "./placement/index.ts";
 import {
   type HostileStationSite,
   hostileStationSites,

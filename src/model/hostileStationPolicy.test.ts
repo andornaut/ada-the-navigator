@@ -8,7 +8,7 @@ import {
   materializeHostileStation,
   type PlannedHostileStation,
   type StationMaterializationContext,
-} from "./hostileStations/placement.ts";
+} from "./hostileStations/placement/index.ts";
 import { requiredWorldOccupantsPopulation } from "./requiredWorldReservations.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 

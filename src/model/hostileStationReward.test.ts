@@ -17,7 +17,7 @@ import {
   registerHostileStationEncounter,
   rememberHostileStationSite,
 } from "./hostileStations/persistence.ts";
-import { queueHostileStationReward } from "./hostileStations/reward.ts";
+import { queueHostileStationReward } from "./hostileStations/reward/index.ts";
 import { planHostileStationFormation } from "./hostileStations/schedule.ts";
 import type { FlightEvent } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";

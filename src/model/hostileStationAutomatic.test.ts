@@ -19,7 +19,7 @@ import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
-import { materializeGeneratedHostileStations } from "./hostileStations/materialization.ts";
+import { materializeGeneratedHostileStations } from "./hostileStations/materialization/index.ts";
 import { hostileStationEncounterIds } from "./hostileStations/persistence.ts";
 import { planHostileStationFormation } from "./hostileStations/schedule.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";

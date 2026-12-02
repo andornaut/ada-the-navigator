@@ -8,7 +8,7 @@ import { freshGalaxyGeography } from "./galaxyGeography.ts";
 import { GameModel } from "./game.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
-import { materializeHostileStationRegion } from "./hostileStations/materialization.ts";
+import { materializeHostileStationRegion } from "./hostileStations/materialization/index.ts";
 import { resolveHostileStationEncounter } from "./hostileStations/persistence.ts";
 import { flightWorldContext } from "./world/index.ts";
 

@@ -9,7 +9,7 @@ import { ASTEROID_SHAPES, placementRadius, silhouetteWorldReach } from "../aster
 import { closestOnSegment } from "../convex.ts";
 import { rollEnemyWeaponLevel } from "../enemyEquipment.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
-import { hostileStationContext } from "../hostileStations/placement.ts";
+import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { SPAWN_GAP, worldFitsEncounter, worldSpawnerStage } from "../spawn/encounters/index.ts";
 import type { ExclusionZone } from "../spawn/planner/index.ts";
 import {

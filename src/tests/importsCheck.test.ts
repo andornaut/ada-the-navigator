@@ -282,7 +282,7 @@ describe("layers", () => {
       "src/model/flight/index.ts",
       "src/model/flight/enemyBeams.ts",
       "src/model/game.ts",
-      "src/model/hostileStations/materialization.ts",
+      "src/model/hostileStations/materialization/index.ts",
       "src/model/needle/runtime/index.ts",
       "src/model/phantom/chapter.ts",
       "src/model/phantom/index.ts",
