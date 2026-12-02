@@ -952,22 +952,24 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map has three tools, Zoom out, Zoom in and Center on Ada, and no
   close X; the primary button in its footer dismisses it, reading "Back" when the
   map was opened from Paused and "Close" otherwise.
-  The local map shows the current galaxy: Ada's position, discovered destinations and
-  stations, charted landmarks, the current objective's destination once mapped,
-  a known holodisk waypoint until its holodisk is recovered, and how much of the
-  galaxy is mapped. The explored area is every point within the reveal radius
+  The local map shows the current galaxy: Ada's position, the explored area,
+  every place inside it, a known holodisk waypoint until its holodisk is
+  recovered, and how much of the galaxy is mapped. The explored area is every point within the reveal radius
   of where Ada has flown. The reveal radius is the distance at which a point of
   interest comes on screen and is identified: the flight view's shorter
   half-extent in world units. The map's light reveal draws exactly the
-  explored area, around Ada's flown path only. Discovered places outside it
-  still show their chips. Travel here and quantum jumps add only where Ada then
+  explored area, around Ada's flown path only. Fog and places match: every
+  station, destination and landmark inside the explored area shows with its
+  real icon, scanned or not, and no place outside it shows. Scan only charts a
+  landmark. The one exception is a destination a quest step has revealed: its
+  icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle,
   25000 world units around its origin, that the explored area covers, rounded
   down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
   stays centered on the galaxy origin and follows map projection, pan and zoom;
-  it is not a gameplay boundary. Stations
-  beyond the circle still show on the Map once discovered but do not count.
+  it is not a gameplay boundary. Exploration beyond the circle reveals the map
+  and its places the same way but does not count toward the percentage.
   Landmarks extend independently to 80000 world units, targeting roughly 200
   safely placed sites per galaxy while preserving the original 12 identities and
   positions. Distant landmarks remain visible, scannable, chartable and mapped;
@@ -986,16 +988,16 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   180000-unit chart. This size check applies to the saved flight's topology.
   Valid saves retain their discoveries and story progress across later flights.
   Landmark labels use the stable shared [Quests](quests.md#landmarks) contract.
-  Undiscovered places never appear, except a destination that a quest step
-  has revealed ([Quests](quests.md#marker-eligibility)). Placement and
+  Places outside the explored area never appear, except a destination that a
+  quest step has revealed ([Quests](quests.md#marker-eligibility)). Placement and
   discovery generation keep every mapped place at least 1020 world units
   apart, including outposts and the waypoint. Story destinations keep at least 1200 world units apart.
   Nearby place chips can overlap. Within overlapping
   press areas, the nearest chip centre wins. Press either chip's visible centre
   to select that place. Story characters
   waiting at a station, such as Cartwheel's miner and visitors, are not map
-  places; the station stands for them. Only explored area inside the charting
-  circle enters the explored record. Its stored resolution must keep the drawn
+  places; the station stands for them. The explored record covers the whole
+  galaxy; only its area inside the charting circle counts. Its stored resolution must keep the drawn
   reveal and the percentage within one percentage point of the exact area. An
   existing chunk record converts by treating each recorded chunk centre as a
   flown point. The
