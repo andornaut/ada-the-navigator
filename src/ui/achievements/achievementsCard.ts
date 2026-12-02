@@ -5,7 +5,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 
 import { SCREEN } from "../../data/screen.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -13,6 +13,7 @@ import {
 } from "../actions/index.ts";
 import { COMPLETION_INDICATOR, createCompletionIndicator } from "../completionIndicator.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
+import { createKitCard } from "../kitCard.ts";
 import {
   CARD_WIDTH_CAPS,
   cardWidth,
@@ -23,7 +24,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit, TEXT_BUTTON, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { createCard, setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
+import { setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createAdaPager } from "../pager.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -250,7 +251,22 @@ export function createAchievementsCard(
     slopThreshold: SCROLL.dragThreshold,
   });
   bindings.push(headerClose);
-  const card = createCard({ close: headerClose.element, size, title });
+  const cardClose = headerClose.element;
+  // Previous, the count and Next centred in the Kit card's pinned footer, Close at its right.
+  const card = createKitCard(
+    document,
+    cardClose,
+    {
+      id: "ada-card-achievements",
+      middle: () => {
+        const size = pager.element.hidden ? undefined : pager.fit();
+        return size && { element: pager.element, size };
+      },
+      size,
+      title,
+    },
+    () => [{ button: dismiss, role: "primary" }],
+  );
   card.card.dataset.dialog = "achievements";
   const list = document.createElement("div");
   list.className = "ada-achievement-list";
@@ -275,22 +291,10 @@ export function createAchievementsCard(
     },
   });
   bindings.push(pager);
-  // Previous, the count and Next centred between the edges, Close pinned at the right.
-  const footer = createActionFooter(
-    document,
-    {
-      middle: () => {
-        const size = pager.element.hidden ? undefined : pager.fit();
-        return size && { element: pager.element, size };
-      },
-      shown: () => !modal.hidden,
-    },
-    () => [{ button: dismiss, role: "primary" }],
-  );
-  bindings.push(footer);
-  footer.element.append(pager.element, createFooterFace(dismiss));
-  setFooterAction("close", footer.element);
-  card.body.append(list, footer.element);
+  const footer = card.footer;
+  footer.append(pager.element, createFooterFace(dismiss));
+  setFooterAction("close", footer);
+  card.body.append(list);
   modal.append(card.frame);
   const mount = () =>
     mountLayout<AchievementsLayoutSchema>(
@@ -370,7 +374,6 @@ export function createAchievementsCard(
     }
     pager.refresh();
     if (!modal.hidden) {
-      footer.fit();
       card.fit();
       // A step that reaches its end is disabled in place: focus moves to the other step.
       const { next, previous } = pager;
@@ -380,7 +383,7 @@ export function createAchievementsCard(
             ? previous
             : !next.disabled && !pager.element.hidden
               ? next
-              : card.close,
+              : cardClose,
         );
       }
     }
@@ -394,12 +397,12 @@ export function createAchievementsCard(
     modal.hidden = !open;
     if (open) {
       const close = () => setOpen(false);
-      const releasePress = enterPressView(root, card.frame, [], { backdrop: modal, close });
+      const releasePress = enterPressView(root, card.card, [], { backdrop: modal, close });
       const releaseForeground = registerForegroundSurface({
-        dismiss: () => ({ activate: close, available: () => !modal.hidden, element: card.frame }),
+        dismiss: () => ({ activate: close, available: () => !modal.hidden, element: card.card }),
         layer: "modal",
-        root: card.frame,
-        tabTargets: () => focusTargets(card.frame),
+        root: card.card,
+        tabTargets: () => focusTargets(card.card),
       });
       leavePressView = () => {
         releaseForeground();
@@ -409,7 +412,7 @@ export function createAchievementsCard(
     if (open) {
       page = 0;
       render();
-      focusTarget(card.close);
+      focusTarget(cardClose);
     }
     options.onOpenChange(open);
   };
@@ -447,7 +450,7 @@ export function createAchievementsCard(
         return;
       }
       dismissAction.setLabel(dismissal?.label ?? labels.close);
-      setFooterAction(dismissal?.intent ?? "close", footer.element);
+      setFooterAction(dismissal?.intent ?? "close", footer);
       setOpen(true);
     },
     /** The entries to list; an open card redraws its page. */

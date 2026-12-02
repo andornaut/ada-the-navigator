@@ -199,21 +199,36 @@ vi.mock("../layoutDom/viewScaleBridge.ts", () => ({
   VIEW_SCALE_EVENT: "scale",
   readViewUnit: () => 1,
 }));
-vi.mock("../modal.ts", async (original) => ({
-  ...(await original<typeof import("../modal.ts")>()),
-  createCard: ({ close }: { close: Element }) => {
+// The Kit card: its options and footer actions, and its frame, card, body, footer and X.
+const kit = vi.hoisted(() => ({
+  actions: undefined as (() => readonly { button: unknown; role: string }[]) | undefined,
+  options: undefined as
+    { readonly middle?: () => { element: unknown; size: unknown } | undefined } | undefined,
+}));
+vi.mock("../kitCard.ts", async (original) => ({
+  ...(await original<typeof import("../kitCard.ts")>()),
+  createKitCard: (
+    _document: unknown,
+    close: Element,
+    options: NonNullable<typeof kit.options>,
+    actions: NonNullable<typeof kit.actions>,
+  ) => {
     const frame = new Element();
     const card = new Element();
     const body = new Element();
-    card.append(body);
-    frame.append(card, close);
+    const footer = new Element();
+    footer.className = "ui-action-group ada-action-footer";
+    card.append(body, footer, close);
+    frame.append(card);
     if (corruption.factory) {
       const unbound = new Element("button");
       unbound.hidden = true;
       unbound.disabled = true;
       frame.append(unbound);
     }
-    return { body, card, close, dispose: vi.fn(), fit: vi.fn(), frame };
+    kit.actions = actions;
+    kit.options = options;
+    return { body, card, dispose: vi.fn(), fit: vi.fn(), footer, frame };
   },
 }));
 
@@ -277,16 +292,16 @@ function setup(onPublish?: (modal: Element) => void) {
   card.open();
   const modal = root.children[0]!;
   const frame = modal.children[0]!;
-  const body = frame.children[0]!.children[0]!;
-  const footer = body.children[1]!;
-  const pager = footer.children[0]!;
+  const [body, footer, close] = frame.children[0]!.children;
+  const pager = footer!.children[0]!;
   const [previous, count, next] = pager.children;
   return {
+    body: body!,
     card,
-    close: frame.children[1]!,
+    close: close!,
     count: count!,
-    dismiss: footer.children[1]!.children[0]!,
-    footer,
+    dismiss: footer!.children[1]!.children[0]!,
+    footer: footer!,
     next: next!,
     onOpenChange,
     pager,
@@ -384,7 +399,6 @@ describe("Achievements page actions", () => {
 
   it("keeps Previous, the count and Next in focus order before the footer Close", () => {
     const { card, dismiss, footer, next, pager, previous } = setup();
-    expect(footer.className).toBe("ada-action-footer ui-action-group");
     expect(pager.className).toBe("ada-pager ada-achievement-pager ui-pager ui-action-group");
     expect(pager.children.map((node) => node.tagName)).toEqual(["BUTTON", "P", "BUTTON"]);
     expect(pager.children[1]!.getAttribute("aria-live")).toBe("polite");
@@ -433,13 +447,17 @@ describe("Achievements page actions", () => {
     dismiss.click();
     expect(onOpenChange).toHaveBeenCalledTimes(4);
   });
-  it("shows the pager in the footer's middle slot only with more than one page", () => {
-    const { card, dismiss, footer, pager } = setup();
+  it("shows the pager in the Kit footer's middle slot only with more than one page", () => {
+    const { body, card, dismiss, footer, pager } = setup();
     expect(dismiss.parent!.parent).toBe(footer);
     expect(pager.parent).toBe(footer);
+    expect(body.contains(footer)).toBe(false);
     expect(pager.hidden).toBe(false);
+    // Close is the footer's sole pinned action; the pager fills the middle while shown.
+    expect(kit.actions!()).toEqual([{ button: dismiss, role: "primary" }]);
     card.setEntries(entries(1));
     expect(pager.hidden).toBe(true);
+    expect(kit.options!.middle!()).toBeUndefined();
     card.setEntries(entries(7));
     expect(pager.hidden).toBe(false);
     card.dispose();

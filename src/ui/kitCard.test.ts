@@ -121,7 +121,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(buttons: readonly { role: "primary" | "secondary"; width: number }[]) {
+function setup(
+  buttons: readonly { role: "primary" | "secondary"; width: number }[],
+  middle?: () => { readonly height: number; readonly width: number } | undefined,
+) {
   const document = {
     createElement: (tag: string) => new Node(document, tag.toUpperCase()),
     defaultView: view,
@@ -135,10 +138,23 @@ function setup(buttons: readonly { role: "primary" | "secondary"; width: number 
     button.size = { height: 48, width };
     return button;
   });
+  const pager = new Node(document);
   const card = createKitCard(
     document as unknown as Document,
     close as unknown as HTMLButtonElement,
-    { id: "ada-card-test", size: "small", title: "Restart" },
+    {
+      id: "ada-card-test",
+      size: "small",
+      title: "Restart",
+      ...(middle
+        ? {
+            middle: () => {
+              const size = middle();
+              return size && { element: pager as unknown as HTMLElement, size };
+            },
+          }
+        : {}),
+    },
     () =>
       nodes.map((button, index) => ({
         button: button as unknown as HTMLElement,
@@ -148,6 +164,9 @@ function setup(buttons: readonly { role: "primary" | "secondary"; width: number 
   const frame = card.frame as unknown as Node;
   modal.append(frame);
   frame.offsetParent = modal;
+  if (middle) {
+    card.footer.append(pager as unknown as HTMLElement);
+  }
   for (const button of nodes) {
     card.footer.append(createFooterFace(button as unknown as HTMLElement));
   }
@@ -156,7 +175,7 @@ function setup(buttons: readonly { role: "primary" | "secondary"; width: number 
   const body = card.body as unknown as Node;
   body.size = { height: 40, width: 368 };
   const prop = (node: unknown, name: string) => (node as Node).style.getPropertyValue(name);
-  return { body, card, close, frame, modal, nodes, prop, title };
+  return { body, card, close, frame, modal, nodes, pager, prop, title };
 }
 
 it("builds the Kit frame as an Ada card with the Ada face and an action footer", () => {
@@ -242,6 +261,28 @@ it("waits for the card to show, refits on view resizes and stops after disposal"
   view.dispatchEvent(new Event("resize"));
   expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("500");
   expect(f.close.className).not.toContain("ui-modal-close");
+});
+
+it("centres a middle slot, such as a pager, between the footer's pinned actions", () => {
+  const f = setup([{ role: "primary", width: 64 }], () => ({ height: 48, width: 200 }));
+  f.card.fit();
+  // The small card's 368 footer: the primary pinned right, the pager centred across it.
+  expect(f.prop(f.nodes[0]!.parentElement, "--ui-action-x")).toBe("304");
+  expect(f.pager.className).toContain("ui-action-middle");
+  expect(f.prop(f.pager, "--ui-action-x")).toBe("84");
+  expect(f.prop(f.pager, "--ui-action-width")).toBe("200");
+});
+
+it("measures the middle slot again once the first pass shows the footer slot", () => {
+  const laid = { card: undefined as Node | undefined };
+  // The Kit hides the footer slot until the card has laid out a footer.
+  const f = setup([{ role: "primary", width: 64 }], () =>
+    laid.card?.hasAttribute("data-ui-modal-footer") ? { height: 48, width: 200 } : undefined,
+  );
+  laid.card = f.card.card as unknown as Node;
+  f.card.fit();
+  expect(f.pager.className).toContain("ui-action-middle");
+  expect(f.prop(f.pager, "--ui-action-x")).toBe("84");
 });
 
 it("measures the title and body only once the Kit has set the rooms they wrap in", () => {

@@ -3184,6 +3184,11 @@ export function batchCaptures(ctx) {
       open: openFromMenu("menu-cheats"),
       press: "dismiss-cheats",
     });
+    // Close pinned right with the pager in the footer's middle; ada-0390-pagers pages it.
+    await footerCard("ada-0390-modal-frame-achievements", {
+      open: openFromMenu("menu-achievements"),
+      press: "achievements-close-footer",
+    });
     // Settings sizes its Kit card to the columns its rows fit.
     await footerCard("ada-0390-modal-frame-settings", {
       open: openFromMenu("menu-settings"),

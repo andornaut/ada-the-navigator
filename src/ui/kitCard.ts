@@ -1,3 +1,4 @@
+import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import type { ModalClose } from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
@@ -27,6 +28,11 @@ export interface KitCardOptions {
   readonly fontRole?: string;
   /** The card's element id; unique in the document. */
   readonly id: string;
+  /**
+   * A shown middle slot in the footer, such as a pager, centred between its pinned actions; its
+   * element is a child of the footer, arranged at its returned size.
+   */
+  readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
   readonly size: CardSize;
   readonly title: string;
 }
@@ -103,6 +109,7 @@ export function createKitCard(
     if (visible.some(({ height, width }) => height === 0 || width === 0)) {
       return;
     }
+    let middle = options.middle?.();
     const unit = readViewUnit(modal);
     const content = contentRect(modal, unit);
     // A modal without a laid-out room has nothing to place the card in yet.
@@ -119,7 +126,7 @@ export function createKitCard(
       margin: 0,
       padding: CARD_CONTENT.padding,
     };
-    const parts = {
+    const parts = (shown: typeof middle) => ({
       close,
       ...(visible.length === 0
         ? {}
@@ -130,16 +137,20 @@ export function createKitCard(
                 role,
                 size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
               })),
-              context: { gap: "standard" as const, press: { margin: 0 } },
+              context: {
+                gap: "standard" as const,
+                press: { margin: 0 },
+                ...(shown === undefined ? {} : { middle: shown }),
+              },
             },
           }),
-    };
+    });
     // The first pass, with empty title and body, only sets the rooms the title wraps and the
     // content flows at; before it they have no width. The second places them from their heights
     // there, read in the frame's own axes, so a turned page measures the same.
     const whole = (element: HTMLElement) =>
       Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
-    const inset = parts.footer ? 0 : CARD_CONTENT.padding;
+    const inset = visible.length > 0 ? 0 : CARD_CONTENT.padding;
     // The title box takes the height the Kit placed it at, so its text's height is read with
     // that released. The content box has no placed height.
     const textHeight = (element: HTMLElement) => {
@@ -151,9 +162,13 @@ export function createKitCard(
       }
     };
     try {
-      view.layout(context, { ...parts, body: 0, title: { height: 0 } });
+      view.layout(context, { ...parts(middle), body: 0, title: { height: 0 } });
+      // Until the card has laid out a footer, the Kit shows the footer slot only while it
+      // measures the footer's own actions, so a middle slot measured before then reads empty.
+      // The first pass shows the slot, so the middle is measured again for the second.
+      middle ??= options.middle?.();
       view.layout(context, {
-        ...parts,
+        ...parts(middle),
         body: Math.max(0, whole(view.content) - inset),
         title: { height: textHeight(view.title) },
       });
