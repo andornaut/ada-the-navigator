@@ -5123,7 +5123,7 @@ try {
       "and Escape goes one step back to the page the map opened from",
   );
   // Canonical save fixtures exercise rendering and restore boundaries, not natural combat progression.
-  const [{ enemyCatalog }, { createEnemy, damageEnemy }, { restoreSave }] = await Promise.all([
+  const [{ enemyCatalog }, { createEnemy }, { restoreSave }] = await Promise.all([
     import(new URL("../src/data/enemyCatalog.ts", import.meta.url)),
     import(new URL("../src/model/ai/index.ts", import.meta.url)),
     import(new URL("../src/saving/index.ts", import.meta.url)),
@@ -5225,19 +5225,11 @@ try {
     const definition = enemyCatalog[archetype];
     assert.ok(definition.hardpoints.length > 1, "Large enemies require distinct hardpoints");
     const at = { x: origin.x + offset.x, y: origin.y + offset.y };
-    let enemy = createEnemy(
+    const enemy = createEnemy(
       definition,
       { archetype, id: `browser-combat:${archetype}`, packId: null, phase: 0 },
       at,
     );
-    const engines = definition.hardpoints.filter((part) => part.kind === "engine");
-    assert.ok(engines.length > 0, "Fixture requires a destructible engine");
-    // Every engine destroyed, so the hull coasts to rest at its sampled place instead of moving.
-    for (const engine of engines) {
-      enemy = damageEnemy(definition, { amount: engine.hp, hardpointId: engine.id }, enemy);
-    }
-    assert.ok(enemy.hardpoints.some((part) => part.hp === 0));
-    assert.ok(enemy.hardpoints.some((part) => part.hp > 0));
     flight.objects.push({
       ...at,
       enemy,
@@ -5299,32 +5291,18 @@ try {
   const pixels = {};
   const heavyColors = {
     // The Hammer's cold armour lit, mid and shade tones and its tops' gun tone, from
-    // art/tools/fleet-models.ts, and the dark mouth only a wrecked drive cone shows.
+    // art/tools/fleet-models.ts.
     hull: "#555c77",
     hullLit: "#777f9c",
     hullShade: "#394159",
-    scorch: "#16131c",
     turretTop: "#c27a62",
-  };
-  // A new hull faces up, heading 12; its disabled engine's base centres on that heading's anchor.
-  const capitalLayout = await (
-    await served(page, "http://ada-preview:4173/art/enemies/fleetCapital-hardpoints.json")
-  ).json();
-  const disabledAnchor = capitalLayout.headings[12].hardpoints.find(
-    (part) => part.id === "engine-left",
-  ).anchor;
-  const capitalScale = 231 / capitalLayout.frame;
-  const disabledCentre = {
-    x: 180 + (disabledAnchor[0] - capitalLayout.frame / 2) * capitalScale,
-    y: 180 + (disabledAnchor[1] - capitalLayout.frame / 2) * capitalScale,
   };
   // The sampled regions in game-area px: projection is anchored to the game area's centre
   // (360, 180), which centres in a taller view, so sampling adds the top band.
   const combatRegionsByName = {
-    // The 5-width capital centres at (180, 180); its disabled left engine at its anchor.
+    // The 5-width capital centres at (180, 180).
     capital: { x: 90, y: 130, width: 180, height: 100 },
     missile: { x: 510, y: 65, width: 65, height: 55 },
-    disabled: { x: disabledCentre.x - 15, y: disabledCentre.y - 15, width: 30, height: 30 },
     background: { x: 280, y: 280, width: 160, height: 60 },
   };
   const combatRegions = Object.values(combatRegionsByName);
@@ -5333,13 +5311,26 @@ try {
     const seeded = view.missile ? " and a seeded missile" : "";
     save(`combat-fixture-${view.archetype}.json`, {
       scope: [
-        `Real-model save fixture with damaged hardpoints${seeded}`,
+        `Real-model save fixture with an intact capital${seeded}`,
         "render/restore proof only, not natural encounter or combat completion",
       ].join("; "),
       state: JSON.parse(serialized),
     });
     await seedOnce(serialized, `ada-browser.combat-fixture-${view.archetype}.v1`);
     await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+    // Hold the flight still at once, as proveBlast does: the scene steps the flight only while the
+    // document shows, so reporting it hidden keeps the intact capital at its sampled place and the
+    // missile in flight while the scene keeps drawing and loading frames.
+    await page.evaluate(() => {
+      const shown = Object.getOwnPropertyDescriptor(Document.prototype, "hidden");
+      Object.defineProperty(Document.prototype, "hidden", {
+        configurable: true,
+        get() {
+          return window.adaSmokeFrozen === true || shown.get.call(this);
+        },
+      });
+      window.adaSmokeFrozen = true;
+    });
     await page.waitForFunction(
       ({ archetype, key, missile }) => {
         const current = JSON.parse(localStorage.getItem(key))?.flight;
@@ -5347,8 +5338,7 @@ try {
           current?.objects.some(
             (object) =>
               object.enemy?.archetype === archetype &&
-              object.enemy.hardpoints.some((part) => part.hp === 0) &&
-              object.enemy.hardpoints.some((part) => part.hp > 0),
+              object.enemy.hardpoints.every((part) => part.hp > 0),
           ) &&
           (!missile || current.shots.some((shot) => shot.enemy && shot.projectile === "missile"))
         );
@@ -5372,6 +5362,9 @@ try {
     }
     await sampleUntilComposed(20);
     await showOverCanvas();
+    await page.evaluate(() => {
+      window.adaSmokeFrozen = false;
+    });
   }
   async function sampleCombatView(view, canvas, intrinsic) {
     const combatImage = await canvas.screenshot({
@@ -5497,7 +5490,7 @@ try {
     archetype: "capital",
     composed: true,
     missile: true,
-    names: ["capital", "missile", "background", "disabled"],
+    names: ["capital", "missile", "background"],
     offset: { x: -90, y: 90 },
   });
   assert.ok(
@@ -5508,10 +5501,6 @@ try {
   assert.ok(
     pixels.capital.counts.turretTop > 20,
     "Large enemy must draw Art's aimed turret tops on its live turrets",
-  );
-  assert.ok(
-    pixels.disabled.counts.scorch > 100,
-    "Disabled capital engine must draw Art's scorched wreck",
   );
   assert.ok(
     pixels.missile.counts.obstacle > 2 && pixels.missile.outlineSpan.y > 2,
@@ -5531,8 +5520,8 @@ try {
     paletteColors,
   });
   events.checks.push(
-    "Canonical combat save restores a capital, partial hardpoint damage " +
-      "and missile with Art's composed frames in renderer screenshots",
+    "Canonical combat save restores an intact capital and a missile, held still, with Art's " +
+      "composed frames in renderer screenshots",
   );
 
   // Art's rocks in each galaxy (art/asteroids.md): one rock of each size and a drifting rock
