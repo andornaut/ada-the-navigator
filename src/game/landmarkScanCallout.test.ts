@@ -5,7 +5,8 @@ import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
 import needleManifest from "../../public/art/needle/manifest.json";
-import { craftArt, selectEnemyFrame, storyCraftSets } from "../art/index.ts";
+import { craftArt, selectEnemyFrame, spriteOwner, storyCraftSets } from "../art/index.ts";
+import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
 import type { Asset } from "./sceneShared.ts";
@@ -56,7 +57,10 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
   };
   const context = createContext({
     USE_CALLOUT_FADE_MS,
+    explorationWreckId,
+    explorationWreckSite,
     frameTop: () => 0.25,
+    spriteOwner,
     useCalloutAlpha,
     useCalloutLift,
   });
@@ -136,12 +140,15 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     USE_CALLOUT_FADE_MS,
     acknowledgePrimitiveTarget: vi.fn(),
     destinationDrawn: () => true,
+    explorationWreckId,
+    explorationWreckSite,
     flightWorldContext,
     frameTop: () => 0.25,
     keylineSprite,
     objectSprite,
     playDepth: (y: number) => y,
     selectEnemyFrame,
+    spriteOwner,
     useCalloutAlpha,
     useCalloutLift,
     worldDelta,
@@ -221,4 +228,83 @@ it("acknowledges only a visible, uncovered landmark and preserves its foreground
   scene.settingsOpen = true;
   render(scene);
   expect(ack).not.toHaveBeenCalled();
+});
+
+it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", () => {
+  const id = "poi:1:0,0:0";
+  const ack = vi.fn();
+  const layer = vi.fn();
+  const primitive = vi.fn();
+  const ink = { fillCircle: vi.fn(), fillEllipse: vi.fn(), strokePoints: vi.fn() };
+  const callout = {
+    setAlpha: vi.fn().mockReturnThis(),
+    setFrame: vi.fn().mockReturnThis(),
+    setPosition: vi.fn().mockReturnThis(),
+    setVisible: vi.fn().mockReturnThis(),
+  };
+  const scene = {
+    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", showing: false },
+    destinationPlaceholderTops: new Map(),
+    drawnTops: new Map(),
+    enemySprites: new Map([
+      [`${id}:salvage#hull`, { displayHeight: 60, frame: {}, originY: 0.5, visible: true, y: 100 }],
+    ]),
+    ink,
+    jobArt: {
+      beacon: { frames: [{ id: "landmark-beacon" }] },
+      nebula: [{ frame: { id: "landmark-nebula" } }],
+      wreck: [{ frame: { id: "landmark-wreck" }, keyline: "wreck" }],
+    },
+    landmarkSprites: new Map(),
+    model: {
+      jobScenery: {
+        landmarks: [
+          { charted: false, id, kind: "wreck", wreck: true, x: 100, y: 100 },
+          { charted: false, id: "poi:1:1,0:0", kind: "beacon", wreck: true, x: 120, y: 90 },
+        ],
+      },
+      landmarkDisplayed: ack,
+      state: { flight: { galaxy: 1 } },
+      useTarget: { action: "scan", id },
+    },
+    project: (point: unknown) => point,
+    reducedMotion: true,
+    settingsOpen: false,
+    time: { now: 100 },
+    useCallout: callout,
+  };
+  const context = createContext({
+    SCREEN: { height: 360, width: 720 },
+    USE_CALLOUT_FADE_MS,
+    acknowledgePrimitiveTarget: primitive,
+    beaconLandmarkFrame: () => 0,
+    drawLandmarkLayer: layer,
+    explorationWreckId,
+    explorationWreckSite,
+    frameTop: () => 0.25,
+    spriteOwner,
+    useCalloutAlpha,
+    useCalloutLift,
+  });
+  const render = runInContext(
+    `${functions("./sceneWorld.ts", ["drawJobs"])}
+      ${functions("./sceneHud.ts", ["drawUseCallout", "drawnTop", "calloutRemaining"])}
+      ({ drawJobs, drawUseCallout })`,
+    context,
+  );
+  render.drawJobs(scene);
+  expect(layer).not.toHaveBeenCalled();
+  expect(primitive).not.toHaveBeenCalled();
+  Object.values(ink).forEach((draw) => expect(draw).not.toHaveBeenCalled());
+  // The scan lesson still follows the site's point on screen.
+  expect(ack.mock.calls).toEqual([[id], ["poi:1:1,0:0"]]);
+  render.drawUseCallout(scene, { objects: [] });
+  expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(15));
+
+  scene.enemySprites.clear();
+  scene.drawnTops.clear();
+  // A salvaged wreck draws as one group, which records its drawn top (drawSalvaged).
+  scene.drawnTops.set(`${id}:salvage`, 28);
+  render.drawUseCallout(scene, { objects: [] });
+  expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(28));
 });

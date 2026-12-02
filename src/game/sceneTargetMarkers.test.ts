@@ -27,6 +27,7 @@ function fixture() {
     litCaches: new Set<string>(),
     model,
     revealGroups: new Map(),
+    salvagedGroups: new Map(),
     settingsOpen: false,
     warpCover: false,
   };
@@ -55,6 +56,17 @@ describe("actual target render acknowledgment", () => {
     acknowledgeTargetDraws(f.context);
     expect(f.displayed).toHaveBeenCalledExactlyOnceWith("target", f.context.litCaches);
   });
+
+  it.each(["enemySprites", "salvagedGroups"] as const)(
+    "identifies a wreck site by its frigate wreck in %s",
+    (nodes) => {
+      const f = fixture();
+      f.context.enemySprites.clear();
+      f.context[nodes].set("poi:1:0,0:0:salvage#base", f.node);
+      acknowledgeTargetDraws(f.context);
+      expect(f.displayed).toHaveBeenCalledExactlyOnceWith("poi:1:0,0:0", f.context.litCaches);
+    },
+  );
 
   it("does not identify a projected object without a render node", () => {
     const f = fixture();

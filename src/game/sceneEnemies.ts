@@ -24,7 +24,6 @@ import {
   playDepth,
   ringDart,
   ringEmission,
-  SALVAGED,
   salvagedMatrix,
   selectEnemyFrame,
   spritesBounds,
@@ -40,7 +39,7 @@ import { hullOffset } from "../model/shipPhysics.ts";
 import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
 import type { GameScene } from "./scene.ts";
 import { familyArt } from "./sceneAssets.ts";
-import { drawCraftJets, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
+import { drawCraftJets, frameTop, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
 import { drawTaper, groupTexture, objectSprite } from "./sceneSprites.ts";
 import { acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
@@ -364,8 +363,8 @@ export function drawEnemySprite(
 
 /**
  * A salvaged heavy (art/heavies.md "Salvaged dimming"): its composed frame, with its keyline on
- * a light field, drawn into one texture at the raster scale, mixed toward its grey and shown at
- * the group alpha, so overlapping layers never show through each other.
+ * a light field, drawn into one texture at the raster scale, mixed toward its grey and shown
+ * opaque, so overlapping layers never show through each other.
  */
 export function drawSalvaged(
   scene: EnemiesContext,
@@ -405,6 +404,14 @@ export function drawSalvaged(
       y: point.y + part.offset.y - top,
     };
   });
+  // Its topmost drawn pixel above `point`, which a wreck site's Use callout clears (drawnTop).
+  const drawn = Math.max(
+    ...sprites.map(
+      ({ frame, offset }, index) =>
+        (frame.pivot.y - frameTop(scene, stamps[index]!.frame)) * frame.displayHeight! - offset.y,
+    ),
+  );
+  scene.drawnTops.set(id, Math.max(scene.drawnTops.get(id) ?? 0, drawn));
   if (grow > 0) {
     for (const { config, frame, x, y } of stamps) {
       const silhouette = keylineSilhouette(scene, { frame });
@@ -422,7 +429,7 @@ export function drawSalvaged(
     .setDisplaySize(width, height)
     .setPosition(left, top)
     .setDepth(playDepth(point.y))
-    .setAlpha(SALVAGED.alpha)
+    .setAlpha(1)
     .setVisible(true);
   scene.passes(group);
 }

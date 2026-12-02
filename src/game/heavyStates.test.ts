@@ -79,7 +79,7 @@ describe("disabled heavy", () => {
 });
 
 describe("salvaged dimming", () => {
-  it("mixes each colour 85% toward its Rec. 601 grey and keeps alpha", () => {
+  it("mixes each colour 85% toward its Rec. 601 grey and keeps alpha opaque", () => {
     const matrix = salvagedMatrix();
     expect(matrix).toHaveLength(20);
     expect(matrix.slice(15)).toEqual([0, 0, 0, 1, 0]);
@@ -93,7 +93,7 @@ describe("salvaged dimming", () => {
       salvagedColour(rgb).forEach((c, index) => expect(c).toBeCloseTo(expected[index]!, 9));
       apply(matrix, rgb).forEach((c, index) => expect(c).toBeCloseTo(expected[index]!, 9));
     }
-    expect(SALVAGED.alpha).toBe(0.6);
+    expect(SALVAGED).toEqual({ grey: 0.85 });
   });
 
   it("bounds a composed frame around its sprites' pivots", () => {

@@ -18,3 +18,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0433 | Highlight one tracked quest objective during flight                          | [ada-0433.md](../work/ada-0433.md) |
 | ada-0435 | Clarify quest handoffs across all six galaxies                               | [ada-0435.md](../work/ada-0435.md) |
 | ada-0468 | Fit the station Jobs board to four rows                                      | [ada-0468.md](../work/ada-0468.md) |
+| ada-0472 | Draw recovered wrecks opaque and wreck sites as the wreck alone              | [ada-0472.md](../work/ada-0472.md) |

@@ -412,7 +412,7 @@ export function pruneBuoys(scene: WorldContext, drawn: ReadonlySet<string>): voi
  * Landmarks, a rescue's craft on its tow line, a hunt's search area and its lost item's glint
  * (gameplay/quests.md, art/jobs.md). Landmarks and the search rim lie on the ground layer under
  * play objects, and Ada flies through the landmarks; a part whose art is missing keeps its
- * placeholder.
+ * placeholder. A wreck site draws no landmark: its frigate wreck stands at the site's point.
  */
 export function drawJobs(scene: WorldContext): void {
   const scenery = scene.model.jobScenery;
@@ -431,7 +431,9 @@ export function drawJobs(scene: WorldContext): void {
       continue;
     }
     const key = landmark.id;
-    if (landmark.kind === "nebula" && art?.nebula && galaxy) {
+    if (landmark.wreck) {
+      // A wreck site's frigate wreck is the site, drawn with the enemies at the same point.
+    } else if (landmark.kind === "nebula" && art?.nebula && galaxy) {
       art.nebula.forEach((layer, index) =>
         drawLandmarkLayer(scene, `${key}#${index}`, layer.frame, point, index, {
           ...(layer.keyline ? { keyline: layer.keyline } : {}),

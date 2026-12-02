@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { playOpening, supportEntropy } from "../testing/launch.ts";
+import type { ExplorationSiteKind } from "./explorationState.ts";
+import { placeExplorationSite, recoverExplorationWreck } from "./flight/index.ts";
+import { GameModel } from "./game.ts";
+import { proceduralPoisNear } from "./proceduralPois.ts";
+import { flightWorldContext, worldDistance } from "./world/index.ts";
+
+/** Sunflower's flight for `seed` with its nearest site of opportunity `kind` admitted beside Ada. */
+function admittedSite(seed: number, kind: "resources" | "salvage") {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.prologueSeen = true;
+  model.state.unlocked = [1];
+  const progress = model.state.progress[1];
+  progress.geography = { seed, sitePolicy: "seeded", version: 1 };
+  model.startGalaxy(1);
+  playOpening(model);
+  model.state.dialogue = null;
+  const flight = model.state.flight!;
+  const opportunityEligibility = { jobTemplates: [] };
+  const candidates = proceduralPoisNear(
+    { opportunityEligibility, worldSide: flightWorldContext(flight).worldSide! },
+    1,
+    seed,
+    20000,
+    flight.player,
+  ).filter((site) => site.opportunity.kind === kind);
+  for (const candidate of candidates) {
+    flight.player = { x: candidate.x, y: candidate.y + 120 };
+    const site = placeExplorationSite(CONTENT, flight, {
+      admitted: {},
+      canPostLead: () => false,
+      inRegion: (point) => Math.hypot(point.x - candidate.x, point.y - candidate.y) < 1,
+      opportunityEligibility,
+      protectedSites: Object.values(progress.requiredSites ?? {}),
+    });
+    if (site) {
+      const admitted: ExplorationSiteKind = kind;
+      progress.explorationSites = { [site.id]: { kind: admitted, scanned: false } };
+      return { flight, model, site };
+    }
+  }
+  return undefined;
+}
+
+const SEEDS = Array.from({ length: 24 }, (_, index) => index + 1);
+
+describe("exploration wreck sites", () => {
+  it("draw no landmark, while other sites keep theirs", () => {
+    const wreck = admittedSite(2, "salvage")!;
+    const entry = wreck.model.jobScenery.landmarks.find(({ id }) => id === wreck.site.id);
+    expect(entry).toMatchObject({ kind: wreck.site.kind, wreck: true, x: wreck.site.x });
+    const resources = SEEDS.map((seed) => admittedSite(seed, "resources")).find(Boolean)!;
+    expect(
+      resources.model.jobScenery.landmarks.find(({ id }) => id === resources.site.id),
+    ).toMatchObject({ wreck: false });
+    expect(
+      wreck.model.jobScenery.landmarks
+        .filter(({ id }) => id !== wreck.site.id)
+        .every((landmark) => !landmark.wreck),
+    ).toBe(true);
+  });
+
+  // Each seed's model is its own, so recovering one wreck never touches another seed's.
+  const wrecks = SEEDS.flatMap((seed) => {
+    const admitted = admittedSite(seed, "salvage");
+    return admitted ? [{ ...admitted, seed }] : [];
+  });
+
+  it("admits a wreck site beside Ada in most Sunflower seeds", () => {
+    expect(wrecks.length).toBeGreaterThanOrEqual(SEEDS.length / 2);
+  });
+
+  it.each(wrecks)("seed $seed: its frigate is the only drawable at the site", (admitted) => {
+    const { flight, model, site } = admitted;
+    const world = flightWorldContext(flight);
+    const frigate = flight.objects.find(({ id }) => id === `${site.id}:salvage`)!;
+    expect(frigate.enemy).toMatchObject({ archetype: "frigate", disabled: true });
+    expect(worldDistance(world, frigate, site)).toBe(0);
+    const covering = (state: string) => {
+      const objects = flight.objects
+        .filter((object) => object !== frigate && object.kind !== "pickup")
+        .filter((object) => worldDistance(world, object, site) < object.radius + frigate.radius)
+        .map(({ id }) => id);
+      const landmarks = model.jobScenery.landmarks
+        .filter((landmark) => !landmark.wreck && worldDistance(world, landmark, site) < 400)
+        .map(({ id }) => id);
+      return { landmarks, objects, state };
+    };
+    expect(covering("disabled")).toEqual({ landmarks: [], objects: [], state: "disabled" });
+    expect(recoverExplorationWreck(CONTENT, flight, site.id)).toBe(true);
+    expect(frigate.enemy?.salvaged).toBe(true);
+    expect(covering("recovered")).toEqual({ landmarks: [], objects: [], state: "recovered" });
+  });
+});

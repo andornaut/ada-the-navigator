@@ -7,8 +7,8 @@ interface PositionedSprite {
 
 // A salvaged heavy's dimming (art/heavies.md "Salvaged dimming"), for the scene to draw.
 
-/** A salvaged heavy mixes each colour this far toward its Rec. 601 grey, then draws at `alpha`. */
-export const SALVAGED = { alpha: 0.6, grey: 0.85 } as const;
+/** A salvaged heavy mixes each colour this far toward its Rec. 601 grey and draws opaque. */
+export const SALVAGED = { grey: 0.85 } as const;
 
 /** Rec. 601 luma weights. */
 const LUMA = [0.299, 0.587, 0.114] as const;

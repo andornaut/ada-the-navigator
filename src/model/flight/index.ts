@@ -311,7 +311,13 @@ export { wreckId };
 export type { EnemyBeam } from "../enemyBeamState.ts";
 export { pickupTouched } from "./adaContactQueries.ts";
 export { dockFlight, undockFlight } from "./berth.ts";
-export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
+export {
+  explorationWreckId,
+  explorationWreckSite,
+  recoverExplorationWreck,
+  salvage,
+  salvageTarget,
+} from "./destruction.ts";
 export { activeEnemyBeams } from "./enemyBeams.ts";
 export {
   arrivalGraceActive,

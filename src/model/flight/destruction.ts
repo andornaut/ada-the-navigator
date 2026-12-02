@@ -210,6 +210,18 @@ export function salvage(content: GameContent, flight: FlightState): boolean {
 
 const EXPLORATION_WRECK_SUFFIX = ":salvage";
 
+/** The id of exploration site `siteId`'s frigate wreck. */
+export function explorationWreckId(siteId: string): string {
+  return `${siteId}${EXPLORATION_WRECK_SUFFIX}`;
+}
+
+/** The exploration site an object id names as its frigate wreck, else undefined. */
+export function explorationWreckSite(id: string): string | undefined {
+  return id.startsWith("poi:") && id.endsWith(EXPLORATION_WRECK_SUFFIX)
+    ? id.slice(0, -EXPLORATION_WRECK_SUFFIX.length)
+    : undefined;
+}
+
 /** Recognizes the procedural site's disabled frigate at its original home. */
 export function isExplorationWreck(flight: FlightState, wreck: SpaceObject): boolean {
   const enemy = wreck.enemy;
@@ -242,7 +254,7 @@ export function recoverExplorationWreck(
   flight: FlightState,
   siteId: string,
 ): boolean {
-  const id = `${siteId}${EXPLORATION_WRECK_SUFFIX}`;
+  const id = explorationWreckId(siteId);
   const wreck = flight.objects.find((object) => object.id === id);
   return Boolean(
     wreck &&

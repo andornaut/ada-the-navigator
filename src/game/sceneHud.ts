@@ -13,11 +13,13 @@ import {
   keylineOffsets,
   keylineWidth,
   LIGHT_FIELD,
+  spriteOwner,
   thresholdSilhouette,
   USE_CALLOUT_DEPTH,
 } from "../art/index.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
+import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
 import type { FlightState, Vec } from "../model/types.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
 import { createUseCallout } from "./chrome/index.ts";
@@ -154,10 +156,19 @@ export function drawnTop(
   id: string,
   point: Vec,
 ): number {
-  let top = scene.drawnTops.get(id) ?? 0;
+  // A wreck site draws no landmark: its frigate wreck, whole or salvaged (drawSalvaged), is what
+  // is drawn there.
+  let top = Math.max(
+    scene.drawnTops.get(id) ?? 0,
+    scene.drawnTops.get(explorationWreckId(id)) ?? 0,
+  );
+  const owns = (key: string) => {
+    const owner = spriteOwner(key);
+    return owner === id || explorationWreckSite(owner) === id;
+  };
   for (const sprites of [scene.enemySprites, scene.landmarkSprites]) {
     for (const [key, sprite] of sprites) {
-      if ((key === id || key.startsWith(`${id}#`)) && sprite.visible) {
+      if (owns(key) && sprite.visible) {
         const fraction = frameTop(scene, sprite.frame);
         const drawn =
           sprite.y - sprite.originY * sprite.displayHeight + fraction * sprite.displayHeight;
@@ -170,7 +181,7 @@ export function drawnTop(
 }
 
 /** The topmost row of a frame with alpha 0.5 or more, as a fraction of its height. */
-export function frameTop(scene: HudContext, frame: Textures.Frame): number {
+export function frameTop(scene: Pick<HudContext, "frameTops">, frame: Textures.Frame): number {
   const key = `${frame.texture.key}#${String(frame.name)}@${frame.cutWidth}`;
   const known = scene.frameTops.get(key);
   if (known !== undefined) {

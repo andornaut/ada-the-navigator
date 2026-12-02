@@ -5,6 +5,7 @@ import type { IndicatorTarget } from "../indicators.ts";
 import { nearestWorldSafePlace } from "../jobs.ts";
 import { landmarkById, type LandmarkSite } from "../landmarks.ts";
 import type { MapContext } from "../map.ts";
+import type { ProceduralPoi } from "../proceduralPois.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import type { FlightState, GameState, HeldJob, JobTarget, Vec } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
@@ -13,7 +14,7 @@ import { flightWorldContext, worldDistance } from "../world/index.ts";
 export interface JobNavigationContext {
   readonly held: () => HeldJob | undefined;
   readonly jobObjective: () => string | null;
-  readonly scannableSites: (flight: FlightState) => readonly LandmarkSite[];
+  readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
   readonly state: () => Readonly<Pick<GameState, "tasks">>;
   readonly towPlaces: (flight: FlightState) => readonly JobTarget[];
@@ -25,6 +26,8 @@ export interface JobScenery {
     readonly charted: boolean;
     readonly id: string;
     readonly kind: string;
+    /** An exploration wreck site: its frigate wreck is the site, so no landmark draws. */
+    readonly wreck: boolean;
   })[];
   /** A rescue's stranded or towed craft, with the pool item it is. */
   readonly craft: (Vec & { readonly item: string }) | null;
@@ -70,6 +73,7 @@ export function projectJobScenery(
     landmarks: context.scannableSites(f).map((site) => ({
       ...site,
       charted: context.scannedSite(site.id),
+      wreck: "opportunity" in site && site.opportunity.kind === "salvage",
     })),
     towing: Boolean(f.tow),
   };

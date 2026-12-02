@@ -311,6 +311,7 @@ import {
 } from "./phantom/index.ts";
 import { HUNT_GLINT } from "./pickupBody.ts";
 import { ambientSecondThread } from "./poiDiscourse.ts";
+import type { ProceduralPoi } from "./proceduralPois.ts";
 import {
   donate,
   type DonationRequest,
@@ -2007,7 +2008,7 @@ export class GameModel {
       : [];
   }
 
-  private scannableSites(flight: FlightState): readonly LandmarkSite[] {
+  private scannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
     const landmarks = flightLandmarkSites(flight);
     const sites = this.explorationSites(flight);
     return sites.length ? [...landmarks, ...sites] : landmarks;

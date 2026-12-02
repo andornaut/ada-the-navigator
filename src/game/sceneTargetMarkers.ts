@@ -1,6 +1,7 @@
 import { isDiscoveryCache, spriteOwner } from "../art/index.ts";
 import { SCREEN } from "../data/screen.ts";
 import { edgeMarkerKind } from "../model/edgeMarkers.ts";
+import { explorationWreckSite } from "../model/flight/index.ts";
 import type { GameModel } from "../model/game.ts";
 import type { Vec } from "../model/types.ts";
 
@@ -30,6 +31,7 @@ interface TargetDrawContext {
     | "state"
   >;
   readonly revealGroups: ReadonlyMap<string, DrawnTarget>;
+  readonly salvagedGroups: ReadonlyMap<string, DrawnTarget>;
   readonly settingsOpen: boolean;
   readonly warpCover: boolean;
 }
@@ -82,13 +84,16 @@ export function acknowledgeTargetDraws(context: TargetDrawContext): void {
   const seen = new Set<string>();
   for (const [nodes, landmarks] of [
     [context.enemySprites, false],
+    [context.salvagedGroups, false],
     [context.revealGroups, false],
     [context.landmarkSprites, true],
   ] as const) {
     for (const [key, node] of nodes) {
       const owner = spriteOwner(key);
-      const id = ids.has("family") && owner.startsWith("family:") ? "family" : owner;
-      if ((!landmarks && !ids.has(id)) || seen.has(id) || !displayed(node)) {
+      // A wreck site draws no landmark, so its frigate wreck identifies the site.
+      const site = explorationWreckSite(owner);
+      const id = site ?? (ids.has("family") && owner.startsWith("family:") ? "family" : owner);
+      if ((!landmarks && !site && !ids.has(id)) || seen.has(id) || !displayed(node)) {
         continue;
       }
       seen.add(id);
