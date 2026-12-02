@@ -27,6 +27,10 @@ the Station welcome.
   station's seed, with no two of the same type while the pool allows. Short and
   long deliveries count as one type. A posted
   [exploration lead](#exploration-leads) is an extra offer beyond the three.
+- The Jobs pane shows at most four rows, in this order: the held job, the hub
+  activity, a posted lead, then ordinary offers by slot. An offer that does not
+  fit stays on the board and shows when a row frees up. Projects use their own
+  pane and take no Jobs rows.
 - The job row opens details with the job icon, title, objective, Reward with
   its Stardust amount, Cancel and Accept. A short galaxy-specific brief
   can add context for the actual job type. Preserve objective facts.
