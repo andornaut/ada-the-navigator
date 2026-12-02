@@ -491,8 +491,8 @@ const effect = {
     })),
   },
   iris: {
-    rim: { colour: `#${IN_BETWEEN[4]}`, from: 0, to: 3 },
-    line: { colour: `#${SHIMMER}`, at: 5, width: 1 },
+    rim: { colour: `#${IN_BETWEEN[4]}`, from: 0, to: 5 },
+    line: { colour: "#181425", at: 6.5, width: 3 },
   },
   streak: { colour: "#4a4858", length: px(8), width: 1 },
   emergency: {

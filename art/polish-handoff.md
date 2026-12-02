@@ -23,21 +23,18 @@ Tech change beyond the test pins listed.
 | Missile and mine frames       | `weapons/*-sheet.svg` and their core manifest rows ([Weapons](weapons.md#missile-and-mine-frames))                               | None                                                                                                             |
 | Lost item ping                | `jobs.json` `glint.ping` ([Jobs](jobs.md))                                                                                       | None                                                                                                             |
 
-## Specification only: renderer changes
+## Live through renderer changes
 
-| Effect                         | Specification                                                                                  | Tech change                                                                                                                                                                                                                                                                                                                                                                                         |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bolt, pellet, Multi-Laser fan  | [Weapons, bolt, pellet and fan](weapons.md#bolt-pellet-and-fan)                                | `src/game/weaponEffects.ts`: slug polygons, lit pellet, fan wedge under 5.6 px head spacing                                                                                                                                                                                                                                                                                                         |
-| Blast, beams, contacts, sparks | [Weapons, blasts](weapons.md#missile-blasts)                                                   | `src/game/weaponEffects.ts`, `src/game/enemyWeaponsArt.ts`: flat shapes, stepped alpha                                                                                                                                                                                                                                                                                                              |
-| Ring burst, shockwave          | [Weapons, ring burst](weapons.md#ring-burst)                                                   | `src/game/enemyWeaponsArt.ts`                                                                                                                                                                                                                                                                                                                                                                       |
-| Enemy shots                    | [Weapons, enemy shots](weapons.md#enemy-shots), `enemy-weapons.json`, the enemy missile frames | `src/game/scene.ts` enemy shots: the bolt dart, the fan band and far darts, the pellet diamond and the enemy missile frames and flame from `bolt`, `fan`, `pellet` and `missiles`; `src/game/weaponEffects.ts`: the amber ripple from `ripple`, the reduced contact ring and the held fade on every linear fade; `src/game/enemyWeaponsArt.ts`: the beams' 1 px field edge and reduced-motion bands |
-| Pull streak                    | [Stardust](stardust.md#optional-pull-streak)                                                   | `src/game/stardustArt.ts`: draw the two wedges behind a pulled pickup; nothing draws a streak today                                                                                                                                                                                                                                                                                                 |
-| Quantum jump iris rim          | [Quantum jump](quantum-jump.md#rendering)                                                      | A 5 px `#dcc3f2` rim from r to r + 5 and a 3 px ink `#181425` ring from r + 5 to r + 8, in place of the 3 px rim and 1 px cyan line                                                                                                                                                                                                                                                                 |
+Each of these is drawn on main from the linked specification.
 
-Tests to rerun with the effect changes: `weaponEffects.test.ts`,
-`weaponImpacts.test.ts`, `enemyWeaponsArt.test.ts`, `destructionArt.test.ts`,
-`shardPalettePack.test.ts`, `stardustArt.test.ts`, `lightField.test.ts` and
-`quantumJump.test.ts`.
+| Effect                         | Specification                                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bolt, pellet, Multi-Laser fan  | [Weapons, bolt, pellet and fan](weapons.md#bolt-pellet-and-fan)                                                                                              |
+| Blast, beams, contacts, sparks | [Weapons, blasts](weapons.md#missile-blasts)                                                                                                                 |
+| Ring burst, shockwave          | [Weapons, ring burst](weapons.md#ring-burst)                                                                                                                 |
+| Enemy shots                    | [Weapons, enemy shots](weapons.md#enemy-shots), `enemy-weapons.json`                                                                                         |
+| Pull streak                    | [Stardust](stardust.md#optional-pull-streak)                                                                                                                 |
+| Quantum jump iris rim          | [Quantum jump](quantum-jump.md#rendering): `quantum-jump.json` `iris`, a 5 px `#dcc3f2` rim from r to r + 5 and a 3 px ink `#181425` line centred at r + 6.5 |
 
 ## Disabled frames
 
@@ -47,12 +44,12 @@ unchanged pixel for pixel. The four icons are staged in their own sheets as
 `disabled-icons`, because the live icon sheets' view positions and id list
 are pinned by tests.
 
-| Sprite                             | New frame or view                                         | Tech wiring                                                                       |
-| ---------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ui-close` (72 by 24), in place    | Tag `disabled`, frame 2                                   | Show it for a disabled close                                                      |
-| `ui-switch` (128 by 16), in place  | Tags `on-disabled` and `off-disabled`, frames 2 and 3     | Show them for a disabled switch row                                               |
-| `icons-35x35-disabled.svg`, staged | Views `pause-disabled` and `menu-disabled`                | Map both ids in `src/data/uiIconUrl.ts` and show them for a disabled disc         |
-| `icons-20x20-disabled.svg`, staged | Views `icon-cargo-20-disabled` and `icon-tow-20-disabled` | Map both ids in `src/data/uiIconUrl.ts` and show them on a disabled ship card row |
+| Sprite                             | New frame or view                                         | Tech wiring                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ui-close` (72 by 24), in place    | Tag `disabled`, frame 2                                   | Wired; no reachable state disables the close X yet                                                              |
+| `ui-switch` (128 by 16), in place  | Tags `on-disabled` and `off-disabled`, frames 2 and 3     | Wire once a switch row can be disabled; its leading settings icon is then masked in the Disabled mark `#9a96ad` |
+| `icons-35x35-disabled.svg`, staged | Views `pause-disabled` and `menu-disabled`                | Wired in every Pause and Menu pose; no reachable state disables a disc yet                                      |
+| `icons-20x20-disabled.svg`, staged | Views `icon-cargo-20-disabled` and `icon-tow-20-disabled` | Wired on the empty Carrying and Towing Ship card rows with the Disabled label colour                            |
 
 To fold the four icons into the live sheets instead, move their ids from
 `stagedIcons` to `staticIcons` in `art/tools/ui-icon-sources.ts`, repack and
