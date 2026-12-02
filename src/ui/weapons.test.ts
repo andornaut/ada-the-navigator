@@ -9,6 +9,7 @@ import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/css.ts";
 import {
+  EQUIPPED_WEAPON_RING_WIDTH,
   HUD_AMMO_COUNT,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
@@ -177,12 +178,19 @@ describe("HUD weapon buttons", () => {
     const equipped = ".ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]";
     const ringRules = WEAPON_STYLE.split("}").filter((rule) => rule.includes("box-shadow:"));
     expect(ringRules.filter((rule) => rule.includes("#65c9bf"))).toEqual([
-      `\n${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(1)} #65c9bf\n`,
+      `\n${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(2)} #65c9bf\n`,
     ]);
     expect(WEAPON_STYLE).toContain(
-      `${equipped} .ada-disc{\n    box-shadow:none;\n    outline:${units(1)} solid ButtonText`,
+      `${equipped} .ada-disc{\n    box-shadow:none;\n    outline:${units(2)} solid ButtonText`,
     );
     expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("#65c9bf");
+  });
+
+  it("draws the equipped ring 2 wide about the 33 disc, a 37 visible disc inside the 48 target", () => {
+    expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(2);
+    // An outset ring on every side keeps the glyph on the disc centre.
+    expect(HUD_BUTTON.disc + 2 * EQUIPPED_WEAPON_RING_WIDTH).toBe(37);
+    expect(HUD_BUTTON_INSET.disc - EQUIPPED_WEAPON_RING_WIDTH).toBe(5.5);
   });
 
   it("keeps muted inactive glyph colours opaque for contrast on solid faces", () => {
