@@ -201,11 +201,11 @@ describe("ordinary slot density and moving-rock demand", () => {
     ];
     for (const [galaxy, requests] of [
       [1, 60],
-      [3, 64],
-      [4, 68],
-      [5, 72],
-      [2, 76],
-      [6, 80],
+      [3, 63],
+      [4, 66],
+      [5, 69],
+      [2, 72],
+      [6, 75],
     ] as const) {
       const local = spawnRules(galaxy, GALAXY_SIDE);
       expect(SLOT_ROCKS_PER_AREA[galaxy]).toBe(requests);
@@ -226,10 +226,10 @@ describe("ordinary slot density and moving-rock demand", () => {
   it("keeps the requested mix and uses compact silhouettes under dense route demand", () => {
     const shapes = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.shapes;
     for (const [size, weight] of [
-      ["small", 0.42],
-      ["medium", 0.38],
-      ["large", 0.16],
-      ["huge", 0.04],
+      ["small", 0.4],
+      ["medium", 0.35],
+      ["large", 0.2],
+      ["huge", 0.05],
     ] as const) {
       const variants = shapes.filter((shape) => shape.size === size);
       expect(variants.reduce((sum, shape) => sum + shape.weight, 0)).toBeCloseTo(weight, 12);

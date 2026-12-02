@@ -21,11 +21,11 @@ export const SPAWN_AREA_CHUNKS = 9;
 /** Ordinary slot-rock requests per open area, flat within each galaxy and indexed by galaxy ID. */
 export const SLOT_ROCKS_PER_AREA: Readonly<Record<GalaxyNumber, number>> = {
   1: 60,
-  2: 76,
-  3: 64,
-  4: 68,
-  5: 72,
-  6: 80,
+  2: 72,
+  3: 63,
+  4: 66,
+  5: 69,
+  6: 75,
 };
 /**
  * Moving rocks (gameplay/rules.md "Space encounters and feedback"): the share of chosen rocks
