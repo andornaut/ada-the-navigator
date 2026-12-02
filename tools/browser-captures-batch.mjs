@@ -2801,7 +2801,7 @@ export function batchCaptures(ctx) {
     const copy = ".ada-story:not([hidden]) .ada-story-panel:not([hidden]) .ada-story-copy";
     const openStory = async (viewport) => {
       const page = await ctx.openHome(serialized, { viewport });
-      await page.locator('.ada-start-actions > [data-action="continue"]').click();
+      await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
       await page.locator('[data-action="story-choice"]').first().waitFor();
       await page.waitForTimeout(500);
       await pauseClock(page);
