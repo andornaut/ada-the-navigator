@@ -9,13 +9,18 @@ export const ENEMY_STRAFE = {
   passOffset: 2,
 } as const;
 
-/** Navigation-only world-space hull clearance and bounded prediction resolution. */
+/**
+ * Navigation-only world-space hull clearance and bounded prediction resolution. A detour side, once
+ * taken, is tried first until `sideHoldSeconds` after the ship last needed it, so a ship passing a
+ * rock keeps to one side of it.
+ */
 export const ENEMY_AVOIDANCE = {
   clearance: 80,
   directions: 16,
   lookAheadScale: 1.25,
   passageClearance: 40,
   predictionSamples: 12,
+  sideHoldSeconds: 1,
   steeringDirections: 12,
 } as const;
 
@@ -70,6 +75,25 @@ export const ENEMY_KEEP_MOVING: EnemyKeepMoving = {
   packGap: 20,
   recentPicks: 3,
   turretHoldRadii: 2,
+};
+
+/**
+ * Commitment through a brief loss of sight (gameplay/ships.md "Keep moving"). An engaged ship that
+ * fought Ada, seeing her within its engagement range, in the last `graceSeconds` keeps that fight
+ * against her last-seen position, its nose and steering included, while she is hidden or just
+ * beyond that range. It fires only once it sees her within range again, and breaking off ends the
+ * fight. A ship that loses sight of Ada while it fights her reverses its circling side, at most
+ * once per `sideSeconds`, so its strafe carries it back out of the shadow it entered.
+ */
+export interface EnemySightLoss {
+  graceSeconds: number;
+  sideSeconds: number;
+}
+
+/** The sight-loss commitment values (gameplay/ships.md "Keep moving"). */
+export const ENEMY_SIGHT_LOSS: EnemySightLoss = {
+  graceSeconds: 1.5,
+  sideSeconds: 3,
 };
 
 /** The industrial retaliator bodies that mine: the Mining Freighter traces asteroid edges. */

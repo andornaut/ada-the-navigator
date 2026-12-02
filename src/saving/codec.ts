@@ -317,6 +317,12 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
         value.hp === FLAGSHIP_SURRENDER_HP
       )) ||
     !(value.patrolFlip === undefined || patrolFlip(value.age as number, value.patrolFlip)) ||
+    !(value.circleFlip === undefined || patrolFlip(value.age as number, value.circleFlip)) ||
+    !(value.avoidSide === undefined || patrolFlip(value.age as number, value.avoidSide)) ||
+    !(
+      value.foughtAt === undefined ||
+      (nonnegative(value.foughtAt) && (value.foughtAt as number) <= (value.age as number))
+    ) ||
     !(value.miner === undefined || minerState(value.age as number, value.miner)) ||
     !finite(value.phase) ||
     !vector(value.facing) ||
@@ -352,7 +358,10 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     )
   );
 }
-/** A flipped patrol: its side and the age it flipped at, no later than the ship's age. */
+/**
+ * A flipped patrol or circling side, or a held detour side: its side and the age it was set at, no
+ * later than the ship's age.
+ */
 function patrolFlip(age: number, value: unknown): boolean {
   return (
     record(value) &&

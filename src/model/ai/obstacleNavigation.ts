@@ -20,8 +20,10 @@ export function avoidObstacles(
 }
 
 /**
- * The obstacle-steered request, and whether no course was clear: then the ship reverses its
- * request instead of stopping (gameplay/ships.md "Keep moving").
+ * The obstacle-steered request, whether no course was clear (then the ship reverses its request
+ * instead of stopping, gameplay/ships.md "Keep moving") and the side of the detour it took, if any.
+ * A side taken within ENEMY_AVOIDANCE.sideHoldSeconds is tried at both berths before the other
+ * side; else each berth takes the smallest detour, the ship's seeded side first.
  */
 export function steerAroundObstacles(
   physics: ShipPhysics,
@@ -30,7 +32,7 @@ export function steerAroundObstacles(
   speed: number,
   state: EnemyState,
   request: Point,
-): { blocked: boolean; request: Point } {
+): { blocked: boolean; request: Point; side?: -1 | 1 } {
   const share = Math.min(1, magnitude(request));
   if (!share || !speed) {
     return { blocked: false, request };
@@ -84,21 +86,39 @@ export function steerAroundObstacles(
     }
     return cleared;
   };
-  const side = Math.cos(state.phase) >= 0 ? 1 : -1;
+  const held =
+    state.avoidSide && state.age - state.avoidSide.at <= ENEMY_AVOIDANCE.sideHoldSeconds
+      ? state.avoidSide.side
+      : undefined;
+  const side: -1 | 1 = held ?? (Math.cos(state.phase) >= 0 ? 1 : -1);
+  const other: -1 | 1 = side === 1 ? -1 : 1;
   // Prefer the wide travel berth; a constrained passage retains its own non-contact clearance.
-  for (const clearance of [ENEMY_AVOIDANCE.clearance, ENEMY_AVOIDANCE.passageClearance]) {
-    if (safe(desired, clearance)) {
-      return { blocked: false, request: { x: desired.x * share, y: desired.y * share } };
-    }
-    // A local detour must still make forward progress toward the existing navigation request.
-    for (let step = 1; step < ENEMY_AVOIDANCE.steeringDirections / 4; step++) {
-      const angle = (step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections;
-      for (const sign of [side, -side]) {
-        const course = rotate(desired, angle * sign);
-        if (safe(course, clearance)) {
-          return { blocked: false, request: { x: course.x * share, y: course.y * share } };
-        }
-      }
+  const berths = [ENEMY_AVOIDANCE.clearance, ENEMY_AVOIDANCE.passageClearance];
+  // A local detour must still make forward progress toward the existing navigation request.
+  const steps: number[] = [];
+  for (let step = 1; step < ENEMY_AVOIDANCE.steeringDirections / 4; step++) {
+    steps.push(step);
+  }
+  const straight = (clearance: number) => ({ clearance, sign: undefined, step: 0 });
+  const turns = (signs: readonly (-1 | 1)[], clearance: number) =>
+    steps.flatMap((step) => signs.map((sign) => ({ clearance, sign, step })));
+  // Each berth tries the request, then the smallest detour, the seeded side first. A held side is
+  // tried at both berths before the other side.
+  const courses = held
+    ? [
+        ...berths.flatMap((clearance) => [straight(clearance), ...turns([side], clearance)]),
+        ...berths.flatMap((clearance) => turns([other], clearance)),
+      ]
+    : berths.flatMap((clearance) => [straight(clearance), ...turns([side, other], clearance)]);
+  for (const { clearance, sign, step } of courses) {
+    const course = sign
+      ? rotate(desired, ((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign)
+      : desired;
+    if (safe(course, clearance)) {
+      const steered = { x: course.x * share, y: course.y * share };
+      return sign
+        ? { blocked: false, request: steered, side: sign }
+        : { blocked: false, request: steered };
     }
   }
   // With no clear course the ship reverses rather than waiting for a request that never changes

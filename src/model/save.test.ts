@@ -254,6 +254,28 @@ describe("combat save boundary", () => {
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
   });
 
+  it("preserves sight-loss and detour commitments, rejecting malformed ones", () => {
+    const snapshot = combatSnapshot();
+    const enemy = snapshot.flight.objects[0]!.enemy!;
+    Object.assign(enemy, {
+      avoidSide: { at: 9, side: -1 },
+      circleFlip: { at: 8.5, side: 1 },
+      foughtAt: 9.25,
+    });
+    expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
+    for (const change of [
+      { foughtAt: 9.5 },
+      { foughtAt: -1 },
+      { circleFlip: { at: 8.5, side: 0 } },
+      { circleFlip: { at: 10, side: 1 } },
+      { avoidSide: { side: -1 } },
+    ]) {
+      const malformed = combatSnapshot();
+      Object.assign(malformed.flight.objects[0]!.enemy!, change);
+      expect(restoreSave(JSON.stringify(malformed))).toBeNull();
+    }
+  });
+
   it.each([
     "age",
     "hp",

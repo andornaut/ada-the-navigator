@@ -1,0 +1,247 @@
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { CONVERSATIONS } from "../data/conversations.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import type { EnemyArchetype } from "../data/enemyCatalog.ts";
+import { ENEMY_FORWARD_GUNS, ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { supportEntropy } from "../testing/launch.ts";
+import { createEnemy, type EnemyState } from "./ai/index.ts";
+import { ASTEROID_SHAPES, worldSceneryBodyContact } from "./asteroids.ts";
+import { enemyHull } from "./enemyBody.ts";
+import { GameModel } from "./game.ts";
+import type { SpaceObject, Vec } from "./types.ts";
+
+// Engaged ship motion around a rock's shadow (gameplay/ships.md "Keep moving"), flown through the
+// whole flight step with Ada held still in open Sunflower space.
+
+const dt = SIMULATION_STEP_SECONDS;
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+const angle = (vector: Vec) => Math.atan2(vector.y, vector.x);
+const wrap = (radians: number) => Math.atan2(Math.sin(radians), Math.cos(radians));
+const degrees = (radians: number) => (Math.abs(radians) * 180) / Math.PI;
+
+/** Where Ada holds still. */
+const ADA = { x: 30000, y: 5000 };
+/** Explicit test value: the seconds after its last shot window for which a ship keeps its fight. */
+const GRACE_SECONDS = 1.5;
+
+/** A Sunflower flight with Ada at `player`, its region generated and her arrival grace over. */
+function flightModel(player: Vec): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.unlocked = [1, 2, 3, 4, 5, 6];
+  model.state.prologueSeen = true;
+  model.state.progress[1].opened = true;
+  model.state.progress[1].introduced = true;
+  model.state.seenConversations.push(...CONVERSATIONS.map((conversation) => conversation.id));
+  model.state.economy.levels.shield = 3;
+  model.startGalaxy(1);
+  model.state.dialogue = null;
+  const flight = model.state.flight!;
+  flight.player = { ...player };
+  flight.velocity = { x: 0, y: 0 };
+  // One step generates the region around Ada; its ships and scenery give way to the fixture.
+  model.step(dt, idle);
+  flight.objects = flight.objects.filter(
+    (object) => !["debris", "enemy", "hazard", "rock", "wreck"].includes(object.kind),
+  );
+  flight.shots = [];
+  flight.mines = [];
+  endArrivalGrace(flight);
+  return model;
+}
+
+/** An engaged `archetype` at `position`, nose on Ada, added to the model's flight. */
+function engaged(
+  model: GameModel,
+  archetype: EnemyArchetype,
+  id: string,
+  phase: number,
+  position: Vec,
+  patch: Partial<EnemyState> = {},
+): SpaceObject {
+  const flight = model.state.flight!;
+  const definition = enemyActorDefinition(1, archetype, id, 1);
+  const toAda = { x: flight.player.x - position.x, y: flight.player.y - position.y };
+  const size = Math.hypot(toAda.x, toAda.y);
+  const enemy = {
+    ...createEnemy(definition, { archetype, id, packId: null, phase, weaponLevel: 1 }, position),
+    engaged: true,
+    facing: { x: toAda.x / size, y: toAda.y / size },
+    lastSeen: { ...flight.player },
+    ...patch,
+  };
+  const ship: SpaceObject = {
+    ...position,
+    enemy,
+    hp: enemy.hp,
+    id,
+    kind: "enemy",
+    persistent: false,
+    radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
+  };
+  flight.objects.push(ship);
+  return ship;
+}
+
+/** One step with Ada held still at `player` and any story line dismissed. */
+function hold(model: GameModel, player: Vec): void {
+  const flight = model.state.flight!;
+  model.state.dialogue = null;
+  flight.player = { ...player };
+  flight.velocity = { x: 0, y: 0 };
+  model.step(dt, idle);
+}
+
+describe("an engaged swarm craft whose line of fire a rock blocks and then clears", () => {
+  /**
+   * A roomy field around Ada: rocks at least 160 world units apart edge to edge, none spinning,
+   * with a huge one 240 from her whose shadow hides the swarm craft at the start.
+   */
+  const FIELD: readonly { at: Vec; shape: string }[] = [
+    { at: { x: 145, y: 191 }, shape: "asteroid-h1" },
+    { at: { x: -599, y: 429 }, shape: "asteroid-h1" },
+    { at: { x: -356, y: -94 }, shape: "asteroid-l1" },
+    { at: { x: -273, y: -570 }, shape: "asteroid-l1" },
+    { at: { x: -100, y: -323 }, shape: "asteroid-l1" },
+    { at: { x: 623, y: 510 }, shape: "asteroid-h1" },
+    { at: { x: -236, y: 449 }, shape: "asteroid-l1" },
+    { at: { x: 398, y: -453 }, shape: "asteroid-h1" },
+    { at: { x: 235, y: 559 }, shape: "asteroid-l1" },
+  ];
+  const id = "shadow-edge:swarm";
+  const definition = enemyActorDefinition(1, "swarm", id, 1);
+  const floor = ENEMY_KEEP_MOVING.minimumShare * definition.physics.maxSpeed;
+
+  interface Sample {
+    readonly bearing: number;
+    /** The hull's deepest overlap with a rock, 0 when clear. */
+    readonly depth: number;
+    readonly facing: number;
+    /** Seen within engagement range and inside the play view: the firing rules allow a shot. */
+    readonly fireable: boolean;
+    /** Ada is in sight: no rock blocks the line from the ship to her. */
+    readonly seen: boolean;
+    readonly shots: number;
+    readonly speed: number;
+    readonly t: number;
+  }
+  const samples: Sample[] = [];
+
+  beforeAll(() => {
+    const model = flightModel(ADA);
+    const flight = model.state.flight!;
+    const rocks: SpaceObject[] = FIELD.map(({ at, shape }, index) => ({
+      asteroid: shape,
+      hp: 999,
+      id: `shadow-edge:rock:${index}`,
+      kind: "rock",
+      radius: ASTEROID_SHAPES.get(shape)!.radius,
+      x: ADA.x + at.x,
+      y: ADA.y + at.y,
+    }));
+    flight.objects.push(...rocks);
+    const ship = engaged(model, "swarm", id, 3.178, { x: ADA.x + 287, y: ADA.y + 387 });
+    const fired = new Set<string>();
+    for (let step = 1; step * dt <= 12; step++) {
+      hold(model, ADA);
+      const state = ship.enemy!;
+      const offset = { x: ADA.x - ship.x, y: ADA.y - ship.y };
+      const seen = state.lastSeenAge === 0;
+      const hull = enemyHull(state, ROUTE_POSITION[1])!;
+      let shots = 0;
+      for (const shot of flight.shots) {
+        if (shot.enemy && !fired.has(shot.id)) {
+          fired.add(shot.id);
+          shots++;
+        }
+      }
+      samples.push({
+        bearing: angle(offset),
+        depth: Math.max(
+          0,
+          ...rocks.map((rock) => worldSceneryBodyContact({}, rock, ship, hull)?.depth ?? 0),
+        ),
+        facing: angle(state.facing),
+        // The 720 by 360 play view draws world offsets isometrically.
+        fireable:
+          seen &&
+          Math.hypot(offset.x, offset.y) <= definition.engagement &&
+          Math.abs(offset.y - offset.x) <= 360 &&
+          Math.abs(offset.x + offset.y) / 2 <= 180,
+        seen,
+        shots,
+        speed: Math.hypot(state.velocity.x, state.velocity.y),
+        t: step * dt,
+      });
+    }
+  });
+
+  it("turns its nose one way at a time instead of swinging left and right", () => {
+    // A reversal counts once the hull has turned at least 20 degrees each way, so the aim drift and
+    // settling stay out of the count. With its nose on a still Ada, the hull's turn reverses only
+    // when its strafe does: once here, when it reverses its circling side on losing sight at the
+    // shadow edge. Swinging between Ada and its travel at each sight change gives six.
+    let turned = 0;
+    let extreme = 0;
+    let direction = 0;
+    let reversals = 0;
+    const limit = (20 * Math.PI) / 180;
+    for (let index = 1; index < samples.length; index++) {
+      turned += wrap(samples[index]!.facing - samples[index - 1]!.facing);
+      if (direction * (turned - extreme) > 0) {
+        extreme = turned;
+      }
+      if (direction === 0 && Math.abs(turned) > limit) {
+        direction = Math.sign(turned);
+        extreme = turned;
+      } else if (direction !== 0 && direction * (extreme - turned) > limit) {
+        reversals++;
+        direction = -direction;
+        extreme = turned;
+      }
+    }
+    expect(reversals).toBeLessThanOrEqual(1);
+  });
+
+  it("keeps its nose on Ada, clear of every rock and moving, while she is briefly hidden", () => {
+    let lastShotWindow = -Infinity;
+    const hidden: Sample[] = [];
+    for (const sample of samples) {
+      if (sample.fireable) {
+        lastShotWindow = sample.t;
+      } else if (!sample.seen && sample.t - lastShotWindow <= GRACE_SECONDS) {
+        hidden.push(sample);
+      }
+    }
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const sample of hidden) {
+      // Inside the nose arc of her still position, so the first clear step can fire.
+      expect(degrees(wrap(sample.facing - sample.bearing))).toBeLessThan(
+        (ENEMY_FORWARD_GUNS.arcRadians * 180) / Math.PI,
+      );
+    }
+    for (const sample of samples) {
+      expect(sample.depth).toBe(0);
+      if (sample.t > 0.5) {
+        expect(sample.speed).toBeGreaterThanOrEqual(floor);
+      }
+    }
+  });
+
+  it("fires within one fire interval of its line of fire clearing and keeps that line", () => {
+    // It starts hidden behind the rock.
+    expect(samples[0]!.seen).toBe(false);
+    const clear = samples.find((sample) => sample.fireable)!;
+    const shot = samples.find((sample) => sample.shots > 0)!;
+    expect(shot.t - clear.t).toBeLessThanOrEqual(definition.fire.interval);
+    // Once it has fired, the rock hides Ada from it for less than its grace in all, rather than
+    // after every pass back into the shadow.
+    const hiddenSeconds = samples.filter((sample) => sample.t > shot.t && !sample.seen).length * dt;
+    expect(hiddenSeconds).toBeLessThan(GRACE_SECONDS);
+  });
+});

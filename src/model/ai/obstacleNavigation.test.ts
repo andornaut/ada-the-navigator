@@ -10,7 +10,7 @@ import { enemyHull } from "../enemyBody.ts";
 import { direction, stepShipMotion, turnToward } from "../shipPhysics.ts";
 import type { SpaceObject } from "../types.ts";
 import { createEnemy } from "./enemyAi.ts";
-import { avoidObstacles } from "./obstacleNavigation.ts";
+import { avoidObstacles, steerAroundObstacles } from "./obstacleNavigation.ts";
 import { worldNavigationQuery } from "./worldNavigation/index.ts";
 
 it("steers the released navigation core past an authored asteroid using current hull physics", () => {
@@ -276,4 +276,58 @@ it("predicts the same detour for the same state", () => {
     first,
   );
   expect(first.swerved).toBe(true);
+});
+
+it("keeps a detour on the side it took until the hold lapses", () => {
+  const definition = enemyCatalog.fighter;
+  // An instant response flies each course straight from the start, so only its direction counts.
+  const physics = { ...definition.physics, accelerationSeconds: 0.001, turnSeconds: 0.001 };
+  // Everything within 15 degrees of straight ahead is blocked; 30 degrees to either side is clear.
+  const ahead = {
+    clear: ({ position }: { position: { x: number; y: number } }) =>
+      Math.hypot(position.x, position.y) < 1 ||
+      Math.abs(Math.atan2(position.y, position.x)) > Math.PI / 12,
+    escape: () => null,
+  };
+  const state = {
+    ...createEnemy(
+      definition,
+      { archetype: "fighter", id: "held-detour", packId: null, phase: 0.4 },
+      { x: 0, y: 0 },
+    ),
+    age: 5,
+    facing: { x: 1, y: 0 },
+  };
+  const steer = (avoidSide?: { at: number; side: -1 | 1 }) =>
+    steerAroundObstacles(
+      physics,
+      ahead,
+      1 / 60,
+      definition.physics.maxSpeed,
+      avoidSide ? { ...state, avoidSide } : state,
+      { x: 1, y: 0 },
+    );
+  const thirty = Math.PI / 6;
+  // Phase 0.4 seeds the positive side.
+  const seeded = steer();
+  expect(seeded.side).toBe(1);
+  expect(seeded.request.x).toBeCloseTo(Math.cos(thirty), 12);
+  expect(seeded.request.y).toBeCloseTo(Math.sin(thirty), 12);
+  const held = steer({ at: state.age - ENEMY_AVOIDANCE.sideHoldSeconds, side: -1 });
+  expect(held.side).toBe(-1);
+  expect(held.request.x).toBeCloseTo(Math.cos(thirty), 12);
+  expect(held.request.y).toBeCloseTo(-Math.sin(thirty), 12);
+  const lapsed = steer({ at: state.age - ENEMY_AVOIDANCE.sideHoldSeconds - 0.1, side: -1 });
+  expect(lapsed.side).toBe(1);
+  // A clear course straight ahead needs no detour and takes no side.
+  expect(
+    steerAroundObstacles(
+      physics,
+      { clear: () => true, escape: () => null },
+      1 / 60,
+      definition.physics.maxSpeed,
+      state,
+      { x: 1, y: 0 },
+    ),
+  ).toEqual({ blocked: false, request: { x: 1, y: 0 } });
 });

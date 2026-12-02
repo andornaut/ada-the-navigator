@@ -16,6 +16,7 @@ import { MUZZLE_ART, muzzleArtForDefinition, muzzleLayout } from "../../data/ene
 import {
   ENEMY_FORWARD_GUNS,
   ENEMY_KEEP_MOVING,
+  ENEMY_SIGHT_LOSS,
   ENEMY_STEERING,
   ENEMY_STRAFE,
   type ForwardGuns,
@@ -103,6 +104,16 @@ export interface EnemyState {
   aim: Point | null;
   archetype: EnemyActorKind;
   /**
+   * The side of the last obstacle detour the ship took and the age it took it at; within
+   * ENEMY_AVOIDANCE.sideHoldSeconds that side is tried first (steerAroundObstacles).
+   */
+  avoidSide?: { at: number; side: -1 | 1 };
+  /**
+   * The circling side a ship reversed to when it lost sight of Ada while fighting her, and the age
+   * it reversed at; absent, it circles on its seeded side (circlingSide).
+   */
+  circleFlip?: { at: number; side: -1 | 1 };
+  /**
    * A heavy with every weapon hardpoint destroyed: it stops attacking and steering, coasts to
    * rest and no longer counts for battle (gameplay/ships.md "Heavy hull and disabling").
    */
@@ -113,6 +124,11 @@ export interface EnemyState {
   /** Unit hull facing; hardpoint offsets rotate with it. */
   facing: Point;
   fleeing: boolean;
+  /**
+   * The age at which the ship last fought Ada, seeing her within its engagement range; absent until
+   * it first does. Within ENEMY_SIGHT_LOSS.graceSeconds of it the ship keeps that fight.
+   */
+  foughtAt?: number;
   hardpoints: HardpointState[];
   /** Heavy mount phases have started; existing cooldowns and burst positions are authoritative. */
   firePhasesInitialized?: true;
@@ -833,8 +849,12 @@ function escorted(context: EnemyContext, state: EnemyState): EnemyState | undefi
     : context.peers.find((peer) => peer.id === state.escortOf && peer.hp > 0 && !peer.disabled);
 }
 
-/** The side a ship circles or passes Ada on, +1 or -1, fixed for the ship by its phase. */
-export const circlingSide = (state: EnemyState): number => (Math.cos(state.phase) >= 0 ? 1 : -1);
+/**
+ * The side a ship circles or passes Ada on, +1 or -1: the side it reversed to on losing sight of
+ * her, else its side fixed by its phase.
+ */
+export const circlingSide = (state: EnemyState): number =>
+  state.circleFlip?.side ?? (Math.cos(state.phase) >= 0 ? 1 : -1);
 
 /**
  * Steering that holds `band` from Ada along `aim`: straight in beyond the far edge, straight out
@@ -957,12 +977,14 @@ function nextTactic(
 
 /**
  * Desired movement as a fraction of maximum speed: a unit vector, or shorter on arrival. `aim`
- * points at Ada, or at her last-seen position while she is unseen, `distance` away.
+ * points at Ada, or at her last-seen position while she is unseen, `distance` away. `seen` is
+ * whether the ship fights her: it sees her, or keeps its fight through a brief loss of sight.
  */
 function steering(
   definition: EnemyDefinition,
   context: EnemyContext,
   maxSpeed: number,
+  seen: boolean,
   aim: Point,
   distance: number,
   state: EnemyState,
@@ -1062,7 +1084,7 @@ function steering(
     );
   }
   const behaviour = definition.behaviour;
-  if (context.visibility !== "visible") {
+  if (!seen) {
     // An engaged ship that has lost sight of Ada searches where it last saw her, a pack on its
     // shared route through that point; a siege ship keeps to its slow advance.
     if (definition.navigation) {
@@ -1364,6 +1386,33 @@ export function stepEnemy(
           0,
         state,
       );
+  /** A retreat or a strafe loop past closest approach breaks off. */
+  const breakingOff = retreatActive(next) || next.tactic.phase === "loop";
+  // A ship fighting Ada keeps that fight through a brief loss of sight or range, so a rock's shadow
+  // edge or its range's edge does not flip its course and nose each step (gameplay/ships.md "Keep
+  // moving"). It still fires only while it sees her within range; breaking off ends the fight.
+  if (!next.engaged || next.returning || next.fleeing || breakingOff) {
+    delete next.foughtAt;
+  } else if (fighting) {
+    next.foughtAt = next.age;
+  }
+  const fresh =
+    context.targetable &&
+    next.lastSeen !== null &&
+    next.foughtAt !== undefined &&
+    next.age - next.foughtAt <= ENEMY_SIGHT_LOSS.graceSeconds;
+  /** The ship fights Ada: it sees her, or keeps its fight through a brief loss of sight. */
+  const seen = observed || fresh;
+  // Losing sight of her while it fights, it reverses its circling side, so its strafe carries it
+  // back out of the shadow it entered rather than on into it.
+  if (
+    fresh &&
+    !observed &&
+    state.lastSeenAge === 0 &&
+    (!state.circleFlip || next.age - state.circleFlip.at >= ENEMY_SIGHT_LOSS.sideSeconds)
+  ) {
+    next.circleFlip = { at: next.age, side: circlingSide(state) === 1 ? -1 : 1 };
+  }
   // Each working engine gives an equal share of top speed; losing one slows the ship through
   // its own physics, while its maximum speed still bounds saved momentum.
   const fullSpeed = definition.physics.maxSpeed;
@@ -1397,7 +1446,7 @@ export function stepEnemy(
       ? unit(worldDelta(context, state.position, context.summonTarget ?? context.player))
       : context.escortTarget && !next.returning && !next.fleeing
         ? follow(definition, context, speed, context.escortTarget, { x: 0, y: 0 }, state)
-        : steering(acting, context, speed, aim, distance, next);
+        : steering(acting, context, speed, seen, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&
@@ -1410,9 +1459,7 @@ export function stepEnemy(
     definition.navigation &&
     !summoned &&
     !tracing &&
-    (next.returning ||
-      (!next.fleeing &&
-        (!next.engaged || !context.targetable || context.visibility !== "visible")));
+    (next.returning || (!next.fleeing && (!next.engaged || !seen)));
   const physics = navigating
     ? {
         ...definition.physics,
@@ -1447,8 +1494,6 @@ export function stepEnemy(
   const forward = guns.kind === "turrets" ? null : guns;
   /** The hull weapon's aim point, which a forward-gun ship's nose turns toward. */
   const pointed = lineOfFire(state.position, definition.fire) ?? aim;
-  /** A retreat or a strafe loop past closest approach breaks off. */
-  const breakingOff = retreatActive(next) || next.tactic.phase === "loop";
   // A forward-gun ship fighting Ada keeps its nose on her aim point; its velocity still follows
   // the tactic, its requested speed capped by direction relative to the facing.
   const holdNose =
@@ -1461,7 +1506,7 @@ export function stepEnemy(
     !breakingOff &&
     next.engaged &&
     // An escort on its station ring keeps its nose on Ada while it sees her.
-    (fighting || (observed && escorted(context, next) !== undefined));
+    (fighting || fresh || (observed && escorted(context, next) !== undefined));
   if (holdNose) {
     if (magnitude(pointed)) {
       next.facing = turnToward(context.dt, physics.aimTurnSeconds, pointed, state.facing);
@@ -1489,6 +1534,9 @@ export function stepEnemy(
       request,
     );
     request = steered.request;
+    if (steered.side) {
+      next.avoidSide = { at: next.age, side: steered.side };
+    }
     // A patroller with no clear course flips its patrol direction instead of stopping.
     if (
       steered.blocked &&
