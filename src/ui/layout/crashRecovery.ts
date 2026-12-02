@@ -1,7 +1,7 @@
 import { BUTTON_GAP } from "@andornaut/game-kit/runtime/ui/spacing";
 
 import { SPACING, TEXT_BUTTON } from "../../data/layout.ts";
-import { UNLISTED_COLOURS } from "./colours.ts";
+import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
 import { pixels } from "./css.ts";
 
 // Fallbacks before the presenter sets the mounted panel's layout properties.
@@ -11,6 +11,9 @@ const CRASH_RECOVERY = {
   fallbackPanelWidth: 328,
   shortViewportHeight: 400,
 } as const;
+
+// A flat disabled face splits the 4 px lip evenly above and below the label.
+const CRASH_FLAT_INSET = 2;
 
 export const CRASH_RECOVERY_STYLE = `
 .crash > .crash-panel {
@@ -105,14 +108,25 @@ export const CRASH_RECOVERY_STYLE = `
   }
 }
 
-/* Crash buttons darken on hover and draw at half opacity while disabled. */
+/* Crash buttons darken on hover. A disabled one takes the standard text button's disabled look
+   at full opacity (art/controls.md "Disabled states"): the flat Disabled face over the full
+   height with no lip, its label in Disabled label, or GrayText in forced colors. */
 button:hover:where(.crash-button) {
   background: ${UNLISTED_COLOURS.crashButtonHover};
 }
 
 button:disabled:where(.crash-button) {
-  opacity: 0.5;
+  padding-block: ${pixels(CRASH_FLAT_INSET)};
+  background: ${COLOURS.disabledFace};
+  box-shadow: none;
+  color: ${COLOURS.disabledLabel};
   cursor: default;
+}
+
+@media (forced-colors: active) {
+  button:disabled:where(.crash-button) {
+    color: GrayText;
+  }
 }
 `;
 
