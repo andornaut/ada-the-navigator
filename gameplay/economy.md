@@ -500,8 +500,10 @@ projects show Funded.
 Activating a row opens a donation confirmation with the project's description
 and the contribution amount. The donation pays
 `min(balance, remaining)`, so a short balance makes a part payment that
-persists across flights. A row is unaffordable only at a balance of 0, and then
-refuses with the shared refusal feedback. Funding the last part closes the card
+persists across flights. A row is unaffordable only at a balance of 0. Its
+details then show a contribution of 0 with the
+[zero-balance note](player-copy.md#shared-interface-text), and Accept refuses
+with the shared refusal feedback. Funding the last part closes the card
 and plays the thank-you line in the conversation card. A world change is Art's
 sprite placed at its site and shows on every later flight; until its art lands,
 funding changes nothing in the world. World changes are passable decoration:
