@@ -1503,7 +1503,8 @@ export function renderConversation(scene: UiContext): void {
   scene.conversationBox.render(line, !coarsePointer(window), scene.reducedMotion);
   // UI covers retain the scene box beneath their scrim; actual interaction replaces it.
   const showsLine = line !== null && !sceneCovered;
-  const showsNotice = notice !== "" && !sceneCovered;
+  // A notice waits hidden under a card, a station or a story moment (GameModel.noticeOpacity).
+  const showsNotice = notice !== "" && !sceneCovered && scene.model.noticeOpacity > 0;
   const networkPlay = showNetworkPlay(
     scene,
     !showsLine &&

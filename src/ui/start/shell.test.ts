@@ -75,6 +75,7 @@ class Element extends EventTarget {
     setProperty: (name: string, value: string) => {
       this.customProperties.set(name, value);
     },
+    visibility: "",
   };
   removeAttribute(name: string): void {
     this.attributes.delete(name);
@@ -489,6 +490,18 @@ it("only fades the current notice and resets opacity on a replacement", () => {
   model.state.notice = "Replacement";
   shell.render(model.state, "space");
   expect(status.textContent).toBe("Replacement");
+  expect(status.style.opacity).toBe("");
+});
+
+it("hides a notice waiting under a card or story moment until it shows again", () => {
+  const { model, shell } = setup();
+  const status = host.children.find((node) => node.id === "game-status")!;
+  model.state.notice = "Chapter complete. You can keep exploring.";
+  shell.render(model.state, "space", true, 0);
+  expect(status.textContent).toBe("Chapter complete. You can keep exploring.");
+  expect(status.style.visibility).toBe("hidden");
+  shell.render(model.state, "space", true, 1);
+  expect(status.style.visibility).toBe("");
   expect(status.style.opacity).toBe("");
 });
 

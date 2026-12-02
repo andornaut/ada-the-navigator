@@ -783,9 +783,13 @@ export class GameModel {
   dismissNotice(): void {
     this.state.notice = "";
   }
-  /** Opacity at the notice's current phase, which pauses while another surface covers it. */
+  /**
+   * Opacity at the notice's current phase. A notice other than a press refusal, raised or showing
+   * under a dialogue card, a station or a story moment, waits hidden with its clock held and
+   * shows once that surface closes.
+   */
   get noticeOpacity(): number {
-    if (!this.noticeShowing) {
+    if (!this.noticeShowing || this.noticeCovered) {
       return 0;
     }
     const { elapsedMs, fadeMs, holdMs } = this.noticeClock;
@@ -793,6 +797,16 @@ export class GameModel {
   }
   private get noticeShowing(): boolean {
     return this.state.notice !== "";
+  }
+  /**
+   * Whether a dialogue card, a station or a story moment covers the notice's slot. A press
+   * refusal answers Ada's own press on that surface, so it shows over it.
+   */
+  private get noticeCovered(): boolean {
+    return (
+      this.noticeRank !== "refusal" &&
+      (Boolean(this.state.dialogue || this.state.docked) || this.screen === "story")
+    );
   }
   /** A warning shows in the box, over any notice but a press refusal. */
   get warningShowing(): boolean {
@@ -4371,8 +4385,7 @@ export class GameModel {
     if (
       held &&
       clock === noticeAtStart &&
-      !this.state.dialogue &&
-      !this.state.docked &&
+      !this.noticeCovered &&
       this.screen === "space" &&
       !this.talk.showsOver(held)
     ) {

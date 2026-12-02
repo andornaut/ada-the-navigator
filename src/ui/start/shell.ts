@@ -81,6 +81,11 @@ export class StoryShell {
     if (this.status.style.opacity !== opacity) {
       this.status.style.opacity = opacity;
     }
+    // A notice waiting under a card or story moment neither shows through it nor takes a tap.
+    const visibility = noticeOpacity > 0 ? "" : "hidden";
+    if (this.status.style.visibility !== visibility) {
+      this.status.style.visibility = visibility;
+    }
     if (noticeChanged) {
       this.status.textContent = state.notice;
       assertAdaActionMetadata(this.status);
