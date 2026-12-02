@@ -30,14 +30,14 @@ import {
   needleTrackedObjective,
   stepNeedle,
   useNeedle,
-} from "./needle/runtime.ts";
+} from "./needle/runtime/index.ts";
 import {
   type NeedleChapterProgress,
   type NeedleFlight,
   readNeedleChapterProgress,
   readNeedleProgress,
   validNeedleFlight,
-} from "./needle/state.ts";
+} from "./needle/state/index.ts";
 import type { FlightState, GalaxyProgress, Vec } from "./types.ts";
 const anchor = { x: 300, y: -800 };
 const course = (kind: NeedleCourse["kind"] = "eye") => createNeedleCourse({ anchor }, kind);

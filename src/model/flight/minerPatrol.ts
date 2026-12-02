@@ -4,7 +4,7 @@ import { type EnemyContext, minerNeedsPick, outlineEdge, type TracedEdge } from 
 import { placementRadius } from "../asteroids.ts";
 import { worldParts } from "../convex.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
-import { needleChannelContains } from "../needle/contact.ts";
+import { needleChannelContains } from "../needle/contact/index.ts";
 import type { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { INDUSTRIAL_HOME_RADIUS } from "../retaliatorNavigation.ts";
 import type { FlightState, SpaceObject, Vec } from "../types.ts";

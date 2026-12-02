@@ -60,7 +60,7 @@ import {
   validMarkerActors,
   validTargetKnowledge,
 } from "../model/markerKnowledge.ts";
-import { readNeedleChapterProgress, validNeedleFlight } from "../model/needle/state.ts";
+import { readNeedleChapterProgress, validNeedleFlight } from "../model/needle/state/index.ts";
 import { worldOreFieldsNear } from "../model/oreFields.ts";
 import { pendingPhantomEncounterUnshared } from "../model/phantom/pending/index.ts";
 import { validPhantomFlight, validPhantomProgress } from "../model/phantom/state/index.ts";

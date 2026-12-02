@@ -19,7 +19,7 @@ import type { CartwheelMiningPatrol } from "./cartwheel/patrol/index.ts";
 import type { EarlyEncounterState } from "./earlyEncounterRuntime.ts";
 import type { EnemyBeam } from "./enemyBeamState.ts";
 import type { ExplorationSites, ExplorationState } from "./explorationState.ts";
-import type { NeedleChapterProgress, NeedleFlight } from "./needle/state.ts";
+import type { NeedleChapterProgress, NeedleFlight } from "./needle/state/index.ts";
 import type { PhantomFlight, PhantomProgress } from "./phantom/state/index.ts";
 import type { ProjectileFade } from "./playerProjectiles.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";

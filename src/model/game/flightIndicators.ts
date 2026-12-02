@@ -6,7 +6,7 @@ import {
   indicatorTargets,
   questItemDestination,
 } from "../indicators.ts";
-import type { NeedleTrackedObjective } from "../needle/runtime.ts";
+import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { FlightState, GalaxyProgress, Vec } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 

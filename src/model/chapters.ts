@@ -17,7 +17,7 @@ import {
   needleObjectiveIndex,
   stepNeedle,
   useNeedle,
-} from "./needle/runtime.ts";
+} from "./needle/runtime/index.ts";
 import {
   afterStepPhantom,
   beforeStepPhantom,

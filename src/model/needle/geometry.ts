@@ -4,8 +4,8 @@ import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import { closestOnSegment, type Contact, partContact, toScreen } from "../convex.ts";
 import { dropRandom } from "../drops.ts";
 import type { Vec } from "../types.ts";
-import type { NeedleProgress } from "./state.ts";
-export { type NeedleProgress, unfinishedNeedleCourse } from "./state.ts";
+import type { NeedleProgress } from "./state/index.ts";
+export { type NeedleProgress, unfinishedNeedleCourse } from "./state/index.ts";
 
 export interface NeedleGate {
   readonly point: Vec;

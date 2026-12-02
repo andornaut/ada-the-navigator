@@ -10,7 +10,7 @@ import {
 } from "../../data/capitalBosses.ts";
 import type { ConversationLine } from "../../data/conversations.ts";
 import { ANDROMEDA_REDACT_CUES } from "../andromeda/redact.ts";
-import { NEEDLE_CADENCE_CUES } from "../needle/runtime.ts";
+import { NEEDLE_CADENCE_CUES } from "../needle/runtime/index.ts";
 import type { GalaxyProgress } from "../types.ts";
 
 type ProgressKey = "capitalBoss" | "claim" | "redact" | "sounder";

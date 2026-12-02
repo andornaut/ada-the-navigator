@@ -129,7 +129,7 @@ import {
   type StationMaterialization,
 } from "../hostileStations/placement.ts";
 import { queueHostileStationReward } from "../hostileStations/reward.ts";
-import type { NeedleCadencePlacement } from "../needle/routePlan.ts";
+import type { NeedleCadencePlacement } from "../needle/routePlan/index.ts";
 import { activePhantomSong, phantomSongSpeed, stepPhantomAllies } from "../phantom/allies/index.ts";
 import { readPendingPhantomEncounter } from "../phantom/pending/index.ts";
 import {
@@ -262,7 +262,7 @@ import {
   clearNeedleEnemies,
   ensureNeedleDebris,
   needleChannelContains,
-} from "../needle/contact.ts";
+} from "../needle/contact/index.ts";
 import { activeNeedleCourses } from "../needle/index.ts";
 import {
   ORE_FIELD_CLEAR_RADIUS,

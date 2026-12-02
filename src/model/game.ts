@@ -290,15 +290,15 @@ import {
   ensureNeedleActivityPatrols,
   NEEDLE_ACTIVITY_TARGET,
   retireNeedleActivityPatrols,
-} from "./needle/activity.ts";
-import { clearNeedleEnemies, ensureNeedleDebris } from "./needle/contact.ts";
+} from "./needle/activity/index.ts";
+import { clearNeedleEnemies, ensureNeedleDebris } from "./needle/contact/index.ts";
 import { needleCourses, setNeedleActivity, stepNeedleCourse } from "./needle/index.ts";
 import {
   NEEDLE_CADENCE,
   needleCadenceSite,
   type NeedleTrackedObjective,
   needleTrackedObjective,
-} from "./needle/runtime.ts";
+} from "./needle/runtime/index.ts";
 import type { MarkerDetails, PennyMarker, PennyPoint } from "./pennyMarkers.ts";
 import { phantomAllyRoster, type PhantomAllySpec } from "./phantom/allies/index.ts";
 import {

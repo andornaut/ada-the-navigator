@@ -8,8 +8,8 @@ import { createUnpopulatedFlight, populateRequiredChapterFlight } from "./flight
 import { GameModel } from "./game.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { needleCourses } from "./needle/index.ts";
-import { planNeedleExit } from "./needle/routePlan.ts";
-import { initNeedle } from "./needle/runtime.ts";
+import { planNeedleExit } from "./needle/routePlan/index.ts";
+import { initNeedle } from "./needle/runtime/index.ts";
 
 it("initializes authored G4 sites and swarm before any optional chunks without changing known sites", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

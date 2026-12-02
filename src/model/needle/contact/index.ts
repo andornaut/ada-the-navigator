@@ -1,14 +1,14 @@
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent } from "../../../data/types.ts";
 import {
   closestOnSegment,
   type Contact,
   outlinesContact,
   type Parts,
   toScreen,
-} from "../convex.ts";
-import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
-import { flightWorldContext, type WorldContext, worldPoint, wrapPoint } from "../world/index.ts";
+} from "../../convex.ts";
+import { ACTIVE_CHUNK_RADIUS } from "../../geography.ts";
+import type { FlightState, SpaceObject, Vec } from "../../types.ts";
+import { flightWorldContext, type WorldContext, worldPoint, wrapPoint } from "../../world/index.ts";
 import {
   activeNeedleCourses,
   inNeedleChannel,
@@ -16,7 +16,7 @@ import {
   needleDebris,
   type NeedleDebrisDescriptor,
   needleRimParts,
-} from "./geometry.ts";
+} from "../geometry.ts";
 
 const rims = new WeakMap<NeedleCourse, readonly SpaceObject[]>();
 const shapes = new WeakMap<SpaceObject, Parts>();

@@ -271,7 +271,7 @@ describe("layers", () => {
     expect(reached).toContain("src/saving/codec.ts");
     expect(reached).toContain("src/saving/integrity.ts");
     expect(reached).toContain("src/model/enemyBeamState.ts");
-    expect(reached).toContain("src/model/needle/state.ts");
+    expect(reached).toContain("src/model/needle/state/index.ts");
     expect([...reached].filter((path) => path.startsWith("src/model/andromeda/")).sort()).toEqual([
       "src/model/andromeda/places.ts",
       "src/model/andromeda/state.ts",
@@ -283,7 +283,7 @@ describe("layers", () => {
       "src/model/flight/enemyBeams.ts",
       "src/model/game.ts",
       "src/model/hostileStations/materialization.ts",
-      "src/model/needle/runtime.ts",
+      "src/model/needle/runtime/index.ts",
       "src/model/phantom/chapter.ts",
       "src/model/phantom/index.ts",
     ];
