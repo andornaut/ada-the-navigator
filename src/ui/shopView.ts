@@ -48,6 +48,11 @@ export function itemGlyph(
   }
 }
 
+/** The level a leveled row's purchase gives, or undefined when it sells none. */
+function offeredLevel(row: ShopRow): number | undefined {
+  return row.level && row.price !== null ? row.level.current + 1 : undefined;
+}
+
 /** A purchase describes the offered configuration, independent of the installed one. */
 export function shopItemDetail(
   catalog: EconomyCatalog,
@@ -55,7 +60,7 @@ export function shopItemDetail(
   row: ShopRow,
 ): ItemDetail {
   const { item, level } = row;
-  const offered = level && row.price !== null ? level.current + 1 : undefined;
+  const offered = offeredLevel(row);
   if (item.kind === "weapon" || item.kind === "weaponUpgrade") {
     return {
       name: weaponName(labels, item.weapon),
@@ -89,9 +94,13 @@ export function stationRow(
     glyph: itemGlyph(catalog, row.item, paintSwatch),
     group: row.item.kind === "paint" ? "paint" : row.item.kind === "ammo" ? "ammo" : "items",
     key: JSON.stringify(row.item),
-    // An ammunition row's pack size takes the level line's place.
+    // A leveled row names the level its purchase gives, or its own once owned. An ammunition
+    // row's pack size takes the level line's place.
     level: row.level
-      ? fill(labels.level ?? "", { level: row.level.current, max: row.level.max })
+      ? fill(labels.level ?? "", {
+          level: offeredLevel(row) ?? row.level.current,
+          max: row.level.max,
+        })
       : row.item.kind === "ammo"
         ? packCount(catalog, labels, row.item.weapon)
         : row.item.kind === "holodisk"

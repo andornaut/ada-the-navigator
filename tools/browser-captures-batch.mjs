@@ -1384,7 +1384,7 @@ export function batchCaptures(ctx) {
             probe.remove();
             const lines = [
               ...document.querySelectorAll(
-                ".ada-shop-row[data-state=unaffordable]:disabled :is(.ada-shop-name,.ada-shop-level)",
+                ".ada-shop-row[data-requires-weapon]:not(:focus-visible) :is(.ada-shop-name,.ada-shop-level)",
               ),
             ].map((node) => getComputedStyle(node).color);
             return { grey, lines };

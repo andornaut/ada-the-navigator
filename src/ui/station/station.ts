@@ -713,9 +713,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         openProject(liveRow, node);
         return;
       }
-      if (liveRow.requiresWeapon !== undefined) {
-        return;
-      }
       const action = rowAction(liveRow.state);
       if (action === "select") {
         options.select(row.key);
@@ -769,9 +766,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               node.className = "ada-shop-row";
               node.dataset.item = initial.id;
               node.dataset.state = initial.state;
-              node.disabled =
-                initial.requiresWeapon !== undefined ||
-                (row.project === true && row.state === "owned");
+              // A locked pack is greyed but focusable, and a press refuses like any unavailable
+              // offer; only a funded project is a status row.
+              if (initial.requiresWeapon !== undefined) {
+                node.dataset.requiresWeapon = initial.requiresWeapon;
+              }
+              node.disabled = row.project === true && row.state === "owned";
               node.setAttribute("aria-disabled", String(node.disabled));
               node.setAttribute("aria-label", initial.ariaLabel);
               return { dispose() {}, element: node, slots: { parts: node }, update() {} };

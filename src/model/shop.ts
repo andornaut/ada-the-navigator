@@ -40,6 +40,8 @@ export interface ShopRow {
   owned: boolean;
   /** The paint scheme on Ada's ship; it shows In use instead of Owned. */
   inUse: boolean;
+  /** Ammunition already at capacity: the pack stays listed, greyed, and a purchase refuses. */
+  full?: true;
   /** The next purchase's price, or null when not for sale. */
   price: number | null;
   /** The item and offered level frozen by a purchase at this station. */
@@ -108,7 +110,7 @@ export function shopRow(catalog: EconomyCatalog, economy: EconomyState, item: Sh
     };
   }
   if (item.kind === "ammo") {
-    // Only an owned weapon's ammunition is for sale.
+    // Only an owned weapon's ammunition is for sale, and it never sells out.
     const owned = economy.ownedWeapons.includes(item.weapon);
     return {
       inUse: false,
@@ -116,6 +118,7 @@ export function shopRow(catalog: EconomyCatalog, economy: EconomyState, item: Sh
       level: null,
       owned: false,
       price: owned ? catalog.ammo.packPrice : null,
+      ...(economy.ammo[item.weapon] >= catalog.ammo.capacity ? { full: true as const } : {}),
     };
   }
   if (item.kind === "paint") {
@@ -139,13 +142,14 @@ export type ShopRowState = "forSale" | "unaffordable" | "selectable" | "owned" |
 
 /**
  * How a row answers a tap: an owned paint scheme not in use is applied at once, an
- * item for sale opens the confirm, and one Ada cannot afford refuses.
+ * item for sale opens the confirm, and one Ada cannot buy now (unaffordable, locked behind its
+ * weapon or ammunition at capacity) draws greyed out and refuses.
  */
 export function shopRowState(stardust: number, row: ShopRow): ShopRowState {
   if (row.purchased) {
     return "owned";
   }
-  if (row.requiresWeapon) {
+  if (row.requiresWeapon || row.full) {
     return "unaffordable";
   }
   if (row.inUse) {
@@ -291,7 +295,10 @@ function stockEntries(
 ) {
   return stockOffers(stock, category).map((item, index) => {
     const slot: StationStockSlot = `${category}:${index}`;
-    const entry: StationStockEntry = (visit && readStationStockEntry(visit, slot)) ?? { item };
+    const stored = visit && readStationStockEntry(visit, slot);
+    // Ammunition never sells out, so its slot keeps no purchase.
+    const entry: StationStockEntry =
+      stored?.item.kind === "ammo" ? { item: stored.item } : (stored ?? { item });
     return { entry, slot };
   });
 }
@@ -453,7 +460,7 @@ export function buy(
       economy.paint = item.scheme;
       break;
   }
-  if (visit && slot !== undefined && item.kind !== "holodisk") {
+  if (visit && slot !== undefined && item.kind !== "holodisk" && item.kind !== "ammo") {
     setStationStockEntry(visit, slot, {
       item,
       purchased: {

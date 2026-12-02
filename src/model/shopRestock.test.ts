@@ -14,6 +14,8 @@ import {
 import {
   advanceStationRestock,
   newStationRestock,
+  setStationStockEntry,
+  STATION_RESTOCK_SECONDS,
   type StationRestockState,
 } from "./stations/commerce/index.ts";
 
@@ -93,26 +95,67 @@ describe("shop stock purchases", () => {
     expect(economy.levels.engine).toBe(2);
   });
 
-  it("keeps an ammo purchase Owned until a distinct replacement becomes eligible", () => {
+  it("keeps an ammo row buyable after every purchase and never rotates it", () => {
     const { economy, visit: initial } = shop();
     const visit: StationShopVisit = {
       ...initial,
       stock: { ...initial.stock, ammo: ["multiLaser", "rapidMissile"] },
     };
     const ammo = { kind: "ammo", weapon: "multiLaser" } as const;
-    economy.ownedWeapons.push("multiLaser");
-    expect(buy(ECONOMY, ammo, economy, visit).kind).toBe("bought");
-    advanceStationRestock(visit.state, 300);
+    economy.ownedWeapons.push("multiLaser", "heavyMissile");
+    economy.ammo.multiLaser = 0;
     const rows = () => stationShopRows(ECONOMY, economy, visit.stock, "ammo", visit);
-    restockStationShop(ECONOMY, economy, 3, visit.stock, visit);
-    expect(shopRowState(economy.stardust, rows()[0]!)).toBe("owned");
-    expect(buy(ECONOMY, ammo, economy, visit).kind).toBe("refused");
+    for (let count = 1; count <= 4; count++) {
+      expect(buy(ECONOMY, ammo, economy, visit)).toEqual({
+        kind: "bought",
+        price: ECONOMY.ammo.packPrice,
+      });
+      expect(economy.ammo.multiLaser).toBe(count * ECONOMY.ammo.pack.multiLaser);
+      expect(rows()[0]).toEqual({
+        inUse: false,
+        item: ammo,
+        level: null,
+        owned: false,
+        price: ECONOMY.ammo.packPrice,
+      });
+      expect(shopRowState(economy.stardust, rows()[0]!)).toBe("forSale");
+    }
+    expect(visit.state.stations).toEqual({});
 
-    economy.ownedWeapons.push("heavyMissile");
+    // A purchase record left in the slot neither marks it Owned nor lets it rotate.
+    setStationStockEntry(visit, "ammo:0", {
+      item: ammo,
+      purchased: { availableAfter: STATION_RESTOCK_SECONDS, level: null },
+    });
+    advanceStationRestock(visit.state, STATION_RESTOCK_SECONDS);
     restockStationShop(ECONOMY, economy, 3, visit.stock, visit);
-    expect(rows()[0]).toMatchObject({
-      item: { kind: "ammo", weapon: "heavyMissile" },
+    expect(rows()[0]).toMatchObject({ item: ammo, owned: false, price: ECONOMY.ammo.packPrice });
+    expect(buy(ECONOMY, ammo, economy, visit).kind).toBe("bought");
+  });
+
+  it("fills a pack that would pass 9,999 to 9,999 at the full pack price, then greys the row", () => {
+    const { economy, visit } = shop();
+    const ammo = { kind: "ammo", weapon: "multiLaser" } as const;
+    economy.ownedWeapons.push("multiLaser");
+    economy.ammo.multiLaser = ECONOMY.ammo.capacity - 10;
+    const stardust = economy.stardust;
+    const rows = () => stationShopRows(ECONOMY, economy, visit.stock, "ammo", visit);
+    expect(requestPurchase(ECONOMY, economy, ammo, visit)).toEqual({
+      kind: "confirm",
+      left: stardust - ECONOMY.ammo.packPrice,
       price: ECONOMY.ammo.packPrice,
+    });
+    expect(buy(ECONOMY, ammo, economy, visit)).toEqual({
+      kind: "bought",
+      price: ECONOMY.ammo.packPrice,
+    });
+    expect(economy.ammo.multiLaser).toBe(ECONOMY.ammo.capacity);
+    expect(economy.stardust).toBe(stardust - ECONOMY.ammo.packPrice);
+    expect(rows()[0]).toMatchObject({ full: true, owned: false, price: ECONOMY.ammo.packPrice });
+    expect(shopRowState(economy.stardust, rows()[0]!)).toBe("unaffordable");
+    expect(requestPurchase(ECONOMY, economy, ammo, visit)).toEqual({
+      kind: "refused",
+      reason: "notForSale",
     });
   });
   it("keeps a purchased paint owned after replacing its stock slot", () => {

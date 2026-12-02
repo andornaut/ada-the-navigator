@@ -243,11 +243,11 @@ ${PAGE_CONTENT} > .ada-station-panes{
   inset-block-start:${units(TEXT_BUTTON.lipHeight / 2)}
 }
 /* Locked ammo keeps its pack size and requirement together beneath its name. */
-.ada-controls [data-shop-stock] .ada-shop-row:disabled .ada-shop-name{
+.ada-controls [data-shop-stock] .ada-shop-row[data-requires-weapon] .ada-shop-name{
   grid-template-columns:max-content minmax(0,1fr);
   column-gap:${units(SPACING.markGap)}
 }
-.ada-controls [data-shop-stock] .ada-shop-row:disabled .ada-shop-name > :first-child{
+.ada-controls [data-shop-stock] .ada-shop-row[data-requires-weapon] .ada-shop-name > :first-child{
   grid-column:1/-1
 }
 .ada-controls .ada-job-list .ada-shop-row .ada-well,
@@ -415,16 +415,16 @@ ${PAGE_CONTENT} > .ada-station-panes{
   pointer-events:auto;
   scroll-margin:${units(FOCUS_RING.outset)}
 }
-/* A natively disabled row keeps its state's face at full opacity: a locked pack is unaffordable
-   below, and an owned project is a status row on the enabled face (art/controls.md "Disabled
-   states"). */
+/* A natively disabled row, an owned project, is a status row on the enabled face at full opacity
+   (art/controls.md "Disabled states"). */
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
-/* In forced colors a locked pack's every line takes GrayText, never another system colour. */
+/* In forced colors an unavailable row's every line takes GrayText at rest, never another system
+   colour; focus draws its own face below. */
 @media (forced-colors:active){
-  .ada-controls .ada-shop-row[data-state=unaffordable]:disabled,
-  .ada-controls .ada-shop-row[data-state=unaffordable]:disabled *{
+  .ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible),
+  .ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible) *{
     color:GrayText
   }
 }
@@ -572,7 +572,19 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
 .ada-controls .ada-glyph-swatch{
   width:${units(SHOP_ROW.glyph.swatch)};
   height:${units(SHOP_ROW.glyph.swatch)};
-  image-rendering:pixelated
+  background:var(--icon) 0 0 / 100% 100% no-repeat;
+  image-rendering:pixelated;
+  forced-color-adjust:none
+}
+/* An unavailable paint takes the Disabled mark as mask ink, like every other row glyph. */
+.ada-controls [data-state=unaffordable] .ada-glyph-swatch{
+  background:currentColor;
+  mask:var(--icon) 0 0 / 100% 100% no-repeat
+}
+@media (forced-colors:active){
+  .ada-controls [data-state=unaffordable] .ada-glyph-swatch{
+    background:GrayText
+  }
 }
 .ada-controls .ada-well.ada-large .ada-glyph-swatch{
   width:${units(CONFIRM_ITEM.swatch)};

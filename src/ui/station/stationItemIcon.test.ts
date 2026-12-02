@@ -87,8 +87,8 @@ describe("station row and detail header item icons", () => {
       expect(rowIcon.children[1]!.className).toBe("ada-glyph-badge");
       expect(rowIcon.children[0]!.properties["--icon"]).toBe(`url('${uiIconUrl("weapon-laser")}')`);
     } else if (glyph.kind === "swatch") {
-      expect(rowIcon.src).toBe(glyph.path);
-      expect(rowIcon.tagName).toBe("img");
+      expect(rowIcon.className).toBe("ada-glyph-swatch");
+      expect(rowIcon.properties).toEqual(glyph.path ? { "--icon": `url('${glyph.path}')` } : {});
     } else if (glyph.kind === "stateVector") {
       expect(rowIcon.className).toBe("ada-glyph ada-glyph-state-vector");
       expect(rowIcon.properties).toEqual({
@@ -102,5 +102,20 @@ describe("station row and detail header item icons", () => {
       expect(rowIcon.className).toBe("ada-glyph ada-glyph-mask");
       expect(rowIcon.properties["--icon"]).toBe(`url('${glyph.path}')`);
     }
+  });
+
+  it("draws a paint swatch from a custom property, so an unavailable row can mask it", () => {
+    const doc = { createElement: (name: string): IconElement => new IconElement(name, doc) };
+    vi.stubGlobal("document", doc);
+    const glyph = itemGlyph(
+      ECONOMY,
+      { kind: "paint", scheme: "iris" },
+      () => "data:image/png,iris",
+    );
+    const swatch = createStationItemIcon(glyph) as unknown as IconElement;
+    expect(swatch.tagName).toBe("span");
+    expect(swatch.className).toBe("ada-glyph-swatch");
+    expect(swatch.properties).toEqual({ "--icon": "url('data:image/png,iris')" });
+    expect(swatch.attributes["aria-hidden"]).toBe("true");
   });
 });

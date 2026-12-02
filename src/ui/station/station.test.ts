@@ -183,6 +183,26 @@ describe("shop style", () => {
     expect(STATION_STYLE).toContain("inset-block-start:calc(var(--ada-unit) * 2px)");
   });
 
+  it("masks an unavailable row's paint swatch in its disabled ink, with no element opacity", () => {
+    const rule = (selector: string) => {
+      const from = STATION_STYLE.indexOf(`${selector}{`);
+      expect(from, selector).toBeGreaterThanOrEqual(0);
+      return STATION_STYLE.slice(from, STATION_STYLE.indexOf("}", from));
+    };
+    expect(rule(".ada-controls .ada-glyph-swatch")).toContain(
+      "background:var(--icon) 0 0 / 100% 100% no-repeat",
+    );
+    const greyed = rule(".ada-controls [data-state=unaffordable] .ada-glyph-swatch");
+    expect(greyed).toContain("background:currentColor");
+    expect(greyed).toContain("mask:var(--icon) 0 0 / 100% 100% no-repeat");
+    expect(greyed).not.toContain("opacity");
+    // The swatch takes the well's Disabled mark, as every other unavailable row glyph does.
+    expect(rule(".ada-controls [data-state=unaffordable] .ada-well")).toContain("color:#9a96ad");
+    expect(STATION_STYLE).not.toMatch(
+      /\[data-state=(?:owned|inUse|selectable)\][^{]*ada-glyph-swatch/u,
+    );
+  });
+
   it("draws rows with the ui-button-tile frames", () => {
     for (const tag of ["normal", "pressed", "disabled"] as const) {
       expect(STATION_STYLE).toContain(`var(${buttonProperty("ui-button-tile", tag)})`);
@@ -1245,9 +1265,9 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("item-0");
 });
 
-// Shop stock with a second buyable row and an ammo row that stays disabled until Ada owns its
-// weapon.
-function shopWithDisabledAmmo(): stationSource.StationShopGroups {
+// Shop stock with a second buyable row and an ammo row locked until Ada owns its weapon: greyed,
+// focusable, and refused when pressed.
+function shopWithLockedAmmo(): stationSource.StationShopGroups {
   const row: stationSource.StationRow = {
     glyph: { kind: "mask", path: uiIconUrl("weapon-laser") },
     group: "items",
@@ -1267,7 +1287,15 @@ function shopWithDisabledAmmo(): stationSource.StationShopGroups {
       category: "ammo",
       label: "Ammo",
       offers: [
-        { ...row, group: "ammo", key: "ammo-0", name: "Ammo", requiresWeapon: "rapidMissile" },
+        {
+          ...row,
+          group: "ammo",
+          key: "ammo-0",
+          name: "Ammo",
+          price: null,
+          requiresWeapon: "rapidMissile",
+          state: "unaffordable",
+        },
       ],
     },
   ];
@@ -1291,7 +1319,7 @@ function stationList(kind: "shop" | "jobs") {
     undefined,
     false,
     undefined,
-    kind === "shop" ? shopWithDisabledAmmo : undefined,
+    kind === "shop" ? shopWithLockedAmmo : undefined,
   );
   f.station.setOpen(true);
   f.activate(f.action(kind === "shop" ? "open-shop" : "open-jobs"));
@@ -1347,10 +1375,9 @@ function stationList(kind: "shop" | "jobs") {
   return { ...f, action, calls, card, dispatch, drag, id, item, list, row };
 }
 
-it("rejects the click of a drag from a disabled Shop row on the row under its release", () => {
+it("rejects the click of a drag from a locked Shop row on the row under its release", () => {
   const f = stationList("shop");
   const ammo = f.item("ammo-0");
-  expect(ammo.disabled).toBe(true);
   f.drag(SCROLL.dragThreshold + 1, { from: ammo, to: f.row });
   expect(f.dispatch("click").defaultPrevented).toBe(true);
   f.drag(SCROLL.dragThreshold + 1, { from: ammo, to: f.row });
@@ -1363,6 +1390,21 @@ it("rejects the click of a drag from a disabled Shop row on the row under its re
   f.pointer.now += ADA_LEGACY_CLICK_MS + 1;
   expect(f.dispatch("click", { pointerId: null }).defaultPrevented).toBe(false);
   expect(f.calls()).toEqual([[f.id]]);
+});
+
+it("keeps a locked Shop row focusable and plays the refusal when it is pressed", () => {
+  const f = stationList("shop");
+  const ammo = f.item("ammo-0");
+  expect(ammo.disabled).toBe(false);
+  expect(ammo.dataset.state).toBe("unaffordable");
+  expect(ammo.dataset.requiresWeapon).toBe("rapidMissile");
+  f.request.mockReturnValue({ kind: "refused" });
+  f.activate(ammo);
+  expect(f.request).toHaveBeenCalledExactlyOnceWith("ammo-0");
+  expect(f.context.refuse).toHaveBeenCalledOnce();
+  expect(f.context.refuse.mock.calls[0][0]).toBe(ammo);
+  expect(f.native.get("confirm-cancel-x")!.frame.closest("[hidden]")).not.toBeNull();
+  expect(f.buy).not.toHaveBeenCalled();
 });
 
 it("rejects the click of a cross-row Shop drag on the rows' common ancestor or the release row", () => {

@@ -15,18 +15,17 @@ export function weaponItemGlyph(weapon: Weapon): ItemGlyph {
 }
 
 export function createStationItemIcon(glyph: ItemGlyph): HTMLElement {
-  if (glyph.kind === "swatch") {
-    const image = document.createElement("img");
-    image.className = "ada-glyph-swatch";
-    if (glyph.path) {
-      image.src = glyph.path;
-    }
-    image.alt = "";
-    image.setAttribute("aria-hidden", "true");
-    return image;
-  }
   const node = document.createElement("span");
   node.setAttribute("aria-hidden", "true");
+  // A paint swatch draws its ship art, or in an unavailable row that art as a mask in the row's
+  // disabled ink.
+  if (glyph.kind === "swatch") {
+    node.className = "ada-glyph-swatch";
+    if (glyph.path) {
+      node.style.setProperty("--icon", `url('${glyph.path}')`);
+    }
+    return node;
+  }
   if (glyph.kind === "upgrade") {
     node.className = "ada-glyph-upgrade";
     const badge = document.createElement("span");

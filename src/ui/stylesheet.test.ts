@@ -131,7 +131,6 @@ describe("disabled states (art/controls.md Disabled states)", () => {
     for (const selector of [
       " .ada-button:disabled",
       " .ada-ship-row:disabled",
-      " .ada-shop-row[data-state=unaffordable]:disabled *",
       " .ada-weapon:disabled",
       " .ada-weapon:disabled .ada-disc::after",
       " .ada-quest-endpoint:is(:disabled,[aria-disabled=true])",
@@ -141,5 +140,21 @@ describe("disabled states (art/controls.md Disabled states)", () => {
     ]) {
       expect(grey(selector), selector).toBe(true);
     }
+  });
+
+  it("draws every unavailable shop row at rest, swatch included, in GrayText in forced colors", () => {
+    const declarations = (selector: string) =>
+      FORCED_RULES.filter((rule) =>
+        rule.selector.split(",").some((part) => part.trim() === selector),
+      )
+        .map((rule) => rule.declarations)
+        .join(";");
+    const row = ".ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible)";
+    for (const selector of [row, `${row} *`]) {
+      expect(declarations(selector), selector).toMatch(/^\s*color:GrayText\s*$/u);
+    }
+    expect(declarations(".ada-controls [data-state=unaffordable] .ada-glyph-swatch")).toMatch(
+      /^\s*background:GrayText\s*$/u,
+    );
   });
 });

@@ -112,7 +112,7 @@ describe("shop rows on the station view", () => {
       level: 3,
       name: "Shield",
     });
-    expect(stationRow(ECONOMY, labels, 900, shield).level).toBe("Level 2 of 3");
+    expect(stationRow(ECONOMY, labels, 900, shield).level).toBe("Level 3 of 3");
 
     const ammo = {
       ...shield,
@@ -120,6 +120,63 @@ describe("shop rows on the station view", () => {
       level: null,
     } as const;
     expect(shopItemDetail(ECONOMY, labels, ammo)).toMatchObject({ description: "×75" });
+  });
+
+  it("names the level each upgrade purchase gives, and a maxed row's own level", () => {
+    const labels = CONTENT.labels;
+    const economy = { ...newEconomy(ECONOMY), stardust: 0 };
+    const level = (item: Parameters<typeof shopRow>[2]) =>
+      stationRow(ECONOMY, labels, economy.stardust, shopRow(ECONOMY, economy, item)).level;
+    const shield = { kind: "track", track: "shield" } as const;
+    const laser = { kind: "weaponUpgrade", weapon: "laser" } as const;
+    expect(level(shield)).toBe("Level 2 of 3");
+    expect(level(laser)).toBe("Level 2 of 3");
+    economy.levels.shield = 2;
+    economy.levels.weapons.laser = 2;
+    expect(level(shield)).toBe("Level 3 of 3");
+    expect(level(laser)).toBe("Level 3 of 3");
+    economy.levels.shield = 3;
+    expect(level(shield)).toBe("Level 3 of 3");
+    expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, laser)).level).toBe(3);
+  });
+
+  it("greys every offer Ada cannot buy now and keeps Owned and In use rows normal", () => {
+    const labels = CONTENT.labels;
+    const economy = {
+      ...newEconomy(ECONOMY),
+      ownedWeapons: ["multiLaser" as const],
+      paint: "cobalt",
+      paints: ["classic", "cobalt"],
+      stardust: 100,
+    };
+    economy.levels.engine = 3;
+    const state = (row: ShopRow) => stationRow(ECONOMY, labels, economy.stardust, row).state;
+    const row = (item: Parameters<typeof shopRow>[2]) => shopRow(ECONOMY, economy, item);
+    const ammo = { kind: "ammo", weapon: "multiLaser" } as const;
+
+    // Unaffordable, including an unowned paint swatch.
+    expect(state(row({ kind: "track", track: "shield" }))).toBe("unaffordable");
+    expect(state(row({ kind: "paint", scheme: "iris" }))).toBe("unaffordable");
+    // Requires its weapon, whatever the balance.
+    economy.stardust = 100_000;
+    expect(
+      state({ ...row({ kind: "ammo", weapon: "phaser" }), requiresWeapon: "phaser" as const }),
+    ).toBe("unaffordable");
+    // Ammunition at 9,999, still priced, against an affordable pack below it.
+    expect(state(row(ammo))).toBe("forSale");
+    economy.ammo.multiLaser = ECONOMY.ammo.capacity;
+    expect(row(ammo)).toMatchObject({ full: true, price: ECONOMY.ammo.packPrice });
+    expect(state(row(ammo))).toBe("unaffordable");
+    // The same paint is affordable once Ada has the Stardust.
+    expect(state(row({ kind: "paint", scheme: "iris" }))).toBe("forSale");
+
+    // Owned and In use rows keep their normal states, even with no Stardust.
+    economy.stardust = 0;
+    expect(state(row({ kind: "track", track: "engine" }))).toBe("owned");
+    expect(state(row({ kind: "paint", scheme: "cobalt" }))).toBe("inUse");
+    expect(state(row({ kind: "paint", scheme: "classic" }))).toBe("selectable");
+    const shield = row({ kind: "track", track: "shield" });
+    expect(state({ ...shield, owned: true, price: null, purchased: true })).toBe("owned");
   });
 
   it("describes the extra bolt for both Multi-Laser upgrades and keeps base weapon copy", () => {
@@ -149,7 +206,7 @@ describe("shop rows on the station view", () => {
     expect(rows[0]).toMatchObject({
       glyph: { key: "icon-shop-shield", kind: "stateVector" },
       group: "items",
-      level: "Level 1 of 3",
+      level: "Level 2 of 3",
       name: "Shield",
       price: 450,
       state: "unaffordable",
