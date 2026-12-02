@@ -381,3 +381,56 @@ for (const [id, rows] of Object.entries(TOOLS)) {
   check(id, rows);
   writeUiIcon(`map-${id}`, svgText(svg(rows, CREAM)));
 }
+
+// The lead badge (art/map.md "Symbols"): a two-colour 12 px disc drawn above an issuer's
+// chip, centred at LEAD.offset from the chip centre. An ink disc inside a 1 px job-orange rim
+// carries a job-orange "!" of whole-pixel runs, so it is a coloured SVG rather than a mask.
+const JOB = "feae34";
+const LEAD = { size: 12, rim: 1, offset: 9, keepClear: 19 } as const;
+const LEAD_MARK = [
+  "............",
+  "............",
+  "............",
+  ".....##.....",
+  ".....##.....",
+  ".....##.....",
+  "............",
+  ".....##.....",
+  ".....##.....",
+  "............",
+  "............",
+  "............",
+];
+
+const leadRadius = LEAD.size / 2;
+const leadReach = Math.hypot(LEAD.offset, LEAD.offset) + leadRadius;
+if (leadReach > LEAD.keepClear) {
+  throw new Error(
+    `lead badge: reaches ${leadReach.toFixed(2)} past the ${LEAD.keepClear} keep-clear`,
+  );
+}
+// Every mark pixel keeps at least 1 px of ink between it and the rim.
+LEAD_MARK.forEach((row, y) => {
+  [...row].forEach((cell, x) => {
+    if (cell !== "#") return;
+    const dx = Math.max(Math.abs(x - leadRadius), Math.abs(x + 1 - leadRadius));
+    const dy = Math.max(Math.abs(y - leadRadius), Math.abs(y + 1 - leadRadius));
+    if (Math.hypot(dx, dy) > leadRadius - LEAD.rim - 1) {
+      throw new Error("lead badge: the mark must stay 1 px inside the ink disc");
+    }
+  });
+});
+
+writeUiIcon(
+  "map-lead-badge",
+  svgText(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${LEAD.size}" height="${LEAD.size}" viewBox="0 0 ${LEAD.size} ${LEAD.size}" aria-hidden="true">`,
+      `  <circle cx="${leadRadius}" cy="${leadRadius}" r="${leadRadius}" fill="#${JOB}" />`,
+      `  <circle cx="${leadRadius}" cy="${leadRadius}" r="${leadRadius - LEAD.rim}" fill="#${INK}" />`,
+      `  <path fill="#${JOB}" d="${path(LEAD_MARK)}" />`,
+      "</svg>",
+      "",
+    ].join("\n"),
+  ),
+);

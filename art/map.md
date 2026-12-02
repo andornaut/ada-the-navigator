@@ -299,6 +299,9 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `MAP_SYMBOL.ada.size`         | 28    | Arrow box, centred on Ada's position                            |
 | `MAP_SYMBOL.ada.keyline`      | 1.5   | Ink keyline outside the hull (a 3 ink stroke under the fill)    |
 | `MAP_SYMBOL.hit`              | 48    | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`       |
+| `MAP_SYMBOL.lead.size`        | 12    | Lead badge disc diameter, `map-lead-badge.svg`                  |
+| `MAP_SYMBOL.lead.rim`         | 1     | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
+| `MAP_SYMBOL.lead.offset`      | 9, -9 | Badge centre from the chip centre; reach 18.73, inside the 19   |
 
 | Symbol        | Place                       | Face      | Glyph                 | Type line   |
 | ------------- | --------------------------- | --------- | --------------------- | ----------- |
@@ -345,21 +348,45 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
   the ink drop-shadow keyline using the existing `MAP_SYMBOL.ada.keyline`
   and `MAP_COLORS.ink`, without separate hull or canopy geometry.
 - Ada is not a press target.
+- Lead badge: while a posted lead is untaken, its issuer's chip carries the
+  lead badge ([Posted leads](../gameplay/quests.md#posted-leads)). Taking or
+  replacing the lead removes it. The lead adds no edge marker until it is
+  tracked; tracking the issuer adds the objective indicator, which sits clear of
+  the badge.
+- The badge is `map-lead-badge.svg`, a two-colour SVG drawn in its own
+  colours, not a mask: an ink `#181425` disc inside a 1 px job-orange
+  `#FEAE34` rim, carrying a job-orange "!" of whole-pixel runs (a 2 x 3 bar, a
+  1 px gap and a 2 x 2 dot), 1 px or more inside the rim. On a chip centred at
+  `(x, y)` its centre is `(x + 9, y - 9)` for every issuer and chip state, so
+  it reaches 18.73 and stays inside the 19 keep-clear. It
+  covers part of the growers, workshop and salvagers glyphs (the workshop's
+  jaw); the station glyph keeps 1.81 px or more of clearance.
+- The orange "!" on the ink disc is 9.71:1. The ink disc carries the badge on
+  the light fields and on every chip face, the held-job orange included; the
+  orange rim carries it on Phantom (see [Contrast per field](#contrast-per-field)).
+- The badge is not a press target. The chip's press area, focus and
+  selection are unchanged. In forced colors the badge draws a `ButtonText`
+  disc with a `ButtonFace` rim and "!", in every chip state.
 
-Draw order, bottom to top: field, fog, the search area, landmark chips, other chips, the
-objective indicator, the selected chip and its ring, Ada, then the header,
+Draw order, bottom to top: field, fog, the search area, landmark chips, other chips (an
+issuer's lead badge directly above its chip), the objective indicator, the selected chip,
+its ring and its lead badge, Ada, then the header,
 footer, tools and panel. Within a layer, later places in the map's order draw on top.
 
 ### Glyphs
 
-Seventeen 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Eighteen 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
-runtime draws every glyph as a CSS mask in its state colour, with smooth
+runtime draws every 20 x 20 glyph as a CSS mask in its state colour, with smooth
 sampling, so it stays sharp at fractional scales. Every SVG is decorative
 (`aria-hidden="true"`). The four `map-job-*` grids are the job board's row
-icons, shared from `art/tools/job-glyphs.ts`. Rebuild with
+icons, shared from `art/tools/job-glyphs.ts`. The same tool writes `map-lead-badge.svg` from a 12 x
+12 grid for the "!" over two circles. It is the one two-colour map glyph, drawn as an
+image in its own colours, not a mask, and is written loose to `public/art/ui/icons/`,
+outside the icon sheets; the tool fails if it reaches past the 19 keep-clear
+or its mark comes within 1 px of the rim. Rebuild with
 `node art/tools/map-icons.ts`.
 
 The hostile station's symbol, `map-hostile-station`, is a 24 px vector mask
@@ -394,6 +421,7 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 
 | SVG                    | Glyph                                                            | SHA-256                                                            |
 | ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `map-job.svg`          | Briefcase with a two-pixel handle                                | `05314b7c62364d0f88d1c76ea16923806a2771eb1dbee46294ff2f6ce93a0437` |
 | `map-station.svg`      | Mast and dome over an elliptical ring                            | `c37da99f168077a262e22d3ba864339700e46d7f55bf205ae0afa843a6256c24` |
 | `map-growers.svg`      | Sunflower head: an 8 disc in eight petals                        | `d45d65444064a7ef623af615da73a389305ed3c55ba4071ac0058da8c6d7db6e` |
 | `map-workshop.svg`     | Wrench on the diagonal, jaw to the top right                     | `44ebde453e4c2cc37b16cfb93fae76349f6ca5342e1e940293c87f22858a19a3` |
@@ -411,6 +439,7 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-zoom-in.svg`      | Plus, 14 long, 2 thick                                           | `21d936df7e0d21089102108780dbf64cf53009e5d507ca6d0beda4e1dd918600` |
 | `map-zoom-out.svg`     | Minus, 14 long, 2 thick                                          | `e95563bb5c3a9bb3526205298f32c890881fa14fdf79f602dd68d800223f34ca` |
 | `map-recentre.svg`     | Crosshair: ring, centre dot and four ticks                       | `e50643fe1cd9b792a6f4ab3d56b288a29f356dc205a2ebe294332d6d2a6b2014` |
+| `map-lead-badge.svg`   | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
 
 ### Contrast per field
 
@@ -429,6 +458,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Landmark face             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
 | Job face                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Search area dash          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge rim            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge disc           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
 | Ada hull                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
 | Objective stroke          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
 | Selection band            | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
@@ -446,6 +477,11 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 - The search area's ink dash carries it on the light fields, 7.17:1 or more on
   the field and 4.93:1 or more on the fog (Cartwheel); its orange dash carries
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog.
+- The lead badge's ink disc carries it on the light fields, 7.17:1 or more on
+  the field and 4.93:1 or more on the fog (Cartwheel); its orange rim carries
+  it on Phantom, 4.64:1 on the field and 3.18:1 on the fog. The orange "!" is
+  9.71:1 on the disc. It is the one map mark whose ink part is a disc inside
+  its rim rather than its outer edge.
 - Glyphs are ink on the face: 6.21:1 (holodisk) to 12.43:1 (landmarks);
   9.71:1 on the job face.
 - Tool glyphs on the navy disc: supporting 6.83:1, as in flight.
