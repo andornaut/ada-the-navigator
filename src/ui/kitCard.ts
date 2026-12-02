@@ -85,6 +85,9 @@ export function createKitCard(
     view.title.dataset.fontRole = options.fontRole;
   }
   view.footer.element.classList.add("ada-action-footer");
+  // The close X is the card's last child, after the footer in focus order, from creation, so the
+  // modal layer can focus it before the first layout places it.
+  view.card.append(close);
   let size = options.size;
   let disposed = false;
   const fit = () => {

@@ -167,12 +167,14 @@ it("builds the Kit frame as an Ada card with the Ada face and an action footer",
   expect(card.className).toBe("ui-modal-card ada-card");
   expect(card.getAttribute("role")).toBe("dialog");
   expect(card.getAttribute("aria-labelledby")).toBe("ada-card-test-title");
-  expect(card.children.map(({ className }) => className.split(" ")[0])).toEqual([
+  expect(card.children.slice(0, 4).map(({ className }) => className.split(" ")[0])).toEqual([
     "ui-modal-skin",
     "ui-modal-header",
     "ui-modal-body",
     "ui-modal-footer",
   ]);
+  // Before any layout, the close X is already the card's last child, so the layer can focus it.
+  expect(card.children.slice(4)).toEqual([f.close]);
   expect(card.children[0]!.className).toBe("ui-modal-skin ada-card-skin");
   expect(f.title.textContent).toBe("Restart");
   f.card.setTitle("Rewind");
