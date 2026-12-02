@@ -13,7 +13,7 @@ visible in forced-colors mode, including when focus coincides with a press,
 selection or an unavailable action. Keep ordinary borders present in every
 state. Added state outlines, border rings and ring-shaped shadows are
 excluded. The user-approved selection rings are the exceptions: the
-[equipped weapon ring](#top-right-hud-icon-buttons), the selected
+[selected weapon ring](#top-right-hud-icon-buttons), the selected
 [Local Map place](map.md#symbols) ring and the selected
 [galaxy marker](layout.md#galaxy-selector) ring. Existing pressed movement can supplement the colour cue. Preserve
 native focus, tab order, keyboard activation, focus restoration and a
@@ -256,7 +256,7 @@ disabled colours.
 | Switch row                                                            | None: the card `#3b3850`                                         | The switch's `on-disabled` or `off-disabled` frame: Disabled face track, Disabled mark knob with its tick or cross in `#2f2d3d` | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`, the leading icon                             | Label and icon 3.93:1; knob 4.69:1 on its track         | Cream, 7.76:1                |
 | Close X                                                               | None: the card `#3b3850`                                         | `ui-close` `disabled` frame: the X alone, no face                                                                               | None                                                                    | Disabled mark `#9a96ad`                                               | 3.93:1                                                  | Cream, 7.76:1                |
 | Pause and Menu discs                                                  | Navy `#262b44`, as at rest                                       | The rest pose's ink edge; ring in Disc disabled `#75748c`                                                                       | None                                                                    | Disc disabled `#75748c`, the bars                                     | 3.07:1; ring 3.23:1 on the page background              | Cream, 9.59:1                |
-| Weapon disc                                                           | The weapon's solid face, navy `#262b44` when selected            | The annulus with both ink fringes; band in Disc disabled `#75748c`                                                              | Count pill unchanged                                                    | Disc disabled `#75748c`, the glyph                                    | 3.07:1 or more on every weapon face                     | Idle 6.83:1, selected 9.59:1 |
+| Weapon disc                                                           | The weapon's solid face, navy `#262b44` when selected            | Idle: the annulus with both ink fringes, band in Disc disabled `#75748c`; selected: the teal `#65c9bf` ring, unchanged          | Count pill unchanged                                                    | Disc disabled `#75748c`, the glyph                                    | 3.07:1 or more on every weapon face                     | Idle 6.83:1, selected 9.59:1 |
 
 - The current Station page button is a selection, not a disabled state: it
   shares the flat `#2f2d3d` face but keeps a cream label (9.27:1) and the
@@ -266,12 +266,13 @@ disabled colours.
   show there.
 - Owned and Funded rows that cannot activate are status rows. They keep the
   enabled tile face and text, without press displacement.
-- A disabled weapon disc draws its band and glyph in the Empty glyph colour at
-  every level and selection. Disc disabled is 3.07:1 on navy, 3.23:1 on the base field,
-  3.75:1 on dark plum, 3.22:1 on sunflower, 3.19:1 on dark teal and 3.97:1 on
-  ink.
-- A disabled weapon that is the selected weapon keeps its teal `#65c9bf`
-  equipped ring; in forced colors that ring draws in `GrayText`.
+- A disabled weapon disc draws its glyph in Disc disabled `#75748c` at every
+  level and selection, and an idle disc its band too. Disc disabled is 3.07:1
+  on navy, 3.23:1 on the base field, 3.75:1 on dark plum, 3.22:1 on
+  sunflower, 3.19:1 on dark teal and 3.97:1 on ink.
+- A disabled weapon that is the selected weapon keeps its navy face and solid
+  teal `#65c9bf` ring, with the glyph in Disc disabled (3.07:1 on navy); in
+  forced colors that ring draws in `GrayText`.
 - Map place chips and quest markers are never disabled. A quest route endpoint
   that refuses follows the faceless rule: both lines, the From or To label and
   the place, in Disabled label `#9a96ad` on the card, 3.93:1.
@@ -580,8 +581,8 @@ cream, with the "+" in the rim's accent colour.
 | Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                 | Nothing: it fades in place    |
 | Paint scheme                   | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)           | Nothing: it fades in place    |
 
-The accents are the job orange and tow steel of the cargo icons, the selected
-weapon disc's gold and the holodisk's pink. A level reached by an upgrade drop
+The accents are the job orange and tow steel of the cargo icons, the primary
+face gold and the holodisk's pink. A level reached by an upgrade drop
 takes its upgrade tier's colour, the one the weapon disc's edge and Ada's jets
 show at that level: orange `#ff8f1f` at level 2 and
 purple `#a66bff` at level 3, for a weapon, the Shield, the Engine or the
@@ -646,17 +647,16 @@ a smooth 33px disc centred in the 48 target, with the 20px `weapon-<id>.svg`
 glyph centred on it. Sizes and placement are `HUD_BUTTON` and `HUD_ROW` in
 [Layout](layout.md#hud-and-overlays): the rightmost base disc's edge and
 every base disc's top sit `HUD_EDGE` (12) in from the game area, mirroring
-the pause disc on the left. The equipped ring extends 2 logical px beyond
-the base disc on every side. Settings opens from the Pause or Menu card.
+the pause disc on the left. The selected disc's ring extends 1 logical px
+beyond the base disc on every side. Settings opens from the Pause or Menu card.
 The retained trophy and gear nav-disc art is documented in [Achievements](achievements-icon.md#states).
 
 Every selected weapon has an opaque navy `#262b44` face on every field.
 Inactive weapons use these distinct opaque dark faces. Selection changes
-the glyph to cream and the face to navy (Laser already has a navy face).
-Keep the common annulus and tier pips as ordinary disc art. The equipped
-weapon also has a 2 logical px outer ring in teal `#65c9bf`. In forced
-colors it uses a 2 logical px `ButtonText` outline. The ring follows the
-equipped weapon, including the automatic fallback to Laser.
+the glyph to cream, the face to navy (Laser already has a navy face) and the
+annulus to one solid teal `#65c9bf` ring. In forced colors the selected ring
+draws in `Highlight`. The ring follows the selected weapon, including the
+automatic fallback to Laser.
 
 | Weapon        | Face                 |
 | ------------- | -------------------- |
@@ -667,33 +667,46 @@ equipped weapon, including the automatic fallback to Laser.
 | Scattershot   | Dark teal `#132d33`  |
 | Phaser        | Ink `#181425`        |
 
-| Weapon state | Ring inside the 33 disc             | Glyph, all fields                  | Minimum glyph contrast on its face |
-| ------------ | ----------------------------------- | ---------------------------------- | ---------------------------------- |
-| Idle         | Muted lavender, or the level's tier | `#b8b3c9`, full opacity            | 6.83:1                             |
-| Selected     | Cream `#ead4aa`                     | Cream `#ead4aa`, full opacity      | 9.59:1                             |
-| Refused      | The current state's ring            | `#e4574e`, full opacity during cue | 3.82:1                             |
-| Empty        | Muted lavender, or the level's tier | `#75748c`, full opacity            | 3.07:1                             |
-| Disabled     | `#75748c`                           | `#75748c`, full opacity            | 3.07:1                             |
+| Weapon state | Ring                                                                               | Glyph, all fields                  | Minimum glyph contrast on its face |
+| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------- |
+| Idle         | Annulus r12.5 to 16.5: ink 1, muted lavender or the level's tier 2, ink 1          | `#b8b3c9`, full opacity            | 6.83:1                             |
+| Selected     | Solid teal `#65c9bf`, r13.5 to 17.5 (4 px), nothing outside it; navy face to r13.5 | Cream `#ead4aa`, full opacity      | 9.59:1                             |
+| Refused      | The current state's ring                                                           | `#e4574e`, full opacity during cue | 3.82:1                             |
+| Empty        | The idle annulus                                                                   | `#75748c`, full opacity            | 3.07:1                             |
+| Disabled     | The idle annulus with a `#75748c` band; a selected disc keeps its teal ring        | `#75748c`, full opacity            | 3.07:1                             |
+| Focused      | The current state's ring, on a grey `#b8b3c9` face                                 | Ink `#181425`                      | 8.86:1                             |
 
-- Every state and level uses the same 33 logical px base disc diameter,
-  including ink. The equipped ring brings the visible diameter to 37 logical
-  px, reaching target y 42.5. The 4 px annulus contains an outer 1 px ink fringe, a 2 px
-  coloured band and an inner 1 px ink fringe. Its centre has the weapon's
-  solid face when inactive and navy `#262b44` when selected.
-- The current selected band is cream. Idle and empty glyphs are muted by their
-  palette colours, without extra opacity that would reduce contrast on the
-  solid faces. The same colours apply on dark and light fields. Every glyph
-  and ring band has at least 3:1 contrast against its face.
+- An idle, empty or disabled disc is 33 logical px across, including ink: a
+  4 px annulus from r12.5 to 16.5 (an outer 1 px ink fringe, a 2 px coloured
+  band and an inner 1 px ink fringe) around the weapon's solid face.
+- A selected disc is 35 logical px across, 2 px wider than idle: the navy
+  `#262b44` face to r13.5 and one solid 4 px teal `#65c9bf` ring from r13.5 to
+  17.5, with no cream band, no ink fringes and no separate outer ring. The
+  glyph keeps its 20 px size. The ring's bottom reaches target y 41.5, 1.5
+  above the ammo pill; pills, level pips and the conversation box keep their
+  geometry.
+- Teal is 7.05:1 on navy; the cream glyph is 9.59:1 on navy. Against the
+  field teal is 1.19:1, 1.02:1 and 1.16:1 on Sunflower and 4.38:1, 3.42:1 and
+  2.68:1 on Phantom: on Sunflower the hue carries the disc's edge. Idle and
+  empty glyphs are muted by their palette colours, without extra opacity that
+  would reduce contrast on the solid faces. The same colours apply on dark
+  and light fields. Every glyph and idle ring band has at least 3:1 contrast
+  against its face.
 - Weapons switch at any time, with a 1 s wait between switches (Gameplay).
   During the wait a tap on another weapon disc plays the
   [refusal cue](#refusal-cue) with the glyph as its label (the Refused state);
   the selected weapon keeps its selected look throughout.
-- Keyboard focus fills the disc face cream `#ead4aa` with an ink glyph
-  (12.44:1), with no ring outside the disc. A press fills the face
-  `#3a4466` with a white glyph (9.55:1). In forced colors, focus uses
-  `Highlight` and `HighlightText` and a press uses `ButtonText` and
-  `ButtonFace`. A refusal keeps the focused or pressed face and tints the
-  glyph.
+- Keyboard focus within the weapon group fills the disc face grey `#b8b3c9`
+  with an ink `#181425` glyph (8.86:1), and keeps the state's ring: the idle
+  annulus, or the selected teal ring (1.03:1 on the grey face, so the hue
+  alone separates them). A press fills the face `#3a4466` with a white glyph
+  (9.55:1) inside the same ring. A refusal keeps the focused or pressed face
+  and tints the glyph.
+- Forced colors: an idle disc's focus uses `Highlight` and `HighlightText`
+  and its press `ButtonText` and `ButtonFace`. The selected ring draws 4 px
+  in `Highlight`, or `GrayText` when disabled. A focused selected disc fills
+  `Highlight` with a `HighlightText` ring; a pressed selected disc fills
+  `ButtonText` with the `Highlight` ring.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
   the same frame, ignoring the switch wait, and the empty disc takes the Empty
@@ -714,18 +727,21 @@ no pip at level 1, two at level 2 and three at level 3.
 |     3 | Purple `#a66bff`         | Three, purple `#a66bff` |
 
 - The coloured band stays inside the common 33 px outer diameter: radii
-  13.5 to 15.5, with ink at 12.5 to 13.5 and 15.5 to 16.5. The current
-  selected band takes cream at every level. Level dots retain their tier.
+  13.5 to 15.5, with ink at 12.5 to 13.5 and 15.5 to 16.5. A selected disc
+  shows its teal ring at every level, with no tier band; its level dots
+  retain their tier.
 - There is no exterior level halo or light-field outline.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
   outline (6 across), centres 7 apart. At levels 2 and 3 their horizontal row
   is centred under the icon, with centres on the bottom ring stroke's centre
   line: `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc
-  centre. Level 1 has no dot; its containing ring remains visible.
+  centre. Level 1 has no dot; its containing ring remains visible. On a
+  selected disc the pips draw over the teal ring with their 1 px ink outline
+  (9.15:1 on teal).
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
-  1.5 logical px above the ammo pill at target y 43. The pill clears the
-  equipped ring by 0.5. Dot colours and dimensions do not vary
-  by selected, idle or empty state.
+  1.5 logical px above the ammo pill at target y 43. The selected ring ends
+  at the same 41.5, so the pill clears it by 1.5. Dot colours and dimensions
+  do not vary by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
 | Mark | Against                           | Orange | Purple | Lavender pip |
@@ -771,9 +787,10 @@ Draw the chrome in CSS at logical units so it stays sharp at any scale
 
 | Part        | CSS                                                                                                                                                                                                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face; the equipped disc adds a 2 logical px outer shadow in `#65c9bf`, or a 2 logical px `ButtonText` outline in forced colors                                                                                                                            |
-| Weapon ring | A pseudo-element inset `calc(u * 1)`, a 2 px coloured border, a 1 px outer ink shadow and a 1 px inset ink shadow; selected border cream, inactive centres filled with their weapon face, selected centre navy                                                                                                                          |
-| Level band  | Levels 2 and 3 set the contained border colour to the tier; no exterior halo or outline                                                                                                                                                                                                                                                 |
+| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, navy when selected; no outer shadow or outline in any state                                                                                                                                                                                         |
+| Weapon ring | Idle: a pseudo-element inset `calc(u * 1)`, a 2 px coloured border, a 1 px outer ink shadow and a 1 px inset ink shadow. Selected: the pseudo-element at `inset: calc(u * -1)` with `border: calc(u * 4) solid #65c9bf` and `box-shadow: none` (35 across, r13.5 to 17.5); `Highlight` in forced colors, `GrayText` when disabled       |
+| Level band  | On an idle disc, levels 2 and 3 set the contained border colour to the tier; no exterior halo or outline                                                                                                                                                                                                                                |
+| Focus       | `.ada-weapon-group > .ada-weapon:focus-visible`: disc `background` grey `#b8b3c9`, glyph ink `#181425`; the ring is unchanged                                                                                                                                                                                                           |
 | Pips        | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                      |
 | Glyph       | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                             |
 | Count pill  | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none` |

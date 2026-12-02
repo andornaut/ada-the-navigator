@@ -57,12 +57,12 @@ The retained trophy and gear styles share these states. Each is a
 `HUD_BUTTON` disc: a 33 disc with a 1 ink `#181425` edge in a 48 target, the
 20 glyph centred on it.
 
-| State   | Face            | Glyph           | Glyph contrast | Notes                                                                 |
-| ------- | --------------- | --------------- | -------------- | --------------------------------------------------------------------- |
-| Normal  | Navy `#262b44`  | `#b8b3c9`       | 6.83:1         | The weapons' idle state                                               |
-| Hover   | As normal       | As normal       | 6.83:1         | No hover-only styling ([Controls](controls.md))                       |
-| Focus   | Cream `#ead4aa` | Ink `#181425`   | 12.44:1        | As the weapon discs; `Highlight` and `HighlightText` in forced colors |
-| Pressed | `#3a4466`       | White `#ffffff` | 9.55:1         | The pause disc's held colours, while the press holds                  |
+| State   | Face            | Glyph           | Glyph contrast | Notes                                                |
+| ------- | --------------- | --------------- | -------------- | ---------------------------------------------------- |
+| Normal  | Navy `#262b44`  | `#b8b3c9`       | 6.83:1         | The weapons' idle state                              |
+| Hover   | As normal       | As normal       | 6.83:1         | No hover-only styling ([Controls](controls.md))      |
+| Focus   | Cream `#ead4aa` | Ink `#181425`   | 12.44:1        | `Highlight` and `HighlightText` in forced colors     |
+| Pressed | `#3a4466`       | White `#ffffff` | 9.55:1         | The pause disc's held colours, while the press holds |
 
 - The disc and glyph never move or resize between states. While focused and
   pressed, the pressed colours show. No state adds a ring or outline outside
