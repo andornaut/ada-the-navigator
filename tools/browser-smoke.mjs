@@ -182,7 +182,7 @@ try {
   // The open Menu's actions in order.
   const menuActionIds = () =>
     menuCard()
-      .locator(".ada-actions button:not([hidden])")
+      .locator('button[data-action^="menu-"]:not([hidden])')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.action));
   async function openMenu() {
     await menuDisc().click();
@@ -1172,7 +1172,7 @@ try {
   );
   assert.deepEqual(
     await menuCard()
-      .locator(".ada-actions button:not([hidden])")
+      .locator('button[data-action^="menu-"]:not([hidden])')
       .evaluateAll((buttons) => buttons.map((button) => button.textContent?.trim())),
     [CONTENT.labels.achievements, CHEAT_COPY.title, CONTENT.labels.settings, CONTENT.labels.close],
     "The start screen's Menu actions read Gameplay's strings",
@@ -2496,7 +2496,7 @@ try {
     await page.waitForTimeout(250);
     await page.screenshot({ path: `${output}/pause-flight-${name}.png` });
     const pauseGrid = await page
-      .locator('[data-dialog="pause"] .ada-pause-grid')
+      .locator('[data-dialog="pause"] .ui-layout-columns')
       .evaluate((grid) => {
         const box = (node) => {
           const rect = node.getBoundingClientRect();
@@ -2508,7 +2508,7 @@ try {
             box(button),
           ]),
         );
-        const columns = [...grid.querySelectorAll(".ada-pause-column")].map((column) => ({
+        const columns = [...grid.querySelectorAll(":scope > .ui-layout-stack")].map((column) => ({
           box: box(column),
           rowGap: parseFloat(getComputedStyle(column).rowGap),
         }));
