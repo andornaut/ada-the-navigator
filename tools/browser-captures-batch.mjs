@@ -3542,6 +3542,138 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // Ada-0476 Shop rows: docked at Cartwheel's hub with its Equipment slots holding a maxed track
+  // (Owned), the Shield upgrade offer, the paint In use and an unowned paint, and its Ammo slots
+  // an owned weapon's pack, a pack at 9,999 and a pack that Requires its weapon. 300 Stardust
+  // leaves the upgrade and the paint unaffordable; 2000 affords both. Each balance at 1280x720
+  // and with the phone insets at 720x360, in normal and forced colours. A pane that scrolls also
+  // shows its end. The set saves each row's state and spoken label.
+  async function shopRows() {
+    const views = [
+      { insets: false, viewport: { height: 720, width: 1280 } },
+      { insets: true, viewport: { height: 360, width: 720 } },
+    ];
+    const balances = [
+      ["low", 300],
+      ["high", 2000],
+    ];
+    await inTurn(views, ({ insets, viewport }) =>
+      inTurn(balances, async ([balance, stardust]) => {
+        const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+        Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+        hub.state.progress[2].opened = true;
+        hub.startGalaxy(2);
+        visitCartwheelHubFixture(CONTENT, hub);
+        const { economy, flight } = hub.state;
+        flight.dangerFor = 0;
+        hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+        assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+        flight.ownedWeapons = ["multiLaser", "rapidMissile"];
+        flight.ammo = {
+          ...flight.ammo,
+          multiLaser: 500,
+          phaser: 0,
+          rapidMissile: ECONOMY.ammo.capacity,
+        };
+        flight.levels = { ...flight.levels, engine: 3, shield: 1 };
+        Object.assign(economy, {
+          ammo: { ...flight.ammo },
+          levels: structuredClone(flight.levels),
+          ownedWeapons: [...flight.ownedWeapons],
+          paint: "cobalt",
+          paints: ["classic", "cobalt"],
+          stardust,
+        });
+        const slot = (item) => ({ item });
+        hub.state.stationRestock = {
+          flightSeconds: hub.state.stationRestock?.flightSeconds ?? 0,
+          stations: {
+            [JSON.stringify([2, "hub"])]: {
+              "ammo:0": slot({ kind: "ammo", weapon: "multiLaser" }),
+              "ammo:1": slot({ kind: "ammo", weapon: "rapidMissile" }),
+              "ammo:2": slot({ kind: "ammo", weapon: "phaser" }),
+              "equipment:0": slot({ kind: "track", track: "engine" }),
+              "equipment:1": slot({ kind: "track", track: "shield" }),
+              "equipment:2": slot({ kind: "paint", scheme: "cobalt" }),
+              "equipment:3": slot({ kind: "paint", scheme: "iris" }),
+            },
+          },
+        };
+        const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
+        const page = await openView(shot, viewport, true, hub);
+        if (insets) {
+          await pauseClock(page);
+          await ctx.phoneInsets();
+          await page.clock.resume();
+        }
+        await page.locator('[data-station] [data-action="open-shop"] >> visible=true').waitFor();
+        // The paint swatches come from the ship's material cache, which fills after the scene
+        // loads; reopen the Shop until every swatch has its image.
+        const swatched = () =>
+          page.evaluate(() => {
+            const swatches = [...document.querySelectorAll("[data-shop-stock] .ada-glyph-swatch")];
+            return (
+              swatches.length > 0 &&
+              swatches.every(
+                (node) => node.getAttribute("src") || node.style.getPropertyValue("--icon"),
+              )
+            );
+          });
+        const openShop = async (attempts) => {
+          await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+          await page.locator("[data-shop-stock] .ada-shop-row >> visible=true").first().waitFor();
+          await page.waitForTimeout(300);
+          if (attempts > 1 && !(await swatched())) {
+            await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+            await page.waitForTimeout(500);
+            await openShop(attempts - 1);
+          }
+        };
+        await openShop(10);
+        assert.ok(await swatched(), `Every paint swatch draws (${shot})`);
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        const rows = await page.evaluate(() =>
+          [...document.querySelectorAll("[data-shop-stock] .ada-shop-row")].map((row) => ({
+            disabled: row.disabled,
+            item: row.dataset.item,
+            label: row.getAttribute("aria-label"),
+            state: row.dataset.state,
+          })),
+        );
+        ctx.fixtureFile(`${shot}-rows`, "Shop row states and spoken labels", JSON.stringify(rows));
+        // Scrolls every scrolling list in the Shop panes to its end (true) or start (false), and
+        // reports whether any scrolls.
+        const scrollPanes = (end) =>
+          page.evaluate((toEnd) => {
+            let scrolls = false;
+            for (const node of document.querySelectorAll("[data-shop-stock] *")) {
+              if (node.scrollHeight > node.clientHeight + 1) {
+                const overflow = getComputedStyle(node).overflowY;
+                if (overflow === "auto" || overflow === "scroll") {
+                  scrolls = true;
+                  node.scrollTop = toEnd ? node.scrollHeight : 0;
+                }
+              }
+            }
+            return scrolls;
+          }, end);
+        await inTurn(["none", "active"], async (colours) => {
+          await page.emulateMedia({ forcedColors: colours });
+          await page.waitForTimeout(200);
+          const name = colours === "active" ? `${shot}-forced` : shot;
+          await ctx.pageShot(`${name}.png`);
+          if (await scrollPanes(true)) {
+            await page.waitForTimeout(200);
+            await ctx.pageShot(`${name}-end.png`);
+            await scrollPanes(false);
+          }
+        });
+        await page.emulateMedia({ forcedColors: "none" });
+      }),
+    );
+  }
+
   async function hudDiscs() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const size = `${viewport.width}x${viewport.height}`;
@@ -3641,6 +3773,7 @@ export function batchCaptures(ctx) {
     "ship-keyline": shipKeyline,
     "ship-motion": shipMotion,
     "ship-shape": shipShape,
+    "shop-rows": shopRows,
     "ship-fixes-l": plumeSet("l"),
     "ship-fixes-m": plumeSet("m"),
     "ship-fixes-s": plumeSet("s"),

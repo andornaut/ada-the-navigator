@@ -5,32 +5,33 @@ prices and pacing.
 
 ## Work items
 
-| ID       | Title                                                                                | Link                               |
-| -------- | ------------------------------------------------------------------------------------ | ---------------------------------- |
-| ada-0017 | Validate job-assisted pacing with the pacing simulation                              | [ada-0017.md](../work/ada-0017.md) |
-| ada-0211 | Define Stardust, stations and the shop                                               | [ada-0211.md](../work/ada-0211.md) |
-| ada-0227 | Set Stardust pacing, prices and typical incomes                                      | [ada-0227.md](../work/ada-0227.md) |
-| ada-0228 | Sell and drop ammunition per weapon                                                  | [ada-0228.md](../work/ada-0228.md) |
-| ada-0229 | Define community projects and donations                                              | [ada-0229.md](../work/ada-0229.md) |
-| ada-0242 | Drop upgrades one level at a time by category weight                                 | [ada-0242.md](../work/ada-0242.md) |
-| ada-0243 | Open weapon, upgrade and shield detail cards                                         | [ada-0243.md](../work/ada-0243.md) |
-| ada-0244 | Fuel shield recharge with ore                                                        | [ada-0244.md](../work/ada-0244.md) |
-| ada-0245 | Add Amber and price paint by purchase order                                          | [ada-0245.md](../work/ada-0245.md) |
-| ada-0246 | Give destroyed rocks Stardust bursts and ammo packs                                  | [ada-0246.md](../work/ada-0246.md) |
-| ada-0256 | Define size-weighted asteroid resource yields                                        | [ada-0256.md](../work/ada-0256.md) |
-| ada-0257 | Add station services, keepers and the Exchange                                       | [ada-0257.md](../work/ada-0257.md) |
-| ada-0258 | Pay quests at triple base, rounded up to 25                                          | [ada-0258.md](../work/ada-0258.md) |
-| ada-0330 | Draw the Andromeda guide-beacon chain, the spare beacon and the Needle channel lamps | [ada-0330.md](../work/ada-0330.md) |
-| ada-0339 | Simplify station welcome, shopping, and exchange                                     | [ada-0339.md](../work/ada-0339.md) |
-| ada-0355 | Group Ore and Stardust pickups in fives                                              | [ada-0355.md](../work/ada-0355.md) |
-| ada-0357 | Add three community projects across the middle galaxies                              | [ada-0357.md](../work/ada-0357.md) |
-| ada-0366 | Double awarded station job and repeatable activity payouts                           | [ada-0366.md](../work/ada-0366.md) |
-| ada-0420 | Spend one Multi-Laser ammo per full volley                                           | [ada-0420.md](../work/ada-0420.md) |
-| ada-0422 | Keep purchases Owned before rotating station stock                                   | [ada-0422.md](../work/ada-0422.md) |
-| ada-0429 | Ship Obsidian and deepen Iris ship paint                                             | [ada-0429.md](../work/ada-0429.md) |
-| ada-0452 | Double asteroid ammunition pack odds                                                 | [ada-0452.md](../work/ada-0452.md) |
-| ada-0453 | Increase heavy salvage and encounter rewards                                         | [ada-0453.md](../work/ada-0453.md) |
-| ada-0463 | Guarantee minimum resource payouts by asteroid size                                  | [ada-0463.md](../work/ada-0463.md) |
-| ada-0464 | Increase asteroid and small-ship ammunition drop odds                                | [ada-0464.md](../work/ada-0464.md) |
-| ada-0465 | Tune enemy hull HP and Stardust rewards                                              | [ada-0465.md](../work/ada-0465.md) |
-| ada-0466 | Use hull-only combat and recover wreck loot by Scan                                  | [ada-0466.md](../work/ada-0466.md) |
+| ID       | Title                                                                                  | Link                               |
+| -------- | -------------------------------------------------------------------------------------- | ---------------------------------- |
+| ada-0017 | Validate job-assisted pacing with the pacing simulation                                | [ada-0017.md](../work/ada-0017.md) |
+| ada-0211 | Define Stardust, stations and the shop                                                 | [ada-0211.md](../work/ada-0211.md) |
+| ada-0227 | Set Stardust pacing, prices and typical incomes                                        | [ada-0227.md](../work/ada-0227.md) |
+| ada-0228 | Sell and drop ammunition per weapon                                                    | [ada-0228.md](../work/ada-0228.md) |
+| ada-0229 | Define community projects and donations                                                | [ada-0229.md](../work/ada-0229.md) |
+| ada-0242 | Drop upgrades one level at a time by category weight                                   | [ada-0242.md](../work/ada-0242.md) |
+| ada-0243 | Open weapon, upgrade and shield detail cards                                           | [ada-0243.md](../work/ada-0243.md) |
+| ada-0244 | Fuel shield recharge with ore                                                          | [ada-0244.md](../work/ada-0244.md) |
+| ada-0245 | Add Amber and price paint by purchase order                                            | [ada-0245.md](../work/ada-0245.md) |
+| ada-0246 | Give destroyed rocks Stardust bursts and ammo packs                                    | [ada-0246.md](../work/ada-0246.md) |
+| ada-0256 | Define size-weighted asteroid resource yields                                          | [ada-0256.md](../work/ada-0256.md) |
+| ada-0257 | Add station services, keepers and the Exchange                                         | [ada-0257.md](../work/ada-0257.md) |
+| ada-0258 | Pay quests at triple base, rounded up to 25                                            | [ada-0258.md](../work/ada-0258.md) |
+| ada-0330 | Draw the Andromeda guide-beacon chain, the spare beacon and the Needle channel lamps   | [ada-0330.md](../work/ada-0330.md) |
+| ada-0339 | Simplify station welcome, shopping, and exchange                                       | [ada-0339.md](../work/ada-0339.md) |
+| ada-0355 | Group Ore and Stardust pickups in fives                                                | [ada-0355.md](../work/ada-0355.md) |
+| ada-0357 | Add three community projects across the middle galaxies                                | [ada-0357.md](../work/ada-0357.md) |
+| ada-0366 | Double awarded station job and repeatable activity payouts                             | [ada-0366.md](../work/ada-0366.md) |
+| ada-0420 | Spend one Multi-Laser ammo per full volley                                             | [ada-0420.md](../work/ada-0420.md) |
+| ada-0422 | Keep purchases Owned before rotating station stock                                     | [ada-0422.md](../work/ada-0422.md) |
+| ada-0429 | Ship Obsidian and deepen Iris ship paint                                               | [ada-0429.md](../work/ada-0429.md) |
+| ada-0452 | Double asteroid ammunition pack odds                                                   | [ada-0452.md](../work/ada-0452.md) |
+| ada-0453 | Increase heavy salvage and encounter rewards                                           | [ada-0453.md](../work/ada-0453.md) |
+| ada-0463 | Guarantee minimum resource payouts by asteroid size                                    | [ada-0463.md](../work/ada-0463.md) |
+| ada-0464 | Increase asteroid and small-ship ammunition drop odds                                  | [ada-0464.md](../work/ada-0464.md) |
+| ada-0465 | Tune enemy hull HP and Stardust rewards                                                | [ada-0465.md](../work/ada-0465.md) |
+| ada-0466 | Use hull-only combat and recover wreck loot by Scan                                    | [ada-0466.md](../work/ada-0466.md) |
+| ada-0476 | Keep ammunition buyable, show the offered upgrade level and grey unavailable shop rows | [ada-0476.md](../work/ada-0476.md) |
