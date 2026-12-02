@@ -102,11 +102,17 @@ let browser;
 let page;
 // An inline control icon's placement in its line, in CSS px: the image loaded, its size, its
 // gap after the name's last glyph and its inset in its line box, with its decorative markers.
+// The first line box's top is read from an empty probe aligned to it, so a table cell's padding
+// and collapsed border do not shift the measure.
 async function measureInlineIcons(root) {
   const icons = [...root.querySelectorAll(".ada-control-icon")];
   await Promise.all(icons.map((icon) => icon.decode()));
   const lineHeight = parseFloat(getComputedStyle(root).lineHeight);
-  const top = root.getBoundingClientRect().top;
+  const probe = document.createElement("span");
+  probe.style.cssText = `display:inline-block;width:0;height:${lineHeight}px;vertical-align:top`;
+  root.prepend(probe);
+  const top = probe.getBoundingClientRect().top;
+  probe.remove();
   return icons.map((icon) => {
     const box = icon.getBoundingClientRect();
     const range = document.createRange();
@@ -6295,8 +6301,12 @@ try {
     "The mobile website must remain upright before entering the landscape game",
   );
   await page.screenshot({ path: `${output}/site-mobile.png` });
-  // The landing page's Mobile line names each control and follows it with the game's icon.
-  const mobileLine = page.locator(".site-controls li p").first();
+  // The landing page's Mobile line, the Flight table's touch row, names each control and follows
+  // it with the game's icon.
+  const mobileLine = page
+    .locator(".site-controls tbody tr")
+    .filter({ has: page.locator('th[scope="row"]', { hasText: "Fly on touch" }) })
+    .locator("td");
   assert.equal(
     await mobileLine.textContent(),
     "Move with the left stick. Aim and fire with the right stick. Tap Use to interact.",
