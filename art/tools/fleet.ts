@@ -1,6 +1,6 @@
 // The enemy fleet producer (art/enemy-redesign.md). `node art/tools/fleet.ts` writes each small
-// craft's hull sheet per family, its jets and its destruction shards beside the shipped enemy
-// art, and the manifest rows and sidecars that switch to them in art/fleet-rows.json.
+// craft's hull sheet per family, its jets and its destruction shards, and their manifest rows and
+// sidecars.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -30,7 +30,13 @@ import {
   podTop,
   type Paint,
 } from "./fleet-models.ts";
-import { type ManifestFile, type Sidecars, writeOnce } from "./manifest.ts";
+import {
+  type ManifestFile,
+  mergeEntries,
+  mergeSidecars,
+  type Sidecars,
+  writeOnce,
+} from "./manifest.ts";
 import {
   anchor,
   depth,
@@ -1018,8 +1024,6 @@ export const recolour = (family: FleetFamily, text: string): string => {
   return text.replace(/#[0-9a-f]{6}/gu, (c) => map.get(c) ?? c);
 };
 
-// The switch rows, by manifest: the producer leaves the manifests to the switch.
-const ROWS = fileURLToPath(new URL("../fleet-rows.json", import.meta.url));
 // Every standalone top's shot origins and collision per aim, relative to its pivot.
 const TOPS = fileURLToPath(new URL("../fleet-tops.json", import.meta.url));
 const MANIFESTS: Readonly<Record<FleetFamily, ManifestFile>> = {
@@ -1196,7 +1200,7 @@ async function main() {
   // Each distinct sheet ships once: a later sheet with the same frames names the first one's
   // file and nested roots.
   const shipped = new Map<string, { path: string; ids: string[] }>();
-  const rows: Record<string, { assets: unknown[]; sidecars: Sidecars }> = {};
+  const rows: Partial<Record<ManifestFile, { assets: { id: string }[]; sidecars: Sidecars }>> = {};
   for (const family of FLEET_FAMILIES) {
     const files = new Map<string, Map<string, string>>();
     const put = (directory: string, file: string, text: string) => {
@@ -1301,8 +1305,15 @@ async function main() {
       };
     }
   }
-  const text = json(rows);
-  if (!existsSync(ROWS) || readFileSync(ROWS, "utf8") !== text) writeFileSync(ROWS, text);
+  // Each manifest's fleet rows and sidecars, written in place: a row keeps its position.
+  for (const [manifest, { assets, sidecars }] of Object.entries(rows) as [
+    ManifestFile,
+    { assets: { id: string }[]; sidecars: Sidecars },
+  ][]) {
+    const ids = new Set(assets.map(({ id }) => id));
+    mergeEntries(manifest, (id) => ids.has(id), assets);
+    mergeSidecars(manifest, (craft) => craft in sidecars, sidecars);
+  }
   // The tops no fleet hull carries. A carried design's sheet is written in each family that
   // draws it, for the hostile station and the platform. Every design's shot origins and
   // collision are staged as data.

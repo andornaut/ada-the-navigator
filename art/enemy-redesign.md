@@ -363,15 +363,12 @@ the Manta gunship's, and the Manta dreadnought's `hopper` top is the Hammer's.
   reads, in the core folder for every craft. A shard pack's `archetype` is its sidecar key, the stem.
 - `/art/cartwheel/enemies/{key}-sheet.svg`, `/art/andromeda/enemies/{key}-sheet.svg`
   and `/art/needle/enemies/{key}-sheet.svg`: the claim, garnet and needle sheets.
-- [fleet-rows.json](fleet-rows.json): per manifest, the `assets` rows and
-  `sidecars` entries that switch to these files. Each row has the id and fields
-  of the shipped row it replaces, and each sheet's nested roots carry those ids.
+- The `assets` rows and `sidecars` entries of the core and galaxy manifests
+  name these files, and each sheet's nested roots carry its rows' ids.
 
-The producer leaves the manifests alone, so the shipped rows, sheets and
-sidecars are unchanged and nothing reads the new files until the switch. Rows
-with a `family` load with their galaxy, and Cartwheel's manifest test accepts
-no id outside its known groups, so the rows cannot sit in the manifests under
-other ids.
+The producer writes those rows and sidecars into the manifests in place: a row
+it writes keeps its position, and the sidecars sort by craft, so reruns leave
+every manifest byte-identical. Rows with a `family` load with their galaxy.
 
 `node art/tools/fleet-contact-sheet.ts <dir> [name]` writes review sheets of
 every heading at 1x and 2x on each family's field, or only the sheets whose
@@ -386,7 +383,7 @@ origin and facing marked.
 
 ## Switch
 
-Tech replaces, from `fleet-rows.json`:
+The switch replaces, with the producer's rows:
 
 - The 48 `enemy-{archetype}-{k}` rows of the core manifest, and the 48
   `enemy-{family}-{archetype}-{k}` rows of each of the Cartwheel, Andromeda and
@@ -400,7 +397,7 @@ Tech replaces, from `fleet-rows.json`:
   span times 1.98 (33.96 for the swarm, 42.45 for the fighter and interceptor);
   durations and `spread` follow the new frame sizes.
 
-For the retaliators, from the same file:
+For the retaliators:
 
 - The hull, `-turret-intact-` and `-turret-top-` rows of `retaliator`,
   `retaliatorCargoHauler` and `retaliatorMiningFreighter`: 144 rows in the core
@@ -419,7 +416,7 @@ For the retaliators, from the same file:
   frame px. The Cargo Hauler's 2.5 width span is its own; `ENEMY_SIZE_RATIOS`
   keeps `retaliator` at 3 for the other two.
 
-For the frigates, from the same file:
+For the frigates:
 
 - The `frigate` hull, base and top rows of the core, Cartwheel, Andromeda and
   Needle manifests (240 rows each), and `sidecars.frigate`.
@@ -431,7 +428,7 @@ For the frigates, from the same file:
 - `tools/enemy-hardpoints.json` takes each design's offsets.
 - A `flashWidth` for either frigate is 212.256.
 
-For the capitals, from the same file:
+For the capitals:
 
 - The `capital` hull, base and top rows of the core, Cartwheel, Andromeda and
   Needle manifests (480 rows each), and `sidecars.capital`.
@@ -457,8 +454,7 @@ station in the core, Cartwheel and Andromeda manifests and the platform's
 `gun`.
 
 The fleet producer keeps the craft. Art then renames the files to the
-`{archetype}-` stems and removes `fleet-rows.json` and the replaced sheets and
-models.
+`{archetype}-` stems and removes the replaced sheets and models.
 
 Tests that assert the replaced art and need Tech's changes at the switch:
 

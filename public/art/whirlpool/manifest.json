@@ -20776,13 +20776,13 @@
   "backdrop": "/art/whirlpool/backdrop-lattice.json",
   "tow": "/art/whirlpool/friendly-tow.json",
   "sidecars": {
-    "frigateTwin": {
-      "jets": "/art/enemies/fleetFrigateTwin-jets.json",
-      "hardpoints": "/art/enemies/fleetFrigateTwin-hardpoints.json"
-    },
     "capitalManta": {
       "jets": "/art/enemies/fleetCapitalManta-jets.json",
       "hardpoints": "/art/enemies/fleetCapitalManta-hardpoints.json"
+    },
+    "frigateTwin": {
+      "jets": "/art/enemies/fleetFrigateTwin-jets.json",
+      "hardpoints": "/art/enemies/fleetFrigateTwin-hardpoints.json"
     }
   }
 }
