@@ -229,6 +229,24 @@ describe("HUD weapon buttons", () => {
     }
   });
 
+  it("keeps a disabled selected weapon's equipped ring, in GrayText in forced colors", () => {
+    const equipped = ".ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]";
+    // The teal ring stays in normal colours: no disabled rule removes or recolours it.
+    expect(WEAPON_STYLE).toContain(
+      `${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(1)} #65c9bf`,
+    );
+    expect(WEAPON_STYLE).not.toMatch(/:disabled[^{]*\.ada-disc\{[^}]*box-shadow/u);
+    // In forced colours the ring is the ButtonText outline, which a disabled one draws in GrayText.
+    const disabled = `${equipped}:disabled .ada-disc{`;
+    const start = WEAPON_STYLE.indexOf(disabled);
+    expect(start).toBeGreaterThan(
+      WEAPON_STYLE.indexOf(`${equipped} .ada-disc{\n    box-shadow:none`),
+    );
+    expect(WEAPON_STYLE.slice(start, WEAPON_STYLE.indexOf("}", start))).toContain(
+      "outline-color:GrayText",
+    );
+  });
+
   it("draws each count in a navy pill below the disc, clear of the name tab", () => {
     expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });

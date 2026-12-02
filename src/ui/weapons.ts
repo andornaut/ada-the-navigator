@@ -421,6 +421,10 @@ ${PRESSED_WEAPON}{
     forced-color-adjust:none;
     border-color:GrayText
   }
+  /* A disabled selected weapon keeps its equipped ring, in GrayText. */
+  .ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]:disabled .ada-disc{
+    outline-color:GrayText
+  }
 }
 /* Levels 2 and 3 show two or three pips centred on the bottom ring stroke; level 1 has none. */
 .ada-controls .ada-pips{
