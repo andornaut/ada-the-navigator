@@ -98,9 +98,16 @@ export const SETTINGS_INSTALL_BUTTON =
 const INSTALL_TEXT_FOCUS = `${UI_SCOPE} [data-dialog=settings] ${SETTINGS_INSTALL_BUTTON}:focus-visible`;
 const DIALOGUE_SKIP_FOCUS = `${UI_SCOPE} .ada-interaction-modal [data-action=dialogue-skip]:focus-visible`;
 const STORY_TEXT_FOCUS = ".ada-controls .ada-story .ada-button:focus-visible";
+// Every other card button (the station's Talk choices and its confirmation's Cancel and Buy)
+// takes the same in-face cue. Station page buttons and Exchange quantities refine it later.
+export const CARD_BUTTON_FOCUS = `${UI_SCOPE} .ada-card .ada-button:focus-visible:not(:where(
+  ${LEGACY_TEXT_BUTTON},.ada-story .ada-button,[data-dialog=conversation] .ui-standard-button,
+  ${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
+))`;
 const ENABLED_TEXT_CONTROL = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
+const CARD_BUTTON_ENABLED_FOCUS = `${CARD_BUTTON_FOCUS}${ENABLED_TEXT_CONTROL}`;
 const LEGACY_ENABLED_FOCUS = `${LEGACY_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
 const STANDARD_ENABLED_FOCUS = `${STANDARD_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
 const INSTALL_ENABLED_FOCUS = `${INSTALL_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
@@ -416,6 +423,7 @@ ${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation) .ada-button.ui-standard-bu
 }
 
 /* Keep the cue on the native painted face when the control has a separate face element. */
+${CARD_BUTTON_FOCUS} > .ui-button-face,
 ${STANDARD_TEXT_FOCUS} > .ui-button-face{
   background-color:transparent;
   color:inherit;
@@ -423,6 +431,7 @@ ${STANDARD_TEXT_FOCUS} > .ui-button-face{
 }
 
 /* Tint the centre and retain the existing sprite slices, including the active lip. */
+${CARD_BUTTON_FOCUS},
 ${STANDARD_TEXT_FOCUS},
 ${INSTALL_TEXT_FOCUS},
 ${DIALOGUE_SKIP_FOCUS},
@@ -431,6 +440,7 @@ ${LEGACY_TEXT_FOCUS}{
   outline:none;
   box-shadow:none
 }
+${CARD_BUTTON_ENABLED_FOCUS},
 ${STANDARD_ENABLED_FOCUS},
 ${INSTALL_ENABLED_FOCUS},
 ${DIALOGUE_SKIP_ENABLED_FOCUS},
@@ -445,6 +455,7 @@ ${LEGACY_ENABLED_FOCUS}{
 }
 /* A focusable refusal keeps its flat disabled face and gets a label cue. */
 ${UI_SCOPE}{--ada-unavailable-focus-ink:${TEXT_TOKENS.label}}
+${CARD_BUTTON_FOCUS}:where(.ada-unavailable,[aria-disabled=true]),
 ${STANDARD_TEXT_FOCUS}[aria-disabled=true],
 ${LEGACY_TEXT_FOCUS}:where(.ada-unavailable,[aria-disabled=true]){
   color:var(--ada-unavailable-focus-ink);
@@ -452,6 +463,7 @@ ${LEGACY_TEXT_FOCUS}:where(.ada-unavailable,[aria-disabled=true]){
 }
 @media (forced-colors:active){
   ${UI_SCOPE}{--ada-unavailable-focus-ink:LinkText}
+  ${CARD_BUTTON_ENABLED_FOCUS},
   ${STANDARD_ENABLED_FOCUS},
   ${INSTALL_ENABLED_FOCUS},
   ${DIALOGUE_SKIP_ENABLED_FOCUS},
@@ -689,10 +701,6 @@ ${UI_SCOPE} .ada-cheat-resource-icon{
   background-repeat:no-repeat
 }
 
-${UI_SCOPE} .ada-card .ada-button:focus-visible:not(:where(
-  ${LEGACY_TEXT_BUTTON},.ada-story .ada-button,[data-dialog=conversation] .ui-standard-button,
-  ${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
-)),
 ${UI_SCOPE} .ada-row:not([role=switch]):focus-visible{${FOCUS_STYLE}
 }
 

@@ -36,6 +36,7 @@ export function actionOrder<T extends { readonly role: ButtonRole }>(actions: re
 }
 
 export {
+  CARD_BUTTON_FOCUS,
   FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,

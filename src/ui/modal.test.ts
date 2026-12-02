@@ -14,6 +14,7 @@ import {
   actionOrder,
   BUTTON_SLICE,
   buttonTag,
+  CARD_BUTTON_FOCUS,
   createActions,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
@@ -103,20 +104,19 @@ describe("Settings control rows", () => {
     }
   });
 
-  it("keeps the generic focus ring off switches, the close button and Storybook buttons", () => {
-    const start = MODAL_STYLE.indexOf(
-      `${UI_SCOPE} .ada-card .ada-button:focus-visible:not(:where(
-  ${LEGACY_TEXT_BUTTON},.ada-story .ada-button,[data-dialog=conversation] .ui-standard-button,
-  ${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
-))`,
-    );
-    expect(start).toBeGreaterThanOrEqual(0);
-    const focus = MODAL_STYLE.slice(start, MODAL_STYLE.indexOf("}", start));
-    expect(focus).toContain(`${UI_SCOPE} .ada-row:not([role=switch]):focus-visible`);
-    expect(focus).not.toContain(`${UI_SCOPE} .ada-close:focus-visible`);
+  it("keeps the generic focus ring off switches, the close button and every card button", () => {
+    const focus = rule(`${UI_SCOPE} .ada-row:not([role=switch]):focus-visible`);
     expect(focus).toContain(`outline:${units(FOCUS_RING.band)} solid #ead4aa`);
     expect(focus).toContain(`outline-offset:${units(FOCUS_RING.fringe)}`);
     expect(focus).toContain(`0 0 0 ${units(FOCUS_RING.outset)} #181425`);
+    // No close or card button selector carries the ring's outline band.
+    const ring = `outline:${units(FOCUS_RING.band)}`;
+    const blocks = MODAL_STYLE.split("}").filter((text) => text.includes(ring));
+    expect(blocks).toHaveLength(1);
+    for (const block of blocks) {
+      expect(block).not.toContain(".ada-close");
+      expect(block).not.toContain(".ada-card .ada-button");
+    }
   });
 });
 
@@ -153,6 +153,45 @@ describe("modal buttons", () => {
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
     expect(MODAL_STYLE.split(enabled)).toHaveLength(3);
+  });
+
+  it("fills every other focused card button's face, with no outline", () => {
+    expect(CARD_BUTTON_FOCUS).toBe(`${UI_SCOPE} .ada-card .ada-button:focus-visible:not(:where(
+  ${LEGACY_TEXT_BUTTON},.ada-story .ada-button,[data-dialog=conversation] .ui-standard-button,
+  ${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
+))`);
+    const enabled = `${CARD_BUTTON_FOCUS}:where(
+  :not(:disabled,.ada-unavailable,[aria-disabled=true])
+)`;
+    const block = (selector: string) => {
+      const start = MODAL_STYLE.indexOf(`${selector},`);
+      expect(start, selector).toBeGreaterThanOrEqual(0);
+      return MODAL_STYLE.slice(MODAL_STYLE.indexOf("{", start), MODAL_STYLE.indexOf("}", start));
+    };
+    expect(block(CARD_BUTTON_FOCUS)).toContain("outline:none");
+    expect(block(CARD_BUTTON_FOCUS)).toContain("box-shadow:none");
+    expect(block(`${CARD_BUTTON_FOCUS} > .ui-button-face`)).toContain(
+      "background-color:transparent",
+    );
+    const face = block(enabled);
+    expect(face).toContain(`--ada-text-focus-face:${TEXT_TOKENS.label}`);
+    expect(face).toContain(`--ada-text-focus-ink:${TEXT_TOKENS.buttonLabel}`);
+    expect(face).toContain(
+      "background-image:linear-gradient(var(--ada-text-focus-face),var(--ada-text-focus-face))",
+    );
+    expect(face).not.toMatch(/outline:(?!none)|box-shadow:(?!none)/u);
+    expect(block(`${CARD_BUTTON_FOCUS}:where(.ada-unavailable,[aria-disabled=true])`)).toContain(
+      "color:var(--ada-unavailable-focus-ink)",
+    );
+    // The forced-colors block opens with the unavailable ink, then the system focus face.
+    const forced = MODAL_STYLE.slice(
+      MODAL_STYLE.indexOf(`${UI_SCOPE}{--ada-unavailable-focus-ink:LinkText}`),
+    );
+    const start = forced.indexOf(`${enabled},`);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const system = forced.slice(forced.indexOf("{", start), forced.indexOf("}", start));
+    expect(system).toContain("--ada-text-focus-face:Highlight;");
+    expect(system).toContain("--ada-text-focus-ink:HighlightText");
   });
 
   it("tints only the legacy face and keeps the normal and pressed border slices", () => {
