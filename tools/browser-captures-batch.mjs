@@ -1369,14 +1369,11 @@ export function batchCaptures(ctx) {
   // Ada's narrowed Phaser and the 2 px equipped weapon ring: the Phaser fired into open space
   // toward screen right and up-left in Sunflower at the weapons sets' scale, each with a close-up
   // of its root; then the weapon HUD with every weapon owned (Laser level 1, Multi-Laser 2, the
-  // rest 3) and each equipped in turn, at 1280x720 and 720x360 at 2 device px per CSS px, on a
-  // light field (Sunflower) and a dark one (Phantom), in normal and forced colours; then the
-  // automatic fallback to Laser after the Phaser's last round.
+  // rest 3) and each equipped in turn, at 1280x720 at 2 device px per CSS px, on a light field
+  // (Sunflower) and a dark one (Phantom), in normal and forced colours; then the automatic
+  // fallback to Laser after the Phaser's last round. `phaser-ring-720` takes the same weapon HUD
+  // views at 720x360, so each set stays within the run's limit.
   const PHASER_RING_HEADINGS = { right: { x: 1, y: 0 }, "up-left": { x: -1, y: -1 } };
-  const PHASER_RING_VIEWPORTS = [
-    { height: 720, width: 1280 },
-    { height: 360, width: 720 },
-  ];
   const PHASER_RING_LEVELS = {
     heavyMissile: 3,
     laser: 1,
@@ -1419,27 +1416,9 @@ export function batchCaptures(ctx) {
   }
   const weaponButton = (page, weapon) =>
     page.locator(`.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]`);
-  async function phaserRing() {
-    await inTurn(Object.entries(PHASER_RING_HEADINGS), async ([label, screen]) => {
-      const name = `phaser-ring-phaser-${label}`;
-      await open(canonical(equipped(toWorld(screen), 1, "phaser"), name));
-      const page = ctx.page();
-      await ctx.release();
-      await page.keyboard.down("Space");
-      await page.clock.runFor(20);
-      await page.keyboard.up("Space");
-      // 50 ms in, the beam is at full width (w 1 from 20 to 70 ms).
-      await ctx.frames(name, { after: 30 });
-      const length = Math.hypot(screen.x, screen.y);
-      await ctx.closeUp(`art-${name}-root.png`, {
-        screen: { x: (60 * screen.x) / length, y: (60 * screen.y) / length },
-        side: 200,
-      });
-    });
-    const views = PHASER_RING_VIEWPORTS.flatMap((viewport) =>
-      [1, 6].map((galaxy) => ({ galaxy, viewport })),
-    );
-    await inTurn(views, async ({ galaxy, viewport }) => {
+  /** The weapon HUD with each weapon equipped in turn at `viewport`, in Sunflower and Phantom. */
+  async function phaserRingHud(viewport) {
+    await inTurn([1, 6], async (galaxy) => {
       const name = `phaser-ring-hud-${viewport.width}x${viewport.height}-${GALAXY_ID[galaxy]}`;
       await open(canonical(fullRack(galaxy, "laser"), name), { deviceScaleFactor: 2, viewport });
       const page = ctx.page();
@@ -1460,6 +1439,25 @@ export function batchCaptures(ctx) {
         await weaponHud(`${name}-${weapon}`);
       });
     });
+  }
+  async function phaserRing() {
+    await inTurn(Object.entries(PHASER_RING_HEADINGS), async ([label, screen]) => {
+      const name = `phaser-ring-phaser-${label}`;
+      await open(canonical(equipped(toWorld(screen), 1, "phaser"), name));
+      const page = ctx.page();
+      await ctx.release();
+      await page.keyboard.down("Space");
+      await page.clock.runFor(20);
+      await page.keyboard.up("Space");
+      // 50 ms in, the beam is at full width (w 1 from 20 to 70 ms).
+      await ctx.frames(name, { after: 30 });
+      const length = Math.hypot(screen.x, screen.y);
+      await ctx.closeUp(`art-${name}-root.png`, {
+        screen: { x: (60 * screen.x) / length, y: (60 * screen.y) / length },
+        side: 200,
+      });
+    });
+    await phaserRingHud({ height: 720, width: 1280 });
     const name = "phaser-ring-hud-fallback";
     await open(canonical(fullRack(1, "phaser", 1), name), { deviceScaleFactor: 2 });
     const page = ctx.page();
@@ -2374,6 +2372,7 @@ export function batchCaptures(ctx) {
     "nose-rapid-missile": noseSet("rapidMissile", 1),
     "nose-scattershot": noseSet("scattershot", 1),
     "phaser-ring": phaserRing,
+    "phaser-ring-720": () => phaserRingHud({ height: 360, width: 720 }),
     pickups,
     placements,
     resources,
