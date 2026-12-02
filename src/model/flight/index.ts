@@ -93,8 +93,8 @@ import {
   proceduralPoisNear,
 } from "../proceduralPois.ts";
 export { rollEncounter } from "../encounterRoll.ts";
-import { courierSpawnExclusions } from "../andromeda/courierAmbush.ts";
-import { settlementsNear } from "../andromeda/places.ts";
+import { courierSpawnExclusions } from "../andromeda/courierAmbush/index.ts";
+import { settlementsNear } from "../andromeda/places/index.ts";
 import { selectCartwheelClaimField } from "../cartwheel/claim/index.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";

@@ -5,7 +5,7 @@ import type { ChapterContext } from "../chapterProtocol.ts";
 import { questGuardPlacementContext } from "../flight/index.ts";
 import type { StationPlacementContext } from "../stations/formation/index.ts";
 import type { FlightEvent } from "../types.ts";
-import type { AndromedaRedactProgress, RedactPlacement } from "./relay.ts";
+import type { AndromedaRedactProgress, RedactPlacement } from "./relay/index.ts";
 
 export { ANDROMEDA_REDACT };
 

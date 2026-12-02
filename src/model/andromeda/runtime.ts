@@ -37,15 +37,15 @@ import {
   planCourierAmbush,
   setCourierSpawnReservation,
   stepCourierAmbush,
-} from "./courierAmbush.ts";
-import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons.ts";
+} from "./courierAmbush/index.ts";
+import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons/index.ts";
 import {
   nearestSettlement,
   settlementById,
   settlementsNear,
   worldNearestSettlerStation,
-} from "./places.ts";
-import type { CourierAmbushAttempt, CourierAmbushPlan } from "./state.ts";
+} from "./places/index.ts";
+import type { CourierAmbushAttempt, CourierAmbushPlan } from "./state/index.ts";
 
 export const ANDROMEDA_PARTS = "beaconParts";
 

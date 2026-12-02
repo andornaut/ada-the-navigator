@@ -9,7 +9,7 @@ import {
   reserveAndromedaRedact,
   resolveAndromedaRedact,
 } from "./andromeda/redact.ts";
-import { andromedaRelayWaypoint } from "./andromeda/relay.ts";
+import { andromedaRelayWaypoint } from "./andromeda/relay/index.ts";
 import { ensureAndromedaWorld } from "./andromeda/runtime.ts";
 import type { ChapterContext } from "./chapterProtocol.ts";
 import { createUnpopulatedFlight, ensureDestinationAt } from "./flight/index.ts";

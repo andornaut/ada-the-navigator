@@ -9,7 +9,7 @@ import {
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import type { ConversationLine } from "../../data/conversations.ts";
-import { ANDROMEDA_REDACT_CUES } from "../andromeda/redact.ts";
+import { ANDROMEDA_REDACT_CUES } from "../andromeda/index.ts";
 import { NEEDLE_CADENCE_CUES } from "../needle/runtime/index.ts";
 import type { GalaxyProgress } from "../types.ts";
 

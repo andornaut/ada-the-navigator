@@ -18,9 +18,9 @@ import {
   courierAmbushLeg,
   courierAmbushTerrainCovered,
   planCourierAmbush,
-} from "./andromeda/courierAmbush.ts";
-import { andromedaLaneCourier } from "./andromeda/lane.ts";
-import { nearestSettlement, worldNearestSettlerStation } from "./andromeda/places.ts";
+} from "./andromeda/courierAmbush/index.ts";
+import { andromedaLaneCourier } from "./andromeda/lane/index.ts";
+import { nearestSettlement, worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ANDROMEDA_REDACT, andromedaRedactEligible } from "./andromeda/redact.ts";
 import {
   andromedaCourierActor,

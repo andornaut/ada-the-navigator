@@ -11,10 +11,10 @@ import {
   planCourierAmbush,
   releasedCourierPairs,
   stepCourierAmbush,
-} from "./andromeda/courierAmbush.ts";
-import { nearestSettlerStation } from "./andromeda/places.ts";
+} from "./andromeda/courierAmbush/index.ts";
+import { nearestSettlerStation } from "./andromeda/places/index.ts";
 import { chooseAndromeda, useAndromeda } from "./andromeda/runtime.ts";
-import { type CourierAmbushState, validCourierAmbushAttempt } from "./andromeda/state.ts";
+import { type CourierAmbushState, validCourierAmbushAttempt } from "./andromeda/state/index.ts";
 import { createUnpopulatedFlight, questGuardPlacementContext } from "./flight/index.ts";
 import { newProgress } from "./progress.ts";
 import type { SpaceObject } from "./types.ts";

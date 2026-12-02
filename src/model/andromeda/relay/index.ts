@@ -1,6 +1,6 @@
-import { ANDROMEDA_REDACT } from "../../data/capitalBosses.ts";
-import type { Vec } from "../../data/types.ts";
-import type { CapitalBossProgress } from "../capitalBossEncounter.ts";
+import { ANDROMEDA_REDACT } from "../../../data/capitalBosses.ts";
+import type { Vec } from "../../../data/types.ts";
+import type { CapitalBossProgress } from "../../capitalBossEncounter.ts";
 
 export interface RedactPlacement {
   readonly site: Vec;

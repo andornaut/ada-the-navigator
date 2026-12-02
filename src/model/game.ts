@@ -82,27 +82,23 @@ import {
   supplyTerms,
 } from "./activities.ts";
 import {
+  ANDROMEDA_REDACT,
+  andromedaCourierActor,
+  andromedaRedactEligible,
+  andromedaRelayWaypoint,
+  andromedaStationTopic,
+  chooseAndromeda,
   clearCourierPatrol,
   courierRendezvous,
   courierScoutTarget,
   courierTerms,
   positionCourier,
-  stepCourierRun,
-} from "./andromeda/courierRun.ts";
-import {
-  ANDROMEDA_REDACT,
-  andromedaRedactEligible,
   reserveAndromedaRedact,
   resolveAndromedaRedact,
-} from "./andromeda/redact.ts";
-import { andromedaRelayWaypoint } from "./andromeda/relay.ts";
-import {
-  andromedaCourierActor,
-  andromedaStationTopic,
-  chooseAndromeda,
+  stepCourierRun,
   takeAndromedaCourierWarning,
   useAndromeda,
-} from "./andromeda/runtime.ts";
+} from "./andromeda/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "./calf.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";

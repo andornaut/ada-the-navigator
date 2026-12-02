@@ -7,8 +7,8 @@ import {
   guideBeaconSlots,
   spareGuideBeacon,
   storyGuideBeaconSlot,
-} from "./andromeda/guideBeacons.ts";
-import { settlementById } from "./andromeda/places.ts";
+} from "./andromeda/guideBeacons/index.ts";
+import { settlementById } from "./andromeda/places/index.ts";
 import { ensureAndromedaWorld } from "./andromeda/runtime.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { newProgress } from "./progress.ts";

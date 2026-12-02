@@ -7,7 +7,7 @@ import {
   nearestSettlerStation,
   settlementById,
   settlementsNear,
-} from "./andromeda/places.ts";
+} from "./andromeda/places/index.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { stationById, stationsNear } from "./stations/index.ts";
 

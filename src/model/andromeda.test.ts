@@ -4,7 +4,7 @@ import { ANDROMEDA_CHAPTER, ANDROMEDA_CONVERSATIONS, ANDROMEDA_PLACES } from "..
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { carriedItemName } from "../data/itemNames.ts";
-import { nearestSettlement, nearestSettlerStation } from "./andromeda/places.ts";
+import { nearestSettlement, nearestSettlerStation } from "./andromeda/places/index.ts";
 import {
   ANDROMEDA_PARTS,
   ANDROMEDA_RUNTIME,
@@ -18,7 +18,7 @@ import {
   stepAndromeda,
   useAndromeda,
 } from "./andromeda/runtime.ts";
-import { validAndromedaProgress } from "./andromeda/state.ts";
+import { validAndromedaProgress } from "./andromeda/state/index.ts";
 import type { ChapterContext, ChapterResult } from "./chapterProtocol.ts";
 import { createFlight, ensureStation } from "./flight/index.ts";
 import { newProgress } from "./progress.ts";

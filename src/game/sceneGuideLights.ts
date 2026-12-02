@@ -17,7 +17,7 @@ import {
   guideBeaconCellKey,
   guideBeaconSlotAt,
   spareGuideBeacon,
-} from "../model/andromeda/guideBeacons.ts";
+} from "../model/andromeda/guideBeacons/index.ts";
 import { pointOnCurrent } from "../model/currents.ts";
 import { type NeedleCourse, needleCourses } from "../model/needle/index.ts";
 import type { FlightState, Vec } from "../model/types.ts";

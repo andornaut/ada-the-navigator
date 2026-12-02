@@ -14,7 +14,7 @@ import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fi
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
-import { worldNearestSettlerStation } from "./andromeda/places.ts";
+import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { enemyStardust } from "./drops.ts";
