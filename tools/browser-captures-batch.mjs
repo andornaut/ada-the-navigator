@@ -1198,6 +1198,18 @@ export function batchCaptures(ctx) {
     });
     await inPolicyViews(story, async (view) => {
       await auditFocus(story, problems, "storybook", view);
+      if (!(await story.locator(copy).isVisible())) {
+        const box = await story
+          .locator(copy)
+          .evaluate((node) => JSON.stringify(node.getBoundingClientRect()));
+        problems.push({
+          problem: `story copy not shown: ${box}`,
+          surface: "storybook",
+          view: view.name,
+        });
+        await ctx.pageShot(`ui-policy-story-${view.name}.png`);
+        return;
+      }
       await keyboardFocus(story, copy);
       const outline = await story
         .locator(copy)
@@ -1231,7 +1243,11 @@ export function batchCaptures(ctx) {
     const serialized = canonical(model, "ui-policy-flight");
     // The save's start screen, kept if it never offers Continue.
     const home = await ctx.openHome(serialized);
-    await shown(home, '.ada-start-actions > [data-action="continue"]', "ui-policy-flight-home.png");
+    await shown(
+      home,
+      '.ada-start > .ui-layout-row > [data-action="continue"]',
+      "ui-policy-flight-home.png",
+    );
     await ctx.openFixture(serialized, { frozen: false });
     const page = ctx.page();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
