@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { Frame } from "@andornaut/art-kit/build/grid";
+import { EXIT_PATH, exitDisc } from "./exit-disc.ts";
 import { prettify, writeSprites } from "./sprite-sheet.ts";
 import { SVG_DECIMALS, svgText } from "./svg-text.ts";
 import { readUiIcon, writeUiIcon } from "./ui-icon-sources.ts";
@@ -66,9 +67,6 @@ const ICONS: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-// Archie's open door frame and outward arrow, adapted at native size.
-const EXIT_PATH = "M3 2H12V7H10V4H5V16H10V13H12V18H3ZM7 9H14V6L18.5 10L14 14V11H7Z";
-
 // The start screen's 20 by 20 vector nav glyphs (public/art/ui/icons/<name>.svg), each shape a
 // list of attributes. The runtime draws each file as a CSS mask in the HUD button's glyph colour
 // with smooth sampling, so the fill is each file's default colour only.
@@ -118,18 +116,9 @@ for (const [name, shapes] of Object.entries(NAV_GLYPHS)) {
   writeUiIcon(name, svgText(svg.join("\n"), SVG_DECIMALS.navGlyphs));
 }
 
-// The installed-app Exit uses the existing Pause chrome for each pose. The native-size
-// door and arrow balance around the disc centre by painted area, with no pose-specific offset.
+// The installed-app Exit uses the existing Pause chrome for each pose.
 for (const suffix of ["", "-press", "-held"]) {
-  const pause = readUiIcon(`pause${suffix}`);
-  const disc = pause.replace(
-    /<path fill="([^"]+)" d="[^"]+"\s*\/>/u,
-    `<path fill="$1" d="${EXIT_PATH}" transform="translate(8.6 7.5)" />`,
-  );
-  if (disc === pause) {
-    throw new Error(`Pause${suffix} is missing its disc glyph path`);
-  }
-  writeUiIcon(`exit-disc${suffix}`, disc);
+  writeUiIcon(`exit-disc${suffix}`, exitDisc(readUiIcon(`pause${suffix}`)));
 }
 
 // The UI manifest's entries for these sheets, in the existing sprite schema, sorted by key.
