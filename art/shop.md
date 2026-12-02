@@ -120,9 +120,10 @@ open the page. Jobs-only stations hide the project pane.
 ### Job board
 
 The fixed pane grid matches Shop, with Jobs on the left and Community
-projects on the right. The board reserves room for unfunded projects, keeps
-any held task at the top, and caps the offer selection at four without
-pagination. Completed jobs replenish through the Gameplay board.
+projects on the right. The Jobs pane shows at most four rows without
+pagination: the held job, the hub activity, the posted lead, then offers by
+slot. Offers past the cap wait on the board, and unfunded projects take no
+Jobs rows. Completed jobs replenish through the Gameplay board.
 
 The Jobs heading pairs its category colour with Rewards and the Stardust
 icon. Community projects pairs its category colour with Contributions and
