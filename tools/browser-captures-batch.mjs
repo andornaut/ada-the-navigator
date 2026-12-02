@@ -101,6 +101,86 @@ const inTurn = (items, step) =>
   items.reduce((previous, item) => previous.then(() => step(item)), Promise.resolve());
 
 /**
+ * In the page: focuses each shown, enabled button under `scope` in turn, after a key press so
+ * focus is keyboard focus, and compares its computed paint (the button, its descendants and
+ * their ::before and ::after) unfocused and focused (art/controls.md "Buttons"). A button whose
+ * focus adds or reshapes an outline or an outer box shadow draws a ring; one whose paint does not
+ * change shows no visible cue. Buttons matching `exempt` paint their cue elsewhere.
+ */
+function focusAudit({ exempt, scope }) {
+  const PAINT = [
+    "color",
+    "background-color",
+    "background-image",
+    "background-position",
+    "border-top-color",
+    "border-bottom-color",
+    "border-image-source",
+    "filter",
+    "text-decoration-line",
+    "mask-image",
+    "-webkit-mask-image",
+  ];
+  const layers = (value) => (value === "none" ? [] : value.split(/,(?![^(]*\))/u));
+  // The ring geometry: the outline's width and offset, and each outer shadow without its colour.
+  const ring = (style) =>
+    [
+      style.outlineStyle === "none" ? "" : `outline ${style.outlineWidth} ${style.outlineOffset}`,
+      ...layers(style.boxShadow)
+        .filter((layer) => !layer.includes("inset"))
+        .map((layer) => layer.replace(/(?:rgba?|color)\([^)]*\)/gu, "").trim()),
+    ]
+      .filter(Boolean)
+      .join(";");
+  const paint = (button) =>
+    [button, ...button.querySelectorAll("*")].flatMap((node) =>
+      [null, "::before", "::after"].map((pseudo) => {
+        const style = getComputedStyle(node, pseudo);
+        return {
+          paint: PAINT.map((name) => style.getPropertyValue(name)).join("|"),
+          ring: ring(style),
+        };
+      }),
+    );
+  const shown = (button) =>
+    !button.disabled &&
+    !button.closest("[inert],[hidden]") &&
+    button.getClientRects().length > 0 &&
+    button.checkVisibility({ visibilityProperty: true });
+  const buttons = [...document.querySelectorAll(`:is(${scope}) button`)].filter(
+    (button) => shown(button) && !button.matches(exempt),
+  );
+  const checked = [];
+  const problems = [];
+  // A button that a focus trap or a hidden layer keeps from keyboard focus is not checked.
+  const skipped = [];
+  for (const button of buttons) {
+    const name =
+      button.dataset.action ?? button.getAttribute("aria-label") ?? button.className ?? "button";
+    document.activeElement?.blur?.();
+    const before = paint(button);
+    button.focus({ preventScroll: true });
+    if (document.activeElement !== button || !button.matches(":focus-visible")) {
+      skipped.push(name);
+      continue;
+    }
+    checked.push(name);
+    const after = paint(button);
+    button.blur();
+    const rings = after
+      .map((part, index) => [before[index]?.ring ?? "", part.ring])
+      .filter(([rest, focused]) => focused !== "" && focused !== rest);
+    if (rings.length > 0) {
+      problems.push({ name, problem: "focus ring", rings });
+    }
+    if (after.every((part, index) => part.paint === before[index]?.paint)) {
+      problems.push({ name, problem: "no visible focus cue" });
+    }
+  }
+  return { checked, problems, skipped };
+}
+
+/**
  * The destination `id` in the model's flight, placed as Ada's arrival places it: a required
  * site reserved in a role plan moves into the flight with its guards.
  */
@@ -1003,6 +1083,204 @@ export function batchCaptures(ctx) {
       await faceFocus(station, button);
       await ctx.pageShot(`focus-and-galaxy-action-station-${action}.png`);
     });
+  }
+
+  // The UI policy views (art/controls.md "Buttons" and "Disabled states"): each surface at
+  // 1280x720 and 720x360, in normal and forced colors.
+  const UI_POLICY_VIEWS = [
+    { colours: "none", name: "1280x720", viewport: { height: 720, width: 1280 } },
+    { colours: "active", name: "1280x720-forced", viewport: { height: 720, width: 1280 } },
+    { colours: "none", name: "720x360", viewport: { height: 360, width: 720 } },
+    { colours: "active", name: "720x360-forced", viewport: { height: 360, width: 720 } },
+  ];
+  // The Use disc's focus cue is drawn on the canvas (src/input/controls.ts).
+  const CANVAS_CUE = ".ada-use";
+  /** Runs `step` in each UI policy view on the open page, then returns to normal colours. */
+  async function inPolicyViews(page, step) {
+    await inTurn(UI_POLICY_VIEWS, async (view) => {
+      await page.setViewportSize(view.viewport);
+      await page.emulateMedia({ forcedColors: view.colours });
+      await page.waitForTimeout(150);
+      await step(view);
+    });
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  /**
+   * Audits every shown button on the page's current surface (focusAudit) and records each
+   * problem against `surface` and the view; at least one button must be checked.
+   */
+  async function auditFocus(page, problems, surface, view) {
+    await page.keyboard.press("Shift");
+    const audit = await page.evaluate(focusAudit, {
+      exempt: CANVAS_CUE,
+      scope: ".ada-controls,.ada-start",
+    });
+    assert.ok(
+      audit.checked.length > 0,
+      `${surface} (${view.name}) has keyboard-focused buttons; skipped ${audit.skipped.join(", ")}`,
+    );
+    problems.push(...audit.problems.map((problem) => ({ surface, view: view.name, ...problem })));
+  }
+  /**
+   * Sets the native disabled state on each `selector` match for a still frame of its look, on a
+   * paused clock so no render restores it, and saves the page as `file`.
+   */
+  async function disabledShot(page, selector, file) {
+    const set = (on) =>
+      page.evaluate(
+        ({ disabled, target }) => {
+          for (const button of document.querySelectorAll(target)) {
+            button.disabled = disabled;
+          }
+        },
+        { disabled: on, target: selector },
+      );
+    await pauseClock(page);
+    await set(true);
+    await ctx.pageShot(file);
+    await set(false);
+    await page.clock.resume();
+  }
+  /** The UI policy audit's problems must be none once every view is taken. */
+  function noPolicyProblems(problems) {
+    assert.deepEqual(problems, [], `UI policy problems: ${JSON.stringify(problems, null, 1)}`);
+  }
+
+  // UI policy on the start screen, the Menu and Settings cards and a storybook page, in each
+  // view: every button's focus cue (no ring, a visible change), Settings' Back focused, the Menu
+  // disc and the close X disabled (forced, for their look), and a storybook page's copy focused,
+  // the one ring (a reading region), with its choice column on the 232 floor at 720x360.
+  async function uiPolicy() {
+    const problems = [];
+    const page = await ctx.openHome(canonical(flightModel(1), "ui-policy-home"));
+    await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await inPolicyViews(page, async (view) => {
+      await auditFocus(page, problems, "start", view);
+      await disabledShot(
+        page,
+        '[data-action="menu"]',
+        `ui-policy-start-menu-disabled-${view.name}.png`,
+      );
+    });
+    await page.locator('[data-action="menu"]').click();
+    await page.locator('[data-dialog="menu"]').waitFor({ state: "visible" });
+    await inPolicyViews(page, (view) => auditFocus(page, problems, "menu", view));
+    await page.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+    const close = '[data-action="close-settings"]';
+    await page.locator(close).waitFor();
+    const back = '[data-action="settings-close"]';
+    await inPolicyViews(page, async (view) => {
+      await auditFocus(page, problems, "settings", view);
+      await keyboardFocus(page, back);
+      await ctx.pageShot(`ui-policy-settings-back-focus-${view.name}.png`);
+      await disabledShot(page, close, `ui-policy-settings-close-disabled-${view.name}.png`);
+    });
+    // A saved holodisk moment opens a storybook page on Continue (ship-shape-aboard).
+    const aboard = flightModel(1);
+    aboard.state.progress[1].holodisk = true;
+    aboard.state.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };
+    const story = await ctx.openHome(canonical(aboard, "ui-policy-story"));
+    await story.locator('.ada-start-actions > [data-action="continue"]').click();
+    const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+    await story.locator(`${panel} [data-action="story-next"]`).waitFor();
+    await story.waitForTimeout(1500);
+    // The copy takes focus only while it scrolls; the frame shows its focus at any length.
+    const copy = `${panel} .ada-story-copy`;
+    await story.locator(copy).evaluate((node) => {
+      node.tabIndex = 0;
+    });
+    await inPolicyViews(story, async (view) => {
+      await auditFocus(story, problems, "storybook", view);
+      await keyboardFocus(story, copy);
+      const outline = await story
+        .locator(copy)
+        .evaluate((node) => getComputedStyle(node).outlineStyle);
+      assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
+      // The 720x360 view is the logical view at 1 CSS px per unit, where the column takes its
+      // 232 floor (STORY_PANEL.choiceColumn).
+      if (view.viewport.width === 720) {
+        const width = await story
+          .locator(`${panel} .ada-story-choice-column`)
+          .evaluate((node) => node.getBoundingClientRect().width);
+        assert.ok(Math.abs(width - 232) < 1, `The 720x360 choice column is 232 wide: ${width}`);
+      }
+      await ctx.pageShot(`ui-policy-story-copy-focus-${view.name}.png`);
+    });
+    noPolicyProblems(problems);
+  }
+
+  // UI policy in flight and docked, in each view: every button's focus cue on the HUD, the
+  // Paused card, the Ship card, the map and each station page; the weapon discs (the selected
+  // and an idle one) and the pause disc disabled (forced, for their look); the Ship card's empty
+  // Carrying and Towing rows (disabled); and Cartwheel's hub shop and Jobs & Projects, with the
+  // funded docking bay a status row and every price unaffordable.
+  async function uiPolicyFlight() {
+    const problems = [];
+    const model = flightModel(1);
+    const flight = model.state.flight;
+    flight.objects = [];
+    flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "scattershot"])];
+    flight.ammo.scattershot = Math.max(flight.ammo.scattershot, 20);
+    await ctx.openFixture(canonical(model, "ui-policy-flight"), { frozen: false });
+    const page = ctx.page();
+    await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
+    await inPolicyViews(page, async (view) => {
+      await auditFocus(page, problems, "hud", view);
+      await disabledShot(
+        page,
+        '.ada-weapon-group > .ada-weapon,[data-action="pause"]',
+        `ui-policy-hud-disabled-${view.name}.png`,
+      );
+    });
+    await page.clock.resume();
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-resume"]').waitFor({ state: "visible" });
+    await inPolicyViews(page, (view) => auditFocus(page, problems, "paused", view));
+    await page.locator('[data-action="pause-ship"]').click();
+    await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
+    assert.equal(
+      await page.locator(".ada-ship-row:disabled").count(),
+      2,
+      "The empty Carrying and Towing rows are disabled",
+    );
+    await inPolicyViews(page, async (view) => {
+      await auditFocus(page, problems, "ship", view);
+      await ctx.pageShot(`ui-policy-ship-disabled-rows-${view.name}.png`);
+    });
+    await page.locator('[data-action="close-ship"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+    await page.locator('[data-action="map-close"]').waitFor({ state: "visible" });
+    await inPolicyViews(page, (view) => auditFocus(page, problems, "map", view));
+    // Docked at Cartwheel's hub as focus-and-galaxy-action docks there, with its docking bay
+    // funded and no Stardust.
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    hub.state.flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    fund(hub, 2, ["dockingBay"]);
+    hub.state.economy.stardust = 0;
+    await ctx.openFixture(canonical(hub, "ui-policy-station"), { frozen: false });
+    const station = ctx.page();
+    await station.clock.resume();
+    await station.locator("[data-station]").waitFor({ state: "visible" });
+    await inTurn(["open-shop", "open-jobs", "open-exchange"], async (pageAction) => {
+      const tab = station.locator(`[data-station] [data-action="${pageAction}"]`);
+      if ((await tab.count()) === 0 || !(await tab.isEnabled())) {
+        return;
+      }
+      await tab.click();
+      await station.waitForTimeout(300);
+      const surface = `station-${pageAction.slice("open-".length)}`;
+      await inPolicyViews(station, async (view) => {
+        await auditFocus(station, problems, surface, view);
+        await ctx.pageShot(`ui-policy-${surface}-${view.name}.png`);
+      });
+    });
+    noPolicyProblems(problems);
   }
 
   /** Moves the open Galaxies view's selection from galaxy one to Whirlpool. */
@@ -2386,6 +2664,8 @@ export function batchCaptures(ctx) {
     "stations-andromeda-phantom": stationsAndromedaPhantom,
     "stations-sunflower-cartwheel": stationsSunflowerCartwheel,
     "stations-whirlpool-needle": stationsWhirlpoolNeedle,
+    "ui-policy": uiPolicy,
+    "ui-policy-flight": uiPolicyFlight,
     weapons,
     "weapons-flat": weaponsFlat,
   };

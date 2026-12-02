@@ -312,7 +312,16 @@ first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
 170 world units from the centre of Sunflower's station, inside and outside Talk
 range, where Use offers Dock.
 `asteroid-density` takes the generated rocks around one open point in each
-galaxy, in route order. The nose sets
+galaxy, in route order. `ui-policy` and `ui-policy-flight` take each surface at
+1280x720 and 720x360, in normal and forced colors. On every shown button they
+compare the computed paint unfocused and with keyboard focus, and fail on a focus
+outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
+start screen, the Menu and Settings cards (Back focused, the Menu disc and close X
+disabled) and a storybook page (its copy focused, and the choice column on its
+232 floor at 720x360). `ui-policy-flight` covers the HUD (the weapon and pause
+discs disabled), the Paused card, the Ship card's disabled empty rows, the map
+and Cartwheel hub's station pages, with the docking bay funded and no Stardust.
+The nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
 headings 0 to 56 of 64 in steps of 8: Ada's idle hull, then the first four
