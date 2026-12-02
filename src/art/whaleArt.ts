@@ -1,7 +1,7 @@
 import type { Vec } from "../model/types.ts";
 
-// Art's Whirlpool lantern whales (art/whales.md): four kinds in 16 headings with an 8-frame swim
-// loop, placed by their ground-centre pivot.
+// Art's Whirlpool lantern whales (art/friendly-redesign.md "Whale motion and placement"): four kinds
+// in 16 headings with an 8-frame swim loop, placed by their ground-centre pivot.
 
 export type WhaleKind = "adult" | "calf" | "whale" | "youngCalf";
 
@@ -178,7 +178,7 @@ function readWhaleKinds<T extends WhaleFrame>(
 
 /**
  * The family members drawn at the family destination: all of them, or without the `calf` while
- * it is away being guided, so a calf never shows twice (art/whales.md "Placement").
+ * it is away being guided, so a calf never shows twice (art/friendly-redesign.md "Whale motion and placement").
  */
 export function familyMembers(
   calfAway: boolean,

@@ -642,7 +642,8 @@ export function drawDestination(
 
 /**
  * Guide a calf's calf, owned by the family destination: Art's `calf` frames in the heading of
- * its travel, swimming while it moves and idling while it waits (art/whales.md "Placement").
+ * its travel, swimming while it moves and idling while it waits
+ * (art/friendly-redesign.md "Whale motion and placement").
  */
 export function drawGuidedCalf(scene: ObjectsContext): void {
   const calf = scene.model.guidedCalf;
