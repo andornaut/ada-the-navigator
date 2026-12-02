@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "discs": {
+    "exit": {
+      "rest": "/art/ui/hud-discs/exit-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/exit-pressed-strip.svg",
+      "frame": {
+        "width": 35,
+        "height": 35
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": null,
+      "refused": null,
+      "opacity": 1
+    },
+    "menu": {
+      "rest": "/art/ui/hud-discs/menu-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/menu-pressed-strip.svg",
+      "frame": {
+        "width": 35,
+        "height": 35
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": "/art/ui/hud-discs/menu-disabled.svg",
+      "focus": null,
+      "refused": null,
+      "opacity": 1
+    },
+    "pause": {
+      "rest": "/art/ui/hud-discs/pause-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/pause-pressed-strip.svg",
+      "frame": {
+        "width": 35,
+        "height": 35
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": "/art/ui/hud-discs/pause-disabled.svg",
+      "focus": null,
+      "refused": null,
+      "opacity": 1
+    },
+    "use-deliver": {
+      "rest": "/art/ui/hud-discs/use-deliver-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-deliver-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-deliver-focus.svg",
+      "refused": "/art/ui/hud-discs/use-deliver-refused.svg",
+      "opacity": 0.85
+    },
+    "use-deposit": {
+      "rest": "/art/ui/hud-discs/use-deposit-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-deposit-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-deposit-focus.svg",
+      "refused": "/art/ui/hud-discs/use-deposit-refused.svg",
+      "opacity": 0.85
+    },
+    "use-dock": {
+      "rest": "/art/ui/hud-discs/use-dock-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-dock-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-dock-focus.svg",
+      "refused": "/art/ui/hud-discs/use-dock-refused.svg",
+      "opacity": 0.85
+    },
+    "use-quest": {
+      "rest": "/art/ui/hud-discs/use-quest-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-quest-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-quest-focus.svg",
+      "refused": "/art/ui/hud-discs/use-quest-refused.svg",
+      "opacity": 0.85
+    },
+    "use-salvage": {
+      "rest": "/art/ui/hud-discs/use-salvage-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-salvage-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-salvage-focus.svg",
+      "refused": "/art/ui/hud-discs/use-salvage-refused.svg",
+      "opacity": 0.85
+    },
+    "use-scan": {
+      "rest": "/art/ui/hud-discs/use-scan-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-scan-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-scan-focus.svg",
+      "refused": "/art/ui/hud-discs/use-scan-refused.svg",
+      "opacity": 0.85
+    },
+    "use-talk": {
+      "rest": "/art/ui/hud-discs/use-talk-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-talk-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-talk-focus.svg",
+      "refused": "/art/ui/hud-discs/use-talk-refused.svg",
+      "opacity": 0.85
+    },
+    "use-tow": {
+      "rest": "/art/ui/hud-discs/use-tow-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-tow-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-tow-focus.svg",
+      "refused": "/art/ui/hud-discs/use-tow-refused.svg",
+      "opacity": 0.85
+    },
+    "use-use": {
+      "rest": "/art/ui/hud-discs/use-use-rest.svg",
+      "pressedStrip": "/art/ui/hud-discs/use-use-pressed-strip.svg",
+      "frame": {
+        "width": 75,
+        "height": 75
+      },
+      "frames": 3,
+      "durationMs": 180,
+      "frameMs": [60, 60, 60],
+      "disabled": null,
+      "focus": "/art/ui/hud-discs/use-use-focus.svg",
+      "refused": "/art/ui/hud-discs/use-use-refused.svg",
+      "opacity": 0.85
+    }
+  }
+}

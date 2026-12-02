@@ -127,6 +127,8 @@ colour and keeps the existing swell and held geometry.
   (frame 0, 100ms), `press` (frames 1 and 2, 60ms each, once) and `held`
   (frame 3, 100ms). Frame 0 shows `pause.svg`, frame 1 `pause-press.svg`,
   frames 2 and 3 `pause-held.svg`. The sheet's PNG is no longer drawn.
+  [HUD disc strips](#hud-disc-strips) carry the same poses and timing for
+  Game Kit's HUD disc.
 - Contrast: cream bars and ring 9.59:1 on the navy face and 10.11:1 on the
   space background `#292734`; pressed white bars 9.55:1 on `#3a4466`.
 - Pause opens the [Paused card](layout.md#cards), where Cheats is a direct
@@ -877,6 +879,59 @@ added.
 Inline in text, Use draws as `icon-use-control`: the ring and the generic Use
 symbol on whole pixels at 16x16; see
 [inline controls](settings-icons.md#inline-controls).
+
+## HUD disc strips
+
+Pause, Menu, Exit and the Use disc have faces for Game Kit's HUD disc
+(`createHudDisc` with `pressedStrip: true`): a rest SVG for
+`--ui-hud-disc-image` and a pressed strip for `--ui-hud-disc-pressed-strip`,
+with `--ui-hud-disc-pressed-frames` and `--ui-hud-disc-pressed-duration` from
+the index. `node art/tools/hud-discs.ts` writes them under
+`public/art/ui/hud-discs/` with the index
+[`public/art/ui/hud-discs.json`](../public/art/ui/hud-discs.json), from the
+same sources as today: the Pause and Menu pose SVGs, the Exit disc from each
+Pause pose (`art/tools/exit-disc.ts`), and the Use disc's own layers
+(`useDiscLayers` in `src/ui/touchChrome.ts`) drawn as vector circles,
+round-capped strokes and polygons. Each Use action has its own disc,
+`use-<action>`, and `use-quest` is the ring alone.
+
+- A strip holds the `ui-pause` sheet's frames 1 to 3 left to right with no
+  gaps, each frame in its own clipped cell at the pose's size: the press pose
+  (swell), then the held pose twice. Frames are 35x35 for Pause, Menu and
+  Exit and 75x75 for Use.
+- Timing is the sheet's: frames 1 and 2 are 60ms each, and frame 3 is the held
+  pose the Kit holds until release, so its 100ms loop period becomes the hold.
+  The three frames share the Kit's single duration equally: 180ms, 60ms each,
+  which shows the press pose for 60ms and then the held pose, as today. The
+  Use disc's press frame (`USE_PRESS_MS`) is the same 60ms; the producer stops
+  if either source changes.
+- Pause and Menu add `-disabled.svg` for `--ui-hud-disc-disabled-image`. Exit
+  has no disabled face.
+- Each Use disc adds `-focus.svg` (the navy centre) for
+  `--ui-hud-disc-focus-image` and `-refused.svg` (band and symbol in
+  `#e4574e`) for the refusal cue's tinted beats. The faces are opaque and the
+  index gives the disc's display opacity, 0.85 for Use and 1 for the others.
+  The Kit has no focused pressed face, so a press on a focused Use disc plays
+  the strip without the navy centre.
+- The Pause, Menu and Exit faces are pixel-identical to the current pose SVGs
+  at 1x, 2x and 4x. The Use faces match the canvas drawing's geometry; only
+  edge antialiasing differs, because the browser rasterises the SVG by area
+  where the canvas paints a one-texel ramp.
+
+Each entry in `discs`, keyed by disc id:
+
+| Field          | Value                                                       |
+| -------------- | ----------------------------------------------------------- |
+| `rest`         | Rest face URL                                               |
+| `pressedStrip` | Pressed strip URL                                           |
+| `frame`        | One frame's `width` and `height` in logical px              |
+| `frames`       | Frame count in the strip                                    |
+| `durationMs`   | The strip's total duration                                  |
+| `frameMs`      | Each frame's duration, in strip order                       |
+| `disabled`     | Disabled face URL, or `null`                                |
+| `focus`        | Focus face URL, or `null` where the Kit's focus fill serves |
+| `refused`      | Refused face URL, or `null`                                 |
+| `opacity`      | Display opacity of every face                               |
 
 ## Landing page
 
