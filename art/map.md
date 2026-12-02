@@ -242,9 +242,10 @@ unavailable. Inactive reasons take no space.
 The Map footer's Quests action delegates from `src/ui/map/mapScreen.ts` through
 `src/ui/pauseCard.ts` to the shared screen in `src/ui/questsScreen.ts`.
 The list opens over the dimmed Map. Dismissing the list restores focus to
-the Map's Quests button and keeps the Map's view and selection. Its footer
-follows the [footer pattern](layout.md#groups), with neighbouring faces
-`BUTTON_GAP` (16) apart.
+the Map's Quests button and keeps the Map's view and selection. It is the
+[Quest detail](layout.md#quest-detail) card: its pinned footer follows the
+[footer rule](layout.md#modals), and its pager is the Game Kit pager in
+[Cards and modals](controls.md#cards-and-modals).
 
 The shared list groups “Story quests” before “Station jobs” and shows
 `QUEST_LIST_PAGE_SIZE` (2) entries per page. Selecting a quest opens its
