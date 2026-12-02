@@ -3541,13 +3541,17 @@ function enemies(
         }
         const blocked =
           needleChannelContains({ radius: object.radius }, flight, point) ||
-          flight.objects.some(
-            (other) =>
+          flight.objects.some((other) => {
+            const zone = exclusionZoneRadius(content, other);
+            const reach = worldDistance(flightWorldContext(flight), other, point);
+            // A ship already inside a zone's edge, pushed there by scenery, may still move out.
+            return (
               other !== object &&
-              exclusionZoneRadius(content, other) !== null &&
-              worldDistance(flightWorldContext(flight), other, point) <
-                (exclusionZoneRadius(content, other) ?? 0) + object.radius,
-          ) ||
+              zone !== null &&
+              reach < zone + object.radius &&
+              reach <= worldDistance(flightWorldContext(flight), other, object)
+            );
+          }) ||
           (!sliding && peerBlocks(point));
         if (!blocked) {
           object[axis] = point[axis];

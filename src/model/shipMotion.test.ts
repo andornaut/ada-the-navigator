@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import { ENEMY_FORWARD_GUNS, ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
@@ -243,5 +244,46 @@ describe("an engaged swarm craft whose line of fire a rock blocks and then clear
     // after every pass back into the shadow.
     const hiddenSeconds = samples.filter((sample) => sample.t > shot.t && !sample.seen).length * dt;
     expect(hiddenSeconds).toBeLessThan(GRACE_SECONDS);
+  });
+});
+
+describe("an engaged fighter that a rock's push leaves just inside a station's zone", () => {
+  it("moves back out at least at the floor instead of stopping on the edge", () => {
+    const model = flightModel(ADA);
+    const flight = model.state.flight!;
+    const station = flight.objects
+      .filter((object) => object.kind === "station")
+      .sort(
+        (a, b) => Math.hypot(a.x - ADA.x, a.y - ADA.y) - Math.hypot(b.x - ADA.x, b.y - ADA.y),
+      )[0]!;
+    const zone = ECONOMY.station.exclusionRadius;
+    // Ada waits outside the zone, so the fighter fights her across its edge.
+    const outward = { x: 0, y: -1 };
+    const player = { x: station.x, y: station.y - zone - 250 };
+    flight.player = { ...player };
+    const definition = enemyActorDefinition(1, "fighter", "zone-edge:fighter", 1);
+    const radius = CONTENT.tuning.flight.shipRadius * definition.sizeRatio;
+    const inside = zone + radius - 4;
+    const ship = engaged(
+      model,
+      "fighter",
+      "zone-edge:fighter",
+      0.4,
+      { x: station.x + outward.x * inside, y: station.y + outward.y * inside },
+      { velocity: { x: 0, y: 60 } },
+    );
+    const floor = ENEMY_KEEP_MOVING.minimumShare * definition.physics.maxSpeed;
+    let slowest = Infinity;
+    for (let step = 1; step * dt <= 4; step++) {
+      hold(model, player);
+      if (step * dt > 0.5) {
+        const { velocity } = ship.enemy!;
+        slowest = Math.min(slowest, Math.hypot(velocity.x, velocity.y));
+      }
+    }
+    expect(slowest).toBeGreaterThanOrEqual(floor);
+    expect(Math.hypot(ship.x - station.x, ship.y - station.y)).toBeGreaterThanOrEqual(
+      zone + radius,
+    );
   });
 });
