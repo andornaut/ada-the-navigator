@@ -540,9 +540,6 @@ ${UI_SCOPE} .ada-pause{
   pointer-events:auto;
   touch-action:none
 }
-${UI_SCOPE} .ada-pause:disabled{
-  opacity:0.5
-}
 ${UI_SCOPE} .ada-pause::before{
   content:"";
   width:${units(PAUSE_BUTTON.art.width)};

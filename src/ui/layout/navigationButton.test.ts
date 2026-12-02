@@ -4,7 +4,8 @@ import { expect, it } from "vitest";
 
 import { MODAL_STYLE } from "../modal.ts";
 import { MENU_ART, PAUSE_ART } from "../pause.ts";
-import { EXIT_ART, NAVIGATION_BUTTON_STYLE } from "./navigationButton.ts";
+import { EXIT_ART, NAVIGATION_BUTTON_STYLE, NAVIGATION_DISABLED_ART } from "./navigationButton.ts";
+import { UI_SCOPE } from "./tokens.ts";
 
 const poseX = { held: 38, press: 75, rest: 1 };
 const iconY = { "exit-disc": 1, menu: 38, pause: 75 };
@@ -68,4 +69,27 @@ it("uses a face cue for every navigation disc while preserving the authored pose
   expect(NAVIGATION_BUTTON_STYLE).toContain("var(--ada-nav-face-radius)),var(--ada-nav-pose)");
   expect(NAVIGATION_BUTTON_STYLE).toContain(`${nav}[data-pose=held]::before`);
   expect(NAVIGATION_BUTTON_STYLE).toContain("--ada-nav-focus-blend:difference");
+});
+
+it.each([
+  ["pause", ".ada-pause:disabled:not([data-navigation=menu])::before"],
+  ["menu", ".ada-pause[data-navigation=menu]:disabled::before"],
+] as const)("shows the %s disc's disabled art only while it is disabled", (mode, disabled) => {
+  const id = `${mode}-disabled`;
+  const sheetPath = "/art/ui/icons/icons-35x35-disabled.svg";
+  expect(NAVIGATION_DISABLED_ART[mode]).toBe(`${sheetPath}#${id}`);
+  const sheet = readFileSync(new URL(`../../../public${sheetPath}`, import.meta.url), "utf8");
+  expect(sheet).toMatch(new RegExp(`<view id="${id}" viewBox="\\d+ \\d+ 35 35"/>`, "u"));
+  const rule = `${UI_SCOPE} ${disabled}{
+  --ada-nav-pose:url('${NAVIGATION_DISABLED_ART[mode]}')
+}`;
+  expect(NAVIGATION_BUTTON_STYLE).toContain(rule);
+  expect(NAVIGATION_BUTTON_STYLE.split(`#${id}'`)).toHaveLength(2);
+  // The Menu rule ties its pose rules' specificity and follows them; the Pause rule's :not()
+  // outranks the modal's pause poses.
+  expect(NAVIGATION_BUTTON_STYLE.indexOf(rule)).toBeGreaterThan(
+    NAVIGATION_BUTTON_STYLE.indexOf(".ada-pause[data-navigation=menu][data-pose=held]::before{"),
+  );
+  // No dimming: the disabled art carries the state.
+  expect(MODAL_STYLE).not.toContain(".ada-pause:disabled{");
 });

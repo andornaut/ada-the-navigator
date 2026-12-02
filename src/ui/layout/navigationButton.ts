@@ -23,6 +23,13 @@ export const MENU_ART: Readonly<Record<PausePose, string>> = {
   rest: uiIconUrl("menu"),
 };
 
+// A disabled Pause or Menu disc (art/controls.md "Disabled states"): the rest pose with its ring and
+// bars in Disc disabled, by navigation mode.
+export const NAVIGATION_DISABLED_ART = {
+  menu: uiIconUrl("menu-disabled"),
+  pause: uiIconUrl("pause-disabled"),
+} as const;
+
 export const EXIT_ART: Readonly<Record<PausePose, string>> = {
   held: uiIconUrl("exit-disc-held"),
   press: uiIconUrl("exit-disc-press"),
@@ -45,6 +52,13 @@ ${UI_SCOPE} .ada-pause[data-navigation=menu][data-pose=press]::before{
 }
 ${UI_SCOPE} .ada-pause[data-navigation=menu][data-pose=held]::before{
   --ada-nav-pose:url('${MENU_ART.held}')
+}
+/* A disabled disc shows its disabled art in every pose: each rule outranks or follows its poses. */
+${UI_SCOPE} .ada-pause:disabled:not([data-navigation=menu])::before{
+  --ada-nav-pose:url('${NAVIGATION_DISABLED_ART.pause}')
+}
+${UI_SCOPE} .ada-pause[data-navigation=menu]:disabled::before{
+  --ada-nav-pose:url('${NAVIGATION_DISABLED_ART.menu}')
 }
 
 ${UI_SCOPE} .ada-exit-open{
