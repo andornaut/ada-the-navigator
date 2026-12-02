@@ -12,6 +12,24 @@ type UiStylePluginOptions = {
   readonly source: string;
 } & ({ readonly kind?: "crash" | "ui" } | { readonly kind: "boot"; readonly stylesheet: string });
 
+// The module runner reads only the source's exported strings, so a plain stylesheet import among
+// its dependencies (a component's side-effect CSS) loads as an empty module there: Vite's CSS
+// transform needs state that only its build start sets, which the runner never runs. Raw imports
+// (`?raw`) keep their text.
+const RUNNER_STYLE = "\0ada-runner-style.js";
+const runnerStyleStub: Plugin = {
+  enforce: "pre",
+  load: {
+    filter: { id: /^\0ada-runner-style\.js$/u },
+    handler: () => "export {};",
+  },
+  name: "ada-the-navigator-runner-style",
+  resolveId: {
+    filter: { id: /\.css$/u },
+    handler: () => RUNNER_STYLE,
+  },
+};
+
 // Evaluate the layout tokens in the build rather than the browser. The boot stylesheet keeps
 // its HTML link so it can paint before any application code executes.
 export function uiStylePlugin(options: UiStylePluginOptions): Plugin {
@@ -22,7 +40,10 @@ export function uiStylePlugin(options: UiStylePluginOptions): Plugin {
   const stylesheetIds = new Set(kind === "boot" ? [] : [resolvedId]);
   let sources = new Set<string>();
   async function readSource<T>(watch: (file: string) => void): Promise<T> {
-    const { dependencies, module } = await runnerImport<T>(source, { configFile: false });
+    const { dependencies, module } = await runnerImport<T>(source, {
+      configFile: false,
+      plugins: [runnerStyleStub],
+    });
     sources = new Set(dependencies);
     for (const file of dependencies) {
       watch(file);
