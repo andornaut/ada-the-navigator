@@ -249,6 +249,13 @@ export const ANDROMEDA_LANE_COURIER = {
   sighting: "andromeda:lane-courier:sighted",
 } as const;
 
+/** Pip's answer to an explicit Use at him with no conversation due, on each follow leg's stage. */
+export const ANDROMEDA_PIP_USE_LINES = {
+  3: { speaker: "pip", text: "This way! I'll fly slow this time, promise." },
+  4: { speaker: "pip", text: "The parts are at the settlement. Stay close!" },
+  5: { speaker: "pip", text: "The beacon's this way. Let's fix it." },
+} as const;
+
 export const ANDROMEDA_PLACES = {
   beacon: "darkBeacon",
   pip: "pip",

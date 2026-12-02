@@ -1,7 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { COURIER } from "../data/activities.ts";
-import { ANDROMEDA_CONVERSATIONS, ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_CONVERSATIONS,
+  ANDROMEDA_PIP_USE_LINES,
+  ANDROMEDA_PLACES,
+} from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -441,13 +445,22 @@ describe("mounted Andromeda chapter", () => {
       expect(model.useTarget).toEqual({ action: "use", id: "pip" });
       const before = structuredClone(progress);
       const economy = structuredClone(model.state.economy);
+      const pipLine =
+        stage === 3 || stage === 4 || stage === 5 ? ANDROMEDA_PIP_USE_LINES[stage] : undefined;
       for (let press = 0; press < 2; press += 1) {
         model.step(0.001, { ...idle, use: true });
-        expect(model.state.notice).toBe(
-          stage === 0
-            ? "Ask at a settlers’ station about the guide beacons."
-            : "Saved to the map. We can come back any time.",
-        );
+        // Pip answers in his own voice on the follow legs; Astra guides at the other stages.
+        if (pipLine) {
+          expect(model.conversation).toMatchObject({ speaker: "pip", text: pipLine.text });
+          model.dismissConversation();
+        } else {
+          expect(model.state.notice).toBe(
+            stage === 0
+              ? "Ask at a settlers’ station about the guide beacons."
+              : "Go home to Earth when ready.",
+          );
+        }
+        expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
         expect(model.state.dialogue).toBeNull();
         expect(progress).toEqual(before);
         expect(model.state.economy).toEqual(economy);

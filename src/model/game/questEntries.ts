@@ -224,7 +224,7 @@ export function projectInRangeQuestDetails(
     }
   };
   for (const object of flight.objects) {
-    consider(object.id, Math.hypot(flight.player.x - object.x, flight.player.y - object.y));
+    consider(object.id, worldDistance(world, flight.player, object));
   }
   for (const site of flightLandmarkSites(flight)) {
     consider(site.id, worldDistance(world, flight.player, site));

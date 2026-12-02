@@ -313,6 +313,10 @@ in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
 170 world units from the centre of Sunflower's station, inside and outside Talk
 range, where Use offers Dock.
+`use-proximity` takes the phone layout with its insets at 720x360: Ada in open
+space after closing the growers' question at the growers, where Use offers
+nothing, then Ada 150 world units from Sunflower's nearest station, where Use
+offers Dock.
 `ring-gate-axes` takes Ada mid-gate in two of Needle's practice and Eye ring
 gates whose authored frames (chosen by each gate's projected `gameAxis`) lie
 furthest apart, at 2 device px per CSS px with a close-up of each.

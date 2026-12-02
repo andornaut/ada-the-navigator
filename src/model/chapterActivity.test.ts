@@ -161,7 +161,7 @@ describe("activity completion eligibility and run lifecycle", () => {
   });
 
   it.each([false, true])(
-    "replaces stale active or suspended courier offers on Continue (%s)",
+    "replaces a stale courier offer on Continue, or drops it when closed (%s)",
     (suspended) => {
       const model = atPip();
       model.state.dialogue = {
@@ -180,10 +180,14 @@ describe("activity completion eligibility and run lifecycle", () => {
       expect(restoreSave(saved)).not.toBeNull();
       const loaded = relaunch(CONTENT, saved);
       if (suspended) {
+        // Pip's closed card has no place, so it is dropped, and Use asks Pip afresh.
+        expect(JSON.parse(saved).pendingInteraction).toBeUndefined();
         expect(loaded.state.dialogue).toBeNull();
         loaded.interact();
+        expect(loaded.state.dialogue?.context).toBe("activity:courier");
+      } else {
+        expectCourierUnavailable(loaded);
       }
-      expectCourierUnavailable(loaded);
       expect(loaded.state.tasks[5]).toBeUndefined();
     },
   );

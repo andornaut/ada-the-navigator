@@ -3,7 +3,12 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { ACHIEVEMENTS, PENNY_FIND_RANGE } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
-import { ANDROMEDA_CHAPTER, ANDROMEDA_LANE_COURIER, ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import {
+  ANDROMEDA_CHAPTER,
+  ANDROMEDA_LANE_COURIER,
+  ANDROMEDA_PIP_USE_LINES,
+  ANDROMEDA_PLACES,
+} from "../data/andromeda.ts";
 import {
   type CapitalBossHud,
   CARTWHEEL_CLAIM,
@@ -453,6 +458,13 @@ export { galaxyRoute, newGameState } from "./game/campaignState.ts";
 export type { JobRow } from "./game/jobBoard.ts";
 export { newProgress } from "./progress.ts";
 
+/** Story characters Ada meets in flight, not places: no map line, and their cards have no place. */
+const STORY_CHARACTERS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
+  3: ["whale", "family"],
+  5: [ANDROMEDA_PLACES.pip],
+};
+const storyCharacter = (galaxy: GalaxyNumber, id: string): boolean =>
+  STORY_CHARACTERS[galaxy]?.includes(id) ?? false;
 // The dialogue marker that holds the flight under the holodisk moment's story pages.
 const ANDROMEDA_STATION_HINT = "Ask at a settlers’ station about the guide beacons.";
 const HOLODISK_MOMENT = "holodiskMoment";
@@ -524,8 +536,6 @@ function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
 const dialogueKeys: Record<string, string> = { growers: "grower", salvagers: "salvager" };
 
 export type { JobScenery } from "./game/jobNavigation.ts";
-
-const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 type ScanTarget = NonNullable<ReturnType<typeof landmarkScanTarget>>;
 /**
@@ -635,9 +645,11 @@ export class GameModel {
   private queuedNeedleTalk = false;
   // Use presses refused so far, which the scene plays as the Use disc's refusal cue; never saved.
   private useRefusalCount = 0;
+  // A closed card Use can reopen while Ada stays within Talk range of the place it opened at.
   private suspendedInteraction: {
     readonly dialogue: DialogueState;
     readonly galaxy: GalaxyNumber;
+    readonly place: string;
   } | null = null;
   private depletionContinuation = false;
   private readonly playedInterludes = new Set<Scene>();
@@ -661,7 +673,7 @@ export class GameModel {
     this.state = restored ?? newGameState();
     const navigation = restored as
       | (GameState & {
-          pendingInteraction?: { dialogue?: DialogueState; galaxy?: GalaxyNumber };
+          pendingInteraction?: { dialogue?: DialogueState; galaxy?: GalaxyNumber; place?: unknown };
           depletionContinuation?: unknown;
         })
       | null;
@@ -691,6 +703,7 @@ export class GameModel {
     if (
       pending?.galaxy &&
       GALAXY_NUMBERS.includes(pending.galaxy) &&
+      typeof pending.place === "string" &&
       pending.dialogue &&
       this.saveRestore.restoreSave({ ...this.state, dialogue: pending.dialogue })
     ) {
@@ -700,6 +713,7 @@ export class GameModel {
             ? this.courierUnavailableDialogue()
             : pending.dialogue,
         galaxy: pending.galaxy,
+        place: pending.place,
       };
     }
     this.depletionContinuation =
@@ -1056,12 +1070,7 @@ export class GameModel {
     point: PennyPoint,
   ): ConversationLine | undefined {
     if (flight.galaxy === 5 && id === ANDROMEDA_PLACES.pip) {
-      const progress = this.state.progress[5];
-      const text = !progress.introduced
-        ? ANDROMEDA_STATION_HINT
-        : progress.stage === 1
-          ? "Check the dark guide beacon first."
-          : this.objectiveFor(flight.galaxy);
+      const text = this.pipGuidance();
       return text ? { speaker: "astra", text } : undefined;
     }
     if (point.symbol === "station") {
@@ -1103,15 +1112,33 @@ export class GameModel {
     if (authored) {
       return authored;
     }
-    // Visual identification alone does not put a destination on the map.
-    if (
-      !this.current.known.includes(id) ||
-      stationForMapDestination(flight.galaxy, id) !== null ||
-      (flight.galaxy === 4 && id === "holodisk")
-    ) {
-      return undefined;
-    }
-    return MAPPED_PLACE_RETURN_LINE;
+    return this.mappedPlace(flight, id) ? MAPPED_PLACE_RETURN_LINE : undefined;
+  }
+
+  /** Astra's guidance at Pip for the chapter's current stage (gameplay/player-copy.md). */
+  private pipGuidance(): string | undefined {
+    const progress = this.state.progress[5];
+    return !progress.introduced
+      ? ANDROMEDA_STATION_HINT
+      : progress.stage === 1
+        ? "Check the dark guide beacon first."
+        : this.objectiveFor(5) || undefined;
+  }
+
+  /**
+   * Whether "Saved to the map" fits `id`: a physical destination Ada knows, with its own map
+   * entry. Visual identification alone does not qualify, and story ships never do.
+   */
+  private mappedPlace(flight: FlightState, id: string): boolean {
+    const resolved = resolveTargetObject(flight, id);
+    return (
+      resolved.state === "present" &&
+      resolved.object.kind === "destination" &&
+      this.current.known.includes(id) &&
+      stationForMapDestination(flight.galaxy, id) === null &&
+      !(flight.galaxy === 4 && id === "holodisk") &&
+      !storyCharacter(flight.galaxy, id)
+    );
   }
 
   private cueMarkedPoiArrivals(flight: FlightState): void {
@@ -1915,6 +1942,7 @@ export class GameModel {
       return undefined;
     }
     const progress = this.current;
+    const world = flightWorldContext(f);
     let nearest: string | undefined;
     let reach = this.content.tuning.talkRange;
     for (const object of f.objects) {
@@ -1928,7 +1956,7 @@ export class GameModel {
       )) {
         continue;
       }
-      const gap = distance(object, f.player);
+      const gap = worldDistance(world, f.player, object);
       if (gap <= reach && (nearest === undefined || gap < reach)) {
         nearest = object.id;
         reach = gap;
@@ -2325,8 +2353,8 @@ export class GameModel {
 
   private availableContextOffer(id: string | undefined): ContextOffer {
     if (
-      this.suspendedInteraction &&
-      this.suspendedInteraction.galaxy === this.state.flight?.galaxy &&
+      this.state.mode === "space" &&
+      this.suspendedInRange() &&
       !this.state.dialogue &&
       !this.state.docked
     ) {
@@ -2430,6 +2458,8 @@ export class GameModel {
     if (!flight) {
       return;
     }
+    // An explicit Use answer at a target counts as that visit's approach line.
+    this.coverPoiArrival(flight, id);
     if (this.scannedSite(id)) {
       const site = this.scannableSites(flight).find((candidate) => candidate.id === id);
       if (site) {
@@ -2443,8 +2473,15 @@ export class GameModel {
         return;
       }
     }
+    if (flight.galaxy === 5 && id === ANDROMEDA_PLACES.pip) {
+      this.answerAtPip();
+      return;
+    }
+    // Astra hints about the place where its map line fits, otherwise about the objective.
+    const placeHint = this.mappedPlace(flight, id) ? MAPPED_PLACE_RETURN_LINE.text : undefined;
+    const objectiveHint = this.objectiveFor(flight.galaxy) || MAPPED_PLACE_RETURN_LINE.text;
     if (flight.galaxy !== 5) {
-      this.notify(MAPPED_PLACE_RETURN_LINE.text, "brief", "refusal");
+      this.notify(placeHint ?? objectiveHint, "brief", "refusal");
       return;
     }
     const progress = this.state.progress[5];
@@ -2453,13 +2490,27 @@ export class GameModel {
       objective && (progress.known.includes(objective) || progress.stations.includes(objective));
     const text =
       progress.stage === 0
-        ? id === ANDROMEDA_PLACES.pip
-          ? ANDROMEDA_STATION_HINT
-          : ANDROMEDA_CHAPTER.objectives[0]
+        ? ANDROMEDA_CHAPTER.objectives[0]
         : known && objective !== id && !progress.questComplete
           ? this.objectiveFor(5)
-          : MAPPED_PLACE_RETURN_LINE.text;
-    this.notify(text ?? MAPPED_PLACE_RETURN_LINE.text, "brief", "refusal");
+          : placeHint;
+    this.notify(text || objectiveHint, "brief", "refusal");
+  }
+
+  /** Use at Pip with no conversation due: his own line on a follow leg, else Astra's guidance. */
+  private answerAtPip(): void {
+    const progress = this.state.progress[5];
+    const stage = progress.stage as keyof typeof ANDROMEDA_PIP_USE_LINES;
+    const line = progress.questComplete ? undefined : ANDROMEDA_PIP_USE_LINES[stage];
+    if (line) {
+      // His answer replaces an earlier press's notice instead of waiting under it.
+      if (this.noticeRank === "refusal") {
+        this.state.notice = "";
+      }
+      this.talk.useAnswer(line);
+      return;
+    }
+    this.notify(this.pipGuidance() ?? ANDROMEDA_STATION_HINT, "brief", "refusal");
   }
   /**
    * The destination or station Use acts on and its action, for the Use callout above it;
@@ -2467,13 +2518,13 @@ export class GameModel {
    */
   get useTarget(): { action: UseAction; id: string } | undefined {
     const { action, id } = this.contextOffer();
-    return action === undefined || action === "tow" || id === undefined || this.suspendedInteraction
+    return action === undefined || action === "tow" || id === undefined
       ? undefined
       : { action, id };
   }
   private readonly contextQuestLookup: ContextQuestLookup = {
     hasAvailableAction: (place) => this.availableContextOffer(place).action !== undefined,
-    hasSuspendedInteraction: () => Boolean(this.suspendedInteraction),
+    hasSuspendedInteraction: () => this.suspendedInRange(),
     hintTarget: (place) => this.useHintTarget(place),
     inRange: (flight, hint) => this.inRangeQuestDetails(flight, hint),
     inSpace: () => this.screen === "space",
@@ -3565,6 +3616,7 @@ export class GameModel {
   }
   /** Jumps to an unlocked galaxy's flight. */
   startGalaxy(id: GalaxyNumber): void {
+    this.dropStrandedInteraction();
     if (this.suspendedInteraction && this.suspendedInteraction.galaxy !== id) {
       return;
     }
@@ -3937,6 +3989,7 @@ export class GameModel {
     ) {
       return;
     }
+    this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
       this.reopenInteraction();
       return;
@@ -4881,10 +4934,41 @@ export class GameModel {
     if (!dialogue || !flight || dialogue.context === HOLODISK_MOMENT || this.suspendedInteraction) {
       return;
     }
-    this.suspendedInteraction = { dialogue, galaxy: flight.galaxy };
     this.state.dialogue = null;
+    // The card belongs to the place Ada is at, where it opened: the flight holds while it shows.
+    // A card with no place, as at a story character or in open space, is dropped when closed.
+    const place = this.nearest();
+    if (place !== undefined && !storyCharacter(flight.galaxy, place)) {
+      this.suspendedInteraction = { dialogue, galaxy: flight.galaxy, place };
+    }
+  }
+  /**
+   * Whether Ada is within Talk range of the place the closed card opened at, in flight or in the
+   * flight held for Continue.
+   */
+  private suspendedInRange(): boolean {
+    const pending = this.suspendedInteraction;
+    const held = this.heldFlight;
+    const flight =
+      this.state.mode === "space" ? this.state.flight : held?.mode === "space" ? held.flight : null;
+    if (!pending || !flight || flight.galaxy !== pending.galaxy) {
+      return false;
+    }
+    const place = flight.objects.find(({ id }) => id === pending.place);
+    return (
+      place !== undefined &&
+      worldDistance(flightWorldContext(flight), flight.player, place) <=
+        this.content.tuning.talkRange
+    );
+  }
+  /** Leaving Talk range of its place drops a closed card, which then blocks nothing. */
+  private dropStrandedInteraction(): void {
+    if (this.suspendedInteraction && !this.suspendedInRange()) {
+      this.suspendedInteraction = null;
+    }
   }
   reopenInteraction(): boolean {
+    this.dropStrandedInteraction();
     const pending = this.suspendedInteraction;
     if (
       !pending ||
@@ -6103,6 +6187,7 @@ export class GameModel {
    */
   jump(): boolean {
     const galaxy = this.galaxyMapSelection;
+    this.dropStrandedInteraction();
     if (this.suspendedInteraction && galaxy !== this.suspendedInteraction.galaxy) {
       return false;
     }
@@ -6362,6 +6447,7 @@ export class GameModel {
       (Math.max(...this.state.unlocked.map((id) => ROUTE_POSITION[id])) as RoutePosition);
   }
   saveDocument(): GameSave {
+    this.dropStrandedInteraction();
     this.pullLoadout();
     return saveSnapshot(
       {

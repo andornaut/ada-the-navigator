@@ -1,7 +1,7 @@
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { expect, it } from "vitest";
 
-import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import { ANDROMEDA_PIP_USE_LINES, ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
@@ -678,6 +678,18 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   expect(arrival.filter((line) => line === currentObjective)).toEqual([currentObjective]);
   expect(arrival).not.toContain(beforeIntro);
   expect(arrival).not.toContain(beforeInspection);
+
+  // Use at Pip answers in his voice and counts as the visit's approach line.
+  moveTo(continued, { x: pip.x - 1200, y: pip.y });
+  showMarker(continued, pip.id);
+  moveTo(continued, near);
+  continued.interact();
+  expect(continued.conversation).toMatchObject({
+    speaker: "pip",
+    text: ANDROMEDA_PIP_USE_LINES[3].text,
+  });
+  continued.dismissConversation();
+  expect(hear(continued)).not.toContain(currentObjective);
 });
 
 it("uses an identified landmark's spoken discovery for its first approach and speaks again on reentry", () => {

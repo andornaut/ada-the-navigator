@@ -187,9 +187,8 @@ describe("mechanical outcome retention", () => {
     expect(model.state.economy.stardust).toBe(before + questReward(reward));
   });
 
-  it("retains a closed pending choice through an emergency return, save and new flight", () => {
+  it("drops a closed pending choice on an emergency return without answering it", () => {
     const model = offer();
-    const question = structuredClone(model.state.dialogue);
     expect(model.state.dialogue).not.toBeNull();
     model.closeInteraction();
     const flight = model.state.flight!;
@@ -208,12 +207,12 @@ describe("mechanical outcome retention", () => {
     });
     model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(model.state.mode).toBe("home");
-    const loaded = relaunch(CONTENT, model.save());
+    const saved = model.save();
+    expect(JSON.parse(saved).pendingInteraction).toBeUndefined();
+    const loaded = relaunch(CONTENT, saved);
     loaded.startGalaxy(1);
-    expect(loaded.state.dialogue).toEqual(question);
-    expect(loaded.state.tasks[1]).toBeUndefined();
-    expect(loaded.state.dialogue).not.toBeNull();
-    loaded.choose("skip");
+    expect(loaded.state.mode).toBe("space");
+    expect(loaded.state.dialogue).toBeNull();
     expect(loaded.state.tasks[1]).toBeUndefined();
   });
 });

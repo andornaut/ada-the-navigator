@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
+import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 function room() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -38,6 +41,13 @@ describe("Pause Map", () => {
   it("reads the local map with a suspended choice while galaxy switching restores the choice", () => {
     const model = room();
     model.startGalaxy(1);
+    // The choice belongs to the station Ada is at, so it stays suspended there.
+    const flight = model.state.flight!;
+    const stations = flightStationContext(flight);
+    const [site] = worldStationsNear(stations, ECONOMY, 1, 40000, flight.player);
+    const station = ensureStation(CONTENT, site!.id, flight)!;
+    model.state.progress[1].stations.push(station.id);
+    flight.player = { x: station.x, y: station.y };
     model.state.dialogue = {
       choices: [
         { id: "take", label: "Take" },

@@ -18,6 +18,7 @@ const [
   { createEnemy, enemyEffects },
   { retaliatorVariant },
   {
+    activateRequiredRoute,
     activateRequiredWhirlpoolRoute,
     ensureDestination,
     ensureStation,
@@ -41,12 +42,14 @@ const [
   { ORE_FIELD_ROLE, oreFieldInCell },
   { backdropFixture },
   { uiIconUrl },
-  { flightEncounterSeed },
+  { flightEncounterSeed, flightWorldContext },
   { GAME_AREA },
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
   { visitCartwheelHubFixture },
   { jumpStepAt, readQuantumJump },
   { default: quantumJumpData },
+  { hit },
+  { worldRecordObjectRemoval },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -79,6 +82,8 @@ const [
   import(new URL("../src/testing/cartwheel.fixture.ts", import.meta.url)),
   import(new URL("../src/art/quantumJump.ts", import.meta.url)),
   import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
+  import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
+  import(new URL("../src/model/geography.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -2890,6 +2895,74 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The Use disc on the phone layout with its insets (ada-0471): Ada in open space after closing
+  // the growers' optional question at the growers, where Use offers nothing, then Ada 150 world
+  // units from Sunflower's nearest station, inside Talk range, where Use offers Dock.
+  async function useProximity() {
+    const far = flightModel(1);
+    const flight = far.state.flight;
+    Object.assign(far.state.progress[1], {
+      holodisk: true,
+      known: ["growers"],
+      questComplete: true,
+      resolved: true,
+      stage: 4,
+    });
+    withoutEnemies(flight);
+    const growers = ensureDestination(CONTENT, "growers", flight);
+    flight.player = { x: growers.x, y: growers.y };
+    far.state.progress[1].stations = [
+      stationsNear(ECONOMY, 1, 40000, growers).find(
+        (site) => Math.hypot(site.x - growers.x, site.y - growers.y) >= 3000,
+      ).id,
+    ];
+    const encounter = activateRequiredRoute(CONTENT, "growers", flight);
+    if (encounter.status === "created" || encounter.status === "existing") {
+      const guard = encounter.guard;
+      hit(CONTENT, guard.hp, null, guard, flight, []);
+      worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, guard, flight);
+      flight.objects = flight.objects.filter((object) => object !== guard);
+    }
+    far.interact();
+    assert.ok(far.state.dialogue, "Use at the growers opens their question");
+    far.closeInteraction();
+    flight.player = { x: growers.x + 6000, y: growers.y - 4000 };
+    withoutEnemies(flight);
+
+    const near = flightModel(1);
+    const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    const station = ensureStation(CONTENT, site.id, near.state.flight);
+    withoutEnemies(near.state.flight);
+    near.state.flight.player = { x: station.x - 150, y: station.y };
+
+    await inTurn(
+      [
+        ["use-proximity-far", far],
+        ["use-proximity-near", near],
+      ],
+      async ([name, model]) => {
+        await ctx.openFixture(canonical(model, name), {
+          frozen: false,
+          viewport: { height: 360, width: 720 },
+        });
+        await ctx.awaitGalaxyArt();
+        await ctx.phoneInsets();
+        const page = ctx.page();
+        // A card Continue reopened is closed again, as Ada closed it.
+        const close = page.locator('[data-dialog="conversation"] .ada-close');
+        if (await close.isVisible()) {
+          await close.click();
+        }
+        await page.clock.resume();
+        await page.waitForTimeout(400);
+        await pauseClock(page);
+        await ctx.pageShot(`${name}-720x360-insets.png`);
+      },
+    );
+  }
+
   // A story page with its choices, Sunflower's home resolution, resized while it shows on a paused
   // clock, so no frame draws between the resize and the shot: opened at 1280x720 and resized to
   // 720x360, then the reverse, each after a fresh open at the size it reaches. The resized text
@@ -3106,6 +3179,7 @@ export function batchCaptures(ctx) {
         press: "dismiss-ship-paint",
       }),
     "approach-ring": approachRing,
+    "use-proximity": useProximity,
     "asteroid-density": asteroidDensity,
     backdrops,
     controls,
