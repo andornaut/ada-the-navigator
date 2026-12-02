@@ -1243,6 +1243,118 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Ada's narrowed Phaser and the 2 px equipped weapon ring: the Phaser fired into open space
+  // toward screen right and up-left in Sunflower at the weapons sets' scale, each with a close-up
+  // of its root; then the weapon HUD with every weapon owned (Laser level 1, Multi-Laser 2, the
+  // rest 3) and each equipped in turn, at 1280x720 and 720x360 at 2 device px per CSS px, on a
+  // light field (Sunflower) and a dark one (Phantom), in normal and forced colours; then the
+  // automatic fallback to Laser after the Phaser's last round.
+  const PHASER_RING_HEADINGS = { right: { x: 1, y: 0 }, "up-left": { x: -1, y: -1 } };
+  const PHASER_RING_VIEWPORTS = [
+    { height: 720, width: 1280 },
+    { height: 360, width: 720 },
+  ];
+  const PHASER_RING_LEVELS = {
+    heavyMissile: 3,
+    laser: 1,
+    multiLaser: 2,
+    phaser: 3,
+    rapidMissile: 3,
+    scattershot: 3,
+  };
+  /** A flight in `galaxy` with nothing in view, every weapon owned and `weapon` equipped. */
+  function fullRack(galaxy, weapon, ammo = 20) {
+    const model = equipped(toWorld({ x: 1, y: 0 }), 1, weapon, galaxy);
+    const flight = model.state.flight;
+    const upgrades = Object.keys(PHASER_RING_LEVELS).filter((id) => id !== "laser");
+    flight.ownedWeapons = upgrades;
+    for (const id of upgrades) {
+      flight.ammo[id] = id === weapon ? ammo : 20;
+    }
+    flight.levels.weapons = { ...flight.levels.weapons, ...PHASER_RING_LEVELS };
+    return model;
+  }
+  /** Saves the weapon selector with its rings, pips and count pills, normal then forced colours. */
+  async function weaponHud(name) {
+    const page = ctx.page();
+    const box = await page.locator(".ada-weapon-selector").boundingBox();
+    assert.ok(box, "The weapon selector is laid out");
+    const view = page.viewportSize();
+    const pad = box.height / 2;
+    const x = Math.max(0, box.x - pad);
+    const y = Math.max(0, box.y - pad);
+    const clip = {
+      height: Math.min(view.height, box.y + box.height + pad) - y,
+      width: Math.min(view.width, box.x + box.width + pad) - x,
+      x,
+      y,
+    };
+    await ctx.pageShot(`${name}.png`, clip);
+    await page.emulateMedia({ forcedColors: "active" });
+    await ctx.pageShot(`${name}-forced.png`, clip);
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  const weaponButton = (page, weapon) =>
+    page.locator(`.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]`);
+  async function phaserRing() {
+    await inTurn(Object.entries(PHASER_RING_HEADINGS), async ([label, screen]) => {
+      const name = `phaser-ring-phaser-${label}`;
+      await open(canonical(equipped(toWorld(screen), 1, "phaser"), name));
+      const page = ctx.page();
+      await ctx.release();
+      await page.keyboard.down("Space");
+      await page.clock.runFor(20);
+      await page.keyboard.up("Space");
+      // 50 ms in, the beam is at full width (w 1 from 20 to 70 ms).
+      await ctx.frames(name, { after: 30 });
+      const length = Math.hypot(screen.x, screen.y);
+      await ctx.closeUp(`art-${name}-root.png`, {
+        screen: { x: (60 * screen.x) / length, y: (60 * screen.y) / length },
+        side: 200,
+      });
+    });
+    const views = PHASER_RING_VIEWPORTS.flatMap((viewport) =>
+      [1, 6].map((galaxy) => ({ galaxy, viewport })),
+    );
+    await inTurn(views, async ({ galaxy, viewport }) => {
+      const name = `phaser-ring-hud-${viewport.width}x${viewport.height}-${GALAXY_ID[galaxy]}`;
+      await open(canonical(fullRack(galaxy, "laser"), name), { deviceScaleFactor: 2, viewport });
+      const page = ctx.page();
+      await ctx.release();
+      const weapons = await page
+        .locator(".ada-weapon-group > button.ada-weapon")
+        .evaluateAll((buttons) => buttons.map((button) => button.dataset.weapon));
+      assert.equal(weapons.length, 6, "The HUD shows every owned weapon");
+      // Each switch waits out the 1 s wait between switches.
+      await inTurn(weapons, async (weapon) => {
+        const button = weaponButton(page, weapon);
+        if ((await button.getAttribute("data-state")) !== "selected") {
+          const target = await button.boundingBox();
+          await page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
+          await page.clock.runFor(1100);
+        }
+        assert.equal(await button.getAttribute("data-state"), "selected", `${weapon} is equipped`);
+        await weaponHud(`${name}-${weapon}`);
+      });
+    });
+    const name = "phaser-ring-hud-fallback";
+    await open(canonical(fullRack(1, "phaser", 1), name), { deviceScaleFactor: 2 });
+    const page = ctx.page();
+    await ctx.release();
+    await weaponHud(`${name}-last-round`);
+    await page.keyboard.down("Space");
+    await page.clock.runFor(20);
+    await page.keyboard.up("Space");
+    await page.clock.runFor(300);
+    const laser = weaponButton(page, "laser");
+    assert.equal(
+      await laser.getAttribute("data-state"),
+      "selected",
+      "Laser follows the last round",
+    );
+    await weaponHud(`${name}-laser`);
+  }
+
   /** A held job in galaxy 2, taken at the hub. */
   function job(model, fields) {
     model.state.tasks[2] = {
@@ -2089,6 +2201,7 @@ export function batchCaptures(ctx) {
     "nose-phaser": noseSet("phaser", 1),
     "nose-rapid-missile": noseSet("rapidMissile", 1),
     "nose-scattershot": noseSet("scattershot", 1),
+    "phaser-ring": phaserRing,
     pickups,
     placements,
     resources,
