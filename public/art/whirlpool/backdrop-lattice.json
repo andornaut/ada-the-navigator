@@ -1037,8 +1037,8 @@
         }
       },
       "hullDark": {
-        "color": "#4D6584",
-        "minimum": 3.076,
+        "color": "#445A76",
+        "minimum": 3.636,
         "location": {
           "camera": 6,
           "x": 436,

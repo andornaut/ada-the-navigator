@@ -424,16 +424,16 @@
         }
       },
       "hullDark": {
-        "color": "#4D6584",
-        "minimum": 1.095,
+        "color": "#445A76",
+        "minimum": 1.027,
         "location": {
-          "camera": 6,
-          "x": 371,
-          "y": 206,
-          "luminance": 0.11030006740511494,
-          "sourceColor": "#625A6D",
-          "sourceX": 384,
-          "sourceY": 202
+          "camera": 2,
+          "x": 83,
+          "y": 289,
+          "luminance": 0.1024876284466225,
+          "sourceColor": "#5F5768",
+          "sourceX": 83,
+          "sourceY": 289
         }
       }
     }
