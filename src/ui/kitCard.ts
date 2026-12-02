@@ -137,12 +137,22 @@ export function createKitCard(
     const whole = (element: HTMLElement) =>
       Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
     const inset = parts.footer ? 0 : CARD_CONTENT.padding;
+    // The title box takes the height the Kit placed it at, so its text's height is read with
+    // that released. The content box has no placed height.
+    const textHeight = (element: HTMLElement) => {
+      element.style.height = "auto";
+      try {
+        return whole(element);
+      } finally {
+        element.style.height = "";
+      }
+    };
     try {
       view.layout(context, { ...parts, body: 0, title: { height: 0 } });
       view.layout(context, {
         ...parts,
         body: Math.max(0, whole(view.content) - inset),
-        title: { height: whole(view.title) },
+        title: { height: textHeight(view.title) },
       });
     } catch (error) {
       // A room too short for the header and footer keeps the last layout until the view grows.

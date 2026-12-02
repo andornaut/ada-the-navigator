@@ -254,6 +254,27 @@ it("measures the title and body only once the Kit has set the rooms they wrap in
   expect(f.prop(card, "--ui-modal-body-height")).toBe("40");
 });
 
+it("reads the title at its text's height rather than the height the Kit last placed", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  const card = f.card.card as unknown as Node;
+  const title = f.title as unknown as Node & { style: { height?: string } };
+  // The placed title box reports the Kit's height unless its inline height is released.
+  Object.defineProperty(title, "size", {
+    get: () => ({
+      height:
+        title.style.height === "auto"
+          ? 28
+          : Number(card.properties.get("--ui-modal-title-height") ?? 0),
+      width: 300,
+    }),
+  });
+  f.card.fit();
+  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+  expect(title.style.height).toBe("");
+  f.card.fit();
+  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+});
+
 it("keeps its last layout when the modal is too short for its header and footer", () => {
   const f = setup([{ role: "primary", width: 96 }]);
   f.card.fit();
