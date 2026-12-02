@@ -9,7 +9,6 @@ import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { slice, units } from "../layout/css.ts";
 import { QUEST_ICON, QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
-import { BUTTON_GAP } from "../layout/tokens.ts";
 import { mapScreenLabels } from "../map/index.ts";
 import { MAP_SCREEN } from "../map/layout/index.ts";
 import { createQuestsScreen, questRoute } from "./questsScreen.ts";
@@ -283,24 +282,50 @@ class QuestNode extends EventTarget {
 }
 
 const producer = vi.hoisted(() => ({
+  // The Kit card's scroll body and pinned footer group, and its footer actions.
+  actions: undefined as (() => readonly { button: unknown; role: string }[]) | undefined,
+  card: undefined as { readonly body: QuestNode; readonly footer: QuestNode } | undefined,
   disposeCard: vi.fn(),
   fit: vi.fn(),
   reveal: vi.fn(),
-  scroll: vi.fn<(card: { readonly body: QuestNode }, group: QuestNode) => void>(),
 }));
 vi.mock("../modal.ts", async (load) => ({
   ...(await load<typeof import("../modal.ts")>()),
   createButton: (label: string) => Object.assign(new QuestNode("button"), { textContent: label }),
-  createCard: ({ close }: { close: QuestNode }) => {
+}));
+vi.mock("../kitCard.ts", async (load) => ({
+  ...(await load<typeof import("../kitCard.ts")>()),
+  createKitCard: (
+    _document: unknown,
+    close: QuestNode,
+    _options: unknown,
+    actions: NonNullable<typeof producer.actions>,
+  ) => {
     const frame = new QuestNode();
     const card = new QuestNode();
-    const body = new QuestNode();
     const title = new QuestNode("h2");
-    card.append(title, body);
-    frame.append(card, close);
-    return { body, card, close, dispose: producer.disposeCard, fit: producer.fit, frame, title };
+    const body = new QuestNode();
+    const slot = new QuestNode();
+    const footer = new QuestNode();
+    slot.append(footer);
+    card.append(title, body, slot, close);
+    frame.append(card);
+    producer.actions = actions;
+    producer.card = { body, footer };
+    return {
+      body,
+      card,
+      dispose: producer.disposeCard,
+      fit: producer.fit,
+      footer,
+      frame,
+      setSize: vi.fn(),
+      setTitle: (text: string) => {
+        title.textContent = text;
+      },
+      title,
+    };
   },
-  setScrollGroup: producer.scroll,
 }));
 vi.mock("../modalLayer.ts", () => ({
   createModalLayer: () => ({ dispose() {}, open: producer.reveal.mockReturnValue(() => {}) }),
@@ -311,7 +336,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   producer.disposeCard.mockClear();
   producer.reveal.mockClear();
-  producer.scroll.mockClear();
 });
 function screenFixture(
   owned = true,
@@ -462,17 +486,17 @@ it("rejects an unowned connected Quests subtree before reveal without evaluating
   screen.dispose();
 });
 
-it("keeps Back outside the quest detail's scroll group", () => {
+it("keeps Back in the Kit card's pinned footer, outside the quest detail's scroll body", () => {
   const { screen } = screenFixture();
   screen.setState([entry], [place("growers")], 1);
   screen.open(entry.id);
-  expect(producer.scroll).toHaveBeenCalledOnce();
-  const [card, detail] = producer.scroll.mock.lastCall!;
-  expect(detail.className).toBe("ada-quest-content");
-  const [body, footer] = card.body.children;
-  expect(body).toBe(detail);
-  expect(footer?.className).toBe("ada-quest-footer");
-  expect(footer?.querySelectorAll("button")[0]?.dataset.action).toBe("quest-back");
+  const { body, footer } = producer.card!;
+  expect(body.children.map(({ className }) => className)).toEqual(["ada-quest-content"]);
+  expect(footer.className).toContain("ada-quest-footer");
+  const back = footer.querySelectorAll("button")[0]!;
+  expect(back.dataset.action).toBe("quest-back");
+  expect(footer.children.map(({ className }) => className)).toEqual(["ada-footer-face"]);
+  expect(producer.actions!()).toEqual([{ button: back, role: "primary" }]);
   screen.dispose();
 });
 
@@ -527,11 +551,12 @@ it("tracks once through the standard footer control and returns to the same list
   const button = trackButton(root)!;
   expect(button.matches(".ui-standard-button")).toBe(true);
   expect(button.getAttribute("data-ui-button-role")).toBe("secondary");
-  const [card, detail] = producer.scroll.mock.lastCall!;
-  expect(detail.querySelectorAll("button")).not.toContain(button);
-  expect(
-    card.body.children[1]?.querySelectorAll("button").map(({ dataset }) => dataset.action),
-  ).toEqual(["quest-track", "quest-back"]);
+  const { body, footer } = producer.card!;
+  expect(body.querySelectorAll("button")).not.toContain(button);
+  expect(footer.querySelectorAll("button").map(({ dataset }) => dataset.action)).toEqual([
+    "quest-track",
+    "quest-back",
+  ]);
   expect(producer.reveal.mock.lastCall?.[0].focus.dataset.action).toBe("quest-back");
   clickQuestAction(button);
   clickQuestAction(button);
@@ -744,9 +769,9 @@ it("opens the flight log on the existing card and returns to the original page a
       .querySelectorAll("li")
       .map(({ dataset, textContent }) => [dataset.flightLogId, textContent]),
   ).toEqual(log.map(({ id, text }) => [id, text]));
-  const [card, scrollGroup] = producer.scroll.mock.lastCall!;
-  expect(scrollGroup.querySelectorAll("button")).toEqual([]);
-  expect(card.body.children[1]?.querySelectorAll("button")).toEqual([button("quest-back")]);
+  const { body, footer } = producer.card!;
+  expect(body.querySelectorAll("button")).toEqual([]);
+  expect(footer.querySelectorAll("button")).toEqual([button("quest-back")]);
 
   producer.reveal.mock.lastCall?.[0].close();
   expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
@@ -953,25 +978,18 @@ it("starts a quest line's label on the 42 text column, its disc centred in the 2
   expect(MAP_SCREEN.quests.textColumn).toBe(42);
 });
 
-// A ruleset's body by its whole selector.
-function footerRule(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  return new RegExp(`(?:^|\\n)${escaped}\\{([^}]+)\\}`, "u").exec(css)?.[1] ?? "";
-}
-
-it("pins the Quests footer's secondary actions left and its dismissal right, BUTTON_GAP apart", () => {
-  // art/layout.md "Groups": the footer pattern, footers included in the 16 side-by-side gap.
-  const footer = footerRule(QUESTS_SCREEN_STYLE, ".ada-controls .ada-quest-footer");
-  expect(footer).toContain(`gap:${units(BUTTON_GAP)}`);
-  expect(footer).toContain("justify-content:flex-end");
-  expect(
-    footerRule(QUESTS_SCREEN_STYLE, ".ada-controls .ada-quest-footer > .ada-button.ada-primary"),
-  ).toContain("margin-left:auto");
-  // No other footer rule moves a face or changes the gap, with or without Other quests.
+it("leaves the Quests footer's placement to the Kit card, the pager in its middle slot", () => {
+  // The Kit pins secondary actions left and the primary dismissal right, the standard gap apart;
+  // no Quests rule moves a footer face.
   const uncommented = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
-  const footerRules = [...uncommented.matchAll(/([^{}]*\.ada-quest-footer[^{}]*)\{([^}]*)\}/gu)];
-  expect(footerRules.map(([, selector]) => selector!.trim())).toEqual([
-    ".ada-controls .ada-quest-footer",
-    ".ada-controls .ada-quest-footer > .ada-button.ada-primary",
-  ]);
+  expect(uncommented).not.toMatch(/\.ada-(?:quest|flight-log)-footer/u);
+  const { screen } = screenFixture();
+  screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
+  screen.open();
+  const { footer } = producer.card!;
+  const [pager, close] = footer.children;
+  expect(pager!.className).toContain("ui-pager");
+  // The pinned actions leave out the pager, which the card centres between them.
+  expect(producer.actions!()).toEqual([{ button: close!.children[0], role: "primary" }]);
+  screen.dispose();
 });

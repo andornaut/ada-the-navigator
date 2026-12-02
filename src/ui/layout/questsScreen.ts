@@ -1,7 +1,7 @@
 import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
 import { NARROW_VIEWPORT, pixels, slice, units } from "./css.ts";
-import { BUTTON_GAP, SPACING, TEXT_TOKENS } from "./tokens.ts";
+import { SPACING, TEXT_TOKENS } from "./tokens.ts";
 
 /** Approved quest card geometry, in logical pixels. */
 export const QUEST_ROUTE_ARROW = {
@@ -151,19 +151,6 @@ export const QUESTS_SCREEN_STYLE = `
   width:${units(QUEST_ROUTE_ARROW.width)};
   height:${units(QUEST_ROUTE_ARROW.height)};
   margin:auto}
-/* The footer pattern: secondary actions and the page count from the left edge, the primary
-   dismissal on the right edge, neighbouring faces BUTTON_GAP apart. */
-.ada-controls .ada-quest-footer{display:flex;
-  align-self:stretch;
-  justify-content:flex-end;
-  gap:${units(BUTTON_GAP)};
-  flex:none}
-.ada-controls .ada-quest-footer > .ada-button.ada-primary{
-  margin-left:auto
-}
-.ada-controls .ada-flight-log-footer > .ada-button.ada-primary{
-  margin-inline:auto
-}
 .ada-controls .ada-flight-log-entries{
   display:grid;
   gap:${units(SPACING.gap)};

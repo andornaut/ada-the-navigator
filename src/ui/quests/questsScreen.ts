@@ -10,12 +10,14 @@ import type { GalaxyNumber } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry, QuestObjective } from "../../model/questDetails.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
   inCurrentView,
 } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
+import { createKitCard } from "../kitCard.ts";
 import {
   COLOURS,
   QUEST_LIST_PAGE_SIZE,
@@ -25,7 +27,7 @@ import {
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { chipFace, chipGlyph, type MapScreenLabels } from "../map/index.ts";
-import { createCard, setFooterAction, setScrollGroup } from "../modal.ts";
+import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { type AdaPager, createAdaPager } from "../pager.ts";
@@ -169,13 +171,34 @@ export function createQuestsScreen(
     slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
     slopThreshold: SCROLL.dragThreshold,
   });
-  const card = createCard({
-    close: headerClose.element,
-    size: "large",
-    title: labels.quests,
-  });
-
+  // The rendered list's pager, centred in the pinned footer between its pinned actions.
+  let renderedPager: AdaPager | undefined;
+  const card = createKitCard(
+    document,
+    headerClose.element,
+    {
+      id: "ada-card-quests",
+      middle: () => {
+        const size = renderedPager?.fit();
+        return size && renderedPager && { element: renderedPager.element, size };
+      },
+      size: "large",
+      title: labels.quests,
+    },
+    () =>
+      [...card.footer.children]
+        .filter((face) => face !== renderedPager?.element)
+        .map((face) => {
+          const button = face.querySelector<HTMLButtonElement>("button")!;
+          const primary = button.getAttribute("data-ui-button-role") === "primary";
+          return { button, role: primary ? ("primary" as const) : ("secondary" as const) };
+        }),
+  );
   card.card.dataset.dialog = "quests";
+  card.footer.classList.add("ada-quest-footer");
+  // Each render's footer layout takes the Kit footer group as its root, and disposing it
+  // detaches that root, so the group returns to its slot before the next layout mounts.
+  const footerSlot = card.footer.parentElement!;
   modal.append(card.frame);
   const renderedBindings: { dispose(): void }[] = [];
   let bodyLayout: ReturnType<typeof mountLayout<QuestsBodySchema>> | undefined;
@@ -271,7 +294,6 @@ export function createQuestsScreen(
     } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
-    let renderedPager: AdaPager | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
     for (const binding of renderedBindings.splice(0)) {
       binding.dispose();
@@ -285,8 +307,7 @@ export function createQuestsScreen(
       selected = null;
     }
     const title = showingFlightLog ? FLIGHT_LOG_LABEL : labels.quests;
-    card.title.textContent = title;
-    card.frame.setAttribute("aria-label", title);
+    card.setTitle(title);
     const body = document.createElement("div");
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
     if (showingFlightLog) {
@@ -294,9 +315,8 @@ export function createQuestsScreen(
       body.setAttribute("role", "region");
       body.setAttribute("aria-label", FLIGHT_LOG_LABEL);
     }
-    const footer = document.createElement("footer");
-    footer.className = "ada-quest-footer";
-    footer.classList.toggle("ada-flight-log-footer", showingFlightLog);
+    footerSlot.append(card.footer);
+    const footer = card.footer;
     const footerActions = new Map<QuestFooterAction, () => void>();
     let other: QuestFooterData["other"];
     let pager: QuestFooterData["pager"];
@@ -528,7 +548,7 @@ export function createQuestsScreen(
                   ...(pointerRefusal
                     ? {
                         refuse: () => {
-                          focusTarget(card.frame);
+                          focusTarget(card.card);
                           if (
                             !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
                             !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
@@ -680,7 +700,12 @@ export function createQuestsScreen(
                 action.refresh();
               };
               update(initial);
-              return { dispose: action.dispose, element: button, slots: {}, update };
+              return {
+                dispose: action.dispose,
+                element: createFooterFace(button),
+                slots: {},
+                update,
+              };
             },
             slots: [],
           },
@@ -713,23 +738,26 @@ export function createQuestsScreen(
                 props = data;
                 pager.refresh();
               };
-              return { dispose: pager.dispose, element: pager.element, slots: {}, update };
+              // Each render disposes the last footer layout, and with it the last pager.
+              const dispose = () => {
+                pager.dispose();
+                renderedPager = undefined;
+              };
+              return { dispose, element: pager.element, slots: {}, update };
             },
             slots: [],
           },
         },
-        host: card.body,
+        host: footerSlot,
       },
       questsTree(footerData),
     );
     assertAdaActionMetadata(body);
     assertAdaActionMetadata(footer);
-    card.body.replaceChildren(body, footer);
+    // The body scrolls alone; the footer stays pinned below it when prose or a route wraps.
+    card.body.replaceChildren(body);
     assertAdaActionBindings(card.frame);
-    // Keep the footer outside the scroll group when detail prose or a route wraps.
-    setScrollGroup(card, body);
     modal.hidden = false;
-    renderedPager?.fit();
     card.fit();
     if (renderedPager) {
       // A paged list keeps its tallest page's height, so a shorter last page leaves the card's
@@ -750,7 +778,7 @@ export function createQuestsScreen(
       questFocus = !same.disabled ? same : !other.disabled ? other : questFocus;
     }
     layer = createModalLayer(modal);
-    leave = layer.open({ close: back, focus: questFocus ?? close }, card.frame);
+    leave = layer.open({ close: back, focus: questFocus ?? close }, card.card);
   }
   function dispose(): void {
     disposed = true;
@@ -777,7 +805,9 @@ export function createQuestsScreen(
     close: hide,
     dispose,
     focus(): void {
-      focusTarget(card.body.querySelector<HTMLButtonElement>(".ada-primary") ?? card.close);
+      focusTarget(
+        card.card.querySelector<HTMLButtonElement>(".ada-primary") ?? headerClose.element,
+      );
     },
     isOpen: () => !modal.hidden,
     isSuspended: () => suspended !== undefined,

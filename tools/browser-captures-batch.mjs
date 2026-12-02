@@ -3124,6 +3124,29 @@ export function batchCaptures(ctx) {
   }
   // Ada-0390 Kit modal frames: each migrated card family with the Kit header, its centred title
   // and its pinned footer, idle and with its primary footer action pressed.
+  // Two delivery jobs from Sunflower's nearest station beside the story quest.
+  function twoJobs() {
+    const model = flightModel(1);
+    const [issuer, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    model.state.progress[1].stations = [issuer.id];
+    model.state.tasks = Object.fromEntries(
+      [1, 2].map((slot) => [
+        slot,
+        {
+          id: `job:capture-${slot}`,
+          item: "a crate of seedling trays",
+          kind: "job",
+          reward: 20,
+          station: issuer.id,
+          target: { id: target.id, x: target.x, y: target.y },
+          type: "delivery",
+        },
+      ]),
+    );
+    return model;
+  }
   async function modalFrame() {
     // The start screen of a saved game offers Restart beside Continue.
     await footerCard("ada-0390-modal-frame-restart", {
@@ -3184,6 +3207,17 @@ export function batchCaptures(ctx) {
       open: openFromMenu("menu-cheats"),
       press: "dismiss-cheats",
     });
+    // A job's detail from the Quests list: Track pinned left and Back right.
+    await footerCard("ada-0390-modal-frame-quests", {
+      flight: true,
+      model: twoJobs,
+      open: async (page) => {
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
+      },
+      press: "quest-back",
+    });
     // Close pinned right with the pager in the footer's middle; ada-0390-pagers pages it.
     await footerCard("ada-0390-modal-frame-achievements", {
       open: openFromMenu("menu-achievements"),
@@ -3205,28 +3239,7 @@ export function batchCaptures(ctx) {
     // pages them two at a time.
     await pagerCard("ada-0390-pagers-quests", {
       flight: true,
-      model: () => {
-        const model = flightModel(1);
-        const [issuer, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-          (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-        );
-        model.state.progress[1].stations = [issuer.id];
-        model.state.tasks = Object.fromEntries(
-          [1, 2].map((slot) => [
-            slot,
-            {
-              id: `job:capture-${slot}`,
-              item: "a crate of seedling trays",
-              kind: "job",
-              reward: 20,
-              station: issuer.id,
-              target: { id: target.id, x: target.x, y: target.y },
-              type: "delivery",
-            },
-          ]),
-        );
-        return model;
-      },
+      model: twoJobs,
       next: '[data-action="quest-next"]',
       open: async (page) => {
         await page.locator('[data-action="pause"]').click();
