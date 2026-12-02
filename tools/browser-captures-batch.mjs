@@ -1896,6 +1896,57 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // An engaged swarm craft at a rock's shadow edge in Sunflower (gameplay/ships.md "Keep moving"):
+  // it starts hidden behind a large rock in a roomy field, clears its line of fire, keeps its nose
+  // on Ada through a brief loss of sight and fires, released from its saved start and stepped
+  // fifteen frames 300 ms of clock time apart.
+  async function shipMotion() {
+    const rockArt = readAsteroidCatalog(await ctx.served("/art/asteroids.json"));
+    assert.ok(rockArt, "Art's asteroid catalog must read as version 1");
+    const model = flightModel(1);
+    const flight = model.state.flight;
+    flight.objects = [];
+    const rocks = [
+      { id: "asteroid-l1", screen: { x: -163, y: -44 } },
+      { id: "asteroid-h1", screen: { x: 300, y: 100 } },
+      { id: "asteroid-l2", screen: { x: 200, y: -160 } },
+      { id: "asteroid-l3", screen: { x: -110, y: 175 } },
+    ];
+    for (const [index, { id, screen }] of rocks.entries()) {
+      const art = rockArt.asteroids.find((entry) => entry.id === id);
+      assert.ok(art, `Art's asteroid catalog has ${id}`);
+      const point = at(flight, screen);
+      flight.objects.push({
+        asteroid: art.id,
+        hp: 99,
+        id: `browser-art:ship-motion:rock:${index}`,
+        kind: "rock",
+        radius: art.footprintRadius,
+        x: point.x,
+        y: point.y,
+      });
+    }
+    addEnemy(model, {
+      archetype: "swarm",
+      id: "browser-art:ship-motion:swarm",
+      screen: { x: -324, y: -87 },
+      setup: (enemy) => {
+        const toAda = {
+          x: flight.player.x - enemy.position.x,
+          y: flight.player.y - enemy.position.y,
+        };
+        const size = Math.hypot(toAda.x, toAda.y);
+        enemy.facing = { x: toAda.x / size, y: toAda.y / size };
+        enemy.lastSeen = { ...flight.player };
+        enemy.phase = 3.178;
+        enemy.primaryCooldown = 0;
+      },
+    });
+    await open(canonical(model, "ship-motion"));
+    await ctx.release();
+    await ctx.frames("ship-motion", { every: 300, shots: 15 });
+  }
+
   // The hostile stations' pod and dome tops in each family and the Claim platform's gun tops,
   // aimed at Ada, at 2 device px per CSS px: the Claim station and platform in Cartwheel, the
   // garnet station in Andromeda and the coral station in Phantom, each still, in a close-up, and
@@ -2331,6 +2382,7 @@ export function batchCaptures(ctx) {
     resources,
     ship,
     "ship-fixes": shipFixes,
+    "ship-motion": shipMotion,
     "ship-shape": shipShape,
     "ship-fixes-l": plumeSet("l"),
     "ship-fixes-m": plumeSet("m"),

@@ -289,7 +289,10 @@ fighter pulling out of a burst, a fighter strafing in its band, a frigate
 turning away while its turrets fire astern and a retaliator holding its band
 with its nose on Ada while its launcher fires. `keep-moving` releases an idle
 pack of three retaliators sharing one home, a fighter returning home and a
-Mining Freighter beside a large rock, six frames 300 ms apart. `resources` captures the Stardust and ore pickups on a
+Mining Freighter beside a large rock, six frames 300 ms apart. `ship-motion`
+releases an engaged swarm craft hidden behind a large rock in a roomy Sunflower
+field as it clears its line of fire, keeps its nose on Ada through a brief loss
+of sight and fires, fifteen frames 300 ms apart. `resources` captures the Stardust and ore pickups on a
 dark and a light field and every UI view that draws their icons. `jobs-board`
 opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
