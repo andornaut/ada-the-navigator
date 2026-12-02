@@ -33,8 +33,9 @@ const PLATES = { lighter: 0.1, darker: 0.07 } as const;
 const STATION = { box: [108, 70], at: [64, 45], scale: 0.65 } as const;
 // Ada at heading 56, 21 px wide.
 const ADA = { box: [21, 21], at: [148, 60], scale: 1, heading: 56 } as const;
-// The edge round the station and Ada, in card px.
+// The edge round the station and round Ada, in card px. Ada's is her flight keyline width.
 const EDGE = 0.5;
+const ADA_EDGE = 0.25;
 
 // Each galaxy's main station: its sheet and the frame it shows.
 const MAIN: Readonly<Record<GalaxyId, { sheet: string; id: string }>> = {
@@ -216,11 +217,14 @@ function card(galaxy: GalaxyId): RgbaImage {
     ]),
     mix(background, INK, PLATES.darker),
   );
-  for (const shapes of [fitted(stationShapes(MAIN[galaxy]), STATION), fitted(adaShapes(), ADA)]) {
+  for (const [shapes, width] of [
+    [fitted(stationShapes(MAIN[galaxy]), STATION), EDGE],
+    [fitted(adaShapes(), ADA), ADA_EDGE],
+  ] as const) {
     const masks = shapes.map(({ loops }) => c.cover(loops));
     const whole = new Uint8Array(masks[0]!.length);
     for (const mask of masks) for (let i = 0; i < mask.length; i++) if (mask[i]) whole[i] = 1;
-    c.paint(c.grown(whole, EDGE * SS), edge);
+    c.paint(c.grown(whole, width * SS), edge);
     for (const [i, mask] of masks.entries()) c.paint(mask, rgba(shapes[i]!.color).slice(0, 3));
   }
   return c.image();

@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 
 import { filled, type RgbaImage, writePng } from "./paint.ts";
-import { JET_PROFILE, LIGHT_FIELD_JET_LEVELS, jetLayers } from "./ship-jet-layers.ts";
+import { JET_PROFILE } from "./ship-jet-layers.ts";
 import {
   jetLength,
   layersAt,
@@ -36,14 +36,15 @@ const forward = read(new URL("ship-jets.json", art)) as Jets;
 const reverse = read(new URL("ship-retro-jets.json", art)) as Jets;
 
 const FIELDS = {
-  sunflower: { field: "#d8c994", keyline: "#181425", light: true },
-  phantom: { field: "#514955", keyline: "#181425", light: false },
+  sunflower: { field: "#d8c994", keyline: "#181425" },
+  phantom: { field: "#514955", keyline: "#181425" },
 } as const;
 type Field = (typeof FIELDS)[keyof typeof FIELDS];
 const FRAME = 96;
 const DISPLAY = 42 / FRAME;
 const SS = 8;
-const KEYLINE = 0.5;
+// Ada's keyline, round the hull and plumes as one shape, in flight sprite px.
+const KEYLINE = 0.25;
 
 const loops = (path: string): Xy[][] =>
   path
@@ -174,22 +175,10 @@ class Cell {
 
 type Exhaust = { direction: "forward" | "reverse"; f: number; level: number };
 
-// The layers that draw on the 42 px flight sprite, those under the hull or the rest.
-function plumes(
-  jets: Jets,
-  index: number,
-  { f, level }: Exhaust,
-  light: boolean,
-  underHull: boolean,
-): Fill[] {
-  const layers = light
-    ? jetLayers(LIGHT_FIELD_JET_LEVELS[level - 1]!).map((layer, i) => ({
-        ...jets.engineLevels[level - 1]!.layers[i]!,
-        colors: layer.colors,
-      }))
-    : jets.engineLevels[level - 1]!.layers;
+// The layers that draw on the 42 px flight sprite, the same on every field.
+function plumes(jets: Jets, index: number, { f, level }: Exhaust): Fill[] {
   const length = jetLength(jets.length, f);
-  const drawn = layersAt(layers, 42).filter((layer) => Boolean(layer.underHull) === underHull);
+  const drawn = layersAt(jets.engineLevels[level - 1]!.layers, 42);
   return jets.headings[index]!.mouths.flatMap((mouth) =>
     drawn.map((layer) => ({
       color: plumeColor(layer.colors, f),
@@ -198,8 +187,8 @@ function plumes(
   );
 }
 
-// One sprite as the game composes it: reverse plumes and every halo under the hull, forward
-// flames over it with the nearer hull restored, and the keyline round the hull only.
+// One sprite as the game composes it: reverse plumes under the hull, forward flames over it with
+// the nearer hull restored, and one keyline round the hull and plumes together.
 function sprite(
   size: number,
   scale: number,
@@ -215,16 +204,18 @@ function sprite(
     const mask = cell.mask(fill.loops);
     for (let i = 0; i < mask.length; i++) if (mask[i]) union[i] = 1;
   }
-  if (exhaust?.direction === "reverse") {
-    for (const under of [true, false])
-      cell.fills(plumes(reverse, index, exhaust, field.light, under));
+  const flames = exhaust
+    ? plumes(exhaust.direction === "reverse" ? reverse : forward, index, exhaust)
+    : [];
+  for (const fill of flames) {
+    const mask = cell.mask(fill.loops);
+    for (let i = 0; i < mask.length; i++) if (mask[i]) union[i] = 1;
   }
-  if (exhaust?.direction === "forward")
-    cell.fills(plumes(forward, index, exhaust, field.light, true));
   cell.paint(field.keyline, cell.grown(union, KEYLINE));
+  if (exhaust?.direction === "reverse") cell.fills(flames);
   cell.fills(body);
   if (exhaust?.direction === "forward") {
-    cell.fills(plumes(forward, index, exhaust, field.light, false));
+    cell.fills(flames);
     const nearer = cell.mask(
       forward.headings[index]!.mouths.flatMap((mouth) => mouth.occluders ?? []),
     );
