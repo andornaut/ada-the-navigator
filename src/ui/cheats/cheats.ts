@@ -5,16 +5,17 @@ import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refus
 
 import { CHEAT_COPY } from "../../data/cheatCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
   inCurrentView,
 } from "../actions/index.ts";
 import { type CheatAction, runCheatAction } from "../cheatActions.ts";
+import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import { SCROLL } from "../layout/index.ts";
-import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { createCard, setFooterAction } from "../modal.ts";
+import { readViewUnit } from "../layoutDom/index.ts";
+import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
@@ -47,13 +48,15 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
     slopThreshold: SCROLL.dragThreshold,
   });
-  const parts = createCard({
-    close: closeBinding.element,
-    size: "large",
-    title: options.labels.title,
-  });
-  const { body, card, close, fit, frame } = parts;
-  card.className += " ada-cheats-card";
+  const close = closeBinding.element;
+  const parts = createKitCard(
+    document,
+    close,
+    { id: "ada-card-cheats", size: "large", title: options.labels.title },
+    () => presentedFooterActions(parts.footer),
+  );
+  const { body, card, fit, footer, frame } = parts;
+  card.classList.add("ada-cheats-card");
   const dismissButton = createStandardTextAction(parent, options.labels.back, {
     availability: () => ({ kind: "available" }),
     current: () => current(dismissButton.element),
@@ -63,11 +66,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   dismiss.classList.add("ada-primary");
   setButtonRole("primary", dismiss);
   dismiss.dataset.action = "dismiss-cheats";
-  const actionFooter = createActionFooter(document, { shown: () => !modal.hidden }, () => [
-    { button: dismiss, role: "primary" },
-  ]);
-  const footer = actionFooter.element;
-  footer.append(createFooterFace(dismiss));
+  const dismissFace = createFooterFace(dismiss);
   setFooterAction("back", footer);
   const closeBindings = [closeBinding, dismissButton];
   const rows = new Map(options.rows.map((row) => [row.id, row]));
@@ -167,27 +166,28 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
           create(data) {
             const update = (next: CheatsSchema["footer"]["props"]) => {
               dismissButton.setLabel(next.label);
-              actionFooter.fit();
+              fit();
             };
             update(data);
-            return { dispose() {}, element: footer, slots: {}, update };
+            return { dispose() {}, element: dismissFace, slots: {}, update };
           },
           slots: [],
         },
         layout: {
           create() {
+            // The columns flow in the Kit card's body; Back is the pinned footer's sole action.
             body.append(items);
             return {
               dispose() {},
-              element: body,
-              slots: { columns: items, footer: body },
+              element: card,
+              slots: { columns: items, footer },
               update() {},
             };
           },
           slots: ["columns", "footer"],
         },
       },
-      host: card,
+      host: frame,
     },
     cheatsTree(
       options.labels.back,
@@ -219,7 +219,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     open = value;
     modal.hidden = !value;
     if (value) {
-      actionFooter.fit();
       fit();
     }
     if (!value) {
@@ -249,7 +248,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       binding.dispose();
     }
     mounted.dispose();
-    actionFooter.dispose();
     parts.dispose();
     modal.remove();
     throw error;
@@ -261,8 +259,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       focusTarget(close);
     }
   });
-  window.addEventListener("resize", fit);
-  window.addEventListener(VIEW_SCALE_EVENT, fit);
   refresh();
   return {
     close: dismissAction,
@@ -272,14 +268,11 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       }
       setOpen(false);
       disposed = true;
-      window.removeEventListener("resize", fit);
-      window.removeEventListener(VIEW_SCALE_EVENT, fit);
       layer?.dispose();
       for (const binding of closeBindings) {
         binding.dispose();
       }
       mounted.dispose();
-      actionFooter.dispose();
       parts.dispose();
       modal.remove();
     },

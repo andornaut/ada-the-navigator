@@ -3175,6 +3175,10 @@ export function batchCaptures(ctx) {
       open: fromShip('^="weapon:"'),
       press: "dismiss-weapon-detail",
     });
+    await footerCard("ada-0390-modal-frame-cheats", {
+      open: openFromMenu("menu-cheats"),
+      press: "dismiss-cheats",
+    });
   }
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {

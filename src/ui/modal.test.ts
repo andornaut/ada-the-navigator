@@ -343,7 +343,6 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-cheat-items`)).toContain(
       "grid-template-columns:repeat(2,minmax(0,1fr))",
     );
-    expect(rule(`${UI_SCOPE} .ada-cheats-card > .ada-card-body`)).toContain("overflow:visible");
   });
 
   it("keeps the end pad below the last control when a card scrolls to its end", () => {

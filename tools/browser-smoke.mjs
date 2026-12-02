@@ -1990,8 +1990,9 @@ try {
     );
     const checkCheatsCard = async (_insets, _view, name) => {
       const layout = await cheatDialog.evaluate((dialog) => {
-        const body = dialog.querySelector(".ada-card-body");
-        const card = dialog.querySelector(".ada-card").getBoundingClientRect();
+        // The dialog is the Kit card; its body is the scroll viewport.
+        const body = dialog.querySelector(":scope > .ui-modal-body");
+        const card = dialog.getBoundingClientRect();
         const list = dialog.querySelector(".ada-cheat-items");
         const columns = [...list.querySelectorAll(".ada-cheat-column")];
         const box = (element) => element.getBoundingClientRect().toJSON();

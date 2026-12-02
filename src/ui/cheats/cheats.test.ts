@@ -10,6 +10,21 @@ import type { CheatAction } from "../cheatActions.ts";
 import { createCheats } from "./cheats.ts";
 
 const corruption = vi.hoisted(() => ({ factory: false }));
+// The Kit card the Cheats card builds: its options, footer actions and parts.
+const kit = vi.hoisted(() => ({
+  actions: undefined as (() => readonly { button: unknown; role: string }[]) | undefined,
+  card: undefined as
+    | {
+        body: Element;
+        card: Element;
+        dispose: ReturnType<typeof vi.fn>;
+        fit: ReturnType<typeof vi.fn>;
+        footer: Element;
+        frame: Element;
+      }
+    | undefined,
+  options: undefined as unknown,
+}));
 const mountedRoots = new Set<Element>();
 const roots: ReturnType<typeof bindAdaActionRoot>[] = [];
 class Element extends EventTarget {
@@ -89,6 +104,9 @@ class Element extends EventTarget {
         action !== null && (this.dataset.action ?? this.getAttribute("data-action")) === action[1]
       );
     });
+  }
+  querySelector(selector: string): Element | null {
+    return this.querySelectorAll(selector)[0] ?? null;
   }
   querySelectorAll(selector: string): Element[] {
     return this.children.flatMap((child) => [
@@ -186,21 +204,35 @@ vi.mock("../layoutDom/viewScaleBridge.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
   readViewUnit: () => 1,
 }));
-vi.mock("../modal.ts", () => ({
-  createCard: ({ close }: { close: Element }) => {
+vi.mock("../kitCard.ts", async (original) => ({
+  ...(await original<typeof import("../kitCard.ts")>()),
+  createKitCard: (
+    _document: unknown,
+    close: Element,
+    options: unknown,
+    actions: () => readonly { button: unknown; role: string }[],
+  ) => {
     const body = new Element(),
       card = new Element(),
+      footer = new Element(),
       frame = new Element();
-    card.append(body);
-    frame.append(card, close);
+    footer.className = "ada-action-footer ui-action-group";
+    // The Kit card's order: its body, the pinned footer, then the corner X.
+    card.append(body, footer, close);
+    frame.append(card);
     if (corruption.factory) {
       const unbound = new Element("button");
       unbound.hidden = true;
       unbound.disabled = true;
       frame.append(unbound);
     }
-    return { body, card, close, dispose: vi.fn(), fit: vi.fn(), frame };
+    kit.actions = actions;
+    kit.options = options;
+    kit.card = { body, card, dispose: vi.fn(), fit: vi.fn(), footer, frame };
+    return kit.card;
   },
+}));
+vi.mock("../modal.ts", () => ({
   createSwitchRow: (options: {
     readonly icon: Element;
     readonly id: string;
@@ -377,10 +409,8 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
   expect(selectiveButton!.matches(".ui-standard-button")).toBe(true);
   expect(selectiveButton!.textContent).toBe(CHEAT_COPY.selectiveReset);
   const footer = nodes.find((node) => node.dataset.footerAction === "back")!;
-  expect(footer.parent).toBe(list.parent);
-  expect(footer.parent!.children.indexOf(footer)).toBeGreaterThan(
-    footer.parent!.children.indexOf(list),
-  );
+  expect(footer).toBe(kit.card!.footer);
+  expect(list.parent).toBe(kit.card!.body);
   f.cheats.open();
   f.cheats.refresh();
   expect(unlockButton!.disabled).toBe(false);
@@ -451,34 +481,29 @@ it("uses Back and X on the same guarded return path", () => {
   expect(f.changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
 });
 
-it("centres Back alone in the Kit footer after the columns, its face the press area", () => {
+it("pins Back alone in the large Kit card's footer after the columns, as its primary", () => {
   const f = setup([action("addOre"), action("selectiveReset")]);
   const nodes = descendants(f.root);
   const footer = nodes.find((node) => node.dataset.footerAction === "back")!;
   const [face] = footer.children;
   const dismiss = face!.children[0]!;
-  expect(footer.className).toBe("ada-action-footer ui-action-group");
+  expect(footer).toBe(kit.card!.footer);
   expect(face!.className).toBe("ada-footer-face");
   expect(dismiss.dataset.action).toBe("dismiss-cheats");
+  expect(kit.options).toEqual({ id: "ada-card-cheats", size: "large", title: CHEAT_COPY.title });
+  expect(kit.actions!()).toEqual([{ button: dismiss, role: "primary" }]);
+  expect(kit.card!.card.className).toContain("ada-cheats-card");
   // Focus order: the columns, then Back, then the card's X.
   const order = nodes
     .filter((node) => node.tagName === "BUTTON")
     .map(({ dataset }) => dataset.cheat ?? dataset.action);
   expect(order.slice(-4)).toEqual(["addOre", "selectiveReset", "dismiss-cheats", "close-cheats"]);
-  // Closed, the footer is not arranged.
-  expect(footer.properties.get("--ui-action-group-width")).toBeUndefined();
+  // Opening lays the card out; a hidden card's fit is a no-op in the Kit card.
+  const fits = kit.card!.fit.mock.calls.length;
   f.cheats.open();
-  expect(face!.className).toBe("ada-footer-face ui-action");
-  expect(footer.properties.get("--ui-action-group-width")).toBe("96");
-  expect(footer.properties.get("--ui-action-group-height")).toBe("48");
-  expect(face!.properties.get("--ui-action-x")).toBe("0");
-  expect(face!.properties.get("--ui-action-width")).toBe("96");
-  for (const side of ["top", "right", "bottom", "left"]) {
-    expect(face!.properties.get(`--ui-action-outset-${side}`)).toBe("0");
-  }
+  expect(kit.card!.fit.mock.calls.length).toBeGreaterThan(fits);
   f.cheats.dispose();
-  expect(face!.className).toBe("ada-footer-face");
-  expect(face!.properties.get("--ui-action-width")).toBeUndefined();
+  expect(kit.card!.dispose).toHaveBeenCalledOnce();
 });
 
 it.each(["addOre", "addStardust", "unlockAllEquipment"])(

@@ -708,17 +708,7 @@ ${UI_SCOPE} .ada-steps{
   margin:0
 }
 
-/* Cheats keeps the two approved columns and its Back footer in one compact card. */
-${UI_SCOPE} .ada-cheats-card > .ada-card-body{
-  gap:${units(SPACING.rowGap)};
-  overflow:visible
-}
-${UI_SCOPE} .ada-cheats-card > .ada-card-body > [data-footer-action=back]{
-  margin-block-start:${units(SPACING.rowGap)}
-}
-${UI_SCOPE} .ada-cheats-card > .ada-card-body::after{
-  height:${units(SPACING.rowGap)}
-}
+/* Cheats keeps the two approved columns across the Kit card's body. */
 ${UI_SCOPE} .ada-cheat-items{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
