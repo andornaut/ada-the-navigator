@@ -428,6 +428,22 @@ describe("modal text", () => {
     );
   });
 
+  it("shows ui-close's disabled frame for a disabled close alone, never by opacity", () => {
+    const sheet = json("sprites/ui-close.json") as SpriteSheet;
+    const x = tagX(sheet).disabled!;
+    expect(x).toBe(2 * CARD_CLOSE.art.width);
+    const close = `${UI_SCOPE} .ada-close`;
+    expect(rule(`${close}:disabled::before`)).toContain(`background-position:${units(-x)} 0`);
+    // Enabled closes rest on the normal frame and press to the pressed frame.
+    expect(rule(`${close}::before`)).toContain("url('/art/ui/sprites/ui-close.png') 0 0 /");
+    expect(rule(`${close}:active::before`)).not.toContain(units(-x));
+    expect(MODAL_STYLE).not.toContain(`${close}:disabled{`);
+    // The disabled frame follows the pressed rule, so it wins at equal specificity.
+    expect(MODAL_STYLE.indexOf(`${close}:disabled::before{`)).toBeGreaterThan(
+      MODAL_STYLE.indexOf(`${close}:active::before{`),
+    );
+  });
+
   it("keeps the 48 close target fixed while aligning framed close ink 6 from the corner", () => {
     const close = rule(`${UI_SCOPE} .ada-close`);
     expect(close).toContain(`top:${units(CARD_CLOSE.hit.y)}`);

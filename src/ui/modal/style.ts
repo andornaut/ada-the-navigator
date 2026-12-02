@@ -307,9 +307,6 @@ ${UI_SCOPE} .ada-close{
   cursor:pointer;
   pointer-events:auto
 }
-${UI_SCOPE} .ada-close:disabled{
-  opacity:0.5
-}
 ${standardCloseActionStyle(`${UI_SCOPE} .ada-close`)}
 ${UI_SCOPE} .ada-close::before{
   content:"";
@@ -328,6 +325,10 @@ ${UI_SCOPE} :where(.ada-card-frame,.ada-modal:not(.ada-interaction-modal) > .ada
 }
 ${UI_SCOPE} .ada-close:active::before{
   background-position:${units(-CARD_CLOSE.frame.pressed * CARD_CLOSE.art.width)} 0
+}
+/* A disabled close shows ui-close's disabled frame, the X alone in the Disabled mark. */
+${UI_SCOPE} .ada-close:disabled::before{
+  background-position:${units(-CARD_CLOSE.frame.disabled * CARD_CLOSE.art.width)} 0
 }
 ${modalCloseStyle(`${UI_SCOPE} .ada-close`, {
   face: TEXT_TOKENS.label,
