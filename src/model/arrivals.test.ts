@@ -35,13 +35,18 @@ const closest = (flight: FlightState, point: Vec) =>
     ...encounterShips(flight).map((object) => Math.hypot(object.x - point.x, object.y - point.y)),
   );
 
+// Seeds 1 to 60 per galaxy, in batches of 15 so each case stays short.
+const launchSeeds = ([1, 2, 3] as const).flatMap((galaxy) =>
+  [1, 16, 31, 46].map((first) => [galaxy, first, first + 14] as const),
+);
+
 describe("calm launches", () => {
-  it.each([1, 2, 3] as const)(
-    "places no encounter ship within 2000 of a galaxy %i flight start",
-    (galaxy: GalaxyNumber) => {
+  it.each(launchSeeds)(
+    "places no encounter ship within 2000 of a galaxy %i flight start for seeds %i to %i",
+    (galaxy: GalaxyNumber, first: number, last: number) => {
       let near = 0;
       let elsewhere = 0;
-      for (let seed = 1; seed <= 60; seed++) {
+      for (let seed = first; seed <= last; seed++) {
         const flight = createFlight(CONTENT, galaxy, seed, progress);
         near = Math.max(near, closest(flight, { x: 0, y: 0 }) < calm ? 1 : 0);
         // Encounters still appear beyond the calm radius, and none inside it on the way back.
