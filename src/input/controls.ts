@@ -740,6 +740,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     placeTargets();
   };
   scene.events.on("prerender", fitControls);
+  // Phaser's Scale.Events.RESIZE: the canvas refit applies the view properties at once, so the DOM
+  // UI never draws at the old scale over the new view while the render loop waits or is stopped.
+  scene.scale.on("resize", fitControls);
   fitControls();
   const raster = (scale: number): void => rasterTouchChrome(scene, scale);
   scene.events.on(RASTER_SCALE_EVENT, raster);
@@ -1080,6 +1083,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       pause.dispose();
       settings.dispose();
       scene.events.off("prerender", fitControls);
+      scene.scale.off("resize", fitControls);
       scene.events.off(RASTER_SCALE_EVENT, raster);
       view.dispose();
       scene.cameras.remove(camera);

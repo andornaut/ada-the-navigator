@@ -1442,7 +1442,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       focusTarget(page.room && !returningToRoom ? next : (buttons[0] ?? next));
     }
   };
-  // A new view size or font re-measures the run and re-lays the page, keeping focus.
+  // A new view size, view scale or font re-measures the run and re-lays the page, keeping focus.
   const relayout = () => {
     if (disposed) {
       return;
@@ -1468,6 +1468,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
   };
   window.addEventListener(VIEW_SCALE_EVENT, relayout);
+  window.addEventListener("resize", relayout);
   void document.fonts.ready.then(relayout);
   // Shows a page, or only a background (aboard behind the holodisk lines), or nothing. A new
   // state ends any transition still playing and shows at once.
@@ -1555,6 +1556,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       stopNight();
       stopPortrait();
       selectPortraitCrop(face, undefined);
+      window.removeEventListener("resize", relayout);
       window.removeEventListener(VIEW_SCALE_EVENT, relayout);
       panelArrangement.dispose();
       layer.remove();
