@@ -11,6 +11,8 @@ export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CL
 const HIDDEN_SIZE = { height: 1, width: 1 };
 
 export interface KitCardOptions {
+  /** The title's font role (data-font-role), where it differs from the heading's. */
+  readonly fontRole?: string;
   /** The card's element id; unique in the document. */
   readonly id: string;
   readonly size: CardSize;
@@ -66,6 +68,9 @@ export function createKitCard(
     title: options.title,
   });
   view.element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
+  if (options.fontRole !== undefined) {
+    view.title.dataset.fontRole = options.fontRole;
+  }
   view.footer.element.classList.add("ada-action-footer");
   let size = options.size;
   let disposed = false;

@@ -184,10 +184,15 @@ const fixture = vi.hoisted(() => {
     close: Object.assign(new Node(), { tagName: "BUTTON", type: "button" }),
     dispose: vi.fn(),
     fit: vi.fn(),
+    footer: new Node(),
     frame: new Node(),
     title: new Node(),
   };
-  return { Node, card, disposed: vi.fn(), left: vi.fn(), opened: vi.fn() };
+  const kit = {
+    actions: (() => []) as () => readonly { readonly button: unknown; readonly role: string }[],
+    options: undefined as unknown,
+  };
+  return { Node, card, disposed: vi.fn(), kit, left: vi.fn(), opened: vi.fn() };
 });
 vi.mock("./modal.ts", async (original) => ({
   ...(await original<typeof import("./modal.ts")>()),
@@ -197,14 +202,28 @@ vi.mock("./modal.ts", async (original) => ({
     button.dataset.role = role;
     return button;
   },
-  createCard: ({ close }: { close: InstanceType<typeof fixture.Node> }) => {
-    fixture.card.close = close;
-    fixture.card.card.replaceChildren(fixture.card.title, fixture.card.body);
-    fixture.card.frame.replaceChildren(fixture.card.card, fixture.card.close);
-    return fixture.card;
-  },
   setFooterAction: (action: string, row: { dataset: Record<string, string> }) => {
     row.dataset.footerAction = action;
+  },
+}));
+vi.mock("./kitCard.ts", () => ({
+  createKitCard: (
+    _document: unknown,
+    close: InstanceType<typeof fixture.Node>,
+    options: unknown,
+    actions: typeof fixture.kit.actions,
+  ) => {
+    fixture.card.close = close;
+    fixture.kit.actions = actions;
+    fixture.kit.options = options;
+    fixture.card.card.replaceChildren(
+      fixture.card.title,
+      fixture.card.body,
+      fixture.card.footer,
+      fixture.card.close,
+    );
+    fixture.card.frame.replaceChildren(fixture.card.card);
+    return fixture.card;
   },
 }));
 vi.mock("./layoutDom/viewScaleBridge.ts", async (original) => ({
@@ -222,6 +241,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   fixture.card.body.children = [];
+  fixture.card.footer.children = [];
   fixture.card.body.clientWidth = 380;
   fixture.card.title.children = [];
 });
@@ -353,27 +373,24 @@ it("constructs typed Cancel/Update now with synchronous offer notification and p
   expect(f.restore).toHaveBeenCalledOnce();
   f.dialog.dispose();
 });
-it("keeps row faces at their own widths and equalizes only the stack without replacing actions", () => {
+it("pins Cancel and Update now in the Kit card's footer in focus order, its X last", () => {
   const f = setup(true);
-  const group = f.root.querySelector(".ui-action-group")!;
   const cancel = f.button("cancel");
   const accept = f.button("accept");
-  const secondary = cancel.parentElement!;
-  const primary = accept.parentElement!;
-  expect(group.getAttribute("data-ui-action-axis")).toBe("row");
-  expect(group.getAttribute("data-ui-action-variant")).toBe("footer");
-  expect(secondary.style.setProperty).toHaveBeenCalledWith("--ui-action-width", "70");
-  expect(primary.style.setProperty).toHaveBeenCalledWith("--ui-action-x", "86");
-  expect(primary.style.setProperty).toHaveBeenCalledWith("--ui-action-width", "105");
-
-  fixture.card.body.clientWidth = 135;
-  f.doc.defaultView.dispatchEvent(new Event("resize"));
-  expect(group.getAttribute("data-ui-action-axis")).toBe("stack");
-  expect(secondary.style.setProperty).toHaveBeenCalledWith("--ui-action-x", "15");
-  expect(secondary.style.setProperty).toHaveBeenCalledWith("--ui-action-width", "105");
-  expect(primary.style.setProperty).toHaveBeenCalledWith("--ui-action-y", "56");
+  expect(fixture.kit.options).toEqual({
+    fontRole: "heading",
+    id: "ada-card-update",
+    size: "small",
+    title: labels.title,
+  });
+  expect(fixture.card.footer.children).toEqual([cancel.parentElement, accept.parentElement]);
+  expect(fixture.kit.actions()).toEqual([
+    { button: cancel, role: "secondary" },
+    { button: accept, role: "primary" },
+  ]);
+  expect(fixture.card.card.children.at(-1)).toBe(fixture.card.close);
+  expect(fixture.card.card.dataset.dialog).toBe("update");
   expect(f.button("cancel")).toBe(cancel);
-  expect(f.button("accept")).toBe(accept);
   f.dialog.dispose();
 });
 

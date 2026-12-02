@@ -2,17 +2,16 @@ import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/control
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { UpdateOffer } from "../pwa/index.ts";
-import { createActionFooter } from "./actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
   inCurrentView,
   registerAdaAncestorActionScope,
 } from "./actions/index.ts";
+import { createKitCard } from "./kitCard.ts";
 import { SCROLL } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { createAdaLayoutPorts } from "./layoutTree.ts";
-import { createCard } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
 import { createModalLayer } from "./modalLayer.ts";
 import { FONT_ROLES } from "./settings/index.ts";
@@ -52,20 +51,19 @@ export function createUpdateDialog(
     slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
     slopThreshold: SCROLL.dragThreshold,
   });
-  const parts = createCard({
-    close: headerBinding.element,
-    fontRole: FONT_ROLES.heading,
-    size: "small",
-    title: labels.title,
-  });
-  const { body, card, close, frame } = parts;
+  const close = headerBinding.element;
+  const parts = createKitCard(
+    root.ownerDocument,
+    close,
+    { fontRole: FONT_ROLES.heading, id: "ada-card-update", size: "small", title: labels.title },
+    () => [
+      { button: cancel, role: "secondary" },
+      { button: accept, role: "primary" },
+    ],
+  );
+  const { card, frame } = parts;
   card.dataset.dialog = "update";
-  const footer = createActionFooter(root.ownerDocument, { shown: () => !modal.hidden }, () => [
-    { button: cancel, role: "secondary" },
-    { button: accept, role: "primary" },
-  ]);
-  const actions = footer.element;
-  body.append(actions);
+  const actions = parts.footer;
   modal.append(frame);
   root.append(modal);
   const releaseActionScope =
@@ -123,7 +121,6 @@ export function createUpdateDialog(
     }
     modal.hidden = !visible;
     if (visible) {
-      footer.fit();
       parts.fit();
     }
     if (visible) {
@@ -150,7 +147,6 @@ export function createUpdateDialog(
       stop();
       layer?.dispose();
       headerBinding.dispose();
-      footer.dispose();
       mounted.dispose();
       releaseActionScope?.();
       modal.remove();
