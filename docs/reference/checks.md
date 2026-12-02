@@ -311,8 +311,8 @@ in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
 170 world units from the centre of Sunflower's station, inside and outside Talk
 range, where Use offers Dock.
-`asteroid-density` takes the generated rocks around two open points in Sunflower
-and in Andromeda. The nose sets
+`asteroid-density` takes the generated rocks around one open point in each
+galaxy, in route order. The nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
 headings 0 to 56 of 64 in steps of 8: Ada's idle hull, then the first four

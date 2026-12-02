@@ -36,7 +36,7 @@ const [
   { currentsNear, pointOnCurrent },
   { JOB_POOL },
   { PROJECTS },
-  { GALAXY_ID },
+  { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
   { ORE_FIELD_ROLE, oreFieldInCell },
   { backdropFixture },
@@ -2326,23 +2326,20 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Asteroid density at game scale: the rocks the flight generates around two open points in
-  // Sunflower and in Andromeda, away from the launch, held still with the encounters removed.
+  // Asteroid density at game scale: the rocks the flight generates around one open point in each
+  // galaxy, away from the launch, in route order, held still with the encounters removed.
   async function asteroidDensity() {
-    const points = [
-      { x: 6000, y: 3500 },
-      { x: -7000, y: -4500 },
-    ];
-    const views = [1, 5].flatMap((galaxy) =>
-      points.map((point, index) => ({ galaxy, index, point })),
-    );
-    await inTurn(views, async ({ galaxy, index, point }) => {
+    const point = { x: 6000, y: 3500 };
+    const views = [...ALL]
+      .sort((a, b) => ROUTE_POSITION[a] - ROUTE_POSITION[b])
+      .map((galaxy) => ({ galaxy, position: ROUTE_POSITION[galaxy] }));
+    await inTurn(views, async ({ galaxy, position }) => {
       const model = flightModel(galaxy);
       const flight = model.state.flight;
       flight.player = { ...point };
       populateFlight(CONTENT, model.state.progress[galaxy], flight);
       withoutEnemies(flight);
-      await still(`asteroid-density-${GALAXY_ID[galaxy]}-${index + 1}`, model);
+      await still(`asteroid-density-${position}-${GALAXY_ID[galaxy]}`, model);
     });
   }
 
