@@ -326,8 +326,10 @@ discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 funded and no Stardust; in forced colors every line of the shop's locked packs
 must resolve to GrayText.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
-at two headings, still on Sunflower and Phantom, with a close-up of each. The
-nose sets
+at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
+with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the
+reverse, each after a fresh open at the size it reaches, and requires the
+resized text column to match the fresh one's width. The nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
 headings 0 to 56 of 64 in steps of 8: Ada's idle hull, then the first four

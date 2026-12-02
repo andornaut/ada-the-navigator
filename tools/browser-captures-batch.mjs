@@ -2765,6 +2765,70 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // A story page with its choices, Sunflower's home resolution, resized while it shows on a paused
+  // clock, so no frame draws between the resize and the shot: opened at 1280x720 and resized to
+  // 720x360, then the reverse, each after a fresh open at the size it reaches. The resized text
+  // column must match the fresh one's width.
+  const STORY_VIEWS = [
+    { height: 720, width: 1280 },
+    { height: 360, width: 720 },
+  ];
+  const viewName = ({ height, width }) => `${width}x${height}`;
+  function storyResizeModel() {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    playOpening(model);
+    Object.assign(model.state.progress[1], {
+      discoveries: 3,
+      holodisk: true,
+      introduced: true,
+      known: ["growers", "workshop", "salvagers"],
+      opened: true,
+      questComplete: true,
+      questItem: null,
+      resolved: false,
+      stage: 4,
+    });
+    model.returnHome();
+    assert.equal(model.storyView?.page.id, "resolution", "The fixture opens on the resolution");
+    return model;
+  }
+  async function storyResize() {
+    // The save holds the showing story as its pending story, which the live state keeps apart.
+    const serialized = storyResizeModel().save();
+    assert.equal(restoreSave(serialized).pendingStory?.cursor.current.page, "resolution");
+    ctx.fixtureFile("story-resize", scope, serialized);
+    const copy = ".ada-story:not([hidden]) .ada-story-panel:not([hidden]) .ada-story-copy";
+    const openStory = async (viewport) => {
+      const page = await ctx.openHome(serialized, { viewport });
+      await page.locator('.ada-start-actions > [data-action="continue"]').click();
+      await page.locator('[data-action="story-choice"]').first().waitFor();
+      await page.waitForTimeout(500);
+      await pauseClock(page);
+      return page;
+    };
+    const copyWidth = (page) =>
+      page.locator(copy).evaluate((node) => node.getBoundingClientRect().width);
+    await inTurn(
+      STORY_VIEWS.map((from, index) => [from, STORY_VIEWS[1 - index]]),
+      async ([from, to]) => {
+        const fresh = await openStory(to);
+        const expected = await copyWidth(fresh);
+        await ctx.pageShot(`story-resize-fresh-${viewName(to)}.png`);
+        const page = await openStory(from);
+        await page.setViewportSize(to);
+        await page.waitForTimeout(250);
+        await ctx.pageShot(`story-resize-${viewName(from)}-to-${viewName(to)}.png`);
+        const width = await copyWidth(page);
+        assert.ok(expected > 0, `A fresh story page at ${viewName(to)} has a text column`);
+        assert.ok(
+          Math.abs(width - expected) <= 1,
+          `The text column resized to ${viewName(to)} is ${width} px wide, fresh ${expected} px`,
+        );
+      },
+    );
+  }
+
   // Asteroid density at game scale: the rocks the flight generates around one open point in each
   // galaxy, away from the launch, in route order, held still with the encounters removed.
   async function asteroidDensity() {
@@ -2831,6 +2895,7 @@ export function batchCaptures(ctx) {
     "stations-whirlpool-needle": stationsWhirlpoolNeedle,
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,
+    "story-resize": storyResize,
     weapons,
     "weapons-flat": weaponsFlat,
   };
