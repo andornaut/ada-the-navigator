@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
+
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -5,7 +9,9 @@ import { ControlState } from "../../input/state.ts";
 import type { LocalMap, MapPlace } from "../../model/map.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { foregroundPressGuard } from "../actions/holdActionsAdapter.ts";
 import { inCurrentView } from "../actions/pressScope.ts";
+import { registerForegroundSurface } from "../foregroundInput.ts";
 import * as mapUI from "../map/index.ts";
 import { mapScreenLabels, type MapScreenState } from "../map/index.ts";
 import * as pauseActions from "../pause.ts";
@@ -49,19 +55,21 @@ function createDocument() {
 }
 let PAGE: ReturnType<typeof createDocument>;
 
-function dispatchEscape() {
+function dispatchKey(key: string, shiftKey = false) {
   const target = PAGE.activeElement;
   const event = (type: string) =>
     Object.assign(new Event(type, { cancelable: true }), {
-      code: "Escape",
+      code: key,
       composedPath: () => [target, PAGE, PAGE.defaultView],
-      key: "Escape",
+      key,
+      shiftKey,
     });
   const down = event("keydown");
   PAGE.defaultView.dispatchEvent(down);
   PAGE.defaultView.dispatchEvent(event("keyup"));
   return down;
 }
+const dispatchEscape = () => dispatchKey("Escape");
 
 // A stand-in for the few DOM members the pause cards and the map screen's construction use.
 class FakeElement {
@@ -1211,7 +1219,90 @@ describe("Paused card", () => {
     expect(screen?.dataset.dialog).toBe("map");
     expect(screen?.hidden).toBe(true);
   });
+
+  it("steps Tab through the open local map above the app surface, as createControls orders them", () => {
+    mapMeasurement();
+    const controls = createControlsStatements();
+    // The app's own foreground surface, from createControls, registered before or after the
+    // Paused cards (and the local map they build) as createControls does.
+    let leaveApp: (() => void) | undefined;
+    const registerApp = (root: FakeElement) => {
+      const code = [
+        ...["foregroundRoot", "foregroundGuard", "leaveForeground"].map(controls.text),
+        "leaveForeground;",
+      ].join("\n");
+      leaveApp = runInContext(
+        ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } })
+          .outputText,
+        createContext({
+          Node: FakeElement,
+          foregroundPressGuard,
+          registerForegroundSurface,
+          requiredReady: () => true,
+          settings: { root },
+          state: { accepts: () => false },
+        }),
+      ) as () => void;
+    };
+    const appFirst = controls.at("leaveForeground") < controls.at("pause");
+    const { body, pause, root } = cards(false, appFirst ? registerApp : undefined);
+    if (!appFirst) {
+      registerApp(root);
+    }
+    pause.setState(state({ inDanger: true }));
+    pause.open();
+    button(body.children[0]!, "pause-map").click();
+    expect(pause.mapOpen()).toBe(true);
+    const close = button(root, "map-close");
+    close.focus();
+    const order = ["map-zoomOut", "map-zoomIn", "map-recentre", "map-close-x"];
+    const tabbed = order.map(() => {
+      expect(dispatchKey("Tab").defaultPrevented).toBe(true);
+      return focused()?.dataset.action;
+    });
+    expect(tabbed).toEqual(order);
+    for (const action of ["map-recentre", "map-zoomIn", "map-zoomOut"]) {
+      dispatchKey("Tab", true);
+      expect(focused()?.dataset.action).toBe(action);
+    }
+    dispatchKey("Tab", true);
+    expect(focused()).toBe(close);
+    leaveApp?.();
+    pause.dispose();
+  });
 });
+
+// createControls' own statements, found by the name each declares.
+function createControlsStatements() {
+  const source = ts.createSourceFile(
+    "controls.ts",
+    readFileSync(new URL("../../game/controls/index.ts", import.meta.url), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  let statements: readonly ts.Statement[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionDeclaration(node) && node.name?.text === "createControls") {
+      statements = node.body!.statements;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  const at = (name: string) => {
+    const index = statements.findIndex(
+      (node) =>
+        ts.isVariableStatement(node) &&
+        node.declarationList.declarations.some(
+          (declaration) => declaration.name.getText(source) === name,
+        ),
+    );
+    if (index < 0) {
+      throw Error(`Missing createControls declaration ${name}`);
+    }
+    return index;
+  };
+  return { at, text: (name: string) => statements[at(name)]!.getText(source) };
+}
 
 describe("Ship card", () => {
   it("opens from Ship in the Paused card's place, titled Ship, its rows built and focus on primary Back", () => {

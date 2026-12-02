@@ -370,6 +370,20 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     settings.root,
   );
+  // The router gives a page-layer key to the visible surface registered last, so the app surface
+  // registers before the views inside it (the local map) and they outrank it while shown.
+  const foregroundRoot = settings.root;
+  const foregroundGuard = foregroundPressGuard(foregroundRoot);
+  const leaveForeground = registerForegroundSurface({
+    escape: "pass-through",
+    ...(foregroundGuard === undefined ? {} : { guard: foregroundGuard }),
+    preserveKey: (event) =>
+      state.accepts() &&
+      event.key !== "Escape" &&
+      !(event.target instanceof Node && foregroundRoot.contains(event.target)),
+    ready: requiredReady,
+    root: foregroundRoot.closest<HTMLElement>("#app") ?? foregroundRoot,
+  });
   const cheats = createCheats(settings.root, {
     ...options.cheats,
     onOpenChange(open) {
@@ -875,18 +889,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     state.reset();
     desktop.reset();
   };
-  const foregroundRoot = settings.root;
-  const foregroundGuard = foregroundPressGuard(foregroundRoot);
-  const leaveForeground = registerForegroundSurface({
-    escape: "pass-through",
-    ...(foregroundGuard === undefined ? {} : { guard: foregroundGuard }),
-    preserveKey: (event) =>
-      state.accepts() &&
-      event.key !== "Escape" &&
-      !(event.target instanceof Node && foregroundRoot.contains(event.target)),
-    ready: requiredReady,
-    root: foregroundRoot.closest<HTMLElement>("#app") ?? foregroundRoot,
-  });
   const gameEscape = () => {
     if (
       disposed ||
