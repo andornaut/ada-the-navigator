@@ -2883,11 +2883,23 @@ export function batchCaptures(ctx) {
     await page.locator('[data-action="menu"]').click();
     await page.locator(`[data-dialog="menu"] [data-action="${entry}"]`).click();
   };
+  // Paint opens from its row on the Ship card, which opens from Pause in flight.
+  async function openShipPaint(page) {
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-ship"]').click();
+    await page.locator('[data-dialog="ship"] [data-item="equipment:paint"]').click();
+  }
 
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
+    "ada-0390-ship-paint": () =>
+      footerCard("ada-0390-ship-paint", {
+        flight: true,
+        open: openShipPaint,
+        press: "dismiss-ship-paint",
+      }),
     "approach-ring": approachRing,
     "asteroid-density": asteroidDensity,
     backdrops,

@@ -36,7 +36,13 @@ function createDocument() {
       get Node() {
         return FakeElement;
       },
-      getComputedStyle: () => ({}),
+      // Kit action groups measure each button at 64 by 48 logical px.
+      getComputedStyle: () => ({
+        boxSizing: "border-box",
+        getPropertyValue: () => "",
+        height: "48px",
+        width: "64px",
+      }),
     }),
     fonts: Object.assign(new EventTarget(), { status: "loaded" }),
   });
@@ -225,6 +231,9 @@ class FakeElement {
     PAGE.activeElement = this;
     focusLog.push(this);
     lastFocusOptions = options;
+  }
+  getClientRects() {
+    return [this.getBoundingClientRect()];
   }
   getBoundingClientRect() {
     return { height: this.clientHeight, left: 0, top: 0, width: this.clientWidth, x: 0, y: 0 };
@@ -1668,7 +1677,17 @@ it.each(["dismiss-ship-paint", "close-ship-paint"])(
     )!;
     const dismiss = button(detail, "dismiss-ship-paint");
     expect(dismiss.textContent).toBe("Back");
-    expect(detail.querySelector(".ada-actions")?.dataset.footerAction).toBe("back");
+    const footer = detail.querySelector(".ada-action-footer")!;
+    expect(footer.dataset.footerAction).toBe("back");
+    // Back alone, centred in its Kit footer: its face is the press area, X follows in focus.
+    expect(footer.children.map((face) => face.className)).toEqual(["ada-footer-face ui-action"]);
+    expect(footer.children[0]!.children[0]).toBe(dismiss);
+    expect(footer.style.setProperty).toHaveBeenCalledWith("--ui-action-group-width", "64");
+    expect(footer.children[0]!.style.setProperty).toHaveBeenCalledWith("--ui-action-x", "0");
+    expect(footer.children[0]!.style.setProperty).toHaveBeenCalledWith(
+      "--ui-action-outset-top",
+      "0",
+    );
     button(detail, action).click();
     expect(detail.hidden).toBe(true);
     expect(modal.hidden).toBe(false);
