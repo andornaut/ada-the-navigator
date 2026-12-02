@@ -327,11 +327,11 @@ describe("repeatable activities", () => {
     },
   );
 
-  it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {
+  it("offers nothing before the home resolution, and Not now leaves the slot empty", () => {
     const early = atPlace(1, "growers", false);
+    expect(early.contextAction).not.toBe("talk");
     early.interact();
-    expect(early.state.dialogue).not.toBeNull();
-    expect(early.state.dialogue?.context).not.toMatch(/^activity/);
+    expect(String(early.state.dialogue?.context)).not.toMatch(/^(activity|grower)/);
     const model = atPlace(1, "growers");
     model.interact();
     expect(model.state.dialogue).not.toBeNull();
@@ -574,8 +574,10 @@ describe("repeatable activities", () => {
   it("makes no supply run offer without a known station 3000 from the outpost", () => {
     const model = atPlace(1, "growers");
     model.state.progress[1].stations = [];
+    expect(model.contextAction).not.toBe("talk");
     model.interact();
-    expect(model.state.dialogue).toMatchObject({ context: "grower" });
+    // The chapter is complete, so the outpost replays no story card either.
+    expect(String(model.state.dialogue?.context)).not.toMatch(/^(activity|grower)/);
     expect(model.state.tasks[1]).toBeUndefined();
   });
 

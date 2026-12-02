@@ -3,43 +3,11 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
-import { hit } from "./flight/hitResolution.ts";
-import {
-  activateRequiredRoute,
-  ensureDestination,
-  routeGuardPlanResult,
-  syncFlightRegion,
-} from "./flight/index.ts";
+import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { GameModel } from "./game.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
-
-/** Sunflower with Ada beside `id`, its required guard defeated, and Use pressed there. */
-function useAt(model: GameModel, id: string): void {
-  const flight = model.state.flight!;
-  ensureDestination(CONTENT, id, flight);
-  const target = flight.objects.find((object) => object.id === id)!;
-  flight.player = { x: target.x, y: target.y + 130 };
-  flight.velocity = { x: 0, y: 0 };
-  syncFlightRegion(CONTENT, flight);
-  if (flight.requiredPlans?.[id] || routeGuardPlanResult(flight, id).status !== "unknown") {
-    const encounter = activateRequiredRoute(CONTENT, id, flight);
-    if (encounter.status === "created" || encounter.status === "existing") {
-      hit(CONTENT, encounter.guard.enemy!.hp, null, encounter.guard, flight, []);
-    }
-  }
-  flight.dangerFor = 0;
-  model.state.dialogue = null;
-  model.step(0.01, { ...idle, use: true });
-}
-
-/** Takes each card's Continue until no card is open. */
-function readCards(model: GameModel): void {
-  for (let card = 0; card < 8 && model.state.dialogue; card++) {
-    model.choose("continue");
-  }
-}
 
 describe("game notices under cards and story moments", () => {
   it("hold Sunflower's chapter notice hidden through the holodisk moment, then show it", () => {
@@ -48,11 +16,11 @@ describe("game notices under cards and story moments", () => {
     playOpening(model);
     model.state.dialogue = null;
     for (const id of ["growers", "workshop", "salvagers", "workshop"]) {
-      useAt(model, id);
+      useAtSunflowerPlace(model, id);
       readCards(model);
     }
     expect(model.state.progress[1].questComplete).toBe(true);
-    useAt(model, "workshop");
+    useAtSunflowerPlace(model, "workshop");
     const card = (): GameModel["state"]["dialogue"] => model.state.dialogue;
     expect(card()?.context).toBe("holodiskHandover");
     readCards(model);

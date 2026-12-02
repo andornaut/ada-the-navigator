@@ -535,6 +535,8 @@ function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
   };
 }
 const dialogueKeys: Record<string, string> = { growers: "grower", salvagers: "salvager" };
+/** Sunflower's story outposts, whose cards each play at one stage. */
+const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers", "workshop"]);
 
 export type { JobScenery } from "./game/jobNavigation.ts";
 
@@ -2416,8 +2418,7 @@ export class GameModel {
     if (flight.galaxy === 1 && id === questItemDestination(progress)) {
       return "deliver";
     }
-    const authored = this.chapter.dialogue[dialogueKeys[id] ?? id];
-    return authored || placeActivity(flight.galaxy, progress, id) ? "talk" : undefined;
+    return this.talkOffered(flight, id) ? "talk" : undefined;
   }
 
   /** Known, in-range places without an available interaction can answer an explicit press. */
@@ -3285,13 +3286,13 @@ export class GameModel {
    * activities"): with the slot empty, its activity line with Accept and Not now; while a job or
    * another place's activity holds the slot, the same line with Accept refused; while its own
    * activity is active, that activity's objective with Drop, replacing a supply run's lost item.
-   * Else its usual line.
+   * Else its story card, if one is due (storyCardDue).
    */
   private talkAt(place: string, key: string): void {
     const f = this.state.flight;
     const activity = f && placeActivity(f.galaxy, this.current, place);
     if (!f || !activity) {
-      this.exchange(key);
+      this.storyCard(place, key);
       return;
     }
     const speaker = this.chapter.dialogue[key]?.speaker ?? (this.label(place) || this.chapter.name);
@@ -3322,7 +3323,7 @@ export class GameModel {
       if (activity.id === "courierRun") {
         this.state.dialogue = this.courierUnavailableDialogue();
       } else {
-        this.exchange(key);
+        this.storyCard(place, key);
       }
       return;
     }
@@ -3351,6 +3352,57 @@ export class GameModel {
       text: this.label(activity.places[place]!),
       title: speaker,
     };
+  }
+  /** Plays a place's story card `key` if it is due there now (storyCardDue). */
+  private storyCard(place: string, key: string): void {
+    if (this.storyCardDue(place)) {
+      this.exchange(key);
+    }
+  }
+  /**
+   * Whether a place's story card plays on Talk: never once the galaxy's chapter is complete, its
+   * quest done and holodisk recovered (gameplay/rules.md), and at Sunflower's outposts only at
+   * its own stage.
+   */
+  private storyCardDue(place: string): boolean {
+    const p = this.current;
+    if (p.questComplete && p.holodisk) {
+      return false;
+    }
+    if (this.state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
+      return true;
+    }
+    if (p.questComplete) {
+      return !p.holodisk;
+    }
+    switch (place) {
+      case "growers":
+        return !p.introduced || p.stage === 1;
+      case "workshop":
+        return (
+          p.stage === 2 ||
+          (p.stage === 1 && p.questItem === "food") ||
+          (p.stage === 3 && p.questItem === "parts")
+        );
+      default:
+        return p.stage === 3 || (p.stage === 2 && p.questItem === "toolkit");
+    }
+  }
+  /**
+   * Whether Talk at a place answers now: its activity, held there, on offer or explaining a
+   * missing route; else its story card when one is due.
+   */
+  private talkOffered(flight: FlightState, place: string): boolean {
+    const activity = placeActivity(flight.galaxy, this.current, place);
+    if (
+      activity &&
+      (heldActivity(flight.galaxy, this.state)?.place === place ||
+        activity.id === "courierRun" ||
+        this.activityTerms(flight, place))
+    ) {
+      return true;
+    }
+    return Boolean(this.chapter.dialogue[dialogueKeys[place] ?? place]) && this.storyCardDue(place);
   }
   private courierUnavailableDialogue(): DialogueState {
     return {
@@ -5196,7 +5248,7 @@ export class GameModel {
         p.stage = 4;
         this.exchange("visitors");
       } else {
-        this.exchange(id);
+        this.talkAt(id, id);
       }
     } else if (f.galaxy === 3 && id === "whale" && !p.introduced) {
       this.coverPoiArrival(f, id);

@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+
+import { ACTIVITIES } from "../data/activities.ts";
+import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { JOB_TUNING } from "../data/jobs.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { playOpening, supportEntropy } from "../testing/launch.ts";
+import {
+  besideSunflowerPlace,
+  completeSunflowerChapter,
+  readCards,
+  useAtSunflowerPlace,
+} from "../testing/sunflowerStory.fixture.ts";
+import { GameModel } from "./game.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+
+const OUTPOSTS = ["growers", "workshop", "salvagers"] as const;
+const STORY_CARDS = ["grower", "workshop", "salvager", "deliveryComplete", "holodiskHandover"];
+
+/** The open card, read afresh past the narrowing of a cleared one. */
+const card = (model: GameModel): GameModel["state"]["dialogue"] => model.state.dialogue;
+
+function sunflower(): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.startGalaxy(1);
+  playOpening(model);
+  model.state.dialogue = null;
+  return model;
+}
+
+/** Makes a station at least the delivery minimum from the workshop known, for its supply run. */
+function knowSupplyStation(model: GameModel): void {
+  const flight = model.state.flight!;
+  const workshop = besideSunflowerPlace(model, "workshop");
+  const gap = (site: { x: number; y: number }) =>
+    Math.hypot(site.x - workshop.x, site.y - workshop.y);
+  const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, workshop)
+    .filter((site) => gap(site) >= JOB_TUNING.delivery.min)
+    .sort((a, b) => gap(a) - gap(b))[0]!;
+  model.state.progress[1].stations = [station.id];
+}
+
+describe("Sunflower's story cards", () => {
+  it("play only at their stage: an outpost ahead of its stage offers no Talk", () => {
+    const model = sunflower();
+    useAtSunflowerPlace(model, "growers");
+    expect(model.state.dialogue?.context).toBe("grower");
+    readCards(model);
+    besideSunflowerPlace(model, "salvagers");
+    expect(model.contextAction).not.toBe("talk");
+    model.interact();
+    expect(STORY_CARDS).not.toContain(model.state.dialogue?.context);
+  });
+
+  it("never replay once the chapter is complete, and the workshop offers its supply run", () => {
+    const model = sunflower();
+    completeSunflowerChapter(model);
+    const progress = model.state.progress[1];
+    expect(progress).toMatchObject({ holodisk: true, questComplete: true, resolved: false });
+    expect(model.screen).toBe("space");
+    model.dismissNotice();
+    // Before the home resolution, and after it with no known station far enough, no outpost
+    // has an offer, so none offers Talk or replays its card.
+    for (const resolved of [false, true]) {
+      progress.resolved = resolved;
+      for (const id of OUTPOSTS) {
+        besideSunflowerPlace(model, id);
+        expect(model.contextAction, id).not.toBe("talk");
+        model.interact();
+        expect(STORY_CARDS, id).not.toContain(model.state.dialogue?.context);
+      }
+    }
+    knowSupplyStation(model);
+    for (const id of OUTPOSTS) {
+      besideSunflowerPlace(model, id);
+      expect(model.contextAction, id).toBe("talk");
+      model.interact();
+      const card = model.state.dialogue;
+      expect(STORY_CARDS).not.toContain(card?.context);
+      expect(card, id).toMatchObject({
+        choices: [
+          { id: "take", label: CONTENT.labels.activityTake },
+          { id: "skip", label: CONTENT.labels.activitySkip },
+        ],
+        context: `activity:${id}`,
+        text: CONTENT.labels[ACTIVITIES[1]!.places[id]!],
+      });
+      model.choose("skip");
+    }
+  });
+
+  it("refuse the workshop's Accept while a job or another outpost's run holds the slot", () => {
+    const model = sunflower();
+    completeSunflowerChapter(model);
+    model.dismissNotice();
+    model.state.progress[1].resolved = true;
+    knowSupplyStation(model);
+    model.state.tasks[1] = {
+      id: "job:0",
+      item: "an ore pod",
+      kind: "job",
+      reward: 35,
+      station: "s",
+      target: { id: "", x: 0, y: 0 },
+      type: "rescue",
+    };
+    besideSunflowerPlace(model, "workshop");
+    model.interact();
+    expect(card(model)?.choices[0]).toMatchObject({ id: "take", refused: true });
+    model.choose("take");
+    expect(model.state.notice).toBe(CONTENT.labels.jobBusy);
+    model.state.dialogue = null;
+    model.state.tasks[1] = {
+      id: "supplyRun",
+      kind: "activity",
+      place: "growers",
+      reward: 200,
+    };
+    besideSunflowerPlace(model, "workshop");
+    model.interact();
+    expect(card(model)?.choices[0]).toMatchObject({ id: "take", refused: true });
+    model.choose("take");
+    expect(model.state.notice).toBe(CONTENT.labels.activityBusy);
+  });
+});

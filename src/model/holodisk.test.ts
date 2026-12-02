@@ -186,9 +186,9 @@ describe("galaxy one's holodisk", () => {
     expect(model.state.progress[1].holodisk).toBe(true);
     expect(model.objective).toBe("Go home to Earth when ready.");
     expect(model.state.notice).toBe(CONTENT.labels.chapterComplete);
-    // The exchange is still running, so the outposts do not give it again.
+    // The chapter is complete, so the outpost replays none of its story cards.
     model.interact();
-    expect(model.state.dialogue?.context).toBe("salvager");
+    expect(["holodiskHandover", "salvager"]).not.toContain(model.state.dialogue?.context);
   });
 
   it("is not given before the exchange runs", () => {
