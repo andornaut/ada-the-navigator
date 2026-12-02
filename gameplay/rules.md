@@ -980,9 +980,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   180000-unit chart. This size check applies to the saved flight's topology.
   Valid saves retain their discoveries and story progress across later flights.
   Landmark labels use the stable shared [Quests](quests.md#landmarks) contract.
-  Undiscovered places never appear. Placement and discovery generation keep
-  every mapped place at least 1020 world units apart, including outposts and
-  the waypoint. Story destinations keep at least 1200 world units apart.
+  Undiscovered places never appear, except a destination that a quest step
+  has revealed ([Quests](quests.md#marker-eligibility)). Placement and
+  discovery generation keep every mapped place at least 1020 world units
+  apart, including outposts and the waypoint. Story destinations keep at least 1200 world units apart.
   Nearby place chips can overlap. Within overlapping
   press areas, the nearest chip centre wins. Press either chip's visible centre
   to select that place. Story characters

@@ -295,6 +295,12 @@ The wreck recovery and receipt are approved and pending at combat revision
   or posting of the Hunt lead. If Hunt Scan cannot place a safe target,
   Astra gives a brief retry notice. Scan stays available to retry.
 - A job lead posts at most once. A scanned job lead offers no further Scan.
+- While a posted lead is untaken, its issuer carries a lead badge on the local
+  map, and the Quests list shows a row under "Station jobs": "Lead posted at
+  {station}." `{station}` is the issuer's map name. The row offers "Track
+  quest", which tracks the issuer as the objective. A lead adds no edge marker
+  until it is tracked. Taking or replacing the lead removes its badge and row.
+  Runtime key `questLeadPosted`.
 
 ## Captain Tally
 
@@ -462,10 +468,13 @@ Full all-edge rendered acceptance remains unverified here.
   ordinary range eligibility. Encode activation and termination in that
   encounter's contribution. Do not expose other hidden targets through this
   exception.
-- Quest destinations participate in the same discoverability rules. A quest
-  reference alone must not identify an unknown destination or reveal every
-  hidden destination. Known destinations use their real icon; unknown sensed
-  destinations use `?`. Explicit authored disclosures remain explicit.
+- A quest step reveals its destination when the step becomes current, for
+  story quests, activities and jobs alike. The destination gets its local map
+  entry with its real icon and counts as explicitly revealed, so the tracked
+  objective marks it at any distance. A search step reveals its search area
+  only; hidden items stay undisclosed. Places no current or completed step has
+  named keep the discoverability rules: unknown sensed places use `?`, and
+  identification shows their real icon.
 
 ### Marker state and presentation
 
@@ -553,7 +562,7 @@ Review all four edges, corners, narrow viewports, overlap, and the visible
 outline of scaled known and unknown glyphs. Exercise identification, range
 exit and re-entry, view transitions, wrapped seams, Continue, disposal versus
 removal, multiple contributors and distinct targets on overlapping bearings.
-Check hidden quest references and the activation and termination of distant
+Check quest-revealed destinations, undisclosed search items and the activation and termination of distant
 boss exceptions. Follow the [marker work item](../docs/work/ada-0253.md) for
 results.
 
