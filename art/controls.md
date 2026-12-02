@@ -687,7 +687,8 @@ automatic fallback to Laser.
   geometry.
 - Teal is 7.05:1 on navy; the cream glyph is 9.59:1 on navy. Against the
   field teal is 1.19:1, 1.02:1 and 1.16:1 on Sunflower and 4.38:1, 3.42:1 and
-  2.68:1 on Phantom: on Sunflower the hue carries the disc's edge. Idle and
+  2.68:1 on Phantom (field background, environment and environment detail):
+  on Sunflower the hue carries the disc's edge. Idle and
   empty glyphs are muted by their palette colours, without extra opacity that
   would reduce contrast on the solid faces. The same colours apply on dark
   and light fields. Every glyph and idle ring band has at least 3:1 contrast
