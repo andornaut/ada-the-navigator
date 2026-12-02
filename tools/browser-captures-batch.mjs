@@ -3175,6 +3175,11 @@ export function batchCaptures(ctx) {
       open: fromShip('^="weapon:"'),
       press: "dismiss-weapon-detail",
     });
+    await footerCard("ada-0390-modal-frame-ship-paint", {
+      flight: true,
+      open: fromShip('="equipment:paint"'),
+      press: "dismiss-ship-paint",
+    });
     await footerCard("ada-0390-modal-frame-cheats", {
       open: openFromMenu("menu-cheats"),
       press: "dismiss-cheats",

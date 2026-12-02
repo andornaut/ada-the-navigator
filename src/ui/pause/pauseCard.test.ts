@@ -1771,11 +1771,12 @@ it.each(["dismiss-ship-paint", "close-ship-paint"])(
     expect(dismiss.textContent).toBe("Back");
     const footer = detail.querySelector(".ada-action-footer")!;
     expect(footer.dataset.footerAction).toBe("back");
-    // Back alone, centred in its Kit footer: its face is the press area, X follows in focus.
+    // Back alone, centred across the large Kit card's pinned footer: its face is the press area,
+    // and X follows in focus.
     expect(footer.children.map((face) => face.className)).toEqual(["ada-footer-face ui-action"]);
     expect(footer.children[0]!.children[0]).toBe(dismiss);
-    expect(footer.style.setProperty).toHaveBeenCalledWith("--ui-action-group-width", "64");
-    expect(footer.children[0]!.style.setProperty).toHaveBeenCalledWith("--ui-action-x", "0");
+    expect(footer.style.setProperty).toHaveBeenCalledWith("--ui-action-group-width", "656");
+    expect(footer.children[0]!.style.setProperty).toHaveBeenCalledWith("--ui-action-x", "296");
     expect(footer.children[0]!.style.setProperty).toHaveBeenCalledWith(
       "--ui-action-outset-top",
       "0",

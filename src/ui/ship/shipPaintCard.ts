@@ -3,11 +3,12 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { type MountedLayout, mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
+import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import { SCROLL, SPACING } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
-import { createCard, setFooterAction } from "../modal.ts";
+import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -73,7 +74,12 @@ export function createShipPaintCard(
     slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
     slopThreshold: SCROLL.dragThreshold,
   });
-  const parts = createCard({ close: closeX.element, size: "large", title: options.title });
+  const parts = createKitCard(
+    document,
+    closeX.element,
+    { id: "ada-card-ship-paint", size: "large", title: options.title },
+    () => presentedFooterActions(parts.footer),
+  );
   parts.card.dataset.dialog = "ship-paint";
   const grid = document.createElement("div");
   grid.className = "ada-ship-paint-grid";
@@ -85,12 +91,10 @@ export function createShipPaintCard(
   dismiss.element.dataset.action = "dismiss-ship-paint";
   dismiss.element.classList.add("ada-primary");
   setButtonRole("primary", dismiss.element);
-  const footer = createActionFooter(document, { shown: current }, () => [
-    { button: dismiss.element, role: "primary" },
-  ]);
-  footer.element.append(createFooterFace(dismiss.element));
-  setFooterAction("back", footer.element);
-  parts.body.append(grid, footer.element);
+  // The paint grid fills the Kit card's body; Back is its pinned footer's sole action.
+  parts.footer.append(createFooterFace(dismiss.element));
+  setFooterAction("back", parts.footer);
+  parts.body.append(grid);
   modal.append(parts.frame);
   assertAdaActionMetadata(modal);
   root.append(modal);
@@ -195,7 +199,6 @@ export function createShipPaintCard(
       layer.dispose();
       closeX.dispose();
       dismiss.dispose();
-      footer.dispose();
       parts.dispose();
       modal.remove();
     },
@@ -209,9 +212,8 @@ export function createShipPaintCard(
         mounted = mountPaints();
         assertAdaActionBindings(modal);
         modal.hidden = false;
-        footer.fit();
         parts.fit();
-        leave = layer.open({ close, focus: dismiss.element }, parts.frame);
+        leave = layer.open({ close, focus: dismiss.element }, parts.card);
       } catch (error) {
         hide();
         throw error;
