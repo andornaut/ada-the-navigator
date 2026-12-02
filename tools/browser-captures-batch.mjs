@@ -15,7 +15,7 @@ const [
   { playOpening, supportEntropy },
   { SAVE_RESTORE, restoreSave },
   { enemyActorDefinition },
-  { createEnemy },
+  { createEnemy, enemyEffects },
   { retaliatorVariant },
   {
     activateRequiredWhirlpoolRoute,
@@ -237,8 +237,14 @@ function fund(model, galaxy, ids) {
   }
   progress.revealed = [...new Set([...(progress.revealed ?? []), ...ids])];
 }
-/** An enemy held at a screen offset from Ada, holding its fire unless its hardpoints are listed. */
-function addEnemy(model, { archetype, fire = [], id, screen, setup, weaponLevel = 1 }) {
+/**
+ * An enemy held at a screen offset from Ada, holding its fire unless its hardpoints are listed;
+ * `destroyed` destroys its weapons (destroyWeapons) and the canonical save checks they stay so.
+ */
+function addEnemy(
+  model,
+  { archetype, destroyed = false, fire = [], id, screen, setup, weaponLevel = 1 },
+) {
   const flight = model.state.flight;
   const galaxy = flight.galaxy;
   const actorId = id ?? `browser-art:${archetype}:${screen.x}:${screen.y}`;
@@ -255,6 +261,10 @@ function addEnemy(model, { archetype, fire = [], id, screen, setup, weaponLevel 
     part.cooldown = fire.includes(part.id) ? 0.6 : 999;
   }
   setup?.(enemy);
+  if (destroyed) {
+    destroyWeapons(enemy);
+    destroyedIn.set(model, [...(destroyedIn.get(model) ?? []), actorId]);
+  }
   flight.objects.push({
     ...position,
     enemy,
@@ -296,14 +306,42 @@ function phantomFlagship(model, screen) {
   }
   return flagship.enemy;
 }
-const destroyWeapons = (enemy) => {
+const UNARMED_PARTS = ["command", "engine", "engine-left", "engine-right"];
+/**
+ * Destroys every weapon part and salvages the hull. Enemy AI takes a heavy's disabled effect from
+ * `salvaged` (enemyEffects), so the stored `disabled` flag alone leaves it fighting once it steps.
+ */
+export const destroyWeapons = (enemy) => {
   for (const part of enemy.hardpoints) {
-    if (!["command", "engine", "engine-left", "engine-right"].includes(part.id)) {
+    if (!UNARMED_PARTS.includes(part.id)) {
       part.hp = 0;
     }
   }
   enemy.disabled = true;
+  enemy.engaged = false;
+  enemy.salvaged = true;
 };
+/** The enemy ids each fixture model destroyed the weapons of. */
+const destroyedIn = new WeakMap();
+/** Asserts each of `ids` in the restored save reports its weapons destroyed, as the AI reads it. */
+export function assertWeaponsDestroyed(serialized, ids) {
+  const { flight } = restoreSave(serialized);
+  for (const id of ids) {
+    const enemy = flight.objects.find((object) => object.id === id)?.enemy;
+    assert.ok(enemy, `${id} is in the restored fixture`);
+    const definition = enemyActorDefinition(
+      flight.galaxy,
+      enemy.archetype,
+      enemy.id,
+      enemy.weaponLevel ?? 1,
+    );
+    assert.ok(
+      enemyEffects(definition, enemy).disabled &&
+        enemy.hardpoints.every((part) => UNARMED_PARTS.includes(part.id) || part.hp === 0),
+      `${id} reports its weapons destroyed after load`,
+    );
+  }
+}
 
 /**
  * Builds the visible-art batch sets over the runner's fixture helpers: `ctx` supplies
@@ -315,6 +353,7 @@ export function batchCaptures(ctx) {
   function canonical(model, name) {
     const serialized = model.save();
     assert.deepEqual(restoreSave(serialized), model.state, `Canonical restore accepts ${name}`);
+    assertWeaponsDestroyed(serialized, destroyedIn.get(model) ?? []);
     ctx.fixtureFile(name, scope, serialized);
     return serialized;
   }
@@ -336,27 +375,16 @@ export function batchCaptures(ctx) {
     await ctx.frames(name);
   }
 
-  // The enemy fleet: each galaxy's frigate and capital intact, its frigate with every weapon
-  // destroyed and disabled, and its capital disabled and salvaged.
+  // The enemy fleet: each galaxy's frigate and capital intact, then each with every weapon
+  // destroyed, salvaged.
   async function fleet() {
     await inTurn(ALL, async (galaxy) => {
       const model = flightModel(galaxy);
       model.state.flight.objects = [];
       addEnemy(model, { archetype: "frigate", screen: { x: -170, y: -20 } });
       addEnemy(model, { archetype: "capital", screen: { x: 150, y: -40 } });
-      addEnemy(model, {
-        archetype: "frigate",
-        screen: { x: -160, y: 130 },
-        setup: destroyWeapons,
-      });
-      addEnemy(model, {
-        archetype: "capital",
-        screen: { x: 160, y: 140 },
-        setup: (enemy) => {
-          destroyWeapons(enemy);
-          enemy.salvaged = true;
-        },
-      });
+      addEnemy(model, { archetype: "frigate", destroyed: true, screen: { x: -160, y: 130 } });
+      addEnemy(model, { archetype: "capital", destroyed: true, screen: { x: 160, y: 140 } });
       await still(`fleet-heavies-${GALAXY_ID[galaxy]}`, model);
     });
   }
@@ -415,10 +443,9 @@ export function batchCaptures(ctx) {
     await inTurn(cases, async ([name, galaxy, platform, destroyed]) => {
       const model = flightModel(galaxy);
       model.state.flight.objects = [];
-      const setup = destroyed ? destroyWeapons : undefined;
-      addEnemy(model, { archetype: "hostileStation", screen: { x: -150, y: -20 }, setup });
+      addEnemy(model, { archetype: "hostileStation", destroyed, screen: { x: -150, y: -20 } });
       if (platform) {
-        addEnemy(model, { archetype: "platform", screen: { x: 200, y: 40 }, setup });
+        addEnemy(model, { archetype: "platform", destroyed, screen: { x: 200, y: 40 } });
       }
       await still(`hostile-${name}`, model);
     });

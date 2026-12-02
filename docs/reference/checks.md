@@ -277,8 +277,8 @@ node tools/browser-check.mjs collect ada-captures-UUID
 
 The run (`tools/browser-captures.mjs`) has its own 120 second limit, so name a
 few capture sets per run. With no set named it runs `heavies`, `rocks`,
-`keylines` and `hub`: the heavies by mount tier, the disabled and salvaged
-heavies, the enemy weapons at full and reduced motion, the upgrade pickup's
+`keylines` and `hub`: the heavies by mount tier, the salvaged heavies with
+every weapon destroyed, the enemy weapons at full and reduced motion, the upgrade pickup's
 climb, galaxy one's rock spin and footprint overlay, and the light-field
 keylines. The visible-art sets (`tools/browser-captures-batch.mjs`) are `fleet`,
 `fleet-tops`, `fleet-craft`, `hostile`, `stations-sunflower-cartwheel`,

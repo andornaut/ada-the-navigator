@@ -3,7 +3,11 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import { SCREEN } from "../src/data/screen.ts";
-import { batchCaptures } from "./browser-captures-batch.mjs";
+import {
+  assertWeaponsDestroyed,
+  batchCaptures,
+  destroyWeapons,
+} from "./browser-captures-batch.mjs";
 import {
   asteroidFixture,
   hideOverCanvas,
@@ -230,7 +234,8 @@ function fixtureFile(name, scope, serialized) {
 
 /**
  * A flight in `galaxy` with each heavy at its screen offset from Ada, holding its fire unless
- * its hardpoints are listed, and an upgrade pickup at each of `pickups`' screen offsets.
+ * its hardpoints are listed, and an upgrade pickup at each of `pickups`' screen offsets. A
+ * `destroyed` heavy has its weapons destroyed (destroyWeapons), checked again after restore.
  */
 function heavyFixture(galaxy, heavies, pickups = []) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -247,7 +252,16 @@ function heavyFixture(galaxy, heavies, pickups = []) {
   flight.shots = [];
   flight.mines = [];
   const origin = { ...flight.player };
-  for (const { archetype, fire = [], id, screen, setup, weaponLevel = 1 } of heavies) {
+  const destroyedIds = [];
+  for (const {
+    archetype,
+    destroyed = false,
+    fire = [],
+    id,
+    screen,
+    setup,
+    weaponLevel = 1,
+  } of heavies) {
     const actorId = id ?? `browser-art:${archetype}:${screen.x}`;
     assert.ok(
       enemyActorAvailable(galaxy, archetype),
@@ -266,6 +280,10 @@ function heavyFixture(galaxy, heavies, pickups = []) {
       part.cooldown = fire.includes(part.id) ? 0.6 : 999;
     }
     setup?.(enemy);
+    if (destroyed) {
+      destroyWeapons(enemy);
+      destroyedIds.push(actorId);
+    }
     assert.equal(enemy.id, actorId, "Supply fixture identity before setup");
     assert.equal(enemy.archetype, archetype, "Fixture setup must preserve its archetype");
     assert.equal(enemy.weaponLevel ?? 1, weaponLevel, "Supply fixture weaponLevel before setup");
@@ -294,16 +312,9 @@ function heavyFixture(galaxy, heavies, pickups = []) {
   }
   const serialized = model.save();
   assert.deepEqual(restoreSave(serialized), model.state, "Canonical restore accepts heavies");
+  assertWeaponsDestroyed(serialized, destroyedIds);
   return serialized;
 }
-const destroyWeapons = (enemy) => {
-  for (const part of enemy.hardpoints) {
-    if (!["command", "engine", "engine-left", "engine-right"].includes(part.id)) {
-      part.hp = 0;
-    }
-  }
-  enemy.disabled = true;
-};
 const pair = () => [
   { archetype: "frigate", screen: { x: -170, y: -20 } },
   { archetype: "capital", screen: { x: 150, y: -40 } },
@@ -312,23 +323,16 @@ const upgradePickup = { x: 0, y: 70 };
 const heavyScope = "Canonical heavy and enemy weapon fixture for Art review";
 
 async function captureHeavies() {
-  // Sunflower's tier 1 heavies with every mount drawn, above a disabled frigate
-  // beside a salvaged capital, and an upgrade pickup below Ada, all held still. The climb
+  // Sunflower's tier 1 heavies with every mount drawn, above a frigate and a capital with every
+  // weapon destroyed, salvaged, and an upgrade pickup below Ada, all held still. The climb
   // loops every 1140 ms: twelve frames 95 ms of clock time apart sample it evenly, so two or
   // three show each chevron lit.
   const sunflower = heavyFixture(
     1,
     [
       ...pair(),
-      { archetype: "frigate", screen: { x: -160, y: 130 }, setup: destroyWeapons },
-      {
-        archetype: "capital",
-        screen: { x: 160, y: 140 },
-        setup: (enemy) => {
-          destroyWeapons(enemy);
-          enemy.salvaged = true;
-        },
-      },
+      { archetype: "frigate", destroyed: true, screen: { x: -160, y: 130 } },
+      { archetype: "capital", destroyed: true, screen: { x: 160, y: 140 } },
     ],
     [upgradePickup],
   );

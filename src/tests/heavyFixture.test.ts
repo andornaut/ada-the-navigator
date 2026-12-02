@@ -6,7 +6,9 @@ import {
   createSourceFile,
   isFunctionDeclaration,
   isVariableStatement,
+  type Node,
   ScriptTarget,
+  type SourceFile,
 } from "typescript";
 import { expect, it } from "vitest";
 
@@ -16,7 +18,7 @@ import { enemyActorAvailable, type EnemyActorKind } from "../data/enemyActors.ts
 import type { EnemyDefinition } from "../data/enemyCatalog.ts";
 import { enemyAssetKey, INDUSTRIAL_BODY_KEYS, PHANTOM_FLAGSHIP_ID } from "../data/enemyIdentity.ts";
 import type { GalaxyNumber, WeaponLevel } from "../data/types.ts";
-import { createEnemy, type EnemyState, stepEnemy } from "../model/ai/index.ts";
+import { createEnemy, enemyEffects, type EnemyState, stepEnemy } from "../model/ai/index.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { GameModel } from "../model/game.ts";
 import type { Vec } from "../model/types.ts";
@@ -25,6 +27,7 @@ import { playOpening, supportEntropy } from "../testing/launch.ts";
 
 interface Heavy {
   archetype: EnemyActorKind;
+  destroyed?: boolean;
   fire?: readonly string[];
   id?: string;
   screen: Vec;
@@ -36,6 +39,20 @@ type Fixture = (
   heavies: readonly Heavy[],
   pickups?: readonly Vec[],
 ) => string;
+
+/** A top-level declaration's source without its `export`, to evaluate inside a function body. */
+function declared(source: SourceFile, name: string): string {
+  const node = source.statements.find(
+    (statement: Node) =>
+      (isFunctionDeclaration(statement) && statement.name?.text === name) ||
+      (isVariableStatement(statement) &&
+        statement.declarationList.declarations.some(
+          (declaration) => declaration.name.getText(source) === name,
+        )),
+  );
+  assert.ok(node, `production ${name} declaration exists`);
+  return node.getText(source).replace(/^export /u, "");
+}
 
 /** Evaluate only the actual fixture and projection declarations, never the browser runner. */
 function fixtureFactory() {
@@ -60,13 +77,23 @@ function fixtureFactory() {
     .flatMap((node) => node.declarationList.declarations)
     .find((node) => node.name.getText(support) === "toWorld")?.initializer;
   assert.ok(projection, "production toWorld declaration exists");
+  const batch = createSourceFile(
+    "browser-captures-batch.mjs",
+    readFileSync(new URL("../../tools/browser-captures-batch.mjs", import.meta.url), "utf8"),
+    ScriptTarget.Latest,
+    true,
+  );
+  const weapons = ["UNARMED_PARTS", "destroyWeapons", "assertWeaponsDestroyed"]
+    .map((name) => declared(batch, name))
+    .join("\n");
   const definitions: EnemyDefinition[] = [];
   const recordedCreate: typeof createEnemy = (definition, identity, position) => {
     definitions.push(definition);
     return createEnemy(definition, identity, position);
   };
   const build = compileFunction(
-    `const toWorld = ${projection.getText(support)}; return (${declaration.getText(script)});`,
+    `const toWorld = ${projection.getText(support)}; ${weapons}
+    return { assertWeaponsDestroyed, fixture: ${declaration.getText(script)} };`,
     [
       "assert",
       "GameModel",
@@ -78,23 +105,26 @@ function fixtureFactory() {
       "enemyActorDefinition",
       "enemyActorAvailable",
       "createEnemy",
+      "enemyEffects",
     ],
   );
-  return {
-    definitions,
-    fixture: build(
-      assert,
-      GameModel,
-      CONTENT,
-      playOpening,
-      supportEntropy,
-      SAVE_RESTORE,
-      restoreSave,
-      enemyActorDefinition,
-      enemyActorAvailable,
-      recordedCreate,
-    ) as Fixture,
+  const built = build(
+    assert,
+    GameModel,
+    CONTENT,
+    playOpening,
+    supportEntropy,
+    SAVE_RESTORE,
+    restoreSave,
+    enemyActorDefinition,
+    enemyActorAvailable,
+    recordedCreate,
+    enemyEffects,
+  ) as {
+    assertWeaponsDestroyed: (serialized: string, ids: readonly string[]) => void;
+    fixture: Fixture;
   };
+  return { ...built, definitions };
 }
 
 it("keeps default capture IDs, legacy level one and canonical restore/pickup correspondence", () => {
@@ -206,4 +236,46 @@ it("rejects unavailable actors and post-definition identity or level changes", (
       },
     ]),
   ).toThrow("weaponLevel");
+});
+
+it("keeps a destroyed heavy's weapons destroyed after restore, where the stored flag alone does not", () => {
+  const { assertWeaponsDestroyed, fixture } = fixtureFactory();
+  const restored = restoreSave(
+    fixture(1, [{ archetype: "frigate", destroyed: true, screen: { x: -160, y: 130 } }]),
+  )!;
+  const actor = restored.flight!.objects.find((object) => object.enemy)!;
+  const enemy = actor.enemy!;
+  expect(enemy.salvaged).toBe(true);
+  const intent = stepEnemy(
+    enemyEquipmentDefinition(1, enemy),
+    {
+      adaWidth: CONTENT.tuning.flight.shipRadius * 2,
+      dt: 1 / 60,
+      inPlayView: true,
+      initialPackSizes: {},
+      lead: 1,
+      peers: [enemy],
+      player: { x: actor.x + 100, y: actor.y },
+      playerVelocity: { x: 0, y: 0 },
+      routePosition: 1,
+      targetable: true,
+      visibility: "visible",
+    },
+    enemy,
+  );
+  expect(intent.effects.disabled).toBe(true);
+  expect(intent.fire).toEqual([]);
+  // The flag the game no longer reads leaves the heavy armed after load.
+  const flagged = fixture(1, [
+    {
+      archetype: "frigate",
+      screen: { x: -160, y: 130 },
+      setup: (state) => {
+        state.disabled = true;
+      },
+    },
+  ]);
+  expect(() => assertWeaponsDestroyed(flagged, ["browser-art:frigate:-160"])).toThrow(
+    "weapons destroyed",
+  );
 });
