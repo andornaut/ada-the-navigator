@@ -3267,9 +3267,65 @@ export function batchCaptures(ctx) {
       previous: '[data-action="quest-previous"]',
     });
   }
+  /**
+   * One Kit HUD disc, cropped around it: idle, its pressed strip paused mid-strip and at the held
+   * frame it keeps until release, disabled, and in forced colours.
+   */
+  async function discStates(page, prefix, selector) {
+    const disc = page.locator(selector);
+    await disc.waitFor({ state: "visible" });
+    const box = await disc.boundingBox();
+    assert.ok(box, `${selector} has a box`);
+    const clip = {
+      height: box.height + 24,
+      width: box.width + 24,
+      x: Math.max(0, box.x - 12),
+      y: Math.max(0, box.y - 12),
+    };
+    const shot = (state) => ctx.pageShot(`${prefix}-${state}.png`, clip);
+    await shot("idle");
+    // The Kit plays the strip while data-ui-pressed is set; each shot holds it at a set time.
+    const pressedAt = (ms) =>
+      disc.evaluate((button, at) => {
+        button.setAttribute("data-ui-pressed", "");
+        for (const animation of button.querySelector(".ui-hud-disc-face").getAnimations()) {
+          animation.pause();
+          animation.currentTime = at;
+        }
+      }, ms);
+    await pressedAt(30);
+    await shot("pressed-mid-strip");
+    await pressedAt(180);
+    await shot("held");
+    await disc.evaluate((button) => {
+      button.removeAttribute("data-ui-pressed");
+      button.disabled = true;
+    });
+    await shot("disabled");
+    await disc.evaluate((button) => {
+      button.disabled = false;
+    });
+    await page.emulateMedia({ forcedColors: "active" });
+    await shot("forced");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  async function hudDiscs() {
+    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
+      const size = `${viewport.width}x${viewport.height}`;
+      const flight = await openView(`ada-0390-hud-discs-pause-${size}`, viewport, true);
+      await discStates(flight, `ada-0390-hud-discs-pause-${size}`, '[data-action="pause"]');
+      const start = await openView(`ada-0390-hud-discs-menu-${size}`, viewport, false);
+      await discStates(start, `ada-0390-hud-discs-menu-${size}`, '[data-action="menu"]');
+      // Exit shows only in the installed app.
+      if (await start.locator('[data-action="exit"]').isVisible()) {
+        await discStates(start, `ada-0390-hud-discs-exit-${size}`, '[data-action="exit"]');
+      }
+    });
+  }
 
   return {
     "ada-0388-polish": polish0388,
+    "ada-0390-hud-discs": hudDiscs,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "ada-0390-modal-frame": modalFrame,

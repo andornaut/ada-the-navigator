@@ -788,7 +788,7 @@ const mountedRootSource = readFileSync(new URL("../ui/pauseButton.ts", import.me
 const mountedRootFixture = "src/ui/mountedRootFixture.ts";
 const mountedRootConstructor = expect.objectContaining({
   kind: "unbound-discrete",
-  source: expect.stringContaining("createButton(root.ownerDocument,"),
+  source: expect.stringContaining("createHudDisc(root.ownerDocument,"),
 });
 
 it.each(["src/ui/pauseButton.ts", mountedRootFixture])(
@@ -811,6 +811,7 @@ it.each([
   ["omitted action cleanup", "    action.dispose();", "    kit.dispose();"],
   ["foreign activation handle", "activate: action.activate,", "activate: other.activate,"],
   ["eager activation", "activate: action.activate,", "activate: action.activate(),"],
+  ["a handle use beyond the pressed face", "kit.setPressed(pressed);", "kit.refresh();"],
 ] as const)("rejects mounted factory construction with %s", (_case, original, replacement) => {
   const source = mountedRootSource.replace(original, replacement);
   expect(source).not.toBe(mountedRootSource);

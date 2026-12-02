@@ -120,6 +120,12 @@ class Element extends EventTarget {
   disabled = false;
   readonly dataset: Record<string, string> = {};
   readonly attributes = new Map<string, string>();
+  readonly properties = new Map<string, string>();
+  readonly style = {
+    getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+    removeProperty: (name: string) => this.properties.delete(name),
+    setProperty: (name: string, value: string) => this.properties.set(name, value),
+  };
   className = "";
   readonly classList = {
     add: (...values: string[]) => {
@@ -400,7 +406,11 @@ it("routes actual Exit through one hold and the current native callback", () => 
   expect(node.matches("button")).toBe(true);
   expect(node.matches(".ui-standard-button")).toBe(true);
   expect(node.getAttribute("aria-label")).toBe("Exit");
-  expect(node.querySelectorAll(".ui-button-face").map((face) => face.hidden)).toEqual([true]);
+  // The Kit HUD disc's face shows Art's Exit faces.
+  expect(node.querySelectorAll(".ui-button-face").map((face) => face.hidden)).toEqual([false]);
+  expect(node.style.getPropertyValue("--ui-hud-disc-image")).toBe(
+    "url('/art/ui/hud-discs/exit-rest.svg')",
+  );
   node.hidden = false;
   const initial = f.options.exit!.onExit;
   const current = vi.fn();

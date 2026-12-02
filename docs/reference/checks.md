@@ -345,7 +345,10 @@ and `ada-0390-ship-paint` open their card at 1280x720 and 720x360 and take it
 idle and with its footer action pressed. `ada-0390-pagers` opens each paged card
 at both sizes on its first page, with Next pressed, then on its last page.
 `ada-0390-modal-frame` takes each card family moved to the Kit modal frame at
-both sizes, idle and with its primary footer action pressed. The
+both sizes, idle and with its primary footer action pressed.
+`ada-0390-hud-discs` crops each Game Kit HUD disc at both sizes: idle, its
+pressed strip held mid-strip and at its held frame, disabled, and in forced
+colours; Exit only where it shows. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

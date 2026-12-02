@@ -28,6 +28,12 @@ class Node extends EventTarget {
     return this.hidden ? this : (this.parentElement?.closest() ?? null);
   }
   readonly attributes = new Map<string, string>();
+  readonly properties = new Map<string, string>();
+  readonly style = {
+    getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+    removeProperty: (name: string) => this.properties.delete(name),
+    setProperty: (name: string, value: string) => this.properties.set(name, value),
+  };
   append(...nodes: Node[]) {
     for (const node of nodes) {
       node.remove();
@@ -142,7 +148,11 @@ describe("actual Pause/Menu entry", () => {
     const button = entry.button as unknown as Node;
     expect(button.attributes.get("aria-label")).toBe(expected === "pause" ? "Pause" : "Menu");
     expect(entry.button.title).toBe(expected === "pause" ? "Pause" : "Menu");
-    expect(button.children.map((face) => face.hidden)).toEqual([true]);
+    // The Kit HUD disc's face shows the current mode's faces.
+    expect(button.children.map((face) => face.hidden)).toEqual([false]);
+    expect(button.style.getPropertyValue("--ui-hud-disc-image")).toBe(
+      `url('/art/ui/hud-discs/${expected}-rest.svg')`,
+    );
     expect(button.dataset.navigation).toBe(expected);
     const other = expected === "pause" ? "menu" : "pause";
     button.remove();

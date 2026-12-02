@@ -25,7 +25,6 @@ import {
   UI_SCOPE,
 } from "../layout/tokens.ts";
 import { modalCloseStyle, standardCloseActionStyle } from "../modalClose.ts";
-import { PAUSE_ART } from "../pause.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const SLICE = `${top} ${right} ${bottom} ${left}`;
@@ -563,8 +562,8 @@ ${UI_SCOPE} .ada-card .ada-card-note{
   text-align:center
 }
 
-/* Chibi's pause button: the 35 frame on the HUD rect's top-left corner, in its hitAround press area.
-   Its vector art draws with smooth sampling at every scale; ui-pause gives only tags and timing. */
+/* Chibi's pause button: the 35 frame on the HUD rect's top-left corner, in its hitAround press
+   area. It is a Game Kit HUD disc with Art's faces (navigationButton.ts). */
 ${UI_SCOPE} .ada-pause{
   position:absolute;
   left:${fromHudEdge("left", PAUSE_BUTTON.hit.x)};
@@ -579,24 +578,9 @@ ${UI_SCOPE} .ada-pause{
   font:inherit;
   color:inherit;
   background:transparent;
-  display:grid;
-  place-items:center;
   cursor:pointer;
   pointer-events:auto;
   touch-action:none
-}
-${UI_SCOPE} .ada-pause::before{
-  content:"";
-  width:${units(PAUSE_BUTTON.art.width)};
-  height:${units(PAUSE_BUTTON.art.height)};
-  --ada-nav-pose:url('${PAUSE_ART.rest}');
-  background:var(--ada-nav-pose) center / 100% 100% no-repeat
-}
-${UI_SCOPE} .ada-pause[data-pose=press]::before{
-  --ada-nav-pose:url('${PAUSE_ART.press}')
-}
-${UI_SCOPE} .ada-pause[data-pose=held]::before{
-  --ada-nav-pose:url('${PAUSE_ART.held}')
 }
 
 /* A row with one visible button centers independently of its role or native presentation. A Kit

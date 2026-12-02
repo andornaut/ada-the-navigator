@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -8,15 +6,9 @@ import {
   escapeTarget,
   galaxiesAvailable,
   mapShowsEmpty,
-  PAUSE_ART,
   pauseActions,
   pauseButtonShown,
-  pauseFrames,
-  pausePose,
 } from "./pause.ts";
-
-const json = (path: string): unknown =>
-  JSON.parse(readFileSync(new URL(`../../public/art/ui/${path}`, import.meta.url), "utf8"));
 
 describe("Paused card", () => {
   const LABELS = {
@@ -108,28 +100,6 @@ describe("pause button", () => {
     expect(pauseButtonShown(false, true, false)).toBe(true);
     expect(pauseButtonShown(true, false, false)).toBe(false);
     expect(pauseButtonShown(true, true, true)).toBe(false);
-  });
-
-  it("plays Chibi's two 60ms press frames once, swelling only in the first", () => {
-    const frames = pauseFrames(json("sprites/ui-pause.json") as Parameters<typeof pauseFrames>[0]);
-    expect(frames.rest).toHaveLength(1);
-    expect(frames.press.map(({ duration }) => duration)).toEqual([60, 60]);
-    expect(frames.held).toHaveLength(1);
-    const manifest = json("manifest.json") as { sprites: { key: string; once: string[] }[] };
-    expect(manifest.sprites.find(({ key }) => key === "ui-pause")?.once).toContain("press");
-  });
-
-  it("draws each sheet frame as its vector pose: 0 rest, 1 press, 2 and 3 held", () => {
-    const frames = pauseFrames(json("sprites/ui-pause.json") as Parameters<typeof pauseFrames>[0]);
-    const poses = [...frames.rest, ...frames.press, ...frames.held].map(({ index }) =>
-      pausePose(index),
-    );
-    expect(poses).toEqual(["rest", "press", "held", "held"]);
-    for (const path of Object.values(PAUSE_ART)) {
-      expect(readFileSync(new URL(`../../public${path}`, import.meta.url), "utf8")).toContain(
-        'viewBox="0 0 35 35"',
-      );
-    }
   });
 });
 

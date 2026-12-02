@@ -53,6 +53,12 @@ class Element extends EventTarget {
   readonly dataset: Record<string, string> = {};
   readonly attributes = new Map<string, string>();
   readonly classList = { add() {}, remove() {} };
+  readonly properties = new Map<string, string>();
+  readonly style = {
+    getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+    removeProperty: (name: string) => this.properties.delete(name),
+    setProperty: (name: string, value: string) => this.properties.set(name, value),
+  };
   parentElement: Element | null = null;
   hidden = false;
   disabled = false;

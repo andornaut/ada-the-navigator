@@ -46,6 +46,12 @@ class Element extends EventTarget {
   disabled = false;
   connected = false;
   readonly attributes = new Map<string, string>();
+  readonly properties = new Map<string, string>();
+  readonly style = {
+    getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+    removeProperty: (name: string) => this.properties.delete(name),
+    setProperty: (name: string, value: string) => this.properties.set(name, value),
+  };
   readonly ownerDocument: FixtureDocument;
   readonly tag: string;
   constructor(ownerDocument: FixtureDocument, tag = "div") {
@@ -66,6 +72,9 @@ class Element extends EventTarget {
   }
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
+  }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
   }
   matches(selector: string) {
     return selector.split(",").some((part) => {
@@ -122,7 +131,6 @@ it("holds the actual navigation button once and suppresses release click using t
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No art fetch in fixture")));
   const root = new Element(document);
   root.connected = true;
   let pausable = true;
@@ -147,9 +155,10 @@ it("holds the actual navigation button once and suppresses release click using t
     () => activateNavigation({ mapOpen: false, menu, pausable, pause }, navigation.button),
   );
   const button = navigation.button as unknown as Element;
-  expect(button.className).toBe("ada-pause ui-standard-button");
-  expect(button.children[0]?.hidden).toBe(true);
-  expect(button.children[0]?.children[0]?.getAttribute("aria-hidden")).toBe("true");
+  expect(button.className.split(" ")).toEqual(expect.arrayContaining(["ada-pause", "ui-hud-disc"]));
+  // The Kit disc's face shows Art's faces.
+  expect(button.children[0]?.className).toContain("ui-hud-disc-face");
+  expect(button.children[0]?.hidden).toBe(false);
   button.hidden = false;
   const event = (type: string) => {
     const e = new Event(type, { cancelable: true });
@@ -223,10 +232,62 @@ it("holds the actual navigation button once and suppresses release click using t
   attachment.dispose();
 });
 
+it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", () => {
+  const document = new FixtureDocument();
+  vi.stubGlobal("document", document);
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
+  const root = new Element(document);
+  root.connected = true;
+  const attachment = bindAdaActionRoot(
+    {
+      guard: { gate: { accepts: () => true, capture: () => () => true } },
+      requiredReady: () => true,
+      subscribeRequired: () => () => {},
+    },
+    root as unknown as HTMLElement,
+  );
+  const navigation = createNavigationButton(
+    root as unknown as HTMLElement,
+    { menu: "Menu", pause: "Pause" },
+    vi.fn(),
+  );
+  const button = navigation.button as unknown as Element;
+  const face = (name: string) => button.style.getPropertyValue(name);
+  const art = (file: string) => `url('/art/ui/hud-discs/${file}.svg')`;
+  expect(button.hasAttribute("data-ui-hud-disc-pressed-strip")).toBe(true);
+  expect(face("--ui-hud-disc-image")).toBe(art("pause-rest"));
+  expect(face("--ui-hud-disc-pressed-strip")).toBe(art("pause-pressed-strip"));
+  expect(face("--ui-hud-disc-pressed-frames")).toBe("3");
+  expect(face("--ui-hud-disc-pressed-duration")).toBe("180ms");
+  expect(face("--ui-hud-disc-disabled-image")).toBe(art("pause-disabled"));
+  // A press plays the strip and holds its last frame until release.
+  navigation.setPressed(true);
+  expect(button.hasAttribute("data-ui-pressed")).toBe(true);
+  navigation.setPressed(false);
+  expect(button.hasAttribute("data-ui-pressed")).toBe(false);
+  navigation.setMode("menu");
+  expect(face("--ui-hud-disc-image")).toBe(art("menu-rest"));
+  expect(face("--ui-hud-disc-pressed-strip")).toBe(art("menu-pressed-strip"));
+  expect(face("--ui-hud-disc-disabled-image")).toBe(art("menu-disabled"));
+  expect(button.getAttribute("aria-label")).toBe("Menu");
+  // Exit has no disabled face, so the Kit's serves.
+  const exit = createHudNavigationButton(
+    root as unknown as HTMLElement,
+    { action: "exit" },
+    "Exit",
+    vi.fn(),
+  );
+  const exitButton = exit.button as unknown as Element;
+  expect(exitButton.style.getPropertyValue("--ui-hud-disc-image")).toBe(art("exit-rest"));
+  expect(exitButton.style.getPropertyValue("--ui-hud-disc-disabled-image")).toBe("");
+  exit.dispose();
+  navigation.dispose();
+  attachment.dispose();
+});
+
 it("audits Pause binding metadata before mounting into a detached parent", () => {
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No art fetch in fixture")));
   const parent = new Element(document);
   const root = parent as unknown as HTMLElement;
   const bind = actionBinding.bindAdaAction;
@@ -250,7 +311,6 @@ it("audits Pause binding metadata before mounting into a detached parent", () =>
 it("rolls back a connected Pause button when the live root audit fails", () => {
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
-  vi.stubGlobal("fetch", () => Promise.reject(new Error("No art fetch in fixture")));
   const parent = new Element(document);
   parent.connected = true;
   const append = vi.spyOn(parent, "append");

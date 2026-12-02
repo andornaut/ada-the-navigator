@@ -3584,8 +3584,10 @@ function scanSource(context: ScanContext, path: string, text: string) {
       isConst(glyph) &&
       createsNative(glyph.initializer, "span") &&
       resolvesFactoryRoot(options.get("getAction"), document.initializer);
+    // A HUD disc whose name is its whole content, such as Pause, resolves like an icon button.
+    const namedDisc = hudDisc && !options?.has("icon") && options?.has("name") === true;
     const rootResolution =
-      literal(content?.get("kind"), "icon") &&
+      (literal(content?.get("kind"), "icon") || namedDisc) &&
       resolvesFactoryRoot(options?.get("getAction"), call.arguments[0]!) &&
       readsButtonAvailability(state, true);
     const detachedClick = literal(content?.get("kind"), "icon")
@@ -3599,7 +3601,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
       readsButtonAvailability(state);
     if (
       (hudDisc
-        ? !hudDiscShape || !stateWithoutElement || !state
+        ? !rootResolution && (!hudDiscShape || !stateWithoutElement || !state)
         : !literal(fields(options?.get("appearance"))?.get("layout"), "caller") ||
           (!textButton && !literal(content?.get("kind"), "icon")) ||
           content?.has("icon")) ||
@@ -4200,7 +4202,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
       document &&
       lexicalIdentity(groupFactory.arguments[0]!, document);
     if (
-      hudDisc
+      hudDisc && !rootResolution
         ? !mountsActionGroup
         : !domHost(mount.expression.expression) &&
           !(
@@ -4402,6 +4404,17 @@ function scanSource(context: ScanContext, path: string, text: string) {
       }
       activationOwner = port.expression;
     }
+    // A HUD disc's pressed face is presentation only: it neither activates nor publishes.
+    const pressedPresentation = (site: ts.Identifier): boolean =>
+      hudDisc &&
+      site.pos > binding.end &&
+      ts.isPropertyAccessExpression(site.parent) &&
+      site.parent.expression === site &&
+      !site.parent.questionDotToken &&
+      site.parent.name.text === "setPressed" &&
+      ts.isCallExpression(site.parent.parent) &&
+      site.parent.parent.expression === site.parent &&
+      site.parent.parent.arguments.length === 1;
     const unsafe = (site: ts.Node): true | undefined => {
       if (ts.isIdentifier(site)) {
         const value = reads(site);
@@ -4419,7 +4432,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
               site.pos < binding.pos &&
               ts.isPropertyAccessExpression(site.parent) &&
               face(site.parent)
-            )) ||
+            ) &&
+            !pressedPresentation(site)) ||
           (value === dispose &&
             site !== dispose.name &&
             site !== release.name &&

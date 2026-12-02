@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
@@ -1142,7 +1143,7 @@ try {
     "The start screen",
   );
   // The start screen's one navigation entry is the three-line Menu at the pause button's place
-  // (rules.md "Start, Home and Space"), drawn from Art's menu.svg; Settings and Achievements have
+  // (rules.md "Start, Home and Space"), drawn from Art's Menu disc face; Settings and Achievements have
   // no standalone disc, and a browser tab shows no Exit.
   assert.deepEqual(
     await Promise.all(
@@ -1158,8 +1159,11 @@ try {
       await menuDisc().getAttribute("aria-label"),
       await menuDisc().getAttribute("data-navigation"),
       await menuDisc().evaluate(
-        (button, source) => getComputedStyle(button, "::before").backgroundImage.includes(source),
-        uiIconUrl("menu"),
+        (button, source) =>
+          getComputedStyle(button.querySelector(".ui-hud-disc-face")).backgroundImage.includes(
+            source,
+          ),
+        hudDiscFaces("menu").rest,
       ),
     ],
     ["Menu", "menu", true],
@@ -4053,14 +4057,12 @@ try {
   const pauseButton = page.locator('[data-action="pause"]');
   assert.equal(await pauseButton.getAttribute("aria-label"), CONTENT.labels.pause);
   const pauseImage = await pauseButton.evaluate(
-    (node) => getComputedStyle(node, "::before").backgroundImage,
+    (node) => getComputedStyle(node.querySelector(".ui-hud-disc-face")).backgroundImage,
   );
-  assert.ok(
-    pauseImage.includes(uiIconUrl("pause")),
-    `Pause must draw its vector art: ${pauseImage}`,
-  );
+  const pauseFace = hudDiscFaces("pause").rest;
+  assert.ok(pauseImage.includes(pauseFace), `Pause must draw Art's disc face: ${pauseImage}`);
   assert.equal(
-    (await served(page, new URL(uiIconUrl("pause"), "http://ada-preview:4173").href)).status(),
+    (await served(page, new URL(pauseFace, "http://ada-preview:4173").href)).status(),
     200,
     "The real pause button resource must be served",
   );

@@ -1,7 +1,3 @@
-import type { PausePose } from "./layout/navigationButton.ts";
-
-export { MENU_ART, PAUSE_ART, type PausePose } from "./layout/navigationButton.ts";
-
 // Pause stays available during active flight, with fixed Settings and exit actions on the right.
 
 export type PauseAction =
@@ -68,50 +64,4 @@ export function escapeTarget(
     return "pause";
   }
   return settingsButton ? "settings" : "none";
-}
-
-interface PauseSheet {
-  readonly frames: Readonly<
-    Record<string, { readonly duration: number; readonly frame: { readonly x: number } }>
-  >;
-  readonly meta: {
-    readonly frameTags: readonly {
-      readonly from: number;
-      readonly name: string;
-      readonly to: number;
-    }[];
-  };
-}
-
-export interface PauseFrame {
-  readonly duration: number;
-  // The frame's index in the sheet, which picks its pose.
-  readonly index: number;
-}
-
-// ui-pause's frames by tag: rest, the press frames played once, and held. The sheet gives tags and
-// timing only; the button draws each frame's pose from its vector art.
-export function pauseFrames(
-  sheet: PauseSheet,
-): Readonly<Record<"held" | "press" | "rest", readonly PauseFrame[]>> {
-  const frames = Object.values(sheet.frames);
-  const tag = (name: string): PauseFrame[] => {
-    const found = sheet.meta.frameTags.find((entry) => entry.name === name);
-    if (!found) {
-      return [];
-    }
-    return frames
-      .slice(found.from, found.to + 1)
-      .map(({ duration }, offset) => ({ duration, index: found.from + offset }));
-  };
-  return { held: tag("held"), press: tag("press"), rest: tag("rest") };
-}
-
-// The pose a ui-pause sheet frame shows: frame 0 rest, frame 1 the press swell, frames 2 and 3
-// held.
-export function pausePose(frame: number): PausePose {
-  if (frame <= 0) {
-    return "rest";
-  }
-  return frame === 1 ? "press" : "held";
 }
