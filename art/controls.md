@@ -706,8 +706,8 @@ automatic fallback to Laser.
 - Forced colors: an idle disc's focus uses `Highlight` and `HighlightText`
   and its press `ButtonText` and `ButtonFace`. The selected ring draws 4 px
   in `Highlight`, or `GrayText` when disabled. A focused selected disc fills
-  `Highlight` with a `HighlightText` ring; a pressed selected disc fills
-  `ButtonText` with the `Highlight` ring.
+  `Highlight` with a `HighlightText` ring, and a pressed selected disc draws
+  the same, since `Highlight` against `ButtonText` has no guaranteed contrast.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
   the same frame, ignoring the switch wait, and the empty disc takes the Empty
