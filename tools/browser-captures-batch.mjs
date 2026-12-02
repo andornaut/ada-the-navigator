@@ -882,6 +882,88 @@ export function batchCaptures(ctx) {
     });
   }
 
+  /**
+   * Focuses `selector` from the keyboard, so it matches :focus-visible: the focus moves on and
+   * back, inside the open card's focus loop.
+   */
+  async function keyboardFocus(page, selector) {
+    await page.locator(selector).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await page.locator(`${selector}:focus-visible`).waitFor();
+    await page.waitForTimeout(150);
+  }
+  /** The focus cue on `selector` (art/controls.md "Buttons"): a filled face and no outline. */
+  async function faceFocus(page, selector) {
+    const cue = await page.locator(selector).evaluate((button) => {
+      const style = getComputedStyle(button);
+      return {
+        backgroundImage: style.backgroundImage,
+        boxShadow: style.boxShadow,
+        outlineStyle: style.outlineStyle,
+      };
+    });
+    assert.equal(cue.outlineStyle, "none", `${selector} draws no focus outline`);
+    assert.equal(cue.boxShadow, "none", `${selector} draws no focus ring`);
+    assert.match(cue.backgroundImage, /linear-gradient/u, `${selector} fills its face on focus`);
+  }
+  // Card focus and the galaxy destination action: Resume focused on the Paused card and Back on
+  // Settings, then the galaxy map's destination action with a short and a long galaxy name
+  // (Needle, Andromeda), each sized to its label.
+  async function focusAndGalaxyAction() {
+    // Every galaxy unlocked; the Paused card offers Map once the prologue and the opening are seen.
+    const model = flightModel(1);
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    model.state.flight.objects = [];
+    await ctx.openFixture(canonical(model, "focus-and-galaxy-action"), { frozen: false });
+    const page = ctx.page();
+    await page.clock.resume();
+    await page.locator('[data-action="pause"]').click();
+    const resume = '[data-action="pause-resume"]';
+    await keyboardFocus(page, resume);
+    await faceFocus(page, resume);
+    await ctx.pageShot("focus-and-galaxy-action-pause.png");
+    await page.locator('[data-action="pause-settings"]').click();
+    const back = '[data-action="settings-close"]';
+    await keyboardFocus(page, back);
+    await faceFocus(page, back);
+    await ctx.pageShot("focus-and-galaxy-action-settings.png");
+    await page.locator(back).click();
+    await page.locator('[data-action="pause-map"]').click();
+    await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+    const dialog = '.ada-route[data-dialog="galaxies"]';
+    await page.locator(dialog).waitFor();
+    const jump = `${dialog} [data-action="galaxy-jump"]`;
+    const widths = [];
+    await inTurn(["Needle", "Andromeda"], async (name) => {
+      await page.locator(`${dialog} .ada-route-marker[aria-label$=", ${name}"]`).click();
+      await page.locator(jump, { hasText: name }).waitFor();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`focus-and-galaxy-action-${name.toLowerCase()}.png`);
+      widths.push(
+        await page.evaluate(
+          ({ panel, selector }) => ({
+            button: document.querySelector(selector).getBoundingClientRect().width,
+            label: document.querySelector(`${selector} .ui-control-label`).getBoundingClientRect()
+              .width,
+            panel: document.querySelector(panel).getBoundingClientRect().width,
+          }),
+          { panel: `${dialog} .ada-route-panel`, selector: jump },
+        ),
+      );
+    });
+    const [short, long] = widths;
+    assert.ok(long.label > short.label, "Andromeda's label is longer than Needle's");
+    assert.ok(
+      Math.abs(long.button - short.button - (long.label - short.label)) < 1,
+      `The destination action grows with its label: ${JSON.stringify(widths)}`,
+    );
+    for (const width of widths) {
+      assert.ok(width.button > width.label && width.button <= width.panel, JSON.stringify(width));
+    }
+  }
+
   /** Moves the open Galaxies view's selection from galaxy one to Whirlpool. */
   async function selectWhirlpool(page) {
     await page.locator('[data-action="galaxy-jump"]').focus();
@@ -2184,6 +2266,7 @@ export function batchCaptures(ctx) {
     fleet,
     "fleet-craft": fleetCraft,
     "fleet-tops": fleetTops,
+    "focus-and-galaxy-action": focusAndGalaxyAction,
     "heavy-front-lasers": heavyFrontLasers,
     "holodisk-icon": holodiskIcon,
     "jet-halo": jetHalo,
