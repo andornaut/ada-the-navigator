@@ -1,6 +1,8 @@
 import actionGroupCss from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css?raw";
 import hudDiscCss from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc.css?raw";
 import layoutTreeCss from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree.css?raw";
+import modalFrameCss from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame.css?raw";
+import pagerCss from "@andornaut/game-kit/runtime/web/ui/dom/pager.css?raw";
 
 import { ACHIEVEMENTS_STYLE } from "./achievements/index.ts";
 import { BOSS_HUD_STYLE } from "./bossHud.ts";
@@ -9,6 +11,7 @@ import { CONTROL_HELP_STYLE } from "./controlHelp.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
+import { ACTION_FOOTER_STYLE } from "./layout/actionFooter.ts";
 import { UNLISTED_COLOURS } from "./layout/colours.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
 import { DETAIL_CARD_STYLE } from "./layout/detailCard.ts";
@@ -40,7 +43,10 @@ const PAGE_STYLE = `:root{color:${UNLISTED_COLOURS.pageText};background:${UNLIST
 export const UI_STYLESHEET = [
   layoutTreeCss,
   actionGroupCss,
+  pagerCss,
+  modalFrameCss,
   hudDiscCss,
+  ACTION_FOOTER_STYLE,
   PAGE_STYLE,
   COMPLETION_INDICATOR_STYLE,
   LOADING_STYLE,

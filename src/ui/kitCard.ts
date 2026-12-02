@@ -1,7 +1,3 @@
-import "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css";
-import "@andornaut/game-kit/runtime/web/ui/dom/modalFrame.css";
-import "./actionFooter.css";
-
 import type { ModalClose } from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 

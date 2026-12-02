@@ -1,6 +1,3 @@
-import "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css";
-import "./actionFooter.css";
-
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";

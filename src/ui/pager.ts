@@ -1,6 +1,3 @@
-import "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css";
-import "@andornaut/game-kit/runtime/web/ui/dom/pager.css";
-
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { pagerSize, type PagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { createPager } from "@andornaut/game-kit/runtime/web/ui/dom/pager";
