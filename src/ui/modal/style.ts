@@ -599,8 +599,9 @@ ${UI_SCOPE} .ada-pause[data-pose=held]::before{
   --ada-nav-pose:url('${PAUSE_ART.held}')
 }
 
-/* A row with one visible button centers independently of its role or native presentation. */
-${UI_SCOPE} :is(.ada-actions,[data-footer-action],.ada-ship-back):has(
+/* A row with one visible button centers independently of its role or native presentation. A Kit
+   action group places its own faces, so it keeps its arranged width. */
+${UI_SCOPE} :is(.ada-actions,[data-footer-action],.ada-ship-back):not(.ui-action-group):has(
   > :is(button,.ada-button-presentation):not([hidden])
 ):not(:has(
   > :is(button,.ada-button-presentation):not([hidden])

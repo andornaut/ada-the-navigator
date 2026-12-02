@@ -566,9 +566,9 @@ it("keeps original action nodes and roles while marking the footer for one share
   );
 });
 
-it("centers one visible native or presented button without role or dismissal exceptions", () => {
+it("centers one visible native or presented button, leaving a Kit action group its width", () => {
   const button = ":is(button,.ada-button-presentation):not([hidden])";
-  const selector = `${UI_SCOPE} :is(.ada-actions,[data-footer-action],.ada-ship-back):has(
+  const selector = `${UI_SCOPE} :is(.ada-actions,[data-footer-action],.ada-ship-back):not(.ui-action-group):has(
   > ${button}
 ):not(:has(
   > ${button}
