@@ -32,6 +32,10 @@ defines no change when a landmark is charted, so the art has one state.
 
 All are `facing: fixed`: no headings and no screen rotation, like the station.
 
+A wreck (salvage) exploration site draws no landmark art: the salvaged
+frigate at the site stands for it, and the site's map marker, scan and
+recovery are unchanged. Nebula and beacon sites draw their landmark art.
+
 ### Nebula
 
 - Three layers at one position, bottom to top, from `landmarks.nebula.layers`:

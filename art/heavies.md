@@ -295,11 +295,10 @@ straight after it.
 
 ### Salvaged dimming
 
-A salvaged heavy draws as one composed group, so overlapping layers never show
-through each other: each pixel's colour `c` becomes `c + 0.85 (L - c)` with
-`L = 0.299 r + 0.587 g + 0.114 b`, then the group's alpha is 0.6. On a light
-field the [keyline](galaxies.md#light-fields) belongs to the group, so it dims
-with it. Speed jets stay off.
+A salvaged heavy draws fully opaque as one composed group: each pixel's
+colour `c` becomes `c + 0.85 (L - c)` with `L = 0.299 r + 0.587 g + 0.114 b`.
+On a light field the [keyline](galaxies.md#light-fields) belongs to the group
+and takes the same mix. Speed jets stay off.
 
 ## Collision
 
