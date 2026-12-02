@@ -1,12 +1,8 @@
-import "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css";
-import "./updateDialog.css";
-
-import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
-import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { UpdateOffer } from "../pwa/index.ts";
+import { createActionFooter } from "./actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -14,7 +10,7 @@ import {
   registerAdaAncestorActionScope,
 } from "./actions/index.ts";
 import { SCROLL } from "./layout/index.ts";
-import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
+import { readViewUnit } from "./layoutDom/index.ts";
 import { createAdaLayoutPorts } from "./layoutTree.ts";
 import { createCard } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
@@ -64,9 +60,11 @@ export function createUpdateDialog(
   });
   const { body, card, close, frame } = parts;
   card.dataset.dialog = "update";
-  const group = createActionGroup(root.ownerDocument, { className: "ada-update-actions" });
-  const actions = group.element;
-  actions.dataset.inkTop = "0";
+  const footer = createActionFooter(root.ownerDocument, { shown: () => !modal.hidden }, () => [
+    { button: cancel, role: "secondary" },
+    { button: accept, role: "primary" },
+  ]);
+  const actions = footer.element;
   body.append(actions);
   modal.append(frame);
   root.append(modal);
@@ -111,30 +109,6 @@ export function createUpdateDialog(
   assertAdaActionMetadata(modal);
   const accept = actions.querySelector<HTMLButtonElement>('[data-action="accept-update"]')!;
   const cancel = actions.querySelector<HTMLButtonElement>('[data-action="cancel-update"]')!;
-  const cancelFace = cancel.parentElement!;
-  const acceptFace = accept.parentElement!;
-  const fitActions = () => {
-    if (modal.hidden) {
-      return;
-    }
-    const [secondary, primary] = group.measure([cancel, accept]);
-    const rowWidth = secondary!.width + ACTION_GAPS.standard.row + primary!.width;
-    group.arrange(
-      {
-        gap: "standard",
-        press: { margin: 0 },
-        variant: "footer",
-        width: Math.min(rowWidth, Math.floor(body.clientWidth / readViewUnit(body))),
-      },
-      [
-        { element: cancelFace, role: "secondary", size: secondary! },
-        { element: acceptFace, role: "primary", size: primary! },
-      ],
-    );
-  };
-  const view = root.ownerDocument.defaultView;
-  view?.addEventListener("resize", fitActions);
-  view?.addEventListener(VIEW_SCALE_EVENT, fitActions);
   const stop = offer.subscribe((visible) => {
     if (disposed || visible === open) {
       return;
@@ -149,7 +123,7 @@ export function createUpdateDialog(
     }
     modal.hidden = !visible;
     if (visible) {
-      fitActions();
+      footer.fit();
       parts.fit();
     }
     if (visible) {
@@ -176,9 +150,7 @@ export function createUpdateDialog(
       stop();
       layer?.dispose();
       headerBinding.dispose();
-      view?.removeEventListener("resize", fitActions);
-      view?.removeEventListener(VIEW_SCALE_EVENT, fitActions);
-      group.dispose();
+      footer.dispose();
       mounted.dispose();
       releaseActionScope?.();
       modal.remove();

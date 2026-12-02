@@ -54,6 +54,13 @@ Adoption is scoped to these managed slots. Native ports retain their geometry,
 Art, widget identity and policy; their presence does not imply an unfinished
 replacement or establish that every UI wrapper is tree-managed.
 
+[The action footer](../../../src/ui/actionFooter.ts) places a card's footer
+buttons with the Game Kit action group: a sole action centred, secondary left
+and primary right 16 px apart, stacked 8 px apart at one width when the row
+does not fit. Each button sits in a face, its presentation wrapper or a
+`createFooterFace` wrapper, and the face is its press area. The caller fits the
+footer when it shows; the footer refits on view resizes.
+
 Runtime and fixture callers supply the same data, production styles, fonts, skins,
 view-unit bridge and action availability. Every `createAdaLayoutPorts` text button
 uses the published Game Kit renderer through `createStandardTextAction`.
