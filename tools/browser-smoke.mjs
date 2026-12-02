@@ -6824,19 +6824,30 @@ try {
           drawsAtLastChange: 0,
           lastChange: performance.now(),
           pending: 0,
+          reasons: {},
           resized: { larger: 0, smaller: 0 },
+          sites: [],
         };
         window.adaResizeActivity = activity;
-        function markRasterActivity() {
+        // Each change by kind, and the call sites of the latest canvases, for a probe that never
+        // settles.
+        function markRasterActivity(reason) {
+          activity.reasons[reason] = (activity.reasons[reason] ?? 0) + 1;
+          if (reason === "canvas" || reason === "create-texture") {
+            activity.sites = [
+              ...activity.sites.slice(-3),
+              String(new Error().stack).split("\n").slice(2, 6).join(" | "),
+            ];
+          }
           activity.drawsAtLastChange = activity.draws;
           activity.lastChange = performance.now();
         }
         function beginSvgWork() {
           activity.pending++;
-          markRasterActivity();
+          markRasterActivity("svg-begin");
           return () => {
             activity.pending--;
-            markRasterActivity();
+            markRasterActivity("svg-end");
           };
         }
         // Phaser fetches SVG text, then decodes a resized SVG image before the texture upload.
@@ -6907,7 +6918,7 @@ try {
                   activity.resized[size > previous ? "larger" : "smaller"]++;
                 }
                 rasterSizes.set(texture, size);
-                markRasterActivity();
+                markRasterActivity("svg-upload");
               }
             }
             return result;
@@ -6923,12 +6934,12 @@ try {
           }
           proto.createTexture = function (...args) {
             counts.textures++;
-            markRasterActivity();
+            markRasterActivity("create-texture");
             return create.apply(this, args);
           };
           proto.deleteTexture = function (...args) {
             counts.textures--;
-            markRasterActivity();
+            markRasterActivity("delete-texture");
             return remove.apply(this, args);
           };
         }
@@ -6936,7 +6947,7 @@ try {
         Document.prototype.createElement = function (tag, ...rest) {
           if (String(tag).toLowerCase() === "canvas") {
             counts.canvases++;
-            markRasterActivity();
+            markRasterActivity("canvas");
           }
           return createElement.call(this, tag, ...rest);
         };
