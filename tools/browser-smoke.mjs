@@ -6827,6 +6827,7 @@ try {
           reasons: {},
           resized: { larger: 0, smaller: 0 },
           sites: [],
+          svgPaths: {},
         };
         window.adaResizeActivity = activity;
         // Each change by kind, and the call sites of the latest canvases, for a probe that never
@@ -6855,8 +6856,10 @@ try {
         const open = XMLHttpRequest.prototype.open;
         const send = XMLHttpRequest.prototype.send;
         XMLHttpRequest.prototype.open = function (method, url, ...args) {
-          if (new URL(url, document.baseURI).pathname.endsWith(".svg")) {
+          const path = new URL(url, document.baseURI).pathname;
+          if (path.endsWith(".svg")) {
             svgRequests.add(this);
+            activity.svgPaths[path] = (activity.svgPaths[path] ?? 0) + 1;
           } else {
             svgRequests.delete(this);
           }
@@ -6964,7 +6967,7 @@ try {
     const paused = tab.locator('[data-dialog="pause"]');
     await tab.locator('[data-action="pause"]').click();
     await paused.waitFor({ state: "visible" });
-    async function settledRaster(target, resize) {
+    async function settledRaster(target, resize, timeout = 15000) {
       const initial = await target.evaluate(() => ({
         draws: window.adaResizeActivity.draws,
         since: performance.now(),
@@ -6987,13 +6990,21 @@ try {
             );
           },
           { ...initial, resize },
+          { timeout },
         );
       } catch (error) {
         // Name the condition that never settled.
         const state = await target.evaluate(() => {
           const canvas = document.querySelector("#game-canvas > canvas");
+          const { svgPaths, ...activity } = window.adaResizeActivity;
+          const fetches = Object.entries(svgPaths).sort(([, a], [, b]) => b - a);
           return {
-            activity: window.adaResizeActivity,
+            activity,
+            svgFetches: {
+              distinct: fetches.length,
+              mostRepeated: fetches.slice(0, 5),
+              total: fetches.reduce((sum, [, count]) => sum + count, 0),
+            },
             canvas: canvas && {
               height: canvas.height,
               offsetHeight: canvas.offsetHeight,
@@ -7023,7 +7034,8 @@ try {
       const after = await tab.evaluate((side) => window.adaResizeActivity.resized[side], direction);
       return { direction, uploads: after - before };
     }
-    await settledRaster(tab);
+    // The flight's first rasters load over the opening seconds.
+    await settledRaster(tab, undefined, 45000);
     // This container's memory, the browser's included (cgroup v2), or null where it does not read.
     const containerMemory = () => {
       try {
