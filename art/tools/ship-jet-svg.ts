@@ -1,4 +1,4 @@
-import { AUTHORED_JET_LENGTH } from "../../src/game/jetGeometry.ts";
+import { AUTHORED_JET_LENGTH } from "../../src/art/jetGeometry.ts";
 import { JET_LENGTH } from "./ship-jet-layers.ts";
 
 export { AUTHORED_JET_LENGTH };
