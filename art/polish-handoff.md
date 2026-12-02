@@ -22,6 +22,7 @@ Tech change beyond the test pins listed.
 | Eye debris                    | `needle/eye.json` ([Ordered Eye](needle.md#ordered-eye))                                                                         | None                                                                                                             |
 | Missile and mine frames       | `weapons/*-sheet.svg` and their core manifest rows ([Weapons](weapons.md#missile-and-mine-frames))                               | None                                                                                                             |
 | Lost item ping                | `jobs.json` `glint.ping` ([Jobs](jobs.md))                                                                                       | None                                                                                                             |
+| Enemy shots                   | `enemy-weapons.json` and the enemy missile frames' core manifest rows ([Weapons, enemy shots](weapons.md#enemy-shots))           | None                                                                                                             |
 
 ## Live through renderer changes
 
@@ -32,7 +33,6 @@ Each of these is drawn on main from the linked specification.
 | Bolt, pellet, Multi-Laser fan  | [Weapons, bolt, pellet and fan](weapons.md#bolt-pellet-and-fan)                                                                                              |
 | Blast, beams, contacts, sparks | [Weapons, blasts](weapons.md#missile-blasts)                                                                                                                 |
 | Ring burst, shockwave          | [Weapons, ring burst](weapons.md#ring-burst)                                                                                                                 |
-| Enemy shots                    | [Weapons, enemy shots](weapons.md#enemy-shots), `enemy-weapons.json`                                                                                         |
 | Pull streak                    | [Stardust](stardust.md#optional-pull-streak)                                                                                                                 |
 | Quantum jump iris rim          | [Quantum jump](quantum-jump.md#rendering): `quantum-jump.json` `iris`, a 5 px `#dcc3f2` rim from r to r + 5 and a 3 px ink `#181425` line centred at r + 6.5 |
 
