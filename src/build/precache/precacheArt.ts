@@ -3,7 +3,7 @@ import {
   ABOARD_HOLODISK_ORIGIN,
   type CoreManifest,
 } from "../../art/index.ts";
-import type { ArtAsset } from "../../ui/story/storyArt.ts";
+import type { ArtAsset } from "../../ui/story/index.ts";
 
 // The public directory holding every file the game loads at runtime: the core art manifest, each
 // galaxy manifest it maps and what they name, the UI subset under ui/ and the files the DOM UI

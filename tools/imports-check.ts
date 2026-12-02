@@ -79,6 +79,7 @@ const ENCAPSULATED_AREAS = [
   "src/ui/ship/",
   "src/ui/start/",
   "src/ui/station/",
+  "src/ui/story/",
   "src/ui/weaponDetail/",
 ];
 
