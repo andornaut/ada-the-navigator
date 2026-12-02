@@ -158,7 +158,7 @@ space nor a gap.
 - Paged and tabbed cards measure every page or tab and keep the largest width
   and height, so paging never resizes the card.
 
-In `src/ui/modal.ts`, ordinary `.ada-actions` rows use
+In `src/ui/modal/style.ts`, ordinary `.ada-actions` rows use
 `minmax(0,max-content)` tracks and `.ada-wrap > .ada-button` uses
 `flex: 0 1 auto` so buttons can shrink without growing to share spare
 width. Vertical stacks stretch. A selector for one visible direct button
@@ -1070,7 +1070,7 @@ It follows the [footer pattern](#groups): service buttons from the left edge,
 
 ### Achievements card
 
-The start screen's Achievements opens a Large card titled
+Achievements on the Menu and Paused cards opens a Large card titled
 "Achievements" with the close X, spaced as Chibi's (`chibis-way-home`
 `src/data/layout.ts` `ACHIEVEMENTS_CARD`, `src/ui/layout/achievementsCard.ts`).
 Constants: `ACHIEVEMENTS_CARD`, `achievements-card.ts`.
@@ -1216,9 +1216,10 @@ installed app window that can close the app, Exit shows at the top right at
 Nothing moves with the saved state except the action row's contents.
 The Start row follows the [action sizing rule](#groups). Keep Start centred
 when it is the sole action, and keep Continue to the right of Restart.
-`src/ui/startScreen.ts` centres the row on the game area. Its buttons
-have intrinsic widths. `START_SCREEN.actions.width` caps each at 192
-logical px, and the row cap is two such widths plus `BUTTON_GAP`.
+`src/ui/start/startScreen.ts` centres the row on the game area. Each face
+takes its intrinsic label width plus the standard insets, not a fixed
+width. `START_SCREEN.actions.width` (192) is only a per-button maximum,
+and the row maximum is two such widths plus `BUTTON_GAP`.
 
 Every part except the field and the nav discs is placed in play-view px, from
 `playView(view)`'s top-left (`x0`, `y0`), so it stays centred on the game area
@@ -1279,11 +1280,11 @@ Clearances, smallest at 720x360 with insets:
 | Action row to the note            | `320 - 312`     | 8, `SPACING.gap`                          |
 | Note to the available rect bottom | `341 - 340`     | 1 (4 without a bottom inset)              |
 
-- Keep the 16 gap and the 14 above the row. The current 4 px button focus
-  outset fits inside these gaps pending migration to the
-  [button state cues](controls.md#buttons). Exit currently puts its ring on
-  the disc artwork and switches the outline to `Highlight` in forced colors.
-  Each nav disc's target is its press area.
+- Keep the 16 gap and the 14 above the row. Start actions show focus in
+  the face ([button state cues](controls.md#buttons)), with no outset.
+  Menu and Exit show focus by tinting the disc's inner face, and in forced
+  colors by inverting the face and glyph, keeping the authored rim. Each
+  nav disc's target is its press area.
 - Menu takes the pause button's place and press area on the HUD rect's top-left
   corner. Exit's target is `hudButtonTarget(0)`: its disc has its drawn right
   edge and top on the HUD rect's corner, and its target reaches 7.5 past it

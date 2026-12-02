@@ -12,8 +12,10 @@ a clearly visible change to the face fill, label or icon colour. Keep that cue
 visible in forced-colors mode, including when focus coincides with a press,
 selection or an unavailable action. Keep ordinary borders present in every
 state. Added state outlines, border rings and ring-shaped shadows are
-excluded, with the equipped flight weapon HUD ring as the exception.
-Existing pressed movement can supplement the colour cue. Preserve
+excluded. The user-approved selection rings are the exceptions: the
+[equipped weapon ring](#top-right-hud-icon-buttons), the selected
+[Local Map place](map.md#symbols) ring and the selected
+[galaxy marker](layout.md#galaxy-selector) ring. Existing pressed movement can supplement the colour cue. Preserve
 native focus, tab order, keyboard activation, focus restoration and a
 distinct disabled state.
 
@@ -44,10 +46,9 @@ the pressed pose keeps its geometry. A disabled control keeps its label
 and layout at full opacity, cannot activate and is skipped by keyboard
 navigation. Its colours are in [Disabled states](#disabled-states).
 
-Current Ada row widths still depend on the shared grid and wrapping styles,
-and Start still uses its fixed title width. See the
-[sizing implementation notes](layout.md#groups) for the current behavior
-and the remaining migration.
+Action rows, wrapped rows and the Start row size each button to its content;
+see the [sizing implementation notes](layout.md#groups) and the
+[Start screen](layout.md#start-screen).
 
 Focusable reading regions keep their authored visible focus treatment. The
 `ui-focus` sheet is a 16x16 nine-slice with 4px margins (1px ink, 2px cream,
@@ -129,8 +130,8 @@ colour and keeps the existing swell and held geometry.
 - Contrast: cream bars and ring 9.59:1 on the navy face and 10.11:1 on the
   space background `#292734`; pressed white bars 9.55:1 on `#3a4466`.
 - Pause opens the [Paused card](layout.md#cards), where Cheats is a direct
-  action. Back to title and primary Resume are full-width, with Resume at
-  the bottom.
+  action. Its actions fill two equal columns; Back to title sits directly
+  above primary Resume at the bottom of the right column.
   Every action stays available in danger. Map always opens the
   [map](map.md), which holds Galaxies; in danger Travel here and Galaxies are
   unavailable there. Settings opens over the same dim; one card or the map
@@ -675,9 +676,12 @@ equipped weapon, including the automatic fallback to Laser.
   During the wait a tap on another weapon disc plays the
   [refusal cue](#refusal-cue) with the glyph as its label (the Refused state);
   the selected weapon keeps its selected look throughout.
-- Current focus-visible draws the shared round ring outside the disc, over
-  any state. Apply the [button focus cue](#buttons) to the face or glyph in
-  the migration. The weapon buttons also lack a separate press colour cue.
+- Keyboard focus fills the disc face cream `#ead4aa` with an ink glyph
+  (12.44:1), with no ring outside the disc. A press fills the face
+  `#3a4466` with a white glyph (9.55:1). In forced colors, focus uses
+  `Highlight` and `HighlightText` and a press uses `ButtonText` and
+  `ButtonFace`. A refusal keeps the focused or pressed face and tints the
+  glyph.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
   the same frame, ignoring the switch wait, and the empty disc takes the Empty
