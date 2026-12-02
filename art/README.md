@@ -60,7 +60,7 @@ Gameplay supplies semantic requirements.
   producer.
 - The [station redesign](station-redesign.md) plans the replacement stations,
   outposts and hostile stations and documents their producer.
-- [Whirlpool whales](whales.md), [portrait provenance](portraits.md) and
+- [Whirlpool whales](friendly-redesign.md#stage-4-output-whales), [portrait provenance](portraits.md) and
   [conversation portraits](conversation.md) cover the cast.
 - [Finale allies](allies.md) covers the Phantom battle's allies, Marlo's song
   and the ally jump.
@@ -234,7 +234,7 @@ galaxy beacons, ring gates, friendly craft and the project sprites' placements
 from `art/tools/friendly.ts` ([Friendly object redesign](friendly-redesign.md));
 and the small enemy craft from `art/tools/fleet.ts`
 ([Enemy fleet redesign](enemy-redesign.md)). Asteroid, whale and debris SVGs
-are deterministic exports from `art/tools/asteroids.ts`, `art/tools/whales.ts`,
+are deterministic exports from `art/tools/asteroids.ts`,
 `art/tools/cartwheel-props.ts` and `art/tools/whirlpool.ts`, with Admiral
 Archie's capital's layered sprites from `art/tools/heavies.ts`. Needle's channels, sky
 and portraits come from `art/tools/needle-channels.ts`, `needle-sky.ts` and

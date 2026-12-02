@@ -148,7 +148,7 @@ of one people differ in silhouette, colour and accessory. Tab colours are in
   striped body (`#4a2e2a`).
 - Voron: squid with a mantle, fins, five arms and two waving outer arms, and
   freckles of glowing ink `#2ce8f5`.
-- Whales: the hull, throat and glow of the [Whirlpool whales](whales.md); the
+- Whales: the [Whirlpool whales](friendly-redesign.md#stage-4-output-whales); the
   family is `#c9c4f2` with a pale throat `#eeeafb`.
 - Cobbles: speckled warm stone with pebble hands, the right one waving, set
   apart from the grey asteroids by their faces, hands and warm tint.

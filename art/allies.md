@@ -96,7 +96,7 @@ the story craft. Mouths sit at the engine faces; values are at the built size.
 
 `allies.json` `roster` names the art for each ally: `craft` is a story craft
 name, drawn from its `craft-{craft}-{k}` frames and the jets sidecar in
-the manifest that lists them; `whale` is a [whale](whales.md) kind, drawn from
+the manifest that lists them; `whale` is a [whale](friendly-redesign.md#stage-4-output-whales) kind, drawn from
 its `whale-{kind}-{k}-{f}` frames with its swim loop. The reused craft and
 whales are shared art, so the core manifest lists them. `projects` is
 keyed by Gameplay's project id and `quests` by galaxy id.

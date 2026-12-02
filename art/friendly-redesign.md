@@ -383,6 +383,28 @@ Frames, ids and data:
 - `palette` holds each material's three flat tones and the spot colours;
   `sheets` replaces `files`.
 
+### Whale motion and placement
+
+- Swim loop: 8 frames. Whale and adult: 300 ms per frame idle (2.4 s), 150 ms
+  swimming (1.2 s). Calves: 200 ms idle (1.6 s), 100 ms swimming (0.8 s). Idle
+  plays at a destination; swimming plays while a whale travels.
+- Each whale starts at its own phase, so a family never beats in step.
+- Reduced motion holds frame 0; travel still happens.
+- A stationary whale holds one fixed heading (`stationaryHeading`): 4 for the
+  trapped whale, 6 for the adult and the calf, 7 for the young calf. A moving
+  whale takes the nearest heading to its direction of travel.
+- Family destination: the calf at world offset `[38, 40]` and the young calf
+  at `[-18, 58]` from the adult (`family` in the data).
+- A guided calf: while the `calf` is away from its family, the family draws
+  without that member, so a calf never shows twice. The guided calf uses the
+  `calf` frames: its heading follows its travel, with the swim loop while it
+  moves and the idle loop while it waits. On return it takes its offset again
+  and settles to its stationary heading. A calf's state needs no extra art.
+- The debris trapping the whale is ordinary stone rocks from the
+  [asteroid set](asteroids.md), with no separate art. The nursery beacon and
+  the current-map buoys are Whirlpool's
+  [project world changes](whirlpool.md#project-world-changes), not whale art.
+
 `node art/tools/friendly-whale-sheet.ts <dir> [kind]` writes
 `friendly-whale-loop.svg`, one kind's rest pose and 8 loop frames at four
 headings, and `friendly-whales.svg`, every kind's 16 headings.

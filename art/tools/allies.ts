@@ -19,7 +19,7 @@ const FIELD = (
     galaxies: Record<string, { colors: { background: string } }>;
   }
 ).galaxies.phantom!.colors.background;
-// Whirlpool whale glow (art/whales.md), the song's colour.
+// The song's colour.
 const glow = "#cbb8ee";
 
 // ---------------------------------------------------------------- roster and song
