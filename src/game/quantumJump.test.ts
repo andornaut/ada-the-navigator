@@ -396,3 +396,115 @@ it.each([false, true])(
     }
   },
 );
+
+describe("quantum jump iris", () => {
+  // Each stroke's colour, width and the arcs (radius, anticlockwise) since its path began, and
+  // the radius of each clipped-out iris opening, for one overlay frame at `ms`.
+  function drawnAt(ms: number) {
+    let render: FrameRequestCallback = () => {};
+    const strokes: { arcs: [number, boolean][]; colour: string; width: number }[] = [];
+    const clips: number[] = [];
+    let arcs: [number, boolean][] = [];
+    const context = {
+      arc: (_x: number, _y: number, radius: number, _a: number, _b: number, anti = false) => {
+        arcs.push([radius, anti]);
+      },
+      beginPath: () => {
+        arcs = [];
+      },
+      clearRect: vi.fn(),
+      clip: () => {
+        clips.push(...arcs.filter(([, anti]) => anti).map(([radius]) => radius));
+      },
+      drawImage: vi.fn(),
+      fillRect: vi.fn(),
+      lineTo: vi.fn(),
+      lineWidth: 1,
+      moveTo: vi.fn(),
+      rect: vi.fn(),
+      restore: vi.fn(),
+      save: vi.fn(),
+      setTransform: vi.fn(),
+      stroke: () => {
+        strokes.push({ arcs, colour: context.strokeStyle, width: context.lineWidth });
+      },
+      strokeStyle: "",
+    };
+    const canvas = { getContext: () => context, remove: vi.fn(), setAttribute: vi.fn(), style: {} };
+    const host = { append: vi.fn(), clientHeight: 160, clientWidth: 320 } as unknown as HTMLElement;
+    vi.stubGlobal("document", { createElement: () => canvas, hidden: false });
+    vi.stubGlobal("window", { devicePixelRatio: 1 });
+    vi.stubGlobal("Image", class {});
+    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      render = callback;
+      return 1;
+    });
+    try {
+      const overlay = createJumpOverlay(() => 0, host, {
+        field: sheet("quantum-jump-field"),
+        glow: sheet("quantum-jump-glow"),
+        jump,
+        star: sheet("quantum-jump-star"),
+        tunnel: sheet("quantum-jump-tunnel"),
+      });
+      const source = { center: { x: 160, y: 80 }, heading: null, specks: [] };
+      overlay.play({
+        destination: () => source,
+        emergency: false,
+        onCover: vi.fn(),
+        onDone: vi.fn(),
+        onSwitch: vi.fn(),
+        reducedMotion: false,
+        source,
+      });
+      render(ms);
+      overlay.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    return { clips, strokes };
+  }
+  const steps = Array.from({ length: 200 }, (_, index) => index * 5).flatMap((ms) => {
+    const at = jumpStepAt(jump, ms);
+    return at ? [{ ms, step: at.step }] : [];
+  });
+
+  it("reads Art's accepted rim: 5 px #dcc3f2, then a 3 px #181425 ring centred at 6.5", () => {
+    expect(jump.iris).toEqual({
+      line: { at: 6.5, colour: "#181425", width: 3 },
+      rim: { colour: "#dcc3f2", from: 0, to: 5 },
+    });
+  });
+
+  it("strokes the rim from r to r + 5 and the ink ring from r + 5 to r + 8 on each iris step", () => {
+    const iris = steps.filter(({ step }) => step.iris && step.tunnel);
+    expect(iris.length).toBeGreaterThan(0);
+    for (const { ms } of iris) {
+      const { clips, strokes } = drawnAt(ms);
+      expect(clips, `${ms} ms`).toHaveLength(1);
+      const r = clips[0]!;
+      expect(
+        strokes.filter(({ arcs }) => arcs.length > 0),
+        `${ms} ms`,
+      ).toEqual([
+        { arcs: [[r + 2.5, false]], colour: "#dcc3f2", width: 5 },
+        { arcs: [[r + 6.5, false]], colour: "#181425", width: 3 },
+      ]);
+    }
+  });
+
+  it("strokes no rim or ring on a step without an iris", () => {
+    const open = steps.filter(({ step }) => !step.iris);
+    expect(open.length).toBeGreaterThan(0);
+    for (const { ms } of open) {
+      const { clips, strokes } = drawnAt(ms);
+      expect(clips, `${ms} ms`).toEqual([]);
+      expect(
+        strokes.filter(({ arcs }) => arcs.length > 0),
+        `${ms} ms`,
+      ).toEqual([]);
+    }
+  });
+});
