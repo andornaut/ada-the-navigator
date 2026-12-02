@@ -3066,7 +3066,8 @@ export function batchCaptures(ctx) {
       const shot = `${name}-${viewport.width}x${viewport.height}`;
       const page = await openView(shot, viewport, flight, model?.());
       await open(page);
-      const action = page.locator(`[data-action="${press}"]`);
+      // Another card can hold a hidden copy of the same action.
+      const action = page.locator(`[data-action="${press}"] >> visible=true`);
       await action.waitFor({ state: "visible" });
       await page.waitForTimeout(300);
       await ctx.pageShot(`${shot}.png`);
