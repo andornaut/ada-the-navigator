@@ -105,7 +105,6 @@ export interface SettingsOptions {
   readonly onVisibilityChange: (visibility: ControlVisibility) => void;
   // Where the device settings are read and written; undefined where site data is blocked.
   readonly storage: DeviceStorage | undefined;
-  readonly useButton?: HTMLButtonElement;
 }
 
 const DEFAULT_CONTROL_FOCUS = `.ada-controls button:focus-visible:not(:where(
@@ -163,10 +162,10 @@ ${DEFAULT_CONTROL_FOCUS}{
   touch-action:none
 }
 
-/* The Use disc's accessible button over its drawn frame (touchControls.ts useDiscLayout): it
-   takes no pointer input, so a press there reaches the canvas, where the disc's
-   press circle takes it, or the conversation box above the canvas where the two overlap. Its name
-   is the action's; assistive technology activates it. */
+/* The Use disc, a Game Kit HUD disc at its frame (touchControls.ts useDiscLayout) under the
+   cards: it takes no pointer input, so a press there reaches the canvas, where the disc's press
+   circle takes it, or the conversation box above the canvas where the two overlap. Its name is
+   the action's; assistive technology activates it. */
 .ada-controls .ada-use{
   position:absolute;
   box-sizing:border-box;
@@ -184,8 +183,45 @@ ${DEFAULT_CONTROL_FOCUS}{
   pointer-events:none
 }
 
+.ada-controls .ada-use-host{
+  display:contents
+}
 .ada-controls .ada-use:focus-visible{
   outline:none
+}
+/* Art's faces at the disc's display opacity; the refusal cue's tinted beats show the refused
+   face over every other. */
+.ada-controls .ada-use > .ui-hud-disc-face{
+  opacity:var(--ada-hud-disc-opacity,1);
+  image-rendering:auto
+}
+/* A single frame, so it drops a held press's strip geometry and animation. */
+.ada-controls .ada-use[data-use-refused] > .ui-hud-disc-face{
+  background-image:var(--ada-hud-disc-refused-image);
+  background-position:center;
+  background-size:100% 100%;
+  animation:none
+}
+@media (forced-colors: active){
+  /* The Kit drops face images for its theme fill and icon; Use is art alone, so it keeps Art's
+     faces, a press showing the strip's held frame. */
+  .ada-controls .ada-use > .ui-hud-disc-face{
+    forced-color-adjust:none;
+    background-image:var(--ui-hud-disc-image)
+  }
+  .ada-controls .ada-use:focus-visible > .ui-hud-disc-face{
+    background-image:var(--ui-hud-disc-focus-image,var(--ui-hud-disc-image))
+  }
+  .ada-controls .ada-use[data-ui-pressed] > .ui-hud-disc-face{
+    background-image:var(--ui-hud-disc-pressed-strip);
+    background-position:100% center;
+    background-size:calc(var(--ui-hud-disc-pressed-frames) * 100%) 100%
+  }
+  .ada-controls .ada-use[data-use-refused] > .ui-hud-disc-face{
+    background-image:var(--ada-hud-disc-refused-image);
+    background-position:center;
+    background-size:100% 100%
+  }
 }
 
 .ada-controls .ada-setting-state{
@@ -449,8 +485,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   stepsBody.append(stepsLine);
   options.onFeedbackChange?.(feedback());
   options.onVisibilityChange(visibility());
-  const { useButton } = options;
-  root.append(...joystickTargets, ...(useButton ? [useButton] : []), modal);
+  // The Use disc mounts here, over the sticks and under the cards (src/ui/useDisc.ts).
+  const useHost = document.createElement("div");
+  useHost.className = "ada-use-host";
+  root.append(...joystickTargets, useHost, modal);
   const layer = createModalLayer(modal);
   let disposed = false;
   let open = false;
@@ -702,5 +740,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     open: () => setOpen(true),
     root,
     stepsOpen,
+    useHost,
   };
 }

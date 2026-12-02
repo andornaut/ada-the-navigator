@@ -3271,7 +3271,7 @@ export function batchCaptures(ctx) {
    * One Kit HUD disc, cropped around it: idle, its pressed strip paused mid-strip and at the held
    * frame it keeps until release, disabled, and in forced colours.
    */
-  async function discStates(page, prefix, selector) {
+  async function discStates(page, prefix, selector, refusal = false) {
     const disc = page.locator(selector);
     await disc.waitFor({ state: "visible" });
     const box = await disc.boundingBox();
@@ -3297,6 +3297,12 @@ export function batchCaptures(ctx) {
     await shot("pressed-mid-strip");
     await pressedAt(180);
     await shot("held");
+    if (refusal) {
+      // The refusal cue's tinted beats show the refused face over the pressed strip.
+      await disc.evaluate((button) => button.setAttribute("data-use-refused", ""));
+      await shot("refused");
+      await disc.evaluate((button) => button.removeAttribute("data-use-refused"));
+    }
     await disc.evaluate((button) => {
       button.removeAttribute("data-ui-pressed");
       button.disabled = true;
@@ -3320,6 +3326,29 @@ export function batchCaptures(ctx) {
       if (await start.locator('[data-action="exit"]').isVisible()) {
         await discStates(start, `ada-0390-hud-discs-exit-${size}`, '[data-action="exit"]');
       }
+      // Use, inside Talk range of Sunflower's nearest station, where it offers Dock: the disc and
+      // then the whole view, its place beside the aim stick.
+      const model = flightModel(1);
+      const near = model.state.flight;
+      const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+      );
+      const station = ensureStation(CONTENT, site.id, near);
+      withoutEnemies(near);
+      const left = toWorld({ x: -1, y: 0 });
+      const unit = Math.hypot(left.x, left.y);
+      near.player = {
+        x: station.x + (left.x / unit) * 150,
+        y: station.y + (left.y / unit) * 150,
+      };
+      const use = await openView(`ada-0390-hud-discs-use-${size}`, viewport, true, model);
+      await use.locator(".ada-use").waitFor({ state: "visible" });
+      await use.waitForTimeout(400);
+      await ctx.pageShot(`ada-0390-hud-discs-use-${size}-view.png`);
+      // The draw loop writes Use's pressed and refused faces each frame; hold it so each state
+      // shows as set.
+      await pauseClock(use);
+      await discStates(use, `ada-0390-hud-discs-use-${size}`, ".ada-use", true);
     });
   }
 

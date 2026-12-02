@@ -5,6 +5,8 @@ import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { touchControlsActive, useDiscShown } from "../../input/coarsePointer.ts";
+import { units } from "../../ui/layout/css.ts";
+import { stickTargets, useDiscLayout, usePressed } from "../../ui/layout/touchControls.ts";
 import { refusalPose } from "../../ui/refusal.ts";
 
 const source = ts.createSourceFile(
@@ -42,15 +44,17 @@ function render(
   } = {},
 ) {
   const target = { hidden: false, inert: false };
-  const button = Object.assign({ hidden: false, inert: false }, { matches: () => false });
+  const button = Object.assign(
+    { hidden: false, inert: false, style: { left: "" } },
+    { matches: () => false },
+  );
   const navigation = { setMode: vi.fn() };
   const status = { setShown: vi.fn() };
   const notices = { update: vi.fn() };
   const weapons = { setShown: vi.fn(), updateFeedback: vi.fn() };
-  const useDisc = { setFrame: vi.fn(), setPosition: vi.fn(), setVisible: vi.fn() };
+  const use = { setPressed: vi.fn(), setRefused: vi.fn() };
   const pauseButton = { hidden: true, inert: false };
   const context = createContext({
-    USE_PRESS_MS: 100,
     cheats: { refresh: vi.fn() },
     context: { action: "dock" },
     desktopBinding: { active: () => desktop, touchActive: () => false },
@@ -71,12 +75,12 @@ function render(
     settings: { joystickTargets: [target] },
     status,
     touchControlsActive,
+    units,
+    use,
     useButton: button,
-    useDisc,
-    useDiscFrame: (action: string, pose: string) => `${action}-${pose}`,
     useDiscShown,
+    useHeld: false,
     useLayout: { frame: { x: 40, y: 300 } },
-    usePress: undefined,
     useRefused: refusedAt,
     useShown: false,
     weapons,
@@ -95,7 +99,7 @@ function render(
     ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText,
     context,
   );
-  return { button, navigation, notices, pauseButton, status, target, useDisc, weapons };
+  return { button, navigation, notices, pauseButton, status, target, use, weapons };
 }
 
 describe("actual controls paint under modal covers", () => {
@@ -109,7 +113,6 @@ describe("actual controls paint under modal covers", () => {
     expect(view.weapons.setShown).toHaveBeenCalledWith(true);
     expect(view.target).toEqual({ hidden: false, inert: covered });
     expect(view.button).toMatchObject({ hidden: false, inert: covered });
-    expect(view.useDisc.setVisible).toHaveBeenCalledWith(true);
   });
   it("does not reveal scene-ineligible flight controls behind a story modal", () => {
     const view = render(false, true);
@@ -117,7 +120,6 @@ describe("actual controls paint under modal covers", () => {
     expect(view.weapons.setShown).toHaveBeenCalledWith(false);
     expect(view.target.hidden).toBe(true);
     expect(view.button.hidden).toBe(true);
-    expect(view.useDisc.setVisible).toHaveBeenCalledWith(false);
   });
   it("keeps desktop touch chrome absent while retaining its HUD", () => {
     const view = render(true, true, false);
@@ -129,7 +131,6 @@ describe("actual controls paint under modal covers", () => {
     const view = render(true, false, false, false, true, { desktop: true, maxTouchPoints: 1 });
     expect(view.target.hidden).toBe(true);
     expect(view.button).toMatchObject({ hidden: false, inert: false });
-    expect(view.useDisc.setVisible).toHaveBeenCalledWith(true);
   });
   it("retains the Menu pose behind the full-screen Map and blocks its action", () => {
     const view = render(true, true, true, true);
@@ -155,33 +156,88 @@ it("keeps navigation inactive behind direct modal scopes outside the controls mo
 
 describe("the Use disc's refusal cue", () => {
   it.each([
-    [40, "dock-refused", 43],
-    [100, "dock-rest", 40 + 3 * (20 / 40)],
-    [200, "dock-refused", 40 + 3 * (40 / 40)],
-    [260, "dock-rest", 40 + 3 * (20 / 40)],
-    [320, "dock-rest", 40],
-  ])("at %i ms shows %s with the disc at x %d", (elapsed, frame, x) => {
+    [40, true, 43],
+    [100, false, 40 + 3 * (20 / 40)],
+    [200, true, 40 + 3 * (40 / 40)],
+    [260, false, 40 + 3 * (20 / 40)],
+    [320, false, 40],
+  ])("at %i ms shows the refused face %s with the disc at x %d", (elapsed, tinted, x) => {
     const view = render(true, false, true, false, true, { now: 1000 + elapsed, refusedAt: 1000 });
-    expect(view.useDisc.setFrame).toHaveBeenLastCalledWith(frame);
-    expect(view.useDisc.setPosition.mock.lastCall![0]).toBeCloseTo(x);
-    expect(view.useDisc.setPosition.mock.lastCall![1]).toBe(300);
+    expect(view.use.setRefused).toHaveBeenLastCalledWith(tinted);
+    expect(view.button.style.left).toBe(units(x));
   });
 
-  it("holds the tint without a shake under reduced motion", () => {
+  it("holds the refused face without a shake under reduced motion", () => {
     for (const elapsed of [0, 40, 200, 319]) {
       const view = render(true, false, true, false, true, {
         now: 1000 + elapsed,
         reduced: true,
         refusedAt: 1000,
       });
-      expect(view.useDisc.setFrame).toHaveBeenLastCalledWith("dock-refused");
-      expect(view.useDisc.setPosition).toHaveBeenLastCalledWith(40, 300);
+      expect(view.use.setRefused).toHaveBeenLastCalledWith(true);
+      expect(view.button.style.left).toBe(units(40));
     }
   });
 
-  it("rests at its place with no cue played", () => {
+  it("rests at its place, unpressed, with no cue played", () => {
     const view = render(true, false);
-    expect(view.useDisc.setFrame).toHaveBeenLastCalledWith("dock-rest");
-    expect(view.useDisc.setPosition).toHaveBeenLastCalledWith(40, 300);
+    expect(view.use.setRefused).toHaveBeenLastCalledWith(false);
+    expect(view.use.setPressed).toHaveBeenLastCalledWith(false);
+    expect(view.button.style.left).toBe(units(40));
+  });
+});
+
+describe("Use and aim touches held together", () => {
+  // The actual router: a touch on the Use disc's press circle goes to the disc, any other touch
+  // on the canvas to the sticks, each pointer on its own.
+  function router(useShown = true) {
+    const canvas = { id: "canvas" };
+    const useButton = { contains: () => false };
+    const size = { height: 720, width: 1280 };
+    const insets = { bottom: 0, left: 0, right: 0, top: 0 };
+    const context = createContext({
+      Node: class {},
+      canvas,
+      document: { elementFromPoint: () => canvas },
+      joystickTarget: () => null,
+      onPageControl: () => false,
+      parent: {},
+      point: (event: { clientX: number; clientY: number }) => ({
+        x: event.clientX,
+        y: event.clientY,
+      }),
+      state: { accepts: () => true },
+      useButton,
+      useLayout: useDiscLayout(size, insets),
+      usePressed,
+      useShown,
+    });
+    const code = `this.resolve = ${actual("resolveUsePointer").getText(source)};`;
+    runInContext(
+      ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText,
+      context,
+    );
+    const resolve = (context as unknown as { resolve: (event: unknown) => unknown }).resolve;
+    const touch = (x: number, y: number) => resolve({ clientX: x, clientY: y, target: canvas });
+    return { insets, size, touch, useButton };
+  }
+
+  it("routes a Use touch to the disc and a held aim touch to its stick", () => {
+    const { insets, size, touch, useButton } = router();
+    const disc = useDiscLayout(size, insets).frame;
+    const aim = stickTargets(size, insets).aim;
+    const centre = (rect: { height: number; width: number; x: number; y: number }) =>
+      [rect.x + rect.width / 2, rect.y + rect.height / 2] as const;
+    // Use held: its touch on the disc stays the disc's while the aim touch moves on its stick.
+    expect(touch(...centre(disc))).toBe(useButton);
+    expect(touch(...centre(aim))).toBeUndefined();
+    expect(touch(centre(aim)[0] + 20, centre(aim)[1] - 20)).toBeUndefined();
+    expect(touch(...centre(disc))).toBe(useButton);
+  });
+
+  it("gives the sticks every touch while the disc is hidden", () => {
+    const { insets, size, touch } = router(false);
+    const disc = useDiscLayout(size, insets).frame;
+    expect(touch(disc.x + disc.width / 2, disc.y + disc.height / 2)).toBeUndefined();
   });
 });

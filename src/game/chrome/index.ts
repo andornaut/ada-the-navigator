@@ -28,11 +28,8 @@ import {
   type TouchChromePose,
   USE_CALLOUT_CENTRE,
   USE_CALLOUT_FRAME,
-  USE_DISC_POSES,
   USE_SYMBOLS,
   useCalloutLayers,
-  useDiscLayers,
-  type UseDiscPose,
 } from "../../ui/touchChrome.ts";
 
 export const UI_MANIFEST_KEY = "ui-manifest";
@@ -252,52 +249,6 @@ export function showTouchChrome(sprite: GameObjects.Sprite, tag: TouchChromePose
   }
 }
 
-const USE_DISC_KEY = "touch-chrome-use";
-
-/** The Use disc frame for an action and pose. */
-export const useDiscFrame = (action: UseAction | "quest", pose: UseDiscPose): string =>
-  `${action}-${pose}`;
-
-// The Use disc: every action's symbol in every pose, painted procedurally like the rings at scale
-// texels per logical px, as one sprite that shows the frame useDiscFrame names.
-export function createUseDisc(scene: Scene, scale: number): GameObjects.Sprite {
-  if (!scene.textures.exists(USE_DISC_KEY)) {
-    const frames = new Map<string, ReturnType<typeof useDiscLayers>>();
-    const poseBases = new Map(
-      USE_DISC_POSES.map((pose) => [pose, useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose)]),
-    );
-    const bases = new Map<string, readonly TouchChromeLayer[]>();
-    for (const action of [...Object.keys(USE_SYMBOLS), "quest"] as (UseAction | "quest")[]) {
-      for (const pose of USE_DISC_POSES) {
-        const frame = useDiscFrame(action, pose);
-        // The symbol-free Quest layers are the common prefix of every action in this pose.
-        const base = poseBases.get(pose)!;
-        const layers = useDiscLayers(TOUCH_CHROME_COLOURS, action, pose);
-        frames.set(frame, layers);
-        bases.set(frame, base);
-      }
-    }
-    const renderer = scene.game.renderer;
-    createChromeTexture(
-      scene,
-      scale,
-      USE_DISC_KEY,
-      { height: TOUCH_CHROME_FRAME, width: TOUCH_CHROME_FRAME },
-      frames,
-      {
-        bases,
-        columns: USE_DISC_POSES.length,
-        textureLimit: "getMaxTextureSize" in renderer ? renderer.getMaxTextureSize() : Infinity,
-      },
-    );
-  }
-  return scene.add
-    .sprite(0, 0, USE_DISC_KEY, useDiscFrame("use", "rest"))
-    .setOrigin(0)
-    .setDisplaySize(TOUCH_CHROME_FRAME, TOUCH_CHROME_FRAME)
-    .setAlpha(TOUCH_CHROME_ALPHA);
-}
-
 const USE_CALLOUT_KEY = "touch-chrome-callout";
 
 // The Use callout above a destination: every action's callout painted procedurally like the Use
@@ -367,7 +318,7 @@ export function createSpeedLine(scene: Scene, scale: number): GameObjects.NineSl
 export function rasterTouchChrome(scene: Scene, scale: number): void {
   const textures = Object.keys(TOUCH_CHROME_SHEETS)
     .map((kind) => `touch-chrome-${kind}`)
-    .concat(USE_DISC_KEY, USE_CALLOUT_KEY, SPEED_LINE_KEY)
+    .concat(USE_CALLOUT_KEY, SPEED_LINE_KEY)
     .filter((key) => scene.textures.exists(key))
     .map((key) => scene.textures.get(key) as Textures.CanvasTexture);
   for (const texture of textures) {

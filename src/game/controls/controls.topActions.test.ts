@@ -4,6 +4,7 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { CONTENT } from "../../data/content.ts";
 import { isMenuExitKey } from "../../input/desktop.ts";
 import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
 import * as actionBinding from "../../ui/actions/actionBinding.ts";
@@ -14,6 +15,7 @@ import { SCROLL } from "../../ui/layout/contentCard.ts";
 import { readViewUnit } from "../../ui/layoutDom/viewScaleBridge.ts";
 import { createHudNavigationButton } from "../../ui/pauseButton.ts";
 import { EXIT_SHOWN_ATTRIBUTE } from "../../ui/settings/index.ts";
+import { createUseDisc } from "../../ui/useDisc.ts";
 
 const { assertAdaActionBindings, bindAdaAction: bindAction, resolveAdaHoldAction } = actionBinding;
 
@@ -54,7 +56,8 @@ function actualLeaves(): string {
   const exit = statements.filter((node) =>
     ["exit", "exitButton"].some((name) => variable(node, name)),
   );
-  const use = statements.find((node) => variable(node, "useAction"));
+  const use = statements.find((node) => variable(node, "use"));
+  const useButton = statements.find((node) => variable(node, "useButton"));
   const updateBack = statements.find(
     (node) =>
       ts.isIfStatement(node) &&
@@ -80,7 +83,7 @@ function actualLeaves(): string {
     disposal?.body?.statements.filter((n) =>
       [
         "exit?.dispose();",
-        "useAction.dispose();",
+        "use.dispose();",
         "for (const leave of leaveBack) {\n        leave();\n      }",
         ...listen.map((statement) => statement.replace("addEventListener", "removeEventListener")),
       ].includes(n.getText(source)),
@@ -88,6 +91,7 @@ function actualLeaves(): string {
   if (
     exit.length !== 2 ||
     !use ||
+    !useButton ||
     !audit ||
     !updateBack ||
     cleanup.length !== 5 ||
@@ -101,11 +105,12 @@ function actualLeaves(): string {
     "let disposed = false; const foregroundRoot = settings.root;",
     ...exit.map((n) => n.getText(source)),
     use.getText(source),
+    useButton.getText(source),
     audit.getText(source),
     updateBack.getText(source),
     ...keys,
     ...listeners.map((n) => n.getText(source)),
-    `({exitButton, gameEscape, ${updateExit.getText(source)}, updateContext(view) {
+    `({exitButton, gameEscape, useButton, ${updateExit.getText(source)}, updateContext(view) {
       ${updateContext.getText(source)}
     }, dispose(){ disposed = true;`,
     ...cleanup.map((n) => n.getText(source)),
@@ -263,18 +268,16 @@ function fixture(
   vi.stubGlobal("fetch", () => Promise.reject(new Error("No pose asset in this fixture")));
   const document = new FixtureDocument(),
     root = document.createElement(),
-    useButton = document.createElement("button");
+    useHost = document.createElement();
   root.connected = true;
-  useButton.hidden = true;
-  root.append(useButton);
+  root.append(useHost);
   const register: typeof bindAction = (options, element) => {
     const binding = bindAction(options, element);
-    const kind =
-      element === (useButton as unknown as HTMLElement)
-        ? "use"
-        : element.matches(".ada-exit-open")
-          ? "exit"
-          : undefined;
+    const kind = element.matches(".ada-use")
+      ? "use"
+      : element.matches(".ada-exit-open")
+        ? "exit"
+        : undefined;
     if (missing && kind === missing) {
       binding.dispose();
     }
@@ -308,6 +311,7 @@ function fixture(
     ts.transpileModule(actualLeaves(), { compilerOptions: { target: ts.ScriptTarget.ES2023 } })
       .outputText,
     createContext({
+      CONTENT,
       CONTROL_KEYS: new Set(),
       EXIT_SHOWN_ATTRIBUTE,
       Element,
@@ -317,7 +321,9 @@ function fixture(
       assertAdaActionBindings,
       backStack,
       bindAdaAction: register,
+      context: undefined,
       createHudNavigationButton,
+      createUseDisc,
       document,
       inCurrentView,
       isMenuExitKey,
@@ -326,14 +332,15 @@ function fixture(
       options,
       pressBack,
       readViewUnit,
-      settings: { root },
+      settings: { root, useHost },
       state: { accepts: () => false },
       update,
-      useButton,
+      useShown: false,
       window: document.defaultView,
     }),
   ) as {
     exitButton?: Element;
+    useButton: Element;
     gameEscape(): (() => void) | undefined;
     dispose: () => void;
     setExitButton(shown: boolean): void;
@@ -397,7 +404,6 @@ function fixture(
       notify();
     },
     up,
-    useButton,
   };
 }
 it("routes actual Exit through one hold and the current native callback", () => {

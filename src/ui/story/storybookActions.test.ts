@@ -4,16 +4,16 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { SCROLL } from "../../data/layout.ts";
+import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
-import { bindAdaAction, resolveAdaHoldAction } from "../actions/actionBinding.ts";
+import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { NO_INSETS } from "../layout/playView.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
-import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
+import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";
 
 vi.mock("./storyArt.ts", async (original) => ({
@@ -36,6 +36,7 @@ class Element extends EventTarget {
   readonly properties = new Map<string, string>();
   readonly style = Object.assign(
     {
+      getPropertyValue: (key: string) => this.properties.get(key) ?? "",
       removeProperty: (key: string) => this.properties.delete(key),
       setProperty: (key: string, value: string) => this.properties.set(key, value),
     },
@@ -575,8 +576,8 @@ function useFixture() {
   vi.useFakeTimers();
   const f = setup();
   f.unregister();
-  const useButton = new Element();
-  f.host.append(useButton);
+  const useHost = new Element();
+  f.host.append(useHost);
   const canvas = new Element(),
     parent = new Element();
   canvas.attached = true;
@@ -591,13 +592,13 @@ function useFixture() {
   let pointerAccept!: (event: PointerEvent) => boolean;
   let pointerHandlers!: { down: (press: { pointerId: number }, event: PointerEvent) => void };
   const sandbox = createContext({
+    CONTENT,
     Node: Element,
-    SCROLL,
-    bindAdaAction,
     bindAdaActionRoot,
     canvas,
     canvasSize: () => ({ height: 360, width: 720 }),
     context: { action: "dock", label: "Dock" },
+    createUseDisc,
     disposed: false,
     document,
     joystickTarget: () => null,
@@ -611,17 +612,15 @@ function useFixture() {
     options: { subscribeRequired: () => () => {} },
     parent,
     point: (event: PointerEvent) => ({ x: event.clientX, y: event.clientY }),
-    readViewUnit,
     release: (pointerId: number) => state.release(pointerId),
     requiredReady: () => true,
     rootPressGuard,
     scene: {},
     sceneFit: () => ({}),
-    settings: { root: f.host },
+    settings: { root: f.host, useHost },
     state,
-    useButton,
+    useHeld: false,
     useLayout: layout,
-    usePress: undefined,
     usePressed,
     useShown: true,
     weapons: { setPressed: vi.fn() },
@@ -630,8 +629,9 @@ function useFixture() {
   const declarations = [
     "navigationPresentation",
     "resolveUsePointer",
-    "useAction",
     "actionRoot",
+    "use",
+    "useButton",
     "stopPointers",
   ];
   const actual = runInContext(
@@ -639,15 +639,18 @@ function useFixture() {
       `let ${controlsDeclaration("pressedStoryButton")};
 ${declarations
   .map((name) => `const ${controlsDeclaration(name)};`)
-  .join("\n")}\n({actionRoot,useAction,resolveUsePointer});`,
+  .join("\n")}\n({actionRoot,use,useButton,resolveUsePointer});`,
       { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
     ).outputText,
     sandbox,
   ) as {
     actionRoot: ReturnType<typeof bindAdaActionRoot>;
-    useAction: ReturnType<typeof bindAdaAction>;
+    use: ReturnType<typeof createUseDisc>;
+    useButton: Element;
     resolveUsePointer: (event: PointerEvent) => HTMLElement | null | undefined;
   };
+  // The draw loop shows the disc while touch controls and a Use context show it.
+  actual.useButton.hidden = false;
   const event = (
     type: string,
     target: Element = canvas,
@@ -679,7 +682,7 @@ ${declarations
   };
   const up = (target = canvas, at = layout.centre) =>
     document.dispatchEvent(event("pointerup", target, at));
-  const click = (target = useButton, at = layout.centre) => {
+  const click = (target = actual.useButton, at = layout.centre) => {
     physical = target;
     const e = event("click", target, at);
     f.host.dispatchEvent(e);
@@ -705,7 +708,6 @@ ${declarations
     },
     state,
     up,
-    useButton,
   };
 }
 it("clears Storybook press paint on release and dispatches once", () => {
@@ -726,7 +728,7 @@ it("clears Storybook press paint on release and dispatches once", () => {
     expect(f.hud.getAttribute("data-story-pressed")).toBeNull();
     expect(f.options.onNext).toHaveBeenCalledTimes(2);
   } finally {
-    f.useAction.dispose();
+    f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
   }
@@ -747,11 +749,11 @@ it("pairs the actual Controls Use resolver with one short/hold release and no jo
     f.down();
     vi.advanceTimersByTime(500);
     expect(f.request).toHaveBeenCalledTimes(2);
-    expect(f.sandbox.usePress).toBeDefined();
+    expect(f.sandbox.useHeld).toBe(true);
     f.up();
     f.click();
     expect(f.request).toHaveBeenCalledTimes(2);
-    expect(f.sandbox.usePress).toBeUndefined();
+    expect(f.sandbox.useHeld).toBe(false);
     const invalid = { x: -100, y: -100 };
     expect(f.resolveUsePointer(f.event("pointerdown", f.useButton, invalid))).toBeNull();
     f.down(f.useButton, invalid);
@@ -775,7 +777,7 @@ it("pairs the actual Controls Use resolver with one short/hold release and no jo
     f.useButton.dispatchEvent(keyboard);
     expect(f.request).toHaveBeenCalledTimes(3);
   } finally {
-    f.useAction.dispose();
+    f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
   }
@@ -821,7 +823,7 @@ it("keeps native sleep routing, stale page identity and modal denial without red
     expect(f.request).not.toHaveBeenCalled();
     leave();
   } finally {
-    f.useAction.dispose();
+    f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
   }
@@ -851,7 +853,7 @@ it("preserves a moving primary joystick while the canonical Controls root handle
     expect(f.request).toHaveBeenCalledOnce();
     expect(f.state.sample().move).toEqual(move);
   } finally {
-    f.useAction.dispose();
+    f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
   }

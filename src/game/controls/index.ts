@@ -38,7 +38,6 @@ import {
 } from "../../ui/achievements/index.ts";
 import {
   assertAdaActionBindings,
-  bindAdaAction,
   bindAdaActionRoot,
   currentView,
   foregroundPressGuard,
@@ -62,7 +61,6 @@ import {
   HUD_ROW,
   hudButtonTarget,
   hudRect,
-  SCROLL,
   shieldIconCentre,
   STATUS_PILL,
   statusCargoInset,
@@ -73,7 +71,7 @@ import {
   usePressed,
   VIEW_HOST_ID,
 } from "../../ui/layout/index.ts";
-import { createViewScaleBridge, type PlayLayout, readViewUnit } from "../../ui/layoutDom/index.ts";
+import { createViewScaleBridge, type PlayLayout } from "../../ui/layoutDom/index.ts";
 import { createMenuCard } from "../../ui/menu/index.ts";
 import { activateNavigation, createNavigationButton } from "../../ui/navigationButton.ts";
 import {
@@ -95,19 +93,17 @@ import {
 import { shieldDetails } from "../../ui/shieldDetails.ts";
 import { createStatusPill, pillCount, type StatusView } from "../../ui/statusPill.ts";
 import { STICK_DEPTHS, stickViews } from "../../ui/sticks.ts";
-import { USE_PRESS_MS } from "../../ui/touchChrome.ts";
 import { createUpdateDialog, type UpdateLabels } from "../../ui/updateDialog.ts";
+import { createUseDisc } from "../../ui/useDisc.ts";
 import { createWeaponDetailCard } from "../../ui/weaponDetail/index.ts";
 import { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "../../ui/weapons.ts";
 import { canvasSize, fitCanvasCamera, sceneFit } from "../camera/index.ts";
 import {
   createSpeedLine,
   createTouchChrome,
-  createUseDisc,
   rasterTouchChrome,
   showSpeedLine,
   showTouchChrome,
-  useDiscFrame,
 } from "../chrome/index.ts";
 import { bindDesktopInput } from "./desktopDom.ts";
 
@@ -270,8 +266,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let pausable = false;
   let disposed = false;
   let context: UseContext | undefined;
-  // The shared dispatcher supplies the Use press timestamp for its visual frames.
-  let usePress: { readonly since: number } | undefined;
+  // Whether the shared dispatcher holds a press on the Use disc.
+  let useHeld = false;
   // When the Use disc's latest refusal cue started, if one has played.
   let useRefused: number | undefined;
   let useShown = false;
@@ -293,28 +289,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     });
   }
   let menuContext: "start" | "nonplay" = "nonplay";
-  const useButton = document.createElement("button");
-  useButton.type = "button";
-  const useAction = bindAdaAction(
-    {
-      beforeClick: (event) => event.detail === 0 || resolveUsePointer(event) === useButton,
-      click: {
-        availability: () =>
-          state.accepts() &&
-          context !== undefined &&
-          useShown &&
-          !useButton.closest("[hidden], [inert]")
-            ? { kind: "available" }
-            : { kind: "omitted" },
-        run: () => state.requestUse(),
-      },
-      current: () => !disposed && useButton.isConnected,
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(useButton),
-    },
-    useButton,
-  );
-  useButton.className = "ada-use";
-  useButton.hidden = true;
   const settings = createSettings(parent, {
     build: BUILD_LABEL,
     fpsCounter: options.fpsCounter,
@@ -339,7 +313,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       visibility = value;
     },
     storage: options.storage,
-    useButton,
   });
   let pressedStoryButton: HTMLElement | undefined;
   const navigationPresentation: {
@@ -351,7 +324,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       guard: rootPressGuard(settings.root),
       pointerRelease: {
         onPressChange: (element) => {
-          usePress = element === useButton ? { since: now() } : undefined;
+          useHeld = element === useButton;
           weapons.setPressed(element);
           navigationPresentation.showPress?.(element);
           pressedStoryButton?.removeAttribute("data-story-pressed");
@@ -370,6 +343,14 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     settings.root,
   );
+  const use = createUseDisc(settings.root, settings.useHost, {
+    available: () => state.accepts() && context !== undefined && useShown,
+    beforeClick: (event, button) => event.detail === 0 || resolveUsePointer(event) === button,
+    current: () => !disposed,
+    name: CONTENT.labels.use ?? "Use",
+    run: () => state.requestUse(),
+  });
+  const useButton = use.button;
   // The router gives a page-layer key to the visible surface registered last, so the app surface
   // registers before the views inside it (the local map) and they outrank it while shown.
   const foregroundRoot = settings.root;
@@ -708,13 +689,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   });
   const sticks = { aim: stick("aim"), move: stick("move") };
   const questUseIcon = createContextQuestIcon(useButton);
-  const useDisc = createUseDisc(scene, options.rasterScale).setDepth(STICK_DEPTHS.ring);
-  const stickParts = [
-    ...[sticks.move, sticks.aim]
-      .flatMap(({ knob, line, ring }) => [ring, line, knob])
-      .filter((part) => part !== undefined),
-    useDisc,
-  ];
+  const stickParts = [sticks.move, sticks.aim]
+    .flatMap(({ knob, line, ring }) => [ring, line, knob])
+    .filter((part) => part !== undefined);
   for (const part of stickParts) {
     part.setScrollFactor(0).setVisible(false);
   }
@@ -744,7 +721,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       target.style.top = units(rect.y);
     });
     useLayout = useDiscLayout(size, layout.insets);
-    useDisc.setPosition(useLayout.frame.x, useLayout.frame.y);
     useButton.style.left = units(useLayout.frame.x);
     useButton.style.top = units(useLayout.frame.y);
   };
@@ -984,31 +960,19 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       desktopBinding.touchActive(),
     );
     if (!useShown) {
-      usePress = undefined;
+      useHeld = false;
     }
     useButton.hidden = !useShown;
     useButton.inert = modalOpen();
-    useDisc.setVisible(useShown);
     if (context) {
-      const useFocused = useShown && !useButton.inert && useButton.matches(":focus-visible");
-      const pose = usePress
-        ? now() - usePress.since < USE_PRESS_MS
-          ? "press"
-          : "held"
-        : useFocused
-          ? useButton.matches(":active")
-            ? "focus-held"
-            : "focus"
-          : "rest";
+      // The Kit plays the pressed strip and holds its last frame until release; focus shows
+      // Art's focus face. The refusal cue's tinted beats show the refused face and its shake
+      // moves the disc.
       const refusal =
         useRefused === undefined ? null : refusalPose(reducedMotion, now() - useRefused);
-      useDisc.setFrame(
-        useDiscFrame(
-          context.questIcon ? "quest" : context.action,
-          refusal?.tinted ? "refused" : pose,
-        ),
-      );
-      useDisc.setPosition(useLayout.frame.x + (refusal?.shake ?? 0), useLayout.frame.y);
+      use.setPressed(useHeld);
+      use.setRefused(refusal?.tinted === true);
+      useButton.style.left = units(useLayout.frame.x + (refusal?.shake ?? 0));
     }
     const size = canvasSize(sceneFit(scene));
     const views = stickViews(
@@ -1063,7 +1027,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       leaveForeground();
       leaveEscape();
       actionRoot.dispose();
-      useAction.dispose();
+      use.dispose();
       navigation.dispose();
       stopPointers();
       stopDesktopScope();
@@ -1169,13 +1133,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       }
       context = next;
       questUseIcon.set(next?.questIcon ?? null);
-      if (next) {
-        useButton.dataset.use = next.action;
-        useButton.setAttribute("aria-label", next.label);
-      } else {
-        delete useButton.dataset.use;
-        useButton.removeAttribute("aria-label");
-      }
+      use.setAction(
+        next && { action: next.action, label: next.label, quest: Boolean(next.questIcon) },
+      );
     },
     setEnabled(value) {
       const nextEnabled = value && requiredReady();

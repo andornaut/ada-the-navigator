@@ -348,7 +348,8 @@ at both sizes on its first page, with Next pressed, then on its last page.
 both sizes, idle and with its primary footer action pressed.
 `ada-0390-hud-discs` crops each Game Kit HUD disc at both sizes: idle, its
 pressed strip held mid-strip and at its held frame, disabled, and in forced
-colours; Exit only where it shows. The
+colours; Exit only where it shows. Use shows in Talk range of Sunflower's
+nearest station, with its refused face and the whole view. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

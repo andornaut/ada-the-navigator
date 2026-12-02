@@ -1,6 +1,8 @@
 import type { HudDiscFaces } from "../data/hudDiscs.ts";
 
 const FACE_PROPERTIES = [
+  "--ada-hud-disc-opacity",
+  "--ada-hud-disc-refused-image",
   "--ui-hud-disc-disabled-image",
   "--ui-hud-disc-focus-image",
   "--ui-hud-disc-image",
@@ -17,6 +19,9 @@ const FACE_PROPERTIES = [
 export function showHudDiscFaces(faces: HudDiscFaces, disc: HTMLElement): void {
   const image = (path: string | null) => (path === null ? null : `url('${path}')`);
   const properties: Readonly<Record<(typeof FACE_PROPERTIES)[number], string | null>> = {
+    // Ada's own: the disc's display opacity and the refusal cue's face (src/ui/useDisc.ts).
+    "--ada-hud-disc-opacity": String(faces.opacity),
+    "--ada-hud-disc-refused-image": image(faces.refused),
     "--ui-hud-disc-disabled-image": image(faces.disabled),
     "--ui-hud-disc-focus-image": image(faces.focus),
     "--ui-hud-disc-image": image(faces.rest),
