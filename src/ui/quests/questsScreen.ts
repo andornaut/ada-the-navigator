@@ -16,7 +16,13 @@ import {
   inCurrentView,
 } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
-import { COLOURS, QUEST_LIST_PAGE_SIZE, QUEST_ROUTE_ARROW, SCROLL } from "../layout/index.ts";
+import {
+  COLOURS,
+  QUEST_LIST_PAGE_SIZE,
+  QUEST_ROUTE_ARROW,
+  SCROLL,
+  units,
+} from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { chipFace, chipGlyph, type MapScreenLabels } from "../map/index.ts";
 import { createCard, setFooterAction, setScrollGroup } from "../modal.ts";
@@ -189,6 +195,8 @@ export function createQuestsScreen(
   };
   let signature = "";
   let listPage = 0;
+  // The tallest page of the paged list since the card opened, in logical px.
+  let pagedListHeight = 0;
   let suspended: LocatedEndpoint | undefined;
   let layer: ReturnType<typeof createModalLayer> | undefined;
   let leave: (() => void) | undefined;
@@ -203,6 +211,7 @@ export function createQuestsScreen(
     contextEntries = null;
     showingFlightLog = false;
     suspended = undefined;
+    pagedListHeight = 0;
     modal.hidden = true;
   };
   const icon = (entry: QuestEntry, symbol?: MapSymbol, category?: TaskCategory) => {
@@ -722,6 +731,18 @@ export function createQuestsScreen(
     modal.hidden = false;
     renderedPager?.fit();
     card.fit();
+    if (renderedPager) {
+      // A paged list keeps its tallest page's height, so a shorter last page leaves the card's
+      // size, and the footer's place, as they were.
+      const height = (parseFloat(getComputedStyle(body).height) || 0) / readViewUnit(body);
+      if (height < pagedListHeight) {
+        body.style.minHeight = units(pagedListHeight);
+        card.fit();
+      }
+      pagedListHeight = Math.max(pagedListHeight, height);
+    } else {
+      pagedListHeight = 0;
+    }
     if (renderedPager && focus.pager !== undefined) {
       // Paging keeps focus on the step that paged, or the other step once it reaches its end.
       const { next, previous } = renderedPager;

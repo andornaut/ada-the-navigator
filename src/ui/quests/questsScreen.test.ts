@@ -584,6 +584,35 @@ it("rechecks tracking on a held action and closes a flight detail only after suc
   screen.dispose();
 });
 
+it("keeps the paged list at its tallest page's height, so the card holds its size", () => {
+  const { root, screen } = screenFixture();
+  // Each quest row is 48 logical px tall.
+  vi.stubGlobal("getComputedStyle", (node: QuestNode) => ({
+    getPropertyValue: () => "",
+    height: `${node.querySelectorAll("button").filter(({ dataset }) => dataset.questId).length * 48}px`,
+  }));
+  screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
+  screen.open();
+  const labels = mapScreenLabels(CONTENT.labels);
+  const list = () => root.querySelectorAll(".ada-quest-list")[0]!;
+  const step = (label: string) =>
+    root
+      .querySelectorAll(".ada-quest-footer")[0]!
+      .querySelectorAll(".ui-standard-button")
+      .find((node) => node.textContent === label)!
+      .dispatchEvent(new Event("click", { cancelable: true }));
+  expect((list().style as { minHeight?: string }).minHeight).toBeUndefined();
+  step(labels.next);
+  expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
+  // The one-row last page keeps the two-row first page's height.
+  expect((list().style as { minHeight?: string }).minHeight).toBe(units(96));
+  step(labels.previous);
+  expect((list().style as { minHeight?: string }).minHeight).toBeUndefined();
+  screen.close();
+  screen.open();
+  screen.dispose();
+});
+
 it("disables pager ends in place, pages once per tap or hold and keeps focus on the step", () => {
   const { onClose, root, screen } = screenFixture();
   screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
