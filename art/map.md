@@ -3,8 +3,9 @@
 The pause card's Map opens a full-screen map of the current galaxy: Ada's
 position and heading, every discovered destination and station, charted
 landmarks, the objective once mapped, and how much of the galaxy is mapped
-(Gameplay's rule, `gameplay/rules.md` "Pause"). Undiscovered places never
-appear. Every distance and size comes from [Layout](layout.md) or the tokens
+(Gameplay's rule, `gameplay/rules.md` "Pause"). A quest step's named place
+appears with its real icon before it is discovered; other undiscovered places
+never appear. Every distance and size comes from [Layout](layout.md) or the tokens
 below; states and colours of shared controls are in [Controls](controls.md).
 
 Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `TASK_COLORS`, `MAP_GLYPHS`

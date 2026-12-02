@@ -293,6 +293,9 @@ disabled colours.
 - The Exchange quantity is the one exception to the Disabled face: its row
   ground `#302e42` is 1.02:1 against `#2f2d3d`, so the flat face would not
   show there.
+- A locked ammunition row (Requires {weapon}) takes the disabled row face,
+  stays focusable and plays the [refusal cue](#refusal-cue) on press, as an
+  unaffordable row does.
 - Owned and Funded rows that cannot activate are status rows. They keep the
   enabled tile face and text, without press displacement.
 - A disabled weapon disc draws its glyph in Disc disabled `#75748c` at every

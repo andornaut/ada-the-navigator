@@ -78,7 +78,10 @@ their text in the spoken row label.
   paint scheme equips it immediately. The In use marker moves to that scheme.
 - **Unaffordable.** The flat `#2f2d3d` tile has no lip or press displacement.
   The well uses the same face. The glyph uses muted mask ink or its disabled
-  SVG, and the ink pill and Stardust icon remain visible. The row stays focusable and
+  SVG, and the ink pill and Stardust icon remain visible. A paint swatch draws
+  its ship art as a mask in Disabled mark `#9a96ad` (`GrayText` in forced
+  colours), with no fade, so greyed paints share one grey outline and the
+  name tells them apart. The row stays focusable and
   activation plays the [refusal cue](controls.md#refusal-cue).
 - **Keyboard focus.** Shop stock tints the face inside the tile, keeping its
   edges, lip and pressed art. Installed paint uses the supporting colour
@@ -109,8 +112,9 @@ Ammo uses its kind's mask (`ammo-missile.svg`, `ammo-energy.svg` or
 `ammo-shell.svg`) alone in the well, with the well's state colour. The upright
 stock glyph sits next to the weapon-specific name and pack count. If Ada
 lacks the required weapon, the row keeps its pack count and requirement
-beneath the name, omits the price and disables activation. Once
-unlocked, an unaffordable pack uses the usual focusable refusal state.
+beneath the name and omits the price. The locked row takes the unaffordable
+face, stays focusable and plays the [refusal cue](controls.md#refusal-cue) on
+press. Once unlocked, an unaffordable pack uses the same refusal state.
 
 ## Jobs & Projects
 
