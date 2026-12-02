@@ -298,6 +298,12 @@ device-safe insets, including on wide phones. Backgrounds and dimming may bleed
 beyond it.
 Normal Dock opens the Station welcome with the keeper paragraph and available
 services. [Stations](economy.md#stations) describes the welcome and services.
+At a station with services, its conversation opens in the Talk tab, which
+comes first among the service tabs and takes focus when Ada docks. Moving
+between Talk and the other service tabs keeps the conversation's page, history
+and read checkmarks. Undock resets them, and the conversation's outcomes commit
+once. A place without services, such as an outpost or settlement, keeps the
+standalone conversation card.
 Conversations use brief essential exchanges with optional
 questions about character and culture (see [Player copy](player-copy.md)).
 In-flight chatter, drone warnings and the Admiral's broadcasts stay in the small
@@ -879,6 +885,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   settlement, outpost, station or the hub, Dock included. When several are in
   range, the nearest wins, and a destination on a blocked route is excluded.
   Other ranges are their own values: tow attach 120 and station discovery 320.
+- An explicit Use within Talk range of a point of interest always answers. It
+  takes the available action; otherwise it gives the applicable refusal or
+  [quest details](quests.md#quest-details-through-contextual-use); otherwise
+  Astra gives a brief hint about the place or the current objective. Hints
+  come only from that press, never from approach alone. A hint reveals nothing
+  undiscovered and leaves quest progress unchanged.
 - Back returns one step to the screen that opened the current page. A page
   opened from Menu or Pause returns to that same menu with its state and pause
   status intact. Close dismisses one dialog to the view underneath it. Resume
