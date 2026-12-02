@@ -3198,6 +3198,11 @@ export function batchCaptures(ctx) {
       open: fromShip('^="weapon:"'),
       press: "dismiss-weapon-detail",
     });
+    // The Menu on the start screen: its action stack fills the body, with no footer.
+    await footerCard("ada-0390-modal-frame-menu", {
+      open: (page) => page.locator('[data-action="menu"]').click(),
+      press: "menu-close",
+    });
     // The Paused card has no footer; the Ship card pins Back alone.
     await footerCard("ada-0390-modal-frame-pause", {
       flight: true,

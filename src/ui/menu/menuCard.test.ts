@@ -200,9 +200,18 @@ const fixture = vi.hoisted(() => {
     dispose: vi.fn(),
     fit: vi.fn(),
     frame: new Node(),
+    // The Kit card's scroll body, around the content box.
+    scroll: new Node(),
   };
   const layer = { dispose: vi.fn(), open: vi.fn(() => vi.fn()) };
-  return { Node, card, corruptFactory: false, layer, requests: [] as unknown[] };
+  return {
+    Node,
+    actions: undefined as (() => readonly unknown[]) | undefined,
+    card,
+    corruptFactory: false,
+    layer,
+    requests: [] as unknown[],
+  };
 });
 vi.mock("../modal.ts", async (original) => ({
   ...(await original<typeof import("../modal.ts")>()),
@@ -213,10 +222,21 @@ vi.mock("../modal.ts", async (original) => ({
       textContent: label,
       type: "button",
     }),
-  createCard: (options: { close: InstanceType<typeof fixture.Node> }) => {
+}));
+vi.mock("../kitCard.ts", async (original) => ({
+  ...(await original<typeof import("../kitCard.ts")>()),
+  createKitCard: (
+    _document: unknown,
+    close: InstanceType<typeof fixture.Node>,
+    options: unknown,
+    actions: () => readonly unknown[],
+  ) => {
     fixture.requests.push(options);
-    fixture.card.close = options.close;
-    fixture.card.frame.replaceChildren(fixture.card.body, options.close);
+    fixture.actions = actions;
+    fixture.card.close = close;
+    fixture.card.scroll.replaceChildren(fixture.card.body);
+    fixture.card.card.replaceChildren(fixture.card.scroll, close);
+    fixture.card.frame.replaceChildren(fixture.card.card);
     if (fixture.corruptFactory) {
       fixture.card.frame.append(
         Object.assign(new fixture.Node(), { disabled: true, hidden: true, tagName: "BUTTON" }),
@@ -415,7 +435,7 @@ describe("production Menu consumer", () => {
       );
       expect(fixture.layer.open).toHaveBeenLastCalledWith(
         expect.objectContaining({ focus: rows().at(-1) }),
-        fixture.card.frame,
+        fixture.card.card,
       );
       rows().at(-1)!.dispatchEvent(new Event("click"));
       expect(menu.isOpen()).toBe(false);
@@ -424,25 +444,26 @@ describe("production Menu consumer", () => {
   );
   it("fits all five room actions using gaps and restores ordinary spacing when they fit", () => {
     const { doc, menu, rows } = setup();
-    const { body } = fixture.card;
-    body.scrollHeight = 286;
-    body.clientHeight = 265;
+    const { body, scroll } = fixture.card;
+    // The Kit card's scroll body overflows by 13 at its room; four gaps save 4 each.
+    scroll.scrollHeight = 278;
+    scroll.clientHeight = 265;
     menu.setContext("nonplay");
     menu.open();
     const stack = body.children[0]!;
     expect(stack.className).toBe("ui-layout-stack");
     expect(rows()).toHaveLength(5);
     expect(stack.style.rowGap).toBe(units(4));
-    expect(body.style.rowGap).toBe(units(3));
-    body.clientHeight = 286;
+    // The card lays out again at the shorter stack.
+    expect(fixture.card.fit).toHaveBeenCalledTimes(2);
+    expect(fixture.actions!()).toEqual([]);
+    scroll.clientHeight = 278;
     doc.defaultView.dispatchEvent(new Event(VIEW_SCALE_EVENT));
     expect(stack.style.rowGap).toBe("");
-    expect(body.style.rowGap).toBe("");
     menu.dispose();
-    body.clientHeight = 265;
+    scroll.clientHeight = 265;
     doc.defaultView.dispatchEvent(new Event("resize"));
     expect(stack.style.rowGap).toBe("");
-    expect(body.style.rowGap).toBe("");
   });
 
   it("returns from a child to the same Menu action without invoking navigation or story actions", () => {
@@ -463,7 +484,7 @@ describe("production Menu consumer", () => {
     expect(menu.isOpen()).toBe(true);
     expect(fixture.layer.open).toHaveBeenLastCalledWith(
       expect.objectContaining({ focus: rows()[2] }),
-      fixture.card.frame,
+      fixture.card.card,
     );
     menu.dispose();
     onAction.mock.calls[0]![1]();
@@ -519,7 +540,7 @@ it("uses one shared Settings click listener and keeps the live Ada root and disp
     onAction.mock.calls[0]![1]();
     expect(fixture.layer.open).toHaveBeenLastCalledWith(
       expect.objectContaining({ focus: rows()[2] }),
-      fixture.card.frame,
+      fixture.card.card,
     );
     expect(
       removed.mock.calls.filter(

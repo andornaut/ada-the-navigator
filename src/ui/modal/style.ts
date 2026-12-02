@@ -535,11 +535,11 @@ ${UI_SCOPE} .ada-actions.ada-stack .ada-button{
   width:100%
 }
 
-${UI_SCOPE} [data-dialog="menu"] > .ada-card-body > .ui-layout-stack{
+${UI_SCOPE} [data-dialog="menu"] > .ui-modal-body > .ui-modal-content > .ui-layout-stack{
   align-self:stretch;
   grid-template-columns:minmax(0,1fr)
 }
-${UI_SCOPE} [data-dialog="menu"] > .ada-card-body > .ui-layout-stack .ada-button{
+${UI_SCOPE} [data-dialog="menu"] > .ui-modal-body > .ui-modal-content > .ui-layout-stack .ada-button{
   width:100%
 }
 

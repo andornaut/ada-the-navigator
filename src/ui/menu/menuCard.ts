@@ -2,10 +2,10 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
-import { CARD_CONTENT, SCROLL, SPACING, STACK_BUTTON_GAP, units } from "../layout/index.ts";
+import { createKitCard } from "../kitCard.ts";
+import { SCROLL, SPACING, STACK_BUTTON_GAP, units } from "../layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
-import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { retainModalUnderlay } from "../modalUnderlay.ts";
@@ -45,7 +45,13 @@ export function createMenuCard(root: HTMLElement, options: MenuOptions) {
     slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
     slopThreshold: SCROLL.dragThreshold,
   });
-  const card = createCard({ close: headerClose.element, size, title });
+  // The Menu's actions fill the Kit card's body; it has no footer.
+  const card = createKitCard(
+    root.ownerDocument,
+    headerClose.element,
+    { id: "ada-card-menu", size, title },
+    () => [],
+  );
   card.card.dataset.dialog = "menu";
   modal.append(card.frame);
   const view = root.ownerDocument.defaultView;
@@ -54,24 +60,23 @@ export function createMenuCard(root: HTMLElement, options: MenuOptions) {
       return;
     }
     const actions = card.body.querySelector<HTMLElement>(".ui-layout-stack");
-    if (!actions) {
+    if (actions) {
+      actions.style.rowGap = "";
+    }
+    card.fit();
+    // The Kit card's scroll body, which holds the content box, overflows once the card meets
+    // the modal's room.
+    const scroll = card.body.parentElement!;
+    const overflow = scroll.scrollHeight - scroll.clientHeight;
+    const gaps = (actions?.childElementCount ?? 0) - 1;
+    if (!actions || overflow <= 0 || gaps <= 0) {
       return;
     }
-    actions.style.rowGap = "";
-    card.body.style.rowGap = "";
-    const overflow = card.body.scrollHeight - card.body.clientHeight;
-    const gaps = actions.childElementCount - 1;
-    if (overflow <= 0 || gaps <= 0) {
-      return;
-    }
-    // Fit complete native faces first, using compact gaps before reducing the trailing space.
+    // Fit complete native faces with compact gaps, then lay the card out at the shorter stack.
     const shortage = Math.ceil(overflow / readViewUnit(actions));
     const savedPerGap = Math.min(STACK_BUTTON_GAP - SPACING.rowGap, Math.ceil(shortage / gaps));
     actions.style.rowGap = units(STACK_BUTTON_GAP - savedPerGap);
-    const tailSavings = Math.max(0, shortage - savedPerGap * gaps);
-    if (tailSavings > 0) {
-      card.body.style.rowGap = units(Math.max(0, CARD_CONTENT.gap - tailSavings));
-    }
+    card.fit();
   };
   const audit = () => {
     assertAdaActionMetadata(modal);
@@ -154,10 +159,9 @@ export function createMenuCard(root: HTMLElement, options: MenuOptions) {
       card.body.querySelector<HTMLButtonElement>(
         `[data-action="menu-${returnAction ?? "close"}"]`,
       ) ?? card.body.querySelector<HTMLButtonElement>('[data-action="menu-close"]')!;
-    card.fit();
     fitActionStack();
     layer = createModalLayer(modal);
-    leave = layer.open({ close, focus }, card.frame);
+    leave = layer.open({ close, focus }, card.card);
     options.onOpenChange(true);
   };
   const choose = (action: MenuAction) => {
