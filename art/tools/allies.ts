@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import { contrast } from "@andornaut/art-kit/build/colour";
 
+import { WHALE_DATA_FILE } from "./friendly-whales.ts";
 import { linkData } from "./manifest.ts";
 import { json } from "./projection.ts";
 
@@ -93,7 +94,7 @@ const ratio = (x: string, y: string) => contrast(x.slice(1), y.slice(1));
 
 writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG, jump: JUMP }));
 
-linkData("phantom", { allies: `${PUBLIC}allies.json`, whales: "/art/whales.json" });
+linkData("phantom", { allies: `${PUBLIC}allies.json`, whales: `/art/${WHALE_DATA_FILE}` });
 console.log(`song colour ${glow} ${ratio(glow, FIELD).toFixed(2)}:1 on ${FIELD}`);
 // Each song layer as drawn: the glow at its alpha over the tinted field, against that tint.
 const over = (base: string, alpha: number) => {
