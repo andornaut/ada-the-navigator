@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -433,7 +433,7 @@ describe("enemy art fallback", () => {
     expect(readHardpointLayout("frigate", fewerAims)).toBeUndefined();
   });
 
-  it("reads a mount heavy's fill and tiers, ignoring each heading's retired banner", () => {
+  it("reads a mount heavy's fill and tiers, tolerating a retired heading banner", () => {
     const layout = readHardpointLayout("frigate", frigateHardpoints)!;
     expect(layout.fill).toEqual(["port", "starboard", "spine", "bow"]);
     expect(layout.tiers.map((tier) => tier.positions)).toEqual([
@@ -448,19 +448,34 @@ describe("enemy art fallback", () => {
       "spine",
       "bow",
     ]);
-    expect(frigateHardpoints.headings[5]!.banner).toHaveLength(2);
     expect(Object.keys(layout.headings[5]!).sort()).toEqual(["order", "parts"]);
     expect([...layout.tops.keys()].sort()).toEqual(["gun", "rail"]);
-    // Any banner value, well formed or not, leaves the layout as read without it.
+    // A banner value, well formed or not, leaves the layout as read without it.
     const copy = () => JSON.parse(JSON.stringify(frigateHardpoints)) as typeof frigateHardpoints;
+    const pointed = copy();
+    (pointed.headings[5] as unknown as { banner: unknown }).banner = [
+      [0, 0],
+      [1, 1],
+    ];
     const malformed = copy();
-    (malformed.headings[2] as { banner: unknown }).banner = [1];
-    const bare = copy();
-    for (const heading of bare.headings) {
-      delete (heading as { banner?: unknown }).banner;
-    }
+    (malformed.headings[2] as unknown as { banner: unknown }).banner = [1];
+    expect(readHardpointLayout("frigate", pointed)).toEqual(layout);
     expect(readHardpointLayout("frigate", malformed)).toEqual(layout);
-    expect(readHardpointLayout("frigate", bare)).toEqual(layout);
+  });
+
+  it("ships no heading banner in any hardpoints file", () => {
+    const dir = new URL("../../public/art/enemies/", import.meta.url);
+    const files = readdirSync(dir).filter((name) => name.endsWith("-hardpoints.json"));
+    expect(files.length).toBeGreaterThan(0);
+    for (const name of files) {
+      const { headings } = JSON.parse(readFileSync(new URL(name, dir), "utf8")) as {
+        headings: Record<string, unknown>[];
+      };
+      expect(
+        headings.filter((heading) => "banner" in heading),
+        name,
+      ).toEqual([]);
+    }
   });
 
   it("rejects tiers that miss a mount or cap one without plates, and an unknown top aim", () => {
