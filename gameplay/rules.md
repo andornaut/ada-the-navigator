@@ -1845,10 +1845,14 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   keep the usual 20-world-unit gap from the wreck's footprint. Local admission
   (budget, archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
-- Slot rock requests use weights of 42% Small, 38% Medium, 16% Large and 4% Huge.
-  Each chunk orders seeded draws by footprint, largest first. When its slot
-  request exceeds seven rocks, it uses the smallest footprint variant of each
-  drawn size. Within the 48-attempt budget,
+- Slot rock requests use weights of 40% Small, 35% Medium, 20% Large and 5% Huge
+  in every galaxy. Each chunk orders seeded draws by footprint, largest first.
+  When that order drops a rock, the chunk replans from the same seeded stream in
+  five other size orders and keeps the order that admits the most rocks, largest
+  first on a tie. When the galaxy's ordinary rocks per chunk (its request over
+  nine chunks) is at least seven, every chunk uses the smallest footprint
+  variant of each drawn size; only Sunflower, at about 6.7, uses full
+  silhouettes. Within the 48-attempt budget,
   slots try seeded corners and midpoints, then tangent points derived from
   overlaps at those positions, then uniform draws with any attempts left.
   Feature shapes remain Large only.
@@ -1875,7 +1879,7 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   keep their authored behaviour and do not ricochet.
 
 Ordinary slot-rock requests per open 3×3-chunk area are 60 in Sunflower,
-64 in Whirlpool, 68 in Needle, 72 in Andromeda, 76 in Cartwheel and 80 in Phantom.
+63 in Whirlpool, 66 in Needle, 69 in Andromeda, 72 in Cartwheel and 75 in Phantom.
 Within each galaxy, the target is uniform.
 Moving-rock requests use the number of ordinary slot rocks actually placed and
 the galaxy’s mover share: 25%, 28%, 31%, 34%, 37% or 40% in galaxy order.
