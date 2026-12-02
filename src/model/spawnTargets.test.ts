@@ -244,6 +244,37 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
+  it("chooses compact silhouettes by the galaxy's slot density, not a clipped chunk's request", () => {
+    const point = { x: half, y: 0 };
+    const centre = worldCellCenter(grid, worldCellAt(grid, point));
+    const { packing, shapes } = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!;
+    const smallest = (size: string | undefined) =>
+      Math.min(...shapes.filter((shape) => shape.size === size).map(({ radius }) => radius));
+    const clipped = cellPlan(point, [
+      {
+        applies: ["rock"],
+        rule: "protected",
+        shape: { kind: "disc", radius: rules.chunkSize / 2, ...centre },
+      },
+    ]);
+    const { requested } = clipped.report.kinds.rock!;
+    expect(requested).toBeGreaterThan(0);
+    expect(requested).toBeLessThanOrEqual(packing!.compactAbove);
+    const rocks = clipped.placements.filter(({ kind }) => kind === "rock");
+    expect(rocks.length).toBeGreaterThan(0);
+    for (const rock of rocks) {
+      expect(rock.radius).toBe(smallest(rock.size));
+    }
+    // Sunflower's slot density does not exceed the shared ceiling, so it keeps drawn variants.
+    const sunflower = spawnRules(1, GALAXY_SIDE);
+    const drawn = [0, 1, 2, 3].flatMap((i) =>
+      cellPlan({ x: half - i * rules.chunkSize, y: 0 }, [], sunflower).placements.filter(
+        ({ kind }) => kind === "rock",
+      ),
+    );
+    expect(drawn.some((rock) => rock.radius > smallest(rock.size))).toBe(true);
+  });
+
   it.each([
     [1, 0.25],
     [3, 0.28],

@@ -42,7 +42,10 @@ export interface RockTarget {
   readonly kind: string;
   /** Use stratified requests and try seeded boundary positions before random positions. */
   readonly packing?: {
-    /** Above this many requests, use existing compact silhouettes of the same size. */
+    /**
+     * Above this many requests per chunk of open area, every request uses the existing compact
+     * silhouette of its size, including in a chunk that zones clip to fewer requests.
+     */
     readonly compactAbove: number;
   };
   readonly shapes: readonly SpawnShape[];
@@ -818,7 +821,7 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
         for (let order = 0; order < count; order++) {
           const { shape, spawn } = ordered?.[order] ?? draw(next, order);
           const variant =
-            shape.size && packing && count > packing.compactAbove
+            shape.size && packing && target.density > packing.compactAbove
               ? (compact.get(shape.size) ?? shape)
               : shape;
           const leavesRoom =
