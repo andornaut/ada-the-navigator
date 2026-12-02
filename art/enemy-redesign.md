@@ -381,98 +381,14 @@ shows each frigate and capital, and Archie's flagship, at the even headings
 armed, with its fixed front Lasers destroyed, and armed with each Laser's shot
 origin and facing marked.
 
-## Switch
+## In the game
 
-The switch replaces, with the producer's rows:
-
-- The 48 `enemy-{archetype}-{k}` rows of the core manifest, and the 48
-  `enemy-{family}-{archetype}-{k}` rows of each of the Cartwheel, Andromeda and
-  Needle manifests, with the rows of the same ids. `path`, `width`, `height`,
-  `displayWidth` and `displayHeight` change.
-- `sidecars.swarm`, `sidecars.fighter` and `sidecars.interceptor` in the same
-  four manifests.
-- The shot origin and the spacing radius, read from the jets file's
-  `headings[k].muzzles` and `hull.radius`.
-- `destruction.json` `archetypes.{archetype}`: `flashWidth` is the new half
-  span times 1.98 (33.96 for the swarm, 42.45 for the fighter and interceptor);
-  durations and `spread` follow the new frame sizes.
-
-For the retaliators:
-
-- The hull, `-turret-intact-` and `-turret-top-` rows of `retaliator`,
-  `retaliatorCargoHauler` and `retaliatorMiningFreighter`: 144 rows in the core
-  manifest and 144 in each of the Cartwheel, Andromeda and Needle manifests.
-  Sizes change for every row, and the Cargo Hauler no longer aliases the
-  `retaliator` rows.
-- `sidecars.retaliator`, `sidecars.retaliatorCargoHauler` and
-  `sidecars.retaliatorMiningFreighter`: each names its own `jets`, `hardpoints`
-  and `shards`.
-- Each top has two shot origins where the shipped launcher has three tips.
-- `destruction.json` needs an entry per stem: `flashWidth` is the hull's half
-  span times 1.98, so 127.354 for the Manta gunship and the Mining Freighter
-  and 106.128 for the Cargo Hauler.
-- Gameplay rolls the three hulls with equal weight in every galaxy and takes
-  each hull's `hull.radius` for spacing and footprint: 64.32, 96 and 64.32
-  frame px. The Cargo Hauler's 2.5 width span is its own; `ENEMY_SIZE_RATIOS`
-  keeps `retaliator` at 3 for the other two.
-
-For the frigates:
-
-- The `frigate` hull, base and top rows of the core, Cartwheel, Andromeda and
-  Needle manifests (240 rows each), and `sidecars.frigate`.
-- Whirlpool's manifest gains the 240 `enemy-frigateTwin-...` rows and
-  `sidecars.frigateTwin`, and Whirlpool selects that frame key for its
-  frigates.
-- The `frigateNarrow` and `frigateCompact` rows, sidecars and files are
-  removed, with the profile selection that picks them.
-- `tools/enemy-hardpoints.json` takes each design's offsets.
-- A `flashWidth` for either frigate is 212.256.
-
-For the capitals:
-
-- The `capital` hull, base and top rows of the core, Cartwheel, Andromeda and
-  Needle manifests (480 rows each), and `sidecars.capital`.
-- Whirlpool's manifest gains the 480 `enemy-capitalManta-...` rows and
-  `sidecars.capitalManta`, and Phantom's the 480 `enemy-capitalForked-...` rows
-  and `sidecars.capitalForked`. Whirlpool and Phantom select those frame keys
-  for their capitals.
-- The `capitalNarrow` and `capitalCompact` rows, sidecars and files are
-  removed, with the profile selection that picks them.
-- Every design has its own offsets, so the `capital` entry of
-  `tools/enemy-hardpoints.json` becomes one entry per design, or the game reads
-  `offset` from each hardpoints file.
-- A mount marked `hidden` at a heading draws no top there. It still fires and takes hits.
-- Each engine has one mouth, and `spread` has five shot origins, `lance` one
-  and `hopper` one.
-- A `flashWidth` for any capital is 254.707.
-
-Every station top is switched: the `pod` and `dome` top rows of the hostile
-station in the core, Cartwheel and Andromeda manifests and the platform's
-`turret` top rows in Cartwheel's name the fleet's top sheets, frames 40, 32 and
-40 px, with the shot origins and collision of
-[fleet-tops.json](fleet-tops.json): two for `pod`, eight for `dome`, one for
-`gun`.
-
-The fleet producer keeps the craft. Art then renames the files to the
-`{archetype}-` stems and removes the replaced sheets and models.
-
-Tests that assert the replaced art and need Tech's changes at the switch:
-
-- `src/game/enemyArt.test.ts`: display sizes 35, 45.5 and 38.5 and frames 80,
-  104 and 88 for the swarm, fighter and interceptor.
-- `src/model/collisionData.test.ts` and the precache art test
-  (`precacheArt.test.ts`): the heading sets and jets files by path.
-- `src/game/destructionArt.test.ts` and `src/game/shardPalettePack.test.ts`:
-  shard archetypes and palettes.
-- `src/game/familyManifest.test.ts`, `src/game/claimArtLoad.test.ts` and
-  `src/game/cartwheelArt.test.ts`: family sheet paths, Cartwheel's shared
-  `claim-stock-hulls-sheet.svg` among them.
-- `src/data/enemyHardpoints.test.ts`, `src/model/muzzles.test.ts` and
-  `src/model/enemyAssetPair.test.ts`: the retaliator stems' files, sizes and
-  launch tips.
-- `art/tools/enemy-assets.test.ts` (jet mouths against `crafts.ts`) and
-  `art/tools/enemy-size.test.ts` (size receipts), which move to the fleet
-  models with the craft.
+Every small craft, retaliator, frigate and capital and every station top draws
+from the fleet producer's rows and sidecars in the six manifests. The
+destruction flash width comes from each archetype's timing in
+`destruction.json` (its shard source half span times 1.98), so no design carries
+its own `flashWidth`. A mount marked `hidden` at a heading draws no top there;
+it still fires and takes hits. Jet length follows frame size.
 
 ## Reused and new
 
@@ -485,31 +401,3 @@ layout), `svg-text.ts`, `manifest.ts` (`writeOnce`, `mergeEntries`,
 
 New: the mesh solids in `solid.ts`, `visible.ts`, `fleet-models.ts`, `fleet.ts`
 and `fleet-contact-sheet.ts`.
-
-## Stages
-
-1. Small craft: Pincer drone, Arrowhead, Spear. Built.
-2. Retaliator hulls: Manta gunship, Cargo Hauler, Mining Freighter, in every
-   family, with the launcher's collar, the `pod` top at 16 aims and
-   `{craft}-hardpoints.json`. Built.
-3. Frigates: Shoulder frigate and Twin hull in cold armour, with engine, and `port`,
-   `starboard`, `spine` and `bow` mounts in intact, destroyed and capped
-   states, and the `gun` and `rail` tops. Built.
-4. Capitals: six hulls with `command`, two engines and eight mounts, and the
-   `spread`, `lance` and `hopper` tops their hardpoints files need. Built.
-5. Weapon tops: `triple`, `dish` and `dome` at 16 aims with muzzles and
-   collision, and the `gun`, `pod` and `dome` tops the platform and the hostile
-   station carry. Built.
-
-Stages 3 and 4 replace `{craft}-hardpoints.json`, the part sheets and their
-manifest rows, and the tests in `src/data/enemyHardpoints.test.ts`,
-`src/game/heavyStates.test.ts`, `src/model/muzzles.test.ts` and
-`art/tools/enemy-assets.test.ts`.
-
-## Decisions needed
-
-- Jet length follows frame size, so the tighter frames change it: the swarm's
-  base length falls from 5.48 to 4.58 frame px and the interceptor's rises from
-  5.74 to 6.93.
-- Whether a top the hull partly covers needs its own cut frames: the hull cuts
-  each base at each heading, and a top draws whole.
