@@ -164,6 +164,7 @@ import {
   type RequiredWorldReservation,
 } from "../requiredWorldReservations.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
+import { rockPassing, updateRockPassage } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import { routeGuardEvidence } from "../routeGuardEvidence.ts";
 import { discoveryStardustId } from "../stardustPlacement.ts";
@@ -309,15 +310,10 @@ import { markVisited, visitedChunk } from "../visited.ts";
 
 export { wreckId };
 export type { EnemyBeam } from "../enemyBeamState.ts";
+export { explorationWreckId, explorationWreckSite } from "../explorationWrecks.ts";
 export { pickupTouched } from "./adaContactQueries.ts";
 export { dockFlight, undockFlight } from "./berth.ts";
-export {
-  explorationWreckId,
-  explorationWreckSite,
-  recoverExplorationWreck,
-  salvage,
-  salvageTarget,
-} from "./destruction.ts";
+export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
 export { activeEnemyBeams } from "./enemyBeams.ts";
 export {
   arrivalGraceActive,
@@ -3725,7 +3721,7 @@ function obstacleStop(
 ): number {
   let stop = range;
   for (const object of flight.objects) {
-    if (SCENERY.includes(object.kind) && object.hp > 0) {
+    if (SCENERY.includes(object.kind) && object.hp > 0 && !rockPassing(object)) {
       const entry = sceneryEntry(
         flight,
         origin,
@@ -3775,6 +3771,13 @@ export function stepFlight(
     flight.time += slice;
     flight.sinceDamage += slice;
     generate(content, flight.player, input.cartwheelHubKnown === true, flight);
+    // A rock over a point of interest collides with nothing this slice (gameplay/rules.md).
+    updateRockPassage(
+      flightSpawnRules(flight).gap,
+      content.tuning.chunkSize * 2,
+      input.pointsOfInterest ?? [],
+      flight,
+    );
     moveDebris(debrisMotion, content, slice, events, flight);
     const playerBeforeMove = movePilot(
       pilotScenery,

@@ -3,7 +3,7 @@ import type { CrystalFlag } from "../data/asteroidCatalog.ts";
 import type { UpgradeWeapon } from "../data/economy.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
-import type { JobType } from "../data/jobs.ts";
+import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import type { StorySceneId } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec, Weapon } from "../data/types.ts";
 import type { AchievementState } from "./achievements.ts";
@@ -54,6 +54,13 @@ export interface FlightInput {
   viewportWidth?: number;
   /** The device's reduced-motion setting, which times and places destruction drops. */
   reducedMotion?: boolean;
+  /** The landmarks and exploration sites drawn in flight, which rocks pass beneath. */
+  pointsOfInterest?: readonly PassageSite[];
+}
+/** A drawn landmark or exploration site at its point; a salvage site draws none. */
+export interface PassageSite extends Vec {
+  readonly kind: LandmarkKind;
+  readonly wreck?: boolean;
 }
 export type ObjectKind =
   "rock" | "enemy" | "hazard" | "pickup" | "destination" | "debris" | "station" | "wreck";

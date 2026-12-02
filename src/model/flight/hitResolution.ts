@@ -5,6 +5,7 @@ import type { GameContent } from "../../data/types.ts";
 import { damageEnemy, enemyDefeated } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
+import { rockPassing } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject, Vec } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
@@ -119,6 +120,7 @@ export function createHitResolution(
       if (
         !["enemy", ...SCENERY].includes(object.kind) ||
         object.hp <= 0 ||
+        rockPassing(object) ||
         object.enemy?.salvaged ||
         shot.hitIds.includes(object.id) ||
         (object.kind === "enemy"
@@ -190,6 +192,7 @@ export function createHitResolution(
       if (object.kind !== "enemy") {
         if (
           (object.kind === "rock" || (object.kind === "debris" && object.asteroid)) &&
+          !rockPassing(object) &&
           blastCoversRock(frameOf, flight, radius, at, object)
         ) {
           hit(content, amount, null, object, flight, events);

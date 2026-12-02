@@ -19,8 +19,10 @@ import { carriesStardust } from "../model/drops.ts";
 import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
+import { rockPassing } from "../model/rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
 import type { SpaceObject } from "../model/types.ts";
+import { passingRockDepth } from "./sceneShared.ts";
 
 // Execute the production render boundary without starting Phaser's DOM renderer.
 const source = ts.createSourceFile(
@@ -118,10 +120,12 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     keylineSprite: vi.fn(),
     objectSprite,
     orePickupFrameSize,
+    passingRockDepth,
     playDepth,
     rockArt,
     rockFrame,
     rockFrameTexture,
+    rockPassing,
     scenerySilhouette: () => undefined,
     seededRockOre,
     spaceObjectColor: () => 0xe4574e,

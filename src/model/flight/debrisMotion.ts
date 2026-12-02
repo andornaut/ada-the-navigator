@@ -10,6 +10,7 @@ import {
 import { pointOnCurrent, worldCurrentInCell, worldCurrentsNear } from "../currents.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
+import { rockPassing } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX, ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
@@ -142,6 +143,9 @@ function debrisTouchesAda(
   to: Vec,
   object: SpaceObject,
 ): boolean {
+  if (rockPassing(object)) {
+    return false;
+  }
   const end = worldPoint(world, from, to);
   const player = worldPoint(world, from, flight.player);
   const drawn = scenery.drawnOf(flight, object);

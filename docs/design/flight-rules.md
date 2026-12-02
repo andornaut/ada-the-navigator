@@ -75,3 +75,4 @@ and scan feedback.
 | ada-0457 | Refine the damage flash at the viewport edge                                                               | [ada-0457.md](../work/ada-0457.md) |
 | ada-0462 | Restore 2 percent of shield capacity per Ore                                                               | [ada-0462.md](../work/ada-0462.md) |
 | ada-0471 | Show Use only within interaction range                                                                     | [ada-0471.md](../work/ada-0471.md) |
+| ada-0473 | Draw points of interest above rocks and let overlapping rocks pass through                                 | [ada-0473.md](../work/ada-0473.md) |

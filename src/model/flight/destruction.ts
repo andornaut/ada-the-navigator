@@ -11,6 +11,7 @@ import {
   rollSalvageDrop,
   splitResourcePickup,
 } from "../drops.ts";
+import { EXPLORATION_WRECK_SUFFIX, explorationWreckId } from "../explorationWrecks.ts";
 import { orePickupSize, stardustPickupReach, stardustPickupSize } from "../pickupBody.ts";
 import { proceduralPoiById } from "../proceduralPois.ts";
 import { rockDropId, rockLoot } from "../rockLoot.ts";
@@ -206,20 +207,6 @@ export function salvageTarget(content: GameContent, flight: FlightState): SpaceO
  */
 export function salvage(content: GameContent, flight: FlightState): boolean {
   return claimSalvage(content, flight, salvageTarget(content, flight));
-}
-
-const EXPLORATION_WRECK_SUFFIX = ":salvage";
-
-/** The id of exploration site `siteId`'s frigate wreck. */
-export function explorationWreckId(siteId: string): string {
-  return `${siteId}${EXPLORATION_WRECK_SUFFIX}`;
-}
-
-/** The exploration site an object id names as its frigate wreck, else undefined. */
-export function explorationWreckSite(id: string): string | undefined {
-  return id.startsWith("poi:") && id.endsWith(EXPLORATION_WRECK_SUFFIX)
-    ? id.slice(0, -EXPLORATION_WRECK_SUFFIX.length)
-    : undefined;
 }
 
 /** Recognizes the procedural site's disabled frigate at its original home. */

@@ -4105,10 +4105,21 @@ export class GameModel {
             );
           }
         : undefined;
-    const combatInput =
-      f.galaxy === 2 && this.current.known.includes(HUB_STATION)
-        ? { ...input, cartwheelHubKnown: true }
-        : input;
+    // The drawn landmarks and exploration sites, which rocks pass beneath; a salvage site's
+    // frigate stands for it.
+    const pointsOfInterest = this.scannableSites(f).map(({ kind, x, y, ...site }) => ({
+      kind,
+      wreck: "opportunity" in site && site.opportunity.kind === "salvage",
+      x,
+      y,
+    }));
+    const combatInput = {
+      ...input,
+      pointsOfInterest,
+      ...(f.galaxy === 2 && this.current.known.includes(HUB_STATION)
+        ? { cartwheelHubKnown: true }
+        : {}),
+    };
     const events = stepFlight(
       this.content,
       dt,

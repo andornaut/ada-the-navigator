@@ -1,0 +1,199 @@
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import { createEnemy } from "./ai/index.ts";
+import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
+import { explorationWreckId } from "./explorationWrecks.ts";
+import { createFlight, stepFlight } from "./flight/index.ts";
+import { rockPassing, updateRockPassage } from "./rockPassage.ts";
+import { MOVING_ROCK_PREFIX, ricochetRocks } from "./rockRicochet.ts";
+import type {
+  FlightInput,
+  FlightState,
+  GalaxyProgress,
+  PassageSite,
+  SpaceObject,
+  Vec,
+} from "./types.ts";
+
+const GAP = 20;
+const RANGE = 1e6;
+const shapes = [...ASTEROID_SHAPES.values()].sort(
+  (a, b) => silhouetteArea(a.silhouette) - silhouetteArea(b.silhouette),
+);
+const smallest = shapes[0]!;
+const huge = shapes.at(-1)!;
+const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+const progress: GalaxyProgress = {
+  charted: [],
+  deposited: 0,
+  destroyedEnemies: 0,
+  discoveries: 0,
+  donated: {},
+  explored: [],
+  greetings: {},
+  holodisk: false,
+  introduced: false,
+  known: [],
+  opened: false,
+  questComplete: false,
+  questItem: null,
+  resolved: false,
+  revealed: [],
+  stage: 0,
+  stations: [],
+};
+
+function rock(id: string, shape: AsteroidShape, at: Vec, velocity?: Vec): SpaceObject {
+  return {
+    asteroid: shape.id,
+    hp: 5,
+    id,
+    kind: velocity ? "debris" : "rock",
+    radius: shape.radius,
+    ...at,
+    ...(velocity ? { velocity } : {}),
+  };
+}
+
+function empty(): FlightState {
+  const flight = createFlight(CONTENT, 1, 173, progress);
+  flight.objects = [];
+  flight.player = { x: 0, y: 0 };
+  return flight;
+}
+
+const at = { x: 4000, y: 0 };
+const frigate = (() => {
+  const id = explorationWreckId("poi:1:0,0:0");
+  const enemy = createEnemy(
+    enemyActorDefinition(1, "frigate", id, 1),
+    { archetype: "frigate", id, packId: null, phase: 0, weaponLevel: 1 },
+    at,
+  );
+  enemy.disabled = true;
+  return { ...at, enemy, hp: enemy.hp, id, kind: "enemy" as const, radius: 50 };
+})();
+const POINTS: Record<string, { objects: SpaceObject[]; sites: PassageSite[] }> = {
+  destination: {
+    objects: [{ ...at, hp: 1, id: "holodisk", kind: "destination", radius: 30 }],
+    sites: [],
+  },
+  "exploration wreck": { objects: [frigate], sites: [] },
+  "landmark beacon": { objects: [], sites: [{ ...at, kind: "beacon" }] },
+  "landmark nebula": { objects: [], sites: [{ ...at, kind: "nebula" }] },
+  "landmark wreck": { objects: [], sites: [{ ...at, kind: "wreck" }] },
+  outpost: {
+    objects: [{ ...at, hp: 1, id: "growers", kind: "destination", radius: 30, role: "growers" }],
+    sites: [],
+  },
+  station: {
+    objects: [{ ...at, hp: 1, id: "s", kind: "station", radius: ECONOMY.station.radius }],
+    sites: [],
+  },
+};
+
+describe("rocks under points of interest", () => {
+  it.each(Object.keys(POINTS))("pass beneath a %s only while they overlap it", (kind) => {
+    const { objects, sites } = POINTS[kind]!;
+    const flight = empty();
+    const over = rock("over", smallest, { x: at.x + 30, y: at.y + 10 });
+    const clear = rock("clear", smallest, { x: at.x + 2000, y: at.y });
+    flight.objects = [...objects, over, clear];
+    updateRockPassage(GAP, RANGE, sites, flight);
+    expect(rockPassing(over)).toBe(true);
+    expect(rockPassing(clear)).toBe(false);
+    over.x += 2000;
+    updateRockPassage(GAP, RANGE, sites, flight);
+    expect(rockPassing(over)).toBe(false);
+  });
+
+  it("takes no outline from a salvage site, whose frigate stands for it", () => {
+    const flight = empty();
+    const over = rock("over", smallest, { ...at });
+    flight.objects = [over];
+    updateRockPassage(GAP, RANGE, [{ ...at, kind: "wreck", wreck: true }], flight);
+    expect(rockPassing(over)).toBe(false);
+  });
+
+  it("passes the drawn art's edge only within the placement gap", () => {
+    const flight = empty();
+    const station = POINTS.station!.objects[0]!;
+    // Far left of the station's drawn art along the screen's x, which world (x, -x) projects to.
+    const offset = (screen: number) => ({ x: at.x + screen / 2, y: at.y - screen / 2 });
+    const edge = rock("edge", smallest, offset(-300));
+    flight.objects = [station, edge];
+    let reach = -300;
+    for (; reach < 0; reach += 1) {
+      Object.assign(edge, offset(reach));
+      updateRockPassage(GAP, RANGE, [], flight);
+      if (rockPassing(edge)) {
+        break;
+      }
+    }
+    updateRockPassage(0, RANGE, [], flight);
+    expect(rockPassing(edge)).toBe(false);
+  });
+
+  it("lets Ada and her shots through a huge rock on Sunflower's station until it is clear", () => {
+    const flight = empty();
+    const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
+    const boulder = rock("boulder", huge, { ...at });
+    flight.objects = [station, boulder];
+    flight.player = { ...at };
+    flight.velocity = { x: 0, y: 0 };
+    const shield = flight.shield;
+    stepFlight(CONTENT, 0.05, idle, flight);
+    expect(rockPassing(boulder)).toBe(true);
+    expect(flight.player).toEqual(at);
+    expect(flight.lastBump).toBeUndefined();
+    expect(flight.shield).toBe(shield);
+    flight.shots.push({
+      damage: 1,
+      enemy: false,
+      hitIds: [],
+      id: "through",
+      life: 1,
+      piercing: false,
+      velocity: { x: 600, y: 0 },
+      x: at.x - 20,
+      y: at.y,
+    });
+    stepFlight(CONTENT, 0.05, idle, flight);
+    expect(boulder.hp).toBe(5);
+    expect(flight.shots.find(({ id }) => id === "through")?.hitIds ?? []).not.toContain("boulder");
+    // Clear of the station, the rock is solid again: Ada is pushed out of it.
+    flight.objects = flight.objects.filter((object) => object !== station);
+    flight.shots = [];
+    stepFlight(CONTENT, 0.05, idle, flight);
+    expect(rockPassing(boulder)).toBe(false);
+    expect(flight.player).not.toEqual(at);
+  });
+
+  it("suppresses rock-rock contact while either rock passes", () => {
+    const flight = empty();
+    const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
+    const still = rock("still", smallest, { ...at });
+    const moving = rock(
+      `${MOVING_ROCK_PREFIX}m`,
+      smallest,
+      { x: at.x + 5, y: at.y },
+      {
+        x: -40,
+        y: 0,
+      },
+    );
+    flight.objects = [station, still, moving];
+    updateRockPassage(GAP, RANGE, [], flight);
+    const context = { chunkSize: CONTENT.tuning.chunkSize, frameOf: () => 0, world: {} };
+    ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
+    expect(still.velocity).toBeUndefined();
+    expect(moving.velocity).toEqual({ x: -40, y: 0 });
+    flight.objects = [still, moving];
+    updateRockPassage(GAP, RANGE, [], flight);
+    ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
+    expect(still.velocity).toBeDefined();
+  });
+});

@@ -57,3 +57,16 @@ export function projectId(key: string): string | null {
 // The landmarks' ground layer (art/jobs.md): above the backdrop rocks (-1), under the field ink
 // (0), which draws the specks, streaks and the search rim over them, and under every play object.
 export const LANDMARK_DEPTH = -0.5;
+
+/** The world y a passing rock's depth spans, so passing rocks still draw back to front. */
+const PASSING_ROCK_REACH = 1e7;
+
+/**
+ * A rock passing beneath a point of interest (art/asteroids.md "Placement and draw order"): on
+ * the ground layer under the landmarks, so every point of interest and play object draws over
+ * it, and above the backdrop rocks; back to front by its screen y within that slot.
+ */
+export function passingRockDepth(y: number): number {
+  const clamped = Math.max(-PASSING_ROCK_REACH, Math.min(PASSING_ROCK_REACH, y));
+  return LANDMARK_DEPTH - 0.1 + (clamped / PASSING_ROCK_REACH) * 0.05;
+}

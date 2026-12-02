@@ -77,6 +77,7 @@ import { enemyHull } from "../model/enemyBody.ts";
 import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
 import { orePickupFrameSize, stardustPickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
+import { rockPassing } from "../model/rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
 import { discoveryCacheGroup } from "../model/stardustPlacement.ts";
 import { hubBay, hubWorn } from "../model/storyShips.ts";
@@ -94,7 +95,7 @@ import {
 } from "./sceneAssets.ts";
 import { drawEffect, drawEnemy } from "./sceneEnemies.ts";
 import { keylineEdges, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
-import type { Asset } from "./sceneShared.ts";
+import { type Asset, passingRockDepth } from "./sceneShared.ts";
 import { groupTexture, objectSprite } from "./sceneSprites.ts";
 import {
   acknowledgeCachePrimitive,
@@ -1184,7 +1185,7 @@ export function drawAsteroidSprite(
     .setOrigin(art.pivot.x, art.pivot.y)
     .setDisplaySize(art.display.width * scale, art.display.height * scale)
     .setPosition(point.x, point.y)
-    .setDepth(playDepth(point.y));
+    .setDepth(rockPassing(object) ? passingRockDepth(point.y) : playDepth(point.y));
   keylineSprite(scene, "asteroid", object.id, sprite);
   const velocity = object.orbit ? object.velocity : undefined;
   if (!velocity) {

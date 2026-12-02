@@ -7,6 +7,7 @@ import {
   worldSceneryBodyContact,
 } from "./asteroids.ts";
 import type { Contact } from "./convex.ts";
+import { rockPassing } from "./rockPassage.ts";
 import type { SpaceObject, Vec } from "./types.ts";
 import {
   periodicWorldGrid,
@@ -43,6 +44,7 @@ export function ricochetRock(object: SpaceObject): boolean {
     object.hp > 0 &&
     !object.river &&
     !object.orbit &&
+    !rockPassing(object) &&
     (object.kind === "rock" || object.id.startsWith(MOVING_ROCK_PREFIX)) &&
     sceneryShape(object) !== null
   );

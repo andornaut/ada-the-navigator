@@ -1,0 +1,133 @@
+import { destinationDrawn } from "../data/destinations.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { type DrawnRect, POI_ART } from "../data/poiArt.ts";
+import { placementRadius } from "./asteroids.ts";
+import { hull, outlineContact, type Parts } from "./convex.ts";
+import { enemyPhysicalBody } from "./enemyBody.ts";
+import { explorationWreckSite } from "./explorationWrecks.ts";
+import type { FlightState, PassageSite, SpaceObject, Vec } from "./types.ts";
+import { flightWorldContext, worldDistance, worldPoint } from "./world/index.ts";
+
+export type { PassageSite } from "./types.ts";
+
+/** A point of interest's drawn outline about its point, in screen px. */
+interface PointOfInterest {
+  readonly at: Vec;
+  readonly outline: Parts;
+}
+
+const RECT_OUTLINES = new WeakMap<DrawnRect, Parts>();
+function rectOutline(rect: DrawnRect): Parts {
+  let outline = RECT_OUTLINES.get(rect);
+  if (!outline) {
+    const { bottom, left, right, top } = rect;
+    outline = [
+      hull([
+        { x: left, y: top },
+        { x: right, y: top },
+        { x: right, y: bottom },
+        { x: left, y: bottom },
+      ]),
+    ];
+    RECT_OUTLINES.set(rect, outline);
+  }
+  return outline;
+}
+
+/** A square of side 2 `radius` about the point, for a destination without listed art. */
+function radiusRect(radius: number): DrawnRect {
+  return { bottom: radius, left: -radius, right: radius, top: -radius };
+}
+
+/**
+ * The points of interest in flight and `sites`, each with its drawn outline: stations, drawn
+ * destinations (outposts by their role, others by their radius), exploration wrecks by their
+ * hull, and drawn landmarks and exploration sites.
+ */
+function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): PointOfInterest[] {
+  const position = ROUTE_POSITION[flight.galaxy];
+  const fromObjects = flight.objects.flatMap((object): PointOfInterest[] => {
+    if (object.hp <= 0) {
+      return [];
+    }
+    if (object.kind === "station") {
+      return [{ at: object, outline: rectOutline(POI_ART.stations[flight.galaxy]) }];
+    }
+    if (object.kind === "destination") {
+      if (!destinationDrawn(object.id)) {
+        return [];
+      }
+      const art =
+        POI_ART.outposts[object.role ?? object.id] ??
+        (object.id === "hub" ? POI_ART.stations[flight.galaxy] : undefined);
+      return [{ at: object, outline: rectOutline(art ?? radiusRect(object.radius)) }];
+    }
+    const hullOutline =
+      object.enemy &&
+      explorationWreckSite(object.id) !== undefined &&
+      enemyPhysicalBody(position, object.enemy);
+    if (hullOutline) {
+      return [{ at: object, outline: hullOutline }];
+    }
+    return [];
+  });
+  const fromSites = sites
+    .filter(({ wreck }) => !wreck)
+    .map((site) => ({ at: site, outline: rectOutline(POI_ART.landmarks[site.kind]) }));
+  return [...fromObjects, ...fromSites];
+}
+
+/**
+ * Whether an object is a rock that passes: a static or moving asteroid. Debris-river rocks and
+ * the whale's quest debris keep their authored behaviour (gameplay/rules.md "Spawn targets"),
+ * so the debris trapping the whale stays solid to Ada's shots.
+ */
+function isRock(object: SpaceObject): boolean {
+  return (
+    object.hp > 0 &&
+    !object.river &&
+    !object.id.startsWith("whale-debris:") &&
+    (object.kind === "rock" || (object.kind === "debris" && object.asteroid !== undefined))
+  );
+}
+
+const PASSING = new WeakSet<object>();
+
+/**
+ * Marks each rock whose footprint, with `gap`, overlaps a point of interest's drawn outline
+ * (gameplay/rules.md "Spawn targets"): it collides with nothing until it no longer overlaps.
+ * Call once per simulation step, before contacts; points of interest farther than `range` from
+ * Ada, beyond the loaded rocks, are skipped.
+ */
+export function updateRockPassage(
+  gap: number,
+  range: number,
+  sites: readonly PassageSite[],
+  flight: FlightState,
+): void {
+  const world = flightWorldContext(flight);
+  const points = pointsOfInterest(
+    flight,
+    sites.filter((site) => worldDistance(world, flight.player, site) <= range),
+  );
+  for (const object of flight.objects) {
+    if (!isRock(object)) {
+      PASSING.delete(object);
+      continue;
+    }
+    const radius = placementRadius(object) + gap;
+    const over = points.some(({ at, outline }) =>
+      outlineContact(outline, worldPoint(world, object, at), object, radius),
+    );
+    if (over) {
+      PASSING.add(object);
+    } else {
+      PASSING.delete(object);
+    }
+  }
+}
+
+/** Whether a rock passes beneath a point of interest now, so nothing collides with it. */
+export function rockPassing(object: object): boolean {
+  return PASSING.has(object);
+}

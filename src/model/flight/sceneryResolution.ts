@@ -1,5 +1,6 @@
 import { type Silhouette, worldSceneryBlocksSegment } from "../asteroids.ts";
 import type { Contact } from "../convex.ts";
+import { rockPassing } from "../rockPassage.ts";
 import type { FlightState, SpaceObject, Vec } from "../types.ts";
 import type { WorldContext } from "../world/index.ts";
 
@@ -25,6 +26,7 @@ export function sceneryBlocksFlightSegment(
     (object) =>
       scenery.kinds.includes(object.kind) &&
       object.hp > 0 &&
+      !rockPassing(object) &&
       object.id !== segment.excludedId &&
       worldSceneryBlocksSegment(
         world,
@@ -75,7 +77,7 @@ export function resolveScenery(
   const deepestAt = () => {
     let deepest: { contact: Contact; object: SpaceObject } | null = null;
     for (const object of [...flight.objects, ...additional]) {
-      if (!scenery.kinds.includes(object.kind) || object.hp <= 0) {
+      if (!scenery.kinds.includes(object.kind) || object.hp <= 0 || rockPassing(object)) {
         continue;
       }
       const contact = contactOf(
