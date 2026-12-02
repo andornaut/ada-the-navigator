@@ -2,7 +2,8 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { units } from "../layout/css.ts";
-import { GALAXY_MAP } from "../layout/galaxyMap.ts";
+import { GALAXY_MAP, GALAXY_MAP_PANEL } from "../layout/galaxyMap.ts";
+import { MODAL_STYLE } from "../modal.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
 
 it("leaves the galaxy selector unframed while retaining the information panel frame", () => {
@@ -47,6 +48,24 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(backing).toContain(`height:${units(32)}`);
   expect(backing).toContain("background:#65c9bf");
   expect(GALAXY_MAP.marker.selectedBackingRadius - GALAXY_MAP.marker.disc).toBe(4);
+});
+
+it("sizes the destination action to its label, at most the panel's width", () => {
+  const row = GALAXY_MAP_STYLE.match(/\.ada-controls \.ada-route-flight-actions\{([^}]+)\}/u)?.[1];
+  expect(row).toContain("width:max-content");
+  expect(row).toContain(`max-width:${units(GALAXY_MAP_PANEL.width)}`);
+  // The shared button rule fits each action to its content inside that row.
+  const button = MODAL_STYLE.match(
+    /:is\(\.ada-controls,\.ada-start\) \.ada-button:not\(:where\([^)]*\)\)\{([^}]+)\}/u,
+  )?.[1];
+  expect(button).toContain("width:max-content");
+  expect(button).toContain("max-width:100%");
+  // No rule fixes the action's own width.
+  for (const style of [GALAXY_MAP_STYLE, MODAL_STYLE]) {
+    for (const [, body] of style.matchAll(/\.ada-route-action[^{]*\{([^}]+)\}/gu)) {
+      expect(body).not.toMatch(/(?:^|[;\s])(?:min-|max-)?width:/u);
+    }
+  }
 });
 
 // The destination actions as the scene reads them from content.

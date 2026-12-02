@@ -744,12 +744,10 @@ export const GALAXY_MAP_PANEL = {
   width: 614,
 } as const;
 
-export const GALAXY_MAP_ACTION_WIDTH = 192;
-
 export const GALAXY_MAP_ACTIONS = {
-  // The one destination action, a primary centred on the view across: x 264 at the 720 base.
+  // The one destination action, a primary centred on the view across. Its width fits its label
+  // plus the standard insets, at most the panel's width.
   height: TEXT_BUTTON.height,
-  width: GALAXY_MAP_ACTION_WIDTH,
 } as const;
 
 export const GALAXY_MAP_MOVE = {

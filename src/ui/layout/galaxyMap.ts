@@ -68,7 +68,7 @@ export const GALAXY_MAP = {
 /** The view's route map rects, in logical px from the view's top-left. */
 export interface GalaxyMapRects {
   readonly available: Rect;
-  /** The reference action box. The rendered button sizes to its label. */
+  /** The action's widest box, centred: the rendered button fits its label inside it. */
   readonly action: Rect;
   readonly capture: Rect;
   /** Each route position's 48 press area, in route order. */
@@ -95,8 +95,8 @@ export function galaxyMapRects(insets: Insets, view: Size): GalaxyMapRects {
   return {
     action: {
       height: GALAXY_MAP_ACTIONS.height,
-      width: GALAXY_MAP_ACTIONS.width,
-      x: (view.width - GALAXY_MAP_ACTIONS.width) / 2,
+      width: GALAXY_MAP_PANEL.width,
+      x: (view.width - GALAXY_MAP_PANEL.width) / 2,
       y: actionsTop,
     },
     available,

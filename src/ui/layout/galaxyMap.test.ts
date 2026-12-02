@@ -46,9 +46,10 @@ describe("route map layout", () => {
       [255, 184, 404],
       [255, 181, 404],
     ]);
+    // The action's widest box: the panel's width, centred on the view.
     expect([plain, phone].map(({ action }) => box(action))).toEqual([
-      [264, 296, 192, 48],
-      [264, 293, 192, 48],
+      [53, 296, 614, 48],
+      [53, 293, 614, 48],
     ]);
   });
 
