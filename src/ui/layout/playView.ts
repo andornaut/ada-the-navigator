@@ -42,7 +42,10 @@ export {
 
 export const EXPANDED_RAPID_DISC_INK_OFFSET = 0.75;
 export const HUD_DISC_ICON_CENTER_OFFSET = 0.5;
-export const EQUIPPED_WEAPON_RING_WIDTH = 2;
+// The selected weapon's solid ring (art/controls.md "Top-right HUD icon buttons"): 4 wide,
+// reaching 1 beyond the 33 disc, so it spans r13.5 to 17.5 and the disc shows 35 across.
+export const EQUIPPED_WEAPON_RING_WIDTH = 4;
+export const EQUIPPED_WEAPON_RING_OUTSET = 1;
 
 export interface Size {
   readonly height: number;

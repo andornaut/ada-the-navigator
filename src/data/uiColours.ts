@@ -71,7 +71,7 @@ export const COLOURS = {
   shieldLowPeak: "#ff8a80",
   /** The Stardust +N tick. */
   stardustTick: "#f4d98a",
-  /** Supporting text, idle glyphs and the unnamed voice's tab. */
+  /** Supporting text, idle glyphs, the weapon focus face and the unnamed voice's tab. */
   supporting: "#b8b3c9",
   /** A tile row's face. */
   tileFace: "#46425e",

@@ -9,6 +9,7 @@ import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/css.ts";
 import {
+  EQUIPPED_WEAPON_RING_OUTSET,
   EQUIPPED_WEAPON_RING_WIDTH,
   HUD_AMMO_COUNT,
   HUD_BUTTON,
@@ -30,6 +31,7 @@ import {
   hudDiscStyle,
   LEVEL_PIPS,
   WEAPON_FILLS,
+  WEAPON_FOCUS_FACE,
   WEAPON_STYLE,
   weaponButtonLabel,
   weaponButtonState,
@@ -119,14 +121,16 @@ describe("HUD weapon buttons", () => {
     expect(text.length).toBeLessThanOrEqual(4);
   });
 
-  it("keeps a solid dark selected face and a distinct cream ring", () => {
+  it("keeps a solid dark selected face under a cream glyph", () => {
     expect(HUD_DISC_STATES).toEqual({
       empty: { edge: 1, face: "#262b44", glyph: "#75748c" },
       idle: { edge: 1, face: "#262b44", glyph: "#b8b3c9" },
       selected: { edge: 4, face: "#262b44", glyph: "#ead4aa" },
     });
-    // The face inside the unchanged 4 annulus remains 25 across.
-    expect(HUD_BUTTON.disc - 2 * HUD_DISC_STATES.selected.edge).toBe(25);
+    // The navy face inside the selected ring is 27 across, to r13.5.
+    expect(HUD_BUTTON.disc + 2 * EQUIPPED_WEAPON_RING_OUTSET - 2 * EQUIPPED_WEAPON_RING_WIDTH).toBe(
+      27,
+    );
     // Active counts and refill labels use cream; inactive counts use grey.
     expect(WEAPON_STYLE).not.toMatch(/#f0bd68|pixelated/u);
     for (const selector of [
@@ -159,9 +163,7 @@ describe("HUD weapon buttons", () => {
     expect(rule(".ada-controls .ada-weapon[data-state=empty] .ada-disc::after")).toContain(
       "border-color:#75748c",
     );
-    expect(rule(".ada-controls .ada-weapon[data-state=selected] .ada-disc::after")).toContain(
-      "border-color:#ead4aa",
-    );
+    expect(WEAPON_STYLE).not.toContain("[data-state=selected] .ada-disc::after{\n  border-color:");
     expect(ring).toContain("background:transparent");
     expect(ring).toContain("pointer-events:none");
     expect(ring).not.toMatch(/width:|height:|transform:/u);
@@ -174,23 +176,107 @@ describe("HUD weapon buttons", () => {
     ).toBeUndefined();
   });
 
-  it("adds the semantic outer ring only to the equipped weapon HUD disc", () => {
-    const equipped = ".ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]";
-    const ringRules = WEAPON_STYLE.split("}").filter((rule) => rule.includes("box-shadow:"));
-    expect(ringRules.filter((rule) => rule.includes("#65c9bf"))).toEqual([
-      `\n${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(2)} #65c9bf\n`,
-    ]);
-    expect(WEAPON_STYLE).toContain(
-      `${equipped} .ada-disc{\n    box-shadow:none;\n    outline:${units(2)} solid ButtonText`,
-    );
-    expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("#65c9bf");
+  describe("the selected weapon's solid teal ring", () => {
+    const selected = ".ada-controls .ada-weapon[data-state=selected]";
+    const blocks = WEAPON_STYLE.split("}");
+    // The declarations of each rule for exactly `selector`, in source order.
+    const rules = (selector: string) =>
+      blocks
+        .filter((part) => part.includes(`${selector}{`))
+        .map((part) => part.slice(part.indexOf(`${selector}{`) + selector.length + 1));
+
+    it("draws one 4 wide ring from r13.5 to 17.5, a 35 disc, in place of the band and fringes", () => {
+      expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(4);
+      expect(EQUIPPED_WEAPON_RING_OUTSET).toBe(1);
+      const outer = HUD_BUTTON.disc / 2 + EQUIPPED_WEAPON_RING_OUTSET;
+      expect([outer - EQUIPPED_WEAPON_RING_WIDTH, outer]).toEqual([13.5, 17.5]);
+      expect(2 * outer).toBe(35);
+      // The ring spans target 6.5 to 41.5, 1 beyond the disc on every side.
+      expect(HUD_BUTTON_INSET.disc - EQUIPPED_WEAPON_RING_OUTSET).toBe(6.5);
+      expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_OUTSET).toBe(41.5);
+      const [ring] = rules(`${selected} .ada-disc::after`);
+      expect(ring).toBe(
+        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n  box-shadow:none\n`,
+      );
+      // After the disabled band, so a disabled selected disc keeps its teal ring.
+      expect(WEAPON_STYLE.indexOf(`${selected} .ada-disc::after{`)).toBeGreaterThan(
+        WEAPON_STYLE.lastIndexOf(".ada-controls .ada-weapon:disabled .ada-disc::after{"),
+      );
+    });
+
+    it("adds no outer shadow or outline to any weapon disc", () => {
+      expect(WEAPON_STYLE).not.toMatch(/0 0 0 [^;]*#65c9bf/u);
+      expect(WEAPON_STYLE).not.toMatch(/(?:^|[;{\s])outline(?:-[a-z]+)?:(?!none)/u);
+      expect(rules(".ada-controls .ada-weapon .ada-disc").at(-1)).toContain("box-shadow:none");
+      expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("#65c9bf");
+    });
+
+    it("keeps the disabled selected ring teal and draws the glyph in Disc disabled", () => {
+      expect(WEAPON_STYLE).not.toMatch(/:disabled[^{]*\.ada-disc::after\{[^}]*#65c9bf/u);
+      expect(rules(".ada-controls .ada-weapon:disabled")[0]).toContain("color:#75748c");
+    });
+
+    it("draws the ring in Highlight in forced colours, GrayText disabled, HighlightText focused", () => {
+      const [, forced] = rules(`${selected} .ada-disc::after`);
+      expect(forced).toContain("forced-color-adjust:none");
+      expect(forced).toContain("border-color:Highlight");
+      expect(rules(`${selected}:disabled .ada-disc::after`)).toEqual([
+        "\n    border-color:GrayText\n  ",
+      ]);
+      const focused = rules(
+        ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
+          ":focus-visible:not(:active,[data-weapon-pressed]) .ada-disc::after",
+      );
+      expect(focused).toEqual(["\n    border-color:HighlightText\n  "]);
+      // The disabled colour follows the forced ring, so it overrides it at equal specificity.
+      const at = (selector: string) => WEAPON_STYLE.indexOf(`${selector}{\n    `);
+      expect(at(`${selected} .ada-disc::after`)).toBeLessThan(
+        at(`${selected}:disabled .ada-disc::after`),
+      );
+    });
+
+    it("fills a pressed selected disc ButtonText in forced colours, inside the Highlight ring", () => {
+      const pressed =
+        ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
+      const [face, forced] = rules(pressed);
+      expect(face).toContain("background:#3a4466");
+      expect(forced).toContain("background:ButtonText");
+      // Only the focus ring rule recolours the forced ring, and it excludes a press.
+      expect(WEAPON_STYLE).not.toMatch(/data-state=selected\]:(?:active|is\(:active)/u);
+    });
   });
 
-  it("draws the equipped ring 2 wide about the 33 disc, a 37 visible disc inside the 48 target", () => {
-    expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(2);
-    // An outset ring on every side keeps the glyph on the disc centre.
-    expect(HUD_BUTTON.disc + 2 * EQUIPPED_WEAPON_RING_WIDTH).toBe(37);
-    expect(HUD_BUTTON_INSET.disc - EQUIPPED_WEAPON_RING_WIDTH).toBe(5.5);
+  describe("weapon group focus", () => {
+    it("fills a focused weapon disc grey under an ink glyph, under a press", () => {
+      expect(WEAPON_FOCUS_FACE).toBe("#b8b3c9");
+      const focus = ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc";
+      const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${focus}{`));
+      expect(rule).toContain("background:#b8b3c9");
+      expect(rule).toContain("--disc-focus-glyph:#181425");
+      // The selected face rule excludes focus; the pressed face follows, so a press fills over it.
+      expect(WEAPON_STYLE).toContain(
+        ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc{",
+      );
+      expect(WEAPON_STYLE.indexOf(`${focus}{`)).toBeLessThan(
+        WEAPON_STYLE.indexOf(".ada-controls .ada-weapon:is(:active,[data-weapon-pressed])"),
+      );
+    });
+
+    it("keeps the cream focus face for Local Map tools and Weapon Details", () => {
+      const shared = hudDiscStyle(".shared-button", ".disc");
+      expect(shared).toContain(":focus-visible .disc{\n  background:#ead4aa");
+      expect(shared).not.toContain("#b8b3c9;\n  --disc-focus-glyph");
+    });
+
+    it("keeps Highlight and HighlightText on the focused face in forced colours", () => {
+      const forced = WEAPON_STYLE.split("}").find((part) =>
+        part.includes(
+          ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc{",
+        ),
+      );
+      expect(forced).toContain("background:Highlight");
+      expect(forced).toContain("--disc-focus-glyph:HighlightText");
+    });
   });
 
   it("keeps muted inactive glyph colours opaque for contrast on solid faces", () => {
@@ -221,29 +307,9 @@ describe("HUD weapon buttons", () => {
     expect(band).toContain("border-color:#75748c");
     expect(forcedButton).toContain("--disc-focus-glyph:GrayText");
     expect(forcedBand).toContain("border-color:GrayText");
-    // After the selected and empty rules, so the disabled colours win at every selection.
-    for (const state of ["selected", "empty"]) {
-      expect(
-        WEAPON_STYLE.indexOf(`.ada-weapon[data-state=${state}] .ada-disc::after{`),
-      ).toBeLessThan(WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"));
-    }
-  });
-
-  it("keeps a disabled selected weapon's equipped ring, in GrayText in forced colors", () => {
-    const equipped = ".ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]";
-    // The teal ring stays in normal colours: no disabled rule removes or recolours it.
-    expect(WEAPON_STYLE).toContain(
-      `${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_RING_WIDTH)} #65c9bf`,
-    );
-    expect(WEAPON_STYLE).not.toMatch(/:disabled[^{]*\.ada-disc\{[^}]*box-shadow/u);
-    // In forced colours the ring is the ButtonText outline, which a disabled one draws in GrayText.
-    const disabled = `${equipped}:disabled .ada-disc{`;
-    const start = WEAPON_STYLE.indexOf(disabled);
-    expect(start).toBeGreaterThan(
-      WEAPON_STYLE.indexOf(`${equipped} .ada-disc{\n    box-shadow:none`),
-    );
-    expect(WEAPON_STYLE.slice(start, WEAPON_STYLE.indexOf("}", start))).toContain(
-      "outline-color:GrayText",
+    // After the empty rule, so the disabled band wins on every unselected disc.
+    expect(WEAPON_STYLE.indexOf(".ada-weapon[data-state=empty] .ada-disc::after{")).toBeLessThan(
+      WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"),
     );
   });
 
@@ -258,11 +324,11 @@ describe("HUD weapon buttons", () => {
     const selected = ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
     // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top,
-    // and 0.5 below the equipped ring's outer edge at 42.5.
+    // and 1.5 below the selected ring's outer edge at 41.5.
     expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
     expect(
-      HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_WIDTH),
-    ).toBe(0.5);
+      HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_OUTSET),
+    ).toBe(1.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, Insets])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],

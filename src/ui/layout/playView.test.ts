@@ -11,6 +11,7 @@ import {
   CONTROL_EDGE,
   countSlot,
   countWidth,
+  EQUIPPED_WEAPON_RING_OUTSET,
   gameAreaGap,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
@@ -266,6 +267,21 @@ describe("HUD anchors", () => {
       expect(leftmost.x - (pause.x + pause.width)).toBeGreaterThanOrEqual(SPACING.pageInset);
     });
   }
+
+  it("span the rightmost disc 675 to 708, 12 to 45 at the 720 base, a selected ring 674 to 709, 11 to 46", () => {
+    const view = logicalView({ height: 360, width: 720 });
+    const hud = hudRect(NO_INSETS, view);
+    const target = hudButtonTarget(0);
+    const x = hud.x + hud.width + target.x + HUD_BUTTON_INSET.disc;
+    const y = hud.y + target.y + HUD_BUTTON_INSET.disc;
+    expect([x, x + HUD_BUTTON.disc, y, y + HUD_BUTTON.disc]).toEqual([675, 708, 12, 45]);
+    const ring = EQUIPPED_WEAPON_RING_OUTSET;
+    expect([x - ring, x + HUD_BUTTON.disc + ring, y - ring, y + HUD_BUTTON.disc + ring]).toEqual([
+      674, 709, 11, 46,
+    ]);
+    // The ring stays inside the play view.
+    expect(x + HUD_BUTTON.disc + ring).toBeLessThanOrEqual(playView(view).width);
+  });
 
   it("put Exit alone at the far top right where it shows, and no disc where it does not", () => {
     expect(startNavOrder(true)).toEqual(["exit"]);
