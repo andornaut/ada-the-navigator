@@ -270,12 +270,10 @@ describe("canonical station service presentation", () => {
 });
 
 const strictCleanup: (() => void)[] = [];
-// The Station footer's actions in order: each face's button under its Kit action group.
+// The Station footer's actions in order: each face's button in the page's Kit footer group.
 const footerActions = (footer: {
-  children: readonly {
-    children: readonly { children: readonly { dataset: Record<string, string> }[] }[];
-  }[];
-}) => footer.children[0]!.children.map((face) => face.children[0]!.dataset.action);
+  children: readonly { children: readonly { dataset: Record<string, string> }[] }[];
+}) => footer.children.map((face) => face.children[0]!.dataset.action);
 
 afterEach(() => {
   for (const dispose of strictCleanup.splice(0)) {
@@ -528,13 +526,18 @@ function strictStation() {
     modal = new Node(),
     confirmModal = new Node(),
     dropHost = new Node();
+  // A Station page is a Kit card, its dialog the card inside the frame; the confirmation's
+  // legacy frame is its own dialog.
   const part = () => {
     const frame = new Node(),
+      card = new Node(),
       close = new Node("button");
-    frame.className = "ada-card-frame";
+    frame.className = "ui-modal-frame";
+    card.className = "ui-modal-card";
     close.button = true;
-    frame.append(close);
-    return { close, frame };
+    card.append(close);
+    frame.append(card);
+    return { card, close, frame };
   };
   const stationCard = part(),
     shopCard = part(),
@@ -656,16 +659,16 @@ it("isolates the current Station page, invalidates replaced views and releases t
     before = guard.gate.capture();
   f.sync();
   expect(before()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.stationCard.frame);
-  expect(f.stationCard.frame.hasAttribute("aria-modal")).toBe(true);
-  expect(f.stationCard.frame.contains(f.doc.activeElement)).toBe(true);
+  expect(currentView(f.parent)).toBe(f.stationCard.card);
+  expect(f.stationCard.card.hasAttribute("aria-modal")).toBe(true);
+  expect(f.stationCard.card.contains(f.doc.activeElement)).toBe(true);
   const cardPress = guard.gate.capture();
   f.context.view = "shop";
   f.stationCard.frame.hidden = true;
   f.shopCard.frame.hidden = false;
   f.sync();
   expect(cardPress()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.shopCard.frame);
+  expect(currentView(f.parent)).toBe(f.shopCard.card);
   const shopPress = guard.gate.capture();
   f.context.open = false;
   f.modal.hidden = true;
@@ -699,7 +702,7 @@ it("uses the actual purchase or drop card as the strict dialog rather than its b
   f.context.confirm = null;
   f.confirmModal.hidden = true;
   f.sync();
-  expect(currentView(f.parent)).toBe(f.jobsCard.frame);
+  expect(currentView(f.parent)).toBe(f.jobsCard.card);
   expect(f.doc.activeElement).toBe(f.jobsCard.close);
   expect(f.back).not.toHaveBeenCalled();
 });
@@ -799,6 +802,62 @@ function constructedStation(
     };
     native.set(closeAction, result);
     return result;
+  }
+  // A Station page's Kit card: the native parts with a footer group, the start content moved
+  // into the header on each fit, and the footer's actions read as the Kit card reads them.
+  function kitCard(
+    _document: unknown,
+    close: InstanceType<typeof Node>,
+    options: {
+      readonly start?: () => InstanceType<typeof Node> | undefined;
+      readonly title: string;
+    },
+    footerActions: () => readonly { button: InstanceType<typeof Node>; role: string }[],
+  ) {
+    const page = parts({ close, title: options.title });
+    page.frame.className = "ui-modal-frame";
+    const footer = new Node("div", false);
+    page.card.append(footer, close);
+    const fit = vi.fn(() => {
+      const start = options.start?.();
+      if (start && start.parentElement !== page.header) {
+        page.header.append(start);
+      }
+      footerActions();
+    });
+    return Object.assign(page, {
+      bodyRoom: () => undefined,
+      fit,
+      footer,
+      setTitle: (text: string) => {
+        page.title.textContent = text;
+      },
+    });
+  }
+  // The Station card's dialogue panel: its line and Talk's choices, without a close X.
+  const panels: {
+    choices: InstanceType<typeof Node>;
+    controls: InstanceType<typeof Node>;
+    showLine: ReturnType<typeof vi.fn>;
+  }[] = [];
+  function dialoguePanel() {
+    const card = new Node("section", false),
+      choices = new Node("div", false),
+      controls = new Node("div", false),
+      title = new Node("h2", false);
+    card.append(choices, controls);
+    const panel = {
+      body: card,
+      card,
+      choices,
+      controls,
+      dispose: vi.fn(),
+      fit: vi.fn(),
+      showLine: vi.fn(),
+      title,
+    };
+    panels.push(panel);
+    return panel;
   }
   const doc = f.doc as typeof f.doc & { createElement: (tag: string) => InstanceType<typeof Node> };
   doc.createElement = (tag) => {
@@ -950,7 +1009,7 @@ function constructedStation(
     createActionFooter: actionFooter,
     createButton,
     createCard: parts,
-    createDialoguePanel: parts,
+    createDialoguePanel: dialoguePanel,
     createExchangeView: (
       actionRoot: InstanceType<typeof Node>,
       host: InstanceType<typeof Node>,
@@ -966,6 +1025,7 @@ function constructedStation(
       face.append(button);
       return face;
     },
+    createKitCard: kitCard,
     createModalLayer,
     createStandardCloseAction,
     createStandardTextAction,
@@ -1034,6 +1094,7 @@ function constructedStation(
     jobs: () => jobs,
     labels,
     native,
+    panels,
     parent,
     pointer: f.pointer,
     request,
@@ -1368,7 +1429,7 @@ it("guards every Station row list only while the Station is open", () => {
     f.native.get("shop-back")!.body.querySelector(".ada-station-panes")!,
     f.list,
     f.card.body.querySelector(".ada-station-projects")!,
-    f.native.get("station-back")!.choices,
+    f.panels[0]!.choices,
   ];
   const guarded = (list: StationFixtureNode) => {
     f.drag(SCROLL.dragThreshold + 1, { from: list });
@@ -1467,35 +1528,55 @@ it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
   );
 });
 
-it("keeps the same Station footer and balances on welcome, Shop, Jobs and Exchange", () => {
+it("keeps the same services and balances in the shown Station page's Kit footer and header", () => {
   const f = constructedStation();
   f.station.setOpen(true);
-  const footer = f.parent.querySelector(".ada-station-footer")!;
   const balances = f.parent.querySelector(".ada-station-balances")!;
+  // The shown page's Kit footer group and header.
+  const shown = (card: string) => {
+    const page = f.native.get(card)! as ReturnType<typeof f.native.get> & {
+      footer: StationFixtureNode;
+    };
+    return { footer: page.footer, header: page.header };
+  };
+  const welcome = shown("station-back");
   expect(f.native.get("station-back")!.title.textContent).toBe("Actual Station");
-  expect(f.native.get("station-back")!.frame.contains(f.action("open-shop"))).toBe(true);
+  expect(welcome.footer.className).toContain("ada-station-footer");
+  expect(welcome.header.contains(balances)).toBe(true);
   expect(f.native.get("station-back")!.frame.contains(f.native.get("station-back")!.skip)).toBe(
     false,
   );
   expect(
     f.parent.querySelectorAll("button").some((button) => button.textContent === f.labels.continue),
   ).toBe(false);
-  expect(footerActions(footer)).toEqual(["open-shop", "open-jobs", "open-exchange", "undock"]);
+  expect(footerActions(welcome.footer)).toEqual([
+    "open-shop",
+    "open-jobs",
+    "open-exchange",
+    "undock",
+  ]);
   for (const [action, card] of [
     ["open-shop", "shop-back"],
     ["open-jobs", "jobs-back"],
     ["open-exchange", "exchange-back"],
   ] as const) {
     f.activate(f.action(action));
-    const frame = f.native.get(card)!.frame;
-    expect(frame.contains(footer)).toBe(true);
-    expect(frame.contains(balances)).toBe(true);
-    expect(f.parent.querySelectorAll(".ada-station-footer")).toEqual([footer]);
+    const page = shown(card);
+    expect(footerActions(page.footer)).toEqual([
+      "open-shop",
+      "open-jobs",
+      "open-exchange",
+      "undock",
+    ]);
+    expect(welcome.footer.children).toEqual([]);
+    expect(page.header.contains(balances)).toBe(true);
+    expect(f.parent.querySelectorAll(".ada-station-balances")).toEqual([balances]);
     expect(f.doc.activeElement).toBe(f.action(action));
   }
   f.station.layers.inner.back();
   expect(f.doc.activeElement).toBe(f.action("open-exchange"));
-  expect(f.native.get("station-back")!.frame.contains(footer)).toBe(true);
+  expect(footerActions(welcome.footer)).toHaveLength(4);
+  expect(welcome.header.contains(balances)).toBe(true);
 });
 
 function stationWithTalk(
@@ -1513,7 +1594,7 @@ function stationWithTalk(
     readTalk,
     services,
   );
-  const panel = f.native.get("station-back")!;
+  const panel = f.panels[0]!;
   const press = (button: StationFixtureNode) => button.dispatchEvent(new Event("click"));
   const button = (label: string) =>
     [...panel.controls.children, ...panel.choices.children].find(
@@ -1542,7 +1623,8 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   }));
   f.station.setOpen(true);
   const talk = f.action("open-talk");
-  const footer = f.parent.querySelector(".ada-station-footer")!;
+  const footer = (f.native.get("station-back")! as unknown as { footer: StationFixtureNode })
+    .footer;
   expect(footerActions(footer)).toEqual([
     "open-talk",
     "open-shop",
@@ -1937,7 +2019,7 @@ it("audits the completed welcome view before strict focus on reopening", () => {
   const f = constructedStation();
   const unbound = new f.Node("button", false);
   unbound.hidden = true;
-  f.native.get("station-back")!.frame.append(unbound);
+  f.native.get("station-back")!.card.append(unbound);
   expect(() => f.station.setOpen(true)).toThrow("no registered action binding");
   expect(f.doc.activeElement).toBeNull();
 });
@@ -2043,7 +2125,10 @@ it("keeps an unbound fixed Shop offer out of the mounted pane", () => {
 
 it("reopens the Station welcome card after a final contribution undocks from Jobs", () => {
   const f = constructedStation("", true, true, undefined, true);
+  // A Station page's dialog is its Kit card; the hidden state is its frame's.
+  const welcomeCard = f.native.get("station-back")!.card;
   const welcome = f.native.get("station-back")!.frame;
+  const jobsCard = f.native.get("jobs-back")!.card;
   const jobs = f.native.get("jobs-back")!.frame;
   const confirmation = f.native.get("confirm-cancel-x")!.frame;
   f.station.setOpen(true);
@@ -2061,13 +2146,13 @@ it("reopens the Station welcome card after a final contribution undocks from Job
 
   f.station.setOpen(true);
   expect(welcome.hidden).toBe(false);
-  expect(welcome.getAttribute("aria-modal")).toBe("true");
+  expect(welcomeCard.getAttribute("aria-modal")).toBe("true");
   expect(jobs.hidden).toBe(true);
   expect(confirmation.getAttribute("aria-modal")).toBeNull();
   expect(f.doc.activeElement).toBe(f.action("open-jobs"));
 
   f.activate(f.action("open-jobs"));
-  expect(jobs.getAttribute("aria-modal")).toBe("true");
+  expect(jobsCard.getAttribute("aria-modal")).toBe("true");
 });
 
 // A ruleset's body by its whole selector.
@@ -2077,30 +2162,40 @@ function footerRule(css: string, selector: string): string {
 }
 
 it("keeps the station dialogue column visible when Talk mounts actions", () => {
-  const panel = ".ada-controls .ada-station-frame > .ada-story-panel.ada-station-page";
+  const content =
+    ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
+  const panel = `${content} > .ada-station-talk`;
   const actions = `${panel} > .ada-story-choice-column`;
   const fork = `${panel}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
   expect(footerRule(STATION_STYLE, `${actions}:not(:has(> :not([hidden])))`).trim()).toBe(
     "display:none",
   );
   expect(footerRule(STATION_STYLE, actions)).toContain("flex:none");
-  expect(footerRule(STATION_STYLE, fork)).toContain("grid-template-rows:minmax(0,1fr) auto");
-  expect(footerRule(STATION_STYLE, `${fork} > .ada-station-footer`).trim()).toBe(
-    "grid-column:1 / -1",
-  );
+  // The Kit card's footer is outside the panel, so a fork has one row.
+  expect(footerRule(STATION_STYLE, fork)).toContain("grid-template-rows:minmax(0,1fr);");
+  // The panel fills the page's body; the header holds the balances, so it has no top room.
+  expect(footerRule(STATION_STYLE, panel)).toContain("padding:0");
+  expect(
+    footerRule(STATION_STYLE, `${content} > :is(.ada-station-talk,.ada-station-panes)`),
+  ).toContain("flex:1 1 0");
+  expect(footerRule(STATION_STYLE, content)).toContain("align-items:stretch");
 });
 
-it("pins the station footer's services left and Undock right on the Kit action footer", () => {
-  // art/layout.md "Station" and art/shop.md: the footer pattern, placed by the pinned footer's
-  // Kit action group with the standard gap, under the 1 px separator and 8 px padding.
-  const footer = footerRule(STATION_STYLE, ".ada-controls .ada-station-footer");
-  expect(footer).toContain(`padding:${units(SPACING.gap)} 0`);
-  expect(footer).toContain("border-top:");
-  expect(footer).not.toMatch(/(?:^|[;\s])gap:/u);
+it("pins the station footer's services left and Undock right in each page's Kit footer", () => {
+  // art/layout.md "Station" and art/shop.md: the footer pattern, placed by the Kit card's footer
+  // group with the standard gap, under a 1 px separator at the body's bottom edge.
+  const separator = footerRule(
+    STATION_STYLE,
+    ".ada-controls [data-station] .ada-station-page > .ui-modal-footer::before",
+  );
+  expect(separator).toContain(`top:calc(-1 * ${units(SPACING.gap)})`);
+  expect(separator).toContain("border-top:");
   expect(STATION_STYLE).not.toContain("[data-action=undock]{");
+  expect(footerRule(STATION_STYLE, ".ada-controls .ada-station-footer")).toBe("");
   const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
-  expect(source).toContain("{ pinned: true, shown: () => open");
-  expect(source).toContain('role: id === "undock" ? ("primary" as const) : ("secondary" as const)');
+  expect(source).toContain(
+    '.map(([key, button]) => ({ button, role: key === "undock" ? "primary" : "secondary" }))',
+  );
 });
 
 it("arranges Cancel and Buy on the Kit action footer under the purchase confirmation", () => {

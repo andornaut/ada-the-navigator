@@ -28,7 +28,10 @@ export const DIALOGUE_PANEL_STYLE = `
 .ada-controls .ada-dialogue-frame .ada-dialogue-panel .ada-story-text > .ada-story-frame{
   margin-bottom:0
 }
-.ada-controls .ada-station-frame .ada-story-choices{
+.ada-controls .ada-station-talk .ada-story-text > .ada-story-frame{
+  margin-bottom:0
+}
+.ada-controls .ada-station-talk .ada-story-choices{
   gap:${units(SPACING.gap)}
 }
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls{
@@ -62,9 +65,12 @@ export type DialogueSpeaker =
       readonly portraitName: string;
     };
 
-/** Earth and space dialogues share the story panel, speaker frame, name tab and text roles. */
+/**
+ * Earth and space dialogues share the story panel, speaker frame, name tab and text roles.
+ * Without a close X the panel is hosted in another card, which owns it: append `card` there.
+ */
 export function createDialoguePanel(options: {
-  readonly close: HTMLButtonElement;
+  readonly close?: HTMLButtonElement;
   readonly skip?: HTMLButtonElement;
   readonly title: string;
 }) {
@@ -106,7 +112,9 @@ export function createDialoguePanel(options: {
     frame,
     portrait,
   };
-  const nativeNodes: Readonly<Record<Exclude<DialoguePanelNative, "skip">, HTMLElement>> = {
+  const nativeNodes: Readonly<
+    Record<Exclude<DialoguePanelNative, "skip">, HTMLElement | undefined>
+  > = {
     choices,
     close,
     controls,
@@ -131,7 +139,7 @@ export function createDialoguePanel(options: {
           create: (id) => {
             const element = id === "skip" ? options.skip : nativeNodes[id];
             if (!element) {
-              throw new Error("Missing dialogue Skip button");
+              throw new Error(`Missing dialogue ${id === "skip" ? "Skip" : "close"} button`);
             }
             return { dispose() {}, element, slots: {}, update() {} };
           },
@@ -140,11 +148,11 @@ export function createDialoguePanel(options: {
       },
       host: document.createElement("div"),
     },
-    dialoguePanelTree(options.skip !== undefined),
+    dialoguePanelTree(options.skip !== undefined, close !== undefined),
   );
   let disposed = false;
   const fit = (): void => {
-    if (disposed || !frame.isConnected) {
+    if (disposed || !card.isConnected) {
       return;
     }
     controls.hidden = !Array.from(controls.children).some(

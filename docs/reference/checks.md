@@ -355,6 +355,10 @@ phone insets at 720x360 and 844x390, saves the content rect after the Kit's
 inward rounding, the card, the body and its rows in a fixture file, and fails
 if the list scrolls or the rows differ from three at 1280x720 and two with the
 insets.
+`ada-0390-station-header` docks at Cartwheel's hub with 999999 Stardust and
+9999 ore at 1280x720 and with the phone insets at 720x360 and 844x390, saves
+the header's figures in a fixture file, and fails if the title breaks inside
+a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation. The

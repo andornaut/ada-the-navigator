@@ -781,7 +781,7 @@ export function createInteractionCard(
         {
           backdrop: modal,
           close,
-          focus: defaultFocus() ?? card.close,
+          focus: defaultFocus() ?? closeAction.element,
           foreground: { skip: () => resolveAdaForegroundAction(card.frame, skip) },
           isolation: "dialog",
           restore: () => returnFocus,

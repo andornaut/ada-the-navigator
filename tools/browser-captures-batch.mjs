@@ -3441,6 +3441,107 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Ada-0390 Station header: docked at Cartwheel's hub with six-digit Stardust and four-digit
+  // ore in the hold, wider balances than play reaches without cheats, at 1280x720 and with the phone insets at
+  // 720x360 and 844x390. Each welcome card's header holds the balances in its start slot and the
+  // title centred clear of them. The set saves the figures in logical px and fails if the title
+  // breaks inside a word or meets the balances.
+  async function stationHeader() {
+    await inTurn(
+      [
+        { insets: false, viewport: { height: 720, width: 1280 } },
+        { insets: true, viewport: { height: 360, width: 720 } },
+        { insets: true, viewport: { height: 390, width: 844 } },
+      ],
+      async ({ insets, viewport }) => {
+        const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+        Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+        hub.state.progress[2].opened = true;
+        hub.startGalaxy(2);
+        visitCartwheelHubFixture(CONTENT, hub);
+        hub.state.economy.stardust = 999999;
+        hub.state.flight.cargo = 9999;
+        hub.state.flight.dangerFor = 0;
+        hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+        assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+        const shot = `ada-0390-station-header-${viewport.width}x${viewport.height}`;
+        const page = await openView(shot, viewport, true, hub);
+        if (insets) {
+          await pauseClock(page);
+          await ctx.phoneInsets();
+          await page.clock.resume();
+        }
+        const card = page.locator('[data-dialog="station"]');
+        await card.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}.png`);
+        const figures = await card.evaluate((node) => {
+          const unit =
+            parseFloat(getComputedStyle(node).getPropertyValue("--ada-unit")) ||
+            parseFloat(
+              getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+            ) ||
+            1;
+          const box = (element) => {
+            const rect = element.getBoundingClientRect();
+            const origin = node.getBoundingClientRect();
+            return {
+              height: rect.height / unit,
+              width: rect.width / unit,
+              x: (rect.x - origin.x) / unit,
+              y: (rect.y - origin.y) / unit,
+            };
+          };
+          const title = node.querySelector(".ui-modal-title");
+          const start = node.querySelector(".ui-modal-start");
+          // Each line's text, read from the characters' boxes: a line that ends between two
+          // letters breaks inside a word.
+          const text = title.firstChild;
+          const range = document.createRange();
+          const lines = [];
+          let top = null;
+          for (let index = 0; index < text.length; index += 1) {
+            range.setStart(text, index);
+            range.setEnd(text, index + 1);
+            const rect = range.getBoundingClientRect();
+            if (rect.width === 0) {
+              continue;
+            }
+            if (top === null || rect.top > top + 1) {
+              lines.push({ end: index, start: index });
+              top = rect.top;
+            }
+            lines.at(-1).end = index + 1;
+          }
+          const words = text.data;
+          const midWord = lines
+            .slice(1)
+            .some(({ start: at }) => /\S/u.test(words[at - 1] ?? " ") && /\S/u.test(words[at]));
+          return {
+            balances: node.querySelector(".ada-station-balances").textContent,
+            card: box(node),
+            lines: lines.map(({ end, start: at }) => words.slice(at, end).trim()),
+            midWord,
+            start: box(start),
+            title: box(title),
+            unit,
+          };
+        });
+        ctx.fixtureFile(shot, "Station header figures in logical px", JSON.stringify(figures));
+        const detail = `${shot}: ${JSON.stringify(figures)}`;
+        assert.equal(figures.midWord, false, `The title breaks only between words: ${detail}`);
+        assert.ok(
+          figures.start.x + figures.start.width <= figures.title.x,
+          `The title starts clear of the balances: ${detail}`,
+        );
+        assert.ok(
+          Math.abs(figures.title.x + figures.title.width / 2 - figures.card.width / 2) <= 0.5,
+          `The title is centred on the card: ${detail}`,
+        );
+      },
+    );
+  }
+
   async function hudDiscs() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const size = `${viewport.width}x${viewport.height}`;
@@ -3483,6 +3584,7 @@ export function batchCaptures(ctx) {
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,
+    "ada-0390-station-header": stationHeader,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "ada-0390-modal-frame": modalFrame,

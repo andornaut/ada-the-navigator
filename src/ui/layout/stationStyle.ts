@@ -1,6 +1,5 @@
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
-import { CARD_WIDTH_CAPS } from "./contentCard.ts";
 import {
   BUTTON_SLICE,
   buttonProperty,
@@ -24,7 +23,13 @@ const PRESSED_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.pressed
   top,
 )} - ${slice(bottom)})`;
 const FLAT_TOP = `calc(${slice(bottom)} - ${slice(top)})`;
-const TALK_PANEL = ".ada-controls .ada-station-frame > .ada-story-panel.ada-station-page";
+// A Station page's Kit content box, outranking the shared Kit card content rules (modal/style.ts).
+const PAGE_CONTENT =
+  ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
+// The keeper's line and Talk's choices in the Station card's Kit body.
+const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
+// Each Station page's pinned Kit footer slot.
+const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-footer";
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
 const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
 const TILE_ROW = ".ada-controls .ada-shop-row";
@@ -37,31 +42,23 @@ const CURRENT_PAGE_STRIPE = { focused: 8, rest: 6 } as const;
 const scaled = (size: number) => `calc(${units(size)} * var(--glyph-scale,1))`;
 
 export const STATION_STYLE = `
-.ada-controls [data-station] > .ada-card-frame,
-.ada-controls .ada-dialogue-frame.ada-station-frame{
-  position:relative;
-  inset:auto;
-  height:100%;
-  max-height:100%
-}
-.ada-controls .ada-dialogue-frame.ada-station-frame{
-  width:min(100%,${units(CARD_WIDTH_CAPS.large)});
-  pointer-events:auto
-}
-.ada-controls [data-station] .ada-station-page{
+/* A Station page fills the room its Kit card leaves the body, so its own lists scroll in it. */
+${PAGE_CONTENT}{
+  align-items:stretch;
   height:100%;
   min-height:0
 }
-.ada-controls [data-station] .ada-station-page > .ada-card-body{
-  flex:1
+${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes){
+  flex:1 1 0
 }
 ${TALK_PANEL}{
   position:static;
   transform:none;
+  display:flex;
   width:100%;
-  max-height:100%;
-  padding:${units(SPACING.panelPadding + TYPE.label.lineHeight + SPACING.gap)}
-    ${units(SPACING.panelPadding)} 0;
+  min-height:0;
+  max-height:none;
+  padding:0;
   flex-direction:column;
   gap:${units(SPACING.gap)}
 }
@@ -79,11 +76,8 @@ ${TALK_ACTIONS}::before{
 ${TALK_FORK}{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr);
   column-gap:${units(SPACING.panelPadding)}
-}
-${TALK_FORK} > .ada-station-footer{
-  grid-column:1 / -1
 }
 ${TALK_ACTIONS} > .ada-story-choices{
   overflow-x:hidden;
@@ -94,13 +88,8 @@ ${TALK_ACTIONS} .ui-control-label{
   overflow-wrap:anywhere;
   white-space:normal
 }
-.ada-controls .ada-station-frame .ada-story-heading{
-  text-align:center
-}
+/* The shared balances, the start content in each Station page's Kit header. */
 .ada-controls .ada-station-balances{
-  position:absolute;
-  top:${units(SPACING.panelPadding)};
-  left:${units(SPACING.panelPadding)};
   display:flex;
   gap:${units(SPACING.gap)};
   font:${font(TYPE.label)}
@@ -119,14 +108,16 @@ ${TALK_ACTIONS} .ui-control-label{
 .ada-controls .ada-station-balances [data-balance=ore]::before{
   background-image:url('${uiIconUrl("icon-ore-20")}')
 }
-/* The separator and padding round the pinned Kit action footer, which places the services from
-   the left edge and primary Undock at the right edge, neighbouring faces BUTTON_GAP apart. */
-.ada-controls .ada-station-footer{
-  display:flex;
-  flex:none;
-  padding:${units(SPACING.gap)} 0;
+/* The separator across the pinned Kit footer's top, at the body's bottom edge, SPACING.gap above
+   the services from the left edge and primary Undock at the right edge. */
+${PAGE_FOOTER}::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(-1 * ${units(SPACING.gap)});
   border-top:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
-  margin-top:auto
+  pointer-events:none
 }
 /* Station text actions already paint focus on the native button face. */
 .ada-controls :is(.ada-station-footer,[data-station-confirm])
@@ -188,14 +179,13 @@ ${TALK_ACTIONS} .ui-control-label{
     --ada-station-footer-underline:HighlightText
   }
 }
-.ada-controls .ada-card-body[data-shop-stock]{
+${PAGE_CONTENT}[data-shop-stock]{
   overflow:hidden
 }
-.ada-controls .ada-card-body[data-shop-stock] h3{
+${PAGE_CONTENT}[data-shop-stock] h3{
   color:${TEXT_TOKENS.label}
 }
-.ada-controls .ada-card-body > .ada-station-panes{
-  flex:1;
+${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;
   width:100%;
   display:grid;
@@ -269,7 +259,7 @@ ${TALK_ACTIONS} .ui-control-label{
   height:${units(SHOP_ROW.well - SPACING.rowGap)}
 }
 
-.ada-controls .ada-dialogue-panel[data-dialog="station"] .ada-story-tab{
+.ada-controls .ada-station-talk .ada-story-tab{
   width:fit-content;
   max-width:100%;
   height:auto;

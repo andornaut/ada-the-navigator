@@ -68,6 +68,25 @@ class Node {
     this.parentElement?.children.splice(this.parentElement.children.indexOf(this), 1);
     this.parentElement = null;
   }
+  replaceChildren(...nodes: Node[]) {
+    for (const child of [...this.children]) {
+      child.remove();
+    }
+    this.append(...nodes);
+  }
+  get childNodes(): readonly Node[] {
+    return this.children;
+  }
+  get firstChild(): Node | null {
+    return this.children[0] ?? null;
+  }
+  prepend(...nodes: Node[]) {
+    for (const node of nodes.toReversed()) {
+      node.remove();
+      node.parentElement = this;
+      this.children.unshift(node);
+    }
+  }
   contains(node: Node): boolean {
     return node === this || this.children.some((child) => child.contains(node));
   }
@@ -124,6 +143,7 @@ afterEach(() => {
 function setup(
   buttons: readonly { role: "primary" | "secondary"; width: number }[],
   middle?: () => { readonly height: number; readonly width: number } | undefined,
+  extra: { readonly fill?: boolean; readonly start?: boolean } = {},
 ) {
   const document = {
     createElement: (tag: string) => new Node(document, tag.toUpperCase()),
@@ -139,10 +159,13 @@ function setup(
     return button;
   });
   const pager = new Node(document);
+  const start = new Node(document);
   const card = createKitCard(
     document as unknown as Document,
     close as unknown as HTMLButtonElement,
     {
+      ...(extra.fill ? { fill: true } : {}),
+      ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
       size: "small",
       title: "Restart",
@@ -175,7 +198,7 @@ function setup(
   const body = card.body as unknown as Node;
   body.size = { height: 40, width: 368 };
   const prop = (node: unknown, name: string) => (node as Node).style.getPropertyValue(name);
-  return { body, card, close, frame, modal, nodes, pager, prop, title };
+  return { body, card, close, frame, modal, nodes, pager, prop, start, title };
 }
 
 it("builds the Kit frame as an Ada card with the Ada face and an action footer", () => {
@@ -256,6 +279,31 @@ it("reads a title a snapped fraction over its line box at the line box's height"
   f.title.size = { height: 28.5, width: 300 };
   f.card.fit();
   expect(f.prop(f.card.card, "--ui-modal-title-height")).toBe("29");
+});
+
+it("puts the start content in the header and keeps the title centred clear of it", () => {
+  const f = setup([{ role: "primary", width: 96 }], undefined, { start: true });
+  f.card.fit();
+  // The Kit measures the start slot at max-content: 120 by 20 here.
+  const slot = f.start.parentElement!;
+  expect(slot.className).toContain("ui-modal-start");
+  expect(f.card.header.contains(f.start as unknown as HTMLElement)).toBe(true);
+  slot.size = { height: 20, width: 120 };
+  f.card.fit();
+  // Each side reserves the wider of the close clearance and the padding, start and gap.
+  const close = CARD_CLOSE.hit.x + CARD_CLOSE.hit.width + CARD_CONTENT.gap;
+  const start = CARD_CONTENT.padding + 120 + CARD_CONTENT.gap;
+  expect(start).toBeGreaterThan(close);
+  expect(f.prop(f.card.card, "--ui-modal-title-width")).toBe(String(400 - 2 * start));
+  expect(f.prop(slot, "--ui-modal-start-width")).toBe("120");
+  expect(f.prop(slot, "--ui-modal-start-x")).toBe(String(CARD_CONTENT.padding));
+});
+
+it("fills the content height with the body when asked, however short its content", () => {
+  const f = setup([{ role: "primary", width: 96 }], undefined, { fill: true });
+  f.card.fit();
+  expect(f.prop(f.card.card, "--ui-modal-card-height")).toBe("328");
+  expect(f.prop(f.card.card, "--ui-modal-body-height")).toBe(String(f.card.bodyRoom()));
 });
 
 it("reports the body room its last layout left between the header and footer", () => {

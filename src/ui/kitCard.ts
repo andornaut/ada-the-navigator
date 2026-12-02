@@ -24,6 +24,9 @@ export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CL
 const HIDDEN_SIZE = { height: 1, width: 1 };
 
 export interface KitCardOptions {
+  /** Whether the body takes the whole room between the header and footer, however short its
+   * content, so the card fills the modal's content height. */
+  readonly fill?: boolean;
   /** The title's font role (data-font-role), where it differs from the heading's. */
   readonly fontRole?: string;
   /** The card's element id; unique in the document. */
@@ -34,6 +37,12 @@ export interface KitCardOptions {
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
   readonly size: CardSize;
+  /**
+   * The caller's start content, such as balances: the Kit moves it into the header's start slot
+   * before the title, at its max-content size, and the title's clearance on each side becomes the
+   * wider of the close X's and the start content's.
+   */
+  readonly start?: () => HTMLElement | undefined;
   readonly title: string;
 }
 
@@ -139,8 +148,10 @@ export function createKitCard(
       margin: 0,
       padding: CARD_CONTENT.padding,
     };
+    const startContent = options.start?.();
     const parts = (shown: typeof middle) => ({
       close,
+      ...(startContent === undefined ? {} : { start: { content: startContent } }),
       ...(visible.length === 0
         ? {}
         : {
@@ -185,7 +196,8 @@ export function createKitCard(
       middle ??= options.middle?.();
       const { units } = view.layout(context, {
         ...parts(middle),
-        body: Math.max(0, whole(view.content) - inset),
+        // A filling body asks for the whole content height, which the Kit caps at its room.
+        body: options.fill ? content.height : Math.max(0, whole(view.content) - inset),
         title: { height: textHeight(view.title) },
       });
       // The card's height less the body's is its header and footer, which the room keeps.

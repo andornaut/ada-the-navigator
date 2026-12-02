@@ -66,11 +66,7 @@ class Node {
   }
 }
 
-function setup(
-  widths: readonly number[],
-  roles: readonly ("primary" | "secondary")[],
-  pinned = false,
-) {
+function setup(widths: readonly number[], roles: readonly ("primary" | "secondary")[]) {
   const view = Object.assign(new EventTarget(), {
     getComputedStyle: (node: Node) => ({
       boxSizing: "border-box",
@@ -93,7 +89,7 @@ function setup(
   let shown = true;
   const footer = createActionFooter(
     document as unknown as Document,
-    { className: "ada-test-footer", pinned, shown: () => shown },
+    { className: "ada-test-footer", shown: () => shown },
     () =>
       buttons.map((button, index) => ({
         button: button as unknown as HTMLElement,
@@ -155,17 +151,6 @@ it("keeps the caller's focus order and pins the primary right of the secondary, 
   expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("191");
   expect(box(f.faces[0]!)).toEqual(["0", "0", "70", "48"]);
   expect(box(f.faces[1]!)).toEqual(["86", "0", "105", "48"]);
-});
-
-it("pins secondaries at the left edge and the primary at the right across its parent", () => {
-  const f = setup([70, 60, 105], ["secondary", "secondary", "primary"], true);
-  // 800 CSS px is 400 base px.
-  f.body.clientWidth = 800;
-  f.footer.fit();
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("400");
-  expect(box(f.faces[0]!)).toEqual(["0", "0", "70", "48"]);
-  expect(box(f.faces[1]!)).toEqual(["86", "0", "60", "48"]);
-  expect(box(f.faces[2]!)).toEqual(["295", "0", "105", "48"]);
 });
 
 it("stacks at one width when the row does not fit, and overflows a face wider than the room", () => {

@@ -12,7 +12,7 @@ import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { StationGreeting } from "../../model/keepers.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
@@ -30,6 +30,7 @@ import {
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
+import { createKitCard, type KitCard } from "../kitCard.ts";
 import { CONFIRM_ITEM, SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
@@ -376,19 +377,48 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     bindings.push(close);
     return close.element;
   };
-  const stationCard = createDialoguePanel({
-    close: closeControl("station-back"),
-    title: labels.station,
-  });
-  stationCard.card.dataset.dialog = "station";
-  stationCard.frame.classList.add("ada-station-frame");
+  // Every Station page is a Kit card that fills the modal's height: the balances in its header's
+  // start slot, the title centred, and the services and Undock in its pinned footer. Only the
+  // shown page lays out, so the balances and the footer's faces move to it.
+  const menuButtons = new Map<StationMenuButton, HTMLButtonElement>();
+  const pageCard = (
+    id: string,
+    dialog: string,
+    title: string,
+    close: HTMLButtonElement,
+  ): KitCard => {
+    const page: KitCard = createKitCard(
+      document,
+      close,
+      { fill: true, id, size: "large", start: () => balances, title },
+      (): readonly FooterAction[] =>
+        [...menuButtons]
+          .filter(([, button]) => button.parentElement?.parentElement === page.footer)
+          .map(([key, button]) => ({ button, role: key === "undock" ? "primary" : "secondary" })),
+    );
+    page.card.dataset.dialog = dialog;
+    page.card.classList.add("ada-station-page");
+    page.footer.classList.add("ada-station-footer");
+    return page;
+  };
+  const stationCard = pageCard(
+    "ada-station-card",
+    "station",
+    labels.station,
+    closeControl("station-back"),
+  );
+  // The keeper's line and Talk's choices: the dialogue panel's content in the Station card's
+  // body, which owns its close X.
+  const panel = createDialoguePanel({ title: labels.station });
+  panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
+  stationCard.body.append(panel.card);
   const showWelcome = () => {
     const welcome = stationWelcome(options.stationTitle() ?? labels.station, options.greeting());
-    stationCard.showLine(welcome.speaker, welcome.text);
+    panel.showLine(welcome.speaker, welcome.text);
   };
   const readTalk = () => (options.talk && options.services() ? options.talk() : null);
   const talk =
-    options.talk && createStationTalk(parent, stationCard, readTalk, canUse, audit, showWelcome);
+    options.talk && createStationTalk(parent, panel, readTalk, canUse, audit, showWelcome);
   const balances = document.createElement("div");
   balances.className = "ada-station-balances";
   const balanceParts = {
@@ -400,10 +430,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     part.dataset.balance = key;
     balances.append(part);
   }
-  // The services and Undock: a pinned Kit action footer under the separator, services from the
-  // left edge and Undock at the right, on every Station page and the Talk panel.
-  const footer = document.createElement("footer");
-  footer.className = "ada-station-footer";
+  // The services and Undock, in focus order; the shown page's Kit footer holds their faces.
+  const menuFaces = document.createElement("div");
   const menuActions: Record<StationMenuButton, () => void> = {
     exchange: () => showExchange(),
     jobs: () => showJobs(),
@@ -411,23 +439,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     talk: () => showTalk(),
     undock: options.undock,
   };
-  const menuButtons = new Map<StationMenuButton, HTMLButtonElement>();
-  const menuFooter = createActionFooter(
-    document,
-    { pinned: true, shown: () => open && footer.isConnected && !footer.closest("[hidden]") },
-    () =>
-      [...menuButtons].map(([id, button]) => ({
-        button,
-        role: id === "undock" ? ("primary" as const) : ("secondary" as const),
-      })),
-  );
-  footer.append(menuFooter.element);
-  // A hidden service hides its face, so the footer leaves it no room.
-  const fitMenu = () => {
+  // A hidden service hides its face, so the footer leaves it no room; the faces move to the shown
+  // page's footer in focus order.
+  const placeMenu = (page: KitCard) => {
     for (const button of menuButtons.values()) {
-      button.parentElement!.hidden = button.hidden;
+      const face = button.parentElement!;
+      face.hidden = button.hidden;
+      if (face.parentElement !== page.footer) {
+        page.footer.append(face);
+      }
     }
-    menuFooter.fit();
   };
   const menuLayout = mountLayout<StationMenuSchema>(
     {
@@ -457,8 +478,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           create() {
             return {
               dispose() {},
-              element: footer,
-              slots: { controls: menuFooter.element },
+              element: menuFaces,
+              slots: { controls: menuFaces },
               update() {},
             };
           },
@@ -489,23 +510,18 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             : openExchange,
     );
 
-  const shopCard = createCard({
-    close: closeControl("shop-back"),
-    size: "large",
-    title: labels.shop,
-  });
-  shopCard.card.dataset.dialog = "shop";
+  const shopCard = pageCard("ada-station-shop", "shop", labels.shop, closeControl("shop-back"));
   shopCard.frame.hidden = true;
   const shopStock = document.createElement("div");
   shopStock.className = "ada-station-panes";
   shopCard.body.setAttribute("data-shop-stock", "");
   shopCard.body.append(shopStock);
-  const exchangeCard = createCard({
-    close: closeControl("exchange-back"),
-    size: "large",
-    title: EXCHANGE_COPY.title,
-  });
-  exchangeCard.card.dataset.dialog = "exchange";
+  const exchangeCard = pageCard(
+    "ada-station-exchange",
+    "exchange",
+    EXCHANGE_COPY.title,
+    closeControl("exchange-back"),
+  );
   exchangeCard.frame.hidden = true;
   const exchange = createExchangeView(
     parent,
@@ -541,12 +557,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const confirmActions = confirmFooter.element;
   confirmActions.append(createFooterFace(cancel), createFooterFace(buy));
 
-  const jobsCard = createCard({
-    close: closeControl("jobs-back"),
-    size: "large",
-    title: labels.jobsProjects,
-  });
-  jobsCard.card.dataset.dialog = "jobs";
+  const jobsCard = pageCard(
+    "ada-station-jobs",
+    "jobs",
+    labels.jobsProjects,
+    closeControl("jobs-back"),
+  );
   jobsCard.frame.hidden = true;
   const jobList = document.createElement("div");
   jobList.className = "ada-job-list";
@@ -585,10 +601,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const views = { card: stationCard, exchange: exchangeCard, jobs: jobsCard, shop: shopCard };
   for (const parts of Object.values(views)) {
-    parts.card.classList.add("ada-station-page");
     modal.append(parts.frame);
   }
-  stationCard.card.append(balances, footer);
+  placeMenu(stationCard);
   confirmModal.append(confirmCard.frame, dropHost);
   let stationLayer: ReturnType<typeof createModalLayer>;
   let confirmationLayer: ReturnType<typeof createModalLayer>;
@@ -642,7 +657,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   let leavePress: (() => void) | undefined;
   let leaveConfirmation: (() => void) | undefined;
   const syncPressView = () => {
-    const next = open && !disposed ? views[view].frame : undefined;
+    const next = open && !disposed ? views[view].card : undefined;
     const nextConfirmation =
       !open || disposed || !confirm
         ? undefined
@@ -964,10 +979,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   };
   const render = (): void => {
     const groups = configuredStock();
-    const title = options.stationTitle() ?? labels.station;
-    stationCard.title.textContent = title;
-    stationCard.title.hidden = false;
-    stationCard.frame.setAttribute("aria-label", title);
+    stationCard.setTitle(options.stationTitle() ?? labels.station);
     openShop.hidden = !groups;
     openJobs.hidden = !stationJobsShown(options.services());
     if ((view === "shop" && openShop.hidden) || (view === "jobs" && openJobs.hidden)) {
@@ -986,9 +998,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       );
     }
     const parts = views[view];
-    if (footer.parentElement !== parts.card) {
-      parts.card.append(balances, footer);
-    }
+    placeMenu(parts);
     if (view === "shop" && groups) {
       renderShop(groups);
     } else if (view === "jobs") {
@@ -996,8 +1006,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else if (view === "exchange") {
       exchange.render();
     }
+    panel.fit();
     parts.fit();
-    fitMenu();
     syncPressView();
   };
 
@@ -1319,7 +1329,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   // A drag inside a row list, from any row, must not activate the row or list under its release.
   // The guards hold document listeners, so they exist only while the station is open. They
   // measure the drag at --ui-unit, which follows Ada's view unit on each list.
-  const dragLists = [shopStock, jobList, projectList, stationCard.choices];
+  const dragLists = [shopStock, jobList, projectList, panel.choices];
   for (const list of dragLists) {
     list.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   }
@@ -1353,8 +1363,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         layout.dispose();
       }
       menuLayout.dispose();
-      menuFooter.dispose();
       confirmFooter.dispose();
+      panel.dispose();
       stationCard.dispose();
       shopCard.dispose();
       jobsCard.dispose();

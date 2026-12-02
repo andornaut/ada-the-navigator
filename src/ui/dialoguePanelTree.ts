@@ -25,8 +25,14 @@ const container = (
   slots: { children },
 });
 
-/** Arrangement only: caller-owned native ports retain text, Art, actions and lifecycle. */
-export function dialoguePanelTree(includeSkip: boolean): ComponentNode<DialoguePanelSchema> {
+/**
+ * Arrangement only: caller-owned native ports retain text, Art, actions and lifecycle. A panel
+ * hosted in another card leaves the close X to that card.
+ */
+export function dialoguePanelTree(
+  includeSkip: boolean,
+  includeClose = true,
+): ComponentNode<DialoguePanelSchema> {
   return container("frame", [
     container("card", [
       container("copy", [
@@ -40,7 +46,7 @@ export function dialoguePanelTree(includeSkip: boolean): ComponentNode<DialogueP
       container("column", [native("choices"), native("controls")]),
     ]),
     ...(includeSkip ? [native("skip")] : []),
-    native("close"),
+    ...(includeClose ? [native("close")] : []),
   ]);
 }
 
