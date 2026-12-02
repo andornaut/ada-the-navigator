@@ -710,8 +710,8 @@ answers in Pip's voice, one line per stage:
 
 At other stages, Use at Pip opens his due conversation or gives Astra's
 guidance above. A Use answer at Pip counts as that visit's approach line, so
-the approach line does not follow it. Pip is a story ship, never a map place:
-he never receives the "Saved to the map" line.
+the approach line does not follow it. Pip is a story ship: he never receives
+the "Saved to the map" line.
 
 After Pip's confession, scouting lore uses the usual quiet scheduler. Hearing
 it leaves current-objective guidance available on a later marked approach.
