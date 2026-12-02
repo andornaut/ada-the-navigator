@@ -157,7 +157,7 @@ describe("story panel layout", () => {
       return [panel.x, panel.width, bottom, text.x, text.width, rule, choice.x, choice.width];
     });
     const expected = [
-      [43, 634, 341, 59, 349, 420, 433, 228],
+      [43, 634, 341, 59, 345, 416, 429, 232],
       [43, 693.08, 341, 59, 394.37, 465.37, 478.37, 241.71],
       [29.54, 720, 344, 45.54, 411.06, 468.6, 481.6, 251.94],
       [16, 688, 389, 32, 391.22, 435.22, 448.22, 239.78],
@@ -172,8 +172,8 @@ describe("story panel layout", () => {
     });
   });
 
-  it("clamps the choice column between 228 and 300", () => {
-    expect(storyChoiceWidth(400)).toBe(228);
+  it("clamps the choice column between 232 and 300", () => {
+    expect(storyChoiceWidth(400)).toBe(232);
     expect(storyChoiceWidth(1000)).toBe(300);
     expect(storyChoiceWidth(661.08)).toBeCloseTo(241.71, 2);
   });

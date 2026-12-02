@@ -81,11 +81,11 @@ describe("storybook page", () => {
     }
   });
 
-  it("gives the choice column its share of the inner width within 228 and 300", () => {
+  it("gives the choice column its share of the inner width within 232 and 300", () => {
     const column = rule(".ada-controls .ada-story-choice-column");
-    expect(STORY_PANEL.choiceColumn).toEqual({ max: 300, min: 228, share: 0.38 });
+    expect(STORY_PANEL.choiceColumn).toEqual({ max: 300, min: 232, share: 0.38 });
     expect(column).toContain(
-      `flex:0 0 clamp(${units(228)}, calc((100% - ${units(25)}) * 0.38), ${units(300)})`,
+      `flex:0 0 clamp(${units(232)}, calc((100% - ${units(25)}) * 0.38), ${units(300)})`,
     );
     // The rule: 1 in the card rim, 12 from each column.
     const line = rule(".ada-controls .ada-story-choice-column::before");
@@ -167,15 +167,18 @@ describe("storybook page", () => {
   });
 
   it("sets a named action beside Previous whenever both fit at their own widths", () => {
-    // Previous's own width (art/layout.md "Page controls"), in the 228 floor and 262.23 column.
+    // Previous's own width (art/layout.md "Page controls"), in the 232 floor and 262.23 column.
     const previous = 99.59;
-    // Next (66.68) and Continue (101.32) fit their 102 half.
-    expect(storyControlsLayout(228, previous, 66.68)).toBe("halves");
-    expect(storyControlsLayout(228, previous, 101.32)).toBe("halves");
-    // A synthetic action past its 102 half that fits Art's sum: 99.59 + 24 + 104 = 227.59.
-    expect(storyControlsLayout(228, previous, 104)).toBe("beside");
+    const floor = STORY_PANEL.choiceColumn.min;
+    // Next (66.68) and Continue (101.32) fit their 104 half.
+    expect(storyControlsLayout(floor, previous, 66.68)).toBe("halves");
+    expect(storyControlsLayout(floor, previous, 101.32)).toBe("halves");
+    // Ask more (104.98) and Continue (101.32) sit side by side in the floor: 230.30.
+    expect(storyControlsLayout(floor, 104.98, 101.32)).toBe("beside");
+    // A synthetic action past its 104 half that fits Art's sum: 99.59 + 24 + 106 = 229.59.
+    expect(storyControlsLayout(floor, previous, 106)).toBe("beside");
     // Past the column at its own width: Art's named actions go below Previous at every column.
-    expect(storyControlsLayout(228, previous, 106)).toBe("below");
+    expect(storyControlsLayout(floor, previous, 110)).toBe("below");
     expect(storyControlsLayout(220, 120, 70)).toBe("beside");
     expect(storyControlsLayout(180, 105, 70)).toBe("below");
     for (const action of [151.98, 160.04, 216.26]) {

@@ -445,7 +445,7 @@ export const CONVERSATION_BOX = {
 // the inner width less the gap, within its min and max; the text column takes the rest. A
 // portrait is the 32 storybook frame at 2x in a 68 frame.
 export const STORY_PANEL = {
-  choiceColumn: { max: 300, min: 228, share: 0.38 },
+  choiceColumn: { max: 300, min: 232, share: 0.38 },
   columnGap: 25,
   maxWidth: 760,
   padding: SPACING.panelPadding,
