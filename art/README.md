@@ -14,13 +14,19 @@ Gameplay supplies semantic requirements.
   [Map](map.md) covers the pause map, symbols, fog and interactions.
 - [Community projects](projects.md) covers the Projects shop tab and the
   world changes from funding projects.
+- Icons: the [app icon](app-icon.md), the [Exit](exit-icon.md),
+  [Settings](settings-icon.md) and [Achievements](achievements-icon.md)
+  navigation icons, [Settings row icons](settings-icons.md),
+  [shop icons](shop-icons.md) and [weapon icons](weapon-icons.md).
+  [Touch joystick sheets](touch-joystick.md) cover the on-screen sticks.
 
 ## Environments
 
 - [Galaxies](galaxies.md) supplies field tones, including Andromeda's
   [backdrop haze](galaxies.md#backdrop-haze). [Backdrop layers](backdrop.md)
   defines galaxy parallax. The [space palette](space-palette.md) keeps
-  surroundings muted and active signals stronger.
+  surroundings muted and active signals stronger; the
+  [space visual pass](space-visual-pass.md) maps it to rendered subjects.
 - [Destinations](destinations.md) defines scale, light-field keylines and Use
   callouts. See the [station](station.md), [outposts and discovery cache](outposts.md),
   and space-facing [job art](jobs.md) for landmarks, the search area and lost
