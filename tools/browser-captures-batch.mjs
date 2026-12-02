@@ -29,7 +29,7 @@ const [
   { settlementsNear },
   { landmarkSites },
   { guideBeaconSlots },
-  { needleCourses },
+  { needleCourses, needleGateOrientation },
   { ensureNeedleDebris },
   { phantomAllyRoster, rotatePhantomAllies },
   { SHIP_REACH },
@@ -859,6 +859,40 @@ export function batchCaptures(ctx) {
     ensureNeedleDebris(CONTENT, flight);
     withoutEnemies(flight);
     await still("needle-eye-band", model);
+  }
+
+  // Ada mid-gate in two of Needle's ring gates at different axes: the authored gate frames the
+  // renderer chooses by each gate's projected direction (gameAxis), the two furthest apart in
+  // frame order. Each at 2 device px per CSS px, with a close-up.
+  async function ringGateAxes() {
+    // The practice and Eye courses, which a fresh flight draws.
+    const courses = needleCourses(flightModel(4).state.flight);
+    const gates = ["practice", "eye"].flatMap((course) =>
+      courses[course].gates.map((gate, index) => ({
+        axis: needleGateOrientation(gate),
+        course,
+        index,
+      })),
+    );
+    const axes = gates.map(({ axis }) => axis);
+    const picks = [Math.min(...axes), Math.max(...axes)].map((axis) =>
+      gates.find((gate) => gate.axis === axis),
+    );
+    assert.notEqual(picks[0].axis, picks[1].axis, "Needle's gates show two axes");
+    await inTurn(picks, async ({ axis, course, index }) => {
+      const model = flightModel(4);
+      const flight = model.state.flight;
+      const gate = needleCourses(flight)[course].gates[index];
+      flight.player = { ...gate.point };
+      flight.facing = { ...gate.tangent };
+      flight.velocity = { x: gate.tangent.x * 60, y: gate.tangent.y * 60 };
+      ensureNeedleDebris(CONTENT, flight);
+      withoutEnemies(flight);
+      const name = `ring-gate-axes-${axis}-${course}-${index}`;
+      await open(canonical(model, name), { deviceScaleFactor: 2 });
+      await ctx.frames(name);
+      await ctx.closeUp(`art-${name}-close.png`, { side: 360 });
+    });
   }
 
   // Friendly craft and whales: Whirlpool's Marlo and the whale family, Cartwheel's blocking
@@ -3101,6 +3135,7 @@ export function batchCaptures(ctx) {
     "nose-rapid-missile": noseSet("rapidMissile", 1),
     "nose-scattershot": noseSet("scattershot", 1),
     "phaser-ring": phaserRing,
+    "ring-gate-axes": ringGateAxes,
     "phaser-ring-720": () => phaserRingHud({ height: 360, width: 720 }),
     pickups,
     placements,

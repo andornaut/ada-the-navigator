@@ -313,6 +313,9 @@ in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
 170 world units from the centre of Sunflower's station, inside and outside Talk
 range, where Use offers Dock.
+`ring-gate-axes` takes Ada mid-gate in two of Needle's practice and Eye ring
+gates whose authored frames (chosen by each gate's projected `gameAxis`) lie
+furthest apart, at 2 device px per CSS px with a close-up of each.
 `asteroid-density` takes the generated rocks around one open point in each
 galaxy, in route order. `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
