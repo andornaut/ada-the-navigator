@@ -53,6 +53,10 @@ function queryImage(context: WorldContext, center: Vec, point: Vec): Vec {
   return { x: point.x + offset.x, y: point.y + offset.y };
 }
 
+/** The most recent regions' candidates, before the caller's placement check. */
+const CANDIDATE_REGIONS = 256;
+const candidateCache = new Map<string, readonly HostileStationSite[]>();
+
 /** Stable geographic candidates only; callers still own whole-formation combat admission. */
 export function hostileStationSites(
   context: HostileStationSitesContext,
@@ -79,11 +83,42 @@ export function hostileStationSites(
   ) {
     throw new RangeError("Invalid hostile station query region");
   }
-  const policy = HOSTILE_STATION_PLACEMENT;
-  const galaxy = GALAXY_ID[context.galaxy];
   if (!region.width || !region.height || !hasHostileStationSites(context.galaxy)) {
     return [];
   }
+  // Candidates depend only on the seeded world and the region; regions recur every step.
+  const key = [
+    context.galaxy,
+    context.geographySeed,
+    context.worldSide,
+    region.x,
+    region.y,
+    region.width,
+    region.height,
+  ].join(":");
+  let candidates = candidateCache.get(key);
+  if (candidates) {
+    candidateCache.delete(key);
+  } else {
+    candidates = regionCandidates(context, region);
+    if (candidateCache.size >= CANDIDATE_REGIONS) {
+      candidateCache.delete(candidateCache.keys().next().value!);
+    }
+  }
+  candidateCache.set(key, candidates);
+  return candidates.flatMap((candidate) => {
+    const site = { ...candidate };
+    return !context.placementClear || context.placementClear(site) ? [site] : [];
+  });
+}
+
+/** Every seeded candidate whose query-chart image lies in the region, sorted by id. */
+function regionCandidates(
+  context: HostileStationSitesContext,
+  region: Readonly<Rect>,
+): readonly HostileStationSite[] {
+  const policy = HOSTILE_STATION_PLACEMENT;
+  const galaxy = GALAXY_ID[context.galaxy];
   // Tile area derives from density; independent Poisson counts do not impose one site per tile.
   const pitch = Math.sqrt(policy.densityArea);
   const grid =
@@ -126,13 +161,10 @@ export function hostileStationSites(
       ) {
         continue;
       }
-      const site = {
+      sites.push({
         ...point,
         id: `hostile-station:${galaxy}:${context.geographySeed}:${key}:${index}`,
-      };
-      if (!context.placementClear || context.placementClear(site)) {
-        sites.push(site);
-      }
+      });
     }
   }
   return sites.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
