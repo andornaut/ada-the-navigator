@@ -349,11 +349,18 @@ export function sceneryBlocksSegment(
   return segmentNearParts(drawn.frames[frame] ?? drawn.frames[0]!, a, b, inflate);
 }
 
-/** Translate only the obstacle anchor; authored parts and entity identity remain unchanged. */
+/**
+ * Translate only the obstacle anchor; authored parts and entity identity remain unchanged. An
+ * image at the object's own coordinates (the same values, signed zeros included) is the object.
+ */
 function sceneryImage(context: WorldContext, reference: Vec, object: SpaceObject): SpaceObject {
-  return context.worldSide === undefined
+  if (context.worldSide === undefined) {
+    return object;
+  }
+  const image = worldPoint(context, reference, object);
+  return Object.is(image.x, object.x) && Object.is(image.y, object.y)
     ? object
-    : { ...object, ...worldPoint(context, reference, object) };
+    : { ...object, ...image };
 }
 
 export function worldSceneryContact(

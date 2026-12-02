@@ -35,20 +35,21 @@ export function wrapPoint(side: number, point: Vec): Vec {
   return { x: wrapCoordinate(side, point.x), y: wrapCoordinate(side, point.y) };
 }
 
+/** One axis of `wrappedDelta`, without allocating the wrapped points. */
+function wrappedAxis(side: number, from: number, to: number): number {
+  const delta = wrapCoordinate(side, to) - wrapCoordinate(side, from);
+  if (delta > side / 2) {
+    return delta - side;
+  }
+  if (delta < -side / 2) {
+    return delta + side;
+  }
+  return delta === 0 ? 0 : delta;
+}
+
 /** Exact half-period ties retain the sign of the canonical displacement, preserving reciprocity. */
 export function wrappedDelta(side: number, from: Vec, to: Vec): Vec {
-  const start = wrapPoint(side, from);
-  const end = wrapPoint(side, to);
-  const axis = (delta: number): number => {
-    if (delta > side / 2) {
-      return delta - side;
-    }
-    if (delta < -side / 2) {
-      return delta + side;
-    }
-    return delta === 0 ? 0 : delta;
-  };
-  return { x: axis(end.x - start.x), y: axis(end.y - start.y) };
+  return { x: wrappedAxis(side, from.x, to.x), y: wrappedAxis(side, from.y, to.y) };
 }
 
 export function wrappedDistanceSquared(side: number, from: Vec, to: Vec): number {
@@ -63,16 +64,15 @@ export function wrappedDistance(side: number, from: Vec, to: Vec): number {
 
 /** An ephemeral nearby image, never a second entity or an independently wrapped authored shape. */
 export function nearestImage(side: number, reference: Vec, point: Vec): WorldImage {
-  const delta = wrappedDelta(side, reference, point);
-  const periods = {
-    x: Math.round((reference.x + delta.x - point.x) / side),
-    y: Math.round((reference.y + delta.y - point.y) / side),
-  };
-  const offset = {
-    x: periods.x === 0 ? 0 : periods.x * side,
-    y: periods.y === 0 ? 0 : periods.y * side,
-  };
-  return { offset, point: { x: point.x + offset.x, y: point.y + offset.y } };
+  const x = imageOffset(side, reference.x, point.x);
+  const y = imageOffset(side, reference.y, point.y);
+  return { offset: { x, y }, point: { x: point.x + x, y: point.y + y } };
+}
+
+/** One axis of a nearest image's offset: whole periods, with no negative zero. */
+function imageOffset(side: number, reference: number, point: number): number {
+  const periods = Math.round((reference + wrappedAxis(side, reference, point) - point) / side);
+  return periods === 0 ? 0 : periods * side;
 }
 
 /** A sampler supplies its integer cell period explicitly; a non-dividing spatial pitch is not inferred. */
