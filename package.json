@@ -24,7 +24,7 @@
     "phaser": "^4.2.1"
   },
   "devDependencies": {
-    "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.34.0/art-kit-0.34.0.tgz",
+    "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.35.1/art-kit-0.35.1.tgz",
     "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v8.8.0/delivery-kit-8.8.0.tgz",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
