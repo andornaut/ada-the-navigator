@@ -895,9 +895,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   card titled "Paused" over the dimmed game without advancing story or dialogue.
   The left column lists Cheats, Map, Quests and Ship in label order. The right
   column lists Achievements, Settings, Back to title and primary Resume. Map
-  stays hidden before it unlocks and during mandatory story beats or unresolved
-  material choices. Resume takes focus when the card opens. Ship opens a card
-  titled "Ship" with Back and X returning to Pause.
+  always opens the local map from Pause. Resume takes focus when the card opens.
+  Ship opens a card titled "Ship" with Back and X returning to Pause.
   Cargo, Equipment and Weapons content columns are equal width, excluding shared
   divider/gap tracks; content does not size a column. A sole visible footer
   button is centered. Equipment lists Engine, Shield, Tractor beam and Paint;

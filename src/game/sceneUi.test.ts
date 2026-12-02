@@ -92,7 +92,6 @@ function pauseView(model: GameModel, screen: string = model.screen, covered = fa
     document: { hidden: false },
     mapField: () => null,
     navigationEntry,
-    pauseModel: model,
     scene: { jumping: false, model },
     screen,
     shipView: () => ({ name: "current ship" }),
@@ -754,14 +753,19 @@ describe("universal pause caller", () => {
     }
   });
 
-  it("uses only explicit canonical Map permission, failing closed when absent", () => {
+  it("supplies the local map in pausable flight before the prologue completes and with a suspended choice", () => {
     const model = flight();
-    Object.defineProperty(model, "pauseMapAvailable", { configurable: true, value: undefined });
-    expect(pauseView(model).canMap).toBe(false);
-    Object.defineProperty(model, "pauseMapAvailable", { configurable: true, value: true });
-    expect(pauseView(model).canMap).toBe(true);
-    Object.defineProperty(model, "pauseMapAvailable", { configurable: true, value: false });
-    expect(pauseView(model).canMap).toBe(false);
+    model.state.prologueSeen = false;
+    expect(pauseView(model)).toMatchObject({ map: expect.any(Object), navigation: "pause" });
+    model.state.prologueSeen = true;
+    model.state.dialogue = {
+      choices: [{ id: "continue", label: "Continue" }],
+      context: "test",
+      text: "Conversation",
+      title: "Ada",
+    };
+    model.closeInteraction();
+    expect(pauseView(model)).toMatchObject({ map: expect.any(Object), navigation: "pause" });
   });
 
   it("leaves the local map unbuilt under a covering story page and builds it in flight", () => {
@@ -807,13 +811,11 @@ describe("universal pause caller", () => {
       scene,
     });
     const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
-    expect(pauseView(model).canMap).toBe(false);
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model).navigation).toBe("menu");
     open();
     expect(model.screen).toBe("story");
     expect(model.storyView).toEqual(before);
-    expect(pauseView(model).canMap).toBe(false);
     expect(scene.controls.focusGalaxies).not.toHaveBeenCalled();
   });
 
@@ -852,7 +854,6 @@ describe("universal pause caller", () => {
     const leave = runInContext(callback("onBackToTitle"), context) as () => void;
     expect(pauseView(model).place).toBeNull();
     expect(pauseView(model).navigation).toBe("menu");
-    expect(pauseView(model).canMap).toBe(false);
     open();
     expect(snapshot()).toEqual(before);
     leave();

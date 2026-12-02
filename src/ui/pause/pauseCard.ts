@@ -82,8 +82,6 @@ export interface PauseOptions {
 export interface PauseState {
   readonly navigation?: "pause" | "menu";
   readonly menuContext?: "start" | "nonplay";
-  /** Canonical model permission; omitted permission keeps Map hidden. */
-  readonly canMap?: boolean;
   readonly galaxy?: GalaxyNumber;
   /** Live model-owned quests from every galaxy, with no UI or save-state duplication. */
   readonly questEntries?: readonly QuestEntry[];
@@ -175,7 +173,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   const actions = stack();
   const buttons = new Map<PauseAction, HTMLButtonElement>();
   paused.body.append(actions);
-  // Every action is built once in flight reading order; each place shows its own actions.
+  // Every action is built once in flight reading order.
   const pauseLayout = mountLayout<PauseLayoutSchema>(
     {
       components: {
@@ -334,9 +332,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   let layer: ReturnType<typeof createModalLayer> | undefined;
   let leaveLayer: (() => void) | undefined;
   let releaseUnderlay: (() => void) | undefined;
-  // Map is hidden, not disabled, while the model does not permit it.
-  const actionsHere = () =>
-    ordered.filter((action) => action.id !== "map" || state.canMap === true);
   const mapOpen = () => open && mapScreen.isOpen();
   const shipOpen = () => open && !ship.frame.hidden;
   // The map shows in the cards' and the dim's place; the Ship card in the Paused card's.
@@ -515,7 +510,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       ship.frame.removeAttribute("inert");
     }
     modal.hidden = !value;
-    shown = undefined;
     shipShown = undefined;
     if (value) {
       render();
@@ -537,9 +531,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   function resume(): void {
     setOpen(false);
   }
-  // What the card last showed. Rendering only on a change keeps each button's node across
-  // frames, so a press is never lost to a rebuilt button.
-  let shown: string | undefined;
   const render = () => {
     quests.setState(
       state.questEntries ?? [],
@@ -556,26 +547,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       stardust: state.stardust,
       towing: state.towing,
     });
-    const signature = JSON.stringify([state.place, state.canMap]);
-    if (signature === shown) {
-      return;
-    }
-    shown = signature;
-    const here = new Map(actionsHere().map((view) => [view.id, view]));
-    pauseLayout.update(
-      pauseTree({
-        actions: initialActions.map((action) => ({
-          ...action,
-          available: here.get(action.id)?.available ?? true,
-          hidden: !here.has(action.id),
-        })),
-        closeLabel: labels.close,
-        title: labels.title,
-      }),
-    );
-    if (open && !mapScreen.isOpen()) {
-      paused.fit();
-    }
   };
   const renderAll = () => {
     render();
@@ -638,7 +609,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   }
   const act = (id: PauseAction) => {
     const button = buttons.get(id)!;
-    if (!actionsHere().find((view) => view.id === id)?.available) {
+    if (!ordered.find((view) => view.id === id)?.available) {
       refuse(button, options.reducedMotion());
       return;
     }
