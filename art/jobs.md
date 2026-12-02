@@ -130,11 +130,11 @@ linear in progress `p`) and fades in held steps (`fade.steps`): alpha 1 from
 ink ring (`lightInk`), a px of ink each side of the widest stroke, at the same
 alpha. Reduced motion draws no ping.
 
-| Mark              | Whirlpool | Cartwheel | Phantom | Sunflower           |
-| ----------------- | --------- | --------- | ------- | ------------------- |
-| Glint rays        | 7.13:1    | 7.28:1    | 8.38:1  | Ink keyline 10.89:1 |
-| Glint core        | 14.47:1   | 14.77:1   | 17.00:1 | Ink keyline 10.89:1 |
-| Ping at alpha 0.9 | 6.06:1    | 6.19:1    | 7.04:1  | Ink 4 px ring       |
+| Mark            | Whirlpool             | Cartwheel            | Phantom                   | Sunflower             |
+| --------------- | --------------------- | -------------------- | ------------------------- | --------------------- |
+| Glint rays      | 7.13:1                | 7.28:1               | 8.38:1                    | Ink keyline 10.89:1   |
+| Glint core      | 14.47:1               | 14.77:1              | 17.00:1                   | Ink keyline 10.89:1   |
+| Ping at alpha 1 | Ink 4 px ring 10.86:1 | Ink 4 px ring 7.18:1 | 4.25:1 (2.60:1 on detail) | Ink 4 px ring 10.90:1 |
 
 ## Assets
 
