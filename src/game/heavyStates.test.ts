@@ -1,19 +1,38 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import capitalHardpoints from "../../public/art/enemies/fleetCapital-hardpoints.json";
 import { salvagedColour } from "../art/heavyStates.ts";
 import {
-  bannerOffset,
   composedArchetypes,
   enemyArt,
   type EnemyFrame,
   enemyFrameSets,
   SALVAGED,
   salvagedMatrix,
-  showsBanner,
   spritesBounds,
 } from "../art/index.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import { createEnemy } from "../model/ai/index.ts";
 import { ART_MANIFEST } from "../testing/publicArt.ts";
+import { UI_STYLESHEET } from "../ui/stylesheet.ts";
+import { drawEnemySprite, type EnemiesContext } from "./sceneEnemies.ts";
+import { objectSprite } from "./sceneSprites.ts";
+
+vi.mock("phaser", () => ({ Math: {}, TintModes: { FILL: 1 } }));
+vi.mock("./sceneAssets.ts", () => ({ familyArt: vi.fn(), filterTexture: vi.fn() }));
+vi.mock("./sceneHud.ts", () => ({
+  drawCraftJets: vi.fn(),
+  keylineSilhouette: vi.fn(),
+  keylineSprite: vi.fn(),
+}));
+vi.mock("./sceneSprites.ts", () => {
+  const sprite: Record<string, () => unknown> = {};
+  for (const method of ["setDepth", "setDisplaySize", "setOrigin", "setPosition", "setTint"]) {
+    sprite[method] = () => sprite;
+  }
+  return { drawTaper: vi.fn(), objectSprite: vi.fn(() => sprite) };
+});
+vi.mock("./sceneTargetMarkers.ts", () => ({ acknowledgePrimitiveTarget: vi.fn() }));
 
 const assets = ART_MANIFEST.assets as EnemyFrame[];
 const capital = enemyArt(
@@ -30,22 +49,32 @@ const apply = (matrix: readonly number[], rgb: readonly number[]) =>
     [0, 1, 2].reduce((sum, column) => sum + matrix[row * 5 + column]! * rgb[column]!, 0),
   );
 
-describe("disabled banner", () => {
-  it("shows while a heavy is disabled and goes once it is salvaged", () => {
-    expect(showsBanner({ disabled: false, salvaged: false })).toBe(false);
-    expect(showsBanner({ disabled: true, salvaged: false })).toBe(true);
-    expect(showsBanner({ disabled: true, salvaged: true })).toBe(false);
-  });
-
-  it("centres on the drawn heading's banner point in display px", () => {
-    for (const heading of [0, 5, 12]) {
-      const [x, y] = capitalHardpoints.headings[heading]!.banner;
-      const offset = bannerOffset(capital, capital.frames[heading]!)!;
-      const { frame } = capitalHardpoints;
-      const scale = capital.frames[heading]!.displayWidth! / frame;
-      expect(offset.x).toBeCloseTo((x! - frame / 2) * scale, 9);
-      expect(offset.y).toBeCloseTo((y! - frame / 2) * scale, 9);
+describe("disabled heavy", () => {
+  it("draws only its composed parts, with no Disabled banner over it", () => {
+    const enemy = createEnemy(
+      enemyActorDefinition(1, "capital", "enemy:capital"),
+      { archetype: "capital", id: "enemy:capital", packId: null, phase: 0 },
+      { x: 0, y: 0 },
+    );
+    for (const part of enemy.hardpoints) {
+      part.hp = 0;
     }
+    enemy.disabled = true;
+    // A banner list on the scene stays empty: drawing the heavy places no banner.
+    const banners: unknown[] = [];
+    const scene = {
+      banners,
+      hitFlashes: { observe: () => false },
+      model: { state: { docked: false, flight: { galaxy: 1 } } },
+      time: { now: 0 },
+      warpCover: true,
+    } as unknown as EnemiesContext;
+    drawEnemySprite(scene, capital as never, { x: 100, y: 80 }, enemy.id, enemy);
+    expect(banners).toEqual([]);
+    const keys = vi.mocked(objectSprite).mock.calls.map(([, key]) => key);
+    expect(keys).toContain(enemy.id);
+    expect(keys.every((key) => key === enemy.id || key.startsWith(`${enemy.id}#`))).toBe(true);
+    expect(UI_STYLESHEET).not.toContain("ada-disabled-banner");
   });
 });
 

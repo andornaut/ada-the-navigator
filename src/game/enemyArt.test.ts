@@ -433,7 +433,7 @@ describe("enemy art fallback", () => {
     expect(readHardpointLayout("frigate", fewerAims)).toBeUndefined();
   });
 
-  it("reads a mount heavy's fill, tiers and Disabled banner centres", () => {
+  it("reads a mount heavy's fill and tiers, ignoring each heading's retired banner", () => {
     const layout = readHardpointLayout("frigate", frigateHardpoints)!;
     expect(layout.fill).toEqual(["port", "starboard", "spine", "bow"]);
     expect(layout.tiers.map((tier) => tier.positions)).toEqual([
@@ -448,11 +448,19 @@ describe("enemy art fallback", () => {
       "spine",
       "bow",
     ]);
-    expect(layout.headings[5]!.banner).toEqual({
-      x: frigateHardpoints.headings[5]!.banner[0],
-      y: frigateHardpoints.headings[5]!.banner[1],
-    });
+    expect(frigateHardpoints.headings[5]!.banner).toHaveLength(2);
+    expect(Object.keys(layout.headings[5]!).sort()).toEqual(["order", "parts"]);
     expect([...layout.tops.keys()].sort()).toEqual(["gun", "rail"]);
+    // Any banner value, well formed or not, leaves the layout as read without it.
+    const copy = () => JSON.parse(JSON.stringify(frigateHardpoints)) as typeof frigateHardpoints;
+    const malformed = copy();
+    (malformed.headings[2] as { banner: unknown }).banner = [1];
+    const bare = copy();
+    for (const heading of bare.headings) {
+      delete (heading as { banner?: unknown }).banner;
+    }
+    expect(readHardpointLayout("frigate", malformed)).toEqual(layout);
+    expect(readHardpointLayout("frigate", bare)).toEqual(layout);
   });
 
   it("rejects tiers that miss a mount or cap one without plates, and an unknown top aim", () => {
@@ -475,9 +483,6 @@ describe("enemy art fallback", () => {
     const fillOnly = copy();
     delete (fillOnly as { tiers?: unknown }).tiers;
     expect(readHardpointLayout("frigate", fillOnly)).toBeUndefined();
-    const banner = copy();
-    (banner.headings[2] as { banner: unknown }).banner = [1];
-    expect(readHardpointLayout("frigate", banner)).toBeUndefined();
     const noLanceAims = copy();
     noLanceAims.tops.rail = noLanceAims.tops.rail.slice(0, 15);
     expect(readHardpointLayout("frigate", noLanceAims)).toBeUndefined();

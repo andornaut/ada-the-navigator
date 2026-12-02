@@ -312,7 +312,7 @@ const upgradePickup = { x: 0, y: 70 };
 const heavyScope = "Canonical heavy and enemy weapon fixture for Art review";
 
 async function captureHeavies() {
-  // Sunflower's tier 1 heavies with every mount drawn, above a disabled frigate with its banner
+  // Sunflower's tier 1 heavies with every mount drawn, above a disabled frigate
   // beside a salvaged capital, and an upgrade pickup below Ada, all held still. The climb
   // loops every 1140 ms: twelve frames 95 ms of clock time apart sample it evenly, so two or
   // three show each chevron lit.

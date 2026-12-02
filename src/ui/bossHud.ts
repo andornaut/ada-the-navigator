@@ -1,5 +1,4 @@
 import type { CapitalBossHud } from "../data/capitalBosses.ts";
-import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_BOX, SHIELD_PILL } from "../data/layout.ts";
 import { TAB_COLOURS } from "./dialoguePortraits.ts";
 import {
@@ -195,9 +194,8 @@ export function createBossHud(parent: HTMLElement): {
       }
       const surrendered = view.surrendered === true;
       status.hidden = !surrendered;
-      const valueText = surrendered ? SURRENDERED : view.disabled && CONTENT.labels.disabledBanner;
-      if (valueText) {
-        setAttribute(meter, "aria-valuetext", valueText);
+      if (surrendered) {
+        setAttribute(meter, "aria-valuetext", SURRENDERED);
       } else if (meter.hasAttribute("aria-valuetext")) {
         meter.removeAttribute("aria-valuetext");
       }

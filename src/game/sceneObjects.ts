@@ -113,7 +113,6 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
     | "ammoPackArt"
     | "backdropRules"
     | "backdrops"
-    | "banners"
     | "beaconArt"
     | "buoyArt"
     | "cache"

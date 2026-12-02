@@ -5,7 +5,6 @@ export {
   createConversationBox,
   createInteractionCard,
 } from "./conversation/index.ts";
-export { createBannerLayer, type PlacedBanner } from "./disabledBanner.ts";
 export { EmergencyReturn, returnedOnDepletion } from "./emergencyReturn.ts";
 export { createScanFeedbackView } from "./flightFeedback/index.ts";
 export { createFpsCounter } from "./fpsCounter.ts";

@@ -60,12 +60,8 @@ export interface HardpointLayout {
     /** The top the hardpoint carries at every tier, or null when it has none or its tier decides. */
     top: string | null;
   }[];
-  /**
-   * Per hull heading: layer ids far to near, `hull` among them, each part's placement and the
-   * Disabled banner's centre.
-   */
+  /** Per hull heading: layer ids far to near, `hull` among them, and each part's placement. */
   headings: readonly {
-    banner?: Vec;
     order: readonly string[];
     parts: ReadonlyMap<string, HeadingPart>;
   }[];
@@ -453,12 +449,7 @@ export function readHardpointLayout(
         ...(pivot ? { pivot } : {}),
       });
     }
-    const banner = readVec(heading.banner);
-    if (parts.size !== hardpoints.length || (heading.banner !== undefined && !banner)) {
-      return undefined;
-    }
-    const placed = { order: order as string[], parts };
-    return banner ? { ...placed, banner } : placed;
+    return parts.size === hardpoints.length ? { order: order as string[], parts } : undefined;
   });
   const topsRoot = fields(root.tops);
   const tops = new Map<string, Vec[][]>();
@@ -800,16 +791,6 @@ export function turretMuzzles(
   return muzzles.map((muzzle) =>
     hullOffset(hull, parts.layout.frame, { x: pivot.x + muzzle.x, y: pivot.y + muzzle.y }),
   );
-}
-
-/**
- * The Disabled banner's centre for the drawn hull heading, display px from the hull sprite
- * position, or undefined for a craft whose layout has no banner.
- */
-export function bannerOffset(art: EnemyArt, hull: EnemyFrame): Vec | undefined {
-  const parts = art.parts;
-  const banner = parts?.layout.headings[hullHeading(art, hull) ?? -1]?.banner;
-  return parts && banner ? hullOffset(hull, parts.layout.frame, banner) : undefined;
 }
 
 /**

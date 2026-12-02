@@ -412,7 +412,6 @@ export const CONTENT: GameContent = {
     deliveryAbout: "They're waiting for it.",
     deliveryTitle: "Deliver {item} to {place}",
     deposit: "Deposit",
-    disabledBanner: "Disabled",
     dock: "Dock",
     donate: "Donate",
     donateTitle: "Donate to {name}?",

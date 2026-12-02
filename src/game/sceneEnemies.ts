@@ -4,7 +4,6 @@ import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
 import { Math as PhaserMath, type Scene, TintModes } from "phaser";
 
 import {
-  bannerOffset,
   composeEnemy,
   drawCompactHullHud,
   type EffectShape,
@@ -28,7 +27,6 @@ import {
   SALVAGED,
   salvagedMatrix,
   selectEnemyFrame,
-  showsBanner,
   spritesBounds,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
@@ -56,7 +54,6 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "asteroidArt"
     | "backdropRules"
     | "backdrops"
-    | "banners"
     | "buoyArt"
     | "cache"
     | "calloutState"
@@ -291,8 +288,7 @@ export function drawEnemy(scene: EnemiesContext, point: Vec, object: SpaceObject
  * Authored frames already include perspective; jets are not clipped to the frame. A composed
  * craft draws its hull and hardpoint bases in the heading's layer order with intact turret
  * tops at their aim, a hit hardpoint flashing white, and jets only from intact engines. A
- * disabled heavy shows the Disabled banner above every layer; a salvaged one draws dimmed as
- * one group with no jets.
+ * salvaged heavy draws dimmed as one group with no jets.
  */
 export function drawEnemySprite(
   scene: EnemiesContext,
@@ -319,11 +315,6 @@ export function drawEnemySprite(
   if (enemy.salvaged) {
     drawSalvaged(scene, id, enemy.archetype, sprites, point);
     return;
-  }
-  const banner =
-    enemy.surrendered !== true && showsBanner(enemy) ? bannerOffset(art, frame) : undefined;
-  if (banner) {
-    scene.banners.push({ at: { x: point.x + banner.x, y: point.y + banner.y }, id });
   }
   const depth = playDepth(point.y);
   sprites.forEach((part, index) => {

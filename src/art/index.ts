@@ -101,7 +101,6 @@ export {
 } from "./drawOrder.ts";
 export {
   aimIndex,
-  bannerOffset,
   CLAIM,
   CLAIM_WIRED,
   composedArchetypes,
@@ -175,7 +174,7 @@ export {
   type ForwardPlume,
   readForwardFlightJets,
 } from "./forwardFlightJets.ts";
-export { SALVAGED, salvagedMatrix, showsBanner, spritesBounds } from "./heavyStates.ts";
+export { SALVAGED, salvagedMatrix, spritesBounds } from "./heavyStates.ts";
 export {
   AUTHORED_JET_LENGTH,
   type JetPoint,

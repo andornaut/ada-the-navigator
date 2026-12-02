@@ -91,7 +91,6 @@ import {
   aboardLabel,
   BOX_OCCUPANT,
   boxOccupant,
-  createBannerLayer,
   createBossHud,
   createConversationBox,
   createCoveredPaint,
@@ -173,7 +172,6 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "asteroidArt"
     | "backdropRules"
     | "backdrops"
-    | "bannerLayer"
     | "basePalette"
     | "beaconArt"
     | "boxOccupant"
@@ -376,9 +374,6 @@ export function buildScene(scene: UiContext): void {
       penny.destroy();
       pennyLayers.delete(scene);
     });
-    const layer = createBannerLayer(document, host, CONTENT.labels.disabledBanner ?? "");
-    scene.bannerLayer = layer;
-    partial.push(() => layer.destroy());
   }
   scene.ink = scene.add.graphics();
   // Enemy jets draw behind enemy sprites; shots and feedback draw above both.

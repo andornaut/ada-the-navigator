@@ -7,7 +7,6 @@ import { BOSS_HUD_STYLE } from "./bossHud.ts";
 import { COMPLETION_INDICATOR_STYLE } from "./completionIndicator.ts";
 import { CONTROL_HELP_STYLE } from "./controlHelp.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
-import { DISABLED_BANNER_STYLE } from "./disabledBanner.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
 import { UNLISTED_COLOURS } from "./layout/colours.ts";
@@ -58,7 +57,6 @@ export const UI_STYLESHEET = [
   STATUS_PILL_STYLE,
   BOSS_HUD_STYLE,
   ITEM_NOTICE_STYLE,
-  DISABLED_BANNER_STYLE,
   PENNY_MARKERS_STYLE,
   MAP_SCREEN_STYLE,
   PAUSE_GRID_STYLE,

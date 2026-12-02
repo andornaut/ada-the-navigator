@@ -82,7 +82,7 @@ export const COLOURS = {
 } as const;
 
 export const UNLISTED_COLOURS = {
-  /** The disabled-feature banner and hit flash. */
+  /** The hit flash. */
   alertRed: "#FF6B6B",
   /** The controls overlay's inherited text colour. */
   controlsText: "#172335",

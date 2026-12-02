@@ -1,24 +1,17 @@
 import type { Vec } from "../data/types.ts";
-import type { EnemyState } from "../model/ai/index.ts";
 
 interface PositionedSprite {
   frame: { displayHeight?: number; displayWidth?: number; pivot: Vec };
   offset: Vec;
 }
 
-// Which heavy shows the Disabled banner, and a salvaged heavy's dimming (art/heavies.md
-// "States"), for the scene to draw.
+// A salvaged heavy's dimming (art/heavies.md "Salvaged dimming"), for the scene to draw.
 
 /** A salvaged heavy mixes each colour this far toward its Rec. 601 grey, then draws at `alpha`. */
 export const SALVAGED = { alpha: 0.6, grey: 0.85 } as const;
 
 /** Rec. 601 luma weights. */
 const LUMA = [0.299, 0.587, 0.114] as const;
-
-/** Whether a heavy shows the Disabled banner: disabled and not yet salvaged. */
-export function showsBanner(enemy: Pick<EnemyState, "disabled" | "salvaged">): boolean {
-  return enemy.disabled && !enemy.salvaged;
-}
 
 /**
  * The salvaged grey as a 4 x 5 row-major colour matrix (Phaser's ColorMatrix): each channel

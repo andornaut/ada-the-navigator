@@ -42,7 +42,6 @@ export { NAVIGATION_DISCS } from "./navigationButton.ts";
 export { PAGE_DIVIDER_STYLE } from "./pageDivider.ts";
 export { PENNY_MARKER } from "./pennyMarkers.ts";
 export {
-  COMPACT_DISABLED_BANNER,
   countSlot,
   EQUIPPED_WEAPON_RING_WIDTH,
   EXPANDED_RAPID_DISC_INK_OFFSET,

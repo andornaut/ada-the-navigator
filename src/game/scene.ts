@@ -138,7 +138,6 @@ import {
   aboardGalaxy,
   type BoxOccupant,
   type ConversationBox,
-  type createBannerLayer,
   type createBossHud,
   type createFpsCounter,
   type createGalaxyMap,
@@ -148,7 +147,6 @@ import {
   type createStorybook,
   EmergencyReturn,
   type GalaxyMapView,
-  type PlacedBanner,
   returnedOnDepletion,
   storyCoversScene,
   type WarpPaint,
@@ -309,9 +307,6 @@ export class GameScene extends Scene {
   flightClock = 0;
   reveals = new Map<string, number>();
   revealGroups = new Map<string, GameObjects.RenderTexture>();
-  /** The Disabled banners' HTML layer over the canvas, and this frame's banners. */
-  bannerLayer: ReturnType<typeof createBannerLayer> | undefined;
-  banners: PlacedBanner[] = [];
   /** Art's enemy-only weapon effects, once enemy-weapons.json loads and validates. */
   enemyWeaponsArt: EnemyWeaponsArt | undefined;
   /** Each mine's graphics, sorted with the play objects by its centre's screen y, by mine id. */
@@ -1159,7 +1154,6 @@ export class GameScene extends Scene {
     this.towInk.clear();
     this.towSprite.setVisible(false);
     this.keyed = [];
-    this.banners = [];
     this.passable = [];
     this.towDepth = undefined;
     for (const sprite of [
@@ -1209,7 +1203,6 @@ export class GameScene extends Scene {
       this.needleRenderer?.clear();
       drawKeylines(this);
       drawUseCallout(this, undefined);
-      this.bannerLayer?.place([]);
       return;
     }
     drawBackdrop(this, flight);
@@ -1423,7 +1416,6 @@ export class GameScene extends Scene {
       this.ship.setVisible(false);
     }
     drawUseCallout(this, flight);
-    this.bannerLayer?.place(this.banners);
   }
 
   /** Records a drawn fly-through object, which Ada draws above while she overlaps it. */
