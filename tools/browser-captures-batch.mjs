@@ -128,7 +128,9 @@ function focusAudit({ exempt, scope }) {
       style.outlineStyle === "none" ? "" : `outline ${style.outlineWidth} ${style.outlineOffset}`,
       ...layers(style.boxShadow)
         .filter((layer) => !layer.includes("inset"))
-        .map((layer) => layer.replace(/(?:rgba?|color)\([^)]*\)/gu, "").trim()),
+        .map((layer) => layer.replace(/(?:rgba?|color)\([^)]*\)/gu, "").trim())
+        // A layer with no offset, blur or spread draws nothing.
+        .filter((layer) => /[1-9]/u.test(layer)),
     ]
       .filter(Boolean)
       .join(";");
@@ -1184,32 +1186,22 @@ export function batchCaptures(ctx) {
       await ctx.pageShot(`ui-policy-settings-back-focus-${view.name}.png`);
       await disabledShot(page, close, `ui-policy-settings-close-disabled-${view.name}.png`);
     });
-    // A first launch: Start opens the opening's storybook pages in Grandma's garden.
-    const story = await ctx.openHome(null);
-    await shown(story, '[data-action="start"]', "ui-policy-story-home.png");
-    await story.locator('[data-action="start"]').click();
+    // A first launch: Start opens the opening's storybook pages in Grandma's garden, laid out
+    // at each view's size from the start (a story run keeps its first placement).
     const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
-    await story.locator(`${panel} [data-action="story-next"]`).waitFor();
-    await story.waitForTimeout(1500);
-    // The copy takes focus only while it scrolls; the frame shows its focus at any length.
     const copy = `${panel} .ada-story-copy`;
-    await story.locator(copy).evaluate((node) => {
-      node.tabIndex = 0;
-    });
-    await inPolicyViews(story, async (view) => {
+    await inTurn(UI_POLICY_VIEWS, async (view) => {
+      const story = await ctx.openHome(null, { viewport: view.viewport });
+      await story.emulateMedia({ forcedColors: view.colours });
+      await shown(story, '[data-action="start"]', `ui-policy-story-home-${view.name}.png`);
+      await story.locator('[data-action="start"]').click();
+      await story.locator(`${panel} [data-action="story-next"]`).waitFor();
+      await story.waitForTimeout(1500);
       await auditFocus(story, problems, "storybook", view);
-      if (!(await story.locator(copy).isVisible())) {
-        const box = await story
-          .locator(copy)
-          .evaluate((node) => JSON.stringify(node.getBoundingClientRect()));
-        problems.push({
-          problem: `story copy not shown: ${box}`,
-          surface: "storybook",
-          view: view.name,
-        });
-        await ctx.pageShot(`ui-policy-story-${view.name}.png`);
-        return;
-      }
+      // The copy takes focus only while it scrolls; the frame shows its focus at any length.
+      await story.locator(copy).evaluate((node) => {
+        node.tabIndex = 0;
+      });
       await keyboardFocus(story, copy);
       const outline = await story
         .locator(copy)
