@@ -329,7 +329,8 @@ matches its level 2 upgrade:
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
-slot marked “Owned,” including an ammunition pack bought from that slot.
+slot marked “Owned.” Ammunition never sells out: an ammunition row stays
+buyable after every purchase and does not rotate for being bought.
 After 300 seconds of active flight since the purchase, a later docking can
 replace it with a distinct eligible offer in the same category. If there is
 no such offer, the slot stays “Owned” and tries again on a later docking.
@@ -342,7 +343,13 @@ guard. Names, prices and unlocks follow the canonical catalogue.
 Shop displays both stock panes at once. Each purchase opens a small Buy or
 Cancel confirmation with the item, icon and price. On return, restore focus
 to the same offer or the nearest available one. An unaffordable offer stays
-visible and reports refusal if activated. The Cartwheel hub's story offer
+visible and reports refusal if activated. An offer Ada cannot buy now draws
+greyed out: unaffordable, locked with “Requires {weapon}” or ammunition
+already at 9,999. This covers every row, paint swatches included, and greyed
+rows still report refusal if activated. Owned and In use rows keep their
+normal look. An upgrade row's level line names the level that purchase gives,
+so Ada at level 1 sees “Level 2 of 3”; its detail card describes that level.
+The Cartwheel hub's story offer
 uses “Holodisk” and “Restores part of Astra's memory.” while available.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
@@ -373,7 +380,8 @@ gives three world pickups' worth: Multi-Laser 90 volleys, Rapid Missile 180
 missiles, Heavy Missile 75 missiles, Scattershot 120 volleys and Phaser 75
 shots. A new weapon includes its own starting ammo: 270, 780, 120, 180 and
 120 units respectively. The shop shows the ammo name and its pack size on
-separate lines, for example "Rapid Missile ammo" and "×180". Ammunition
+separate lines, for example "Rapid Missile ammo" and "×180". A pack that
+would pass 9,999 fills the weapon to 9,999 at the full pack price. Ammunition
 persists across flights and the jump home. A duplicate Multi-Laser grants
 90 ammo.
 
@@ -417,7 +425,7 @@ ammunition icon beside its current count. Laser uses its own canonical glyph
 beside the exact text "Unlimited". An unowned shop weapon shows
 `detailIncludesAmmo` separately below the description instead of a fabricated
 current count. Multi-Laser and Scattershot descriptions use the counts at Ada's
-level, or level 1 when unowned.
+level, or level 1 when unowned; a shop upgrade row's card uses the offered level.
 
 Ore and Stardust detail cards have a text-only title and their description. A
 separate quantity row below shows the single canonical resource icon beside the
