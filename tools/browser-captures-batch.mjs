@@ -1099,7 +1099,7 @@ export function batchCaptures(ctx) {
     { colours: "none", name: "720x360", viewport: { height: 360, width: 720 } },
     { colours: "active", name: "720x360-forced", viewport: { height: 360, width: 720 } },
   ];
-  // The Use disc's focus cue is drawn on the canvas (src/input/controls.ts).
+  // The Use disc's focus cue is drawn on the canvas (src/game/controls/index.ts).
   const CANVAS_CUE = ".ada-use";
   /** Runs `step` in each UI policy view on the open page, then returns to normal colours. */
   async function inPolicyViews(page, step) {

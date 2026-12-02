@@ -11,10 +11,10 @@ import { STORY_PANEL } from "../layout/storyPage.ts";
 import { createViewScaleBridge, VIEW_SCALE_EVENT } from "../layoutDom/viewScaleBridge.ts";
 import { STORYBOOK_STYLE } from "./storybook.ts";
 
-// The view-scale wiring of createControls (src/input/controls.ts), from the bridge to the first
-// fit, run against a stand-in scene whose scale manager emits Phaser's resize as a canvas refit
-// does. The scene never renders here, as while the render loop waits for its next frame.
-const controls = readFileSync(new URL("../../input/controls.ts", import.meta.url), "utf8");
+// The view-scale wiring of createControls (src/game/controls/index.ts), from the bridge to the
+// first fit, run against a stand-in scene whose scale manager emits Phaser's resize as a canvas
+// refit does. The scene never renders here, as while the render loop waits for its next frame.
+const controls = readFileSync(new URL("../../game/controls/index.ts", import.meta.url), "utf8");
 const start = controls.indexOf("  const view = createViewScaleBridge(");
 const end = controls.indexOf("  const raster = ", start);
 const WIRING = [
