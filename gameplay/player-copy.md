@@ -698,6 +698,21 @@ current stage:
 - At stage 1: "Check the dark guide beacon first."
 - From stage 2 onward: the current objective, starting with "Talk with Pip."
 
+While Ada follows Pip, an explicit Use at Pip that has no conversation due
+answers in Pip's voice, one line per stage:
+
+- Stage 3, following Pip to the settlers' station: Pip: "This way! I'll fly
+  slow this time, promise."
+- Stage 4, following Pip to the outpost: Pip: "The parts are at the
+  settlement. Stay close!"
+- Stage 5, bringing the beacon parts to the dark beacon: Pip: "The beacon's
+  this way. Let's fix it."
+
+At other stages, Use at Pip opens his due conversation or gives Astra's
+guidance above. A Use answer at Pip counts as that visit's approach line, so
+the approach line does not follow it. Pip is a story ship, never a map place:
+he never receives the "Saved to the map" line.
+
 After Pip's confession, scouting lore uses the usual quiet scheduler. Hearing
 it leaves current-objective guidance available on a later marked approach.
 

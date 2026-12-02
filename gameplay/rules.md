@@ -1635,7 +1635,9 @@ Story destinations speak where arrival copy exists, including Astra's current
 guidance at Pip. For a physical destination without authored arrival copy,
 Astra can say "Saved to the map. We can come back any time." once the place is
 recorded as known and eligible for its own destination entry on the map.
-Visual identification alone does not qualify.
+Visual identification alone does not qualify, and story ships never qualify.
+An explicit Use answer at a target counts as that visit's approach line, so
+the approach line does not follow it.
 
 Identification, discovery, approach and station-return lines tied to the visit
 count when first shown. A queued line alone leaves the visit unheard. Eligible
