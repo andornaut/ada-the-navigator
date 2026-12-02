@@ -955,9 +955,15 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map shows the current galaxy: Ada's position, discovered destinations and
   stations, charted landmarks, the current objective's destination once mapped,
   a known holodisk waypoint until its holodisk is recovered, and how much of the
-  galaxy is mapped. The mapped percentage counts the destinations, stations and
-  landmarks inside the galaxy's charting circle, 25000 world units around its
-  origin: those discovered or charted over the total, rounded down. An outline-only
+  galaxy is mapped. The explored area is every point within the reveal radius
+  of where Ada has flown. The reveal radius is the distance at which a point of
+  interest comes on screen and is identified: the flight view's shorter
+  half-extent in world units. The map's light reveal draws exactly the
+  explored area, around Ada's flown path only. Discovered places outside it
+  still show their chips. Travel here and quantum jumps add only where Ada then
+  flies. The mapped percentage is the share of the galaxy's charting circle,
+  25000 world units around its origin, that the explored area covers, rounded
+  down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
   stays centered on the galaxy origin and follows map projection, pan and zoom;
   it is not a gameplay boundary. Stations
@@ -988,8 +994,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   press areas, the nearest chip centre wins. Press either chip's visible centre
   to select that place. Story characters
   waiting at a station, such as Cartwheel's miner and visitors, are not map
-  places; the station stands for them. Only chunks inside the charting circle
-  enter the explored record. The
+  places; the station stands for them. Only explored area inside the charting
+  circle enters the explored record. Its stored resolution must keep the drawn
+  reveal and the percentage within one percentage point of the exact area. An
+  existing chunk record converts by treating each recorded chunk centre as a
+  flown point. The
   explored area persists per galaxy (see
   [What each event keeps](#what-each-event-keeps)). Choosing
   any visible named map marker, including a charted point of interest, offers
