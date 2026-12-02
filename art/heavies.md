@@ -497,9 +497,8 @@ as `platformWheel`. Its body spans 4 Ada widths.
 
 `node art/tools/hostile-stations.ts` draws the hostile station in each family
 and the Claim platform ([Station redesign](station-redesign.md#hostile-stations)).
-`node art/tools/hostile-station-icon.ts` writes the Map mask
-`map-hostile-station` from the assembly this section describes, in
-`art/tools/hostile-station.ts`.
+The Map and edge marker glyph `map-hostile-station` draws this station as a
+20 px grid in `art/tools/hostile-station-icon.ts`.
 
 The complete intact physical assembly spans 7 Ada source widths, from the
 canonical dimensions module. One source transform scales the hull, physical
@@ -523,11 +522,12 @@ every other active base has a Rapid Missile pod. The native designs retain
 eight RingBurst tips and four Rapid Missile tips per aim. The station has
 no engine or command parts. Runtime hull/part HP and selection remain Tech data.
 
-The Map glyph `map-hostile-station` is an authored 24 px ink mask in
-[hostile-station-icon.ts](tools/hostile-station-icon.ts): a hexagonal ring
-2.6 px wide round a solid hexagonal core, with a 4 px square gun pod at each
-of its four corners. It is the one view of
-`public/art/ui/icons/icons-24x24.svg`, with a 24 by 24 view box; no shared
-manifest entry is added. `node art/tools/hostile-station-icon.ts` writes its
-source, and `node art/tools/ui-icon-sheets.ts --out <scratch directory>` packs it.
+The glyph `map-hostile-station` is a 20 px whole-pixel ink mask in
+[hostile-station-icon.ts](tools/hostile-station-icon.ts): a 2 px hexagonal
+ring round a solid hexagonal core, with a 3 px square gun pod on each of the
+ring's four side corners. `node art/tools/map-icons.ts` writes it with the
+other [Map glyphs](map.md#glyphs), and
+`node art/tools/ui-icon-sheets.ts --out <scratch directory>` packs it into
+`public/art/ui/icons/icons-20x20.svg`, the set that the Map chip and the edge
+marker share.
 Friendly station assets and UI caller wiring remain separate.

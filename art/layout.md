@@ -811,16 +811,26 @@ the frame's axes, and intersects the bearing with the rect reduced by the
 glyph extents. The visible inset is ordinarily about 1 to 2 logical px, with
 the retained 3 px small-marker half-scale corner case.
 
-The tables below are nominal geometry for the original enemy, heavy, guard
-and station glyphs at the stated views, before raster rounding. See
-[Space palette](space-palette.md#edge-markers) for their art and colours.
+A target badge ([Space palette](space-palette.md#target-badges)) is the Map
+chip's 28 disc plus a teardrop pointer whose apex sits 20 from the disc
+centre, 6 past the rim, on the bearing. Its drawn extent is the disc's
+radius 14 in every direction and 20 along the bearing, so on a side edge with
+the bearing square to it the badge's centre sits 21 in (20 plus
+`EDGE_MARKERS.gap`), and the badge spans 1 to 35 in from the safe edge. Along
+a bearing at angle `a` to the edge's normal, the centre sits
+`max(14, 20 * cos a) + 1` in. The badge takes no light-field outline, so dark
+and light fields place it alike.
 
-| Kind                     | Half extent | Inset, dark | Inset, light |
-| ------------------------ | ----------: | ----------: | -----------: |
-| Enemy                    |           3 |           4 |            5 |
-| Heavy, guard and station |           5 |           6 |            7 |
+The tables below are nominal geometry for the enemy, heavy and guard discs at
+the stated views, before raster rounding. See
+[Space palette](space-palette.md#threat-discs) for their art and colours.
 
-Safe game area and the centre lines of the 10-across kinds (dark field; on a light
+| Kind         | Half extent | Inset, dark | Inset, light |
+| ------------ | ----------: | ----------: | -----------: |
+| Enemy        |           3 |           4 |            5 |
+| Heavy, guard |           5 |           6 |            7 |
+
+Safe game area and the centre lines of the heavy and guard discs (dark field; on a light
 field each line moves 1 further in, and an enemy's lines sit 2 further out):
 
 | View                  | Safe game area, x and y | Left, right centres | Top, bottom centres | Corners                                        |
@@ -834,7 +844,7 @@ field each line moves 1 further in, and an enemy's lines sit 2 further out):
 Phone insets are 43 left and right, 0 top and 19 bottom. The marker rect takes
 each edge's own inset, so a one-sided notch moves only its side.
 
-Nominal clearances from the 10-across marker band (dark field, with the
+Nominal clearances from the heavy and guard disc band (dark field, with the
 light-field band 2 deeper):
 
 | Edge and control                        | 720x360 | Phone insets | 844x390 | 844x390, insets 43 |

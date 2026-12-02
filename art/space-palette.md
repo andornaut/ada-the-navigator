@@ -70,22 +70,65 @@ A seen object outside the view shows a marker on the border of the safe game
 area, on the line from the view's centre to the object. The safe game area is
 the game area clamped by the safe insets, `safeRect(insets, SAFE_MARGIN.edge,
 view)` (each edge moved in by its own inset); the marker's outermost drawn
-pixel, its ink outline included, sits 1 logical px inside it.
-Positions are in [Layout](layout.md#edge-markers). Markers draw on the canvas
-above every play object and under the sticks and the HTML HUD, at alpha 1.
-Sizes are logical px, scaled by `s`.
+pixel, its ink edge or outline included, sits 1 logical px inside it.
+Positions are in [Layout](layout.md#edge-markers). Markers draw in the edge
+marker layer above every play object and under the sticks and the HTML HUD,
+at alpha 1. Sizes are logical px, scaled by `s`.
 
-| Kind                                                                                     | Glyph                                                                                      | Colour            |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------- |
-| Enemy (swarm, fighter, interceptor, retaliator)                                          | Filled disc, 6 across                                                                      | `threat`          |
-| Heavy (frigate, capital, Admiral Archie's flagship, ore-field platform, hostile station) | Filled disc, 12 across                                                                     | `threat`          |
-| Guard (a heavy that still blocks a route)                                                | The heavy's disc, 12 across, with an ink `#181425` bar 7 wide and 2 tall across its centre | `threat`, ink bar |
-| Station (seen stations and outposts)                                                     | Unfilled square diamond, 10 tall and 10 wide, 2 stroke inside that extent, miter joins     | `pointOfInterest` |
+A target's edge marker and its Map chip always match: the same glyph from the
+one shared 20 px set ([Map glyphs](map.md#glyphs)), the same `?` or identified
+state and the same face. Only the frame differs: the edge marker adds a
+pointer toward the target. Enemies, heavies and guards have no Map chip, so
+they keep their discs.
 
-Every enemy marker (enemy, heavy, guard and hostile station) is `threat` red
-in every galaxy, including an enemy that is a task's target: a task colour
-never replaces the red on an enemy marker. Heavies keep the larger disc as
-their distinct marker; a hostile station draws the heavy disc, not a badge.
+### Target badges
+
+Every marker other than an identified enemy, heavy or guard is a target badge:
+its target's [Map chip](map.md#symbols) plus a teardrop pointer.
+
+| Part          | Value                                                      | Rule                                                                                                                                 |
+| ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Disc          | 28                                                         | `MAP_SYMBOL.chip`, centred on a whole logical px                                                                                     |
+| Edge          | 1                                                          | Ink `#181425` inside the disc; face radius 13                                                                                        |
+| Glyph         | 20                                                         | The target's Map glyph, the same file as its chip, as an ink mask centred on the disc                                                |
+| Face          | Task tint                                                  | `TASK_COLORS`, as the target's Map chip, else `generic`; a hostile station's face is `threat`                                        |
+| Unknown       | `map-unknown`                                              | A target not yet identified shows the `?` glyph on its task tint face, else `generic`, as its Map chip does                          |
+| Pointer apex  | 20 from the disc centre                                    | 6 past the rim, on the bearing toward the target                                                                                     |
+| Pointer sides | Tangent to the rim, 45.57 degrees each side of the bearing | `acos(14 / 20)`; tip angle 88.85 degrees; the sides replace the rim's 20.00 chord between the two tangent points                     |
+| Pointer edge  | 1                                                          | The ink edge continues round the teardrop's outline, inside it                                                                       |
+| Pointer face  | The badge's face                                           | The face is the same teardrop inset by 1: tangent to the face circle (radius 13) from an apex 18.57 from the centre (`20 - 1 / 0.7`) |
+
+- The disc, edge, face and glyph are the Map chip's; the pointer changes the
+  rim only between its tangent points. The nearest pixel it changes is 12.78
+  from the centre, outside every glyph's reach (11.40 at most).
+- An identified hostile station shows `map-hostile-station` on the `threat`
+  face, the same as its Map chip, even as a task's target.
+- Contrast: glyph ink is 12.43:1 on the `generic` face, 9.71:1 on `job`,
+  7.01:1 on `project`, 9.14:1 on `story` and 6.49:1 on `threat`. On every
+  field but Phantom the ink edge carries the badge and its pointer, 6.33:1 or
+  more (Andromeda lowest). On Phantom the ink edge is 2.08:1, and the face
+  carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project`, 4.37:1
+  `story` and 3.10:1 `threat`. So the pointer is always filled with the face,
+  never drawn as solid ink.
+- Forced colors: every badge uses `forced-color-adjust: none`, with the face
+  and pointer face in `ButtonFace`, and the edge, pointer edge and glyph in
+  `ButtonText`. A focused badge takes `Highlight` for the face and pointer
+  face and `HighlightText` for the glyph. The `threat` and task tints give way
+  to the system colours; the glyph and the `?` keep each target apart.
+- A badge carries its own ink edge and takes no light-field outline.
+
+### Threat discs
+
+| Kind                                                                    | Glyph                                                                                      | Colour            |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------- |
+| Enemy (swarm, fighter, interceptor, retaliator)                         | Filled disc, 6 across                                                                      | `threat`          |
+| Heavy (frigate, capital, Admiral Archie's flagship, ore-field platform) | Filled disc, 12 across                                                                     | `threat`          |
+| Guard (a heavy that still blocks a route)                               | The heavy's disc, 12 across, with an ink `#181425` bar 7 wide and 2 tall across its centre | `threat`, ink bar |
+
+Every enemy marker (the discs above and the hostile station's badge) is
+`threat` red in every galaxy, including an enemy that is a task's target: a
+task colour never replaces the red on an enemy marker. Heavies keep the larger
+disc as their distinct marker.
 
 `threat` is the one red in space, used only for these markers and the
 [hit flash](layout.md#hit-flash). It matches `obstacle` in luminance (1.03:1),
@@ -101,12 +144,10 @@ meets the field.
 A guard keeps its marker until it breaks apart. A guard Ada has not seen yet
 still shows its marker (Gameplay).
 
-In every galaxy each marker draws over an ink outline
-(`lightField.markerOutline` 1): a disc over an ink disc 1 larger in radius,
-the diamond over an ink stroke 2 wider (4) on the same path. The guard's bar
-draws on the disc in the same ink, so it adds no outline. Ink on Sunflower is
-10.90:1; bare `threat` there is 1.68:1. The 24 px edge badges (stations and the
-unidentified `?`) take a 1 px ink border.
+In every galaxy each disc draws over an ink outline
+(`lightField.markerOutline` 1): a disc over an ink disc 1 larger in radius.
+The guard's bar draws on the disc in the same ink, so it adds no outline. Ink
+on Sunflower is 10.90:1; bare `threat` there is 1.68:1.
 
 ## In-between
 

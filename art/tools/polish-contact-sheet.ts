@@ -87,21 +87,21 @@ function glyphRow(scale: number): Row {
   return { height: 33 * scale, width: x, ink: ink.join("") };
 }
 
-// The 24 px hostile-station glyph bare and on its 28 px chip, on the station face and the
-// job face.
+const THREAT = "#ff6b6b";
+
+// The 20 px hostile-station glyph bare and on its 28 px chip, on the threat face it takes on the
+// Map and on its edge marker.
 function chipRow(scales: readonly number[]): Row {
   const glyph = inner(readUiIcon("map-hostile-station"));
   let x = GAP;
   const ink: string[] = [];
   for (const scale of scales) {
-    ink.push(`<g transform="translate(${x} ${2 * scale}) scale(${scale})">${glyph}</g>`);
-    x += 24 * scale + GAP;
-    for (const face of ["#c4afcc", "#feae34"]) {
-      ink.push(
-        `<g transform="translate(${x} 0) scale(${scale})"><circle cx="14" cy="14" r="14" fill="${INK}"/><circle cx="14" cy="14" r="13" fill="${face}"/><g transform="translate(2 2)">${glyph}</g></g>`,
-      );
-      x += 28 * scale + GAP;
-    }
+    ink.push(`<g transform="translate(${x} ${4 * scale}) scale(${scale})">${glyph}</g>`);
+    x += 20 * scale + GAP;
+    ink.push(
+      `<g transform="translate(${x} 0) scale(${scale})"><circle cx="14" cy="14" r="14" fill="${INK}"/><circle cx="14" cy="14" r="13" fill="${THREAT}"/><g transform="translate(4 4)">${glyph}</g></g>`,
+    );
+    x += 28 * scale + GAP;
     x += GAP;
   }
   return { height: 28 * Math.max(...scales), width: x, ink: ink.join("") };

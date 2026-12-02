@@ -1,4 +1,5 @@
 import { CLOSE_GLYPH } from "./close-glyph.ts";
+import { HOSTILE_STATION_GLYPH } from "./hostile-station-icon.ts";
 import { svgText } from "./svg-text.ts";
 import { JOB_GLYPHS } from "./job-glyphs.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
@@ -243,6 +244,32 @@ const SYMBOLS: Readonly<Record<string, readonly string[]>> = {
     ".........##.........",
     "......########......",
     "......########......",
+    E,
+    E,
+  ],
+  // The hostile station: a hexagonal ring and core with four corner pods
+  // (art/tools/hostile-station-icon.ts).
+  "hostile-station": HOSTILE_STATION_GLYPH,
+  // A target not yet identified: a question mark, a hooked 2 px stroke over a 2 px dot.
+  unknown: [
+    E,
+    E,
+    ".......######.......",
+    "......########......",
+    ".....###....###.....",
+    ".....##......##.....",
+    ".............##.....",
+    "............###.....",
+    "...........###......",
+    "..........###.......",
+    ".........###........",
+    ".........##.........",
+    ".........##.........",
+    ".........##.........",
+    E,
+    E,
+    ".........##.........",
+    ".........##.........",
     E,
     E,
   ],

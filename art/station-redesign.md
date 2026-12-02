@@ -242,9 +242,9 @@ outward.
 | `hostile-station-export.ts` and its kin  | Three family models at 16 headings, and the Claim platform     |     3 |
 
 The station producer's models replace these producers, which are removed with
-their shared sheet and model modules. `node art/tools/hostile-station-icon.ts`
-writes the Map mask `map-hostile-station` from the assembly in
-`hostile-station.ts`. The Needle ring gate, beacons, buoys and lamps belong to
+their shared sheet and model modules. The Map and edge marker glyph
+`map-hostile-station` is a 20 px grid in `hostile-station-icon.ts`, written by
+`map-icons.ts`. The Needle ring gate, beacons, buoys and lamps belong to
 the friendly objects set.
 
 ## Runtime values

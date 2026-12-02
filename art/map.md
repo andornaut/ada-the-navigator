@@ -274,6 +274,11 @@ type line. Each place is a round chip: a `chip` disc in the symbol's face
 colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. The objective carries the flight's direction
 indicator.
 
+Edge markers and Map chips share this one glyph set: a target's
+[edge marker](space-palette.md#target-badges) is its Map chip, with the same
+glyph, the same `?` or identified state and the same face, plus a pointer
+toward the target.
+
 Place chips are native buttons. The current selected place alone has
 `aria-pressed="true"` and supplies the Place panel's content. The Map field
 handles pointer selection and dragging; the chip handles keyboard and
@@ -303,18 +308,19 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `MAP_SYMBOL.lead.rim`         | 1     | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
 | `MAP_SYMBOL.lead.offset`      | 9, -9 | Badge centre from the chip centre; reach 18.73, inside the 19   |
 
-| Symbol        | Place                       | Glyph                 | Type line   |
-| ------------- | --------------------------- | --------------------- | ----------- |
-| `station`     | A trading station           | `map-station.svg`     | Station     |
-| `growers`     | The growers' outpost        | `map-growers.svg`     | Outpost     |
-| `workshop`    | The workshop outpost        | `map-workshop.svg`    | Outpost     |
-| `salvagers`   | The salvagers' outpost      | `map-salvagers.svg`   | Outpost     |
-| `destination` | Any other story destination | `map-destination.svg` | Story place |
-| `holodisk`    | Known, unrecovered holodisk | `map-holodisk.svg`    | Holodisk    |
-| `nebula`      | A nebula landmark           | `map-nebula.svg`      | Nebula      |
-| `wreck`       | A wreck landmark            | `map-wreck.svg`       | Wreck       |
-| `beacon`      | A beacon landmark           | `map-beacon.svg`      | Beacon      |
-| `job`         | A held job's own spot       | `map-job-<type>.svg`  | None        |
+| Symbol           | Place                       | Glyph                     | Type line   |
+| ---------------- | --------------------------- | ------------------------- | ----------- |
+| `station`        | A trading station           | `map-station.svg`         | Station     |
+| `growers`        | The growers' outpost        | `map-growers.svg`         | Outpost     |
+| `workshop`       | The workshop outpost        | `map-workshop.svg`        | Outpost     |
+| `salvagers`      | The salvagers' outpost      | `map-salvagers.svg`       | Outpost     |
+| `destination`    | Any other story destination | `map-destination.svg`     | Story place |
+| `holodisk`       | Known, unrecovered holodisk | `map-holodisk.svg`        | Holodisk    |
+| `nebula`         | A nebula landmark           | `map-nebula.svg`          | Nebula      |
+| `wreck`          | A wreck landmark            | `map-wreck.svg`           | Wreck       |
+| `beacon`         | A beacon landmark           | `map-beacon.svg`          | Beacon      |
+| `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station     |
+| `job`            | A held job's own spot       | `map-job-<type>.svg`      | None        |
 
 | Task tint | Value     | Face of                                                 |
 | --------- | --------- | ------------------------------------------------------- |
@@ -326,6 +332,11 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 - A chip's face is its task tint (`TASK_COLORS`), the same tint as the
   target's edge marker: story quest first, then station job, then community
   project, else `generic`. The glyph tells places apart.
+- A hostile station's face is the space palette's `threat` red (`#FF6B6B`,
+  `palette.threat`, as its edge marker draws it), whatever task it serves.
+- Unknown state: a target not yet identified shows `map-unknown`, a `?`, on
+  its task tint face, else `generic`, with no place name, the same as its
+  edge marker.
 - Job marks, one cue for every held job: the job-orange `#FEAE34` face
   (`MAP_JOB_FACE`). A held job's target that is another place (a survey's
   landmark, a delivery's station or outpost) keeps its own symbol and glyph on
@@ -382,25 +393,30 @@ footer, tools and panel. Within a layer, later places in the map's order draw on
 
 ### Glyphs
 
-Eighteen 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Twenty 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
 runtime draws every 20 x 20 glyph as a CSS mask in its state colour, with smooth
 sampling, so it stays sharp at fractional scales. Every SVG is decorative
 (`aria-hidden="true"`). The four `map-job-*` grids are the job board's row
-icons, shared from `art/tools/job-glyphs.ts`. The same tool writes `map-lead-badge.svg` from a 12 x
+icons, shared from `art/tools/job-glyphs.ts`, and the `map-hostile-station`
+grid comes from `art/tools/hostile-station-icon.ts`. All of them pack into
+`public/art/ui/icons/icons-20x20.svg`, the one 20 px set that edge markers
+and Map chips draw from. The same tool writes `map-lead-badge.svg` from a 12 x
 12 grid for the "!" over two circles. It is the one two-colour map glyph, drawn as an
 image in its own colours, not a mask, and is written loose to `public/art/ui/icons/`,
 outside the icon sheets; the tool fails if it reaches past the 19 keep-clear
 or its mark comes within 1 px of the rim. Rebuild with
 `node art/tools/map-icons.ts`.
 
-The hostile station's symbol, `map-hostile-station`, is a 24 px vector mask
-drawn at 24 px: a hexagonal ring round a solid hexagonal core with a square
-gun pod at each of its four corners
-([heavies](heavies.md#hostile-station)). Its ring and core lie inside the
-face; the pods' outer corners reach the face's 13 radius.
+The hostile station's symbol, `map-hostile-station`, is a 2 px hexagonal ring
+round a solid hexagonal core 6 across, with a 3 px square gun pod on each of
+the ring's four side corners ([heavies](heavies.md#hostile-station)). It
+reaches 10.82, inside the face.
+
+`map-unknown` is a `?`: a hooked 2 px stroke over a 2 px dot, 10 wide and 16
+tall, centred on the grid (side bearings 5 and 2), reaching 8.54.
 
 ### Search area
 
@@ -426,27 +442,29 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 - The search area is always explored: the hunt's own spot is a discovered
   place, so the fog reveals 1500 world units around it, past the 900 radius.
 
-| SVG                    | Glyph                                                            | SHA-256                                                            |
-| ---------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `map-job.svg`          | Briefcase with a two-pixel handle                                | `05314b7c62364d0f88d1c76ea16923806a2771eb1dbee46294ff2f6ce93a0437` |
-| `map-station.svg`      | Mast and dome over an elliptical ring                            | `c37da99f168077a262e22d3ba864339700e46d7f55bf205ae0afa843a6256c24` |
-| `map-growers.svg`      | Sunflower head: an 8 disc in eight petals                        | `d45d65444064a7ef623af615da73a389305ed3c55ba4071ac0058da8c6d7db6e` |
-| `map-workshop.svg`     | Wrench on the diagonal, jaw to the top right                     | `44ebde453e4c2cc37b16cfb93fae76349f6ca5342e1e940293c87f22858a19a3` |
-| `map-salvagers.svg`    | Electromagnet: horseshoe with gapped pole tips                   | `349287b87d73a3abc8850ac6f80472614631e30d0607679ca88f19e734d78a67` |
-| `map-destination.svg`  | Swallowtail flag on a footed pole                                | `c08853609fb79bbd8b90a9412e68de255ea8950892b3b74eede63d1edec67a25` |
-| `map-holodisk.svg`     | Disc band around a spindle hole                                  | `a0af8690c6897e9fe24b0b647cc6fc9d270a74a7c664f2ff102a6374b0eac937` |
-| `map-nebula.svg`       | Cloud with two stars                                             | `17c2a676c16744df28415ebb8fce0efd91a79f3897fab95651bf3f7d963d943a` |
-| `map-wreck.svg`        | Hull split in two with debris                                    | `0fa939e4cfbb6ad474d28972101070547ed7e87bee94777f1f73cf41dbf5c8ec` |
-| `map-beacon.svg`       | Mast with a lamp and two pairs of signal arcs                    | `7b1ca89be87881ef4d8688f85af658f55cd5e8739a8319aadf2f074a6484ec75` |
-| `map-job-survey.svg`   | Folded chart, middle panel raised, X knockout                    | `81ba78498f06a6383717a203580d3595ea6d4f0c27dcc826bce93378c7dc13a3` |
-| `map-job-delivery.svg` | Parcel: lid over the box, knocked-out label                      | `6f3d862fd0088bce3a1b2fbfb4f37386b6024a58bc0d27b2ba17643acc9a8bfa` |
-| `map-job-rescue.svg`   | Tow hook hanging from its eye                                    | `fb0eec4f96a028185496048e3af6e655b0b2c4037369bcdef07e70d64c7258ce` |
-| `map-job-hunt.svg`     | Magnifier with a glint in the lens                               | `9845ae0486b601b2c0394508a35cccf22d8127170137603306505ab339cb6470` |
-| `map-close.svg`        | X, 2 to 3 px strokes, from the glyph shared with the Close atlas | `a4299a5cdebef05021315beac332491023d5497befd2dc62878b305bc1f05b59` |
-| `map-zoom-in.svg`      | Plus, 14 long, 2 thick                                           | `21d936df7e0d21089102108780dbf64cf53009e5d507ca6d0beda4e1dd918600` |
-| `map-zoom-out.svg`     | Minus, 14 long, 2 thick                                          | `e95563bb5c3a9bb3526205298f32c890881fa14fdf79f602dd68d800223f34ca` |
-| `map-recentre.svg`     | Crosshair: ring, centre dot and four ticks                       | `e50643fe1cd9b792a6f4ab3d56b288a29f356dc205a2ebe294332d6d2a6b2014` |
-| `map-lead-badge.svg`   | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
+| SVG                       | Glyph                                                            | SHA-256                                                            |
+| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `map-job.svg`             | Briefcase with a two-pixel handle                                | `05314b7c62364d0f88d1c76ea16923806a2771eb1dbee46294ff2f6ce93a0437` |
+| `map-station.svg`         | Mast and dome over an elliptical ring                            | `c37da99f168077a262e22d3ba864339700e46d7f55bf205ae0afa843a6256c24` |
+| `map-growers.svg`         | Sunflower head: an 8 disc in eight petals                        | `d45d65444064a7ef623af615da73a389305ed3c55ba4071ac0058da8c6d7db6e` |
+| `map-workshop.svg`        | Wrench on the diagonal, jaw to the top right                     | `44ebde453e4c2cc37b16cfb93fae76349f6ca5342e1e940293c87f22858a19a3` |
+| `map-salvagers.svg`       | Electromagnet: horseshoe with gapped pole tips                   | `349287b87d73a3abc8850ac6f80472614631e30d0607679ca88f19e734d78a67` |
+| `map-destination.svg`     | Swallowtail flag on a footed pole                                | `c08853609fb79bbd8b90a9412e68de255ea8950892b3b74eede63d1edec67a25` |
+| `map-holodisk.svg`        | Disc band around a spindle hole                                  | `a0af8690c6897e9fe24b0b647cc6fc9d270a74a7c664f2ff102a6374b0eac937` |
+| `map-nebula.svg`          | Cloud with two stars                                             | `17c2a676c16744df28415ebb8fce0efd91a79f3897fab95651bf3f7d963d943a` |
+| `map-wreck.svg`           | Hull split in two with debris                                    | `0fa939e4cfbb6ad474d28972101070547ed7e87bee94777f1f73cf41dbf5c8ec` |
+| `map-beacon.svg`          | Mast with a lamp and two pairs of signal arcs                    | `7b1ca89be87881ef4d8688f85af658f55cd5e8739a8319aadf2f074a6484ec75` |
+| `map-job-survey.svg`      | Folded chart, middle panel raised, X knockout                    | `81ba78498f06a6383717a203580d3595ea6d4f0c27dcc826bce93378c7dc13a3` |
+| `map-job-delivery.svg`    | Parcel: lid over the box, knocked-out label                      | `6f3d862fd0088bce3a1b2fbfb4f37386b6024a58bc0d27b2ba17643acc9a8bfa` |
+| `map-job-rescue.svg`      | Tow hook hanging from its eye                                    | `fb0eec4f96a028185496048e3af6e655b0b2c4037369bcdef07e70d64c7258ce` |
+| `map-job-hunt.svg`        | Magnifier with a glint in the lens                               | `9845ae0486b601b2c0394508a35cccf22d8127170137603306505ab339cb6470` |
+| `map-close.svg`           | X, 2 to 3 px strokes, from the glyph shared with the Close atlas | `a4299a5cdebef05021315beac332491023d5497befd2dc62878b305bc1f05b59` |
+| `map-zoom-in.svg`         | Plus, 14 long, 2 thick                                           | `21d936df7e0d21089102108780dbf64cf53009e5d507ca6d0beda4e1dd918600` |
+| `map-zoom-out.svg`        | Minus, 14 long, 2 thick                                          | `e95563bb5c3a9bb3526205298f32c890881fa14fdf79f602dd68d800223f34ca` |
+| `map-recentre.svg`        | Crosshair: ring, centre dot and four ticks                       | `e50643fe1cd9b792a6f4ab3d56b288a29f356dc205a2ebe294332d6d2a6b2014` |
+| `map-hostile-station.svg` | Hexagonal ring round a hex core, four corner pods                | `fa39d4ba5894803437c537d884d9c6ab59685f06805e1ec6ee2b16eab8ef5fdf` |
+| `map-unknown.svg`         | Question mark: hooked stroke over a dot                          | `898894fe3eb124310d92b3bce0c3cc394b095be17a54488aca20bd65b8c59dcf` |
+| `map-lead-badge.svg`      | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
 
 ### Contrast per field
 
@@ -460,6 +478,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Story tint face           | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
 | Generic tint face         | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
 | Job tint face             | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Threat face               | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
 | Search area dash          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |

@@ -68,7 +68,7 @@ space stroke):
   8.40:1 on Sunflower's sand and the ink edge 10.90:1 there; the cream rim is
   10.17:1 on Andromeda's field and above 10:1 on every dark field. The callout
   is the same on every field.
-- It stays apart from the other marks: the edge markers' diamond and discs on
+- It stays apart from the other marks: the edge markers' badges and discs on
   the game area's border, the hunt glint's lavender rays and its ping ring, the
   weapon pickup's amber square, and the Use disc, a 75 px open ring with no
   face in the HUD.

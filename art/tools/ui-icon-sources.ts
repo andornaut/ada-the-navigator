@@ -50,6 +50,7 @@ export const staticIcons = [
   "map-recentre",
   "map-salvagers",
   "map-station",
+  "map-unknown",
   "map-workshop",
   "map-wreck",
   "map-zoom-in",
