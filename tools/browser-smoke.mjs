@@ -2363,6 +2363,10 @@ try {
   await contextControlProof(1, "recovered flight");
   // With saving restored the notice slot is free, and Talk opens the Interaction card again.
   assert.equal(await page.locator("#save-status").textContent(), "", "Saving works again");
+  // After the two conversations above Growers offers no further Talk and Use shows the quest
+  // details, so a fresh copy of the safe fixture offers Talk again.
+  await seedOnce(safeSerialized, "ada-browser.after-save-recovery.v1");
+  await page.locator(".ada-use").waitFor({ state: "visible" });
   await tapUse(CONTENT.labels.talk);
   await interactionCard().waitFor({ state: "visible" });
   // The card at 1280x720, 844x390 and 720x360 with the phone insets, which move the HUD row in
