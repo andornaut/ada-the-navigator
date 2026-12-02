@@ -620,7 +620,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       !open || disposed || !confirm
         ? undefined
         : "drop" in confirm
-          ? (dropHost.querySelector<HTMLElement>(".ada-card-frame") ?? undefined)
+          ? (dropHost.querySelector<HTMLElement>(".ui-modal-card") ?? undefined)
           : confirmCard.frame;
     if (next !== pressDialog) {
       if (next) {

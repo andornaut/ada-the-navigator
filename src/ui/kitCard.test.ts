@@ -242,6 +242,18 @@ it("waits for the card to show, refits on view resizes and stops after disposal"
   expect(f.close.className).not.toContain("ui-modal-close");
 });
 
+it("measures the title and body only once the Kit has set the rooms they wrap in", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  // Without its room a title wraps at every character, far taller than the modal.
+  const card = f.card.card as unknown as Node;
+  Object.defineProperty(f.title, "size", {
+    get: () => ({ height: card.properties.has("--ui-modal-title-width") ? 28 : 2000, width: 1 }),
+  });
+  expect(() => f.card.fit()).not.toThrow();
+  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+  expect(f.prop(card, "--ui-modal-body-height")).toBe("40");
+});
+
 it("keeps its last layout when the modal is too short for its header and footer", () => {
   const f = setup([{ role: "primary", width: 96 }]);
   f.card.fit();

@@ -535,6 +535,8 @@ function strictStation() {
     confirmCard = part(),
     drop = part();
   modal.append(stationCard.frame, shopCard.frame, jobsCard.frame);
+  // Drop is a Kit modal frame card.
+  drop.frame.className = "ui-modal-card";
   dropHost.append(drop.frame);
   confirmModal.append(confirmCard.frame, dropHost);
   parent.append(modal, confirmModal);

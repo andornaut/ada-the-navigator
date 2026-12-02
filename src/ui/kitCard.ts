@@ -131,21 +131,19 @@ export function createKitCard(
             },
           }),
     };
-    // The first pass sets the rooms the title wraps and the content flows at. The second places
-    // them from their heights there. Heights are read in the frame's own axes, so a turned page
-    // measures the same.
+    // The first pass, with empty title and body, only sets the rooms the title wraps and the
+    // content flows at; before it they have no width. The second places them from their heights
+    // there, read in the frame's own axes, so a turned page measures the same.
     const whole = (element: HTMLElement) =>
       Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
     const inset = parts.footer ? 0 : CARD_CONTENT.padding;
-    const place = () =>
+    try {
+      view.layout(context, { ...parts, body: 0, title: { height: 0 } });
       view.layout(context, {
         ...parts,
         body: Math.max(0, whole(view.content) - inset),
         title: { height: whole(view.title) },
       });
-    try {
-      place();
-      place();
     } catch (error) {
       // A room too short for the header and footer keeps the last layout until the view grows.
       if (!(error instanceof RangeError)) {
