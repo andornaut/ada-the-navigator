@@ -30,8 +30,8 @@ depends on how a ship mounts its weapons:
 
 - **Forward-gun ships:** the swarm, fighter, interceptor and retaliator carry
   fixed forward hull weapons and no turrets, and fire only from the nose, like
-  Ada. While engaged and seeing Ada within its engagement range, a forward-gun
-  ship keeps its nose on her: its hull turns toward its aim point
+  Ada. While engaged and seeing Ada within its engagement range, or within 1.5
+  seconds of last doing so, a forward-gun ship keeps its nose on her: its hull turns toward its aim point
   ([Enemy aim](#enemy-aim)) with its class's `aimTurnSeconds`, and it strafes,
   sliding sideways or backing off. Its movement heading still turns toward the
   steering request with `turnSeconds`, and its requested speed is capped by
@@ -1098,9 +1098,17 @@ enemies and keep their own waiting behaviour.
 - **Returning:** a returning ship that reaches home joins its idle patrol, or
   for the Mining Freighter its edge tracing, without stopping. No return sets a
   ship's velocity to zero.
-- **Lost line of sight:** an engaged ship that cannot see Ada keeps flying: it
-  investigates her fixed last-seen position and patrols around it until it sees
-  her again or its chase ends. It never waits in place for line of sight.
+- **Lost line of sight:** an engaged ship that fought Ada, seeing her within its
+  engagement range, in the last 1.5 seconds keeps that fight while she is hidden
+  or just beyond that range. It holds its band or tactic against her last-seen
+  position, a forward-gun ship with its nose on it, and fires only while it
+  sees her within range. Breaking off, fleeing or returning ends that fight.
+  After it, an engaged ship that cannot see Ada keeps flying: it investigates
+  her fixed last-seen position and patrols around it until it sees her again or
+  its chase ends. It never waits in place for line of sight.
+- **Shadow edge:** a ship that loses sight of Ada while it fights her reverses
+  its circling side, at most once every 3 seconds, so its strafe carries it
+  back out of the shadow.
 - **Band holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
   holding its standoff band keeps its nose on Ada and strafes along the band on
   its circling side, at least at the minimum speed, moving in or out only to
@@ -1141,7 +1149,9 @@ enemies and keep their own waiting behaviour.
   and a solo patroller flips its patrol direction, instead of stopping; pack
   members keep their pack's seeded direction. A position limit,
   such as a Phantom blockade's 600 reach, never holds a ship still: at the limit
-  it turns along it.
+  it turns along it. A ship that scenery pushes just inside a station or
+  destination exclusion zone may still move on any axis that takes it no
+  deeper, so it keeps the minimum speed.
 - **Stand-down:** when Phantom's drones stand down after the flagship is
   surrendered, they stop firing and patrol home.
 
@@ -1156,6 +1166,9 @@ enemies and keep their own waiting behaviour.
 | Miner dwell        | Seeded 6 to 12 seconds per rock, from arrival                                                              |
 | Miner recent picks | The last 3 rocks are excluded from the next pick                                                           |
 | Miner leash        | The existing 2000 industrial home radius                                                                   |
+| Sight-loss grace   | 1.5 seconds                                                                                                |
+| Circling reversal  | At most once every 3 seconds                                                                               |
+| Detour-side hold   | 1 second                                                                                                   |
 
 These values are authored data.
 
@@ -1201,7 +1214,10 @@ actual moving hull and drawn obstacle outlines. `ENEMY_AVOIDANCE` in
 and query reach. Before scaling, look-ahead is the greater of the turn and
 acceleration times plus the braking time. The steering grid has 12 directions.
 At each clearance, avoidance checks up to five courses: straight and 30 or 60
-degrees to either side. Quest guard home placement uses a separate 16-direction
+degrees to either side. Once a ship detours to one side, it tries that side
+first, at both berths, until 1 second after it last needed a detour; otherwise
+each berth takes the smallest detour, its seeded side first. Quest guard home
+placement uses a separate 16-direction
 grid. Prediction takes 12 samples, starting at the actual first physics step and
 spacing the rest evenly across the remaining horizon.
 Moving rocks are obstacles at their predicted position at each sample. A moving
