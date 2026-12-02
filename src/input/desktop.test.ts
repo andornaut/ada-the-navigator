@@ -1,5 +1,6 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { bindDesktopInput } from "../game/controls/desktopDom.ts";
 import {
   DESKTOP_FLIGHT_BINDINGS,
   DESKTOP_MENU_BINDINGS,
@@ -7,7 +8,6 @@ import {
   indexDesktopBindings,
   isMenuExitKey,
 } from "./desktop.ts";
-import { bindDesktopInput } from "./desktopDom.ts";
 import { ControlState } from "./state.ts";
 
 const frame = { ship: { x: 310, y: 170 } };

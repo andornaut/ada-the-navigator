@@ -4,12 +4,12 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
-import { createUpdateOffer, type UpdateOffer } from "../pwa/updateOffer.ts";
-import { ControlState } from "./state.ts";
+import { ControlState } from "../../input/state.ts";
+import { createUpdateOffer, type UpdateOffer } from "../../pwa/updateOffer.ts";
 
 const source = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("./controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("./index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

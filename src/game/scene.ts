@@ -115,7 +115,6 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { createControls } from "../input/controls.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, type WaitedLoad, waitedProgress } from "../loading/index.ts";
 import { heldActivity } from "../model/activities.ts";
@@ -154,6 +153,7 @@ import {
 import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
+import { createControls } from "./controls/index.ts";
 import { setRendering } from "./renderLoop.ts";
 import { drawAndromeda } from "./sceneAndromeda.ts";
 import {

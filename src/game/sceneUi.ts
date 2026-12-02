@@ -54,7 +54,6 @@ import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
-import { createControls } from "../input/controls.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { openRewoundCampaign } from "../model/campaignRewind.ts";
@@ -124,6 +123,7 @@ import { navigationEntry } from "../ui/navigationEntry.ts";
 import { galaxiesAvailable } from "../ui/pause.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
+import { createControls } from "./controls/index.ts";
 import type { GameScene } from "./scene.ts";
 import {
   arrivalLoads,

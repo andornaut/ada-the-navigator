@@ -654,7 +654,7 @@ it("invokes Back to title once and keeps Close as the primary dismissal", () => 
 it("forwards the actual controls callback and clears the old Menu return before title navigation", () => {
   const source = ts.createSourceFile(
     "controls.ts",
-    readFileSync(new URL("../../input/controls.ts", import.meta.url), "utf8"),
+    readFileSync(new URL("../../game/controls/index.ts", import.meta.url), "utf8"),
     ts.ScriptTarget.Latest,
     true,
   );

@@ -13,10 +13,11 @@ import { importLayerConfigs } from "./tools/eslint-import-layers.mjs";
 
 const SOURCE_FILES = ["src/**/*.ts"];
 // The modules that draw with Phaser, under src/: the scene and the modules it delegates to.
-// src/input/controls.ts builds the touch chrome as Phaser objects beside its input handling.
+// src/game/controls/index.ts builds the touch chrome as Phaser objects beside its input handling.
 const PHASER_MODULES = [
   "game/camera/index",
   "game/chrome/index",
+  "game/controls/index",
   "game/index",
   "game/scene",
   "game/sceneAndromeda",
@@ -36,7 +37,6 @@ const PHASER_MODULES = [
   "game/sceneSprites",
   "game/sceneUi",
   "game/sceneWorld",
-  "input/controls",
 ];
 const PHASER_MESSAGE =
   `Only src/entry/main.ts and the Phaser modules (${PHASER_MODULES.join(", ")}) may import ` +

@@ -553,7 +553,7 @@ it("owns sleep background activation with one current page identity and no paral
 
 const controlsSource = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("../../input/controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("../../game/controls/index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

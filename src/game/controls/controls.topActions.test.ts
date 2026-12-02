@@ -4,22 +4,22 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { PHONE_BACK_PRESSED } from "../pwa/back/index.ts";
-import * as actionBinding from "../ui/actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../ui/actions/holdActionsAdapter.ts";
-import { enterPressView, inCurrentView, rootPressGuard } from "../ui/actions/pressScope.ts";
-import { createBackStack, pressBack } from "../ui/backStack.ts";
-import { SCROLL } from "../ui/layout/contentCard.ts";
-import { readViewUnit } from "../ui/layoutDom/viewScaleBridge.ts";
-import { createHudNavigationButton } from "../ui/pauseButton.ts";
-import { EXIT_SHOWN_ATTRIBUTE } from "../ui/settings/index.ts";
-import { isMenuExitKey } from "./desktop.ts";
+import { isMenuExitKey } from "../../input/desktop.ts";
+import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
+import * as actionBinding from "../../ui/actions/actionBinding.ts";
+import { bindAdaActionRoot } from "../../ui/actions/holdActionsAdapter.ts";
+import { enterPressView, inCurrentView, rootPressGuard } from "../../ui/actions/pressScope.ts";
+import { createBackStack, pressBack } from "../../ui/backStack.ts";
+import { SCROLL } from "../../ui/layout/contentCard.ts";
+import { readViewUnit } from "../../ui/layoutDom/viewScaleBridge.ts";
+import { createHudNavigationButton } from "../../ui/pauseButton.ts";
+import { EXIT_SHOWN_ATTRIBUTE } from "../../ui/settings/index.ts";
 
 const { assertAdaActionBindings, bindAdaAction: bindAction, resolveAdaHoldAction } = actionBinding;
 
 const source = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("./controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("./index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

@@ -16,12 +16,6 @@ export interface Layer {
   readonly holds: (path: string) => boolean;
 }
 
-const INPUT_STATE = new Set([
-  "src/input/coarsePointer.ts",
-  "src/input/desktop.ts",
-  "src/input/index.ts",
-  "src/input/state.ts",
-]);
 const SOURCE = /\.(?:mjs|mts|ts)$/u;
 const TEST_SOURCE = /\.(?:test|fixture)\.ts$/u;
 
@@ -32,7 +26,9 @@ const ENCAPSULATED_AREAS = [
   "src/build/",
   "src/game/camera/",
   "src/game/chrome/",
+  "src/game/controls/",
   "src/game/",
+  "src/input/",
   "src/loading/game/",
   "src/loading/",
   "src/model/ai/worldNavigation/",
@@ -126,7 +122,7 @@ export const LAYERS: readonly Layer[] = [
   },
   {
     band: "Presentation",
-    holds: (path) => uiLayout(path) || INPUT_STATE.has(path),
+    holds: (path) => uiLayout(path) || path.startsWith("src/input/"),
     name: "layout and input state",
   },
   {
@@ -141,10 +137,7 @@ export const LAYERS: readonly Layer[] = [
   },
   {
     band: "Engine and views",
-    holds: (path) =>
-      path.startsWith("src/game/") ||
-      path === "src/input/controls.ts" ||
-      path === "src/input/desktopDom.ts",
+    holds: (path) => path.startsWith("src/game/"),
     name: "scene",
   },
   { band: "Entries", holds: (path) => path.startsWith("src/entry/"), name: "entry" },

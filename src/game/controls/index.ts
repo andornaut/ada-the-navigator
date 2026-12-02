@@ -7,35 +7,35 @@ import {
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import type { GameObjects, Scene } from "phaser";
 
-import { RASTER_SCALE_EVENT } from "../art/index.ts";
-import { BUILD_LABEL } from "../buildLabel.ts";
-import { CONTENT } from "../data/content.ts";
-import { RESOURCE_DESCRIPTIONS } from "../data/resourceDescriptions.ts";
-import type { Weapon } from "../data/types.ts";
-import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { weaponDetailLines } from "../data/weaponDetails.ts";
-import { canvasSize, fitCanvasCamera, sceneFit } from "../game/camera/index.ts";
+import { RASTER_SCALE_EVENT } from "../../art/index.ts";
+import { BUILD_LABEL } from "../../buildLabel.ts";
+import { CONTENT } from "../../data/content.ts";
+import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
+import type { Weapon } from "../../data/types.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import {
-  createSpeedLine,
-  createTouchChrome,
-  createUseDisc,
-  rasterTouchChrome,
-  showSpeedLine,
-  showTouchChrome,
-  useDiscFrame,
-} from "../game/chrome/index.ts";
-import type { RequiredReady } from "../loading/index.ts";
-import type { ItemGain } from "../model/itemGains.ts";
-import type { ContextQuestDetails } from "../model/questObjectLinks.ts";
-import { weaponName } from "../model/shop.ts";
-import type { UseAction } from "../model/types.ts";
-import { PHONE_BACK_PRESSED } from "../pwa/back/index.ts";
-import type { UpdateOffer } from "../pwa/index.ts";
+  coarsePointer,
+  type ControlSample,
+  ControlState,
+  DesktopControlState,
+  type DesktopFrame,
+  isMenuExitKey,
+  touchControlsActive,
+  useDiscShown,
+} from "../../input/index.ts";
+import type { RequiredReady } from "../../loading/index.ts";
+import type { ItemGain } from "../../model/itemGains.ts";
+import type { ContextQuestDetails } from "../../model/questObjectLinks.ts";
+import { weaponName } from "../../model/shop.ts";
+import type { UseAction } from "../../model/types.ts";
+import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
+import type { UpdateOffer } from "../../pwa/index.ts";
 import {
   type AchievementEntry,
   type AchievementsLabels,
   createAchievementsCard,
-} from "../ui/achievements/index.ts";
+} from "../../ui/achievements/index.ts";
 import {
   assertAdaActionBindings,
   bindAdaAction,
@@ -45,18 +45,18 @@ import {
   inCurrentView,
   rootPressGuard,
   subscribePressScope,
-} from "../ui/actions/index.ts";
-import { type BackLayer, createBackStack, pressBack } from "../ui/backStack.ts";
-import type { CheatAction } from "../ui/cheatActions.ts";
-import { type CheatLabels, createCheats } from "../ui/cheats/index.ts";
-import { consumeContextQuestUse, createContextQuestIcon } from "../ui/contextQuestUse.ts";
-import type { DeviceStorage } from "../ui/deviceSettings.ts";
+} from "../../ui/actions/index.ts";
+import { type BackLayer, createBackStack, pressBack } from "../../ui/backStack.ts";
+import type { CheatAction } from "../../ui/cheatActions.ts";
+import { type CheatLabels, createCheats } from "../../ui/cheats/index.ts";
+import { consumeContextQuestUse, createContextQuestIcon } from "../../ui/contextQuestUse.ts";
+import type { DeviceStorage } from "../../ui/deviceSettings.ts";
 import {
   createItemNotices,
   type NoticePlaces,
   type PaintSwatch,
-} from "../ui/flightFeedback/index.ts";
-import { registerForegroundSurface, registerGameEscape } from "../ui/foregroundInput.ts";
+} from "../../ui/flightFeedback/index.ts";
+import { registerForegroundSurface, registerGameEscape } from "../../ui/foregroundInput.ts";
 import {
   HUD_BUTTON,
   HUD_ROW,
@@ -72,44 +72,44 @@ import {
   useDiscLayout,
   usePressed,
   VIEW_HOST_ID,
-} from "../ui/layout/index.ts";
-import { createViewScaleBridge, type PlayLayout, readViewUnit } from "../ui/layoutDom/index.ts";
-import { createMenuCard } from "../ui/menu/index.ts";
-import { activateNavigation, createNavigationButton } from "../ui/navigationButton.ts";
+} from "../../ui/layout/index.ts";
+import { createViewScaleBridge, type PlayLayout, readViewUnit } from "../../ui/layoutDom/index.ts";
+import { createMenuCard } from "../../ui/menu/index.ts";
+import { activateNavigation, createNavigationButton } from "../../ui/navigationButton.ts";
 import {
   createPauseCards,
   type PauseLabels,
   type PauseOptions,
   type PauseState,
-} from "../ui/pause/index.ts";
-import { createHudNavigationButton } from "../ui/pauseButton.ts";
-import { refusalPose } from "../ui/refusal.ts";
-import { createResourceCard } from "../ui/resource/index.ts";
+} from "../../ui/pause/index.ts";
+import { createHudNavigationButton } from "../../ui/pauseButton.ts";
+import { refusalPose } from "../../ui/refusal.ts";
+import { createResourceCard } from "../../ui/resource/index.ts";
 import {
   createSettings,
   EXIT_SHOWN_ATTRIBUTE,
   type FeedbackSettings,
   type SettingsLabels,
   type SettingsOptions,
-} from "../ui/settings/index.ts";
-import { shieldDetails } from "../ui/shieldDetails.ts";
-import { createStatusPill, pillCount, type StatusView } from "../ui/statusPill.ts";
-import { STICK_DEPTHS, stickViews } from "../ui/sticks.ts";
-import { USE_PRESS_MS } from "../ui/touchChrome.ts";
-import { createUpdateDialog, type UpdateLabels } from "../ui/updateDialog.ts";
-import { createWeaponDetailCard } from "../ui/weaponDetail/index.ts";
-import { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "../ui/weapons.ts";
-import { bindDesktopInput } from "./desktopDom.ts";
+} from "../../ui/settings/index.ts";
+import { shieldDetails } from "../../ui/shieldDetails.ts";
+import { createStatusPill, pillCount, type StatusView } from "../../ui/statusPill.ts";
+import { STICK_DEPTHS, stickViews } from "../../ui/sticks.ts";
+import { USE_PRESS_MS } from "../../ui/touchChrome.ts";
+import { createUpdateDialog, type UpdateLabels } from "../../ui/updateDialog.ts";
+import { createWeaponDetailCard } from "../../ui/weaponDetail/index.ts";
+import { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "../../ui/weapons.ts";
+import { canvasSize, fitCanvasCamera, sceneFit } from "../camera/index.ts";
 import {
-  coarsePointer,
-  type ControlSample,
-  ControlState,
-  DesktopControlState,
-  type DesktopFrame,
-  isMenuExitKey,
-  touchControlsActive,
-  useDiscShown,
-} from "./index.ts";
+  createSpeedLine,
+  createTouchChrome,
+  createUseDisc,
+  rasterTouchChrome,
+  showSpeedLine,
+  showTouchChrome,
+  useDiscFrame,
+} from "../chrome/index.ts";
+import { bindDesktopInput } from "./desktopDom.ts";
 
 export interface ControlsOptions {
   readonly frameTurn: () => FrameTurn;

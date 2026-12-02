@@ -4,12 +4,12 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { isMenuExitKey } from "./desktop.ts";
-import { type ControlSample, ControlState } from "./state.ts";
+import { isMenuExitKey } from "../../input/desktop.ts";
+import { type ControlSample, ControlState } from "../../input/state.ts";
 
 const source = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("./controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("./index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

@@ -4,12 +4,12 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { refusalPose } from "../ui/refusal.ts";
-import { touchControlsActive, useDiscShown } from "./coarsePointer.ts";
+import { touchControlsActive, useDiscShown } from "../../input/coarsePointer.ts";
+import { refusalPose } from "../../ui/refusal.ts";
 
 const source = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("./controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("./index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

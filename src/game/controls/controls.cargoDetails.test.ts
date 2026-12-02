@@ -4,12 +4,12 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
-import { RESOURCE_DESCRIPTIONS } from "../data/resourceDescriptions.ts";
+import { CONTENT } from "../../data/content.ts";
+import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 
 const source = ts.createSourceFile(
   "controls.ts",
-  readFileSync(new URL("./controls.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("./index.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

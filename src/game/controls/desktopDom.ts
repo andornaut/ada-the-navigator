@@ -4,7 +4,7 @@ import {
   type DesktopControlState,
   flightBindings,
   type Vector,
-} from "./index.ts";
+} from "../../input/index.ts";
 
 interface DesktopBindingOptions {
   readonly accepts: () => boolean;

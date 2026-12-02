@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const source = ts.createSourceFile(
   "sceneUi.ts",
-  readFileSync(new URL("../game/sceneUi.ts", import.meta.url), "utf8"),
+  readFileSync(new URL("../sceneUi.ts", import.meta.url), "utf8"),
   ts.ScriptTarget.Latest,
   true,
 );

@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 const SRC = new URL("../../", import.meta.url).pathname;
 
 const PAGE_BOX_USES: Readonly<Record<string, string>> = {
-  "input/controls.ts":
+  "game/controls/index.ts":
     "Maps a pointer's client point into the game through pageToGame and the turn",
   "ui/layoutDom/frameBox.ts": "The frame measurement helpers",
   "ui/layoutTreeMeasurements.ts": "Turns every box into the host's frame axes with frameRect",

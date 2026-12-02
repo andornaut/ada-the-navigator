@@ -83,7 +83,7 @@ it("permits the implementation-owned click and keeps gestures visible for review
 });
 it("rejects implicit-readiness root attachment until its explicit root port is adopted", () => {
   expect(
-    scanWithRegistry("src/input/controls.ts", "bindAdaHoldActions(guard, root);")[0]?.kind,
+    scanWithRegistry("src/game/controls/index.ts", "bindAdaHoldActions(guard, root);")[0]?.kind,
   ).toBe("legacy-root");
 });
 
