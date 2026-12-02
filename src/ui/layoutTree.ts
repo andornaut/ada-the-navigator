@@ -11,11 +11,13 @@ import {
   mountLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import type { FooterAction } from "./actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "./actions/index.ts";
 import { presentAdaButtonContent } from "./buttonPresentation.ts";
+import { createKitCard } from "./kitCard.ts";
 import { type CardSize, SCROLL } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
-import { type ButtonRole, createActions, createCard, setFooterAction } from "./modal.ts";
+import { type ButtonRole, setFooterAction } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
 import { createProse } from "./prose.ts";
 import { createStandardTextAction } from "./standardTextAction.ts";
@@ -142,18 +144,27 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
           },
         );
         const closeButton = close.element;
-        const parts = createCard({
-          close: closeButton,
-          size: initial.size,
-          title: initial.title,
-        });
-        const body = parts.body.ownerDocument.createElement("div");
+        const document = closeButton.ownerDocument;
+        // The tree mounts each footer button in its presentation face, in focus order.
+        const footerActions = () =>
+          [...parts.footer.children].map((face): FooterAction => {
+            const button = face.querySelector<HTMLButtonElement>("button")!;
+            const primary = button.getAttribute("data-ui-button-role") === "primary";
+            return { button, role: primary ? "primary" : "secondary" };
+          });
+        const parts = createKitCard(
+          document,
+          closeButton,
+          { id: `ada-card-${initial.closeAction}`, size: initial.size, title: initial.title },
+          footerActions,
+        );
+        const body = document.createElement("div");
         body.style.alignSelf = "stretch";
         body.style.minWidth = "0";
         body.hidden = initial.body === false;
-        const footer = createActions([]);
+        const footer = parts.footer;
         setFooterAction(initial.footerAction, footer);
-        parts.body.append(body, footer);
+        parts.body.append(body);
         fits.add(parts.fit);
         const update = (next: AdaCardProps<A>) => {
           if (disposed) {
@@ -161,9 +172,8 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
           }
           current = next;
           body.hidden = next.body === false;
-          parts.title.textContent = next.title;
-          parts.frame.setAttribute("aria-label", next.title);
-          parts.frame.dataset.cardSize = next.size;
+          parts.setTitle(next.title);
+          parts.setSize(next.size);
           closeButton.setAttribute("aria-label", next.closeLabel);
           closeButton.dataset.action = next.closeAction;
           setFooterAction(next.footerAction, footer);

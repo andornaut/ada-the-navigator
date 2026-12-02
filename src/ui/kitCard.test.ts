@@ -1,0 +1,243 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { createFooterFace } from "./actionFooter.ts";
+import { createKitCard, KIT_CARD_CLOSE } from "./kitCard.ts";
+import { CARD_CLOSE, CARD_CONTENT } from "./layout/index.ts";
+
+vi.mock("./layoutDom/index.ts", () => ({
+  VIEW_SCALE_EVENT: "ada-view-scale",
+  readViewUnit: () => 1,
+}));
+
+// Lengths are CSS px at one CSS px per base px. Each node reports its own laid-out size.
+class Node {
+  readonly attributes = new Map<string, string>();
+  readonly children: Node[] = [];
+  className = "";
+  clientHeight = 360;
+  clientWidth = 720;
+  readonly dataset: Record<string, string> = {};
+  hidden = false;
+  id = "";
+  offsetParent: Node | null = null;
+  parentElement: Node | null = null;
+  readonly properties = new Map<string, string>();
+  size = { height: 0, width: 0 };
+  tabIndex = 0;
+  text = "";
+  readonly style = {
+    getPropertyValue: (name: string) => this.properties.get(name) ?? "",
+    removeProperty: (name: string) => this.properties.delete(name),
+    setProperty: (name: string, value: string) => this.properties.set(name, value),
+  };
+  readonly classList = {
+    add: (name: string) => {
+      this.className = [...new Set([...this.className.split(" "), name])].filter(Boolean).join(" ");
+    },
+    contains: (name: string) => this.className.split(" ").includes(name),
+    remove: (name: string) => {
+      this.className = this.className
+        .split(" ")
+        .filter((value) => value !== name)
+        .join(" ");
+    },
+  };
+  readonly ownerDocument: unknown;
+  readonly tagName: string;
+  constructor(ownerDocument: unknown, tagName = "DIV") {
+    this.ownerDocument = ownerDocument;
+    this.tagName = tagName;
+  }
+  get lastElementChild(): Node | null {
+    return this.children.at(-1) ?? null;
+  }
+  get textContent(): string {
+    return this.text + this.children.map((child) => child.textContent).join("");
+  }
+  set textContent(value: string) {
+    this.text = value;
+  }
+  append(...nodes: Node[]) {
+    for (const node of nodes) {
+      node.remove();
+      node.parentElement = this;
+      this.children.push(node);
+    }
+  }
+  remove() {
+    this.parentElement?.children.splice(this.parentElement.children.indexOf(this), 1);
+    this.parentElement = null;
+  }
+  contains(node: Node): boolean {
+    return node === this || this.children.some((child) => child.contains(node));
+  }
+  closest(): Node | null {
+    return this.hidden ? this : (this.parentElement?.closest() ?? null);
+  }
+  getAttribute(name: string) {
+    return this.attributes.get(name) ?? null;
+  }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
+  removeAttribute(name: string) {
+    this.attributes.delete(name);
+  }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+  }
+  toggleAttribute(name: string, on: boolean) {
+    if (on) {
+      this.setAttribute(name, "");
+    } else {
+      this.removeAttribute(name);
+    }
+  }
+  getBoundingClientRect() {
+    return { ...this.size, x: 0, y: 0 };
+  }
+  getClientRects() {
+    return this.closest() === null ? [this.size] : [];
+  }
+}
+
+const style = (node: Node) => ({
+  boxSizing: "border-box",
+  getPropertyValue: (name: string) => (name === "--ui-unit" ? "1" : ""),
+  height: `${node.size.height}px`,
+  paddingBottom: `${node.dataset.padding ?? 0}px`,
+  paddingLeft: `${node.dataset.padding ?? 0}px`,
+  paddingRight: `${node.dataset.padding ?? 0}px`,
+  paddingTop: `${node.dataset.padding ?? 0}px`,
+  width: `${node.size.width}px`,
+});
+
+let view: EventTarget & { getComputedStyle: typeof style };
+beforeEach(() => {
+  view = Object.assign(new EventTarget(), { getComputedStyle: style });
+  vi.stubGlobal("getComputedStyle", style);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function setup(buttons: readonly { role: "primary" | "secondary"; width: number }[]) {
+  const document = {
+    createElement: (tag: string) => new Node(document, tag.toUpperCase()),
+    defaultView: view,
+  };
+  // The modal: 720 by 360 with 16 of padding, so the content rect is 688 by 328 at (16, 16).
+  const modal = new Node(document);
+  modal.dataset.padding = "16";
+  const close = new Node(document, "BUTTON");
+  const nodes = buttons.map(({ width }) => {
+    const button = new Node(document, "BUTTON");
+    button.size = { height: 48, width };
+    return button;
+  });
+  const card = createKitCard(
+    document as unknown as Document,
+    close as unknown as HTMLButtonElement,
+    { id: "ada-card-test", size: "small", title: "Restart" },
+    () =>
+      nodes.map((button, index) => ({
+        button: button as unknown as HTMLElement,
+        role: buttons[index]!.role,
+      })),
+  );
+  const frame = card.frame as unknown as Node;
+  modal.append(frame);
+  frame.offsetParent = modal;
+  for (const button of nodes) {
+    card.footer.append(createFooterFace(button as unknown as HTMLElement));
+  }
+  const title = card.title as unknown as Node;
+  title.size = { height: 28, width: 300 };
+  const body = card.body as unknown as Node;
+  body.size = { height: 40, width: 368 };
+  const prop = (node: unknown, name: string) => (node as Node).style.getPropertyValue(name);
+  return { body, card, close, frame, modal, nodes, prop, title };
+}
+
+it("builds the Kit frame as an Ada card with the Ada face and an action footer", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  expect(f.frame.className).toBe("ui-modal-frame");
+  expect(f.prop(f.frame, "--ui-unit")).toBe("var(--ada-unit, 1)");
+  const card = f.card.card as unknown as Node;
+  expect(card.className).toBe("ui-modal-card ada-card");
+  expect(card.getAttribute("role")).toBe("dialog");
+  expect(card.getAttribute("aria-labelledby")).toBe("ada-card-test-title");
+  expect(card.children.map(({ className }) => className.split(" ")[0])).toEqual([
+    "ui-modal-skin",
+    "ui-modal-header",
+    "ui-modal-body",
+    "ui-modal-footer",
+  ]);
+  expect(card.children[0]!.className).toBe("ui-modal-skin ada-card-skin");
+  expect(f.title.textContent).toBe("Restart");
+  f.card.setTitle("Rewind");
+  expect(f.title.textContent).toBe("Rewind");
+  expect(f.card.footer.className).toContain("ada-action-footer");
+  expect(KIT_CARD_CLOSE).toEqual({ face: CARD_CLOSE.art, press: CARD_CLOSE.hit });
+});
+
+it("centres the small card in the modal's content rect with the Kit header and pinned footer", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  f.card.fit();
+  const card = f.card.card;
+  // 400 wide, centred in 688 from x 16.
+  expect(f.prop(card, "--ui-modal-card-width")).toBe("400");
+  expect(f.prop(card, "--ui-modal-card-x")).toBe("160");
+  // The header: the 28 title with the padding above and below, at least the close clearance.
+  const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
+  expect(f.prop(card, "--ui-modal-header-height")).toBe(String(header));
+  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+  // The title room leaves the close target and a gap on each side.
+  const reserve = CARD_CLOSE.hit.x + CARD_CLOSE.hit.width + CARD_CONTENT.gap;
+  expect(f.prop(card, "--ui-modal-title-width")).toBe(String(400 - 2 * reserve));
+  expect(f.prop(card, "--ui-modal-body-y")).toBe(String(header));
+  expect(f.prop(card, "--ui-modal-body-height")).toBe("40");
+  // The footer is pinned below the body, the padding in from the card's sides and bottom, its
+  // sole action centred.
+  expect(f.prop(card, "--ui-modal-footer-y")).toBe(String(header + 40 + CARD_CONTENT.gap));
+  expect(f.prop(card, "--ui-modal-footer-width")).toBe(String(400 - 2 * CARD_CONTENT.padding));
+  const face = f.nodes[0]!.parentElement!;
+  expect(f.prop(face, "--ui-action-x")).toBe(String((368 - 96) / 2));
+  expect(f.prop(face, "--ui-action-outset-left")).toBe("0");
+  expect(f.prop(card, "--ui-modal-card-height")).toBe(
+    String(header + 40 + CARD_CONTENT.gap + 48 + CARD_CONTENT.padding),
+  );
+  // The close control is the card's last child, at its corner rect.
+  expect((card as unknown as Node).lastElementChild).toBe(f.close);
+  expect(f.close.className).toContain("ui-modal-close");
+});
+
+it("pins a secondary action left and the primary right, in focus order", () => {
+  const f = setup([
+    { role: "secondary", width: 80 },
+    { role: "primary", width: 120 },
+  ]);
+  f.card.fit();
+  const [cancel, restart] = f.nodes.map((button) => button.parentElement!);
+  expect(f.card.footer.children[0]).toBe(cancel);
+  expect(f.prop(cancel, "--ui-action-x")).toBe("0");
+  expect(f.prop(restart, "--ui-action-x")).toBe(String(368 - 120));
+});
+
+it("waits for the card to show, refits on view resizes and stops after disposal", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  f.modal.hidden = true;
+  f.card.fit();
+  expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("");
+  f.modal.hidden = false;
+  view.dispatchEvent(new Event("ada-view-scale"));
+  expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("400");
+  f.card.setSize("medium");
+  view.dispatchEvent(new Event("resize"));
+  expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("500");
+  f.card.dispose();
+  f.card.setSize("large");
+  view.dispatchEvent(new Event("resize"));
+  expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("500");
+  expect(f.close.className).not.toContain("ui-modal-close");
+});

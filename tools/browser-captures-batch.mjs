@@ -3061,10 +3061,10 @@ export function batchCaptures(ctx) {
     await page.clock.resume();
     return page;
   }
-  async function footerCard(name, { flight = false, open, press }) {
+  async function footerCard(name, { flight = false, model, open, press }) {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const shot = `${name}-${viewport.width}x${viewport.height}`;
-      const page = await openView(shot, viewport, flight);
+      const page = await openView(shot, viewport, flight, model?.());
       await open(page);
       const action = page.locator(`[data-action="${press}"]`);
       await action.waitFor({ state: "visible" });
@@ -3121,6 +3121,44 @@ export function batchCaptures(ctx) {
       await ctx.pageShot(`${shot}-last.png`);
     });
   }
+  // Ada-0390 Kit modal frames: each migrated card family with the Kit header, its centred title
+  // and its pinned footer, idle and with its primary footer action pressed.
+  async function modalFrame() {
+    // The start screen of a saved game offers Restart beside Continue.
+    await footerCard("ada-0390-modal-frame-restart", {
+      open: (page) => page.locator('.ada-start [data-action="restart"]').click(),
+      press: "restart-confirm",
+    });
+    // Docked at Sunflower's nearest station holding one of its delivery jobs: Drop asks first.
+    await footerCard("ada-0390-modal-frame-drop", {
+      flight: true,
+      model: () => {
+        const model = stationModel(1);
+        const [station, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+          (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+        );
+        model.state.docked = station.id;
+        model.state.progress[1].stations = [station.id];
+        model.state.tasks = {
+          1: {
+            id: "job:capture-drop",
+            item: "a crate of seedling trays",
+            kind: "job",
+            reward: 20,
+            station: station.id,
+            target: { id: target.id, x: target.x, y: target.y },
+            type: "delivery",
+          },
+        };
+        return model;
+      },
+      open: async (page) => {
+        await page.locator('[data-action="open-jobs"]').click();
+        await page.locator('[data-job*="capture-drop"]').click();
+      },
+      press: "drop-confirm",
+    });
+  }
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {
       next: '[data-action="achievements-next"]',
@@ -3166,6 +3204,7 @@ export function batchCaptures(ctx) {
     "ada-0388-polish": polish0388,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
+    "ada-0390-modal-frame": modalFrame,
     "ada-0390-pagers": pagers,
     "ada-0390-settings": () =>
       footerCard("ada-0390-settings", {

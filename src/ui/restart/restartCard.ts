@@ -150,7 +150,7 @@ export function createRestartCard(
     restartTree(labels, kind),
   );
   const frame = modal.querySelector<HTMLElement>('[role="dialog"]')!;
-  frame.querySelector<HTMLElement>(".ada-card")!.dataset.dialog = kind;
+  frame.dataset.dialog = kind;
   const cancel = modal.querySelector<HTMLButtonElement>(`[data-action="${kind}-cancel"]`)!;
   return {
     close: cancelRestart,

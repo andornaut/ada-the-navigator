@@ -264,7 +264,7 @@ describe("modal buttons", () => {
     expect(body).toContain("align-items:center");
     expect(body).toContain(`gap:${units(SPACING.gap)}`);
     expect(body).toContain("overflow-y:auto");
-    expect(rule(`${UI_SCOPE} .ada-card`)).toContain("overflow:hidden");
+    expect(rule(`${UI_SCOPE} .ada-card:not(:where(.ui-modal-card))`)).toContain("overflow:hidden");
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("width:max-content");
     const rows = rule(`${UI_SCOPE} .ada-rows`);
     expect(rows).toContain("align-self:stretch");
@@ -348,7 +348,9 @@ describe("modal buttons", () => {
 
   it("keeps the end pad below the last control when a card scrolls to its end", () => {
     // Chibi's 16 padding includes the 2 frame; the trailing spacer follows the last group's gap.
-    expect(rule(`${UI_SCOPE} .ada-card`)).toContain(`padding:0 calc(${units(16)} - ${slice(2)})`);
+    expect(rule(`${UI_SCOPE} .ada-card:not(:where(.ui-modal-card))`)).toContain(
+      `padding:0 calc(${units(16)} - ${slice(2)})`,
+    );
     expect(rule(`${UI_SCOPE} .ada-card-body::after`)).toContain(
       `height:calc(${units(8)} - ${slice(2)})`,
     );
@@ -461,11 +463,15 @@ describe("modal text", () => {
     expect(close).not.toContain("translate:");
     const frames = [
       ".ada-card-frame",
+      ".ui-modal-card",
       ".ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame",
     ];
     const framed = `${UI_SCOPE} :where(${frames.join(",")}) > .ada-close`;
     const paint = rule([`${framed}::before`, `${framed}::after`].join(",\n"));
     expect(paint).toContain(`translate:${units(6)} ${units(-6)}`);
+    // A Kit card keeps the same close box, its art centred in it rather than its press target.
+    expect(rule(`${UI_SCOPE} .ui-modal-card > .ada-close`)).toContain("left:auto");
+    expect(rule(`${UI_SCOPE} .ui-modal-card > .ada-close::before`)).toContain("position:static");
   });
 });
 

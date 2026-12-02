@@ -343,7 +343,9 @@ reverse, each after a fresh open at the size it reaches, and requires the
 resized text column to match the fresh one's width. The action footer sets `ada-0390-cheats`, `ada-0390-settings`
 and `ada-0390-ship-paint` open their card at 1280x720 and 720x360 and take it
 idle and with its footer action pressed. `ada-0390-pagers` opens each paged card
-at both sizes on its first page, with Next pressed, then on its last page. The
+at both sizes on its first page, with Next pressed, then on its last page.
+`ada-0390-modal-frame` takes each card family moved to the Kit modal frame at
+both sizes, idle and with its primary footer action pressed. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

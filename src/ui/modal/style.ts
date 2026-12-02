@@ -125,6 +125,10 @@ const SPECIAL_BUTTON_SHAPES = `
  */
 export const MODAL_LAYER = 10;
 
+// The frames whose close X paints its ink at the frame corner.
+const FRAMED_CLOSE_PARENTS =
+  ".ada-card-frame,.ui-modal-card,.ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame";
+
 export const MODAL_STYLE = `
 /* The dim covers the view; fixed-width cards centre inside the safe game-area rect. */
 ${UI_SCOPE} .ada-modal{
@@ -162,8 +166,9 @@ ${UI_SCOPE} .ada-card-frame[data-card-size=medium]{width:${units(CARD_WIDTH_CAPS
 ${UI_SCOPE} .ada-card-frame[data-card-size=large]{width:${units(CARD_WIDTH_CAPS.large)}}
 ${UI_SCOPE} .ada-card-frame[data-card-size] > .ada-card{width:100%}
 
-/* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. */
-${UI_SCOPE} .ada-card{
+/* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. A Kit
+   modal frame card (src/ui/kitCard.ts) is placed by the Kit and takes its face on its skin. */
+${UI_SCOPE} .ada-card:not(:where(.ui-modal-card)){
   box-sizing:border-box;
   width:max-content;
   max-width:100%;
@@ -318,11 +323,47 @@ ${UI_SCOPE} .ada-close::before{
   image-rendering:pixelated
 }
 /* Align framed Close ink to the frame corner. Move both paint layers, leaving the hit fixed. */
-${UI_SCOPE} :where(.ada-card-frame,.ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame) > .ada-close::before,
-${UI_SCOPE} :where(.ada-card-frame,.ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame) > .ada-close::after{
+${UI_SCOPE} :where(${FRAMED_CLOSE_PARENTS}) > .ada-close::before,
+${UI_SCOPE} :where(${FRAMED_CLOSE_PARENTS}) > .ada-close::after{
   translate:${units(CARD_CLOSE.framedPaintShift.x)} ${units(CARD_CLOSE.framedPaintShift.y)};
   pointer-events:none
 }
+/* On a Kit card the close keeps its own box as its press area, at the same corner rect the Kit
+   reserves for it, and its art centred in it. */
+${UI_SCOPE} .ui-modal-card > .ada-close{
+  left:auto
+}
+${UI_SCOPE} .ui-modal-card > .ada-close::before{
+  position:static
+}
+
+/* Kit cards: the Ada face on the skin, the body's groups a gap apart and centred, as in every
+   card, and the footer pinned below the body. */
+${UI_SCOPE} .ada-card.ui-modal-card{
+  font:${font(TYPE.body)};
+  color:${TEXT_TOKENS.label}
+}
+${UI_SCOPE} .ada-card-skin{
+  box-sizing:border-box;
+  background:${COLOURS.cardFace};
+  border:${FRAME} solid ${COLOURS.cardRim};
+  border-image:url('/art/ui/sprites/ui-settings-card.png') ${CARD_SLICE} fill / ${FRAME} stretch;
+  image-rendering:pixelated
+}
+${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body{
+  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
+}
+${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:${units(CARD_CONTENT.gap)}
+}
+${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content > *{
+  flex:none;
+  max-width:100%
+}
+
 ${UI_SCOPE} .ada-close:active::before{
   background-position:${units(-CARD_CLOSE.frame.pressed * CARD_CLOSE.art.width)} 0
 }

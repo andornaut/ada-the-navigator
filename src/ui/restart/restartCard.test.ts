@@ -171,6 +171,37 @@ const native = vi.hoisted(() => ({
   fit: vi.fn(),
   present: vi.fn(),
 }));
+vi.mock("../kitCard.ts", () => ({
+  createKitCard: (_document: unknown, close: Element, options: { readonly title: string }) => {
+    const frame = new Element(),
+      card = new Element(),
+      body = new Element(),
+      footer = new Element(),
+      header = new Element(),
+      title = new Element();
+    card.setAttribute("role", "dialog");
+    card.className = "ada-card ui-modal-card";
+    body.className = "ui-modal-content";
+    title.textContent = options.title;
+    header.append(title);
+    card.append(header, body, footer, close);
+    frame.append(card);
+    return {
+      body,
+      card,
+      dispose: native.dispose,
+      fit: native.fit,
+      footer,
+      frame,
+      header,
+      setSize: vi.fn(),
+      setTitle: (text: string) => {
+        title.textContent = text;
+      },
+      title,
+    };
+  },
+}));
 vi.mock("../modal.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../modal.ts")>()),
   createActions: () => new Element(),
@@ -396,7 +427,7 @@ describe("Restart's configured production binding", () => {
     expect(f.action("restart-confirm").classList.contains("ui-standard-button")).toBe(true);
     expect(f.modal.hidden).toBe(true);
     expect(f.modal.querySelector(".ada-card")?.dataset.dialog).toBe("restart");
-    const body = f.modal.querySelector(".ada-card-body")!;
+    const body = f.modal.querySelector(".ui-modal-content")!;
     expect(body.children[0]!.hidden).toBe(true);
     f.card.open();
     expect(doc.activeElement).toBe(cancel);

@@ -141,7 +141,10 @@ export function measurePhysicalLayout(
     range.detach();
   }
   let allocation = drawn;
-  if (element.classList?.contains("ada-card-frame")) {
+  if (
+    element.classList?.contains("ada-card-frame") ||
+    element.classList?.contains("ui-modal-frame")
+  ) {
     const modal = element.closest<HTMLElement>(".ada-modal");
     if (modal) {
       const modalBox = inFrame(modal.getBoundingClientRect());
@@ -235,8 +238,8 @@ export function createPhysicalLayoutInspector(unit: () => number, host: HTMLElem
       if (collecting) {
         nodes.set(element, { element, path: [...view.path] });
         for (const [name, selector] of [
-          ["title", ":scope > .ada-card > header > :is(h1,h2)"],
-          ["close", ":scope > .ada-close"],
+          ["title", ":scope > .ui-modal-card > .ui-modal-header > .ui-modal-title"],
+          ["close", ":scope > .ui-modal-card > .ada-close"],
         ] as const) {
           const child = element.querySelector<HTMLElement>(selector);
           if (child) {

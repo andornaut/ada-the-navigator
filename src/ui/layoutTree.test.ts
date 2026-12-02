@@ -208,6 +208,35 @@ vi.mock("./buttonPresentation.ts", async (original) => {
     },
   };
 });
+vi.mock("./kitCard.ts", () => ({
+  createKitCard: (_document: unknown, close: Element, options: { readonly title: string }) => {
+    const body = new Element(),
+      footer = new Element(),
+      header = new Element(),
+      title = new Element(),
+      frame = new Element();
+    title.textContent = options.title;
+    header.append(title);
+    if (factories.unboundCard) {
+      header.append(new Element("button"));
+    }
+    frame.append(header, body, footer, close);
+    return {
+      body,
+      card: frame,
+      dispose: factories.dispose,
+      fit: factories.fit,
+      footer,
+      frame,
+      header,
+      setSize: vi.fn(),
+      setTitle: (text: string) => {
+        title.textContent = text;
+      },
+      title,
+    };
+  },
+}));
 vi.mock("./modal.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./modal.ts")>()),
   createActions: () => new Element(),
@@ -338,7 +367,7 @@ it("retains native title and sibling body/footer slots without fitting before de
   };
   const card = f.ports.components.card.create(initial);
   f.root.append(card.element as unknown as Element);
-  const close = (card.element as unknown as Element).children[2]!;
+  const close = (card.element as unknown as Element).children.at(-1)!;
   const resolve = () =>
     resolveAdaHoldAction(f.root as unknown as HTMLElement, close as unknown as HTMLElement);
   const held = resolve()!;
@@ -363,7 +392,7 @@ it("retains native title and sibling body/footer slots without fitting before de
   expect(factories.fit).not.toHaveBeenCalled();
   f.ports.fit();
   expect(factories.fit).toHaveBeenCalledOnce();
-  expect((card.element as unknown as Element).children[2]).toBe(close);
+  expect((card.element as unknown as Element).children.at(-1)).toBe(close);
   expect(close.dataset.action).toBe("second");
   expect(close.getAttribute("aria-label")).toBe("Back");
   expect(resolve()?.identity).toBe(held.identity);
@@ -777,7 +806,7 @@ it("does not add a refusal callback to a card close without an original native r
     title: "Card",
   });
   f.root.append(part.element as unknown as Element);
-  const close = (part.element as unknown as Element).children[2]!;
+  const close = (part.element as unknown as Element).children.at(-1)!;
   const action = resolveAdaHoldAction(
     f.root as unknown as HTMLElement,
     close as unknown as HTMLElement,

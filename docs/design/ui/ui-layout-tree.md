@@ -11,6 +11,10 @@ modal lifecycle and return context stay outside tree data.
 job/activity Drop confirmation and the isolated component fixture. The confirmation preserves its
 small card, authored labels, secondary Cancel and primary Drop actions.
 
+The card port builds its card on the Game Kit modal frame
+([src/ui/kitCard.ts](../../../src/ui/kitCard.ts)): the Kit header with a centred
+title and the footer pinned below the scrolling body.
+
 `restartTree` in [src/ui/restart/restartTree.ts](../../../src/ui/restart/restartTree.ts) supplies the
 Restart confirmation through the same card and button ports. The small card keeps
 its secondary Cancel and primary Restart actions. A footer-only card sets `body:
