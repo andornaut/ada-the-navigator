@@ -250,18 +250,18 @@ describe("ordinary slot density and moving-rock demand", () => {
     const { packing, shapes } = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!;
     const smallest = (size: string | undefined) =>
       Math.min(...shapes.filter((shape) => shape.size === size).map(({ radius }) => radius));
-    // A disc on the chunk's corner clips its request to the threshold and leaves quadrants open.
+    // A disc on the chunk's corner clips its request below the threshold and leaves room.
     const corner = { x: centre.x - rules.chunkSize / 2, y: centre.y - rules.chunkSize / 2 };
     const clipped = cellPlan(point, [
       {
         applies: ["rock"],
         rule: "protected",
-        shape: { kind: "disc", radius: rules.chunkSize / 2, ...corner },
+        shape: { kind: "disc", radius: rules.chunkSize * 0.7, ...corner },
       },
     ]);
     const { requested } = clipped.report.kinds.rock!;
     expect(requested).toBeGreaterThan(0);
-    expect(requested).toBeLessThanOrEqual(packing!.compactAbove);
+    expect(requested).toBeLessThan(packing!.compactFrom);
     const rocks = clipped.placements.filter(({ kind }) => kind === "rock");
     expect(rocks.length).toBeGreaterThan(0);
     for (const rock of rocks) {

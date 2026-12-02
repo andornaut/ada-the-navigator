@@ -132,7 +132,7 @@ describe("planRegion", () => {
           from: 0,
           moving: [],
           rocks: [
-            { density: 1, kind: "huge", packing: { compactAbove: 1 }, shapes: [huge], tries: 48 },
+            { density: 1, kind: "huge", packing: { compactFrom: 1 }, shapes: [huge], tries: 48 },
           ],
         },
       ],
@@ -1088,7 +1088,7 @@ describe("planRegion", () => {
             {
               density: 3,
               kind: "rock",
-              packing: { compactAbove: 1 },
+              packing: { compactFrom: 1 },
               shapes: [large, medium],
               tries: 48,
             },

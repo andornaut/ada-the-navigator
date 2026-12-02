@@ -229,7 +229,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
           kind: "rock",
           // Share Sunflower's per-chunk ceiling across the route. Comparing to each target's
           // own ceiling would disable compact placement at every flat density.
-          packing: { compactAbove: Math.ceil(SLOT_ROCKS_PER_AREA[1] / SPAWN_AREA_CHUNKS) },
+          packing: { compactFrom: Math.ceil(SLOT_ROCKS_PER_AREA[1] / SPAWN_AREA_CHUNKS) },
           shapes: sized(field.slotSizes),
           tries: PLACEMENT_TRIES.rocks,
         },
