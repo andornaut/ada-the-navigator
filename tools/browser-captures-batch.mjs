@@ -114,9 +114,9 @@ const inTurn = (items, step) =>
  * focus is keyboard focus, and compares its computed paint (the button, its descendants and
  * their ::before and ::after) unfocused and focused (art/controls.md "Buttons"). A button whose
  * focus adds or reshapes an outline or an outer box shadow draws a ring; one whose paint does not
- * change shows no visible cue. Buttons matching `exempt` paint their cue elsewhere.
+ * change shows no visible cue.
  */
-function focusAudit({ exempt, scope }) {
+function focusAudit({ scope }) {
   const PAINT = [
     "color",
     "background-color",
@@ -158,8 +158,8 @@ function focusAudit({ exempt, scope }) {
     !button.closest("[inert],[hidden]") &&
     button.getClientRects().length > 0 &&
     button.checkVisibility({ visibilityProperty: true });
-  const buttons = [...document.querySelectorAll(`:is(${scope}) button`)].filter(
-    (button) => shown(button) && !button.matches(exempt),
+  const buttons = [...document.querySelectorAll(`:is(${scope}) button`)].filter((button) =>
+    shown(button),
   );
   const checked = [];
   const problems = [];
@@ -1165,8 +1165,6 @@ export function batchCaptures(ctx) {
     { colours: "none", name: "720x360", viewport: { height: 360, width: 720 } },
     { colours: "active", name: "720x360-forced", viewport: { height: 360, width: 720 } },
   ];
-  // The Use disc's focus cue is drawn on the canvas (src/game/controls/index.ts).
-  const CANVAS_CUE = ".ada-use";
   /** Runs `step` in each UI policy view on the open page, then returns to normal colours. */
   async function inPolicyViews(page, step) {
     await inTurn(UI_POLICY_VIEWS, async (view) => {
@@ -1183,10 +1181,7 @@ export function batchCaptures(ctx) {
    */
   async function auditFocus(page, problems, surface, view) {
     await page.keyboard.press("Shift");
-    const audit = await page.evaluate(focusAudit, {
-      exempt: CANVAS_CUE,
-      scope: ".ada-controls,.ada-start",
-    });
+    const audit = await page.evaluate(focusAudit, { scope: ".ada-controls,.ada-start" });
     assert.ok(
       audit.checked.length > 0,
       `${surface} (${view.name}) has keyboard-focused buttons; skipped ${audit.skipped.join(", ")}`,
