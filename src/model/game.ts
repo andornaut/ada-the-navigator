@@ -527,10 +527,28 @@ export type { JobScenery } from "./game/jobNavigation.ts";
 
 const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
-interface ContextOffer {
-  readonly action?: UseAction | undefined;
-  readonly id?: string | undefined;
-}
+type ScanTarget = NonNullable<ReturnType<typeof landmarkScanTarget>>;
+/**
+ * What Use does now, resolved once: the shown action (contextAction, useTarget) and the press
+ * (interact) both read it, so a shown action is always the one a press runs.
+ */
+type ContextOffer =
+  | { readonly action?: undefined; readonly id?: undefined; readonly kind: "none" }
+  | { readonly action: "use"; readonly id?: undefined; readonly kind: "reopen" }
+  | {
+      readonly action: "tow" | "deliver";
+      readonly id: string | undefined;
+      readonly kind: "job";
+    }
+  | {
+      readonly action: "scan";
+      readonly id: string;
+      readonly kind: "scan";
+      readonly scan: ScanTarget;
+    }
+  | { readonly action: UseAction; readonly id: string; readonly kind: "place" }
+  | { readonly action: "use"; readonly id: string; readonly kind: "hint" };
+const NO_OFFER: ContextOffer = { kind: "none" };
 
 /** The conversation line the box shows, with its speaker's name tab and portrait side. */
 export interface ConversationView {
@@ -2312,17 +2330,18 @@ export class GameModel {
       !this.state.dialogue &&
       !this.state.docked
     ) {
-      return { action: "use" };
+      return { action: "use", kind: "reopen" };
     }
     const job = this.jobUse(id);
     if (job) {
-      return { action: job, id };
+      return { action: job, id, kind: "job" };
     }
     const scan = this.nearestScan(id);
     if (scan) {
-      return { action: "scan", id: scan.id };
+      return { action: "scan", id: scan.id, kind: "scan", scan };
     }
-    return id === undefined ? {} : { action: this.availablePlaceAction(id), id };
+    const action = id === undefined ? undefined : this.availablePlaceAction(id);
+    return id === undefined || action === undefined ? NO_OFFER : { action, id, kind: "place" };
   }
 
   private availablePlaceAction(id: string): UseAction | undefined {
@@ -2397,7 +2416,7 @@ export class GameModel {
     }
     const id = this.useHintTarget(place);
     return id !== undefined && !this.inRangeQuestDetails(flight, id)
-      ? { action: "use", id }
+      ? { action: "use", id, kind: "hint" }
       : offer;
   }
 
@@ -4889,84 +4908,96 @@ export class GameModel {
     ) {
       return;
     }
-    if (this.suspendedInteraction) {
-      this.reopenInteraction();
-      return;
-    }
-    const id = this.nearest();
-    if (this.useJob(id)) {
-      return;
-    }
-    const chapterContext = this.chapterContext();
-    const scan = this.nearestScan(id);
-    if (scan) {
-      const sites = this.current.explorationSites;
-      const site = sites?.[scan.id];
-      if (sites && site !== undefined) {
-        let leadStation: string | undefined;
-        if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "hunt")) {
-          const stations = this.discoveredJobStations(this.state.flight);
-          const lead = this.explorationOffer(this.state.flight, "scan", scan, site.kind, stations);
-          if (!lead) {
-            this.notify(this.label("huntScanRetry"), "brief", "refusal");
-            return;
-          }
-          postExplorationLead(this.state.flight.galaxy, this.state, lead);
-          leadStation = this.keeperStationName(this.state.flight.galaxy, lead.station);
-        }
-        const flight = this.state.flight;
-        const wreck = this.explorationSites(flight).some(
-          ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
-        );
-        const recovered = wreck && recoverExplorationWreck(this.content, flight, scan.id);
-        const charted = this.scannedSite(scan.id);
-        const paid =
-          wreck &&
-          !recovered &&
-          flight.objects.some(({ enemy, id }) => id === `${scan.id}:salvage` && enemy?.salvaged);
-        if (!charted) {
-          this.current.explorationSites = {
-            ...sites,
-            [scan.id]: typeof site === "boolean" ? true : { ...site, scanned: true },
-          };
-        }
-        this.talk.completeScanLesson();
-        this.emitScanOutcome(
-          flight,
-          scan.id,
-          !recovered && (charted || paid) ? "remembered" : "scan",
-          [],
-          scan,
-          leadStation,
-          recovered ? true : undefined,
-        );
+    const offer = this.contextOffer();
+    switch (offer.kind) {
+      case "reopen":
+        this.reopenInteraction();
         return;
+      case "job":
+        this.useJob(offer.id);
+        return;
+      case "scan":
+        this.useScan(this.state.flight, offer.scan);
+        return;
+      case "place":
+        this.usePlace(this.state.flight, offer.id, offer.action);
+        return;
+      case "hint":
+        this.showUseHint(offer.id);
+        return;
+      case "none": {
+        // Quest details through contextual Use, which the scene shows as its own Use.
+        const id = this.nearest();
+        const details = projectQuestDetailsFallback(
+          this.contextQuestLookup,
+          this.state.flight,
+          id,
+          this.useHintTarget(id),
+        );
+        if (details) {
+          openQuestDetails?.(details);
+        }
       }
-      this.current.charted.push(scan.id);
+    }
+  }
+  /** Scan at a landmark or exploration site. */
+  private useScan(flight: FlightState, scan: ScanTarget): void {
+    const sites = this.current.explorationSites;
+    const site = sites?.[scan.id];
+    if (sites && site !== undefined) {
+      let leadStation: string | undefined;
+      if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "hunt")) {
+        const stations = this.discoveredJobStations(flight);
+        const lead = this.explorationOffer(flight, "scan", scan, site.kind, stations);
+        if (!lead) {
+          this.notify(this.label("huntScanRetry"), "brief", "refusal");
+          return;
+        }
+        postExplorationLead(flight.galaxy, this.state, lead);
+        leadStation = this.keeperStationName(flight.galaxy, lead.station);
+      }
+      const wreck = this.explorationSites(flight).some(
+        ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
+      );
+      const recovered = wreck && recoverExplorationWreck(this.content, flight, scan.id);
+      const charted = this.scannedSite(scan.id);
+      const paid =
+        wreck &&
+        !recovered &&
+        flight.objects.some(({ enemy, id }) => id === `${scan.id}:salvage` && enemy?.salvaged);
+      if (!charted) {
+        this.current.explorationSites = {
+          ...sites,
+          [scan.id]: typeof site === "boolean" ? true : { ...site, scanned: true },
+        };
+      }
       this.talk.completeScanLesson();
-      this.recordAchievement({
-        galaxy: this.state.flight.galaxy,
-        id: scan.id,
-        kind: "landmarkCharted",
-      });
-      if (!this.reconcileScannedSurvey(this.state.flight, "scan", scan.id)) {
-        this.emitScanOutcome(this.state.flight, scan.id, "scan", []);
-      }
-      this.stepJob(this.state.flight);
+      this.emitScanOutcome(
+        flight,
+        scan.id,
+        !recovered && (charted || paid) ? "remembered" : "scan",
+        [],
+        scan,
+        leadStation,
+        recovered ? true : undefined,
+      );
       return;
     }
-    const f = this.state.flight;
-    const action = id === undefined ? undefined : this.availablePlaceAction(id);
-    if (!id || action === undefined) {
-      const hint = this.useHintTarget(id);
-      const details = projectQuestDetailsFallback(this.contextQuestLookup, f, id, hint);
-      if (details) {
-        openQuestDetails?.(details);
-      } else if (hint !== undefined) {
-        this.showUseHint(hint);
-      }
-      return;
+    this.current.charted.push(scan.id);
+    this.talk.completeScanLesson();
+    this.recordAchievement({
+      galaxy: flight.galaxy,
+      id: scan.id,
+      kind: "landmarkCharted",
+    });
+    if (!this.reconcileScannedSurvey(flight, "scan", scan.id)) {
+      this.emitScanOutcome(flight, scan.id, "scan", []);
     }
+    this.stepJob(flight);
+  }
+  /** Use at a place with an available action (availablePlaceAction). */
+  private usePlace(f: FlightState, id: string, action: UseAction): void {
+    const chapterContext = this.chapterContext();
     if (
       f.galaxy === 4 &&
       id === "elderLoom" &&
