@@ -318,7 +318,7 @@ compare the computed paint unfocused and with keyboard focus, and fail on a focu
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
 start screen, the Menu and Settings cards (Back focused, the Menu disc and close X
 disabled) and a storybook page (its copy focused, and the choice column on its
-232 floor at 720x360). `ui-policy-flight` covers the HUD (the weapon and pause
+232 floor at 720x360 with phone insets). `ui-policy-flight` covers the HUD (the weapon and pause
 discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 and Cartwheel hub's station pages, with the docking bay funded and no Stardust.
 The nose sets

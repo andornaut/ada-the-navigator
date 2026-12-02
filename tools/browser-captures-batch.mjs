@@ -1194,6 +1194,13 @@ export function batchCaptures(ctx) {
       const story = await ctx.openHome(null, { viewport: view.viewport });
       await story.emulateMedia({ forcedColors: view.colours });
       await shown(story, '[data-action="start"]', `ui-policy-story-home-${view.name}.png`);
+      // At 720x360 the phone's safe-area insets narrow the panel until the choice column takes
+      // its floor (art/layout.md "Storybook page", 720x360 with insets).
+      if (view.viewport.width === 720) {
+        await pauseClock(story);
+        await ctx.phoneInsets();
+        await story.clock.resume();
+      }
       await story.locator('[data-action="start"]').click();
       await story.locator(`${panel} [data-action="story-next"]`).waitFor();
       await story.waitForTimeout(1500);
@@ -1207,8 +1214,8 @@ export function batchCaptures(ctx) {
         .locator(copy)
         .evaluate((node) => getComputedStyle(node).outlineStyle);
       assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
-      // The 720x360 view is the logical view at 1 CSS px per unit, where the column takes its
-      // 232 floor (STORY_PANEL.choiceColumn).
+      // The 720x360 view is the logical view at 1 CSS px per unit; with the insets the column
+      // takes its 232 floor (STORY_PANEL.choiceColumn).
       if (view.viewport.width === 720) {
         const width = await story
           .locator(`${panel} .ada-story-choice-column`)
