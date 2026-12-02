@@ -1210,6 +1210,16 @@ Formation positions, firing warnings and route markers carry the timing.
 | Cartwheel         | Mining approach warning              | "Patrol ahead. Use the rocks for cover or take the marked route around." |
 | Phantom           | Fighter groups resolve at a blockade | "Pull back and recharge if you need to. The frigate waits ahead."        |
 
+Each cue shows once in the small conversation box. Runtime strings are in
+`src/model/earlyEncounterRuntime.ts` (Hammer, Manta Dreadnought and Crossbow),
+`src/model/andromeda/runtime.ts` (Andromeda), `src/model/game.ts` (Cartwheel)
+and `src/model/phantom/blockadeCue.ts` (Phantom).
+
+Under [hull-only damage](ships.md#heavy-hull-and-defeat) a mount takes no
+separate damage, so no cue tells Ada to target a mount. The runtime Hammer cue
+still ends with "Aim for the glowing mount."; Tech removes that sentence to
+match the approved cue above.
+
 ## Greeters
 
 Normal Dock opens the Station welcome. It shows the keeper paragraph and the
