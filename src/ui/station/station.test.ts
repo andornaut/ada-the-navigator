@@ -10,11 +10,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
+import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
-import type { DialogueState } from "../../model/types.ts";
+import type { DialogueState, JobOffer } from "../../model/types.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
@@ -65,7 +67,7 @@ describe("job row taps", () => {
   });
 });
 
-it("reserves space for all unfunded projects and then takes jobs in canonical order", () => {
+describe("Jobs pane rows", () => {
   const services: StationServices = {
     equipment: false,
     exchange: true,
@@ -74,46 +76,66 @@ it("reserves space for all unfunded projects and then takes jobs in canonical or
     projects: true,
     weaponsAmmo: false,
   };
-  const job = (
-    id: string,
-    state: stationSource.StationJob["state"] = "offer",
-  ): stationSource.StationJob => ({
-    detail: "Detail",
+  const offer = (id: string): JobOffer => ({
     id,
-    kind: "job",
-    reward: 1,
-    rewardText: "1 Stardust",
-    state,
-    title: id,
+    item: "a crate",
+    reward: 30,
+    station: "station",
+    target: { id: "", x: 0, y: 0 },
     type: "delivery",
   });
-  const jobs = [job("held", "held"), job("featured"), job("first"), job("second"), job("third")];
-  const project: stationSource.StationRow = {
-    glyph: { key: "icon-project-docking-bay", kind: "stateVector" },
-    group: "items",
-    key: "project",
-    level: "",
-    name: "Project",
-    price: 1,
-    project: true,
-    state: "forSale",
-  };
-  const ids = (rows: stationSource.StationJob[]) => rows.map(({ id }) => id);
-  expect(
-    ids(
-      stationJobsRows(jobs, services, [
-        project,
-        { ...project, key: "secondProject", state: "unaffordable" },
-      ]),
-    ),
-  ).toEqual(["held", "featured", "first"]);
-  expect(ids(stationJobsRows(jobs, services, [{ ...project, state: "owned" }]))).toEqual([
-    "held",
-    "featured",
-    "first",
-    "second",
-  ]);
-  expect(ids(stationJobsRows(jobs, { ...services, jobs: false }, [project]))).toEqual(["held"]);
+  const lead = offer("lead:poi:wreck");
+  const held = offer("job:held");
+  const slots = [offer("job:1"), offer("job:2"), offer("job:3")];
+  /** The docked board as the model projects it, then the rows the pane shows. */
+  const pane = (
+    board: readonly JobOffer[],
+    {
+      activity = { held: false, id: "miningContract", reward: 180 },
+      heldJob = held,
+      jobs = true,
+    }: {
+      activity?: { held: boolean; id: string; reward: number } | null;
+      heldJob?: JobOffer | null;
+      jobs?: boolean;
+    } = {},
+  ) =>
+    stationJobsRows(
+      { ...services, jobs },
+      dockedJobRows(
+        {
+          activity,
+          busy: Boolean(heldJob) || Boolean(activity?.held),
+          galaxy: 2,
+          held: heldJob ?? undefined,
+          jobText: (job) => ({ detail: job.id, title: job.id }),
+          label: (key) => key,
+        },
+        board,
+      ).map((row) => ({ ...row, rewardText: String(row.reward) })),
+    ).map(({ id, state }) => `${id}:${state}`);
+
+  it("shows a full board's held job, activity, lead and first offer, in that order", () => {
+    expect(JOB_TUNING.paneRows).toBe(4);
+    expect(pane([...slots, lead, held])).toEqual([
+      "job:held:held",
+      "miningContract:busy",
+      "lead:poi:wreck:busy",
+      "job:1:busy",
+    ]);
+    expect(pane([...slots, lead, held], { activity: null, jobs: false })).toEqual([
+      "job:held:held",
+    ]);
+  });
+
+  it("shows the next offer once the held job is completed or dropped", () => {
+    expect(pane([...slots, lead], { heldJob: null })).toEqual([
+      "miningContract:offer",
+      "lead:poi:wreck:offer",
+      "job:1:offer",
+      "job:2:offer",
+    ]);
+  });
 });
 
 describe("shop row taps", () => {
@@ -685,6 +707,7 @@ function constructedStation(
   shopGroups?: () => stationSource.StationShopGroups | undefined,
   talk?: stationSource.StationOptions["talk"],
   services?: stationSource.StationOptions["services"],
+  board?: stationSource.StationOptions["jobs"],
 ) {
   const f = strictStation();
   const { Node } = f;
@@ -865,7 +888,7 @@ function constructedStation(
       keeper: "slate",
       line: "Greeting",
     }),
-    jobs: () => jobs,
+    jobs: board ?? (() => jobs),
     labels,
     reducedMotion: () => true,
     request,
@@ -1720,6 +1743,74 @@ it("keeps the Jobs & Projects route for Jobs without showing a Community project
   const projects = board.body.querySelector(".ada-station-projects")!;
   expect(projects.parentElement?.hidden).toBe(true);
   expect(projects.children).toHaveLength(0);
+});
+
+it("fills four Jobs rows beside unfunded projects and shows the next offer as rows free up", () => {
+  const row = (
+    id: string,
+    state: stationSource.StationJob["state"],
+    kind: stationSource.StationJob["kind"] = "job",
+  ): stationSource.StationJob => ({
+    detail: "Detail",
+    id,
+    kind,
+    reward: 10,
+    rewardText: "10 Stardust",
+    state,
+    title: id,
+    type: kind === "activity" ? "activity" : "delivery",
+  });
+  let board = [
+    row("job:held", "held"),
+    row("miningContract", "busy", "activity"),
+    row("lead:poi:wreck", "busy"),
+    row("job:1", "busy"),
+    row("job:2", "busy"),
+    row("job:3", "busy"),
+  ];
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    () => ({
+      equipment: true,
+      exchange: true,
+      heldTask: true,
+      jobs: true,
+      projects: true,
+      weaponsAmmo: true,
+    }),
+    () => board,
+  );
+  f.station.setOpen(true);
+  const shown = () => {
+    f.activate(f.action("open-jobs"));
+    const pane = f.native.get("jobs-back")!.body;
+    const ids = pane
+      .querySelector(".ada-job-list")!
+      .querySelectorAll(".ada-job-row")
+      .map((node) => node.dataset.job);
+    expect(pane.querySelector(".ada-station-projects")!.parentElement?.hidden).toBe(false);
+    expect(pane.querySelectorAll('[data-item="project:orchard"]')).toHaveLength(1);
+    f.activate(f.action("jobs-back"));
+    return ids;
+  };
+  expect(shown()).toEqual(["job:held", "miningContract", "lead:poi:wreck", "job:1"]);
+  // The held job completes: the hidden offer stays on the board and takes the freed row.
+  board = board.slice(1).map((job) => ({ ...job, state: "offer" as const }));
+  expect(shown()).toEqual(["miningContract", "lead:poi:wreck", "job:1", "job:2"]);
+  // Ada takes the lead, then completes it.
+  board = [{ ...board[1]!, state: "held" as const }, board[0]!, ...board.slice(2)].map((job) =>
+    job.state === "held" ? job : { ...job, state: "busy" as const },
+  );
+  expect(shown()).toEqual(["lead:poi:wreck", "miningContract", "job:1", "job:2"]);
+  board = board.slice(1).map((job) => ({ ...job, state: "offer" as const }));
+  expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
 it("opens Jobs and Projects and can donate at a project-only station", () => {

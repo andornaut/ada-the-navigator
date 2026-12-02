@@ -186,7 +186,10 @@ describe("the mining hub as a station", () => {
     model.interact();
     const job = model.jobBoard().find((row) => row.kind === "job")!;
     expect(model.acceptJob(job.id)).toBe("accepted");
-    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "busy" });
+    expect(model.jobBoard().slice(0, 2)).toMatchObject([
+      { id: job.id, state: "held" },
+      { id: "miningContract", state: "busy" },
+    ]);
     expect(model.acceptJob("miningContract")).toBe("busy");
   });
 

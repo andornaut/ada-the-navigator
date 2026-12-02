@@ -10,7 +10,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { chipFace } from "../ui/map/index.ts";
-import { stationJobsRows, type StationRow } from "../ui/station/index.ts";
+import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
 import { dropRandom, enemyStardust } from "./drops.ts";
 import { ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
@@ -426,25 +426,15 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     const projects = model.projects!;
     expect(projects).toHaveLength(3);
     expect(projects.every(({ funded }) => !funded)).toBe(true);
-    const projectRows = projects.map((project): StationRow => ({
-      glyph: { key: project.icon, kind: "stateVector" },
-      group: "items",
-      key: `project:${project.id}`,
-      level: "",
-      name: project.name,
-      price: project.remaining,
-      project: true,
-      state: "unaffordable",
-    }));
+    // The three unfunded projects use their own pane: the lead and every ordinary offer show.
     const displayed = () =>
       stationJobsRows(
-        model.jobBoard().map((job) => ({ ...job, rewardText: String(job.reward) })),
         model.stationServices,
-        projectRows,
-      );
-    expect(displayed()).toMatchObject([{ id, state: "offer" }]);
-    expect(model.acceptJob(displayed()[0]!.id)).toBe("accepted");
-    expect(displayed()[0]).toMatchObject({ id, state: "held" });
+        model.jobBoard().map((job) => ({ ...job, rewardText: String(job.reward) })),
+      ).map((row) => `${row.id}:${row.state}`);
+    expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map((row) => `${row.id}:offer`)]);
+    expect(model.acceptJob(id)).toBe("accepted");
+    expect(displayed()).toEqual([`${id}:held`, ...ordinary.map((row) => `${row.id}:busy`)]);
     expect(model.acceptJob(ordinary[0]!.id)).toBe("busy");
     model.undock();
     expect(issuerMarker(model)?.pendingJobLead).toBeUndefined();

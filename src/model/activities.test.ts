@@ -354,7 +354,10 @@ describe("repeatable activities", () => {
     expect(activityOffer(2, model.state.progress[2], model.state, "hub")).toBeUndefined();
     model.interact();
     expect(model.state.docked).toBe("hub");
-    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "busy" });
+    expect(model.jobBoard().slice(0, 2)).toMatchObject([
+      { id: "job:0", state: "held" },
+      { id: "miningContract", state: "busy" },
+    ]);
     expect(model.acceptJob("miningContract")).toBe("busy");
     expect(model.state.tasks[2]).toMatchObject({ kind: "job" });
     expect(model.jobBusyLine).toBe("Finish or drop your current job first.");

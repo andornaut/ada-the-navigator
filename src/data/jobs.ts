@@ -27,6 +27,11 @@ export const JOB_TUNING = {
    * senses the item and it glints within their ranges.
    */
   hunt: { glint: 160, max: 7000, min: 3000, penny: TARGET_MARKER_RANGE, radius: 900 },
+  /**
+   * Rows the station Jobs pane shows (quests.md "Job board"); an offer beyond them stays on the
+   * board and shows when a row frees up.
+   */
+  paneRows: 4,
   /** A stranded craft's distance from the issuing station, in world units. */
   rescue: { max: 7000, min: 3000 },
   /** Tow handling: attach reach, line length, the safe-place radius and Ada's handling. */

@@ -7,6 +7,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { CONTENT } from "../../data/content.ts";
 import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
+import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { StationGreeting } from "../../model/keepers.ts";
 import { fill } from "../../model/shop.ts";
@@ -217,19 +218,17 @@ export function jobAction(state: StationJob["state"]): "accept" | "drop" {
   return state === "held" ? "drop" : "accept";
 }
 
-/** Job projection keeps an active row and reserves the offer slots needed by projects. */
+/**
+ * The Jobs pane's rows: the board's first JOB_TUNING.paneRows rows in its order (quests.md "Job
+ * board"), or only the held row at a station without jobs. Projects use their own pane and take
+ * no rows; an offer beyond the cap stays on the board.
+ */
 export function stationJobsRows(
-  jobs: readonly StationJob[],
   services: StationServices | null,
-  projects: readonly StationRow[],
+  jobs: readonly StationJob[],
 ): StationJob[] {
-  const active = jobs.filter((job) => job.state === "held");
-  if (!services?.jobs) {
-    return active;
-  }
-  const projectOffers = projects.filter((project) => project.state !== "owned").length;
-  const room = Math.min(4 - active.length, 4 - projectOffers);
-  return [...active, ...jobs.filter((job) => job.state !== "held").slice(0, Math.max(0, room))];
+  const shown = services?.jobs ? jobs : jobs.filter((job) => job.state === "held");
+  return shown.slice(0, JOB_TUNING.paneRows);
 }
 
 /** What a row tap does; an unaffordable row is tappable and refuses. */
@@ -894,7 +893,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const previousBindings = jobBindings.splice(0);
     const previousLayouts = jobLayouts.splice(0);
     try {
-      const rows = stationJobsRows(options.jobs(), services, projects).map(jobElement);
+      const rows = stationJobsRows(services, options.jobs()).map(jobElement);
       const projectRows = projects.map((row) => rowElement(row, "projects"));
       for (const row of [...rows, ...projectRows]) {
         audit(row);
@@ -1238,9 +1237,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       return;
     }
     if ("job" in pending) {
-      const services = options.services();
-      const projects = services?.projects ? options.rows("projects") : [];
-      const live = stationJobsRows(options.jobs(), services, projects).find(
+      const live = stationJobsRows(options.services(), options.jobs()).find(
         (row) => row.id === pending.job && row.state !== "held",
       );
       if (live && !options.acceptJob(live.id)) {

@@ -27,7 +27,10 @@ interface JobBoardViewContext {
   readonly label: (key: string) => string;
 }
 
-/** Project the docked board while preserving the posted lead's precedence over available offers. */
+/**
+ * Projects the docked board in the Jobs pane's order (quests.md "Job board"): the held job or
+ * activity, the hub activity, the posted lead, then the ordinary offers in slot order.
+ */
 export function dockedJobRows(context: JobBoardViewContext, board: readonly JobOffer[]): JobRow[] {
   const { activity, busy, galaxy, held, jobText, label } = context;
   const row = (job: JobOffer, state: JobRow["state"]): JobRow => ({
@@ -54,12 +57,10 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
   const offers = board.filter((offer) => offer.id !== held?.id);
   const lead = offers.find(isPostedLead);
   const offerState = busy ? "busy" : "offer";
-  const featuredFirst = Boolean(activity?.held) || !lead;
   return [
-    ...(featuredFirst ? activityRow : []),
     ...(held ? [row(held, "held")] : []),
+    ...activityRow,
     ...(lead ? [row(lead, offerState)] : []),
-    ...(featuredFirst ? [] : activityRow),
     ...offers.filter((offer) => !isPostedLead(offer)).map((offer) => row(offer, offerState)),
   ];
 }
