@@ -2894,6 +2894,11 @@ export function batchCaptures(ctx) {
     "ada-0388-polish": polish0388,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
+    "ada-0390-settings": () =>
+      footerCard("ada-0390-settings", {
+        open: openFromMenu("menu-settings"),
+        press: "settings-close",
+      }),
     "ada-0390-ship-paint": () =>
       footerCard("ada-0390-ship-paint", {
         flight: true,

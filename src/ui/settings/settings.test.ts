@@ -262,6 +262,13 @@ beforeEach(() => {
           }
         },
         Node: Element,
+        // Kit action groups measure each button at 64 by 48 logical px.
+        getComputedStyle: () => ({
+          boxSizing: "border-box",
+          getPropertyValue: () => "",
+          height: "48px",
+          width: "64px",
+        }),
       }),
     }),
   );
@@ -379,13 +386,23 @@ describe("Settings current-state labels", () => {
     const { settings } = setup();
     const actions = settings.actions as unknown as Element;
     expect(actions.dataset.footerAction).toBe("back");
-    expect(actions.children.map((button) => button.textContent)).toEqual([
-      CONTENT.labels.questBack,
-    ]);
-    expect(actions.children[0]!.dataset.action).toBe("settings-close");
-    expect(actions.children[0]!.className).toContain("ada-primary");
-    expect(actions.children[0]!.matches(".ui-standard-button")).toBe(true);
+    expect(actions.className).toBe("ada-action-footer ui-action-group");
+    expect(actions.children.map((face) => face.className)).toEqual(["ada-footer-face"]);
+    expect(actions.children.map((face) => face.textContent)).toEqual([CONTENT.labels.questBack]);
+    const back = actions.children[0]!.children[0]!;
+    expect(back.dataset.action).toBe("settings-close");
+    expect(back.className).toContain("ada-primary");
+    expect(back.matches(".ui-standard-button")).toBe(true);
+    // Shown, Back is laid out alone and centred, its face the press area.
+    vi.spyOn(back, "getClientRects").mockReturnValue([back.getBoundingClientRect()] as never);
+    settings.open();
+    const face = actions.children[0]!;
+    expect(face.className).toBe("ada-footer-face ui-action");
+    expect(actions.style.getPropertyValue("--ui-action-group-width")).toBe("64");
+    expect(face.style.getPropertyValue("--ui-action-x")).toBe("0");
+    expect(face.style.getPropertyValue("--ui-action-outset-left")).toBe("0");
     settings.dispose();
+    expect(face.className).toBe("ada-footer-face");
   });
   it("labels install-guide return Back while retaining the independent header Close", () => {
     const { settings } = setup();
@@ -396,9 +413,11 @@ describe("Settings current-state labels", () => {
     const body = section.children[1]!;
     const footer = body.children[1]!;
     expect(footer.dataset.footerAction).toBe("back");
-    expect(footer.children[0]!.textContent).toBe(CONTENT.labels.questBack);
-    expect(footer.children[0]!.dataset.action).toBe("close-install-steps");
-    expect(footer.children[0]!.matches(".ui-standard-button")).toBe(true);
+    expect(footer.className).toBe("ada-action-footer ui-action-group");
+    const back = footer.children[0]!.children[0]!;
+    expect(back.textContent).toBe(CONTENT.labels.questBack);
+    expect(back.dataset.action).toBe("close-install-steps");
+    expect(back.matches(".ui-standard-button")).toBe(true);
     expect(guide.children[1]!.attributes.get("aria-label")).toBe(labels.close);
     settings.dispose();
   });
@@ -671,7 +690,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   expect(held?.available()).toBe(true);
   held?.activate();
   expect(install).toHaveBeenCalledTimes(2);
-  (settings.actions as unknown as Element).children[0]!.click();
+  (settings.actions as unknown as Element).children[0]!.children[0]!.click();
   finish("steps");
   await pending;
   expect(settings.stepsOpen()).toBe(false);

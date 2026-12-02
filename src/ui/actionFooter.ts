@@ -63,6 +63,10 @@ export function createActionFooter(
     const faces = current.map(({ button }) => button.parentElement!);
     const sizes = group.measure(current.map(({ button }) => button));
     const visible = sizes.filter((_, index) => !faces[index]!.hidden);
+    // Without a laid-out visible button there is nothing to arrange; the next fit places it.
+    if (visible.length === 0 || visible.some(({ height, width }) => height === 0 || width === 0)) {
+      return;
+    }
     const row =
       visible.reduce((sum, size) => sum + size.width, 0) +
       ACTION_GAPS.standard.row * Math.max(0, visible.length - 1);

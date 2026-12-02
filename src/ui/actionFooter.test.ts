@@ -176,6 +176,20 @@ it("leaves a hidden action out of the row", () => {
   expect(f.faces[0]!.className).toBe("ada-footer-face ui-action");
 });
 
+it("waits for a laid-out visible button before arranging", () => {
+  const f = setup([90], ["primary"]);
+  f.buttons[0]!.size = { height: 0, width: 0 };
+  expect(() => f.footer.fit()).not.toThrow();
+  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("");
+  f.faces[0]!.hidden = true;
+  expect(() => f.footer.fit()).not.toThrow();
+  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("");
+  f.faces[0]!.hidden = false;
+  f.buttons[0]!.size = { height: 96, width: 180 };
+  f.footer.fit();
+  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("90");
+});
+
 it("arranges only while shown, refits on view resizes and stops after disposal", () => {
   const f = setup([90], ["primary"]);
   f.hide();

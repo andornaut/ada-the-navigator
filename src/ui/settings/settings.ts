@@ -6,6 +6,7 @@ import { CONTENT } from "../../data/content.ts";
 import { FPS_COUNTER_LABEL, SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import {
@@ -44,7 +45,6 @@ import {
 import {
   BUTTON_FACE,
   type ButtonRole,
-  createActions,
   createCard,
   createSwitchRow,
   LEGACY_TEXT_BUTTON,
@@ -240,10 +240,6 @@ ${DEFAULT_CONTROL_FOCUS}{
   pointer-events:none
 }
 .ada-controls .ada-settings-rows[data-columns="1"] > .ada-page-divider{display:none}
-.ada-controls [data-dialog=settings] .ada-settings-actions{
-  align-self:flex-end;
-  justify-content:flex-end
-}
 .ada-controls .ada-install-row{
   justify-content:flex-end;
   cursor:default
@@ -400,9 +396,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
   );
-  const actions = createActions([{ button: dismiss, role: "primary" }]);
-  actions.classList.add("ada-settings-actions");
+  const settingsFooter = createActionFooter(
+    document,
+    { shown: () => !modal.hidden && !cardFrame.hidden },
+    () => [{ button: dismiss, role: "primary" }],
+  );
+  const actions = settingsFooter.element;
+  actions.append(createFooterFace(dismiss));
   setFooterAction("back", actions);
+  actionBindings.push(settingsFooter);
   const build = document.createElement("p");
   build.className = "ada-build";
   build.textContent = options.build;
@@ -441,8 +443,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const stepsClose = textAction("close-install-steps", CONTENT.labels.questBack!, "secondary", () =>
     closeSteps(),
   );
-  const stepsActions = createActions([{ button: stepsClose, role: "secondary" }]);
+  const stepsFooter = createActionFooter(
+    document,
+    { shown: () => !modal.hidden && !stepsFrame.hidden },
+    () => [{ button: stepsClose, role: "secondary" }],
+  );
+  const stepsActions = stepsFooter.element;
+  stepsActions.append(createFooterFace(stepsClose));
   setFooterAction("back", stepsActions);
+  actionBindings.push(stepsFooter);
   stepsBody.append(stepsLine, stepsActions);
   setScrollGroup(stepsParts, stepsLine);
   options.onFeedbackChange?.(feedback());
@@ -549,6 +558,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     rows.dataset.columns = card.dataset.settingsColumns = String(fitted.columns);
     divider.hidden = fitted.columns !== 2;
     cardFrame.dataset.cardSize = fitted.columns === 2 ? "large" : "medium";
+    settingsFooter.fit();
     settingsCard.fit();
     alignSwitchRowIcons(textMeasure, rows.querySelectorAll<HTMLElement>(".ada-row"));
   }
@@ -594,6 +604,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     leaveSettingsPressView = undefined;
     cardFrame.hidden = true;
     stepsFrame.hidden = false;
+    stepsFooter.fit();
     stepsParts.fit();
     assertAdaActionBindings(stepsFrame);
     leaveStepsPressView = layer.open(
