@@ -1204,13 +1204,21 @@ function hugeLeavesRoom(
     requested,
     quadrants.reduce((sum, anchors) => sum + capacity(anchors), 0),
   );
-  return (point) =>
-    quadrants.reduce(
-      (sum, anchors) =>
-        sum +
-        capacity(anchors.filter((at) => (point.x - at.x) ** 2 + (point.y - at.y) ** 2 >= minimum)),
-      0,
-    ) >= reserve;
+  if (reserve === 0) {
+    return () => true;
+  }
+  return (point) => {
+    let available = 0;
+    for (const anchors of quadrants) {
+      available += capacity(
+        anchors.filter((at) => (point.x - at.x) ** 2 + (point.y - at.y) ** 2 >= minimum),
+      );
+      if (available >= reserve) {
+        return true;
+      }
+    }
+    return false;
+  };
 }
 
 /**
