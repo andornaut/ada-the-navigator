@@ -45,7 +45,9 @@ const whirlpool = (
 ).galaxies.whirlpool!;
 // The whale's lit hull tone, the lightest part of it that crosses a streak.
 const whaleTop = (
-  JSON.parse(readFileSync(`${art}whales.json`, "utf8")) as { palette: { hull: string[] } }
+  JSON.parse(readFileSync(`${art}friendly-whales.json`, "utf8")) as {
+    palette: { hull: string[] };
+  }
 ).palette.hull[0]!;
 
 const CORAL = palette.colors.obstacle!;

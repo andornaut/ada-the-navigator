@@ -271,7 +271,7 @@ disabled colours.
   3.75:1 on dark plum, 3.22:1 on sunflower, 3.19:1 on dark teal and 3.97:1 on
   ink.
 - A disabled weapon that is the selected weapon keeps its teal `#65c9bf`
-  equipped ring.
+  equipped ring; in forced colors that ring draws in `GrayText`.
 - Map place chips and quest markers are never disabled. A quest route endpoint
   that refuses follows the faceless rule: both lines, the From or To label and
   the place, in Disabled label `#9a96ad` on the card, 3.93:1.
