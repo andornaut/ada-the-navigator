@@ -17,6 +17,7 @@ import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts"
 import { DETAIL_CARD_STYLE } from "./layout/detailCard.ts";
 import { FPS_STYLE } from "./layout/fpsCounter.ts";
 import { NAVIGATION_BUTTON_STYLE } from "./layout/navigationButton.ts";
+import { ADA_PAGER_STYLE } from "./layout/pager.ts";
 import { PAUSE_GRID_STYLE } from "./layout/pauseCard.ts";
 import { QUESTS_SCREEN_STYLE } from "./layout/questsScreen.ts";
 import { SHIP_CARD_STYLE } from "./layout/shipCard.ts";
@@ -47,6 +48,7 @@ export const UI_STYLESHEET = [
   modalFrameCss,
   hudDiscCss,
   ACTION_FOOTER_STYLE,
+  ADA_PAGER_STYLE,
   PAGE_STYLE,
   COMPLETION_INDICATOR_STYLE,
   LOADING_STYLE,
