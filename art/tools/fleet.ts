@@ -828,37 +828,32 @@ function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFram
         fill.map((id, index) => [id, index < armed ? { armed: true } : null]),
       ),
     })),
-    headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => {
-      const ys = hull[yaw]!.collision.flat().map(([, y]) => y);
-      return {
-        index: yaw,
-        order: layerOrder(craft, yaw, layers),
-        hardpoints: layers.map((layer) => {
-          const placed = layerPlacement(craft, layer, yaw);
-          return {
-            id: layer.id,
-            anchor: placed.anchor,
-            ...(placed.pivot ? { pivot: placed.pivot } : {}),
-            ...(placed.muzzle ? { muzzles: [placed.muzzle] } : {}),
-            ...(hidden(drawn, layer, yaw) ? { hidden: true } : {}),
-            collision: Object.fromEntries(
-              Object.keys(layer.states).map((state) => [
-                state,
-                moved(
-                  drawn.bases.get(baseKey(layer.id, state))!,
-                  yaw,
-                  placed.anchor[0] - layer.frame / 2,
-                  placed.anchor[1] - layer.frame / 2,
-                ),
-              ]),
-            ),
-          };
-        }),
-        collision: hull[yaw]!.collision,
-        // The `banner` point: the pivot x and the centre y of the drawn hull.
-        banner: [craft.frame / 2, px2((Math.min(...ys) + Math.max(...ys)) / 2)],
-      };
-    }),
+    headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => ({
+      index: yaw,
+      order: layerOrder(craft, yaw, layers),
+      hardpoints: layers.map((layer) => {
+        const placed = layerPlacement(craft, layer, yaw);
+        return {
+          id: layer.id,
+          anchor: placed.anchor,
+          ...(placed.pivot ? { pivot: placed.pivot } : {}),
+          ...(placed.muzzle ? { muzzles: [placed.muzzle] } : {}),
+          ...(hidden(drawn, layer, yaw) ? { hidden: true } : {}),
+          collision: Object.fromEntries(
+            Object.keys(layer.states).map((state) => [
+              state,
+              moved(
+                drawn.bases.get(baseKey(layer.id, state))!,
+                yaw,
+                placed.anchor[0] - layer.frame / 2,
+                placed.anchor[1] - layer.frame / 2,
+              ),
+            ]),
+          ),
+        };
+      }),
+      collision: hull[yaw]!.collision,
+    })),
     tops: Object.fromEntries(
       Object.entries(craft.tops!).map(([name, top]) => [
         name,

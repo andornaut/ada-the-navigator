@@ -1865,14 +1865,6 @@ export function sharedTops(craft: HeavyCraft, placed: readonly Placed[]): Top[] 
   return [...tops.values()];
 }
 
-// The `banner` point in hull frame px: the pivot x and the centre y of the hull
-// layer's drawn bounds at that heading.
-function banner(frame: number, hull: readonly V2[][] | undefined): [number, number] | undefined {
-  if (!hull) return undefined;
-  const ys = hull.flat().map(([, y]) => y);
-  return [frame / 2, Math.round(((Math.min(...ys) + Math.max(...ys)) / 2) * 100) / 100];
-}
-
 // Engine jet mouths for one heading, each tagged with its engine hardpoint.
 export function jetMouths(frame: number, yaw: number, placed: readonly Placed[]): JetMouth[] {
   return placed.flatMap(({ id, model, origin: [ox, oy] }) =>
@@ -1974,7 +1966,6 @@ export function hardpointsFile(
         };
       }),
       ...(collision?.hull[yaw] ? { collision: collision.hull[yaw] } : {}),
-      ...(collision?.hull[yaw] ? { banner: banner(craft.frame, collision.hull[yaw]) } : {}),
     })),
     tops: Object.fromEntries(
       sharedTops(craft, placed).map((top) => [

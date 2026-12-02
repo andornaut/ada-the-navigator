@@ -193,8 +193,8 @@ shoulders.
 - `{key}-hardpoints.json`, version 1, in the shipped frigate's schema:
   `hardpoints` with `capped` and `offset`, `fill`, `weaponTops`, `tiers`,
   per heading the layer `order`, each hardpoint's `anchor`, `pivot` and
-  collision by state, the hull's convex `collision` and the `banner` centre,
-  and `tops` with shot origins and collision per aim. It adds `hull`.
+  collision by state and the hull's convex `collision`, and `tops` with shot
+  origins and collision per aim. It adds `hull`.
 - Layer order per heading is the hull, then the hardpoints far to near.
 - Frigates have no shards.
 

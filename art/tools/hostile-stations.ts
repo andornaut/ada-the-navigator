@@ -434,29 +434,24 @@ function hardpoints(drawn: Drawn): string {
         ids.map((id, index) => [id, index < armed ? { armed: true } : null]),
       ),
     })),
-    headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => {
-      const ys = hulls[yaw]!.collision.flat().map(([, y]) => y);
-      return {
-        index: yaw,
-        order: ["hull", ...order(drawn, yaw)],
-        hardpoints: ids.map((id) => {
-          const { anchor, pivot, share } = placements.get(id)![yaw]!;
-          const corner: V2 = [anchor[0] - BASE_FRAME / 2, anchor[1] - BASE_FRAME / 2];
-          return {
-            id,
-            anchor,
-            pivot,
-            ...(share < HIDDEN_SHARE ? { hidden: true } : {}),
-            collision: Object.fromEntries(
-              STATES.map((state) => [state, moved(bases.get(baseKey(id, state))!, yaw, corner)]),
-            ),
-          };
-        }),
-        collision: hulls[yaw]!.collision,
-        // The `banner` point: the pivot x and the centre y of the drawn hull.
-        banner: [design.frame / 2, px2((Math.min(...ys) + Math.max(...ys)) / 2)],
-      };
-    }),
+    headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => ({
+      index: yaw,
+      order: ["hull", ...order(drawn, yaw)],
+      hardpoints: ids.map((id) => {
+        const { anchor, pivot, share } = placements.get(id)![yaw]!;
+        const corner: V2 = [anchor[0] - BASE_FRAME / 2, anchor[1] - BASE_FRAME / 2];
+        return {
+          id,
+          anchor,
+          pivot,
+          ...(share < HIDDEN_SHARE ? { hidden: true } : {}),
+          collision: Object.fromEntries(
+            STATES.map((state) => [state, moved(bases.get(baseKey(id, state))!, yaw, corner)]),
+          ),
+        };
+      }),
+      collision: hulls[yaw]!.collision,
+    })),
     ...(staged && {
       tops: Object.fromEntries(
         Object.entries(design.tops).map(([name, top]) => {

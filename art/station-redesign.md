@@ -211,7 +211,7 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   6, 7 and 8 mounts at route positions 4, 5 and 6; the platform fires lasers
   from its turrets and arms 2 and 3 mounts at positions 5 and 6. `headings[k]` holds
   `order` (the hull, then the mounts far to near), each mount's `anchor`,
-  `pivot` and per-state `collision`, the hull's `collision` and `banner`. A
+  `pivot` and per-state `collision`, and the hull's `collision`. A
   mount whose intact collar shows less than half at a heading is `hidden`
   there, and its top is not drawn; it still fires and takes hits, so `hidden`
   is drawing data only: 28 mount headings of the coral station's

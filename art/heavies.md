@@ -147,14 +147,14 @@ All in `public/art/enemies/`. `{a}` is the archetype, `{h}` a hardpoint id
 exactly as in the catalog, `{t}` a turret top design, `{k}` a hull heading and
 `{i}` an aim index, each `0..15`.
 
-| File                      | One per                   | Content                                          |
-| ------------------------- | ------------------------- | ------------------------------------------------ |
-| `{a}-{k}.svg`             | heading                   | Hull with no hardpoints                          |
-| `{a}-{h}-{state}-{k}.svg` | hardpoint, state, heading | The hardpoint base, centred on its anchor        |
-| `{a}-{h}-capped-{k}.svg`  | cappable mount, heading   | The capped plate, centred on its anchor          |
-| `{a}-{t}-top-{i}.svg`     | top design, aim           | The turret top, centred on its pivot             |
-| `{a}-hardpoints.json`     | archetype                 | Anchors, pivots, order, tiers, banner, collision |
-| `{a}-jets.json`           | archetype                 | Speed jets, each mouth tagged by its engine      |
+| File                      | One per                   | Content                                     |
+| ------------------------- | ------------------------- | ------------------------------------------- |
+| `{a}-{k}.svg`             | heading                   | Hull with no hardpoints                     |
+| `{a}-{h}-{state}-{k}.svg` | hardpoint, state, heading | The hardpoint base, centred on its anchor   |
+| `{a}-{h}-capped-{k}.svg`  | cappable mount, heading   | The capped plate, centred on its anchor     |
+| `{a}-{t}-top-{i}.svg`     | top design, aim           | The turret top, centred on its pivot        |
+| `{a}-hardpoints.json`     | archetype                 | Anchors, pivots, order, tiers, collision    |
+| `{a}-jets.json`           | archetype                 | Speed jets, each mouth tagged by its engine |
 
 Mounts with identical drawings share one top set per design.
 
@@ -225,8 +225,7 @@ like the hull frame.
   near, with `hull` among them; `hardpoints[]` with `id`, `anchor` (the
   projected hardpoint origin at its anchor height, where that hardpoint's base
   sprite centre goes) and, for every hardpoint that can carry a top, `pivot`
-  (the projected top pivot, where the top sprite centre goes); `banner`, the
-  centre of the hull layer's drawn bounds, which nothing draws at.
+  (the projected top pivot, where the top sprite centre goes).
 - `tops[t][i]`: `index` (aim `i`) and `muzzles`, one `[x, y]` per barrel tip in
   frame px relative to the pivot, for every top in `weaponTops` (or a
   hardpoint's `top`).
@@ -291,7 +290,7 @@ straight after it.
 - Hit flash is a tint over the hardpoint's base and top. There are no flash
   frames.
 - Salvaged: every weapon mount the tier fills is destroyed. The heavy draws
-  its stumps, [dimmed](#salvaged-dimming), with no banner. Routine combat has
+  its stumps, [dimmed](#salvaged-dimming). Routine combat has
   no disabled state ([Gameplay](../gameplay/ships.md)).
 
 ### Salvaged dimming
