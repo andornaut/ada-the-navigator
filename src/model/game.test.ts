@@ -615,8 +615,9 @@ describe("story and persistence", () => {
       talk(model, "workshop");
       expect(model.state.progress[1].questItem).toBe("toolkit");
       expect(model.useTarget).toEqual({ action: "talk", id: "workshop" });
+      // The step names the salvagers' yard, so the map shows it before Ada arrives.
       expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-        target: null,
+        target: "salvagers",
       });
       arrive(model, "salvagers");
       expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({

@@ -26,7 +26,7 @@ export interface QuestObjective {
   readonly count?: string;
   /** A canonical inventory category for an already named item. */
   readonly itemKind?: "carrying" | "holodisk" | "ore" | "towing";
-  /** Only a discovered location identity, never a hidden destination. */
+  /** Only a discovered or step-revealed location identity, never a hidden destination. */
   readonly location?: string;
 }
 

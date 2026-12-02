@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
+import { hit } from "./flight/hitResolution.ts";
+import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
+import { GameModel } from "./game.ts";
+import { taskQuestId } from "./questDetails.ts";
+import { stationsNear } from "./stations/index.ts";
+import type { HeldActivity, HeldJob } from "./types.ts";
+
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+
+function flying(galaxy: GalaxyNumber = 1): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.unlocked = [1, 2, 3];
+  model.startGalaxy(galaxy);
+  playOpening(model);
+  model.state.dialogue = null;
+  return model;
+}
+
+/** Ada at the place, its required guard defeated and the place discovered, as arriving does. */
+function arrive(model: GameModel, id: string): void {
+  const flight = model.state.flight!;
+  const place = ensureDestination(CONTENT, id, flight);
+  flight.player = { x: place.x, y: place.y };
+  syncFlightRegion(CONTENT, flight);
+  const encounter = activateRequiredRoute(CONTENT, id, flight);
+  if (encounter.status === "created" || encounter.status === "existing") {
+    hit(CONTENT, encounter.guard.enemy!.hp, null, encounter.guard, flight, []);
+  }
+  const progress = model.state.progress[flight.galaxy];
+  if (!progress.known.includes(id)) {
+    progress.known.push(id);
+  }
+  flight.dangerFor = 0;
+}
+
+function talk(model: GameModel, id: string): void {
+  arrive(model, id);
+  model.interact();
+  expect(model.state.dialogue).not.toBeNull();
+  model.choose("continue");
+}
+
+const place = (model: GameModel, id: string) => model.map?.places.find((entry) => entry.id === id);
+const marker = (model: GameModel, id: string) =>
+  model.targetMarkers(GAME_AREA).find((entry) => entry.id === id);
+
+/** Sunflower with the tool kit just taken at the workshop, Ada still there. */
+function toolKitTaken(): GameModel {
+  const model = flying();
+  model.state.flight!.freshDistance = CONTENT.tuning.introFreshDistance;
+  model.step(1 / 60, idle);
+  talk(model, "growers");
+  talk(model, "workshop");
+  expect(model.state.progress[1]).toMatchObject({ questItem: "toolkit", stage: 2 });
+  model.step(1 / 60, idle);
+  return model;
+}
+
+describe("a quest step reveals its destination when it becomes current", () => {
+  it("leaves the opening exploration's outpost undisclosed, then reveals each named outpost", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    ensureDestination(CONTENT, "growers", flight);
+    expect(UNNAMED_OBJECTIVES[1]).toEqual([0]);
+    expect(place(model, "growers")).toBeUndefined();
+
+    talk(model, "growers");
+    expect(model.state.progress[1].known).not.toContain("workshop");
+    expect(place(model, "workshop")).toMatchObject({
+      kind: "destination",
+      objective: true,
+      symbol: "workshop",
+      travel: true,
+    });
+    expect(place(model, "salvagers")).toBeUndefined();
+
+    talk(model, "workshop");
+    model.step(1 / 60, idle);
+    const progress = model.state.progress[1];
+    expect(progress.known).not.toContain("salvagers");
+    expect(
+      flight.objects.some(({ id, kind }) => kind === "destination" && id === "salvagers"),
+    ).toBe(true);
+    const yard = place(model, "salvagers")!;
+    expect(yard).toMatchObject({
+      kind: "destination",
+      label: "Salvager",
+      objective: true,
+      symbol: "salvagers",
+      travel: true,
+    });
+    expect(yard).toMatchObject(progress.requiredSites!.salvagers!);
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "salvagers",
+    });
+  });
+
+  it("marks the revealed yard at any distance as the tracked objective, with its real icon", () => {
+    const model = toolKitTaken();
+    const flight = model.state.flight!;
+    const yard = flight.objects.find(
+      ({ id, kind }) => kind === "destination" && id === "salvagers",
+    )!;
+    flight.player = { x: yard.x + 40000, y: yard.y };
+    syncFlightRegion(CONTENT, flight);
+    expect(marker(model, "salvagers")).toMatchObject({
+      identified: true,
+      symbol: "salvagers",
+      trackedLabel: "Salvager",
+    });
+    expect(model.state.progress[1].known).not.toContain("salvagers");
+  });
+
+  it("reveals the current step's destination from a save made mid-step", () => {
+    const model = toolKitTaken();
+    const flight = model.state.flight!;
+    const yard = flight.objects.find(
+      ({ id, kind }) => kind === "destination" && id === "salvagers",
+    )!;
+    flight.player = { x: yard.x + 30000, y: yard.y - 30000 };
+    syncFlightRegion(CONTENT, flight);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(place(resumed, "salvagers")).toMatchObject({ objective: true, symbol: "salvagers" });
+    resumed.step(1 / 60, idle);
+    expect(marker(resumed, "salvagers")).toMatchObject({ identified: true, symbol: "salvagers" });
+  });
+
+  it("keeps a search step's destination undisclosed", () => {
+    const model = flying(3);
+    Object.assign(model.state.progress[3], { introduced: true, known: ["whale"], stage: 3 });
+    expect(model.objective).toBe("Explore to find the whale's family.");
+    const flight = model.state.flight!;
+    const family = ensureDestination(CONTENT, "family", flight);
+    flight.player = { x: family.x + 20000, y: family.y };
+    syncFlightRegion(CONTENT, flight);
+    expect(place(model, "family")).toBeUndefined();
+    expect(marker(model, "family")).toBeUndefined();
+  });
+
+  it("reveals a station job's and a supply run's undiscovered station, not the hunt's item", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    const [issuer, target] = stationsNear(ECONOMY, 1, 40000, flight.player).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    const job: HeldJob = {
+      carrying: true,
+      id: "reveal-delivery",
+      item: "Toolbox",
+      kind: "job",
+      reward: 40,
+      station: issuer!.id,
+      target: { id: target!.id, x: target!.x, y: target!.y },
+      type: "delivery",
+    };
+    model.state.tasks[1] = job;
+    expect(model.state.progress[1].stations).not.toContain(target!.id);
+    expect(place(model, target!.id)).toMatchObject({
+      job: true,
+      kind: "station",
+      symbol: "station",
+      travel: true,
+    });
+    expect(model.trackQuest(taskQuestId(1, job))).toBe(true);
+    flight.player = { x: target!.x + 30000, y: target!.y };
+    syncFlightRegion(CONTENT, flight);
+    expect(marker(model, target!.id)).toMatchObject({ identified: true, symbol: "station" });
+
+    const supply: HeldActivity = {
+      carrying: true,
+      id: "supplyRun",
+      kind: "activity",
+      place: "growers",
+      reward: 20,
+      target: { id: target!.id, x: target!.x, y: target!.y },
+    };
+    model.state.tasks[1] = supply;
+    expect(place(model, target!.id)).toMatchObject({ job: true, kind: "station" });
+
+    delete model.state.tasks[1];
+    const before = model.map!.places;
+    expect(before.some(({ id }) => id === target!.id)).toBe(false);
+    model.state.tasks[1] = {
+      id: "reveal-hunt",
+      item: "Locket",
+      kind: "job",
+      reward: 40,
+      spot: { x: target!.x + 100, y: target!.y },
+      station: issuer!.id,
+      target: { id: "", x: target!.x, y: target!.y },
+      type: "hunt",
+    };
+    expect(model.map!.searchArea).toMatchObject({ x: target!.x, y: target!.y });
+    expect(model.map!.places.filter(({ kind }) => kind !== "job")).toEqual(before);
+  });
+});

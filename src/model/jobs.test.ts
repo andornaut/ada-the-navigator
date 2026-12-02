@@ -709,10 +709,12 @@ describe("jobs in play", () => {
     const site = landmarkSites(1).find(({ id }) => id === held.target.id)!;
     // Surveys name their landmark.
     expect(title).toBe(`Chart the ${landmarkLabel((key) => label(key) ?? "", site)}`);
-    // An uncharted landmark is not on the Map, so the target shows as the job's own spot.
+    // The survey step names its landmark, so the Map shows it uncharted with its real icon.
     expect(model.map?.places.find(({ job }) => job)).toMatchObject({
-      kind: "job",
-      label: title,
+      id: site.id,
+      kind: "landmark",
+      label: landmarkLabel((key) => label(key) ?? "", site),
+      symbol: site.kind,
       travel: true,
       x: site.x,
       y: site.y,

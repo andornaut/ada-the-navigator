@@ -60,6 +60,7 @@ import {
 } from "../data/poiDiscoveryLore.ts";
 import { holodiskInsertion } from "../data/premiseCopy.ts";
 import { galaxyProjects, PROJECT_THANKS } from "../data/projects.ts";
+import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
 import { SCREEN } from "../data/screen.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -282,6 +283,7 @@ import {
   localMap,
   type MapContext,
   recordExplored,
+  type RevealedMapPlace,
   selectMapTravelTarget,
   stationForMapDestination,
   withinChartingRadius,
@@ -1384,12 +1386,73 @@ export class GameModel {
     };
   }
 
+  /**
+   * The places the current quest steps name, at their places with their real icons
+   * (gameplay/quests.md "Marker eligibility"): the story step's destination unless the step
+   * explores or searches, and where the held job or activity sends Ada. A hunt reveals only its
+   * search area, which the map already rings; a stranded craft and the holodisk keep their own
+   * waypoints.
+   */
+  private revealedPlaces(f: FlightState): RevealedMapPlace[] {
+    const progress = this.state.progress[f.galaxy];
+    const story =
+      BUILT.has(f.galaxy) &&
+      progress.introduced &&
+      !progress.resolved &&
+      !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy))
+        ? [this.objectiveId(f.galaxy), questItemDestination(progress)]
+        : [];
+    const job = this.held?.type === "hunt" ? undefined : this.jobMapTarget(f)?.id;
+    const places: RevealedMapPlace[] = [];
+    for (const id of new Set([...story, job])) {
+      const place = id ? this.revealedPlace(f, id) : null;
+      if (place) {
+        places.push(place);
+      }
+    }
+    return places;
+  }
+
+  /** A named place's entry: a story destination, before it is placed too, a station or a landmark. */
+  private revealedPlace(f: FlightState, id: string): RevealedMapPlace | null {
+    if (id === "holodisk" || stationForMapDestination(f.galaxy, id) !== null) {
+      return null;
+    }
+    const resolved = resolveTargetObject(f, id);
+    const object = resolved.state === "present" ? resolved.object : undefined;
+    const planned = Object.hasOwn(DESTINATIONS, id)
+      ? this.state.progress[f.galaxy].requiredSites?.[id]
+      : undefined;
+    const destination = object ? (object.kind === "destination" ? object : undefined) : planned;
+    if (destination) {
+      const symbol = DESTINATIONS[id]?.mapKind ?? "destination";
+      const { x, y } = destination;
+      return { id, kind: "destination", label: this.destinationLabel(id), symbol, x, y };
+    }
+    if (object) {
+      return null;
+    }
+    const station = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
+    if (station) {
+      const { x, y } = station;
+      return { id, kind: "station", label: this.label("station"), symbol: "station", x, y };
+    }
+    const site = this.scannableSites(f).find((candidate) => candidate.id === id);
+    if (!site) {
+      return null;
+    }
+    const label =
+      "opportunity" in site ? this.label(site.name) : landmarkLabel((key) => this.label(key), site);
+    return { id, kind: "landmark", label, symbol: site.kind, x: site.x, y: site.y };
+  }
+
   private trackedMarker(
     f: FlightState,
     known: readonly string[],
     storyTargets: readonly string[],
     job: IndicatorTarget | null,
     needle: NeedleTrackedObjective | null,
+    revealed: readonly RevealedMapPlace[],
   ): (TrackedTarget & { readonly waypoint?: PennyPoint }) | undefined {
     const tracked = this.trackedQuestId;
     const waypoint = (
@@ -1450,6 +1513,13 @@ export class GameModel {
           ? landmarkLabel((key) => this.label(key), site)
           : this.destinationLabel(id);
       return { id, label };
+    }
+    // A step's named place is explicitly revealed: marked at any distance, before it is placed too.
+    const place = id ? revealed.find((entry) => entry.id === id) : undefined;
+    if (place) {
+      return this.markerPoint(f, place.id)
+        ? { id: place.id, label: place.label, revealed: true }
+        : waypoint(place.id, place, place.symbol, place.label);
     }
     if (held) {
       return undefined;
@@ -1543,11 +1613,21 @@ export class GameModel {
     const indicators = new Map(
       this.flightIndicators(f, job, needle).map(({ id, kind }) => [id, kind]),
     );
-    const candidates = new Set([...known, ...store.ids(), ...indicators.keys(), ...encounterIds]);
-    const tasks = this.markerTaskContext(f, known);
-    const tracked = this.trackedMarker(f, known, tasks.storyTargets, job, needle);
+    const revealed = this.revealedPlaces(f);
+    const candidates = new Set([
+      ...known,
+      ...store.ids(),
+      ...indicators.keys(),
+      ...encounterIds,
+      ...revealed.map(({ id }) => id),
+    ]);
+    const tasks = this.markerTaskContext(f, [...known, ...revealed.map(({ id }) => id)]);
+    const tracked = this.trackedMarker(f, known, tasks.storyTargets, job, needle, revealed);
     const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
-    const contributions: TargetContribution[] = known.map((id) => ({ id, source: "ordinary" }));
+    const contributions: TargetContribution[] = [
+      ...known.map((id) => ({ id, source: "ordinary" as const })),
+      ...revealed.map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
+    ];
     const lead = this.scanLeads.get(f);
     const leadTarget = lead && resolveTargetObject(f, lead.targetId);
     const activeLead =
@@ -1901,8 +1981,7 @@ export class GameModel {
     return this.state.progress[this.state.selectedGalaxy];
   }
   private get chapter(): ChapterContent {
-    const galaxy = this.state.selectedGalaxy;
-    return (BUILT.has(galaxy) && this.content.chapters[galaxy]) || placeholderChapter(galaxy);
+    return this.chapterFor(this.state.selectedGalaxy);
   }
   private label(id: string): string {
     return id === ANDROMEDA_REDACT.relayId
@@ -1920,15 +1999,18 @@ export class GameModel {
     return this.objectiveFor(this.state.selectedGalaxy);
   }
   private objectiveFor(galaxy: GalaxyNumber): string {
-    const chapter =
-      galaxy === this.state.selectedGalaxy
-        ? this.chapter
-        : (BUILT.has(galaxy) && this.content.chapters[galaxy]) || placeholderChapter(galaxy);
+    return this.chapterFor(galaxy).objectives[this.objectiveIndex(galaxy)] ?? "";
+  }
+  private chapterFor(galaxy: GalaxyNumber): ChapterContent {
+    return (BUILT.has(galaxy) && this.content.chapters[galaxy]) || placeholderChapter(galaxy);
+  }
+  /** The index of a galaxy's current story objective in its chapter's objectives. */
+  private objectiveIndex(galaxy: GalaxyNumber): number {
     const context = galaxy === this.state.selectedGalaxy ? this.chapterContext() : undefined;
     const chapterIndex =
       context && chapterRuntime(context.flight.galaxy)?.objectiveIndex?.(context);
     if (chapterIndex !== undefined) {
-      return chapter.objectives[chapterIndex] ?? "";
+      return chapterIndex;
     }
     const p = this.state.progress[galaxy];
     const stages: Partial<Record<GalaxyNumber, readonly number[]>> = {
@@ -1937,9 +2019,8 @@ export class GameModel {
       3: [0, 1, 2, 3, 4, 5],
     };
     // After the space quest, recovering the holodisk comes before the return home.
-    const last = chapter.objectives.length - 1;
-    const index = p.questComplete ? last - (p.holodisk ? 0 : 1) : (stages[galaxy]?.[p.stage] ?? 0);
-    return chapter.objectives[index] ?? "";
+    const last = this.chapterFor(galaxy).objectives.length - 1;
+    return p.questComplete ? last - (p.holodisk ? 0 : 1) : (stages[galaxy]?.[p.stage] ?? 0);
   }
   private protectedUsePlace(flight: FlightState, id: string): boolean {
     return (
@@ -4618,18 +4699,19 @@ export class GameModel {
         this.placePending(opener);
       }
     }
+    const id =
+      this.current.introduced && !this.current.questComplete
+        ? earlyRequiredDestination(f.galaxy, this.current.stage)
+        : undefined;
     if (
-      this.current.introduced &&
-      !this.current.questComplete &&
-      f.freshDistance >=
+      id &&
+      (f.freshDistance >=
         this.content.tuning.introFreshDistance +
-          this.current.stage * this.content.tuning.encounterFreshDistance
+          this.current.stage * this.content.tuning.encounterFreshDistance ||
+        // A step that names its destination places it at once, where the Map shows it.
+        this.revealedPlaces(f).some((place) => place.id === id))
     ) {
-      const id = earlyRequiredDestination(f.galaxy, this.current.stage);
-      if (
-        id &&
-        (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(this.content, this.current, f, id))
-      ) {
+      if (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(this.content, this.current, f, id)) {
         ensureDestination(this.content, id, f);
         if (f.freshDistance > previousFreshDistance && !this.current.known.includes(id)) {
           this.placePending(id);
@@ -4708,6 +4790,7 @@ export class GameModel {
       return null;
     }
     const landmarks = landmarkSites(f.galaxy);
+    const revealed = this.revealedPlaces(f);
     const labels = new Map(this.destinations().map(({ id, label }) => [id, label]));
     const objective = this.objectiveId(f.galaxy);
     const context = this.chapterContext();
@@ -4828,7 +4911,7 @@ export class GameModel {
           },
           {
             flight: f,
-            progress: this.current,
+            progress: this.locatedProgress(f.galaxy),
             ...(this.state.tasks[f.galaxy] ? { task: this.state.tasks[f.galaxy]! } : {}),
           },
         ),
@@ -4836,6 +4919,7 @@ export class GameModel {
         story: this.objective,
         storyComplete: this.current.resolved,
       },
+      revealed,
     });
     const tasks = this.markerTaskContext(
       f,
@@ -4844,6 +4928,7 @@ export class GameModel {
         ...this.current.stations,
         ...this.current.charted,
         ...map.places.filter(({ kind }) => kind === "holodisk").map(({ id }) => id),
+        ...revealed.map(({ id }) => id),
       ],
       map.quests.flatMap((line) =>
         line.kind === "job" || line.kind === "story" ? [{ galaxy: f.galaxy, line }] : [],
@@ -5624,8 +5709,31 @@ export class GameModel {
         storyObjective: () => this.objectiveFor(galaxy),
         taskObjective: () => this.taskObjective(galaxy),
       },
-      this.state,
+      {
+        ...this.state,
+        progress: { ...this.state.progress, [galaxy]: this.locatedProgress(galaxy) },
+      },
     );
+  }
+  /**
+   * A galaxy's progress as quest details read it: the places its current steps reveal in flight
+   * are located there as discovered ones are, with no change to discovery or the map's percent.
+   */
+  private locatedProgress(galaxy: GalaxyNumber): GalaxyProgress {
+    const progress = this.state.progress[galaxy];
+    const f = this.state.flight;
+    const revealed =
+      f && f.galaxy === galaxy && this.state.mode === "space" ? this.revealedPlaces(f) : [];
+    if (!revealed.length) {
+      return progress;
+    }
+    const ids = (station: boolean) =>
+      revealed.filter(({ kind }) => (kind === "station") === station).map(({ id }) => id);
+    return {
+      ...progress,
+      known: [...new Set([...progress.known, ...ids(false)])],
+      stations: [...new Set([...progress.stations, ...ids(true)])],
+    };
   }
 
   /** All accepted tasks and introduced, unresolved story quests, derived without switching galaxies. */
@@ -5637,7 +5745,9 @@ export class GameModel {
         placeLabel: (galaxy, id) => this.placeLabelIn(galaxy, id),
         questLines: (galaxy) => this.questLines(galaxy),
       },
-      this.state.progress,
+      Object.fromEntries(
+        GALAXY_NUMBERS.map((galaxy) => [galaxy, this.locatedProgress(galaxy)]),
+      ) as Record<GalaxyNumber, GalaxyProgress>,
     );
   }
   get aboardQuestId(): string | null {

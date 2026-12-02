@@ -13,10 +13,10 @@ import type { FlightState, Vec } from "./types.ts";
 import { chunkCoordinates } from "./visited.ts";
 
 // The pause menu's Map (gameplay/rules.md "Pause"): the current galaxy with Ada's position, the
-// discovered destinations and stations, charted landmarks, the current objective's destination
-// once mapped and the held station job's target (gameplay/quests.md), and how much of the galaxy
-// is mapped, a known holodisk waypoint until its holodisk is recovered. Undiscovered places never
-// appear.
+// discovered destinations and stations, charted landmarks, the places the current quest steps
+// reveal, the held station job's target (gameplay/quests.md), and how much of the galaxy is
+// mapped, a known holodisk waypoint until its holodisk is recovered. Other undiscovered places
+// never appear.
 
 /**
  * The charted area: a circle of this many world units around the galaxy's origin, which holds its
@@ -242,6 +242,14 @@ export interface LocalMap {
   readonly searchArea: (Vec & { readonly radius: number }) | null;
 }
 
+/** A place a current quest step names, shown before Ada discovers it. */
+export interface RevealedMapPlace extends Vec {
+  readonly id: string;
+  readonly kind: "destination" | "landmark" | "station";
+  readonly label: string;
+  readonly symbol: MapSymbol;
+}
+
 export interface MapContext extends StationPlacementContext {
   readonly knownHostileStationPlaces?: readonly KnownHostileStationMapPlace[];
   /** Known procedural POIs, separate from the bounded authored survey and its credit. */
@@ -287,6 +295,11 @@ export interface MapContext extends StationPlacementContext {
     readonly known: readonly string[];
     readonly stations: readonly string[];
   };
+  /**
+   * Places the current quest steps reveal before their discovery (gameplay/quests.md "Marker
+   * eligibility"), each at its place with its real icon. They never count toward the percent.
+   */
+  readonly revealed?: readonly RevealedMapPlace[];
   /**
    * The quests to list: the story objective's text (or empty), whether the chapter is resolved,
    * and the held job's objective, or null without one.
@@ -446,6 +459,12 @@ export function localMap(context: MapContext): LocalMap {
     if (!present.has(place.id)) {
       present.add(place.id);
       places.push(place);
+    }
+  }
+  for (const { id, kind, label, symbol, x, y } of context.revealed ?? []) {
+    if (!present.has(id)) {
+      present.add(id);
+      places.push({ id, job: false, kind, label, objective: id === objectivePlace, symbol, x, y });
     }
   }
   const { job } = context;

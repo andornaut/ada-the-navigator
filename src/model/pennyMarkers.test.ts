@@ -18,9 +18,9 @@ import { needleCourses } from "./needle/index.ts";
 import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, wrapPoint } from "./world/index.ts";
 
-function fixture() {
+function fixture(galaxy: 1 | 3 = 1) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  const flight = createFlight(CONTENT, 1, 7, { known: [] });
+  const flight = createFlight(CONTENT, galaxy, 7, { known: [] });
   flight.player = { x: 0, y: 0 };
   const cache: SpaceObject = {
     amount: 3,
@@ -33,9 +33,20 @@ function fixture() {
     y: 0,
   };
   flight.objects = [cache];
-  Object.assign(model.state, { flight, mode: "space", prologueSeen: true, started: true });
-  const progress = model.state.progress[1];
-  const store = markerKnowledgeStore(progress, flight, (id) => id === "workshop");
+  Object.assign(model.state, {
+    flight,
+    mode: "space",
+    prologueSeen: true,
+    selectedGalaxy: galaxy,
+    started: true,
+    unlocked: [1, 2, 3],
+  });
+  const progress = model.state.progress[galaxy];
+  const store = markerKnowledgeStore(
+    progress,
+    flight,
+    (id) => id === "workshop" || id === "family",
+  );
   return { cache, flight, model, progress, store };
 }
 function boss(id: string, archetype: "capital" | "fighter" | "frigate" | "platform"): SpaceObject {
@@ -103,7 +114,8 @@ describe("production unified marker facade", () => {
         details: { quests: [{ id: model.trackedQuestId }], targetId: id },
         kind: "quest",
       });
-      expect(progress.markerKnowledge?.[id]).toBeUndefined();
+      // The step names its flag, which counts as explicitly revealed.
+      expect(progress.markerKnowledge?.[id]).toBe("identified");
       const entry = { ...flag!, id, kind: "objective" };
       flight.player = { x: flag!.x + 500, y: flag!.y };
       expect(indicator()).toEqual([entry]);
@@ -169,7 +181,7 @@ describe("production unified marker facade", () => {
     },
   );
 
-  it("tracks only the current known story step and keeps an ordinary marker at the same ID", () => {
+  it("tracks the current story step's destination and keeps an ordinary marker at the same ID", () => {
     const { flight, model, progress } = fixture();
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
     Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
@@ -188,8 +200,22 @@ describe("production unified marker facade", () => {
     flight.player = { x: GALAXY_SIDE / 2 - 100, y: 0 };
     progress.known.push(growers.id);
     expect(model.trackedQuestId).toBe("story:1:1");
-    expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    progress.known.push(workshop.id);
+    // The step names the workshop, so it is tracked before and after its discovery.
+    for (const known of [false, true]) {
+      if (known) {
+        progress.known.push(workshop.id);
+      }
+      expect(model.targetMarkers(GAME_AREA)).toMatchObject([
+        {
+          id: workshop.id,
+          identified: true,
+          onScreen: false,
+          symbol: "workshop",
+          trackedLabel: "Workshop",
+          x: workshop.x + GALAXY_SIDE,
+        },
+      ]);
+    }
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       {
         id: workshop.id,
@@ -435,45 +461,46 @@ describe("production unified marker facade", () => {
     flight.objects = [{ hp: 1, id: "workshop", kind: "destination", radius: 10, x: 2000, y: 0 }];
     expect(model.targetMarkers(GAME_AREA).filter(({ id }) => id === "workshop")).toHaveLength(1);
   });
-  it("colours an independently sensed quest target without disclosing it", () => {
-    const { flight, model, progress, store } = fixture();
-    Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
-    const workshop = {
+  it("colours an independently sensed search target without disclosing it", () => {
+    const { flight, model, progress, store } = fixture(3);
+    // Whirlpool's search for the whale's family names no place.
+    Object.assign(progress, { introduced: true, known: ["whale"], stage: 3 });
+    const family = {
       hp: 1,
-      id: "workshop",
+      id: "family",
       kind: "destination",
       radius: 10,
       x: 2000,
       y: 0,
     } as const;
-    flight.objects = [workshop];
+    flight.objects = [family];
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("workshop");
-    store.set(workshop.id, "sensed");
+    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
+    store.set(family.id, "sensed");
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: "workshop", identified: false, taskCategory: "story", x: 2000, y: 0 },
+      { id: "family", identified: false, taskCategory: "story", x: 2000, y: 0 },
     ]);
-    expect(store.get(workshop.id)).toBe("sensed");
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("workshop");
+    expect(store.get(family.id)).toBe("sensed");
+    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
     progress.resolved = true;
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: "workshop", identified: false, taskCategory: "generic" },
+      { id: "family", identified: false, taskCategory: "generic" },
     ]);
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("workshop");
-    expect(store.get(workshop.id)).toBe("sensed");
+    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
+    expect(store.get(family.id)).toBe("sensed");
     progress.resolved = false;
-    progress.known.push(workshop.id);
+    progress.known.push(family.id);
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       {
-        id: "workshop",
+        id: "family",
         identified: true,
-        symbol: "workshop",
+        symbol: "destination",
         taskCategory: "story",
         x: 2000,
         y: 0,
       },
     ]);
-    expect(model.map?.places).toMatchObject([{ id: "workshop", taskCategory: "story" }]);
+    expect(model.map?.places).toMatchObject([{ id: "family", taskCategory: "story" }]);
   });
 
   it("keeps one target and does not promote project catalogue or donation facts into a marker", () => {

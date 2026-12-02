@@ -28,7 +28,7 @@ function modelAt(galaxy: 1 | 2) {
 }
 
 describe("GameModel map quest detail integration", () => {
-  it("uses actual story cargo and hides the endpoint until it is discovered", () => {
+  it("uses actual story cargo and locates the step's endpoint before it is discovered", () => {
     const model = modelAt(1);
     const progress = model.state.progress[1];
     progress.questItem = "food";
@@ -37,21 +37,17 @@ describe("GameModel map quest detail integration", () => {
     ensureDestination(CONTENT, "growers", flight);
     ensureDestination(CONTENT, "workshop", flight);
     const before = structuredClone(model.state);
-    const hidden = model.map!.quests.find((quest) => quest.kind === "story")!;
-    expect(hidden).toMatchObject({ destination: null, source: "growers" });
-    expect(model.map!.places.some(({ id }) => id === "workshop")).toBe(false);
-    expect(model.state).toEqual(before);
-    progress.known.push("workshop");
     const story = model.quests.find(({ galaxy, line }) => galaxy === 1 && line.kind === "story")!;
-    expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
-      destination: "workshop",
-    });
+    const delivering = model.map!.quests.find((quest) => quest.kind === "story")!;
+    expect(delivering).toMatchObject({ destination: "workshop", source: "growers" });
     expect(model.map!.places.find(({ id }) => id === "workshop")?.questLinks).toEqual([
       { id: story.id, label: story.line.text },
     ]);
+    expect(model.state).toEqual(before);
+    expect(progress.known).not.toContain("workshop");
     progress.questItem = null;
     const collecting = model.map!.quests.find((quest) => quest.kind === "story")!;
-    expect(collecting).not.toEqual(hidden);
+    expect(collecting).not.toEqual(delivering);
     expect(collecting).toMatchObject({
       nextStep: fill(CONTENT.labels.questCollect!, { item: "Food" }),
     });
