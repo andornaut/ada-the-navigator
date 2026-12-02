@@ -21,7 +21,8 @@ the row icons in [Shop icons](shop-icons.md#job-icons) and the Map marks in
 
 Drawn in the galaxy's own field tones with lavender `pointOfInterest` accents,
 so they stay quiet yet findable. Landmarks have no collision: Ada flies
-through them. They draw on the ground layer, under play objects. Gameplay
+through them. They draw above every rock
+([draw order](asteroids.md#placement-and-draw-order)) and under the other play objects. Gameplay
 defines no change when a landmark is charted, so the art has one state.
 
 | Kind   | Manifest ids                                                             | Display, logical px | Pivot                              |

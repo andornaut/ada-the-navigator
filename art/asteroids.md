@@ -170,6 +170,9 @@ Tech:
   outposts and destinations, story ships and buoys, towed craft, whales and the
   calf, wrecks, the holodisk and landmarks. Those carry no `collision`; solid
   objects (rocks, debris, enemies and heavies) contact where drawn.
+- Points of interest (stations, outposts, destinations, wrecks, landmarks and
+  other sites) draw above every rock, whatever their screen y. A rock that
+  overlaps one draws beneath it and does not collide until it is clear.
 
 ## Drift cue
 
