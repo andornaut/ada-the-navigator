@@ -1,4 +1,3 @@
-import { FOCUS_RING } from "./controls.ts";
 import { font, units } from "./css.ts";
 import { SHOP_ROW } from "./shopCard.ts";
 import { BUTTON_FACE, SPACING, TEXT_TOKENS, TYPE, UI_SCOPE } from "./tokens.ts";
@@ -62,11 +61,6 @@ ${UI_SCOPE} .ada-ship-row:disabled{
   ${UI_SCOPE} .ada-ship-row:disabled{
     color:GrayText
   }
-}
-/* Keep the inventory's scroll gutter and column positions. */
-${UI_SCOPE} .ada-card[data-dialog=ship] > .ada-card-body{
-  margin-inline:${units(-FOCUS_RING.outset)};
-  padding-inline:${units(FOCUS_RING.outset)}
 }
 ${UI_SCOPE} .ada-ship-row:focus-visible{
   outline:none;

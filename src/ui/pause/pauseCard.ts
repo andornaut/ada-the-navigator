@@ -10,12 +10,13 @@ import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { LocalMap, MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
 import type { ContextQuestDetails } from "../../model/questObjectLinks.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
 import { compactLevelName } from "../compactLevelName.ts";
+import { createKitCard } from "../kitCard.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
-import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { retainModalUnderlay } from "../modalUnderlay.ts";
@@ -164,11 +165,18 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     closeLabel: labels.close,
     title: labels.title,
   });
-  const paused = createCard({
-    close: closeControl(initialTree.props.closeAction, initialTree.props.closeLabel, resume),
-    size: initialTree.props.size,
-    title: initialTree.props.title,
-  });
+  const pausedClose = closeControl(
+    initialTree.props.closeAction,
+    initialTree.props.closeLabel,
+    resume,
+  );
+  // The Paused card's actions fill its body; it has no footer.
+  const paused = createKitCard(
+    document,
+    pausedClose,
+    { id: "ada-card-pause", size: initialTree.props.size, title: initialTree.props.title },
+    () => [],
+  );
   paused.card.dataset.dialog = "pause";
   const actions = stack();
   const buttons = new Map<PauseAction, HTMLButtonElement>();
@@ -224,11 +232,12 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     initialTree,
   );
   const backLabel = labels.mapScreen.questBack ?? CONTENT.labels.questBack!;
-  const ship = createCard({
-    close: closeControl("close-ship", labels.close, closeShip),
-    size: "large",
-    title: labels.ship,
-  });
+  const ship = createKitCard(
+    document,
+    closeControl("close-ship", labels.close, closeShip),
+    { id: "ada-card-ship", size: "large", title: labels.ship },
+    () => [{ button: shipBack, role: "primary" }],
+  );
   ship.card.dataset.dialog = "ship";
   ship.frame.hidden = true;
   const shipBackAction = createStandardTextAction(root, backLabel, {
@@ -242,10 +251,9 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   shipBack.classList.add("ada-primary");
   setButtonRole("primary", shipBack);
   shipBack.dataset.action = "back-ship";
-  const shipFooter = document.createElement("footer");
-  shipFooter.className = "ada-ship-back";
-  shipFooter.append(shipBack);
-  ship.card.append(shipFooter);
+  // Back is the Ship card's pinned footer's sole action.
+  ship.footer.classList.add("ada-ship-back");
+  ship.footer.append(createFooterFace(shipBack));
   modal.append(paused.frame, ship.frame);
   try {
     assertAdaActionMetadata(paused.frame);
@@ -361,7 +369,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       renderShip();
       assertAdaActionBindings(ship.frame);
       layer = createModalLayer(modal);
-      leaveLayer = layer.open({ close: closeShip, focus: shipBack }, ship.frame);
+      leaveLayer = layer.open({ close: closeShip, focus: shipBack }, ship.card);
       return;
     }
     assertAdaActionBindings(paused.frame);
@@ -374,9 +382,9 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     const focus =
       actions.querySelector<HTMLButtonElement>(".ada-primary:not([hidden])") ??
       actions.querySelector<HTMLButtonElement>("button:not([hidden])") ??
-      paused.close;
+      pausedClose;
     layer = createModalLayer(modal);
-    leaveLayer = layer.open({ close: resume, focus }, paused.frame);
+    leaveLayer = layer.open({ close: resume, focus }, paused.card);
   };
   const restoreShip = () => {
     if (open && shipOpen()) {

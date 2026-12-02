@@ -495,10 +495,16 @@ function cards(
   };
   const pause = createPauseCards(root as unknown as HTMLElement, options);
   const modal = root.children[0]!;
-  const body = modal.children[0]!.children[0]!.children[1]!;
+  // Each Kit frame holds its role="dialog" card, whose scroll body holds the content box.
+  const body = part(dialogOf(modal.children[0]!), "ui-modal-body").children[0]!;
   const ship = modal.children[1]!;
-  return { body, modal, options, pause, root, ship };
+  return { body, modal, options, pause, root, ship, shipCard: dialogOf(ship) };
 }
+
+const dialogOf = (frame: FakeElement) =>
+  frame.children.find((node) => node.getAttribute("role") === "dialog")!;
+const part = (card: FakeElement, className: string) =>
+  card.children.find((node) => node.className.split(" ").includes(className))!;
 
 // The grid's buttons in reading order, with Resume last.
 const buttonsOf = (actions: FakeElement) => actions.querySelectorAll("button");
@@ -1307,7 +1313,7 @@ function createControlsStatements() {
 
 describe("Ship card", () => {
   it("opens from Ship in the Paused card's place, titled Ship, its rows built and focus on primary Back", () => {
-    const { body, modal, pause, ship } = cards();
+    const { body, modal, pause, ship, shipCard } = cards();
     pause.setState(state());
     pause.open();
     expect(ship.hidden).toBe(true);
@@ -1315,12 +1321,19 @@ describe("Ship card", () => {
     expect(pause.shipOpen()).toBe(true);
     expect(ship.hidden).toBe(false);
     expect(modal.children[0]!.hidden).toBe(true);
-    expect(ship.getAttribute("aria-label")).toBe("Ship");
-    expect(ship.dataset.cardSize).toBe("large");
-    const close = ship.children[1]!;
+    const title = part(part(shipCard, "ui-modal-header"), "ui-modal-title");
+    expect(title.textContent).toBe("Ship");
+    expect(shipCard.getAttribute("aria-labelledby")).toBe((title as unknown as { id: string }).id);
+    const close = shipCard.children.at(-1)!;
     expect(close.dataset.action).toBe("close-ship");
     expect(focused()?.dataset.action).toBe("back-ship");
-    const shown = texts(ship.children[0]!);
+    // Back is the pinned footer's sole action.
+    const footer = part(part(shipCard, "ui-modal-footer"), "ada-ship-back");
+    expect(footer.children.map(({ className }) => className.split(" ")[0])).toEqual([
+      "ada-footer-face",
+    ]);
+    expect(footer.children[0]!.children[0]!.dataset.action).toBe("back-ship");
+    const shown = texts(shipCard);
     expect(shown).toEqual(
       expect.arrayContaining(["Ship", "Cargo", "Equipment", "1,234", "Shield [2]", "Weapons"]),
     );
@@ -1350,12 +1363,12 @@ describe("Ship card", () => {
   });
 
   it("returns to the Paused card on its Ship button from the X and from back", () => {
-    const { body, pause, ship } = cards();
+    const { body, pause, ship, shipCard } = cards();
     pause.setState(state());
     pause.open();
     const shipButton = button(body.children[0]!, "pause-ship");
     shipButton.click();
-    ship.children[1]!.click();
+    shipCard.children.at(-1)!.click();
     expect(pause.shipOpen()).toBe(false);
     expect(pause.isOpen()).toBe(true);
     expect(ship.hidden).toBe(true);
@@ -1386,13 +1399,13 @@ describe("Ship card", () => {
   });
 
   it("rebuilds its rows when the ship changes while it shows", () => {
-    const { body, pause, ship } = cards();
+    const { body, pause, shipCard } = cards();
     pause.setState(state());
     pause.open();
     button(body.children[0]!, "pause-ship").click();
     pause.setState(state({ ship: { ...SHIP, stardust: 5 } }));
-    expect(texts(ship.children[0]!)).toContain("5");
-    expect(texts(ship.children[0]!)).not.toContain("1,234");
+    expect(texts(shipCard)).toContain("5");
+    expect(texts(shipCard)).not.toContain("1,234");
   });
 
   it("leaves focus alone on a galaxy map close while the local map is closed", () => {
@@ -2188,6 +2201,12 @@ it.each(["pause-resume", "close-ship"])(
       return original(options, element);
     });
     const published = vi.fn();
+    // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes.
+    const view = PAGE.defaultView;
+    const added = vi.spyOn(view, "addEventListener");
+    const removed = vi.spyOn(view, "removeEventListener");
+    const refits = (calls: readonly unknown[][]) =>
+      calls.filter(([type]) => type === "resize" || type === "ada-view-scale");
     expect(() =>
       cards(false, (root) => {
         const append = root.append.bind(root);
@@ -2204,10 +2223,9 @@ it.each(["pause-resume", "close-ship"])(
         "no registered action binding",
       );
     }
-    expect(window.addEventListener).toHaveBeenCalledTimes(4);
-    expect(vi.mocked(window.removeEventListener).mock.calls).toEqual(
-      vi.mocked(window.addEventListener).mock.calls,
-    );
+    expect(refits(added.mock.calls)).toHaveLength(4);
+    expect(refits(removed.mock.calls)).toEqual(refits(added.mock.calls));
+    expect(window.addEventListener).not.toHaveBeenCalled();
   },
 );
 

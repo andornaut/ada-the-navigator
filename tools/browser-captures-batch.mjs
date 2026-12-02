@@ -3198,6 +3198,20 @@ export function batchCaptures(ctx) {
       open: fromShip('^="weapon:"'),
       press: "dismiss-weapon-detail",
     });
+    // The Paused card has no footer; the Ship card pins Back alone.
+    await footerCard("ada-0390-modal-frame-pause", {
+      flight: true,
+      open: (page) => page.locator('[data-action="pause"]').click(),
+      press: "pause-resume",
+    });
+    await footerCard("ada-0390-modal-frame-ship", {
+      flight: true,
+      open: async (page) => {
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-ship"]').click();
+      },
+      press: "back-ship",
+    });
     await footerCard("ada-0390-modal-frame-ship-paint", {
       flight: true,
       open: fromShip('="equipment:paint"'),
