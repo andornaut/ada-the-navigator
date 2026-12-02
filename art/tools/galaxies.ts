@@ -11,7 +11,6 @@ import { format, resolveConfig } from "prettier";
 import { linkData } from "./manifest.ts";
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
 import { json } from "./projection.ts";
-import { jetLayers, LIGHT_FIELD_JET_LEVELS } from "./ship-jet-layers.ts";
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
 
@@ -124,8 +123,8 @@ const LIGHT_FIELD = {
     "whale",
   ],
   // A craft's jets join its keyline silhouette (hull, hardpoints, turret tops and drawn jets),
-  // except Ada's, which take none (art/ship.md, Speed jets).
-  jetKeyline: { join: true, exempt: ["ship"] },
+  // Ada's included (art/ship.md, Keyline).
+  jetKeyline: { join: true, exempt: [] },
   effects: ["missile", "blastRing", "blastFlash", "hitSpark", "destructionShards", "towClamp"],
   // Places Ada visits take a wider keyline, so they read at a glance on a light field
   // (art/destinations.md): every station, outpost, settlement and story place.
@@ -140,11 +139,6 @@ const LIGHT_FIELD = {
   // Edge markers' ink outline, as the Scattershot dot's (space-palette.md, Edge markers).
   markerOutline: 1,
   jets: {
-    // Ada's plume layers by Engine level on a light field.
-    shipLevels: LIGHT_FIELD_JET_LEVELS.map((entry) => ({
-      level: entry.level,
-      layers: jetLayers(entry),
-    })),
     enemy: [
       { name: "outer", colors: ["#7f4b3d", "#7f4b3d"], width: 1.6, length: 1 },
       { name: "core", colors: ["#a8654f", "#d68b72"], width: 0.8, length: 0.55 },

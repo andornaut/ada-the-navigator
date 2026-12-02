@@ -44,7 +44,7 @@ Rebuild with `node art/tools/app-icon.ts`. The exporter uses the Classic
 fraction 0.6. The length curve gives 14.64 model units before projection, the
 outer flame's reach. The plume occluders restore the painted hull where it is
 nearer than a plume. Every size reduces the one master, with the outer flame
-and core; the halo is a flight-sprite layer and does not draw on the icon.
+and core.
 
 The command writes every PNG, the two-size ICO and the contact sheet. Raster
 exports sample the projected geometry at 4× the 512 px master before

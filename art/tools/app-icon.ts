@@ -20,8 +20,7 @@ const SAFE_ZONE = 0.8;
 const REGULAR_RADIUS = SIZE * 0.48;
 const background = rgba(`#${SPACE_BG}`);
 const hull = drawn(FRAME / 2, classic.paint, { yaw: HEADING });
-// Engine 1 plumes on the dark field, with the hull regions that draw over them. The icon is a
-// large still, so the flight sprite's halo does not draw.
+// Engine 1 plumes on the dark field, with the hull regions that draw over them.
 const layers = layersAt(jetLayers(JET_LEVELS[0]), SIZE);
 const mouths = forwardJetMouths(
   FRAME / 2,

@@ -54,10 +54,14 @@ The title ship is the in-game ship art, not a separate drawing.
   start line lies on it. `half` is as long as keeps the flight plume's width
   across the axis, so the plumes are as wide on screen as in flight and the
   start line may run past the edge's ends.
-- The outer flame and core draw at the frame's scale (280 / 96), composed with
-  the hull as in flight. The halo is a flight-sprite layer and does not draw
-  here. The lower plume draws over the tail's lower edge; the upper one passes
-  behind the tail.
+- The outer flame and core draw at the frame's scale (280 / 96) in the flight
+  colours of Engine 1, outer `#2585d0` and core `#64caff`, composed with the
+  hull as in flight. The lower plume draws over the tail's lower edge; the
+  upper one passes behind the tail.
+- Keyline: Ada's flight [keyline](ship.md#keyline) scaled with the ship, ink
+  `#181425` round the composed hull and plumes as one shape, its silhouette at
+  alpha 0.5 or more grown 1.67 px (`0.25 * 280 / 42`) by a square kernel and
+  drawn under them.
 - Held still: no bob, flicker or jet change (`ship.animated` is false).
 - Ink extents at the [layout](layout.md#start-screen) position: hull 281 to
   484 by 40.5 to 141 in play-view px, jets reaching 211.2 (y 60.3 to 138.8).

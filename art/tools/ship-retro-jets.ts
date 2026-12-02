@@ -2,13 +2,20 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { anchor, json, round, SHIP_HEADINGS, SHIP_HEADING_CONTRACT, vector } from "./projection.ts";
-import { JET_LEVELS, JET_PROFILE, jetLayers, RETRO_JET } from "./ship-jet-layers.ts";
+import {
+  JET_LEVELS,
+  JET_PROFILE,
+  jetLayers,
+  PLUME_ENVELOPE,
+  RETRO_JET,
+} from "./ship-jet-layers.ts";
 import { FRAME, plumeSide, retroMouthAxis, retroRoot } from "./ship-model.ts";
 
 // Reverse plumes: the forward layers and profile at the retro widths and reach, rooted at each
-// wing tip and aimed forward and outboard. The hull draws over them.
+// wing tip and aimed forward and outboard. The hull draws over them. The root places the
+// envelope's widest outboard flank at the tip.
 const plume = {
-  halfWidth: Math.max(...jetLayers(JET_LEVELS[0], RETRO_JET.width).map(({ width }) => width)),
+  halfWidth: PLUME_ENVELOPE.width * RETRO_JET.width,
   rootShare: JET_PROFILE[0][1],
 };
 const headings = Array.from({ length: SHIP_HEADINGS }, (_, yaw) => ({

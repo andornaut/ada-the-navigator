@@ -17,7 +17,7 @@ import {
   JET_LEVELS,
   JET_PROFILE,
   jetLayers,
-  LIGHT_FIELD_JET_LEVELS,
+  PLUME_ENVELOPE,
   plumeReach,
   RETRO_JET,
 } from "./ship-jet-layers.ts";
@@ -383,7 +383,7 @@ type Jets = {
   profile: number[][];
 };
 
-test("forward plumes root at the mouth centres with three layers and the hull regions over them", () => {
+test("forward plumes root at the mouth centres with two layers and the hull regions over them", () => {
   const jets = JSON.parse(readFileSync(new URL("ship-jets.json", assets), "utf8")) as Jets;
   assert.equal(jets.frame, FRAME);
   assert.deepEqual(jets.length, JET_LENGTH);
@@ -396,7 +396,6 @@ test("forward plumes root at the mouth centres with three layers and the hull re
     assert.deepEqual(
       layers.map(({ length, name, width }) => ({ length, name, width })),
       [
-        { length: 1.1, name: "halo", width: 5.8 },
         { length: 1, name: "outer", width: 4.2 },
         { length: 0.55, name: "core", width: 1.6 },
       ],
@@ -450,22 +449,22 @@ test("the start screen's plumes run 1.3 times as long from the bottom of each li
   });
 });
 
-test("only the halo draws under the hull and on the 42 px flight sprite alone", () => {
+test("every plume layer draws at every display size", () => {
   for (const file of ["ship-jets.json", "ship-retro-jets.json"]) {
     const jets = JSON.parse(readFileSync(new URL(file, assets), "utf8")) as {
       engineLevels: { layers: (PlumeLayer & { name: string })[] }[];
     };
     for (const { layers } of jets.engineLevels) {
       for (const layer of layers) {
-        const halo = layer.name === "halo";
-        assert.equal(layer.underHull, halo ? true : undefined, `${file} ${layer.name}`);
-        assert.equal(layer.maxDisplay, halo ? DISPLAY : undefined, `${file} ${layer.name}`);
+        assert.equal(layer.underHull, undefined, `${file} ${layer.name}`);
+        assert.equal(layer.maxDisplay, undefined, `${file} ${layer.name}`);
       }
-      assert.deepEqual(
-        layersAt(layers, 280).map(({ name }) => name),
-        ["outer", "core"],
-      );
-      assert.equal(layersAt(layers, DISPLAY).length, 3);
+      for (const size of [DISPLAY, 280]) {
+        assert.deepEqual(
+          layersAt(layers, size).map(({ name }) => name),
+          ["outer", "core"],
+        );
+      }
     }
   }
 });
@@ -533,12 +532,12 @@ test("reverse plumes leave the wing tips ahead of the trailing edge and outreach
   assert.deepEqual(
     jets.engineLevels.map(({ layers }) => layers.map(({ length, width }) => [length, width])),
     [1, 2, 3].map(() => [
-      [1.1, 2.9],
       [1, 2.1],
       [0.55, 0.8],
     ]),
   );
   assert(!("reverseStyle" in jets));
+  assert.equal(PLUME_ENVELOPE.width * RETRO_JET.width, 2.9);
   const plume = { halfWidth: 2.9, rootShare: JET_PROFILE[0][1] };
   for (const heading of jets.headings) {
     const roots = [-1, 1].map((sign) => retroRoot({ yaw: heading.index }, plume, sign));
@@ -566,14 +565,24 @@ test("reverse plumes leave the wing tips ahead of the trailing edge and outreach
   }
 });
 
-test("light fields carry the same three layers in their own colours", () => {
+test("Ada's plumes take one palette on every field", () => {
   const galaxies = JSON.parse(readFileSync(new URL("galaxies.json", assets), "utf8")) as {
-    lightField: { jets: { shipLevels: unknown } };
+    lightField: { jets: Record<string, unknown> };
   };
-  assert.deepEqual(
-    galaxies.lightField.jets.shipLevels,
-    LIGHT_FIELD_JET_LEVELS.map((entry) => ({ level: entry.level, layers: jetLayers(entry) })),
-  );
+  assert.deepEqual(Object.keys(galaxies.lightField.jets), ["enemy"]);
+  for (const file of ["ship-jets.json", "ship-retro-jets.json"]) {
+    const jets = JSON.parse(readFileSync(new URL(file, assets), "utf8")) as Jets;
+    assert.deepEqual(
+      jets.engineLevels.map(({ layers }) => layers.map(({ colors }) => colors)),
+      JET_LEVELS.map(({ outer, core }) => [outer, core]),
+      file,
+    );
+  }
+  assert.deepEqual(JET_LEVELS[0], {
+    level: 1,
+    outer: ["#2585d0", "#2585d0"],
+    core: ["#64caff", "#64caff"],
+  });
 });
 
 test("warp poses publish projected plume roots without scaling authored thrust twice", () => {

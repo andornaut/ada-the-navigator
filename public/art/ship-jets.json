@@ -23,22 +23,14 @@
       "level": 1,
       "layers": [
         {
-          "name": "halo",
-          "colors": ["#101a2e", "#101a2e"],
-          "width": 5.8,
-          "length": 1.1,
-          "underHull": true,
-          "maxDisplay": 42
-        },
-        {
           "name": "outer",
-          "colors": ["#5b93cc", "#b9ecff"],
+          "colors": ["#2585d0", "#2585d0"],
           "width": 4.2,
           "length": 1
         },
         {
           "name": "core",
-          "colors": ["#8cc4f0", "#ffffff"],
+          "colors": ["#64caff", "#64caff"],
           "width": 1.6,
           "length": 0.55
         }
@@ -47,14 +39,6 @@
     {
       "level": 2,
       "layers": [
-        {
-          "name": "halo",
-          "colors": ["#583036", "#583036"],
-          "width": 5.8,
-          "length": 1.1,
-          "underHull": true,
-          "maxDisplay": 42
-        },
         {
           "name": "outer",
           "colors": ["#a62c22", "#e74b35"],
@@ -72,14 +56,6 @@
     {
       "level": 3,
       "layers": [
-        {
-          "name": "halo",
-          "colors": ["#584a37", "#584a37"],
-          "width": 5.8,
-          "length": 1.1,
-          "underHull": true,
-          "maxDisplay": 42
-        },
         {
           "name": "outer",
           "colors": ["#b77d22", "#e8ba3c"],

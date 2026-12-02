@@ -19,18 +19,16 @@
   duplicate geometry or alter collision.
 - Render 64 player headings from the one model and heading contract, with the
   documented frame, pivot and collision alignment. Enemy craft retain 16 headings.
-- Exhaust is a teardrop plume in three flat tones rooted on the engine mouths:
-  a dark halo round the flame and its core ([Speed jets](#speed-jets)). The
-  halo draws only on the 42 px flight sprite, never on the start screen, app
-  icon, jump poses or other large renders, and always under the hull, so it
-  covers no hull, skirt or tail pixel. This
-  supersedes the three nested triangles and the rule that dropped the core at
-  a display size of 42 px or less: the core draws at every size. Every title, warp, map and flight
-  consumer draws the same plume from the same projected roots.
+- Exhaust is a teardrop plume in two flat tones rooted on the engine mouths:
+  the outer flame and its core ([Speed jets](#speed-jets)), at every display
+  size. Every title, warp, map and flight consumer draws the same plume from
+  the same projected roots in the same colours.
 - A plume is a round flame about its axis: it shows its silhouette across the
   projected axis and takes its depth on its centre line. The hull draws over
-  reverse plumes; the hull nearer than a forward plume draws over it. Jets
-  take no keyline.
+  reverse plumes; the hull nearer than a forward plume draws over it.
+- Hull and plumes take one ink keyline round them as a single shape
+  ([Keyline](#keyline)), the same in every galaxy, with no separate envelope
+  round the plumes.
 
 ## Model consumers
 
@@ -42,7 +40,7 @@ A model or paint change regenerates all of these, in this order:
 | Collision and nose                       | `node art/tools/ship.ts`            | `ship-nose.json`                                                                                 |
 | Forward plumes                           | `node art/tools/ship.ts`            | `ship-jets.json`                                                                                 |
 | Reverse plumes                           | `node art/tools/ship-retro-jets.ts` | `ship-retro-jets.json`                                                                           |
-| Light-field plume colours                | `node art/tools/galaxies.ts`        | `galaxies.json` `lightField.jets.shipLevels`                                                     |
+| Flight forward plume placement           | `node art/tools/ship.ts`            | `ship-forward-flight.json` ([Flight forward plumes](#flight-forward-plumes))                     |
 | App icon                                 | `node art/tools/app-icon.ts`        | `app-icon/` ([app icon](app-icon.md))                                                            |
 | Aboard scenes                            | `node art/tools/aboard.ts`          | `aboard.svg`, `aboard-emergency.svg`, `aboard-holodisk-{0..3}.svg` ([aboard](aboard.md))         |
 | Jump pose plumes                         | `node art/tools/quantum-jump.ts`    | `quantum-jump.json` `warp.poses[].jets` ([quantum jump](quantum-jump.md#warp-ship))              |
@@ -54,8 +52,8 @@ A model or paint change regenerates all of these, in this order:
   (`node --test art/tools/ship-check.ts art/tools/ship-materials-check.ts`).
 - `node art/tools/ship-contact-sheet.ts <directory>` draws review sheets from
   the published data: all 64 headings idle and at full thrust, the six paints,
-  the jets by Engine level and the canopy at every heading, on a light field
-  and on Phantom, each with the ink keyline.
+  the jets by Engine level and the canopy at every heading, on Sunflower and
+  on Phantom, each with the one keyline round hull and plumes.
 - Runtime tests that read the ship art: `shipMaterials`, `shipArt`,
   `shipHeading64`, `shipJets`, `staticShipJets`, `reverseJets`, `retroClip`,
   `retroProfile`, `normalAperture`, `normalMaterialPolicy`, `normalJetDepth`,
@@ -333,8 +331,7 @@ There are no animated jet frames.
 
 - `f` is current speed as a fraction of max speed. No jet at `f = 0`.
 - Jet length in ship units: `length.base + length.scale * f ^ length.exponent`
-  (6 + 24 f²). The halo reaches 1.1 jet lengths, the outer flame 1 and the
-  core 0.55.
+  (6 + 24 f²). The outer flame reaches 1 jet length and the core 0.55.
 - `profile` is the plume outline as `[t, w]` pairs: `t` the fraction of a
   layer's length from the root, `w` the fraction of its half width. The
   teardrop is 0.85 at the root, full from 0.10 to 0.28, 0.70 at 0.5, 0.30 at
@@ -342,27 +339,20 @@ There are no animated jet frames.
   triangles had along their length. A layer's polygon runs down one side of the
   profile to the tip and back up the other:
   `anchor + axis * t * length * layer.length +- half * w * layer.width`.
-- `engineLevels` holds three layers per Engine level, drawn in order. Only the
-  colours change with level; shape is the same on every paint.
-- The halo carries `underHull: true` and `maxDisplay: 42`. `underHull` draws
-  the layer before the hull and its keyline, forward and reverse, so the whole
-  hull silhouette (skirt and tail included) covers it. `maxDisplay` draws the
-  layer only where the ship frame's larger logical display side is 42 px or
-  less: the flight sprite, not the 280 px start screen ship, the warp poses or
-  the app icon. The outer flame and core carry neither and draw as before.
-  `layersAt` in [ship-plume.ts](tools/ship-plume.ts) applies `maxDisplay`.
+- `engineLevels` holds two layers per Engine level, `outer` then `core`, drawn
+  in order. Only the colours change with level; shape is the same on every
+  paint. Neither layer carries `underHull` or `maxDisplay`.
 
 | Layer   | `width`, half width | `length` |
 | ------- | ------------------: | -------: |
-| `halo`  |  5.8 units (2.5 px) |      1.1 |
 | `outer` |  4.2 units (1.8 px) |        1 |
 | `core`  |  1.6 units (0.7 px) |     0.55 |
 
-| Speed `f` | Jet length | Halo reach | Outer reach | Core reach |
-| --------: | ---------: | ---------: | ----------: | ---------: |
-|      0.25 |        7.5 |       8.25 |         7.5 |       4.13 |
-|       0.6 |      14.64 |      16.10 |       14.64 |       8.05 |
-|         1 |         30 |         33 |          30 |       16.5 |
+| Speed `f` | Jet length | Outer reach | Core reach |
+| --------: | ---------: | ----------: | ---------: |
+|      0.25 |        7.5 |         7.5 |       4.13 |
+|       0.6 |      14.64 |       14.64 |       8.05 |
+|         1 |         30 |          30 |       16.5 |
 
 - At game scale the plumes match the earlier triangles' reach, the reach at
   which they are still 3 canvas px across, and their pixel area at speeds
@@ -371,23 +361,16 @@ There are no animated jet frames.
 - Each colour pair is the value at `f = 0` and `f = 1`, interpolated linearly
   in sRGB. All layers are opaque. The core draws at every display size.
 
-| Engine level | Authored halo | Authored outer       | Authored core        | Light-field outer | Light-field core     |
-| -----------: | ------------- | -------------------- | -------------------- | ----------------- | -------------------- |
-|            1 | `#101a2e`     | `#5b93cc`, `#b9ecff` | `#8cc4f0`, `#ffffff` | `#1767b3`         | `#2585d0`, `#64caff` |
-|            2 | `#583036`     | `#a62c22`, `#e74b35` | `#f0895d`, `#ffcab0` | `#9e3027`         | `#cf4935`, `#ee7960` |
-|            3 | `#584a37`     | `#b77d22`, `#e8ba3c` | `#f3d46c`, `#fff0a6` | `#91620e`         | `#d49b22`, `#f2cf62` |
+| Engine level | Outer                | Core                 |
+| -----------: | -------------------- | -------------------- |
+|            1 | `#2585d0`, `#2585d0` | `#64caff`, `#64caff` |
+|            2 | `#a62c22`, `#e74b35` | `#f0895d`, `#ffcab0` |
+|            3 | `#b77d22`, `#e8ba3c` | `#f3d46c`, `#fff0a6` |
 
-- The authored ramps come from `engineLevels`. Flight uses the same fill
-  palette in every galaxy. `travelJets` selects `ship-jets.json` for forward
-  travel and `ship-retro-jets.json` for reverse travel. At Engine 2 and 3 it
-  uses the selected file's authored layer colours. At Engine 1 the flight
-  override sets both outer endpoints to `#2585d0` and both core endpoints to
-  `#64caff`, forward and reverse. The halo keeps its authored `#101a2e`.
-- The light-field variants are `lightField.jets.shipLevels` in
-  [galaxies.json](../public/art/galaxies.json) ([Light fields](galaxies.md#light-fields)).
-  They remain available to callers that request them, including the Galaxy
-  Map's static ship and the Art contact sheet. Flight applies its light-field
-  silhouette treatment separately from the fill palette.
+- `engineLevels` is the one palette for Ada's plumes: flight forward and
+  reverse, the start screen, warp poses, the Galaxy Map ship, previews and the
+  app icon read it, in every galaxy. `travelJets` selects `ship-jets.json` for
+  forward travel and `ship-retro-jets.json` for reverse travel.
 - `headings` holds all 64 headings, two mouths each, port then starboard.
   `anchor` is the plume root in frame px: the mouth centre, local
   `(+-12.25, 17.563, 2.2)`, 0.1 behind the rear wall and 1 unit above the
@@ -398,10 +381,12 @@ There are no animated jet frames.
   side.
 - A plume takes its depth on the plane that holds its axis and faces the
   viewer. `occluders` are the outlines, in frame px, of every visible hull
-  region in front of that plane inside the plume's widest and longest reach
-  (`plumeReach`: the halo's 5.8 by 33 units). Draw the halo under the hull,
-  then the hull, then the outer flame and core above it, then the hull again
-  inside the occluders, taken from the loaded hull image.
+  region in front of that plane inside the plume envelope (`plumeReach`:
+  `PLUME_ENVELOPE` in [ship-jet-layers.ts](tools/ship-jet-layers.ts), 5.8
+  units either side of the axis and 1.1 jet lengths, 33 units at full speed),
+  which holds the outer flame. Draw the hull, then the outer flame and core
+  above it, then the hull again inside the occluders, taken from the loaded
+  hull image.
   The nearer plume draws over the tail and the farther one passes behind it.
 - `node art/tools/ship.ts --jets-only` updates only this file.
   [ship-plume.ts](tools/ship-plume.ts) is the pure polygon and colour helper
@@ -421,27 +406,26 @@ establish visible compliance.
 `node art/tools/ship-retro-jets.ts` writes `ship-retro-jets.json`, version 1,
 with all 64 headings in the same 96 px frame and pivot as the ship.
 
-- The same `profile` and three layers at half the forward widths: halo 2.9,
-  outer 2.1 and core 0.8 units, at the forward lengths 1.1, 1 and 0.55.
-  `engineLevels` carries the same authored colours as `ship-jets.json`.
-  At game scale they match the earlier reverse plumes' reach, 3 px reach and
-  pixel area.
+- The same `profile` and two layers at half the forward widths: outer 2.1
+  and core 0.8 units, at the forward lengths 1 and 0.55. `engineLevels`
+  carries the same colours as `ship-jets.json`.
 - Jet length is `14.85 + 23.1 f` ship units, `length`
   `{ base: 14.85, scale: 23.1, exponent: 1 }`, so the reverse plumes outreach
   the forward ones, which matters because the wings hide part of them. Zero
   strength is off.
 
-| Strength `f` | Jet length | Halo reach | Outer reach | Core reach |
-| -----------: | ---------: | ---------: | ----------: | ---------: |
-|         0.25 |      20.63 |      22.69 |       20.63 |      11.34 |
-|          0.6 |      28.71 |      31.58 |       28.71 |      15.79 |
-|            1 |      37.95 |      41.75 |       37.95 |      20.87 |
+| Strength `f` | Jet length | Outer reach | Core reach |
+| -----------: | ---------: | ----------: | ---------: |
+|         0.25 |      20.63 |       20.63 |      11.34 |
+|          0.6 |      28.71 |       28.71 |      15.79 |
+|            1 |      37.95 |       37.95 |      20.87 |
 
 - The axis aims 10 degrees outboard of forward, `(+-sin 10, -cos 10, 0)`, and
   `half` is the round-flame vector across it, as for the forward plumes.
 - Each mouth has `anchor`, `axis` and `half` only. The root sits at the wing
-  tip (`retroRoot` in [ship-model.ts](tools/ship-model.ts)): the halo's widest
-  outboard flank leaves from the tip `(+-21.44, 20.48)`, and the root slides
+  tip (`retroRoot` in [ship-model.ts](tools/ship-model.ts)): the envelope's
+  widest outboard flank, half the forward envelope (2.9 units), leaves from the
+  tip `(+-21.44, 20.48)`, and the root slides
   forward along the axis until its inboard root corner reaches the trailing
   edge, so no plume shows behind the wing. The local root is
   `(+-18.69, 19.36)`. At speeds 0.25 and 0.6 both plumes show clearly past
@@ -449,13 +433,61 @@ with all 64 headings in the same 96 px frame and pivot as the ship.
   (z 0) and the farther wing's at the skirt top (z 1.2); level wings both
   take the bottom.
 - The hull draws over the reverse plumes. There is no rear clip, corner
-  attachment or wing-edge ink.
+  attachment or separate wing-edge ink: the [keyline](#keyline) runs round
+  hull and plumes as one shape.
 - Actual backward velocity relative to facing selects retro jets with the
   existing motion threshold; forward motion and reduced-motion behaviour retain
   their contracts.
 
 `art/sources/ship-retro-jets-yellow.json` is a static archive, not shipped and
 not rewritten by the active producer.
+
+### Flight forward plumes
+
+`node art/tools/ship.ts` (or `--forward-flight-only`) writes
+`ship-forward-flight.json`, version 1, from
+[ship-forward-flight.ts](tools/ship-forward-flight.ts). The core manifest links
+it as `shipForwardFlight`. It places the forward plumes of the 42 px flight
+sprite only; the start screen, warp poses, app icon and aboard scenes keep the
+mouth centres in `ship-jets.json`. Colours, lengths and layer widths stay with
+`ship-jets.json`.
+
+- `frame` is 96 and `headings` holds all 64 headings, two mouths each, port
+  then starboard. `anchor` is the plume root and `half` the projected vector
+  across the plume at the full outer half width, both in frame px.
+- The local root `(+-x, y, 1)` and the outer half width blend by how far the
+  view faces the side, the square of the projected axis's lateral share: from
+  `(+-13.6, 20.5)` and 5.45 units end on to `(+-15.65, 20.2)` and 4.3 units in
+  profile. Toward profile the root moves 2.2 units inboard on the far mouth and
+  0.6 on the near one, and 0.6 logical px back along the axis.
+- `capCenter`, where present, is the centre of the rounded root cap on the
+  hull section the root crosses. The cap is 0.78 logical px deep with 0.06 px
+  clearance to the flame body.
+- `farMouth` names the farther mouth, whose plume passes behind the tail. `tailEdge` is
+  the projected segment from the tail apex `(0, 17, 16.5)` to the aft corner,
+  published only where a visible tail face exposes it at the rear.
+- End on, the flames run longer: past the first 10 percent of the flame the
+  length grows by `0.26 * axis.y ^ 4`, nothing in profile.
+- Composition: draw the hull, then the far plume, then the tail inside its
+  material paths, the tail edge in ink over the far plume, then the near plume
+  and the rest of the hull over it. Without a `farMouth` the plumes draw over
+  the hull and the engine opening is restored over them.
+
+### Keyline
+
+Ada takes one ink keyline, `#181425` (`lightField.ink`), round her hull and
+drawn plumes as a single shape, the same image in every galaxy.
+
+- Source: the composed hull and plumes at alpha 0.5 or more. Grow it by
+  0.25 logical px in all eight directions (a square kernel) and draw it under
+  the composition. There is no ink between hull and plume and no separate
+  envelope round a plume.
+- Forward and reverse plumes join it alike. Idle, it runs round the hull alone
+  at the same width.
+- `tailEdge` draws 0.25 px of the same ink on the far plume's side of the
+  segment, where the far plume passes behind the tail.
+- The 280 px start screen ship takes the same keyline scaled with the ship:
+  `0.25 * 280 / 42`, 1.67 px ([Title screen](title-screen.md#ship)).
 
 ## Nose
 
