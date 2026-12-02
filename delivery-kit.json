@@ -10,7 +10,7 @@
     "timezone": "America/Toronto"
   },
   "gate": {
-    "image": "sha256:73513bb781aa550a4b8254c4beea08377de5c1075eccd25fa72472d9a64da68b",
+    "image": "sha256:f4fbf3dce30c0fc78d8e09a89e12901a0bdb6a25203be849a306accb33e7cd57",
     "install": "npm ci",
     "steps": [
       {
