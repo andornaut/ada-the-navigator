@@ -11,6 +11,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { damageEnemy } from "./ai/index.ts";
 import {
   COURIER_AMBUSH_ID,
@@ -227,40 +228,57 @@ describe("repaired Andromeda lane", () => {
     expect(model.state.seenConversations).not.toContain("andromeda:lane-courier:sighted");
   });
 
-  it("restores a pending real sight on Continue and never repeats Pip's line on later visits", () => {
-    let model = repairBeacon(launch(301));
+  describe("restores a pending real sight on Continue and never repeats Pip's line on later visits", () => {
+    const stage = scenarioStages();
     const heard = "andromeda:lane-courier";
     const sighted = "andromeda:lane-courier:sighted";
     const line = "Look. They're using the lane again.";
-    const flight = model.state.flight!;
-    model.andromedaCourierDisplayed({ ...flight });
-    expect(model.state.seenConversations).not.toContain(sighted);
-    model.andromedaCourierDisplayed(flight);
-    model.andromedaCourierDisplayed(flight);
-    expect(model.state.seenConversations.filter((id) => id === sighted)).toHaveLength(1);
-    expect(model.state.seenConversations).not.toContain(heard);
-    const before = sample(model);
-    model = relaunch(CONTENT, model.save());
-    expect(sample(model)).toEqual(before);
-    endArrivalGrace(model.state.flight!);
-    for (let i = 0; i < 240 && model.conversation?.text !== line; i += 1) {
-      model.step(0.05, idle);
-    }
-    expect(model.conversation).toMatchObject({ speaker: "pip", text: line });
-    expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
-    model = relaunch(CONTENT, model.save());
-    model.state.flight!.dangerFor = 0;
-    model.returnHome();
-    readStory(model);
-    model.startGalaxy(5);
-    expect(sample(model)).not.toBeNull();
-    endArrivalGrace(model.state.flight!);
-    for (let i = 0; i < 240; i += 1) {
-      model.andromedaCourierDisplayed(model.state.flight!);
-      model.step(0.05, idle);
-      expect(model.conversation?.text).not.toBe(line);
-    }
-    expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
+    let model: GameModel;
+    // Each later-visit stage flies 80 more of the visit's 240 steps.
+    const revisit = (steps: number) => {
+      for (let i = 0; i < steps; i += 1) {
+        model.andromedaCourierDisplayed(model.state.flight!);
+        model.step(0.05, idle);
+        expect(model.conversation?.text).not.toBe(line);
+      }
+    };
+
+    stage("records one real sight and restores it pending on Continue", () => {
+      model = repairBeacon(launch(301));
+      const flight = model.state.flight!;
+      model.andromedaCourierDisplayed({ ...flight });
+      expect(model.state.seenConversations).not.toContain(sighted);
+      model.andromedaCourierDisplayed(flight);
+      model.andromedaCourierDisplayed(flight);
+      expect(model.state.seenConversations.filter((id) => id === sighted)).toHaveLength(1);
+      expect(model.state.seenConversations).not.toContain(heard);
+      const before = sample(model);
+      model = relaunch(CONTENT, model.save());
+      expect(sample(model)).toEqual(before);
+    });
+    stage("plays Pip's line once after Continue", () => {
+      endArrivalGrace(model.state.flight!);
+      for (let i = 0; i < 240 && model.conversation?.text !== line; i += 1) {
+        model.step(0.05, idle);
+      }
+      expect(model.conversation).toMatchObject({ speaker: "pip", text: line });
+      expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
+    });
+    stage("keeps the line silent over the first third of a later visit", () => {
+      model = relaunch(CONTENT, model.save());
+      model.state.flight!.dangerFor = 0;
+      model.returnHome();
+      readStory(model);
+      model.startGalaxy(5);
+      expect(sample(model)).not.toBeNull();
+      endArrivalGrace(model.state.flight!);
+      revisit(80);
+    });
+    stage("keeps the line silent over the second third of the later visit", () => revisit(80));
+    stage("keeps the line silent over the rest of the later visit", () => {
+      revisit(80);
+      expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
+    });
   });
 });
 
@@ -751,203 +769,203 @@ function courierActors(model: GameModel) {
   );
 }
 
-it("reserves Pip's unmodified seeded route and gates the real fighter pairs through Continue", () => {
-  let model = acceptCourierLeg(launch(173));
-  model.step(0.001, idle);
-  const beforeWarning = model.save();
-  expect(restoreSave(beforeWarning)).not.toBeNull();
-  model = relaunch(CONTENT, beforeWarning);
-  const route = routeBeforeWarning(model);
-  expect(courierAmbushTerrainCovered({ content: CONTENT, flight: route.flight }, route.plan)).toBe(
-    true,
-  );
-  crossCourierLine(model, route.plan);
-  expect(andromedaCourierAttempt(route.progress)?.state).toEqual({ elapsed: 0, phase: "warned" });
-  const warningCue = {
-    speaker: "astra",
-    text: "Fighters on both sides. Keep going toward the settlement.",
-  };
-  const unheard = relaunch(CONTENT, model.save());
-  unheard.step(0.01, idle);
-  expect(unheard.conversation).toMatchObject(warningCue);
-  expect(model.conversation).toMatchObject(warningCue);
-  const heard = relaunch(CONTENT, model.save());
-  heard.step(0.01, idle);
-  expect(heard.conversation?.text).not.toBe(warningCue.text);
-  expect(takeAndromedaCourierWarning(route.flight)).toBeUndefined();
-  expect(andromedaCourierMarkers(route.flight)?.escape).toEqual(route.plan.escape);
-  const actors = courierActors(model);
-  const ids = actors.map(({ id }) => id);
-  expect(actors).toHaveLength(4);
-  expect(new Set(actors.map(({ enemy }) => enemy?.packId)).size).toBe(2);
-  expect(ids.map((id) => andromedaCourierActor(route.flight, id))).toEqual([
-    "held",
-    "held",
-    "held",
-    "held",
-  ]);
-
-  const hit = actors[0]!;
-  hit.enemy = damageEnemy(
-    enemyEquipmentDefinition(5, hit.enemy!),
-    { amount: 1, hardpointId: null },
-    hit.enemy!,
-  );
-  hit.hp = hit.enemy.hp;
-  const { forward, warning } = route.plan;
-  route.flight.player = { x: warning.x + 525 * forward.x, y: warning.y + 525 * forward.y };
-  route.flight.velocity = { x: 0, y: 0 };
-  worldSyncFlightRegion(route.world, CONTENT, route.flight);
-  model.step(0.1, idle);
-  expect(courierActors(model).every(({ enemy }) => !enemy?.engaged)).toBe(true);
-  expect(route.flight.shots.some(({ enemy }) => enemy)).toBe(false);
-  expect(hit.enemy.hp).toBe(hit.hp);
-  model.step(2.88, idle);
-  const placement = questGuardPlacementContext(CONTENT, route.flight);
-  const scenery = () =>
-    route.flight.objects.filter(
-      (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
-    );
-  const blocks = (
-    object: ReturnType<typeof scenery>[number],
-    from: { x: number; y: number },
-    to: { x: number; y: number },
-    width = 0,
-  ) =>
-    worldSceneryBlocksSegment(
-      route.world,
-      object,
-      from,
-      worldPoint(route.world, from, to),
-      width,
-      placement.frameOf(object),
-      placement.drawnOf(object),
-    );
-  const occluded = (actor: (typeof actors)[number], player = route.flight.player) =>
-    scenery().some((object) => blocks(object, actor, player));
-  const present = courierActors(model);
-  const [lead, wing] = present;
-  const pairCentre = { x: (lead!.x + wing!.x) / 2, y: (lead!.y + wing!.y) / 2 };
-  const viewpoints = [180, 240, 320, 430, 540].flatMap((radius) =>
-    Array.from({ length: 24 }, (_, index) => {
-      const angle = (index * Math.PI) / 12;
-      return {
-        x: pairCentre.x + radius * Math.cos(angle),
-        y: pairCentre.y + radius * Math.sin(angle),
-      };
-    }),
-  );
-  const inRange = (actor: (typeof actors)[number], point: { x: number; y: number }) => {
-    const distance = worldDistance(route.world, actor, point);
-    return distance > 75 && distance < enemyEquipmentDefinition(5, actor.enemy!).perception;
-  };
-  const free = (point: { x: number; y: number }) =>
-    !scenery().some((object) => blocks(object, point, point, CONTENT.tuning.flight.shipRadius));
-  // Start within the existing wing fighter's sight range, with an actual solid rock in the way.
-  const blindApproach = viewpoints.find(
-    (point) =>
-      inRange(wing!, point) &&
-      scenery().some((object) => object.kind === "rock" && blocks(object, wing!, point)) &&
-      free(point),
-  );
-  expect(blindApproach, "a flyable approach occluded by seeded terrain").toBeDefined();
-  route.flight.player = blindApproach!;
-  route.flight.velocity = { x: 0, y: 0 };
-  worldSyncFlightRegion(route.world, CONTENT, route.flight);
-  model.step(0.03, idle);
-  model.step(0.02, idle);
+describe("reserves Pip's unmodified seeded route and gates the real fighter pairs through Continue", () => {
+  const stage = scenarioStages();
+  type Actor = ReturnType<typeof courierActors>[number];
+  type Point = { x: number; y: number };
+  let model: GameModel;
+  let route: ReturnType<typeof routeBeforeWarning>;
+  let actors: Actor[];
+  let ids: string[];
+  let hit: Actor;
+  let casualty: Actor;
+  let resumed: NonNullable<GameModel["state"]["flight"]>;
   const firstRelease = ["released", "released", "held", "held"];
-  expect(ids.map((id) => andromedaCourierActor(route.flight, id))).toEqual(firstRelease);
-  expect(wing!.enemy?.engaged).toBe(false);
-  expect(inRange(wing!, route.flight.player)).toBe(true);
-  expect(occluded(wing!)).toBe(true);
+  const states = (flight = route.flight) => ids.map((id) => andromedaCourierActor(flight, id));
 
-  // Choose a nearby clear point from the live chart while both pairs remain in sight range.
-  const approach = viewpoints.find(
-    (point) =>
-      present.every((actor) => inRange(actor, point) && !occluded(actor, point)) && free(point),
-  );
-  expect(approach, "a clear approach within perception of both pairs").toBeDefined();
-  route.flight.player = approach!;
-  route.flight.velocity = { x: 0, y: 0 };
-  worldSyncFlightRegion(route.world, CONTENT, route.flight);
-  for (const actor of courierActors(model)) {
-    const definition = enemyEquipmentDefinition(5, actor.enemy!);
-    expect(worldDistance(route.world, actor, route.flight.player)).toBeLessThan(
-      definition.perception,
+  stage("warns once at the reserved line and holds both fighter pairs", () => {
+    model = acceptCourierLeg(launch(173));
+    model.step(0.001, idle);
+    const beforeWarning = model.save();
+    expect(restoreSave(beforeWarning)).not.toBeNull();
+    model = relaunch(CONTENT, beforeWarning);
+    route = routeBeforeWarning(model);
+    expect(
+      courierAmbushTerrainCovered({ content: CONTENT, flight: route.flight }, route.plan),
+    ).toBe(true);
+    crossCourierLine(model, route.plan);
+    expect(andromedaCourierAttempt(route.progress)?.state).toEqual({
+      elapsed: 0,
+      phase: "warned",
+    });
+    const warningCue = {
+      speaker: "astra",
+      text: "Fighters on both sides. Keep going toward the settlement.",
+    };
+    const unheard = relaunch(CONTENT, model.save());
+    unheard.step(0.01, idle);
+    expect(unheard.conversation).toMatchObject(warningCue);
+    expect(model.conversation).toMatchObject(warningCue);
+    const heard = relaunch(CONTENT, model.save());
+    heard.step(0.01, idle);
+    expect(heard.conversation?.text).not.toBe(warningCue.text);
+    expect(takeAndromedaCourierWarning(route.flight)).toBeUndefined();
+    expect(andromedaCourierMarkers(route.flight)?.escape).toEqual(route.plan.escape);
+    actors = courierActors(model);
+    ids = actors.map(({ id }) => id);
+    expect(actors).toHaveLength(4);
+    expect(new Set(actors.map(({ enemy }) => enemy?.packId)).size).toBe(2);
+    expect(states()).toEqual(["held", "held", "held", "held"]);
+  });
+  stage("keeps the held pairs passive past the line, even after a hit", () => {
+    hit = actors[0]!;
+    hit.enemy = damageEnemy(
+      enemyEquipmentDefinition(5, hit.enemy!),
+      { amount: 1, hardpointId: null },
+      hit.enemy!,
     );
-    expect(occluded(actor)).toBe(false);
-  }
-  model.step(1 / 60, idle);
-  expect(ids.map((id) => andromedaCourierActor(route.flight, id))).toEqual(firstRelease);
-  expect(courierActors(model).map(({ enemy }) => enemy?.engaged)).toEqual([
-    true,
-    true,
-    false,
-    false,
-  ]);
-  const casualty = actors[1]!;
-  worldRecordObjectRemoval(route.world, CONTENT, casualty, route.flight);
-  route.flight.objects = route.flight.objects.filter(({ id }) => id !== casualty.id);
-  // Fly out of active cells while keeping the normal persistent records for this flight.
-  route.flight.player = { x: 70_000, y: 80_000 };
-  route.flight.velocity = { x: 0, y: 0 };
-  worldSyncFlightRegion(route.world, CONTENT, route.flight);
-  expect(route.flight.objects.some(({ id }) => ids.includes(id))).toBe(false);
-  expect(ids.map((id) => andromedaCourierActor(route.flight, id))).toEqual([
-    "released",
-    "released",
-    "held",
-    "held",
-  ]);
+    hit.hp = hit.enemy.hp;
+    const { forward, warning } = route.plan;
+    route.flight.player = { x: warning.x + 525 * forward.x, y: warning.y + 525 * forward.y };
+    route.flight.velocity = { x: 0, y: 0 };
+    worldSyncFlightRegion(route.world, CONTENT, route.flight);
+    model.step(0.1, idle);
+    expect(courierActors(model).every(({ enemy }) => !enemy?.engaged)).toBe(true);
+    expect(route.flight.shots.some(({ enemy }) => enemy)).toBe(false);
+    expect(hit.enemy.hp).toBe(hit.hp);
+  });
+  stage("releases the first pair, which engages only with a clear sight of Ada", () => {
+    model.step(2.88, idle);
+    const placement = questGuardPlacementContext(CONTENT, route.flight);
+    const scenery = () =>
+      route.flight.objects.filter(
+        (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
+      );
+    const blocks = (
+      object: ReturnType<typeof scenery>[number],
+      from: Point,
+      to: Point,
+      width = 0,
+    ) =>
+      worldSceneryBlocksSegment(
+        route.world,
+        object,
+        from,
+        worldPoint(route.world, from, to),
+        width,
+        placement.frameOf(object),
+        placement.drawnOf(object),
+      );
+    const occluded = (actor: Actor, player = route.flight.player) =>
+      scenery().some((object) => blocks(object, actor, player));
+    const present = courierActors(model);
+    const [lead, wing] = present;
+    const pairCentre = { x: (lead!.x + wing!.x) / 2, y: (lead!.y + wing!.y) / 2 };
+    const viewpoints = [180, 240, 320, 430, 540].flatMap((radius) =>
+      Array.from({ length: 24 }, (_, index) => {
+        const angle = (index * Math.PI) / 12;
+        return {
+          x: pairCentre.x + radius * Math.cos(angle),
+          y: pairCentre.y + radius * Math.sin(angle),
+        };
+      }),
+    );
+    const inRange = (actor: Actor, point: Point) => {
+      const distance = worldDistance(route.world, actor, point);
+      return distance > 75 && distance < enemyEquipmentDefinition(5, actor.enemy!).perception;
+    };
+    const free = (point: Point) =>
+      !scenery().some((object) => blocks(object, point, point, CONTENT.tuning.flight.shipRadius));
+    // Start within the existing wing fighter's sight range, with an actual solid rock in the way.
+    const blindApproach = viewpoints.find(
+      (point) =>
+        inRange(wing!, point) &&
+        scenery().some((object) => object.kind === "rock" && blocks(object, wing!, point)) &&
+        free(point),
+    );
+    expect(blindApproach, "a flyable approach occluded by seeded terrain").toBeDefined();
+    route.flight.player = blindApproach!;
+    route.flight.velocity = { x: 0, y: 0 };
+    worldSyncFlightRegion(route.world, CONTENT, route.flight);
+    model.step(0.03, idle);
+    model.step(0.02, idle);
+    expect(states()).toEqual(firstRelease);
+    expect(wing!.enemy?.engaged).toBe(false);
+    expect(inRange(wing!, route.flight.player)).toBe(true);
+    expect(occluded(wing!)).toBe(true);
 
-  const saved = model.save();
-  expect(restoreSave(saved)).not.toBeNull();
-  model = relaunch(CONTENT, saved);
-  const resumed = model.state.flight!;
-  expect(takeAndromedaCourierWarning(resumed)).toBeUndefined();
-  expect(andromedaCourierMarkers(resumed)?.escape).toEqual(route.plan.escape);
-  expect(resumed.world.notables[casualty.id]).toBeNull();
-  expect(courierActors(model).map(({ id }) => id)).toEqual([ids[0], ids[2], ids[3]]);
-  expect(resumed.world.notables[hit.id]?.enemy?.hp).toBe(hit.hp);
-  model.step(1.21, idle);
-  expect(ids.map((id) => andromedaCourierActor(resumed, id))).toEqual([
-    "released",
-    "released",
-    "released",
-    "released",
-  ]);
+    // Choose a nearby clear point from the live chart while both pairs remain in sight range.
+    const approach = viewpoints.find(
+      (point) =>
+        present.every((actor) => inRange(actor, point) && !occluded(actor, point)) && free(point),
+    );
+    expect(approach, "a clear approach within perception of both pairs").toBeDefined();
+    route.flight.player = approach!;
+    route.flight.velocity = { x: 0, y: 0 };
+    worldSyncFlightRegion(route.world, CONTENT, route.flight);
+    for (const actor of courierActors(model)) {
+      const definition = enemyEquipmentDefinition(5, actor.enemy!);
+      expect(worldDistance(route.world, actor, route.flight.player)).toBeLessThan(
+        definition.perception,
+      );
+      expect(occluded(actor)).toBe(false);
+    }
+    model.step(1 / 60, idle);
+    expect(states()).toEqual(firstRelease);
+    expect(courierActors(model).map(({ enemy }) => enemy?.engaged)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+  stage("keeps a casualty and the release states through leaving and Continue", () => {
+    casualty = actors[1]!;
+    worldRecordObjectRemoval(route.world, CONTENT, casualty, route.flight);
+    route.flight.objects = route.flight.objects.filter(({ id }) => id !== casualty.id);
+    // Fly out of active cells while keeping the normal persistent records for this flight.
+    route.flight.player = { x: 70_000, y: 80_000 };
+    route.flight.velocity = { x: 0, y: 0 };
+    worldSyncFlightRegion(route.world, CONTENT, route.flight);
+    expect(route.flight.objects.some(({ id }) => ids.includes(id))).toBe(false);
+    expect(states()).toEqual(["released", "released", "held", "held"]);
 
-  const { escape } = route.plan;
-  resumed.player = { x: escape.to.x - forward.x, y: escape.to.y - forward.y };
-  worldSyncFlightRegion(route.world, CONTENT, resumed);
-  crossCourierLine(model, route.plan, escape.to);
-  expect(andromedaCourierMarkers(resumed)).toBeNull();
-  expect(ids.map((id) => andromedaCourierActor(resumed, id))).toEqual([
-    "ended",
-    "ended",
-    "ended",
-    "ended",
-  ]);
-  const returned = resumed.objects.find(({ id }) => id === hit.id)!;
-  expect(returned.enemy?.hp).toBe(hit.hp);
-  returned.enemy!.engaged = true;
-  returned.enemy!.lastSeen = { ...resumed.player };
-  model.step(0.03, idle);
-  expect(returned.enemy?.engaged).toBe(false);
-  expect(returned.enemy?.lastSeen).toBeNull();
-  visit(model, route.leg.settlement.id);
-  expect(model.contextAction).toBe("talk");
-  model.interact();
-  continuePanel(model, "andromeda:parts");
-  expect(model.state.progress[5]).toMatchObject({ questItem: "beaconParts", stage: 5 });
-  expect(andromedaCourierMarkers(resumed)).toBeNull();
-  expect(ids.map((id) => andromedaCourierActor(resumed, id))).toEqual([
-    "ended",
-    "ended",
-    "ended",
-    "ended",
-  ]);
+    const saved = model.save();
+    expect(restoreSave(saved)).not.toBeNull();
+    model = relaunch(CONTENT, saved);
+    resumed = model.state.flight!;
+    expect(takeAndromedaCourierWarning(resumed)).toBeUndefined();
+    expect(andromedaCourierMarkers(resumed)?.escape).toEqual(route.plan.escape);
+    expect(resumed.world.notables[casualty.id]).toBeNull();
+    expect(courierActors(model).map(({ id }) => id)).toEqual([ids[0], ids[2], ids[3]]);
+    expect(resumed.world.notables[hit.id]?.enemy?.hp).toBe(hit.hp);
+  });
+  stage("releases the second pair on its clock after Continue", () => {
+    model.step(1.21, idle);
+    expect(states(resumed)).toEqual(["released", "released", "released", "released"]);
+  });
+  stage("ends the ambush at the escape line and lets the settlement hand over the parts", () => {
+    const { escape, forward } = route.plan;
+    resumed.player = { x: escape.to.x - forward.x, y: escape.to.y - forward.y };
+    worldSyncFlightRegion(route.world, CONTENT, resumed);
+    crossCourierLine(model, route.plan, escape.to);
+    expect(andromedaCourierMarkers(resumed)).toBeNull();
+    expect(states(resumed)).toEqual(["ended", "ended", "ended", "ended"]);
+    const returned = resumed.objects.find(({ id }) => id === hit.id)!;
+    expect(returned.enemy?.hp).toBe(hit.hp);
+    returned.enemy!.engaged = true;
+    returned.enemy!.lastSeen = { ...resumed.player };
+    model.step(0.03, idle);
+    expect(returned.enemy?.engaged).toBe(false);
+    expect(returned.enemy?.lastSeen).toBeNull();
+    visit(model, route.leg.settlement.id);
+    expect(model.contextAction).toBe("talk");
+    model.interact();
+    continuePanel(model, "andromeda:parts");
+    expect(model.state.progress[5]).toMatchObject({ questItem: "beaconParts", stage: 5 });
+    expect(andromedaCourierMarkers(resumed)).toBeNull();
+    expect(states(resumed)).toEqual(["ended", "ended", "ended", "ended"]);
+  });
 });
 
 it("keeps a blocked seeded leg open and refuses to spend another attempt after Continue", () => {

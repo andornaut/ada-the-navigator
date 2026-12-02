@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   activateRouteEncounter,
@@ -153,28 +154,44 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     }
   });
 
-  it("bounds ordinary objects, active chunk keys and pack metadata over long travel", () => {
-    const flight = empty();
+  describe("bounds ordinary objects, active chunk keys and pack metadata over long travel", () => {
+    const stage = scenarioStages();
+    let flight: FlightState;
     const sizes: number[] = [];
     const worldSizes: number[] = [];
-    for (let index = 1; index <= 150; index++) {
-      flight.player = { x: index * 4096, y: 0 };
-      stepFlight(CONTENT, 0.001, idle, flight);
-      expect(flight.chunks.length).toBeLessThanOrEqual((ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2);
-      expect(flight.objects.length).toBeLessThan(250);
-      expect(Object.keys(flight.combat?.initialPackSizes ?? {}).length).toBeLessThan(12);
-      expect(flight.world.notables).toEqual({});
-      expect(flight.shots.every((shot) => shot.life > 0)).toBe(true);
-      sizes.push(JSON.stringify(flight).length);
-      // Live volleys have independent lifetimes; world-history growth excludes their payload.
-      worldSizes.push(JSON.stringify({ ...flight, shots: [] }).length);
-    }
-    expect(Math.max(...sizes)).toBeLessThan(100000);
-    expect(Math.max(...worldSizes.slice(100))).toBeLessThan(
-      Math.max(...worldSizes.slice(0, 50)) + 20000,
-    );
-    expect(Object.hasOwn(flight, "dormant")).toBe(false);
-    expect(Object.hasOwn(flight, "exploredChunks")).toBe(false);
+    // Each stage continues the jumps from where the previous stage stopped.
+    const travel = (last: number) => {
+      for (let index = sizes.length + 1; index <= last; index++) {
+        flight.player = { x: index * 4096, y: 0 };
+        stepFlight(CONTENT, 0.001, idle, flight);
+        expect(flight.chunks.length).toBeLessThanOrEqual((ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2);
+        expect(flight.objects.length).toBeLessThan(250);
+        expect(Object.keys(flight.combat?.initialPackSizes ?? {}).length).toBeLessThan(12);
+        expect(flight.world.notables).toEqual({});
+        expect(flight.shots.every((shot) => shot.life > 0)).toBe(true);
+        sizes.push(JSON.stringify(flight).length);
+        // Live volleys have independent lifetimes; world-history growth excludes their payload.
+        worldSizes.push(JSON.stringify({ ...flight, shots: [] }).length);
+      }
+      expect(sizes).toHaveLength(last);
+    };
+
+    stage("stays bounded over the first 30 jumps", () => {
+      flight = empty();
+      travel(30);
+    });
+    stage("stays bounded over jumps 31 to 60", () => travel(60));
+    stage("stays bounded over jumps 61 to 90", () => travel(90));
+    stage("stays bounded over jumps 91 to 120", () => travel(120));
+    stage("stays bounded over jumps 121 to 150 without world-history growth", () => {
+      travel(150);
+      expect(Math.max(...sizes)).toBeLessThan(100000);
+      expect(Math.max(...worldSizes.slice(100))).toBeLessThan(
+        Math.max(...worldSizes.slice(0, 50)) + 20000,
+      );
+      expect(Object.hasOwn(flight, "dormant")).toBe(false);
+      expect(Object.hasOwn(flight, "exploredChunks")).toBe(false);
+    });
   });
 
   it("recreates ordinary template scenery and pickups after leaving retention range", () => {

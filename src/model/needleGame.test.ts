@@ -16,6 +16,7 @@ import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { enemyFireLine } from "./ai/index.ts";
 import { worldSceneryBlocksSegment, worldSceneryBodyContact } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
@@ -256,26 +257,23 @@ describe("Needle contextual Use and automatic guidance", () => {
 });
 
 describe("Captain Cadence admission and outcome", () => {
-  it("fires from the actual Crossbow and retains its clocks through Continue and a new flight", () => {
-    let model = completeEye(173);
-    let flight = model.state.flight!;
+  describe("fires from the actual Crossbow and retains its clocks through Continue and a new flight", () => {
+    const stage = scenarioStages();
     const { id } = NEEDLE_CADENCE;
-    // Admit Crossbow from outside firing view so the first mount opportunity survives the warning.
-    const boss = nearCrossbow(model, 410);
-    const definition = enemyEquipmentDefinition(4, boss.enemy!);
-    const world = flightWorldContext(flight);
     const into = (angle: number) => ({ x: Math.cos(angle), y: Math.sin(angle) });
-    const place = (heading: number, radius: number) => {
-      const direction = into(heading);
-      flight.player = { x: boss.x + direction.x * radius, y: boss.y + direction.y * radius };
-      flight.velocity = { x: 0, y: 0 };
-    };
-    const phaser = definition.hardpoints.find(
-      (part) => part.kind === "weapon" && part.fire.weapon === "phaser",
-    );
-    if (!phaser || phaser.kind !== "weapon") {
-      throw new Error("Crossbow must have a Phaser hardpoint");
-    }
+    type Boss = ReturnType<typeof nearCrossbow>;
+    type Phaser = Extract<
+      ReturnType<typeof enemyEquipmentDefinition>["hardpoints"][number],
+      { kind: "weapon" }
+    >;
+    let model: GameModel;
+    let flight: NonNullable<GameModel["state"]["flight"]>;
+    let boss: Boss;
+    let definition: ReturnType<typeof enemyEquipmentDefinition>;
+    let world: ReturnType<typeof flightWorldContext>;
+    let phaser: Phaser;
+    let placement: ReturnType<typeof questGuardPlacementContext>;
+    let clocks: NonNullable<Boss["enemy"]>["hardpoints"];
     const tells = new Map<
       number,
       {
@@ -285,7 +283,12 @@ describe("Captain Cadence admission and outcome", () => {
     >();
     const fired = new Set<number>();
     const warned = new Set<number>();
-    const placement = questGuardPlacementContext(CONTENT, flight);
+    let frames = 0;
+    const place = (heading: number, radius: number) => {
+      const direction = into(heading);
+      flight.player = { x: boss.x + direction.x * radius, y: boss.y + direction.y * radius };
+      flight.velocity = { x: 0, y: 0 };
+    };
     const berthBlocked = (requireSight: boolean) => {
       const body = shipBody(flight.facing);
       const target = worldPoint(world, boss, flight.player);
@@ -306,157 +309,197 @@ describe("Captain Cadence admission and outcome", () => {
           : worldSceneryBodyContact(world, object, flight.player, body, frame, 0, drawn) !== null;
       });
     };
-    model.step(SIMULATION_STEP_SECONDS, idle);
-    expect(activeCrossbowSector(flight)?.phase).toBe("warning");
-    expect(model.conversation).toMatchObject({
-      speaker: "astra",
-      text: "Crossbow fires to one side at a time. Look for the marked lane.",
-    });
-    for (let frame = 0; frame < 9 / SIMULATION_STEP_SECONDS && fired.size < 2; frame++) {
-      const sector = activeCrossbowSector(flight)!;
-      const side = Math.sign(sector.sector[0]);
-      if (sector.phase === "warning") {
-        warned.add(side);
-      }
-      const pending = activeEnemyBeams(flight).find(
-        (beam) => beam.ownerId === id && beam.kind === "phaser" && !beam.fired,
-      );
-      const heading = pending
-        ? sector.bearing
-        : sector.bearing + (sector.sector[0] + sector.sector[1]) / 2;
-      // Acquisition needs both a clear berth and sight through the live scenery.
-      // Once a tell locks, move into the safe lane and check only the berth.
-      const active = pending !== undefined || sector.phase === "active";
-      let clear = false;
-      if (active) {
-        const radius = side > 0 ? 245 : 185;
-        const berths = [0, -10, 10, -20, 20, -30, 30, -40, 40].map((offset) => radius + offset);
-        const headings = pending
-          ? [heading, heading - sector.laneHalfAngle / 2, heading + sector.laneHalfAngle / 2]
-          : [heading];
-        clear = headings.some((candidate) =>
-          [...berths, 165, 145, 125, ...(pending ? [310, 350, 390] : [])].some((distance) => {
-            place(candidate, distance);
-            return !berthBlocked(!pending);
-          }),
+    const budget = 9 / SIMULATION_STEP_SECONDS;
+    // Flies on from the last frame until a Phaser volley has fired on `sides` sides, or up to
+    // frame `last` within the scenario's 9-second budget.
+    const fly = (sides: number, last = budget) => {
+      for (; frames < Math.min(last, budget) && fired.size < sides; frames++) {
+        const sector = activeCrossbowSector(flight)!;
+        const side = Math.sign(sector.sector[0]);
+        if (sector.phase === "warning") {
+          warned.add(side);
+        }
+        const pending = activeEnemyBeams(flight).find(
+          (beam) => beam.ownerId === id && beam.kind === "phaser" && !beam.fired,
         );
-      } else {
-        place(heading, 540);
-      }
-      if (!pending) {
-        const enemy = boss.enemy!;
-        const mount = enemy.hardpoints.find(({ id }) => id === phaser.id)!;
-        mount.aim = into(heading);
-        const volley = Math.floor((enemy.age + mount.cooldown) / phaser.fire.interval);
-        // Set up a legal drawn muzzle with enough room for the entire Phaser beam.
-        for (let slot = 0; slot < 24; slot++) {
-          const facing = into(heading + (slot * Math.PI) / 12);
-          const line = enemyFireLine(
-            definition,
-            CONTENT.tuning.flight.shipRadius * 2,
-            mount.id,
-            volley,
-            { ...enemy, facing },
+        const heading = pending
+          ? sector.bearing
+          : sector.bearing + (sector.sector[0] + sector.sector[1]) / 2;
+        // Acquisition needs both a clear berth and sight through the live scenery.
+        // Once a tell locks, move into the safe lane and check only the berth.
+        const active = pending !== undefined || sector.phase === "active";
+        let clear = false;
+        if (active) {
+          const radius = side > 0 ? 245 : 185;
+          const berths = [0, -10, 10, -20, 20, -30, 30, -40, 40].map((offset) => radius + offset);
+          const headings = pending
+            ? [heading, heading - sector.laneHalfAngle / 2, heading + sector.laneHalfAngle / 2]
+            : [heading];
+          clear = headings.some((candidate) =>
+            [...berths, 165, 145, 125, ...(pending ? [310, 350, 390] : [])].some((distance) => {
+              place(candidate, distance);
+              return !berthBlocked(!pending);
+            }),
           );
-          if (!line) {
+        } else {
+          place(heading, 540);
+        }
+        if (!pending) {
+          const enemy = boss.enemy!;
+          const mount = enemy.hardpoints.find(({ id }) => id === phaser.id)!;
+          mount.aim = into(heading);
+          const volley = Math.floor((enemy.age + mount.cooldown) / phaser.fire.interval);
+          // Set up a legal drawn muzzle with enough room for the entire Phaser beam.
+          for (let slot = 0; slot < 24; slot++) {
+            const facing = into(heading + (slot * Math.PI) / 12);
+            const line = enemyFireLine(
+              definition,
+              CONTENT.tuning.flight.shipRadius * 2,
+              mount.id,
+              volley,
+              { ...enemy, facing },
+            );
+            if (!line) {
+              continue;
+            }
+            const range = enemyBeamReach(
+              { centre: sector.vertex, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
+              line,
+            );
+            if (
+              range > 0 &&
+              crossbowContainsAttack(world, sector, {
+                from: line.origin,
+                screenRadius: BEAM.halfWidth,
+                travel: { x: line.aim.x * range, y: line.aim.y * range },
+              })
+            ) {
+              enemy.facing = facing;
+              break;
+            }
+          }
+        }
+        flight.shield = model.shieldMax;
+        const centre = sector.vertex;
+        model.step(SIMULATION_STEP_SECONDS, idle);
+        for (const beam of activeEnemyBeams(flight)) {
+          if (beam.kind !== "phaser" || beam.ownerId !== id) {
             continue;
           }
-          const range = enemyBeamReach(
-            { centre: sector.vertex, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-            line,
-          );
-          if (
-            range > 0 &&
-            crossbowContainsAttack(world, sector, {
-              from: line.origin,
-              screenRadius: BEAM.halfWidth,
-              travel: { x: line.aim.x * range, y: line.aim.y * range },
-            })
-          ) {
-            enemy.facing = facing;
-            break;
+          const tell = tells.get(beam.volley);
+          if (!tell) {
+            expect(clear).toBe(true);
+            expect(beam.fired).toBe(false);
+            expect(beam.age).toBeLessThan(PHASER_AIM_SECONDS);
+            expect(sector.phase).toBe("active");
+            expect(sector.fireRemaining).toBeGreaterThan(PHASER_AIM_SECONDS);
+            expect(beam.range).toBeCloseTo(
+              enemyBeamReach(
+                { centre, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
+                { aim: beam.direction, origin: beam.muzzle },
+              ),
+            );
+            expect(
+              crossbowContainsAttack(world, sector, {
+                from: beam.muzzle,
+                screenRadius: BEAM.halfWidth,
+                travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
+              }),
+            ).toBe(true);
+            tells.set(beam.volley, { beam: structuredClone(beam), side });
+            continue;
+          }
+          const { direction, end, muzzle, range } = tell.beam;
+          expect(beam).toMatchObject({ direction, end, muzzle, range });
+          if (beam.fired && pending?.volley === beam.volley) {
+            expect(clear).toBe(true);
+            expect(side).toBe(tell.side);
+            expect(sector.phase).toBe("active");
+            expect(beam.age).toBeGreaterThanOrEqual(PHASER_AIM_SECONDS);
+            const currentSector = activeCrossbowSector(flight)!;
+            const offset = worldDelta(world, currentSector.vertex, flight.player);
+            const lane = into(currentSector.bearing);
+            expect(offset.x * lane.x + offset.y * lane.y).toBeGreaterThan(
+              Math.hypot(offset.x, offset.y) * Math.cos(currentSector.laneHalfAngle),
+            );
+            expect(beam.impact).toBeUndefined();
+            fired.add(side);
           }
         }
       }
-      flight.shield = model.shieldMax;
-      const centre = sector.vertex;
-      model.step(SIMULATION_STEP_SECONDS, idle);
-      for (const beam of activeEnemyBeams(flight)) {
-        if (beam.kind !== "phaser" || beam.ownerId !== id) {
-          continue;
-        }
-        const tell = tells.get(beam.volley);
-        if (!tell) {
-          expect(clear).toBe(true);
-          expect(beam.fired).toBe(false);
-          expect(beam.age).toBeLessThan(PHASER_AIM_SECONDS);
-          expect(sector.phase).toBe("active");
-          expect(sector.fireRemaining).toBeGreaterThan(PHASER_AIM_SECONDS);
-          expect(beam.range).toBeCloseTo(
-            enemyBeamReach(
-              { centre, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-              { aim: beam.direction, origin: beam.muzzle },
-            ),
-          );
-          expect(
-            crossbowContainsAttack(world, sector, {
-              from: beam.muzzle,
-              screenRadius: BEAM.halfWidth,
-              travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
-            }),
-          ).toBe(true);
-          tells.set(beam.volley, { beam: structuredClone(beam), side });
-          continue;
-        }
-        const { direction, end, muzzle, range } = tell.beam;
-        expect(beam).toMatchObject({ direction, end, muzzle, range });
-        if (beam.fired && pending?.volley === beam.volley) {
-          expect(clear).toBe(true);
-          expect(side).toBe(tell.side);
-          expect(sector.phase).toBe("active");
-          expect(beam.age).toBeGreaterThanOrEqual(PHASER_AIM_SECONDS);
-          const currentSector = activeCrossbowSector(flight)!;
-          const offset = worldDelta(world, currentSector.vertex, flight.player);
-          const lane = into(currentSector.bearing);
-          expect(offset.x * lane.x + offset.y * lane.y).toBeGreaterThan(
-            Math.hypot(offset.x, offset.y) * Math.cos(currentSector.laneHalfAngle),
-          );
-          expect(beam.impact).toBeUndefined();
-          fired.add(side);
-        }
+    };
+    const fireOn = (sides: number) => {
+      fly(sides);
+      expect(fired.size).toBeGreaterThanOrEqual(sides);
+    };
+
+    stage("admits Crossbow with Astra's warning before its first volley", () => {
+      model = completeEye(173);
+      flight = model.state.flight!;
+      // Admit Crossbow from outside firing view so the first mount opportunity survives the warning.
+      boss = nearCrossbow(model, 410);
+      definition = enemyEquipmentDefinition(4, boss.enemy!);
+      world = flightWorldContext(flight);
+      const weapon = definition.hardpoints.find(
+        (part) => part.kind === "weapon" && part.fire.weapon === "phaser",
+      );
+      if (!weapon || weapon.kind !== "weapon") {
+        throw new Error("Crossbow must have a Phaser hardpoint");
       }
-    }
-    expect(warned).toEqual(new Set([1, -1]));
-    expect(fired).toEqual(warned);
-    expect(model.bossHud()).toMatchObject({
-      captain: "Captain Cadence",
-      hull: definition.hp,
-      id,
-      maxHull: definition.hp,
-      ship: "Crossbow",
+      phaser = weapon;
+      placement = questGuardPlacementContext(CONTENT, flight);
+      model.step(SIMULATION_STEP_SECONDS, idle);
+      expect(activeCrossbowSector(flight)?.phase).toBe("warning");
+      expect(model.conversation).toMatchObject({
+        speaker: "astra",
+        text: "Crossbow fires to one side at a time. Look for the marked lane.",
+      });
     });
-    const clocks = structuredClone(boss.enemy!.hardpoints);
-    expect(clocks.find(({ id }) => id === phaser.id)!.cooldown).toBeGreaterThan(0);
-    model = relaunch(CONTENT, model.save());
-    flight = model.state.flight!;
-    expect(capitalBossActor(flight, id)?.enemy?.hardpoints).toEqual(clocks);
-    visit(model, "holodisk");
-    model.interact();
-    expect(model.state.dialogue?.context).toBe("needle.collect");
-    model.choose("continue");
-    expect(model.state.progress[4].holodisk).toBe(true);
-    expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
-    readStory(model);
-    flight.dangerFor = 0;
-    model.returnHome();
-    expect(model.state.progress[4].capitalBoss?.phase).toBe("away");
-    const parked = model.state.progress[4].capitalBoss;
-    model = new GameModel(CONTENT, () => 301, SAVE_RESTORE, model.save());
-    expect(model.state.progress[4].capitalBoss).toEqual(parked);
-    model.startGalaxy(4);
-    expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
-    expect(capitalBossActor(model.state.flight!, id)?.enemy?.hardpoints).toEqual(clocks);
-    expect(model.flightLog).toEqual([]);
+    stage("fires a locked Phaser tell into the marked lane on the first side", () => fireOn(1));
+    // The other side's volley comes several seconds later; these stages hold every frame's tell
+    // and lane checks on the way.
+    stage("keeps the tell and lane checks toward the other side, through frame 200", () =>
+      fly(2, 200),
+    );
+    stage("keeps the tell and lane checks toward the other side, through frame 320", () =>
+      fly(2, 320),
+    );
+    stage("fires on the other side after warning each side, at full hull", () => {
+      fireOn(2);
+      expect(warned).toEqual(new Set([1, -1]));
+      expect(fired).toEqual(warned);
+      expect(model.bossHud()).toMatchObject({
+        captain: "Captain Cadence",
+        hull: definition.hp,
+        id,
+        maxHull: definition.hp,
+        ship: "Crossbow",
+      });
+      clocks = structuredClone(boss.enemy!.hardpoints);
+      expect(clocks.find(({ id }) => id === phaser.id)!.cooldown).toBeGreaterThan(0);
+    });
+    stage("retains the mount clocks through Continue, the disk and a new flight", () => {
+      model = relaunch(CONTENT, model.save());
+      flight = model.state.flight!;
+      expect(capitalBossActor(flight, id)?.enemy?.hardpoints).toEqual(clocks);
+      visit(model, "holodisk");
+      model.interact();
+      expect(model.state.dialogue?.context).toBe("needle.collect");
+      model.choose("continue");
+      expect(model.state.progress[4].holodisk).toBe(true);
+      expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
+      readStory(model);
+      flight.dangerFor = 0;
+      model.returnHome();
+      expect(model.state.progress[4].capitalBoss?.phase).toBe("away");
+      const parked = model.state.progress[4].capitalBoss;
+      model = new GameModel(CONTENT, () => 301, SAVE_RESTORE, model.save());
+      expect(model.state.progress[4].capitalBoss).toEqual(parked);
+      model.startGalaxy(4);
+      expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
+      expect(capitalBossActor(model.state.flight!, id)?.enemy?.hardpoints).toEqual(clocks);
+      expect(model.flightLog).toEqual([]);
+    });
   });
 
   it.each(["salvaged", "defeated"] as const)(

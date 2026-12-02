@@ -12,6 +12,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
 import { worldNearestSettlerStation } from "./andromeda/places.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
@@ -793,51 +794,62 @@ it("finishes the mounted chapters in route order and resumes each terminal state
   expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
 });
 
-it("plays each Cartwheel story scene first, then its line, at the held story destinations", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  model.state.unlocked.push(2);
-  launch(model, 2);
-  introduce(model, "hub");
-  const f = model.state.flight!;
-  f.cargo = CONTENT.tuning.miningMilestones[0];
-  arrive(model, "hub");
-  model.interact();
-  expect(model.state.progress[2].stage).toBe(2);
-  expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
-  model.choose("continue");
-  expect(f.storyScene).toEqual({ at: f.time, id: "blocked", lineDue: true });
-  expect(relaunch(CONTENT, model.save()).state.flight!.storyScene).toEqual(f.storyScene);
-  f.objects = f.objects.filter((o) => o.kind === "destination");
-  for (let i = 0; i < 400 && f.storyScene!.lineDue; i++) {
-    if (model.state.dialogue) {
-      model.choose("continue");
-    } else {
-      model.step(0.05, idle);
-    }
-    void model.conversation;
-  }
-  expect(f.time - f.storyScene!.at).toBeGreaterThanOrEqual(
-    CARTWHEEL_STORY_SHIPS.scenes.blocked.duration,
-  );
-  expect(model.state.dialogue).toBeNull();
-  expect(model.conversation).toMatchObject({
-    speaker: "ada",
-    text: CONTENT.chapters[2]!.dialogue.firstDeposit?.text,
+describe("plays each Cartwheel story scene first, then its line, at the held story destinations", () => {
+  const stage = scenarioStages();
+  let model: GameModel;
+  let f: FlightState;
+
+  stage("starts the blocked scene on the first deposit and keeps it across a reload", () => {
+    model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked.push(2);
+    launch(model, 2);
+    introduce(model, "hub");
+    f = model.state.flight!;
+    f.cargo = CONTENT.tuning.miningMilestones[0];
+    arrive(model, "hub");
+    model.interact();
+    expect(model.state.progress[2].stage).toBe(2);
+    expect(model.state.dialogue).toMatchObject({ context: "deposit", title: "Astra" });
+    model.choose("continue");
+    expect(f.storyScene).toEqual({ at: f.time, id: "blocked", lineDue: true });
+    expect(relaunch(CONTENT, model.save()).state.flight!.storyScene).toEqual(f.storyScene);
   });
-  expect(f.storyScene!.lineDue).toBe(false);
-  // The miner and the visitors stand at their holding points beside the hub, unguarded.
-  const hub = f.objects.find((o) => o.id === "hub")!;
-  for (const id of ["miner", "visitors"] as const) {
-    const destination = ensureDestination(CONTENT, id, f);
-    const offset = CARTWHEEL_STORY_SHIPS.destinations[id];
-    expect(destination).toMatchObject({ x: hub.x + offset.x, y: hub.y + offset.y });
-    expect(ensureRouteEncounter(CONTENT, id, f)).toBeNull();
-    expect(Math.hypot(offset.x, offset.y)).toBeGreaterThan(CONTENT.tuning.exclusionRadius);
-  }
-  const { miner, visitors } = CARTWHEEL_STORY_SHIPS.destinations;
-  expect(Math.hypot(miner.x - visitors.x, miner.y - visitors.y)).toBeGreaterThanOrEqual(
-    CONTENT.tuning.exclusionRadius * 2,
-  );
+  stage("plays the whole scene before Ada's line", () => {
+    for (let i = 0; i < 400 && f.storyScene!.lineDue; i++) {
+      // The scene plays without ambient traffic; keep only destinations, including against the
+      // hub's surroundings that each step repopulates.
+      f.objects = f.objects.filter((o) => o.kind === "destination");
+      if (model.state.dialogue) {
+        model.choose("continue");
+      } else {
+        model.step(0.05, idle);
+      }
+      void model.conversation;
+    }
+    expect(f.time - f.storyScene!.at).toBeGreaterThanOrEqual(
+      CARTWHEEL_STORY_SHIPS.scenes.blocked.duration,
+    );
+    expect(model.state.dialogue).toBeNull();
+    expect(model.conversation).toMatchObject({
+      speaker: "ada",
+      text: CONTENT.chapters[2]!.dialogue.firstDeposit?.text,
+    });
+    expect(f.storyScene!.lineDue).toBe(false);
+  });
+  stage("holds the miner and the visitors beside the hub, unguarded", () => {
+    const hub = f.objects.find((o) => o.id === "hub")!;
+    for (const id of ["miner", "visitors"] as const) {
+      const destination = ensureDestination(CONTENT, id, f);
+      const offset = CARTWHEEL_STORY_SHIPS.destinations[id];
+      expect(destination).toMatchObject({ x: hub.x + offset.x, y: hub.y + offset.y });
+      expect(ensureRouteEncounter(CONTENT, id, f)).toBeNull();
+      expect(Math.hypot(offset.x, offset.y)).toBeGreaterThan(CONTENT.tuning.exclusionRadius);
+    }
+    const { miner, visitors } = CARTWHEEL_STORY_SHIPS.destinations;
+    expect(Math.hypot(miner.x - visitors.x, miner.y - visitors.y)).toBeGreaterThanOrEqual(
+      CONTENT.tuning.exclusionRadius * 2,
+    );
+  });
 });
 
 it("replays a story scene cut short by the flight's end at the hub after a reload", () => {

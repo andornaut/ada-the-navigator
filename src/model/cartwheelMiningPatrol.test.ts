@@ -7,6 +7,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { placementRadius } from "./asteroids.ts";
 import {
   CARTWHEEL_MINING_PATROL,
@@ -26,7 +27,7 @@ import { GameModel } from "./game.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { worldOreFieldInCell } from "./oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
-import type { FlightInput, Vec } from "./types.ts";
+import type { FlightInput, FlightState, Vec } from "./types.ts";
 import { shipTuning } from "./upgrades.ts";
 import {
   CURRENT_FLIGHT_TOPOLOGY,
@@ -385,43 +386,80 @@ describe("Cartwheel mining patrol flight", () => {
     expect(restoreSave(JSON.stringify(malformed))).toBeNull();
   });
 
-  it("flies the entire 900-unit bypass after resuming a warned patrol", () => {
-    const flight = relaunch(CONTENT, checkpoint.warnedSave).state.flight!;
-    const { actors, plan, warnedAt } = flight.cartwheelMiningPatrol!;
-    const world = flightWorldContext(flight);
-    const [entry, exit] = plan.bypass;
-    const end = worldPoint(world, entry, exit);
-    const distance = length([entry, end]);
-    expect(distance).toBeCloseTo(900, 8);
-
-    flight.time = warnedAt! + CARTWHEEL_MINING_PATROL.warningSeconds + 0.005;
-    expect(cartwheelPatrolAdmits(flight, { id: actors[0]! })).toBe(true);
-    flight.player = { ...entry };
-    const move = { x: (end.x - entry.x) / distance, y: (end.y - entry.y) / distance };
-    const speed = shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed;
-    flight.velocity = { x: move.x * speed, y: move.y * speed };
-    flight.facing = move;
-    const startShield = flight.shield;
-    const lastBump = flight.lastBump;
-    const dt = 0.15;
-    // stepFlight still integrates collisions at 60 Hz. Leave a full step of cruise
-    // distance inside each sampled edge of the lane.
-    const lateralLimit = CARTWHEEL_MINING_PATROL.bypassWidth / 2 - speed * dt;
+  describe("flies the entire 900-unit bypass after resuming a warned patrol", () => {
+    const stage = scenarioStages();
+    let lane: {
+      actors: readonly string[];
+      distance: number;
+      entry: Vec;
+      flight: FlightState;
+      lastBump: FlightState["lastBump"];
+      lateralLimit: number;
+      move: Vec;
+      startShield: number;
+      world: ReturnType<typeof flightWorldContext>;
+    };
     let along = 0;
-    for (let step = 0; step < 60 && along < distance; step++) {
-      const frame = stepFlight(CONTENT, dt, { ...idle, cartwheelHubKnown: true, move }, flight);
-      const point = worldPoint(world, entry, flight.player);
-      along = move.x * (point.x - entry.x) + move.y * (point.y - entry.y);
-      expect(Math.abs(move.x * (point.y - entry.y) - move.y * (point.x - entry.x))).toBeLessThan(
-        lateralLimit,
-      );
+    let steps = 0;
+    const dt = 0.15;
+    // Each stage flies on from where the previous stage stopped, up to step `limit` of 60. The
+    // early steps pass the patrol and cost the most, so their stages are shorter.
+    const fly = (limit: number) => {
+      const { distance, entry, flight, lastBump, lateralLimit, move, startShield, world } = lane;
+      for (; steps < limit && along < distance; steps++) {
+        const frame = stepFlight(CONTENT, dt, { ...idle, cartwheelHubKnown: true, move }, flight);
+        const point = worldPoint(world, entry, flight.player);
+        along = move.x * (point.x - entry.x) + move.y * (point.y - entry.y);
+        expect(Math.abs(move.x * (point.y - entry.y) - move.y * (point.x - entry.x))).toBeLessThan(
+          lateralLimit,
+        );
+        expect(flight.shield).toBe(startShield);
+        expect(flight.lastBump).toBe(lastBump);
+        expect(frame.some(({ type }) => type === "cartwheelPatrolWarning")).toBe(false);
+      }
+    };
+
+    stage("admits the resumed patrol and flies the first 5 steps inside the lane", () => {
+      const flight = relaunch(CONTENT, checkpoint.warnedSave).state.flight!;
+      const { actors, plan, warnedAt } = flight.cartwheelMiningPatrol!;
+      const world = flightWorldContext(flight);
+      const [entry, exit] = plan.bypass;
+      const end = worldPoint(world, entry, exit);
+      const distance = length([entry, end]);
+      expect(distance).toBeCloseTo(900, 8);
+
+      flight.time = warnedAt! + CARTWHEEL_MINING_PATROL.warningSeconds + 0.005;
+      expect(cartwheelPatrolAdmits(flight, { id: actors[0]! })).toBe(true);
+      flight.player = { ...entry };
+      const move = { x: (end.x - entry.x) / distance, y: (end.y - entry.y) / distance };
+      const speed = shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed;
+      flight.velocity = { x: move.x * speed, y: move.y * speed };
+      flight.facing = move;
+      lane = {
+        actors,
+        distance,
+        entry,
+        flight,
+        lastBump: flight.lastBump,
+        // stepFlight still integrates collisions at 60 Hz. Leave a full step of cruise
+        // distance inside each sampled edge of the lane.
+        lateralLimit: CARTWHEEL_MINING_PATROL.bypassWidth / 2 - speed * dt,
+        move,
+        startShield: flight.shield,
+        world,
+      };
+      fly(5);
+    });
+    stage("flies steps 6 to 10 inside the lane without a bump", () => fly(10));
+    stage("flies steps 11 to 15 inside the lane without a bump", () => fly(15));
+    stage("flies steps 16 to 21 inside the lane without a bump", () => fly(21));
+    stage("reaches the lane's end by step 60 and leaves the patrol unharmed", () => {
+      fly(60);
+      const { actors, distance, flight, startShield } = lane;
+      expect(along).toBeGreaterThanOrEqual(distance);
       expect(flight.shield).toBe(startShield);
-      expect(flight.lastBump).toBe(lastBump);
-      expect(frame.some(({ type }) => type === "cartwheelPatrolWarning")).toBe(false);
-    }
-    expect(along).toBeGreaterThanOrEqual(distance);
-    expect(flight.shield).toBe(startShield);
-    expect(actors.some((id) => (flight.world.notables[id]?.hp ?? 0) > 0)).toBe(true);
-    expect(flight.objects.some(({ id }) => actors.includes(id))).toBe(false);
+      expect(actors.some((id) => (flight.world.notables[id]?.hp ?? 0) > 0)).toBe(true);
+      expect(flight.objects.some(({ id }) => actors.includes(id))).toBe(false);
+    });
   });
 });

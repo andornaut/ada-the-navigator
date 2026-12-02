@@ -828,17 +828,22 @@ describe("drone engagements in flight", () => {
     });
   });
 
-  it("drops a stale broadcast and names Archie on a fresh three-disk broadcast", () => {
-    const model = engaged(2, "swarm", 6, [1, 3]);
-    expect(model.conversation).toMatchObject({ name: "Unknown voice", named: false });
-    model.state.progress[2].holodisk = true;
-    expect(model.conversation).toBeNull();
-    expect(speakerName(model.state.progress, "archie")).toBe("Admiral Archie");
-    const fresh = engaged(2, "swarm", 6, [1, 2, 3]);
-    expect(fresh.conversation).toMatchObject({
-      key: "archie:2:0",
-      name: "Admiral Archie",
-      named: true,
+  // Each half flies its own engagement, so the halves are independent tests.
+  describe("drops a stale broadcast and names Archie on a fresh three-disk broadcast", () => {
+    it("drops the unnamed broadcast once the third disk is held", () => {
+      const model = engaged(2, "swarm", 6, [1, 3]);
+      expect(model.conversation).toMatchObject({ name: "Unknown voice", named: false });
+      model.state.progress[2].holodisk = true;
+      expect(model.conversation).toBeNull();
+      expect(speakerName(model.state.progress, "archie")).toBe("Admiral Archie");
+    });
+    it("names Archie on the fresh broadcast", () => {
+      const fresh = engaged(2, "swarm", 6, [1, 2, 3]);
+      expect(fresh.conversation).toMatchObject({
+        key: "archie:2:0",
+        name: "Admiral Archie",
+        named: true,
+      });
     });
   });
 });

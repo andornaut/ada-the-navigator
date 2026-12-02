@@ -6,6 +6,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch } from "../testing/launch.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { worldParts } from "./convex.ts";
 import { mantaEscortMayFire, mantaEscortPhase } from "./earlyEncounterPatterns.ts";
 import { enemyHull } from "./enemyBody.ts";
@@ -152,7 +153,8 @@ function escortClock(boss: SpaceObject) {
   return clock;
 }
 
-function flyMantaPass(model: GameModel, frames: number) {
+/** A Manta escort pass beside the active escort; each fly call continues where the last stopped. */
+function mantaPass(model: GameModel) {
   const flight = flightOf(model);
   const boss = sounderActor(model);
   const escorts = [0, 1].map((index) =>
@@ -163,26 +165,28 @@ function flyMantaPass(model: GameModel, frames: number) {
   const emitted = new Set<number>();
   // The scene's maximum update still advances flight in 1/60-second slices.
   const seconds = 0.05;
-  for (let frame = 0; frame < frames; frame++) {
-    const time = escortClock(boss).elapsed;
-    const phase = mantaEscortPhase(time);
-    const active = escorts[phase.escort ?? 0]!;
-    flight.player = { x: active.x + 125, y: active.y };
-    flight.velocity = { x: 0, y: 0 };
-    flight.shield = model.shieldMax;
-    const volleys = escorts.map((actor) => actor.enemy!.tactic.volleys);
-    stepFlight(CONTENT, seconds, idle, flight);
-    for (const [index, actor] of escorts.entries()) {
-      if (actor.enemy!.tactic.volleys > volleys[index]!) {
-        const escort = index === 0 ? 0 : 1;
-        expect(mantaEscortMayFire(time + seconds, escort) || mantaEscortMayFire(time, escort)).toBe(
-          true,
-        );
-        emitted.add(index);
+  const fly = (frames: number) => {
+    for (let frame = 0; frame < frames; frame++) {
+      const time = escortClock(boss).elapsed;
+      const phase = mantaEscortPhase(time);
+      const active = escorts[phase.escort ?? 0]!;
+      flight.player = { x: active.x + 125, y: active.y };
+      flight.velocity = { x: 0, y: 0 };
+      flight.shield = model.shieldMax;
+      const volleys = escorts.map((actor) => actor.enemy!.tactic.volleys);
+      stepFlight(CONTENT, seconds, idle, flight);
+      for (const [index, actor] of escorts.entries()) {
+        if (actor.enemy!.tactic.volleys > volleys[index]!) {
+          const escort = index === 0 ? 0 : 1;
+          expect(
+            mantaEscortMayFire(time + seconds, escort) || mantaEscortMayFire(time, escort),
+          ).toBe(true);
+          emitted.add(index);
+        }
       }
     }
-  }
-  return { beforeCrossing, emitted, first };
+  };
+  return { beforeCrossing, boss, emitted, first, fly };
 }
 
 let revealed: { diskSite: Vec; save: string; whale: Vec };
@@ -192,11 +196,14 @@ beforeAll(() => {
   revealed = { diskSite, save: model.save(), whale };
 });
 
-describe("Manta escort passes", () => {
+describe("Manta escort passes fire on each pass and resume the second escort from the saved intermission", () => {
+  const stage = scenarioStages();
+  let model: GameModel;
+  let pass: ReturnType<typeof mantaPass>;
   let intermission: { clock: ReturnType<typeof escortClock>; save: string };
 
-  beforeAll(() => {
-    const model = relaunch(CONTENT, revealed.save);
+  stage("announces the first pass and flies its first 35 frames", () => {
+    model = relaunch(CONTENT, revealed.save);
     const boss = sounderActor(model);
     flyTo(model, { x: boss.x + 300, y: boss.y });
     model.step(0.01, idle);
@@ -213,7 +220,12 @@ describe("Manta escort passes", () => {
       speaker: "astra",
       text: "The escorts are taking turns. Use the gap between passes.",
     });
-    const { beforeCrossing, emitted, first } = flyMantaPass(model, 70);
+    pass = mantaPass(model);
+    pass.fly(35);
+  });
+  stage("fires only the first escort over the first pass's 70 frames", () => {
+    pass.fly(35);
+    const { beforeCrossing, boss, emitted, first } = pass;
     expect(first).not.toMatchObject(beforeCrossing);
     expect(emitted).toEqual(new Set([0]));
     const clock = escortClock(boss);
@@ -221,11 +233,15 @@ describe("Manta escort passes", () => {
     // The second pass starts from the actual intermission saved by the first.
     intermission = { clock, save: model.save() };
   });
-
-  it("fires on each pass and resumes the second escort from the saved intermission", () => {
-    const model = relaunch(CONTENT, intermission.save);
+  stage("resumes the saved intermission and flies the second pass's first 40 frames", () => {
+    model = relaunch(CONTENT, intermission.save);
     expect(escortClock(sounderActor(model))).toEqual(intermission.clock);
-    expect(flyMantaPass(model, 80).emitted).toEqual(new Set([1]));
+    pass = mantaPass(model);
+    pass.fly(40);
+  });
+  stage("fires only the second escort over the second pass's 80 frames", () => {
+    pass.fly(40);
+    expect(pass.emitted).toEqual(new Set([1]));
   });
 });
 

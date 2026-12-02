@@ -7,6 +7,7 @@ import { NEEDLE } from "../data/needle.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
+import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy } from "./ai/index.ts";
 import { placementRadius } from "./asteroids.ts";
 import { fromScreen } from "./convex.ts";
@@ -122,34 +123,45 @@ describe("mounted Needle flight physics", () => {
     expect(enemies).toBeGreaterThan(0);
   });
 
-  it("keeps every planned rock's footprint outside every active channel", () => {
+  describe("keeps every planned rock's footprint outside every active channel", () => {
+    const stage = scenarioStages();
     let rocks = 0;
     const inside: string[] = [];
     // Far from the launch, so the chunks along the courses generate after the courses exist.
     const anchor = { x: 40 * CONTENT.tuning.chunkSize, y: 0 };
-    for (const seed of [1, 2, 3, 4, 42, 417, 486273566]) {
-      const { flight } = courseFlight(anchor, seed);
-      const { eye, practice } = needleCourses(flight)!;
-      for (const gate of [...practice.gates, ...eye.gates]) {
-        flight.player = { ...gate.point };
-        stepFlight(CONTENT, 0.001, idle, flight);
-        // Enemies play no part in rock planning, and stepping them dominates the cost.
-        flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
-      }
-      const courses = activeNeedleCourses(flight);
-      for (const object of flight.objects) {
-        if (object.kind !== "rock" || !/^rock(-feature)?:/.test(object.id)) {
-          continue;
+    const survey = (seeds: readonly number[]) => {
+      for (const seed of seeds) {
+        const { flight } = courseFlight(anchor, seed);
+        const { eye, practice } = needleCourses(flight)!;
+        for (const gate of [...practice.gates, ...eye.gates]) {
+          flight.player = { ...gate.point };
+          stepFlight(CONTENT, 0.001, idle, flight);
+          // Enemies play no part in rock planning, and stepping them dominates the cost.
+          flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
         }
-        rocks++;
-        const radius = placementRadius(object) + (object.orbit?.radius ?? 0);
-        if (courses.some((course) => inNeedleChannel({ radius }, course, object.orbit ?? object))) {
-          inside.push(`${seed}:${object.id}`);
+        const courses = activeNeedleCourses(flight);
+        for (const object of flight.objects) {
+          if (object.kind !== "rock" || !/^rock(-feature)?:/.test(object.id)) {
+            continue;
+          }
+          rocks++;
+          const radius = placementRadius(object) + (object.orbit?.radius ?? 0);
+          if (
+            courses.some((course) => inNeedleChannel({ radius }, course, object.orbit ?? object))
+          ) {
+            inside.push(`${seed}:${object.id}`);
+          }
         }
       }
-    }
-    expect(inside).toEqual([]);
-    expect(rocks).toBeGreaterThan(0);
+      expect(inside).toEqual([]);
+    };
+
+    stage("for seeds 1, 2 and 3", () => survey([1, 2, 3]));
+    stage("for seeds 4 and 42", () => survey([4, 42]));
+    stage("for seeds 417 and 486273566, with rocks planned", () => {
+      survey([417, 486273566]);
+      expect(rocks).toBeGreaterThan(0);
+    });
   });
 
   it("blocks a retained enemy's attempted movement into the channel without deleting it", () => {
