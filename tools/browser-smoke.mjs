@@ -6826,7 +6826,7 @@ try {
           pending: 0,
           reasons: {},
           resized: { larger: 0, smaller: 0 },
-          sites: [],
+          sites: {},
           svgPaths: {},
         };
         window.adaResizeActivity = activity;
@@ -6835,10 +6835,12 @@ try {
         function markRasterActivity(reason) {
           activity.reasons[reason] = (activity.reasons[reason] ?? 0) + 1;
           if (reason === "canvas" || reason === "create-texture") {
-            activity.sites = [
-              ...activity.sites.slice(-3),
-              String(new Error().stack).split("\n").slice(2, 6).join(" | "),
-            ];
+            const site = `${reason}: ${String(new Error().stack)
+              .split("\n")
+              .slice(3, 18)
+              .map((frame) => frame.trim().replace(/^at /u, ""))
+              .join(" < ")}`;
+            activity.sites[site] = (activity.sites[site] ?? 0) + 1;
           }
           activity.drawsAtLastChange = activity.draws;
           activity.lastChange = performance.now();
@@ -6996,10 +6998,13 @@ try {
         // Name the condition that never settled.
         const state = await target.evaluate(() => {
           const canvas = document.querySelector("#game-canvas > canvas");
-          const { svgPaths, ...activity } = window.adaResizeActivity;
+          const { sites, svgPaths, ...activity } = window.adaResizeActivity;
           const fetches = Object.entries(svgPaths).sort(([, a], [, b]) => b - a);
           return {
             activity,
+            busiestSites: Object.entries(sites)
+              .sort(([, a], [, b]) => b - a)
+              .slice(0, 4),
             svgFetches: {
               distinct: fetches.length,
               mostRepeated: fetches.slice(0, 5),
