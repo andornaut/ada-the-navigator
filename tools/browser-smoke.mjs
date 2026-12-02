@@ -4656,20 +4656,22 @@ try {
       "Canonical cleared-flight fixture for actual UI firing, not natural pickup or combat progression",
     state: JSON.parse(weaponSave),
   });
-  // heading, when given, also waits for a shot flying at that world angle.
-  async function heldVolley(weapon, projectile, minimum, heading = null) {
+  // heading, when given, also waits for a shot flying at that world angle, and fired for at least
+  // that many rounds spent from the fixture's ammo.
+  async function heldVolley(weapon, projectile, minimum, heading = null, fired = 0) {
+    const ammo = weaponModel.state.flight.ammo[weapon] - fired;
     await seedOnce(weaponSave, `ada-browser.volley-${weapon}.v1`);
     await page.locator(`button[data-weapon="${weapon}"]`).click();
     const liftAim = await holdAimRight();
     try {
       await page.waitForFunction(
-        ({ heading, key, minimum, projectile }) => {
+        ({ ammo, heading, key, minimum, projectile, weapon }) => {
+          const flight = JSON.parse(localStorage.getItem(key))?.flight;
           const shots =
-            JSON.parse(localStorage.getItem(key))?.flight?.shots.filter(
-              (shot) => !shot.enemy && shot.projectile === projectile,
-            ) ?? [];
+            flight?.shots.filter((shot) => !shot.enemy && shot.projectile === projectile) ?? [];
           return (
             shots.length >= minimum &&
+            flight.ammo[weapon] <= ammo &&
             (heading === null ||
               shots.some(
                 (shot) =>
@@ -4677,7 +4679,7 @@ try {
               ))
           );
         },
-        { key: storageKey, projectile, minimum, heading },
+        { ammo, heading, key: storageKey, minimum, projectile, weapon },
       );
       const snapshot = await readSave();
       assert.deepEqual(
@@ -4691,16 +4693,17 @@ try {
       await liftAim();
     }
   }
-  // A level 1 Rapid Missile lives 0.44 s (220 at 500) against its 0.30 s interval, so at most
-  // two are in flight between shots. The held screen-right aim settles on world angle -45 degrees.
+  // A level 1 Rapid Missile lives 0.44 s (220 at 500) against its 0.5 s interval, so one is in
+  // flight at a time; the held aim must still spend at least two. The held screen-right aim
+  // settles on world angle -45 degrees.
   const settledAim = -Math.PI / 4;
-  const missiles = await heldVolley("rapidMissile", "missile", 2, settledAim);
+  const missiles = await heldVolley("rapidMissile", "missile", 1, settledAim, 2);
   // Remaining life counts down, so ascending life is firing order (oldest first).
   const missileShots = missiles.flight.shots
     .filter((shot) => !shot.enemy && shot.projectile === "missile")
     .sort((a, b) => a.life - b.life);
   assert.ok(
-    new Set(missileShots.map((shot) => shot.id)).size >= 2,
+    weaponModel.state.flight.ammo.rapidMissile - missiles.flight.ammo.rapidMissile >= 2,
     "One held aim input must emit multiple automatic missiles",
   );
   // Shots follow the damped aim facing: the immediate first shot may leave mid-turn, and once
