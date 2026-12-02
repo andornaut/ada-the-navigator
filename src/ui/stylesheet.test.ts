@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { COLOURS } from "./layout/colours.ts";
 import { FOCUS_RING } from "./layout/controls.ts";
 import { units } from "./layout/css.ts";
 import { FOCUS_STYLE } from "./modal.ts";
@@ -66,7 +67,10 @@ const SYSTEM_COLOUR = new RegExp(
 );
 
 // The authored ring's cream outline band and its outer ink shadow.
-const RING = [`outline:${units(FOCUS_RING.band)}`, `0 0 0 ${units(FOCUS_RING.outset)}`];
+const RING = [
+  `outline:${units(FOCUS_RING.band)} solid ${COLOURS.cream}`,
+  `0 0 0 ${units(FOCUS_RING.outset)} ${COLOURS.ink}`,
+];
 
 describe("focus (art/controls.md Buttons)", () => {
   it("keeps the authored ring for the story copy, a focusable reading region, alone", () => {
