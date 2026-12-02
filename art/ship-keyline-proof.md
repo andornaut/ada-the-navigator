@@ -75,3 +75,17 @@ At the 1× browser raster, both outer plumes overlap the hull silhouette before 
 Engine 1 uses fixed `#2585D0` (Classic canopy roof) on the outer and fixed `#64CAFF` (existing light-field core endpoint) on the core for both flight directions. Keep the shipped Engine 2 and Engine 3 colour selections. Use a single combined `#181425` outline grown by 0.25 logical px per axis, down from 0.5 in the preceding mock. Quantization and antialiasing vary the visible width at 1×. There is no separate halo or interior stroke.
 
 After approval, the Art seam is the flight export in `ship.ts` and the root and per-mouth plane passed into `plumeOccluders` in `ship-model.ts`. Project the same local pair for all 64 flight headings and regenerate their occluders from the moved roots and unchanged plume extents. Keep the shared root behavior used by static consumers. In GameScene, `travelJets` supplies the flight layers, `jetOccluderRegions` provides the projected regions and `drawOccludedHull` restores the nearer hull and rear surfaces before the combined keyline pass. The proof changes no published assets, collision, hull, ship paints, reverse anchors, static art, title art or warp art. In-game WebGL remains to be checked by Tech.
+
+## Unified keyline review
+
+[The review producer](tools/ship-keyline-review.mjs) compares the flight sprite and start screen ship as main draws them with the unified keyline proposal. It reads only published Art data and the runtime's Art modules, and writes `flight-1x.png`, `flight-2x.png`, `flight-4x.png`, `start-screen.png`, `index.html`, `measurements.json` and `SHA256SUMS` to `.check-results/unified-keyline-review` or the given directory. Run it with a provisioned Playwright Chromium, as above.
+
+The flight sheets show Classic at Engine 1, headings 0 to 56 in steps of 8, forward at 25, 60 and 100 percent speed and retro at 100 percent, on all six galaxy fields. Each field has three rows:
+
+- Main follows GameScene: the hull keyline grown 0.5 logical px, the forward composition with its 0.25 px plume ink and tail edge, and retro plumes over the dark halo with no plume ink.
+- The proposal keeps main's forward composition, tail edge and flight Engine 1 colours, removes the halo, and grows one `#181425` keyline 0.25 logical px round the composed hull and plumes, forward and retro. The same foreground sits on every field.
+- The 0.5 px option draws the same union keyline, and tail edge, at main's current hull keyline width.
+
+The start screen sheet shows ship-52 at 280 px on the title field at 1x and 2x: main with the authored Engine 1 ramps and no keyline, the proposal in the flight Engine 1 colours with the flight keyline scaled with the ship (1.67 px), and the option at 3.33 px.
+
+Composition runs on premultiplied samples at four per device px (two for the start screen) and box-filters to device px. Final WebGL rasterization remains a Tech check.
