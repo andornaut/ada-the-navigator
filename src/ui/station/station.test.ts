@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -16,6 +17,7 @@ import type { StationServices } from "../../model/stations/commerce/index.ts";
 import type { DialogueState } from "../../model/types.ts";
 import {
   ADA_ACTION_HOLD_MS,
+  ADA_LEGACY_CLICK_MS,
   assertAdaActionBindings,
   assertAdaActionMetadata,
   bindAdaAction,
@@ -30,7 +32,6 @@ import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { BUTTON_GAP } from "../layout/tokens.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
-import { isTap } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -254,9 +255,32 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// WORKAROUND: Node's EventTarget ignores a boolean capture flag on removal, which browsers honour,
+// so the fixture's DOM nodes pass it as an option. https://github.com/nodejs/node/issues/65244
+function removeListener(
+  this: EventTarget,
+  type: string,
+  listener: EventListenerOrEventListenerObject | null,
+  options?: boolean | EventListenerOptions,
+): void {
+  EventTarget.prototype.removeEventListener.call(
+    this,
+    type,
+    listener,
+    typeof options === "boolean" ? { capture: options } : options,
+  );
+}
+
 function strictStation() {
   class Node extends EventTarget {
     readonly tagName: string;
+    override removeEventListener(
+      type: string,
+      listener: EventListenerOrEventListenerObject | null,
+      options?: boolean | EventListenerOptions,
+    ): void {
+      removeListener.call(this, type, listener, options);
+    }
     connected: boolean;
     constructor(tag = "div", connected = true) {
       super();
@@ -447,6 +471,8 @@ function strictStation() {
       doc.activeElement = this;
     }
   }
+  // The clock and the element under the pointer that the list drag guard reads.
+  const pointer = { now: 0, under: null as Node | null };
   const doc = Object.assign(new EventTarget(), {
     activeElement: null as Node | null,
     defaultView: Object.assign(new EventTarget(), {
@@ -459,7 +485,13 @@ function strictStation() {
         }
       },
       Node,
+      getComputedStyle: (element: Node) =>
+        globalThis.getComputedStyle(element as unknown as Element),
+      performance: { now: () => pointer.now },
     }),
+    elementFromPoint: () => pointer.under,
+    hidden: false,
+    removeEventListener: removeListener,
   });
   vi.stubGlobal("document", doc);
   vi.stubGlobal("HTMLElement", Node);
@@ -580,6 +612,7 @@ function strictStation() {
     jobsCard,
     modal,
     parent: parent as unknown as HTMLElement,
+    pointer,
     shopCard,
     stationCard,
     sync,
@@ -865,6 +898,7 @@ function constructedStation(
   const context = createContext({
     ...stationSource,
     ADA_ACTION_HOLD_MS,
+    ADA_LEGACY_CLICK_MS,
     CONFIRM_ITEM,
     CONTENT,
     EXCHANGE_COPY,
@@ -875,6 +909,7 @@ function constructedStation(
     assertAdaActionBindings,
     assertAdaActionMetadata,
     bindAdaAction,
+    bindListDragGuard,
     createActions: actions,
     createButton,
     createCard: parts,
@@ -898,7 +933,6 @@ function constructedStation(
     focusTarget: (node: InstanceType<typeof Node>) => node.focus(),
     getComputedStyle,
     inCurrentView,
-    isTap,
     itemDetailName,
     itemDetailProse,
     mountLayout,
@@ -958,6 +992,7 @@ function constructedStation(
     labels,
     native,
     parent,
+    pointer: f.pointer,
     request,
     rows,
     select,
@@ -1106,148 +1141,212 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("item-0");
 });
 
+// Shop stock with a second buyable row and an ammo row that stays disabled until Ada owns its
+// weapon.
+function shopWithDisabledAmmo(): stationSource.StationShopGroups {
+  const row: stationSource.StationRow = {
+    glyph: { kind: "mask", path: uiIconUrl("weapon-laser") },
+    group: "items",
+    key: "item-0",
+    level: "",
+    name: "Item 0",
+    price: 10,
+    state: "forSale",
+  };
+  return [
+    {
+      category: "weapons",
+      label: "Weapons",
+      offers: [row, { ...row, key: "item-1", name: "Item 1" }],
+    },
+    {
+      category: "ammo",
+      label: "Ammo",
+      offers: [
+        { ...row, group: "ammo", key: "ammo-0", name: "Ammo", requiresWeapon: "rapidMissile" },
+      ],
+    },
+  ];
+}
+
+interface ListEvent {
+  readonly button?: number;
+  readonly detail?: number;
+  readonly distance?: number;
+  /** The list whose click listeners run before the target's. */
+  readonly list?: StationFixtureNode;
+  readonly pointerId?: number | null;
+  readonly target?: StationFixtureNode;
+}
+
 function stationList(kind: "shop" | "jobs") {
-  const f = constructedStation();
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    kind === "shop" ? shopWithDisabledAmmo : undefined,
+  );
   f.station.setOpen(true);
   f.activate(f.action(kind === "shop" ? "open-shop" : "open-jobs"));
   const card = f.native.get(kind === "shop" ? "shop-back" : "jobs-back")!;
   const list = card.body.querySelector(kind === "shop" ? ".ada-station-panes" : ".ada-job-list")!;
-  const row = list.querySelector(kind === "shop" ? '[data-item="item-0"]' : '[data-job="job-1"]')!;
+  const item = (key: string) =>
+    list.querySelector(kind === "shop" ? `[data-item="${key}"]` : `[data-job="${key}"]`)!;
+  const id = kind === "shop" ? "item-0" : "job-1";
+  const row = item(id);
   const action = resolveAdaHoldAction(
     f.parent as unknown as HTMLElement,
     row as unknown as HTMLElement,
   )!;
-  const id = kind === "shop" ? "item-0" : "job-1";
   const calls = () =>
     kind === "shop"
       ? f.request.mock.calls
       : f.native.get("confirm-cancel-x")!.frame.closest("[hidden]")
         ? []
         : [[id]];
-  const rect = row.getBoundingClientRect();
-  const dispatch = (
-    type: string,
-    distance = 0,
-    pointerId: number | null = 7,
-    detail = 1,
-    target = row,
-  ) => {
+  // Pointer events reach the document's capture listeners. A click reaches the list's listeners,
+  // then the target's unless the list prevented it.
+  const dispatch = (type: string, options: ListEvent = {}) => {
+    const { button = 0, detail = 1, distance = 0, pointerId = 7, target = row } = options;
     const event = Object.assign(new Event(type, { cancelable: true }), {
-      clientX: rect.left + 1 + distance,
-      clientY: rect.top + 1,
+      button,
+      clientX: 1 + distance,
+      clientY: 1,
       detail,
       ...(pointerId === null ? {} : { pointerId }),
     });
-    list.dispatchEvent(event);
-    if (type === "click" && target !== list && !event.defaultPrevented) {
+    Object.defineProperty(event, "target", { value: target });
+    if (type !== "click") {
+      f.doc.dispatchEvent(event);
+      return event;
+    }
+    const at = options.list ?? list;
+    at.dispatchEvent(event);
+    if (target !== at && !event.defaultPrevented) {
       target.dispatchEvent(event);
     }
     return event;
   };
-  return { ...f, action, calls, dispatch, id, list, row };
+  // A primary press on from that travels distance and releases over to.
+  const drag = (
+    distance: number,
+    { from = row, to = from }: { from?: StationFixtureNode; to?: StationFixtureNode } = {},
+  ) => {
+    f.pointer.under = to;
+    dispatch("pointerdown", { target: from });
+    dispatch("pointermove", { distance, target: from });
+    dispatch("pointerup", { distance, target: to });
+  };
+  return { ...f, action, calls, card, dispatch, drag, id, item, list, row };
 }
 
-it.each([
-  ["shop", "pointerup"],
-  ["shop", "pointercancel"],
-  ["jobs", "pointerup"],
-  ["jobs", "pointercancel"],
-] as const)(
-  "allows the real %s row's semantic click after drag and %s without a click",
-  (kind, end) => {
-    const f = stationList(kind);
-    expect(f.action.available()).toBe(true);
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", SCROLL.dragThreshold + 1);
-    f.dispatch(end, SCROLL.dragThreshold + 1);
-    expect(f.calls()).toEqual([]);
-    f.row.focus();
-    const keyboard = f.dispatch("click", 0, -1, 0);
-    expect({ calls: f.calls(), prevented: keyboard.defaultPrevented }).toEqual({
-      calls: [[f.id]],
-      prevented: false,
-    });
-  },
-);
+it("rejects the click of a drag from a disabled Shop row on the row under its release", () => {
+  const f = stationList("shop");
+  const ammo = f.item("ammo-0");
+  expect(ammo.disabled).toBe(true);
+  f.drag(SCROLL.dragThreshold + 1, { from: ammo, to: f.row });
+  expect(f.dispatch("click").defaultPrevented).toBe(true);
+  f.drag(SCROLL.dragThreshold + 1, { from: ammo, to: f.row });
+  f.pointer.now += ADA_LEGACY_CLICK_MS;
+  expect(f.dispatch("click", { pointerId: null }).defaultPrevented).toBe(true);
+  expect(f.calls()).toEqual([]);
+
+  // A pointerless click after the legacy window is not the drag's.
+  f.drag(SCROLL.dragThreshold + 1, { from: ammo, to: f.row });
+  f.pointer.now += ADA_LEGACY_CLICK_MS + 1;
+  expect(f.dispatch("click", { pointerId: null }).defaultPrevented).toBe(false);
+  expect(f.calls()).toEqual([[f.id]]);
+});
+
+it("rejects the click of a cross-row Shop drag on the rows' common ancestor or the release row", () => {
+  const f = stationList("shop");
+  const next = f.item("item-1");
+  let ancestor = f.row.parentElement!;
+  while (!ancestor.contains(next)) {
+    ancestor = ancestor.parentElement!;
+  }
+  f.drag(SCROLL.dragThreshold + 1, { to: next });
+  expect(f.dispatch("click", { target: ancestor }).defaultPrevented).toBe(true);
+  f.drag(SCROLL.dragThreshold + 1, { to: next });
+  expect(f.dispatch("click", { pointerId: null, target: next }).defaultPrevented).toBe(true);
+  expect(f.calls()).toEqual([]);
+});
 
 it.each(["shop", "jobs"] as const)(
-  "blocks a matching physical %s drag while preserving taps at the scaled bound",
+  "activates a %s row tap at the scaled drag bound and rejects a press past it",
   (kind) => {
     const f = stationList(kind);
-    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "2", height: "0" }));
+    expect(f.list.style.getPropertyValue("--ui-unit")).toBe("var(--ada-unit, 1)");
+    vi.stubGlobal("getComputedStyle", () => ({
+      getPropertyValue: (name: string) => (name === "--ui-unit" ? "2" : "1"),
+      height: "0",
+    }));
     const limit = 2 * SCROLL.dragThreshold;
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", limit + 1, 8);
-    expect(f.dispatch("click", 0, 7, 1, f.list).defaultPrevented).toBe(false);
-    f.dispatch("pointermove", limit + 1);
-    f.dispatch("pointerup", limit + 1, 8);
-    f.dispatch("pointerup", limit + 1);
-    expect(f.dispatch("click", 0, -1, 0, f.list).defaultPrevented).toBe(false);
-    expect(f.dispatch("click", 0, 8, 1, f.list).defaultPrevented).toBe(false);
-    expect(f.dispatch("click").defaultPrevented).toBe(true);
+    f.drag(limit + 1);
+    expect(f.dispatch("click", { distance: limit + 1 }).defaultPrevented).toBe(true);
     expect(f.calls()).toEqual([]);
-
-    // A physical MouseEvent without pointer identity still suppresses the release on this list.
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", limit + 1);
-    f.dispatch("pointerup", limit + 1);
-    expect(f.dispatch("click", 0, null).defaultPrevented).toBe(true);
-    expect(f.calls()).toEqual([]);
-
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", limit);
-    f.dispatch("pointerup", limit);
-    expect(f.dispatch("click", limit).defaultPrevented).toBe(false);
-    expect(f.calls()).toEqual([[f.id]]);
-    expect(f.action.available()).toBe(false);
-    f.action.activate();
-    f.row.dispatchEvent(new Event("click"));
-    expect(f.calls()).toEqual([[f.id]]);
-    if (kind === "jobs") {
-      expect(f.acceptJob).not.toHaveBeenCalled();
-      f.station.layers.inner.back();
-    }
-    f.station.dispose();
-    expect(f.action.available()).toBe(false);
-    f.action.activate();
-    f.row.dispatchEvent(new Event("click"));
-    expect(f.calls()).toEqual(kind === "shop" ? [[f.id]] : []);
-  },
-);
-
-it.each(["shop", "jobs"] as const)(
-  "allows a fresh pointerless %s click after another pointer drags without a click",
-  (kind) => {
-    const f = stationList(kind);
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", SCROLL.dragThreshold + 1);
-    f.dispatch("pointerup", SCROLL.dragThreshold + 1);
-    expect(f.calls()).toEqual([]);
-
-    f.dispatch("pointerdown", 0, 8);
-    f.dispatch("pointerup", 0, 8);
-    const click = f.dispatch("click", 0, null);
-    expect({ calls: f.calls(), prevented: click.defaultPrevented }).toEqual({
-      calls: [[f.id]],
-      prevented: false,
-    });
-  },
-);
-
-it.each(["shop", "jobs"] as const)(
-  "keeps the registered %s action available after a canceled drag",
-  (kind) => {
-    const f = stationList(kind);
-    f.dispatch("pointerdown");
-    f.dispatch("pointermove", SCROLL.dragThreshold + 1);
-    f.dispatch("pointercancel", SCROLL.dragThreshold + 1);
-    expect(f.dispatch("click", 0, null, 1, f.list).defaultPrevented).toBe(false);
-    expect(f.action.available()).toBe(true);
-    expect(f.action.rule.holdMs).toBe(500);
-    f.action.activate();
+    f.drag(limit);
+    expect(f.dispatch("click", { distance: limit }).defaultPrevented).toBe(false);
     expect(f.calls()).toEqual([[f.id]]);
   },
 );
+
+it.each(["shop", "jobs"] as const)("activates a %s row from Enter after a drag", (kind) => {
+  const f = stationList(kind);
+  f.drag(SCROLL.dragThreshold + 1);
+  expect(f.calls()).toEqual([]);
+  f.row.focus();
+  const enter = f.dispatch("click", { detail: 0, pointerId: -1 });
+  expect({ calls: f.calls(), prevented: enter.defaultPrevented }).toEqual({
+    calls: [[f.id]],
+    prevented: false,
+  });
+});
+
+it.each(["shop", "jobs"] as const)("routes a %s row hold after a drag", (kind) => {
+  const f = stationList(kind);
+  f.drag(SCROLL.dragThreshold + 1);
+  // The hold's own press ends the drag's witness, so the list passes its release click to the
+  // hold binding that consumes it.
+  f.drag(0);
+  expect(f.dispatch("click", { target: f.list }).defaultPrevented).toBe(false);
+  expect(f.action.available()).toBe(true);
+  expect(f.action.rule.holdMs).toBe(ADA_ACTION_HOLD_MS);
+  f.action.activate();
+  expect(f.calls()).toEqual([[f.id]]);
+});
+
+it("guards every Station row list only while the Station is open", () => {
+  const f = stationList("jobs");
+  const lists = [
+    f.native.get("shop-back")!.body.querySelector(".ada-station-panes")!,
+    f.list,
+    f.card.body.querySelector(".ada-station-projects")!,
+    f.native.get("station-back")!.choices,
+  ];
+  const guarded = (list: StationFixtureNode) => {
+    f.drag(SCROLL.dragThreshold + 1, { from: list });
+    return f.dispatch("click", { list, target: list }).defaultPrevented;
+  };
+  for (const list of lists) {
+    expect(list.style.getPropertyValue("--ui-unit")).toBe("var(--ada-unit, 1)");
+    expect(guarded(list)).toBe(true);
+  }
+
+  const removed = vi.spyOn(f.doc, "removeEventListener");
+  f.station.setOpen(false);
+  expect(removed.mock.calls.filter(([type]) => type === "pointerdown")).toHaveLength(lists.length);
+  for (const list of lists) {
+    expect(guarded(list)).toBe(false);
+  }
+  f.station.setOpen(true);
+  expect(guarded(f.list)).toBe(true);
+  f.station.dispose();
+  expect(guarded(f.list)).toBe(false);
+});
 
 it("audits prepared off-page Shop rows after inert measurement has been removed", () => {
   const f = constructedStation();

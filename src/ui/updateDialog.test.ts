@@ -203,8 +203,6 @@ vi.mock("./modal.ts", async (original) => ({
     fixture.card.frame.replaceChildren(fixture.card.card, fixture.card.close);
     return fixture.card;
   },
-  isTap: (_unit: number, a: { x: number; y: number }, b: { x: number; y: number }) =>
-    Math.hypot(a.x - b.x, a.y - b.y) <= 8,
   setFooterAction: (action: string, row: { dataset: Record<string, string> }) => {
     row.dataset.footerAction = action;
   },

@@ -237,7 +237,6 @@ vi.mock("../modal.ts", async (original) => ({
     fixture.card.frame.replaceChildren(fixture.card.card, fixture.card.close);
     return fixture.card;
   },
-  isTap: () => true,
   setFooterAction: (action: string, row: { dataset: Record<string, string> }) => {
     row.dataset.footerAction = action;
   },

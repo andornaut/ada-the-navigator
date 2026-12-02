@@ -201,16 +201,6 @@ export function setScrollGroup(parts: Pick<CardParts, "body">, group: HTMLElemen
   parts.body.classList.add("ada-has-scroll");
 }
 
-// Whether a press that began at from and ended at to is a tap: it moved no further than the
-// scroll drag threshold, in logical px at unit CSS px each.
-export function isTap(
-  unit: number,
-  from: { readonly x: number; readonly y: number },
-  to: { readonly x: number; readonly y: number },
-): boolean {
-  return Math.hypot(to.x - from.x, to.y - from.y) <= SCROLL.dragThreshold * unit;
-}
-
 // A control row's parts, left to right, as in Chibi: icon, label (with any note) and switch.
 export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;
 

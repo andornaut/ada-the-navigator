@@ -1,3 +1,4 @@
+import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -12,6 +13,7 @@ import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
+  ADA_LEGACY_CLICK_MS,
   assertAdaActionBindings,
   assertAdaActionMetadata,
   bindAdaAction,
@@ -28,7 +30,7 @@ import {
 import { keeperName } from "../keeperBlock.ts";
 import { CONFIRM_ITEM, SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
-import { createActions, createCard, isTap } from "../modal.ts";
+import { createActions, createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
@@ -1288,51 +1290,19 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
   };
 
-  // A drag across a page must not activate the row where the gesture started.
-  for (const group of [shopStock, jobList, projectList]) {
-    let start: { readonly pointerId: number; readonly x: number; readonly y: number } | undefined;
-    let draggedPointer: number | undefined;
-    let latestPointer: number | undefined;
-    group.addEventListener("pointerdown", (event) => {
-      latestPointer = event.pointerId;
-      start = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-      if (draggedPointer === event.pointerId) {
-        draggedPointer = undefined;
-      }
-    });
-    group.addEventListener("pointermove", (event) => {
-      if (
-        start?.pointerId === event.pointerId &&
-        !isTap(readViewUnit(group), start, { x: event.clientX, y: event.clientY })
-      ) {
-        draggedPointer = event.pointerId;
-      }
-    });
-    group.addEventListener(
-      "click",
-      (event) => {
-        // Legacy physical clicks can only be attributed to the latest pointer press.
-        const pointerId = typeof event.pointerId === "number" ? event.pointerId : latestPointer;
-        if (event.detail === 0 || draggedPointer === undefined || pointerId !== draggedPointer) {
-          return;
-        }
-        draggedPointer = undefined;
-        event.preventDefault();
-        event.stopPropagation();
-      },
-      true,
-    );
-    for (const type of ["pointerup", "pointercancel"] as const) {
-      group.addEventListener(type, (event) => {
-        if (start?.pointerId === event.pointerId) {
-          start = undefined;
-        }
-        if (type === "pointercancel" && draggedPointer === event.pointerId) {
-          draggedPointer = undefined;
-        }
-      });
-    }
+  // A drag inside a row list, from any row, must not activate the row or list under its release.
+  // The guards hold document listeners, so they exist only while the station is open. They
+  // measure the drag at --ui-unit, which follows Ada's view unit on each list.
+  const dragLists = [shopStock, jobList, projectList, stationCard.choices];
+  for (const list of dragLists) {
+    list.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   }
+  const listGuards: (() => void)[] = [];
+  const releaseListGuards = () => {
+    for (const release of listGuards.splice(0)) {
+      release();
+    }
+  };
 
   const station = {
     dispose(): void {
@@ -1340,6 +1310,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         return;
       }
       disposed = true;
+      releaseListGuards();
       stationLayer?.dispose();
       confirmationLayer?.dispose();
       leavePress = undefined;
@@ -1392,9 +1363,18 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       modal.hidden = !open;
       view = "card";
       if (open) {
+        listGuards.push(
+          ...dragLists.map((list) =>
+            bindListDragGuard(
+              { legacyMs: ADA_LEGACY_CLICK_MS, tapMaxDistance: SCROLL.dragThreshold },
+              list,
+            ),
+          ),
+        );
         render();
         focusWelcome();
       } else {
+        releaseListGuards();
         talk?.reset();
         closeConfirm();
       }
