@@ -54,8 +54,9 @@ ${UI_SCOPE} .ada-ship-row{
   cursor:pointer;
   pointer-events:auto
 }
+/* A disabled row keeps the card face; its text takes the Disabled label colour. */
 ${UI_SCOPE} .ada-ship-row:disabled{
-  opacity:0.5
+  color:${TEXT_TOKENS.disabledLabel}
 }
 /* Keep the inventory's scroll gutter and column positions. */
 ${UI_SCOPE} .ada-card[data-dialog=ship] > .ada-card-body{

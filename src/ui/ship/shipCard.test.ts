@@ -5,6 +5,9 @@ import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { SHIP_CARD_STYLE } from "../layout/shipCard.ts";
+import { TEXT_TOKENS, UI_SCOPE } from "../layout/tokens.ts";
+import { spriteIconPath } from "../spriteIconPath.ts";
 import {
   aboardLabel,
   disposeShipSections,
@@ -71,9 +74,38 @@ describe("Ship card", () => {
       { frames: 1, sprite: "icon-stardust-20" },
       { frames: 1, sprite: "icon-ore-20" },
       { frames: 1, sprite: "icon-holodisk-20" },
-      { frames: 1, sprite: "icon-cargo-20" },
-      { frames: 1, sprite: "icon-tow-20" },
+      { frames: 1, sprite: "icon-cargo-20-disabled" },
+      { frames: 1, sprite: "icon-tow-20-disabled" },
     ]);
+  });
+
+  it("shows the disabled cargo and tow icons on the empty rows alone, from their staged sheet", () => {
+    const empty = shipSections(LABELS, { ...VIEW, carrying: [], towing: null }).cargo.slice(3);
+    const held = shipSections(LABELS, {
+      ...VIEW,
+      carrying: [{ id: "job:1:delivery", name: "Supplies" }],
+      towing: { id: "job:1:rescue", name: "Sleepy Tug" },
+    }).cargo.slice(3);
+    expect(empty.map(({ icon, interactive }) => [icon, interactive])).toEqual([
+      [{ frames: 1, sprite: "icon-cargo-20-disabled" }, false],
+      [{ frames: 1, sprite: "icon-tow-20-disabled" }, false],
+    ]);
+    expect(held.map(({ icon, interactive }) => [icon, interactive])).toEqual([
+      [{ frames: 1, sprite: "icon-cargo-20" }, undefined],
+      [{ frames: 1, sprite: "icon-tow-20" }, undefined],
+    ]);
+    for (const key of ["icon-cargo-20-disabled", "icon-tow-20-disabled"]) {
+      expect(spriteIconPath(key)).toBe(`/art/ui/icons/icons-20x20-disabled.svg#${key}`);
+      expect(spriteIconPath(key)).toBe(uiIconUrl(key));
+    }
+  });
+
+  it("colours a disabled row's text in the Disabled label, with no opacity", () => {
+    const start = SHIP_CARD_STYLE.indexOf(`${UI_SCOPE} .ada-ship-row:disabled{`);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const rule = SHIP_CARD_STYLE.slice(start, SHIP_CARD_STYLE.indexOf("}", start));
+    expect(rule).toContain(`color:${TEXT_TOKENS.disabledLabel}`);
+    expect(SHIP_CARD_STYLE).not.toMatch(/opacity/u);
   });
 
   it("adds what Ada carries or tows last, with its own icon", () => {

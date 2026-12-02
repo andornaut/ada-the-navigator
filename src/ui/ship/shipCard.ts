@@ -156,9 +156,14 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     seen.add(id);
     return true;
   });
+  // An empty status row is disabled and shows its icon's disabled counterpart.
+  const statusIcon = (kind: Aboard["kind"], fact: ShipItemFact | null) => {
+    const icon = kind === "towing" ? "icon-tow-20" : "icon-cargo-20";
+    return sprite(fact ? icon : `${icon}-disabled`);
+  };
   const status = (kind: Aboard["kind"], fact: ShipItemFact | null): ShipRow => ({
     count: fact?.name ?? labels.shipNothing ?? "",
-    icon: sprite(kind === "towing" ? "icon-tow-20" : "icon-cargo-20"),
+    icon: statusIcon(kind, fact),
     item: {
       id: fact?.id === "aboard" ? "aboard" : `${kind}:${fact?.id ?? "empty"}`,
       kind: "cargo",
