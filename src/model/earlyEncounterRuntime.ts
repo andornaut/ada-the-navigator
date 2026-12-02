@@ -27,7 +27,7 @@ export const EARLY_ENCOUNTER_CUES = {
   },
   hammer: {
     speaker: "astra",
-    text: "Wait for the aim line to stop moving. Then dodge. Aim for the glowing mount.",
+    text: "Wait for the aim line to stop moving. Then dodge.",
   },
   manta: {
     speaker: "astra",

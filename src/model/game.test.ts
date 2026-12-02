@@ -440,7 +440,7 @@ describe("Captain Tally in Sunflower", () => {
     expect(beam()).toMatchObject({ fired: false, hardpointId: "weapon-left" });
     expect(model.conversation).toMatchObject({
       speaker: "astra",
-      text: "Wait for the aim line to stop moving. Then dodge. Aim for the glowing mount.",
+      text: "Wait for the aim line to stop moving. Then dodge.",
     });
     const flight = flightOf(model);
     const before = flight.shots.length;

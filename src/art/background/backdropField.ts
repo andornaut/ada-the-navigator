@@ -1,6 +1,6 @@
 import { unit } from "../asteroidArt.ts";
 
-// The layered backdrop's seeded placement (art/backdrop.md, Generation and Motif field), the same
+// The layered backdrop's seeded placement (art/backdrop.md, Generation), the same
 // rules as Art's generator (art/tools/backdrop-field.ts), so the game draws the sky Art's
 // contrast checks measured: the motif lattice, the checker and chunk placement.
 
