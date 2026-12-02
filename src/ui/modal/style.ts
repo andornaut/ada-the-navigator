@@ -701,9 +701,6 @@ ${UI_SCOPE} .ada-cheat-resource-icon{
   background-repeat:no-repeat
 }
 
-${UI_SCOPE} .ada-row:not([role=switch]):focus-visible{${FOCUS_STYLE}
-}
-
 ${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active){
   outline:none;
   --ada-switch-cue-ink:${TEXT_TOKENS.buttonLabel};

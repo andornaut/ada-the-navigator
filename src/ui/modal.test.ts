@@ -16,6 +16,7 @@ import {
   buttonTag,
   CARD_BUTTON_FOCUS,
   createActions,
+  FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
@@ -104,19 +105,25 @@ describe("Settings control rows", () => {
     }
   });
 
-  it("keeps the generic focus ring off switches, the close button and every card button", () => {
-    const focus = rule(`${UI_SCOPE} .ada-row:not([role=switch]):focus-visible`);
-    expect(focus).toContain(`outline:${units(FOCUS_RING.band)} solid #ead4aa`);
-    expect(focus).toContain(`outline-offset:${units(FOCUS_RING.fringe)}`);
-    expect(focus).toContain(`0 0 0 ${units(FOCUS_RING.outset)} #181425`);
-    // No close or card button selector carries the ring's outline band.
-    const ring = `outline:${units(FOCUS_RING.band)}`;
-    const blocks = MODAL_STYLE.split("}").filter((text) => text.includes(ring));
-    expect(blocks).toHaveLength(1);
-    for (const block of blocks) {
-      expect(block).not.toContain(".ada-close");
-      expect(block).not.toContain(".ada-card .ada-button");
+  it("keeps the outline ring off every card row, close button and card button", () => {
+    // The ring's cream outline band and its outer ink shadow.
+    const ring = [`outline:${units(FOCUS_RING.band)}`, `0 0 0 ${units(FOCUS_RING.outset)}`];
+    for (const part of ring) {
+      expect(FOCUS_STYLE).toContain(part);
+      expect(MODAL_STYLE).not.toContain(part);
     }
+    // Settings keeps the ring only as the fallback for other native buttons. It excludes switch
+    // rows, close buttons and standard card buttons, and the card focus rule overrides it for the
+    // remaining card buttons. Other rows are not buttons.
+    const rules = SETTINGS_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
+    const blocks = rules.split("}").filter((text) => ring.some((part) => text.includes(part)));
+    expect(blocks).toHaveLength(1);
+    const selector = blocks[0]!.slice(0, blocks[0]!.indexOf("{")).trim();
+    expect(selector.startsWith(".ada-controls button:focus-visible:not(:where(")).toBe(true);
+    for (const excluded of [".ada-close", ".ada-row[role=switch]", STANDARD_CARD_TEXT_BUTTON]) {
+      expect(selector).toContain(excluded);
+    }
+    expect(SETTINGS_STYLE).not.toMatch(/\.ada-row:not\(\[role=switch\]\):focus-visible/u);
   });
 });
 
