@@ -148,10 +148,10 @@ describe("spawn target catalog", () => {
         const rock = (kind: string) => band.rocks.find((target) => target.kind === kind)!;
         expect(rock("rock").density).toBeCloseTo(SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS);
         for (const [size, weight] of Object.entries({
-          huge: 0.04,
-          large: 0.16,
-          medium: 0.38,
-          small: 0.42,
+          huge: 0.05,
+          large: 0.2,
+          medium: 0.35,
+          small: 0.4,
         })) {
           const total = rock("rock").shapes.reduce(
             (sum, shape) => sum + (shape.size === size ? shape.weight : 0),
@@ -250,11 +250,13 @@ describe("ordinary slot density and moving-rock demand", () => {
     const { packing, shapes } = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!;
     const smallest = (size: string | undefined) =>
       Math.min(...shapes.filter((shape) => shape.size === size).map(({ radius }) => radius));
+    // A disc on the chunk's corner clips its request to the threshold and leaves quadrants open.
+    const corner = { x: centre.x - rules.chunkSize / 2, y: centre.y - rules.chunkSize / 2 };
     const clipped = cellPlan(point, [
       {
         applies: ["rock"],
         rule: "protected",
-        shape: { kind: "disc", radius: rules.chunkSize / 2, ...centre },
+        shape: { kind: "disc", radius: rules.chunkSize / 2, ...corner },
       },
     ]);
     const { requested } = clipped.report.kinds.rock!;
