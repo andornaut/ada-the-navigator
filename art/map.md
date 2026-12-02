@@ -7,7 +7,7 @@ landmarks, the objective once mapped, and how much of the galaxy is mapped
 appear. Every distance and size comes from [Layout](layout.md) or the tokens
 below; states and colours of shared controls are in [Controls](controls.md).
 
-Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `MAP_FACES`, `MAP_GLYPHS`
+Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `TASK_COLORS`, `MAP_GLYPHS`
 and `MAP_TOOLS` in `src/ui/map/layout/mapScreen.ts`; the panel's height is
 `panelHeight` in `src/ui/map/mapScreen.ts`.
 
@@ -303,22 +303,29 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `MAP_SYMBOL.lead.rim`         | 1     | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
 | `MAP_SYMBOL.lead.offset`      | 9, -9 | Badge centre from the chip centre; reach 18.73, inside the 19   |
 
-| Symbol        | Place                       | Face      | Glyph                 | Type line   |
-| ------------- | --------------------------- | --------- | --------------------- | ----------- |
-| `station`     | A trading station           | `#C4AFCC` | `map-station.svg`     | Station     |
-| `growers`     | The growers' outpost        | `#9CCC5A` | `map-growers.svg`     | Outpost     |
-| `workshop`    | The workshop outpost        | `#F2D15A` | `map-workshop.svg`    | Outpost     |
-| `salvagers`   | The salvagers' outpost      | `#8F9CF0` | `map-salvagers.svg`   | Outpost     |
-| `destination` | Any other story destination | `#65C9BF` | `map-destination.svg` | Story place |
-| `holodisk`    | Known, unrecovered holodisk | `#E868C8` | `map-holodisk.svg`    | Holodisk    |
-| `nebula`      | A nebula landmark           | `#EAD4AA` | `map-nebula.svg`      | Nebula      |
-| `wreck`       | A wreck landmark            | `#EAD4AA` | `map-wreck.svg`       | Wreck       |
-| `beacon`      | A beacon landmark           | `#EAD4AA` | `map-beacon.svg`      | Beacon      |
-| `job`         | A held job's own spot       | `#FEAE34` | `map-job-<type>.svg`  | None        |
+| Symbol        | Place                       | Glyph                 | Type line   |
+| ------------- | --------------------------- | --------------------- | ----------- |
+| `station`     | A trading station           | `map-station.svg`     | Station     |
+| `growers`     | The growers' outpost        | `map-growers.svg`     | Outpost     |
+| `workshop`    | The workshop outpost        | `map-workshop.svg`    | Outpost     |
+| `salvagers`   | The salvagers' outpost      | `map-salvagers.svg`   | Outpost     |
+| `destination` | Any other story destination | `map-destination.svg` | Story place |
+| `holodisk`    | Known, unrecovered holodisk | `map-holodisk.svg`    | Holodisk    |
+| `nebula`      | A nebula landmark           | `map-nebula.svg`      | Nebula      |
+| `wreck`       | A wreck landmark            | `map-wreck.svg`       | Wreck       |
+| `beacon`      | A beacon landmark           | `map-beacon.svg`      | Beacon      |
+| `job`         | A held job's own spot       | `map-job-<type>.svg`  | None        |
 
-- Faces are the in-world key colours: lavender `pointOfInterest` for
-  stations, each outpost's own colour, mint `active` for destinations, the
-  holodisk's pink; landmarks share cream, so their glyph tells them apart.
+| Task tint | Value     | Face of                                                 |
+| --------- | --------- | ------------------------------------------------------- |
+| `generic` | `#EAD4AA` | A place with no eligible task                           |
+| `job`     | `#FEAE34` | A station job's target or own spot, and a lead's issuer |
+| `project` | `#8F9CF0` | A community project's site                              |
+| `story`   | `#65C9BF` | A story quest's target                                  |
+
+- A chip's face is its task tint (`TASK_COLORS`), the same tint as the
+  target's edge marker: story quest first, then station job, then community
+  project, else `generic`. The glyph tells places apart.
 - Job marks, one cue for every held job: the job-orange `#FEAE34` face
   (`MAP_JOB_FACE`). A held job's target that is another place (a survey's
   landmark, a delivery's station or outpost) keeps its own symbol and glyph on
@@ -329,7 +336,7 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
   (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
   [search area](#search-area).
 - Selection adds a ring in the [space palette's active mint](space-palette.md)
-  around the chip and keeps its category face and ink glyph. Keyboard focus
+  around the chip and keeps its task tint face and ink glyph. Keyboard focus
   lightens the face as usual, with the ring still visible when the chip is
   also selected. In forced colors use `ButtonFace` and `ButtonText` for the
   resting face and glyph, and `Highlight` and `HighlightText` for the focused
@@ -449,14 +456,10 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 
 | Mark                      | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
 | ------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Station face              | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Growers face              | `#9CCC5A` | 1.13                | 1.33                | 1.13                | 4.60              |
-| Workshop face             | `#F2D15A` | 1.10                | 1.67                | 1.10                | 5.76              |
-| Salvagers face            | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
-| Destination face          | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Holodisk face             | `#E868C8` | 1.75                | 1.15                | 1.74                | 2.97              |
-| Landmark face             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
-| Job face                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Project tint face         | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
+| Story tint face           | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
+| Generic tint face         | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
+| Job tint face             | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Search area dash          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
@@ -471,7 +474,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
   ink parts carry each mark at 7.17:1 or more (Cartwheel; 10.89:1 on
   Sunflower): the chip's edge, the ring's fringes, Ada's keyline and the indicator's ink stroke.
   On Phantom the colours carry it
-  (2.97:1 or more) and the ink parts are outlines. Every mark draws its ink parts on
+  (3.36:1 or more) and the ink parts are outlines. Every mark draws its ink parts on
   every field, so a mark has one look across galaxies; a map mark with no ink
   edge is not allowed.
 - The search area's ink dash carries it on the light fields, 7.17:1 or more on
@@ -482,8 +485,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog. The orange "!" is
   9.71:1 on the disc. It is the one map mark whose ink part is a disc inside
   its rim rather than its outer edge.
-- Glyphs are ink on the face: 6.21:1 (holodisk) to 12.43:1 (landmarks);
-  9.71:1 on the job face.
+- Glyphs are ink on the task tint face: 7.01:1 (project) to 12.43:1
+  (generic); 9.71:1 on job and 9.14:1 on story.
 - Tool glyphs on the navy disc: supporting 6.83:1, as in flight.
   On Phantom the disc is 1.61:1 and its glyph carries it.
 - Header, ink at 0.65 over the field: on the light fields cream text 5.17:1 or
