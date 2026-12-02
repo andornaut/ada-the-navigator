@@ -208,7 +208,7 @@ describe("HUD weapon buttons", () => {
   });
 
   it("draws each count in a navy pill below the disc, clear of the name tab", () => {
-    expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 42 });
+    expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });
     const counts = WEAPON_STYLE.split("}").find((part) =>
       part.includes(".ada-controls .ada-ammo{"),
@@ -217,8 +217,12 @@ describe("HUD weapon buttons", () => {
     expect(WEAPON_STYLE).not.toContain(".ada-controls .ada-weapon[data-state=empty] .ada-ammo{");
     const selected = ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
-    // The pill overlaps the disc's lower edge, 7.5 + 33 = 40.5 below the target's top.
-    expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(1.5);
+    // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top,
+    // and 0.5 below the equipped ring's outer edge at 42.5.
+    expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
+    expect(
+      HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_WIDTH),
+    ).toBe(0.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, Insets])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],
@@ -252,7 +256,7 @@ describe("HUD weapon buttons", () => {
       HUD_WEAPON_LEVEL.below +
       HUD_WEAPON_LEVEL.pip.size / 2 +
       HUD_WEAPON_LEVEL.pip.outline;
-    expect(HUD_AMMO_COUNT.top - bottom).toBe(0.5);
+    expect(HUD_AMMO_COUNT.top - bottom).toBe(1.5);
   });
 
   it.each(Object.entries(WEAPON_FILLS))(

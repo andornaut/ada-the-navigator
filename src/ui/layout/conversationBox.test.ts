@@ -79,38 +79,38 @@ describe("conversation box", () => {
       const pillBottom = hud.y + hudButtonTarget(0).y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height;
       expect(HUD_AMMO_COUNT.clearance).toBe(5);
       expect(box.y).toBe(pillBottom + HUD_AMMO_COUNT.clearance);
-      expect(box.y).toBe(hud.y + 53.5);
+      expect(box.y).toBe(hud.y + 54.5);
       expect(box.width).toBeLessThanOrEqual(480);
       expect(box.x + box.width / 2).toBeCloseTo(view.width / 2);
       expect(box.x).toBeGreaterThanOrEqual(Math.max(SAFE_MARGIN.page, insets.left));
     },
   );
 
-  it("spans 120, 65.5 to 600, 125.5 on the base view, its tab from 55.5", () => {
+  it("spans 120, 66.5 to 600, 126.5 on the base view, its tab from 56.5", () => {
     expect(conversationBoxRect(NO_INSETS, BASE)).toEqual({
       height: 60,
       width: 480,
       x: 120,
-      y: 65.5,
+      y: 66.5,
     });
-    expect(conversationTabTop(NO_INSETS, BASE)).toBe(55.5);
+    expect(conversationTabTop(NO_INSETS, BASE)).toBe(56.5);
   });
 
-  it("puts the tab top below the pill by 13, the discs by 10.5, targets by 3", () => {
+  it("puts the tab top below the pill by 14, the discs by 11.5, targets by 4", () => {
     const hud = hudRect(NO_INSETS, BASE);
     const tabTop = conversationTabTop(NO_INSETS, BASE) - hud.y;
-    expect(tabTop).toBe(43.5);
-    expect(tabTop - (STATUS_PILL.y + STATUS_PILL.pill.height)).toBe(13);
+    expect(tabTop).toBe(44.5);
+    expect(tabTop - (STATUS_PILL.y + STATUS_PILL.pill.height)).toBe(14);
     // The +N labels sit under their counts and draw over the tab and the box.
     expect(STATUS_PILL.y + (PILL.height - TYPE.label.lineHeight) / 2 + STATUS_PILL.tick.top).toBe(
       33.5,
     );
     const target = hudButtonTarget(0);
-    expect(tabTop - (target.y + HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(10.5);
-    expect(tabTop - (target.y + HUD_BUTTON.target)).toBe(3);
+    expect(tabTop - (target.y + HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(11.5);
+    expect(tabTop - (target.y + HUD_BUTTON.target)).toBe(4);
     // The tab shares rows with count pills, and clears the pause press area below it.
     expect(target.y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height).toBeGreaterThan(tabTop);
-    expect(tabTop - (PAUSE_BUTTON.hit.y + PAUSE_BUTTON.hit.height)).toBe(0.75);
+    expect(tabTop - (PAUSE_BUTTON.hit.y + PAUSE_BUTTON.hit.height)).toBe(1.75);
   });
 
   it("takes the page width when that is narrower than 480", () => {
@@ -157,11 +157,11 @@ describe("conversation box", () => {
     },
   );
 
-  it("keeps 42.02 clear above Ada's ship at the 360 high view and 64.52 at 405", () => {
-    expect(conversationShipClearance(NO_INSETS, BASE)).toBeCloseTo(42.02, 9);
+  it("keeps 41.02 clear above Ada's ship at the 360 high view and 63.52 at 405", () => {
+    expect(conversationShipClearance(NO_INSETS, BASE)).toBeCloseTo(41.02, 9);
     // At 405 high the pivot sits at 202.5 and the hull top at 190.02.
     const box = conversationBoxRect(NO_INSETS, BASE);
-    expect(405 / 2 - CONVERSATION_BOX.ship.hullRise - (box.y + box.height)).toBeCloseTo(64.52, 9);
+    expect(405 / 2 - CONVERSATION_BOX.ship.hullRise - (box.y + box.height)).toBeCloseTo(63.52, 9);
   });
 
   it.each(VIEWS)("keeps at least 24 clear above Ada's ship on %s", (_name, view, insets) => {

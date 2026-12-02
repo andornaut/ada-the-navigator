@@ -269,9 +269,9 @@ export const HUD_BUTTON = {
 
 // The weapon count pill (art/layout.md "Weapon count pill"): an opaque navy pill under each
 // non-Laser disc, height high with radius corners and padding at each end around the count in
-// TYPE.count, centred on the disc, its top `top` below the target's top and below the disc's
-// lower edge; the conversation box's top sits clearance below its bottom.
-export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 42 } as const;
+// TYPE.count, centred on the disc, its top `top` below the target's top, 0.5 below the equipped
+// ring's outer edge; the conversation box's top sits clearance below its bottom.
+export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 43 } as const;
 
 // A weapon disc's level marks: no pip at level 1, two or three at levels 2 and 3. Pip centres
 // sit on the lower annulus stroke's centre, derived from the canonical disc and annulus.
@@ -429,7 +429,7 @@ export const CONVERSATION_BOX = {
   // The text column's gap from the portrait frame and from the panel's far edge.
   textGap: SPACING.gap,
   // From the HUD rect's top: the weapon count pills' bottom (the targets reach HUD_ROW.reach above
-  // the rect) plus HUD_AMMO_COUNT.clearance, + 53.5. The tab, overhang above it, clears the status
+  // the rect) plus HUD_AMMO_COUNT.clearance, + 54.5. The tab, overhang above it, clears the status
   // pill and its +N tick, and starts clear of every weapon column across (art/layout.md "Tab
   // clearance").
   top: -HUD_ROW.reach + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height + HUD_AMMO_COUNT.clearance,
