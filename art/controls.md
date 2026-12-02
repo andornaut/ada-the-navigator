@@ -53,13 +53,13 @@ see the [sizing implementation notes](layout.md#groups) and the
 Focusable reading regions keep their authored visible focus treatment. The
 `ui-focus` sheet is a 16x16 nine-slice with 4px margins (1px ink, 2px cream,
 1px ink). The HTML equivalent uses a 2 px cream outline at 1 px offset
-with 1 px and 4 px ink shadows. Some button paths still use the fallback
-outline and remain pending migration.
+with 1 px and 4 px ink shadows.
 
 Enabled legacy text buttons with keyboard focus tint the centre cream with
 ink text and keep their existing sprite slices. Forced colors use
 `Highlight` and `HighlightText`. Focusable unavailable actions keep the flat
-disabled face and underline the label on focus. The primary, secondary and
+disabled face and recolour the label cream on focus, `LinkText` in forced
+colors, with no underline. The primary, secondary and
 tile sprites keep their centre fill in the pressed frame (`#bfa06f`,
 `#9690b4` and `#46425e` respectively). A distinct press colour cue remains
 pending where the only change is the sprite's pressed geometry.
@@ -238,7 +238,8 @@ One rule sets every family:
   `#292734`: the label and mark carry the control's presence, not the face.
 
 A disabled control is skipped by keyboard navigation; an unavailable one stays
-focusable and underlines its label on focus. Both keep the look below at rest,
+focusable and recolours its label cream on focus (`LinkText` in forced
+colors), with no underline. Both keep the look below at rest,
 and an attempted activation plays the [refusal cue](#refusal-cue), which tints
 the label and glyph red `#e4574e` for its 320ms and then returns them to the
 disabled colours.
@@ -634,7 +635,7 @@ a smooth 33px disc centred in the 48 target, with the 20px `weapon-<id>.svg`
 glyph centred on it. Sizes and placement are `HUD_BUTTON` and `HUD_ROW` in
 [Layout](layout.md#hud-and-overlays): the rightmost base disc's edge and
 every base disc's top sit `HUD_EDGE` (12) in from the game area, mirroring
-the pause disc on the left. The equipped ring extends 1 logical px beyond
+the pause disc on the left. The equipped ring extends 2 logical px beyond
 the base disc on every side. Settings opens from the Pause or Menu card.
 The retained trophy and gear nav-disc art is documented in [Achievements](achievements-icon.md#states).
 
@@ -642,8 +643,8 @@ Every selected weapon has an opaque navy `#262b44` face on every field.
 Inactive weapons use these distinct opaque dark faces. Selection changes
 the glyph to cream and the face to navy (Laser already has a navy face).
 Keep the common annulus and tier pips as ordinary disc art. The equipped
-weapon also has a 1 logical px outer ring in teal `#65c9bf`. In forced
-colors it uses a 1 logical px `ButtonText` outline. The ring follows the
+weapon also has a 2 logical px outer ring in teal `#65c9bf`. In forced
+colors it uses a 2 logical px `ButtonText` outline. The ring follows the
 equipped weapon, including the automatic fallback to Laser.
 
 | Weapon        | Face                 |
@@ -664,8 +665,8 @@ equipped weapon, including the automatic fallback to Laser.
 | Disabled     | `#75748c`                           | `#75748c`, full opacity            | 3.07:1                             |
 
 - Every state and level uses the same 33 logical px base disc diameter,
-  including ink. The equipped ring brings the visible diameter to 35 logical
-  px. The 4 px annulus contains an outer 1 px ink fringe, a 2 px
+  including ink. The equipped ring brings the visible diameter to 37 logical
+  px, reaching target y 42.5. The 4 px annulus contains an outer 1 px ink fringe, a 2 px
   coloured band and an inner 1 px ink fringe. Its centre has the weapon's
   solid face when inactive and navy `#262b44` when selected.
 - The current selected band is cream. Idle and empty glyphs are muted by their
@@ -710,8 +711,9 @@ no pip at level 1, two at level 2 and three at level 3.
   is centred under the icon, with centres on the bottom ring stroke's centre
   line: `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc
   centre. Level 1 has no dot; its containing ring remains visible.
-- The dots' ink bounds end 17.5 below the disc centre, leaving 0.5 logical px
-  above the ammo pill at target y 42. Dot colours and dimensions do not vary
+- The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
+  1.5 logical px above the ammo pill at target y 43. The pill clears the
+  equipped ring by 0.5. Dot colours and dimensions do not vary
   by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
@@ -758,12 +760,12 @@ Draw the chrome in CSS at logical units so it stays sharp at any scale
 
 | Part        | CSS                                                                                                                                                                                                                                                                                                                                     |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face; the equipped disc adds a 1 logical px outer shadow in `#65c9bf`, or a `ButtonText` outline in forced colors                                                                                                                                         |
+| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face; the equipped disc adds a 2 logical px outer shadow in `#65c9bf`, or a 2 logical px `ButtonText` outline in forced colors                                                                                                                            |
 | Weapon ring | A pseudo-element inset `calc(u * 1)`, a 2 px coloured border, a 1 px outer ink shadow and a 1 px inset ink shadow; selected border cream, inactive centres filled with their weapon face, selected centre navy                                                                                                                          |
 | Level band  | Levels 2 and 3 set the contained border colour to the tier; no exterior halo or outline                                                                                                                                                                                                                                                 |
 | Pips        | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                      |
 | Glyph       | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                             |
-| Count pill  | A child of the button: `position: absolute`, `top: calc(u * 42)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none` |
+| Count pill  | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none` |
 
 Weapon glyphs and the Settings gear are single-colour SVGs
 (`weapon-<id>.svg`, `settings.svg`), so the mask takes each state's colour and

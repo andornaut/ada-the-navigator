@@ -284,7 +284,7 @@ painted edge by one pixel.
 | HUD rect   | Side offsets are `side` logical px inward from both play-area edges; top `ceil(max(play view y + 12, inset top))`; bottom `min(play view y + 348, view bottom - ceil(max(12, inset bottom)))` | The lines the HUD's drawn art meets: the top controls at its top corners, the shield pill's drawn bottom on its bottom edge; the sticks and Use follow their own rule            | `hudRect(insets, view)`, `HUD_EDGE`, `playView.ts` (Chibi `topShift`)                         |
 | HUD button | Target 48, disc 33, common weapon annulus 4, glyph 20, gap 9; pitch 57                                                                                                                        | Chibi's `SKILL_BUTTON`; the disc equals the pause disc; small, so discs sit `SMALL_BUTTON_GAP` (24) apart face to face: gap = 24 - 15 = 9 between targets; pitch = target + gap  | `HUD_BUTTON` = `{ target, disc, annulus, glyph, gap }`, `playView.ts`                         |
 | HUD row    | Targets reach 7.5 (the disc inset) past the HUD rect's top and right; centre line HUD rect top + 16.5; targets' bottom HUD rect top + 40.5                                                    | The outermost disc's drawn edge and every disc's drawn top sit on the rect; the pause disc, the discs, the pill and Skip share the centre line                                   | `HUD_ROW` = `{ reach, centre, bottom }`, `playView.ts`                                        |
-| Count pill | 14 high, radius 4, padding 4, top 42 below the target top, clearance 5                                                                                                                        | Opaque navy pill with a 1 px inset ink rim on the disc's lower edge; the conversation box top sits the clearance below its bottom                                                | `HUD_AMMO_COUNT` = `{ height, radius, padding, top, clearance }`, `playView.ts`, to implement |
+| Count pill | 14 high, radius 4, padding 4, top 43 below the target top, clearance 5                                                                                                                        | Opaque navy pill with a 1 px inset ink rim on the disc's lower edge; the conversation box top sits the clearance below its bottom                                                | `HUD_AMMO_COUNT` = `{ height, radius, padding, top, clearance }`, `playView.ts`, to implement |
 
 | Screen, CSS px | Insets, logical   | Logical view | Play view x | Play view y | HUD rect left, right, top, bottom |
 | -------------- | ----------------- | ------------ | ----------- | ----------- | --------------------------------- |
@@ -314,7 +314,7 @@ and 11 above and 12.23 below at 744x396.
 | Menu         | Start screen and Ada's room: the pause button's frame, disc and press area (`PAUSE_BUTTON`) with the three-bar menu glyph (`menu.svg`, `menu-press.svg`, `menu-held.svg`); opens the Menu card. See [Cards](#cards)                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `PAUSE_BUTTON`, `navigationButton.ts`                                                                                       |
 | Exit         | Start screen only, and only in an installed app window that can close the app (Chromium on Android and desktop), never in a plain browser tab: a `HUD_BUTTON` with the authored Exit disc poses (`exit-disc.svg`, `exit-disc-press.svg`, `exit-disc-held.svg`, with Archie's door and arrow glyph); target `hudButtonTarget(0)`, its disc's drawn right edge and top on the HUD rect's top-right corner. See [Start screen](#start-screen)                                                                                                                                                                                                                                             | `HUD_BUTTON`, `hudButtonTarget(0)`, `playView.ts`                                                                           |
 | Notice       | The conversation box's slot and panel: same rect and ink panel at 0.65, one or two `TYPE.body` cream lines centred in the box, no portrait or name tab, a tap on the box dismisses it; shows at once and holds the slot ahead of a conversation line, which resumes after; a press refusal's notice (Dock, Travel here, Galaxies, Earth, tow and carry travel, job and activity busy) takes the slot at once over a warning, and the covered line resumes with its remaining time if its cause still holds; a newer notice replaces the current one in place. See [Conversation box](#conversation-box)                                                                                | `CONVERSATION_BOX`, `conversationBox.ts`, to implement; drawn by `notice.ts`                                                |
-| Conversation | In-flight dialogue box below the weapon row: box top `HUD_AMMO_COUNT.clearance` (5) below the count pills' bottom, HUD rect top + 53.5 (65.5 at a top of 12), name tab top 10 higher (55.5), centred, `min(availableWidth, 480)` wide, 60 high, one 48 portrait slot, a name tab overhanging the top edge and up to two lines; the whole box is one press area; non-modal, no dim. See [Conversation box](#conversation-box)                                                                                                                                                                                                                                                           | `CONVERSATION_BOX`, `conversationBox.ts`, to implement                                                                      |
+| Conversation | In-flight dialogue box below the weapon row: box top `HUD_AMMO_COUNT.clearance` (5) below the count pills' bottom, HUD rect top + 54.5 (66.5 at a top of 12), name tab top 10 higher (56.5), centred, `min(availableWidth, 480)` wide, 60 high, one 48 portrait slot, a name tab overhanging the top edge and up to two lines; the whole box is one press area; non-modal, no dim. See [Conversation box](#conversation-box)                                                                                                                                                                                                                                                           | `CONVERSATION_BOX`, `conversationBox.ts`, to implement                                                                      |
 
 ### Touch controls by view
 
@@ -369,7 +369,7 @@ follow the shield icon's current HUD-relative centre.
   pill's left; the widest pill clears at every view with six weapons, so every
   narrower one does.
 
-- The weapon count pills end at HUD rect top + 48.5 (60.5), 5 above the
+- The weapon count pills end at HUD rect top + 49.5 (61.5), 5 above the
   conversation box top; they stay inside their targets' columns (the widest,
   "999m", is 38.69 of 48), so they add nothing to the clusters' horizontal
   clearance.
@@ -377,13 +377,13 @@ follow the shield icon's current HUD-relative centre.
   to + 53.5, over the item notice's row, + 34.5 to + 58.5) and draw over the
   conversation box and its name tab, in the item notice's layer
   ([Status pill](#status-pill)).
-- Use's press circle reaches the conversation box's lower right (to + 113.5,
-  125.5 at a top of 12) by 32.5 at every 360-high view, with or without phone
-  insets (32.4 at 3000x1080, where the box ends 5 left of Use's centre); at
-  1280x720 its top sits 9.5 inside the box (137.5). The conversation box always
+- Use's press circle reaches the conversation box's lower right (to + 114.5,
+  126.5 at a top of 12) by 33.5 at every 360-high view, with or without phone
+  insets (33.4 at 3000x1080, where the box ends 5 left of Use's centre); at
+  1280x720 its top sits 10.5 inside the box (137.5). The conversation box always
   wins a press in the overlap. The 360-high views are the tightest: Use's
-  drawn ring stays 31.5 below the box, and its press circle 32.5 below the
-  weapon count pills' bottom (HUD rect top + 48.5, so 60.5) and 40.5 below the
+  drawn ring stays 30.5 below the box, and its press circle 31.5 below the
+  weapon count pills' bottom (HUD rect top + 49.5, so 61.5) and 40.5 below the
   weapon targets (52.5); every view is in
   [Touch controls by view](#touch-controls-by-view).
 - Use's drawn ring clears the aim ring by about 40 along the diagonal (centres
@@ -401,8 +401,8 @@ follow the shield icon's current HUD-relative centre.
   Escape. While a modal card or storybook page shows, the flight pause button
   hides and the HUD takes no input under the dim. The conversation box is not modal: the
   pause button, weapons and sticks stay visible and live beside it.
-- The conversation box's bottom (125.5) sits at least 24 above the ship's drawn
-  top at the 360-high view (42.02).
+- The conversation box's bottom (126.5) sits at least 24 above the ship's drawn
+  top at the 360-high view (41.02).
 
 ### Flight notice timing
 
@@ -471,7 +471,7 @@ Quests closes back to the paused map through its existing navigation.
   3.38 and 2.38 at its end, 4 higher. The rise never carries the tick into the
   pill.
 - The line box (+ 33.5 to + 53.5, rising to + 29.5 to + 49.5) overlaps the
-  item notice's row (+ 34.5 to + 58.5) and the name tab's (+ 43.5 to + 63.5)
+  item notice's row (+ 34.5 to + 58.5) and the name tab's (+ 44.5 to + 64.5)
   as before; the labels still draw above the chip, the conversation box and
   the tab, their outline keeping them readable on each.
 - The labels draw in the [item notice](#item-notice)'s layer, above its chip,
@@ -710,9 +710,9 @@ collapse, fly or bump.
 - The chip hides with the pill while a modal card or storybook page shows,
   and its timeline pauses until play resumes. Leaving flight clears the queue.
 - The chip never waits for the conversation box. It covers at most the box's
-  top 5 (65.5 to 70.5) and, when it sits over one, part of a name tab (55.5
-  to 75.5); a two-line text block's first line box starts 5 below it.
-- Across, the chip shares rows with the weapon count pills (to + 48.5) and
+  top 4 (66.5 to 70.5) and, when it sits over one, part of a name tab (56.5
+  to 76.5); a two-line text block's first line box starts 6 below it.
+- Across, the chip shares rows with the weapon count pills (to + 49.5) and
   the pause press area (to + 42.75); the clamp keeps it 16 from every weapon
   target, and its left edge is the pill's, 8 right of the pause press area.
 
@@ -742,8 +742,9 @@ Holds at the 720 base, with the pause button showing:
 Weapon level dots use `HUD_WEAPON_LEVEL.below`, derived from the containing
 ring's stroke centre: 14.5 below the disc centre. Level 1 shows no dot; levels
 2 and 3 show two or three, horizontally centred. Their ink ends at target
-41.5, 0.5 above the ammo pill's top at 42. Ring dimensions and press targets
-stay unchanged. Selected weapon faces are opaque navy; inactive faces keep
+41.5, 1.5 above the ammo pill's top at 43. The equipped weapon's 2 px ring
+reaches target 42.5, 0.5 above the pill. The annulus dimensions and press
+targets stay unchanged. Selected weapon faces are opaque navy; inactive faces keep
 their distinct dark palette colours. Ammo numbers match the cream selected
 ring when active and are grey when inactive, including zero; navy count
 pills and their geometry stay unchanged. See [Controls](controls.md#top-right-hud-icon-buttons).
@@ -758,19 +759,20 @@ ammunition count string; Laser shows none. An ammo gain shows `+N` below that
 weapon's count pill using the short cadence in
 [Flight notice timing](#flight-notice-timing).
 
-| Part     | Geometry                                                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Panel    | Opaque navy `#262b44` with a 1 px inset ink rim, `HUD_AMMO_COUNT.height` 14, radius 4, `HUD_AMMO_COUNT.padding` 4 at each end; no geometry change                   |
-| Width    | The count's width plus 8, sized to its text: 14.67 at "0", 34.70 at "9999", 38.69 at "999m" (the widest)                                                            |
-| Text     | The count in `TYPE.count` (12 bold) on its 14 line, centred in the pill                                                                                             |
-| Position | Centred on the disc horizontally; top `HUD_AMMO_COUNT.top` 42 below the target top (HUD rect top + 34.5, so 46.5)                                                   |
-| Box      | Relative to the target's top-left: `x = 24 - w / 2`, `y = 42`, `w` = count width + 8, `h = 14`; so `x` 16.66 and `w` 14.67 at "0", `x` 4.65 and `w` 38.69 at "999m" |
-| Vertical | Spans HUD rect top + 34.5 to + 48.5 (46.5 to 60.5); clears the disc's lower edge (+ 33) by 1.5; digit ink from + 37.3 to + 45.8, wholly below the disc              |
-| Layer    | A child of the weapon button, drawn over the disc; it takes no input and moves with the button's shake                                                              |
+| Part     | Geometry                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Panel    | Opaque navy `#262b44` with a 1 px inset ink rim, `HUD_AMMO_COUNT.height` 14, radius 4, `HUD_AMMO_COUNT.padding` 4 at each end; no geometry change                                          |
+| Width    | The count's width plus 8, sized to its text: 14.67 at "0", 34.70 at "9999", 38.69 at "999m" (the widest)                                                                                   |
+| Text     | The count in `TYPE.count` (12 bold) on its 14 line, centred in the pill                                                                                                                    |
+| Position | Centred on the disc horizontally; top `HUD_AMMO_COUNT.top` 43 below the target top (HUD rect top + 35.5, so 47.5)                                                                          |
+| Box      | Relative to the target's top-left: `x = 24 - w / 2`, `y = 43`, `w` = count width + 8, `h = 14`; so `x` 16.66 and `w` 14.67 at "0", `x` 4.65 and `w` 38.69 at "999m"                        |
+| Vertical | Spans HUD rect top + 35.5 to + 49.5 (47.5 to 61.5); clears the disc's lower edge (+ 33) by 2.5 and the equipped ring (+ 35) by 0.5; digit ink from + 38.3 to + 46.8, wholly below the disc |
+| Layer    | A child of the weapon button, drawn over the disc; it takes no input and moves with the button's shake                                                                                     |
 
-- Position rule: the pill clears the disc's lower edge by 1.5. Its bottom
-  is HUD rect top + 48.5, and the conversation box top sits
-  `HUD_AMMO_COUNT.clearance` (5) below it. Its lower 8 lie below the target,
+- Position rule: the pill clears the equipped ring by 0.5 and the disc's
+  lower edge by 2.5. Its bottom is HUD rect top + 49.5, and the conversation
+  box top sits `HUD_AMMO_COUNT.clearance` (5) below it. Its lower 9 lie below
+  the target,
   outside the press area.
 - Count strings fit one line at every value: the widest pill (38.69) leaves
   9.31 inside the 48 target and 18.31 between neighbouring pills.
@@ -832,7 +834,7 @@ light-field band 2 deeper):
   at 12, so a light-field marker directly behind a disc loses 1 row to it.
 - With phone insets the side bands (44 to 54, or 44 to 56 lit) share their
   columns with the pause disc and the outermost weapon disc, which start at
-  the same 43 inset: a side marker in the HUD row's span (12 to 60.5, count
+  the same 43 inset: a side marker in the HUD row's span (12 to 61.5, count
   pills included) sits under that disc. With these insets, the side marker
   bands clear the stick rings by at least 24 logical px in both fields.
 - Bottom markers draw under the shield pill like other controls: they keep
@@ -1461,8 +1463,8 @@ and the name tab overhangs it by 10.
 | Token          | Value                                                                                          | Rule                                                                                                                                                                                                                           |
 | -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                      | Centred on the available rect; 480 at every supported view (the page rect is at least 634 wide)                                                                                                                                |
-| Top            | The count pills' bottom plus `HUD_AMMO_COUNT.clearance` (5) (`CONVERSATION_BOX.top`)           | HUD rect top `- 7.5 + 42 + 14 + 5` = + 53.5, so 65.5 without a top inset; the same rule in both games                                                                                                                          |
-| Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                             | HUD rect top + 41.5, so 53.5 without a top inset                                                                                                                                                                               |
+| Top            | The count pills' bottom plus `HUD_AMMO_COUNT.clearance` (5) (`CONVERSATION_BOX.top`)           | HUD rect top `- 7.5 + 43 + 14 + 5` = + 54.5, so 66.5 without a top inset; the same rule in both games                                                                                                                          |
+| Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                             | HUD rect top + 44.5, so 56.5 without a top inset                                                                                                                                                                               |
 | Height         | `CONVERSATION_BOX.height` = frame 52 + `2 * CONVERSATION_BOX.padding` = 60                     | Fixed; the box never grows                                                                                                                                                                                                     |
 | Padding        | `CONVERSATION_BOX.padding` = 4, from the panel edge to the portrait frame                      | The text column keeps `SPACING.gap` from the frame and from the far edge                                                                                                                                                       |
 | Panel          | Ink `#181425` at alpha 0.65, square corners                                                    | No border, nine-slice or dim; the tab, lines and portrait draw fully opaque over it                                                                                                                                            |
@@ -1500,21 +1502,21 @@ and the name tab overhangs it by 10.
   takes the slot's width, `SPACING.gap` from each end of the panel (464 at
   480), and the name tab keeps the left end. Story pages treat those speakers
   alike: no portrait, and the text fills the inner width.
-- Clearance at the 360-high view: the box spans 65.5 to 125.5. The ship's
+- Clearance at the 360-high view: the box spans 66.5 to 126.5. The ship's
   pivot sits at the play view's centre (180) with a 42 display frame; its highest
   drawn hull point across the 64 headings is 167.52 (heading 8, the apex),
-  42.02 below the box. The rule is at least 24.
+  41.02 below the box. The rule is at least 24.
 - At the 1280x720 view (720x405 logical) the HUD rect and the ship's pivot
-  move down 22 with the game area: the box spans 87.5 to 147.5 and the hull top
-  is 189.52, 42.02 below, as at the 360-high view.
+  move down 22 with the game area: the box spans 88.5 to 148.5 and the hull top
+  is 189.52, 41.02 below, as at the 360-high view.
 
 #### Tab clearance
 
-The tab spans HUD rect top + 43.5 to + 63.5 (55.5 to 75.5). Vertically it
-clears the status pill (bottom + 30.5) by 13, the weapon discs (bottom + 33)
-by 10.5 and the weapon targets (bottom + 40.5) by 3. It shares rows with the
-count pills (+ 34.5 to + 48.5), and clears the pause press area's bottom
-(+ 42.75) by 0.75. Across, the box is centred and 480 wide;
+The tab spans HUD rect top + 44.5 to + 64.5 (56.5 to 76.5). Vertically it
+clears the status pill (bottom + 30.5) by 14, the weapon discs (bottom + 33)
+by 11.5 and the weapon targets (bottom + 40.5) by 4. It shares rows with the
+count pills (+ 35.5 to + 49.5), and clears the pause press area's bottom
+(+ 42.75) by 1.75. Across, the box is centred and 480 wide;
 Ada's tab ("Ada", 42.23) starts 64 in and every other tab 8 in, the widest
 "Unknown voice" (129.35; "Admiral Archie" is 125.81). With six weapons the leftmost target is Laser's
 (target 5, no count pill) and the leftmost count pill is target 4's.

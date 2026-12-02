@@ -212,7 +212,9 @@ The flash ends at 150 ms, Tech's `BEAM.flashSeconds`.
 
 - Bands: three opaque bands along `u` from 0 (nose) to `L`, butt ends, each
   width running linearly from the nose value to the end value over the whole
-  beam: amber 8 to 5, cream 4.6 to 2.8, white 2.2 to 1.3, each times `w`.
+  beam: amber 6 to 3.75, cream 3.45 to 2.1, white 1.65 to 0.975, each times
+  `w`. The [enemy Phaser](#enemy-phaser) keeps its own wider bands; the
+  collision width and piercing are unchanged.
 - Alpha: one alpha for all bands and bloom, `a` by the
   [held fade](#conventions).
 - Miss end: each band tapers to a point over the last 28 px; a hit ends hard at
