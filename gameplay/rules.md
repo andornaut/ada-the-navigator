@@ -891,6 +891,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Astra gives a brief hint about the place or the current objective. Hints
   come only from that press, never from approach alone. A hint reveals nothing
   undiscovered and leaves quest progress unchanged.
+- Use shows only within interaction range of a target. A closed conversation
+  card stays reopenable through Use only while Ada is within Talk range of the
+  place where it opened. Leaving that range drops the card and its saved
+  pending state, and the place offers its normal action on the next visit. A
+  card with no place, such as the whale card or a scan result, is dropped when
+  it closes. A dropped card never blocks leaving the galaxy.
 - Back returns one step to the screen that opened the current page. A page
   opened from Menu or Pause returns to that same menu with its state and pause
   status intact. Close dismisses one dialog to the view underneath it. Resume
