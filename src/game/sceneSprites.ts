@@ -4,6 +4,7 @@ import { GameObjects, TintModes } from "phaser";
 
 import type { TaperShape } from "../art/index.ts";
 import type { GameScene } from "./scene.ts";
+import { filterTexture } from "./sceneAssets.ts";
 
 /** The scene state and methods this module's functions use. */
 export type SpritesContext = Pick<GameScene, "add" | "enemySprites" | "overlay">;
@@ -21,6 +22,37 @@ export function objectSprite(
     scene.enemySprites.set(id, sprite);
   }
   return sprite.setTexture(texture, frame).setAlpha(1).clearTint().setRotation(0).setVisible(true);
+}
+
+/**
+ * The render texture that draws group `id` from `groups`, holding `texels`: made once, linear
+ * filtered and set up by `made`, then resized in place, so a group drawn every frame keeps its
+ * GL texture. Phaser rounds a render texture's size up to even texels, so the group's own size
+ * can differ from `texels`; resize keeps that rounding and does no GL work when the rounded size
+ * is unchanged. The caller destroys the texture when the group leaves.
+ */
+export function groupTexture(
+  scene: Pick<GameScene, "add" | "textures">,
+  groups: Map<string, GameObjects.RenderTexture>,
+  made: (group: GameObjects.RenderTexture) => void,
+  id: string,
+  texels: { readonly height: number; readonly width: number },
+): GameObjects.RenderTexture {
+  let group = groups.get(id);
+  if (!group) {
+    group = scene.add.renderTexture(0, 0, texels.width, texels.height).setOrigin(0, 0);
+    filterTexture(scene, group.texture.key, "linear");
+    made(group);
+    groups.set(id, group);
+    return group;
+  }
+  const { height, width } = group;
+  group.resize(texels.width, texels.height);
+  if (group.width !== width || group.height !== height) {
+    // A resize resets the texture's minifying filter to the renderer's default.
+    filterTexture(scene, group.texture.key, "linear");
+  }
+  return group;
 }
 
 export function whiteSilhouette(sprite: GameObjects.Image, alpha: number): void {

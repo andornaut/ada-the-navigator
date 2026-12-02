@@ -88,7 +88,6 @@ import {
   enemyArtKey,
   familyArt,
   familyOf,
-  filterTexture,
   loadEnemyParts,
   rockFrameTexture,
   whaleTexture,
@@ -96,7 +95,7 @@ import {
 import { drawEffect, drawEnemy } from "./sceneEnemies.ts";
 import { keylineEdges, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
-import { objectSprite } from "./sceneSprites.ts";
+import { groupTexture, objectSprite } from "./sceneSprites.ts";
 import {
   acknowledgeCachePrimitive,
   acknowledgeCacheSprite,
@@ -498,13 +497,7 @@ export function drawRevealGroup(
   const height = Math.ceil(point.y + bounds.bottom + grow + 1) - top;
   const r = scene.rasters.scale;
   const texels = { height: densityTexels(r, height), width: densityTexels(r, width) };
-  let group = scene.revealGroups.get(id);
-  if (!group || group.width !== texels.width || group.height !== texels.height) {
-    group?.destroy();
-    group = scene.add.renderTexture(0, 0, texels.width, texels.height).setOrigin(0, 0);
-    filterTexture(scene, group.texture.key, "linear");
-    scene.revealGroups.set(id, group);
-  }
+  const group = groupTexture(scene, scene.revealGroups, () => {}, id, texels);
   group.clear();
   const stamps = parts.map((part) => {
     const frame = scene.textures.getFrame(part.frame.id);

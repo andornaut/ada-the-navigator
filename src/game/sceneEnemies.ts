@@ -39,10 +39,10 @@ import { activeEnemyBeams, activeRingEmissions, type EnemyBeam } from "../model/
 import { hullOffset } from "../model/shipPhysics.ts";
 import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
 import type { GameScene } from "./scene.ts";
-import { familyArt, filterTexture } from "./sceneAssets.ts";
+import { familyArt } from "./sceneAssets.ts";
 import { drawCraftJets, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
-import { drawTaper, objectSprite } from "./sceneSprites.ts";
+import { drawTaper, groupTexture, objectSprite } from "./sceneSprites.ts";
 import { acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
@@ -382,14 +382,14 @@ export function drawSalvaged(
   const height = Math.ceil(point.y + bounds.bottom + grow + 1) - top;
   const r = scene.rasters.scale;
   const texels = { height: densityTexels(r, height), width: densityTexels(r, width) };
-  let group = scene.salvagedGroups.get(id);
-  if (!group || group.width !== texels.width || group.height !== texels.height) {
-    group?.destroy();
-    group = scene.add.renderTexture(0, 0, texels.width, texels.height).setOrigin(0, 0);
-    filterTexture(scene, group.texture.key, "linear");
-    group.enableFilters().filters?.internal.addColorMatrix().colorMatrix.set(salvagedMatrix());
-    scene.salvagedGroups.set(id, group);
-  }
+  const group = groupTexture(
+    scene,
+    scene.salvagedGroups,
+    (made) =>
+      made.enableFilters().filters?.internal.addColorMatrix().colorMatrix.set(salvagedMatrix()),
+    id,
+    texels,
+  );
   group.clear();
   const stamps = sprites.map((part) => {
     const frame = scene.textures.getFrame(part.frame.id);
