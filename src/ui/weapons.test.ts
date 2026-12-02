@@ -233,7 +233,7 @@ describe("HUD weapon buttons", () => {
     const equipped = ".ada-controls .ada-weapon-group > button.ada-weapon[data-state=selected]";
     // The teal ring stays in normal colours: no disabled rule removes or recolours it.
     expect(WEAPON_STYLE).toContain(
-      `${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(1)} #65c9bf`,
+      `${equipped} .ada-disc{\n  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_RING_WIDTH)} #65c9bf`,
     );
     expect(WEAPON_STYLE).not.toMatch(/:disabled[^{]*\.ada-disc\{[^}]*box-shadow/u);
     // In forced colours the ring is the ButtonText outline, which a disabled one draws in GrayText.
