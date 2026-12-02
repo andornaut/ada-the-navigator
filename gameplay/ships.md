@@ -819,7 +819,9 @@ and restore with phase, actors, damage, casualties and shown cues through
 Continue. Re-entry follows each encounter's existing retention and reset rules.
 Directions and paths use shortest wrapped displacement. Telegraphs show the
 same geometry that constrains the attacks. Their meaning remains readable with
-reduced motion and without relying on colour alone.
+reduced motion and without relying on colour alone. Each encounter's one-time
+Astra cue and its trigger are in
+[Encounter timing cues](player-copy.md#encounter-timing-cues).
 
 ### Sunflower: Hammer tutorial
 
