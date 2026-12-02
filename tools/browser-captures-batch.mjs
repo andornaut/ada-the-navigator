@@ -44,6 +44,7 @@ const [
   { flightEncounterSeed },
   { GAME_AREA },
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
+  { visitCartwheelHubFixture },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -73,6 +74,7 @@ const [
   import(new URL("../src/model/world/index.ts", import.meta.url)),
   import(new URL("../src/model/edgeMarkers.ts", import.meta.url)),
   import(new URL("../src/data/phantom.ts", import.meta.url)),
+  import(new URL("../src/testing/cartwheel.fixture.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -908,8 +910,9 @@ export function batchCaptures(ctx) {
     assert.match(cue.backgroundImage, /linear-gradient/u, `${selector} fills its face on focus`);
   }
   // Card focus and the galaxy destination action: Resume focused on the Paused card and Back on
-  // Settings, then the galaxy map's destination action with a short and a long galaxy name
-  // (Needle, Andromeda), each sized to its label.
+  // Settings, the galaxy map's destination action with a short and a long galaxy name (Needle,
+  // Andromeda), each sized to its label, then the station's Talk choice and its purchase
+  // confirmation's Cancel and Buy focused.
   async function focusAndGalaxyAction() {
     // Every galaxy unlocked; the Paused card offers Map once the prologue and the opening are seen.
     const model = flightModel(1);
@@ -962,6 +965,44 @@ export function batchCaptures(ctx) {
     for (const width of widths) {
       assert.ok(width.button > width.label && width.button <= width.panel, JSON.stringify(width));
     }
+    // Docked at Cartwheel's hub with its introduction due in Talk, as
+    // src/model/cartwheelHubLifecycle.test.ts reaches it: a focused Talk choice, then a focused
+    // Cancel and Buy in a purchase confirmation.
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    hub.state.economy.stardust = 2000;
+    hub.state.flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    assert.ok(hub.stationTalk?.panel, "The hub's introduction waits in Talk");
+    await ctx.openFixture(canonical(hub, "focus-and-galaxy-action-station"), { frozen: false });
+    const station = ctx.page();
+    await station.clock.resume();
+    await station.locator('[data-station] [data-action="open-talk"]').click();
+    const choice = "[data-station] .ada-story-button:not([hidden])";
+    await station.locator(choice).first().waitFor({ state: "visible" });
+    await station
+      .locator(choice)
+      .first()
+      .evaluate((button) => {
+        button.dataset.captureFocus = "";
+      });
+    const talk = "[data-station] [data-capture-focus]";
+    await keyboardFocus(station, talk);
+    await faceFocus(station, talk);
+    await ctx.pageShot("focus-and-galaxy-action-station-talk.png");
+    await station.locator('[data-station] [data-action="open-shop"]').click();
+    await station.locator(".ada-shop-row:has(.ada-price):not(:disabled)").first().click();
+    await station.locator('[data-station-confirm] [data-action="confirm-buy"]').waitFor();
+    await inTurn(["confirm-cancel", "confirm-buy"], async (action) => {
+      const button = `[data-station-confirm] [data-action="${action}"]`;
+      await keyboardFocus(station, button);
+      await faceFocus(station, button);
+      await ctx.pageShot(`focus-and-galaxy-action-station-${action}.png`);
+    });
   }
 
   /** Moves the open Galaxies view's selection from galaxy one to Whirlpool. */
