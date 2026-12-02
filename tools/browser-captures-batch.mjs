@@ -1814,6 +1814,43 @@ export function batchCaptures(ctx) {
     await weaponHud(`${name}-laser`);
   }
 
+  // The enemy Rapid and Heavy Missiles' frames over their coral flames, each at two headings,
+  // held still on a light field (Sunflower) and on Phantom, with a close-up of each missile.
+  const ENEMY_MISSILES = [
+    { blast: 30, direction: { x: 1, y: 0 }, id: "rapid-east", screen: { x: -120, y: -60 } },
+    { blast: 30, direction: { x: -1, y: 1 }, id: "rapid-southwest", screen: { x: 120, y: -60 } },
+    { blast: 60, direction: { x: 1, y: 0 }, id: "heavy-east", screen: { x: -120, y: 80 } },
+    { blast: 60, direction: { x: -1, y: 1 }, id: "heavy-southwest", screen: { x: 120, y: 80 } },
+  ];
+  async function enemyMissiles() {
+    await inTurn([1, 6], async (galaxy) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      flight.objects = [];
+      flight.shots = ENEMY_MISSILES.map(({ blast, direction, id, screen }) => {
+        const world = toWorld(direction);
+        const length = Math.hypot(world.x, world.y);
+        return {
+          blast,
+          damage: 1,
+          enemy: true,
+          hitIds: [],
+          id: `browser-art:enemy-missile:${id}`,
+          life: 5,
+          piercing: false,
+          projectile: "missile",
+          velocity: { x: (world.x / length) * 400, y: (world.y / length) * 400 },
+          ...at(flight, screen),
+        };
+      });
+      const name = `enemy-missiles-${GALAXY_ID[galaxy]}`;
+      await still(name, model);
+      await inTurn(ENEMY_MISSILES, ({ id, screen }) =>
+        ctx.closeUp(`art-${name}-${id}-close.png`, { screen, side: 160 }),
+      );
+    });
+  }
+
   /** A held job in galaxy 2, taken at the hub. */
   function job(model, fields) {
     model.state.tasks[2] = {
@@ -2755,6 +2792,7 @@ export function batchCaptures(ctx) {
     "crystal-rocks": crystalRocks,
     effects,
     "enemy-facing": enemyFacing,
+    "enemy-missiles": enemyMissiles,
     fleet,
     "fleet-craft": fleetCraft,
     "fleet-tops": fleetTops,

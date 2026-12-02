@@ -325,7 +325,9 @@ discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 (its close X disabled) and Cartwheel hub's station pages, with the docking bay
 funded and no Stardust; in forced colors every line of the shop's locked packs
 must resolve to GrayText.
-The nose sets
+`enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
+at two headings, still on Sunflower and Phantom, with a close-up of each. The
+nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
 headings 0 to 56 of 64 in steps of 8: Ada's idle hull, then the first four
