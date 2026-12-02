@@ -15,6 +15,7 @@ import { COMPLETION_INDICATOR, createCompletionIndicator } from "../completionIn
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { createKitCard } from "../kitCard.ts";
 import {
+  CARD_CONTENT,
   CARD_WIDTH_CAPS,
   cardWidth,
   listCardHeader,
@@ -77,18 +78,29 @@ export const ACHIEVEMENTS_CARD = {
 const { badge, badgeGap, columnGap, columns, conditionLines, rowGap } = ACHIEVEMENTS_CARD;
 /** One entry's height: its name's line and its condition's lines, each a body line. */
 const ENTRY_HEIGHT = (1 + conditionLines) * TYPE.body.lineHeight;
-/** The list's top below the card's top. */
-export const ACHIEVEMENTS_LIST_TOP = listCardHeader(TYPE.label).bodyTop;
+/**
+ * The list's top below the card's top: the Kit header, the title's line box with the card
+ * padding above and below it, or the close X's clearance where that is taller.
+ */
+export const ACHIEVEMENTS_LIST_TOP = Math.max(
+  TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding,
+  listCardHeader(TYPE.label).bodyTop,
+);
+
+/** How many rows fit a list `room` logical px high, as in Chibi: entries and row gaps. */
+export function achievementRowsIn(room: number): number {
+  return Math.max(1, Math.floor((room + rowGap) / (ENTRY_HEIGHT + rowGap)));
+}
 
 /**
- * How many rows fit a card in `available` logical px of height, the page safe rect's, as in
- * Chibi: as many entries and row gaps as fit between the list's top and the pager, a gap and a
- * text button above the card's bottom padding.
+ * How many rows fit a card in `available` logical px of height, the page safe rect's: as many
+ * as fit between the list's top and the pager, a gap and a text button above the card's bottom
+ * padding.
  */
 export function achievementRows(available: number): number {
-  const room =
-    available - ACHIEVEMENTS_LIST_TOP - SPACING.gap - TEXT_BUTTON.height - SPACING.panelPadding;
-  return Math.max(1, Math.floor((room + rowGap) / (ENTRY_HEIGHT + rowGap)));
+  return achievementRowsIn(
+    available - ACHIEVEMENTS_LIST_TOP - SPACING.gap - TEXT_BUTTON.height - SPACING.panelPadding,
+  );
 }
 
 /** Entries on one page in the 720x360 view: two columns of three rows. */
@@ -332,7 +344,8 @@ export function createAchievementsCard(
   let mounted: ReturnType<typeof mount> | undefined;
   let columnWidth = LARGE_COLUMN_WIDTH;
   // The page safe rect, measured as the card measures it: the columns narrow to its width and
-  // the rows fit its height, every page keeping the first page's rows.
+  // the rows fit the body the Kit card's last layout left between its header and footer, or,
+  // before one, the safe rect's height. Every page keeps the first page's rows.
   const measure = () => {
     const unit = readViewUnit(modal);
     const styles = getComputedStyle(modal);
@@ -340,7 +353,12 @@ export function createAchievementsCard(
     const down = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
     const width = (modal.clientWidth - across) / unit;
     columnWidth = Math.max(0, achievementColumnWidth(width));
-    perPage = columns * achievementRows((modal.clientHeight - down) / unit);
+    const room = card.bodyRoom();
+    perPage =
+      columns *
+      (room === undefined
+        ? achievementRows((modal.clientHeight - down) / unit)
+        : achievementRowsIn(room));
   };
   const render = () => {
     if (!mounted) {
@@ -375,6 +393,13 @@ export function createAchievementsCard(
     pager.refresh();
     if (!modal.hidden) {
       card.fit();
+      // The first layout, or a resized view, can leave the body a room for other rows: lay the
+      // page out again at that room's rows, which the same room keeps.
+      const room = card.bodyRoom();
+      if (room !== undefined && columns * achievementRowsIn(room) !== perPage) {
+        render();
+        return;
+      }
       // A step that reaches its end is disabled in place: focus moves to the other step.
       const { next, previous } = pager;
       if ((focused === previous && previous.disabled) || (focused === next && next.disabled)) {

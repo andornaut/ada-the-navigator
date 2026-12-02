@@ -12,6 +12,7 @@ import {
   achievementPage,
   achievementPages,
   achievementRows,
+  achievementRowsIn,
   ACHIEVEMENTS_CARD,
   ACHIEVEMENTS_LIST_TOP,
   ACHIEVEMENTS_PER_PAGE,
@@ -67,26 +68,33 @@ describe("Achievements card", () => {
     expect(cardWidth(achievementColumnWidth(900))).toBe(688);
   });
 
-  it("starts the list 50 down and fits three rows in a 318 card at every view", () => {
-    // The close X's press area bottom (42) and a gap; the title's 28 line box 14.2 down.
-    expect(ACHIEVEMENTS_LIST_TOP).toBe(50);
-    expect(listCardHeader(TYPE.label).titleTop).toBeCloseTo(14.2, 1);
-    // Available heights: 720x360, with phone insets, and 1280x720 (a 720x405 view).
-    for (const height of [328, 325, 373]) {
-      const rows = achievementRows(height);
-      expect(rows, String(height)).toBe(3);
-      const card =
-        ACHIEVEMENTS_LIST_TOP +
-        rows * 60 +
-        (rows - 1) * ACHIEVEMENTS_CARD.rowGap +
-        SPACING.gap +
-        TEXT_BUTTON.height +
-        SPACING.panelPadding;
-      expect(card).toBe(318);
-      expect(card).toBeLessThanOrEqual(height);
+  it("starts the list at the Kit header's 60 and fits every row without scrolling", () => {
+    // The title's 28 line box and the 16 padding above and below it, taller than the close X's
+    // press area bottom (42) and a gap.
+    expect(ACHIEVEMENTS_LIST_TOP).toBe(60);
+    expect(listCardHeader(TYPE.label).bodyTop).toBe(50);
+    // Available heights: 720x360, 1280x720 (a 720x405 view) and phone insets.
+    const card = (rows: number) =>
+      ACHIEVEMENTS_LIST_TOP +
+      rows * 60 +
+      (rows - 1) * ACHIEVEMENTS_CARD.rowGap +
+      SPACING.gap +
+      TEXT_BUTTON.height +
+      SPACING.panelPadding;
+    for (const [height, rows] of [
+      [328, 3],
+      [373, 3],
+      [325, 2],
+    ] as const) {
+      expect(achievementRows(height), String(height)).toBe(rows);
+      expect(card(rows)).toBeLessThanOrEqual(height);
+      expect(card(rows + 1)).toBeGreaterThan(height);
     }
+    expect(card(3)).toBe(328);
+    expect(achievementRowsIn(193)).toBe(2);
+    expect(achievementRowsIn(196)).toBe(3);
     expect(ACHIEVEMENTS_PER_PAGE).toBe(6);
-    expect(achievementPages(ACHIEVEMENTS.length, 2 * achievementRows(325))).toBe(3);
+    expect(achievementPages(ACHIEVEMENTS.length, 2 * achievementRows(325))).toBe(4);
   });
 
   it("fits each name and count on one line and each condition in two at the narrowest view", () => {

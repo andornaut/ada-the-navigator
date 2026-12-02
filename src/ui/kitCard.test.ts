@@ -233,6 +233,41 @@ it("centres the small card in the modal's content rect with the Kit header and p
   expect(f.close.className).toContain("ui-modal-close");
 });
 
+it("rounds the content rect inward past only the computed lengths' last decimal places", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
+  const room = (padding: string) => {
+    f.modal.dataset.padding = padding;
+    f.card.fit();
+    return f.card.bodyRoom()! + header + CARD_CONTENT.gap + 48 + CARD_CONTENT.padding;
+  };
+  // A whole edge read a little past itself stays whole: 328 high.
+  expect(room("16.00006")).toBe(328);
+  expect(room("15.99994")).toBe(328);
+  // A real fraction rounds inward: 16.5 in from each side leaves 326.
+  expect(room("16.5")).toBe(326);
+});
+
+it("reads a title a snapped fraction over its line box at the line box's height", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  f.title.size = { height: 28.002, width: 300 };
+  f.card.fit();
+  expect(f.prop(f.card.card, "--ui-modal-title-height")).toBe("28");
+  f.title.size = { height: 28.5, width: 300 };
+  f.card.fit();
+  expect(f.prop(f.card.card, "--ui-modal-title-height")).toBe("29");
+});
+
+it("reports the body room its last layout left between the header and footer", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  expect(f.card.bodyRoom()).toBeUndefined();
+  f.card.fit();
+  // The 328 content rect less the header, and the gap, footer and padding below the body,
+  // however little of it the 40 body fills.
+  const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
+  expect(f.card.bodyRoom()).toBe(328 - header - CARD_CONTENT.gap - 48 - CARD_CONTENT.padding);
+});
+
 it("pins a secondary action left and the primary right, in focus order", () => {
   const f = setup([
     { role: "secondary", width: 80 },

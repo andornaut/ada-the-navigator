@@ -350,6 +350,11 @@ both sizes, idle and with its primary footer action pressed.
 pressed strip held mid-strip and at its held frame, disabled, and in forced
 colours; Exit only where it shows. Use shows in Talk range of Sunflower's
 nearest station, with its refused face and the whole view.
+`ada-0390-achievements-insets` opens Achievements at 1280x720 and with the
+phone insets at 720x360 and 844x390, saves the content rect after the Kit's
+inward rounding, the card, the body and its rows in a fixture file, and fails
+if the list scrolls or the rows differ from three at 1280x720 and two with the
+insets.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation. The

@@ -3243,6 +3243,83 @@ export function batchCaptures(ctx) {
       press: "settings-close",
     });
   }
+  // Ada-0390 Achievements at 1280x720, and with the phone insets at 720x360 and 844x390: the
+  // card with its rows fitted to the body the Kit card leaves, and the figures behind them in
+  // logical px: the content rect after the Kit's inward rounding, the card, the body and the rows.
+  async function achievementsInsets() {
+    await inTurn(
+      [
+        // The 328 content rect fits three rows; the phone insets' 325 fits two.
+        { insets: false, rows: "3", viewport: { height: 720, width: 1280 } },
+        { insets: true, rows: "2", viewport: { height: 360, width: 720 } },
+        { insets: true, rows: "2", viewport: { height: 390, width: 844 } },
+      ],
+      async ({ insets, rows, viewport }) => {
+        const shot = `ada-0390-achievements-insets-${viewport.width}x${viewport.height}`;
+        const page = await openView(shot, viewport, false);
+        if (insets) {
+          await pauseClock(page);
+          await ctx.phoneInsets();
+          await page.clock.resume();
+        }
+        await openFromMenu("menu-achievements")(page);
+        const card = page.locator('[data-dialog="achievements"]');
+        await card.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}.png`);
+        const figures = await card.evaluate((node) => {
+          const modal = node.closest(".ada-modal");
+          const unit = parseFloat(getComputedStyle(modal).getPropertyValue("--ada-unit")) || 1;
+          const style = getComputedStyle(modal);
+          const px = (value) => parseFloat(value) || 0;
+          const top = Math.ceil(px(style.paddingTop) / unit);
+          const bottom = Math.floor((modal.clientHeight - px(style.paddingBottom)) / unit);
+          const left = Math.ceil(px(style.paddingLeft) / unit);
+          const right = Math.floor((modal.clientWidth - px(style.paddingRight)) / unit);
+          const box = (element) => {
+            const rect = element.getBoundingClientRect();
+            const origin = modal.getBoundingClientRect();
+            return {
+              height: rect.height / unit,
+              width: rect.width / unit,
+              x: (rect.x - origin.x) / unit,
+              y: (rect.y - origin.y) / unit,
+            };
+          };
+          const body = node.querySelector(".ui-modal-body");
+          const rows = getComputedStyle(
+            node.querySelector(".ada-achievement-list") ?? node,
+          ).getPropertyValue("--ada-achievement-rows");
+          return {
+            clientHeight: modal.clientHeight,
+            padding: [style.paddingTop, style.paddingBottom],
+            available: {
+              height: (modal.clientHeight - px(style.paddingTop) - px(style.paddingBottom)) / unit,
+              width: (modal.clientWidth - px(style.paddingLeft) - px(style.paddingRight)) / unit,
+            },
+            body: box(body),
+            bodyScrolls: body.scrollHeight > body.clientHeight,
+            card: box(node),
+            content: { height: bottom - top, width: right - left, x: left, y: top },
+            rows: rows.trim(),
+            unit,
+          };
+        });
+        ctx.fixtureFile(
+          shot,
+          "Achievements Kit card figures in logical px",
+          JSON.stringify(figures),
+        );
+        assert.equal(
+          figures.bodyScrolls,
+          false,
+          `${shot}: the list fits: ${JSON.stringify(figures)}`,
+        );
+        assert.equal(figures.rows, rows, `${shot}: the rows: ${JSON.stringify(figures)}`);
+      },
+    );
+  }
+
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {
       next: '[data-action="achievements-next"]',
@@ -3403,6 +3480,7 @@ export function batchCaptures(ctx) {
 
   return {
     "ada-0388-polish": polish0388,
+    "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-cheats": () =>

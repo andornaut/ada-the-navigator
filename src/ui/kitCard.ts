@@ -50,20 +50,32 @@ export interface KitCard {
   readonly footer: HTMLElement;
   setSize(size: CardSize): void;
   setTitle(title: string): void;
+  /**
+   * The height in logical px the last layout left the body between the header and the footer,
+   * however much of it the content filled; undefined before the card has laid out.
+   */
+  bodyRoom(): number | undefined;
   /** Lays the shown card out in its modal; call it after the card shows or its content changes. */
   fit(): void;
   dispose(): void;
 }
 
+// Logical px a computed length may read past a whole value: layout snaps to 1/64 CSS px and
+// computed styles keep four decimal places, so 38 units at 1.78 px each read 38.00006 and a 28
+// line box 28.002.
+const EDGE_SLACK = 0.05;
+
 // The content rect in base px: the modal's padding box less its padding, which holds the safe
-// insets, the game area's bands and the screen margin.
+// insets, the game area's bands and the screen margin, rounded inward to whole px.
 function contentRect(modal: HTMLElement, unit: number) {
   const style = getComputedStyle(modal);
   const px = (value: string) => parseFloat(value) || 0;
-  const left = Math.ceil(px(style.paddingLeft) / unit);
-  const top = Math.ceil(px(style.paddingTop) / unit);
-  const right = Math.floor((modal.clientWidth - px(style.paddingRight)) / unit);
-  const bottom = Math.floor((modal.clientHeight - px(style.paddingBottom)) / unit);
+  const inFrom = (value: number) => Math.ceil(value / unit - EDGE_SLACK);
+  const inTo = (value: number) => Math.floor(value / unit + EDGE_SLACK);
+  const left = inFrom(px(style.paddingLeft));
+  const top = inFrom(px(style.paddingTop));
+  const right = inTo(modal.clientWidth - px(style.paddingRight));
+  const bottom = inTo(modal.clientHeight - px(style.paddingBottom));
   return { height: Math.max(0, bottom - top), width: Math.max(0, right - left), x: left, y: top };
 }
 
@@ -96,6 +108,7 @@ export function createKitCard(
   view.card.append(close);
   let size = options.size;
   let disposed = false;
+  let bodyRoom: number | undefined;
   const fit = () => {
     // The frame fills its containing block: the card's `.ada-modal`, possibly through a host.
     const modal = (view.element.offsetParent as HTMLElement | null) ?? view.element.parentElement;
@@ -149,7 +162,10 @@ export function createKitCard(
     // content flows at; before it they have no width. The second places them from their heights
     // there, read in the frame's own axes, so a turned page measures the same.
     const whole = (element: HTMLElement) =>
-      Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
+      Math.max(
+        0,
+        Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - EDGE_SLACK),
+      );
     const inset = visible.length > 0 ? 0 : CARD_CONTENT.padding;
     // The title box takes the height the Kit placed it at, so its text's height is read with
     // that released. The content box has no placed height.
@@ -167,11 +183,13 @@ export function createKitCard(
       // measures the footer's own actions, so a middle slot measured before then reads empty.
       // The first pass shows the slot, so the middle is measured again for the second.
       middle ??= options.middle?.();
-      view.layout(context, {
+      const { units } = view.layout(context, {
         ...parts(middle),
         body: Math.max(0, whole(view.content) - inset),
         title: { height: textHeight(view.title) },
       });
+      // The card's height less the body's is its header and footer, which the room keeps.
+      bodyRoom = content.height - units.card.height + units.body.height;
     } catch (error) {
       // A room too short for the header and footer keeps the last layout until the view grows.
       if (!(error instanceof RangeError)) {
@@ -184,6 +202,7 @@ export function createKitCard(
   window?.addEventListener(VIEW_SCALE_EVENT, fit);
   return {
     body: view.content,
+    bodyRoom: () => bodyRoom,
     card: view.card,
     dispose() {
       disposed = true;

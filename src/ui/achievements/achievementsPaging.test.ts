@@ -202,8 +202,11 @@ vi.mock("../layoutDom/viewScaleBridge.ts", () => ({
 // The Kit card: its options and footer actions, and its frame, card, body, footer and X.
 const kit = vi.hoisted(() => ({
   actions: undefined as (() => readonly { button: unknown; role: string }[]) | undefined,
+  // The body room each layout leaves: undefined before the first, then `laidOut` after it.
+  laidOut: undefined as number | undefined,
   options: undefined as
     { readonly middle?: () => { element: unknown; size: unknown } | undefined } | undefined,
+  room: undefined as number | undefined,
 }));
 vi.mock("../kitCard.ts", async (original) => ({
   ...(await original<typeof import("../kitCard.ts")>()),
@@ -228,12 +231,17 @@ vi.mock("../kitCard.ts", async (original) => ({
     }
     kit.actions = actions;
     kit.options = options;
-    return { body, card, dispose: vi.fn(), fit: vi.fn(), footer, frame };
+    const fit = vi.fn(() => {
+      kit.room = kit.laidOut;
+    });
+    return { body, bodyRoom: () => kit.room, card, dispose: vi.fn(), fit, footer, frame };
   },
 }));
 
 beforeEach(() => {
   active = null;
+  kit.laidOut = undefined;
+  kit.room = undefined;
   corruption.factory = false;
   corruption.row = false;
   const view = Object.assign(new EventTarget(), {
@@ -309,6 +317,27 @@ function setup(onPublish?: (modal: Element) => void) {
     root,
   };
 }
+
+describe("Achievements rows", () => {
+  it("fits the rows to the body the Kit card leaves at the phone-inset height", () => {
+    // The 328 safe rect fits three rows before the first layout. With phone insets the content
+    // rect is 325 high: less the 60 header and the 8 gap, 48 footer and 16 padding below the
+    // list, the body has 193, which fits two 60 rows and their 8 gap.
+    kit.laidOut = 325 - 60 - 8 - 48 - 16;
+    const f = setup();
+    f.card.setEntries(entries(9));
+    expect(f.count.textContent).toBe("1/3");
+    expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(4);
+  });
+
+  it("keeps three rows where the body has their 196", () => {
+    kit.laidOut = 328 - 60 - 8 - 48 - 16;
+    const f = setup();
+    f.card.setEntries(entries(9));
+    expect(f.count.textContent).toBe("1/2");
+    expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(6);
+  });
+});
 
 describe("Achievements page actions", () => {
   it("publishes the complete action bindings on the original four buttons", () => {
