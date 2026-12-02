@@ -142,7 +142,7 @@ async function openFixture(
   // Continue takes effect only on a showing page, so it runs on the paused clock and the frames
   // it takes are stepped one at a time; the flight is then held hidden while its art loads.
   await pauseClock(page);
-  await page.locator('.ada-start-actions > [data-action="continue"]').click();
+  await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
   const space = page.locator('#game-status[data-mode="space"]');
   async function goLive(frames) {
     assert.ok(frames < 20, "Continue reaches the flight within 20 frames");

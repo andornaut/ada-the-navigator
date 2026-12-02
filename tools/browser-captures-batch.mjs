@@ -1038,7 +1038,7 @@ export function batchCaptures(ctx) {
   async function shipFixes() {
     const title = canonical(painted(flightModel(1), "classic"), "ship-fixes-title");
     const home = await ctx.openHome(title, FIX_SCALE);
-    await home.locator(".ada-start-actions > button").first().waitFor();
+    await home.locator(".ada-start > .ui-layout-row > button").first().waitFor();
     await home.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
     await home.waitForTimeout(500);
     await ctx.pageShot("ship-fixes-title.png");
@@ -1083,7 +1083,7 @@ export function batchCaptures(ctx) {
     );
     const title = canonical(painted(flightModel(1), "classic"), "jet-halo-title");
     const home = await ctx.openHome(title, FIX_SCALE);
-    await home.locator(".ada-start-actions > button").first().waitFor();
+    await home.locator(".ada-start > .ui-layout-row > button").first().waitFor();
     await home.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
     await home.waitForTimeout(500);
     await ctx.pageShot("jet-halo-title.png");
@@ -1112,7 +1112,7 @@ export function batchCaptures(ctx) {
     });
     const title = canonical(painted(flightModel(1), "classic"), "ship-shape-title");
     const home = await ctx.openHome(title, FIX_SCALE);
-    await home.locator(".ada-start-actions > button").first().waitFor();
+    await home.locator(".ada-start > .ui-layout-row > button").first().waitFor();
     await home.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
     await home.waitForTimeout(500);
     await ctx.pageShot("ship-shape-title.png");
@@ -1124,7 +1124,7 @@ export function batchCaptures(ctx) {
     aboard.state.progress[1].holodisk = true;
     aboard.state.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };
     const page = await ctx.openHome(canonical(aboard, "ship-shape-aboard"), FIX_SCALE);
-    await page.locator('.ada-start-actions > [data-action="continue"]').click();
+    await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     const next =
       '.ada-story-panel:not(.ada-dialogue-panel):not([hidden]) [data-action="story-next"]';
     await page.locator(next).waitFor();
@@ -1157,7 +1157,7 @@ export function batchCaptures(ctx) {
       const model = painted(flightModel(1), paint);
       const serialized = canonical(model, `ship-title-${paint}`);
       const page = await ctx.openHome(serialized);
-      await page.locator(".ada-start-actions > button").first().waitFor();
+      await page.locator(".ada-start > .ui-layout-row > button").first().waitFor();
       await page.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
       await page.waitForTimeout(500);
       await ctx.pageShot(`ship-title-${paint}.png`);

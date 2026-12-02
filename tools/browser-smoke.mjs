@@ -1132,7 +1132,7 @@ try {
     "The start screen holds only Start before the first flight",
   );
   await assertNoTapFlash(
-    ['[data-action="menu"]', '.ada-start-actions > [data-action="start"]'],
+    ['[data-action="menu"]', '.ada-start > .ui-layout-row > [data-action="start"]'],
     "The start screen",
   );
   // The start screen's one navigation entry is the three-line Menu at the pause button's place
@@ -1576,7 +1576,7 @@ try {
   // Every launch opens on the start screen; Continue resumes a mid-flight save in flight.
   async function continueFlight() {
     await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-    await page.locator('.ada-start-actions > [data-action="continue"]').click();
+    await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   }
   // A flight control's box once the flight layout has settled: the mode flips to space before
@@ -1790,7 +1790,7 @@ try {
   // A launch from a mid-flight save opens on the start screen with Continue focused, the flight
   // held as saved; Continue resumes it where the save left off.
   await seedOnce(JSON.stringify(calm), "ada-browser.calm-launch.v1", { resume: false });
-  const midFlightContinue = page.locator('.ada-start-actions > [data-action="continue"]');
+  const midFlightContinue = page.locator('.ada-start > .ui-layout-row > [data-action="continue"]');
   await midFlightContinue.waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
   assert.equal(
@@ -4415,11 +4415,13 @@ try {
           : null;
       };
       return {
-        actions: [...document.querySelectorAll(".ada-start-actions > button")].map((button) => [
-          button.dataset.action,
-          box(`.ada-start-actions > [data-action="${button.dataset.action}"]`),
-          button.classList.contains("ada-primary") ? "primary" : "secondary",
-        ]),
+        actions: [...document.querySelectorAll(".ada-start > .ui-layout-row > button")].map(
+          (button) => [
+            button.dataset.action,
+            box(`.ada-start > .ui-layout-row > [data-action="${button.dataset.action}"]`),
+            button.classList.contains("ada-primary") ? "primary" : "secondary",
+          ],
+        ),
         // The top-right discs that draw in a browser tab: none.
         discs: ["achievements", "settings", "exit"].filter((action) => {
           const button = document.querySelector(`[data-action="${action}"]`);
@@ -4459,7 +4461,10 @@ try {
     ],
     async ([kind, model]) => {
       await seedOnce(model.save(), `ada-browser.start-screen-${kind}.v1`);
-      await page.locator(".ada-start-actions > button").first().waitFor({ state: "visible" });
+      await page
+        .locator(".ada-start > .ui-layout-row > button")
+        .first()
+        .waitFor({ state: "visible" });
       await page.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);
       // Once loading ends the kit's one loading bar hides: an idle start screen shows none.
       const idle = await page
@@ -4561,25 +4566,27 @@ try {
   const order = [];
   await page.setViewportSize({ height: 360, width: 720 });
   await seedOnce(saved.save(), "ada-browser.start-screen-tabs.v1");
-  await page.locator('.ada-start-actions > [data-action="continue"]').waitFor({ state: "visible" });
+  await page
+    .locator('.ada-start > .ui-layout-row > [data-action="continue"]')
+    .waitFor({ state: "visible" });
   // The boot reveal focuses the default once the screen is ready, after it shows.
   await page.waitForFunction(() => document.activeElement?.dataset.action === "continue");
   await page.keyboard.press("Tab");
   order.push(await page.evaluate(() => document.activeElement?.dataset.action ?? null));
-  await page.locator('.ada-start-actions > [data-action="continue"]').focus();
+  await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').focus();
   await page.keyboard.press("Shift+Tab");
   order.push(await page.evaluate(() => document.activeElement?.dataset.action ?? null));
   await page.setViewportSize({ height: 720, width: 1280 });
   assert.deepEqual(order, ["menu", "restart"], "Tab follows Continue's lead");
-  const restart = page.locator('.ada-start-actions > [data-action="restart"]');
+  const restart = page.locator('.ada-start > .ui-layout-row > [data-action="restart"]');
   const restartConfirm = page.locator('[data-dialog="restart"]');
   await restart.click();
   await restartConfirm.waitFor({ state: "visible" });
   await restartConfirm.locator('[data-action="restart-cancel"]').click();
   await restartConfirm.waitFor({ state: "hidden" });
-  await page.locator('.ada-start-actions > [data-action="restart"]:focus').waitFor();
+  await page.locator('.ada-start > .ui-layout-row > [data-action="restart"]:focus').waitFor();
   assert.equal(
-    await page.locator('.ada-start-actions > [data-action="continue"]').isVisible(),
+    await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').isVisible(),
     true,
   );
   // An open modal is the topmost layer: over the Menu disc, Achievements' card shows.
@@ -5693,7 +5700,7 @@ try {
     await proof.goto("http://ada-preview:4173/play/");
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     await pauseClock(proof);
-    await proof.locator('.ada-start-actions > [data-action="continue"]').click();
+    await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     const space = proof.locator('#game-status[data-mode="space"]');
     // Each 16 ms frame may step the flight once Continue has run.
     async function goLive(frames) {
@@ -5952,7 +5959,7 @@ try {
     await proof.clock.install();
     await proof.goto("http://ada-preview:4173/play/");
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-    await proof.locator('.ada-start-actions > [data-action="continue"]').click();
+    await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await proof.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
     await proof.locator('#game-status[data-enemies="art"]').waitFor({ state: "attached" });
     const canvas = proof.locator("#game-canvas > canvas");
@@ -6086,7 +6093,7 @@ try {
     observe(proof);
     await proof.goto("http://ada-preview:4173/play/");
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-    await proof.locator('.ada-start-actions > [data-action="continue"]').click();
+    await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await proof.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
     await proof.waitForFunction(
       () => document.documentElement.getAttribute("data-frame-turn") === "90",
@@ -6454,10 +6461,12 @@ try {
     }
   });
   await page.goto("http://ada-preview:4173/play/");
-  await page.locator('.ada-start-actions > [data-action="start"]').waitFor({ state: "visible" });
+  await page
+    .locator('.ada-start > .ui-layout-row > [data-action="start"]')
+    .waitFor({ state: "visible" });
   const newerStart = await page.evaluate(
     (keys) => ({
-      actions: [...document.querySelectorAll(".ada-start-actions > button")].map(
+      actions: [...document.querySelectorAll(".ada-start > .ui-layout-row > button")].map(
         (button) => button.dataset.action,
       ),
       backup: localStorage.getItem(keys.backup),
@@ -6675,7 +6684,7 @@ try {
       `${name}: the Menu sits at the pause button's place: ${JSON.stringify([shot.menu, menuPlace])}`,
     );
     // Tab from the default Start reaches the Menu, then Exit.
-    await page.locator('.ada-start-actions > [data-action="start"]').focus();
+    await page.locator('.ada-start > .ui-layout-row > [data-action="start"]').focus();
     const tab = async () => {
       await page.keyboard.press("Tab");
       return page.evaluate(() => document.activeElement?.dataset.action ?? null);
@@ -6916,7 +6925,7 @@ try {
     const devtools = await probe.newCDPSession(tab);
     await tab.goto("http://ada-preview:4173/play/");
     await tab.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-    await tab.locator('.ada-start-actions > [data-action="continue"]').click();
+    await tab.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await tab.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
     const paused = tab.locator('[data-dialog="pause"]');
     await tab.locator('[data-action="pause"]').click();
@@ -7007,7 +7016,7 @@ try {
       await fresh.setViewportSize(viewport);
       await fresh.goto("http://ada-preview:4173/play/");
       await fresh.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-      await fresh.locator('.ada-start-actions > [data-action="continue"]').click();
+      await fresh.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
       await fresh.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
       await settledRaster(fresh);
       await fresh.screenshot({
