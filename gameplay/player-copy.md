@@ -1351,6 +1351,12 @@ after the intro when an identified drone patrol is within the known-target
 range of both the site and Ada
 ([Actionable scan results](quests.md#actionable-scan-results)).
 
+A Scan at a job-lead site that cannot post its lead, such as a lost-item hunt
+with no safe search area, shows the brief refusal notice "I couldn't find a
+safe search area. Try scanning again later." (runtime key `huntScanRetry`)
+instead of a receipt. The site records nothing, and Scan stays available to
+retry ([Posted leads](quests.md#posted-leads)).
+
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
 brief in-flight receipt “I recovered supplies from the wreck.” A repeat uses
 `outcomeRemembered`. Neither opens a modal. The recovery receipt is approved
