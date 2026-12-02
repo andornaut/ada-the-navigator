@@ -6958,24 +6958,46 @@ try {
         draws: window.adaResizeActivity.draws,
         since: performance.now(),
       }));
-      await target.waitForFunction(
-        ({ draws, resize, since }) => {
+      try {
+        await target.waitForFunction(
+          ({ draws, resize, since }) => {
+            const canvas = document.querySelector("#game-canvas > canvas");
+            const activity = window.adaResizeActivity;
+            const scale = Math.min(devicePixelRatio, 2);
+            return (
+              canvas?.offsetWidth > 0 &&
+              canvas.offsetHeight > 0 &&
+              Math.abs(canvas.width - Math.round(canvas.offsetWidth * scale)) <= 1 &&
+              Math.abs(canvas.height - Math.round(canvas.offsetHeight * scale)) <= 1 &&
+              activity.draws > Math.max(draws, activity.drawsAtLastChange) &&
+              (!resize || activity.resized[resize.direction] > resize.before) &&
+              activity.pending === 0 &&
+              performance.now() - Math.max(since, activity.lastChange) >= 250
+            );
+          },
+          { ...initial, resize },
+        );
+      } catch (error) {
+        // Name the condition that never settled.
+        const state = await target.evaluate(() => {
           const canvas = document.querySelector("#game-canvas > canvas");
-          const activity = window.adaResizeActivity;
-          const scale = Math.min(devicePixelRatio, 2);
-          return (
-            canvas?.offsetWidth > 0 &&
-            canvas.offsetHeight > 0 &&
-            Math.abs(canvas.width - Math.round(canvas.offsetWidth * scale)) <= 1 &&
-            Math.abs(canvas.height - Math.round(canvas.offsetHeight * scale)) <= 1 &&
-            activity.draws > Math.max(draws, activity.drawsAtLastChange) &&
-            (!resize || activity.resized[resize.direction] > resize.before) &&
-            activity.pending === 0 &&
-            performance.now() - Math.max(since, activity.lastChange) >= 250
-          );
-        },
-        { ...initial, resize },
-      );
+          return {
+            activity: window.adaResizeActivity,
+            canvas: canvas && {
+              height: canvas.height,
+              offsetHeight: canvas.offsetHeight,
+              offsetWidth: canvas.offsetWidth,
+              width: canvas.width,
+            },
+            devicePixelRatio,
+            now: performance.now(),
+          };
+        });
+        throw new Error(
+          `The resize probe's raster never settled: ${JSON.stringify({ initial, resize, state })}`,
+          { cause: error },
+        );
+      }
     }
     async function resizeFlight(viewport) {
       // The two scales exceed SvgRasters' threshold. An SVG already in use must upload at the
