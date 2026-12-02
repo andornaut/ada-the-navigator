@@ -20,7 +20,7 @@
     "clean": "rm -rf dist .wrangler"
   },
   "dependencies": {
-    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.95.2/game-kit-0.95.2.tgz",
+    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.96.0/game-kit-0.96.0.tgz",
     "phaser": "^4.2.1"
   },
   "devDependencies": {
@@ -41,7 +41,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5",
+    "vitest": "^5.1.1",
     "wawoff2": "2.0.1",
     "wrangler": "^4.160.1"
   },
