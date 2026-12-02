@@ -320,7 +320,9 @@ start screen, the Menu and Settings cards (Back focused, the Menu disc and close
 disabled) and a storybook page (its copy focused, and the choice column on its
 232 floor at 720x360 with phone insets). `ui-policy-flight` covers the HUD (the weapon and pause
 discs disabled), the Paused card, the Ship card's disabled empty rows, the map
-and Cartwheel hub's station pages, with the docking bay funded and no Stardust.
+(its close X disabled) and Cartwheel hub's station pages, with the docking bay
+funded and no Stardust; in forced colors every line of the shop's locked packs
+must resolve to GrayText.
 The nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

@@ -1276,7 +1276,14 @@ export function batchCaptures(ctx) {
     await page.locator('[data-action="close-ship"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-action="map-close"]').waitFor({ state: "visible" });
-    await inPolicyViews(page, (view) => auditFocus(page, problems, "map", view));
+    await inPolicyViews(page, async (view) => {
+      await auditFocus(page, problems, "map", view);
+      await disabledShot(
+        page,
+        ".ada-map-screen > .ada-close",
+        `ui-policy-map-close-disabled-${view.name}.png`,
+      );
+    });
     // Docked at Cartwheel's hub as focus-and-galaxy-action docks there, with its docking bay
     // funded and no Stardust.
     const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -1303,6 +1310,27 @@ export function batchCaptures(ctx) {
       const surface = `station-${pageAction.slice("open-".length)}`;
       await inPolicyViews(station, async (view) => {
         await auditFocus(station, problems, surface, view);
+        if (pageAction === "open-shop" && view.colours === "active") {
+          // Every line of a locked pack takes GrayText, as a probe resolves it here.
+          const colours = await station.evaluate(() => {
+            const probe = document.body.appendChild(document.createElement("span"));
+            probe.style.color = "GrayText";
+            const grey = getComputedStyle(probe).color;
+            probe.remove();
+            const lines = [
+              ...document.querySelectorAll(
+                ".ada-shop-row[data-state=unaffordable]:disabled :is(.ada-shop-name,.ada-shop-level)",
+              ),
+            ].map((node) => getComputedStyle(node).color);
+            return { grey, lines };
+          });
+          assert.ok(colours.lines.length > 0, "The hub's shop shows locked packs");
+          assert.deepEqual(
+            [...new Set(colours.lines)],
+            [colours.grey],
+            `Locked packs are GrayText in forced colors (${view.name})`,
+          );
+        }
         await ctx.pageShot(`ui-policy-${surface}-${view.name}.png`);
       });
     });
