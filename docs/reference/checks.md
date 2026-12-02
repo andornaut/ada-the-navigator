@@ -290,7 +290,11 @@ turning away while its turrets fire astern and a retaliator holding its band
 with its nose on Ada while its launcher fires. `keep-moving` releases an idle
 pack of three retaliators sharing one home, a fighter returning home and a
 Mining Freighter beside a large rock, six frames 300 ms apart. `resources` captures the Stardust and ore pickups on a
-dark and a light field and every UI view that draws their icons. `markers`
+dark and a light field and every UI view that draws their icons. `jobs-board`
+opens the hub's Jobs pane on a full board (a held job, the mining contract, a
+posted lead and three offers) beside its unfunded projects at 720x360 and
+1280x720, and fails when the pane shows other than the first four rows or clips
+one. `markers`
 takes the edge markers of an identified enemy, heavy, route guard and hostile
 station and an unidentified contact on Cartwheel's light field and Phantom's dark
 field, with Phantom's flagship as the story's target there, then Phantom's field

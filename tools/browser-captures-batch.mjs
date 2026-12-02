@@ -415,6 +415,84 @@ export function batchCaptures(ctx) {
     await still("stations-needle-loom-hall", stationModel(4, ["loomHall"]));
     await still("stations-needle-elder-loom", destinationModel(4, "elderLoom"));
   }
+  // The station Jobs pane on a full board (gameplay/quests.md "Job board"), docked at Cartwheel's
+  // hub beside its two unfunded projects: a job held from another Cartwheel station, the hub's
+  // mining contract, a posted lead and three offers, of which the pane shows the first four rows.
+  // At 720x360 and at the default 1280x720, each asserting that no row is clipped.
+  async function jobsBoard() {
+    const model = hubModel([]);
+    const issuer = stationsNear(ECONOMY, 2, 40000, { x: 0, y: 0 }).find(({ id }) => {
+      model.state.docked = id;
+      return id !== "hub" && model.stationServices?.jobs;
+    });
+    assert.ok(issuer, "Cartwheel has a seeded station with jobs");
+    const [taken] = model.jobBoard();
+    assert.equal(model.acceptJob(taken.id), "accepted", "Ada takes a job from another station");
+    model.state.docked = "hub";
+    model.jobBoard();
+    const hub = ensureDestination(CONTENT, "hub", model.state.flight);
+    const spot = { x: Math.round(hub.x + 3000), y: Math.round(hub.y) };
+    model.state.jobs.boards[2].hub.push({
+      id: `lead:poi:2:${spot.x},${spot.y}:0`,
+      item: JOB_POOL[2].craft[0],
+      reward: 105,
+      station: "hub",
+      target: { id: "", ...spot },
+      type: "rescue",
+    });
+    const board = model.jobBoard().map(({ id, kind, state }) => `${kind}:${state}:${id}`);
+    assert.deepEqual(
+      board.map((row) => row.split(":").slice(0, 2).join(":")),
+      ["job:held", "activity:busy", "job:busy", "job:busy", "job:busy", "job:busy"],
+      `The hub's board holds the held job, the activity, the lead and three offers: ${board}`,
+    );
+    const shown = board.slice(0, 4).map((row) => row.split(":").slice(2).join(":"));
+    const fixture = canonical(model, "jobs-board");
+    const views = [
+      { height: 360, width: 720 },
+      { height: 720, width: 1280 },
+    ];
+    await inTurn(views, async (viewport) => {
+      await ctx.openFixture(fixture, { frozen: false, viewport });
+      await ctx.awaitGalaxyArt();
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-action="open-jobs"]').click();
+      const list = page.locator(".ada-job-list");
+      await list.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      const rows = await list.evaluate((node) =>
+        [...node.querySelectorAll(".ada-job-row")].map((row) => {
+          const box = row.getBoundingClientRect();
+          const outside = (clip) =>
+            box.top < clip.top - 0.5 ||
+            box.bottom > clip.bottom + 0.5 ||
+            box.left < clip.left - 0.5 ||
+            box.right > clip.right + 0.5;
+          let clipped = outside({ bottom: innerHeight, left: 0, right: innerWidth, top: 0 });
+          for (let parent = row.parentElement; parent && !clipped; parent = parent.parentElement) {
+            const style = getComputedStyle(parent);
+            if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+              clipped = outside(parent.getBoundingClientRect());
+            }
+          }
+          return { clipped, id: row.dataset.job };
+        }),
+      );
+      const size = `${viewport.width}x${viewport.height}`;
+      assert.deepEqual(
+        rows.map(({ id }) => id),
+        shown,
+        `The Jobs pane shows the board's first four rows at ${size}`,
+      );
+      assert.deepEqual(
+        rows.filter(({ clipped }) => clipped).map(({ id }) => id),
+        [],
+        `No Jobs row is clipped at ${size}`,
+      );
+      await ctx.pageShot(`jobs-board-${size}.png`);
+    });
+  }
   // Andromeda's station, a hamlet and a lamphouse settlement and the dark beacon, and Phantom's
   // station and settlements cracked and mended.
   async function stationsAndromedaPhantom() {
@@ -1997,6 +2075,7 @@ export function batchCaptures(ctx) {
     "heavy-front-lasers": heavyFrontLasers,
     "holodisk-icon": holodiskIcon,
     "jet-halo": jetHalo,
+    "jobs-board": jobsBoard,
     hostile,
     "hostile-tops": hostileTops,
     "keep-moving": keepMoving,
