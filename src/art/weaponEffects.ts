@@ -851,7 +851,10 @@ export function flatBeam(
   };
 }
 
-/** Ada's Phaser: amber 8 to 5, cream 4.6 to 2.8 and white 2.2 to 1.3, blooms 5, 3.1 and 1.6. */
+/**
+ * Ada's Phaser: amber 6 to 3.75, cream 3.45 to 2.1 and white 1.65 to 0.975, blooms 5, 3.1 and
+ * 1.6. The enemy Phaser keeps its own bands (enemyWeaponsArt.ts).
+ */
 export const PHASER_BANDS: BeamBands = {
   bloom: [
     { colour: EFFECT_COLOURS.amber, radius: 5 },
@@ -859,9 +862,9 @@ export const PHASER_BANDS: BeamBands = {
     { colour: EFFECT_COLOURS.white, radius: 1.6 },
   ],
   layers: [
-    { colour: EFFECT_COLOURS.amber, width: [8, 5] },
-    { colour: EFFECT_COLOURS.cream, width: [4.6, 2.8] },
-    { colour: EFFECT_COLOURS.white, width: [2.2, 1.3] },
+    { colour: EFFECT_COLOURS.amber, width: [6, 3.75] },
+    { colour: EFFECT_COLOURS.cream, width: [3.45, 2.1] },
+    { colour: EFFECT_COLOURS.white, width: [1.65, 0.975] },
   ],
 };
 

@@ -22,6 +22,7 @@ import {
   missileKind,
   missileSolid,
   pellet,
+  PHASER_BANDS,
   type PolygonShape,
   readWeaponSolids,
   screenAngle,
@@ -402,20 +403,20 @@ describe("the Phaser beam", () => {
       EFFECT_COLOURS.white,
     ]);
     expect(bands.every(({ alpha }) => alpha === 1)).toBe(true);
-    // Butt ends: four corners, widths 8 to 5, 4.6 to 2.8 and 2.2 to 1.3 at w 1.
+    // Butt ends: four corners, widths 6 to 3.75, 3.45 to 2.1 and 1.65 to 0.975 at w 1.
     const corners = [
-      [0, -4],
-      [100, -2.5],
-      [100, 2.5],
-      [0, 4],
+      [0, -3],
+      [100, -1.875],
+      [100, 1.875],
+      [0, 3],
     ];
     expect(bands[0]!.points).toHaveLength(4);
     bands[0]!.points.forEach(({ x, y }, index) => {
       expect(x).toBeCloseTo(corners[index]![0]!, 9);
       expect(y).toBeCloseTo(corners[index]![1]!, 9);
     });
-    expect(bands[1]!.points[0]!.y).toBeCloseTo(-2.3, 9);
-    expect(bands[2]!.points[1]!.y).toBeCloseTo(-0.65, 9);
+    expect(bands[1]!.points[0]!.y).toBeCloseTo(-1.725, 9);
+    expect(bands[2]!.points[1]!.y).toBeCloseTo(-0.4875, 9);
     expect(ofKind(hit.shapes, "disc").map(({ alpha, radius }) => [radius, alpha])).toEqual([
       [5, 1],
       [3.1, 1],
@@ -428,6 +429,24 @@ describe("the Phaser beam", () => {
     expect(new Set(late.map((shape) => (shape as { alpha: number }).alpha))).toEqual(
       new Set([0.3]),
     );
+  });
+
+  it("draws its bands a quarter narrower than 8 to 5, 4.6 to 2.8 and 2.2 to 1.3, blooms unchanged", () => {
+    expect(PHASER_BANDS.layers.map(({ colour, width }) => [colour, ...width])).toEqual([
+      [EFFECT_COLOURS.amber, 6, 3.75],
+      [EFFECT_COLOURS.cream, 3.45, 2.1],
+      [EFFECT_COLOURS.white, 1.65, 0.975],
+    ]);
+    const before = [
+      [8, 5],
+      [4.6, 2.8],
+      [2.2, 1.3],
+    ];
+    PHASER_BANDS.layers.forEach(({ width }, index) => {
+      expect(width[0]).toBeCloseTo(0.75 * before[index]![0]!, 9);
+      expect(width[1]).toBeCloseTo(0.75 * before[index]![1]!, 9);
+    });
+    expect(PHASER_BANDS.bloom.map(({ radius }) => radius)).toEqual([5, 3.1, 1.6]);
   });
 
   it("tapers every band of a miss to a point over its last 28 px", () => {
@@ -446,9 +465,9 @@ describe("the Phaser beam", () => {
     expect(
       bands.map(({ alpha, colour, points }) => [colour, points[3]!.y - points[0]!.y, alpha]),
     ).toEqual([
-      [EFFECT_COLOURS.amber, 8, 1],
-      [EFFECT_COLOURS.cream, 4.6, 1],
-      [EFFECT_COLOURS.white, 2.2, 1],
+      [EFFECT_COLOURS.amber, 6, 1],
+      [EFFECT_COLOURS.cream, 3.45, 1],
+      [EFFECT_COLOURS.white, 1.65, 1],
     ]);
     expect(ofKind(steady.shapes, "disc")).toEqual([]);
     expect(steady.edged).toEqual([bands[0]]);
