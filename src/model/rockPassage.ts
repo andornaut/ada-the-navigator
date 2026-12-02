@@ -82,7 +82,7 @@ function pointsOfInterest(flight: FlightState, sites: readonly PassageSite[]): P
  * the whale's quest debris keep their authored behaviour (gameplay/rules.md "Spawn targets"),
  * so the debris trapping the whale stays solid to Ada's shots.
  */
-function isRock(object: SpaceObject): boolean {
+export function passableRock(object: SpaceObject): boolean {
   return (
     object.hp > 0 &&
     !object.river &&
@@ -111,7 +111,7 @@ export function updateRockPassage(
     sites.filter((site) => worldDistance(world, flight.player, site) <= range),
   );
   for (const object of flight.objects) {
-    if (!isRock(object)) {
+    if (!passableRock(object)) {
       PASSING.delete(object);
       continue;
     }

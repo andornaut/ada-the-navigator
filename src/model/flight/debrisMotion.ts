@@ -10,7 +10,7 @@ import {
 import { pointOnCurrent, worldCurrentInCell, worldCurrentsNear } from "../currents.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
-import { rockPassing } from "../rockPassage.ts";
+import { passableRock, rockPassing } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX, ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
@@ -205,8 +205,8 @@ export function moveDebris(
     const next = settling
       ? settleRock(dt, object)
       : stepDebris(dt, { id: object.id, position: object, velocity: object.velocity });
-    // Existing protected objects absorb all moving debris; moving rocks, struck static rocks
-    // among them, also end at arrival disks.
+    // Stations and destinations absorb moving debris other than rocks, which pass beneath them
+    // (rockPassage.ts); moving rocks, struck static rocks among them, end at arrival disks.
     if (!exclusionZones) {
       exclusionZones = [];
       for (const area of flight.objects) {
@@ -220,7 +220,7 @@ export function moveDebris(
     const crosses = ({ area, radius }: { area: Vec; radius: number }): boolean =>
       segmentDistance(worldPoint(world, object, area), object, next.position) < radius + reach;
     if (
-      exclusionZones.some(crosses) ||
+      (!passableRock(object) && exclusionZones.some(crosses)) ||
       ((settling || object.id.startsWith(MOVING_ROCK_PREFIX)) &&
         (arrivalDisks ??= motion.arrivalPoints(flight).map((area) => ({
           area,

@@ -172,6 +172,37 @@ describe("rocks under points of interest", () => {
     expect(flight.player).not.toEqual(at);
   });
 
+  it("flies a moving huge rock across Sunflower's station beneath it, and on past", () => {
+    const flight = empty();
+    const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
+    const mover = rock(
+      `${MOVING_ROCK_PREFIX}huge`,
+      huge,
+      { x: at.x - 900, y: at.y },
+      {
+        x: 300,
+        y: 0,
+      },
+    );
+    flight.player = { x: at.x, y: at.y + 400 };
+    // The region's own rocks generate on the first step; only the station and mover remain.
+    stepFlight(CONTENT, 0.001, idle, flight);
+    flight.objects = [station, mover];
+    const states: boolean[] = [];
+    for (let step = 0; step < 60; step++) {
+      stepFlight(CONTENT, 0.1, idle, flight);
+      expect(mover.hp, `step ${step}`).toBe(5);
+      states.push(rockPassing(mover));
+    }
+    // Untouched by the station: 6 s at 300 world units a second.
+    expect(mover.x).toBeCloseTo(at.x + 900, 6);
+    // Solid before it reaches the station, beneath it while over it, and solid again past it.
+    expect(states[0]).toBe(false);
+    expect(states).toContain(true);
+    expect(states.at(-1)).toBe(false);
+    expect(flight.objects).toContain(mover);
+  });
+
   it("suppresses rock-rock contact while either rock passes", () => {
     const flight = empty();
     const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
