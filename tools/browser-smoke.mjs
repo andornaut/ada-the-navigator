@@ -3046,6 +3046,7 @@ try {
       quests: box(screen.querySelector('[data-action="map-quests"]')),
       header: box(screen.querySelector(".ada-map-header")),
       unit: Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")),
+      devicePixel: 1 / devicePixelRatio,
     };
   });
   assert.match(jobPanel.jobText, /^Job: Deliver /u, "The job's target shows its Job line");
@@ -3061,9 +3062,13 @@ try {
     jobPanel.jobHeight > 1.5 * jobPanel.lineHeight,
     `A long Job line wraps inside the panel: ${JSON.stringify(jobPanel)}`,
   );
-  // The selection sits at the page inset and leaves a gap to the footer.
+  // The selection sits at the page inset and leaves a gap to the footer. The header rounds its
+  // left edge up to a whole device pixel and the panel does not, so the header may sit up to one
+  // device pixel right of it.
+  const headerShift = jobPanel.header.left - jobPanel.panel.left;
   assert.ok(
-    Math.abs(jobPanel.panel.left - jobPanel.header.left) <= 0.5 &&
+    headerShift >= -0.01 &&
+      headerShift < jobPanel.devicePixel &&
       jobPanel.panel.right <= jobPanel.quests.left - 8 * jobPanel.unit + 0.5,
     `The selection panel clears the footer: ${JSON.stringify(jobPanel)}`,
   );
