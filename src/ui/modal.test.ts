@@ -411,6 +411,13 @@ describe("modal text", () => {
     expect(mapCloseStyle(".map-close")).toContain("var(--ada-close-ink,ButtonText)");
   });
 
+  it("keeps a disabled text button's tokens at full opacity", () => {
+    const disabled = rule(`${UI_SCOPE} .ada-button:disabled`);
+    expect(disabled).toContain(`color:${TEXT_TOKENS.disabledLabel}`);
+    expect(disabled).toContain("border-image-source:var(--ui-button-disabled)");
+    expect(disabled).not.toContain("opacity");
+  });
+
   it("sizes the close art and its glyph mask to the whole sheet, disabled frame included", () => {
     const sheet = json("sprites/ui-close.json") as SpriteSheet;
     const { height, width } = CARD_CLOSE.art;

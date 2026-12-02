@@ -56,3 +56,14 @@ describe("focus (art/controls.md Buttons)", () => {
     ]);
   });
 });
+
+describe("disabled states (art/controls.md Disabled states)", () => {
+  it("never fades a disabled control: each keeps its full opacity", () => {
+    const faded = RULES.filter(
+      ({ declarations, selector }) =>
+        /:disabled|aria-disabled|ada-unavailable/u.test(selector) &&
+        /(?:^|[;\s])opacity:(?!1\b)/u.test(declarations),
+    ).map(({ selector }) => selector);
+    expect(faded).toEqual([]);
+  });
+});

@@ -430,8 +430,11 @@ ${TALK_ACTIONS} .ui-control-label{
   pointer-events:auto;
   scroll-margin:${units(FOCUS_RING.outset)}
 }
+/* A natively disabled row keeps its state's face at full opacity: a locked pack is unaffordable
+   below, and an owned project is a status row on the enabled face (art/controls.md "Disabled
+   states"). */
 .ada-controls .ada-shop-row:disabled{
-  opacity:0.5
+  cursor:default
 }
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
   padding:${units(TEXT_BUTTON.pressedSink)} ${ROW_SIDE} ${PRESSED_BOTTOM};

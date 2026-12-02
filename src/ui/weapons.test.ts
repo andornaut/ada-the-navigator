@@ -207,6 +207,28 @@ describe("HUD weapon buttons", () => {
     expect(pips).not.toContain("opacity:");
   });
 
+  it("draws a disabled disc's band and glyph in Disc disabled at full opacity", () => {
+    const blocks = WEAPON_STYLE.split("}");
+    // Each matching rule's declarations.
+    const disabled = (selector: string) =>
+      blocks
+        .filter((part) => part.includes(`${selector}{`))
+        .map((part) => part.slice(part.indexOf(`${selector}{`)));
+    const [button, forcedButton] = disabled(".ada-controls .ada-weapon:disabled");
+    expect(button).toContain("color:#75748c");
+    expect(button).not.toContain("opacity");
+    const [band, forcedBand] = disabled(".ada-controls .ada-weapon:disabled .ada-disc::after");
+    expect(band).toContain("border-color:#75748c");
+    expect(forcedButton).toContain("--disc-focus-glyph:GrayText");
+    expect(forcedBand).toContain("border-color:GrayText");
+    // After the selected and empty rules, so the disabled colours win at every selection.
+    for (const state of ["selected", "empty"]) {
+      expect(
+        WEAPON_STYLE.indexOf(`.ada-weapon[data-state=${state}] .ada-disc::after{`),
+      ).toBeLessThan(WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"));
+    }
+  });
+
   it("draws each count in a navy pill below the disc, clear of the name tab", () => {
     expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });

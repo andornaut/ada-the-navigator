@@ -390,7 +390,6 @@ ${UI_SCOPE} .ada-button:disabled{
   background:${BUTTON_FACE.disabled};
   border-color:${BUTTON_FACE.disabled};
   border-image-source:var(--ui-button-disabled);
-  opacity:0.5;
   cursor:default
 }
 ${UI_SCOPE} .ada-button.ada-primary:disabled{

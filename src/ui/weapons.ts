@@ -128,6 +128,8 @@ export const WEAPON_FILLS: Readonly<Record<Weapon, string>> = {
 export const AMMO_COUNT_TEXT = { inactive: COLOURS.inactiveCount, normal: COLOURS.cream } as const;
 
 const INK = COLOURS.ink;
+// A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
+export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
 const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
@@ -401,9 +403,24 @@ ${PRESSED_WEAPON}{
 .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
   border-color:${HUD_DISC_STATES.selected.glyph}
 }
+/* Disabled: the band and glyph in Disc disabled at full opacity, at every level and selection;
+   the face, fringes, equipped ring and count pill keep their look (art/controls.md "Disabled
+   states"). */
 .ada-controls .ada-weapon:disabled{
-  opacity:0.5;
+  color:${WEAPON_DISABLED_MARK};
   cursor:default
+}
+.ada-controls .ada-weapon:disabled .ada-disc::after{
+  border-color:${WEAPON_DISABLED_MARK}
+}
+@media (forced-colors:active){
+  .ada-controls .ada-weapon:disabled{
+    --disc-focus-glyph:GrayText
+  }
+  .ada-controls .ada-weapon:disabled .ada-disc::after{
+    forced-color-adjust:none;
+    border-color:GrayText
+  }
 }
 /* Levels 2 and 3 show two or three pips centred on the bottom ring stroke; level 1 has none. */
 .ada-controls .ada-pips{
