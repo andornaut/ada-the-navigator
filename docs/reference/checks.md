@@ -349,7 +349,10 @@ both sizes, idle and with its primary footer action pressed.
 `ada-0390-hud-discs` crops each Game Kit HUD disc at both sizes: idle, its
 pressed strip held mid-strip and at its held frame, disabled, and in forced
 colours; Exit only where it shows. Use shows in Talk range of Sunflower's
-nearest station, with its refused face and the whole view. The
+nearest station, with its refused face and the whole view.
+`ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
+idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
+purchase confirmation. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

@@ -12,6 +12,7 @@ import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { StationGreeting } from "../../model/keepers.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
@@ -31,7 +32,7 @@ import {
 import { keeperName } from "../keeperBlock.ts";
 import { CONFIRM_ITEM, SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
-import { createActions, createCard } from "../modal.ts";
+import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
@@ -399,6 +400,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     part.dataset.balance = key;
     balances.append(part);
   }
+  // The services and Undock: a pinned Kit action footer under the separator, services from the
+  // left edge and Undock at the right, on every Station page and the Talk panel.
   const footer = document.createElement("footer");
   footer.className = "ada-station-footer";
   const menuActions: Record<StationMenuButton, () => void> = {
@@ -409,6 +412,23 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     undock: options.undock,
   };
   const menuButtons = new Map<StationMenuButton, HTMLButtonElement>();
+  const menuFooter = createActionFooter(
+    document,
+    { pinned: true, shown: () => open && footer.isConnected && !footer.closest("[hidden]") },
+    () =>
+      [...menuButtons].map(([id, button]) => ({
+        button,
+        role: id === "undock" ? ("primary" as const) : ("secondary" as const),
+      })),
+  );
+  footer.append(menuFooter.element);
+  // A hidden service hides its face, so the footer leaves it no room.
+  const fitMenu = () => {
+    for (const button of menuButtons.values()) {
+      button.parentElement!.hidden = button.hidden;
+    }
+    menuFooter.fit();
+  };
   const menuLayout = mountLayout<StationMenuSchema>(
     {
       components: {
@@ -424,7 +444,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             menuButtons.set(initial.id, button);
             return {
               dispose() {},
-              element: button,
+              element: createFooterFace(button),
               slots: {},
               update(data) {
                 action.setLabel(data.label);
@@ -438,7 +458,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             return {
               dispose() {},
               element: footer,
-              slots: { controls: footer },
+              slots: { controls: menuFooter.element },
               update() {},
             };
           },
@@ -509,10 +529,17 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   ).element;
   const buyAction = textAction(labels.confirmBuy, "primary", () => buyConfirmed(), "confirm-buy");
   const buy = buyAction.element;
-  const confirmActions = createActions([
-    { button: cancel, role: "secondary" },
-    { button: buy, role: "primary" },
-  ]);
+  // Cancel and Buy on the Kit action footer, centred under the confirmation.
+  const confirmFooter = createActionFooter(
+    document,
+    { shown: () => !confirmModal.hidden && !confirmCard.frame.hidden },
+    () => [
+      { button: cancel, role: "secondary" },
+      { button: buy, role: "primary" },
+    ],
+  );
+  const confirmActions = confirmFooter.element;
+  confirmActions.append(createFooterFace(cancel), createFooterFace(buy));
 
   const jobsCard = createCard({
     close: closeControl("jobs-back"),
@@ -970,6 +997,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       exchange.render();
     }
     parts.fit();
+    fitMenu();
     syncPressView();
   };
 
@@ -994,6 +1022,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     confirmModal.hidden = false;
     syncPressView();
     confirmCard.fit();
+    confirmFooter.fit();
     focusTarget(buy);
   };
   const stardustLine = (label: string, value: number, spokenAmount: string): HTMLDivElement => {
@@ -1324,6 +1353,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         layout.dispose();
       }
       menuLayout.dispose();
+      menuFooter.dispose();
+      confirmFooter.dispose();
       stationCard.dispose();
       shopCard.dispose();
       jobsCard.dispose();

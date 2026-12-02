@@ -32,7 +32,7 @@ import { SCROLL } from "../layout/contentCard.ts";
 import { units } from "../layout/css.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
-import { BUTTON_GAP } from "../layout/tokens.ts";
+import { SPACING } from "../layout/tokens.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -270,6 +270,13 @@ describe("canonical station service presentation", () => {
 });
 
 const strictCleanup: (() => void)[] = [];
+// The Station footer's actions in order: each face's button under its Kit action group.
+const footerActions = (footer: {
+  children: readonly {
+    children: readonly { children: readonly { dataset: Record<string, string> }[] }[];
+  }[];
+}) => footer.children[0]!.children.map((face) => face.children[0]!.dataset.action);
+
 afterEach(() => {
   for (const dispose of strictCleanup.splice(0)) {
     dispose();
@@ -721,16 +728,21 @@ function constructedStation(
   const native = new Map<string, ReturnType<typeof parts>>();
   const button = (label: string) =>
     Object.assign(new Node("button", false), { textContent: label });
-  const actions = (items: { button: InstanceType<typeof Node> }[]) => {
-    const row = new Node("div", false);
-    row.append(...items.map((item) => item.button));
+  // The action footer's row: arranging needs layout, so fit only counts its calls.
+  const actionFooter = (
+    _document: unknown,
+    _options: unknown,
+    actions: () => readonly { button: InstanceType<typeof Node> }[],
+  ) => {
+    const element = new Node("div", false);
+    element.className = "ada-action-footer";
     if (
       fault === "confirm-actions" &&
-      items.some((item) => item.button.dataset.action === "confirm-buy")
+      actions().some((item) => item.button.dataset.action === "confirm-buy")
     ) {
-      row.append(unbound());
+      element.append(unbound());
     }
-    return row;
+    return { dispose: vi.fn(), element, fit: vi.fn() };
   };
   function unbound() {
     const node = button("Unregistered");
@@ -935,7 +947,7 @@ function constructedStation(
     assertAdaActionMetadata,
     bindAdaAction,
     bindListDragGuard,
-    createActions: actions,
+    createActionFooter: actionFooter,
     createButton,
     createCard: parts,
     createDialoguePanel: parts,
@@ -947,6 +959,12 @@ function constructedStation(
       const root = new Node("section", false);
       host.append(root);
       return { back: () => false, dispose: () => root.remove(), render: vi.fn(), root };
+    },
+    createFooterFace: (button: InstanceType<typeof Node>) => {
+      const face = new Node("div", false);
+      face.className = "ada-footer-face";
+      face.append(button);
+      return face;
     },
     createModalLayer,
     createStandardCloseAction,
@@ -1462,12 +1480,7 @@ it("keeps the same Station footer and balances on welcome, Shop, Jobs and Exchan
   expect(
     f.parent.querySelectorAll("button").some((button) => button.textContent === f.labels.continue),
   ).toBe(false);
-  expect(footer.children.map((button) => button.dataset.action)).toEqual([
-    "open-shop",
-    "open-jobs",
-    "open-exchange",
-    "undock",
-  ]);
+  expect(footerActions(footer)).toEqual(["open-shop", "open-jobs", "open-exchange", "undock"]);
   for (const [action, card] of [
     ["open-shop", "shop-back"],
     ["open-jobs", "jobs-back"],
@@ -1530,7 +1543,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.station.setOpen(true);
   const talk = f.action("open-talk");
   const footer = f.parent.querySelector(".ada-station-footer")!;
-  expect(footer.children.map((button) => button.dataset.action)).toEqual([
+  expect(footerActions(footer)).toEqual([
     "open-talk",
     "open-shop",
     "open-jobs",
@@ -2077,11 +2090,23 @@ it("keeps the station dialogue column visible when Talk mounts actions", () => {
   );
 });
 
-it("pins the station footer's services left and Undock right, BUTTON_GAP apart", () => {
-  // art/layout.md "Station" and art/shop.md: the footer pattern with 16 between faces.
+it("pins the station footer's services left and Undock right on the Kit action footer", () => {
+  // art/layout.md "Station" and art/shop.md: the footer pattern, placed by the pinned footer's
+  // Kit action group with the standard gap, under the 1 px separator and 8 px padding.
   const footer = footerRule(STATION_STYLE, ".ada-controls .ada-station-footer");
-  expect(footer).toContain(`gap:${units(BUTTON_GAP)}`);
-  expect(footerRule(STATION_STYLE, ".ada-controls .ada-station-footer [data-action=undock]")).toBe(
-    "\n  margin-left:auto\n",
+  expect(footer).toContain(`padding:${units(SPACING.gap)} 0`);
+  expect(footer).toContain("border-top:");
+  expect(footer).not.toMatch(/(?:^|[;\s])gap:/u);
+  expect(STATION_STYLE).not.toContain("[data-action=undock]{");
+  const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
+  expect(source).toContain("{ pinned: true, shown: () => open");
+  expect(source).toContain('role: id === "undock" ? ("primary" as const) : ("secondary" as const)');
+});
+
+it("arranges Cancel and Buy on the Kit action footer under the purchase confirmation", () => {
+  const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
+  expect(source).toContain(
+    "confirmActions.append(createFooterFace(cancel), createFooterFace(buy));",
   );
+  expect(source).not.toContain("createActions(");
 });

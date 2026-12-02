@@ -13,9 +13,12 @@ export interface FooterAction {
 
 export interface ActionFooterOptions {
   readonly className?: string;
+  /** Pins the row across its parent's width without a middle slot. */
+  readonly pinned?: boolean;
   /**
    * A shown middle slot, such as a pager, centred between the pinned edges; its element is a
-   * direct child of the footer, already arranged at size. Undefined leaves the row unpinned.
+   * direct child of the footer, already arranged at size. Undefined, without pinned, leaves the
+   * row unpinned.
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
   /** Whether the footer is on screen, so its buttons measure. */
@@ -42,8 +45,9 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
 /**
  * A card footer on the Game Kit action group: secondary actions at the left, the primary at the
  * right and a sole action centred, each face as wide as its button and the standard gap apart.
- * The footer is as wide as its row, so the card body centres it; with a middle slot it fills its
- * parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
+ * The footer is as wide as its row, so the card body centres it; pinned or with a middle slot it
+ * fills its parent, secondaries from the left edge, the primary at the right edge and a middle
+ * slot centred between them. A row wider than the footer's parent stacks
  * the faces at one width. Press areas are the faces. The caller appends each
  * button's face to element in focus order; the footer follows view resizes, and the caller fits
  * it when it shows.
@@ -85,9 +89,10 @@ export function createActionFooter(
         press: { margin: 0 },
         variant: "footer",
         // A face wider than the room overflows it rather than failing the layout.
-        width: middle
-          ? Math.max(widest, middle.size.width, room)
-          : Math.max(widest, Math.min(row, room)),
+        width:
+          middle || options.pinned
+            ? Math.max(widest, middle?.size.width ?? 0, room)
+            : Math.max(widest, Math.min(row, room)),
       },
       current.map(({ role }, index) => ({
         element: faces[index]!,

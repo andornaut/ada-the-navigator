@@ -3310,6 +3310,60 @@ export function batchCaptures(ctx) {
     await shot("forced");
     await page.emulateMedia({ forcedColors: "none" });
   }
+  // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
+  // views. The welcome with Undock held down, then Talk, Shop, Jobs & Projects and Exchange, each
+  // with the pinned footer, and a purchase confirmation's Cancel and Buy.
+  async function stationFooter() {
+    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
+      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+      hub.state.progress[2].opened = true;
+      hub.startGalaxy(2);
+      visitCartwheelHubFixture(CONTENT, hub);
+      hub.state.economy.stardust = 2000;
+      hub.state.flight.dangerFor = 0;
+      hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+      const shot = `ada-0390-station-footer-${viewport.width}x${viewport.height}`;
+      const page = await openView(shot, viewport, true, hub);
+      const footer = "[data-station] .ada-station-footer >> visible=true";
+      const undock = page.locator('[data-station] [data-action="undock"] >> visible=true');
+      await undock.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-welcome.png`);
+      const box = await undock.boundingBox();
+      assert.ok(box, "Undock has a box");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(100);
+      await ctx.pageShot(`${shot}-welcome-undock-pressed.png`);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      await inTurn(
+        [
+          ["talk", "open-talk"],
+          ["shop", "open-shop"],
+          ["jobs", "open-jobs"],
+          ["exchange", "open-exchange"],
+        ],
+        async ([name, action]) => {
+          await page.locator(`[data-station] [data-action="${action}"] >> visible=true`).click();
+          await page.locator(footer).waitFor({ state: "visible" });
+          await page.waitForTimeout(300);
+          await ctx.pageShot(`${shot}-${name}.png`);
+        },
+      );
+      await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+      await page
+        .locator(".ada-shop-row:has(.ada-price):not(:disabled) >> visible=true")
+        .first()
+        .click();
+      await page.locator('[data-station-confirm] [data-action="confirm-buy"]').waitFor();
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-confirm.png`);
+    });
+  }
+
   async function hudDiscs() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const size = `${viewport.width}x${viewport.height}`;
@@ -3350,6 +3404,7 @@ export function batchCaptures(ctx) {
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-hud-discs": hudDiscs,
+    "ada-0390-station-footer": stationFooter,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "ada-0390-modal-frame": modalFrame,
