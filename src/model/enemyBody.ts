@@ -309,6 +309,30 @@ function index16(direction: Vec): number {
   return ((index % HEADINGS) + HEADINGS) % HEADINGS;
 }
 
+interface Assembly {
+  readonly next: Map<Parts, Assembly>;
+  parts?: Parts;
+}
+const ASSEMBLIES: Assembly = { next: new Map() };
+/**
+ * The concatenation of drawn pieces, one immutable Parts per sequence of piece identities. Every
+ * piece is a fixed outline (a heading's hull or a cached part), so the sequences are finite, and
+ * a repeated assembly keeps the identity that the convex caches (worldParts, grown) key on.
+ */
+function assembled(pieces: readonly Parts[]): Parts {
+  let node = ASSEMBLIES;
+  for (const piece of pieces) {
+    let next = node.next.get(piece);
+    if (!next) {
+      next = { next: new Map() };
+      node.next.set(piece, next);
+    }
+    node = next;
+  }
+  node.parts ??= pieces.flat();
+  return node.parts;
+}
+
 /**
  * An enemy's hull as drawn for its facing, in screen px from its position, or null for an
  * archetype without Art's outline, which keeps its hull circle.
@@ -326,9 +350,9 @@ export function enemyHull(
   const heading = index16(enemy.facing);
   const mounts = [...outline.hardpoints].filter(([, part]) => !part.damageable);
   return mounts.length
-    ? [
-        ...outline.hulls[heading]!,
-        ...mounts.flatMap(([id, part]) =>
+    ? assembled([
+        outline.hulls[heading]!,
+        ...mounts.map(([id, part]) =>
           composedPart(
             key,
             outline,
@@ -340,7 +364,7 @@ export function enemyHull(
             index16(enemy.aim ?? enemy.facing),
           ),
         ),
-      ]
+      ])
     : outline.hulls[heading]!;
 }
 
@@ -419,10 +443,11 @@ export function enemyPhysicalBody(
   if (!hull || !outline) {
     return null;
   }
-  return [
-    ...hull,
-    ...[...outline.hardpoints].flatMap(([id, part]) =>
-      part.damageable ? (enemyPartOutline(position, enemy, id) ?? []) : [],
-    ),
-  ];
+  return assembled([
+    hull,
+    ...[...outline.hardpoints].flatMap(([id, part]) => {
+      const piece = part.damageable ? enemyPartOutline(position, enemy, id) : null;
+      return piece ? [piece] : [];
+    }),
+  ]);
 }
