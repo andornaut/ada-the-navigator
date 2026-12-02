@@ -1141,6 +1141,15 @@ export function batchCaptures(ctx) {
     await set(false);
     await page.clock.resume();
   }
+  /** Waits for `selector` on `page`; if it never shows, saves the page as `file` first. */
+  async function shown(page, selector, file) {
+    try {
+      await page.locator(selector).first().waitFor({ state: "visible" });
+    } catch (error) {
+      await ctx.pageShot(file);
+      throw error;
+    }
+  }
   /** The UI policy audit's problems must be none once every view is taken. */
   function noPolicyProblems(problems) {
     assert.deepEqual(problems, [], `UI policy problems: ${JSON.stringify(problems, null, 1)}`);
@@ -1175,12 +1184,10 @@ export function batchCaptures(ctx) {
       await ctx.pageShot(`ui-policy-settings-back-focus-${view.name}.png`);
       await disabledShot(page, close, `ui-policy-settings-close-disabled-${view.name}.png`);
     });
-    // A saved holodisk moment opens a storybook page on Continue (ship-shape-aboard).
-    const aboard = flightModel(1);
-    aboard.state.progress[1].holodisk = true;
-    aboard.state.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };
-    const story = await ctx.openHome(canonical(aboard, "ui-policy-story"));
-    await story.locator('.ada-start-actions > [data-action="continue"]').click();
+    // A first launch: Start opens the opening's storybook pages in Grandma's garden.
+    const story = await ctx.openHome(null);
+    await shown(story, '[data-action="start"]', "ui-policy-story-home.png");
+    await story.locator('[data-action="start"]').click();
     const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
     await story.locator(`${panel} [data-action="story-next"]`).waitFor();
     await story.waitForTimeout(1500);
@@ -1221,7 +1228,11 @@ export function batchCaptures(ctx) {
     flight.objects = [];
     flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "scattershot"])];
     flight.ammo.scattershot = Math.max(flight.ammo.scattershot, 20);
-    await ctx.openFixture(canonical(model, "ui-policy-flight"), { frozen: false });
+    const serialized = canonical(model, "ui-policy-flight");
+    // The save's start screen, kept if it never offers Continue.
+    const home = await ctx.openHome(serialized);
+    await shown(home, '.ada-start-actions > [data-action="continue"]', "ui-policy-flight-home.png");
+    await ctx.openFixture(serialized, { frozen: false });
     const page = ctx.page();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
     await inPolicyViews(page, async (view) => {
