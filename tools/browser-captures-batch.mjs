@@ -2958,6 +2958,124 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // Sunflower's third objective at 800x360 on a touch device (ada-0474): the map with the food
+  // aboard, Use and its Continue at the workshop, which hand over the tool kit, the map with the
+  // salvagers' yard revealed as the objective and selected, the flight with the yard's tracked
+  // edge marker, then Travel here and the yard on screen.
+  async function salvagersYard() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.economy.levels.shield = 3;
+    model.state.economy.stardust = 200;
+    model.startGalaxy(1);
+    playOpening(model);
+    model.state.dialogue = null;
+    const flight = model.state.flight;
+    flight.freshDistance = CONTENT.tuning.introFreshDistance;
+    model.step(1 / 60, idle);
+    // Each outpost as Ada reaches it: its required guard defeated, then Talk range.
+    const reach = (id) => {
+      const place = ensureDestination(CONTENT, id, flight);
+      flight.player = { x: place.x, y: place.y + 120 };
+      flight.velocity = { x: 0, y: 0 };
+      model.step(1 / 60, idle);
+      const encounter = activateRequiredRoute(CONTENT, id, flight);
+      if (encounter.status === "created" || encounter.status === "existing") {
+        const guard = encounter.guard;
+        hit(CONTENT, guard.hp, null, guard, flight, []);
+        worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, guard, flight);
+        flight.objects = flight.objects.filter((object) => object !== guard);
+      }
+      model.step(1 / 60, idle);
+      assert.ok(model.state.progress[1].known.includes(id), `Ada discovers the ${id}`);
+    };
+    reach("growers");
+    model.interact();
+    model.choose("continue");
+    assert.equal(model.state.progress[1].questItem, "food", "The growers hand over the food");
+    reach("workshop");
+    withoutEnemies(flight);
+    flight.shots = [];
+    model.state.dialogue = null;
+    assert.deepEqual(model.useTarget, { action: "deliver", id: "workshop" });
+    const serialized = canonical(model, "salvagers-yard");
+
+    await ctx.openFixture(serialized, { frozen: false, viewport: { height: 360, width: 800 } });
+    await ctx.awaitGalaxyArt();
+    const page = ctx.page();
+    await page.clock.resume();
+    const map = page.locator('[data-dialog="map"]');
+    const yardChip = map.locator('button[data-place="salvagers"]');
+    const openMap = async () => {
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await map.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+    };
+    const closeMap = async () => {
+      await page.locator('[data-action="map-close"]').click();
+      await page.locator('[data-action="pause-resume"]').click();
+      await page.waitForTimeout(300);
+    };
+    // The flight's touch layer and the map take presses where they land, as a finger's tap.
+    const tap = async (locator) => {
+      const box = await locator.boundingBox();
+      assert.ok(box, "The tapped control is laid out");
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await openMap();
+    assert.equal(await yardChip.count(), 0, "The yard stays off the map while the food is aboard");
+    await ctx.pageShot("salvagers-yard-1-map-food.png");
+    await closeMap();
+    await tap(page.locator(".ada-use"));
+    const card = page.locator('[data-dialog="conversation"]');
+    await card.waitFor({ state: "visible" });
+    await ctx.pageShot("salvagers-yard-2-workshop.png");
+    // Each page's primary button reads on: Next through the lines, the topic page's exit to the
+    // repair, then Next closes the exchange.
+    const advance = card.locator("button.ada-primary:visible");
+    const readCard = async (pages) => {
+      if (!(await card.isVisible())) {
+        return;
+      }
+      assert.ok(pages > 0, "The workshop's card closes within twelve pages");
+      await advance.first().click();
+      await page.waitForTimeout(250);
+      await readCard(pages - 1);
+    };
+    await readCard(12);
+    await openMap();
+    await yardChip.waitFor({ state: "visible" });
+    assert.equal(await yardChip.getAttribute("data-symbol"), "salvagers");
+    await ctx.pageShot("salvagers-yard-3-map-tool-kit.png");
+    await tap(yardChip);
+    await map.locator('[data-action="map-travel"]').waitFor({ state: "visible" });
+    await ctx.pageShot("salvagers-yard-4-map-yard-selected.png");
+    await closeMap();
+    await page.waitForTimeout(500);
+    await ctx.pageShot("salvagers-yard-5-marker.png");
+    await openMap();
+    // The map may restore its selection; a second tap on a selected place would clear it.
+    const travel = map.locator('[data-action="map-travel"]');
+    if ((await yardChip.getAttribute("aria-pressed")) !== "true") {
+      await tap(yardChip);
+    }
+    await travel.waitFor({ state: "visible" });
+    await tap(travel);
+    try {
+      await map.waitFor({ state: "hidden", timeout: 5000 });
+    } catch (error) {
+      await ctx.pageShot("salvagers-yard-6-travel-refused.png");
+      throw error;
+    }
+    const resume = page.locator('[data-action="pause-resume"]');
+    if (await resume.isVisible()) {
+      await resume.click();
+    }
+    await page.waitForTimeout(1500);
+    await ctx.pageShot("salvagers-yard-6-yard.png");
+  }
+
   // A story page with its choices, Sunflower's home resolution, resized while it shows on a paused
   // clock, so no frame draws between the resize and the shot: opened at 1280x720 and resized to
   // 720x360, then the reverse, each after a fresh open at the size it reaches. The resized text
@@ -3734,6 +3852,7 @@ export function batchCaptures(ctx) {
       }),
     "approach-ring": approachRing,
     "use-proximity": useProximity,
+    "salvagers-yard": salvagersYard,
     "asteroid-density": asteroidDensity,
     backdrops,
     controls,
