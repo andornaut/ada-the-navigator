@@ -5,6 +5,18 @@ import type { FooterAction } from "./actionFooter.ts";
 import { CARD_CLOSE, CARD_CONTENT, CARD_WIDTH_CAPS, type CardSize } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 
+/**
+ * The footer actions a layout tree mounted in a Kit card's footer: each presentation face's native
+ * button, in focus order, by its button role.
+ */
+export function presentedFooterActions(footer: HTMLElement): FooterAction[] {
+  return [...footer.children].map((face) => {
+    const button = face.querySelector<HTMLButtonElement>("button")!;
+    const primary = button.getAttribute("data-ui-button-role") === "primary";
+    return { button, role: primary ? "primary" : "secondary" };
+  });
+}
+
 /** The close X's face and press area as corner rects, in from the card's top and right edges. */
 export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CLOSE.hit };
 
@@ -41,10 +53,11 @@ export interface KitCard {
 // insets, the game area's bands and the screen margin.
 function contentRect(modal: HTMLElement, unit: number) {
   const style = getComputedStyle(modal);
-  const left = Math.ceil(parseFloat(style.paddingLeft) / unit);
-  const top = Math.ceil(parseFloat(style.paddingTop) / unit);
-  const right = Math.floor((modal.clientWidth - parseFloat(style.paddingRight)) / unit);
-  const bottom = Math.floor((modal.clientHeight - parseFloat(style.paddingBottom)) / unit);
+  const px = (value: string) => parseFloat(value) || 0;
+  const left = Math.ceil(px(style.paddingLeft) / unit);
+  const top = Math.ceil(px(style.paddingTop) / unit);
+  const right = Math.floor((modal.clientWidth - px(style.paddingRight)) / unit);
+  const bottom = Math.floor((modal.clientHeight - px(style.paddingBottom)) / unit);
   return { height: Math.max(0, bottom - top), width: Math.max(0, right - left), x: left, y: top };
 }
 
@@ -88,9 +101,14 @@ export function createKitCard(
       return;
     }
     const unit = readViewUnit(modal);
+    const content = contentRect(modal, unit);
+    // A modal without a laid-out room has nothing to place the card in yet.
+    if (content.width === 0 || content.height === 0) {
+      return;
+    }
     const context = {
       close: KIT_CARD_CLOSE,
-      content: contentRect(modal, unit),
+      content,
       families: CARD_WIDTH_CAPS,
       family: size,
       gap: CARD_CONTENT.gap,
@@ -114,17 +132,26 @@ export function createKitCard(
           }),
     };
     // The first pass sets the rooms the title wraps and the content flows at. The second places
-    // them from their laid-out heights, read in the frame's own axes so a turned page measures
-    // the same.
-    view.layout(context, parts);
+    // them from their heights there. Heights are read in the frame's own axes, so a turned page
+    // measures the same.
     const whole = (element: HTMLElement) =>
-      Math.max(0, Math.ceil(parseFloat(getComputedStyle(element).height) / unit - 1e-6));
+      Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
     const inset = parts.footer ? 0 : CARD_CONTENT.padding;
-    view.layout(context, {
-      ...parts,
-      body: Math.max(0, whole(view.content) - inset),
-      title: { height: whole(view.title) },
-    });
+    const place = () =>
+      view.layout(context, {
+        ...parts,
+        body: Math.max(0, whole(view.content) - inset),
+        title: { height: whole(view.title) },
+      });
+    try {
+      place();
+      place();
+    } catch (error) {
+      // A room too short for the header and footer keeps the last layout until the view grows.
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+    }
   };
   const window = document.defaultView;
   window?.addEventListener("resize", fit);

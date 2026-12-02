@@ -103,7 +103,6 @@ export function createResourceCard(
     renderItemDetailHeader(card.title, data.title, headerIcon);
     renderItemDetailDescription(description, data.description);
     renderDetailQuantity(quantity, quantityIcon, data.quantity, data.title);
-    card.frame.setAttribute("aria-label", data.title);
   };
   const mounted = mountLayout<ResourceLayoutSchema>(
     {
@@ -173,7 +172,7 @@ export function createResourceCard(
           isolation: "dialog",
           restore: () => returnFocus,
         },
-        card.frame,
+        card.card,
       );
       if (document.activeElement !== dismiss) {
         focusTarget(dismiss);

@@ -116,6 +116,7 @@ class FakeElement {
     add: (name: string) => {
       this.className = [...new Set([...this.className.split(" "), name])].filter(Boolean).join(" ");
     },
+    contains: (name: string) => this.className.split(" ").includes(name),
     remove: (name: string) => {
       this.className = this.className
         .split(" ")
@@ -1728,7 +1729,7 @@ it.each([
   }
   const dismiss = button(detail, `dismiss-${kind}`);
   expect(dismiss.textContent).toBe("Back");
-  expect(detail.querySelector(".ada-actions")?.dataset.footerAction).toBe("back");
+  expect(detail.querySelector(".ada-action-footer")?.dataset.footerAction).toBe("back");
   dismiss.click();
   expect(pause.shipOpen()).toBe(true);
   expect(modal.hidden).toBe(false);

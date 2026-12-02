@@ -81,7 +81,7 @@ export function createWeaponDetailCard(
     returnFocus = null;
   };
   const availability = (): ControlAvailability =>
-    disposed || !visible || !inCurrentView(root, card.frame)
+    disposed || !visible || !inCurrentView(root, card.card)
       ? { kind: "omitted" }
       : { kind: "available" };
   const ports = createAdaLayoutPorts<WeaponDetailAction>({
@@ -120,7 +120,6 @@ export function createWeaponDetailCard(
       icon.append(disc, pips);
       renderItemDetailHeader(card.title, name, icon);
     }
-    card.frame.setAttribute("aria-label", name);
     let ammoIcon: HTMLElement | undefined;
     let amount: string | undefined;
     if (identity?.ammo !== undefined) {
@@ -197,7 +196,7 @@ export function createWeaponDetailCard(
           isolation: "dialog",
           restore: () => returnFocus,
         },
-        card.frame,
+        card.card,
       );
       if (document.activeElement !== dismiss) {
         focusTarget(dismiss);

@@ -213,6 +213,7 @@ const fixture = vi.hoisted(() => {
     close: Object.assign(new Node(), { tagName: "BUTTON", type: "button" }),
     dispose: vi.fn(),
     fit: vi.fn(),
+    footer: new Node(),
     frame: new Node(),
     title: new Node(),
   };
@@ -231,14 +232,22 @@ vi.mock("../modal.ts", async (original) => ({
     button.dataset.role = role;
     return button;
   },
-  createCard: ({ close }: { close: InstanceType<typeof fixture.Node> }) => {
-    fixture.card.close = close;
-    fixture.card.card.replaceChildren(fixture.card.title, fixture.card.body);
-    fixture.card.frame.replaceChildren(fixture.card.card, fixture.card.close);
-    return fixture.card;
-  },
   setFooterAction: (action: string, row: { dataset: Record<string, string> }) => {
     row.dataset.footerAction = action;
+  },
+}));
+vi.mock("../kitCard.ts", async (original) => ({
+  ...(await original<typeof import("../kitCard.ts")>()),
+  createKitCard: (_document: unknown, close: InstanceType<typeof fixture.Node>) => {
+    fixture.card.close = close;
+    fixture.card.card.replaceChildren(
+      fixture.card.title,
+      fixture.card.body,
+      fixture.card.footer,
+      fixture.card.close,
+    );
+    fixture.card.frame.replaceChildren(fixture.card.card);
+    return fixture.card;
   },
 }));
 vi.mock("../layoutDom/viewScaleBridge.ts", () => ({ readViewUnit: () => 1 }));
@@ -252,6 +261,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   fixture.card.body.children = [];
+  fixture.card.footer.children = [];
   fixture.card.title.children = [];
 });
 
@@ -263,7 +273,8 @@ function attach(root: InstanceType<typeof fixture.Node>) {
   return root;
 }
 function detailParts() {
-  return fixture.card.body.children[0]!.children;
+  // The body stack, then the pinned footer.
+  return [...fixture.card.body.children[0]!.children, fixture.card.footer];
 }
 
 function attachedActionRoot(root = new fixture.Node()) {

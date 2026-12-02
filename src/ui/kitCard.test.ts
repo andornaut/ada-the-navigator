@@ -241,3 +241,12 @@ it("waits for the card to show, refits on view resizes and stops after disposal"
   expect(f.prop(f.card.card, "--ui-modal-card-width")).toBe("500");
   expect(f.close.className).not.toContain("ui-modal-close");
 });
+
+it("keeps its last layout when the modal is too short for its header and footer", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  f.card.fit();
+  const height = f.prop(f.card.card, "--ui-modal-card-height");
+  f.modal.clientHeight = 80;
+  expect(() => f.card.fit()).not.toThrow();
+  expect(f.prop(f.card.card, "--ui-modal-card-height")).toBe(height);
+});

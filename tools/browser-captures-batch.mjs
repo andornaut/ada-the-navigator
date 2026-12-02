@@ -3158,6 +3158,22 @@ export function batchCaptures(ctx) {
       },
       press: "drop-confirm",
     });
+    // The Stardust and first weapon detail cards, from their rows on the Ship card.
+    const fromShip = (item) => async (page) => {
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-ship"]').click();
+      await page.locator(`[data-dialog="ship"] [data-item${item}]`).first().click();
+    };
+    await footerCard("ada-0390-modal-frame-resource", {
+      flight: true,
+      open: fromShip('="resource:stardust"'),
+      press: "dismiss-resource",
+    });
+    await footerCard("ada-0390-modal-frame-weapon-detail", {
+      flight: true,
+      open: fromShip('^="weapon:"'),
+      press: "dismiss-weapon-detail",
+    });
   }
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {

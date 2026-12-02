@@ -11,10 +11,9 @@ import {
   mountLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import type { FooterAction } from "./actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "./actions/index.ts";
 import { presentAdaButtonContent } from "./buttonPresentation.ts";
-import { createKitCard } from "./kitCard.ts";
+import { createKitCard, presentedFooterActions } from "./kitCard.ts";
 import { type CardSize, SCROLL } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { type ButtonRole, setFooterAction } from "./modal.ts";
@@ -145,18 +144,11 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
         );
         const closeButton = close.element;
         const document = closeButton.ownerDocument;
-        // The tree mounts each footer button in its presentation face, in focus order.
-        const footerActions = () =>
-          [...parts.footer.children].map((face): FooterAction => {
-            const button = face.querySelector<HTMLButtonElement>("button")!;
-            const primary = button.getAttribute("data-ui-button-role") === "primary";
-            return { button, role: primary ? "primary" : "secondary" };
-          });
         const parts = createKitCard(
           document,
           closeButton,
           { id: `ada-card-${initial.closeAction}`, size: initial.size, title: initial.title },
-          footerActions,
+          () => presentedFooterActions(parts.footer),
         );
         const body = document.createElement("div");
         body.style.alignSelf = "stretch";

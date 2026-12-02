@@ -1,14 +1,18 @@
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import { BUTTON_GAP, CARD_CONTENT } from "./layout/index.ts";
-import { createCard, setFooterAction } from "./modal.ts";
+import { createKitCard, presentedFooterActions } from "./kitCard.ts";
+import { CARD_CONTENT } from "./layout/index.ts";
+import { setFooterAction } from "./modal.ts";
 import { createProse } from "./prose.ts";
 
 type DetailContentSchema = {
   field: { props: HTMLElement; slots: never };
 };
 
-/** The static layout owns the body structure. Each detail tree owns its footer's keyed actions. */
+/**
+ * The static layout owns the body structure on a Kit card. Each detail tree mounts its keyed
+ * actions in the card's pinned footer.
+ */
 export function createDetailCardFrame(
   root: HTMLElement,
   close: HTMLButtonElement,
@@ -18,7 +22,12 @@ export function createDetailCardFrame(
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
-  const card = createCard({ close, size: "small", title: "" });
+  const card = createKitCard(
+    document,
+    close,
+    { id: `ada-card-${dialog}`, size: "small", title: "" },
+    () => presentedFooterActions(card.footer),
+  );
   card.card.dataset.dialog = dialog;
   const description = createProse();
   const quantity = document.createElement("div");
@@ -37,7 +46,6 @@ export function createDetailCardFrame(
       children: [
         { component: "field", key: "description", kind: "component", props: description },
         { component: "field", key: "quantity", kind: "component", props: quantity },
-        { children: [], gap: BUTTON_GAP, key: "actions", kind: "row", padding: 0 },
       ],
       gap: CARD_CONTENT.gap,
       key: "detail-content",
@@ -46,9 +54,7 @@ export function createDetailCardFrame(
     },
   );
   card.body.classList.add("ada-detail-body");
-  const actions = card.body.querySelector<HTMLElement>(".ui-layout-row")!;
-  actions.classList.add("ada-actions", "ada-detail-actions");
-  actions.dataset.inkTop = "0";
+  const actions = card.footer;
   setFooterAction(footerAction, actions);
   modal.append(card.frame);
   root.append(modal);
