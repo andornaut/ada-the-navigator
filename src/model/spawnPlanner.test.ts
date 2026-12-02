@@ -883,6 +883,52 @@ describe("planRegion", () => {
     expect(movers).toBeGreaterThan(20);
   });
 
+  it("admits moving paths through ordinary rocks and other movers' paths", () => {
+    const pathed = {
+      ...rules,
+      bands: [{ ...band, enemies: [], moving: [{ ...band.moving[0]!, path: 30 }] }],
+    };
+    // Earliest time within `seconds` at which two footprints moving at constant velocity touch.
+    const touches = (a: SpawnPlacement, b: SpawnPlacement, seconds: number) => {
+      const va = a.moving?.velocity ?? { x: 0, y: 0 };
+      const vb = b.moving?.velocity ?? { x: 0, y: 0 };
+      for (let step = 0; step <= 600; step++) {
+        const t = (seconds * step) / 600;
+        const gap = Math.hypot(a.x + va.x * t - b.x - vb.x * t, a.y + va.y * t - b.y - vb.y * t);
+        if (gap < a.radius + b.radius) {
+          return true;
+        }
+      }
+      return false;
+    };
+    let rockCrossings = 0;
+    let moverCrossings = 0;
+    for (const seed of SEEDS) {
+      const plan = planRegion(pathed, seeds(seed), region);
+      const report = plan.report.kinds.mover!;
+      // With no protected zone in the region, no mover is rejected or dropped for its path.
+      expect(report.rejections).toEqual({});
+      expect(Object.keys(report.drops).filter((rule) => rule !== SPAWN_RULE.noSourceRock)).toEqual(
+        [],
+      );
+      const movers = plan.placements.filter((placement) => placement.moving);
+      const statics = plan.placements.filter((placement) => !placement.moving);
+      for (const [a, b] of pairs(movers)) {
+        if (
+          JSON.stringify(a.moving!.velocity) !== JSON.stringify(b.moving!.velocity) &&
+          touches(a, b, 30)
+        ) {
+          moverCrossings++;
+        }
+      }
+      for (const mover of movers) {
+        rockCrossings += statics.filter((rock) => touches(mover, rock, 30)).length;
+      }
+    }
+    expect(rockCrossings).toBeGreaterThan(0);
+    expect(moverCrossings).toBeGreaterThan(0);
+  });
+
   describe("places enemy groups on a seeded lattice", () => {
     const lattice = { cell: 600, occupancy: 0.75, spacing: 200 };
     const solo: EnemyTarget = {
