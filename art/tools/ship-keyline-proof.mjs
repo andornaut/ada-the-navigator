@@ -15,7 +15,7 @@ import {
 } from "./ship-model.ts";
 import { plumeColor } from "./ship-plume.ts";
 import { WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
-import { KEYLINE_ALPHA, keylineWidth, LIGHT_FIELD } from "../../src/game/lightField.ts";
+import { KEYLINE_ALPHA, keylineWidth, LIGHT_FIELD } from "../../src/art/lightField.ts";
 import {
   engineJets,
   jetOccluderRegions,
@@ -23,12 +23,12 @@ import {
   jetsInFront,
   readEngineJets,
   travelJets,
-} from "../../src/game/shipJets.ts";
+} from "../../src/art/shipJets.ts";
 import {
   readShipMaterialPalettes,
   readShipMaterials,
   ShipMaterialSources,
-} from "../../src/game/shipMaterials.ts";
+} from "../../src/art/shipMaterials.ts";
 
 const tailEdge = process.argv.includes("--profile-tail-edge");
 const tailFix = tailEdge || process.argv.includes("--profile-tail-restore");
