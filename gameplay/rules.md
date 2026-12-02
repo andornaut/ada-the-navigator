@@ -1886,6 +1886,12 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   including ore-field rocks. Legacy orbiting rocks become eligible as static
   rocks when their orbit is cleared. Debris-river rocks and whale quest debris
   keep their authored behaviour and do not ricochet.
+- A rock whose footprint overlaps a station, outpost, wreck or other point of
+  interest draws beneath it and collides with nothing (Ada, enemies, shots or
+  other rocks) until it no longer overlaps. This applies to every rock. The
+  point of interest's footprint is its drawn art plus the 20-world-unit
+  placement gap. The launch check above still keeps movers from launching into
+  a destination.
 
 Ordinary slot-rock requests per open 3×3-chunk area are 60 in Sunflower,
 63 in Whirlpool, 66 in Needle, 69 in Andromeda, 72 in Cartwheel and 75 in Phantom.
