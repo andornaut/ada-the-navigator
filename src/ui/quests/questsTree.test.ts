@@ -9,30 +9,11 @@ const dismiss: QuestFooterData["dismiss"] = {
   label: "Close",
 };
 describe("native Quests footer configuration", () => {
-  it("retains Previous/Next/count/primary Close and the exact caller availability facts", () => {
-    const tree = questsTree({
-      dismiss,
-      pager: {
-        count: "1/3",
-        next: { disabled: false, label: "Next" },
-        previous: { disabled: true, label: "Previous" },
-      },
-    });
-    validateLayoutTree({ button: [], count: [], footer: ["controls"] }, tree);
+  it("places one Kit pager node before the primary Close with the caller's page facts", () => {
+    const tree = questsTree({ dismiss, pager: { page: 0, pages: 3 } });
+    validateLayoutTree({ button: [], footer: ["controls"], pager: [] }, tree);
     expect(tree.slots!.controls).toEqual([
-      {
-        component: "button",
-        key: "previous",
-        kind: "component",
-        props: { action: "previous", disabled: true, label: "Previous", role: "secondary" },
-      },
-      {
-        component: "button",
-        key: "next",
-        kind: "component",
-        props: { action: "next", disabled: false, label: "Next", role: "secondary" },
-      },
-      { component: "count", key: "page-count", kind: "component", props: { text: "1/3" } },
+      { component: "pager", key: "pager", kind: "component", props: { page: 0, pages: 3 } },
       {
         component: "button",
         key: "dismiss",

@@ -2853,8 +2853,8 @@ export function batchCaptures(ctx) {
     { height: 360, width: 720 },
   ];
   // A canonical Sunflower save at viewport: the start screen, or with flight the running flight.
-  async function openView(shot, viewport, flight) {
-    const serialized = canonical(flightModel(1), shot);
+  async function openView(shot, viewport, flight, model = flightModel(1)) {
+    const serialized = canonical(model, shot);
     if (!flight) {
       return ctx.openHome(serialized, { viewport });
     }
@@ -2894,10 +2894,10 @@ export function batchCaptures(ctx) {
   }
   // Ada-0390 pagers: each paged card at both views on its first page (Previous disabled in
   // place), with Next held down, then on its last page (Next disabled in place).
-  async function pagerCard(name, { flight = false, next, open, previous }) {
+  async function pagerCard(name, { flight = false, model, next, open, previous }) {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const shot = `${name}-${viewport.width}x${viewport.height}`;
-      const page = await openView(shot, viewport, flight);
+      const page = await openView(shot, viewport, flight, model?.());
       await open(page);
       const nextStep = page.locator(next);
       await nextStep.waitFor({ state: "visible" });
@@ -2928,6 +2928,39 @@ export function batchCaptures(ctx) {
       next: '[data-action="achievements-next"]',
       open: openFromMenu("menu-achievements"),
       previous: '[data-action="achievements-previous"]',
+    });
+    // Two delivery jobs from Sunflower's nearest station beside the story quest: the Quests list
+    // pages them two at a time.
+    await pagerCard("ada-0390-pagers-quests", {
+      flight: true,
+      model: () => {
+        const model = flightModel(1);
+        const [issuer, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+          (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+        );
+        model.state.progress[1].stations = [issuer.id];
+        model.state.tasks = Object.fromEntries(
+          [1, 2].map((slot) => [
+            slot,
+            {
+              id: `job:capture-${slot}`,
+              item: "a crate of seedling trays",
+              kind: "job",
+              reward: 20,
+              station: issuer.id,
+              target: { id: target.id, x: target.x, y: target.y },
+              type: "delivery",
+            },
+          ]),
+        );
+        return model;
+      },
+      next: '[data-action="quest-next"]',
+      open: async (page) => {
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+      },
+      previous: '[data-action="quest-previous"]',
     });
   }
 

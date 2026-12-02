@@ -136,7 +136,11 @@ class QuestNode extends EventTarget {
   children: QuestNode[] = [];
   readonly attributes = new Map<string, string>();
   readonly dataset: Record<string, string> = {};
-  readonly style = { removeProperty: vi.fn(), setProperty: vi.fn() };
+  readonly style = { getPropertyValue: () => "", removeProperty: vi.fn(), setProperty: vi.fn() };
+  // Unlaid-out: Kit groups measure nothing here and leave their arrangement to browser checks.
+  getClientRects() {
+    return [];
+  }
   readonly classList = {
     add: (name: string) => this.classList.toggle(name, true),
     remove: (name: string) => this.classList.toggle(name, false),
@@ -221,6 +225,9 @@ class QuestNode extends EventTarget {
   }
   hasAttribute(name: string): boolean {
     return this.attributes.has(name);
+  }
+  querySelector(selector: string): QuestNode | null {
+    return this.querySelectorAll(selector)[0] ?? null;
   }
   querySelectorAll(selector: string): QuestNode[] {
     return this.children.flatMap((child) => [
@@ -316,7 +323,13 @@ function screenFixture(
     createElement: (tag: string) => new QuestNode(tag),
     createElementNS: (_namespace: string, tag: string) => new QuestNode(tag),
     createTextNode: (text: string) => Object.assign(new QuestNode("#text"), { textContent: text }),
-    defaultView: { HTMLElement: QuestNode, Node: QuestNode },
+    defaultView: {
+      HTMLElement: QuestNode,
+      Node: QuestNode,
+      addEventListener: vi.fn(),
+      getComputedStyle: () => ({ getPropertyValue: () => "" }),
+      removeEventListener: vi.fn(),
+    },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
   const root = new QuestNode();
@@ -524,7 +537,7 @@ it("tracks once through the standard footer control and returns to the same list
   clickQuestAction(button);
   expect(track).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
   expect(trackButton(root)).toBeUndefined();
-  expect(root.querySelectorAll("output")[0]?.textContent).toBe("2/2");
+  expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
   expect(producer.reveal.mock.lastCall?.[0].focus).toBe(row());
   expect(onClose).not.toHaveBeenCalled();
   screen.dispose();
@@ -571,49 +584,55 @@ it("rechecks tracking on a held action and closes a flight detail only after suc
   screen.dispose();
 });
 
-it("refuses visible pager boundaries and keeps replaced actions inert", () => {
+it("disables pager ends in place, pages once per tap or hold and keeps focus on the step", () => {
   const { onClose, root, screen } = screenFixture();
   screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
   screen.open();
   const labels = mapScreenLabels(CONTENT.labels);
-  const buttons = () =>
-    root.querySelectorAll(".ada-quest-footer")[0]!.querySelectorAll(".ui-standard-button");
+  const footer = () => root.querySelectorAll(".ada-quest-footer")[0]!;
+  const buttons = () => footer().querySelectorAll(".ui-standard-button");
   const button = (label: string) => buttons().find((node) => node.textContent === label)!;
   const hold = (node: QuestNode) =>
     actionBinding.resolveAdaHoldAction(root as unknown as HTMLElement, node);
   const click = (node: QuestNode) => node.dispatchEvent(new Event("click", { cancelable: true }));
+  const count = () => root.querySelectorAll(".ui-pager-count")[0]?.textContent;
+  // Focus order: Previous, the count, Next, then the primary Close.
   expect(buttons().map(({ textContent }) => textContent)).toEqual([
     labels.previous,
     labels.next,
     labels.close,
   ]);
+  const pager = footer().children[0]!;
+  expect(pager.className).toBe("ada-pager ui-pager ui-action-group");
+  expect(pager.children.map(({ className }) => className.split(" ")[0])).toEqual([
+    "ada-button",
+    "ui-pager-count",
+    "ada-button",
+  ]);
   const previous = button(labels.previous);
-  const next = button(labels.next);
-  expect(previous.disabled).toBe(false);
-  expect(previous.getAttribute("aria-disabled")).toBe("true");
-  expect(previous.tabIndex).toBe(-1);
+  expect(previous.disabled).toBe(true);
   expect(previous.hidden).toBe(false);
-  expect(hold(previous)?.ownAriaDisabled).toBe("refusal-feedback");
-  click(previous);
+  expect(previous.getAttribute("aria-disabled")).not.toBe("true");
   expect(previous.hasAttribute("data-ui-refusal-red")).toBe(false);
-  hold(previous)!.activate();
-  expect(previous.hasAttribute("data-ui-refusal-red")).toBe(true);
-  expect(previous.hasAttribute("data-ui-refusal-shake")).toBe(false);
-  expect(root.querySelectorAll("output")[0]?.textContent).toBe("1/2");
-  expect(button(labels.next)).toBe(next);
+  expect(hold(previous)?.available()).toBe(false);
+  expect(count()).toBe("1/2");
 
+  const next = button(labels.next);
   const paging = hold(next)!;
   expect(paging.available()).toBe(true);
   paging.activate();
+  expect(count()).toBe("2/2");
   expect(paging.available()).toBe(false);
   const lastNext = button(labels.next);
-  expect(lastNext.getAttribute("aria-disabled")).toBe("true");
-  expect(lastNext.tabIndex).toBe(-1);
-  expect(button(labels.previous).tabIndex).toBe(0);
-  hold(lastNext)!.activate();
-  expect(lastNext.hasAttribute("data-ui-refusal-red")).toBe(true);
-  expect(root.querySelectorAll("output")[0]?.textContent).toBe("2/2");
-  click(next);
+  expect(lastNext.disabled).toBe(true);
+  expect(lastNext.hasAttribute("data-ui-refusal-red")).toBe(false);
+  expect(button(labels.previous).disabled).toBe(false);
+  // Next reached its end, so focus moves to Previous.
+  expect(producer.reveal.mock.lastCall?.[0].focus).toBe(button(labels.previous));
+  click(button(labels.previous));
+  expect(count()).toBe("1/2");
+  expect(producer.reveal.mock.lastCall?.[0].focus).toBe(button(labels.next));
+  click(button(labels.next));
   expect(
     root
       .querySelectorAll("button")
@@ -701,7 +720,7 @@ it("opens the flight log on the existing card and returns to the original page a
   expect(card.body.children[1]?.querySelectorAll("button")).toEqual([button("quest-back")]);
 
   producer.reveal.mock.lastCall?.[0].close();
-  expect(root.querySelectorAll("output")[0]?.textContent).toBe("2/2");
+  expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
   expect(producer.reveal.mock.lastCall?.[0].focus).toBe(button("quest-flight-log"));
   expect(onClose).not.toHaveBeenCalled();
 

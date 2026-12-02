@@ -1,3 +1,4 @@
+import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -21,6 +22,7 @@ import { chipFace, chipGlyph, type MapScreenLabels } from "../map/index.ts";
 import { createCard, setFooterAction, setScrollGroup } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
+import { type AdaPager, createAdaPager } from "../pager.ts";
 import { refuse } from "../refusal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -251,9 +253,17 @@ export function createQuestsScreen(
     }
   };
   function render(
-    focus: { questId?: string; endpoint?: LocatedEndpoint; flightLog?: boolean } = {},
+    focus: {
+      questId?: string;
+      endpoint?: LocatedEndpoint;
+      flightLog?: boolean;
+      /** The pager step that changed the page, which keeps focus while it can still step. */
+      pager?: -1 | 1;
+    } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
+    let renderedPager: AdaPager | undefined;
+    let stepPage: (direction: -1 | 1) => void = () => {};
     for (const binding of renderedBindings.splice(0)) {
       binding.dispose();
     }
@@ -350,23 +360,15 @@ export function createQuestsScreen(
         });
       }
       if (pages > 1) {
-        for (const direction of [-1, 1]) {
-          footerActions.set(direction < 0 ? "previous" : "next", () => {
-            const targetPage = listPage + direction;
-            if (targetPage < 0 || targetPage >= pages) {
-              return;
-            }
-            listPage = targetPage;
-            render();
-          });
-        }
-        pager = {
-          count: labels.page
-            .replace("{page}", String(listPage + 1))
-            .replace("{pages}", String(pages)),
-          next: { disabled: listPage + 1 < 0 || listPage + 1 >= pages, label: labels.next },
-          previous: { disabled: listPage - 1 < 0 || listPage - 1 >= pages, label: labels.previous },
+        stepPage = (direction) => {
+          const targetPage = listPage + direction;
+          if (targetPage < 0 || targetPage >= pages) {
+            return;
+          }
+          listPage = targetPage;
+          render({ pager: direction });
         };
+        pager = { page: listPage, pages };
       }
       bodyData = {
         groups,
@@ -641,34 +643,12 @@ export function createQuestsScreen(
             create: (initial) => {
               const run = footerRun(initial.action);
               let props = initial;
-              const paginates = initial.action === "previous" || initial.action === "next";
-              let stopRefusal: (() => void) | undefined;
               const action = createStandardTextAction(root, initial.label, {
-                availability: () => {
-                  if (initial.action === "track" && trackableQuestId() !== trackId) {
-                    return { kind: "disabled" };
-                  }
-                  return props.disabled
-                    ? paginates
-                      ? { kind: "unavailable", reason: "Action unavailable." }
-                      : { kind: "disabled" }
-                    : { kind: "available" };
-                },
+                availability: () =>
+                  initial.action === "track" && trackableQuestId() !== trackId
+                    ? { kind: "disabled" }
+                    : { kind: "available" },
                 current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
-                pointerRefusal: paginates,
-                ...(paginates
-                  ? {
-                      refuse: () => {
-                        focusTarget(card.frame);
-                        if (
-                          !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
-                          !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
-                        ) {
-                          stopRefusal = refuse(button, options.reducedMotion());
-                        }
-                      },
-                    }
-                  : {}),
                 run,
               });
               const button = action.element;
@@ -691,26 +671,7 @@ export function createQuestsScreen(
                 action.refresh();
               };
               update(initial);
-              return {
-                dispose() {
-                  action.dispose();
-                  stopRefusal?.();
-                },
-                element: button,
-                slots: {},
-                update,
-              };
-            },
-            slots: [],
-          },
-          count: {
-            create(initial) {
-              const count = document.createElement("output");
-              const update = (data: QuestsFooterSchema["count"]["props"]) => {
-                count.textContent = data.text;
-              };
-              update(initial);
-              return { dispose() {}, element: count, slots: {}, update };
+              return { dispose: action.dispose, element: button, slots: {}, update };
             },
             slots: [],
           },
@@ -724,6 +685,29 @@ export function createQuestsScreen(
             },
             slots: ["controls"],
           },
+          pager: {
+            create(initial) {
+              let props = initial;
+              const pager = createAdaPager(document, {
+                actionIds: { next: "quest-next", previous: "quest-previous" },
+                countText: (state) =>
+                  labels.page
+                    .replace("{page}", String(state.page + 1))
+                    .replace("{pages}", String(state.pages)),
+                current: () => !disposed && !modal.hidden && inCurrentView(root, pager.element),
+                labels: { next: labels.next, previous: labels.previous },
+                state: () => pagerState(props.page, props.pages),
+                step: (direction) => stepPage(direction),
+              });
+              renderedPager = pager;
+              const update = (data: QuestsFooterSchema["pager"]["props"]) => {
+                props = data;
+                pager.refresh();
+              };
+              return { dispose: pager.dispose, element: pager.element, slots: {}, update };
+            },
+            slots: [],
+          },
         },
         host: card.body,
       },
@@ -736,7 +720,14 @@ export function createQuestsScreen(
     // Keep the footer outside the scroll group when detail prose or a route wraps.
     setScrollGroup(card, body);
     modal.hidden = false;
+    renderedPager?.fit();
     card.fit();
+    if (renderedPager && focus.pager !== undefined) {
+      // Paging keeps focus on the step that paged, or the other step once it reaches its end.
+      const { next, previous } = renderedPager;
+      const [same, other] = focus.pager < 0 ? [previous, next] : [next, previous];
+      questFocus = !same.disabled ? same : !other.disabled ? other : questFocus;
+    }
     layer = createModalLayer(modal);
     leave = layer.open({ close: back, focus: questFocus ?? close }, card.frame);
   }

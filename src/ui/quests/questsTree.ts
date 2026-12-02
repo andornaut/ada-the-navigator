@@ -1,6 +1,6 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-export type QuestFooterAction = "dismiss" | "flightLog" | "other" | "previous" | "next" | "track";
+export type QuestFooterAction = "dismiss" | "flightLog" | "other" | "track";
 export interface QuestFooterData {
   readonly dismiss: {
     readonly actionId: "quest-back" | "quest-close";
@@ -9,11 +9,8 @@ export interface QuestFooterData {
   };
   readonly flightLog?: { readonly label: string };
   readonly other?: { readonly label: string };
-  readonly pager?: {
-    readonly count: string;
-    readonly next: { readonly disabled: boolean; readonly label: string };
-    readonly previous: { readonly disabled: boolean; readonly label: string };
-  };
+  /** The list page, from 0, of pages; the caller's Kit pager pages it. */
+  readonly pager?: { readonly page: number; readonly pages: number };
   readonly track?: { readonly label: string };
 }
 export type QuestsFooterSchema = {
@@ -21,14 +18,13 @@ export type QuestsFooterSchema = {
     props: {
       readonly action: QuestFooterAction;
       readonly actionId?: string;
-      readonly disabled?: boolean;
       readonly label: string;
       readonly role: "primary" | "secondary";
     };
     slots: never;
   };
-  count: { props: { readonly text: string }; slots: never };
   footer: { props: { readonly intent: "back" | "close" }; slots: "controls" };
+  pager: { props: { readonly page: number; readonly pages: number }; slots: never };
 };
 
 /** Ordered native controls only; origin, page state and callbacks remain caller-owned. */
@@ -61,26 +57,10 @@ export function questsTree(
           ? []
           : [
               {
-                component: "button" as const,
-                key: "previous",
+                component: "pager" as const,
+                key: "pager",
                 kind: "component" as const,
-                props: {
-                  action: "previous" as const,
-                  ...data.pager.previous,
-                  role: "secondary" as const,
-                },
-              },
-              {
-                component: "button" as const,
-                key: "next",
-                kind: "component" as const,
-                props: { action: "next" as const, ...data.pager.next, role: "secondary" as const },
-              },
-              {
-                component: "count" as const,
-                key: "page-count",
-                kind: "component" as const,
-                props: { text: data.pager.count },
+                props: data.pager,
               },
             ]),
         ...(data.flightLog === undefined
