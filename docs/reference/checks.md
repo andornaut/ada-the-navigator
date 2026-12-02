@@ -298,7 +298,8 @@ opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
 1280x720, and fails when the pane shows other than the first four rows or clips
 one. `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
-enabled and disabled, and the Ship card's disabled empty Carrying and Towing rows. `markers`
+enabled and disabled, the Ship card's disabled empty Carrying and Towing rows, and
+the warp iris's rim and ink ring at each iris step of the jump to Whirlpool. `markers`
 takes the edge markers of an identified enemy, heavy, route guard and hostile
 station and an unidentified contact on Cartwheel's light field and Phantom's dark
 field, with Phantom's flagship as the story's target there, then Phantom's field
