@@ -16,7 +16,7 @@ const MARKER_SELECTORS = [
   ".ada-conversation",
   ".ada-conversation-name",
   ".ada-conversation-portrait",
-  "#game-notice",
+  "#game-status",
   "#save-status",
 ].join(",");
 

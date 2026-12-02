@@ -41,6 +41,20 @@ describe("actual marker avoidance footprints", () => {
     // Frame x runs down the page from the host's top, frame y leftward from its right edge.
     expect(markerFootprints(f.doc, host)).toEqual([{ height: 10, width: 20, x: 34.5, y: 36 }]);
   });
+  it("avoids the rendered game notice box, #game-status", () => {
+    const f = fixture();
+    const selectors: string[] = [];
+    const doc = {
+      querySelectorAll: (selector: string) => {
+        selectors.push(selector);
+        return [];
+      },
+    } as unknown as Document;
+    markerFootprints(doc, f.host);
+    const names = selectors.join(",").split(",");
+    expect(names).toContain("#game-status");
+    expect(names).not.toContain("#game-notice");
+  });
   it.each(["hidden", "transparent", "no-layout", "empty"])("omits %s UI", (kind) => {
     const f = fixture();
     if (kind === "hidden") {
