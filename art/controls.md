@@ -94,15 +94,31 @@ Every modal uses its width family's card in
 and receives input exclusively. Outside taps never activate controls
 underneath.
 
+- The close X follows the footer in focus order. It shows the `ui-close`
+  frames: normal, pressed and disabled.
+- Footer actions are standard text buttons whose faces are their press areas;
+  their arrangement is the [footer rule](layout.md#modals).
+- Pager: Achievements and the Quests list, including the Map's Quests, page
+  with the Game Kit pager: Previous, the page count and Next in that focus
+  order, `STACK_BUTTON_GAP` (8) apart, centred in the footer's middle slot.
+  Previous and Next are secondary standard text buttons. The count
+  (`{page}/{pages}`) takes no focus or presses and is announced politely;
+  Achievements draws it in the supporting text colour. Both steps stay
+  visible: on the first page Previous, and on the last page Next, is
+  disabled in place with the [disabled](#disabled-states) secondary face and
+  plays no refusal cue. A step that reaches its end hands keyboard focus to
+  the other step. A list of one page shows no pager.
+
 ## Pause
 
 The rim is part of each authored pose. The press changes the face and glyph
 colour and keeps the existing swell and held geometry.
 
-- Pause button: vector art, 35x35 logical, drawn with smooth sampling (never
-  `image-rendering: pixelated`), so it stays sharp at every view scale. Its
-  placement and press area are `PAUSE_BUTTON` in
-  [Layout](layout.md#hud-and-overlays). It is a touch control, hidden on
+- Pause button: a Game Kit HUD disc (`createHudDisc` with `pressedStrip`)
+  whose box is its press area, with a 35x35 logical vector face centred in it,
+  drawn with smooth sampling (never `image-rendering: pixelated`), so it stays
+  sharp at every view scale. Its placement and press area are `PAUSE_BUTTON`
+  in [Layout](layout.md#hud-and-overlays). It is a touch control, hidden on
   desktop (Escape pauses) and while a modal card or storybook page is open. It
   stays visible and live while the conversation box shows.
 - Geometry is Chibi's `pauseChromeLayers` (`chibis-way-home`
@@ -116,19 +132,30 @@ colour and keeps the existing swell and held geometry.
 | `public/art/ui/icons/pause-held.svg`     | Press frame 1 and held | r 16.5   | White, r 15.5, 3 px     | `#3a4466`, 12.5      |
 | `public/art/ui/icons/pause-disabled.svg` | Disabled               | r 16.5   | `#75748c`, r 15.5, 2 px | `#262b44`, 13.5      |
 
-- Menu button: the same frame, poses, timing and press area, with three 11x3
-  bars at x 12, y 11, 16 and 21 (2 apart) in place of the pause bars:
+- The pose files are the sources of the disc's faces in
+  `public/art/ui/hud-discs/`, indexed by `public/art/ui/hud-discs.json`:
+  `pause-rest.svg`, `pause-disabled.svg` and `pause-pressed-strip.svg`, three
+  35x35 frames left to right (the press pose, then the held pose twice). The
+  faces are pixel-identical to the poses.
+- Menu button: the same disc, face size, timing and press area, with three
+  11x3 bars at x 12, y 11, 16 and 21 (2 apart) in place of the pause bars:
   `menu.svg`, `menu-press.svg`, `menu-held.svg` and `menu-disabled.svg` beside
-  the pause files; the disabled frames are the rest pose with the ring and
-  bars in `#75748c`. It
-  shows on the Start screen and in Ada's room, where it opens the Menu card.
-
-- Timing stays in the `ui-pause` sheet's JSON, as in Chibi: tags `rest`
-  (frame 0, 100ms), `press` (frames 1 and 2, 60ms each, once) and `held`
-  (frame 3, 100ms). Frame 0 shows `pause.svg`, frame 1 `pause-press.svg`,
-  frames 2 and 3 `pause-held.svg`. The sheet's PNG is no longer drawn.
-  [HUD disc strips](#hud-disc-strips) carry the same poses and timing for
-  Game Kit's HUD disc.
+  the pause files, drawn as `menu-rest.svg`, `menu-pressed-strip.svg` and
+  `menu-disabled.svg`; the disabled frames are the rest pose with the ring and
+  bars in `#75748c`. It shows on the Start screen and in Ada's room, where it
+  opens the Menu card.
+- Timing: a press plays the strip once over 180 ms, 60 ms per frame, so the
+  swell shows for 60 ms and the held pose follows; the last frame holds until
+  release, and the next press restarts the strip. Reduced motion shows the
+  held frame at once. The 60 ms frame is the `ui-pause` sheet's `press` frame
+  time; the sheet's PNG is not drawn. Strip layout:
+  [HUD disc strips](#hud-disc-strips).
+- Focus: at rest, keyboard focus tints the inner face to radius 13.5 with
+  `#6b6685` under a lighten blend, which keeps the lighter glyph; the Kit has
+  no focused pressed face, so a focused press plays the plain strip. In forced
+  colors the discs keep Art's faces, a press shows the held frame, and focus
+  inverts the inner face and glyph against white with a difference blend,
+  keeping the authored rim.
 - Contrast: cream bars and ring 9.59:1 on the navy face and 10.11:1 on the
   space background `#292734`; pressed white bars 9.55:1 on `#3a4466`.
 - Pause opens the [Paused card](layout.md#cards), where Cheats is a direct
@@ -280,6 +307,9 @@ disabled colours.
   the place, in Disabled label `#9a96ad` on the card, 3.93:1.
 - The crash screen's buttons (`src/ui/layout/crashRecovery.ts`) follow the
   standard text button rows above, with no element opacity.
+- A pager's Previous on the first page and Next on the last page are
+  disabled secondary standard text buttons, shown in place with no refusal
+  cue ([Cards and modals](#cards-and-modals)).
 - The Exit disc has no disabled art, because no state disables it. It gains a
   disabled frame only when a state can disable it.
 
@@ -289,15 +319,15 @@ such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 
-| Sprite                                             | Disabled frame                                                                                       |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                       |
-| Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                          |
-| Weapon discs                                       | Drawn from colour tokens; no sprite                                                                  |
-| `ui-close`                                         | Art adds a `disabled` frame: the X in `#9a96ad`                                                      |
-| `ui-switch`                                        | Art adds `on-disabled` and `off-disabled` frames                                                     |
-| Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c` |
-| Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                     |
+| Sprite                                             | Disabled frame                                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                    |
+| Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                                                                                                                       |
+| Weapon discs                                       | Drawn from colour tokens; no sprite                                                                                                                                                               |
+| `ui-close`                                         | Art adds a `disabled` frame: the X in `#9a96ad`                                                                                                                                                   |
+| `ui-switch`                                        | Art adds `on-disabled` and `off-disabled` frames                                                                                                                                                  |
+| Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the HUD disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
+| Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                  |
 
 ## Conversation box
 
@@ -653,6 +683,14 @@ the pause disc on the left. The selected disc's ring extends 1 logical px
 beyond the base disc on every side. Settings opens from the Pause or Menu card.
 The retained trophy and gear nav-disc art is documented in [Achievements](achievements-icon.md#states).
 
+On the Start screen in an installed app window that can close the app, Exit
+takes the rightmost target, `hudButtonTarget(0)`: a Game Kit HUD disc whose
+48 box is its press area, with the 35x35 Exit face (`exit-rest.svg`, from
+Archie's door and arrow on the Pause rest pose) centred in it, so its drawn
+33 disc's right edge and top sit on the HUD rect's corner. A press plays
+`exit-pressed-strip.svg` with the [Pause](#pause) timing; focus follows the
+Pause disc.
+
 Every selected weapon has an opaque navy `#262b44` face on every field.
 Inactive weapons use these distinct opaque dark faces. Selection changes
 the glyph to cream, the face to navy (Laser already has a navy face) and the
@@ -827,30 +865,37 @@ sticks are unchanged.
 ## Use disc
 
 The context action is Chibi's touch Use button (`chibis-way-home`
-`src/ui/chrome/touchChrome.ts`, `art/style-guide.md` "Touch controls"): an
-ring with an open centre at rest and one symbol per action, drawn at screen
-resolution, at the sticks' 85% opacity in every state. Placement and press
-shape are `USE_DISC` in [Layout](layout.md#hud-and-overlays). It shows only
-while an interaction is available, on a touch screen, outside modals; desktop
-hides it with no hint, and Space activates the action. Its accessible name is
-the action's Gameplay string. A native button provides assistive activation
-over the canvas art. Keyboard focus fills the centre navy on the canvas in
-both normal and forced colors. The authored ring, action symbol and press
-geometry stay in place.
+`src/ui/chrome/touchChrome.ts`, `art/style-guide.md` "Touch controls"): a
+ring with an open centre at rest and one symbol per action. It is a Game Kit
+HUD disc (`createUseDisc`, `src/ui/useDisc.ts`) off the canvas, its box the
+75x75 frame, drawing Art's opaque SVG faces for the current action
+(`use-<action>` in `public/art/ui/hud-discs.json`) at the index's 0.85
+opacity, the sticks' 85%, in every state. A quest action shows the ring alone
+(`use-quest`). Placement and press shape are `USE_DISC` in
+[Layout](layout.md#hud-and-overlays). It shows only while an interaction is
+available, on a touch screen, outside modals; desktop hides it with no hint,
+and Space activates the action. Its accessible name is the action's Gameplay
+string. The disc is a native button that takes no pointer input itself: the
+press circle routes a touch to it, and assistive technology activates it.
+Keyboard focus shows the action's `-focus.svg` face, the navy centre, in
+normal and forced colors. The authored ring, action symbol and press geometry
+stay in place.
 
 Geometry is in the 75x75 frame's px, centre (37.5, 37.5), in Chibi's layer
 model: each disc, ring or stroke draws over an ink layer 1 px wider each side
 (a stroke's ink is 2 wider than its core), all ink before the cores where
-shapes touch, and coverage changes only within a texel of each edge.
+shapes touch. The faces are SVG circles, round-capped strokes and polygons
+(`node art/tools/hud-discs.ts`, from `useDiscLayers`), rasterised by the
+browser at device resolution.
 
-| Part        | Geometry                                                                                                                                                                                                   |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ring        | Ink from radius 36.5 to 31.5, the band from 35.5 to 32.5                                                                                                                                                   |
-| Symbol      | The action's layers below, cream `#ead4aa` cores at rest and on keyboard focus                                                                                                                             |
-| Focus       | Navy `#262b44` centre fill to radius 32.5, with cream band and symbol                                                                                                                                      |
-| Press frame | The band and symbol white `#ffffff` and the ring's radii 1 larger, for 60 ms                                                                                                                               |
-| Held        | The band and symbol white at the rest radii until release, then return to the applicable rest or focus pose                                                                                                |
-| Refused     | The shared [refusal cue](#refusal-cue): band and symbol tint `#e4574e` on its beats and the whole disc shakes 3 px; reduced motion holds the tint for 320 ms with no shake. The refusal notice still shows |
+| Part        | Geometry                                                                                                                                                                                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ring        | Ink from radius 36.5 to 31.5, the band from 35.5 to 32.5                                                                                                                                                                                                                   |
+| Symbol      | The action's layers below, cream `#ead4aa` cores at rest and on keyboard focus                                                                                                                                                                                             |
+| Focus       | Navy `#262b44` centre fill to radius 32.5, with cream band and symbol                                                                                                                                                                                                      |
+| Press frame | The pressed strip's first frame: the band and symbol white `#ffffff` and the ring's radii 1 larger, for 60 ms                                                                                                                                                              |
+| Held        | The strip's second and third frames, 60 ms each: the band and symbol white at the rest radii; the last holds until release, then the applicable rest or focus face returns. Reduced motion shows it at once. A press while focused plays the strip without the navy centre |
+| Refused     | The shared [refusal cue](#refusal-cue): the `-refused.svg` face (band and symbol `#e4574e`) on its tinted beats, and the whole disc shakes 3 px; reduced motion holds the tint for 320 ms with no shake. The refusal notice still shows                                    |
 
 Each symbol is measured with its ink and placed on the ring centre with a
 whole-pixel shift. Bounds centre within 0.5 px for all actions except Dock.
