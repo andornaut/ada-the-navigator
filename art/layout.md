@@ -917,14 +917,12 @@ buttons. Each button is one column wide and uses the standard 48 logical px
 height. Reading and keyboard order run down the left column, then down the
 right.
 
-| Column | Order from top to bottom                                                         |
-| ------ | -------------------------------------------------------------------------------- |
-| Left   | Sort by displayed label. In English, Cheats, Map when available, Quests, Ship    |
-| Right  | Achievements, Settings, Back to title, then Resume (primary) when Map is visible |
+| Column | Order from top to bottom                                       |
+| ------ | -------------------------------------------------------------- |
+| Left   | Sort by displayed label. In English, Cheats, Map, Quests, Ship |
+| Right  | Achievements, Settings, Back to title, then Resume (primary)   |
 
-Map opens the local map when permitted. When Map is hidden, Quests and Ship
-move up and primary Resume sits alone in a centred final row, one column wide.
-Both columns keep their positions and widths. The Map and Resume buttons
+Map always opens the local map from Pause. The Map and Resume buttons
 have a 44 logical px face over a 4 px lip. At viewport widths of 720 CSS px
 or less or heights of 360 CSS px or less, their labels move down 1 logical px
 to centre the cap bands on those faces.

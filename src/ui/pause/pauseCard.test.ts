@@ -355,7 +355,6 @@ const MAP: LocalMap = {
   searchArea: null,
 };
 const state = (change: Partial<PauseState> = {}): PauseState => ({
-  canMap: true,
   carrying: false,
   field: null,
   inDanger: false,
@@ -500,7 +499,8 @@ const texts = (node: FakeElement): string[] => [
   ...node.children.flatMap(texts),
 ];
 
-it("uses the standard parent actions with stable nodes, hidden Map and one native listener", () => {
+it("uses standard Map and Resume actions with stable nodes and one native listener", () => {
+  mapMeasurement();
   const { modal, pause, root } = cards();
   const map = button(modal, "pause-map");
   const resume = button(modal, "pause-resume");
@@ -517,14 +517,14 @@ it("uses the standard parent actions with stable nodes, hidden Map and one nativ
     expect(control.listeners.get("click")).toHaveLength(1);
     expect(resolve(control)?.available()).toBe(true);
   }
-  pause.setState(state({ canMap: false }));
+  pause.setState(state({ inDanger: true }));
   expect(button(modal, "pause-map")).toBe(map);
   expect(button(modal, "pause-resume")).toBe(resume);
-  expect(map.hidden).toBe(true);
-  expect(resolve(map)?.available()).toBe(false);
+  expect(map.hidden).toBe(false);
+  expect(resolve(map)?.available()).toBe(true);
   map.click();
   expect(pause.isOpen()).toBe(true);
-  expect(pause.mapOpen()).toBe(false);
+  expect(pause.mapOpen()).toBe(true);
   pause.dispose();
   expect(resume.listeners.get("click")).toEqual([]);
   expect(resolve(resume)).toBeNull();
@@ -1524,27 +1524,14 @@ it.each(["close-quests", "quest-back", "Escape", "back"])(
   },
 );
 
-it("hides Map without canonical permission and shows it once permitted", () => {
+it("opens Map from Pause when no destinations have been discovered", () => {
+  mapMeasurement();
   const { body, options, pause } = cards();
   const actions = body.children[0]!;
-  pause.setState(state({ canMap: false }));
+  pause.setState(state({ map: { ...MAP, mapped: 0 } }));
+  pause.open();
   const [left, right] = actions.children[0]!.children;
-  expect(shownActions(left!)).toEqual(["pause-cheats", "pause-quests", "pause-ship"]);
-  expect(shownActions(right!)).toEqual([
-    "pause-achievements",
-    "pause-settings",
-    "pause-backToTitle",
-    "pause-resume",
-  ]);
-  button(actions, "pause-map").click();
-  expect(pause.mapOpen()).toBe(false);
-  expect(options.onGalaxies).not.toHaveBeenCalled();
-  const { canMap: permission, ...withoutPermission } = state();
-  expect(permission).toBe(true);
-  pause.setState(withoutPermission);
-  expect(shownActions(actions)).not.toContain("pause-map");
-  pause.setState(state({ canMap: true }));
-  expect(shownActions(left!).slice(0, 2)).toEqual(["pause-cheats", "pause-map"]);
+  expect(shownActions(left!)).toEqual(["pause-cheats", "pause-map", "pause-quests", "pause-ship"]);
   expect(shownActions(right!)).toEqual([
     "pause-achievements",
     "pause-settings",
@@ -1552,6 +1539,9 @@ it("hides Map without canonical permission and shows it once permitted", () => {
     "pause-resume",
   ]);
   expect(button(actions, "pause-map").getAttribute("aria-disabled")).toBe(null);
+  button(actions, "pause-map").click();
+  expect(pause.mapOpen()).toBe(true);
+  expect(options.onGalaxies).not.toHaveBeenCalled();
   pause.dispose();
 });
 
@@ -1951,15 +1941,15 @@ it("opens the shared Achievements child and restores the invoking Pause action",
   pause.dispose();
 });
 
-it("retains native Pause button identities across Map permission updates", () => {
+it("retains native Pause button identities across map updates", () => {
   const { body, options, pause } = cards();
   pause.setState(state());
   pause.open();
   const actions = body.children[0]!;
   const initial = [...buttonsOf(actions)];
-  pause.setState(state({ canMap: false }));
+  pause.setState(state({ map: { ...MAP, mapped: 50 } }));
   expect(buttonsOf(actions)).toEqual(initial);
-  expect(button(actions, "pause-map").hidden).toBe(true);
+  expect(button(actions, "pause-map").hidden).toBe(false);
   pause.setState(state());
   expect(buttonsOf(actions)).toEqual(initial);
   expect(button(actions, "pause-map").hidden).toBe(false);

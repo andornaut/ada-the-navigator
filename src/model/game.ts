@@ -1769,22 +1769,6 @@ export class GameModel {
   get roomPage(): boolean {
     return storyRoomPage(() => this.screen === "story", this.choosingReplay, this.story);
   }
-  /**
-   * Whether the Paused card shows Map: in flight only, separate from Pause visibility, and never
-   * during dialogue, docking, a suspended interaction or depleted shields.
-   */
-  get pauseMapAvailable(): boolean {
-    if (
-      !this.state.prologueSeen ||
-      this.state.dialogue ||
-      this.state.docked ||
-      this.suspendedInteraction ||
-      this.depletionContinuation
-    ) {
-      return false;
-    }
-    return this.screen === "space" && this.state.flight !== null && this.state.flight.shield > 0;
-  }
   /** Whether the galaxy map shows: at boarding, or in flight over the local map. */
   get galaxyMapOpen(): boolean {
     return this.screen === "selector" || this.galaxyMapShownInFlight;

@@ -1780,7 +1780,6 @@ export function refreshScene(scene: UiContext, covered = false): void {
     keepScreenOn(playing);
   }
   scene.controls.setExitButton(start && exitShown());
-  const pauseModel: GameModel & { readonly pauseMapAvailable?: boolean } = scene.model;
   const entry = navigationEntry({
     background: document.hidden,
     dialogue: Boolean(state.dialogue),
@@ -1792,7 +1791,6 @@ export function refreshScene(scene: UiContext, covered = false): void {
     mode: state.mode,
   });
   scene.controls.setPause({
-    canMap: pauseModel.pauseMapAvailable === true,
     carrying: scene.model.carrying,
     field: mapField(scene),
     flightLog: scene.model.flightLog,
