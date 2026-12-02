@@ -9,7 +9,7 @@ import {
   TAB_COLOURS,
 } from "./dialoguePortraits.ts";
 import { CONVERSATION_BOX, font, KEEPER_BLOCK, units } from "./layout/index.ts";
-import { FOCUS_STYLE, TEXT_TOKENS } from "./modal.ts";
+import { TEXT_TOKENS } from "./modal.ts";
 import { PANEL_BACKGROUND } from "./notice.ts";
 
 // The station card's keeper block (art/layout.md "Station card"): the conversation box's panel in
@@ -89,7 +89,26 @@ export const KEEPER_STYLE = `
   pointer-events:auto;
   touch-action:manipulation
 }
-.ada-controls .ada-keeper:focus-visible{${FOCUS_STYLE}
+/* Keyboard focus fills the panel cream with ink text and pips, as on the conversation box, with
+   no outline (art/controls.md "Buttons"). The tab and portrait keep their art. */
+.ada-controls .ada-keeper:focus-visible{
+  outline:none;
+  box-shadow:none;
+  background:${TEXT_TOKENS.label};
+  color:${TEXT_TOKENS.buttonLabel}
+}
+.ada-controls .ada-keeper:focus-visible .ada-keeper-pip{
+  border-color:currentColor
+}
+.ada-controls .ada-keeper:focus-visible .ada-keeper-pip[data-shown]{
+  background:currentColor
+}
+@media (forced-colors:active){
+  .ada-controls .ada-keeper:focus-visible{
+    forced-color-adjust:none;
+    background:Highlight;
+    color:HighlightText
+  }
 }
 
 .ada-controls .ada-keeper-frame{

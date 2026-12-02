@@ -845,6 +845,21 @@ it("returns to the caller when a suspended filtered context becomes empty", () =
   screen.dispose();
 });
 
+it("shows an unavailable endpoint in Disabled label and underlines it on focus, no outline", () => {
+  // art/controls.md "Disabled states": a refusing quest route endpoint follows the faceless rule.
+  const unavailable = ".ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true])";
+  const rules = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")
+    .split("}")
+    .map((chunk) => chunk.split("{"))
+    .filter((parts) => parts.length >= 2)
+    .map((parts) => [parts.at(-2)!.trim(), parts.at(-1)!.replace(/\s+/gu, "")] as const);
+  const of = (selector: string) =>
+    rules.filter(([name]) => name === selector).map(([, declarations]) => declarations);
+  expect(of(unavailable)).toEqual(["color:#9a96ad;cursor:default", "color:GrayText"]);
+  expect(of(`${unavailable} small`)).toEqual(["color:inherit"]);
+  expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
+});
+
 it("left-aligns a quest line button's chip and label from the button's inset", () => {
   // art/map.md "Quests modal": content left-aligned, not the base button's centred content.
   const rule = QUESTS_SCREEN_STYLE.match(

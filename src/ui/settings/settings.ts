@@ -47,7 +47,6 @@ import {
   createActions,
   createCard,
   createSwitchRow,
-  FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_STYLE,
   setFooterAction,
@@ -142,14 +141,11 @@ ${viewStyle(WHOLE_PX_EDGES)}
   z-index:30
 }
 
-/* These controls paint their focus in their own rules. */
-${DEFAULT_CONTROL_FOCUS}{${FOCUS_STYLE}
-}
-@media (forced-colors: active){
-  ${DEFAULT_CONTROL_FOCUS}{
-    outline-color:Highlight;
-    box-shadow:none
-  }
+/* No button draws a focus outline or ring (art/controls.md "Buttons"): each shows keyboard focus
+   in its face, label or icon in its own rules, the excluded ones at their own specificity. */
+${DEFAULT_CONTROL_FOCUS}{
+  outline:none;
+  box-shadow:none
 }
 
 /* The start screen's Exit, where it shows (startNavOrder): the same HUD disc button alone at the

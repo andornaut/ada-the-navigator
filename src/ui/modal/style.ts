@@ -53,8 +53,9 @@ const STORY_HIT = hitMargin(HIT_RULE, {
   y: 0,
 });
 
-// Focus: a cream band between ink fringes, FOCUS_RING.outset outside the control (the HTML form
-// of ui-focus).
+// A focusable reading region's authored focus treatment (art/controls.md "Buttons"): a cream band
+// between ink fringes, FOCUS_RING.outset outside the region (the HTML form of ui-focus). Buttons
+// never take it; they show focus in their face, label or icon.
 export const FOCUS_STYLE = `
   outline:${units(FOCUS_RING.band)} solid ${COLOURS.cream};
   outline-offset:${units(FOCUS_RING.fringe)};

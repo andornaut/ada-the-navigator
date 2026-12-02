@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
 import { CARD_CLOSE } from "./layout/cardFrame.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
-import { CONTROL_ROW, FOCUS_RING, TEXT_BUTTON } from "./layout/controls.ts";
+import { CONTROL_ROW, TEXT_BUTTON } from "./layout/controls.ts";
 import { font, slice, units } from "./layout/css.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/tokens.ts";
 import { LOADING_STYLE } from "./loadingBar.ts";
@@ -16,7 +16,6 @@ import {
   buttonTag,
   CARD_BUTTON_FOCUS,
   createActions,
-  FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
@@ -103,27 +102,6 @@ describe("Settings control rows", () => {
         `background-position:${units(-x)} 0`,
       );
     }
-  });
-
-  it("keeps the outline ring off every card row, close button and card button", () => {
-    // The ring's cream outline band and its outer ink shadow.
-    const ring = [`outline:${units(FOCUS_RING.band)}`, `0 0 0 ${units(FOCUS_RING.outset)}`];
-    for (const part of ring) {
-      expect(FOCUS_STYLE).toContain(part);
-      expect(MODAL_STYLE).not.toContain(part);
-    }
-    // Settings keeps the ring only as the fallback for other native buttons. It excludes switch
-    // rows, close buttons and standard card buttons, and the card focus rule overrides it for the
-    // remaining card buttons. Other rows are not buttons.
-    const rules = SETTINGS_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
-    const blocks = rules.split("}").filter((text) => ring.some((part) => text.includes(part)));
-    expect(blocks).toHaveLength(1);
-    const selector = blocks[0]!.slice(0, blocks[0]!.indexOf("{")).trim();
-    expect(selector.startsWith(".ada-controls button:focus-visible:not(:where(")).toBe(true);
-    for (const excluded of [".ada-close", ".ada-row[role=switch]", STANDARD_CARD_TEXT_BUTTON]) {
-      expect(selector).toContain(excluded);
-    }
-    expect(SETTINGS_STYLE).not.toMatch(/\.ada-row:not\(\[role=switch\]\):focus-visible/u);
   });
 });
 

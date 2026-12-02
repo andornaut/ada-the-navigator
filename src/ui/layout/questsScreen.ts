@@ -22,8 +22,6 @@ const QUEST_ROUTE_TYPE = { lineHeight: 18, size: 14 } as const;
 const QUEST_ENDPOINT_MIN_HEIGHT = 48;
 // The endpoint's corner radius in CSS px, which rounds its focus and press face.
 const QUEST_ENDPOINT_RADIUS = 8;
-// An unavailable endpoint's keyboard focus: a white outline this wide and this far out, in CSS px.
-const QUEST_ENDPOINT_UNAVAILABLE_FOCUS = { offset: 3, width: 3 } as const;
 
 // The quest detail: two columns (objective, reward) split by a rule inset from the top and
 // bottom, the route row's arrow column and its padding on a NARROW_VIEWPORT, and the quest disc's
@@ -101,11 +99,23 @@ export const QUESTS_SCREEN_STYLE = `
   padding:0;
   cursor:pointer;
   pointer-events:auto}
-.ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){opacity:1;
-  cursor:default}
+/* Unavailable: the faceless rule, every line in Disabled label at full opacity; keyboard focus
+   underlines the label, with no outline (art/controls.md "Disabled states"). */
+.ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
+  color:${TEXT_TOKENS.disabledLabel};
+  cursor:default
+}
+.ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]) small{
+  color:inherit
+}
 .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]):focus-visible{
-  outline:${pixels(QUEST_ENDPOINT_UNAVAILABLE_FOCUS.width)} solid ${COLOURS.white};
-  outline-offset:${pixels(QUEST_ENDPOINT_UNAVAILABLE_FOCUS.offset)}
+  outline:none;
+  text-decoration:underline
+}
+@media (forced-colors:active){
+  .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
+    color:GrayText
+  }
 }
 .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,:active){
   outline:none;
