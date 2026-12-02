@@ -24,6 +24,7 @@ class Element extends EventTarget {
   }
   nodeType = 1;
   disabled = false;
+  clientWidth = 640;
   get isConnected(): boolean {
     return this.parent?.isConnected ?? mountedRoots.has(this);
   }
@@ -186,11 +187,6 @@ vi.mock("../layoutDom/viewScaleBridge.ts", () => ({
   readViewUnit: () => 1,
 }));
 vi.mock("../modal.ts", () => ({
-  createActions: (items: { button: Element }[]) => {
-    const row = new Element();
-    row.append(...items.map((item) => item.button));
-    return row;
-  },
   createCard: ({ close }: { close: Element }) => {
     const body = new Element(),
       card = new Element(),
@@ -230,6 +226,13 @@ beforeEach(() => {
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+    // Back's label is 96 by 48 logical px; other nodes measure empty.
+    getComputedStyle: (node: Element) => ({
+      boxSizing: "border-box",
+      getPropertyValue: (name: string) => node.style.getPropertyValue(name),
+      height: "48px",
+      width: node.dataset.action === "dismiss-cheats" ? "96px" : "0px",
+    }),
     matchMedia: () => ({ addEventListener: vi.fn(), removeEventListener: vi.fn() }),
     performance: { now: () => Date.now() },
     reportError: vi.fn(),
@@ -424,7 +427,7 @@ it("keeps a lone grant in the leading track and omits the row when there are no 
 it("uses Back and X on the same guarded return path", () => {
   const f = setup();
   const footer = descendants(f.root).find((node) => node.dataset.footerAction === "back")!;
-  const dismiss = footer.children[0]!;
+  const dismiss = footer.children[0]!.children[0]!;
   const x = descendants(f.root).find((node) => node.dataset.action === "close-cheats")!;
   expect(x.getAttribute("aria-label")).toBe("Close");
   expect(dismiss.textContent).toBe("Back");
@@ -446,6 +449,36 @@ it("uses Back and X on the same guarded return path", () => {
   x.dispatchEvent(new Event("click"));
   dismiss.dispatchEvent(new Event("click"));
   expect(f.changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
+});
+
+it("centres Back alone in the Kit footer after the columns, its face the press area", () => {
+  const f = setup([action("addOre"), action("selectiveReset")]);
+  const nodes = descendants(f.root);
+  const footer = nodes.find((node) => node.dataset.footerAction === "back")!;
+  const [face] = footer.children;
+  const dismiss = face!.children[0]!;
+  expect(footer.className).toBe("ada-action-footer ui-action-group");
+  expect(face!.className).toBe("ada-footer-face");
+  expect(dismiss.dataset.action).toBe("dismiss-cheats");
+  // Focus order: the columns, then Back, then the card's X.
+  const order = nodes
+    .filter((node) => node.tagName === "BUTTON")
+    .map(({ dataset }) => dataset.cheat ?? dataset.action);
+  expect(order.slice(-4)).toEqual(["addOre", "selectiveReset", "dismiss-cheats", "close-cheats"]);
+  // Closed, the footer is not arranged.
+  expect(footer.properties.get("--ui-action-group-width")).toBeUndefined();
+  f.cheats.open();
+  expect(face!.className).toBe("ada-footer-face ui-action");
+  expect(footer.properties.get("--ui-action-group-width")).toBe("96");
+  expect(footer.properties.get("--ui-action-group-height")).toBe("48");
+  expect(face!.properties.get("--ui-action-x")).toBe("0");
+  expect(face!.properties.get("--ui-action-width")).toBe("96");
+  for (const side of ["top", "right", "bottom", "left"]) {
+    expect(face!.properties.get(`--ui-action-outset-${side}`)).toBe("0");
+  }
+  f.cheats.dispose();
+  expect(face!.className).toBe("ada-footer-face");
+  expect(face!.properties.get("--ui-action-width")).toBeUndefined();
 });
 
 it.each(["addOre", "addStardust", "unlockAllEquipment"])(

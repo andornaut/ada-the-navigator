@@ -2846,8 +2846,48 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Ada-0390 action footers: a migrated card at the wide 1280x720 and the 720x360 play view,
+  // idle, then with its footer action held down to show the pressed face over the same box.
+  const FOOTER_VIEWPORTS = [
+    { height: 720, width: 1280 },
+    { height: 360, width: 720 },
+  ];
+  async function footerCard(name, { flight = false, open, press }) {
+    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
+      const shot = `${name}-${viewport.width}x${viewport.height}`;
+      const serialized = canonical(flightModel(1), shot);
+      let page;
+      if (flight) {
+        await ctx.openFixture(serialized, { frozen: false, viewport });
+        page = ctx.page();
+        await page.clock.resume();
+      } else {
+        page = await ctx.openHome(serialized, { viewport });
+      }
+      await open(page);
+      const action = page.locator(`[data-action="${press}"]`);
+      await action.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}.png`);
+      const box = await action.boundingBox();
+      assert.ok(box, `${press} has a box`);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(100);
+      await ctx.pageShot(`${shot}-pressed.png`);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    });
+  }
+  const openFromMenu = (entry) => async (page) => {
+    await page.locator('[data-action="menu"]').click();
+    await page.locator(`[data-dialog="menu"] [data-action="${entry}"]`).click();
+  };
+
   return {
     "ada-0388-polish": polish0388,
+    "ada-0390-cheats": () =>
+      footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "approach-ring": approachRing,
     "asteroid-density": asteroidDensity,
     backdrops,

@@ -5,6 +5,7 @@ import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refus
 
 import { CHEAT_COPY } from "../../data/cheatCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -13,7 +14,7 @@ import {
 import { type CheatAction, runCheatAction } from "../cheatActions.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { createActions, createCard, setFooterAction } from "../modal.ts";
+import { createCard, setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
@@ -62,7 +63,11 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   dismiss.classList.add("ada-primary");
   setButtonRole("primary", dismiss);
   dismiss.dataset.action = "dismiss-cheats";
-  const footer = createActions([{ button: dismiss, role: "primary" }]);
+  const actionFooter = createActionFooter(document, { shown: () => !modal.hidden }, () => [
+    { button: dismiss, role: "primary" },
+  ]);
+  const footer = actionFooter.element;
+  footer.append(createFooterFace(dismiss));
   setFooterAction("back", footer);
   const closeBindings = [closeBinding, dismissButton];
   const rows = new Map(options.rows.map((row) => [row.id, row]));
@@ -162,6 +167,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
           create(data) {
             const update = (next: CheatsSchema["footer"]["props"]) => {
               dismissButton.setLabel(next.label);
+              actionFooter.fit();
             };
             update(data);
             return { dispose() {}, element: footer, slots: {}, update };
@@ -213,6 +219,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     open = value;
     modal.hidden = !value;
     if (value) {
+      actionFooter.fit();
       fit();
     }
     if (!value) {
@@ -242,6 +249,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
       binding.dispose();
     }
     mounted.dispose();
+    actionFooter.dispose();
     parts.dispose();
     modal.remove();
     throw error;
@@ -271,6 +279,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
         binding.dispose();
       }
       mounted.dispose();
+      actionFooter.dispose();
       parts.dispose();
       modal.remove();
     },
