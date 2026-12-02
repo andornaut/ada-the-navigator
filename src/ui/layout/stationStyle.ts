@@ -436,6 +436,13 @@ ${TALK_ACTIONS} .ui-control-label{
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
+/* In forced colors a locked pack's every line takes GrayText, never another system colour. */
+@media (forced-colors:active){
+  .ada-controls .ada-shop-row[data-state=unaffordable]:disabled,
+  .ada-controls .ada-shop-row[data-state=unaffordable]:disabled *{
+    color:GrayText
+  }
+}
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
   padding:${units(TEXT_BUTTON.pressedSink)} ${ROW_SIDE} ${PRESSED_BOTTOM};
   border-image-source:var(${buttonProperty("ui-button-tile", "pressed")})

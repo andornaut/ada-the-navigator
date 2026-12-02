@@ -58,6 +58,11 @@ ${UI_SCOPE} .ada-ship-row{
 ${UI_SCOPE} .ada-ship-row:disabled{
   color:${TEXT_TOKENS.disabledLabel}
 }
+@media (forced-colors: active){
+  ${UI_SCOPE} .ada-ship-row:disabled{
+    color:GrayText
+  }
+}
 /* Keep the inventory's scroll gutter and column positions. */
 ${UI_SCOPE} .ada-card[data-dialog=ship] > .ada-card-body{
   margin-inline:${units(-FOCUS_RING.outset)};

@@ -395,6 +395,11 @@ ${UI_SCOPE} .ada-button:disabled{
 ${UI_SCOPE} .ada-button.ada-primary:disabled{
   border-image-source:var(--ui-button-primary-disabled)
 }
+@media (forced-colors:active){
+  ${UI_SCOPE} .ada-button:disabled{
+    color:GrayText
+  }
+}
 
 /* An unavailable action keeps the disabled face but stays pressable, so it can refuse. */
 ${UI_SCOPE} .ada-button.ada-unavailable,

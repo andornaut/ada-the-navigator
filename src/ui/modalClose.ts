@@ -44,6 +44,11 @@ ${focus}:not(:active)::before{
     --ada-close-face:Highlight;
     --ada-close-ink:HighlightText
   }
+  /* A disabled close draws its X in GrayText (art/controls.md "Disabled states"). */
+  ${selector}:disabled::before{
+    background:GrayText;
+    ${CLOSE_GLYPH_MASK}
+  }
 }
 `;
 }
@@ -60,6 +65,10 @@ ${selector}{
   ${selector}:not(:active)::before{
     background:var(--ada-close-ink,ButtonText);
     ${CLOSE_GLYPH_MASK}
+  }
+  /* A disabled Map close draws its X in GrayText (art/controls.md "Disabled states"). */
+  ${selector}:disabled::before{
+    background:GrayText
   }
 }
 `;

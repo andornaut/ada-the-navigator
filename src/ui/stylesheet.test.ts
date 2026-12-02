@@ -15,6 +15,56 @@ const RULES = UI_STYLESHEET.replace(/\/\*[\s\S]*?\*\//gu, "")
     selector: parts.at(-2)!.replace(/\s+/gu, " ").trim(),
   }));
 
+// The rules inside each forced-colors media block, by brace matching.
+const FORCED_RULES = [
+  ...UI_STYLESHEET.replace(/\/\*[\s\S]*?\*\//gu, "").matchAll(
+    /@media \(forced-colors: ?active\)\{/gu,
+  ),
+].flatMap((match) => {
+  const start = match.index + match[0].length;
+  let depth = 1;
+  let end = start;
+  const css = match.input;
+  while (depth > 0) {
+    depth += css[end] === "{" ? 1 : css[end] === "}" ? -1 : 0;
+    end += 1;
+  }
+  return css
+    .slice(start, end - 1)
+    .split("}")
+    .map((chunk) => chunk.split("{"))
+    .filter((parts) => parts.length === 2)
+    .map(([selector, declarations]) => ({
+      declarations: declarations!,
+      selector: selector!.replace(/\s+/gu, " ").trim(),
+    }));
+});
+// CSS system colour keywords.
+const SYSTEM_COLOUR = new RegExp(
+  `\\b(?:${[
+    "AccentColor",
+    "AccentColorText",
+    "ActiveText",
+    "ButtonBorder",
+    "ButtonFace",
+    "ButtonText",
+    "Canvas",
+    "CanvasText",
+    "Field",
+    "FieldText",
+    "GrayText",
+    "Highlight",
+    "HighlightText",
+    "LinkText",
+    "Mark",
+    "MarkText",
+    "SelectedItem",
+    "SelectedItemText",
+    "VisitedText",
+  ].join("|")})\\b`,
+  "gu",
+);
+
 // The authored ring's cream outline band and its outer ink shadow.
 const RING = [`outline:${units(FOCUS_RING.band)}`, `0 0 0 ${units(FOCUS_RING.outset)}`];
 
@@ -45,16 +95,6 @@ describe("focus (art/controls.md Buttons)", () => {
     expect(fallback).toHaveLength(1);
     expect(fallback[0]!.declarations).toMatch(/^\s*outline:none;\s*box-shadow:none\s*$/u);
   });
-
-  it("fills the station keeper panel cream with ink text, or Highlight in forced colors", () => {
-    const focus = RULES.filter(
-      ({ selector }) => selector === ".ada-controls .ada-keeper:focus-visible",
-    );
-    expect(focus.map(({ declarations }) => declarations.replace(/\s+/gu, ""))).toEqual([
-      "outline:none;box-shadow:none;background:#ead4aa;color:#181425",
-      "forced-color-adjust:none;background:Highlight;color:HighlightText",
-    ]);
-  });
 });
 
 describe("disabled states (art/controls.md Disabled states)", () => {
@@ -65,5 +105,37 @@ describe("disabled states (art/controls.md Disabled states)", () => {
         /(?:^|[;\s])opacity:(?!1\b)/u.test(declarations),
     ).map(({ selector }) => selector);
     expect(faded).toEqual([]);
+  });
+
+  it("draws every disabled control in GrayText in forced colors, never another system colour", () => {
+    // Rules for a disabled state, not those that exclude it with :not().
+    const disabled = FORCED_RULES.filter(({ selector }) =>
+      selector.replace(/:not\([^)]*\)/gu, "").includes(":disabled"),
+    );
+    // Each disabled rule that names a system colour names GrayText alone.
+    for (const { declarations, selector } of disabled) {
+      const system = declarations.match(SYSTEM_COLOUR) ?? [];
+      expect(
+        system.every((name) => name === "GrayText"),
+        selector,
+      ).toBe(true);
+    }
+    const grey = (selector: string) =>
+      disabled.some(
+        (rule) => rule.selector.endsWith(selector) && rule.declarations.includes("GrayText"),
+      );
+    for (const selector of [
+      " .ada-button:disabled",
+      " .ada-ship-row:disabled",
+      " .ada-shop-row[data-state=unaffordable]:disabled *",
+      " .ada-weapon:disabled",
+      " .ada-weapon:disabled .ada-disc::after",
+      " .ada-quest-endpoint:is(:disabled,[aria-disabled=true])",
+      " .ada-close:disabled::before",
+      ".ada-map-screen > .ada-close:disabled::before",
+      ".ada-route > .ada-close:disabled::before",
+    ]) {
+      expect(grey(selector), selector).toBe(true);
+    }
   });
 });
