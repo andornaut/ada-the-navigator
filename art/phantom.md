@@ -24,9 +24,9 @@ the station, settlements and story places and 1 px round the other keylined
 objects. Every signal is 3:1 or more on the background, lowest `threat` at
 3.11:1 and `obstacle` at 3.20:1, and the ship's darkest hull tone `#9AABBF` is
 3.68:1. Backdrop rocks tint to `#7A6D81`
-lit (1.78:1) and `#625767` side. Its [backdrop](galaxies.md#backdrop-layers) is smoke:
-plates toned by drifting bands, one dim crescent and violet smoke-bank
-nebulae (`nebula-phantom-1`, `-2`).
+lit (1.78:1) and `#625767` side. Its [backdrop](galaxies.md#backdrop-layers) is three-armed
+slab plates, one dim crescent and violet smoke-bank nebulae
+(`nebula-phantom-1`, `-2`).
 
 ## Station
 

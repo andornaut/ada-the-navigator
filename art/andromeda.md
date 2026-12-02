@@ -19,7 +19,8 @@ portraits of Pip and the settlers.
   `node art/tools/haze.ts` and linked as `backdropHaze`. In the
   [backdrop layers](backdrop.md) the haze is the fixed part of L2, over the
   sky and under everything else. Andromeda's plates are shadow plates only
-  (`lighter` false in [its backdrop.json](../public/art/andromeda/backdrop.json)):
+  (`lighter` false in
+  [its backdrop-lattice.json](../public/art/andromeda/backdrop-lattice.json)):
   they multiply the haze darker as they pass and never brighten its core, so
   the core stays Andromeda's brightest backdrop tone. A lavender crescent and
   blue-white star clusters complete the sky.

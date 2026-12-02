@@ -280,10 +280,10 @@ haze. Distances are logical px along the line from `through` and across it.
   peak is Needle's brightest backdrop tone, and the
   [backdrop caps](backdrop.md#contrast-caps) hold every other layer at or
   under it.
-- In the [backdrop layers](backdrop.md) Needle's plates are long slivers
-  parallel to the band, sliding along it at parallax 0.15 and screening it
-  lighter or multiplying it darker as they pass; its dust streaks run along it
-  too. A graphite crescent is its one planet.
+- In the [backdrop layers](backdrop.md) Needle's plates are long lenses
+  along the band at -6 degrees on the shared motif lattice, moving at parallax
+  0.15 and screening it lighter or multiplying it darker as they pass; its dust
+  streaks run along it too. A graphite crescent is its one planet.
 - Specks and stars are point stars, not the line: specks are 1.07:1 and the
   pearl stars 1.62:1, as small and sparse as the field's dust specks.
 - Reduced motion: the band is static, so it is unchanged. The

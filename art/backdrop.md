@@ -330,31 +330,31 @@ Ratios are WCAG luminance contrast:
   below the 5:1 signal floor and smaller than Stardust, with no glint or cross
   shape.
 
-Measured over the sampled cameras:
+Measured over the sampled cameras, from each galaxy's `check`:
 
-| Galaxy    | Recognition edge: reference / sampled minimum | Bare white / darkest hull minimum |
-| --------- | --------------------------------------------- | --------------------------------- |
-| Sunflower | 6.083 / 9.149                                 | 1.483 / 3.868                     |
-| Whirlpool | 6.078 / 8.688                                 | 1.483 / 3.674                     |
-| Needle    | 5.282 / 7.974                                 | 1.696 / 3.372                     |
-| Andromeda | 3.592 / 4.178                                 | 2.675 / 1.767                     |
-| Cartwheel | 4.036 / 5.727                                 | 2.247 / 2.422                     |
-| Phantom   | None                                          | 6.136 / 1.000                     |
+| Galaxy    | Cameras | Ink keyline: reference / sampled minimum | Bare white `#FFFFFF` / darkest hull `#445A76` minimum |
+| --------- | ------: | ---------------------------------------- | ----------------------------------------------------- |
+| Sunflower |       8 | 6.083 / 9.761                            | 1.515 / 3.831                                         |
+| Whirlpool |       9 | 6.078 / 9.264                            | 1.559 / 3.636                                         |
+| Needle    |       7 | 5.282 / 8.542                            | 1.785 / 3.353                                         |
+| Andromeda |       8 | 3.592 / 4.178                            | 2.675 / 1.640                                         |
+| Cartwheel |       9 | 4.036 / 6.078                            | 2.362 / 2.385                                         |
+| Phantom   |       8 | None: the same ink, no floor             | 6.550 / 1.027                                         |
 
 ## Placeholder galaxies
 
 Every galaxy now has its own recipe. A galaxy added before its art is built
 flies as a placeholder in the base space palette, with a placeholder backdrop
-from the same generator (`PLACEHOLDER` in the tool), so it moves like every
-other galaxy:
+from the same generator, so it moves like every other galaxy:
 
 - Its field is the base `background` `#292734` and its rock tones the base
   `backdropLit` and `backdropSide`, as it flies.
 - Monochrome: every tone keeps the base background's own hue and chroma, with
   no hue offsets, so it adds no hue. Stars are the base hue at Oklab L 0.83.
-- One recipe for every placeholder: noise-toned triangles on a 420 by 365
-  lattice, one grey gibbous planet look, no far items. Each galaxy's own seed
-  gives it its own sky.
+- One recipe for every placeholder (`PLACEHOLDER` in the tool): one grey
+  gibbous planet look and no far items. Its plates take a motif on the shared
+  lattice like every galaxy's, so the galaxy needs its entry in `MOTIFS`. Each
+  galaxy's own seed gives it its own sky.
 - `public/art/{galaxy}/manifest.json` holds no assets and only the `backdrop`
   link, and the core manifest maps the galaxy's id to it. A built galaxy's art
   replaces both files; the generator never overwrites an existing manifest.
