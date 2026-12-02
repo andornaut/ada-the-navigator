@@ -387,7 +387,8 @@ extent does not expand the mapping-progress or survey-area denominator.
 - An uncharted landmark is a point of interest for Penny's sense. A survey's
   target follows [the shared marker eligibility rules](#marker-eligibility).
   Sensing and identification alone do not chart it. It shows on the local map
-  once it lies inside the explored area, charted or not.
+  once it lies inside the explored area, charted or not: `?` until Ada sees it
+  on screen, then its real icon.
 - Within the existing station Talk range of 160 world units, an uncharted
   landmark offers Use (Scan), with the nearby Use callout. Only explicit Scan
   charts it and plays the existing "New place mapped." conversation, committing

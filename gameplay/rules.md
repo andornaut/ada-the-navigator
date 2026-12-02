@@ -955,13 +955,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map shows the current galaxy: Ada's position, the explored area,
   every place inside it, a known holodisk waypoint until its holodisk is
   recovered, and how much of the galaxy is mapped. The explored area is every point within the reveal radius
-  of where Ada has flown. The reveal radius is the distance at which a point of
-  interest comes on screen and is identified: the flight view's shorter
-  half-extent in world units. The map's light reveal draws exactly the
+  of where Ada has flown. The reveal radius is 5,000 world units, the shared
+  range at which points of interest are sensed and edge-marked. The map's light reveal draws exactly the
   explored area, around Ada's flown path only. Fog and places match: every
-  station, destination and landmark inside the explored area shows with its
-  real icon, scanned or not, and no place outside it shows. Scan only charts a
-  landmark. The one exception is a destination a quest step has revealed: its
+  station, destination and landmark inside the explored area shows, scanned or
+  not, and no place outside it shows. A place Ada has seen on screen uses its
+  real icon; one only sensed shows `?`, as its edge marker does. Scan only
+  charts a landmark. The one exception is a destination a quest step has revealed: its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle,
   25000 world units around its origin, that the explored area covers, rounded
