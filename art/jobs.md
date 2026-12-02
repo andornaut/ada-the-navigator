@@ -123,25 +123,18 @@ units), then shows as the glint and is collected on contact.
 - Light field: keylined, kind `huntGlint`.
 
 Ping, from `glint.ping`: a world-plane ring, a 2:1 ellipse centred on the
-glint, growing from 8 to 28 px across over 1200 ms, its 1 px
-`pointOfInterest` stroke fading from alpha 0.9 to 0, repeating while the
-glint shows. On a light field it draws over a 3 px ink ring at the same alpha.
-Reduced motion draws no ping.
-
-Accepted flat look ([handoff](polish-handoff.md)), staged whole as
-`effects-ping` in [polish-rows.json](polish-rows.json) to replace
-`glint.ping`: the same ellipse and growth, with `width` `[2, 1]`, the stroke
-at progress `p` 0 and 1 and linear between, and `fade.steps` in place of
-`alpha`: alpha 1 from `p` 0, 0.6 from 0.5 and 0.3 from 0.8. `lightInk` is 4,
-a px of ink each side of the widest stroke. The shipped ping is 1 px wide,
-fading from 0.9 to 0 over a 3 px ink ring. `jobs.json` keeps it until the
-reader accepts the new shapes.
+glint, growing from 8 to 28 px across over 1200 ms, repeating while the glint
+shows. Its `pointOfInterest` stroke narrows from 2 to 1 px (`width` `[2, 1]`,
+linear in progress `p`) and fades in held steps (`fade.steps`): alpha 1 from
+`p` 0, 0.6 from 0.5 and 0.3 from 0.8. On a light field it draws over a 4 px
+ink ring (`lightInk`), a px of ink each side of the widest stroke, at the same
+alpha. Reduced motion draws no ping.
 
 | Mark              | Whirlpool | Cartwheel | Phantom | Sunflower           |
 | ----------------- | --------- | --------- | ------- | ------------------- |
 | Glint rays        | 7.13:1    | 7.28:1    | 8.38:1  | Ink keyline 10.89:1 |
 | Glint core        | 14.47:1   | 14.77:1   | 17.00:1 | Ink keyline 10.89:1 |
-| Ping at alpha 0.9 | 6.06:1    | 6.19:1    | 7.04:1  | Ink 3 px ring       |
+| Ping at alpha 0.9 | 6.06:1    | 6.19:1    | 7.04:1  | Ink 4 px ring       |
 
 ## Assets
 

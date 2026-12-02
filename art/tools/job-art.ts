@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 import { format, resolveConfig } from "prettier";
 
 import { editManifest, replaceEntries } from "./manifest.ts";
-import { stageRows } from "./polish-rows.ts";
 import { SVG_DECIMALS, svgText } from "./svg-text.ts";
 import { hex, rgb } from "./oklab.ts";
 import { json } from "./projection.ts";
@@ -231,35 +230,17 @@ const data = {
     id: "hunt-glint",
     keyline: "huntGlint",
     reducedMotion: "rest",
+    // The ping (art/jobs.md): a stroke that narrows with progress `p` and fades in held steps.
     ping: {
       colour: "pointOfInterest",
-      width: 1,
-      lightInk: 3,
-      from: 8,
-      to: 28,
-      aspect: 0.5,
-      ms: 1200,
-      alpha: [0.9, 0],
-      reducedMotion: false,
-    },
-  },
-};
-writeFileSync(`${art}jobs.json`, json(data));
-// The staged ping (art/jobs.md): a stroke that narrows with progress `p` and fades in held
-// steps. It replaces `glint.ping` whole.
-stageRows("effects-ping", {
-  file: "/art/jobs.json",
-  glint: {
-    ping: {
-      colour: data.glint.ping.colour,
       // The stroke at p 0 and at p 1, linear between.
       width: [2, 1],
       // The light-field ink ring: a px of ink each side of the widest stroke.
       lightInk: 4,
-      from: data.glint.ping.from,
-      to: data.glint.ping.to,
-      aspect: data.glint.ping.aspect,
-      ms: data.glint.ping.ms,
+      from: 8,
+      to: 28,
+      aspect: 0.5,
+      ms: 1200,
       fade: {
         steps: [
           { from: 0, alpha: 1 },
@@ -267,8 +248,9 @@ stageRows("effects-ping", {
           { from: 0.8, alpha: 0.3 },
         ],
       },
-      reducedMotion: data.glint.ping.reducedMotion,
+      reducedMotion: false,
     },
   },
-});
+};
+writeFileSync(`${art}jobs.json`, json(data));
 await prettify(`${art}jobs.json`);

@@ -270,8 +270,19 @@ disabled colours.
   every level and selection. Disc disabled is 3.07:1 on navy, 3.23:1 on the base field,
   3.75:1 on dark plum, 3.22:1 on sunflower, 3.19:1 on dark teal and 3.97:1 on
   ink.
+- A disabled weapon that is the selected weapon keeps its teal `#65c9bf`
+  equipped ring.
 - Map place chips and quest markers are never disabled. A quest route endpoint
-  that refuses follows the faceless rule: Disabled label on the card, 3.93:1.
+  that refuses follows the faceless rule: both lines, the From or To label and
+  the place, in Disabled label `#9a96ad` on the card, 3.93:1.
+- The crash screen's buttons (`src/ui/layout/crashRecovery.ts`) follow the
+  standard text button rows above, with no element opacity.
+- The Exit disc has no disabled art, because no state disables it. It gains a
+  disabled frame only when a state can disable it.
+
+In forced colors, every disabled control draws its labels, glyphs, bands,
+shop rows, quest endpoints and Close X in `GrayText`, never a system accent
+such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 

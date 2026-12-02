@@ -453,7 +453,7 @@ function hardpoints(drawn: Drawn): string {
           };
         }),
         collision: hulls[yaw]!.collision,
-        // The Disabled banner's centre: the pivot x and the centre y of the drawn hull.
+        // The `banner` point: the pivot x and the centre y of the drawn hull.
         banner: [design.frame / 2, px2((Math.min(...ys) + Math.max(...ys)) / 2)],
       };
     }),

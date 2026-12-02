@@ -226,7 +226,7 @@ like the hull frame.
   projected hardpoint origin at its anchor height, where that hardpoint's base
   sprite centre goes) and, for every hardpoint that can carry a top, `pivot`
   (the projected top pivot, where the top sprite centre goes); `banner`, the
-  [Disabled banner](#disabled-banner)'s centre.
+  centre of the hull layer's drawn bounds, which nothing draws at.
 - `tops[t][i]`: `index` (aim `i`) and `muzzles`, one `[x, y]` per barrel tip in
   frame px relative to the pivot, for every top in `weaponTops` (or a
   hardpoint's `top`).
@@ -290,29 +290,9 @@ straight after it.
   aimed top carries the head, barrels and hatch.
 - Hit flash is a tint over the hardpoint's base and top. There are no flash
   frames.
-- Disabled: every weapon mount the tier fills is destroyed. The heavy draws its
-  stumps and the [Disabled banner](#disabled-banner).
-- Salvaged: the banner goes and the heavy draws [dimmed](#salvaged-dimming).
-
-### Disabled banner
-
-Procedural, drawn by Tech over the disabled heavy: no sprite.
-
-- Face: `threat` `#FF6B6B` ([space palette](space-palette.md)), 24 logical px
-  high, radius 4, with a 1 px ink `#181425` border. The side inset targets
-  6 logical px from the outer edge, including the border.
-- The banner's default horizontal padding is 5 logical px inside the
-  border. At viewport widths of 720 CSS px or less or heights of 360 CSS
-  px or less, `DISABLED_BANNER_STYLE` uses 4.25 horizontal padding and 2
-  top padding with zero bottom padding to centre this label's cap band
-  and account for its side bearings.
-- Label: Gameplay's "Disabled" string in `TYPE.label` (16 bold on 20,
-  [layout](layout.md)) in ink, centred in the face. Ink on threat is 6.86:1;
-  the border carries the edge on a light field, where bare threat is 1.75:1.
-- Position: the face centred on `headings[k].banner`, the pivot x and the
-  centre y of the hull layer's drawn bounds (from `headings[k].collision`) in
-  hull frame px, so it overlays the ship. It follows the drawn heading, sits
-  above every layer of the heavy and is not dimmed or keylined.
+- Salvaged: every weapon mount the tier fills is destroyed. The heavy draws
+  its stumps, [dimmed](#salvaged-dimming), with no banner. Routine combat has
+  no disabled state ([Gameplay](../gameplay/ships.md)).
 
 ### Salvaged dimming
 

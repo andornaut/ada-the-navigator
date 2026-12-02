@@ -855,7 +855,7 @@ function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFram
           };
         }),
         collision: hull[yaw]!.collision,
-        // The Disabled banner's centre: the pivot x and the centre y of the drawn hull.
+        // The `banner` point: the pivot x and the centre y of the drawn hull.
         banner: [craft.frame / 2, px2((Math.min(...ys) + Math.max(...ys)) / 2)],
       };
     }),

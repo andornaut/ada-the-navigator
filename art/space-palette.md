@@ -98,10 +98,8 @@ apart from the heavy at 1x and in greyscale, where the two discs share a
 lightness. The bar's corners sit 2.36 inside the disc's edge, so the bar never
 meets the field.
 
-When a guard is disabled, its marker becomes the heavy marker in place: the bar
-fades from alpha 1 to 0 over `EDGE_MARKERS.swapMs` 150 ms, linear, over the
-unchanged disc, then the marker is the heavy's. Under reduced motion the bar is
-removed at once. A guard Ada has not seen yet still shows its marker (Gameplay).
+A guard keeps its marker until it breaks apart. A guard Ada has not seen yet
+still shows its marker (Gameplay).
 
 In every galaxy each marker draws over an ink outline
 (`lightField.markerOutline` 1): a disc over an ink disc 1 larger in radius,

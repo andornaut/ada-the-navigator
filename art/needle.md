@@ -176,10 +176,6 @@ the world plane through the view projection.
 | Motion | Static in both motion modes                                                                                                                                                                                                                                             |
 | Depth  | On the field, above specks, the band and backdrop rocks, below every play object, pickup and effect, as Whirlpool's streaks                                                                                                                                             |
 
-The `runtime-stitch` group in [polish-rows.json](polish-rows.json) mirrors the
-authored stitch in `channels.json`. Pair the data with the renderer's ink pass
-and verify the result in the channel component. [Handoff](polish-handoff.md#staged-switch-with-a-reader-or-renderer-change)
-
 ### Debris
 
 Channel debris bumps Ada aside and deals normal scenery bump damage. Gate rims
@@ -229,28 +225,22 @@ the Eye's entry; Gameplay places it in the galaxy.
   point, 420 beyond the end and 60 to one side, outside the exit.
 - `eyelids`: two belts of dense debris either side of the channel forming an
   almond: half-width `base` 70 plus `swell` 260 times `sin(pi t)` along the
-  axis, with a normal spread of 25.
-- `debris`: three rows outside each edge, pieces about 34 apart along it, the
-  first row 12 past the edge and each next 26 farther, drifting along the
-  channel at 6 to 12 world units per second.
+  axis, with no normal spread (`spread` 0).
+- `debris`: three rows outside each edge, pieces 44 apart along it, the first
+  row 12 past the edge and each next 26 farther, drifting along the channel at
+  6 to 12 world units per second.
 
 #### Ordered Eye
 
-The accepted Eye debris, staged as `runtime-eye` in
-[polish-rows.json](polish-rows.json) for `eye.json`
-([handoff](polish-handoff.md)). The path, gates, eyelid base and swell, rows,
-gap, row step and drift are unchanged.
+The Eye's eyelid debris is ordered: 360 pieces, 60 places along the path by
+six rows.
 
-| Rule         | Shipped                                | Ordered Eye                                                                              |
-| ------------ | -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Spacing      | Pieces 34 apart along the path         | 44 apart                                                                                 |
-| Across       | Each piece moved up to 12.5 either way | No spread (`eyelids.spread` 0)                                                           |
-| Piece        | Plate or girder at random              | One piece per row, from the channel edge outward: plate, girder, plate (`debris.pieces`) |
-| Tumble frame | A random starting frame                | Piece `index` along the path in row `row` starts on frame `(index + 3 row) mod 8`        |
-| Count        | 468 pieces                             | 360 pieces                                                                               |
-
-The lower piece count changes how much the eyelids block: Gameplay accepts
-it before the switch.
+| Rule         | Ordered Eye                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| Spacing      | Pieces 44 apart along the path (`debris.spacing`)                                        |
+| Across       | No spread (`eyelids.spread` 0)                                                           |
+| Piece        | One piece per row, from the channel edge outward: plate, girder, plate (`debris.pieces`) |
+| Tumble frame | Piece `index` along the path in row `row` starts on frame `(index + 3 row) mod 8`        |
 
 ## Space look
 

@@ -1,15 +1,14 @@
 // The missiles and the mine as solid models (art/weapons.md, Missile and mine frames): Ada's and
 // the enemies' Rapid and Heavy missiles at 32 headings without their flames, which the game
-// draws, and the mine through a quarter turn of its spin, lit and on a blink. `node art/tools/weapon-solids.ts` writes their
-// sheets beside the shipped art and stages their manifest rows.
+// draws, and the mine through a quarter turn of its spin, lit and on a blink.
+// `node art/tools/weapon-solids.ts` writes their sheets and their core manifest rows.
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { DISPLAY_SCALE } from "./crafts.ts";
 import { pathData } from "./debris.ts";
 import { tonePaths } from "./fleet.ts";
-import { writeOnce } from "./manifest.ts";
-import { stageRows } from "./polish-rows.ts";
+import { replaceEntries, writeOnce } from "./manifest.ts";
 import { type Point, rotate } from "./projection.ts";
 import {
   type Mesh,
@@ -198,12 +197,9 @@ function sheet(size: number, frames: readonly { id: string; svg: string }[]): st
   return `${root(SHEET_COLUMNS * size, Math.ceil(frames.length / SHEET_COLUMNS) * size)}${roots.join("")}</svg>\n`;
 }
 
-// Each missile's tail, logical px behind the nose, and its flame: width at the tail and length
-// at heading 14 in flicker frames 0 and 1.
-const RAPID_FLAME = { tail: 7, flame: { width: 2.6, length: [12, 15] } };
-const HEAVY_FLAME = { tail: 13.2, flame: { width: 5.6, length: [16.8, 11.8] } };
-
 const DIRECTORY = "/art/weapons/";
+// The core manifest rows this producer writes.
+const OWNED = /^weapon-(rapidMissile|heavyMissile|enemyRapidMissile|enemyHeavyMissile|mine)-/;
 const row = (id: string, path: string, size: number) => ({
   id,
   path,
@@ -217,7 +213,7 @@ const row = (id: string, path: string, size: number) => ({
 
 function main() {
   const files = new Map<string, string>();
-  const assets: unknown[] = [];
+  const assets: { id: string }[] = [];
   for (const { file, key, mesh, size, title } of [
     {
       key: "rapidMissile",
@@ -290,20 +286,8 @@ function main() {
     recursive: true,
   });
   writeOnce(DIRECTORY, new Map(), files);
-  stageRows("weapon-solids", {
-    manifest: "core",
-    assets,
-    // What the renderer needs beside the frames, in logical px along the heading from the nose.
-    // The enemy missiles are the same models, so they keep the same flame geometry.
-    missiles: {
-      headings: MISSILE_HEADINGS,
-      rapidMissile: RAPID_FLAME,
-      heavyMissile: HEAVY_FLAME,
-      enemyRapidMissile: RAPID_FLAME,
-      enemyHeavyMissile: HEAVY_FLAME,
-    },
-    mine: { frames: MINE_FRAMES, degreesPerFrame: MINE_FRAME_DEGREES },
-  });
+  // The flames are drawn in code (src/art/weaponEffects.ts `MISSILE_FLAMES`).
+  replaceEntries("core", (id) => OWNED.test(id), assets);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

@@ -1865,7 +1865,7 @@ export function sharedTops(craft: HeavyCraft, placed: readonly Placed[]): Top[] 
   return [...tops.values()];
 }
 
-// The Disabled banner's centre in hull frame px: the pivot x and the centre y of the hull
+// The `banner` point in hull frame px: the pivot x and the centre y of the hull
 // layer's drawn bounds at that heading.
 function banner(frame: number, hull: readonly V2[][] | undefined): [number, number] | undefined {
   if (!hull) return undefined;

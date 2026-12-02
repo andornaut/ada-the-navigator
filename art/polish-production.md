@@ -6,18 +6,18 @@ it is staged and what remains. Renderer changes are in the
 
 ## Groups
 
-| Group                         | Deliverable                                                                                                           | State                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Weapon and hostile map glyphs | Produced files, replaced in place                                                                                     | Produced                                           |
-| Traveling debris              | Produced files and collision data, replaced in place                                                                  | Produced                                           |
-| Giant decorations             | Produced files in place for every galaxy, six frames on Sunflower and Andromeda                                       | Produced                                           |
-| Backdrop field                | Produced data in place, with its contrast check                                                                       | Produced                                           |
-| Quantum jump                  | Produced rasters, replaced in place; the iris rim is a specification                                                  | Produced                                           |
-| Weapon and destruction looks  | Specifications; staged shard data                                                                                     | Specified                                          |
-| Runtime effects               | Staged data and specifications: current streaks, stitch, the Eye; the band in place                                   | Specified                                          |
-| Missile and mine frames       | Produced frames of the solid models in [Weapons](weapons.md#missile-and-mine-frames), staged                          | Produced                                           |
-| Galaxy preview cards          | Produced cards, staged beside the captured previews                                                                   | Produced from the station redesign's main stations |
-| Disabled frames               | Close X and switch frames added to their sheets in place; pause, menu, cargo and tow icons staged in their own sheets | Produced                                           |
+| Group                         | Deliverable                                                                                                                 | State                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Weapon and hostile map glyphs | Produced files, replaced in place                                                                                           | Produced                                           |
+| Traveling debris              | Produced files and collision data, replaced in place                                                                        | Produced                                           |
+| Giant decorations             | Produced files in place for every galaxy, six frames on Sunflower and Andromeda                                             | Produced                                           |
+| Backdrop field                | Produced data in place, with its contrast check                                                                             | Produced                                           |
+| Quantum jump                  | Produced rasters, replaced in place; the iris rim is a specification                                                        | Produced                                           |
+| Weapon and destruction looks  | Specifications; staged shard data                                                                                           | Specified                                          |
+| Runtime effects               | Produced data in place: current streaks, stitch, the Eye and the band                                                       | Produced                                           |
+| Missile and mine frames       | Produced frames of the solid models and their core manifest rows in [Weapons](weapons.md#missile-and-mine-frames), in place | Produced                                           |
+| Galaxy preview cards          | Produced cards, staged beside the captured previews                                                                         | Produced from the station redesign's main stations |
+| Disabled frames               | Close X and switch frames added to their sheets in place; pause, menu, cargo and tow icons staged in their own sheets       | Produced                                           |
 
 Unchanged by decision: play asteroids, backdrop rocks, portraits, pet sprites
 and story scenes.
@@ -25,7 +25,8 @@ and story scenes.
 ## Staging
 
 [polish-rows.json](polish-rows.json) holds one group per switch, each
-rewritten whole by its producer.
+rewritten whole by its producer. The only group is `disabled-icons`, written by
+`art/tools/ui-icon-sheets.ts`.
 
 ## Model layer
 

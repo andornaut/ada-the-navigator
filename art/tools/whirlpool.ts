@@ -25,7 +25,6 @@ import {
 } from "./debris.ts";
 import { writeDebrisFrames } from "./debris-sheets.ts";
 import { linkData, mergeEntries } from "./manifest.ts";
-import { stageRows } from "./polish-rows.ts";
 import { json } from "./projection.ts";
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
@@ -54,27 +53,31 @@ const BACKGROUND = whirlpool.colors.background!;
 
 // ------------------------------------------------------------------ current streaks
 
-// Chevron streaks on the world plane. `f` is the local flow over the peak flow at a mark; a pair
-// [a, b] means a + b f. Lengths are world units, stroke widths logical px.
+// Dart streaks on the world plane (art/whirlpool.md, Ordered darts). `f` is the local flow over
+// the peak flow at a mark. Lengths are world units.
 const STREAKS = {
   color: "#296362",
   // Marks with f at or below this are not drawn.
   minFlow: 0.06,
   // Lane count max(min, round(width / spacing)); lane j's offset is jittered by up to `jitter`
   // lane widths, the sign and size from frac(j * jitterStep).
-  lanes: { spacing: 46, min: 3, jitter: 0.12, jitterStep: 0.618034 },
+  lanes: { spacing: 56, min: 3, jitter: 0, jitterStep: 0.618034 },
   // Rows `spacing` apart along the path; odd lanes shift `stagger` rows, and lane j a further
   // `phase` * frac(j * phaseStep) rows.
-  rows: { spacing: 64, stagger: 0.5, phase: 0.3, phaseStep: 0.414214 },
-  // Arm reach; the tip sits `tip` reaches ahead of the mark, the arm ends `back` reaches behind
-  // it and one reach to each side.
-  chevron: { arm: [6, 7], tip: 0.6, back: 0.6 },
-  stroke: [1.1, 0.7],
-  alpha: [0.3, 0.7],
-  join: "round",
-  cap: "butt",
+  rows: { spacing: 72, stagger: 0.5, phase: 0, phaseStep: 0.414214 },
+  // The dart's alpha `alpha[0] + alpha[1] q` at size step `q`.
+  alpha: [0.3, 0.5],
   // Reduced motion draws the time-zero frame and holds it.
   reducedMotion: { time: 0 },
+  // A filled dart of arm `a`: (-back a, -a), (tip a, 0), (-back a, a), (-notch a, 0), along the
+  // flow and across it, with arm `arm[0] + arm[1] q`.
+  dart: { arm: [6, 7], tip: 0.6, back: 0.6, notch: 0.05 },
+  // The dart's flat size step `q` by flow.
+  steps: [
+    { flow: 0, q: 0.3 },
+    { flow: 0.34, q: 0.65 },
+    { flow: 0.67, q: 1 },
+  ],
 } as const;
 
 // The whale's lit hull over a full-strength streak stays readable.
@@ -129,25 +132,6 @@ async function writeJson(path: string, value: unknown): Promise<void> {
 }
 
 await writeJson(`${dir}currents.json`, { version: 1, streaks: STREAKS });
-// The staged streak look (art/whirlpool.md, Ordered darts): solid darts on even lanes and rows,
-// in three flat size and alpha steps of the flow.
-stageRows("runtime-currents", {
-  file: "/art/whirlpool/currents.json",
-  streaks: {
-    lanes: { spacing: 56, min: STREAKS.lanes.min, jitter: 0 },
-    rows: { spacing: 72, stagger: 0.5, phase: 0 },
-    // A filled dart of arm `a`: (-back a, -a), (tip a, 0), (-back a, a), (-notch a, 0), along
-    // the flow and across it.
-    dart: { arm: [6, 7], tip: 0.6, back: 0.6, notch: 0.05 },
-    // The dart's size step `q` by flow: arm `arm[0] + arm[1] q`, alpha `alpha[0] + alpha[1] q`.
-    steps: [
-      { flow: 0, q: 0.3 },
-      { flow: 0.34, q: 0.65 },
-      { flow: 0.67, q: 1 },
-    ],
-    alpha: [0.3, 0.5],
-  },
-});
 await writeJson(`${dir}debris.json`, {
   version: 1,
   displayScale: DISPLAY_SCALE,

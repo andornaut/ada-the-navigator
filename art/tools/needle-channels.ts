@@ -17,7 +17,6 @@ import { writeDebrisFrames } from "./debris-sheets.ts";
 import { svgText } from "./svg-text.ts";
 import { linkData, replaceEntries } from "./manifest.ts";
 import { floorEdge, lift, OUT, type Polygon, PUBLIC } from "./needle-common.ts";
-import { stageRows } from "./polish-rows.ts";
 import { json, round } from "./projection.ts";
 import { DISPLAY_SCALE, type Mesh } from "./solid.ts";
 import type { Fragment } from "./visible.ts";
@@ -165,8 +164,20 @@ const EYE = {
   gateStep: 0.1,
   holodiskBeyond: 60,
   pack: [420, -60] as const,
-  eyelids: { base: 70, swell: 260, spread: 25 },
-  debris: { rows: 3, spacing: 34, gap: 12, rowStep: 26, drift: [6, 12] as const },
+  eyelids: { base: 70, swell: 260, spread: 0 },
+  // Debris ordered by row (art/needle.md, Ordered Eye).
+  debris: {
+    rows: 3,
+    spacing: 44,
+    gap: 12,
+    rowStep: 26,
+    drift: [6, 12] as const,
+    // The piece of each row, from the channel edge outward.
+    pieces: ["needle-debris-plate", "needle-debris-girder", "needle-debris-plate"],
+    // Piece `index` along the path in row `row` starts on tumble frame
+    // (index * frame.index + row * frame.row) mod 8.
+    frame: { index: 1, row: 3 },
+  },
 };
 const MIN_SCREEN_ANGLE = 30;
 
@@ -236,24 +247,6 @@ writeFileSync(
   }),
 );
 writeFileSync(`${OUT}eye.json`, json(eye));
-// Keep the staged stitch in sync with the channel data. The staged Eye orders debris by row.
-stageRows("runtime-stitch", {
-  file: `${PUBLIC}channels.json`,
-  stitch: STITCH,
-});
-stageRows("runtime-eye", {
-  file: `${PUBLIC}eye.json`,
-  eyelids: { ...EYE.eyelids, spread: 0 },
-  debris: {
-    ...EYE.debris,
-    spacing: 44,
-    // The piece of each row, from the channel edge outward.
-    pieces: ["needle-debris-plate", "needle-debris-girder", "needle-debris-plate"],
-    // Piece `index` along the path in row `row` starts on tumble frame
-    // (index * frame.index + row * frame.row) mod 8.
-    frame: { index: 1, row: 3 },
-  },
-});
 replaceEntries(
   "needle",
   (id) => id.startsWith("needle-debris-"),

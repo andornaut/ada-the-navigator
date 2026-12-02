@@ -487,9 +487,8 @@ contact uses the shared reduced-motion ring over the existing lance hit window.
 ## Missile and mine frames
 
 `node art/tools/weapon-solids.ts` builds the five models and writes their
-frames, with their manifest rows and each missile's flame geometry staged as
-`weapon-solids` in [polish-rows.json](polish-rows.json). Frame px times
-0.4375 is logical px; every pivot is the frame's centre.
+frames and their core manifest rows. Frame px times 0.4375 is logical px;
+every pivot is the frame's centre.
 
 | Sheet                                        | Ids                                                    | Frame | Frames                                                                                  |
 | -------------------------------------------- | ------------------------------------------------------ | ----: | --------------------------------------------------------------------------------------- |

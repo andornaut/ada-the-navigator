@@ -83,29 +83,34 @@ On Whirlpool's light field, `floorColour` uses the ink of the
 ## Current streaks
 
 Tech draws the streaks at runtime from `currents.json`; there are no streak
-sprites. Chevrons lie on the world plane and go through the view projection,
-so they foreshorten with the path. They are larger and stronger toward the
-centre line and fade with the flow at the ends.
+sprites. Filled darts lie on the world plane and go through the view
+projection, so they foreshorten with the path. They are larger and stronger
+toward the centre line and fade with the flow at the ends.
 
 Let `w` be the current's width, `s` an arc position along its path and `d` an
 offset across it (positive to the left of the flow). `P(s, d)` is the path
 point at `s` plus `d` along the left normal of the local tangent. `f` is the
 flow speed at `P(s, d)` over the peak flow, as the model computes it (zero at
-the edges and at both ends). A pair `[a, b]` means `a + b f`. Lengths are
-world units; stroke widths are logical px, scaled by `s` like every other
-space stroke.
+the edges and at both ends). Lengths are world units.
 
-| Part    | Rule                                                                                                                                                                                                                                                                                                                                            |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Colour  | `#296362` (`color`), one colour for every mark                                                                                                                                                                                                                                                                                                  |
-| Lanes   | `n = max(3, round(w / 46))` (`lanes.min`, `lanes.spacing`), lane width `w / n`. Lane `j` sits at `d = -w / 2 + (j + 0.5) w / n + 0.12 (w / n) (2 frac(0.618034 j) - 1)` (`jitter`, `jitterStep`)                                                                                                                                                |
-| Rows    | Marks 64 apart along the path (`rows.spacing`). Lane `j`'s offset is `o = 64 (0.5 (j mod 2) + 0.3 frac(0.414214 j))` (`stagger`, `phase`, `phaseStep`)                                                                                                                                                                                          |
-| Chevron | Reach `a = 6 + 7 f` (`chevron.arm`). Each chevron is built in the path's tangent frame at its own centre point `C = P(s, d)`, with `T` the unit tangent at `s` and `N` its left normal, so a bend never bends its arms: a two-segment polyline `C - 0.6 a T - a N`, tip `C + 0.6 a T`, `C - 0.6 a T + a N` (`tip`, `back`), pointing downstream |
-| Stroke  | Width `1.1 + 0.7 f` px (`stroke`), alpha `0.3 + 0.7 f` (`alpha`), round join, butt caps                                                                                                                                                                                                                                                         |
-| Culling | Draw marks with `0 <= s <= length` and `f > 0.06` (`minFlow`)                                                                                                                                                                                                                                                                                   |
-| Motion  | Lane `j` scrolls at its lane speed `v = peak (1 - (2 d / w)^2)` world units per second, so its marks move with the flow. At time `t` its marks sit at `s = o + (v t mod 64) + 64 k` for integer `k`                                                                                                                                             |
-| Reduced | Draw the `t = 0` frame (`reducedMotion.time`) and hold it                                                                                                                                                                                                                                                                                       |
-| Depth   | On the field, above specks and backdrop rocks and below every play object, pickup and effect                                                                                                                                                                                                                                                    |
+| Part    | Rule                                                                                                                                                                                                                                                                                                     |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colour  | `#296362` (`color`), one colour for every mark                                                                                                                                                                                                                                                           |
+| Lanes   | `n = max(3, round(w / 56))` (`lanes.min`, `lanes.spacing`), lane width `w / n`. Lane `j` sits at `d = -w / 2 + (j + 0.5) w / n`; `jitter` is 0                                                                                                                                                           |
+| Rows    | Marks 72 apart along the path (`rows.spacing`). Lane `j`'s offset is `o = 72 * 0.5 (j mod 2)` (`stagger`); `phase` is 0                                                                                                                                                                                  |
+| Step    | Size step `q` from the flow (`steps`): 0.3 below 0.34, 0.65 below 0.67, else 1                                                                                                                                                                                                                           |
+| Dart    | Arm `a = 6 + 7 q` (`dart.arm`): 8.1, 10.55 and 13. Each dart is built in the path's tangent frame at its own centre point `C = P(s, d)`, so a bend never bends it: the filled polygon `(-0.6 a, -a) (0.6 a, 0) (-0.6 a, a) (-0.05 a, 0)` along `T` and `N` (`back`, `tip`, `notch`), pointing downstream |
+| Alpha   | `0.3 + 0.5 q` (`alpha`): 0.45, 0.625 and 0.8                                                                                                                                                                                                                                                             |
+| Culling | Draw marks with `0 <= s <= length` and `f > 0.06` (`minFlow`)                                                                                                                                                                                                                                            |
+| Motion  | Lane `j` scrolls at its lane speed `v = peak (1 - (2 d / w)^2)` world units per second, so its marks move with the flow. At time `t` its marks sit at `s = o + (v t mod 72) + 72 k` for integer `k`                                                                                                      |
+| Reduced | Draw the `t = 0` frame (`reducedMotion.time`) and hold it                                                                                                                                                                                                                                                |
+| Depth   | On the field, above specks and backdrop rocks and below every play object, pickup and effect                                                                                                                                                                                                             |
+
+### Ordered darts
+
+Lanes and rows are even, with no jitter or phase, and every dart takes one of
+three flat size and alpha steps, so the field reads as an ordered pattern
+rather than a continuous gradient.
 
 Marks keep their lane speed through the end fades, so their spacing stays
 even while `f` shrinks and fades them out. Streaks take no light-field
@@ -125,21 +130,6 @@ Contrast (WCAG) on Whirlpool's `#B8CEC4`:
 
 The streak stays a field-level mark under every play object, clear of the
 mint `active` (`#65C9BF`) of ore and Stardust.
-
-### Ordered darts
-
-The accepted streak look, staged as `runtime-currents` in
-[polish-rows.json](polish-rows.json) for `currents.json`
-([handoff](polish-handoff.md)). Colour, flow, `minFlow`, drift and reduced
-motion are unchanged.
-
-| Rule  | Shipped                                                      | Ordered darts                                                                                          |
-| ----- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Lanes | 46 apart, each moved up to 0.12 of a lane                    | 56 apart, no jitter                                                                                    |
-| Rows  | 64 apart, odd lanes half a row on, plus an irrational phase  | 72 apart, odd lanes half a row on, no further phase                                                    |
-| Mark  | A two-segment chevron stroke 1.1 to 1.8 px wide, arm 6 to 13 | A filled dart of arm `a`: `(-0.6 a, -a) (0.6 a, 0) (-0.6 a, a) (-0.05 a, 0)` along and across the flow |
-| Size  | Arm `6 + 7 f`, continuous in the flow `f`                    | Arm `6 + 7 q` in three steps: `q` 0.3 under flow 0.34, 0.65 under 0.67, else 1 (8.1, 10.55 and 13)     |
-| Alpha | `0.3 + 0.7 f`                                                | `0.3 + 0.5 q`: 0.45, 0.625 and 0.8                                                                     |
 
 ## River debris
 
