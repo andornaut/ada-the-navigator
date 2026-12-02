@@ -3,6 +3,9 @@
 # own npm ci, so a dependency change never changes the gate image.
 FROM node:24.22.2@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40 AS toolchain
 
+# keep=true exempts the delivery gate image from the host's scheduled Docker image prune.
+LABEL keep=true
+
 COPY --from=koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d /bin/shellcheck /usr/local/bin/shellcheck
 
 RUN install -d -m 0755 -o 19001 -g 19001 /opt/check

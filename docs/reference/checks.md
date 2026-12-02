@@ -84,7 +84,8 @@ See [container compatibility](container-adoption.md) for runner boundaries.
 
 The scheduled gate uses the immutable local image ID in `delivery-kit.json`: the
 Dockerfile's `toolchain` stage, which holds Node, ShellCheck and the non-root
-check user but no project dependencies. The gate runs its own `npm ci`, so a
+check user but no project dependencies. The stage carries `LABEL keep=true`, so
+the host's scheduled Docker image prune (`--filter 'label!=keep'`) keeps it. The gate runs its own `npm ci`, so a
 dependency change never changes the gate image or `delivery-kit.json`. Prepare
 that image on the delivery host before approving config adoption:
 
