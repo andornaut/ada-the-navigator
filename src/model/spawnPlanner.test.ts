@@ -4,6 +4,7 @@ import {
   type EnemyTarget,
   type ExclusionZone,
   planRegion,
+  ROCK_ARRANGEMENTS,
   rocksPerChoice,
   SPAWN_RULE,
   type SpawnBand,
@@ -1070,6 +1071,98 @@ describe("planRegion", () => {
     const report = planRegion(huge, seeds(1), region).report.kinds.huge!;
     expect(report.delivered).toBe(0);
     expect(report.drops).toEqual({ [SPAWN_RULE.corridor]: report.requested });
+  });
+
+  describe("retries other size orders when the largest-first order drops a rock", () => {
+    const large = { id: "large", radius: 80, size: "large", weight: 1 } as const;
+    const medium = { id: "medium", radius: 50, size: "medium", weight: 2 } as const;
+    // Three strata draw exactly one Large and two Medium requests per chunk.
+    const sized: SpawnRules = {
+      ...rules,
+      bands: [
+        {
+          enemies: [],
+          from: 0,
+          moving: [],
+          rocks: [
+            {
+              density: 3,
+              kind: "rock",
+              packing: { compactAbove: 1 },
+              shapes: [large, medium],
+              tries: 48,
+            },
+          ],
+        },
+      ],
+    };
+    // Discs over three quadrants of chunk 0,0 leave room for one Large or two Medium rocks.
+    const disc = (x: number, y: number): ExclusionZone => ({
+      applies: ["rock"],
+      rule: "protected",
+      shape: { kind: "disc", radius: 120, x, y },
+    });
+    const oneQuadrant = [disc(384, 128), disc(128, 384), disc(384, 384)];
+    const chunk = (exclusions: readonly ExclusionZone[]) =>
+      planRegion(sized, seeds(1), { cell: { x: 0, y: 0 }, columns: 1, exclusions, rows: 1 });
+    /** Exclusions that count each rock position check they are asked about. */
+    const counting = (zones: readonly ExclusionZone[]) => {
+      const counter = { checks: 0 };
+      const counted = zones.map((zone, index) => ({
+        ...zone,
+        applies: {
+          includes: (category: SpawnCategory) => {
+            counter.checks += Number(index === 0 && category === "rock");
+            return zone.applies.includes(category);
+          },
+        } as unknown as readonly SpawnCategory[],
+      }));
+      return { counted, counter };
+    };
+
+    it("keeps the order that admits the most rocks", () => {
+      const plan = chunk(oneQuadrant);
+      expect(plan.report.kinds.rock).toMatchObject({ delivered: 2, dropped: 1, requested: 3 });
+      expect(plan.placements.map(({ size }) => size)).toEqual(["medium", "medium"]);
+      const [a, b] = plan.placements;
+      expect(Math.hypot(a!.x - b!.x, a!.y - b!.y)).toBeGreaterThanOrEqual(
+        a!.radius + b!.radius + rules.gap - 1e-9,
+      );
+    });
+
+    it("keeps the largest-first order when it places every request", () => {
+      const plan = chunk([]);
+      expect(plan.report.kinds.rock).toMatchObject({ delivered: 3, dropped: 0 });
+      expect(plan.placements.map(({ size }) => size)).toEqual(["large", "medium", "medium"]);
+    });
+
+    it("plans a chunk the same alone and among neighbours that also retry", () => {
+      const alone = chunk(oneQuadrant).placements;
+      const exclusions = [-1, 0, 1].flatMap((i) =>
+        [-1, 0, 1].flatMap((j) =>
+          oneQuadrant.map((zone) => {
+            const shape = zone.shape as { kind: "disc"; radius: number; x: number; y: number };
+            return { ...zone, shape: { ...shape, x: shape.x + i * 512, y: shape.y + j * 512 } };
+          }),
+        ),
+      );
+      const around = { cell: { x: -1, y: -1 }, columns: 3, exclusions, rows: 3 };
+      const area = planRegion(sized, seeds(1), around);
+      expect(area.report.kinds.rock).toMatchObject({ delivered: 18, dropped: 9 });
+      expect(area.placements.filter(({ chunk: key }) => key === alone[0]!.chunk)).toEqual(alone);
+      expect(planRegion(sized, seeds(1), around)).toEqual(area);
+    });
+
+    it("checks at most each order's tries per request, and retries only after a drop", () => {
+      const open = counting([disc(-4096, -4096)]);
+      chunk(open.counted);
+      expect(open.counter.checks).toBeGreaterThan(0);
+      expect(open.counter.checks).toBeLessThanOrEqual(3 * 48);
+      const blocked = counting(oneQuadrant);
+      chunk(blocked.counted);
+      expect(blocked.counter.checks).toBeGreaterThan(3 * 48);
+      expect(blocked.counter.checks).toBeLessThanOrEqual((1 + ROCK_ARRANGEMENTS.length) * 3 * 48);
+    });
   });
 
   it("plans each kind from its own streams, so other kinds do not shift its requests", () => {

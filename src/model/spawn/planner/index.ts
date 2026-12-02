@@ -352,6 +352,28 @@ class SpatialIndex {
     this.largest = Math.max(this.largest, entry.radius);
   }
 
+  /** The state `rollback` restores: the largest radius added so far. */
+  checkpoint(): number {
+    return this.largest;
+  }
+
+  /**
+   * Removes the most recently added entries, newest first, and restores the checkpoint taken
+   * before them, so later lookups match an index that never held them.
+   */
+  rollback(entries: readonly Footprint[], checkpoint: number): void {
+    this.largest = checkpoint;
+    for (const entry of [...entries].reverse()) {
+      const bucket = this.buckets.get(
+        `${Math.floor(entry.x / this.size)},${Math.floor(entry.y / this.size)}`,
+      );
+      if (bucket?.at(-1) !== entry) {
+        throw new Error("Only the latest spatial index entries can be removed");
+      }
+      bucket.pop();
+    }
+  }
+
   overlap(gap: number, at: Footprint): Footprint | undefined {
     const reach = at.radius + gap + this.largest;
     const [x0, x1] = [
@@ -780,7 +802,6 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
           stream(seeds.world, kind, chunk, "count"),
           target.density * open(chunk, "rock"),
         );
-        const next = stream(seeds.world, kind, chunk, "place");
         const slots = rockSlots.get(chunk.key) ?? [];
         rockSlots.set(chunk.key, slots);
         tally.request(kind, count);
@@ -795,11 +816,12 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
         const layout = packing
           ? randomInt(stream(seeds.world, kind, chunk, "layout"), 0, 20)
           : undefined;
-        const ordered = packing
-          ? Array.from({ length: count }, (_, spawn) =>
-              draw(() => (spawn + next()) / count, spawn),
-            ).sort((a, b) => b.shape.radius - a.shape.radius)
-          : undefined;
+        const requests = (next: Random) =>
+          packing
+            ? Array.from({ length: count }, (_, spawn) =>
+                draw(() => (spawn + next()) / count, spawn),
+              ).sort((a, b) => b.shape.radius - a.shape.radius)
+            : undefined;
         const compact = new Map<AsteroidSize, SpawnShape>();
         if (packing) {
           for (const variant of target.shapes) {
@@ -809,7 +831,10 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
           }
         }
         const medium = compact.get("medium");
-        const mediumRequests = ordered?.filter(({ shape }) => shape.size === "medium").length ?? 0;
+        const mediumRequests =
+          requests(stream(seeds.world, kind, chunk, "place"))?.filter(
+            ({ shape }) => shape.size === "medium",
+          ).length ?? 0;
         const rockBlocked = (at: Footprint) => {
           const rule = excludedBy(rules, region, "rock", at);
           if (rule) {
@@ -818,67 +843,107 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
           const obstacle = index.overlap(rules.gap, at);
           return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
         };
-        for (let order = 0; order < count; order++) {
-          const { shape, spawn } = ordered?.[order] ?? draw(next, order);
-          const variant =
-            shape.size && packing && target.density > packing.compactAbove
-              ? (compact.get(shape.size) ?? shape)
-              : shape;
-          const leavesRoom =
-            variant.size === "huge" && medium && rules.corridor !== undefined && mediumRequests
-              ? hugeLeavesRoom(
-                  rules.gap,
-                  rules.corridor,
-                  size,
-                  medium.radius,
-                  variant.radius,
-                  mediumRequests,
-                  rockBlocked,
-                  chunk.origin,
-                )
-              : undefined;
-          // Seven rotates successive Small requests through both the 16 corners and 20
-          // midpoints while leaving the earlier, more constrained placements unchanged.
-          const rotation = kind === "rock" && variant.size === "small" ? 7 * order : 0;
-          const placed = placeRock(
-            rules,
-            size,
-            chunk,
-            next,
-            target.tries,
-            variant,
-            layout,
-            rotation,
-            (at) =>
-              rockBlocked(at) ??
-              (leavesRoom && !leavesRoom(at) ? { rule: SPAWN_RULE.capacity } : undefined),
-          );
-          if (typeof placed === "string") {
-            tally.drop(kind, placed);
-            continue;
-          }
-          placed.rejected.forEach((rule) => tally.reject(kind, rule));
-          if (!placed.at) {
-            tally.drop(kind, placed.rejected.at(-1)!);
-            continue;
-          }
-          const id = `${kind}:${chunk.key}:${spawn}`;
-          const crystals = placedRockCrystals(rules.crystals, seeds.world, {
-            id,
-            shape: variant.id,
-          });
-          const placement: SpawnPlacement = {
-            category: "rock",
-            chunk: chunk.key,
-            id,
-            kind,
-            radius: variant.radius,
-            shape: variant.id,
-            ...(variant.size ? { size: variant.size } : {}),
-            ...placed.at,
-            ...(crystals ? { crystals } : {}),
+        // Places the chunk's requests in one order from a fresh placement stream, adding each
+        // admitted rock to the index so later requests keep clear of it.
+        const arrange = (sizes?: readonly AsteroidSize[]) => {
+          const next = stream(seeds.world, kind, chunk, "place");
+          const drawn = requests(next);
+          const rank = (shape: SpawnShape) => (shape.size ? sizes!.indexOf(shape.size) : -1);
+          // A stable sort keeps the larger variant first within each size.
+          const ordered = sizes ? [...drawn!].sort((a, b) => rank(a.shape) - rank(b.shape)) : drawn;
+          const result = {
+            drops: [] as string[],
+            placed: [] as SpawnPlacement[],
+            rejected: [] as string[],
           };
-          index.add(placement);
+          for (let order = 0; order < count; order++) {
+            const { shape, spawn } = ordered?.[order] ?? draw(next, order);
+            const variant =
+              shape.size && packing && target.density > packing.compactAbove
+                ? (compact.get(shape.size) ?? shape)
+                : shape;
+            const leavesRoom =
+              variant.size === "huge" && medium && rules.corridor !== undefined && mediumRequests
+                ? hugeLeavesRoom(
+                    rules.gap,
+                    rules.corridor,
+                    size,
+                    medium.radius,
+                    variant.radius,
+                    mediumRequests,
+                    rockBlocked,
+                    chunk.origin,
+                  )
+                : undefined;
+            // Seven rotates successive Small requests through both the 16 corners and 20
+            // midpoints while leaving the earlier, more constrained placements unchanged.
+            const rotation = kind === "rock" && variant.size === "small" ? 7 * order : 0;
+            const placed = placeRock(
+              rules,
+              size,
+              chunk,
+              next,
+              target.tries,
+              variant,
+              layout,
+              rotation,
+              (at) =>
+                rockBlocked(at) ??
+                (leavesRoom && !leavesRoom(at) ? { rule: SPAWN_RULE.capacity } : undefined),
+            );
+            if (typeof placed === "string") {
+              result.drops.push(placed);
+              continue;
+            }
+            result.rejected.push(...placed.rejected);
+            if (!placed.at) {
+              result.drops.push(placed.rejected.at(-1)!);
+              continue;
+            }
+            const id = `${kind}:${chunk.key}:${spawn}`;
+            const crystals = placedRockCrystals(rules.crystals, seeds.world, {
+              id,
+              shape: variant.id,
+            });
+            const placement: SpawnPlacement = {
+              category: "rock",
+              chunk: chunk.key,
+              id,
+              kind,
+              radius: variant.radius,
+              shape: variant.id,
+              ...(variant.size ? { size: variant.size } : {}),
+              ...placed.at,
+              ...(crystals ? { crystals } : {}),
+            };
+            index.add(placement);
+            result.placed.push(placement);
+          }
+          return result;
+        };
+        const checkpoint = index.checkpoint();
+        let best = arrange();
+        // A sized chunk that drops a request retries the other size orders and keeps the one
+        // that admits the most, preferring the earlier order on a tie.
+        if (packing && best.drops.length) {
+          index.rollback(best.placed, checkpoint);
+          for (const sizes of ROCK_ARRANGEMENTS) {
+            const other = arrange(sizes);
+            index.rollback(other.placed, checkpoint);
+            if (other.placed.length > best.placed.length) {
+              best = other;
+            }
+            if (!best.drops.length) {
+              break;
+            }
+          }
+          for (const placement of best.placed) {
+            index.add(placement);
+          }
+        }
+        best.rejected.forEach((rule) => tally.reject(kind, rule));
+        best.drops.forEach((rule) => tally.drop(kind, rule));
+        for (const placement of best.placed) {
           slots.push(placements.length);
           placements.push(placement);
           tally.deliver(kind);
@@ -1142,6 +1207,18 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
   }
   return { placements, report: reported.report() };
 }
+
+/**
+ * Size orders a sized chunk retries after its largest-first order drops a request. Each gives
+ * up a larger footprint's first choice of space for room that fits more of the other requests.
+ */
+export const ROCK_ARRANGEMENTS: readonly (readonly AsteroidSize[])[] = [
+  ["huge", "medium", "large", "small"],
+  ["medium", "large", "huge", "small"],
+  ["large", "medium", "huge", "small"],
+  ["medium", "huge", "large", "small"],
+  ["large", "huge", "medium", "small"],
+];
 
 const QUADRANT_CORNERS = [
   { x: 0, y: 0 },
