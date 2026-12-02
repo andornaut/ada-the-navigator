@@ -1919,11 +1919,13 @@ try {
   safeInput.state.economy.stardust = MAP_JUMP_COST;
   assert.equal(safeInput.teleport("growers"), true, "Safe input fixture must reach Growers");
   assert.deepEqual(safeInput.state.flight.player, { x: friendly.x, y: friendly.y });
-  // Chapter one's stage places a quest guard on the Growers route; with its weapons stopped it no
-  // longer blocks the way in (routeBlocked via src/model/flight/index.ts), so Talk is offered there.
+  // Chapter one's stage places a quest guard on the Growers route; salvaged, it is powered down and
+  // no longer blocks the way in (routeBlocked via src/model/flight/routeGuards.ts), so Talk is
+  // offered there. Enemy AI derives its disabled effect from `salvaged`, so the stored `disabled`
+  // flag alone does not stop its weapons.
   for (const guard of safeInput.state.flight.objects) {
     if (guard.kind === "enemy" && guard.routeId === "growers") {
-      guard.enemy.disabled = true;
+      guard.enemy.salvaged = true;
     }
   }
   assert.equal(
