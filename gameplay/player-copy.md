@@ -1325,14 +1325,14 @@ beacon light. Welcome!"
 
 Runtime strings are in `src/data/landmarkScanCopy.ts`.
 
-| Key                 | Exact copy                                      | Token source                                       |
-| ------------------- | ----------------------------------------------- | -------------------------------------------------- |
-| `outcomeScan`       | `Scan complete: {target}.`                      | `ScanOutcome.target.name`                          |
-| `outcomeRemembered` | `We've already scanned {target}.`               | `ScanOutcome.target.name`                          |
-| `outcomeTask`       | `Task complete: {task}.`                        | `ScanCompletion.task.text`, only for kind `task`   |
-| `outcomeQuest`      | `Quest complete: {quest}.`                      | `ScanCompletion.quest.name`, only for kind `quest` |
-| `outcomeLead`       | `Someone needs help. The job is at {station}.`  | The posted lead's issuing station display name     |
-| `outcomePatrol`     | `Drones are patrolling nearby. Give them room.` | None                                               |
+| Key                 | Exact copy                                                       | Token source                                       |
+| ------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
+| `outcomeScan`       | `Scan complete: {target}.`                                       | `ScanOutcome.target.name`                          |
+| `outcomeRemembered` | `We've already scanned {target}.`                                | `ScanOutcome.target.name`                          |
+| `outcomeTask`       | `Task complete: {task}.`                                         | `ScanCompletion.task.text`, only for kind `task`   |
+| `outcomeQuest`      | `Quest complete: {quest}.`                                       | `ScanCompletion.quest.name`, only for kind `quest` |
+| `outcomeLead`       | `A job is waiting at {station}. Look for its marker on the map.` | The posted lead's issuing station display name     |
+| `outcomePatrol`     | `Drones are patrolling nearby. Give them room.`                  | None                                               |
 
 Astra receives one dialogue receipt per actual outcome. Select exactly one intro
 from source `scan` or `remembered`, using the wreck recovery receipt below
