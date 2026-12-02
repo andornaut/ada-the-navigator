@@ -2542,6 +2542,49 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The polish set's disabled frames (art/controls.md "Disabled states"), each beside its enabled
+  // view: the Menu disc on the start screen, the Settings close X, the Pause disc in flight and the
+  // Ship card's empty Carrying and Towing rows under its enabled Stardust, ore and holodisk rows.
+  async function polish0388() {
+    const disable = (page, selector, disabled) =>
+      page.evaluate(
+        ({ on, query }) => document.querySelector(query)?.toggleAttribute("disabled", on),
+        { on: disabled, query: selector },
+      );
+    const shotBoth = async (page, selector, name) => {
+      await ctx.pageShot(`ada-0388-polish-${name}.png`);
+      await disable(page, selector, true);
+      await page.waitForTimeout(100);
+      await ctx.pageShot(`ada-0388-polish-${name}-disabled.png`);
+      await disable(page, selector, false);
+    };
+    const home = await ctx.openHome(canonical(flightModel(1), "ada-0388-polish-home"));
+    await home.locator('[data-action="menu"]').waitFor();
+    await home.waitForTimeout(300);
+    await shotBoth(home, '[data-action="menu"]', "menu");
+    await home.locator('[data-action="menu"]').click();
+    await home.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+    await home.locator('[data-action="close-settings"]').waitFor();
+    await home.waitForTimeout(300);
+    await shotBoth(home, '[data-action="close-settings"]', "close");
+    const model = flightModel(1);
+    model.state.flight.objects = [];
+    model.state.flight.cargo = 12;
+    model.state.economy.stardust = 345;
+    await open(canonical(model, "ada-0388-polish-ship"), { frozen: false });
+    const page = ctx.page();
+    await page.clock.resume();
+    const pause = page.locator('[data-action="pause"]');
+    await pause.waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await shotBoth(page, '[data-action="pause"]', "pause");
+    await pause.click();
+    await page.locator('[data-action="pause-ship"]').click();
+    await page.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await ctx.pageShot("ada-0388-polish-ship.png");
+  }
+
   // The holodisk item icons as served: icon-holodisk-24 and the 16 and 20 px vectors at their
   // own size and at 8 times, nearest-neighbour, on the item notice's ink chip and on cream.
   async function holodiskIcon() {
@@ -2674,6 +2717,7 @@ export function batchCaptures(ctx) {
   }
 
   return {
+    "ada-0388-polish": polish0388,
     "approach-ring": approachRing,
     "asteroid-density": asteroidDensity,
     backdrops,
