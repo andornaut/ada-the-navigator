@@ -5,17 +5,19 @@ import { CARD_CONTENT } from "../layout/contentCard.ts";
 import { SETTINGS_COLUMN_GAP } from "../layout/settings.ts";
 import { type SettingsLayoutSchema, settingsTree } from "./settingsTree.ts";
 
-function body(columns: 1 | 2, install: boolean) {
+function slots(columns: 1 | 2, install: boolean) {
   const tree = settingsTree({ columns, install });
-  validateLayoutTree({ native: [], settings: ["body"] }, tree);
+  validateLayoutTree({ native: [], settings: ["body", "footer"] }, tree);
   if (tree.kind !== "component" || tree.component !== "settings") {
     throw Error("Missing Settings port");
   }
-  return tree.slots!.body!;
+  return tree.slots!;
 }
+const body = (columns: 1 | 2, install: boolean) => slots(columns, install).body!;
 
 it("uses the published fractional/intrinsic tracks around the canonical native divider", () => {
-  const [rows, build, actions] = body(2, true);
+  const [rows, build, ...rest] = body(2, true);
+  expect(rest).toEqual([]);
   expect(rows).toMatchObject({
     children: [
       { gap: CARD_CONTENT.rowGap, key: "left", kind: "stack", padding: 0 },
@@ -30,7 +32,8 @@ it("uses the published fractional/intrinsic tracks around the canonical native d
     },
   });
   expect(build).toMatchObject({ component: "native", key: "build" });
-  expect(actions).toMatchObject({ component: "native", key: "actions" });
+  // Back is the Kit card's pinned footer action, outside the scroll body.
+  expect(slots(2, true).footer).toMatchObject([{ component: "native", key: "actions" }]);
 });
 
 it("stacks existing columns at the original row gap when native labels require one column", () => {

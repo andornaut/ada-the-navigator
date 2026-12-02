@@ -6,7 +6,7 @@ import { CARD_CONTENT, settingsColumnArrangement } from "../layout/index.ts";
 export type SettingsSwitch = DeviceSetting;
 export type SettingsNative = SettingsSwitch | "actions" | "build" | "divider" | "install";
 export type SettingsLayoutSchema = {
-  settings: { props: Record<string, never>; slots: "body" };
+  settings: { props: Record<string, never>; slots: "body" | "footer" };
   native: { props: SettingsNative; slots: never };
 };
 export interface SettingsLayoutData {
@@ -56,8 +56,9 @@ export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayou
           padding: 0,
         },
         native("build"),
-        native("actions"),
       ],
+      // Back, the Kit card's pinned footer action.
+      footer: [native("actions")],
     },
   };
 }

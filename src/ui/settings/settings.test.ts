@@ -7,11 +7,16 @@ import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
+import { createKitCard } from "../kitCard.ts";
 import { PAGE_DIVIDER_STYLE } from "../layout/pageDivider.ts";
 import * as modal from "../modal.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
+vi.mock("../kitCard.ts", async (original) => {
+  const kit = await original<typeof import("../kitCard.ts")>();
+  return { ...kit, createKitCard: vi.fn(kit.createKitCard) };
+});
 
 class Element {
   readonly attributes = new Map<string, string>();
@@ -288,6 +293,11 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+const all = (node: Element): Element[] => [node, ...node.children.flatMap(all)];
+// A Kit modal frame's card: the role="dialog" the modal layer opens.
+const dialogOf = (frame: Element) =>
+  frame.children.find((node) => node.getAttribute("role") === "dialog")!;
+
 function fixtureParent(): HTMLElement {
   const parent = fixtureActionRoot(new Element());
   parent.attached = true;
@@ -382,54 +392,59 @@ describe("Settings current-state labels", () => {
     expect(SETTINGS_STYLE).toContain(".ada-controls .ada-row[role=switch] > .ada-icon{");
   });
 
-  it("provides one canonical Back in its own centered footer without changing the close action", () => {
+  it("pins one canonical Back in the Kit card's footer without changing the close action", () => {
     const { settings } = setup();
     const actions = settings.actions as unknown as Element;
     expect(actions.dataset.footerAction).toBe("back");
-    expect(actions.className).toBe("ada-action-footer ui-action-group");
+    expect(actions.className.split(" ").sort()).toEqual(["ada-action-footer", "ui-action-group"]);
+    expect(actions.parent!.className).toBe("ui-modal-footer");
     expect(actions.children.map((face) => face.className)).toEqual(["ada-footer-face"]);
     expect(actions.children.map((face) => face.textContent)).toEqual([CONTENT.labels.questBack]);
     const back = actions.children[0]!.children[0]!;
     expect(back.dataset.action).toBe("settings-close");
     expect(back.className).toContain("ada-primary");
     expect(back.matches(".ui-standard-button")).toBe(true);
-    // Shown, Back is laid out alone and centred, its face the press area.
-    vi.spyOn(back, "getClientRects").mockReturnValue([back.getBoundingClientRect()] as never);
-    settings.open();
-    const face = actions.children[0]!;
-    expect(face.className).toBe("ada-footer-face ui-action");
-    expect(actions.style.getPropertyValue("--ui-action-group-width")).toBe("64");
-    expect(face.style.getPropertyValue("--ui-action-x")).toBe("0");
-    expect(face.style.getPropertyValue("--ui-action-outset-left")).toBe("0");
+    // The card arranges Back as its footer's sole primary action.
+    const [, , , footerActions] = vi.mocked(createKitCard).mock.calls[0]!;
+    expect(footerActions()).toEqual([{ button: back, role: "primary" }]);
+    // Below the scroll body, which holds the rows and the build line.
+    const body = settings.card as unknown as Element;
+    expect(body.children.map((node) => node.className).at(-1)).toBe("ada-build");
+    expect(body.contains(actions)).toBe(false);
     settings.dispose();
-    expect(face.className).toBe("ada-footer-face");
   });
   it("labels install-guide return Back while retaining the independent header Close", () => {
     const { settings } = setup();
     const root = settings.root as unknown as Element;
     const modal = root.children.find((node) => node.className === "ada-modal")!;
-    const guide = modal.children[1]!;
-    const section = guide.children[0]!;
-    const body = section.children[1]!;
-    const footer = body.children[1]!;
+    const guide = dialogOf(modal.children[1]!);
+    expect(guide.dataset.dialog).toBe("install-steps");
+    const footer = all(guide).find((node) => node.className === "ui-modal-footer")!.children[0]!;
     expect(footer.dataset.footerAction).toBe("back");
-    expect(footer.className).toBe("ada-action-footer ui-action-group");
     const back = footer.children[0]!.children[0]!;
     expect(back.textContent).toBe(CONTENT.labels.questBack);
     expect(back.dataset.action).toBe("close-install-steps");
     expect(back.matches(".ui-standard-button")).toBe(true);
-    expect(guide.children[1]!.attributes.get("aria-label")).toBe(labels.close);
+    const [, , , footerActions] = vi.mocked(createKitCard).mock.calls[1]!;
+    expect(footerActions()).toEqual([{ button: back, role: "secondary" }]);
+    // The header X stays the card's own last control.
+    expect(guide.children.at(-1)!.attributes.get("aria-label")).toBe(labels.close);
     settings.dispose();
   });
   it("uses the large Settings cap while retaining the medium install-steps card", () => {
     const { settings } = setup();
     const root = settings.root as unknown as Element;
     const modal = root.children.find((node) => node.className === "ada-modal")!;
-    const [card, steps] = modal.children;
-    expect(card!.dataset.cardSize).toBe("large");
+    const [card, steps] = modal.children.map(dialogOf);
     expect(card!.dataset.dialog).toBe("settings");
-    expect(card!.attributes.get("aria-label")).toBe(labels.settings);
-    expect(steps!.dataset.cardSize).toBe("medium");
+    const title = all(card!).find((node) => node.className.split(" ").includes("ui-modal-title"))!;
+    expect(title.textContent).toBe(labels.settings);
+    expect(card!.getAttribute("aria-labelledby")).toBe((title as unknown as { id: string }).id);
+    expect(steps!.dataset.dialog).toBe("install-steps");
+    expect(vi.mocked(createKitCard).mock.calls.map(([, , options]) => options)).toEqual([
+      { fontRole: "font-title", id: "ada-card-settings", size: "large", title: labels.settings },
+      { fontRole: "font-title", id: "ada-card-install-steps", size: "medium", title: "" },
+    ]);
     settings.dispose();
   });
 
@@ -769,7 +784,7 @@ it("isolates Settings, releases its foreground once and restores the original op
   const modal = (settings.root as unknown as Element).children.find(
     (node) => node.className === "ada-modal",
   )!;
-  const frame = modal.children[0]!;
+  const frame = dialogOf(modal.children[0]!);
   expect(currentView(settings.root)).toBe(frame);
   expect(frame.getAttribute("aria-modal")).toBe("true");
   expect(frame.contains(document.activeElement)).toBe(true);
@@ -843,19 +858,18 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
   const root = settings.root as unknown as Element;
   const modal = root.children.find((node) => node.className === "ada-modal")!;
   const [frame, steps] = modal.children;
-  const all = (node: Element): Element[] => [node, ...node.children.flatMap(all)];
   const install = all(frame!).find((node) => node.dataset.action === "install")!;
   install.click();
   await Promise.resolve();
   expect(settings.stepsOpen()).toBe(true);
   expect(frame!.hidden).toBe(true);
   expect(steps!.hidden).toBe(false);
-  expect(currentView(settings.root)).toBe(steps);
+  expect(currentView(settings.root)).toBe(dialogOf(steps!));
   expect(steps!.contains(document.activeElement)).toBe(true);
   settings.closeSteps();
   expect(frame!.hidden).toBe(false);
   expect(steps!.hidden).toBe(true);
-  expect(currentView(settings.root)).toBe(frame);
+  expect(currentView(settings.root)).toBe(dialogOf(frame!));
   expect(document.activeElement).toBe(install);
   expect(onOpenChange.mock.calls).toEqual([[true]]);
   const captured = rootPressGuard(settings.root).gate.capture();

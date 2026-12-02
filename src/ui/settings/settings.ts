@@ -6,7 +6,7 @@ import { CONTENT } from "../../data/content.ts";
 import { FPS_COUNTER_LABEL, SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import {
@@ -18,6 +18,7 @@ import {
   writeSetting,
 } from "../deviceSettings.ts";
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
+import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
   font,
   fromHudEdge,
@@ -45,12 +46,10 @@ import {
 import {
   BUTTON_FACE,
   type ButtonRole,
-  createCard,
   createSwitchRow,
   LEGACY_TEXT_BUTTON,
   MODAL_STYLE,
   setFooterAction,
-  setScrollGroup,
   SETTINGS_INSTALL_BUTTON,
   STANDARD_CARD_TEXT_BUTTON,
   TEXT_TOKENS,
@@ -212,7 +211,7 @@ ${DEFAULT_CONTROL_FOCUS}{
     var(--setting-title-ink-top,${units(SETTINGS_TITLE_INK_TOP)}) - var(--setting-icon-ink-top,0px)
   )
 }
-.ada-controls [data-dialog=settings] .ada-card-body{
+.ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
 }
 .ada-controls [data-dialog=settings] .ada-settings-rows{
@@ -314,14 +313,21 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
-  const settingsCard = createCard({
-    close: closeControl("close-settings", () => setOpen(false)),
-    fontRole: FONT_ROLES.heading,
-    size: "large",
-    title: options.labels.settings,
-  });
-  const { body: card, close: closeButton, frame: cardFrame } = settingsCard;
-  cardFrame.dataset.dialog = "settings";
+  const closeButton = closeControl("close-settings", () => setOpen(false));
+  const settingsCard = createKitCard(
+    document,
+    closeButton,
+    {
+      fontRole: FONT_ROLES.heading,
+      id: "ada-card-settings",
+      size: "large",
+      title: options.labels.settings,
+    },
+    () => presentedFooterActions(settingsCard.footer),
+  );
+  // The frame shows Settings in place of the install steps; the card is the dialog.
+  const { body: card, card: cardDialog, frame: cardFrame } = settingsCard;
+  cardDialog.dataset.dialog = "settings";
   // Rows in Chibi's and Archie's order: Move controls and Aim controls show or hide each
   // joystick's drawing; Sound and Reduced motion are switches with a note under the label.
   // Install joins last, shown only while the game can be installed.
@@ -396,15 +402,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
   );
-  const settingsFooter = createActionFooter(
-    document,
-    { shown: () => !modal.hidden && !cardFrame.hidden },
-    () => [{ button: dismiss, role: "primary" }],
-  );
-  const actions = settingsFooter.element;
-  actions.append(createFooterFace(dismiss));
+  // Back is the pinned footer's sole action; the layout tree places its face there.
+  const actions = settingsCard.footer;
+  const dismissFace = createFooterFace(dismiss);
   setFooterAction("back", actions);
-  actionBindings.push(settingsFooter);
   const build = document.createElement("p");
   build.className = "ada-build";
   build.textContent = options.build;
@@ -422,14 +423,13 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   installButton.insertBefore(installIcon, installButton.firstChild);
   installRow.append(installButton);
 
-  const stepsParts = createCard({
-    close: closeControl("close-install-steps", () => closeSteps()),
-    fontRole: FONT_ROLES.heading,
-    size: "medium",
-    title: "",
-  });
+  const stepsParts = createKitCard(
+    document,
+    closeControl("close-install-steps", () => closeSteps()),
+    { fontRole: FONT_ROLES.heading, id: "ada-card-install-steps", size: "medium", title: "" },
+    () => presentedFooterActions(stepsParts.footer),
+  );
   const { body: stepsBody, card: stepsCard, frame: stepsFrame } = stepsParts;
-  const stepsTitle = stepsParts.title;
   stepsFrame.hidden = true;
   stepsCard.dataset.dialog = "install-steps";
   // Chibi's steps glyphs: the browser's own button for the first step, then Install.
@@ -443,17 +443,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const stepsClose = textAction("close-install-steps", CONTENT.labels.questBack!, "secondary", () =>
     closeSteps(),
   );
-  const stepsFooter = createActionFooter(
-    document,
-    { shown: () => !modal.hidden && !stepsFrame.hidden },
-    () => [{ button: stepsClose, role: "secondary" }],
-  );
-  const stepsActions = stepsFooter.element;
+  const stepsActions = stepsParts.footer;
   stepsActions.append(createFooterFace(stepsClose));
   setFooterAction("back", stepsActions);
-  actionBindings.push(stepsFooter);
-  stepsBody.append(stepsLine, stepsActions);
-  setScrollGroup(stepsParts, stepsLine);
+  stepsBody.append(stepsLine);
   options.onFeedbackChange?.(feedback());
   options.onVisibilityChange(visibility());
   const { useButton } = options;
@@ -468,7 +461,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   let installVisible = false;
   const nativeNodes: Readonly<Record<SettingsNative, HTMLElement>> = {
     ...switches,
-    actions,
+    actions: dismissFace,
     build,
     divider,
     install: installRow,
@@ -481,11 +474,16 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
           slots: [],
         },
         settings: {
-          create: () => ({ dispose() {}, element: cardFrame, slots: { body: card }, update() {} }),
-          slots: ["body"],
+          create: () => ({
+            dispose() {},
+            element: cardDialog,
+            slots: { body: card, footer: actions },
+            update() {},
+          }),
+          slots: ["body", "footer"],
         },
       },
-      host: modal,
+      host: cardFrame,
     },
     settingsTree({ columns: arrangementColumns, install: installVisible }),
   );
@@ -499,12 +497,9 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     rows.dataset.columns = String(arrangementColumns);
     left.dataset.settingsColumn = "left";
     right.dataset.settingsColumn = "right";
-    if (stepsFrame.parentElement === modal && stepsFrame.nextSibling) {
-      modal.append(stepsFrame);
-    }
   };
   bindRows();
-  modal.append(stepsFrame);
+  modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
     arrangement.update(settingsTree({ columns: arrangementColumns, install: installVisible }));
@@ -557,8 +552,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     }
     rows.dataset.columns = card.dataset.settingsColumns = String(fitted.columns);
     divider.hidden = fitted.columns !== 2;
-    cardFrame.dataset.cardSize = fitted.columns === 2 ? "large" : "medium";
-    settingsFooter.fit();
+    settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
     alignSwitchRowIcons(textMeasure, rows.querySelectorAll<HTMLElement>(".ada-row"));
   }
@@ -581,7 +575,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
           isolation: "dialog",
           restore: () => previousFocus,
         },
-        cardFrame,
+        cardDialog,
       );
     }
   };
@@ -590,7 +584,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     if (!words) {
       return;
     }
-    stepsTitle.textContent = words.title;
+    stepsParts.setTitle(words.title);
     stepsText.textContent = words.steps;
     const glyph = STEPS_GLYPHS[kind];
     stepsGlyph.hidden = glyph === undefined;
@@ -598,13 +592,11 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     if (glyph !== undefined) {
       showIcon(stepsGlyph, glyph);
     }
-    stepsFrame.setAttribute("aria-label", words.title);
     leaveStepsPressView?.();
     leaveSettingsPressView?.();
     leaveSettingsPressView = undefined;
     cardFrame.hidden = true;
     stepsFrame.hidden = false;
-    stepsFooter.fit();
     stepsParts.fit();
     assertAdaActionBindings(stepsFrame);
     leaveStepsPressView = layer.open(
@@ -615,7 +607,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         isolation: "dialog",
         restore: () => installButton,
       },
-      stepsFrame,
+      stepsCard,
     );
   };
   const stopInstallRow = options.install
@@ -663,7 +655,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
           isolation: "dialog",
           restore: () => previousFocus,
         },
-        cardFrame,
+        cardDialog,
       );
     } else if (previousFocus && document.activeElement !== previousFocus) {
       focusTarget(previousFocus);

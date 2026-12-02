@@ -6214,9 +6214,10 @@ try {
     .locator('.ada-row[data-setting="aim"]')
     .screenshot({ path: `${output}/settings-aim-row.png` });
   const settingsFit = await page.locator('[data-action="close-settings"]').evaluate((close) => {
-    const card = close.closest(".ada-card-frame") ?? close.parentElement;
+    // The close X is the Kit card's own last control.
+    const card = close.parentElement;
     const box = card.getBoundingClientRect();
-    const body = card.querySelector(".ada-card-body");
+    const body = card.querySelector(":scope > .ui-modal-body");
     return {
       inside:
         box.top >= -0.5 &&

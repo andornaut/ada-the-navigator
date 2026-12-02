@@ -3184,6 +3184,11 @@ export function batchCaptures(ctx) {
       open: openFromMenu("menu-cheats"),
       press: "dismiss-cheats",
     });
+    // Settings sizes its Kit card to the columns its rows fit.
+    await footerCard("ada-0390-modal-frame-settings", {
+      open: openFromMenu("menu-settings"),
+      press: "settings-close",
+    });
   }
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {
