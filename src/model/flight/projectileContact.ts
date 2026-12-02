@@ -50,21 +50,22 @@ export function projectileContact(
   from = point,
   part?: string | null,
 ): Vec {
+  // The struck part first, then the hull and every hardpoint. The enemy does not move or turn
+  // during one contact evaluation, so the ordered set is built once for all its samples.
+  const enemy = object.kind === "enemy" ? object.enemy : undefined;
+  const position = ROUTE_POSITION[flight.galaxy];
+  const outlines = enemy
+    ? [
+        ...(part ? [enemyPartOutline(position, enemy, part)] : []),
+        enemyHull(enemy, position),
+        ...enemy.hardpoints.map((hardpoint) => enemyPartOutline(position, enemy, hardpoint.id)),
+      ]
+    : [];
   const contactAt = (at: Vec) => {
     if (object.kind !== "enemy") {
       return projectileSceneryContact(scenery, flight, object, at, radius);
     }
     const local = worldPoint(flightWorldContext(flight), object, at);
-    const enemy = object.enemy;
-    const outlines = enemy
-      ? [
-          ...(part ? [enemyPartOutline(ROUTE_POSITION[flight.galaxy], enemy, part)] : []),
-          enemyHull(enemy, ROUTE_POSITION[flight.galaxy]),
-          ...enemy.hardpoints.map((part) =>
-            enemyPartOutline(ROUTE_POSITION[flight.galaxy], enemy, part.id),
-          ),
-        ]
-      : [];
     for (const outline of outlines) {
       const contact = outline && outlineContact(outline, object, local, radius);
       if (contact) {
