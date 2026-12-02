@@ -1888,7 +1888,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   keep their authored behaviour and do not ricochet.
 - A rock whose footprint overlaps a station, outpost, wreck or other point of
   interest draws beneath it and collides with nothing (Ada, enemies, shots or
-  other rocks) until it no longer overlaps. This applies to every rock. The
+  other rocks) until it no longer overlaps. This applies to every rock except
+  debris-river rocks and whale quest debris, which stay solid. The
   point of interest's footprint is its drawn art plus the 20-world-unit
   placement gap. The launch check above still keeps movers from launching into
   a destination.
