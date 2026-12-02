@@ -375,5 +375,17 @@ Browser smoke coverage supports prototype integration review; it does not
 establish story completeness or gameplay balance. Review the collected results
 for the exact source revision before claiming a behavior is verified.
 
+### Update observer archive capture
+
+An installed-update observer hashes the staged archive from its original
+transfers with `archiveCapture` (`tools/archive-capture.ts`). It attaches each
+CDP session that carries the archive parts, the page's and the service
+worker's, before staging starts. Each part's response streams to the observer
+as it arrives (`Network.streamResourceContent`), so the observer never reads a
+body back from the inspector cache, fetches nothing again and leaves the
+renderer, service worker and caches unchanged. `verify()` combines the parts in
+archive order and requires one finished transfer per part and the build's
+archive size and SHA-256.
+
 WORKAROUND: Nested Markdown overrides address [GHSA-gg6h-894w-4m9c](https://github.com/advisories/GHSA-gg6h-894w-4m9c)
 and [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7). Remove them once upstream dependencies include the fixes.
