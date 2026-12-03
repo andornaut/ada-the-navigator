@@ -873,6 +873,28 @@ describe("mounted Needle interactions", () => {
     expect(loaded.state.progress[4].resolved).toBe(true);
   });
 
+  it("offers Elder Loom's task once the holodisk is in, replaying no practice card", () => {
+    const model = launch();
+    learn(model);
+    model.choose("feedback");
+    Object.assign(model.state.progress[4], { holodisk: true, questComplete: true });
+    Object.assign(model.state.progress[4].needle!, {
+      eyeLit: 10,
+      practiceLit: 4,
+      practiceThanked: true,
+    });
+    expect(model.state.progress[4].resolved).toBe(false);
+    visit(model, "elderLoom");
+    expect(model.contextAction).toBe("talk");
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("activity:elderLoom");
+    model.choose("skip");
+    // The collected holodisk replays no collect card either.
+    visit(model, "holodisk");
+    model.interact();
+    expect(String(model.state.dialogue?.context)).not.toMatch(/^needle\./);
+  });
+
   it("offers the real repeatable task and optional help without forcing a different approach", () => {
     const model = launch();
     learn(model);

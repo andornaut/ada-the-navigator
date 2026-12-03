@@ -156,8 +156,10 @@ function relevant(progress: GalaxyProgress, id: AndromedaConversationId): boolea
     case "parts":
       return progress.stage === 4 && Boolean(memory(progress)?.settlement);
     case "repaired":
+      // Not once the holodisk completes the chapter: a story card plays only at its stage.
       return (
-        progress.stage === 6 || (progress.stage === 5 && progress.questItem === ANDROMEDA_PARTS)
+        (progress.stage === 6 && !progress.holodisk) ||
+        (progress.stage === 5 && progress.questItem === ANDROMEDA_PARTS)
       );
     case "holodisk":
       return progress.stage === 6 && progress.questComplete && !progress.holodisk;
@@ -180,7 +182,9 @@ export function andromedaAction(
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
     (progress.stage === 4 && destination === target?.settlement) ||
-    (progress.stage === 6 && destination === ANDROMEDA_PLACES.beacon) ||
+    (progress.stage === 6 &&
+      destination === ANDROMEDA_PLACES.beacon &&
+      relevant(progress, "repaired")) ||
     (destination === ANDROMEDA_PLACES.pip &&
       (relevant(progress, "confession") || relevant(progress, "holodisk")))
   ) {

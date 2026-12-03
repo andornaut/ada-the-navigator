@@ -440,6 +440,21 @@ describe("mounted Andromeda chapter", () => {
     });
   });
 
+  it("replays no beacon repair card once the holodisk is handed over", () => {
+    const model = launch();
+    const progress = model.state.progress[5];
+    Object.assign(progress, { holodisk: false, introduced: true, questComplete: true, stage: 6 });
+    visit(model, "darkBeacon");
+    // Before the handover the repaired beacon still has its card.
+    expect(model.contextAction).toBe("talk");
+    progress.holodisk = true;
+    expect(model.contextAction).not.toBe("talk");
+    const before = structuredClone(progress);
+    model.interact();
+    expect(model.state.dialogue?.context).not.toBe("andromeda:repaired");
+    expect(progress).toEqual(before);
+  });
+
   it.each([0, 3, 4, 5])("answers Use at Pip without advancing an unavailable stage %s", (stage) => {
     const model = launch();
     const progress = model.state.progress[5];
