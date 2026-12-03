@@ -8,6 +8,7 @@ import {
   batchCaptures,
   destroyWeapons,
 } from "./browser-captures-batch.mjs";
+import { storyCaptures } from "./browser-captures-story.mjs";
 import {
   asteroidFixture,
   hideOverCanvas,
@@ -599,6 +600,7 @@ const SETS = {
     served: servedJson,
     shot,
   }),
+  ...storyCaptures({ openHome, pageShot, phoneInsets }),
 };
 const DEFAULT_SETS = ["heavies", "rocks", "keylines", "hub"];
 

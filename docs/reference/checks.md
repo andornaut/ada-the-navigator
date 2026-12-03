@@ -324,7 +324,10 @@ revealed and selected, the yard's tracked edge marker in flight, then Travel her
 gates whose authored frames (chosen by each gate's projected `gameAxis`) lie
 furthest apart, at 2 device px per CSS px with a close-up of each.
 `asteroid-density` takes the generated rocks around one open point in each
-galaxy, in route order. `ui-policy` and `ui-policy-flight` take each surface at
+galaxy, in route order. `story-scenes-phone` (844x390 with the phone insets) and
+`story-scenes-desktop` (1280x720) continue a held story at each Earth story
+background's first page and record the shown background, the panel top and the
+canvas rect in `story-scenes-<view>.json` beside each shot. `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
