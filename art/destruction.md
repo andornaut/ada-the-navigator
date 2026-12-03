@@ -76,8 +76,9 @@ its glint loop at a random phase.
 
 Duration, release and `spread` interpolate linearly by frame size from 450 ms,
 150 ms and 19.2 at frame 96 to 600 ms, 190 ms and 33.6 at frame 192, times
-rounded to 10 ms: the small craft at their fleet frames (56, 80 and 128), the
-retaliators at 192. `flashWidth` is the fleet hull's half span times 1.98.
+rounded to 10 ms: the small craft at their fleet frames (56, 80 and 128; the
+interceptor's is its `minFrame`), the retaliators at 192. `flashWidth` is the
+fleet hull's half span times 1.98.
 
 | Archetype                   | Duration | Release | `flashWidth` | `spread` | Reduced duration | Reduced release | Reduced `spread` |
 | --------------------------- | -------: | ------: | -----------: | -------: | ---------------: | --------------: | ---------------: |

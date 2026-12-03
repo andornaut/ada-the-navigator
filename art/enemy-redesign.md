@@ -61,12 +61,17 @@ Every class follows the same steps from model to shipped files.
 2. Scale. The producer scales the model so its lateral span is its contract
    span times Ada's model span (`enemy-size.ts`), then fits the square frame to
    the model at every heading: the smallest multiple of 8 frame px with a 1 px
-   margin. Display size is `frame * 0.4375`.
+   margin, or the craft's `minFrame` when that is larger. Display size is
+   `frame * 0.4375`.
 3. Draw. [visible.ts](tools/visible.ts) turns the mesh to each of the 16
    headings (`rotate` in `projection.ts`), culls faces turned from the viewer,
    and cuts every face by each nearer face with exact planar depth. A face's
    tone is a function of its view normal, so tones follow the light at every
-   heading.
+   heading. A craft with `lit` is rebuilt per heading with the view's light
+   turned back into mesh space, as the weapon tops are per aim: its canopy
+   splits on that light's terminator, and of each mirrored pair of level faces
+   in its hull materials the one the light favours less takes the material's
+   turned top (the top at 0.88, the soft step between Ada's two wing tops).
 4. Write. The visible fragments merge into one outline per tone. Paths draw
    largest tone first and each path also covers every later tone, so the first
    path is the silhouette and no seam between two tones shows the field. Every
@@ -90,10 +95,13 @@ Every class follows the same steps from model to shipped files.
 7. Shards. The hull parts split along the craft's wedge cuts, loose parts
    stay whole and four flecks follow, with the seeds of `shard-geometry.ts`.
    Each shard is resolved for occlusion on its own, and ships as the version 2
-   palette pack of [destruction](destruction.md).
+   palette pack of [destruction](destruction.md). A craft with `lit` moves its
+   shards as its heading 0 solids and draws each heading's from that heading's
+   lit solids.
 8. Families. Geometry is produced once in coral. A family's sheet is the coral
-   sheet with each tone swapped for the family's; the producer fails when two
-   materials that share a coral tone differ in a family.
+   sheet with each tone swapped for the family's, and each material's turned
+   top for the family's turned top; the producer fails when two materials that
+   share a coral tone differ in a family.
 
 Layers per class:
 
@@ -116,7 +124,25 @@ Layers per class:
 | ------------ | ------------------ | ----: | ------: | -----: | ----------: | ---------: | -----: |
 | Pincer drone | `fleetSwarm`       |    56 |    24.5 |      1 |       31.33 |       34.3 |  17.15 |
 | Arrowhead    | `fleetFighter`     |    80 |      35 |      2 |       54.51 |      42.88 |  27.26 |
-| Spear        | `fleetInterceptor` |   128 |      56 |      1 |       96.25 |      42.88 |  48.13 |
+| Spear        | `fleetInterceptor` |   128 |      56 |      1 |          84 |      42.88 |     42 |
+
+The Spear is authored at Ada's span and heights (scale 1). Its model fits frame
+112; `minFrame` 128 keeps the interceptor's display size 56, its jet length and
+its destruction timings.
+
+- Hull: a sharp diamond 84 long and 42.88 wide, widest 6 aft of the pivot, on
+  a 1.2 skirt, its ridge rising to 8 at the shoulder and 14 at the apex. Deep
+  hull (`deep`), light tip caps outboard of 13.5 (`cap`), a darker tail block
+  aft of station -9 (`tail`) and an amber Phaser emitter cap over the front 6
+  (`gun`).
+- Canopy: a dark glass bubble (radii 7, 5 and 3.9) on the ridge at station
+  15, about 60% of Ada's, with the violet-grey `saddle` glint on its lit cap.
+- Tail: a boom 17.4 long, one swept fin per side canted 45 degrees up in the
+  tail tone (root chord 11, tip chord 4.6, sweep 7, span 12, thickness 2 to 1,
+  root leading edge 15.5 ahead of the boom's end), and one drive cone on the
+  centreline at the boom's end with the amber glow, its aft disc the one mouth.
+- The Phaser fires from the nose tip (`muzzle`). Shard cuts are -90, -15, 75,
+  105 and 195; the canopy and drive cone break off whole.
 
 | Craft            | Key                              | Stem                        | Frame | Display | Hull length | Hull width | Radius | Mount offset | Collar frame | Top frame |
 | ---------------- | -------------------------------- | --------------------------- | ----: | ------: | ----------: | ---------: | -----: | ------------ | -----------: | --------: |

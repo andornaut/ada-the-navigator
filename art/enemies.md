@@ -24,6 +24,10 @@ The salvage fleets carry shared weapon signals and insignia:
 - Lighter salvage plates `#e6a890`; the retaliator turret top is `#c27a62`.
 - Amber `#f0bd68` guns with `#b98a40` sides, matching the palette weapon signal.
 - Dark visor `#2a2433` with `#1e1a26` sides.
+- The interceptor's deep hull `#a8654f`, darker tail block and fins `#7f4b3d`
+  and light tip caps `#e6a890`, each with a turned top one soft step darker
+  (`#955a48`, `#714338`, `#cc9581`); its canopy is the dark visor glass with a
+  violet-grey `#6c6383` glint.
 - Combat hulls use forward pincers or tines. Industrial hulls carry role-specific paint
   across fleets, while their aimed tops and jets use the local fleet palette.
 - Every drone carries Admiral Archie's [insignia](#insignia).
@@ -41,7 +45,7 @@ are excluded. Broken and capped parts inherit the intact assembly transform.
 | ------------- | ---------------------: | -------------------------------------------------------- |
 | `swarm`       |                   0.65 | Small beetle, forward mandibles                          |
 | `fighter`     |                      1 | Horseshoe pincers, claw guns                             |
-| `interceptor` |                      1 | Broad hostile diamond, cosmetic amber wingtip guns       |
+| `interceptor` |                      1 | Sharp diamond, light tip caps, amber Phaser nose cap     |
 | `retaliator`  |                      3 | Cargo hauler or mining freighter, aimed missile launcher |
 
 Industrial asset stems are `retaliatorCargoHauler` and
@@ -77,7 +81,7 @@ Admiral Archie's portrait ([Conversation portraits](conversation.md)).
 | ---------------- | ---------- | --: | -------------: | --------------------------------------- |
 | `swarm`          | (0, 6.5)   | 5.5 |         4.8 px | Behind the amber hatch                  |
 | `fighter`        | (7.5, 3.5) | 5.2 |         4.6 px | Right shoulder, opposite the left plate |
-| `interceptor`    | (0, 13)    | 4.6 |         4.0 px | Behind the visor                        |
+| `interceptor`    | (0, -3)    | 4.6 |         4.0 px | Behind the canopy, on the ridge         |
 | Cargo Hauler     | (0, -44)   | 3.2 |         4.2 px | Bow ahead of the cockpit                |
 | Mining Freighter | (-15, 3)   | 4.5 |         5.4 px | Port shoulder of the extraction yoke    |
 

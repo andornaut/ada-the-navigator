@@ -36,7 +36,10 @@ background (Whirlpool lowest).
 Keep environmental detail sparse so its combined coverage does not compete with
 signals. Warm coral and amber balance cool lavender, mint and blue. Use signal
 colors in compact accents with existing shapes and labels; color supplements
-their existing meaning and introduces no mechanics.
+their existing meaning and introduces no mechanics. The interceptor's hull is a
+darker coral `#A8654F` (3.24:1 on `background`); its light tip caps `#E6A890`
+(7.23:1) and amber nose cap carry its silhouette on dark fields, and the ink
+keyline on light ones.
 
 ## Backdrop caps
 

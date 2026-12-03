@@ -18,6 +18,7 @@ import {
   FLEET_PAINT,
   type FleetCraft,
   type FleetFamily,
+  type FleetPart,
   capped,
   fleet,
   HEAVY_MOUNT_RADIUS,
@@ -29,6 +30,7 @@ import {
   mountPivot,
   podTop,
   type Paint,
+  turned,
 } from "./fleet-models.ts";
 import {
   type ManifestFile,
@@ -69,16 +71,16 @@ const MOUTH_SHARE = 0.75;
 const local = ([l, w, z]: Point): Point => [w, -l, z];
 const view = (yaw: number) => (point: Point) => rotate(ENEMY_HEADINGS, yaw, local(point));
 
-// The light in a top's own space when the top is drawn at `aim`: the view's light turned back
-// through the aim's rotation.
-function topLight(aim: number): Point {
-  const angle = -((aim * 2 * Math.PI) / ENEMY_HEADINGS + Math.PI / 2);
+// The light in a model's own space when it is drawn at heading `yaw` (a hull's heading or a
+// top's aim): the view's light turned back through the heading's rotation.
+function modelLight(yaw: number): Point {
+  const angle = -((yaw * 2 * Math.PI) / ENEMY_HEADINGS + Math.PI / 2);
   const [x, y, z] = LIGHT;
-  const turned = [
+  const rotated = [
     x * Math.cos(angle) - y * Math.sin(angle),
     x * Math.sin(angle) + y * Math.cos(angle),
   ] as const;
-  return [-turned[1], turned[0], z];
+  return [-rotated[1], rotated[0], z];
 }
 
 type ScaledTop = FleetTop & { frame: number; aims: Mesh[] };
@@ -94,7 +96,7 @@ function scaledTop(
   return {
     mesh,
     aims: Array.from({ length: ENEMY_HEADINGS }, (_, aim) =>
-      scale(build(paint, HEAVY_MOUNT_RADIUS, topLight(aim)).mesh),
+      scale(build(paint, HEAVY_MOUNT_RADIUS, modelLight(aim)).mesh),
     ),
     muzzles: top.muzzles.map((point) => at(k, point)),
     frame: fit(vertices(mesh)),
@@ -162,6 +164,8 @@ export type Scaled = FleetCraft & {
   lasers?: Layer[];
   // `aims` is the top's mesh per aim, each lit for that aim.
   tops?: Record<string, ScaledTop>;
+  // The parts per heading, each lit for that heading, for a craft with `lit`.
+  headings?: FleetPart[][];
 };
 // One hardpoint of a frigate or capital: its base sprite's centre, its top's pivot when it is a
 // weapon mount, the shot origin when it is a fixed front Laser, and its base solids by state.
@@ -196,8 +200,10 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
   const span = Math.max(...points.map(([, w]) => w)) - Math.min(...points.map(([, w]) => w));
   const target = (craft.span ?? enemySizeRatio(craft.archetype)) * ADA_MODEL_SPAN;
   const k = target / span;
-  const parts = craft.parts.map((part) => ({ ...part, mesh: meshScale(part.mesh, [k, k, k]) }));
-  const { heavy, mount, muzzle, ...rest } = craft;
+  const scaleParts = (parts: readonly FleetPart[]) =>
+    parts.map((part) => ({ ...part, mesh: meshScale(part.mesh, [k, k, k]) }));
+  const parts = scaleParts(craft.parts);
+  const { heavy, lit, minFrame, mount, muzzle, ...rest } = craft;
   const result: Scaled = {
     ...rest,
     parts,
@@ -207,7 +213,14 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
       radius: mouth.radius * k,
     })),
     ...(muzzle ? { muzzle: at(k, muzzle) } : {}),
-    frame: fit(parts.flatMap(({ mesh }) => vertices(mesh))),
+    ...(lit
+      ? {
+          headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) =>
+            scaleParts(lit(modelLight(yaw))),
+          ),
+        }
+      : {}),
+    frame: Math.max(minFrame ?? 0, fit(parts.flatMap(({ mesh }) => vertices(mesh)))),
     halfSpan: target / 2,
     length: (Math.max(...points.map(([l]) => l)) - Math.min(...points.map(([l]) => l))) * k,
     width: target,
@@ -482,7 +495,9 @@ function draw(
   return { svg: svgText(svg), silhouette: d(paths[0]!.loops), collision: traced.collision };
 }
 
-const hullMesh = (craft: Scaled) => craft.parts.flatMap(({ mesh }) => mesh);
+// The parts drawn at heading `yaw`.
+const partsAt = (craft: Scaled, yaw: number) => craft.headings?.[yaw] ?? craft.parts;
+const hullMesh = (craft: Scaled, yaw: number) => partsAt(craft, yaw).flatMap(({ mesh }) => mesh);
 
 // One idle hull frame, without the mount's collar and top.
 export function frame(craft: Scaled, yaw: number): Frame {
@@ -490,7 +505,7 @@ export function frame(craft: Scaled, yaw: number): Frame {
     `${craft.key} ${yaw}`,
     `${craft.design} ${yaw} idle`,
     craft.frame,
-    fragments(craft, yaw, hullMesh(craft)),
+    fragments(craft, yaw, hullMesh(craft, yaw)),
   );
 }
 
@@ -506,7 +521,7 @@ function partFrame(
 ): Frame {
   const [ax, ay] = projectAt(0, 0, view(yaw)(anchor));
   const visible = visibleFragments(
-    [...hullMesh(craft), ...mesh.map((face) => ({ ...face, group: 1 }))],
+    [...hullMesh(craft, yaw), ...mesh.map((face) => ({ ...face, group: 1 }))],
     view(yaw),
     1,
   );
@@ -877,9 +892,9 @@ function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFram
 
 type Group = { kind: "hull" | "part" | "fleck"; mesh: Mesh };
 
-// Hull wedges in cut order, then loose parts in model order, then the four flecks.
-function groups(craft: Scaled): Group[] {
-  const body = craft.parts.filter(({ loose }) => !loose).flatMap(({ mesh }) => mesh);
+// Hull wedges in cut order, then loose parts in model order, then the four flecks, from `parts`.
+function groups(craft: Scaled, parts: readonly FleetPart[] = craft.parts): Group[] {
+  const body = parts.filter(({ loose }) => !loose).flatMap(({ mesh }) => mesh);
   const ray = (degrees: number) =>
     [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)] as const;
   const wedges = craft.cuts.map((from, i): Group => {
@@ -914,7 +929,7 @@ function groups(craft: Scaled): Group[] {
   });
   return [
     ...wedges.filter(({ mesh }) => mesh.length > 0),
-    ...craft.parts.filter(({ loose }) => loose).map(({ mesh }): Group => ({ kind: "part", mesh })),
+    ...parts.filter(({ loose }) => loose).map(({ mesh }): Group => ({ kind: "part", mesh })),
     ...(craft.base && craft.top
       ? [
           {
@@ -955,10 +970,17 @@ function shardPolygons(visible: readonly Fragment[]) {
   });
 }
 
-// The version 1 shards file (art/destruction.md) for a craft.
+// The version 1 shards file (art/destruction.md) for a craft. Each shard moves as its heading 0
+// solids do and draws from its solids lit for each heading.
 export function shards(craft: Scaled): string {
   const centre = craft.frame / 2;
   const all = groups(craft);
+  const lit = Array.from({ length: ENEMY_HEADINGS }, (_, yaw) =>
+    craft.headings ? groups(craft, craft.headings[yaw]) : all,
+  );
+  if (lit.some((each) => each.length !== all.length)) {
+    throw new Error(`${craft.key}: shards differ by heading`);
+  }
   if (all.length > SEEDS.length) throw new Error(`${craft.key} needs ${all.length} seed rows`);
   const motion = all.map(({ kind, mesh }, i) => {
     const [jitter, distance, , lift] = SEEDS[i]!;
@@ -971,23 +993,21 @@ export function shards(craft: Scaled): string {
   });
   const headings = Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => ({
     index: yaw,
-    shards: all
-      .map(({ mesh }, shard) => {
-        const { c, drift, lift } = motion[shard]!;
-        const [x, y] = projectAt(centre, centre, rotate(ENEMY_HEADINGS, yaw, c));
-        const [dx, dy] = vector(ENEMY_HEADINGS, yaw, [drift[0], drift[1], 0]);
-        const rest = rotate(ENEMY_HEADINGS, yaw, [c[0], c[1], 0]);
-        const moved = rotate(ENEMY_HEADINGS, yaw, [drift[0], drift[1], 0]);
-        return {
-          shard,
-          centroid: [px(x), px(y)],
-          drift: [dx, round(dy - lift)],
-          nearness: round(rest[0] + rest[1]),
-          nearnessDrift: round(moved[0] + moved[1]),
-          polygons: shardPolygons(fragments(craft, yaw, mesh)),
-        };
-      })
-      .sort((a, b) => a.nearness - b.nearness),
+    shards: lit[yaw]!.map(({ mesh }, shard) => {
+      const { c, drift, lift } = motion[shard]!;
+      const [x, y] = projectAt(centre, centre, rotate(ENEMY_HEADINGS, yaw, c));
+      const [dx, dy] = vector(ENEMY_HEADINGS, yaw, [drift[0], drift[1], 0]);
+      const rest = rotate(ENEMY_HEADINGS, yaw, [c[0], c[1], 0]);
+      const moved = rotate(ENEMY_HEADINGS, yaw, [drift[0], drift[1], 0]);
+      return {
+        shard,
+        centroid: [px(x), px(y)],
+        drift: [dx, round(dy - lift)],
+        nearness: round(rest[0] + rest[1]),
+        nearnessDrift: round(moved[0] + moved[1]),
+        polygons: shardPolygons(fragments(craft, yaw, mesh)),
+      };
+    }).sort((a, b) => a.nearness - b.nearness),
   }));
   return json({
     version: 1,
@@ -1004,12 +1024,20 @@ export function shards(craft: Scaled): string {
 
 // ------------------------------------------------------------------ families
 
-// Coral tone to the family's tone. Every material slot must agree on it.
+// Coral tone to the family's tone. Every material slot, and every material's turned top, must
+// agree on it.
 export function swap(family: FleetFamily): ReadonlyMap<string, string> {
   const map = new Map<string, string>();
-  for (const [material, tones] of Object.entries(FLEET_PAINT.coral)) {
+  const pairs = Object.entries(FLEET_PAINT.coral).flatMap(([material, tones]) => {
+    const target = FLEET_PAINT[family][material as keyof typeof FLEET_PAINT.coral];
+    return [
+      [tones, target],
+      [turned(tones), turned(target)],
+    ] as const;
+  });
+  for (const [tones, target] of pairs) {
     for (const [slot, from] of tones.entries()) {
-      const to = FLEET_PAINT[family][material as keyof typeof FLEET_PAINT.coral][slot]!;
+      const to = target[slot]!;
       if (map.has(from) && map.get(from) !== to) {
         throw new Error(`${family} paints ${from} as both ${map.get(from)} and ${to}`);
       }
