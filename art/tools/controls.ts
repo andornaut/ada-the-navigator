@@ -10,8 +10,9 @@ import { writeSprites } from "./sprite-sheet.ts";
 type Colours = Readonly<Record<string, string>>;
 
 // Recolours Chibi's control sheets to Ada's dark lavender palette (ui-close is drawn by
-// art/tools/card-close.ts) and squares the bottom corners of the text button skins.
-// Frame, tag and slice metadata comes from the source sheet.
+// art/tools/card-close.ts), squares the bottom corners of the text button skins and shortens
+// their lip to 2. Frame and tag metadata comes from the source sheet; the button slices keep
+// the source's left, top and right margins and lose LIP_TRIM rows from the bottom.
 // Usage: node art/tools/controls.ts <chibis-way-home checkout>/public/art/sprites
 const RECOLOURS: Readonly<Record<string, Colours>> = {
   "ui-button": { "5a6988": "5f5980", "8b9bb4": "9690b4" },
@@ -46,7 +47,41 @@ const TAG_RECOLOURS: Readonly<Record<string, Readonly<Record<string, Colours>>>>
 
 // Sheets drawn from a differently named source sheet.
 const SOURCES: Readonly<Record<string, string>> = { "ui-button-tile": "ui-button" };
-const SQUARE_BOTTOM_SHEETS = new Set(["ui-button", "ui-button-primary", "ui-button-tile"]);
+const BUTTON_SHEETS = new Set(["ui-button", "ui-button-primary", "ui-button-tile"]);
+
+// Chibi's button lip is 4; Ada's is 2, matching the 2 row top edge, so each face centres on its
+// button. The normal face grows into the top 2 lip rows and the pressed face, sunk 2, reaches
+// the bottom. The disabled frame stays flat.
+const LIP_TRIM = 2;
+const SOURCE_LIP = 4;
+
+function repeatRow(row: Frame[number] | undefined, count: number): Frame {
+  if (!row) {
+    throw new RangeError("Button frame lacks the row to repeat");
+  }
+  return Array.from({ length: count }, () => [...row]);
+}
+
+function trimLip(frame: Frame, tag: string | undefined): Frame {
+  const height = frame.length;
+  if (tag === "normal") {
+    return [
+      ...frame.slice(0, height - SOURCE_LIP),
+      ...repeatRow(frame[height - SOURCE_LIP - 1], LIP_TRIM),
+      ...frame.slice(height - SOURCE_LIP + LIP_TRIM),
+    ];
+  }
+  if (tag === "pressed") {
+    if (frame.slice(height - LIP_TRIM).some((row) => row.some((pixel) => pixel !== null))) {
+      throw new RangeError("Pressed button frame has pixels below its face");
+    }
+    return [
+      ...frame.slice(0, height - LIP_TRIM),
+      ...repeatRow(frame[height - LIP_TRIM - 1], LIP_TRIM),
+    ];
+  }
+  return frame;
+}
 
 interface AsepriteData {
   frames: Record<
@@ -74,12 +109,12 @@ async function recolour(
   const from = SOURCES[key] ?? key;
   const image = decodePng(await readFile(`${source}/${from}.png`));
   const data = JSON.parse(await readFile(`${source}/${from}.json`, "utf8")) as AsepriteData;
-  const frameColours = Object.keys(data.frames).map((_, index) => {
-    const tag = data.meta.frameTags.find(({ from, to }) => from <= index && index <= to);
-    return { ...colours, ...(tag ? byTag[tag.name] : {}) };
-  });
+  const frameTags = Object.keys(data.frames).map(
+    (_, index) => data.meta.frameTags.find(({ from, to }) => from <= index && index <= to)?.name,
+  );
+  const frameColours = frameTags.map((tag) => ({ ...colours, ...(tag ? byTag[tag] : {}) }));
   const unused = new Set([colours, ...Object.values(byTag)].flatMap((map) => Object.keys(map)));
-  const frames: Frame[] = Object.values(data.frames).map(({ frame: { h, w, x, y } }, index) =>
+  let frames: Frame[] = Object.values(data.frames).map(({ frame: { h, w, x, y } }, index) =>
     Array.from({ length: h }, (_, row) =>
       Array.from({ length: w }, (_, column) => {
         const at = ((y + row) * image.width + x + column) * 4;
@@ -100,7 +135,8 @@ async function recolour(
     throw new RangeError(`${key} lacks source colours ${[...unused].join(", ")}`);
   }
   const centre = data.meta.slices?.[0]?.keys[0]?.center;
-  if (centre && SQUARE_BOTTOM_SHEETS.has(key)) {
+  const button = BUTTON_SHEETS.has(key);
+  if (centre && button) {
     for (const frame of frames) {
       for (const row of frame.slice(centre.y + centre.h)) {
         const right = row.length - 1;
@@ -108,6 +144,7 @@ async function recolour(
         row[right] ??= row[right - 1] ?? null;
       }
     }
+    frames = frames.map((frame, index) => trimLip(frame, frameTags[index]));
   }
   const durations = Object.values(data.frames).map((frame) => frame.duration);
   const tags: Tag[] = data.meta.frameTags.map(({ from, name, to }) => [
@@ -122,7 +159,7 @@ async function recolour(
       centre.x,
       centre.y,
       first[0].length - centre.x - centre.w,
-      first.length - centre.y - centre.h,
+      first.length - centre.y - centre.h - (button ? LIP_TRIM : 0),
     ];
   }
   await writeSprites({ data: `${output}${key}.json`, sheet: `${output}${key}.png` }, options, tags);

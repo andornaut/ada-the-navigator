@@ -34,13 +34,15 @@ cream and ink already match Ada's HUD buttons, so it is not recoloured. Ada
 draws the button from the [pause SVGs](controls.md#pause); the sheet supplies
 its tags and frame timing.
 Resolve those paths against `/art/ui/` instead of `/art/`; no entry rewrite is needed.
-The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged. JSON whitespace is normalized.
+The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged,
+except the three button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
+to the 2 px lip. JSON whitespace is normalized.
 
 | Sprite            | Sheet  | Frame | Tags (inclusive indices)                   | Nine-slice margins |
 | ----------------- | ------ | ----- | ------------------------------------------ | ------------------ |
-| ui-button         | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/6 (l/t/r/b)  |
-| ui-button-primary | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/6 (l/t/r/b)  |
-| ui-button-tile    | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/6 (l/t/r/b)  |
+| ui-button         | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
+| ui-button-primary | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
+| ui-button-tile    | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
 | ui-settings-card  | 16x16  | 16x16 | rest 0                                     | 2 on each side     |
 | ui-close          | 72x24  | 24x24 | normal 0, pressed 1, disabled 2            | none               |
 | ui-switch         | 128x16 | 32x16 | on 0, off 1, on-disabled 2, off-disabled 3 | none               |
@@ -49,7 +51,7 @@ The root manifest is owned by integration. Sprite JSON data and palette schema a
 All frames last 100 ms, are unrotated and untrimmed, and retain Aseprite
 json-hash frame names and forward tags. Card slice centre is (2,2,12,12);
 focus slice centre is (4,4,8,8), both within (0,0,16,16) bounds. Button slice
-centre is (2,4,12,18) within (0,0,16,28).
+centre is (2,4,12,20) within (0,0,16,28).
 
 The runtime retains the body bitmap for the Penny question-mark mask.
 The imported BMFont descriptors and title bitmap are preserved in
@@ -117,9 +119,24 @@ designer and description records (8 to 12) and licence (13, 14) are unchanged.
 
 `art/tools/controls.ts` reads Chibi's sheets from a checkout of the control-sheet
 commit and writes Ada's sheets with art-kit's `writeSpriteSheet`, which reproduces
-Chibi's PNG and JSON bytes exactly when no colour changes. Only the colours below
-change; alpha, geometry, frames, tags and slices are identical. JSON data is
-unchanged. Rebuild with
+Chibi's PNG and JSON bytes exactly when no colour changes. The colours below
+change; alpha, frames and tags are identical. The three button sheets also
+change geometry and slice:
+
+- Lip: 2 rows instead of Chibi's 4, matching the 2 row top edge (a face row
+  and the 1 px highlight line), so the face between them centres on the frame.
+- Normal: the 2 px top edge, the face from row 2 to 26 (the last full face row
+  repeated over Chibi's top 2 lip rows), the 2 row lip.
+- Pressed: 2 clear rows, the 2 px top edge, then the face from row 4 down to
+  the frame bottom, covering the lip (the last face row repeated over Chibi's
+  2 clear bottom rows).
+- Disabled: flat over the full 28, unchanged.
+- Corners: rows below Chibi's slice centre are squared before the lip is
+  shortened.
+- Slice: centre (2,4,12,20), margins 2/4/2/4, the bottom margin the 2 px lip
+  plus the same 2 face rows as the top.
+
+Their JSON data differs from Chibi's only in that slice centre. Rebuild with
 `node art/tools/controls.ts <chibis-way-home>/public/art/sprites`, then run
 Prettier on the written JSON.
 
@@ -181,18 +198,18 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 
 | PNG                   | Source SHA-256                                                     | Destination SHA-256                                                |
 | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| ui-button.png         | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `8405b0d32c04951a45f64c483edf8dcceed9e6ddf5ddd1ab77337c0d0c0d402a` |
-| ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `1f02dc0fcd4740333fb94eed4e0e62106e88f5f642956691e42f2c1f5656b87b` |
-| ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `eb09220019c72ec452a2bf7950f1648c25481ed680d1433c59585348700b6ea8` |
+| ui-button.png         | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `e8f2d5ec58049fed85031111ae9c10d30e3afb8148226696760f1de2d3dd65c6` |
+| ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0` |
+| ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `3f886ebb18bd28be48efac40766f2c009e4f57b046743c1e8b710af35fd9b184` |
 | ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
 | ui-switch.png         | `b12161896816f9c7f62d0526bb224a4850253db7cfd6d4bb1e41cf93a69316c7` | `8576ba5d28d40aec9673e45946fc06022b2c790a2566fd0658ba374e8c747ba1` |
 | ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
 
 | JSON                   | Source SHA-256                                                     | Formatted destination SHA-256                                      |
 | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| ui-button.json         | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `3d966361993c51f0b86e2250d3c62b6e837e4c04870864977b1920e18efaddfe` |
-| ui-button-primary.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `0c0a0463c8f68e5793a177d929689ef1beb64f01eb25a2dfc668811b2c0feb5a` |
-| ui-button-tile.json    | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `8f72ff5869ffbe959d23c6f7fb85a8b003c15d3f3f6d75b484da11a94a106609` |
+| ui-button.json         | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `7fb970ee0a1f7f9fc67a0d139d46ed3290140b962abc6bb48197c6d8d50195af` |
+| ui-button-primary.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473` |
+| ui-button-tile.json    | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22` |
 
 ## Licensing
 
@@ -209,7 +226,8 @@ byte-identical to the upstream `fonts/liberation/OFL.txt` row.
 Paths below are relative to source `public/art/` and destination
 `public/art/ui/`. The table records source checksums, except the destination manifest row.
 Font PNG, FNT, TTF, OFL and palette files are byte-identical; sprite PNGs are the
-recolours above and sprite JSON data is unchanged with normalized formatting. The source manifest hash
+recolours above and sprite JSON data is unchanged with normalized formatting, apart from
+the button slices. The source manifest hash
 pins the full input; the destination manifest is the documented subset. The
 control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 
@@ -232,7 +250,7 @@ control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 | sprites/ui-focus.json                       | `1ab8a4c81c35ab038530df74ae6be1f696a5dd766f4688f22dc6411ae521390c` |
 | palette.json                                | `083925bef07449205f067a6826adab748fa8e3d33658d111d6259f77292c9928` |
 | manifest.json (source full)                 | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
-| manifest.json (destination subset)          | `5fdda5ae8452843f3607c375bcfb29fd9fd285a37d1a19e5829a54e00f7fc5e7` |
+| manifest.json (destination subset)          | `02bbb3125dd282a709168eccad3767730cd3a9843c800282b89711884c5ae48f` |
 
 ## Formatted destination metadata SHA-256
 

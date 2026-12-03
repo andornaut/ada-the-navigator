@@ -173,11 +173,11 @@ largest padded width. The runtime rows size through CSS.
 
 | Token                 | Value                                                                   | Rule                                                                                                                                                             | Constant                                                            |
 | --------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Action height         | 48                                                                      | 44 face over a 4 lip                                                                                                                                             | `TEXT_BUTTON.height`, `controls.ts`                                 |
-| Lip, pressed sink     | 4, 2                                                                    | Face geometry per state, in [Controls](controls.md)                                                                                                              | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                  |
+| Action height         | 48                                                                      | 44 face between the 2 top edge and the 2 lip                                                                                                                     | `TEXT_BUTTON.height`, `controls.ts`                                 |
+| Lip, pressed sink     | 2, 2                                                                    | Face geometry per state, in [Controls](controls.md)                                                                                                              | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                  |
 | Action inset          | 16 horizontal, 12 vertical                                              | Content inset per side; a wrapped label grows the face by 20 per line                                                                                            | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                    |
 | Compact height        | 28                                                                      | Row actions and pills: the native 16x28 nine-slice frame                                                                                                         | `TEXT_BUTTON.compactHeight`, `controls.ts`                          |
-| Story action          | 48: a 44 face over the 4 lip, pressed sink 2                            | Storybook choices and page controls use the standard text action. Choice hit expansion still uses the 36 px `STORY_BUTTON.height` as its press-margin reference. | `TEXT_BUTTON`, `standardTextAction.ts`                              |
+| Story action          | 48: a 44 face between the 2 top edge and the 2 lip, pressed sink 2      | Storybook choices and page controls use the standard text action. Choice hit expansion still uses the 36 px `STORY_BUTTON.height` as its press-margin reference. | `TEXT_BUTTON`, `standardTextAction.ts`                              |
 | Compact width         | 72, or the label plus 8 px insets when that is wider                    | Compact button face                                                                                                                                              | `cardActionsSize`, `contentCard.ts`                                 |
 | Control row           | 48 high, 16 icon, 8, label, 8, action                                   | Whole row is one control; action at the row's right end                                                                                                          | `CONTROL_ROW`, `controls.ts`                                        |
 | Row growth            | `max(48, text + 2 * SPACING.rowGap)`                                    | A row with a wrapped note grows by 20 per line                                                                                                                   | `CONTROL_ROW`, `controls.ts`                                        |
@@ -957,7 +957,7 @@ right.
 | Right  | Achievements, Settings, Back to title, then Resume (primary)   |
 
 Map always opens the local map from Pause. The Map and Resume buttons
-have a 44 logical px face over a 4 px lip. At viewport widths of 720 CSS px
+have a 44 logical px face between a 2 px top edge and a 2 px lip. At viewport widths of 720 CSS px
 or less or heights of 360 CSS px or less, their labels move down 1 logical px
 to centre the cap bands on those faces.
 
@@ -1016,11 +1016,11 @@ Stardust before Ore in visual and keyboard order. Each grant draws its 20 px
 resource SVG beside the amount. The spoken labels are “Add 1,000 Stardust”
 and “Add 1,000 ore”.
 
-| Part            | Rule                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Padding         | `SPACING.panelPadding` (16), with the 2 px frame inside it                                                                                             |
-| Ordinary action | `TEXT_BUTTON` at 48 high, with a 44 face over the 4 px lip. Preserve action availability and the disabled face when a cheat has nothing left to grant. |
-| Back            | The footer's sole action, centred: label width plus `2 * TEXT_BUTTON.inset`, rounded up to a whole logical px.                                         |
+| Part            | Rule                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Padding         | `SPACING.panelPadding` (16), with the 2 px frame inside it                                                                                                                      |
+| Ordinary action | `TEXT_BUTTON` at 48 high, with a 44 face between the 2 px top edge and the 2 px lip. Preserve action availability and the disabled face when a cheat has nothing left to grant. |
+| Back            | The footer's sole action, centred: label width plus `2 * TEXT_BUTTON.inset`, rounded up to a whole logical px.                                                                  |
 
 **Reset jobs, projects & quests** opens a Small “Reset jobs, projects &
 quests?” confirmation with an explanatory body, top-right X, secondary
@@ -1371,13 +1371,14 @@ Station pane rules in `src/ui/layout/stationStyle.ts`.
 | Confirm price | 20 px Stardust icon, 6 px gap and price in `TYPE.heading`                                             |
 
 Vertical centring: every part centres on the visible face of the row's
-current frame, the face rows between the top edge line and the lip, never on
-the tile box or the CSS content box.
+current frame, the face rows between the 2 px top edge and the 2 px lip, never
+on the tile box or the CSS content box. The normal and flat faces share the
+tile's centre; the pressed face is 2 lower.
 
 | Frame                     | Visible face (row y) | Centre | Item well (32) | Price pill (28) |
 | ------------------------- | -------------------- | ------ | -------------- | --------------- |
-| Normal, focused, In use   | 2 to 36              | 19     | 3 to 35        | 5 to 33         |
-| Pressed (sunk 2)          | 4 to 38              | 21     | 5 to 37        | 7 to 35         |
+| Normal, focused, In use   | 2 to 38              | 20     | 4 to 36        | 6 to 34         |
+| Pressed (sunk 2)          | 4 to 40              | 22     | 6 to 38        | 8 to 36         |
 | Unaffordable, busy (flat) | 0 to 40              | 20     | 4 to 36        | 6 to 34         |
 
 - Text centres its ink, not its line boxes: the span from the first line's

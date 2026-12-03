@@ -25,7 +25,7 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 | Rule         | Value                                                                                                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Geometry     | `TEXT_BUTTON` uses the standard 48 px height and 16 px horizontal and 12 px vertical text insets. Authored compact and round controls keep their specified geometry. See [Layout](layout.md#controls-and-targets).                                   |
-| Pressed      | Face, label and icon sink by `TEXT_BUTTON.pressedSink`; the lip disappears                                                                                                                                                                           |
+| Pressed      | Face, label and icon sink by `TEXT_BUTTON.pressedSink` (2); the face covers the lip                                                                                                                                                                  |
 | Disabled     | Flat face over the full height, no lip, no press displacement                                                                                                                                                                                        |
 | Unavailable  | The disabled face, but focusable; activation plays the refusal cue                                                                                                                                                                                   |
 | Width        | In a horizontal row or a row that wraps, each button fits its own content plus the standard insets. A sole visible action centres in its row, independent of hidden controls and wrappers. A vertical stack stretches its buttons to a shared width. |
@@ -35,12 +35,21 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 | Primary      | Keep the existing primary last in its own group, rightmost in a horizontal layout and at the bottom of a vertical layout. Preserve secondary order, safety roles and separate command groups.                                                        |
 | Hover        | No hover-only styling; hover never changes size or role colour                                                                                                                                                                                       |
 | Sheets       | `ui-button` (secondary), `ui-button-primary`; tags normal, pressed, disabled                                                                                                                                                                         |
-| Nine-slice   | 16x28 frames, margins left/top/right/bottom 2/4/2/6                                                                                                                                                                                                  |
+| Nine-slice   | 16x28 frames, margins left/top/right/bottom 2/4/2/4                                                                                                                                                                                                  |
 
-The normal face is the drawn rectangle minus the lip, the pressed face has the
-same height moved down by the sink, and the disabled face is the whole
-rectangle. Measure label centring against these faces, not the nine-slice
-margins or press target. Never shrink a label to fit; grow the button or reword
+Each lipped frame has a 2 px top edge (a face row and the 1 px highlight line)
+and a 2 px lip (`TEXT_BUTTON.lipHeight`). The face is the rows between them, so
+it centres on the button:
+
+| State    | Face on a 48 button | Centre | Face on a 28 compact button | Centre |
+| -------- | ------------------- | ------ | --------------------------- | ------ |
+| Normal   | 2 to 46             | 24     | 2 to 26                     | 14     |
+| Pressed  | 4 to 48             | 26     | 4 to 28                     | 16     |
+| Disabled | 0 to 48 (flat)      | 24     | 0 to 28 (flat)              | 14     |
+
+The pressed frame has 2 clear rows above its top edge and its face reaches the
+bottom, covering the lip. Measure label centring against these faces, not the
+nine-slice margins or press target. Never shrink a label to fit; grow the button or reword
 the label. Primary and secondary share one silhouette; role sets colour and
 the pressed pose keeps its geometry. A disabled control keeps its label
 and layout at full opacity, cannot activate and is skipped by keyboard
@@ -74,14 +83,14 @@ A tile row's action at its right end, drawn inside the row: the row stays one
 control, so no button gap applies between the action and the row (the Install
 row's compact action is the same part). Job rows use it for Accept and Drop.
 
-| Rule      | Value                                                                                                       |
-| --------- | ----------------------------------------------------------------------------------------------------------- |
-| Geometry  | `TEXT_BUTTON.compactHeight` 28: a 24 face over the 4 lip; 72 wide, or the label plus 8 px insets when wider |
-| Sheets    | `ui-button-primary` for the row's one action, `ui-button` for Drop; nine-slice 2/4/2/6                      |
-| Label     | `TYPE.label`, ink `#181425`, its 20 line box centred on the 24 face (2 above)                               |
-| Pressed   | Follows the row: the row's press sinks the whole row, the action included; it has no press of its own       |
-| Disabled  | In a busy row: the disabled frame, flat over the full 28, the label in row disabled `#a6a2b8`, centred at 4 |
-| Placement | `SPACING.gap` right of the reward pill, at the row's right inset, centred on the row's face                 |
+| Rule      | Value                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Geometry  | `TEXT_BUTTON.compactHeight` 28: a 24 face (2 to 26) between the 2 px top edge and the 2 px lip; 72 wide, or the label plus 8 px insets when wider |
+| Sheets    | `ui-button-primary` for the row's one action, `ui-button` for Drop; nine-slice 2/4/2/4                                                            |
+| Label     | `TYPE.label`, ink `#181425`, its 20 line box centred on the face (4 to 24)                                                                        |
+| Pressed   | Follows the row: the row's press sinks the whole row, the action included; it has no press of its own                                             |
+| Disabled  | In a busy row: the disabled frame, flat over the full 28, the label in row disabled `#a6a2b8`, centred at 4                                       |
+| Placement | `SPACING.gap` right of the reward pill, at the row's right inset, centred on the row's face                                                       |
 
 Accept ink is 7.26:1 on the primary face and Drop ink 5.95:1 on the secondary
 face; the faces are 3.84:1 and 3.15:1 against the `#46425e` tile.
