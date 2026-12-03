@@ -3139,9 +3139,14 @@ try {
   );
   // The shared Quests list's proofs (art/map.md "Quests modal"): three quests across two
   // galaxies page two at a time, and the held job's target is unmapped, so its detail page's To
-  // endpoint is disabled while its From station is on the map.
+  // endpoint is disabled while its From station is on the map. The target is the last undiscovered
+  // outpost: the current story step names the workshop, which reveals it (gameplay/quests.md
+  // "Marker eligibility"), and no step names the salvagers' yard.
   const questsInput = relaunch(CONTENT, safeSerialized);
-  const unmapped = galaxyRoute(1).find((id) => !questsInput.state.progress[1].known.includes(id));
+  const unmapped = galaxyRoute(1).findLast(
+    (id) => !questsInput.state.progress[1].known.includes(id),
+  );
+  assert.equal(unmapped, "salvagers", "No current step names the job's target");
   const unmappedAt = ensureDestination(CONTENT, unmapped, questsInput.state.flight);
   const [farIssuer, farTarget] = worldStationsNear(
     { worldSide: questsInput.state.flight.topology.side },
