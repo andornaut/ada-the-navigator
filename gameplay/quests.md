@@ -798,12 +798,12 @@ the final delivery rewards. Stored base rewards use the same one-time
   Talk there would show the offer card now, so a place that would make no offer
   shows no badge. Work out each place's offer when a flight starts, and again
   when the galaxy's chapter completes, its task slot changes or Ada learns of a
-  station, not every frame. The chip's own glyph, state and tint are
-  unchanged. The repeat badge always sits upper left
-  and the lead badge upper right, on map chips and edge markers alike; neither
-  moves for space or the edge marker's pointer, which draws above them. The Talk
-  offer page's heading is the activity's name from the table below, with the
-  Repeatable mark after it. Station jobs and posted leads carry no repeat mark.
+  station, not every frame. The chip's own glyph, state and tint are unchanged.
+  The repeat badge always sits upper left and the lead badge upper right, on map
+  chips and edge markers alike; neither moves for space or the edge marker's
+  pointer, which draws above them. The Talk offer page's heading is the
+  activity's name from the table below, with the Repeatable mark after it.
+  Station jobs and posted leads carry no repeat mark.
 - On a board, the Active activity row shows the shared activity icon, a circular
   repeat arrow, in place of a job type's icon; its title is the activity's name.
   Its detail line is its goal: "Carry
