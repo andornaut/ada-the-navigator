@@ -47,6 +47,27 @@ it("retains ordered canonical room layers and encoded sheet crops in the thumbna
   expect(layers[1]!.style.backgroundImage).toContain("prop-recorder.webp");
 });
 
+it("shows only a scene's thumbnail crop, its layers placed within it", () => {
+  const target = fixture();
+  const crop = { height: 40, left: 25, top: 10, width: 50 };
+  setStoryScenePreview({ crop, overlays: [rock], url: "/base.webp" }, undefined, target);
+  // The canvas scaled so the crop fills the target, offset to the crop's corner.
+  expect(target.style.backgroundSize).toBe("200% 250%");
+  const [x, y] = target.style.backgroundPosition.split(" ").map((value) => parseFloat(value));
+  expect(x).toBeCloseTo(50, 9);
+  expect(y).toBeCloseTo((10 / 60) * 100, 9);
+  const [layer] = [...target.children] as HTMLElement[];
+  expect(layer!.style.left).toBe("30%");
+  expect(layer!.style.top).toBe("100%");
+  expect(layer!.style.width).toBe("40%");
+  expect(layer!.style.height).toBe("25%");
+  // A scene without a crop, or a galaxy preview, shows the whole image again.
+  setStoryScenePreview({ overlays: [rock], url: "/base.webp" }, undefined, target);
+  expect(target.style.backgroundSize).toBe("");
+  expect(target.style.backgroundPosition).toBe("");
+  expect(([...target.children] as HTMLElement[])[0]!.style.left).toBe("40%");
+});
+
 it("removes Earth layers when returning to a galaxy or an unavailable preview", () => {
   const target = fixture();
   setStoryScenePreview({ overlays: [rock], url: "/base.webp" }, undefined, target);

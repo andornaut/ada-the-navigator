@@ -118,6 +118,25 @@ it("supplies the resolved canonical room layers and sheet crop rather than a rem
   expect(art?.homeScene?.overlays[1]?.box.left).toBe((450 / 960) * 100);
 });
 
+it("crops the Earth thumbnail to Ada's room's crop, and shows the whole room without one", () => {
+  const crop = { height: 37, left: 36, top: 4, width: 28 };
+  const home = {
+    backgrounds: { adaRoom: "/art/story-composed/base-house.webp" },
+    composites: {},
+    thumbnails: { adaRoom: crop },
+  };
+  expect(readRouteArt(CORE_MANIFEST.assets, markers, () => [], home)?.homeScene).toEqual({
+    crop,
+    overlays: [],
+    url: "/art/story-composed/base-house.webp",
+  });
+  const whole = readRouteArt(CORE_MANIFEST.assets, markers, () => [], {
+    ...home,
+    thumbnails: {},
+  });
+  expect(whole?.homeScene).toEqual({ overlays: [], url: "/art/story-composed/base-house.webp" });
+});
+
 it("does not substitute the incomplete raw base when canonical room resolution is unavailable", () => {
   const art = readRouteArt(CORE_MANIFEST.assets, markers, () => [], {
     backgrounds: {},

@@ -35,6 +35,13 @@ export interface ArtAsset {
   readonly overlays?: readonly string[];
   /** A background's subject box, for the story camera. */
   readonly subject?: SubjectBand;
+  /** The part of a background a thumbnail shows, logical px on its canvas. */
+  readonly thumbnail?: {
+    readonly height: number;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+  };
   readonly width?: number;
 }
 
@@ -122,6 +129,7 @@ export interface StoryArt extends StoryBackgroundArt {
   readonly overnight: Overnight | null;
   /** Each background's subject box, for the keys whose entry gives one. */
   readonly subjects: Partial<Record<Background, SubjectBand>>;
+  readonly thumbnails: Partial<Record<Background, CanvasBox>>;
   readonly transitions: readonly StoryTransition[];
 }
 
@@ -218,6 +226,45 @@ export function storyCanvases(assets: readonly ArtAsset[]): Partial<Record<Backg
       assets.some((asset) => asset.id === id) ? [[key, storyCanvas(assets, id)]] : [],
     ),
   ) as Partial<Record<Background, Size>>;
+}
+
+/**
+ * Each background key's thumbnail crop as a box on its canvas, for the keys whose entry gives a
+ * positive rect inside its canvas; a thumbnail without one shows the whole canvas.
+ */
+export function storyThumbnails(
+  assets: readonly ArtAsset[],
+): Partial<Record<Background, CanvasBox>> {
+  return Object.fromEntries(
+    Object.entries(BACKGROUND_ART).flatMap(([key, id]) => {
+      const rect = assets.find((asset) => asset.id === id)?.thumbnail;
+      const canvas = storyCanvas(assets, id);
+      if (
+        !rect ||
+        ![rect.x, rect.y, rect.width, rect.height].every(Number.isFinite) ||
+        rect.x < 0 ||
+        rect.y < 0 ||
+        rect.width <= 0 ||
+        rect.height <= 0 ||
+        rect.x + rect.width > canvas.width ||
+        rect.y + rect.height > canvas.height
+      ) {
+        return [];
+      }
+      const percent = (value: number, of: number) => (value / of) * 100;
+      return [
+        [
+          key,
+          {
+            height: percent(rect.height, canvas.height),
+            left: percent(rect.x, canvas.width),
+            top: percent(rect.y, canvas.height),
+            width: percent(rect.width, canvas.width),
+          },
+        ],
+      ];
+    }),
+  ) as Partial<Record<Background, CanvasBox>>;
 }
 
 function readSteps(
@@ -693,6 +740,7 @@ export async function loadStoryArt(supplied?: StoryArtManifest): Promise<StoryAr
     holodisk: await loadHolodisk(assets, holodisk),
     overnight: readOvernight(assets, overnight),
     subjects: storySubjects(assets),
+    thumbnails: storyThumbnails(assets),
     transitions: readStoryTransitions(assets, transition),
   };
 }

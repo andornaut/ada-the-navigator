@@ -170,9 +170,9 @@ describe("story camera", () => {
     const house = { height: 540, width: 1440 };
     // Art's three room boxes (art/storybook.md), each within a 779-wide crop.
     const rooms = {
-      adaRoom: { bottom: 213, left: 528, right: 912, top: 123 },
-      frontHall: { bottom: 315, left: 111, right: 681, top: 225 },
-      kitchen: { bottom: 315, left: 693, right: 1383, top: 225 },
+      adaRoom: { bottom: 165, left: 528, right: 912, top: 75 },
+      frontHall: { bottom: 267, left: 111, right: 681, top: 177 },
+      kitchen: { bottom: 267, left: 693, right: 1383, top: 177 },
     } as const;
 
     it.each(VIEWS.filter(({ name }) => name !== "2560x1080"))(

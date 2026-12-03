@@ -95,7 +95,13 @@ export function readRouteArt(
     figures,
     ground: ground.path,
     ...(home?.backgrounds.adaRoom
-      ? { homeScene: { overlays: home.composites.adaRoom ?? [], url: home.backgrounds.adaRoom } }
+      ? {
+          homeScene: {
+            ...(home.thumbnails?.adaRoom ? { crop: home.thumbnails.adaRoom } : {}),
+            overlays: home.composites.adaRoom ?? [],
+            url: home.backgrounds.adaRoom,
+          },
+        }
       : {}),
     locked: markers.locked,
     ship,

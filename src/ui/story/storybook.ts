@@ -897,6 +897,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     holodisk: null,
     overnight: null,
     subjects: {},
+    thumbnails: {},
     transitions: [],
   };
   // What the layer last showed; re-rendering only on a change keeps each button across frames.

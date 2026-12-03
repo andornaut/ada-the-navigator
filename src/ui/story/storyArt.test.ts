@@ -17,6 +17,7 @@ import {
   storyCanvas,
   storyCanvases,
   storySubjects,
+  storyThumbnails,
   transitionSteps,
   transitionStepsForBackgrounds,
 } from "./storyArt.ts";
@@ -67,6 +68,20 @@ describe("storybook art", () => {
     }
   });
 
+  it("crops the shipped Galaxy Map Earth thumbnail to a 2:1 part of Ada's room", () => {
+    const crop = storyThumbnails(assets).adaRoom;
+    const canvas = storyCanvases(assets).adaRoom!;
+    expect(crop).toBeDefined();
+    const width = (crop!.width / 100) * canvas.width;
+    const height = (crop!.height / 100) * canvas.height;
+    expect(width / height).toBeCloseTo(2, 9);
+    // It frames the room's subject box across.
+    const room = storySubjects(assets).adaRoom!;
+    const left = (crop!.left / 100) * canvas.width;
+    expect(left).toBeLessThanOrEqual(room.left!);
+    expect(left + width).toBeGreaterThanOrEqual(room.right!);
+  });
+
   it("reads a subject box's columns only as a pair, left before right", () => {
     const row = (subject: Record<string, number>): ArtAsset => ({
       displayHeight: 540,
@@ -92,6 +107,19 @@ describe("storybook art", () => {
       height: 540,
       width: 1440,
     });
+    // A thumbnail crop reads as a box on the row's canvas, only when it lies inside it.
+    const cropped = (thumbnail: Record<string, number>) =>
+      storyThumbnails([{ ...row({ bottom: 330, top: 180 }), thumbnail } as ArtAsset]).kitchen;
+    expect(cropped({ height: 200, width: 400, x: 520, y: 20 })).toEqual({
+      height: (200 / 540) * 100,
+      left: (520 / 1440) * 100,
+      top: (20 / 540) * 100,
+      width: (400 / 1440) * 100,
+    });
+    expect(cropped({ height: 200, width: 400, x: 1100, y: 20 })).toBeUndefined();
+    expect(cropped({ height: 0, width: 400, x: 520, y: 20 })).toBeUndefined();
+    expect(cropped({ height: 200, width: 400, x: -1, y: 20 })).toBeUndefined();
+    expect(storyThumbnails([row({ bottom: 330, top: 180 })])).toEqual({});
     // A row without a display size keeps the default story canvas.
     expect(storyCanvas([{ id: "x", path: "/art/x.webp" }], "x")).toEqual(STORY_BACKGROUND);
   });
