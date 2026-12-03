@@ -319,6 +319,8 @@ export function drawEnemySprite(
     return;
   }
   const depth = playDepth(point.y);
+  // The topmost drawn pixel (alpha 0.5 or more) over the hull and its parts, in screen px.
+  let drawnTop = Infinity;
   sprites.forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
     const sprite = objectSprite(scene, key, part.frame.id)
@@ -329,6 +331,10 @@ export function drawEnemySprite(
       .setDepth(depth + index * 1e-7);
     // Every part's keyline shares one slot beneath the whole craft, so they join as one shape.
     keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6);
+    drawnTop = Math.min(
+      drawnTop,
+      sprite.y + (frameTop(scene, sprite.frame) - sprite.originY) * sprite.displayHeight,
+    );
     const hp = part.hardpoint === null ? undefined : state(part.hardpoint)?.hp;
     if (hp !== undefined && scene.hitFlashes.observe(key, hp, scene.time.now)) {
       sprite.setTint(0xffffff).setTintMode(TintModes.FILL);
@@ -336,15 +342,17 @@ export function drawEnemySprite(
   });
   const definition = enemyEquipmentDefinition(scene.model.state.flight!.galaxy, enemy);
   if (!scene.warpCover && !scene.model.state.docked && hasCompactHullHud(id, enemy)) {
-    // The bar sits on the hull's drawn outline, not its frame's transparent margins.
+    // The bar sits on the hull as drawn, not its frames' transparent margins: centred on its
+    // outline, above its topmost drawn pixel.
     const outline = enemyHull(enemy, position);
     const left = point.x - frame.pivot.x * frame.displayWidth!;
     const top = point.y - frame.pivot.y * frame.displayHeight!;
+    const bounds = outline
+      ? drawnHullBounds(point, outline)
+      : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top };
     drawCompactHullHud(
       scene.indicatorInk,
-      outline
-        ? drawnHullBounds(point, outline)
-        : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top },
+      { ...bounds, top: Math.min(bounds.top, drawnTop) },
       enemy.hp,
       definition.hp,
     );
