@@ -1079,7 +1079,7 @@ export function buildScene(scene: UiContext): void {
     services: () => scene.model.stationServices,
     shopGroups: () => {
       const groups = scene.model.shopGroups();
-      return groups?.map(shopGroup);
+      return groups ? [shopGroup(groups[0]), shopGroup(groups[1])] : undefined;
     },
     stationTitle: () => scene.model.dockedStationName,
     talk: () => {

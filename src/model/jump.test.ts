@@ -11,7 +11,7 @@ import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { stationStock } from "./shop.ts";
-import { stationShop, type StationStockCategory } from "./stations/commerce/index.ts";
+import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightInput, FlightState, GameState } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
@@ -499,7 +499,7 @@ describe("quantum jump home", () => {
 });
 
 describe("shop through the model", () => {
-  function docked(shop: readonly StationStockCategory[] = ["equipment"]): GameModel {
+  function docked(shop: StationShop = ["equipment", "ammo"]): GameModel {
     const model = launched();
     const site = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(
       (site) => stationShop(1, site.id).join() === shop.join(),
@@ -530,10 +530,10 @@ describe("shop through the model", () => {
     expect(model.state.economy.stardust).toBe(0);
   });
 
-  it("refuses weapon confirmation and purchase at a canonical equipment-only station", () => {
-    const model = docked(["equipment"]);
+  it("refuses weapon confirmation and purchase at a station selling Equipment and Ammo", () => {
+    const model = docked(["equipment", "ammo"]);
     model.state.economy.stardust = 400;
-    expect(model.stationServices?.shop).toEqual(["equipment"]);
+    expect(model.stationServices?.shop).toEqual(["equipment", "ammo"]);
     const economy = structuredClone(model.state.economy);
     const ammo = structuredClone(model.state.flight!.ammo);
     const roster = model.weapons();

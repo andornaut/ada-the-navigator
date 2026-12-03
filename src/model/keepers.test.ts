@@ -170,7 +170,7 @@ describe("a keeper's greeting at the station card", () => {
     const services = model.stationServices!;
     expect(services.exchange).toBe(true);
     expect(services.jobs).toBe(true);
-    expect(services.shop.length).toBeGreaterThanOrEqual(1);
+    expect(services.shop[1]).toBe("ammo");
     expect(model.shopGroups()?.map(({ category }) => category)).toEqual(services.shop);
     const before = model.save();
     if (!services.shop.includes("equipment")) {
@@ -206,13 +206,7 @@ describe("a keeper's greeting at the station card", () => {
     expect(lines[1]).toBe("We hum while we work.");
     const shop = stationShop(1, station.id);
     expect(lines[2]).toBe(
-      shop.length === 2
-        ? "Take a look around the shop."
-        : {
-            ammo: "Running low on ammo?",
-            equipment: "Need anything for your ship?",
-            weapons: "Need a new weapon?",
-          }[shop[0]],
+      { equipment: "Need anything for your ship?", weapons: "Need a new weapon?" }[shop[0]],
     );
     expect(model.stationGreeting).toEqual({
       count: 3,

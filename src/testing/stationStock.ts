@@ -6,15 +6,12 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { createUnpopulatedFlight } from "../model/flight/index.ts";
 import { freshGalaxyGeography } from "../model/galaxyGeography.ts";
 import { GameModel } from "../model/game.ts";
-import { stationShop, type StationStockCategory } from "../model/stations/commerce/index.ts";
+import { type StationShop, stationShop } from "../model/stations/commerce/index.ts";
 import { stationsNear } from "../model/stations/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "./launchSeeds.ts";
 /** Docked at the galaxy's first seeded station whose shop sells exactly `shop`, in pane order. */
-export function dockedStock(
-  galaxy: GalaxyNumber = 1,
-  shop: readonly StationStockCategory[] = ["weapons", "ammo"],
-) {
+export function dockedStock(galaxy: GalaxyNumber = 1, shop: StationShop = ["weapons", "ammo"]) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.selectedGalaxy = galaxy;
   model.state.unlocked = [1, galaxy];

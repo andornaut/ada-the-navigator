@@ -201,7 +201,8 @@ ${PAGE_CONTENT}[data-shop-stock] h3{
 }
 /* Shop and Jobs & Projects panes (art/layout.md "Shop panes"): every pane is P, the floor of half
    the inner width less the 8, 1, 8 divider gutter, in whole logical px. Two panes fill the inner
-   width, the right taking the odd px past its divider; one pane centres, the odd px on its right.
+   width, the right taking the odd px past its divider; the one Jobs pane of a page without
+   Projects centres, the odd px on its right.
    Each first declaration is the equal-column fallback where CSS round() is unsupported. */
 ${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;

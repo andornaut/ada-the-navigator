@@ -291,17 +291,17 @@ describe("ammunition", () => {
     expect(model.selectWeapon("multiLaser")).toBe(false);
     expect(flight.weapon).toBe("laser");
     const vendors = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 });
-    model.state.docked = vendors.find((site) => !stationShop(1, site.id).includes("ammo"))!.id;
     model.state.economy.stardust = 25;
-    expect(model.shopGroups()?.map(({ category }) => category)).not.toContain("ammo");
+    // Undocked, nothing is for sale.
     expect(model.buy({ kind: "ammo", weapon: "multiLaser" })).toEqual({
       kind: "refused",
       reason: "notForSale",
     });
     expect(flight.ammo.multiLaser).toBe(0);
     expect(model.state.economy.stardust).toBe(25);
-    model.state.docked = vendors.find((site) => stationShop(1, site.id).includes("ammo"))!.id;
-    expect(model.stationServices?.shop).toContain("ammo");
+    // Every shop sells Ammo in its right pane.
+    model.state.docked = vendors[0]!.id;
+    expect(model.stationServices?.shop[1]).toBe("ammo");
     expect(model.buy({ kind: "ammo", weapon: "multiLaser" })).toEqual({
       kind: "bought",
       price: 25,

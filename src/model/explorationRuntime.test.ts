@@ -21,7 +21,7 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { jobHostiles, rerollBoards } from "./jobs.ts";
 import { proceduralPoisNear } from "./proceduralPois.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
-import { stationShop, type StationStockCategory } from "./stations/commerce/index.ts";
+import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, type StationSite, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import {
@@ -798,15 +798,11 @@ describe("a posted lead's issuer", () => {
     expect(progress.explorationSites[site.id]).toEqual({ kind: "rescue", scanned: true });
     return { board: model.state.jobs.boards[1] ?? {}, lead: `lead:${site.id}`, site, stations };
   }
-  const shops: readonly (readonly StationStockCategory[])[] = [
-    ["weapons"],
-    ["equipment"],
-    ["ammo"],
-    ["weapons", "equipment"],
+  const shops: readonly StationShop[] = [
     ["weapons", "ammo"],
     ["equipment", "ammo"],
   ];
-  const nearestOf = (nearby: readonly StationSite[], shop: readonly StationStockCategory[]) =>
+  const nearestOf = (nearby: readonly StationSite[], shop: StationShop) =>
     nearby.find(({ id }) => stationShop(1, id).join() === shop.join())!;
 
   it.each(shops)("is a discovered station selling %s when it is the only one", (...shop) => {

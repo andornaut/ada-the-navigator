@@ -76,7 +76,7 @@ describe("Jobs pane rows", () => {
     heldTask: true,
     jobs: true,
     projects: true,
-    shop: ["ammo"],
+    shop: ["weapons", "ammo"],
   };
   const offer = (id: string): JobOffer => ({
     id,
@@ -301,10 +301,10 @@ describe("canonical station service presentation", () => {
     heldTask: false,
     jobs: true,
     projects: false,
-    shop: ["weapons"],
+    shop: ["weapons", "ammo"],
   };
 
-  it.each([[["weapons"]], [["equipment"]], [["ammo"]], [["weapons", "ammo"]]] as const)(
+  it.each([[["weapons", "ammo"]], [["equipment", "ammo"]]] as const)(
     "shows the Jobs action at a station selling %s",
     (shop) => {
       expect(stationJobsShown({ ...docked, shop })).toBe(true);
@@ -322,7 +322,7 @@ describe("canonical station service presentation", () => {
       heldTask: true,
       jobs: true,
       projects: true,
-      shop: ["weapons", "equipment"],
+      shop: ["equipment", "ammo"],
     };
     expect(stationJobsShown(hub)).toBe(true);
     expect(stationJobsShown(null)).toBe(false);
@@ -774,7 +774,7 @@ function constructedStation(
   connected = true,
   owned = true,
   permits: () => boolean = () => true,
-  onePane = false,
+  projects = false,
   beforeCreate?: (parent: StationFixtureNode) => void,
   shopGroups?: () => stationSource.StationShopGroups | undefined,
   talk?: stationSource.StationOptions["talk"],
@@ -1033,18 +1033,15 @@ function constructedStation(
         exchange: true,
         heldTask: false,
         jobs: true,
-        projects: onePane,
-        shop: onePane ? ["equipment"] : ["weapons", "equipment"],
+        projects,
+        shop: ["weapons", "ammo"],
       })),
     shopGroups:
       shopGroups ??
-      (() =>
-        onePane
-          ? [{ category: "equipment", label: "Equipment", offers: rows.slice(4) }]
-          : [
-              { category: "weapons", label: "Weapons", offers: rows.slice(0, 4) },
-              { category: "equipment", label: "Equipment", offers: rows.slice(4) },
-            ]),
+      (() => [
+        { category: "weapons", label: "Weapons", offers: rows.slice(0, 4) },
+        { category: "equipment", label: "Equipment", offers: rows.slice(4) },
+      ]),
     stationTitle: () => "Actual Station",
     ...(talk && { talk }),
     undock,
@@ -1961,7 +1958,7 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
       heldTask: true,
       jobs: true,
       projects: true,
-      shop: ["weapons", "equipment"],
+      shop: ["equipment", "ammo"],
     }),
     () => board,
   );
@@ -1991,7 +1988,7 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
   expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
-it("opens Jobs and Projects and can donate at a one-pane shop station", () => {
+it("opens Jobs and Projects and can donate at a station with Projects", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   expect(f.action("open-shop").hidden).toBe(false);
@@ -2178,33 +2175,13 @@ it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   expect(body.querySelectorAll(".ada-station-pager")).toEqual([]);
 });
 
-it("shows a one-category shop as one pane and marks the pane count", () => {
-  const ammo = ["ammo0", "ammo1"].map((id) => stockOffer(id));
-  let groups: stationSource.StationShopGroups = [{ category: "ammo", label: "Ammo", offers: ammo }];
-  const f = stockFixture(() => groups);
-  f.station.setOpen(true);
-  f.activate(f.action("open-shop"));
-  const body = f.native.get("shop-back")!.body;
-  const panes = body.querySelector(".ada-station-panes")!;
-  expect(panes.dataset.panes).toBe("1");
-  expect(panes.children.map((section) => section.dataset.stockGroup)).toEqual(["ammo"]);
-  expect(body.querySelectorAll("button").map((node) => node.dataset.item)).toEqual([
-    "ammo0",
-    "ammo1",
-  ]);
-  groups = approvedGroups(ammo, [stockOffer("equipment0")]);
-  f.station.layers.inner.back();
-  f.activate(f.action("open-shop"));
-  expect(panes.dataset.panes).toBe("2");
-  expect(STATION_STYLE).toMatch(
-    /\[data-panes="1"\] > section:not\(\[hidden\]\)\{\s*grid-column:2/u,
-  );
-});
-
 it.each([
   [false, "1"],
   [true, "2"],
 ])("lays out Jobs & Projects with Projects %s as %s pane", (projects, count) => {
+  expect(STATION_STYLE).toMatch(
+    /\[data-panes="1"\] > section:not\(\[hidden\]\)\{\s*grid-column:2/u,
+  );
   const f = constructedStation("", true, true, undefined, projects);
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
@@ -2213,23 +2190,13 @@ it.each([
   expect(panes.children.filter((section) => !section.hidden)).toHaveLength(Number(count));
 });
 
-it.each([
-  [
-    "three groups",
-    () => [
-      ...approvedGroups([], []),
-      { category: "weapons" as const, label: "Weapons", offers: [] },
-    ],
-  ],
-  ["no groups", () => []],
-  [
-    "a repeated category",
-    () => [...approvedGroups([], [])].map((group) => ({ ...group, category: "ammo" as const })),
-  ],
-])("rejects a shop with %s", (_name, groups) => {
-  const f = stockFixture(groups);
+it("rejects a shop whose two groups repeat a category", () => {
+  const f = stockFixture(() => {
+    const [left, right] = approvedGroups([], []);
+    return [left, { ...right, category: left.category }];
+  });
   expect(() => f.station.setOpen(true)).toThrow(
-    "Shop requires one or two distinct groups of up to four unique offers",
+    "Shop requires two distinct groups of up to four unique offers",
   );
 });
 
@@ -2241,7 +2208,7 @@ it("rejects an oversized fixed stock batch without silently dropping eligible ro
     ),
   );
   expect(() => f.station.setOpen(true)).toThrow(
-    "Shop requires one or two distinct groups of up to four unique offers",
+    "Shop requires two distinct groups of up to four unique offers",
   );
   expect(f.native.get("shop-back")!.frame.hidden).toBe(true);
   expect(f.buy).not.toHaveBeenCalled();

@@ -71,7 +71,7 @@ export function resolveStationGreeting(
             STATION_KEEPER_COPY.intro,
             STATION_KEEPER_COPY.flavor[galaxy],
             ...charts,
-            STATION_KEEPER_COPY.shop[shop.length === 1 ? shop[0] : "two"],
+            STATION_KEEPER_COPY.shop[shop[0]],
           ]
         : [
             STATION_KEEPER_COPY.returning[(docked - 1) % STATION_KEEPER_COPY.returning.length]!,

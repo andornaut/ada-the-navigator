@@ -4996,6 +4996,13 @@ export function batchCaptures(ctx) {
         }
         assert.deepEqual(overflow, [], `${label}: nothing scrolls`);
         assert.ok(panes.clearance > -0.05, `${label}: the lowest row overlaps the separator`);
+        if (view === "shop") {
+          // Weapons or Equipment on the left, Ammo on the right.
+          const groups = panes.panes.map(({ group }) => group);
+          assert.equal(groups.length, 2, `${label} has two panes`);
+          assert.ok(["weapons", "equipment"].includes(groups[0]), `${label} left pane`);
+          assert.equal(groups[1], "ammo", `${label} right pane`);
+        }
         if (panes.panes.length === 2) {
           const [left, right] = panes.panes;
           near(left.left, 0, `${label} left pane x`);

@@ -9,29 +9,21 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
-import { stationShop, type StationStockCategory } from "./stations/commerce/index.ts";
+import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
 
-/** Every ordinary shop: one or two of the categories, in pane order. */
-const SHOPS: readonly (readonly StationStockCategory[])[] = [
-  ["weapons"],
-  ["equipment"],
-  ["ammo"],
-  ["weapons", "equipment"],
+/** Every ordinary shop: Weapons or Equipment, then Ammo. */
+const SHOPS: readonly StationShop[] = [
   ["weapons", "ammo"],
   ["equipment", "ammo"],
 ];
 const WELCOME = {
-  ammo: "Running low on ammo?",
   equipment: "Need anything for your ship?",
   weapons: "Need a new weapon?",
 } as const;
 
 /** A flight docked at the nearest seeded station whose shop sells exactly `shop`. */
-function dockedIn(
-  galaxy: GalaxyNumber,
-  shop: readonly StationStockCategory[] = ["weapons", "ammo"],
-): GameModel {
+function dockedIn(galaxy: GalaxyNumber, shop: StationShop = ["weapons", "ammo"]): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2, 3, 4, 5, 6] });
   model.startGalaxy(galaxy);
@@ -75,7 +67,7 @@ describe("station services in every galaxy", () => {
       const model = dockedIn(galaxy, shop);
       expect(model.stationServices).toMatchObject({ exchange: true, jobs: true, shop });
       expect(model.shopGroups()?.map(({ category }) => category)).toEqual(shop);
-      const line = shop.length === 1 ? WELCOME[shop[0]!] : "Take a look around the shop.";
+      const line = WELCOME[shop[0]];
       // Phantom's stations have no keeper until its aftermath, so their welcome is generic.
       if (galaxy === 6) {
         expect(model.dockWelcome()?.line).toBeUndefined();
@@ -89,32 +81,43 @@ describe("station services in every galaxy", () => {
     },
   );
 
-  it("sells one or two categories half each, each category evenly, in every galaxy", () => {
+  it("sells Weapons or Equipment beside Ammo, half each, in every galaxy", () => {
     for (const galaxy of galaxies) {
-      const ids = new Set(
-        worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, GALAXY_SIDE, {
-          x: 0,
-          y: 0,
-        }).map(({ id }) => id),
-      );
-      const shops = [...ids].map((id) => stationShop(galaxy, id));
-      const single = shops.filter((shop) => shop.length === 1);
-      const sold = (category: StationStockCategory, among: typeof shops) =>
-        among.filter((shop) => shop.includes(category)).length;
-      const categories = ["weapons", "equipment", "ammo"] as const;
-      expect(ids.size, `galaxy ${galaxy}`).toBeGreaterThan(200);
-      expect(Math.abs(2 * single.length - shops.length), `galaxy ${galaxy}`).toBeLessThanOrEqual(3);
-      for (const category of categories) {
-        expect(Math.abs(3 * sold(category, single) - single.length)).toBeLessThanOrEqual(6);
-        expect(Math.abs(2 * sold(category, shops) - shops.length)).toBeLessThanOrEqual(6);
-      }
+      const ids = [
+        ...new Set(
+          worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, GALAXY_SIDE, {
+            x: 0,
+            y: 0,
+          }).map(({ id }) => id),
+        ),
+      ];
+      const weapons = ids.filter((id) => stationShop(galaxy, id)[0] === "weapons").length;
+      expect(ids.length, `galaxy ${galaxy}`).toBeGreaterThan(200);
+      expect(ids.every((id) => stationShop(galaxy, id)[1] === "ammo")).toBe(true);
+      expect(Math.abs(2 * weapons - ids.length), `galaxy ${galaxy}`).toBeLessThanOrEqual(2);
     }
   });
 
-  it("sells Equipment and one other category at Cartwheel's hub, a named station", () => {
-    const shop = stationShop(2, HUB_STATION);
-    expect(shop).toHaveLength(2);
-    expect(shop).toContain("equipment");
+  it("has a Weapons shop and an Equipment shop by every flight's start in every galaxy", () => {
+    for (const galaxy of galaxies) {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [...galaxies];
+      model.startGalaxy(galaxy);
+      const flight = model.state.flight!;
+      const near = worldStationsNear(
+        flightStationContext(flight),
+        ECONOMY,
+        galaxy,
+        ECONOMY.station.cellSize * 1.5,
+        flight.player,
+      ).map(({ id }) => stationShop(galaxy, id)[0]);
+      expect(near, `galaxy ${galaxy}`).toContain("weapons");
+      expect(near, `galaxy ${galaxy}`).toContain("equipment");
+    }
+  });
+
+  it("sells Equipment and Ammo at Cartwheel's hub, a named station", () => {
+    expect(stationShop(2, HUB_STATION)).toEqual(["equipment", "ammo"]);
   });
 });
 

@@ -62,7 +62,7 @@ export function dockedShopGroups(economy: EconomyState, supply: DockedShopSupply
     }
     return { category, rows };
   };
-  return categories.map(group);
+  return [group(categories[0]), group(categories[1])] as const;
 }
 
 /**

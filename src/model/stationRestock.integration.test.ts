@@ -182,8 +182,9 @@ describe("station restock through GameModel and the save codec", () => {
       1,
       40_000,
       model.state.flight!.player,
-    ).find(({ id }) => !stationShop(1, id).includes("equipment"))!;
-    // A save from a former shop: a slot here and a whole record elsewhere in unsold categories.
+    ).find(({ id }) => stationShop(1, id)[0] === "weapons")!;
+    // A save from former shops: a slot here, and a whole record elsewhere, in categories those
+    // stations no longer sell.
     const former = {
       ...document,
       stationRestock: {

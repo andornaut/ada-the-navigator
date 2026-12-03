@@ -96,8 +96,7 @@ export interface StationShopGroup {
   readonly offers: readonly StationRow[];
 }
 
-/** One stock pane per category the shop sells: one or two. */
-export type StationShopGroups = readonly StationShopGroup[];
+export type StationShopGroups = readonly [StationShopGroup, StationShopGroup];
 
 /** Every docked station shows Jobs, with any held task's Drop and its Projects. */
 export function stationJobsShown(services: StationServices | null): boolean {
@@ -629,14 +628,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (groups) {
       const offers = groups.flatMap((group) => group.offers);
       if (
-        groups.length < 1 ||
-        groups.length > 2 ||
-        new Set(groups.map((group) => group.category)).size !== groups.length ||
+        groups.length !== 2 ||
+        groups[0].category === groups[1].category ||
         groups.some((group) => group.offers.length > 4) ||
         offers.some((offer) => offer.project) ||
         new Set(offers.map((offer) => offer.key)).size !== offers.length
       ) {
-        throw new Error("Shop requires one or two distinct groups of up to four unique offers");
+        throw new Error("Shop requires two distinct groups of up to four unique offers");
       }
     }
     return groups?.some((group) => group.offers.length > 0) ? groups : undefined;
@@ -839,7 +837,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         audit(section);
         return section;
       });
-      shopStock.dataset.panes = String(sections.length);
       shopStock.replaceChildren(...sections);
       audit(shopCard.frame);
     } catch (error) {

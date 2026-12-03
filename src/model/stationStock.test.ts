@@ -82,19 +82,14 @@ describe("inventory-independent station stock", () => {
       reason: "notForSale",
     });
     expect(model.shopRows("ship")).toEqual([]);
-    const equipment = dockedStock(1, ["equipment"]).shopGroups()!;
-    expect(equipment.map(({ category }) => category)).toEqual(["equipment"]);
-    expect(
-      dockedStock(1, ["weapons", "equipment"])
-        .shopGroups()!
-        .map(({ category }) => category),
-    ).toEqual(["weapons", "equipment"]);
+    const equipment = dockedStock(1, ["equipment", "ammo"]).shopGroups()!;
+    expect(equipment.map(({ category }) => category)).toEqual(["equipment", "ammo"]);
   });
 
   it("keeps all three categories available across real armories and outfitters", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const armory = dockedStock(galaxy, ["weapons", "ammo"]).shopGroups()!;
-      const outfitter = dockedStock(galaxy, ["equipment"]).shopGroups()!;
+      const outfitter = dockedStock(galaxy, ["equipment", "ammo"]).shopGroups()!;
       expect(new Set([...armory, ...outfitter].map(({ category }) => category))).toEqual(
         new Set(["weapons", "equipment", "ammo"]),
       );
