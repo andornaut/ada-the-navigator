@@ -106,11 +106,11 @@ describe("storybook art", () => {
       frontDoorMom: "frontDoor",
       schoolyardFriends: "schoolyard",
     });
-    // An alias draws its base's image, with its base's band.
-    const subjects = storySubjects(manifest.assets);
+    // An alias draws its base's image on its base's canvas; it may frame its own subject box.
+    const canvases = storyCanvases(assets);
     for (const [key, base] of Object.entries(storyBases(manifest.assets))) {
       expect(backgrounds[key as ArtBackground], key).toBe(backgrounds[base]);
-      expect(subjects[key as ArtBackground], key).toEqual(subjects[base]);
+      expect(canvases[key as ArtBackground], key).toEqual(canvases[base]);
     }
   });
 
