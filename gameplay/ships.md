@@ -282,8 +282,8 @@ Heavies:
   aim allows for (see [Enemy aim](#enemy-aim)). Perception is 1000 at every
   position ([Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The Fire column applies to enemy-only weapons; shared
   weapons use the equipped-level rate shares below. Enemy group densities are in [Spawn targets](rules.md#spawn-targets).
-- Frigates carry one fixed front Laser, and capitals, named bosses and the
-  flagship included, carry two fixed front Multi-Lasers, in addition to the
+- Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
+  the flagship included, carry two, in addition to the
   weapon counts above. Each fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the 20-degree
   nose arc. Art places these weapons on each hull's prow.
@@ -350,7 +350,7 @@ carry no ammunition.
 | `fighter`       | Multi-Laser                                                                                             |
 | `interceptor`   | One Phaser                                                                                              |
 | `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                    |
-| `frigate`       | One Heavy Missile on `port`, one Multi-Laser, other active mounts Laser; one fixed front Laser          |
+| `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                     |
 | `capital`       | One Charged Lance or Mine Layer, two Scattershot, remaining turrets Laser; two fixed front Multi-Lasers |
 | `platform`      | Multi-Laser or Rapid Missile variant, on every active mount                                             |
 | Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                          |
