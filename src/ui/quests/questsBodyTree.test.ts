@@ -82,8 +82,12 @@ describe("Quest body configuration", () => {
   });
   it("retains objective completion, quantities and resolved icons in the original section order", () => {
     const objectives = [
-      { iconPath: "/known.png", step: { checked: true, count: "2 / 2", label: "Delivered" } },
-      { iconPath: null, step: { checked: false, label: "Return" } },
+      {
+        chipFace: "#feae34",
+        iconPath: "/known.png",
+        step: { checked: true, count: "2 / 2", label: "Delivered" },
+      },
+      { chipFace: null, iconPath: null, step: { checked: false, label: "Return" } },
     ];
     const route = [{ endpoint: { kind: "target" as const, location: null, place: null }, entry }];
     const data: QuestsBodyData = {

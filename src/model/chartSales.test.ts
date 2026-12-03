@@ -139,8 +139,9 @@ describe("chart sales", () => {
     for (const key of ["chartsTitle", "chartTitle", "chartsAbout", "chartsSold"]) {
       expect(table).toContain(`| \`${key}\` | ${label(key)} |`);
     }
-    expect(COPY).toContain(`- One chart: "${STATION_KEEPER_COPY.charts.one}"`);
-    expect(COPY).toContain(`- Several: "${STATION_KEEPER_COPY.charts.several}"`);
+    const copy = COPY.replace(/\s+/gu, " ");
+    expect(copy).toContain(`- One chart: "${STATION_KEEPER_COPY.charts.one}"`);
+    expect(copy).toContain(`- Several: "${STATION_KEEPER_COPY.charts.several}"`);
   });
 
   it("adds an unsold chart on Scan, lists it in Quests and keeps it across a save", () => {
@@ -151,6 +152,7 @@ describe("chart sales", () => {
     const row = () => model.quests.find(({ id }) => id === chartsQuestId(1));
     expect(row()).toMatchObject({
       galaxy: 1,
+      jobType: "survey",
       line: {
         description: "Any station there will buy them.",
         kind: "job",
@@ -158,8 +160,11 @@ describe("chart sales", () => {
         target: null,
         text: "Sell 1 chart in Sunflower",
       },
-      locations: [{ id: chartsQuestId(1), symbol: first!.kind }],
+      locations: [],
     });
+    expect(row()?.line.objectives).toEqual([
+      { checked: false, label: "Sell 1 chart in Sunflower" },
+    ]);
     // The row links to no place, so the charted landmark keeps its own Use answer.
     expect(model.useTarget).toEqual({ action: "use", id: first!.id });
     expect(model.contextQuestDetails).toBeNull();
@@ -222,6 +227,29 @@ describe("chart sales", () => {
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
   });
 
+  it("replaces a survey offer for a landmark whose chart has sold, so it never pays twice", () => {
+    const model = flying();
+    const station = jobsStation(model);
+    model.state.docked = station.id;
+    model.jobBoard();
+    const offer = model.state.jobs.boards[1]![station.id]!.find(({ type }) => type === "survey")!;
+    model.undock();
+    scan(model, offer.target.id);
+    // Unsold, the chart leaves the offer valid.
+    model.state.docked = station.id;
+    expect(model.jobBoard().some(({ id }) => id === offer.id)).toBe(true);
+    model.undock();
+    dock(model);
+    expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+    model.undock();
+    model.state.docked = station.id;
+    expect(model.jobBoard().some(({ id }) => id === offer.id)).toBe(false);
+    const surveys = Object.values(model.state.jobs.boards[1]!)
+      .flat()
+      .filter(({ type }) => type === "survey");
+    expect(surveys.some(({ target }) => target.id === offer.target.id)).toBe(false);
+  });
+
   it("sells only the docked galaxy's charts on Dock: keeper line first, then the notice", () => {
     const model = flying();
     const [first, second] = landmarkSites(1);
@@ -243,7 +271,7 @@ describe("chart sales", () => {
       [
         "Come on in.",
         "We hum while we work.",
-        "You've been charting! We'll buy all 2 new charts.",
+        "You've been charting! Here's 100 Stardust for your 2 new charts.",
         specialty,
       ].join(" "),
     );
@@ -262,7 +290,7 @@ describe("chart sales", () => {
     expect(model.state.economy.stardust).toBe(before + 50);
     const name = landmarkLabel(label, landmarkSites(1)[2]!);
     expect(model.dockWelcome()!.line).toBe(
-      `Good to see you again. You charted ${name}! We'll buy that chart.`,
+      `Good to see you again. You charted ${name}! Here's 50 Stardust for that chart.`,
     );
     model.undock();
     const after = model.state.economy.stardust;

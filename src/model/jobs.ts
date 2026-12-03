@@ -39,8 +39,11 @@ export interface BoardContext {
   /** Eligible survey sites in the actual flight; legacy callers use the static catalog. */
   readonly landmarks?: readonly LandmarkSite[];
   readonly galaxy: GalaxyNumber;
-  /** Charted landmarks, and discovered stations: delivery destinations. */
-  readonly progress: Pick<GalaxyProgress, "charted" | "stations">;
+  /**
+   * Charted landmarks with those still unsold, whose sold charts no survey names, and discovered
+   * stations: delivery destinations.
+   */
+  readonly progress: Pick<GalaxyProgress, "charted" | "stations" | "unsoldCharts">;
   /** Known outposts in the flight: delivery destinations and tow safe places. */
   readonly outposts: readonly JobTarget[];
   /** Live frigates and capitals, which job targets keep clear of. */
@@ -90,6 +93,15 @@ function surveyed(galaxy: GalaxyNumber, book: JobBook): Set<string> {
       .filter((offer) => offer.type === "survey")
       .map((offer) => offer.target.id),
   );
+}
+
+/**
+ * Landmarks whose chart has sold (quests.md "Chart sales"): charted and no longer unsold. A
+ * landmark pays once, so no survey names one.
+ */
+function soldCharts(progress: BoardContext["progress"]): Set<string> {
+  const unsold = progress.unsoldCharts ?? [];
+  return new Set(progress.charted.filter((id) => !unsold.includes(id)));
 }
 
 interface SpotPlacement {
@@ -144,9 +156,11 @@ function jobTarget(
   const pool = JOB_POOL[context.galaxy]!;
   if (type === "survey") {
     const taken = surveyed(context.galaxy, book);
-    // One of the three nearest landmarks no other survey names; recorded scans remain valid.
+    const sold = soldCharts(context.progress);
+    // One of the three nearest landmarks no other survey names and whose chart has not sold; an
+    // unsold chart's landmark remains valid.
     const open = (context.landmarks ?? landmarkSites(context.galaxy))
-      .filter((site) => !taken.has(site.id))
+      .filter((site) => !taken.has(site.id) && !sold.has(site.id))
       .sort((a, b) => distance(a, station) - distance(b, station))
       .slice(0, 3);
     const site = pick(next, open);
@@ -344,8 +358,9 @@ function offerValid(
 ): boolean {
   if (
     offer.type === "survey" &&
-    context.landmarks !== undefined &&
-    !context.landmarks.some(({ id }) => id === offer.target.id)
+    ((context.landmarks !== undefined &&
+      !context.landmarks.some(({ id }) => id === offer.target.id)) ||
+      soldCharts(context.progress).has(offer.target.id))
   ) {
     return false;
   }

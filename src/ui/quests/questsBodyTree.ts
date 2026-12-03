@@ -19,6 +19,8 @@ export type QuestsBodyData =
       readonly text: string;
       readonly description?: string;
       readonly objectives: readonly {
+        /** The face of the chip a map symbol draws on; null for a bare inventory icon. */
+        readonly chipFace: string | null;
         readonly iconPath: string | null;
         readonly step: QuestObjective;
       }[];
@@ -40,7 +42,11 @@ export type QuestsBodySchema = {
   log: { props: Record<string, never>; slots: "entries" };
   logEntry: { props: QuestFlightLogEntry; slots: never };
   objective: {
-    props: { readonly iconPath: string | null; readonly step: QuestObjective };
+    props: {
+      readonly chipFace: string | null;
+      readonly iconPath: string | null;
+      readonly step: QuestObjective;
+    };
     slots: never;
   };
   paragraph: { props: { readonly className?: string; readonly text: string }; slots: never };

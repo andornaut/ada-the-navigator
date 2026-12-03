@@ -47,8 +47,8 @@ export const KEEPER_NAME_PARTS = {
 export const STATION_KEEPER_COPY = {
   /** The keeper's line when a docking sells charts (gameplay/quests.md "Chart sales"). */
   charts: {
-    one: "You charted {landmark}! We'll buy that chart.",
-    several: "You've been charting! We'll buy all {count} new charts.",
+    one: "You charted {landmark}! Here's {amount} Stardust for that chart.",
+    several: "You've been charting! Here's {amount} Stardust for your {count} new charts.",
   },
   flavor: {
     1: "We hum while we work.",

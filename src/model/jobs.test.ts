@@ -92,11 +92,15 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const use = { ...idle, use: true };
 const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 const emptyBook = (made = 0): JobBook => ({ jobs: { boards: {}, made }, tasks: {} });
-const context = (galaxy: GalaxyNumber = 1, charted: string[] = []): BoardContext => ({
+const context = (
+  galaxy: GalaxyNumber = 1,
+  charted: string[] = [],
+  unsoldCharts: string[] = charted,
+): BoardContext => ({
   galaxy,
   hostiles: [],
   outposts: [],
-  progress: { charted, stations: [] },
+  progress: { charted, stations: [], unsoldCharts },
 });
 /** Galaxy one's station nearest the world origin. */
 function firstStation(galaxy: GalaxyNumber = 1) {
@@ -416,6 +420,21 @@ describe("job boards", () => {
     expect(after).toHaveLength(JOB_TUNING.boardSize);
     expect(new Set(after.map(({ type }) => type)).size).toBe(after.length);
     expect(book.tasks[1]).toBeUndefined();
+  });
+
+  it("replaces a survey offer once its landmark's chart has sold, and never offers one", () => {
+    const station = firstStation();
+    const book = emptyBook();
+    const board = stationBoard(context(), book, station);
+    const survey = board.find(({ type }) => type === "survey")!;
+    const slot = board.indexOf(survey);
+    // A landmark pays once: its sold chart leaves no survey to pay.
+    const sold = stationBoard(context(1, [survey.target.id], []), book, station);
+    expect(sold[slot]?.id).not.toBe(survey.id);
+    expect(sold.some(({ target }) => target.id === survey.target.id)).toBe(false);
+    const charted = landmarkSites(1).map(({ id }) => id);
+    const fresh = stationBoard(context(1, charted, []), emptyBook(), station);
+    expect(fresh.some(({ type }) => type === "survey")).toBe(false);
   });
 
   it("hold one job per galaxy, refuse others while held and return a dropped job", () => {

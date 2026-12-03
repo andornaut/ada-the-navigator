@@ -95,6 +95,36 @@ describe("quest objective presentation", () => {
   });
 });
 
+it("draws an objective's map symbol on the list row's face-colour chip, never an inventory icon", async () => {
+  // art/layout.md "Quest detail": a 20 disc in the symbol's face, a 1 ink edge inside it and the
+  // ink glyph centred.
+  const { questObjectiveFace } = await import("./questsScreen.ts");
+  const { TASK_COLORS } = await import("../../data/taskCategories.ts");
+  const { COLOURS } = await import("../layout/colours.ts");
+  const visit = { checked: false, label: "Visit", location: "growers" };
+  expect(questObjectiveFace(entry, visit)).toBe(TASK_COLORS.story);
+  const job = { ...entry, line: { ...entry.line, kind: "job" as const } };
+  expect(questObjectiveFace(job, visit)).toBe(TASK_COLORS.job);
+  // A job's own symbol, such as the chart sales row's Survey icon.
+  const survey = {
+    ...job,
+    jobType: "survey" as const,
+    line: { ...job.line, destination: null, target: null },
+  };
+  expect(questObjectiveFace(survey, { checked: false, label: "Sell" })).toBe(TASK_COLORS.job);
+  const ore = { checked: false, itemKind: "ore" as const, label: "Collect Ore" };
+  expect(questObjectiveFace(entry, ore)).toBeNull();
+  expect(questObjectiveFace(entry, { ...visit, location: "unrevealed" })).toBeNull();
+  const chip = /\.ada-quest-requirement>\.ada-quest-chip\{([^}]*)\}/u.exec(
+    QUESTS_SCREEN_STYLE,
+  )![1]!;
+  expect(chip).toContain(`width:${units(20)}`);
+  expect(chip).toContain(`height:${units(20)}`);
+  expect(chip).toContain(`padding:${units(2)}`);
+  expect(chip).toContain(`box-shadow:inset 0 0 0 ${units(1)} ${COLOURS.ink}`);
+  expect(COLOURS.ink).toBe("#181425");
+});
+
 it("uses the shipped holodisk SVG only for the revealed current item", async () => {
   const { questChecklist, questObjectiveIcon } = await import("./questsScreen.ts");
   const current = {

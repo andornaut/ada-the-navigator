@@ -15,16 +15,17 @@ export function chartPrice(galaxy: GalaxyNumber): number {
   return CHART_PRICES[ROUTE_POSITION[galaxy]];
 }
 
-/** The keeper's line for a docking that sells `charts`: one names its landmark. */
+/** The keeper's line for a docking that sells `charts`, with the amount: one names its landmark. */
 export function chartSaleLine(
   label: (key: string) => string,
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): string {
+  const amount = charts.length * chartPrice(galaxy);
   const site = charts.length === 1 ? landmarkById(galaxy, charts[0]!) : undefined;
   return site
-    ? fill(STATION_KEEPER_COPY.charts.one, { landmark: landmarkLabel(label, site) })
-    : fill(STATION_KEEPER_COPY.charts.several, { count: charts.length });
+    ? fill(STATION_KEEPER_COPY.charts.one, { amount, landmark: landmarkLabel(label, site) })
+    : fill(STATION_KEEPER_COPY.charts.several, { amount, count: charts.length });
 }
 
 /** A galaxy's unsold charts' Quests row id. */
@@ -33,37 +34,34 @@ export function chartsQuestId(galaxy: GalaxyNumber): string {
 }
 
 /**
- * A galaxy's Station jobs row while it has unsold charts, with the landmark icon of its oldest
- * chart: no task slot, Drop, marker or route, since any station there buys them.
+ * A galaxy's Station jobs row while it has unsold charts, with the Survey job icon: no task slot,
+ * Drop, marker or route, and no place linked, since any station there buys them.
  */
 export function chartsQuestEntry(
   label: (key: string) => string,
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): QuestEntry | null {
-  const site = charts.length ? landmarkById(galaxy, charts[0]!) : undefined;
-  if (!site) {
+  const count = charts.length;
+  if (!count) {
     return null;
   }
-  const count = charts.length;
   const text = fill(label(count === 1 ? "chartTitle" : "chartsTitle"), {
     count,
     galaxy: galaxyCard(galaxy).name,
   });
-  // The icon's location takes the row's own id, never a place's, so no landmark links to the row
-  // for contextual Use or the Map.
-  const id = chartsQuestId(galaxy);
   return {
     galaxy,
-    id,
+    id: chartsQuestId(galaxy),
+    jobType: "survey",
     line: {
       description: label("chartsAbout"),
       kind: "job",
-      objectives: [{ checked: false, label: text, location: id }],
+      objectives: [{ checked: false, label: text }],
       reward: fill(label("jobReward"), { amount: count * chartPrice(galaxy) }),
       target: null,
       text,
     },
-    locations: [{ id, label: landmarkLabel(label, site), symbol: site.kind }],
+    locations: [],
   };
 }

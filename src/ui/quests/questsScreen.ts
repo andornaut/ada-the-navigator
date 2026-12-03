@@ -102,6 +102,13 @@ export function questChecklist(entry: QuestEntry): readonly QuestObjective[] {
   ];
 }
 
+/** The known map place an objective names, if any. */
+function objectiveLocation(entry: QuestEntry, objective: QuestObjective) {
+  return entry.locations.find(
+    ({ id }) => id === (objective.location ?? entry.line.destination ?? entry.line.target),
+  );
+}
+
 /** Existing inventory or known map identity, independent of completion state. */
 export function questObjectiveIcon(entry: QuestEntry, objective: QuestObjective): string | null {
   if (objective.itemKind === "holodisk") {
@@ -110,9 +117,7 @@ export function questObjectiveIcon(entry: QuestEntry, objective: QuestObjective)
   if (objective.itemKind) {
     return CARGO_ICONS[objective.itemKind];
   }
-  const location = entry.locations.find(
-    ({ id }) => id === (objective.location ?? entry.line.destination ?? entry.line.target),
-  );
+  const location = objectiveLocation(entry, objective);
   if (location?.symbol) {
     const glyph = chipGlyph({ symbol: location.symbol });
     return glyph ? uiIconUrl(glyph) : null;
@@ -121,6 +126,20 @@ export function questObjectiveIcon(entry: QuestEntry, objective: QuestObjective)
     return uiIconUrl(`map-job-${entry.jobType}`);
   }
   return null;
+}
+
+/**
+ * The face of the chip an objective's map symbol draws on, as the Quests list row's (art/layout.md
+ * "Quest detail"); null for an inventory icon, which keeps its own colours.
+ */
+export function questObjectiveFace(entry: QuestEntry, objective: QuestObjective): string | null {
+  if (objective.itemKind || !questObjectiveIcon(entry, objective)) {
+    return null;
+  }
+  const location = objectiveLocation(entry, objective);
+  return location?.symbol
+    ? chipFace({ job: false, symbol: location.symbol, taskCategory: entry.line.kind })
+    : chipFace({ job: true, symbol: "job", taskCategory: "job" });
 }
 
 /** Presentation only: the canonical model has already selected these active quests. */
@@ -339,6 +358,7 @@ export function createQuestsScreen(
           ? { description: line.description }
           : {}),
         objectives: questChecklist(entry).map((step) => ({
+          chipFace: questObjectiveFace(entry, step),
           iconPath: questObjectiveIcon(entry, step),
           step,
         })),
@@ -445,13 +465,17 @@ export function createQuestsScreen(
           },
           objective: {
             create(initial) {
-              const { iconPath, step } = initial;
+              const { chipFace: face, iconPath, step } = initial;
               const row = document.createElement("div");
               row.className = "ada-quest-requirement";
               row.append(createCompletionIndicator(step.label, step.checked));
               if (iconPath) {
                 const image = document.createElement("img");
-                image.className = "ada-quest-icon";
+                // A map symbol draws on its face-colour chip; an inventory icon draws bare.
+                image.className = face ? "ada-quest-icon ada-quest-chip" : "ada-quest-icon";
+                if (face) {
+                  image.style.background = face;
+                }
                 image.alt = "";
                 image.src = iconPath;
                 image.setAttribute("aria-hidden", "true");
