@@ -1814,8 +1814,8 @@ toward the target. A destroyed moving rock drops loot like a static rock of
 its size.
 On each launch attempt, a solo rock or cluster rolls one seeded heading and one
 uniform speed fraction from 0 to 1. Each rock's speed is that fraction across
-its size's range, the same in every galaxy: Small 60 to 150, Medium 50 to
-120, Large 40 to 90 and Huge 30 to 60 world units per second. Cluster members share
+its size's range, the same in every galaxy: Small 50 to 150, Medium 40 to
+120, Large 30 to 90 and Huge 20 to 60 world units per second. Cluster members share
 the heading and the fraction. An admitted rock travels in a straight line at
 constant velocity until a collision and may rotate.
 Authored current debris follows its current.
