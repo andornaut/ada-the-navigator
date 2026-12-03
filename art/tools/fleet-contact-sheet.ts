@@ -3,7 +3,8 @@
 // capital, every heading of each craft at 1x and 2x display size on the field of each galaxy that
 // flies it, with the 1 px ink keyline. A craft with hardpoints is composed as the game composes it,
 // hull then bases then tops. A retaliator shows once aimed ahead and once aimed 112.5 degrees off
-// the bow. Frigates show the full and early tiers. Capitals show the named and ordinary route
+// the bow. Each field and scale opens with a row of Ada at the same headings, in Classic paint at
+// her game size with her 0.25 px flight keyline, for size. Frigates show the full and early tiers. Capitals show the named and ordinary route
 // loadouts with their tier's caps and any aft hoppers. Both show a destroyed row.
 // `<dir>/fleet-weapon-tops.svg` shows every weapon top on a mount collar at its 16 aims, at 1x, 2x
 // and 4x. `<dir>/fleet-prow-lasers-{key}.svg` shows each frigate and capital at the even headings,
@@ -32,7 +33,8 @@ import {
 import { type FleetFamily, HEAVY_TOPS, WEAPON_TOPS } from "./fleet-models.ts";
 import { archie, build, place } from "./heavies.ts";
 import { restrainHeavyHull } from "./heavy-restraint.ts";
-import { ENEMY_HEADINGS, vector } from "./projection.ts";
+import { ENEMY_HEADINGS, SHIP_HEADINGS, vector } from "./projection.ts";
+import { FRAME as ADA_FRAME, classic, drawn as adaDrawn } from "./ship-model.ts";
 
 type Field = { name: string; field: string; edge: string; family: FleetFamily };
 const SUNFLOWER: Field = {
@@ -76,6 +78,27 @@ const SCALES = [1, 2];
 const GAP = 6;
 const LABEL = 16;
 const OFF_BOW = 5;
+
+const HEADINGS = Array.from({ length: ENEMY_HEADINGS }, (_, index) => index);
+const EVEN_HEADINGS = HEADINGS.filter((yaw) => yaw % 2 === 0);
+// Ada's flight keyline in display px, grown round the union of her drawn hull.
+const ADA_KEYLINE = 0.25;
+
+// Ada's idle frame at an enemy heading, in her frame px: the keyline under the visible fills.
+const adaFrames = new Map<number, { color: string; d: string }[]>();
+function ada(yaw: number, edge: string): string {
+  let fills = adaFrames.get(yaw);
+  if (!fills) {
+    const pose = { yaw: (yaw * SHIP_HEADINGS) / ENEMY_HEADINGS };
+    fills = adaDrawn(ADA_FRAME / 2, classic.paint, pose).map(({ color, outline }) => ({
+      color,
+      d: `M${outline.map(([x, y]) => `${x},${y}`).join("L")}Z`,
+    }));
+    adaFrames.set(yaw, fills);
+  }
+  const keyline = `<path d="${fills.map(({ d }) => d).join("")}" fill="none" stroke="${edge}" stroke-width="${(2 * ADA_KEYLINE) / DISPLAY_SCALE}" stroke-linejoin="miter" stroke-miterlimit="2.5"/>`;
+  return keyline + fills.map(({ color, d }) => `<path fill="${color}" d="${d}"/>`).join("");
+}
 
 const inner = (svg: string) => svg.replace(/^<svg[^>]*>|<title>.*?<\/title>|<\/svg>$/gu, "");
 
@@ -277,6 +300,7 @@ function sheet<T extends { frame: number }>(
   fields: readonly Field[],
   rowsOf: (craft: T) => Row[],
   label = "headings 0 to 15",
+  headings: readonly number[] = HEADINGS,
 ): string {
   const drawn = crafts.flatMap((craft) => rowsOf(craft).map((row) => ({ craft, row })));
   const parts: string[] = [];
@@ -287,6 +311,16 @@ function sheet<T extends { frame: number }>(
       const top = y;
       const cells: string[] = [];
       y += LABEL;
+      const adaSize = ADA_FRAME * DISPLAY_SCALE * scale;
+      let adaX = GAP;
+      for (const yaw of headings) {
+        cells.push(
+          `<svg x="${adaX}" y="${y}" width="${adaSize}" height="${adaSize}" viewBox="0 0 ${ADA_FRAME} ${ADA_FRAME}" overflow="visible">${ada(yaw, edge)}</svg>`,
+        );
+        adaX += adaSize + GAP;
+      }
+      width = Math.max(width, adaX);
+      y += adaSize + GAP;
       for (const { craft, row } of drawn) {
         const size = craft.frame * DISPLAY_SCALE * scale;
         let x = GAP;
@@ -404,12 +438,18 @@ function main() {
     for (const [key, fields] of heavies) {
       writeFileSync(
         `${out}/fleet-prow-lasers-${key}.svg`,
-        sheet(keyed(key), fields, prowRows, "even headings 0 to 14"),
+        sheet(keyed(key), fields, prowRows, "even headings 0 to 14", EVEN_HEADINGS),
       );
     }
     writeFileSync(
       `${out}/fleet-prow-lasers-archie.svg`,
-      sheet([archieProw()], [PHANTOM], ({ rows: drawn }) => drawn, "even headings 0 to 14"),
+      sheet(
+        [archieProw()],
+        [PHANTOM],
+        ({ rows: drawn }) => drawn,
+        "even headings 0 to 14",
+        EVEN_HEADINGS,
+      ),
     );
   }
   if (!only || "weapon-tops".includes(only)) {

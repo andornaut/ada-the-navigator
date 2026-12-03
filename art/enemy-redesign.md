@@ -438,7 +438,8 @@ every manifest byte-identical. Rows with a `family` load with their galaxy.
 
 `node art/tools/fleet-contact-sheet.ts <dir> [name]` writes review sheets of
 every heading at 1x and 2x on each family's field, or only the sheets whose
-name has `name`. Retaliators are composed with their collar and top at two
+name has `name`. Each field and scale opens with Ada in Classic paint at the
+same headings, at her game size with her 0.25 px keyline, for size. Retaliators are composed with their collar and top at two
 aims. A frigate shows armed, at route positions 1 to 2 and with every hardpoint
 destroyed; a capital shows its lance profile, its mine profile, route positions
 1 to 2 and every hardpoint destroyed. `fleet-weapon-tops.svg` shows the nine
