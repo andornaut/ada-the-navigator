@@ -21,6 +21,7 @@ import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureStation, stepFlight, towing } from "./flight/index.ts";
@@ -228,6 +229,7 @@ describe("landmarks", () => {
       flight.seed = seed;
       const site = landmarkSites(1)[5]!;
       model.state.progress[1].charted.push(site.id);
+      exploreAround(model.state.progress[1], [site]);
       return model.map?.places.find(({ id }) => id === site.id)?.label;
     });
     expect(names[0]).toBe(label(landmarkSites(1)[5]!.name));

@@ -124,7 +124,7 @@ describe("map screen tokens", () => {
       edge: 1,
       glyph: 20,
       hit: 48,
-      objective: { ink: 4, stroke: 2, tip: 23 },
+      objective: { half: 6, ink: 4, length: 18, stroke: 2, tip: 23 },
       ring: { band: 2, fringe: 1, radius: 17 },
     });
   });
@@ -134,7 +134,7 @@ describe("map screen tokens", () => {
       ...Object.values(MAP_GLYPHS).filter((glyph) => glyph !== null),
       ...MAP_TOOLS.map(({ glyph }) => glyph),
     ];
-    expect(new Set(glyphs).size).toBe(14);
+    expect(new Set(glyphs).size).toBe(15);
     for (const glyph of glyphs) {
       const svg = readFileSync(
         new URL(`../../../../public${uiIconUrl(glyph)}`, import.meta.url),

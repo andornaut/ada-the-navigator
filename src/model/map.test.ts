@@ -8,12 +8,12 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   EXPLORED_CELL,
   exploredArea,
   exploredFlownCells,
-  exploredFromChunks,
   exploredPercent,
   NO_EXPLORED,
   recordFlownPath,
@@ -39,7 +39,7 @@ import {
   worldStationById,
   worldStationInCell,
 } from "./stations/index.ts";
-import type { GameState } from "./types.ts";
+import type { GameState, Vec } from "./types.ts";
 
 // A first flight in galaxy one with nothing discovered.
 function flying() {
@@ -72,6 +72,7 @@ describe("priced local Map teleport", () => {
       } else {
         progress.stations.push(target.id);
       }
+      exploreAround(progress, [target]);
       model.state.economy.stardust = 49;
       expect(model.map?.places.find(({ id }) => id === target.id)?.travel).toBe(true);
       const start = { ...flight.player };
@@ -205,6 +206,11 @@ function identifiedPlaces(
   return [...destinations, ...stations, ...charted];
 }
 
+/** An explored record round each place, as if Ada had flown past it. */
+function exploredAround(places: readonly Vec[]): string {
+  return places.reduce((explored, place) => recordFlownPath(explored, place, place), NO_EXPLORED);
+}
+
 function context(
   model: GameModel,
   progress: MapContext["progress"],
@@ -214,9 +220,10 @@ function context(
   quests: MapContext["quests"] = { job: null, story: "", storyComplete: false },
 ): MapContext {
   const label: MapContext["label"] = (id, kind) => `${kind}:${id}`;
+  const areaPlaces = identifiedPlaces({}, model.state.flight!, progress, landmarks, label);
   return {
-    areaPlaces: identifiedPlaces({}, model.state.flight!, progress, landmarks, label),
-    explored: NO_EXPLORED,
+    areaPlaces,
+    explored: exploredAround(areaPlaces),
     flight: model.state.flight!,
     holodisk: null,
     job,
@@ -275,15 +282,15 @@ describe("galaxy map", () => {
     ]);
   });
 
-  it("shows discovered stations wherever they lie, adding nothing to the percent", () => {
+  it("shows discovered stations only inside the explored area, adding nothing to the percent", () => {
     const model = flying();
     const near = inside[0]!;
-    const map = localMap(context(model, { known: [], stations: [near.id, beyond.id] }));
+    const discovered = context(model, { known: [], stations: [near.id, beyond.id] });
+    const map = localMap({ ...discovered, explored: exploredAround([near]) });
     expect(map.places.map(({ id, kind, x, y }) => [id, kind, x, y])).toEqual([
       [near.id, "station", near.x, near.y],
-      [beyond.id, "station", beyond.x, beyond.y],
     ]);
-    expect(map.mapped).toBe(0);
+    expect(map.mapped).toBe(exploredPercent(exploredAround([near])));
   });
 
   it("maps the explored share of the charting circle, rounded down, whatever is discovered", () => {
@@ -291,10 +298,11 @@ describe("galaxy map", () => {
     for (const id of galaxyRoute(1)) {
       ensureDestination(CONTENT, id, model.state.flight!);
     }
-    const all = localMap(
-      context(model, { known: [...galaxyRoute(1)], stations: inside.map(({ id }) => id) }),
-    );
-    expect(all.mapped).toBe(0);
+    const discovered = context(model, {
+      known: [...galaxyRoute(1)],
+      stations: inside.map(({ id }) => id),
+    });
+    expect(localMap({ ...discovered, explored: NO_EXPLORED }).mapped).toBe(0);
     // A 20000 flight across the origin explores a 10000-wide stadium: 14.19% of the circle.
     const flown = recordFlownPath(NO_EXPLORED, { x: -10000, y: 0 }, { x: 10000, y: 0 });
     const stadium = 20000 * 10000 + Math.PI * 5000 ** 2;
@@ -327,7 +335,7 @@ describe("galaxy map", () => {
       },
     ]);
     expect(map.surveyed).toBe(0.5);
-    expect(map.mapped).toBe(0);
+    expect(map.mapped).toBe(exploredPercent(exploredAround([{ x: 1000, y: 2000 }])));
   });
 
   it("marks the held job's target: a shown place, or its own spot that counts for nothing", () => {
@@ -480,7 +488,12 @@ describe("galaxy map", () => {
     expect(model.map?.places).toEqual([]);
     expect(model.map?.mapped).toBe(0);
     model.state.progress[1].stations = [inside[0]!.id];
-    expect(model.map?.places.map(({ label }) => label)).toEqual([CONTENT.labels.station]);
+    exploreAround(model.state.progress[1], [
+      worldStationById(flightStationContext(model.state.flight!), ECONOMY, 1, inside[0]!.id)!,
+    ]);
+    expect(
+      model.map?.places.filter(({ identified }) => identified).map(({ label }) => label),
+    ).toEqual([CONTENT.labels.station]);
     model.returnHome();
     expect(model.map).toBeNull();
   });
@@ -650,52 +663,35 @@ describe("galaxy map", () => {
     expect(flownAt(reloaded.state.progress[1].explored)).toBe(false);
   });
 
-  it("keeps a saved explored record, converts a chunk record and refuses an invalid one", () => {
+  it("keeps a saved explored record and refuses an invalid or former chunk record", () => {
     const saved = JSON.parse(
       new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).save(),
     ) as GameState;
     const flown = recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 3000, y: 0 });
     saved.progress[2].explored = flown;
     expect(restoreSave(saved)?.progress[2].explored).toBe(flown);
-    // A former chunk record takes each chunk's centre as a flown point.
-    const size = CONTENT.tuning.chunkSize;
-    (saved.progress[2] as { explored: unknown }).explored = ["0,0", "1,-1"];
-    const converted = restoreSave(saved)?.progress[2].explored;
-    expect(converted).toBe(
-      exploredFromChunks(size, [
-        { x: 0, y: 0 },
-        { x: 1, y: -1 },
-      ]),
-    );
-    const centres = [
-      { x: size / 2, y: size / 2 },
-      { x: 1.5 * size, y: -size / 2 },
-    ];
-    const cells = exploredFlownCells(converted!);
-    expect(cells).toHaveLength(2);
-    for (const centre of centres) {
-      expect(
-        cells.some(
-          ({ x, y }) =>
-            Math.abs(x - centre.x) <= EXPLORED_CELL / 2 &&
-            Math.abs(y - centre.y) <= EXPLORED_CELL / 2,
-        ),
-      ).toBe(true);
-    }
-    for (const bad of [["0,0", "0,0"], ["x"], {}, "0.", "zzzzzzz", "5.0.1"]) {
+    // No save migrations before version 1: a former chunk record is refused, so the save resets.
+    for (const bad of [["0,0", "1,-1"], ["x"], {}, "0.", "zzzzzzz", "5.0.1"]) {
       (saved.progress[2] as { explored: unknown }).explored = bad;
       expect(restoreSave(saved), JSON.stringify(bad)).toBeNull();
     }
   });
 
-  it("shows a discovered destination wherever a new flight places it, fog or not", () => {
+  it("shows a discovered destination only inside the explored area, at its new flight's place", () => {
     const model = flying();
     model.state.progress[1].known = ["growers"];
     model.returnHome();
     model.startGalaxy(1);
     playOpening(model);
-    const growers = model.state.flight!.objects.find((o) => o.id === "growers")!;
+    const flight = model.state.flight!;
+    const growers = flight.objects.find((o) => o.id === "growers")!;
+    expect(model.map?.places.some(({ id }) => id === "growers")).toBe(false);
+    model.state.dialogue = null;
+    flight.player = { x: growers.x - 3000, y: growers.y };
+    flight.velocity = { x: 0, y: 0 };
+    model.step(0.05, IDLE);
     expect(model.map?.places.find(({ id }) => id === "growers")).toMatchObject({
+      identified: true,
       x: growers.x,
       y: growers.y,
     });
@@ -738,7 +734,7 @@ describe("galaxy map", () => {
     const label = (id: string) => id;
     const context = {
       areaPlaces: identifiedPlaces({}, flight, progress, NO_LANDMARKS, label),
-      explored: NO_EXPLORED,
+      explored: exploredAround(identifiedPlaces({}, flight, progress, NO_LANDMARKS, label)),
       flight,
       holodisk: null,
       job: null,
@@ -848,6 +844,7 @@ describe("periodic map metadata and separate procedural places", () => {
     const periodic = localMap({
       ...base,
       areaPlaces: [...base.areaPlaces, poi, poi],
+      explored: exploredAround([poi]),
       worldSide: 1_152_000,
     });
     expect(original).not.toHaveProperty("worldSide");
@@ -881,6 +878,7 @@ it("offers Travel to an exposed holodisk marker in every galaxy", () => {
           y: 30,
         },
       ],
+      explored: exploredAround([{ x: 20, y: 30 }]),
       flight: {
         ...base.flight,
         galaxy,

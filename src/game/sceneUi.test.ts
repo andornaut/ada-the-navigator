@@ -20,6 +20,7 @@ import { weaponName } from "../model/shop.ts";
 import type { GameSave } from "../model/types.ts";
 import { UPGRADE_WEAPONS } from "../model/weapons.ts";
 import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import type { CheatAction } from "../ui/cheatActions.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
@@ -168,6 +169,7 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   const live = model.state.flight!;
   const target = ensureDestination(CONTENT, "growers", live);
   model.state.progress[1].known.push(target.id);
+  exploreAround(model.state.progress[1], [target]);
   const jumpThen = vi.fn<(action: () => void, prepare: () => void) => void>();
   const preloadTravelArt = vi.fn();
   const scene = { model };

@@ -9,7 +9,6 @@ import {
   exploredArea,
   exploredCells,
   exploredFlownCells,
-  exploredFromChunks,
   exploredPercent,
   insideExplored,
   NO_EXPLORED,
@@ -186,17 +185,5 @@ describe("explored area", () => {
     }
     // Flying the same cells again leaves the record as it was.
     expect(recordFlownPath(explored, { x: 0, y: 0 }, { x: 100, y: 100 })).toBe(explored);
-  });
-
-  it("converts a former chunk record, each chunk's centre a flown point", () => {
-    const size = 1000;
-    const explored = exploredFromChunks(size, [
-      { x: 0, y: 0 },
-      { x: -3, y: 7 },
-    ]);
-    expect(exploredFlownCells(explored)).toHaveLength(2);
-    expect(insideExplored(explored, { x: 500 + 4900, y: 500 })).toBe(true);
-    expect(insideExplored(explored, { x: -2500, y: 7500 + 4900 })).toBe(true);
-    expect(insideExplored(explored, { x: 500 + 5400, y: 500 })).toBe(false);
   });
 });

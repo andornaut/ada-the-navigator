@@ -218,15 +218,6 @@ export function recordFlownPath(encoded: string, from: Vec, to: Vec): string {
   return remember(next).encoded;
 }
 
-/** A former chunk record, each chunk centre taken as a flown point. */
-export function exploredFromChunks(chunkSize: number, chunks: readonly Vec[]): string {
-  const flown = new Uint8Array(CELLS);
-  for (const chunk of chunks) {
-    flown[exploredCell({ x: (chunk.x + 0.5) * chunkSize, y: (chunk.y + 0.5) * chunkSize })] = 1;
-  }
-  return exploredArea(encode(flown)).encoded;
-}
-
 /** The explored share of the charting circle, in whole percent rounded down. */
 export function exploredPercent(encoded: string): number {
   return Math.floor((100 * exploredArea(encoded).charted) / CIRCLE_CELLS);

@@ -11,6 +11,7 @@ import {
 import { andromedaRelayWaypoint } from "./andromeda/relay/index.ts";
 import { ensureAndromedaWorld } from "./andromeda/runtime.ts";
 import type { ChapterContext } from "./chapterProtocol.ts";
+import { NO_EXPLORED, recordFlownPath } from "./explored.ts";
 import { createUnpopulatedFlight, ensureDestinationAt } from "./flight/index.ts";
 import { localMap, NO_LANDMARKS } from "./map.ts";
 import { newProgress } from "./progress.ts";
@@ -91,7 +92,8 @@ it.each(["defeated", "salvaged"] as const)(
             x,
             y,
           })),
-        explored: progress.explored,
+        // Ada fought at the site, 800 from the relay, so the relay lies inside the explored area.
+        explored: recordFlownPath(NO_EXPLORED, site, site),
         flight,
         holodisk: null,
         job: null,

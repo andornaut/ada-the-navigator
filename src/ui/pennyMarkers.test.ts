@@ -35,6 +35,7 @@ import {
   pennyMarkerInkExtent,
   trackedLabelPosition,
 } from "./pennyMarkers.ts";
+import { SETTINGS_STYLE } from "./settings/settings.ts";
 let viewUnit = 1;
 /** The symbol whose fixture glyph is 24 and so protrudes from its 24 badge's 1 border. */
 let protruding: string | undefined;
@@ -93,7 +94,7 @@ describe("Penny's existing marker art", () => {
     expect(pennyGlyph({ ...job, jobType: "hunt" })).toBe(uiIconUrl("map-unknown"));
     expect(
       pennyGlyph({ ...marker, category: "discovery", identified: true, item: "stardust" }),
-    ).toBe(uiIconUrl("icon-stardust-20"));
+    ).toBe(uiIconUrl("map-stardust"));
     // The font atlas's ? is retired for the shared map-unknown glyph.
     expect(PENNY_MARKERS_STYLE).not.toContain("font-body.png");
   });
@@ -466,7 +467,7 @@ it("keeps the same marker node while identifying it and clearing its identity ag
     symbol: "destination",
     target: "workshop",
   });
-  expect(chip.properties.get("--glyph")).toContain(uiIconUrl("icon-stardust-20"));
+  expect(chip.properties.get("--glyph")).toContain(uiIconUrl("map-stardust"));
   expect(chip.properties.get("--marker-face")).toBe(TASK_COLORS.generic);
   for (const [category, symbol] of [
     ["station", "station"],
@@ -487,6 +488,12 @@ it("keeps the same marker node while identifying it and clearing its identity ag
   expect(layer.children).toEqual([]);
   ui.destroy();
   expect(root.children).toEqual([]);
+});
+it("draws the markers, their tracked label and badge under the HUD controls", () => {
+  const layer = /\.ada-penny-markers\{[^}]*z-index:(\d+)/u.exec(PENNY_MARKERS_STYLE)![1]!;
+  const hud = /\n\.ada-controls\{[^}]*z-index:(\d+)/u.exec(SETTINGS_STYLE)![1]!;
+  expect(Number(layer)).toBeLessThan(Number(hud));
+  expect(PENNY_MARKERS_STYLE).not.toMatch(/\.ada-penny-tracked[^{]*\{[^}]*z-index/u);
 });
 describe("enemy marker colour and outline in every galaxy", () => {
   const art = readSpacePalette(publicJson("/art/space-palette.json"))!;

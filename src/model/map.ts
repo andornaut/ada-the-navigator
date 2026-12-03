@@ -3,17 +3,9 @@ import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import {
-  CHARTING_RADIUS,
-  exploredCells,
-  exploredFromChunks,
-  exploredPercent,
-  insideExplored,
-  validExploredRecord,
-} from "./explored.ts";
+import { CHARTING_RADIUS, exploredCells, exploredPercent, insideExplored } from "./explored.ts";
 import type { StationPlacementContext } from "./stations/index.ts";
 import type { FlightState, Vec } from "./types.ts";
-import { chunkCoordinates } from "./visited.ts";
 
 // The pause menu's Map (gameplay/rules.md "Pause"): the current galaxy with Ada's position, the
 // explored area and every station, destination and landmark inside it, the places the current
@@ -24,29 +16,6 @@ import { chunkCoordinates } from "./visited.ts";
 export { CHARTING_RADIUS };
 
 export const CHARTING_ORIGIN: Readonly<Vec> = { x: 0, y: 0 };
-
-/** A legacy explored chunk id, "x,y" in chunk coordinates, as its chunk. */
-function legacyChunk(id: unknown): Vec | null {
-  return typeof id === "string" ? chunkCoordinates(id) : null;
-}
-
-/**
- * A saved explored record in its current form, or null: a former chunk record converts, each
- * recorded chunk centre taken as a flown point (gameplay/rules.md "Pause").
- */
-export function savedExploredRecord(chunkSize: number, value: unknown): string | null {
-  if (validExploredRecord(value)) {
-    return value;
-  }
-  if (!Array.isArray(value)) {
-    return null;
-  }
-  const chunks = value.map(legacyChunk);
-  return chunks.every((chunk): chunk is Vec => chunk !== null) &&
-    new Set(value).size === value.length
-    ? exploredFromChunks(chunkSize, chunks)
-    : null;
-}
 
 /** A charted landmark, as the landmark model reports it. */
 export interface MapLandmark {
@@ -69,7 +38,7 @@ export interface LandmarkChart {
 export const NO_LANDMARKS: LandmarkChart = { charted: [], total: 0 };
 
 export type MapPlaceKind =
-  "destination" | "holodisk" | "hostileStation" | "job" | "landmark" | "station";
+  "cache" | "destination" | "holodisk" | "hostileStation" | "job" | "landmark" | "station";
 
 /** A story destination's symbol: the Map kind its data declares (data/destinations.ts). */
 export function destinationSymbol(id: string): MapSymbol {
@@ -78,7 +47,7 @@ export function destinationSymbol(id: string): MapSymbol {
 
 /** The place panel's type line kinds (gameplay/player-copy.md "Map place panel"). */
 export type MapPlaceType =
-  "beacon" | "holodisk" | "nebula" | "outpost" | "station" | "story" | "wreck";
+  "beacon" | "cache" | "holodisk" | "nebula" | "outpost" | "station" | "story" | "wreck";
 
 const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   beacon: "beacon",
@@ -89,6 +58,7 @@ const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   job: null,
   nebula: "nebula",
   salvagers: "outpost",
+  stardust: "cache",
   station: "station",
   workshop: "outpost",
   wreck: "wreck",
@@ -192,13 +162,13 @@ export interface LocalMap {
 }
 
 /**
- * A station, destination or landmark the map shows while it lies inside the explored area, or
- * once identified, with whether Ada has identified it.
+ * A station, destination, landmark or discovery cache the map shows while it lies inside the
+ * explored area, with whether Ada has identified it.
  */
 export interface AreaMapPlace extends Vec {
   readonly id: string;
   readonly identified: boolean;
-  readonly kind: "destination" | "landmark" | "station";
+  readonly kind: "cache" | "destination" | "landmark" | "station";
   readonly label: string;
   readonly symbol: MapSymbol;
 }
@@ -318,8 +288,7 @@ export function localMap(context: MapContext): LocalMap {
   const objectivePlace =
     objective === null ? null : (stationForMapDestination(galaxy, objective) ?? objective);
   type Place = Omit<MapPlace, "travel">;
-  // An identified place stays mapped wherever it lies: Ada found it there, or an authored
-  // disclosure such as Andromeda's relay put it on the map. A quest step's revealed place shows
+  // Only places inside the explored area show. A place a quest step or story line reveals shows
   // as revealed, its real icon, inside the explored area or on the fog.
   const revealedIds = new Set((context.revealed ?? []).map(({ id }) => id));
   const listed = new Set<string>();
@@ -328,7 +297,7 @@ export function localMap(context: MapContext): LocalMap {
     !revealedIds.has(place.id) &&
     !listed.has(place.id) &&
     listed.add(place.id) &&
-    (place.identified || insideExplored(context.explored, place))
+    insideExplored(context.explored, place)
       ? [
           {
             ...place,
@@ -417,7 +386,8 @@ export function localMap(context: MapContext): LocalMap {
       : [];
   const shown = [...marked, ...spot].map((place) => ({
     ...place,
-    travel: place.label.trim().length > 0,
+    // A cache is collected where it floats, never a Travel destination.
+    travel: place.kind !== "cache" && place.label.trim().length > 0,
   }));
   const target = (tied: (place: MapPlace) => boolean) => shown.find(tied)?.id ?? null;
   const { quests } = context;

@@ -55,7 +55,6 @@ import {
   validHostileStationSites,
 } from "../model/hostileStations/index.ts";
 import { isLandmark } from "../model/landmarks.ts";
-import { savedExploredRecord } from "../model/map.ts";
 import {
   markerObjectTracked,
   validMarkerActors,
@@ -1394,13 +1393,6 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         p.needle.practiceLit = NEEDLE.practiceGates;
         if (p.needle.eyeLit === 8) {
           p.needle.eyeLit = NEEDLE.eyeGates;
-        }
-      }
-      if (record(p)) {
-        // A former chunk record converts, each chunk centre a flown point.
-        const explored = savedExploredRecord(CONTENT.tuning.chunkSize, p.explored);
-        if (explored !== null) {
-          p.explored = explored;
         }
       }
       if (

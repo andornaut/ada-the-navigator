@@ -92,6 +92,7 @@ export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | 
   job: "map-job",
   nebula: "map-nebula",
   salvagers: "map-salvagers",
+  stardust: "map-stardust",
   station: "map-station",
   workshop: "map-workshop",
   wreck: "map-wreck",

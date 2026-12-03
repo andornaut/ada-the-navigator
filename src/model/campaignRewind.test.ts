@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { inspectAdaSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { openRewoundCampaign, rewindCampaign } from "./campaignRewind.ts";
+import { NO_EXPLORED, recordFlownPath } from "./explored.ts";
 import { GameModel } from "./game.ts";
 import { landmarkSites } from "./landmarks.ts";
 
@@ -25,7 +26,7 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
     destroyedEnemies: 11,
     discoveries: 6,
     donated: { greenhouseRing: 300 },
-    explored: ["0,0"],
+    explored: recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 0, y: 0 }),
     holodisk: true,
     introduced: true,
     known: ["growers", "holodisk"],
@@ -60,7 +61,7 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
     destroyedEnemies: 11,
     discoveries: 6,
     donated: {},
-    explored: ["0,0"],
+    explored: recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 0, y: 0 }),
     geography: progress.geography,
     holodisk: false,
     introduced: false,

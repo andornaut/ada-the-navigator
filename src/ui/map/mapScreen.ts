@@ -225,6 +225,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     typeLine: label("mapTypeLine"),
     types: {
       beacon: label("mapKindBeacon"),
+      cache: label("mapKindCache"),
       holodisk: label("mapKindHolodisk"),
       nebula: label("mapKindNebula"),
       outpost: label("mapKindOutpost"),
@@ -819,30 +820,41 @@ ${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
 
 // The objective's indicator, in px around the chip centre: the flight's arrow pointing down at
 // the chip, and its circle above it (art/map.md "Symbols").
+/**
+ * The objective indicator (art/map.md "Symbols"): one triangle pointing down at the chip, its tip
+ * `tip` above the chip centre and its base `length` higher, `half` either side; then, bottom to
+ * top on that path, the ink stroke, the lavender rim and the ink fill, so its face is ink inside
+ * a lavender rim. The viewBox is the drawing box round the chip centre.
+ */
+export function objectiveIndicatorShape() {
+  const { box, half, ink, length, stroke, tip } = MAP_SYMBOL.objective;
+  return {
+    layers: [
+      { color: MAP_COLORS.ink, fill: "none", width: ink },
+      { color: MAP_COLORS.objective, fill: "none", width: stroke },
+      { color: "none", fill: MAP_COLORS.ink, width: 0 },
+    ],
+    path: `M0 ${-tip} L${half} ${-(tip + length)} L${-half} ${-(tip + length)} Z`,
+    viewBox: `${-box.width / 2} ${-box.top} ${box.width} ${box.height}`,
+  } as const;
+}
+
 function objectiveIndicator(): SVGSVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("class", "ada-map-objective");
-  svg.setAttribute("viewBox", "-8 -48 16 28");
+  const shape = objectiveIndicatorShape();
+  svg.setAttribute("viewBox", shape.viewBox);
   svg.setAttribute("aria-hidden", "true");
-  const { ink, stroke, tip } = MAP_SYMBOL.objective;
-  for (const [color, width] of [
-    [MAP_COLORS.ink, ink],
-    [MAP_COLORS.objective, stroke],
-  ] as const) {
-    const arrow = document.createElementNS(ns, "path");
-    arrow.setAttribute("d", `M0 ${-tip} L5 -36 L-5 -36 Z`);
-    const circle = document.createElementNS(ns, "circle");
-    circle.setAttribute("cx", "0");
-    circle.setAttribute("cy", "-44");
-    circle.setAttribute("r", "3");
-    for (const shape of [arrow, circle]) {
-      shape.setAttribute("fill", "none");
-      shape.setAttribute("stroke", color);
-      shape.setAttribute("stroke-width", String(width));
-      shape.setAttribute("stroke-linejoin", "round");
-      svg.append(shape);
-    }
+  const triangle = shape.path;
+  for (const { color, fill, width } of shape.layers) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", triangle);
+    path.setAttribute("fill", fill);
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", String(width));
+    path.setAttribute("stroke-linejoin", "round");
+    svg.append(path);
   }
   return svg;
 }

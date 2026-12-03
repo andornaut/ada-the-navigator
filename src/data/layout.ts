@@ -606,10 +606,17 @@ export const MAP_SYMBOL = {
     size: 12,
   },
   objective: {
-    /** The indicator's drawing box around the chip centre: across, down, and its top above it. */
-    box: { height: 28, top: 48, width: 16 },
-    /** Ink stroke under the lavender one. */
+    /**
+     * The indicator's drawing box around the chip centre: across, down, and its top above it; the
+     * ink stroke's extent round the triangle, plus 1 each way.
+     */
+    box: { height: 23, top: 44, width: 18 },
+    /** Half the triangle's base width. */
+    half: 6,
+    /** Ink stroke under the lavender one, and the ink fill over both. */
     ink: 4,
+    /** Tip to base: the base sits `tip + length` above the chip centre. */
+    length: 18,
     stroke: 2,
     /** Indicator tip above the chip centre. */
     tip: 23,

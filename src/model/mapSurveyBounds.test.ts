@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NO_EXPLORED } from "./explored.ts";
+import { NO_EXPLORED, recordFlownPath } from "./explored.ts";
 import { CHARTING_RADIUS, localMap, type MapContext, withinChartingRadius } from "./map.ts";
 
 const near = { id: "near", kind: "beacon" as const, label: "near", x: 1000, y: 0 };
@@ -16,7 +16,10 @@ function context(charted: readonly (typeof near)[]): MapContext {
       x,
       y,
     })),
-    explored: NO_EXPLORED,
+    explored: charted.reduce(
+      (explored, site) => recordFlownPath(explored, site, site),
+      NO_EXPLORED,
+    ),
     flight: { facing: { x: 0, y: -1 }, galaxy: 1, objects: [], player: { x: 0, y: 0 } },
     holodisk: null,
     job: null,
@@ -29,7 +32,7 @@ function context(charted: readonly (typeof near)[]): MapContext {
 }
 
 describe("landmark survey bounds", () => {
-  it("fills every survey pip from the 25k circle's landmarks while far charted ones stay visible", () => {
+  it("fills every survey pip from the 25k circle's landmarks, a far charted one shown once explored", () => {
     expect(CHARTING_RADIUS).toBe(25000);
     expect(localMap(context([near])).surveyed).toBe(1);
     const withFar = localMap(context([near, far]));

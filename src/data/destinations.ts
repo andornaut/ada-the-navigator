@@ -11,6 +11,7 @@ export type MapSymbol =
   | "job"
   | "nebula"
   | "salvagers"
+  | "stardust"
   | "station"
   | "workshop"
   | "wreck";

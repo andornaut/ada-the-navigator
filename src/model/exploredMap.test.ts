@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -111,5 +112,63 @@ describe("the explored area on the local map", () => {
     model.step(0.05, IDLE);
     expect(model.state.progress[1].markerKnowledge?.growers).toBeUndefined();
     expect(model.map!.places.some(({ id }) => id === "growers")).toBe(false);
+  });
+
+  it("shows Andromeda's hidden relay on the fog once its story line adds it to the map", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked = [1, 2, 3, 4, 5];
+    model.startGalaxy(5);
+    playOpening(model);
+    model.state.dialogue = null;
+    const progress = model.state.progress[5];
+    const relay = { x: 60000, y: 4000 };
+    progress.redact = {
+      outcome: "defeated",
+      phase: "resolved",
+      relay,
+      site: { x: 60000, y: 4800 },
+    } as NonNullable<typeof progress.redact>;
+    expect(model.map!.places.some(({ id }) => id === ANDROMEDA_REDACT.relayId)).toBe(false);
+    progress.known.push(ANDROMEDA_REDACT.relayId);
+    expect(insideExplored(progress.explored, relay)).toBe(false);
+    expect(model.map!.places.find(({ id }) => id === ANDROMEDA_REDACT.relayId)).toMatchObject({
+      identified: true,
+      label: ANDROMEDA_REDACT.relayLabel,
+      travel: true,
+      ...relay,
+    });
+  });
+
+  it("maps a discovery cache inside the explored area, as ? until seen, until it is collected", () => {
+    const { flight, model } = flying();
+    model.step(0.05, IDLE);
+    const cache = {
+      amount: 5,
+      hp: 1,
+      id: "browser-cache:test",
+      kind: "pickup",
+      radius: 10,
+      role: "discovery",
+      x: 3000,
+      y: 0,
+    } as const;
+    flight.objects.push({ ...cache });
+    const entry = () => model.map!.places.find(({ id }) => id === cache.id);
+    expect(entry()).toMatchObject({
+      identified: false,
+      kind: "cache",
+      label: "",
+      symbol: "stardust",
+      travel: false,
+    });
+    model.markerTargetDisplayed(cache.id, new Set([cache.id]));
+    expect(entry()).toMatchObject({
+      identified: true,
+      label: CONTENT.labels.mapStardustCache,
+      symbol: "stardust",
+      travel: false,
+    });
+    flight.objects = flight.objects.filter(({ id }) => id !== cache.id);
+    expect(entry()).toBeUndefined();
   });
 });

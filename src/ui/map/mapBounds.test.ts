@@ -6,6 +6,7 @@ import { GameModel } from "../../model/game.ts";
 import { landmarkSites } from "../../model/landmarks.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
+import { exploreAround } from "../../testing/explored.ts";
 import { playOpening, supportEntropy } from "../../testing/launch.ts";
 import { NO_INSETS } from "../layout/playView.ts";
 import {
@@ -42,6 +43,7 @@ function cornerMap(galaxy: GalaxyNumber) {
   const side = CURRENT_FLIGHT_TOPOLOGY.side;
   flight.player = { x: side / 2 - 300, y: side / 2 - 300 };
   model.state.progress[galaxy].charted = landmarkSites(galaxy).map(({ id }) => id);
+  exploreAround(model.state.progress[galaxy], landmarkSites(galaxy));
   return model.map!;
 }
 

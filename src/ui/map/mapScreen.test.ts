@@ -7,7 +7,7 @@ import type { MapSymbol } from "../../data/destinations.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
-import { MAP_GLYPHS, MAP_SYMBOL, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
+import { MAP_COLORS, MAP_GLYPHS, MAP_SYMBOL, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import {
   chipFace,
   chipGlyph,
@@ -16,6 +16,7 @@ import {
   MAP_SCREEN_STYLE,
   mapDistance,
   mapScreenLabels,
+  objectiveIndicatorShape,
   panelHeight,
   placeLines,
   placeName,
@@ -84,6 +85,37 @@ describe("explored places and posted leads on the map", () => {
   });
 });
 
+describe("the objective indicator and the discovery cache", () => {
+  it("draws one ink triangle in a lavender rim pointing at the chip, with no circle", () => {
+    const shape = objectiveIndicatorShape();
+    // Tip 23 above the chip centre, base corners 6 either side 41 above it.
+    expect(shape.path).toBe("M0 -23 L6 -41 L-6 -41 Z");
+    expect(shape.viewBox).toBe("-9 -44 18 23");
+    expect(MAP_COLORS.objective.toLowerCase()).toBe("#c4afcc");
+    expect(MAP_COLORS.ink.toLowerCase()).toBe("#181425");
+    expect(shape.layers).toEqual([
+      { color: MAP_COLORS.ink, fill: "none", width: 4 },
+      { color: MAP_COLORS.objective, fill: "none", width: 2 },
+      { color: "none", fill: MAP_COLORS.ink, width: 0 },
+    ]);
+  });
+
+  it("names a seen cache Stardust cache with its Cache type line, and an unseen one ?", () => {
+    const seen = place("stardust", { kind: "cache", label: "Stardust cache" });
+    expect(chipGlyph(seen)).toBe("map-stardust");
+    expect(placeLines(LABELS, ADA, null, seen)).toEqual([
+      LABELS.typeLine
+        .replace("{type}", LABELS.types.cache)
+        .replace("{distance}", mapDistance(LABELS, 400)),
+    ]);
+    expect(LABELS.types.cache).toBe("Cache");
+    const unseen = place("stardust", { identified: false, kind: "cache", label: "" });
+    expect(chipGlyph(unseen)).toBe("map-unknown");
+    expect(placeName(unseen)).toBe(UNKNOWN_SIGNAL);
+    expect(placeLines(LABELS, ADA, null, unseen)).toEqual([mapDistance(LABELS, 400)]);
+  });
+});
+
 describe("map screen strings", () => {
   it("use the player copy's tool labels, type names, type line and distances", () => {
     expect(COPY).toContain(
@@ -94,12 +126,14 @@ describe("map screen strings", () => {
       "Zoom in",
       "Zoom out",
     ]);
-    const { beacon, holodisk, nebula, outpost, station, story, wreck } = LABELS.types;
+    const { beacon, cache, holodisk, nebula, outpost, station, story, wreck } = LABELS.types;
     expect(COPY).toContain(
       `a line naming its kind: ${station}, ${outpost}, ${story} (other story destinations, ` +
         `such as the whale and its family; the mining hub is a ${station}), ` +
-        `${holodisk}, ${nebula}, ${wreck} or ${beacon}, then " · " and the distance from Ada.`,
+        `${holodisk}, ${nebula}, ${wreck}, ${beacon} or ${cache}, then " · " and the distance ` +
+        "from Ada.",
     );
+    expect(COPY).toContain(`A discovery cache's name is ${CONTENT.labels.mapStardustCache}.`);
     expect(LABELS.typeLine).toBe("{type} · {distance}");
     expect(COPY).toContain(`the job's "${LABELS.jobObjective}" line follows.`);
     expect(COPY).toContain(`("${LABELS.distance.replace("{distance}", "0.4")}")`);

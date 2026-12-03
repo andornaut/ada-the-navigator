@@ -8,6 +8,7 @@ import { questReward } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { chipFace } from "../ui/map/index.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
@@ -394,6 +395,8 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     );
     const [offer] = model.state.jobs.boards[1]![issuer.id]!;
     expect(offer).toMatchObject({ id, station: issuer.id, type: "hunt" });
+    // Ada has flown past the issuer, so the map shows it.
+    exploreAround(progress, [issuer]);
     const issuerMarker = (game: GameModel) =>
       game.map!.places.find((place) => place.id === issuer.id);
     const expectedMarker = {
@@ -427,7 +430,8 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(model.canTrackQuest(leadQuest)).toBe(true);
     expect(model.trackQuest(leadQuest)).toBe(true);
     expect(model.trackedQuestId).toBe(leadQuest);
-    expect(trackedIssuer()).toBe(outcome!.leadStation);
+    // The edge label is the issuer's map name without its galaxy word.
+    expect(trackedIssuer()).toBe(outcome!.leadStation!.replace(/^Sunflower /u, ""));
     expect(issuerMarker(model)?.objective).toBe(true);
     expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
     expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);

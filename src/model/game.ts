@@ -380,6 +380,7 @@ import {
   HUB_STATION,
   stationById,
   type StationSite,
+  stationWords,
   worldStationById,
 } from "./stations/index.ts";
 import {
@@ -490,6 +491,15 @@ const NAMED_CAPITAL_IDS: Partial<Record<GalaxyNumber, string>> = {
   5: ANDROMEDA_REDACT.id,
   6: PHANTOM_FLAGSHIP,
 };
+/**
+ * Whether `id` is the galaxy's boss, the Phantom flagship included: its edge marker and map chip
+ * are the story chip, the waypoint glyph on the story tint (gameplay/rules.md "Space encounters
+ * and feedback").
+ */
+const storyBoss = (galaxy: GalaxyNumber, id: string): boolean => NAMED_CAPITAL_IDS[galaxy] === id;
+/** A procedural station's map name without its galaxy word, as an edge marker's label shows it. */
+const shortStationName = (id: string): string =>
+  id.startsWith("station:") ? `${stationWords(id)} Station` : "Station";
 const GROWERS_APPROACH_CUE = "chapter:sunflower:growers:approach";
 const GROWERS_APPROACH_LINE = poiDiscoveryPool(1, { id: "growers", kind: "storyPlace" })[0]
   ?.lines[0];
@@ -1341,7 +1351,9 @@ export class GameModel {
       symbol: hunt
         ? "job"
         : object?.kind === "enemy"
-          ? (edgeMarkerKind(object) ?? "enemy")
+          ? storyBoss(f.galaxy, id)
+            ? "destination"
+            : (edgeMarkerKind(object) ?? "enemy")
           : station || object?.kind === "station"
             ? "station"
             : landmark
@@ -1420,6 +1432,20 @@ export class GameModel {
         places.push(place);
       }
     }
+    // A place a story line adds to the map counts as a quest reveal: Andromeda's hidden relay.
+    const relay = progress.known.includes(ANDROMEDA_REDACT.relayId)
+      ? progress.redact?.relay
+      : undefined;
+    if (f.galaxy === 5 && relay && !places.some(({ id }) => id === ANDROMEDA_REDACT.relayId)) {
+      places.push({
+        id: ANDROMEDA_REDACT.relayId,
+        kind: "destination",
+        label: this.destinationLabel(ANDROMEDA_REDACT.relayId),
+        symbol: destinationSymbol(ANDROMEDA_REDACT.relayId),
+        x: relay.x,
+        y: relay.y,
+      });
+    }
     return places;
   }
 
@@ -1491,11 +1517,7 @@ export class GameModel {
         y,
       });
     }
-    const discovered = progress.stations.flatMap((id) => {
-      const site = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
-      return site ? [site] : [];
-    });
-    for (const { id, x, y } of [...exploredStations(progress.explored, f), ...discovered]) {
+    for (const { id, x, y } of exploredStations(progress.explored, f)) {
       if (!places.has(id)) {
         places.set(id, {
           id,
@@ -1505,6 +1527,20 @@ export class GameModel {
           symbol: "station",
           x,
           y,
+        });
+      }
+    }
+    // A discovery cache until it is collected (gameplay/rules.md "Pause").
+    for (const object of f.objects) {
+      if (object.kind === "pickup" && object.role === "discovery" && object.hp > 0) {
+        places.set(object.id, {
+          id: object.id,
+          identified: seen(object.id),
+          kind: "cache",
+          label: this.label("mapStardustCache"),
+          symbol: "stardust",
+          x: object.x,
+          y: object.y,
         });
       }
     }
@@ -1562,7 +1598,7 @@ export class GameModel {
     // A tracked lead marks its issuer, a station Ada has docked at.
     const issuer = leadIssuer(f.galaxy, tracked);
     if (issuer !== null) {
-      return { id: issuer, label: this.keeperStationName(f.galaxy, issuer) };
+      return { id: issuer, label: shortStationName(issuer) };
     }
     const held = tracked === f.trackedQuestId ? this.held : undefined;
     const activity = heldActivity(f.galaxy, this.state);
@@ -1594,7 +1630,7 @@ export class GameModel {
     if (id && known.includes(id)) {
       const site = landmarkById(f.galaxy, id);
       const label = this.current.stations.includes(id)
-        ? this.label("station")
+        ? shortStationName(id)
         : site
           ? landmarkLabel((key) => this.label(key), site)
           : this.destinationLabel(id);
@@ -1620,7 +1656,7 @@ export class GameModel {
       const context = this.chapterContext();
       const point = context && phantomWaypoint(context);
       if (point) {
-        return waypoint(id, point, "heavy", this.label(id));
+        return waypoint(id, point, "destination", this.label(id));
       }
     }
     return undefined;
@@ -1744,9 +1780,14 @@ export class GameModel {
         indicator === "job",
       );
       // A posted lead's issuer takes the job tint on its edge marker, as on its Map chip.
+      // A boss takes the story tint; a posted lead's issuer the job tint, as on their Map chips.
       categories.set(
         id,
-        category === "generic" && this.postedLeadIssuer(f.galaxy, id) ? "job" : category,
+        storyBoss(f.galaxy, id)
+          ? "story"
+          : category === "generic" && this.postedLeadIssuer(f.galaxy, id)
+            ? "job"
+            : category,
       );
       if (links.length > 0) {
         contributions.push({ id, source: "quest" });
@@ -4968,6 +5009,7 @@ export class GameModel {
               id: PHANTOM_FLAGSHIP,
               label: this.label(PHANTOM_FLAGSHIP),
               objective: !this.current.questComplete,
+              symbol: "destination" as const,
             },
           }
         : optionalBossWaypoint
@@ -5066,7 +5108,11 @@ export class GameModel {
             : {}),
           ...(pendingJobLead && place.id === trackedLead ? { objective: true } : {}),
           ...(questLinks.length ? { questLinks } : {}),
-          taskCategory: pendingJobLead && category === "generic" ? "job" : category,
+          taskCategory: storyBoss(f.galaxy, place.id)
+            ? "story"
+            : pendingJobLead && category === "generic"
+              ? "job"
+              : category,
         };
       }),
     };

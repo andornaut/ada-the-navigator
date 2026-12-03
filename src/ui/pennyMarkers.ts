@@ -118,6 +118,7 @@ const markerNames: Readonly<Record<PennyMarker["symbol"], string>> = {
   job: "Job objective",
   nebula: "Nebula",
   salvagers: "Outpost",
+  stardust: "Stardust cache",
   station: "Station",
   workshop: "Outpost",
   wreck: "Wreck",
@@ -132,8 +133,9 @@ export function pennyGlyph(marker: PennyMarker): string | null {
   if (threatDisc(marker)) {
     return null;
   }
+  // A seen cache: the map-stardust mask its Map chip draws.
   if (marker.identified && marker.item === "stardust") {
-    return uiIconUrl("icon-stardust-20");
+    return uiIconUrl(chipGlyph({ symbol: "stardust" })!);
   }
   const symbol = threatSymbol(marker.symbol) ? "destination" : marker.symbol;
   const key = chipGlyph({

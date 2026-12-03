@@ -88,6 +88,7 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "map-nebula": "icons-20x20.svg",
   "map-recentre": "icons-20x20.svg",
   "map-salvagers": "icons-20x20.svg",
+  "map-stardust": "icons-20x20.svg",
   "map-station": "icons-20x20.svg",
   "map-unknown": "icons-20x20.svg",
   "map-workshop": "icons-20x20.svg",

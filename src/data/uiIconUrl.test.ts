@@ -6,7 +6,7 @@ import { UI_ICON_SHEETS, uiIconUrl } from "./uiIconUrl.ts";
 
 it("maps every packed icon to one view in its physical SVG sheet", () => {
   const sheets = new Set(Object.values(UI_ICON_SHEETS));
-  expect(Object.keys(UI_ICON_SHEETS)).toHaveLength(110);
+  expect(Object.keys(UI_ICON_SHEETS)).toHaveLength(111);
   expect(sheets.size).toBe(7);
   for (const sheet of sheets) {
     const keys = Object.keys(UI_ICON_SHEETS).filter((key) => UI_ICON_SHEETS[key] === sheet);

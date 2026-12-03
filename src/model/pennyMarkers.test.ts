@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
@@ -8,6 +9,7 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -16,7 +18,7 @@ import { GameModel } from "./game.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { needleCourses } from "./needle/index.ts";
 import type { SpaceObject } from "./types.ts";
-import { CURRENT_FLIGHT_TOPOLOGY, wrapPoint } from "./world/index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, wrapPoint } from "./world/index.ts";
 
 function fixture(galaxy: 1 | 3 = 1) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -42,6 +44,8 @@ function fixture(galaxy: 1 | 3 = 1) {
     unlocked: [1, 2, 3],
   });
   const progress = model.state.progress[galaxy];
+  // Ada has flown round her start, which the targets at 2000 lie inside.
+  exploreAround(progress, [flight.player]);
   const store = markerKnowledgeStore(
     progress,
     flight,
@@ -475,18 +479,30 @@ describe("production unified marker facade", () => {
     } as const;
     flight.objects = [family];
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
+    // Inside the explored area it shows, unknown and unnamed.
+    expect(model.map?.places.find(({ id }) => id === "family")).toMatchObject({
+      identified: false,
+      label: "",
+    });
     store.set(family.id, "sensed");
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       { id: "family", identified: false, taskCategory: "story", x: 2000, y: 0 },
     ]);
     expect(store.get(family.id)).toBe("sensed");
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
+    // Inside the explored area it shows, unknown and unnamed.
+    expect(model.map?.places.find(({ id }) => id === "family")).toMatchObject({
+      identified: false,
+      label: "",
+    });
     progress.resolved = true;
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       { id: "family", identified: false, taskCategory: "generic" },
     ]);
-    expect(model.map?.places.map(({ id }) => id)).not.toContain("family");
+    // Inside the explored area it shows, unknown and unnamed.
+    expect(model.map?.places.find(({ id }) => id === "family")).toMatchObject({
+      identified: false,
+      label: "",
+    });
     expect(store.get(family.id)).toBe("sensed");
     progress.resolved = false;
     progress.known.push(family.id);
@@ -500,7 +516,10 @@ describe("production unified marker facade", () => {
         y: 0,
       },
     ]);
-    expect(model.map?.places).toMatchObject([{ id: "family", taskCategory: "story" }]);
+    expect(model.map?.places.find(({ id }) => id === "family")).toMatchObject({
+      identified: true,
+      taskCategory: "story",
+    });
   });
 
   it("keeps one target and does not promote project catalogue or donation facts into a marker", () => {
@@ -549,10 +568,40 @@ describe("production unified marker facade", () => {
     ]);
     progress.donated.workshopCrane = 265;
     expect(model.targetMarkers(GAME_AREA)[0]).toMatchObject({ taskCategory: "generic" });
-    expect(model.map!.places[0]).toMatchObject({ taskCategory: "generic" });
-    expect(model.map!.places.map(({ id }) => id)).toEqual(["workshop"]);
+    expect(model.map!.places.find(({ id }) => id === "workshop")).toMatchObject({
+      taskCategory: "generic",
+    });
+    // The only place Ada has identified; others in the explored area show as unknown.
+    expect(model.map!.places.filter(({ identified }) => identified).map(({ id }) => id)).toEqual([
+      "workshop",
+    ]);
   });
 
+  it("draws each galaxy's boss as the story chip and an ordinary heavy as its threat disc", () => {
+    const { flight, model, progress } = fixture();
+    const hammer = boss(SUNFLOWER_CAPITAL_BOSS.id, "capital");
+    // An ordinary heavy guarding no route.
+    const heavy = boss("ordinary-frigate", "frigate");
+    delete heavy.routeId;
+    hammer.x = heavy.x = 3000;
+    heavy.y = 600;
+    flight.objects = [hammer, heavy];
+    flight.markerActors = {
+      encounterSeed: flightEncounterSeed(flight),
+      knowledge: { [hammer.id]: "identified", [heavy.id]: "identified" },
+    };
+    progress.introduced = true;
+    const markers = model.targetMarkers(GAME_AREA);
+    expect(markers.find(({ id }) => id === hammer.id)).toMatchObject({
+      identified: true,
+      symbol: "destination",
+      taskCategory: "story",
+    });
+    expect(markers.find(({ id }) => id === heavy.id)).toMatchObject({
+      identified: true,
+      symbol: "heavy",
+    });
+  });
   it("does not disclose summoned ordinary quest or station guards outside range", () => {
     const { flight, model } = fixture();
     flight.objects = [boss("quest-frigate", "frigate"), boss("quest-platform", "platform")];
@@ -581,6 +630,10 @@ describe("production unified marker facade", () => {
       waypoint: { x: 8000, y: 0 },
     };
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([PHANTOM_FLAGSHIP]);
+    // A boss is the story chip, the waypoint glyph on the story tint, not a threat disc.
+    expect(model.targetMarkers(GAME_AREA)).toMatchObject([
+      { id: PHANTOM_FLAGSHIP, identified: true, symbol: "destination", taskCategory: "story" },
+    ]);
     flight.phantom.phase = "salvaged";
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
     flagship.x = 4000;
