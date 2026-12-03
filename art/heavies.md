@@ -300,6 +300,27 @@ colour `c` becomes `c + 0.85 (L - c)` with `L = 0.299 r + 0.587 g + 0.114 b`.
 On a light field the [keyline](galaxies.md#light-fields) belongs to the group
 and takes the same mix. Speed jets stay off.
 
+## Hull bar
+
+An engaged heavy without a boss meter shows its hull as a bar above it in
+flight (`src/art/enemyHullHud.ts`): turret platforms, frigates, capitals and
+hostile stations, never a named boss, and not while disabled, fleeing,
+returning, salvaged or at 0 hull.
+
+| Part     | Value                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------- |
+| Size     | 64 x 8 logical px, the same for every heavy                                              |
+| Track    | Ink `#181425` over the whole bar                                                         |
+| Fill     | Refusal red `#e4574e`, 1 px inside the track (62 x 6 at full hull), its width hull / max |
+| Position | Centred on the hull's drawn bounds, its bottom 3 above the hull's top                    |
+| Viewport | Clamped inside the flight view: left 0 to view width - 64, top at least 0                |
+
+- The fill is 4.95:1 on the track. The track carries the bar on the light
+  fields (10.90:1 on Sunflower, 6.33:1 or more elsewhere); on the dark fields
+  the fill carries it (4.02:1 on the base field, 2.37:1 on Phantom).
+- It draws in the indicator layer, above the play objects, and takes no
+  keyline.
+
 ## Collision
 
 The hull and every hardpoint sprite collide, make contact and are placed by
