@@ -1189,9 +1189,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   720 x 360 base view, measured from the true muzzle. The canonical shape scales
   with the game area; its centre and heading range are captured once when
   firing. Bolt lifetime follows weapon speed. Rapid Missile flies at 500, 600 and
-  700, and Heavy Missile at a fixed 400; both missiles reach a fixed 220 at every
-  level, so a missile that hits nothing explodes on screen. Enemy missiles share
-  this reach. Scattershot dots fly at 600.
+  700, and Heavy Missile at a fixed 400; Ada's missiles reach a fixed 220 at every
+  level, so a missile that hits nothing explodes on screen. Enemy missiles fly
+  to the same rounded coverage boundary as Laser bolts, centred on the firing
+  ship, so they reach Ada anywhere her longest-range weapons reach them. Scattershot dots fly at 600.
   None depends on her engine level.
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. Throughout Ada's Phaser flash, draw the beam from her
