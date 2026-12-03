@@ -200,6 +200,10 @@ export const QUESTS_SCREEN_STYLE = `
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}
+/* A tracked quest's badge stands at its row's right end (gameplay/quests.md "Tracked quest
+   objective"). */
+.ada-controls .ada-quest-list .ada-button>.ada-tracked-badge{margin-left:auto}
+.ada-controls .ada-quest-objective>p>.ada-tracked-badge{margin-left:${units(markGap)}}
 /* Every quest symbol chip, as the Map chip: its face, the ink edge inside it and the ink glyph. */
 .ada-controls .ada-quest-chip{${CHIP_EDGE}}
 .ada-controls .ada-quest-requirement{display:flex;align-items:center;gap:${REQ.gap};margin-top:${REQ.top}}

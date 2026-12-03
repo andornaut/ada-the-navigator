@@ -454,6 +454,7 @@ import type {
   HeldJob,
   JobOffer,
   JobTarget,
+  OptionalTask,
   ShipState,
   SpaceObject,
   UseAction,
@@ -579,6 +580,13 @@ const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers",
 export type { JobScenery } from "./game/jobNavigation.ts";
 
 type ScanTarget = NonNullable<ReturnType<typeof landmarkScanTarget>>;
+/** A track's target, before its track's tint: a world object or a waypoint it guides to. */
+type TrackedTrackTarget = Omit<TrackedTarget, "category"> & { readonly waypoint?: PennyPoint };
+/** A tracked target with its track's tint and the quest it tracks. */
+type TrackedQuestTarget = TrackedTarget & {
+  readonly questId: string;
+  readonly waypoint?: PennyPoint;
+};
 /**
  * What Use does now, resolved once: the shown action (contextAction, useTarget) and the press
  * (interact) both read it, so a shown action is always the one a press runs.
@@ -661,7 +669,8 @@ export class GameModel {
       area: Rect;
       flight: FlightState;
       litCaches: ReadonlySet<string> | undefined;
-      waypointId: string | undefined;
+      /** Each tracked waypoint's quest, by the waypoint's id. */
+      waypoints: ReadonlyMap<string, string>;
     }
   >();
   private readonly seenCacheGroups = new Set<string>();
@@ -1622,27 +1631,48 @@ export class GameModel {
     return [...places.values()];
   }
 
-  private trackedMarker(
+  /**
+   * Each track's tracked target in the current galaxy (gameplay/quests.md "Tracked quest
+   * objective"): the story track's, then the job track's. Both tracks on one place draw one
+   * highlight, in the story tint.
+   */
+  private trackedMarkers(
     f: FlightState,
     known: Pick<ReadonlySet<string>, "has">,
     storyTargets: readonly string[],
     job: IndicatorTarget | null,
     needle: NeedleTrackedObjective | null,
     revealed: readonly RevealedMapPlace[],
-  ): (TrackedTarget & { readonly waypoint?: PennyPoint }) | undefined {
-    const tracked = this.trackedQuestId;
-    const waypoint = (
-      id: string,
-      point: Vec,
-      symbol: PennyPoint["symbol"],
-      label: string,
-      jobType?: JobType,
-    ) => ({
+  ): TrackedQuestTarget[] {
+    const story = this.storyTrack(f);
+    const jobQuest = this.jobTrack(f);
+    const targets: TrackedQuestTarget[] = [];
+    const storyTarget =
+      story === null ? undefined : this.storyTrackTarget(f, known, storyTargets, needle, revealed);
+    if (storyTarget && story !== null) {
+      targets.push({ ...storyTarget, category: "story", questId: story });
+    }
+    const jobTarget =
+      jobQuest === null ? undefined : this.jobTrackTarget(f, jobQuest, known, job, revealed);
+    if (jobTarget && jobQuest !== null && jobTarget.id !== storyTarget?.id) {
+      targets.push({ ...jobTarget, category: "job", questId: jobQuest });
+    }
+    return targets;
+  }
+  /** A tracked target set at a waypoint rather than a world object. */
+  private trackedWaypoint(
+    id: string,
+    point: Vec,
+    symbol: PennyPoint["symbol"],
+    label: string,
+    jobType?: JobType,
+  ): TrackedTrackTarget {
+    return {
       id,
       label,
       revealed: true,
       waypoint: {
-        category: "objective" as const,
+        category: "objective",
         id,
         known: true,
         symbol,
@@ -1650,43 +1680,16 @@ export class GameModel {
         y: point.y,
         ...(jobType ? { jobType } : {}),
       },
-    });
-    if (tracked === null) {
-      return undefined;
-    }
-    // A tracked lead marks its issuer, a station Ada has docked at.
-    const issuer = leadIssuer(f.galaxy, tracked);
-    if (issuer !== null) {
-      return { id: issuer, label: shortStationName(issuer) };
-    }
-    const held = tracked === f.trackedQuestId ? this.held : undefined;
-    const activity = heldActivity(f.galaxy, this.state);
-    if (activity && tracked === taskQuestId(f.galaxy, activity)) {
-      if (activity.id === "courierRun") {
-        const scout = courierScoutTarget(flightWorldContext(f), activity);
-        if (scout) {
-          return waypoint(scout.id, scout, "job", this.label(scout.label));
-        }
-      } else if (activity.id === "threadNeedle") {
-        const ring = activity.lit ?? 0;
-        const gate = needleCourses(f)?.activity.gates[ring];
-        return (
-          gate && waypoint(NEEDLE_ACTIVITY_TARGET, gate.point, "destination", `Ring ${ring + 1}`)
-        );
-      }
-    }
-    if (needle) {
-      const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : this.label(needle.id);
-      return waypoint(needle.id, needle.point, "destination", label);
-    }
-    if (held?.type === "hunt") {
-      return waypoint(`job:${held.id}:search`, held.target, "job", "Search area", held.type);
-    }
-    if (held?.type === "rescue" && !f.tow && job) {
-      return waypoint(job.id, job, "job", held.item, held.type);
-    }
-    const id = held ? job?.id : (storyTargets[1] ?? storyTargets[0]);
-    if (id && known.has(id)) {
+    };
+  }
+  /** A known or step-revealed place's tracked target, named as the edge label names it. */
+  private trackedPlace(
+    f: FlightState,
+    known: Pick<ReadonlySet<string>, "has">,
+    revealed: readonly RevealedMapPlace[],
+    id: string,
+  ): TrackedTrackTarget | undefined {
+    if (known.has(id)) {
       const site = landmarkById(f.galaxy, id);
       const label = this.current.stations.includes(id)
         ? shortStationName(id)
@@ -1696,26 +1699,86 @@ export class GameModel {
       return { id, label };
     }
     // A step's named place is explicitly revealed: marked at any distance, before it is placed too.
-    const place = id ? revealed.find((entry) => entry.id === id) : undefined;
+    const place = revealed.find((entry) => entry.id === id);
     if (place) {
       return this.markerPoint(f, place.id)
         ? { id: place.id, label: place.label, revealed: true }
-        : waypoint(place.id, place, place.symbol, place.label);
+        : this.trackedWaypoint(place.id, place, place.symbol, place.label);
     }
-    if (held) {
+    return undefined;
+  }
+  /** Where the job track's quest sends Ada: a lead's issuer, an activity's step or the job's. */
+  private jobTrackTarget(
+    f: FlightState,
+    quest: string,
+    known: Pick<ReadonlySet<string>, "has">,
+    job: IndicatorTarget | null,
+    revealed: readonly RevealedMapPlace[],
+  ): TrackedTrackTarget | undefined {
+    // A tracked lead marks its issuer, a station Ada has docked at.
+    const issuer = leadIssuer(f.galaxy, quest);
+    if (issuer !== null) {
+      return { id: issuer, label: shortStationName(issuer) };
+    }
+    const task = this.state.tasks[f.galaxy];
+    if (!task || taskQuestId(f.galaxy, task) !== quest) {
       return undefined;
+    }
+    if (task.kind === "activity" && task.id === "courierRun") {
+      const scout = courierScoutTarget(flightWorldContext(f), task);
+      if (scout) {
+        return this.trackedWaypoint(scout.id, scout, "job", this.label(scout.label));
+      }
+    } else if (task.kind === "activity" && task.id === "threadNeedle") {
+      const ring = task.lit ?? 0;
+      const gate = needleCourses(f)?.activity.gates[ring];
+      return (
+        gate &&
+        this.trackedWaypoint(NEEDLE_ACTIVITY_TARGET, gate.point, "destination", `Ring ${ring + 1}`)
+      );
+    }
+    if (task.kind === "job" && task.type === "hunt") {
+      const search = `job:${task.id}:search`;
+      return this.trackedWaypoint(search, task.target, "job", "Search area", task.type);
+    }
+    if (task.kind === "job" && task.type === "rescue" && !f.tow && job) {
+      return this.trackedWaypoint(job.id, job, "job", task.item, task.type);
+    }
+    return job ? this.trackedPlace(f, known, revealed, job.id) : undefined;
+  }
+  /** Where the story track's step sends Ada, the Needle's course guidance included. */
+  private storyTrackTarget(
+    f: FlightState,
+    known: Pick<ReadonlySet<string>, "has">,
+    storyTargets: readonly string[],
+    needle: NeedleTrackedObjective | null,
+    revealed: readonly RevealedMapPlace[],
+  ): TrackedTrackTarget | undefined {
+    if (needle) {
+      const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : this.label(needle.id);
+      return this.trackedWaypoint(needle.id, needle.point, "destination", label);
+    }
+    const id = storyTargets[1] ?? storyTargets[0];
+    const place = id ? this.trackedPlace(f, known, revealed, id) : undefined;
+    if (place) {
+      return place;
     }
     if (!id || id === "holodisk") {
       const disk = this.whirlpoolDiskWaypoint(f);
       if (disk) {
-        return waypoint("holodisk", disk, "holodisk", this.label("mapHolodiskWaypoint"));
+        return this.trackedWaypoint(
+          "holodisk",
+          disk,
+          "holodisk",
+          this.label("mapHolodiskWaypoint"),
+        );
       }
     }
     if (id === PHANTOM_FLAGSHIP) {
       const context = this.chapterContext();
       const point = context && phantomWaypoint(context);
       if (point) {
-        return waypoint(id, point, "destination", this.label(id));
+        return this.trackedWaypoint(id, point, "destination", this.label(id));
       }
     }
     return undefined;
@@ -1727,8 +1790,8 @@ export class GameModel {
     if (!f || this.screen !== "space") {
       return [];
     }
-    const { markers, waypointId } = this.projectTargetMarkers(f, area, litCaches);
-    const view = { area: { ...area }, flight: f, litCaches, waypointId };
+    const { markers, waypoints } = this.projectTargetMarkers(f, area, litCaches);
+    const view = { area: { ...area }, flight: f, litCaches, waypoints };
     for (const marker of markers) {
       this.markerViews.set(marker, view);
     }
@@ -1744,7 +1807,7 @@ export class GameModel {
       this.screen !== "space" ||
       this.state.dialogue ||
       this.state.docked ||
-      marker.id === view.waypointId ||
+      view.waypoints.has(marker.id) ||
       marker.jobType ||
       marker.item ||
       marker.symbol === "guard" ||
@@ -1873,7 +1936,7 @@ export class GameModel {
         ? new Set([...fullKnown, ...revealedIds])
         : { has: (id) => knownIds.has(id) || revealedIds.includes(id) },
     );
-    const tracked = this.trackedMarker(f, knownIds, tasks.storyTargets, job, needle, revealed);
+    const tracked = this.trackedMarkers(f, knownIds, tasks.storyTargets, job, needle, revealed);
     const lead = this.scanLeads.get(f);
     const leadTarget = lead && this.targetObject(f, lead.targetId);
     const activeLead =
@@ -1887,7 +1950,7 @@ export class GameModel {
       ...indicatorIds,
       ...encounterIds,
       ...revealedIds,
-      ...(tracked ? [tracked.id] : []),
+      ...tracked.map(({ id }) => id),
       ...(activeLead ? [activeLead.targetId] : []),
     ]) {
       examined?.add(id);
@@ -1990,7 +2053,7 @@ export class GameModel {
         place(null, false, id);
         return { state: "removed" };
       }
-      const waypoint = tracked?.id === id ? tracked.waypoint : undefined;
+      const waypoint = tracked.find((target) => target.id === id)?.waypoint;
       // Course flags stay physical places. Their flight guidance comes from the active course step.
       if (!waypoint && f.galaxy === 4 && isNeedleCourseStart(id)) {
         place(null, vanished(id), id);
@@ -2036,7 +2099,7 @@ export class GameModel {
           resolve,
           store: readOnly ? { ...store, remove: () => {}, set: () => {} } : store,
           ...flightWorldContext(f),
-          ...(tracked ? { tracked } : {}),
+          ...(tracked.length ? { tracked } : {}),
         },
         contributions,
         examined ?? undefined,
@@ -2056,7 +2119,9 @@ export class GameModel {
       known: knownIds,
       markers,
       storyTargets: tasks.storyTargets,
-      waypointId: tracked?.waypoint?.id,
+      waypoints: new Map(
+        tracked.flatMap(({ questId, waypoint }) => (waypoint ? [[waypoint.id, questId]] : [])),
+      ),
     };
   }
 
@@ -2161,7 +2226,7 @@ export class GameModel {
     ) {
       return null;
     }
-    const { known, markers, storyTargets, waypointId } = this.projectTargetMarkers(
+    const { known, markers, storyTargets, waypoints } = this.projectTargetMarkers(
       flight,
       view.area,
       view.litCaches,
@@ -2181,10 +2246,9 @@ export class GameModel {
         quests: () => this.quests,
         scannableSites: () => this.scannableSites(flight),
         task: () => this.state.tasks[flight.galaxy],
-        trackedQuestId: () => this.trackedQuestId,
       },
       flight,
-      { known, storyTargets, waypointId },
+      { known, storyTargets, waypoints },
       current,
     );
   }
@@ -4037,6 +4101,7 @@ export class GameModel {
     if (terms.start && !courierApproach) {
       this.current.guides = (this.current.guides ?? 0) + 1;
     }
+    this.trackAccepted(f);
     if (heldActivity(f.galaxy, this.state)?.id === "threadNeedle") {
       setNeedleActivity(f, true);
     }
@@ -5268,11 +5333,7 @@ export class GameModel {
     return this.flightIndicators(f, this.jobIndicator(f), this.needleMarkerObjective(f));
   }
   private needleMarkerObjective(f: FlightState): NeedleTrackedObjective | null {
-    if (
-      f.galaxy !== 4 ||
-      heldActivity(f.galaxy, this.state)?.id === "threadNeedle" ||
-      (f.trackedQuestId !== undefined && this.canTrackQuest(f.trackedQuestId))
-    ) {
+    if (f.galaxy !== 4 || heldActivity(f.galaxy, this.state)?.id === "threadNeedle") {
       return null;
     }
     return needleTrackedObjective({ content: this.content, flight: f, progress: this.current });
@@ -5458,7 +5519,8 @@ export class GameModel {
     );
     const task = this.state.tasks[f.galaxy];
     // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
-    const trackedLead = this.trackedQuestId && leadIssuer(f.galaxy, this.trackedQuestId);
+    const trackedJob = this.trackedQuestIds.find((id) => leadIssuer(f.galaxy, id) !== null);
+    const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
     return {
       ...map,
       places: map.places.map((place) => {
@@ -6142,9 +6204,23 @@ export class GameModel {
     }
     const accepted = acceptJob(f.galaxy, station, id, this.state);
     if (accepted === "accepted") {
+      this.trackAccepted(f);
       this.reconcileScannedSurvey(f, "remembered");
     }
     return accepted;
+  }
+  /** Accepting a job or activity tracks it on the job track (quests.md "Tracked quest objective"). */
+  private trackAccepted(f: FlightState): void {
+    const task = this.state.tasks[f.galaxy];
+    if (task) {
+      f.trackedJob = taskQuestId(f.galaxy, task);
+    }
+  }
+  /** Ends the job track with its quest; a stop holds. */
+  private endJobTrack(f: FlightState, task: OptionalTask): void {
+    if (f.trackedJob === taskQuestId(f.galaxy, task)) {
+      delete f.trackedJob;
+    }
   }
   /**
    * The galaxy's activity a docked station offers on its board, with its reward: the hub's
@@ -6179,7 +6255,7 @@ export class GameModel {
     const dropped = dropJob(this.state.selectedGalaxy, this.state);
     if (dropped && this.state.flight) {
       if (held && this.state.flight.galaxy === this.state.selectedGalaxy) {
-        delete this.state.flight.trackedQuestId;
+        this.endJobTrack(this.state.flight, held);
         this.markerRegistry.forget(
           { store: this.markerStore(this.state.flight) },
           `job:${held.id}`,
@@ -6193,47 +6269,96 @@ export class GameModel {
   get jobObjective(): string | null {
     return this.taskObjective(this.state.selectedGalaxy);
   }
-  /** Only the currently held station job is selectable. Story is the default. */
-  canTrackQuest(id: string): boolean {
+  /** The flight in the selected galaxy, where Ada tracks quests, or null. */
+  private get trackingFlight(): FlightState | null {
     const flight = this.state.flight;
-    if (!flight || this.state.mode !== "space" || flight.galaxy !== this.state.selectedGalaxy) {
-      return false;
-    }
-    const issuer = leadIssuer(flight.galaxy, id);
-    if (issuer !== null) {
-      return this.postedLeadIssuer(flight.galaxy, issuer);
-    }
-    const held = heldJob(flight.galaxy, this.state);
-    return held !== undefined && taskQuestId(flight.galaxy, held) === id;
+    return flight && this.state.mode === "space" && flight.galaxy === this.state.selectedGalaxy
+      ? flight
+      : null;
   }
-  trackQuest(id: string): boolean {
-    const flight = this.state.flight;
-    if (!flight || !this.canTrackQuest(id)) {
-      return false;
-    }
-    flight.trackedQuestId = id;
-    return true;
+  /** The galaxy's active story quest, which the story track follows, or null. */
+  private storyQuest(galaxy: GalaxyNumber): string | null {
+    const progress = this.state.progress[galaxy];
+    return BUILT.has(galaxy) && progress.introduced && !progress.resolved
+      ? storyQuestId(galaxy, progress.stage)
+      : null;
   }
-  get trackedQuestId(): string | null {
-    const flight = this.state.flight;
-    if (!flight || this.state.mode !== "space") {
+  /** The galaxy's active quests on the job track: the held job or activity, then posted leads. */
+  private jobTrackQuests(galaxy: GalaxyNumber): string[] {
+    const task = this.state.tasks[galaxy];
+    return [
+      ...(task ? [taskQuestId(galaxy, task)] : []),
+      ...this.postedLeadIssuers(galaxy).map((issuer) => leadQuestId(galaxy, issuer)),
+    ];
+  }
+  /**
+   * The job track's quest: the one Ada tracks while it is active, else a held course or scouting
+   * run, which guide by it; none once she stopped tracking.
+   */
+  private jobTrack(f: FlightState): string | null {
+    const tracked = f.trackedJob;
+    if (tracked === null) {
       return null;
     }
-    const id = flight.trackedQuestId;
-    if (id !== undefined && this.canTrackQuest(id)) {
-      return id;
+    if (tracked !== undefined && this.jobTrackQuests(f.galaxy).includes(tracked)) {
+      return tracked;
     }
-    const activity = heldActivity(flight.galaxy, this.state);
-    if (activity?.id === "threadNeedle") {
-      return taskQuestId(flight.galaxy, activity);
-    }
-    if (activity?.id === "courierRun" && activity.courier?.scout) {
-      return taskQuestId(flight.galaxy, activity);
-    }
-    const progress = this.state.progress[flight.galaxy];
-    return BUILT.has(flight.galaxy) && progress.introduced && !progress.resolved
-      ? storyQuestId(flight.galaxy, progress.stage)
+    const activity = heldActivity(f.galaxy, this.state);
+    return activity?.id === "threadNeedle" ||
+      (activity?.id === "courierRun" && activity.courier?.scout)
+      ? taskQuestId(f.galaxy, activity)
       : null;
+  }
+  /** The story track's quest: the active story step unless Ada stopped tracking it. */
+  private storyTrack(f: FlightState): string | null {
+    return f.storyUntracked ? null : this.storyQuest(f.galaxy);
+  }
+  /**
+   * The tracked quests in the current galaxy (gameplay/quests.md "Tracked quest objective"), at
+   * most one story quest and then one job.
+   */
+  get trackedQuestIds(): readonly string[] {
+    const f = this.trackingFlight;
+    return f ? [this.storyTrack(f), this.jobTrack(f)].filter((id) => id !== null) : [];
+  }
+  /** Whether a quest is tracked: its Quests row and Quest Details show the tracked badge. */
+  isTrackedQuest(id: string): boolean {
+    return this.trackedQuestIds.includes(id);
+  }
+  /** An untracked active quest in the current galaxy, on either track, that Ada can track. */
+  canTrackQuest(id: string): boolean {
+    const f = this.trackingFlight;
+    return Boolean(
+      f &&
+      !this.isTrackedQuest(id) &&
+      (id === this.storyQuest(f.galaxy) || this.jobTrackQuests(f.galaxy).includes(id)),
+    );
+  }
+  /** Tracks a quest on its track, replacing that track's quest; an already tracked one stays. */
+  trackQuest(id: string): boolean {
+    const f = this.trackingFlight;
+    if (!f || (!this.canTrackQuest(id) && !this.isTrackedQuest(id))) {
+      return false;
+    }
+    if (id === this.storyQuest(f.galaxy)) {
+      delete f.storyUntracked;
+    } else {
+      f.trackedJob = id;
+    }
+    return true;
+  }
+  /** Stops tracking a tracked quest; the stop holds until Ada tracks a quest on that track. */
+  stopTrackingQuest(id: string): boolean {
+    const f = this.trackingFlight;
+    if (!f || !this.isTrackedQuest(id)) {
+      return false;
+    }
+    if (id === this.storyTrack(f)) {
+      f.storyUntracked = true;
+    } else {
+      f.trackedJob = null;
+    }
+    return true;
   }
   private questText(galaxy: GalaxyNumber): QuestTextContext {
     return {
@@ -6445,7 +6570,7 @@ export class GameModel {
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
     if (this.held?.id !== held.id) {
-      delete flight.trackedQuestId;
+      this.endJobTrack(flight, held);
       this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     }
     delete flight.tow;

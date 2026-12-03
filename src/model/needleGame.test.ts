@@ -667,7 +667,7 @@ describe("mounted Needle interactions", () => {
         flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
         model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
       };
-      expect(model.trackedQuestId).toBe("activity:4:threadNeedle");
+      expect(model.trackedQuestIds).toContain("activity:4:threadNeedle");
       expect(marker()).toMatchObject({ ...race.gates[0]!.point, trackedLabel: "Ring 1" });
       if (run !== "clean") {
         expect(model.conversation?.speaker).toBe("elderLoom");

@@ -39,21 +39,25 @@ describe("current quest tracking", () => {
     Object.assign(game.state.progress[3], { introduced: true, stage: 3 });
     game.state.tasks[1] = delivery();
     game.state.tasks[3] = { id: "guideCalf", kind: "activity", place: "family", reward: 29 };
-    for (const id of ["story:3:3", "job:1:shared-id", "job:3:offer", "activity:3:guideCalf"]) {
+    for (const id of ["job:1:shared-id", "job:3:offer"]) {
       expect(game.canTrackQuest(id)).toBe(false);
       expect(game.trackQuest(id)).toBe(false);
     }
+    // The story track follows the active step; an activity takes the job track.
+    expect(game.trackedQuestIds).toEqual(["story:3:3"]);
+    expect(game.canTrackQuest("story:3:3")).toBe(false);
+    expect(game.canTrackQuest("activity:3:guideCalf")).toBe(true);
     game.state.tasks[3] = delivery();
     const id = "job:3:shared-id";
     expect(game.canTrackQuest(id)).toBe(true);
     expect(game.trackQuest(id)).toBe(true);
-    expect(game.trackedQuestId).toBe(id);
+    expect(game.trackedQuestIds).toEqual(["story:3:3", id]);
     expect(
       game.targetMarkers(GAME_AREA).every(({ trackedLabel }) => trackedLabel === undefined),
     ).toBe(true);
     delete game.state.tasks[3];
     expect(game.canTrackQuest(id)).toBe(false);
-    expect(game.trackedQuestId).toBe("story:3:3");
+    expect(game.trackedQuestIds).toEqual(["story:3:3"]);
     expect(quests).not.toHaveBeenCalled();
   });
 
@@ -69,21 +73,23 @@ describe("current quest tracking", () => {
     };
     const id = "job:1:shared-id";
     const old = game.save();
-    expect(restoreSave(old)?.flight?.trackedQuestId).toBeUndefined();
+    expect(restoreSave(old)?.flight?.trackedJob).toBeUndefined();
     expect(game.trackQuest(id)).toBe(true);
     const saved = restoreSave(game.save());
     expect(saved?.version).toBe(SAVE_VERSION);
-    expect(saved?.flight?.trackedQuestId).toBe(id);
+    expect(saved?.flight?.trackedJob).toBe(id);
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved!);
     resumed.continueGame();
-    expect(resumed.trackedQuestId).toBe(id);
+    expect(resumed.trackedQuestIds).toContain(id);
     resumed.returnHome();
     expect(resumed.state.flight).toBeNull();
     expect(resumed.canTrackQuest(id)).toBe(false);
-    expect(resumed.trackedQuestId).toBeNull();
+    expect(resumed.trackedQuestIds).toEqual([]);
     expect(resumed.state.tasks[1]?.id).toBe("shared-id");
+    // Leaving the galaxy ends the job track; a new visit starts with none.
     resumed.startGalaxy(1);
-    expect(resumed.state.flight?.trackedQuestId).toBeUndefined();
+    expect(resumed.state.flight?.trackedJob).toBeUndefined();
+    expect(resumed.trackedQuestIds).not.toContain(id);
   });
 });
 

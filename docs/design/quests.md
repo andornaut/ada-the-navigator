@@ -24,3 +24,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0481 | Retire the Resources exploration site                                        | [ada-0481.md](../work/ada-0481.md) |
 | ada-0487 | Space each chapter's story places 6000 to 12000 apart                        | [ada-0487.md](../work/ada-0487.md) |
 | ada-0490 | Sell Scan-charted landmarks at any station                                   | [ada-0490.md](../work/ada-0490.md) |
+| ada-0491 | Track a story and a job quest at once                                        | [ada-0491.md](../work/ada-0491.md) |

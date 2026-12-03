@@ -32,6 +32,7 @@ import {
 } from "./layout/index.ts";
 import { frameDeviceOrigin, frameRect, readViewUnit, turnOf } from "./layoutDom/index.ts";
 import { chipGlyph, MAP_COLORS, MAP_SYMBOL, UNKNOWN_SIGNAL } from "./map/index.ts";
+import { createTrackedBadge, TRACKED_BADGE } from "./trackedBadge.ts";
 const { size: SIZE } = PENNY_MARKER;
 const RADIUS = SIZE / 2;
 /**
@@ -44,7 +45,7 @@ type ThreatSymbol = (typeof THREAT_SYMBOLS)[number];
 const EDGE_PATH = teardropPath(RADIUS, PENNY_MARKER.pointer.apex);
 const FACE_PATH = teardropPath(RADIUS - MAP_SYMBOL.edge, PENNY_MARKER.pointer.faceApex);
 /** The tracked marker's label pill and quest badge (gameplay/quests.md "Tracked quest objective"). */
-const TRACKED = { badge: 16, gap: SPACING.rowGap, glyph: 12, padding: 4 } as const;
+const TRACKED = { gap: SPACING.rowGap, padding: 4 } as const;
 export const PENNY_MARKERS_STYLE = `
 .ada-penny-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .ada-penny-marker{position:absolute;box-sizing:border-box;width:${units(SIZE)};
@@ -78,17 +79,10 @@ display:block;width:${units(EDGE_MARKER_GLYPHS.guard.bar.width)};height:${units(
 mask:none;-webkit-mask:none}
 .ada-penny-tracked{position:absolute;display:flex;align-items:center;gap:${units(TRACKED.padding)};
 box-sizing:border-box;padding:0 ${units(TRACKED.padding * 2)} 0 ${units(TRACKED.padding)};
-height:${units(TRACKED.badge + 2 * TRACKED.padding)};border-radius:${units(TRACKED.badge)};
+height:${units(TRACKED_BADGE.size + 2 * TRACKED.padding)};border-radius:${units(TRACKED_BADGE.size)};
 background:color-mix(in srgb,${MAP_COLORS.ink} 65%,transparent);color:${COLOURS.cream};
 font:${font(TYPE.label)};
 white-space:nowrap;pointer-events:none}
-.ada-penny-tracked-badge{flex:none;display:grid;place-items:center;box-sizing:border-box;
-width:${units(TRACKED.badge)};height:${units(TRACKED.badge)};border-radius:50%;
-background:var(--marker-face);box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} ${MAP_COLORS.ink};
-color:${MAP_COLORS.ink}}
-.ada-penny-tracked-badge::before{content:"";width:${units(TRACKED.glyph)};height:${units(TRACKED.glyph)};
-background:currentColor;mask:url('${uiIconUrl("map-destination")}') center / contain no-repeat;
--webkit-mask:url('${uiIconUrl("map-destination")}') center / contain no-repeat}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
@@ -96,8 +90,6 @@ background:currentColor;mask:url('${uiIconUrl("map-destination")}') center / con
   button.ada-penny-marker:focus-visible{color:HighlightText}
   button.ada-penny-marker:focus-visible .ada-penny-face{fill:Highlight}
   .ada-penny-tracked{forced-color-adjust:none;background:ButtonFace;color:ButtonText}
-  .ada-penny-tracked-badge{forced-color-adjust:none;background:ButtonFace;
-    box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} ButtonText;color:ButtonText}
 }
 
 `;
@@ -264,10 +256,14 @@ export function createPennyMarkerLayer(
   parent.append(layer);
   type Entry = { element: HTMLElement; marker: PennyMarker; dispose?: () => void };
   const nodes = new Map<string, Entry>();
-  let previousObjective: { id: string; label: string } | undefined;
-  let pulse: Animation | undefined;
-  let trackedLabel: HTMLElement | undefined;
-  let trackedText: HTMLElement | undefined;
+  // Each tracked highlight's last label, pulse and label pill, by target id: a story track and a
+  // job track can each highlight a target at once.
+  const previousObjectives = new Map<string, string>();
+  const pulses = new Map<string, Animation>();
+  const trackedLabels = new Map<
+    string,
+    { readonly badge: HTMLElement; readonly pill: HTMLElement; readonly text: HTMLElement }
+  >();
   // Each badge's pointer group, turned to its bearing on every placement.
   const turns = new WeakMap<HTMLElement, Element>();
   function createActionEntry({ available, open }: MarkerActions, marker: PennyMarker): Entry {
@@ -309,9 +305,14 @@ export function createPennyMarkerLayer(
   }
   const view = {
     destroy() {
-      pulse?.cancel();
-      trackedLabel?.remove();
-      trackedLabel = undefined;
+      for (const pulse of pulses.values()) {
+        pulse.cancel();
+      }
+      pulses.clear();
+      for (const { pill } of trackedLabels.values()) {
+        pill.remove();
+      }
+      trackedLabels.clear();
       for (const entry of nodes.values()) {
         entry.dispose?.();
       }
@@ -330,7 +331,7 @@ export function createPennyMarkerLayer(
         light: false,
       };
       const shown = new Set<string>();
-      let tracked: { face: string; id: string; label: string; node: HTMLElement } | undefined;
+      const tracked: { face: string; id: string; label: string; node: HTMLElement }[] = [];
       for (const marker of markers) {
         let entry = nodes.get(marker.id);
         if (!entry) {
@@ -399,30 +400,41 @@ export function createPennyMarkerLayer(
         const label = marker.identified ? marker.trackedLabel : undefined;
         if (label) {
           node.dataset.tracked = "true";
-          tracked = { face, id: marker.id, label, node };
+          tracked.push({ face, id: marker.id, label, node });
         } else {
           delete node.dataset.tracked;
         }
         shown.add(marker.id);
       }
-      if (style.reducedMotion || !tracked) {
-        pulse?.cancel();
-        pulse = undefined;
+      // Each highlight pulses briefly when its objective changes, then holds steady.
+      for (const [id, pulse] of pulses) {
+        if (style.reducedMotion || !tracked.some((entry) => entry.id === id)) {
+          pulse.cancel();
+          pulses.delete(id);
+        }
       }
-      if (tracked) {
-        const { id, label, node } = tracked;
-        if (previousObjective?.id !== id || previousObjective.label !== label) {
-          pulse?.cancel();
-          pulse = style.reducedMotion
+      for (const { id, label, node } of tracked) {
+        if (previousObjectives.get(id) !== label) {
+          pulses.get(id)?.cancel();
+          pulses.delete(id);
+          const pulse = style.reducedMotion
             ? undefined
             : node.animate?.(
                 [{ opacity: 0.55 }, { opacity: 1 }, { opacity: 0.72 }, { opacity: 1 }],
                 { duration: 360 },
               );
-          previousObjective = { id, label };
+          if (pulse) {
+            pulses.set(id, pulse);
+          }
+          previousObjectives.set(id, label);
         }
-      } else if (shown.size > 0) {
-        previousObjective = undefined;
+      }
+      if (shown.size > 0) {
+        for (const id of previousObjectives.keys()) {
+          if (!tracked.some((entry) => entry.id === id)) {
+            previousObjectives.delete(id);
+          }
+        }
       }
       const unit = readViewUnit(layer);
       const dpr = globalThis.devicePixelRatio || 1;
@@ -480,31 +492,35 @@ export function createPennyMarkerLayer(
           style.markerShown?.(target);
         }
       }
-      // The tracked marker's quest badge and short target label sit beside its chip, on the side
-      // toward Ada, and follow it (gameplay/quests.md "Tracked quest objective").
-      const trackedAt = tracked && placements.find(({ target }) => target.id === tracked.id);
-      if (tracked && trackedAt && !trackedAt.target.onScreen) {
-        if (!trackedLabel) {
-          trackedLabel = doc.createElement("div");
-          trackedLabel.className = "ada-penny-tracked";
-          trackedLabel.setAttribute("aria-hidden", "true");
-          const badge = doc.createElement("span");
-          badge.className = "ada-penny-tracked-badge";
-          trackedText = doc.createElement("span");
-          trackedLabel.replaceChildren(badge, trackedText);
+      // Each tracked marker's quest badge and short target label sit beside its chip, on the
+      // side toward Ada, and follow it (gameplay/quests.md "Tracked quest objective").
+      const labelled = new Set<string>();
+      for (const entry of tracked) {
+        const trackedAt = placements.find(({ target }) => target.id === entry.id);
+        if (!trackedAt || trackedAt.target.onScreen) {
+          continue;
         }
-        if (trackedLabel.parentElement !== layer) {
-          layer.append(trackedLabel);
+        let parts = trackedLabels.get(entry.id);
+        if (!parts) {
+          const pill = doc.createElement("div");
+          pill.className = "ada-penny-tracked";
+          pill.setAttribute("aria-hidden", "true");
+          const badge = createTrackedBadge(doc, entry.face, false);
+          const text = doc.createElement("span");
+          pill.replaceChildren(badge, text);
+          parts = { badge, pill, text };
+          trackedLabels.set(entry.id, parts);
         }
-        trackedLabel.style.setProperty("--marker-face", tracked.face);
-        if (trackedText && trackedText.textContent !== tracked.label) {
-          trackedText.textContent = tracked.label;
+        const { badge, pill, text } = parts;
+        labelled.add(entry.id);
+        if (pill.parentElement !== layer) {
+          layer.append(pill);
         }
-        const box = frameRect(
-          turn,
-          layer.getBoundingClientRect(),
-          trackedLabel.getBoundingClientRect(),
-        );
+        badge.style.setProperty("--tracked-face", entry.face);
+        if (text.textContent !== entry.label) {
+          text.textContent = entry.label;
+        }
+        const box = frameRect(turn, layer.getBoundingClientRect(), pill.getBoundingClientRect());
         const size = { height: box.height / unit, width: box.width / unit };
         const placed = trackedLabelPosition(
           trackedAt.at,
@@ -512,10 +528,14 @@ export function createPennyMarkerLayer(
           size,
           RADIUS + TRACKED.gap,
         );
-        trackedLabel.style.left = pixels(areaLeft + placed.x * unit);
-        trackedLabel.style.top = pixels(areaTop + placed.y * unit);
-      } else {
-        trackedLabel?.remove();
+        pill.style.left = pixels(areaLeft + placed.x * unit);
+        pill.style.top = pixels(areaTop + placed.y * unit);
+      }
+      for (const [id, { pill }] of trackedLabels) {
+        if (!labelled.has(id)) {
+          pill.remove();
+          trackedLabels.delete(id);
+        }
       }
       for (const [id, { dispose, element }] of nodes) {
         if (!shown.has(id)) {

@@ -35,6 +35,7 @@ import { refuse } from "../refusal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
+import { createTrackedBadge } from "../trackedBadge.ts";
 import {
   type QuestFlightLogEntry,
   type QuestsBodyData,
@@ -51,6 +52,7 @@ import {
 export type QuestOrigin = "flight" | "list" | "ship";
 const FLIGHT_LOG_LABEL = "Flight log";
 const TRACK_QUEST_LABEL = "Track quest";
+const STOP_TRACKING_LABEL = "Stop tracking";
 
 interface LocatedEndpoint {
   readonly kind: "source" | "target";
@@ -172,9 +174,11 @@ export function createQuestsScreen(
     readonly onClose: () => void;
     readonly onLocate: (id: string) => void;
     readonly reducedMotion: () => boolean;
+    /** Each track's quest in the current galaxy (gameplay/quests.md "Tracked quest objective"). */
     readonly tracking?: {
       readonly canTrack: (questId: string) => boolean;
-      readonly current?: () => string | null;
+      readonly isTracked: (questId: string) => boolean;
+      readonly stop: (questId: string) => boolean;
       readonly track: (questId: string) => boolean;
     };
   },
@@ -228,7 +232,7 @@ export function createQuestsScreen(
   let contextEntries: readonly QuestEntry[] | null = null;
   let places: readonly MapPlace[] = [];
   let selected: string | null = null;
-  let renderedTrackId: string | null = null;
+  let renderedTrack: string | null = null;
   let galaxy: GalaxyNumber | undefined;
   let origin: QuestOrigin = "list";
   let rootDismissal: Pick<QuestFooterData["dismiss"], "intent" | "label"> = {
@@ -282,15 +286,26 @@ export function createQuestsScreen(
     }
     return image;
   };
-  const trackableQuestId = (): string | null => {
+  /** The shown quest's tracking action: Stop tracking while tracked, else Track quest. */
+  const trackAction = (): { readonly id: string; readonly stop: boolean } | null => {
     if (!tracking || selected === null || showingFlightLog) {
       return null;
     }
     const entry = (contextEntries ?? entries).find((quest) => quest.id === selected);
-    return entry?.line.kind === "job" && entry.galaxy === galaxy && tracking.canTrack(entry.id)
-      ? entry.id
-      : null;
+    if (!entry || entry.galaxy !== galaxy) {
+      return null;
+    }
+    return tracking.isTracked(entry.id)
+      ? { id: entry.id, stop: true }
+      : tracking.canTrack(entry.id)
+        ? { id: entry.id, stop: false }
+        : null;
   };
+  const trackKey = (action: ReturnType<typeof trackAction>) =>
+    action && `${action.stop ? "stop" : "track"}:${action.id}`;
+  /** A tracked quest's badge, in its task tint (gameplay/quests.md "Tracked quest objective"). */
+  const trackedFace = (entry: QuestEntry): string | null =>
+    tracking?.isTracked(entry.id) ? TASK_COLORS[entry.line.kind] : null;
   const back = () => {
     if (showingFlightLog) {
       showingFlightLog = false;
@@ -352,9 +367,11 @@ export function createQuestsScreen(
     } else if (entry) {
       const line = entry.line;
       const endpoints = questRoute(entry, entry.galaxy === galaxy ? places : []);
+      const face = trackedFace(entry);
       bodyData = {
         mode: "detail",
         text: line.text,
+        ...(face ? { trackedFace: face } : {}),
         ...(line.description && line.description !== line.text
           ? { description: line.description }
           : {}),
@@ -509,9 +526,7 @@ export function createQuestsScreen(
           quest: {
             create(initial) {
               const item = initial.entry;
-              const tracked = tracking?.current?.() === item.id;
-              const label = tracked ? `${item.line.text} · Tracked` : item.line.text;
-              const action = createStandardTextAction(root, label, {
+              const action = createStandardTextAction(root, item.line.text, {
                 availability: (button) =>
                   button?.disabled ? { kind: "disabled" } : { kind: "available" },
                 current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
@@ -528,6 +543,11 @@ export function createQuestsScreen(
                 questFocus = button;
               }
               button.prepend(icon(item));
+              // A tracked quest's badge stands at the row's right end.
+              const face = trackedFace(item);
+              if (face) {
+                button.append(createTrackedBadge(document, face));
+              }
               return { dispose: action.dispose, element: button, slots: {}, update() {} };
             },
             slots: [],
@@ -646,6 +666,9 @@ export function createQuestsScreen(
               if (initial.text) {
                 const p = document.createElement("p");
                 p.textContent = initial.text;
+                if (initial.badge) {
+                  p.append(createTrackedBadge(document, initial.badge));
+                }
                 section.append(p);
               }
               return { dispose() {}, element: section, slots: { content: section }, update() {} };
@@ -657,15 +680,15 @@ export function createQuestsScreen(
       },
       questsBodyTree(bodyData),
     );
-    const trackId = trackableQuestId();
-    renderedTrackId = trackId;
-    if (tracking && trackId !== null) {
+    const track = trackAction();
+    renderedTrack = trackKey(track);
+    if (tracking && track !== null) {
       footerActions.set("track", () => {
         if (
-          trackableQuestId() === trackId &&
-          tracking.track(trackId) &&
+          trackKey(trackAction()) === trackKey(track) &&
+          (track.stop ? tracking.stop(track.id) : tracking.track(track.id)) &&
           !modal.hidden &&
-          selected === trackId
+          selected === track.id
         ) {
           back();
         }
@@ -679,7 +702,13 @@ export function createQuestsScreen(
       ...(offersFlightLog ? { flightLog: { label: FLIGHT_LOG_LABEL } } : {}),
       ...(other === undefined ? {} : { other }),
       ...(pager === undefined ? {} : { pager }),
-      ...(trackId === null ? {} : { track: { label: TRACK_QUEST_LABEL } }),
+      ...(track === null
+        ? {}
+        : {
+            track: track.stop
+              ? { actionId: "quest-untrack", label: STOP_TRACKING_LABEL }
+              : { actionId: "quest-track", label: TRACK_QUEST_LABEL },
+          }),
     };
     footerActions.set("dismiss", back);
     const footerRun = (action: QuestFooterAction) => {
@@ -699,7 +728,7 @@ export function createQuestsScreen(
               let props = initial;
               const action = createStandardTextAction(root, initial.label, {
                 availability: () =>
-                  initial.action === "track" && trackableQuestId() !== trackId
+                  initial.action === "track" && trackKey(trackAction()) !== trackKey(track)
                     ? { kind: "disabled" }
                     : { kind: "available" },
                 current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
@@ -891,7 +920,7 @@ export function createQuestsScreen(
         knownPlaces,
         currentGalaxy,
         nextFlightLog,
-        tracking?.current?.(),
+        next.map(({ id }) => tracking?.isTracked(id) === true),
       ]);
       flightLog = nextFlightLog;
       if (!flightLog.length) {
@@ -910,7 +939,7 @@ export function createQuestsScreen(
           return;
         }
       }
-      if (!modal.hidden && (signature !== revision || renderedTrackId !== trackableQuestId())) {
+      if (!modal.hidden && (signature !== revision || renderedTrack !== trackKey(trackAction()))) {
         render();
       }
       signature = revision;

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { BUTTON_SLICE } from "../../data/layout.ts";
+import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
@@ -99,7 +100,6 @@ it("draws an objective's map symbol on the list row's face-colour chip, never an
   // art/layout.md "Quest detail": a 20 disc in the symbol's face, a 1 ink edge inside it and the
   // ink glyph centred.
   const { questObjectiveFace } = await import("./questsScreen.ts");
-  const { TASK_COLORS } = await import("../../data/taskCategories.ts");
   const { COLOURS } = await import("../layout/colours.ts");
   const visit = { checked: false, label: "Visit", location: "growers" };
   expect(questObjectiveFace(entry, visit)).toBe(TASK_COLORS.story);
@@ -540,38 +540,95 @@ const trackableJob: QuestEntry = {
 };
 const trackButton = (root: QuestNode) =>
   root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-track");
+const stopButton = (root: QuestNode) =>
+  root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-untrack");
 const clickQuestAction = (button: QuestNode) =>
   button.dispatchEvent(new Event("click", { cancelable: true }));
+/** Tracking where nothing is tracked, every given quest trackable. */
+const untracked = (canTrack: (id: string) => boolean = () => true) => ({
+  canTrack,
+  isTracked: () => false,
+  stop: vi.fn(() => true),
+  track: vi.fn(() => true),
+});
 
-it("only offers tracking for an active job detail in the current galaxy", () => {
+it("offers Track quest for an untracked active quest and Stop tracking for a tracked one", () => {
   const completed = { ...trackableJob, id: "survey:complete" };
   const away = { ...trackableJob, galaxy: 2 as const, id: "survey:away" };
-  const canTrack = vi.fn((id: string) => id !== completed.id);
+  const canTrack = vi.fn((id: string) => id !== completed.id && id !== entry.id);
+  const isTracked = vi.fn((id: string) => id === entry.id);
+  const stop = vi.fn(() => true);
   const track = vi.fn(() => true);
-  const { root, screen } = screenFixture(true, undefined, { canTrack, track });
+  const { root, screen } = screenFixture(true, undefined, { canTrack, isTracked, stop, track });
   screen.setState([entry, trackableJob, completed, away], [], 1);
   screen.open();
   expect(trackButton(root)).toBeUndefined();
+  // The tracked story quest offers Stop tracking, a quest in another galaxy neither.
   screen.open(entry.id);
   expect(trackButton(root)).toBeUndefined();
+  expect(stopButton(root)?.textContent).toBe("Stop tracking");
   screen.open(away.id);
   expect(trackButton(root)).toBeUndefined();
-  expect(canTrack).not.toHaveBeenCalled();
+  expect(stopButton(root)).toBeUndefined();
+  expect(canTrack).not.toHaveBeenCalledWith(away.id);
   screen.open(completed.id);
   expect(trackButton(root)).toBeUndefined();
-  expect(canTrack).toHaveBeenCalledExactlyOnceWith(completed.id);
   screen.open(trackableJob.id);
   expect(trackButton(root)?.textContent).toBe("Track quest");
+  expect(stopButton(root)).toBeUndefined();
   expect(
     root.querySelectorAll("button").filter((node) => node.textContent === "Track quest"),
   ).toHaveLength(1);
   expect(track).not.toHaveBeenCalled();
+  expect(stop).not.toHaveBeenCalled();
+  screen.dispose();
+});
+
+it("stops tracking through the footer and badges only a tracked quest's row and title", () => {
+  let tracked = true;
+  const stop = vi.fn(() => {
+    tracked = false;
+    return true;
+  });
+  const { root, screen } = screenFixture(true, undefined, {
+    canTrack: () => !tracked,
+    isTracked: (id) => tracked && id === trackableJob.id,
+    stop,
+    track: () => true,
+  });
+  screen.setState([entry, trackableJob], [], 1);
+  screen.open();
+  const badges = () =>
+    root
+      .querySelectorAll(".ada-tracked-badge")
+      .map((badge) => [
+        badge.getAttribute("aria-label"),
+        badge.style.setProperty.mock.calls.find(([name]) => name === "--tracked-face")?.[1],
+      ]);
+  const row = (id: string) =>
+    root.querySelectorAll("button").find(({ dataset }) => dataset.questId === id)!;
+  // The row's text carries no "Tracked"; its badge, named Tracked, ends the row.
+  expect(row(trackableJob.id).querySelectorAll(".ui-control-label")[0]?.textContent).toBe(
+    trackableJob.line.text,
+  );
+  expect(row(trackableJob.id).children.at(-1)?.className).toBe("ada-tracked-badge");
+  expect(row(entry.id).querySelectorAll(".ada-tracked-badge")).toHaveLength(0);
+  expect(badges()).toEqual([["Tracked", TASK_COLORS.job]]);
+  clickQuestAction(row(trackableJob.id));
+  // Beside the Quest Details title too.
+  const title = root.querySelectorAll(".ada-quest-objective")[0]!.children[0]!;
+  expect(title.querySelectorAll(".ada-tracked-badge")).toHaveLength(1);
+  clickQuestAction(stopButton(root)!);
+  expect(stop).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
+  screen.setState([entry, trackableJob], [], 1);
+  expect(badges()).toEqual([]);
   screen.dispose();
 });
 
 it("tracks once through the standard footer control and returns to the same list page and row", () => {
-  const track = vi.fn(() => true);
-  const { onClose, root, screen } = screenFixture(true, undefined, { canTrack: () => true, track });
+  const tracking = untracked();
+  const { track } = tracking;
+  const { onClose, root, screen } = screenFixture(true, undefined, tracking);
   screen.setState([entry, { ...trackableJob, id: "survey:other" }, trackableJob], [], 1);
   screen.open();
   clickQuestAction(
@@ -603,7 +660,10 @@ it("tracks once through the standard footer control and returns to the same list
 it("rechecks tracking on a held action and closes a flight detail only after success", () => {
   const canTrack = vi.fn(() => true);
   const track = vi.fn<(questId: string) => boolean>(() => true).mockReturnValueOnce(false);
-  const { onClose, root, screen } = screenFixture(true, undefined, { canTrack, track });
+  const { onClose, root, screen } = screenFixture(true, undefined, {
+    ...untracked(canTrack),
+    track,
+  });
   const state = [trackableJob];
   screen.setState(state, [], 1);
   screen.open(trackableJob.id, "flight");

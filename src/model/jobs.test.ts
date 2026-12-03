@@ -644,7 +644,7 @@ describe("jobs in play", () => {
     expect(model.dropJob()).toBe(true);
     expect(model.state.tasks[1]?.id).toBe(held.id);
     expect(store.get(id)).toBe("identified");
-    expect(flight.trackedQuestId).toBe(tracked);
+    expect(flight.trackedJob).toBe(tracked);
   });
 
   it("show the held job at the top of every board in its galaxy, marked Active", () => {
@@ -704,8 +704,8 @@ describe("jobs in play", () => {
     expect(model.state.achievements.jobs).toBe(1);
     expect(model.state.achievements.unlocked).toContain("helpingHand");
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.trackedQuestId).toBe("story:1:1");
-    expect(model.state.flight!.trackedQuestId).toBeUndefined();
+    expect(model.trackedQuestIds).toEqual(["story:1:1"]);
+    expect(model.state.flight!.trackedJob).toBeUndefined();
     expect(model.state.economy.stardust).toBe(stardust + questReward(held.reward));
     expect(model.state.notice).toBe(`Job complete: +${questReward(held.reward)} Stardust`);
     const board = model.state.jobs.boards[1]![held.station]!;

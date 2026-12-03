@@ -10,7 +10,6 @@ interface MarkerDetailContext {
   readonly quests: () => readonly QuestEntry[];
   readonly scannableSites: () => readonly LandmarkSite[];
   readonly task: () => Readonly<OptionalTask> | undefined;
-  readonly trackedQuestId: () => string | null;
 }
 
 /** Project the details for a marker whose display identity has already been checked. */
@@ -20,11 +19,12 @@ export function projectMarkerDetails(
   projection: {
     readonly known: Pick<ReadonlySet<string>, "has">;
     readonly storyTargets: readonly string[];
-    readonly waypointId: string | undefined;
+    /** Each tracked waypoint's quest, by the waypoint's id. */
+    readonly waypoints: ReadonlyMap<string, string>;
   },
   marker: PennyMarker,
 ): MarkerDetails {
-  const { known, storyTargets, waypointId } = projection;
+  const { known, storyTargets, waypoints } = projection;
   const { category, id, identified, item, symbol } = marker;
   const distance = worldDistance(flightWorldContext(flight), flight.player, marker);
   if (!identified) {
@@ -32,9 +32,10 @@ export function projectMarkerDetails(
   }
   const task = context.task();
   const entries = context.quests();
+  const tracked = waypoints.get(id);
   const quests =
-    id === waypointId
-      ? entries.filter((entry) => entry.id === context.trackedQuestId())
+    tracked !== undefined
+      ? entries.filter((entry) => entry.id === tracked)
       : questsForObject(
           {
             galaxy: flight.galaxy,

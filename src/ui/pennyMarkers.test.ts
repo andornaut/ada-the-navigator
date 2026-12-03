@@ -785,9 +785,11 @@ it("keeps one registry node across the tracked edge, world and label transitions
   // Off screen, the quest badge and short label sit beside the chip, toward Ada, and follow it.
   const tag = layer.children[1]!;
   expect(tag.className).toBe("ada-penny-tracked");
-  expect(tag.children.map(({ className }) => className)).toEqual(["ada-penny-tracked-badge", ""]);
+  expect(tag.children.map(({ className }) => className)).toEqual(["ada-tracked-badge", ""]);
   expect(tag.children[1]!.textContent).toBe("Practice Channel");
-  expect(tag.properties.get("--marker-face")).toBe(node.properties.get("--marker-face"));
+  expect(tag.children[0]!.properties.get("--tracked-face")).toBe(
+    node.properties.get("--marker-face"),
+  );
   expect(Number.parseFloat(tag.style.left)).toBeLessThan(Number.parseFloat(node.style.left));
   ui.place(player, area, undefined, [{ ...target, x: 1200, y: -800 }]);
   expect(layer.children[1]).toBe(tag);

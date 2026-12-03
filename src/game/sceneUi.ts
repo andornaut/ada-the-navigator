@@ -830,7 +830,14 @@ export function buildScene(scene: UiContext): void {
       },
       questTracking: {
         canTrack: (id) => scene.model.canTrackQuest(id),
-        current: () => scene.model.trackedQuestId,
+        isTracked: (id) => scene.model.isTrackedQuest(id),
+        stop: (id) => {
+          if (!scene.model.stopTrackingQuest(id)) {
+            return false;
+          }
+          flushScene(scene);
+          return true;
+        },
         track: (id) => {
           if (!scene.model.trackQuest(id)) {
             return false;

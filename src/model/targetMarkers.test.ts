@@ -132,7 +132,7 @@ describe("unified authoritative target registry", () => {
   });
   it("adds a known tracked target to the same entry across the wrapped edge and on screen", () => {
     const f = fixture();
-    const tracked = { id: "station", label: "Station" };
+    const tracked = [{ category: "story" as const, id: "station", label: "Station" }];
     const context = { ...f.context, tracked, worldSide: 20000 };
     f.context.player.x = 9700;
     f.put("station", -4500, true);
@@ -148,6 +148,7 @@ describe("unified authoritative target registry", () => {
         identified: true,
         onScreen: false,
         symbol: "station",
+        taskCategory: "story",
         trackedLabel: "Station",
         x: 15500,
         y: 0,
@@ -168,11 +169,17 @@ describe("unified authoritative target registry", () => {
     f.put("area", 8500);
     f.run({ id: "hidden-item", source: "sensed" });
     expect(
-      f.registry.evaluate({ ...f.context, tracked: { id: "hidden-item", label: "Lost item" } }, []),
+      f.registry.evaluate(
+        { ...f.context, tracked: [{ category: "job", id: "hidden-item", label: "Lost item" }] },
+        [],
+      ),
     ).toEqual([]);
     expect(
       f.registry.evaluate(
-        { ...f.context, tracked: { id: "area", label: "Search area", revealed: true } },
+        {
+          ...f.context,
+          tracked: [{ category: "job", id: "area", label: "Search area", revealed: true }],
+        },
         [],
       ),
     ).toMatchObject([{ id: "area", identified: true, trackedLabel: "Search area", x: 8500 }]);

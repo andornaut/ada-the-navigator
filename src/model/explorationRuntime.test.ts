@@ -468,7 +468,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(issuerMarker(model)?.objective).toBe(false);
     expect(model.canTrackQuest(leadQuest)).toBe(true);
     expect(model.trackQuest(leadQuest)).toBe(true);
-    expect(model.trackedQuestId).toBe(leadQuest);
+    expect(model.trackedQuestIds).toContain(leadQuest);
     // The edge label is the issuer's map name without its galaxy word.
     expect(trackedIssuer()).toBe(outcome!.leadStation!.replace(/^Sunflower /u, ""));
     expect(issuerMarker(model)?.objective).toBe(true);

@@ -1,0 +1,51 @@
+import { TASK_COLORS } from "../data/taskCategories.ts";
+import { uiIconUrl } from "../data/uiIconUrl.ts";
+import { units } from "./layout/index.ts";
+import { MAP_COLORS, MAP_SYMBOL } from "./map/index.ts";
+
+/**
+ * The tracked badge (gameplay/quests.md "Tracked quest objective"): the destination glyph on a
+ * disc in the quest's task tint, with the Map chip's ink edge. The tracked highlight's label pill
+ * carries it, and so do a tracked quest's Quests row and Quest Details title.
+ */
+export const TRACKED_BADGE = { glyph: 12, size: 16 } as const;
+
+/** The tracked badge's accessible name where it stands alone. */
+export const TRACKED_BADGE_NAME = "Tracked";
+
+export const TRACKED_BADGE_STYLE = `
+.ada-tracked-badge{flex:none;display:inline-grid;place-items:center;box-sizing:border-box;
+width:${units(TRACKED_BADGE.size)};height:${units(TRACKED_BADGE.size)};border-radius:50%;
+background:var(--tracked-face,${TASK_COLORS.story});
+box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} ${MAP_COLORS.ink};color:${MAP_COLORS.ink};
+vertical-align:middle}
+.ada-tracked-badge::before{content:"";width:${units(TRACKED_BADGE.glyph)};
+height:${units(TRACKED_BADGE.glyph)};background:currentColor;
+mask:url('${uiIconUrl("map-destination")}') center / contain no-repeat;
+-webkit-mask:url('${uiIconUrl("map-destination")}') center / contain no-repeat}
+@media (forced-colors:active){
+  .ada-tracked-badge{forced-color-adjust:none;background:ButtonFace;
+    box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} ButtonText;color:ButtonText}
+}
+`;
+
+/**
+ * A tracked badge in a task tint. Standing alone it is an image named "Tracked"; inside the
+ * highlight's label pill, which is hidden from assistive technology, it is decoration.
+ */
+export function createTrackedBadge(
+  doc: Pick<Document, "createElement">,
+  face: string,
+  named = true,
+): HTMLElement {
+  const badge = doc.createElement("span");
+  badge.className = "ada-tracked-badge";
+  badge.style.setProperty("--tracked-face", face);
+  if (named) {
+    badge.setAttribute("role", "img");
+    badge.setAttribute("aria-label", TRACKED_BADGE_NAME);
+  } else {
+    badge.setAttribute("aria-hidden", "true");
+  }
+  return badge;
+}

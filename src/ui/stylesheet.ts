@@ -31,6 +31,7 @@ import { SETTINGS_STYLE } from "./settings/index.ts";
 import { START_SCREEN_STYLE } from "./start/index.ts";
 import { STATUS_PILL_STYLE } from "./statusPill.ts";
 import { STORYBOOK_STYLE } from "./story/index.ts";
+import { TRACKED_BADGE_STYLE } from "./trackedBadge.ts";
 import { WEAPON_STYLE } from "./weapons.ts";
 
 // The page's inherited text colour and its ground under the game.
@@ -66,6 +67,7 @@ export const UI_STYLESHEET = [
   BOSS_HUD_STYLE,
   ITEM_NOTICE_STYLE,
   PENNY_MARKERS_STYLE,
+  TRACKED_BADGE_STYLE,
   MAP_SCREEN_STYLE,
   PAUSE_GRID_STYLE,
   QUESTS_SCREEN_STYLE,

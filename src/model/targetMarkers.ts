@@ -96,6 +96,8 @@ export interface TargetMarker extends Vec {
   readonly onScreen?: boolean;
 }
 export interface TrackedTarget {
+  /** Its track's task tint: the story track's, or the job track's. */
+  readonly category: "job" | "story";
   readonly id: string;
   readonly label: string;
   /** A route briefing can disclose a waypoint without identifying a world object. */
@@ -105,7 +107,8 @@ interface TargetRegistryView {
   readonly area: Rect;
   readonly player: Vec;
   readonly resolve: (id: string) => TargetResolution;
-  readonly tracked?: TrackedTarget;
+  /** The tracked targets, one per track and never two on one place. */
+  readonly tracked?: readonly TrackedTarget[];
   readonly worldSide?: number;
 }
 export interface TargetKnowledgeStore {
@@ -151,12 +154,12 @@ export class TargetMarkerRegistry {
   /**
    * The targets of `among` a full evaluation takes, in its order: known ones in the store's order,
    * then registered ones in entry order, then contributed ones in contribution order, then the
-   * tracked one.
+   * tracked ones.
    */
   private ordered(
     store: TargetKnowledgeStore,
     grouped: ReadonlyMap<string, unknown>,
-    tracked: string | undefined,
+    tracked: readonly string[],
     among: Iterable<string>,
   ): string[] {
     const stored = store.rank
@@ -177,8 +180,8 @@ export class TargetMarkerRegistry {
         keyed.push([id, 1, order]);
       } else if (index !== undefined) {
         keyed.push([id, 2, index]);
-      } else if (id === tracked) {
-        keyed.push([id, 3, 0]);
+      } else if (tracked.includes(id)) {
+        keyed.push([id, 3, tracked.indexOf(id)]);
       }
     }
     return keyed.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([id]) => id);
@@ -216,11 +219,14 @@ export class TargetMarkerRegistry {
       group.push(contribution);
       grouped.set(contribution.id, group);
     }
+    const trackedIds = (context.tracked ?? []).map(({ id }) => id);
     const ids = among
-      ? this.ordered(store, grouped, context.tracked?.id, among)
+      ? this.ordered(store, grouped, trackedIds, among)
       : new Set([...store.ids(), ...this.targets.keys(), ...grouped.keys()]);
-    if (context.tracked && ids instanceof Set) {
-      ids.add(context.tracked.id);
+    if (ids instanceof Set) {
+      for (const id of trackedIds) {
+        ids.add(id);
+      }
     }
     const markers: TargetMarker[] = [];
     for (const id of ids) {
@@ -238,10 +244,10 @@ export class TargetMarkerRegistry {
       );
       const seen = resolution.state === "present" && resolution.identified;
       const known = store.get(id);
+      const trackedTarget = context.tracked?.find((target) => target.id === id);
       const tracked =
-        context.tracked?.id === id &&
-        (known === "identified" || seen || disclosed || context.tracked.revealed)
-          ? context.tracked
+        trackedTarget && (known === "identified" || seen || disclosed || trackedTarget.revealed)
+          ? trackedTarget
           : undefined;
       if (!known && !sensed && !disclosed && !seen && !tracked) {
         this.targets.delete(id);
@@ -296,7 +302,12 @@ export class TargetMarkerRegistry {
         id,
         identified: Boolean(tracked || knowledge === "identified"),
         symbol: resolution.symbol,
-        ...(resolution.taskCategory ? { taskCategory: resolution.taskCategory } : {}),
+        // A tracked highlight takes its track's tint (gameplay/quests.md "Tracked quest objective").
+        ...(tracked
+          ? { taskCategory: tracked.category }
+          : resolution.taskCategory
+            ? { taskCategory: resolution.taskCategory }
+            : {}),
         ...(scanLead ? { onScreen } : {}),
         ...(tracked ? { onScreen, trackedLabel: tracked.label } : {}),
         x: point.x,

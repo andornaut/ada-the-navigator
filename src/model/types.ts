@@ -222,8 +222,13 @@ export interface FlightState {
   /** Independent enemy identity seed; absent legacy flights use their existing seed. */
   encounterSeed?: number;
   markerActors?: { encounterSeed: number; knowledge: TargetKnowledgeRecord };
-  /** The accepted job Ada chose to highlight during this visit. */
-  trackedQuestId?: string;
+  /**
+   * The job track this visit (gameplay/quests.md "Tracked quest objective"): the quest id of the
+   * job, activity or posted lead Ada tracks, or null once she stopped tracking; absent, none.
+   */
+  trackedJob?: string | null;
+  /** Ada stopped the story track this visit; absent, it follows the active story step. */
+  storyUntracked?: true;
   time: number;
   /** Cartwheel's story ship scene started this flight, if any. */
   storyScene?: StorySceneState;

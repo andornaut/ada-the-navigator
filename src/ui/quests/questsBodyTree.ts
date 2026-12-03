@@ -17,6 +17,8 @@ export type QuestsBodyData =
   | {
       readonly mode: "detail";
       readonly text: string;
+      /** A tracked quest's badge face, beside its title. */
+      readonly trackedFace?: string;
       readonly description?: string;
       readonly objectives: readonly {
         /** The face of the chip a map symbol draws on; null for a bare inventory icon. */
@@ -54,6 +56,8 @@ export type QuestsBodySchema = {
   route: { props: { readonly endpoints: readonly QuestEndpointBody[] }; slots: never };
   section: {
     props: {
+      /** The tracked badge's face, beside the section's text. */
+      readonly badge?: string;
       readonly className: string;
       readonly name?: string | undefined;
       readonly text?: string | undefined;
@@ -90,7 +94,11 @@ export function questsBodyTree(
         component: "section",
         key: "objective",
         kind: "component",
-        props: { className: "ada-quest-objective", text: data.text },
+        props: {
+          ...(data.trackedFace ? { badge: data.trackedFace } : {}),
+          className: "ada-quest-objective",
+          text: data.text,
+        },
         slots: { content: objective },
       },
       {

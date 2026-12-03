@@ -11,7 +11,11 @@ export interface QuestFooterData {
   readonly other?: { readonly label: string };
   /** The list page, from 0, of pages; the caller's Kit pager pages it. */
   readonly pager?: { readonly page: number; readonly pages: number };
-  readonly track?: { readonly label: string };
+  /** Track quest, or Stop tracking for a tracked quest. */
+  readonly track?: {
+    readonly actionId: "quest-track" | "quest-untrack";
+    readonly label: string;
+  };
 }
 export type QuestsFooterSchema = {
   button: {
@@ -87,7 +91,7 @@ export function questsTree(
                 kind: "component" as const,
                 props: {
                   action: "track" as const,
-                  actionId: "quest-track",
+                  actionId: data.track.actionId,
                   label: data.track.label,
                   role: "secondary" as const,
                 },
