@@ -264,8 +264,8 @@ Use offers Dock again at once, and starts the 3-second arrival grace. A normal d
 the keeper's paragraph and the available service actions (see
 [Species and greeters](rules.md#species-and-greeters)). Every station offers Jobs
 (with its Projects pane once unlocked), Exchange and a Shop. Every shop has two
-stock panes, without tabs, scrolling or pagination: Ammo and one of Weapons or
-Equipment. An ordinary station's second pane is Weapons or Equipment, half each,
+stock panes, without tabs, scrolling or pagination: Weapons or Equipment on the
+left and Ammo, which every shop sells, on the right. An ordinary station's second pane is Weapons or Equipment, half each,
 from its stable identity; named story stations sell Equipment. Each galaxy has
 at least one reachable shop selling Weapons and one selling Equipment. Equipment
 includes ship upgrades and paint.
