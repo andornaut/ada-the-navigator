@@ -487,9 +487,10 @@ projects unlock; Phantom's always read "Jobs".
 Two messages introduce a galaxy's projects, each once per save. On Ada's first
 flight in the galaxy after they unlock, Astra relays a message from the
 chapter's character. On her first docking there after they unlock, the keeper
-adds the projects line to the Station welcome. The copy is in
-[Projects introduction](player-copy.md#projects-introduction). Jobs and held-task access
-follow their existing rules. A funded project visibly changes the galaxy, plays its thank-you line,
+adds the projects line to the Station welcome. A campaign rewind that relocks
+the projects reopens both, as it does the funded thank-you lines. The copy is in
+[Projects introduction](player-copy.md#projects-introduction). Jobs and
+held-task access follow their existing rules. A funded project visibly changes the galaxy, plays its thank-you line,
 counts toward achievements and makes one ally who joins the Phantom finale
 (see [Ships](ships.md#finale-allies)).
 Projects give no combat power outside the finale. Sunflower, Whirlpool,
