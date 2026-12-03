@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_ART, type CrystalFlag } from "../data/asteroidCatalog.ts";
+import { CRYSTAL_MINIMUM_ORE } from "../data/asteroidLoot.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
@@ -8,6 +9,8 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ASTEROID_SHAPES, galaxyCrystals, placedRockCrystals } from "./asteroids.ts";
+import { dropRandom, rollRockAmmoDrop } from "./drops.ts";
+import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { ORE_FIELD_ROLE, oreFieldInCell } from "./oreFields.ts";
@@ -62,12 +65,12 @@ function visitedRocks(flight: FlightState, stops: readonly { x: number; y: numbe
 }
 
 describe("crystal rock selection", () => {
-  it("reads Art's rule: medium and larger rocks outside Cartwheel, a quarter of them", () => {
+  it("reads Art's rule: medium and larger rocks outside Cartwheel, half of them", () => {
     expect(SELECTION).toEqual({
       ordinary: {
         except: ["cartwheel"],
         salt: "crystals",
-        share: 0.25,
+        share: 0.5,
         sizes: ["medium", "large", "huge"],
         value: "small",
       },
@@ -87,15 +90,23 @@ describe("crystal rock selection", () => {
     }
   });
 
-  it("flags the share of medium-or-larger planned rocks outside Cartwheel and never a small one", () => {
+  it("flags the share of each medium-or-larger size of planned rocks outside Cartwheel and never a small one", () => {
     const share = SELECTION.ordinary.share;
     let eligible = 0;
     let flagged = 0;
+    const bySize = new Map(
+      SELECTION.ordinary.sizes.map((size) => [size, { flagged: 0, rocks: 0 }]),
+    );
     for (const galaxy of [1, 3, 4, 5, 6] as const) {
       const rocks = plannedRocks(galaxy, 4242, 12);
       const small = rocks.filter((rock) => sizeOf(rock.shape!) === "small");
       const large = rocks.filter((rock) => sizeOf(rock.shape!) !== "small");
       const crystal = large.filter((rock) => rock.crystals);
+      for (const rock of large) {
+        const count = bySize.get(sizeOf(rock.shape!))!;
+        count.rocks++;
+        count.flagged += rock.crystals ? 1 : 0;
+      }
       expect(small.length, `galaxy ${galaxy}`).toBeGreaterThan(200);
       expect(small.filter((rock) => rock.crystals)).toEqual([]);
       expect(crystal.every((rock) => rock.crystals === "small")).toBe(true);
@@ -109,11 +120,19 @@ describe("crystal rock selection", () => {
     }
     expect(eligible).toBeGreaterThan(3000);
     expect(Math.abs(flagged / eligible - share)).toBeLessThan(bound(share, eligible));
+    // Each size alone, over every galaxy's sample.
+    for (const [size, count] of bySize) {
+      expect(count.rocks, size).toBeGreaterThan(400);
+      expect(
+        Math.abs(count.flagged / count.rocks - share),
+        `${size}: ${count.flagged} of ${count.rocks}`,
+      ).toBeLessThan(bound(share, count.rocks));
+    }
   });
 
-  it("flags the share of placement ids to within 0.01 over 40,000 rocks", () => {
+  it("flags the share of placement ids to within 0.01 over 50,000 rocks", () => {
     const rule = galaxyCrystals(SELECTION, 1)!;
-    const n = 40_000;
+    const n = 50_000;
     let flagged = 0;
     for (let index = 0; index < n; index++) {
       const id = `rock:${(index % 200) - 100},${Math.floor(index / 200) - 100}:${index % 7}`;
@@ -124,7 +143,7 @@ describe("crystal rock selection", () => {
         ? 1
         : 0;
     }
-    // Four standard deviations at n = 40,000 and p = 0.25 is 0.0087.
+    // Four standard deviations at n = 50,000 and p = 0.5 is 0.0089.
     expect(bound(rule.share, n)).toBeLessThan(0.01);
     expect(Math.abs(flagged / n - rule.share)).toBeLessThan(bound(rule.share, n));
   });
@@ -185,6 +204,60 @@ describe("crystal rock selection", () => {
     const ordinary = rocks.filter((rock) => rock.role !== ORE_FIELD_ROLE);
     expect(ordinary.length).toBeGreaterThan(10);
     expect(ordinary.filter((rock) => rock.crystals)).toEqual([]);
+  });
+});
+
+describe("crystal rock drops", () => {
+  it("gives every planned crystal rock ore and no ammo pack, and plain ones their ammo roll", () => {
+    const flight = createFlight(CONTENT, 1, 4242, { known: [] });
+    flight.ownedWeapons = ["phaser"];
+    const rocks = plannedRocks(1, flight.seed, 8).filter((rock) => sizeOf(rock.shape!) !== "small");
+    let crystals = 0;
+    let skipped = 0;
+    let packs = 0;
+    for (const rock of rocks) {
+      const rolled = rollRockAmmoDrop(
+        ECONOMY,
+        flight.ownedWeapons,
+        sizeOf(rock.shape!),
+        dropRandom(flight.seed, `ammo:${rock.id}`),
+      );
+      flight.objects = [];
+      dropFromRock(
+        CONTENT,
+        {
+          asteroid: rock.shape!,
+          ...(rock.crystals ? { crystals: rock.crystals } : {}),
+          hp: 1,
+          id: rock.id,
+          kind: "rock",
+          radius: rock.radius,
+          x: rock.x,
+          y: rock.y,
+        },
+        flight,
+      );
+      const pack = flight.objects.filter((object) => object.ammoPack).length;
+      const ore = flight.objects
+        .filter((object) => object.role === "cargo")
+        .reduce((sum, object) => sum + (object.amount ?? 0), 0);
+      if (rock.crystals) {
+        crystals++;
+        skipped += rolled ? 1 : 0;
+        expect(pack, rock.id).toBe(0);
+        expect(ore, rock.id).toBeGreaterThanOrEqual(CRYSTAL_MINIMUM_ORE);
+      } else {
+        packs += pack;
+        expect(pack, rock.id).toBe(rolled ? 1 : 0);
+      }
+    }
+    // About half the medium-or-larger rocks are crystal rocks, so about half keep the ammo roll.
+    const share = SELECTION.ordinary.share;
+    expect(rocks.length).toBeGreaterThan(400);
+    expect(Math.abs(crystals / rocks.length - share)).toBeLessThan(bound(share, rocks.length));
+    // Crystal rocks whose ammo roll would have hit gave ore instead.
+    expect(skipped).toBeGreaterThan(0);
+    expect(packs).toBeGreaterThan(0);
   });
 });
 
