@@ -14,7 +14,7 @@ import { chartPrice, chartsQuestId } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
+import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { Vec } from "./types.ts";
 
@@ -74,11 +74,10 @@ function nearestStation(model: GameModel) {
   return station!;
 }
 
-/** Galaxy one's first station with a job board, placed in the flight. */
+/** Galaxy one's first station, placed in the flight; every station has a job board. */
 function jobsStation(model: GameModel) {
   const flight = model.state.flight!;
-  const near = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, ORIGIN);
-  const station = near.find(({ id }) => stationSpecialty(1, id) === "jobs")!;
+  const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, ORIGIN)[0]!;
   ensureStation(CONTENT, station.id, flight);
   return station;
 }
@@ -266,13 +265,13 @@ describe("chart sales", () => {
     expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
     const greeting = model.stationGreeting!;
     expect(greeting.count).toBe(4);
-    const specialty = STATION_KEEPER_COPY.services[stationSpecialty(1, station) ?? "exchange"];
+    const shopLine = STATION_KEEPER_COPY.shop[stationShop(1, station)[0]];
     expect(model.dockWelcome()!.line).toBe(
       [
         "Come on in.",
         "We hum while we work.",
         "You've been charting! Here's 100 Stardust for your 2 new charts.",
-        specialty,
+        shopLine,
       ].join(" "),
     );
     expect(model.state.notice).toBe("Charts sold: +100 Stardust");

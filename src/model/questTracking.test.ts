@@ -9,7 +9,6 @@ import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight, ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
 
@@ -54,12 +53,12 @@ function delivery(target: { id: string; x: number; y: number }): HeldJob {
   };
 }
 
-/** Accepts a job from the galaxy's first jobs board and undocks; returns its quest id. */
+/** Accepts a job from the galaxy's first station's board and undocks; returns its quest id. */
 function acceptJob(model: GameModel, flight: FlightState): string {
   const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
     x: 0,
     y: 0,
-  }).find(({ id }) => stationSpecialty(1, id) === "jobs")!;
+  })[0]!;
   ensureStation(CONTENT, station.id, flight);
   model.state.docked = station.id;
   const offer = model.jobBoard().find(({ kind }) => kind === "job")!;
