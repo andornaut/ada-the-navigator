@@ -23,6 +23,7 @@ import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
 import type { EnemyWeapon, GalaxyNumber } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
+import { protectAda } from "../testing/arrivalGrace.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
 import { sceneryBodyContact } from "./asteroids.ts";
 import { fromScreen, outlineContact, outlinesContact, type Parts } from "./convex.ts";
@@ -216,8 +217,8 @@ describe("integrated combat", () => {
       throw new Error("No valid bolt-and-missile frigate loadout in bounded fixture search");
     }
     const definition = enemyDefinition(4, "frigate", id);
-    const target = ship("frigate", { x: 400, y: 0 }, definition, id);
-    // Its 400 offset lies outside the 720x360 base view, where enemies hold fire.
+    const target = ship("frigate", { x: 340, y: 0 }, definition, id);
+    // Within its 350 engagement range, inside a play view twice the base width.
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     // The mounts take their phases in fill order, then the front Laser, its nose on Ada.
     const ordered = [
@@ -304,7 +305,7 @@ describe("integrated combat", () => {
     const flight = empty();
     const id = "target";
     const definition = enemyDefinition(1, "capital", id);
-    const target = ship("capital", { x: 400, y: 0 }, definition, id);
+    const target = ship("capital", { x: 340, y: 0 }, definition, id);
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     flight.objects.push(target);
     target.enemy!.velocity = { x: 20, y: 10 };
@@ -477,8 +478,10 @@ describe("integrated combat", () => {
 
   it("explodes Ada's missile at the end of its reach, its blast striking an enemy beside it", () => {
     const flight = empty();
-    const target = ship("interceptor", { x: 300, y: 100 });
+    const target = ship("interceptor", { x: 300, y: 50 });
     flight.objects.push(target);
+    // Ada is protected, so the interceptor holds fire; it drifts less than the blast's margin.
+    protectAda(flight);
     const hp = target.hp;
     flight.shots.push({
       blast: 60,
@@ -1107,13 +1110,13 @@ describe("galaxy encounters", () => {
   });
 
   it.each([
-    // Perception 650 times the route position's notice: 780, 975 and 845.
-    [1, 770, true],
-    [1, 790, false],
-    [2, 970, true],
-    [2, 980, false],
-    [3, 840, true],
-    [3, 850, false],
+    // Perception is 1000 at every route position.
+    [1, 990, true],
+    [1, 1010, false],
+    [2, 990, true],
+    [2, 1010, false],
+    [3, 990, true],
+    [3, 1010, false],
   ] as const)("in galaxy %i, notices Ada %i units away: %s", (galaxy, away, engaged) => {
     const flight = empty();
     flight.galaxy = galaxy;
@@ -1337,9 +1340,10 @@ describe("combat admission and subframe firing", () => {
 
   it("does not erase an already recorded casualty when destination clearance removes its dead object", () => {
     const flight = empty();
+    // The survivor is within perception of Ada, so it steps every slice.
     const members = pack(flight, [
       { x: 0, y: -1024 },
-      { x: 400, y: -1024 },
+      { x: 300, y: -900 },
     ]);
     members[0]!.hp = 0;
     members[0]!.enemy!.hp = 0;

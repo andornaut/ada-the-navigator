@@ -22,7 +22,7 @@ export interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly canPlace: (field: OreField) => boolean;
 }
 
-/** Select an existing unguarded field off the required approach, without reserving or spawning it. */
+/** Select an existing field off the required approach, without reserving or spawning it. */
 export function selectCartwheelClaimField(context: CartwheelClaimFieldContext): OreField | null {
   const { arrivals, canPlace, combatClearance, flightStart, hub } = context;
   const galaxy = CARTWHEEL_STORY_SHIPS.galaxy;
@@ -32,7 +32,6 @@ export function selectCartwheelClaimField(context: CartwheelClaimFieldContext): 
   // Match the ore-field generator's clearance from the hub, stations and arrivals.
   const fieldClearance = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
   const candidates = worldOreFieldsNear(context, galaxy, CARTWHEEL_CLAIM_SEARCH_RADIUS, hub)
-    .filter(({ guard }) => guard === null)
     .map((field) => ({ distance: worldDistance(context, hub, field), field }))
     .sort((a, b) => a.distance - b.distance || a.field.id.localeCompare(b.field.id, "en"));
 

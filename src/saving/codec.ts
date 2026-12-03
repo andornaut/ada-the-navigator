@@ -309,6 +309,14 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       nonnegative(value[key]),
     ) ||
     !(value.returnSeconds === undefined || nonnegative(value.returnSeconds)) ||
+    !(
+      value.lineOfSight === undefined ||
+      (record(value.lineOfSight) &&
+        Object.keys(value.lineOfSight).length === 2 &&
+        nonnegative(value.lineOfSight.age) &&
+        (value.lineOfSight.age as number) <= (value.age as number) &&
+        typeof value.lineOfSight.clear === "boolean")
+    ) ||
     !(value.retreat === undefined || retreatState(value.age as number, value.retreat)) ||
     !(value.firePhasesInitialized === undefined || value.firePhasesInitialized === true) ||
     (value.surrendered !== undefined &&
@@ -432,6 +440,11 @@ function validProfiledPacks(
       !(typeof sizes[id] === "number" && sizes[id] > 0)
     ) {
       return false;
+    }
+    // A rolled pack's id names its encounter cell and roll (flight.ts placeAmbientGroup); a
+    // chunk-keyed pack id stays valid.
+    if (/^pack:-?\d+,-?\d+#\d+$/.test(id)) {
+      return true;
     }
     const cell = id.startsWith("pack:") ? chunkCoordinates(id.slice("pack:".length)) : null;
     return cell !== null && id === `pack:${worldCellKey(grid, cell)}`;
@@ -696,11 +709,7 @@ function validClaimProgress(galaxy: GalaxyNumber, progress: Record<string, unkno
   const point = claim.fieldSite as Vec;
   if (
     !worldOreFieldsNear({ worldSide: GALAXY_SIDE }, 2, 1, point).some(
-      (field) =>
-        field.id === claim.fieldId &&
-        field.guard === null &&
-        field.x === point.x &&
-        field.y === point.y,
+      (field) => field.id === claim.fieldId && field.x === point.x && field.y === point.y,
     )
   ) {
     return false;
@@ -1737,7 +1746,25 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       }
       if (
         (f.guardCues !== undefined && !strings(f.guardCues)) ||
-        (f.summonedGuards !== undefined && !strings(f.summonedGuards))
+        (f.summonedGuards !== undefined && !strings(f.summonedGuards)) ||
+        (f.guardSummons !== undefined &&
+          !(
+            record(f.guardSummons) &&
+            Object.entries(f.guardSummons).every(
+              ([id, at]) =>
+                Array.isArray(f.guardCues) &&
+                f.guardCues.includes(id) &&
+                (at === null || (typeof at === "number" && Number.isFinite(at) && at >= 0)),
+            )
+          )) ||
+        (f.encounterCells !== undefined &&
+          !(
+            record(f.encounterCells) &&
+            Object.entries(f.encounterCells).every(
+              ([cell, pack]) =>
+                /^-?\d+,-?\d+$/.test(cell) && (pack === null || typeof pack === "string"),
+            )
+          ))
       ) {
         return null;
       }

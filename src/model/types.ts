@@ -243,8 +243,18 @@ export interface FlightState {
   cargo: number;
   weapon: Weapon;
   ownedWeapons?: Exclude<Weapon, "laser">[];
-  /** Destinations whose blocking guard has been cued this flight (flight.ts cueGuards). */
+  /** Destinations whose blocking guard is cued and not yet re-armed (flight.ts cueGuards). */
   guardCues?: string[];
+  /**
+   * Each remote summons by its cue destination: the flight time it began, or null once released
+   * and waiting for Ada to leave Talk range before the cue re-arms (flight.ts releaseRemoteSummons).
+   */
+  guardSummons?: Record<string, number | null>;
+  /**
+   * Ambient encounter lattice cells rolled since Ada last came within the respawn radius of them,
+   * by cell `i,j`: the pack the roll placed, or null for none (flight.ts rollEncounterCells).
+   */
+  encounterCells?: Record<string, string | null>;
   /** Cued guards flying toward Ada until they are on screen. */
   summonedGuards?: string[];
   /** The ship's bought upgrade levels, mirrored from the economy for this flight. */

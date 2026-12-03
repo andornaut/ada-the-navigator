@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { RESPAWN_RADIUS } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
@@ -213,7 +214,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     expect(flight.objects.filter((object) => ids.has(object.id))).toEqual(expected);
   });
 
-  it("preserves important HP, parts, cooldowns and AI while discarding far trash without casualties", () => {
+  it("preserves important HP, parts and cooldowns, settling its chase, while discarding far trash", () => {
     const flight = empty();
     const notable = enemy("frigate", 100, "frigate");
     notable.enemy!.hardpoints[0]!.hp = 1;
@@ -223,7 +224,20 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     notable.enemy!.pursuitSeconds = 1.2;
     const trash = enemy("trash", 100, "swarm");
     flight.objects.push(notable, trash);
+    // Streaming out mid-chase stores it settled at home, its damage and clocks kept.
+    notable.enemy!.fleeing = false;
+    notable.enemy!.engaged = true;
     const expected = structuredClone(notable);
+    Object.assign(expected.enemy!, {
+      engaged: false,
+      heading: null,
+      lastSeen: null,
+      lastSeenAge: 0,
+      position: { ...expected.enemy!.home },
+      pursuitSeconds: 0,
+      velocity: { x: 0, y: 0 },
+    });
+    Object.assign(expected, expected.enemy!.home);
     flight.player = { x: 12000, y: 0 };
     syncFlightRegion(CONTENT, flight);
     expect(flight.world.notables[notable.id]).toEqual(expected);
@@ -262,7 +276,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     expect(flight.world.notables[guard.id]).toBeNull();
   });
 
-  it("does not treat partially discarded trash packs as combat losses", () => {
+  it("streams an ambient pack out together, never as a combat loss", () => {
     const flight = empty();
     const near = enemy("near", 300, "swarm", "pack");
     const far = enemy("far", 5000, "swarm", "pack");
@@ -272,8 +286,10 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     expect(events).not.toContainEqual({ id: near.id, type: "enemyDestroyed" });
     expect(events).not.toContainEqual({ id: far.id, type: "enemyDestroyed" });
     expect(near.enemy!.fleeing).toBe(false);
+    // The near member keeps its far packmate loaded.
+    expect(flight.objects).toContain(far);
     expect(flight.combat.initialPackSizes.pack).toBe(2);
-    expect(flight.combat.unloadedPackMembers?.pack).toBe(1);
+    expect(flight.combat.unloadedPackMembers).toBeUndefined();
     expect(flight.world.notables).not.toHaveProperty(far.id);
     flight.player = { x: 12000, y: 0 };
     syncFlightRegion(CONTENT, flight);
@@ -483,7 +499,8 @@ describe("region key cache", () => {
     worldActivateFlightRegion({}, CONTENT, far, flight);
     expect(flight.objects).toEqual([far]);
     flight.objects = [];
-    const edge = notable("edge", size * 4);
+    // Retained notables return within the respawn radius, whatever the grid's pitch.
+    const edge = notable("edge", RESPAWN_RADIUS + 10);
     flight.world = { ...flight.world, notables: { [edge.id]: edge } };
     worldActivateFlightRegion({}, CONTENT, { x: 0, y: 0 }, flight);
     expect(flight.objects).toEqual([]);
@@ -491,6 +508,8 @@ describe("region key cache", () => {
     // New world index matches the changed grid, as after a world restoration.
     flight.world = structuredClone(flight.world);
     worldActivateFlightRegion({}, wider, { x: 0, y: 0 }, flight);
+    expect(flight.objects).toEqual([]);
+    worldActivateFlightRegion({}, wider, { x: 20, y: 0 }, flight);
     expect(flight.objects).toEqual([edge]);
     flight.objects = [];
     const wrapped = notable("wrapped", size * 15);

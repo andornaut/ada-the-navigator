@@ -382,7 +382,10 @@ export interface WorldOptions {
 /** A chunk's planned rocks and enemy group, and its discovery caches. */
 interface CellPlan {
   readonly caches: readonly ChunkCache[];
+  /** The seeded enemy plan, a sample of the encounters flight rolls unseeded. */
   readonly placements: readonly SpawnPlacement[];
+  /** The seeded rocks, planned without enemy groups as flight plans them. */
+  readonly rocks: readonly SpawnPlacement[];
 }
 type CellPlans = Map<string, CellPlan>;
 type PlansForWorld = (world: WorldOptions) => CellPlans;
@@ -431,6 +434,7 @@ function planCell(options: WorldOptions, cell: { x: number; y: number }): CellPl
     rules = spawnRules(galaxy);
     worldRules.set(galaxy, rules);
   }
+  const rockRules = { ...rules, bands: rules.bands.map((band) => ({ ...band, enemies: [] })) };
   const centre = { x: (cell.x + 0.5) * size, y: (cell.y + 0.5) * size };
   const reach = chunkSpawnReach(rules);
   const region = chunkSpawnRegion(
@@ -456,6 +460,9 @@ function planCell(options: WorldOptions, cell: { x: number; y: number }): CellPl
       ...cell,
     }),
     placements: planRegion(rules, { encounter: seed, world: seed }, region).placements.filter(
+      (placement) => placement.chunk === key && placement.category === "enemy",
+    ),
+    rocks: planRegion(rockRules, { encounter: seed, world: seed }, region).placements.filter(
       (placement) => placement.chunk === key,
     ),
   };
@@ -463,7 +470,8 @@ function planCell(options: WorldOptions, cell: { x: number; y: number }): CellPl
 
 /**
  * One chunk's layout objects and encounter pack, as flight.ts generates them with Ada at
- * `player`: the spawn planner's rocks and enemy group, and the template's discovery caches.
+ * `player`: the spawn planner's rocks, a seeded sample of the enemy group flight rolls, and the
+ * template's discovery caches.
  * Moving rocks drop loot like static rocks and are mined at their planned positions.
  */
 export function generateChunk(
@@ -494,7 +502,7 @@ export function generateChunk(
       y: leaders.reduce((sum, leader) => sum + leader.y, 0) / leaders.length,
     };
   }
-  for (const placement of plan.placements) {
+  for (const placement of plan.rocks) {
     if (placement.category === "rock") {
       chunk.rocks.push({
         id: placement.id,

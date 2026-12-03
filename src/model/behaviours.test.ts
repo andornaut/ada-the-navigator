@@ -305,7 +305,7 @@ describe("siege", () => {
       return;
     }
     const maxSpeed = enemyCatalog.frigate.physics.maxSpeed;
-    const ships = [spawn("frigate", { x: 450, y: 0 })];
+    const ships = [spawn("frigate", { x: 380, y: 0 })];
     let fastest = 0;
     const { shots } = run(ships, 180, {
       each: () => {
@@ -424,19 +424,9 @@ describe("standoff", () => {
 });
 
 describe("galaxy difficulty", () => {
-  it.each([
-    [1, 1.2],
-    [3, 1.3],
-    [4, 1.4],
-    [5, 1.45],
-    [2, 1.5],
-    [6, 1.5],
-  ] as const)("applies galaxy %i perception %f", (galaxy, perception) => {
+  it.each([1, 2, 3, 4, 5, 6] as const)("keeps perception at 1000 in galaxy %i", (galaxy) => {
     for (const archetype of Object.keys(enemyCatalog) as EnemyArchetype[]) {
-      expect(enemyDefinition(galaxy, archetype).perception).toBeCloseTo(
-        enemyCatalog[archetype].perception * perception,
-        9,
-      );
+      expect(enemyDefinition(galaxy, archetype).perception).toBe(1000);
     }
   });
 
@@ -502,7 +492,16 @@ describe("galaxy difficulty", () => {
 describe("engine thrust", () => {
   /** Commands full thrust independently of patrol and investigation speed. */
   function cruise(state: EnemyState): number {
-    const ships = [{ ...state, engaged: false, home: { x: 100000, y: 0 }, returning: true }];
+    // Summoned toward its cue point, the far Ada beyond its perception.
+    const ships = [
+      {
+        ...state,
+        engaged: false,
+        home: { x: 100000, y: 0 },
+        lastSeen: { x: 100000, y: 0 },
+        returning: true,
+      },
+    ];
     run(ships, 60 * 20, {
       context: (peers) => ({
         ...context(peers),

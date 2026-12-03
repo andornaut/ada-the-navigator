@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -22,6 +23,7 @@ import {
   planRequiredCartwheelRoute,
   populateFlight,
   stepFlight,
+  useEncounterRandom,
 } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
@@ -37,7 +39,7 @@ import {
   wrapPoint,
 } from "./world/index.ts";
 
-const field = { guard: null, id: "field", x: 0, y: 0 } as const;
+const field = { guarded: false, id: "field", x: 0, y: 0 } as const;
 // Use the ordinary leash and a projected firing envelope supplied by the integration port.
 const fighter = {
   pursuitRadius: enemyCatalog.fighter.pursuit.homeRadius,
@@ -117,7 +119,7 @@ describe("Cartwheel mining patrol placement", () => {
       planCartwheelMiningPatrol({
         ...input,
         fieldIsClear: () => false,
-        fields: [{ ...field, guard: field, id: "platform" }, field],
+        fields: [{ ...field, guarded: true, id: "platform" }, field],
       }),
     ).toEqual({
       rejected: [
@@ -223,7 +225,10 @@ describe("Cartwheel mining patrol placement", () => {
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-function discoverMiningPatrol(knowHub: boolean) {
+/** A pinned encounter source whose rolls place a fighter group on the field's west approach. */
+const PATROL_ROLLS = 49;
+
+function discoverMiningPatrol(knowHub: boolean, rolls = PATROL_ROLLS) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, {
     mode: "space",
@@ -237,6 +242,7 @@ function discoverMiningPatrol(knowHub: boolean) {
   model.state.economy.levels.engine = ECONOMY.engineLevels.maxSpeed.length + 1;
   const flight = createUnpopulatedFlight(CONTENT, 2, 1, model.state.economy, 1);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+  useEncounterRandom(flight, randomStream(rolls, "mining-patrol"));
   model.state.flight = flight;
   planRequiredCartwheelRoute(CONTENT, progress, flight);
   if (knowHub) {
@@ -248,11 +254,13 @@ function discoverMiningPatrol(knowHub: boolean) {
   }
   const world = flightWorldContext(flight);
   const ore = worldOreFieldInCell(world, 2, { x: -1, y: 4 })!;
-  expect(ore.guard).toBeNull();
-  flight.player = { x: ore.x, y: ore.y };
-  populateFlight(CONTENT, progress, flight);
+  // Approach from the west, so the field's encounter cells roll beyond Ada's generation reach.
+  for (const x of [ore.x - 3200, ore.x - 2400, ore.x]) {
+    flight.player = { x, y: ore.y };
+    populateFlight(CONTENT, progress, flight);
+  }
   expect(flight.objects.some(({ id }) => id.startsWith(`${ore.id}:`))).toBe(true);
-  // Page in the cover before reaching the seeded fighter allocation on the west approach.
+  // Page in the cover before reaching the rolled fighter allocation on the west approach.
   for (const offset of [
     { x: 850, y: 0 },
     { x: 0, y: 850 },
@@ -321,7 +329,13 @@ describe("Cartwheel mining patrol flight", () => {
     const ore = worldOreFieldInCell(world, 2, { x: -1, y: 4 })!;
     expect(plan.fieldId).toBe(ore.id);
     expect(actors).toHaveLength(4);
-    expect(unknown.flight.combat?.initialPackSizes[plan.allocationId]).toBe(actors.length);
+    // Without the hub known, the same rolled group stays an ordinary pack in its cell.
+    const cell = plan.allocationId.slice(0, plan.allocationId.indexOf("#") + 1);
+    expect(
+      Object.entries(unknown.flight.combat?.initialPackSizes ?? {}).filter(([id]) =>
+        id.startsWith(cell),
+      ),
+    ).toEqual([[expect.stringMatching(/^pack:/), actors.length]]);
     expect(flight.combat?.initialPackSizes[plan.allocationId]).toBe(actors.length);
     const population = stationPopulationObjects(flight);
     const members = population.filter(({ id }) => actors.includes(id));

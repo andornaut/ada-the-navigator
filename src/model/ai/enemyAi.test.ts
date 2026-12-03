@@ -89,12 +89,12 @@ it("uses the approved speed and free-roaming leash for each archetype", () => {
     ]),
   );
   expect(physics).toEqual({
-    capital: [50, 1000, 8],
+    capital: [50, 2500, 8],
     fighter: [160, 2500, 8],
-    frigate: [100, 1500, 8],
-    interceptor: [240, 3000, 8],
-    platform: [0, 2000, 8],
-    retaliator: [120, 1000, 8],
+    frigate: [100, 2500, 8],
+    interceptor: [240, 2500, 8],
+    platform: [0, 2500, 8],
+    retaliator: [120, 2500, 8],
     swarm: [175, 2500, 8],
   });
 });
@@ -170,18 +170,21 @@ describe("enemy rules", () => {
     expect(outside.state.lastSeen).toEqual(inside.state.lastSeen);
   });
 
-  it("flies a summoned guard straight at an unseen Ada past its pursuit limits, holding fire", () => {
+  it("flies a summoned guard to its cue point past its pursuit limits, holding fire", () => {
     const definition = enemyCatalog.frigate;
-    // Ada far beyond the guard's perception and home radius, behind scenery.
+    // Ada far beyond the guard's perception and home radius, behind scenery. The guard knows
+    // only where she was cued, there, and tracks her only within its perception.
     const far = definition.pursuit.homeRadius + definition.perception + 500;
     const context: EnemyContext = {
       ...observation(spawn("frigate", definition)),
-      player: { x: far, y: 0 },
+      player: { x: far, y: 300 },
       summoned: true,
       visibility: "occluded",
     };
     const spent: EnemyState = {
       ...spawn("frigate", definition),
+      home: { x: -500, y: 0 },
+      lastSeen: { x: far, y: 0 },
       pursuitSeconds: definition.pursuit.maxSeconds,
       returning: true,
     };
@@ -205,8 +208,9 @@ describe("enemy rules", () => {
       };
       expect(state.returning).toBe(false);
       expect(state.engaged).toBe(true);
+      expect(state.lastSeen).toEqual({ x: far, y: 0 });
     }
-    // Ten seconds later it is well on its way, flying at Ada at top speed.
+    // Ten seconds later it is well on its way, flying at its cue point at top speed.
     expect(state.position.x).toBeGreaterThan(definition.physics.maxSpeed * 5);
     expect(Math.hypot(velocity.x, velocity.y)).toBeCloseTo(definition.physics.maxSpeed, 0);
     expect(Math.abs(velocity.y)).toBeLessThan(definition.physics.maxSpeed / 10);
@@ -239,7 +243,7 @@ describe("enemy rules", () => {
     expect(again.fire).toEqual([]);
   });
 
-  it("keeps a saved return latch before rearmSeconds unless home with Ada seen beyond perception", () => {
+  it("keeps a saved return latch before rearmSeconds unless home without seeing Ada", () => {
     const definition = enemyCatalog.interceptor;
     const returning = { ...spawn("interceptor"), returning: true };
     const saved = JSON.parse(JSON.stringify(returning)) as EnemyState;
@@ -247,12 +251,88 @@ describe("enemy rules", () => {
     const separated = observation(saved);
     separated.player.x = definition.perception + 1;
     expect(stepEnemy(definition, separated, saved).state.returning).toBe(false);
-    const unknown = { ...separated, visibility: "unknown" as const };
-    expect(stepEnemy(definition, unknown, saved).state.returning).toBe(true);
+    const hidden = { ...observation(saved), visibility: "occluded" as const };
+    expect(stepEnemy(definition, hidden, saved).state.returning).toBe(false);
+    const away = { ...saved, position: { x: -500, y: 0 } };
+    expect(stepEnemy(definition, separated, away).state.returning).toBe(true);
+  });
+
+  it("caps line of sight at perception: nothing sees, engages or tracks Ada beyond it", () => {
+    for (const archetype of Object.keys(enemyCatalog) as EnemyArchetype[]) {
+      const definition = enemyCatalog[archetype];
+      expect(definition.perception).toBe(1000);
+      const state = spawn(archetype, definition);
+      const near = { ...observation(state), player: { x: 999, y: 0 } };
+      const far = { ...observation(state), player: { x: 1001, y: 0 } };
+      const seen = stepEnemy(definition, near, state).state;
+      expect(seen.lastSeen, archetype).toEqual(near.player);
+      expect(seen.engaged, archetype).toBe(definition.aggression === "sight");
+      const unseen = stepEnemy(definition, far, state);
+      expect(unseen.state.lastSeen, archetype).toBeNull();
+      expect(unseen.state.engaged, archetype).toBe(false);
+      expect(unseen.fire, archetype).toEqual([]);
+      // An engaged ship does not track Ada beyond it: its last sighting stands and ages.
+      const chasing = { ...state, engaged: true, lastSeen: { x: 900, y: 0 }, lastSeenAge: 1 };
+      const lost = stepEnemy(definition, far, chasing).state;
+      expect(lost.lastSeen, archetype).toEqual({ x: 900, y: 0 });
+      expect(lost.lastSeenAge, archetype).toBeCloseTo(1 + near.dt, 9);
+      // A summoned guard tracks her only within it too.
+      const summoned = stepEnemy(definition, { ...far, summoned: true }, chasing).state;
+      expect(summoned.lastSeen, archetype).toEqual({ x: 900, y: 0 });
+      expect(
+        stepEnemy(definition, { ...near, summoned: true }, chasing).state.lastSeen,
+        archetype,
+      ).toEqual(near.player);
+    }
+  });
+
+  it("fights within 350 and only within it, for every enemy", () => {
+    for (const archetype of ["swarm", "fighter", "interceptor", "frigate", "capital"] as const) {
+      const definition = enemyCatalog[archetype];
+      expect(definition.engagement).toBe(350);
+      const state = { ...spawn(archetype, definition), engaged: true, pursuitSeconds: 5 };
+      const inside = stepEnemy(
+        definition,
+        { ...observation(state), player: { x: 349, y: 0 } },
+        state,
+      );
+      expect(inside.state.pursuitSeconds, archetype).toBe(0);
+      const outside = stepEnemy(
+        definition,
+        { ...observation(state), player: { x: 351, y: 0 } },
+        state,
+      );
+      expect(outside.state.pursuitSeconds, archetype).toBeGreaterThan(5);
+    }
+  });
+
+  it("leashes every mobile enemy at a 2500 home radius", () => {
+    for (const archetype of [
+      "swarm",
+      "fighter",
+      "interceptor",
+      "retaliator",
+      "frigate",
+      "capital",
+    ] as const) {
+      const definition = enemyCatalog[archetype];
+      expect(definition.pursuit.homeRadius).toBe(2500);
+      const chase = (x: number) => {
+        const state = { ...spawn(archetype, definition), engaged: true, position: { x, y: 0 } };
+        return stepEnemy(definition, { ...observation(state), player: { x: x + 300, y: 0 } }, state)
+          .state.returning;
+      };
+      expect(chase(2499 - 300), archetype).toBe(false);
+      expect(chase(2500), archetype).toBe(true);
+    }
   });
 
   it("leashes a visible target outside the home radius even before the time budget expires", () => {
-    const state = { ...spawn("interceptor"), engaged: true };
+    const state = {
+      ...spawn("interceptor"),
+      engaged: true,
+      position: { x: enemyCatalog.interceptor.pursuit.homeRadius - 400, y: 0 },
+    };
     const context = observation(state);
     context.player.x = enemyCatalog.interceptor.pursuit.homeRadius + 1;
     const result = stepEnemy(enemyCatalog.interceptor, context, state);
@@ -268,7 +348,12 @@ describe("enemy rules", () => {
       engaged: true,
       pursuitSeconds: definition.pursuit.maxSeconds - 1 / 120,
     };
-    const result = stepEnemy(definition, observation(state), state);
+    // Seen within perception but beyond its engagement range, so the clock runs on.
+    const result = stepEnemy(
+      definition,
+      { ...observation(state), player: { x: definition.engagement + 50, y: 0 } },
+      state,
+    );
     expect(result.state.returning).toBe(true);
     expect(result.state.engaged).toBe(false);
     expect(result.fire).toEqual([]);
@@ -649,7 +734,7 @@ describe("enemy rules", () => {
         firePhasesInitialized: true as const,
         position: { x: 110, y: -75 },
       };
-      const context = { ...observation(state), player: { x: 390, y: 145 } };
+      const context = { ...observation(state), player: { x: 360, y: 125 } };
       const angles = [-20, 0, 35];
       const definition = {
         ...positioned,
@@ -806,37 +891,37 @@ describe("enemy ship physics and hull rotation", () => {
     };
     expect(pick("swarm")).toEqual({
       behaviour: "swarm",
-      engagement: 360,
+      engagement: 350,
       hp: 2,
       sizeRatio: ENEMY_SIZE_RATIOS.swarm,
     });
     expect(pick("fighter")).toEqual({
       behaviour: "hitAndRun",
-      engagement: 360,
+      engagement: 350,
       hp: 4,
       sizeRatio: ENEMY_SIZE_RATIOS.fighter,
     });
     expect(pick("interceptor")).toEqual({
       behaviour: "strafe",
-      engagement: 260,
+      engagement: 350,
       hp: 3,
       sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
     });
     expect(pick("retaliator")).toEqual({
       behaviour: "chase",
-      engagement: 360,
+      engagement: 350,
       hp: 8,
       sizeRatio: ENEMY_SIZE_RATIOS.retaliator,
     });
     expect(pick("frigate")).toEqual({
       behaviour: "siege",
-      engagement: 500,
+      engagement: 350,
       hp: 10,
       sizeRatio: ENEMY_SIZE_RATIOS.frigate,
     });
     expect(pick("capital")).toEqual({
       behaviour: "siege",
-      engagement: 750,
+      engagement: 350,
       hp: 18,
       sizeRatio: ENEMY_SIZE_RATIOS.capital,
     });

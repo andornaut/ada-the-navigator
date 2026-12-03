@@ -9,6 +9,7 @@ import {
   ENEMY_MARKER_KINDS,
 } from "../data/edgeMarkers.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
+import { ENEMY_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -164,17 +165,30 @@ describe("canonical edge marker lifecycle", () => {
       expect(markerEdges(model)).toEqual([]);
     }
   });
-  it("hides outside5000 and restores within range without a second sighting", () => {
-    const drone = enemy("swarm", NEAR),
-      state = flight([drone]),
+  it.each(["swarm", "frigate", "capital"] as const)(
+    "hides a %s outside 2560 and restores it within range without a second sighting",
+    (archetype) => {
+      const drone = enemy(archetype, NEAR),
+        state = flight([drone]),
+        model = markerModel(state);
+      displayMarkerFixtures(model);
+      Object.assign(drone, { x: ENEMY_MARKER_RANGE - 1, y: 0 });
+      expect(markerEdges(model)).toHaveLength(1);
+      drone.x = ENEMY_MARKER_RANGE + 1;
+      expect(markerEdges(model)).toEqual([]);
+      Object.assign(drone, OFF);
+      expect(markerEdges(model)).toHaveLength(1);
+    },
+  );
+  it("keeps a required route guard's marker out to 5000", () => {
+    const guard = { ...enemy("frigate", NEAR, "guard"), routeId: "quest" },
+      state = flight([guard]),
       model = markerModel(state);
     displayMarkerFixtures(model);
-    Object.assign(drone, { x: range - 1, y: 0 });
+    Object.assign(guard, { x: range - 1, y: 0 });
     expect(markerEdges(model)).toHaveLength(1);
-    drone.x = range + 1;
+    guard.x = range + 1;
     expect(markerEdges(model)).toEqual([]);
-    Object.assign(drone, OFF);
-    expect(markerEdges(model)).toHaveLength(1);
   });
   it("clears authoritative destruction but retains unloaded knowledge and restores it from full state", () => {
     const drone = enemy("fighter", NEAR),

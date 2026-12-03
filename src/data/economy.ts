@@ -1,8 +1,8 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import type { RoutePosition } from "./galaxies.ts";
+import { STATION_EXCLUSION_RADIUS, TARGET_MARKER_RANGE } from "./ranges.ts";
 import type { ShipPhysics } from "./shipPhysics.ts";
-import { TARGET_MARKER_RANGE } from "./targetMarkers.ts";
 import type { Weapon } from "./types.ts";
 
 const STATION_CELL_SIZE = 12000;
@@ -302,7 +302,7 @@ export const ECONOMY: EconomyCatalog = {
     chance: 1,
     destinationClearance: 1200,
     discoveryRadius: 320,
-    exclusionRadius: 320,
+    exclusionRadius: STATION_EXCLUSION_RADIUS,
     indicatorRange: TARGET_MARKER_RANGE,
     jitter: STATION_JITTER,
     minimumSpacing: (STATION_CELL_SIZE - STATION_JITTER) / Math.SQRT2,

@@ -448,7 +448,7 @@ describe("guards fire back wherever Ada attacks from", () => {
     expect(answered!).toBeLessThanOrEqual(3);
   });
 
-  it("answers within three seconds when Ada fires on Sounder's Manta Dreadnought from beside its site", () => {
+  it("answers within 3.5 s, closing to its 350 range, when Ada fires on Sounder's Manta from its site", () => {
     const model = new GameModel(content, () => 173, SAVE_RESTORE);
     model.state.unlocked = [1, 3];
     model.state.prologueSeen = true;
@@ -504,7 +504,7 @@ describe("guards fire back wherever Ada attacks from", () => {
     const { answered, hit } = answerTime(model, leader, 8);
     expect(hit).toBe(true);
     expect(answered).not.toBeNull();
-    expect(answered!).toBeLessThanOrEqual(3);
+    expect(answered!).toBeLessThanOrEqual(3.5);
   });
 
   it("answers within three seconds when Ada fires on an ambient frigate beside a station", () => {

@@ -171,11 +171,7 @@ describe("every movable enemy keeps moving", () => {
         "fighter",
         `escort:${index}`,
         { x: Math.cos(phase) * ring, y: Math.sin(phase) * ring },
-        {
-          engaged: true,
-          escortOf: "leader",
-          phase,
-        },
+        { engaged: true, escortOf: "leader", phase },
       ),
     );
     let share = Infinity;
@@ -185,8 +181,10 @@ describe("every movable enemy keeps moving", () => {
     let turned = 0;
     const start = Math.atan2(escorts[0]!.position.y, escorts[0]!.position.x);
     // The leader holds its place here, so the escorts' speed relative to it is their speed.
+    // Their perception reaches Ada, who stays far beyond the leader's intercept radius.
+    const sighted = { ...enemyCatalog.fighter, perception: 2000 };
     flyTogether(
-      () => enemyCatalog.fighter,
+      () => sighted,
       // Its clock runs with theirs, which turns the ring.
       (peers) =>
         observation([{ ...leader, age: peers[0]!.age }, ...peers], { player: { x: -1500, y: 0 } }),

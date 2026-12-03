@@ -12,7 +12,7 @@ import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
-import { createFlight, PLATFORM_FACING, stepFlight } from "./flight/index.ts";
+import { createFlight, PLATFORM_FACING, stepFlight, useEncounterRandom } from "./flight/index.ts";
 import {
   ORE_FIELD_CLEAR_RADIUS,
   ORE_FIELD_ROLE,
@@ -118,7 +118,7 @@ describe("ore fields", () => {
     }
   });
 
-  it("preserves seeded occupancy, IDs, centres, counts and guards in legacy and wrapped grids", () => {
+  it("preserves seeded occupancy, IDs, centres, counts and platform sites in legacy and wrapped grids", () => {
     const rows = [];
     for (const context of [{}, { worldSide: 36000 }]) {
       for (let x = -12; x <= 12; x++) {
@@ -129,8 +129,8 @@ describe("ore fields", () => {
             context,
             field: field
               ? {
-                  guard: field.guard,
                   id: field.id,
+                  platformSite: field.platformSite,
                   total: field.rocks.length,
                   x: field.x,
                   y: field.y,
@@ -144,20 +144,48 @@ describe("ore fields", () => {
       createHash("sha256")
         .update(JSON.stringify(rows.map(({ cell, context, field }) => [context, cell, field])))
         .digest("hex"),
-    ).toBe("bb0b2180caea40ebda21b66f3b218f061928b1f69ff518273ec4b17de15e5b24");
+    ).toBe("733af92ed3a0212463758732fb51c246f5fa99d42ff9d949822ba1a805014502");
     expect(worldOreFieldInCell({ worldSide: 36000 }, 2, { x: 2, y: 3 })).toEqual(
       worldOreFieldInCell({ worldSide: 36000 }, 2, { x: 10, y: 11 }),
     );
   });
 
-  it("guards at most half of the fields, each guard at its field's edge", () => {
-    const guarded = fields.filter((field) => field.guard);
-    expect(guarded.length).toBeGreaterThan(fields.length * 0.3);
-    expect(guarded.length).toBeLessThanOrEqual(fields.length / 2);
-    for (const field of guarded) {
-      const reach = Math.hypot(field.guard!.x - field.x, field.guard!.y - field.y);
+  it("gives every field a seeded platform site at its edge", () => {
+    for (const field of fields) {
+      const reach = Math.hypot(field.platformSite.x - field.x, field.platformSite.y - field.y);
       expect(reach).toBeCloseTo(ORE_FIELDS.diameter / 2 + ORE_FIELDS.guardGap, 9);
     }
+  });
+
+  it("rolls a platform for 40% of field loads from the unseeded source, afresh each load", () => {
+    const field = fields.find(
+      (entry) =>
+        Math.hypot(entry.x, entry.y) > 6000 &&
+        stationsNear(ECONOMY, 2, ORE_FIELDS.clearance + ORE_FIELDS.diameter, entry).length === 0,
+    )!;
+    const platform = (draw: number) => {
+      const flight = createFlight(CONTENT, 2, 7, { known: [] });
+      useEncounterRandom(flight, () => draw);
+      flight.player = { x: field.x + 700, y: field.y };
+      stepFlight(CONTENT, 0.001, idle, flight);
+      return flight.objects.some((object) => object.id === `platform:${field.id}`);
+    };
+    expect(ORE_FIELDS.platformChance).toBe(0.4);
+    expect(platform(0.39)).toBe(true);
+    expect(platform(0.4)).toBe(false);
+    // The draws differ between loads of the same field: it streams out and loads afresh.
+    const flight = createFlight(CONTENT, 2, 7, { known: [] });
+    const draws = [0.9, 0.1];
+    useEncounterRandom(flight, () => draws[0]!);
+    flight.player = { x: field.x + 700, y: field.y };
+    stepFlight(CONTENT, 0.001, idle, flight);
+    expect(flight.objects.some((object) => object.id === `platform:${field.id}`)).toBe(false);
+    flight.player = { x: field.x + 20000, y: field.y };
+    stepFlight(CONTENT, 0.001, idle, flight);
+    useEncounterRandom(flight, () => draws[1]!);
+    flight.player = { x: field.x + 700, y: field.y };
+    stepFlight(CONTENT, 0.001, idle, flight);
+    expect(flight.objects.some((object) => object.id === `platform:${field.id}`)).toBe(true);
   });
 
   it("keeps every ordinary asteroid 600 from each field's centre, over several seeds", () => {
@@ -190,15 +218,15 @@ describe("ore fields", () => {
     expect(ordinary).toBeGreaterThan(0);
   });
 
-  it("places a field's rocks and its retained platform, unrotated, in flight", () => {
+  it("places a field's rocks and a rolled platform, unrotated, in flight", () => {
     // A field within the clearance of a station is left out, so pick one clear of them.
     const field = fields.find(
       (entry) =>
-        entry.guard &&
         Math.hypot(entry.x, entry.y) > 6000 &&
         stationsNear(ECONOMY, 2, ORE_FIELDS.clearance + ORE_FIELDS.diameter, entry).length === 0,
     )!;
     const flight = createFlight(CONTENT, 2, 7, { known: [] });
+    useEncounterRandom(flight, () => 0);
     flight.player = { x: field.x + 700, y: field.y };
     stepFlight(CONTENT, 0.001, idle, flight);
     const rocks = flight.objects.filter((object) => object.id.startsWith(`${field.id}:`));
@@ -295,9 +323,9 @@ describe("platform", () => {
     }
   });
 
-  it("fires only within 520 world units and never pursues", () => {
-    expect(fly(510, 2).shots.length).toBeGreaterThan(0);
-    const far = fly(540, 2);
+  it("fires only within its 350 engagement range and never pursues", () => {
+    expect(fly(340, 2).shots.length).toBeGreaterThan(0);
+    const far = fly(360, 2);
     expect(far.shots).toEqual([]);
     expect(far.state.position).toEqual({ x: 0, y: 0 });
   });

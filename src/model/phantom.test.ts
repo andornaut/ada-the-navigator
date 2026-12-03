@@ -211,7 +211,7 @@ describe("Phantom chapter", () => {
     expect(definition.hardpoints).toHaveLength(13);
     expect(definition.hardpoints.every((part) => part.hp === 18)).toBe(true);
     expect(definition.behaviour).toEqual({ kind: "siege", speedFraction: 0.25 });
-    expect(definition.pursuit.homeRadius).toBe(1000);
+    expect(definition.pursuit.homeRadius).toBe(2500);
     const enemy = createEnemy(
       definition,
       { archetype: "capital", id: PHANTOM_FLAGSHIP_ID, packId: null, phase: 0 },

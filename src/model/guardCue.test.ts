@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ENEMY_AVOIDANCE } from "../data/enemyNavigation.ts";
+import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS, TALK_RANGE } from "../data/ranges.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
@@ -10,12 +11,15 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import {
   createFlight,
+  ensureDestinationAt,
   questFrigateHome,
   questGuardPlacementContext,
   routeBlocked,
+  spawnChapterEnemy,
   spawnQuestFrigateAt,
   stepFlight,
   syncFlightRegion,
+  useEncounterRandom,
 } from "./flight/index.ts";
 import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
 import { newProgress } from "./progress.ts";
@@ -199,5 +203,79 @@ describe("a blocking guard's cue", () => {
       ),
     ).toBe(true);
     patrol(flight, guard, 60);
+  });
+});
+
+describe("a remote summons", () => {
+  /** A capital route guard 2000 from its destination, summoned as Ada reaches Talk range. */
+  function summoned() {
+    const flight = createFlight(CONTENT, 1, 7, newProgress());
+    flight.objects = [];
+    flight.world = { notables: {}, version: 1 };
+    flight.player = { x: 0, y: 0 };
+    // No ambient group or platform rolls into the scene.
+    useEncounterRandom(flight, () => 0.9999);
+    ensureDestinationAt(CONTENT, "quest", { x: 0, y: 0 }, flight);
+    const guard = spawnChapterEnemy(CONTENT, "capital", "cued", { x: 2000, y: 0 }, flight, {
+      routeId: "quest",
+    })!;
+    protectAda(flight);
+    expect(stepFlight(CONTENT, 1 / 30, idle, flight)).toContainEqual(cue);
+    expect(flight.summonedGuards).toEqual([guard.id]);
+    expect(flight.guardSummons).toEqual({ quest: flight.time });
+    return { flight, guard };
+  }
+
+  it("is released after 30 seconds: the guard returns to its site home and the cue re-arms", () => {
+    const { flight, guard } = summoned();
+    const home = { ...guard.enemy!.home };
+    const cuedAt = flight.time;
+    while (flight.time - cuedAt < SUMMONS_RELEASE_SECONDS - 0.05) {
+      stepFlight(CONTENT, 1 / 30, idle, flight);
+      expect(flight.summonedGuards).toEqual([guard.id]);
+    }
+    for (let step = 0; step < 3; step++) {
+      stepFlight(CONTENT, 1 / 30, idle, flight);
+    }
+    expect(flight.summonedGuards).toBeUndefined();
+    expect(guard.enemy!.returning).toBe(true);
+    expect(guard.enemy!.engaged).toBe(false);
+    expect(guard.enemy!.home).toEqual(home);
+    // Ada is still at the cue point, so the cue waits for her to leave Talk range.
+    expect(flight.guardCues).toEqual(["quest"]);
+    expect(flight.guardSummons).toEqual({ quest: null });
+    flight.player = { x: TALK_RANGE + 10, y: 0 };
+    expect(stepFlight(CONTENT, 1 / 30, idle, flight)).not.toContainEqual(cue);
+    expect(flight.guardCues).toBeUndefined();
+    expect(flight.guardSummons).toBeUndefined();
+    flight.player = { x: 0, y: 0 };
+    expect(stepFlight(CONTENT, 1 / 30, idle, flight)).toContainEqual(cue);
+    expect(flight.summonedGuards).toEqual([guard.id]);
+  });
+
+  it("is released once Ada is 2500 from the cue point, and the guard streams again", () => {
+    const { flight, guard } = summoned();
+    const home = { ...guard.enemy!.home };
+    for (let step = 0; step < 30; step++) {
+      stepFlight(CONTENT, 1 / 30, idle, flight);
+    }
+    flight.player = { x: -(SUMMONS_RELEASE_DISTANCE - 10), y: 0 };
+    stepFlight(CONTENT, 1 / 30, idle, flight);
+    expect(flight.summonedGuards).toEqual([guard.id]);
+    flight.player = { x: -SUMMONS_RELEASE_DISTANCE, y: 0 };
+    stepFlight(CONTENT, 1 / 30, idle, flight);
+    expect(flight.summonedGuards).toBeUndefined();
+    expect(flight.guardCues).toBeUndefined();
+    expect(guard.enemy!.home).toEqual(home);
+    // Beyond the simulation radius it streams out, stored settled at home, still blocking.
+    flight.player = { x: -4000, y: 0 };
+    stepFlight(CONTENT, 1 / 30, idle, flight);
+    expect(flight.objects.some(({ id }) => id === guard.id)).toBe(false);
+    expect(flight.world.notables[guard.id]?.enemy).toMatchObject({
+      engaged: false,
+      lastSeen: null,
+      returning: false,
+    });
+    expect(routeBlocked("quest", flight)).toBe(true);
   });
 });

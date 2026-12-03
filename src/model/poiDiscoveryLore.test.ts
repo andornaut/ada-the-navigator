@@ -33,7 +33,7 @@ import { ambientSecondThread } from "./poiDiscourse.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { discoveryStardustId } from "./stardustPlacement.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import { flightWorldContext } from "./world/index.ts";
+import { flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 
 // These fixtures place no discovery caches, so a cache's own Penny line never takes a turn under
 // test.
@@ -405,6 +405,12 @@ it("allows a closing, already sensed target without revealing its identity and e
   flight.velocity = { x: 0, y: 0 };
   // Page this actual neighbourhood and finish any first warnings before the controlled approach.
   hear(model, CONVERSATION_TUNING.cooldownSeconds + 2);
+  // Only the target is under test: nearby stations Penny has heard have had their approach lines.
+  for (const station of flight.objects.filter(({ kind }) => kind === "station")) {
+    model.state.seenConversations.push(
+      `poi:approach:${flight.galaxy}:${flightEncounterSeed(flight)}:${station.id}`,
+    );
+  }
   flight.player = point;
   flight.velocity = { x: -180, y: 0 };
   const lines = poiApproachPool(1, "unknown").map(({ lines }) => lines[0]!.text);

@@ -1,5 +1,5 @@
 import type { RoutePosition } from "./galaxies.ts";
-import { TARGET_MARKER_RANGE } from "./targetMarkers.ts";
+import { TALK_RANGE, TARGET_MARKER_RANGE } from "./ranges.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 // Station jobs and the landmarks surveys chart (gameplay/quests.md). Every number is Gameplay's
@@ -36,7 +36,7 @@ export const JOB_TUNING = {
   rescue: { max: 7000, min: 3000 },
   /** Tow handling: attach reach, line length, the safe-place radius and Ada's handling. */
   tow: {
-    attach: 120,
+    attach: TALK_RANGE,
     complete: 400,
     line: 80,
     responseScale: 2,

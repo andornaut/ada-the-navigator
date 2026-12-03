@@ -207,7 +207,7 @@ it.each(["defeated", "salvaged"] as const)(
       1,
       claim.fieldSite,
     )[0]!;
-    expect(field).toMatchObject({ ...claim.fieldSite, guard: null, id: claim.fieldId });
+    expect(field).toMatchObject({ ...claim.fieldSite, id: claim.fieldId });
     const active = capitalBossActor(model.state.flight!, id)!;
     expect(active.routeId).toBeUndefined();
     flyTo(model, field);
@@ -224,7 +224,16 @@ it.each(["defeated", "salvaged"] as const)(
     model = new GameModel(CONTENT, () => 503, SAVE_RESTORE, model.save());
     model.startGalaxy(2);
     expect(model.state.progress[2].claim).toEqual(claim);
-    expect(capitalBossActor(model.state.flight!, id)).toEqual(beforeReturn);
+    // Ada left mid-fight, so Claim waits settled, with its hull and mounts as they were.
+    const waiting = capitalBossActor(model.state.flight!, id)!;
+    expect(waiting).toMatchObject({ hp: beforeReturn!.hp, id: beforeReturn!.id });
+    expect(waiting.enemy).toMatchObject({
+      engaged: false,
+      hardpoints: beforeReturn!.enemy!.hardpoints,
+      hp: beforeReturn!.enemy!.hp,
+      lastSeen: null,
+      returning: false,
+    });
 
     let flight = model.state.flight!;
     flyTo(model, field);

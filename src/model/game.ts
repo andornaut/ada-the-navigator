@@ -61,10 +61,10 @@ import {
 import { holodiskInsertion } from "../data/premiseCopy.ts";
 import { galaxyProjects, PROJECT_THANKS } from "../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
+import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Weapon } from "../data/types.ts";
 import {
   ACHIEVEMENT_TOTALS,
@@ -166,6 +166,7 @@ import {
   ensureRouteEncounter,
   ensureStation,
   holdCartwheelClaimField,
+  offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
   placeCartwheelClaim,
@@ -632,6 +633,8 @@ export class GameModel {
     sites?: readonly (LandmarkSite | ProceduralPoi)[];
     stations?: ReturnType<typeof flightStationContext>;
   } | null = null;
+  /** Ambient encounters roll from the game's entropy, unseeded (flight.ts rollEncounterCells). */
+  private readonly encounterDraw = () => (this.entropy() >>> 0) / 2 ** 32;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
   private readonly scanLeads = new WeakMap<FlightState, ScanActionLead & { origin: Vec }>();
   private readonly markerViews = new WeakMap<
@@ -1898,9 +1901,18 @@ export class GameModel {
         return { state: "unresolved" };
       }
       points.set(id, point);
+      // Every enemy but a required route guard, a boss or a hostile station is marked within
+      // the enemy marker range (gameplay/rules.md "Ranges").
+      const actor = resolved.state === "present" ? resolved.object : undefined;
+      const ordinaryEnemy =
+        actor?.kind === "enemy" &&
+        actor.routeId === undefined &&
+        actor.enemy?.archetype !== "hostileStation" &&
+        !storyBoss(f.galaxy, id);
       return {
         identified: (!waypoint && point.known) || store.get(id) === "identified",
         point,
+        ...(ordinaryEnemy ? { range: ENEMY_MARKER_RANGE } : {}),
         state: "present",
         symbol: point.symbol,
         taskCategory: waypoint
@@ -4426,6 +4438,7 @@ export class GameModel {
         ? { cartwheelHubKnown: true }
         : {}),
     };
+    offerEncounterRandom(f, this.encounterDraw);
     const events = stepFlight(
       this.content,
       dt,

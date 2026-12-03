@@ -244,8 +244,8 @@ describe("reviewed seam guards and drawn pickups", () => {
   });
 
   it("tracks a charged lance along the short seam direction", () => {
-    const flight = stationClearFixture({ x: half - 200, y: seamY }, 2);
-    // Ada and the capital sit 400 apart across the seam, outside the 720x360 base view.
+    const flight = stationClearFixture({ x: half - 170, y: seamY }, 2);
+    // Ada and the capital sit 340 apart across the seam, within its 350 engagement range.
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     const id = Array.from({ length: 500 }, (_, index) => `lance:${index}`).find((candidate) =>
       [...heavyLoadout("capital", ROUTE_POSITION[2], candidate)!.values()].includes("chargedLance"),
@@ -255,7 +255,7 @@ describe("reviewed seam guards and drawn pickups", () => {
       ([, weapon]) => weapon === "chargedLance",
     )![0];
     const definition = enemyDefinition(2, "capital", id);
-    const point = { x: -half + 200, y: seamY };
+    const point = { x: -half + 170, y: seamY };
     const state = createEnemy(
       definition,
       { archetype: "capital", id, packId: null, phase: 0 },

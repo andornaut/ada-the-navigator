@@ -583,7 +583,9 @@ describe("production unified marker facade", () => {
     // An ordinary heavy guarding no route.
     const heavy = boss("ordinary-frigate", "frigate");
     delete heavy.routeId;
-    hammer.x = heavy.x = 3000;
+    // The boss keeps its 5000 range; the ordinary heavy is within its 2560.
+    hammer.x = 3000;
+    heavy.x = 2000;
     heavy.y = 600;
     flight.objects = [hammer, heavy];
     flight.markerActors = {

@@ -36,7 +36,10 @@ export interface CartwheelMiningRockPath {
   readonly unspawned?: "ambient" | "fixed";
 }
 
-export type CartwheelMiningField = Readonly<Pick<OreField, "guard" | "id" | "x" | "y">>;
+/** A seeded ore field and whether a platform currently guards it. */
+export type CartwheelMiningField = Readonly<
+  Pick<OreField, "id" | "x" | "y"> & { guarded: boolean }
+>;
 type Segment = readonly [Vec, Vec];
 
 export interface CartwheelMiningFighter {
@@ -250,7 +253,7 @@ export function planCartwheelMiningPatrol(
     return { rejected, status: "no-placement" };
   }
   for (const field of context.fields.slice(0, MAX_FIELDS)) {
-    if (field.guard !== null) {
+    if (field.guarded) {
       rejected.push({ fieldId: field.id, reason: "guarded" });
       continue;
     }

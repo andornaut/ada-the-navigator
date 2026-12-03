@@ -47,7 +47,6 @@ it("selects a seeded field that ordinary flight populates while leaving the requ
   const before = model.save();
   const field = selectCartwheelClaimField(context)!;
   expect(field).not.toBeNull();
-  expect(field.guard).toBeNull();
   expect(worldOreFieldsNear(context, 2, TARGET_MARKER_RANGE, context.hub)).toEqual([]);
   expect(worldOreFieldsNear(context, 2, CARTWHEEL_CLAIM_SEARCH_RADIUS, context.hub)).toContainEqual(
     field,

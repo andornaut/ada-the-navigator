@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch } from "../testing/launch.ts";
@@ -206,7 +207,8 @@ describe("Manta escort passes fire on each pass and resume the second escort fro
     model = relaunch(CONTENT, revealed.save);
     const boss = sounderActor(model);
     flyTo(model, { x: boss.x + 300, y: boss.y });
-    model.step(0.01, idle);
+    // Sounder rechecks its line of sight at 10 Hz.
+    model.step(SIGHT_CHECK_SECONDS + 0.01, idle);
     expect(model.bossHud()).toMatchObject({
       captain: "Captain Sounder",
       id: boss.id,

@@ -21,17 +21,14 @@ export const ORE_FIELDS = {
   count: [6, 10] as const,
   /** Field diameter across its rock centres. */
   diameter: 2 * ORE_FIELD_LAYOUTS.radius,
-  /**
-   * Chance that a field on the guard checkerboard hosts a platform. Only half the cells are on
-   * it, so at most half of fields are guarded.
-   */
   galaxies: [2] as readonly GalaxyNumber[],
-  guardChance: 0.8,
   /** A guard stands this far beyond the field's edge. */
   guardGap: 160,
   jitter: 1500,
   /** Share of claim-jumper groups moved to an ore field. */
   jumperShare: 0.5,
+  /** The unseeded chance, each time a field loads, that a platform guards it. */
+  platformChance: 0.4,
 } as const;
 
 /**

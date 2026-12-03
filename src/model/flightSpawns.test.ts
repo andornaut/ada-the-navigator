@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { type EnemyArchetype, enemyDefinition } from "../data/enemyCatalog.ts";
+import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { SAVE_RESTORE } from "../saving/index.ts";
-import { supportEntropy } from "../testing/launchSeeds.ts";
-import { createEnemy } from "./ai/index.ts";
-import { createUnpopulatedFlight, stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
-import { ambientPackId, escortPackId, packMemberId, worldSyncFlightRegion } from "./geography.ts";
+import { createUnpopulatedFlight, stepFlight, useEncounterRandom } from "./flight/index.ts";
+import { escortPackId } from "./geography.ts";
 import { planRegion, type SpawnSeeds } from "./spawn/planner/index.ts";
 import {
   chunkSpawnReach,
@@ -21,14 +17,8 @@ import {
   worldSpawnExclusions,
   worldSpawnSites,
 } from "./spawn/targets/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
-import {
-  CURRENT_FLIGHT_TOPOLOGY,
-  periodicWorldGrid,
-  worldCellAt,
-  worldCellCenter,
-  worldCellOrigin,
-} from "./world/index.ts";
+import type { Vec } from "./types.ts";
+import { periodicWorldGrid, worldCellAt, worldCellCenter, worldCellOrigin } from "./world/index.ts";
 
 /** A planned object as flight shows it: kind, archetype and position. */
 interface Seen extends Vec {
@@ -47,7 +37,7 @@ const WORLD_SEED = 4471;
 const ROUTE = { from: 8000, to: 27000, y: 2600 } as const;
 // Chunks this close to either end are loaded beside Ada, inside her clearance.
 const END_CHUNKS = 3;
-const PLANNED = /^(pack:|rock:|rock-feature:|moving:)/;
+const PLANNED = /^(rock:|rock-feature:|moving:)/;
 
 /** A planned flight id's chunk key. */
 function chunkOf(id: string): string {
@@ -57,11 +47,13 @@ function chunkOf(id: string): string {
 
 /**
  * Flies Ada along the route in steps of a quarter chunk, in either direction, and records each
- * planned object the moment its chunk loads, by chunk.
+ * seeded rock the moment its chunk loads, by chunk. No encounter cell rolls a group, so no rock
+ * gives way to one.
  */
 function fly(encounter: number, eastward: boolean): Map<string, Map<string, Seen>> {
   const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
   flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
+  useEncounterRandom(flight, () => 0.999999);
   const step = grid.pitch / 4;
   const xs: number[] = [];
   for (let x = ROUTE.from; x <= ROUTE.to; x += step) {
@@ -72,6 +64,7 @@ function fly(encounter: number, eastward: boolean): Map<string, Map<string, Seen
     flight.player = { x, y: ROUTE.y };
     flight.shield = Infinity;
     stepFlight(CONTENT, 1e-6, idle, flight);
+    expect(flight.objects.some(({ enemy }) => enemy?.packId?.startsWith("pack:"))).toBe(false);
     for (const object of flight.objects) {
       if (!PLANNED.test(object.id)) {
         continue;
@@ -94,10 +87,14 @@ function fly(encounter: number, eastward: boolean): Map<string, Map<string, Seen
 }
 
 /** The planner's placements for one chunk, under the flight ids they take. */
-function planned(seeds: SpawnSeeds, key: string): Map<string, Seen> {
+function planned(seeds: SpawnSeeds, key: string, rocksOnly = false): Map<string, Seen> {
   const [x, y] = key.split(",").map(Number) as [number, number];
   const cell = { x, y };
-  const rules = spawnRules(GALAXY, GALAXY_SIDE);
+  const catalog = spawnRules(GALAXY, GALAXY_SIDE);
+  // Flight plans its seeded rocks without enemy groups, which roll apart from them.
+  const rules = rocksOnly
+    ? { ...catalog, bands: catalog.bands.map((band) => ({ ...band, enemies: [] })) }
+    : catalog;
   const centre = worldCellCenter(grid, cell);
   const reach = chunkSpawnReach(rules);
   const region = chunkSpawnRegion(
@@ -176,107 +173,20 @@ describe("flight spawns from the planner", () => {
   const east = fly(encounter, true);
   const west = fly(encounter, false);
 
-  it("loads exactly the planner's placements in every chunk along a route", () => {
+  it("loads exactly the planner's seeded rocks in every chunk along a route", () => {
     const keys = inner(east);
     expect(keys.length).toBeGreaterThan(40);
     const kinds = new Set<string>();
     for (const key of keys) {
-      const expected = planned({ encounter, world: WORLD_SEED }, key);
+      const expected = planned({ encounter, world: WORLD_SEED }, key, true);
       expectSame(east.get(key)!, expected);
       for (const seen of expected.values()) {
-        kinds.add(seen.archetype ?? seen.kind);
+        kinds.add(seen.kind);
       }
     }
-    // The route meets static and moving rocks and enemy groups.
-    expect(kinds).toContain("rock");
-    expect(kinds).toContain("debris");
-    expect(
-      [...kinds].filter((kind) => kind !== "rock" && kind !== "debris").length,
-    ).toBeGreaterThan(1);
+    // The route meets static and moving rocks.
+    expect(kinds).toEqual(new Set(["rock", "debris"]));
   });
-
-  it.each([true, false])(
-    "continues an old capital pack without replacing its roster (tracked leader: %s)",
-    (tracked) => {
-      const chunk = inner(east).find((key) =>
-        [...planned({ encounter, world: WORLD_SEED }, key).values()].some(
-          ({ archetype }) => archetype !== undefined,
-        ),
-      )!;
-      const [x, y] = chunk.split(",").map(Number) as [number, number];
-      const home = worldCellCenter(grid, { x, y });
-      const away = worldCellCenter(grid, { x: x + 10, y });
-      const pack = ambientPackId(chunk);
-      const escorts = escortPackId(pack);
-      const actor = (archetype: EnemyArchetype, packId: string, point: Vec): SpaceObject => {
-        const id = packMemberId(packId, 0);
-        const definition = enemyDefinition(GALAXY, archetype, id);
-        const enemy = createEnemy(definition, { archetype, id, packId, phase: 0 }, point);
-        return {
-          ...point,
-          enemy,
-          hp: enemy.hp,
-          id,
-          kind: "enemy",
-          persistent: false,
-          radius: definition.sizeRatio * CONTENT.tuning.flight.shipRadius,
-        };
-      };
-      const capital = actor("capital", pack, home);
-      capital.enemy!.hp -= 5;
-      capital.hp = capital.enemy!.hp;
-      const escort = actor("fighter", escorts, { x: home.x, y: home.y + 160 });
-      escort.enemy!.escortOf = capital.id;
-      const model = new GameModel(CONTENT, () => encounter, SAVE_RESTORE);
-      model.state.progress[GALAXY].geography = {
-        seed: WORLD_SEED,
-        sitePolicy: "seeded",
-        version: 1,
-      };
-      model.state.unlocked.push(GALAXY);
-      model.startGalaxy(GALAXY);
-      const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
-      flight.topology = CURRENT_FLIGHT_TOPOLOGY;
-      model.state.flight = flight;
-      flight.player = away;
-      flight.objects.push(capital, escort);
-      flight.combat = {
-        initialPackSizes: { [escorts]: 4, [pack]: 1 },
-        profiledPacks: { [pack]: "capital" },
-        routeEncounters: [],
-      };
-      flight.markerActors = {
-        encounterSeed: encounter,
-        knowledge: {
-          [escort.id]: "identified",
-          ...(tracked ? { [capital.id]: "identified" } : {}),
-        },
-      };
-      worldSyncFlightRegion(context, CONTENT, flight);
-      expect(flight.objects).toEqual([]);
-      expect(flight.world.notables[capital.id]).toEqual(tracked ? capital : undefined);
-      expect(flight.world.notables[escort.id]).toEqual(escort);
-
-      const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
-      loaded.continueGame();
-      const resumed = loaded.state.flight!;
-      expect(resumed.combat?.unloadedPackMembers?.[pack]).toBe(tracked ? undefined : 1);
-      // Page in the same cell from outside the capital's hull.
-      resumed.player = { x: home.x - grid.pitch / 3, y: home.y };
-      stepFlight(CONTENT, 1e-6, idle, resumed);
-      expect(resumed.chunks).toContain(chunk);
-      expect(
-        resumed.objects
-          .filter(({ enemy }) => enemy?.packId === pack || enemy?.packId === escorts)
-          .map(({ id }) => id)
-          .sort(),
-      ).toEqual(tracked ? [capital.id, escort.id].sort() : [escort.id]);
-      expect(resumed.objects.find(({ id }) => id === capital.id)?.hp).toBe(
-        tracked ? capital.hp : undefined,
-      );
-      expect(resumed.combat?.initialPackSizes).toMatchObject({ [escorts]: 4, [pack]: 1 });
-    },
-  );
 
   it("sizes each planned ship's footprint by the spacing radius of the hull it flies", () => {
     let checked = 0;
@@ -320,60 +230,16 @@ describe("flight spawns from the planner", () => {
     }
   });
 
-  it("keeps rocks identical across fresh entries in chunks no enemy group reaches", () => {
+  it("keeps rocks identical across fresh entries, whatever their encounter identity", () => {
     const other = fly(encounter + 1, true);
-    const rules = spawnRules(GALAXY, GALAXY_SIDE);
-    const largest = Math.max(
-      ...rules.bands.flatMap((band) =>
-        band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
-      ),
-    );
-    // An enemy footprint within this distance of a chunk's square could take a rock's place.
-    const reach = rules.gap + largest;
-    // Each enemy with its planned footprint: its hull's spacing radius.
-    const enemies = [...east.values(), ...other.values()].flatMap((chunk) =>
-      [...chunk]
-        .filter(([, seen]) => seen.kind === "enemy")
-        .map(([id, seen]) => ({
-          ...seen,
-          radius: spacingRadius(ROUTE_POSITION[GALAXY], {
-            archetype: seen.archetype as EnemyArchetype,
-            id,
-          }),
-        })),
-    );
-    const rocks = (chunk: ReadonlyMap<string, Seen>) =>
-      new Map([...chunk].filter(([, seen]) => seen.kind !== "enemy"));
-    let compared = 0;
-    let changed = 0;
-    // Groups in unloaded rows two chunks off the route cannot reach the three middle rows.
-    const row = worldCellAt(grid, { x: ROUTE.from, y: ROUTE.y }).y;
-    for (const key of inner(east)) {
-      const [x, y] = key.split(",").map(Number) as [number, number];
-      if (Math.abs(y - row) > 1) {
-        continue;
-      }
-      const origin = worldCellOrigin(grid, { x, y });
-      const reached = enemies.some((enemy) => {
-        const dx = Math.max(origin.x - enemy.x, 0, enemy.x - origin.x - grid.pitch);
-        const dy = Math.max(origin.y - enemy.y, 0, enemy.y - origin.y - grid.pitch);
-        return Math.hypot(dx, dy) < enemy.radius + reach;
-      });
-      if (reached) {
-        const before = [...rocks(east.get(key)!)].map(([id, seen]) => `${id}@${seen.x},${seen.y}`);
-        const after = [...rocks(other.get(key)!)].map(([id, seen]) => `${id}@${seen.x},${seen.y}`);
-        changed += before.sort().join() === after.sort().join() ? 0 : 1;
-        continue;
-      }
-      compared++;
-      expectSame(rocks(other.get(key)!), rocks(east.get(key)!));
+    const keys = inner(east);
+    expect(keys.length).toBeGreaterThan(10);
+    for (const key of keys) {
+      expectSame(other.get(key)!, east.get(key)!);
     }
-    expect(compared).toBeGreaterThan(10);
-    // Enemy groups claim space first, so some reached chunks place their rocks elsewhere.
-    expect(changed).toBeGreaterThan(0);
   });
 
-  it("plans at most one enemy group per chunk, so a pack takes its chunk's key", () => {
+  it("plans at most one enemy group per chunk", () => {
     for (let galaxy = 1; galaxy <= 6; galaxy++) {
       const rules = spawnRules(galaxy as GalaxyNumber, GALAXY_SIDE);
       // Two anchors in one chunk would be closer than its diagonal.

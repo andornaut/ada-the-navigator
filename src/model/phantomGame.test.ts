@@ -156,8 +156,8 @@ describe("Phantom GameModel initialization under test-only chapter admission", (
         restoreSave(firstSave),
         "startGalaxy must produce a valid first save before any step",
       ).not.toBeNull();
-      expect((ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2).toBe(49);
-      expect(flight.chunks.length).toBeLessThanOrEqual(49);
+      expect((ACTIVE_CHUNK_RADIUS * 2 + 1) ** 2).toBe(121);
+      expect(flight.chunks.length).toBeLessThanOrEqual(121);
       expect(new Set(flight.chunks).size).toBe(flight.chunks.length);
       expect(JSON.stringify(flight)).toBe(before);
       expect(flight.time).toBe(0);
@@ -204,7 +204,7 @@ describe("Phantom GameModel initialization under test-only chapter admission", (
       const saved = model.save();
       expect(restoreSave(saved)).not.toBeNull();
       const oversized = JSON.parse(saved);
-      oversized.flight.chunks = Array.from({ length: 50 }, (_, index) => `${index},0`);
+      oversized.flight.chunks = Array.from({ length: 122 }, (_, index) => `${index},0`);
       expect(restoreSave(oversized)).toBeNull();
       const duplicate = JSON.parse(saved);
       duplicate.flight.chunks = [duplicate.flight.chunks[0], duplicate.flight.chunks[0]];

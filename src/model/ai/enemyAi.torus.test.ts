@@ -69,8 +69,9 @@ describe("explicit torus enemy perception and steering", () => {
   it("leaves old flights Euclidean even at coordinates matching a torus seam", () => {
     const state = spawn("fighter");
     const result = stepEnemy(enemyCatalog.fighter, legacy(observation(state)), state);
+    // Euclidean, Ada is a world away: beyond perception, so the ship neither sees nor fires.
     expect(result.fire).toHaveLength(0);
-    expect(result.state.returning).toBe(true);
+    expect(result.state.lastSeen).toBeNull();
   });
 
   it("separates nearby peer images without changing the supplied entities", () => {

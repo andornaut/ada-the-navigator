@@ -3,6 +3,7 @@ import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
 import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
 import { PREMISE } from "./premiseCopy.ts";
+import { DESTINATION_EXCLUSION_RADIUS, TALK_RANGE } from "./ranges.ts";
 import { SHIP_PHYSICS } from "./shipPhysics.ts";
 import { MOVING_ROCKS } from "./spawnTargets.ts";
 import type { GameContent } from "./types.ts";
@@ -753,7 +754,7 @@ export const CONTENT: GameContent = {
     battleMargin: 64,
     chunkSize: 512,
     encounterFreshDistance: 600,
-    exclusionRadius: 160,
+    exclusionRadius: DESTINATION_EXCLUSION_RADIUS,
     flight: {
       arrivalCalm: 2000,
       arrivalGrace: 3,
@@ -797,8 +798,8 @@ export const CONTENT: GameContent = {
     speedCurveExponent: 2.5,
     // A relaunch spaces story destinations at least this far apart, beyond the Map's 1020.
     storySpacing: 1200,
-    // Talk range, centre to centre (gameplay/rules.md); exclusionRadius keeps the clearances.
-    talkRange: 160,
+    // Talk range, centre to centre (gameplay/rules.md "Ranges").
+    talkRange: TALK_RANGE,
     // Medium stone rocks from the asteroid set; a ring 92 from the whale's centre clears
     // Marlo's 58.5 footprint plus the largest of their footprints (33).
     whaleDebris: {

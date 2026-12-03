@@ -1,0 +1,49 @@
+// Shared ranges in world units, centre to centre by the shortest wrapped displacement
+// (gameplay/rules.md "Ranges"). Each range has one constant that every user reads.
+
+/** Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach. */
+export const TALK_RANGE = 150;
+/** Placement and enemy movement keep out of this radius round a friendly destination. */
+export const DESTINATION_EXCLUSION_RADIUS = 150;
+/** Placement and enemy movement keep out of this radius round a station. */
+export const STATION_EXCLUSION_RADIUS = 320;
+/** Every enemy's sight: no enemy sees or tracks Ada beyond it. */
+export const ENEMY_PERCEPTION = 1000;
+/** Every enemy's fighting range, small craft, heavies and the flagship alike. */
+export const ENEMY_ENGAGEMENT = 350;
+/** Pack members within this distance of the member that spots Ada wake with it. */
+export const PACK_ALERT_RADIUS = 600;
+/** Every mobile enemy's pursuit leash from home. */
+export const ENEMY_HOME_RADIUS = 2500;
+/** A remote summons ends once Ada is this far from its cue point. */
+export const SUMMONS_RELEASE_DISTANCE = 2500;
+/** Active space around Ada, 5 chunks of 512; ordinary enemies despawn beyond it. */
+export const SIMULATION_RADIUS = 2560;
+/** Ada's greatest distance from a seeded placement that respawns its ordinary enemies. */
+export const RESPAWN_RADIUS = 2048;
+/** Off-screen markers for every enemy other than required route guards and bosses. */
+export const ENEMY_MARKER_RANGE = 2560;
+/** Off-screen markers for required route guards and bosses, and point-of-interest sensing. */
+export const TARGET_MARKER_RANGE = 5000;
+
+/** Each range by its row in gameplay/rules.md "Ranges", for the table check. */
+export const RANGE_TABLE: Readonly<Record<string, number>> = {
+  "Destination exclusion zone": DESTINATION_EXCLUSION_RADIUS,
+  "Enemy edge marker": ENEMY_MARKER_RANGE,
+  Engagement: ENEMY_ENGAGEMENT,
+  "Guard and boss edge marker": TARGET_MARKER_RANGE,
+  "Home radius": ENEMY_HOME_RADIUS,
+  "Pack alert": PACK_ALERT_RADIUS,
+  Perception: ENEMY_PERCEPTION,
+  "Point of interest sensing": TARGET_MARKER_RANGE,
+  Respawn: RESPAWN_RADIUS,
+  "Simulation radius": SIMULATION_RADIUS,
+  "Station exclusion zone": STATION_EXCLUSION_RADIUS,
+  "Summons release": SUMMONS_RELEASE_DISTANCE,
+  "Talk range": TALK_RANGE,
+};
+
+/** A remote summons ends this many seconds after its cue. */
+export const SUMMONS_RELEASE_SECONDS = 30;
+/** Each enemy checks line of sight to Ada at this interval, holding the last result between. */
+export const SIGHT_CHECK_SECONDS = 0.1;

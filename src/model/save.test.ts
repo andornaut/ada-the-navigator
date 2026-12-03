@@ -773,7 +773,7 @@ describe("current generation save boundary", () => {
       expect(restoreSave(snapshot)).toBeNull();
     }
     const snapshot = notableSnapshot();
-    snapshot.flight.chunks = Array.from({ length: 50 }, (_, index) => `${index},0`);
+    snapshot.flight.chunks = Array.from({ length: 122 }, (_, index) => `${index},0`);
     expect(restoreSave(snapshot)).toBeNull();
   });
 

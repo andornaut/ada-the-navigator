@@ -22,7 +22,7 @@ import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { asteroidSize } from "../model/asteroids.ts";
-import { createFlight, createUnpopulatedFlight, populateFlight } from "../model/flight/index.ts";
+import { createFlight } from "../model/flight/index.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
 
 const spawnWeights = CONTENT.tuning.flight.spawnWeights;
@@ -34,7 +34,7 @@ function expectWorldParity(seeds: readonly number[]) {
     for (const seed of seeds) {
       const flight = createFlight(CONTENT, galaxy, seed, { known: [] });
       const world = { catalog: ECONOMY, galaxy, seed, spawnWeights };
-      const expected = { caches: [] as string[], packs: [] as string[], rocks: [] as string[] };
+      const expected = { caches: [] as string[], rocks: [] as string[] };
       for (let x = -2; x <= 2; x++) {
         for (let y = -2; y <= 2; y++) {
           const chunk = generateChunk(world, { x: 0, y: 0 }, x, y);
@@ -44,9 +44,6 @@ function expectWorldParity(seeds: readonly number[]) {
           expected.caches.push(
             ...chunk.caches.map((cache) => `${cache.id}@${cache.x},${cache.y}=${cache.amount}`),
           );
-          if (chunk.pack) {
-            expected.packs.push(`${chunk.pack.id}:${chunk.pack.archetype}x${chunk.pack.count}`);
-          }
         }
       }
       // Moving rocks drop loot too, so the simulation mines them under their placed ids.
@@ -59,14 +56,6 @@ function expectWorldParity(seeds: readonly number[]) {
       const caches = flight.objects
         .filter((object) => object.kind === "pickup" && object.amount !== undefined)
         .map((object) => `${object.id}@${object.x},${object.y}=${object.amount}`);
-      const packs = new Map<string, string[]>();
-      for (const object of flight.objects) {
-        if (object.kind === "enemy" && object.enemy?.packId) {
-          const members = packs.get(object.enemy.packId) ?? [];
-          members.push(object.enemy.archetype);
-          packs.set(object.enemy.packId, members);
-        }
-      }
       expect(rocks.sort()).toEqual(expected.rocks.sort());
       expect(caches.sort()).toEqual(expected.caches.sort());
       cachePickups += caches.length;
@@ -77,9 +66,6 @@ function expectWorldParity(seeds: readonly number[]) {
         expect(cache.id).toMatch(/:stardust:0$/);
         expect(cache.amount).toBe(5);
       }
-      expect([...packs].map(([id, members]) => `${id}:${members[0]}x${members.length}`)).toEqual(
-        expected.packs,
-      );
     }
   }
   return { cachePickups, movingRockWorlds };
@@ -102,29 +88,6 @@ describe("pacing simulation contracts", () => {
     const { cachePickups, movingRockWorlds } = expectWorldParity([1, 2, cacheSeed]);
     expect(cachePickups).toBeGreaterThan(0);
     expect(movingRockWorlds).toBeGreaterThan(0);
-  });
-
-  it("matches a real encounter pack outside Sunflower's departure calm radius", () => {
-    const galaxy = 1;
-    const seed = 1;
-    const { chunkSize } = CONTENT.tuning;
-    const chunk = { x: 7, y: -11 };
-    const flight = createUnpopulatedFlight(CONTENT, galaxy, seed);
-    flight.player = { x: (chunk.x + 0.5) * chunkSize, y: (chunk.y + 0.5) * chunkSize };
-    populateFlight(CONTENT, { known: [] }, flight);
-
-    const { pack } = generateChunk(
-      { catalog: ECONOMY, galaxy, seed, spawnWeights },
-      flight.player,
-      chunk.x,
-      chunk.y,
-    );
-    expect(pack).not.toBeNull();
-    const members = flight.objects.flatMap(({ enemy }) =>
-      enemy && enemy.packId === pack!.id ? [enemy.archetype] : [],
-    );
-    expect(members).toHaveLength(pack!.count);
-    expect(members.every((archetype) => archetype === pack!.archetype)).toBe(true);
   });
 
   it("uses the scene's isometric viewport for on-screen checks", () => {

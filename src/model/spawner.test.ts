@@ -380,12 +380,9 @@ it("uses encounter locations rather than fresh history in actual seeded generati
           packs.set(packId, [...(packs.get(packId) ?? []), object]);
         }
       }
-      for (const [packId, group] of packs) {
-        const [x, y] = packId.slice(5).split(",").map(Number);
-        const location = {
-          x: (x! + 0.5) * content.tuning.chunkSize,
-          y: (y! + 0.5) * content.tuning.chunkSize,
-        };
+      for (const group of packs.values()) {
+        // The rolled group's encounter location: where its leader was placed.
+        const location = group[0]!.enemy!.home;
         const stage = worldSpawnerStage({}, policy, location);
         const entry = stage.roster.find((entry) => entry.archetype === group[0]!.enemy!.archetype);
         expect(entry).toBeDefined();

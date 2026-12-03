@@ -16,14 +16,15 @@ describe("ordinary exploration renewal", () => {
   it("retains a defeated footprint through nearby cells and a seam lap", () => {
     const edge = context.worldSide / 2;
     const state = explorationRenewal(context, { x: edge - 1, y: 0 });
-    for (const x of [-edge, -edge + 512, -edge + 1024]) {
+    // The footprint stays until Ada leaves the 5-chunk active region.
+    for (const x of [-edge, -edge + 512, -edge + 1024, -edge + 1536, -edge + 2048]) {
       stepExplorationRenewal(context, { from: { x, y: 0 }, seconds: 100, to: { x, y: 0 } }, state);
       expect(state.departed).toBe(false);
       expect(explorationRenewalReady(context, state)).toBe(false);
     }
     stepExplorationRenewal(
       context,
-      { from: { x: -edge + 1024, y: 0 }, seconds: 100, to: { x: -edge + 1536, y: 0 } },
+      { from: { x: -edge + 2048, y: 0 }, seconds: 100, to: { x: -edge + 2560, y: 0 } },
       state,
     );
     expect(state).toMatchObject({ departed: true, distance: 0, seconds: 0 });
@@ -43,12 +44,12 @@ describe("ordinary exploration renewal", () => {
       stepExplorationRenewal(chart, { from: position, seconds, to: next }, state);
       position = next;
     };
-    for (const cell of [0, 1, 2]) {
+    for (const cell of [0, 1, 2, 3, 4]) {
       stepTo(at(-half + 1 + cell * pitch), 100);
       expect(state).toMatchObject({ departed: false, distance: 0, seconds: 0 });
       expect(explorationRenewalReady(chart, state)).toBe(false);
     }
-    stepTo(at(-half + 1 + 3 * pitch), 100);
+    stepTo(at(-half + 1 + 5 * pitch), 100);
     expect(state).toMatchObject({ departed: true, distance: 0, seconds: 0 });
     stepTo(at(-half + 1), 1);
     const distanceBeforeSeam = state.distance;
@@ -72,7 +73,7 @@ describe("ordinary exploration renewal", () => {
   it("requires both quiet time and actual travel after departure, allowing a revisit", () => {
     const quiet = encounterQuiet(1);
     const state = explorationRenewal(context, { x: 0, y: 0 });
-    const outside = { x: 2048, y: 0 };
+    const outside = { x: 3072, y: 0 };
     stepExplorationRenewal(context, { from: { x: 0, y: 0 }, seconds: 1, to: outside }, state);
     stepExplorationRenewal(context, { from: outside, seconds: quiet.seconds, to: outside }, state);
     expect(explorationRenewalReady(context, state)).toBe(false);

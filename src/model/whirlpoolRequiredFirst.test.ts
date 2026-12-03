@@ -148,6 +148,14 @@ it.each(["pending", "active", "dormant", "defeated", "unplanned"] as const)(
         flight.player = { x: leader.x + 300, y: leader.y };
       }
     });
+    if (legacy === "active") {
+      // Clear the seeded rocks loaded round the disk, so the Sounder's formation fits beside Ada.
+      flight.objects = flight.objects.filter(
+        (object) =>
+          (object.kind !== "rock" && object.kind !== "debris") ||
+          Math.hypot(object.x - savedSite.x, object.y - savedSite.y) > 1200,
+      );
+    }
     model.state.flight = flight;
     if (legacy === "dormant") {
       expect(flight.world.notables["route:holodisk"]?.enemy?.archetype).toBe(

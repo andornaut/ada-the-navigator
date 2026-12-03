@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
@@ -50,41 +50,32 @@ function fixture(archetype: "capital" | "fighter" = "fighter") {
   return { flight, game, object, saved };
 }
 
-it("retains a tracked unloaded actor once and restores exact combat and knowledge without advancing scans", () => {
+it("despawns an identified ambient actor, forgetting its knowledge and pack, through Continue", () => {
   const { flight, object, saved } = fixture();
-  const before = structuredClone(object);
   worldSyncFlightRegion({}, CONTENT, flight);
   expect(flight.objects).toEqual([]);
-  expect(flight.world.notables.tracked).toEqual(before);
-  expect(flight.combat!.unloadedPackMembers).toBeUndefined();
-  expect(worldRetainedPackMembers({}, CONTENT, flight)["tracked-pack"]).toBe(1);
-  const random = vi.spyOn(crypto, "getRandomValues");
-  random.mockClear();
-  try {
-    const restored = restoreSave(saved)!;
-    expect(restored).toEqual(saved);
-    expect(restored.progress[1].known).toEqual(saved.progress[1].known);
-    expect(random).not.toHaveBeenCalled();
-    const continued = restored.flight!;
-    continued.player = { x: object.x, y: object.y };
-    worldSyncFlightRegion({}, CONTENT, continued);
-    expect(continued.objects).toEqual([before]);
-    expect(continued.world.notables).toEqual({});
-    worldSyncFlightRegion({}, CONTENT, continued);
-    expect(continued.objects).toHaveLength(1);
-    expect(continued.combat!.unloadedPackMembers).toBeUndefined();
-  } finally {
-    random.mockRestore();
-  }
+  expect(flight.world.notables).toEqual({});
+  expect(flight.markerActors!.knowledge).toEqual({});
+  expect(flight.combat!.initialPackSizes).toEqual({});
+  expect(worldRetainedPackMembers({}, CONTENT, flight)["tracked-pack"]).toBeUndefined();
+  const restored = restoreSave(saved)!;
+  expect(restored).toEqual(saved);
+  // Returning to where it was restores nothing: a later roll must place and identify anew.
+  const continued = restored.flight!;
+  continued.player = { x: object.x, y: object.y };
+  worldSyncFlightRegion({}, CONTENT, continued);
+  expect(continued.objects).toEqual([]);
+  expect(markerActorTracked(continued, object.id)).toBe(false);
 });
 
-it("writes a tracked actor tombstone after HP reaches zero and retains it on Continue", () => {
+it("leaves no tombstone or knowledge for a destroyed ambient actor", () => {
   const { flight, object, saved } = fixture();
   object.hp = 0;
   expect(markerActorTracked(flight, object.id)).toBe(true);
   worldRecordObjectRemoval({}, CONTENT, object, flight);
   flight.objects = [];
-  expect(flight.world.notables).toEqual({ tracked: null });
+  expect(flight.world.notables).toEqual({});
+  expect(markerActorTracked(flight, object.id)).toBe(false);
   expect(restoreSave(saved)).toEqual(saved);
 });
 
@@ -134,7 +125,7 @@ it("rejects malformed knowledge, duplicate actors, dead state and pack overcount
   }
 });
 
-it("keeps untracked unload counting and rejects old-epoch membership while accepting legacy seed aliases", () => {
+it("keeps a pack loaded while a member is near and checks old-epoch and legacy seed membership", () => {
   const { flight, object } = fixture();
   flight.markerActors!.encounterSeed += 1;
   const sibling = structuredClone(object);
@@ -143,10 +134,12 @@ it("keeps untracked unload counting and rejects old-epoch membership while accep
   sibling.y = flight.player.y;
   flight.objects.push(sibling);
   flight.combat!.initialPackSizes["tracked-pack"] = 2;
+  const before = structuredClone(flight.objects);
   worldSyncFlightRegion({}, CONTENT, flight);
+  // A pack streams out together: its near member keeps the far one loaded.
   expect(flight.world.notables).toEqual({});
-  expect(flight.objects).toEqual([sibling]);
-  expect(flight.combat!.unloadedPackMembers).toEqual({ "tracked-pack": 1 });
+  expect(flight.objects).toEqual(before);
+  expect(flight.combat!.unloadedPackMembers).toBeUndefined();
   const legacy = {
     markerActors: {
       encounterSeed: Number.MAX_SAFE_INTEGER,
@@ -175,12 +168,13 @@ it("preserves geographic knowledge across fresh entry while discarding actor sta
   expect(next.world.notables).toEqual({});
 });
 
-it("retains tracked ambient heavy mount bursts, phases and equipped level on Continue", () => {
+it("retains a disabled heavy's mount bursts, phases and equipped level on Continue", () => {
   const { flight, object, saved } = fixture("capital");
+  object.enemy!.disabled = true;
   object.enemy!.firePhasesInitialized = true;
   object.enemy!.hardpoints[0]!.cooldown = 0.61;
   object.enemy!.hardpoints[0]!.burst = 2;
-  const before = structuredClone(object);
+  const before = { ...structuredClone(object), persistent: true };
   worldSyncFlightRegion({}, CONTENT, flight);
   expect(flight.world.notables.tracked).toEqual(before);
   const restored = restoreSave(saved)!;

@@ -750,12 +750,12 @@ describe("jobs in play", () => {
     expect(model.jobObjective).toBe("Deliver seeds to the growers' outpost");
   });
 
-  it("tow a rescue: Tow within 120, Travel refused, the tow saved and returned on Return home", () => {
+  it("tow a rescue: Tow within 150, Travel refused, the tow saved and returned on Return home", () => {
     const { model, station } = docked();
     model.state.progress[1].stations.push(station.id);
     const held = take(model, "rescue");
     const flight = model.state.flight!;
-    flyTo(model, { x: held.target.x + 121, y: held.target.y });
+    flyTo(model, { x: held.target.x + 151, y: held.target.y });
     expect(model.contextLabel).not.toBe("Tow");
     flyTo(model, { x: held.target.x + 100, y: held.target.y });
     expect(model.contextAction).toBe("tow");

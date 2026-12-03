@@ -170,9 +170,6 @@ describe("240,000-unit periodic flight ownership", () => {
         ).toEqual([field]);
         expect(field.rocks.length).toBeGreaterThanOrEqual(6);
         expect(field.rocks.length).toBeLessThanOrEqual(10);
-        if (x === 26 || y === 26) {
-          expect(field.guard).toBeNull();
-        }
       }
     }
     expect(fields).toBeGreaterThan(0);

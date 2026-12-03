@@ -120,11 +120,12 @@ it("passes authored role limits and wrapped travel into the real flight step", (
   const rightEdge = flight.topology!.side / 2;
   flight.player = { x: rightEdge - 1, y: 16000 };
   flight.velocity = { x: 175, y: 0 };
+  // Only a blockade overrides the 2500 home radius every mobile enemy's definition carries.
   const poses = [
-    [PHANTOM_FLAGSHIP_ID, "capital", undefined, 1000],
+    [PHANTOM_FLAGSHIP_ID, "capital", undefined, undefined],
     ["fixture:blockade", "fighter", "phantomSettlement1", PHANTOM_TUNING.blockadeReach],
-    ["route:authored-frigate", "frigate", "authored-frigate", 2000],
-    ["pack:12,34:0", "interceptor", undefined, 3000],
+    ["route:authored-frigate", "frigate", "authored-frigate", undefined],
+    ["pack:12,34:0", "interceptor", undefined, undefined],
   ] as const;
   for (const [index, [id, kind, routeId]] of poses.entries()) {
     const actor = spawnChapterEnemy(
@@ -162,7 +163,7 @@ it("passes authored role limits and wrapped travel into the real flight step", (
     const escort = step.mock.calls.find(
       ([, , state]) => state.escortOf === "route:authored-frigate",
     );
-    expect(escort?.[1].pursuitHomeRadius).toBe(2000);
+    expect(escort?.[1].pursuitHomeRadius).toBeUndefined();
   } finally {
     step.mockRestore();
   }

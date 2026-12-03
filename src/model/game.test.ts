@@ -64,8 +64,8 @@ function launch(model: GameModel, galaxy: GalaxyNumber = 1) {
   model.startGalaxy(galaxy);
 }
 
-it("talks within the 160 Talk range, whatever the exclusion radius", () => {
-  expect(CONTENT.tuning.talkRange).toBe(160);
+it("talks within the 150 Talk range, whatever the exclusion radius", () => {
+  expect(CONTENT.tuning.talkRange).toBe(150);
   // A smaller exclusion radius leaves the interaction range alone.
   const content = { ...CONTENT, tuning: { ...CONTENT.tuning, exclusionRadius: 40 } };
   const model = new GameModel(content, supportEntropy, SAVE_RESTORE);

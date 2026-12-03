@@ -315,6 +315,17 @@ export interface SpawnSeeds {
   readonly world: number;
 }
 
+/**
+ * One encounter lattice cell's group, drawn afresh: `random` supplies the cell's draws in place
+ * of its seeded stream, and `placed` footprints, such as the region's seeded rocks, block it.
+ * Only that cell's enemies are planned.
+ */
+export interface LatticeDraw {
+  readonly cell: Vec;
+  readonly placed: readonly SpawnPlacement[];
+  readonly random: Random;
+}
+
 /** Report rule names the planner itself applies; exclusion zones add their own. */
 export const SPAWN_RULE = {
   admission: "admission",
@@ -758,12 +769,20 @@ function velocity(next: Random, speed: readonly [number, number]): Vec {
  * with another kind's draws. Rock and moving-rock streams use the world seed and enemy streams
  * the encounter seed. Stations and points of interest are not inputs and never block.
  */
-export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRegion): SpawnPlan {
+export function planRegion(
+  rules: SpawnRules,
+  seeds: SpawnSeeds,
+  region: SpawnRegion,
+  draw?: LatticeDraw,
+): SpawnPlan {
   validate(rules, region);
   const grid = periodicWorldGrid(rules, rules.chunkSize);
   const size = grid.pitch;
   const area = chunks(rules, grid, region);
   const index = new SpatialIndex(Math.max(64, size / 4));
+  for (const placed of draw?.placed ?? []) {
+    index.add(placed);
+  }
   const reported = new Tally();
   // Spawns in chunks the report leaves out are planned but not counted.
   const ignored = new Tally();
@@ -1148,7 +1167,10 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
     };
     for (let i = cells.x[0]!; i <= cells.x[1]!; i++) {
       for (let j = cells.y[0]!; j <= cells.y[1]!; j++) {
-        const next = randomStream(seeds.encounter, `spawn:lattice:${i},${j}`);
+        if (draw && (draw.cell.x !== i || draw.cell.y !== j)) {
+          continue;
+        }
+        const next = draw?.random ?? randomStream(seeds.encounter, `spawn:lattice:${i},${j}`);
         const within = () => ({
           x: i * lattice.cell + inset + next() * span,
           y: j * lattice.cell + inset + next() * span,
@@ -1200,7 +1222,7 @@ export function planRegion(rules: SpawnRules, seeds: SpawnSeeds, region: SpawnRe
     rocks,
   };
   const neighbours = region.report?.neighbours;
-  for (const pass of rules.order) {
+  for (const pass of draw ? (["enemies"] as const) : rules.order) {
     passes[pass](
       !neighbours || neighbours.includes(pass) ? area : area.filter((chunk) => chunk.counted),
     );

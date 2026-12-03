@@ -15,7 +15,6 @@ import { ECONOMY } from "../../data/economy.ts";
 import { enemyActorDefinition } from "../../data/enemyActorDefinition.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import {
-  AUTHORED_PURSUIT_HOME_RADIUS,
   ENEMY_AIM,
   type EnemyArchetype,
   enemyCatalog,
@@ -26,7 +25,6 @@ import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import {
   type HeavyHullProfile,
   ordinaryHeavy,
-  PHANTOM_FLAGSHIP_ID,
   retaliatorVariant,
 } from "../../data/enemyIdentity.ts";
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
@@ -36,6 +34,15 @@ import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
+import {
+  ENEMY_PERCEPTION,
+  PACK_ALERT_RADIUS,
+  RESPAWN_RADIUS,
+  SIGHT_CHECK_SECONDS,
+  SIMULATION_RADIUS,
+  SUMMONS_RELEASE_DISTANCE,
+  SUMMONS_RELEASE_SECONDS,
+} from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
@@ -105,9 +112,9 @@ import {
   requiredFrigateEscortId,
 } from "../frigateEscorts.ts";
 import {
-  ACTIVE_CHUNK_RADIUS,
   ambientPackId,
   beginFlightStep,
+  encounterOf,
   escortPackId,
   liveEnemy,
   packMemberId,
@@ -188,6 +195,7 @@ import {
   worldDistance,
   type WorldGrid,
   worldPoint,
+  wrapPoint,
 } from "../world/index.ts";
 import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beamContact.ts";
@@ -518,9 +526,8 @@ function canonicalObject(flight: FlightState, object: SpaceObject): void {
   }
 }
 /** Station sites within the active region become persistent station objects. */
-function ensureStations(content: GameContent, point: Vec, flight: FlightState): void {
-  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
-  const reach = (ACTIVE_CHUNK_RADIUS + 1) * grid.pitch;
+function ensureStations(point: Vec, flight: FlightState): void {
+  const reach = RESPAWN_RADIUS;
   for (const site of worldStationsNear(
     flightStationContext(flight),
     ECONOMY,
@@ -605,34 +612,34 @@ function generate(
     return;
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
-  ensureStations(content, point, flight);
+  ensureStations(point, flight);
   ensureDebrisRivers(canonicalObject, content, point, flight);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
-  generateChunks(content, point, cartwheelHubKnown, flight);
+  const existing = generateChunks(content, point, flight);
+  // Encounter cells roll around Ada alone.
+  rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
 }
 
 /**
  * Generates the ordinary chunks around a point away from Ada, as her own travel would, so planned
  * story geometry can be checked against their terrain before she reaches it. Nothing retained is
- * activated there.
+ * activated there, and no encounter cell rolls.
  */
 export function generateChunksAround(content: GameContent, point: Vec, flight: FlightState): void {
-  generateChunks(content, point, false, flight);
+  generateChunks(content, point, flight);
 }
 
-function generateChunks(
-  content: GameContent,
-  point: Vec,
-  cartwheelHubKnown: boolean,
-  flight: FlightState,
-): void {
+/** Generates the chunks around a point and returns the ids then loaded. */
+function generateChunks(content: GameContent, point: Vec, flight: FlightState): Set<string> {
   const size = content.tuning.chunkSize;
   const generated = generatedChunks(flight);
   const existing = new Set(flight.objects.map((object) => object.id));
   const grid = periodicWorldGrid(flightWorldContext(flight), size);
   // Generated chunks may hold packs, whose sizes the combat record keeps.
   combat(flight);
+  // Chunks within two of Ada's generate; a chunk's record lapses once any of it lies beyond the
+  // simulation radius (geography.ts), so no content it held streams out while it is recorded.
   for (const cell of worldCellsNear(grid, grid.pitch * 2, point)) {
     const key = worldCellKey(grid, cell);
     if (generated.has(key)) {
@@ -641,10 +648,42 @@ function generateChunks(
     flight.chunks.push(key);
     generated.add(key);
     chunkIndexes.get(flight)!.length = flight.chunks.length;
-    placeAmbient(content, grid, worldCell(grid, cell), existing, cartwheelHubKnown, flight);
+    placeRocks(content, grid, worldCell(grid, cell), existing, flight);
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
   }
+  return existing;
+}
+
+const pinnedEncounterRandoms = new WeakMap<FlightState, () => number>();
+const offeredEncounterRandoms = new WeakMap<FlightState, () => number>();
+const ownEncounterRandoms = new WeakMap<FlightState, () => number>();
+
+/**
+ * Pins the unseeded source ambient encounter cells and ore-field platforms draw from, over any
+ * the game offers. Tests pin it.
+ */
+export function useEncounterRandom(flight: FlightState, random: () => number): void {
+  pinnedEncounterRandoms.set(flight, random);
+}
+
+/** Offers the game's entropy as a flight's encounter source, unless a source is pinned. */
+export function offerEncounterRandom(flight: FlightState, random: () => number): void {
+  offeredEncounterRandoms.set(flight, random);
+}
+
+/** A flight's encounter source: pinned, else offered, else a stream of its own. */
+function encounterRandom(flight: FlightState): () => number {
+  const chosen = pinnedEncounterRandoms.get(flight) ?? offeredEncounterRandoms.get(flight);
+  if (chosen) {
+    return chosen;
+  }
+  let random = ownEncounterRandoms.get(flight);
+  if (!random) {
+    random = randomStream(flightEncounterSeed(flight), "ambient-encounters");
+    ownEncounterRandoms.set(flight, random);
+  }
+  return random;
 }
 
 const ambientRules = new Map<string, SpawnRules>();
@@ -774,20 +813,28 @@ function flightSpawnExclusions(
   ];
 }
 
-/**
- * Plans one chunk's enemy groups, rocks and moving rocks, and adds each placement that is not
- * already present or recorded as removed. Rocks follow the galaxy's seed and enemy groups the
- * flight's encounter identity.
- */
-function placeAmbient(
+const rockRules = new Map<SpawnRules, SpawnRules>();
+
+/** The flight's spawn rules without enemy groups: the seeded rock and moving-rock passes. */
+function flightRockRules(flight: FlightState): SpawnRules {
+  const rules = flightSpawnRules(flight);
+  let rocks = rockRules.get(rules);
+  if (!rocks) {
+    rocks = { ...rules, bands: rules.bands.map((band) => ({ ...band, enemies: [] })) };
+    rockRules.set(rules, rocks);
+  }
+  return rocks;
+}
+
+/** One chunk's seeded rocks and moving rocks, planned without enemy groups. */
+function plannedRocks(
   content: GameContent,
   grid: WorldGrid,
   cell: Vec,
-  existing: Set<string>,
-  cartwheelHubKnown: boolean,
   flight: FlightState,
-): void {
-  const rules = flightSpawnRules(flight);
+): SpawnPlacement[] {
+  const rules = flightRockRules(flight);
+  const key = worldCellKey(grid, cell);
   const centre = worldCellCenter(grid, cell);
   const reach = chunkSpawnReach(rules);
   const region = chunkSpawnRegion(
@@ -801,51 +848,220 @@ function placeAmbient(
     ),
     cell,
   );
-  const key = worldCellKey(grid, cell);
-  const { placements } = planRegion(
+  return planRegion(
     rules,
     { encounter: flightEncounterSeed(flight), world: flight.seed },
     region,
+  ).placements.filter((placement) => placement.chunk === key);
+}
+
+/**
+ * Adds one chunk's seeded rocks and moving rocks that are not already present or recorded as
+ * removed. Rocks follow the galaxy's seed alone. A rolled ambient group already loaded keeps its
+ * footprint: a rock that would meet it is left out while the chunk is loaded, as the seeded
+ * planner kept rocks off its seeded groups.
+ */
+function placeRocks(
+  content: GameContent,
+  grid: WorldGrid,
+  cell: Vec,
+  existing: Set<string>,
+  flight: FlightState,
+): void {
+  const world = flightWorldContext(flight);
+  const { gap } = flightSpawnRules(flight);
+  const centre = worldCellCenter(grid, cell);
+  const groups = flight.objects.flatMap((object) =>
+    object.enemy?.packId?.startsWith(AMBIENT_PACK) &&
+    worldDistance(world, object.enemy.home, centre) <= grid.pitch * 2
+      ? [{ ...object.enemy.home, radius: actorFootprint(flight, object) }]
+      : [],
   );
-  const groups = new Map<string, SpawnPlacement[]>();
-  for (const placement of placements) {
-    if (placement.chunk !== key) {
-      continue;
+  for (const placement of plannedRocks(content, grid, cell, flight)) {
+    if (
+      groups.every(
+        (member) =>
+          worldDistance(world, member, placement) >= member.radius + placement.radius + gap,
+      )
+    ) {
+      placeRock(placement, existing, flight);
     }
-    if (placement.category === "enemy") {
-      const group = groups.get(placement.group!) ?? [];
-      group.push(placement);
-      groups.set(placement.group!, group);
-      continue;
-    }
-    placeRock(placement, existing, flight);
   }
-  for (const group of groups.values()) {
-    const pack = ambientPackId(key);
-    const patrol =
-      cartwheelHubKnown && flight.galaxy === 2 && !flight.cartwheelMiningPatrol
-        ? planAmbientCartwheelPatrol(content, pack, group, existing, flight)
-        : undefined;
-    if (patrol) {
-      const actors = group.map((_, index) => packMemberId(pack, index));
-      placeGroup(
-        content,
-        pack,
-        group.map((placement, index) => ({ ...placement, ...patrol.homes[index]! })),
-        existing,
-        flight,
-      );
-      // Keep the selected physical cover through normal paging, without changing how it moves.
-      for (const object of flight.objects) {
-        if (actors.includes(object.id) || patrol.coverIds.includes(object.id)) {
-          object.persistent = true;
-        }
+}
+
+const AMBIENT_PACK = ambientPackId("");
+
+/** The centre of encounter lattice cell `i,j` on a lattice of `size`. */
+function latticeCentre(size: number, key: string): Vec {
+  const [i, j] = key.split(",").map(Number) as [number, number];
+  return { x: (i + 0.5) * size, y: (j + 0.5) * size };
+}
+
+/** Whether a pack's encounter still has a live member loaded. */
+function encounterLoaded(flight: FlightState, packId: string): boolean {
+  const encounter = encounterOf(packId);
+  return flight.objects.some((object) => {
+    const pack = object.enemy?.packId;
+    return liveEnemy(object) && typeof pack === "string" && encounterOf(pack) === encounter;
+  });
+}
+
+/**
+ * Ambient enemy groups (gameplay/rules.md "Persistence and regeneration"): each time Ada comes
+ * within the respawn radius of an encounter lattice cell's centre, on her first visit or once the
+ * cell's enemies have despawned, the cell rolls afresh from the unseeded encounter source:
+ * whether it holds a group, its kind and size and its anchor offset. A cell's record lapses once
+ * its centre is beyond the simulation radius and none of its group is loaded.
+ */
+function rollEncounterCells(
+  content: GameContent,
+  point: Vec,
+  existing: Set<string>,
+  cartwheelHubKnown: boolean,
+  flight: FlightState,
+): void {
+  const rules = flightSpawnRules(flight);
+  const lattice = rules.lattice;
+  if (!lattice) {
+    return;
+  }
+  const world = flightWorldContext(flight);
+  const size = lattice.cell;
+  const cells = flight.encounterCells;
+  if (cells) {
+    for (const [key, pack] of Object.entries(cells)) {
+      if (
+        worldDistance(world, latticeCentre(size, key), point) > SIMULATION_RADIUS &&
+        (pack === null || !encounterLoaded(flight, pack))
+      ) {
+        delete cells[key];
       }
-      flight.cartwheelMiningPatrol = { actors, plan: patrol };
-    } else {
-      placeGroup(content, pack, group, existing, flight);
+    }
+    if (!Object.keys(cells).length) {
+      delete flight.encounterCells;
     }
   }
+  const span = Math.ceil(RESPAWN_RADIUS / size) + 1;
+  const at = world.worldSide === undefined ? point : wrapPoint(world.worldSide, point);
+  for (let column = -span; column <= span; column++) {
+    for (let row = -span; row <= span; row++) {
+      const probe = { x: at.x + column * size, y: at.y + row * size };
+      const image = world.worldSide === undefined ? probe : wrapPoint(world.worldSide, probe);
+      const cell = { x: Math.floor(image.x / size), y: Math.floor(image.y / size) };
+      const key = `${cell.x},${cell.y}`;
+      if (
+        Object.hasOwn(flight.encounterCells ?? {}, key) ||
+        worldDistance(world, latticeCentre(size, key), point) > RESPAWN_RADIUS
+      ) {
+        continue;
+      }
+      const group = rollEncounterCell(content, rules, cell, flight);
+      (flight.encounterCells ??= {})[key] = group.length
+        ? placeAmbientGroup(content, key, group, existing, cartwheelHubKnown, flight)
+        : null;
+    }
+  }
+}
+
+/**
+ * One encounter lattice cell's group, drawn from the unseeded encounter source among the loaded
+ * scenery, and never within Ada's two-chunk generation reach.
+ */
+function rollEncounterCell(
+  content: GameContent,
+  rules: SpawnRules,
+  cell: Vec,
+  flight: FlightState,
+): SpawnPlacement[] {
+  const lattice = rules.lattice!;
+  const world = flightWorldContext(flight);
+  const grid = periodicWorldGrid(world, rules.chunkSize);
+  const reach = chunkSpawnReach(rules);
+  const chunk = (value: number) => Math.floor((value - grid.phase) / grid.pitch);
+  const margin = 1;
+  const first = {
+    x: chunk(cell.x * lattice.cell) - margin,
+    y: chunk(cell.y * lattice.cell) - margin,
+  };
+  const last = {
+    x: chunk((cell.x + 1) * lattice.cell) + margin,
+    y: chunk((cell.y + 1) * lattice.cell) + margin,
+  };
+  const centre = latticeCentre(lattice.cell, `${cell.x},${cell.y}`);
+  const radius = Math.hypot(lattice.cell, lattice.cell) / 2 + reach;
+  // Loaded scenery blocks the group; rocks of chunks still to load give way to it (placeRocks).
+  const placed: SpawnPlacement[] = flight.objects.flatMap((object, index) =>
+    (object.kind === "rock" || object.kind === "debris") &&
+    object.hp > 0 &&
+    worldDistance(world, object, centre) <= radius
+      ? [
+          {
+            category: "rock" as const,
+            chunk: "",
+            id: `loaded:${index}`,
+            kind: object.kind,
+            radius: placementRadius(object),
+            ...worldPoint(world, centre, object),
+          },
+        ]
+      : [],
+  );
+  const { placements } = planRegion(
+    rules,
+    { encounter: flightEncounterSeed(flight), world: flight.seed },
+    {
+      cell: first,
+      columns: last.x - first.x + 1,
+      exclusions: [
+        ...flightSpawnExclusions(content, flight, radius, centre),
+        {
+          applies: ["enemy"],
+          rule: "generation-reach",
+          shape: { kind: "disc", radius: 2 * grid.pitch, x: flight.player.x, y: flight.player.y },
+        },
+      ],
+      rows: last.y - first.y + 1,
+      sites: worldSpawnSites(world, flight.galaxy, radius + spawnGatherReach(rules), centre),
+    },
+    { cell, placed, random: encounterRandom(flight) },
+  );
+  return placements.filter((placement) => placement.category === "enemy");
+}
+
+/** Places a rolled group as a fresh pack, or as Cartwheel's mining patrol; returns its pack. */
+function placeAmbientGroup(
+  content: GameContent,
+  key: string,
+  group: readonly SpawnPlacement[],
+  existing: Set<string>,
+  cartwheelHubKnown: boolean,
+  flight: FlightState,
+): string {
+  const pack = ambientPackId(`${key}#${flight.nextId++}`);
+  const patrol =
+    cartwheelHubKnown && flight.galaxy === 2 && !flight.cartwheelMiningPatrol
+      ? planAmbientCartwheelPatrol(content, pack, group, existing, flight)
+      : undefined;
+  if (patrol) {
+    const actors = group.map((_, index) => packMemberId(pack, index));
+    placeGroup(
+      content,
+      pack,
+      group.map((placement, index) => ({ ...placement, ...patrol.homes[index]! })),
+      existing,
+      flight,
+    );
+    // Keep the selected physical cover through normal paging, without changing how it moves.
+    for (const object of flight.objects) {
+      if (actors.includes(object.id) || patrol.coverIds.includes(object.id)) {
+        object.persistent = true;
+      }
+    }
+    flight.cartwheelMiningPatrol = { actors, plan: patrol };
+  } else {
+    placeGroup(content, pack, group, existing, flight);
+  }
+  return pack;
 }
 
 /** Redirect one unspent, already-selected ordinary fighter pack in place of its usual spawn. */
@@ -874,12 +1090,15 @@ function planAmbientCartwheelPatrol(
     return undefined;
   }
   const world = flightWorldContext(flight);
+  // A group rolls before its field may load, so a field qualifies by its seeded clearance.
   const fields = worldOreFieldsNear(world, flight.galaxy, content.tuning.chunkSize * 2, anchor)
-    .filter((field) =>
-      flight.objects.some(
-        (object) => object.role === ORE_FIELD_ROLE && object.id.startsWith(`${field.id}:`),
-      ),
-    )
+    .filter((field) => oreFieldClear(field, flight))
+    .map(({ id, x, y }) => ({
+      guarded: flight.objects.some((object) => object.id === `platform:${id}` && liveEnemy(object)),
+      id,
+      x,
+      y,
+    }))
     .sort((a, b) => worldDistance(world, anchor, a) - worldDistance(world, anchor, b));
   if (!fields.length) {
     return undefined;
@@ -954,7 +1173,7 @@ function cartwheelPatrolTerrain(
   flight: FlightState,
 ): CartwheelMiningRockPath[] {
   const rocks = cartwheelPatrolRockPaths(placementRadius, field, radii.route, flight);
-  const rules = flightSpawnRules(flight);
+  const rules = flightRockRules(flight);
   const grid = periodicWorldGrid(flightWorldContext(flight), rules.chunkSize);
   const cell = worldCellAt(grid, field);
   const chunkReach = chunkSpawnReach(rules);
@@ -1040,10 +1259,7 @@ function placeRock(placement: SpawnPlacement, existing: Set<string>, flight: Fli
   existing.add(id);
 }
 
-/**
- * A planned enemy group as one pack of members on its line and, for frigates, an escort pack.
- * A pack seen before adds back only its unloaded survivors, preserving its casualty count.
- */
+/** A rolled enemy group as one fresh pack of members on its line and, for frigates, an escort pack. */
 function placeGroup(
   content: GameContent,
   packId: string,
@@ -1051,19 +1267,6 @@ function placeGroup(
   existing: Set<string>,
   flight: FlightState,
 ): void {
-  // Saves can still own an earlier capital encounter at the same chunk key. Never spend its
-  // replacement budget on the new roster while that encounter is still represented.
-  const leaderId = packMemberId(packId, 0);
-  if (
-    flight.combat?.profiledPacks?.[packId] === "capital" ||
-    flight.world.notables[leaderId]?.enemy?.archetype === "capital" ||
-    (existing.has(leaderId) &&
-      flight.objects.some(
-        (object) => object.id === leaderId && object.enemy?.archetype === "capital",
-      ))
-  ) {
-    return;
-  }
   const leaders = group.filter((placement) => placement.leader === undefined);
   const archetype = leaders[0]!.archetype as EnemyArchetype;
   const ids = new Map(
@@ -1100,7 +1303,7 @@ function placeGroup(
   );
 }
 
-/** Adds one pack's members, by index, up to its unloaded survivors when seen before. */
+/** Adds one fresh pack's members, by index, complete at full hull HP. */
 function placePack(
   content: GameContent,
   existing: Set<string>,
@@ -1114,17 +1317,8 @@ function placePack(
 ): void {
   const { archetype, id: packId } = pack;
   const state = combat(flight);
-  const initialized = Object.hasOwn(state.initialPackSizes, packId);
-  const profiled =
-    !pack.escort &&
-    ordinaryHeavy(archetype) &&
-    (initialized ? state.profiledPacks?.[packId] === archetype : true);
-  let budget = initialized ? (state.unloadedPackMembers?.[packId] ?? 0) : placements.length;
   let admitted = 0;
   for (const [index, placement] of placements.entries()) {
-    if (budget <= 0) {
-      break;
-    }
     const id = packMemberId(packId, index);
     if (existing.has(id) || Object.hasOwn(flight.world.notables, id)) {
       continue;
@@ -1150,22 +1344,10 @@ function placePack(
     flight.objects.push(object);
     existing.add(id);
     admitted++;
-    budget--;
   }
-  if (!initialized) {
-    state.initialPackSizes[packId] = admitted;
-    if (profiled && admitted > 0) {
-      (state.profiledPacks ??= {})[packId] = archetype;
-    }
-  } else if (admitted && state.unloadedPackMembers) {
-    if (budget > 0) {
-      state.unloadedPackMembers[packId] = budget;
-    } else {
-      delete state.unloadedPackMembers[packId];
-      if (!Object.keys(state.unloadedPackMembers).length) {
-        delete state.unloadedPackMembers;
-      }
-    }
+  state.initialPackSizes[packId] = admitted;
+  if (!pack.escort && ordinaryHeavy(archetype) && admitted > 0) {
+    (state.profiledPacks ??= {})[packId] = archetype;
   }
 }
 
@@ -1233,7 +1415,7 @@ export const PLATFORM_FACING: Readonly<Vec> = { x: 1, y: 0 };
 /**
  * Cartwheel's seeded ore fields whose centres fall in chunk (x, y): their rocks, ordinary
  * asteroids with their size's HP marked with `ORE_FIELD_ROLE` and Art's ore-field crystals, and,
- * at a guarded field, a retained platform facing `PLATFORM_FACING`. A field within the
+ * when the field rolls one, an ambient platform facing `PLATFORM_FACING`. A field within the
  * ore-field clearance of a station, the hub or a quantum jump arrival is left out.
  */
 function placeOreFields(
@@ -1257,21 +1439,26 @@ function placeOreFields(
 
 const claimedOreFields = new WeakMap<FlightState, string>();
 
+/** Whether an ore field keeps its clearance of stations, the hub and jump arrivals, so it loads. */
+function oreFieldClear(field: Vec, flight: FlightState): boolean {
+  const reach = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
+  const hub = flight.objects.find((object) => object.kind === "destination" && object.id === "hub");
+  return !(
+    worldStationsNear(flightStationContext(flight), ECONOMY, flight.galaxy, reach, field).length ||
+    (hub && worldDistance(flightWorldContext(flight), hub, field) < reach) ||
+    (flight.arrivals ?? []).some(
+      (arrival) => worldDistance(flightWorldContext(flight), arrival, field) < reach,
+    )
+  );
+}
+
 function placeOreField(
   content: GameContent,
   field: OreField,
   existing: Set<string>,
   flight: FlightState,
 ): void {
-  const reach = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
-  const hub = flight.objects.find((object) => object.kind === "destination" && object.id === "hub");
-  if (
-    worldStationsNear(flightStationContext(flight), ECONOMY, flight.galaxy, reach, field).length ||
-    (hub && worldDistance(flightWorldContext(flight), hub, field) < reach) ||
-    (flight.arrivals ?? []).some(
-      (arrival) => worldDistance(flightWorldContext(flight), arrival, field) < reach,
-    )
-  ) {
+  if (!oreFieldClear(field, flight)) {
     return;
   }
   const hp = byPosition(ASTEROID_FIELDS, flight.galaxy).hp;
@@ -1302,18 +1489,35 @@ function placeOreField(
       existing.add(object.id);
     }
   });
+  // Each time the field loads, an unseeded draw gives it a platform; the mining patrol's field
+  // and Captain Claim's never roll one.
   const id = `platform:${field.id}`;
-  if (field.guard && !existing.has(id) && !Object.hasOwn(flight.world.notables, id)) {
-    const platform = spawnEnemy(content, flight, "platform", id, field.guard);
+  if (
+    flight.cartwheelMiningPatrol?.plan.fieldId !== field.id &&
+    !platformFreeFields.get(flight)?.has(field.id) &&
+    !existing.has(id) &&
+    !Object.hasOwn(flight.world.notables, id) &&
+    encounterRandom(flight)() < ORE_FIELDS.platformChance
+  ) {
+    const platform = spawnEnemy(content, flight, "platform", id, field.platformSite);
     platform.enemy!.facing = { ...PLATFORM_FACING };
+    platform.persistent = false;
     flight.objects.push(platform);
     existing.add(id);
   }
 }
 
+const platformFreeFields = new WeakMap<FlightState, Set<string>>();
+
 /** Keep the reserved field out of normal static-rock admission during the named encounter. */
 export function holdCartwheelClaimField(flight: FlightState, id: string): void {
   claimedOreFields.set(flight, id);
+  let free = platformFreeFields.get(flight);
+  if (!free) {
+    free = new Set();
+    platformFreeFields.set(flight, free);
+  }
+  free.add(id);
 }
 
 /** Publish the same static field through its usual generator if its chunk is already loaded. */
@@ -1526,12 +1730,7 @@ export function placeNeedleCadence(
     },
     hullReach,
     perception: definition.perception,
-    pursuitRadius: actorPursuitHomeRadius(
-      flight.galaxy,
-      definition.pursuit.homeRadius,
-      false,
-      actor,
-    ),
+    pursuitRadius: definition.pursuit.homeRadius,
   });
   if (!site) {
     return null;
@@ -1568,10 +1767,7 @@ export function planRedactEncounter(
   actor.persistent = true;
   const definition = enemyEquipmentDefinition(flight.galaxy, actor.enemy!);
   const reach = questGuardFormationReach(placement, [actor]);
-  const clearance =
-    reach +
-    definition.perception +
-    actorPursuitHomeRadius(flight.galaxy, definition.pursuit.homeRadius, false, actor);
+  const clearance = reach + definition.perception + definition.pursuit.homeRadius;
   const directionToPip = worldDelta(world, beacon, pip);
   const heading = Math.atan2(directionToPip.y, directionToPip.x);
   const routes = [pip, FLIGHT_START, ...population.filter(({ id }) => otherStops.includes(id))];
@@ -1697,11 +1893,7 @@ export function placeCartwheelClaim(
       }
       return false;
     },
-    combatClearance:
-      fieldOffset +
-      reach +
-      definition.perception +
-      actorPursuitHomeRadius(flight.galaxy, definition.pursuit.homeRadius, false, actor),
+    combatClearance: fieldOffset + reach + definition.perception + definition.pursuit.homeRadius,
     flightStart: FLIGHT_START,
     hub,
   });
@@ -2477,11 +2669,12 @@ function keepClear(
 }
 
 /**
- * The first time each flight Ada comes within Talk range of a destination its guard still blocks
- * (gameplay/rules.md "Space encounters and feedback"), the guard is cued: a dormant retained
- * guard loads. Quest frigates and their surviving followers remain local to the exact site.
- * Other blocking encounters retain their existing summon and play-view handoff.
- * The cue event and stable marker identity are unchanged.
+ * When Ada comes within Talk range of a destination its guard still blocks (gameplay/rules.md
+ * "Space encounters and feedback"), the guard is cued: a dormant retained guard loads. Quest
+ * frigates and their surviving followers remain local to the exact site. Other blocking
+ * encounters are summoned toward where Ada was cued, with the play-view handoff, until the
+ * summons is released (releaseRemoteSummons). The cue event and stable marker identity are
+ * unchanged.
  */
 function cueGuards(
   content: GameContent,
@@ -2530,6 +2723,12 @@ function cueGuards(
         admitEnemy?.(flight, guard) !== false
       ) {
         (flight.summonedGuards ??= []).push(guard.id);
+        (flight.guardSummons ??= {})[id] = flight.time;
+        if (guard.enemy) {
+          // It knows where Ada was cued, and tracks her only within its perception.
+          guard.enemy.lastSeen = { ...flight.player };
+          guard.enemy.lastSeenAge = 0;
+        }
       }
     }
     events.push({ id: destination.id, type: "guardCue" });
@@ -2550,25 +2749,70 @@ function phantomBlockade(galaxy: GalaxyNumber, object: SpaceObject): boolean {
   return galaxy === 6 && PHANTOM_DESTINATIONS.some((id) => id === object.routeId);
 }
 
-/** Authored encounters and fighters attached to a leader retain their previous leash. */
-function actorPursuitHomeRadius(
-  galaxy: GalaxyNumber,
-  homeRadius: number,
-  blockade: boolean,
-  object: SpaceObject,
-): number {
-  if (blockade) {
-    return PHANTOM_TUNING.blockadeReach;
+/** Whether a guard belongs to the cue of destination `cue`: its route guard or an escort of one. */
+function cueMember(flight: FlightState, cue: string, guard: SpaceObject): boolean {
+  if (guard.routeId === cue) {
+    return true;
   }
-  if (
-    (galaxy === 6 && object.id === PHANTOM_FLAGSHIP_ID && object.enemy?.archetype === "capital") ||
-    (galaxy === 2 && object.id === CARTWHEEL_CLAIM.id)
-  ) {
-    return homeRadius;
+  const leaderId = guard.enemy?.escortOf;
+  const leader = leaderId
+    ? (flight.objects.find((object) => object.id === leaderId) ?? flight.world.notables[leaderId])
+    : undefined;
+  return leader?.routeId === cue;
+}
+
+/**
+ * A remote summons is released SUMMONS_RELEASE_SECONDS after its cue, or once Ada is
+ * SUMMONS_RELEASE_DISTANCE from the cue point: each guard still summoned latches its return to
+ * its site home, with no home rebase, and streams as usual again. The released cue re-arms once
+ * Ada is out of Talk range, so her next approach cues it again.
+ */
+function releaseRemoteSummons(content: GameContent, flight: FlightState): void {
+  const summons = flight.guardSummons;
+  if (!summons) {
+    return;
   }
-  return persistentObject(object) || object.enemy?.escortOf != null
-    ? AUTHORED_PURSUIT_HOME_RADIUS
-    : homeRadius;
+  const world = flightWorldContext(flight);
+  for (const [cue, at] of Object.entries(summons)) {
+    const destination = flight.objects.find(
+      (object) => object.kind === "destination" && object.id === cue,
+    );
+    const distance = destination ? worldDistance(world, destination, flight.player) : Infinity;
+    if (at !== null) {
+      if (flight.time - at < SUMMONS_RELEASE_SECONDS && distance < SUMMONS_RELEASE_DISTANCE) {
+        continue;
+      }
+      summons[cue] = null;
+      const summoned = (flight.summonedGuards ?? []).filter((id) => {
+        const guard = flight.objects.find((object) => object.id === id);
+        if (!guard?.enemy || !cueMember(flight, cue, guard)) {
+          return true;
+        }
+        guard.enemy.engaged = false;
+        guard.enemy.returning = true;
+        guard.enemy.returnSeconds = 0;
+        guard.enemy.pursuitSeconds = 0;
+        return false;
+      });
+      if (summoned.length) {
+        flight.summonedGuards = summoned;
+      } else {
+        delete flight.summonedGuards;
+      }
+    }
+    if (distance > content.tuning.talkRange) {
+      delete summons[cue];
+      const cues = (flight.guardCues ?? []).filter((id) => id !== cue);
+      if (cues.length) {
+        flight.guardCues = cues;
+      } else {
+        delete flight.guardCues;
+      }
+    }
+  }
+  if (!Object.keys(summons).length) {
+    delete flight.guardSummons;
+  }
 }
 
 /**
@@ -2591,7 +2835,7 @@ function releaseSummonedGuards(viewportWidth: number, flight: FlightState): void
     if (guard.enemy) {
       const { homeRadius } = enemyEquipmentDefinition(flight.galaxy, guard.enemy).pursuit;
       // Preserve the summons handoff before the separate in-fight blockade tether applies.
-      const radius = actorPursuitHomeRadius(flight.galaxy, homeRadius, false, guard);
+      const radius = homeRadius;
       // A remote summons starts its local fight here instead of immediately leashing back.
       if (
         worldDistance(context, guard.enemy.home, guard) >= radius ||
@@ -3194,10 +3438,54 @@ export function dronesNear(flight: FlightState): boolean {
   );
 }
 
+/**
+ * Each enemy checks line of sight to Ada at 10 Hz, by its own age, and holds the last result
+ * between checks in its saved state; nothing sees her beyond its perception, which needs no check.
+ */
+function enemySees(flight: FlightState, perception: number, object: SpaceObject): boolean {
+  const world = flightWorldContext(flight);
+  const state = object.enemy!;
+  if (worldDistance(world, object, flight.player) > perception) {
+    delete state.lineOfSight;
+    return false;
+  }
+  const held = state.lineOfSight;
+  if (held && held.age <= state.age && state.age - held.age < SIGHT_CHECK_SECONDS - 1e-9) {
+    return held.clear;
+  }
+  const clear = !sceneryBlocksFlightSegment(sceneryResolution, world, flight, {
+    clearance: 0,
+    from: object,
+    to: worldPoint(world, object, flight.player),
+  });
+  state.lineOfSight = { age: state.age, clear };
+  return clear;
+}
+
+/**
+ * Loaded enemies not engaged with Ada and beyond every enemy's perception, outside the view and
+ * out of reach of Ada's weapons, step at 10 Hz: once per OFFSCREEN_STEP_SECONDS of flight time, at a phase their id
+ * staggers, each step covering that interval. They cannot see Ada, so they fire nothing, and
+ * their motion still moves in collision substeps of at most 4 world units, so nothing tunnels.
+ * Within this distance every enemy steps each slice. The schedule reads only flight time, so a
+ * saved flight continues exactly.
+ */
+export const OFFSCREEN_STEP_DISTANCE = ENEMY_PERCEPTION;
+export const OFFSCREEN_STEP_SECONDS = 0.1;
+function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boolean {
+  let hash = 2166136261;
+  for (let index = 0; index < id.length; index++) {
+    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
+  }
+  const offset = ((hash >>> 0) % 1000) / 1000;
+  const tick = (time: number) => Math.floor(time / OFFSCREEN_STEP_SECONDS + offset);
+  return tick(flight.time) !== tick(flight.time - sliceDt);
+}
+
 function enemies(
   viewport: Readonly<Pick<PlayerWeaponCoverageContext, "viewportHeight" | "viewportWidth">>,
   content: GameContent,
-  dt: number,
+  sliceDt: number,
   playerDisplacement: Vec,
   admitEnemy: FlightInput["admitEnemy"],
   flight: FlightState,
@@ -3218,7 +3506,7 @@ function enemies(
       }
     }
   }
-  const aimVelocity = averageAimVelocity(dt, flight);
+  const aimVelocity = averageAimVelocity(sliceDt, flight);
   // Powered-down hulks and exploration wrecks stay clear of combat steering and fire.
   const objects = flight.objects.filter(
     (object) =>
@@ -3263,15 +3551,17 @@ function enemies(
   Object.freeze(loadedPackMembers);
   const peers = loadedPeers.filter((peer) => peer.hp > 0 && !peer.disabled);
   const visibility = new Map(
-    objects.map((object) => {
-      const world = flightWorldContext(flight);
-      const visible = !sceneryBlocksFlightSegment(sceneryResolution, world, flight, {
-        clearance: 0,
-        from: object,
-        to: worldPoint(world, object, flight.player),
-      });
-      return [object.id, visible] as const;
-    }),
+    objects.map(
+      (object) =>
+        [
+          object.id,
+          enemySees(
+            flight,
+            enemyEquipmentDefinition(flight.galaxy, object.enemy!).perception,
+            object,
+          ),
+        ] as const,
+    ),
   );
   const eligible = new Set(
     objects
@@ -3281,8 +3571,7 @@ function enemies(
           !withheld?.has(object) &&
           definition.aggression === "sight" &&
           visibility.get(object.id) &&
-          !adaProtected(flight) &&
-          worldDistance(flightWorldContext(flight), object, flight.player) <= definition.perception
+          !adaProtected(flight)
         );
       })
       .map((object) => object.id),
@@ -3296,8 +3585,21 @@ function enemies(
   );
   const activeSong = activePhantomSong(flight.phantom?.allies ?? []);
   let industrialAsteroids: ReturnType<typeof retaliatorAsteroidQuery> | undefined;
+  const dormantPackMembers = worldRetainedPackMembers(flightWorldContext(flight), content, flight);
+  const spotters: SpaceObject[] = [];
   for (const object of objects) {
+    const far =
+      worldDistance(flightWorldContext(flight), object, flight.player) > OFFSCREEN_STEP_DISTANCE &&
+      !object.enemy?.engaged &&
+      earlyEncounterKind(flight.galaxy, object.id) === undefined &&
+      object.enemy?.escortOf === null &&
+      !phantomBlockade(flight.galaxy, object);
+    if (far && !offscreenStepDue(flight, sliceDt, object.id)) {
+      continue;
+    }
+    const dt = far ? OFFSCREEN_STEP_SECONDS : sliceDt;
     const state = object.enemy!;
+    const wasEngaged = state.engaged;
     const base = enemyEquipmentDefinition(flight.galaxy, state);
     const blockade = phantomBlockade(flight.galaxy, object);
     const song = phantomSongSpeed(activeSong, object);
@@ -3316,9 +3618,13 @@ function enemies(
             (other) => other.id === state.escortOf && other.hp > 0 && !other.enemy?.disabled,
           )
         : undefined;
+    // A summoned guard beyond its perception flies to where it last knew Ada to be.
     const approach = escortLeader
       ? frigateEscortStation(ROUTE_POSITION[flight.galaxy], escortLeader, state.phase)
-      : flight.player;
+      : summoned &&
+          worldDistance(flightWorldContext(flight), object, flight.player) > definition.perception
+        ? (state.lastSeen ?? flight.player)
+        : flight.player;
     const industrialVariant = retaliatorVariant(state);
     const minerOffset =
       industrialVariant && MINING_HULLS.includes(industrialVariant)
@@ -3447,7 +3753,7 @@ function enemies(
         ...flightWorldContext(flight),
         adaWidth: content.tuning.flight.shipRadius * 2,
         ...(allowAttack ? { allowAttack } : {}),
-        dormantPackMembers: worldRetainedPackMembers(flightWorldContext(flight), content, flight),
+        dormantPackMembers,
         dt,
         enemyDrift: drift,
         engagementAdmitted: admissions.has(object.id),
@@ -3464,12 +3770,7 @@ function enemies(
         player: flight.player,
         playerDisplacement,
         playerVelocity: aimVelocity,
-        pursuitHomeRadius: actorPursuitHomeRadius(
-          flight.galaxy,
-          definition.pursuit.homeRadius,
-          blockade,
-          object,
-        ),
+        ...(blockade ? { pursuitHomeRadius: PHANTOM_TUNING.blockadeReach } : {}),
         routePosition: ROUTE_POSITION[flight.galaxy],
         ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),
         ...(stationGuardAnchor ? { stationGuardAnchor } : {}),
@@ -3494,6 +3795,9 @@ function enemies(
     );
     const launchVelocity = { ...intent.velocity };
     object.enemy = intent.state;
+    if (!wasEngaged && intent.state.engaged && !summoned && visible) {
+      spotters.push(object);
+    }
     if (lanceFailed) {
       object.enemy.earlyEncounter = { kind: "hammer", phase: "complete" };
     }
@@ -3706,7 +4010,50 @@ function enemies(
       );
     }
   }
+  alertPacks(flight, objects, spotters, withheld);
   return withheld;
+}
+
+/**
+ * When one pack member spots Ada, every live member of its encounter within the pack alert
+ * radius of it wakes with it, heading for where the spotter saw her.
+ */
+function alertPacks(
+  flight: FlightState,
+  objects: readonly SpaceObject[],
+  spotters: readonly SpaceObject[],
+  withheld: ReadonlySet<SpaceObject> | undefined,
+): void {
+  const world = flightWorldContext(flight);
+  for (const spotter of spotters) {
+    const pack = spotter.enemy?.packId;
+    if (!pack || !spotter.enemy?.lastSeen) {
+      continue;
+    }
+    for (const member of objects) {
+      const state = member.enemy;
+      if (
+        member === spotter ||
+        !state ||
+        member.hp <= 0 ||
+        state.engaged ||
+        state.disabled ||
+        state.returning ||
+        state.fleeing ||
+        state.packId === null ||
+        encounterOf(state.packId) !== encounterOf(pack) ||
+        withheld?.has(member) ||
+        enemyEquipmentDefinition(flight.galaxy, state).aggression !== "sight" ||
+        worldDistance(world, member, spotter) > PACK_ALERT_RADIUS
+      ) {
+        continue;
+      }
+      state.engaged = true;
+      state.lastSeen = { ...spotter.enemy.lastSeen };
+      state.lastSeenAge = 0;
+      state.pursuitSeconds = 0;
+    }
+  }
 }
 
 const shots = createProjectileStep({ blast, damage, scenery: sceneryResolution, strike });
@@ -3953,6 +4300,7 @@ export function stepFlight(
     events.push({ amount: orePaid, total: flight.shieldOreSpent!, type: "shieldOreSpent" });
   }
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
+  releaseRemoteSummons(content, flight);
   releaseSummonedGuards(input.viewportWidth ?? SCREEN.width, flight);
   cueGuards(content, admitEnemy, flight, events);
   for (const object of flight.objects) {

@@ -26,6 +26,8 @@ export type TargetResolution =
   | {
       readonly identified: boolean;
       readonly point: Vec;
+      /** Its off-screen marker range; absent, TARGET_MARKER_RANGE. */
+      readonly range?: number;
       readonly state: "present";
       readonly symbol: TargetSymbol;
       readonly taskCategory?: TaskCategory;
@@ -220,7 +222,8 @@ export class TargetMarkerRegistry {
       if (
         !far &&
         !tracked &&
-        Math.hypot(point.x - context.player.x, point.y - context.player.y) > TARGET_MARKER_RANGE
+        Math.hypot(point.x - context.player.x, point.y - context.player.y) >
+          (resolution.range ?? TARGET_MARKER_RANGE)
       ) {
         continue;
       }

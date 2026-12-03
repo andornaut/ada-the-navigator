@@ -20,6 +20,7 @@ import {
 import { ENEMY_SHARED_WEAPON_TUNING, equippedEnemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
+import { ENEMY_ENGAGEMENT, ENEMY_HOME_RADIUS, ENEMY_PERCEPTION } from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
 import { weaponAt, weaponSpeed } from "./weaponCatalog.ts";
@@ -493,8 +494,6 @@ export const SMALL_CRAFT_WEAPONS = {
   swarm: armed(SMALL_CRAFT_SIGNATURES.swarm),
 };
 
-export const AUTHORED_PURSUIT_HOME_RADIUS = 2000;
-
 /**
  * Fixed front Lasers each moving heavy carries in addition to its mounts (gameplay/ships.md
  * "Difficulty"): a frigate one and a capital, the flagship included, two. Platforms and hostile
@@ -550,7 +549,7 @@ export function frontLaserHardpoints(
 const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   aggression: "sight",
   behaviour: { kind: "chase" },
-  engagement: 360,
+  engagement: ENEMY_ENGAGEMENT,
   escortFallback: { burstVolleys: 3, kind: "hitAndRun" },
   fire: enemyFire("fighter", SMALL_CRAFT_WEAPONS.fighter),
   fireClockPolicy: "continuous",
@@ -558,9 +557,9 @@ const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   hp: 4,
   morale: { individualHpRatio: 0.3, packLossRatio: 0.5 },
   navigation: ENEMY_NAVIGATION,
-  perception: 650,
+  perception: ENEMY_PERCEPTION,
   pursuit: {
-    homeRadius: AUTHORED_PURSUIT_HOME_RADIUS,
+    homeRadius: ENEMY_HOME_RADIUS,
     maxSeconds: 30,
     rearmSeconds: 2,
     unseenSeconds: 8,
@@ -576,7 +575,6 @@ export const enemyCatalog = {
   capital: {
     ...base,
     behaviour: siege,
-    engagement: 750,
     fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     // Five Ada widths across: hit areas stay apart and the whole hull reads on screen.
@@ -590,9 +588,7 @@ export const enemyCatalog = {
     hp: 18,
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: capitalMounts,
-    perception: 1100,
     physics: SHIP_PHYSICS.capital,
-    pursuit: { ...base.pursuit, homeRadius: 1000 },
     sizeRatio: ENEMY_SIZE_RATIOS.capital,
   },
   fighter: {
@@ -600,13 +596,11 @@ export const enemyCatalog = {
     behaviour: { burstVolleys: 3, kind: "hitAndRun" },
     guns: FORWARD_GUNS,
     physics: SHIP_PHYSICS.fighter,
-    pursuit: { ...base.pursuit, homeRadius: 2500 },
     standoff: { far: 350, near: 250 },
   },
   frigate: {
     ...base,
     behaviour: siege,
-    engagement: 500,
     fireClockPolicy: "staggered-and-paused",
     guns: TURRETS,
     hardpoints: [
@@ -619,18 +613,15 @@ export const enemyCatalog = {
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: frigateMounts,
     physics: SHIP_PHYSICS.frigate,
-    pursuit: { ...base.pursuit, homeRadius: 1500 },
     sizeRatio: ENEMY_SIZE_RATIOS.frigate,
   },
   interceptor: {
     ...base,
     behaviour: { kind: "strafe", loopDistance: 420, passDistance: 150 },
-    engagement: 260,
     fire: enemyFire("interceptor", SMALL_CRAFT_WEAPONS.interceptor),
     guns: FORWARD_GUNS,
     hp: 3,
     physics: SHIP_PHYSICS.interceptor,
-    pursuit: { ...base.pursuit, homeRadius: 3000 },
     sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
     // Its band when a roster gives it chase or hitAndRun.
     standoff: { far: 250, near: 150 },
@@ -638,14 +629,12 @@ export const enemyCatalog = {
   platform: {
     ...base,
     behaviour: { kind: "siege", speedFraction: 0 },
-    engagement: 520,
     guns: TURRETS,
     hardpoints: mountedHardpoints("platform", platformMounts, platformMounts.tiers[0]!, 6),
     hp: 12,
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: platformMounts,
     navigation: null,
-    perception: 520,
     physics: SHIP_PHYSICS.platform,
     sizeRatio: ENEMY_SIZE_RATIOS.platform,
   },
@@ -656,7 +645,6 @@ export const enemyCatalog = {
     guns: FORWARD_GUNS,
     hp: 8,
     physics: SHIP_PHYSICS.retaliator,
-    pursuit: { ...base.pursuit, homeRadius: 1000 },
     sizeRatio: ENEMY_SIZE_RATIOS.retaliator,
     standoff: { far: 350, near: 250 },
   },
@@ -668,7 +656,6 @@ export const enemyCatalog = {
     hp: 2,
     morale: { individualHpRatio: 0.5, packLossRatio: 0.4 },
     physics: SHIP_PHYSICS.swarm,
-    pursuit: { ...base.pursuit, homeRadius: 2500 },
     sizeRatio: ENEMY_SIZE_RATIOS.swarm,
     standoff: { far: 300, near: 200 },
     steering: { separation: 85, wobble: 0.65 },
@@ -805,8 +792,8 @@ export interface PositionDifficulty {
   hp: Readonly<Record<SmallCraft, number>>;
   /** Added to both ends of every swarm and fighter group range. */
   groupBonus: number;
-  /** Multipliers on the base catalog's perception and encounter rate. */
-  rates: { encounters: number; notice: number };
+  /** Multiplier on the base catalog's encounter rate. */
+  rates: { encounters: number };
 }
 
 /**
@@ -818,7 +805,7 @@ export const DIFFICULTY_SCALE = 1;
 const position = (
   hp: [swarm: number, fighter: number, interceptor: number, retaliator: number],
   groupBonus: number,
-  rates: [notice: number, encounters: number],
+  encounters: number,
   hardpointHp: number,
   hulls: [frigate: number, capital: number, platform: number],
   heavyShare: number,
@@ -828,17 +815,17 @@ const position = (
   heavyShare,
   hp: { fighter: hp[1], interceptor: hp[2], retaliator: hp[3], swarm: hp[0] },
   hulls: { capital: hulls[1], frigate: hulls[0], platform: hulls[2] },
-  rates: { encounters: rates[1], notice: rates[0] },
+  rates: { encounters },
 });
 
 /** Difficulty by route position (gameplay/ships.md "Difficulty"). */
 export const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
-  1: position([2, 4, 3, 15], 1, [1.2, 1.725], 10, [40, 80, 60], 1),
-  2: position([2, 4, 3, 15], 1, [1.3, 1.8975], 10, [45, 100, 65], 1),
-  3: position([4, 7, 5, 20], 2, [1.4, 2.07], 12, [50, 120, 70], 1.2),
-  4: position([4, 7, 5, 20], 2, [1.45, 2.2425], 12, [55, 140, 75], 1.3),
-  5: position([6, 10, 8, 25], 3, [1.5, 2.415], 14, [60, 160, 80], 1.4),
-  6: position([6, 10, 8, 25], 3, [1.5, 2.5875], 14, [65, 180, 85], 1.5),
+  1: position([2, 4, 3, 15], 1, 1.725, 10, [40, 80, 60], 1),
+  2: position([2, 4, 3, 15], 1, 1.8975, 10, [45, 100, 65], 1),
+  3: position([4, 7, 5, 20], 2, 2.07, 12, [50, 120, 70], 1.2),
+  4: position([4, 7, 5, 20], 2, 2.2425, 12, [55, 140, 75], 1.3),
+  5: position([6, 10, 8, 25], 3, 2.415, 14, [60, 160, 80], 1.4),
+  6: position([6, 10, 8, 25], 3, 2.5875, 14, [65, 180, 85], 1.5),
 };
 
 /** A galaxy's difficulty, by its route position. */
@@ -1106,7 +1093,7 @@ export function mountedEnemyDefinition(
           : { ...part, hp: hardpointHp },
       ),
       hp: unscaledHullHp(galaxy, archetype) * DIFFICULTY_SCALE,
-      perception: catalog.perception * difficulty.rates.notice,
+      perception: catalog.perception,
     };
     if (flagship) {
       definition = {

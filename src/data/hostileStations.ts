@@ -20,6 +20,9 @@ export interface HostileStationProfileContext {
   readonly partHp: number;
 }
 
+/** A hostile station's fire range, its own value apart from the heavies' engagement. */
+export const HOSTILE_STATION_ENGAGEMENT = 520;
+
 /** Immobile stations use phased weapon clocks and their route-position mount tier. */
 export function hostileStationDefinition(
   context: HostileStationProfileContext,
@@ -71,6 +74,7 @@ export function hostileStationDefinition(
   const definition: EnemyDefinition = {
     ...context.base,
     assetKey,
+    engagement: HOSTILE_STATION_ENGAGEMENT,
     fire: fire(signature.fill[0]),
     fireClockPolicy: "staggered-and-paused",
     hardpoints: signature.fill.flatMap((id) =>

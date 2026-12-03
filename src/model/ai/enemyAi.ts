@@ -145,6 +145,11 @@ export interface EnemyState {
   miner?: MinerState;
   /** Seconds since the ship last saw Ada. */
   lastSeenAge: number;
+  /**
+   * The ship's last line-of-sight check to Ada within its perception: its age at the check and
+   * whether the line was clear. The runtime checks at 10 Hz and holds the result between.
+   */
+  lineOfSight?: { age: number; clear: boolean };
   packId: string | null;
   /**
    * A solo patrol's flipped direction and the age it flipped at, set when obstacle steering
@@ -1250,14 +1255,21 @@ export function stepEnemy(
     };
   }
   const effects = enemyEffects(definition, state);
-  const observed = context.targetable && context.visibility === "visible";
+  // Line of sight is capped at perception: nothing sees or tracks Ada beyond it, a summoned guard
+  // included, which flies to where it last knew her. A hidden Ada's position is never read.
+  const sightable = context.targetable && context.visibility === "visible";
   const summoned = context.summoned === true;
-  const target = observed || summoned ? context.player : (state.lastSeen ?? state.position);
+  const withinPerception =
+    (sightable || summoned) &&
+    worldDistance(context, state.position, context.player) <= definition.perception;
+  const observed = sightable && withinPerception;
+  const tracking = observed || (summoned && withinPerception);
+  const target = tracking ? context.player : (state.lastSeen ?? state.position);
   const delta = worldDelta(context, state.position, target);
   const aim = unit(delta);
   const distance = magnitude(delta);
-  /** The ship sees Ada within its perception. */
-  const perceived = observed && distance <= definition.perception;
+  /** The ship sees Ada, within its perception. */
+  const perceived = observed;
   /** A sight-aggressive ship sees Ada within its perception. */
   const sighted =
     perceived && definition.aggression === "sight" && context.engagementAdmitted !== false;
@@ -1280,7 +1292,7 @@ export function stepEnemy(
     fleeing: state.fleeing,
     hardpoints: state.hardpoints.map((part) => ({ ...part })),
   };
-  if (observed || summoned) {
+  if (tracking) {
     next.lastSeen = { ...context.player };
     next.lastSeenAge = 0;
   } else {
@@ -1334,7 +1346,8 @@ export function stepEnemy(
   } else if (state.returning) {
     // A returning ship that is not fleeing re-engages on sight within perception once
     // rearmSeconds have passed and the chase could go on, a retaliator too, since it has fought
-    // Ada. At home, seeing Ada beyond perception also clears the latch without engaging.
+    // Ada. At home, a definite observation that does not see her (she is hidden or beyond
+    // perception) also clears the latch without engaging.
     const rearm =
       !next.fleeing &&
       perceived &&
@@ -1343,8 +1356,9 @@ export function stepEnemy(
       !leashed;
     const settled =
       homeDistance <= ENEMY_STEERING.arrivalRadius &&
-      observed &&
-      playerHomeDistance > definition.perception;
+      context.targetable &&
+      context.visibility !== "unknown" &&
+      !observed;
     if (rearm || settled) {
       next.returning = false;
       next.pursuitSeconds = 0;
@@ -1443,7 +1457,7 @@ export function stepEnemy(
   let request = effects.disabled
     ? { x: 0, y: 0 }
     : summoned
-      ? unit(worldDelta(context, state.position, context.summonTarget ?? context.player))
+      ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
       : context.escortTarget && !next.returning && !next.fleeing
         ? follow(definition, context, speed, context.escortTarget, { x: 0, y: 0 }, state)
         : steering(acting, context, speed, seen, aim, distance, next);
@@ -1598,8 +1612,7 @@ export function stepEnemy(
     !next.fleeing &&
     !breakingOff &&
     next.engaged &&
-    context.targetable &&
-    context.visibility === "visible" &&
+    observed &&
     context.inPlayView &&
     distance <= definition.engagement;
   // A fixed forward weapon fires only while its aim point is inside the nose arc.

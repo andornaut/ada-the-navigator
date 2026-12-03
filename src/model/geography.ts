@@ -1,7 +1,9 @@
 import { ECONOMY } from "../data/economy.ts";
+import { ordinaryHeavy } from "../data/enemyIdentity.ts";
+import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import type { GameContent } from "../data/types.ts";
 import { enemyDefeated } from "./ai/index.ts";
-import { markerObjectTracked } from "./markerKnowledge.ts";
+import { markerActorTracked, markerObjectTracked } from "./markerKnowledge.ts";
 import { stationGuardSite, worldStationById } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { chunkCoordinates } from "./visited.ts";
@@ -13,15 +15,16 @@ import {
   type WorldCellContext,
   worldCellKey,
   worldCellsNear,
+  worldDistance,
   type WorldGrid,
-  wrappedDelta,
 } from "./world/index.ts";
 
 export interface GeographyContext extends WorldCellContext {
   readonly retainedEncounters?: ReadonlySet<string>;
 }
 
-export const ACTIVE_CHUNK_RADIUS = 3;
+/** The simulation radius in whole chunks of 512 (gameplay/rules.md "Ranges"). */
+export const ACTIVE_CHUNK_RADIUS = 5;
 const archived = new WeakMap<FlightState, Set<string>>();
 const emptyIds: ReadonlySet<string> = new Set();
 const questGuardRecovery = new WeakMap<FlightState, ReadonlySet<string>>();
@@ -46,14 +49,6 @@ function key(context: GeographyContext, content: GameContent, point: Vec): strin
   const at = coordinates(context, content, point);
   return `${at.x},${at.y}`;
 }
-function near(context: GeographyContext, content: GameContent, first: Vec, second: Vec): boolean {
-  const grid = periodicWorldGrid(context, content.tuning.chunkSize);
-  const delta =
-    grid.periodCells === undefined
-      ? { x: second.x - first.x, y: second.y - first.y }
-      : wrappedDelta(grid.periodCells, first, second);
-  return Math.abs(delta.x) <= ACTIVE_CHUNK_RADIUS && Math.abs(delta.y) <= ACTIVE_CHUNK_RADIUS;
-}
 /** A live enemy: not destroyed, and not a salvaged heavy, which is spared and powered down. */
 export function liveEnemy(object: SpaceObject): boolean {
   return (
@@ -61,6 +56,83 @@ export function liveEnemy(object: SpaceObject): boolean {
     object.hp > 0 &&
     (!object.enemy || (!enemyDefeated(object.enemy) && !object.enemy.salvaged))
   );
+}
+/** A disabled or salvaged heavy: a salvage outcome, retained like a required actor. */
+export function salvageOutcome(object: SpaceObject): boolean {
+  return (
+    object.kind === "enemy" &&
+    object.hp > 0 &&
+    object.enemy !== undefined &&
+    ordinaryHeavy(object.enemy.archetype) &&
+    (object.enemy.disabled || object.enemy.salvaged)
+  );
+}
+/**
+ * Whether streaming retains an object as a notable: a persistent object, a salvage outcome or
+ * an escort of a retained leader. Every other enemy is ambient and despawns.
+ */
+export function retainedObject(
+  leader: (id: string) => SpaceObject | null | undefined,
+  object: SpaceObject,
+): boolean {
+  if (persistentObject(object) || salvageOutcome(object)) {
+    return true;
+  }
+  const escortOf = object.enemy?.escortOf;
+  const lead = escortOf ? leader(escortOf) : undefined;
+  return lead != null && lead !== object && (persistentObject(lead) || salvageOutcome(lead));
+}
+/**
+ * A retained ship that streams out mid-chase is stored settled at home: not engaged, with no
+ * last-seen position, its pursuit clocks at zero and its latches cleared. It moves home only
+ * when home is outside the simulation radius too, so it never appears or vanishes in view. A
+ * ship at rest, a fleeing ship, whose morale flight is an outcome, a disabled or salvaged hulk
+ * and a hostile station keep their state as it is.
+ */
+function settleAtHome(context: GeographyContext, flight: FlightState, object: SpaceObject): void {
+  const enemy = object.enemy;
+  if (
+    !enemy ||
+    enemy.disabled ||
+    enemy.salvaged ||
+    enemy.fleeing ||
+    enemy.archetype === "hostileStation" ||
+    !(
+      enemy.engaged ||
+      enemy.returning ||
+      enemy.lastSeen !== null ||
+      enemy.pursuitSeconds > 0 ||
+      enemy.retreat !== undefined ||
+      enemy.foughtAt !== undefined
+    )
+  ) {
+    return;
+  }
+  enemy.engaged = false;
+  enemy.lastSeen = null;
+  enemy.lastSeenAge = 0;
+  enemy.pursuitSeconds = 0;
+  enemy.returning = false;
+  if (enemy.returnSeconds !== undefined) {
+    enemy.returnSeconds = 0;
+  }
+  delete enemy.foughtAt;
+  delete enemy.retreat;
+  delete enemy.circleFlip;
+  delete enemy.lineOfSight;
+  if (worldDistance(context, enemy.home, flight.player) > SIMULATION_RADIUS) {
+    object.x = enemy.home.x;
+    object.y = enemy.home.y;
+    enemy.position = { ...enemy.home };
+    enemy.velocity = { x: 0, y: 0 };
+    enemy.heading = null;
+  }
+}
+/** Forgets an ambient actor's marker knowledge, so it must be seen again to be marked. */
+function forgetActor(flight: FlightState, id: string): void {
+  if (markerActorTracked(flight, id)) {
+    delete flight.markerActors!.knowledge[id];
+  }
 }
 /** A guard that still blocks its route: neither disabled nor destroyed. */
 function blockingGuard(object: SpaceObject): boolean {
@@ -201,7 +273,6 @@ function activate(
 interface ActivationNeighbourhood {
   readonly grid: WorldGrid;
   readonly cell: Vec;
-  readonly radius: number;
   readonly keys: readonly string[];
 }
 const activationNeighbourhoods = new WeakMap<FlightState, ActivationNeighbourhood>();
@@ -219,7 +290,6 @@ export function worldActivateFlightRegion(
     !neighbourhood ||
     neighbourhood.cell.x !== cell.x ||
     neighbourhood.cell.y !== cell.y ||
-    neighbourhood.radius !== ACTIVE_CHUNK_RADIUS ||
     neighbourhood.grid.worldSide !== grid.worldSide ||
     neighbourhood.grid.nominalPitch !== grid.nominalPitch ||
     neighbourhood.grid.pitch !== grid.pitch ||
@@ -230,18 +300,21 @@ export function worldActivateFlightRegion(
     neighbourhood = {
       cell,
       grid,
-      keys: Array.from(worldCellsNear(grid, ACTIVE_CHUNK_RADIUS * grid.pitch, center), (at) =>
+      keys: Array.from(worldCellsNear(grid, RESPAWN_RADIUS + grid.pitch, center), (at) =>
         worldCellKey(grid, at),
       ),
-      radius: ACTIVE_CHUNK_RADIUS,
     };
     activationNeighbourhoods.set(flight, neighbourhood);
   }
   const index = indexWorld(context, content, flight);
   for (const key of neighbourhood.keys) {
-    // Only keys are cached: each invocation reads and snapshots the live membership.
+    // Only keys are cached: each invocation reads and snapshots the live membership. Retained
+    // notables return within the respawn radius and stream out beyond the simulation radius.
     for (const id of [...(index.chunks.get(key) ?? [])]) {
-      activate(context, content, id, flight);
+      const object = flight.world.notables[id];
+      if (object && worldDistance(context, object, point) <= RESPAWN_RADIUS) {
+        activate(context, content, id, flight);
+      }
     }
   }
 }
@@ -265,7 +338,14 @@ export function worldRecordObjectRemoval(
   object: SpaceObject,
   flight: FlightState,
 ): void {
-  if (!persistentObject(object) && !markerObjectTracked(flight, object)) {
+  if (
+    !persistentObject(object) &&
+    (object.kind === "enemy" || !markerObjectTracked(flight, object))
+  ) {
+    // An ambient enemy leaves no casualty record or marker knowledge.
+    if (object.kind === "enemy") {
+      forgetActor(flight, object.id);
+    }
     return;
   }
   const previous = Object.hasOwn(flight.world.notables, object.id)
@@ -283,7 +363,6 @@ export function recordUnloadedPackMember(object: SpaceObject, flight: FlightStat
   if (
     !liveEnemy(object) ||
     persistentObject(object) ||
-    markerObjectTracked(flight, object) ||
     !packId ||
     !state ||
     !Object.hasOwn(state.initialPackSizes, packId)
@@ -310,7 +389,6 @@ function activateQuestGuardRecovery(
     ),
     ...flight.objects.map((object) => [object.id, object] as const),
   ]);
-  const center = coordinates(context, content, flight.player);
   const active = new Set<string>();
   for (const id of leaders) {
     const guard = actors.get(id);
@@ -325,7 +403,7 @@ function activateQuestGuardRecovery(
     const site = stationGuardSite({ content, flight }, guard);
     if (
       site.status !== "present" ||
-      !near(context, content, coordinates(context, content, site.center), center)
+      worldDistance(context, site.center, flight.player) > SIMULATION_RADIUS
     ) {
       continue;
     }
@@ -352,6 +430,12 @@ export function retainQuestGuardRecovery(
   return activateQuestGuardRecovery(context, content, flight);
 }
 
+/**
+ * Streams the active region (gameplay/rules.md "Persistence and regeneration"): objects beyond
+ * the simulation radius leave it. Retained objects become notables, a ship stored settled at
+ * home; ambient enemies despawn with their whole pack, leaving no casualty record or marker
+ * knowledge. A chunk's record lapses once any of it lies beyond the simulation radius.
+ */
 export function worldSyncFlightRegion(
   context: GeographyContext,
   content: GameContent,
@@ -359,7 +443,6 @@ export function worldSyncFlightRegion(
 ): void {
   const questGuards = activateQuestGuardRecovery(context, content, flight);
   worldActivateFlightRegion(context, content, flight.player, flight);
-  const center = coordinates(context, content, flight.player);
   const index = indexWorld(context, content, flight);
   const active: SpaceObject[] = [];
   let removed = archived.get(flight);
@@ -367,30 +450,53 @@ export function worldSyncFlightRegion(
     removed = new Set();
     archived.set(flight, removed);
   }
+  const loaded = new Map(flight.objects.map((object) => [object.id, object] as const));
+  const leader = (id: string) => loaded.get(id) ?? flight.world.notables[id];
+  const inRange = (object: SpaceObject) =>
+    worldDistance(context, object, flight.player) <= SIMULATION_RADIUS;
+  // An ambient pack streams out together, once none of its members is within range.
+  const nearPacks = new Set<string>();
   for (const object of flight.objects) {
+    const pack = object.enemy?.packId;
+    if (pack && liveEnemy(object) && !retainedObject(leader, object) && inRange(object)) {
+      nearPacks.add(encounterOf(pack));
+    }
+  }
+  for (const object of flight.objects) {
+    const pack = object.enemy?.packId;
     if (
       object.kind === "destination" ||
       object.id.startsWith("whale-debris:") ||
       // A summoned guard stays loaded while it flies toward Ada (flight.ts cueGuards).
       flight.summonedGuards?.includes(object.id) ||
       questGuards.has(object.id) ||
-      near(context, content, coordinates(context, content, object), center)
+      inRange(object) ||
+      (pack && !retainedObject(leader, object) && nearPacks.has(encounterOf(pack)))
     ) {
       active.push(object);
       continue;
     }
     removed.add(object.id);
+    const retained = retainedObject(leader, object);
     if (
-      (persistentObject(object) || markerObjectTracked(flight, object)) &&
+      (retained || (object.kind !== "enemy" && markerObjectTracked(flight, object))) &&
       !derivedStation(context, flight, object)
     ) {
       if (object.hp > 0 && !(object.kind === "enemy" && !liveEnemy(object))) {
+        // Salvage outcomes and escorts of retained leaders stay retained from here on.
+        if (object.kind === "enemy" && !persistentObject(object)) {
+          object.persistent = true;
+        }
+        settleAtHome(context, flight, object);
         flight.world.notables[object.id] = object;
         account(context, content, index, object, true);
       } else {
         worldRecordObjectRemoval(context, content, object, flight);
       }
     } else {
+      if (object.kind === "enemy") {
+        forgetActor(flight, object.id);
+      }
       recordUnloadedPackMember(object, flight);
     }
   }
@@ -399,7 +505,12 @@ export function worldSyncFlightRegion(
   const seen = new Set<string>();
   const chunks = flight.chunks.flatMap((value) => {
     const point = chunkCoordinates(value);
-    if (point === null || !near(context, content, point, center)) {
+    if (
+      point === null ||
+      worldDistance(context, worldCellCenter(grid, point), flight.player) +
+        grid.pitch / Math.SQRT2 >
+        SIMULATION_RADIUS
+    ) {
       return [];
     }
     if (context.worldSide === undefined) {

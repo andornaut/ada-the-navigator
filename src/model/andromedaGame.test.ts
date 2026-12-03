@@ -10,6 +10,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { SIGHT_CHECK_SECONDS } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -40,7 +41,7 @@ import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { exploredArea, exploredFlownCells } from "./explored.ts";
-import { ensureStation, questGuardPlacementContext } from "./flight/index.ts";
+import { ensureStation, questGuardPlacementContext, useEncounterRandom } from "./flight/index.ts";
 import { flightChunkKey } from "./flight/pilotMovement.ts";
 import { GameModel } from "./game.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
@@ -759,6 +760,24 @@ describe("mounted Andromeda chapter", () => {
   });
 });
 
+/**
+ * Ambient groups roll unseeded, and one near Pip's route keeps the ambush out. Clears those
+ * rolled and rolls no more in this flight.
+ */
+function quietEncounters(flight: NonNullable<GameModel["state"]["flight"]>) {
+  const ambient = new Set(
+    flight.objects.flatMap(({ enemy }) =>
+      enemy?.packId?.startsWith("pack:") ? [enemy.packId] : [],
+    ),
+  );
+  flight.objects = flight.objects.filter(({ enemy }) => !ambient.has(enemy?.packId ?? ""));
+  for (const packId of ambient) {
+    delete flight.combat?.initialPackSizes[packId];
+    delete flight.combat?.profiledPacks?.[packId];
+  }
+  useEncounterRandom(flight, () => 0.999999);
+}
+
 function routeBeforeWarning(model: GameModel) {
   const flight = model.state.flight!;
   const progress = model.state.progress[5];
@@ -768,6 +787,7 @@ function routeBeforeWarning(model: GameModel) {
   expect(world.worldSide).toBe(GALAXY_SIDE);
   const plan = planCourierAmbush(world, leg)!;
   const { forward, warning } = plan;
+  quietEncounters(flight);
   Object.assign(flight, {
     facing: forward,
     player: { x: warning.x - forward.x, y: warning.y - forward.y },
@@ -826,6 +846,8 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
 
   stage("warns once at the reserved line and holds both fighter pairs", () => {
     model = acceptCourierLeg(launch(173));
+    // The ambush reserves its route only while no ambient group is near.
+    quietEncounters(model.state.flight!);
     model.step(0.001, idle);
     const beforeWarning = model.save();
     expect(restoreSave(beforeWarning)).not.toBeNull();
@@ -952,7 +974,10 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
       );
       expect(occluded(actor)).toBe(false);
     }
-    model.step(1 / 60, idle);
+    // Each ship rechecks its line of sight at 10 Hz.
+    for (let frame = 0; frame * (1 / 60) <= SIGHT_CHECK_SECONDS; frame++) {
+      model.step(1 / 60, idle);
+    }
     expect(states()).toEqual(firstRelease);
     expect(courierActors(model).map(({ enemy }) => enemy?.engaged)).toEqual([
       true,
@@ -1035,7 +1060,8 @@ it.each([11, 173, 211, 301])(
 
 it("keeps a blocked seeded leg open and refuses to spend another attempt after Continue", () => {
   const previsitedBlockers = new Set<string>();
-  const launched = launch(3);
+  // A launch world whose seeded rocks cross the escape lane.
+  const launched = launch(2);
   let model = acceptCourierLeg(launched, (flight, stationId) => {
     const player = { ...flight.player };
     const station = flight.objects.find(({ id }) => id === stationId)!;

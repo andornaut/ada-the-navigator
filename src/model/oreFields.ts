@@ -16,10 +16,10 @@ const distance = (context: WorldCellContext, a: Vec, b: Vec): number =>
     ? Math.hypot(a.x - b.x, a.y - b.y)
     : wrappedDistance(context.worldSide, a, b);
 
-/** One seeded ore field: its centre, rock positions and whether a platform guards it. */
+/** One seeded ore field: its centre, rock positions and the edge point a platform guards it from. */
 export interface OreField extends Vec {
-  /** The guard's position, or null for an unguarded field. */
-  guard: Vec | null;
+  /** Where a platform stands when the field rolls one (flight.ts placeOreField). */
+  platformSite: Vec;
   id: string;
   /** Each rock's asteroid shape and its start spin frame. */
   rocks: readonly (Vec & {
@@ -62,7 +62,7 @@ export function worldOreFieldInCell(
   const grid = periodicWorldGrid(context, ORE_FIELDS.cellSize);
   const cell = worldCell(grid, rawCell);
   const origin = worldCellOrigin(grid, cell);
-  const { chance, clearance, count, diameter, guardChance, guardGap, jitter } = ORE_FIELDS;
+  const { chance, clearance, count, diameter, guardGap, jitter } = ORE_FIELDS;
   if (!ORE_FIELDS.galaxies.includes(galaxy)) {
     return null;
   }
@@ -91,21 +91,10 @@ export function worldOreFieldInCell(
     x: x + rock.position.x * cos - rock.position.y * sin,
     y: y + rock.position.x * sin + rock.position.y * cos,
   }));
-  // An odd ring cannot alternate across its seam. Leave its final row and column unguarded
-  // so eligible guard cells still form a checkerboard across every represented edge.
-  const guardEdge =
-    grid.periodCells && grid.periodCells % 2 ? Math.floor(grid.periodCells / 2) : Infinity;
-  const eligible = cell.x < guardEdge && cell.y < guardEdge && (cell.x + cell.y) % 2 === 0;
-  let guard: OreField["guard"] = null;
-  if (eligible && roll(0x6a09) < guardChance) {
-    const angle = roll(0x3c6e) * Math.PI * 2;
-    const reach = diameter / 2 + guardGap;
-    guard = {
-      x: x + Math.cos(angle) * reach,
-      y: y + Math.sin(angle) * reach,
-    };
-  }
-  return { guard, id: `ore:${cell.x},${cell.y}`, rocks, variantId: variant.id, x, y };
+  const angle = roll(0x3c6e) * Math.PI * 2;
+  const reach = diameter / 2 + guardGap;
+  const platformSite = { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach };
+  return { id: `ore:${cell.x},${cell.y}`, platformSite, rocks, variantId: variant.id, x, y };
 }
 
 /** Ore fields whose centres are within `radius` of a point. */

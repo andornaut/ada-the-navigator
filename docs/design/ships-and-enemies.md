@@ -29,3 +29,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0434 | Show the actual Needle crossing speed on the next ring                   | [ada-0434.md](../work/ada-0434.md) |
 | ada-0437 | Give capital bosses distinct weapon loadouts                             | [ada-0437.md](../work/ada-0437.md) |
 | ada-0440 | Tune Rapid and Heavy Missile progression                                 | [ada-0440.md](../work/ada-0440.md) |
+| ada-0484 | Harmonize ranges and bound enemy chase, streaming and markers            | [ada-0484.md](../work/ada-0484.md) |

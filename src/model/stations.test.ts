@@ -259,7 +259,7 @@ describe("station discovery and docking", () => {
     flight.player = { x: site.x, y: site.y };
     model.step(1 / 30, idle);
     expect(model.state.docked).toBeNull();
-    flight.player = { x: site.x + 150, y: site.y };
+    flight.player = { x: site.x + 140, y: site.y };
     flight.velocity = { x: 30, y: 0 };
     expect(model.contextAction).toBe("dock");
     expect(model.contextLabel).toBe("Dock");
@@ -288,7 +288,7 @@ describe("station discovery and docking", () => {
     expect(model.state.docked).toBe(site.id);
   });
 
-  it("offers Dock within 160 world units of the station's centre", () => {
+  it("offers Dock within 150 world units of the station's centre", () => {
     const at = (reach: number) => {
       const { model, site } = launched();
       const flight = model.state.flight!;
@@ -297,9 +297,9 @@ describe("station discovery and docking", () => {
       model.interact();
       return model.state.docked;
     };
-    expect(CONTENT.tuning.talkRange).toBe(160);
-    expect(at(159.9)).toBe(site.id);
-    expect(at(160.1)).toBeNull();
+    expect(CONTENT.tuning.talkRange).toBe(150);
+    expect(at(149.9)).toBe(site.id);
+    expect(at(150.1)).toBeNull();
   });
 
   it("refuses travel and purchases outside a dock", () => {

@@ -96,9 +96,21 @@ describe("canonical marker save bindings", () => {
     expect(continued.state.achievements).toEqual(achievements);
     expect(continued.state.flight!.time).toBe(flight.time);
   });
-  it("writes a death tombstone before immediately clearing its knowledge", () => {
+  it("clears an ambient actor's knowledge on death and leaves no tombstone", () => {
     const { flight, progress, store } = fixture();
     const object = enemy();
+    flight.objects = [object];
+    store.set(object.id, "identified");
+    store.set("growers", "sensed");
+    object.hp = 0;
+    worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, object, flight);
+    expect(Object.hasOwn(flight.world.notables, object.id)).toBe(false);
+    expect(markerActorTracked(flight, object.id)).toBe(false);
+    expect(progress.markerKnowledge).toEqual({ growers: "sensed" });
+  });
+  it("writes a retained actor's death tombstone before immediately clearing its knowledge", () => {
+    const { flight, progress, store } = fixture();
+    const object = { ...enemy(), persistent: true };
     flight.objects = [object];
     flight.combat!.initialPackSizes["tracked-pack"] = 1;
     store.set(object.id, "identified");

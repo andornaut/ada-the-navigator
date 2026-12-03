@@ -118,11 +118,11 @@ it("requires admission, perception and the home leash before recovery can reenga
   }
   expect(state.engaged).toBe(false);
   expect(
-    step(state, { ...denied, engagementAdmitted: true, player: { x: 1000, y: 0 } }).state.engaged,
+    step(state, { ...denied, engagementAdmitted: true, player: { x: 1600, y: 0 } }).state.engaged,
   ).toBe(false);
   expect(step(state).state.engaged).toBe(true);
-  const outside = { ...state, position: { x: 1990, y: 0 } };
-  const leashed = step(outside, { ...context(outside), player: { x: 2100, y: 0 } }).state;
+  const outside = { ...state, position: { x: 2490, y: 0 } };
+  const leashed = step(outside, { ...context(outside), player: { x: 2600, y: 0 } }).state;
   expect(leashed).toMatchObject({ engaged: false, returning: true });
 });
 
