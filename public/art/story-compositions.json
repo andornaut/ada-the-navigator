@@ -15,29 +15,38 @@
       "pixelRatio": 2
     },
     {
-      "id": "base-ada-room-unpolished",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "id": "base-house",
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "pixelRatio": 2
     },
     {
-      "id": "base-ada-room-night",
-      "path": "/art/story-composed/base-ada-room-night.webp",
-      "width": 1920,
+      "id": "base-house-night",
+      "path": "/art/story-composed/base-house-night.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "pixelRatio": 2
     },
     {
-      "id": "base-ada-room-morning",
-      "path": "/art/story-composed/base-ada-room-morning.webp",
-      "width": 1920,
+      "id": "base-house-morning",
+      "path": "/art/story-composed/base-house-morning.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
+      "displayHeight": 540,
+      "pixelRatio": 2
+    },
+    {
+      "id": "base-house-supper",
+      "path": "/art/story-composed/base-house-supper.webp",
+      "width": 2880,
+      "height": 1080,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "pixelRatio": 2
     },
@@ -87,24 +96,6 @@
       "pixelRatio": 2
     },
     {
-      "id": "base-kitchen",
-      "path": "/art/story-composed/base-kitchen.webp",
-      "width": 1920,
-      "height": 1080,
-      "displayWidth": 960,
-      "displayHeight": 540,
-      "pixelRatio": 2
-    },
-    {
-      "id": "base-front-door",
-      "path": "/art/story-composed/base-front-door.webp",
-      "width": 1920,
-      "height": 1080,
-      "displayWidth": 960,
-      "displayHeight": 540,
-      "pixelRatio": 2
-    },
-    {
       "id": "base-concert-hall",
       "path": "/art/story-composed/base-concert-hall.webp",
       "width": 1920,
@@ -114,106 +105,106 @@
       "pixelRatio": 2
     },
     {
-      "id": "prop-polished-rock",
-      "path": "/art/story-composed/prop-polished-rock.webp",
-      "width": 180,
-      "height": 128,
-      "displayWidth": 90,
-      "displayHeight": 64,
+      "id": "prop-unpolished-rock",
+      "path": "/art/story-composed/prop-unpolished-rock.webp",
+      "width": 108,
+      "height": 66,
+      "displayWidth": 54,
+      "displayHeight": 33,
       "pixelRatio": 2
     },
     {
       "id": "glow-1",
       "path": "/art/story-composed/glow-1.webp",
-      "width": 824,
-      "height": 556,
-      "displayWidth": 412,
-      "displayHeight": 278,
+      "width": 258,
+      "height": 162,
+      "displayWidth": 129,
+      "displayHeight": 81,
       "pixelRatio": 2
     },
     {
       "id": "glow-2",
       "path": "/art/story-composed/glow-2.webp",
-      "width": 1474,
-      "height": 990,
-      "displayWidth": 737,
-      "displayHeight": 495,
+      "width": 546,
+      "height": 192,
+      "displayWidth": 273,
+      "displayHeight": 96,
       "pixelRatio": 2
     },
     {
       "id": "glow-3",
       "path": "/art/story-composed/glow-3.webp",
-      "width": 1920,
-      "height": 1080,
-      "displayWidth": 960,
-      "displayHeight": 540,
+      "width": 780,
+      "height": 192,
+      "displayWidth": 390,
+      "displayHeight": 96,
       "pixelRatio": 2
     },
     {
       "id": "prop-recorder",
       "path": "/art/story-composed/prop-recorder.webp",
-      "width": 552,
-      "height": 90,
-      "displayWidth": 276,
-      "displayHeight": 45,
+      "width": 264,
+      "height": 36,
+      "displayWidth": 132,
+      "displayHeight": 18,
       "pixelRatio": 2
     },
     {
       "id": "prop-invitations",
       "path": "/art/story-composed/prop-invitations.webp",
-      "width": 608,
-      "height": 98,
-      "displayWidth": 304,
-      "displayHeight": 49,
+      "width": 264,
+      "height": 48,
+      "displayWidth": 132,
+      "displayHeight": 24,
       "pixelRatio": 2
     },
     {
       "id": "prop-party",
       "path": "/art/story-composed/prop-party.webp",
-      "width": 392,
-      "height": 70,
-      "displayWidth": 196,
-      "displayHeight": 35,
+      "width": 264,
+      "height": 54,
+      "displayWidth": 132,
+      "displayHeight": 27,
       "pixelRatio": 2
     },
     {
       "id": "garden-spilled",
       "path": "/art/story-composed/garden-spilled.webp",
-      "width": 190,
-      "height": 200,
-      "displayWidth": 95,
-      "displayHeight": 100,
+      "width": 360,
+      "height": 156,
+      "displayWidth": 180,
+      "displayHeight": 78,
       "pixelRatio": 2
     },
     {
       "id": "garden-replanted",
       "path": "/art/story-composed/garden-replanted.webp",
-      "width": 200,
-      "height": 202,
-      "displayWidth": 100,
-      "displayHeight": 101,
+      "width": 360,
+      "height": 156,
+      "displayWidth": 180,
+      "displayHeight": 78,
       "pixelRatio": 2
     },
     {
       "id": "story-ada-room-sleep-glow",
       "path": "/art/story-composed/story-ada-room-sleep-glow.webp",
-      "width": 440,
-      "height": 302,
-      "displayWidth": 220,
-      "displayHeight": 151,
+      "width": 282,
+      "height": 168,
+      "displayWidth": 141,
+      "displayHeight": 84,
       "pixelRatio": 2,
       "at": {
-        "x": 361,
-        "y": 194
+        "x": 657,
+        "y": 120
       }
     },
     {
-      "id": "story-ada-list",
-      "path": "/art/story-composed/story-ada-list.webp",
-      "width": 104,
-      "height": 216,
-      "displayWidth": 52,
-      "displayHeight": 108,
+      "id": "story-party-ada",
+      "path": "/art/story-composed/story-party-ada.webp",
+      "width": 52,
+      "height": 108,
+      "displayWidth": 26,
+      "displayHeight": 54,
       "pixelRatio": 2
     },
     {
@@ -253,15 +244,6 @@
       "pixelRatio": 2
     },
     {
-      "id": "story-party-ada",
-      "path": "/art/story-composed/story-party-ada.webp",
-      "width": 52,
-      "height": 108,
-      "displayWidth": 26,
-      "displayHeight": 54,
-      "pixelRatio": 2
-    },
-    {
       "id": "story-party-sam",
       "path": "/art/story-composed/story-party-sam.webp",
       "width": 54,
@@ -291,10 +273,10 @@
     {
       "id": "story-ada-night",
       "path": "/art/story-composed/story-ada-night.webp",
-      "width": 192,
-      "height": 168,
-      "displayWidth": 96,
-      "displayHeight": 84,
+      "width": 96,
+      "height": 84,
+      "displayWidth": 48,
+      "displayHeight": 42,
       "pixelRatio": 2
     },
     {
@@ -339,48 +321,80 @@
       "base": "base-park",
       "layers": [],
       "subject": {
-        "top": 220,
-        "bottom": 285
+        "top": 249,
+        "bottom": 318,
+        "left": 336,
+        "right": 627
       }
     },
-    "story-ada-room-unpolished": {
-      "base": "base-ada-room-unpolished",
+    "story-ada-room": {
+      "base": "base-house",
       "layers": [],
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     "story-ada-room-night": {
-      "base": "base-ada-room-night",
+      "base": "base-house-night",
       "layers": [],
       "subject": {
-        "top": 250,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     "story-ada-room-morning": {
-      "base": "base-ada-room-morning",
+      "base": "base-house-morning",
       "layers": [],
       "subject": {
-        "top": 255,
-        "bottom": 348
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-kitchen": {
+      "base": "base-house-supper",
+      "layers": [],
+      "subject": {
+        "top": 225,
+        "bottom": 315,
+        "left": 693,
+        "right": 1383
+      }
+    },
+    "story-front-door": {
+      "base": "base-house-supper",
+      "layers": [],
+      "subject": {
+        "top": 225,
+        "bottom": 315,
+        "left": 111,
+        "right": 681
       }
     },
     "story-grandma-garden": {
       "base": "base-grandma-garden",
       "layers": [],
       "subject": {
-        "top": 199,
-        "bottom": 285
+        "top": 210,
+        "bottom": 306,
+        "left": 132,
+        "right": 795
       }
     },
     "story-community-garden": {
       "base": "base-community-garden",
       "layers": [],
       "subject": {
-        "top": 180,
-        "bottom": 290
+        "top": 147,
+        "bottom": 306,
+        "left": 30,
+        "right": 684
       }
     },
     "story-community-garden-rain": {
@@ -389,8 +403,8 @@
         {
           "asset": "story-party-grandma",
           "atLogical": {
-            "x": 379,
-            "y": 185
+            "x": 233,
+            "y": 233
           },
           "displayWidth": 27,
           "displayHeight": 73
@@ -398,8 +412,8 @@
         {
           "asset": "story-party-mom",
           "atLogical": {
-            "x": 428,
-            "y": 187
+            "x": 282,
+            "y": 235
           },
           "displayWidth": 35,
           "displayHeight": 71
@@ -407,8 +421,8 @@
         {
           "asset": "story-party-dad",
           "atLogical": {
-            "x": 494,
-            "y": 182
+            "x": 348,
+            "y": 230
           },
           "displayWidth": 29,
           "displayHeight": 76
@@ -416,8 +430,8 @@
         {
           "asset": "story-party-casey",
           "atLogical": {
-            "x": 350,
-            "y": 217
+            "x": 204,
+            "y": 265
           },
           "displayWidth": 24,
           "displayHeight": 55
@@ -425,8 +439,8 @@
         {
           "asset": "story-party-ada",
           "atLogical": {
-            "x": 408,
-            "y": 218
+            "x": 262,
+            "y": 266
           },
           "displayWidth": 26,
           "displayHeight": 54
@@ -434,8 +448,8 @@
         {
           "asset": "story-party-sam",
           "atLogical": {
-            "x": 467,
-            "y": 216
+            "x": 321,
+            "y": 264
           },
           "displayWidth": 27,
           "displayHeight": 56
@@ -443,8 +457,8 @@
         {
           "asset": "story-party-friend",
           "atLogical": {
-            "x": 523,
-            "y": 218
+            "x": 377,
+            "y": 266
           },
           "displayWidth": 30,
           "displayHeight": 54
@@ -452,737 +466,28 @@
         {
           "asset": "story-party-penny",
           "atLogical": {
-            "x": 548,
-            "y": 224
+            "x": 402,
+            "y": 272
           },
           "displayWidth": 47,
           "displayHeight": 50
         }
       ],
       "subject": {
-        "top": 182,
-        "bottom": 274
+        "top": 224,
+        "bottom": 324,
+        "left": 42,
+        "right": 452
       }
     },
     "story-schoolyard": {
       "base": "base-schoolyard",
       "layers": [],
       "subject": {
-        "top": 168,
-        "bottom": 278
-      }
-    },
-    "story-school-hallway": {
-      "base": "base-school-hallway",
-      "layers": [],
-      "subject": {
-        "top": 184,
-        "bottom": 290
-      }
-    },
-    "story-kitchen": {
-      "base": "base-kitchen",
-      "layers": [],
-      "subject": {
-        "top": 146,
-        "bottom": 293
-      }
-    },
-    "story-front-door": {
-      "base": "base-front-door",
-      "layers": [],
-      "subject": {
-        "top": 175,
-        "bottom": 280
-      }
-    },
-    "story-concert-hall": {
-      "base": "base-concert-hall",
-      "layers": [],
-      "subject": {
-        "top": 188,
-        "bottom": 293
-      }
-    },
-    "story-ada-room": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-glow-1": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-1",
-          "atLogical": {
-            "x": 266,
-            "y": 132
-          },
-          "displayWidth": 412,
-          "displayHeight": 278
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-glow-2": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-2",
-          "atLogical": {
-            "x": 102,
-            "y": 24
-          },
-          "displayWidth": 737,
-          "displayHeight": 495
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-glow-3": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-3",
-          "atLogical": {
-            "x": 0,
-            "y": 0
-          },
-          "displayWidth": 960,
-          "displayHeight": 540
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-recorder": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "prop-recorder",
-          "atLogical": {
-            "x": 396,
-            "y": 250
-          },
-          "displayWidth": 69,
-          "displayHeight": 45,
-          "sourceRect": {
-            "x": 0,
-            "y": 0,
-            "width": 138,
-            "height": 90
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-recorder-glow-1": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-1",
-          "atLogical": {
-            "x": 266,
-            "y": 132
-          },
-          "displayWidth": 412,
-          "displayHeight": 278
-        },
-        {
-          "asset": "prop-recorder",
-          "atLogical": {
-            "x": 396,
-            "y": 250
-          },
-          "displayWidth": 68,
-          "displayHeight": 45,
-          "sourceRect": {
-            "x": 138,
-            "y": 0,
-            "width": 136,
-            "height": 90
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-recorder-glow-2": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-2",
-          "atLogical": {
-            "x": 102,
-            "y": 24
-          },
-          "displayWidth": 737,
-          "displayHeight": 495
-        },
-        {
-          "asset": "prop-recorder",
-          "atLogical": {
-            "x": 396,
-            "y": 249
-          },
-          "displayWidth": 68,
-          "displayHeight": 45,
-          "sourceRect": {
-            "x": 276,
-            "y": 0,
-            "width": 136,
-            "height": 90
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-recorder-glow-3": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-3",
-          "atLogical": {
-            "x": 0,
-            "y": 0
-          },
-          "displayWidth": 960,
-          "displayHeight": 540
-        },
-        {
-          "asset": "prop-recorder",
-          "atLogical": {
-            "x": 397,
-            "y": 250
-          },
-          "displayWidth": 67,
-          "displayHeight": 44,
-          "sourceRect": {
-            "x": 414,
-            "y": 0,
-            "width": 134,
-            "height": 88
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-invitations": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "prop-invitations",
-          "atLogical": {
-            "x": 402,
-            "y": 239
-          },
-          "displayWidth": 75,
-          "displayHeight": 48,
-          "sourceRect": {
-            "x": 0,
-            "y": 0,
-            "width": 150,
-            "height": 96
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-invitations-glow-1": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-1",
-          "atLogical": {
-            "x": 266,
-            "y": 132
-          },
-          "displayWidth": 412,
-          "displayHeight": 278
-        },
-        {
-          "asset": "prop-invitations",
-          "atLogical": {
-            "x": 402,
-            "y": 239
-          },
-          "displayWidth": 76,
-          "displayHeight": 49,
-          "sourceRect": {
-            "x": 152,
-            "y": 0,
-            "width": 152,
-            "height": 98
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-invitations-glow-2": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-2",
-          "atLogical": {
-            "x": 102,
-            "y": 24
-          },
-          "displayWidth": 737,
-          "displayHeight": 495
-        },
-        {
-          "asset": "prop-invitations",
-          "atLogical": {
-            "x": 403,
-            "y": 239
-          },
-          "displayWidth": 74,
-          "displayHeight": 48,
-          "sourceRect": {
-            "x": 304,
-            "y": 0,
-            "width": 148,
-            "height": 96
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-invitations-glow-3": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-3",
-          "atLogical": {
-            "x": 0,
-            "y": 0
-          },
-          "displayWidth": 960,
-          "displayHeight": 540
-        },
-        {
-          "asset": "prop-invitations",
-          "atLogical": {
-            "x": 403,
-            "y": 239
-          },
-          "displayWidth": 73,
-          "displayHeight": 48,
-          "sourceRect": {
-            "x": 456,
-            "y": 0,
-            "width": 146,
-            "height": 96
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-party": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "prop-party",
-          "atLogical": {
-            "x": 473,
-            "y": 293
-          },
-          "displayWidth": 48,
-          "displayHeight": 34,
-          "sourceRect": {
-            "x": 0,
-            "y": 0,
-            "width": 96,
-            "height": 68
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-party-glow-1": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-1",
-          "atLogical": {
-            "x": 266,
-            "y": 132
-          },
-          "displayWidth": 412,
-          "displayHeight": 278
-        },
-        {
-          "asset": "prop-party",
-          "atLogical": {
-            "x": 473,
-            "y": 293
-          },
-          "displayWidth": 48,
-          "displayHeight": 35,
-          "sourceRect": {
-            "x": 98,
-            "y": 0,
-            "width": 96,
-            "height": 70
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-party-glow-2": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-2",
-          "atLogical": {
-            "x": 102,
-            "y": 24
-          },
-          "displayWidth": 737,
-          "displayHeight": 495
-        },
-        {
-          "asset": "prop-party",
-          "atLogical": {
-            "x": 473,
-            "y": 293
-          },
-          "displayWidth": 48,
-          "displayHeight": 34,
-          "sourceRect": {
-            "x": 196,
-            "y": 0,
-            "width": 96,
-            "height": 68
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-party-glow-3": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "glow-3",
-          "atLogical": {
-            "x": 0,
-            "y": 0
-          },
-          "displayWidth": 960,
-          "displayHeight": 540
-        },
-        {
-          "asset": "prop-party",
-          "atLogical": {
-            "x": 473,
-            "y": 293
-          },
-          "displayWidth": 49,
-          "displayHeight": 34,
-          "sourceRect": {
-            "x": 294,
-            "y": 0,
-            "width": 98,
-            "height": 68
-          }
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
-      }
-    },
-    "story-grandma-garden-spilled": {
-      "base": "base-grandma-garden",
-      "layers": [
-        {
-          "asset": "garden-spilled",
-          "atLogical": {
-            "x": 422,
-            "y": 172
-          },
-          "displayWidth": 95,
-          "displayHeight": 100
-        }
-      ],
-      "subject": {
-        "top": 176,
-        "bottom": 285
-      }
-    },
-    "story-grandma-garden-replanted": {
-      "base": "base-grandma-garden",
-      "layers": [
-        {
-          "asset": "garden-replanted",
-          "atLogical": {
-            "x": 417,
-            "y": 170
-          },
-          "displayWidth": 100,
-          "displayHeight": 101
-        }
-      ],
-      "subject": {
-        "top": 176,
-        "bottom": 285
-      }
-    },
-    "story-ada-room-night-glowing": {
-      "base": "base-ada-room-night",
-      "layers": [
-        {
-          "asset": "story-ada-room-sleep-glow",
-          "atLogical": {
-            "x": 361,
-            "y": 194
-          },
-          "displayWidth": 220,
-          "displayHeight": 151
-        },
-        {
-          "asset": "story-ada-night",
-          "atLogical": {
-            "x": 233,
-            "y": 290
-          },
-          "displayWidth": 96,
-          "displayHeight": 84
-        }
-      ],
-      "subject": {
-        "top": 250,
-        "bottom": 300
-      }
-    },
-    "story-ada-room-party-ada": {
-      "base": "base-ada-room-unpolished",
-      "layers": [
-        {
-          "asset": "prop-polished-rock",
-          "atLogical": {
-            "x": 426,
-            "y": 237
-          },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
-        {
-          "asset": "prop-party",
-          "atLogical": {
-            "x": 473,
-            "y": 293
-          },
-          "displayWidth": 48,
-          "displayHeight": 34,
-          "sourceRect": {
-            "x": 0,
-            "y": 0,
-            "width": 96,
-            "height": 68
-          }
-        },
-        {
-          "asset": "story-ada-list",
-          "atLogical": {
-            "x": 308,
-            "y": 258
-          },
-          "displayWidth": 52,
-          "displayHeight": 108
-        }
-      ],
-      "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 156,
+        "bottom": 312,
+        "left": 168,
+        "right": 651
       }
     },
     "story-schoolyard-friends": {
@@ -1191,8 +496,8 @@
         {
           "asset": "story-schoolyard-casey",
           "atLogical": {
-            "x": 501,
-            "y": 218
+            "x": 648,
+            "y": 263
           },
           "displayWidth": 24,
           "displayHeight": 55
@@ -1200,8 +505,8 @@
         {
           "asset": "story-schoolyard-ada",
           "atLogical": {
-            "x": 525,
-            "y": 222
+            "x": 672,
+            "y": 267
           },
           "displayWidth": 26,
           "displayHeight": 54
@@ -1209,8 +514,8 @@
         {
           "asset": "story-schoolyard-sam",
           "atLogical": {
-            "x": 552,
-            "y": 220
+            "x": 699,
+            "y": 265
           },
           "displayWidth": 27,
           "displayHeight": 56
@@ -1218,81 +523,691 @@
         {
           "asset": "story-schoolyard-friend",
           "atLogical": {
-            "x": 574,
-            "y": 219
+            "x": 721,
+            "y": 264
           },
           "displayWidth": 30,
           "displayHeight": 54
         }
       ],
       "subject": {
-        "top": 168,
-        "bottom": 278
+        "top": 156,
+        "bottom": 324,
+        "left": 384,
+        "right": 757
       }
     },
-    "story-ada-room-unpolished-cats": {
-      "base": "base-ada-room-unpolished",
+    "story-school-hallway": {
+      "base": "base-school-hallway",
       "layers": [],
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 138,
+        "bottom": 318,
+        "left": 102,
+        "right": 837
       }
     },
-    "story-front-door-mom": {
-      "base": "base-front-door",
+    "story-concert-hall": {
+      "base": "base-concert-hall",
       "layers": [],
       "subject": {
-        "top": 175,
-        "bottom": 280
+        "top": 111,
+        "bottom": 288,
+        "left": 264,
+        "right": 699
       }
     },
-    "story-ada-room-recorder-dad": {
-      "base": "base-ada-room-unpolished",
+    "story-ada-room-unpolished": {
+      "base": "base-house",
       "layers": [
         {
-          "asset": "prop-polished-rock",
+          "asset": "prop-unpolished-rock",
           "atLogical": {
-            "x": 426,
-            "y": 237
+            "x": 702,
+            "y": 144
           },
-          "displayWidth": 90,
-          "displayHeight": 64
-        },
+          "displayWidth": 54,
+          "displayHeight": 33
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-glow-1": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-1",
+          "atLogical": {
+            "x": 663,
+            "y": 120
+          },
+          "displayWidth": 129,
+          "displayHeight": 81
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-glow-2": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-2",
+          "atLogical": {
+            "x": 591,
+            "y": 120
+          },
+          "displayWidth": 273,
+          "displayHeight": 96
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-glow-3": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-3",
+          "atLogical": {
+            "x": 525,
+            "y": 120
+          },
+          "displayWidth": 390,
+          "displayHeight": 96
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-recorder": {
+      "base": "base-house",
+      "layers": [
         {
           "asset": "prop-recorder",
           "atLogical": {
-            "x": 396,
-            "y": 250
+            "x": 684,
+            "y": 153
           },
-          "displayWidth": 69,
-          "displayHeight": 45,
+          "displayWidth": 33,
+          "displayHeight": 18,
           "sourceRect": {
             "x": 0,
             "y": 0,
-            "width": 138,
-            "height": 90
+            "width": 66,
+            "height": 36
           }
         }
       ],
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-recorder-glow-1": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-1",
+          "atLogical": {
+            "x": 663,
+            "y": 120
+          },
+          "displayWidth": 129,
+          "displayHeight": 81
+        },
+        {
+          "asset": "prop-recorder",
+          "atLogical": {
+            "x": 684,
+            "y": 153
+          },
+          "displayWidth": 33,
+          "displayHeight": 18,
+          "sourceRect": {
+            "x": 66,
+            "y": 0,
+            "width": 66,
+            "height": 36
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-recorder-glow-2": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-2",
+          "atLogical": {
+            "x": 591,
+            "y": 120
+          },
+          "displayWidth": 273,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-recorder",
+          "atLogical": {
+            "x": 684,
+            "y": 153
+          },
+          "displayWidth": 33,
+          "displayHeight": 18,
+          "sourceRect": {
+            "x": 132,
+            "y": 0,
+            "width": 66,
+            "height": 36
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-recorder-glow-3": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-3",
+          "atLogical": {
+            "x": 525,
+            "y": 120
+          },
+          "displayWidth": 390,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-recorder",
+          "atLogical": {
+            "x": 684,
+            "y": 153
+          },
+          "displayWidth": 33,
+          "displayHeight": 18,
+          "sourceRect": {
+            "x": 198,
+            "y": 0,
+            "width": 66,
+            "height": 36
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-invitations": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "prop-invitations",
+          "atLogical": {
+            "x": 684,
+            "y": 147
+          },
+          "displayWidth": 33,
+          "displayHeight": 24,
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "width": 66,
+            "height": 48
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-invitations-glow-1": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-1",
+          "atLogical": {
+            "x": 663,
+            "y": 120
+          },
+          "displayWidth": 129,
+          "displayHeight": 81
+        },
+        {
+          "asset": "prop-invitations",
+          "atLogical": {
+            "x": 684,
+            "y": 147
+          },
+          "displayWidth": 33,
+          "displayHeight": 24,
+          "sourceRect": {
+            "x": 66,
+            "y": 0,
+            "width": 66,
+            "height": 48
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-invitations-glow-2": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-2",
+          "atLogical": {
+            "x": 591,
+            "y": 120
+          },
+          "displayWidth": 273,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-invitations",
+          "atLogical": {
+            "x": 684,
+            "y": 147
+          },
+          "displayWidth": 33,
+          "displayHeight": 24,
+          "sourceRect": {
+            "x": 132,
+            "y": 0,
+            "width": 66,
+            "height": 48
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-invitations-glow-3": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-3",
+          "atLogical": {
+            "x": 525,
+            "y": 120
+          },
+          "displayWidth": 390,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-invitations",
+          "atLogical": {
+            "x": 684,
+            "y": 147
+          },
+          "displayWidth": 33,
+          "displayHeight": 24,
+          "sourceRect": {
+            "x": 198,
+            "y": 0,
+            "width": 66,
+            "height": 48
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-party": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "prop-party",
+          "atLogical": {
+            "x": 684,
+            "y": 144
+          },
+          "displayWidth": 33,
+          "displayHeight": 27,
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "width": 66,
+            "height": 54
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-party-glow-1": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-1",
+          "atLogical": {
+            "x": 663,
+            "y": 120
+          },
+          "displayWidth": 129,
+          "displayHeight": 81
+        },
+        {
+          "asset": "prop-party",
+          "atLogical": {
+            "x": 684,
+            "y": 144
+          },
+          "displayWidth": 33,
+          "displayHeight": 27,
+          "sourceRect": {
+            "x": 66,
+            "y": 0,
+            "width": 66,
+            "height": 54
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-party-glow-2": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-2",
+          "atLogical": {
+            "x": 591,
+            "y": 120
+          },
+          "displayWidth": 273,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-party",
+          "atLogical": {
+            "x": 684,
+            "y": 144
+          },
+          "displayWidth": 33,
+          "displayHeight": 27,
+          "sourceRect": {
+            "x": 132,
+            "y": 0,
+            "width": 66,
+            "height": 54
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-party-glow-3": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "glow-3",
+          "atLogical": {
+            "x": 525,
+            "y": 120
+          },
+          "displayWidth": 390,
+          "displayHeight": 96
+        },
+        {
+          "asset": "prop-party",
+          "atLogical": {
+            "x": 684,
+            "y": 144
+          },
+          "displayWidth": 33,
+          "displayHeight": 27,
+          "sourceRect": {
+            "x": 198,
+            "y": 0,
+            "width": 66,
+            "height": 54
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-grandma-garden-spilled": {
+      "base": "base-grandma-garden",
+      "layers": [
+        {
+          "asset": "garden-spilled",
+          "atLogical": {
+            "x": 333,
+            "y": 237
+          },
+          "displayWidth": 180,
+          "displayHeight": 78
+        }
+      ],
+      "subject": {
+        "top": 228,
+        "bottom": 315,
+        "left": 324,
+        "right": 795
+      }
+    },
+    "story-grandma-garden-replanted": {
+      "base": "base-grandma-garden",
+      "layers": [
+        {
+          "asset": "garden-replanted",
+          "atLogical": {
+            "x": 333,
+            "y": 237
+          },
+          "displayWidth": 180,
+          "displayHeight": 78
+        }
+      ],
+      "subject": {
+        "top": 228,
+        "bottom": 315,
+        "left": 324,
+        "right": 795
+      }
+    },
+    "story-ada-room-night-glowing": {
+      "base": "base-house-night",
+      "layers": [
+        {
+          "asset": "story-ada-room-sleep-glow",
+          "atLogical": {
+            "x": 657,
+            "y": 120
+          },
+          "displayWidth": 141,
+          "displayHeight": 84
+        },
+        {
+          "asset": "story-ada-night",
+          "atLogical": {
+            "x": 543,
+            "y": 147
+          },
+          "displayWidth": 48,
+          "displayHeight": 42
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-party-ada": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "prop-party",
+          "atLogical": {
+            "x": 684,
+            "y": 144
+          },
+          "displayWidth": 33,
+          "displayHeight": 27,
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "width": 66,
+            "height": 54
+          }
+        },
+        {
+          "asset": "story-party-ada",
+          "atLogical": {
+            "x": 509,
+            "y": 150
+          },
+          "displayWidth": 26,
+          "displayHeight": 54
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-ada-room-unpolished-cats": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "prop-unpolished-rock",
+          "atLogical": {
+            "x": 702,
+            "y": 144
+          },
+          "displayWidth": 54,
+          "displayHeight": 33
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
+      }
+    },
+    "story-front-door-mom": {
+      "base": "base-house-supper",
+      "layers": [],
+      "subject": {
+        "top": 225,
+        "bottom": 315,
+        "left": 111,
+        "right": 681
+      }
+    },
+    "story-ada-room-recorder-dad": {
+      "base": "base-house",
+      "layers": [
+        {
+          "asset": "prop-recorder",
+          "atLogical": {
+            "x": 684,
+            "y": 153
+          },
+          "displayWidth": 33,
+          "displayHeight": 18,
+          "sourceRect": {
+            "x": 0,
+            "y": 0,
+            "width": 66,
+            "height": 36
+          }
+        }
+      ],
+      "subject": {
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     "story-ada-room-sleep": {
-      "base": "base-ada-room-night",
+      "base": "base-house-night",
       "layers": [],
       "subject": {
-        "top": 250,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     "story-ada-room-morning-cats": {
-      "base": "base-ada-room-morning",
+      "base": "base-house-morning",
       "layers": [],
       "subject": {
-        "top": 255,
-        "bottom": 348
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     }
   }

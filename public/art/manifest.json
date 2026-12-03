@@ -6129,16 +6129,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 220,
-        "bottom": 285
+        "top": 249,
+        "bottom": 318,
+        "left": 336,
+        "right": 627
       }
     },
     {
       "id": "story-ada-room-unpolished",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6146,16 +6148,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-unpolished-cats",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6163,17 +6167,19 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       },
       "base": "story-ada-room-unpolished"
     },
     {
       "id": "story-ada-room",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6181,16 +6187,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-glow-1",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6198,16 +6206,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-glow-2",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6215,16 +6225,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-glow-3",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6232,16 +6244,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-invitations",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6249,16 +6263,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-invitations-glow-1",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6266,16 +6282,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-invitations-glow-2",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6283,16 +6301,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-invitations-glow-3",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6300,8 +6320,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
@@ -6317,8 +6339,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 199,
-        "bottom": 285
+        "top": 210,
+        "bottom": 306,
+        "left": 132,
+        "right": 795
       }
     },
     {
@@ -6334,8 +6358,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 180,
-        "bottom": 290
+        "top": 147,
+        "bottom": 306,
+        "left": 30,
+        "right": 684
       }
     },
     {
@@ -6351,8 +6377,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 168,
-        "bottom": 278
+        "top": 156,
+        "bottom": 312,
+        "left": 168,
+        "right": 651
       }
     },
     {
@@ -6368,16 +6396,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 184,
-        "bottom": 290
+        "top": 138,
+        "bottom": 318,
+        "left": 102,
+        "right": 837
       }
     },
     {
       "id": "story-kitchen",
-      "path": "/art/story-composed/base-kitchen.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-supper.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6385,16 +6415,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 146,
-        "bottom": 293
+        "top": 225,
+        "bottom": 315,
+        "left": 693,
+        "right": 1383
       }
     },
     {
       "id": "story-front-door",
-      "path": "/art/story-composed/base-front-door.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-supper.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6402,16 +6434,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 175,
-        "bottom": 280
+        "top": 225,
+        "bottom": 315,
+        "left": 111,
+        "right": 681
       }
     },
     {
       "id": "story-front-door-mom",
-      "path": "/art/story-composed/base-front-door.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-supper.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6419,17 +6453,19 @@
         "y": 0.5
       },
       "subject": {
-        "top": 175,
-        "bottom": 280
+        "top": 225,
+        "bottom": 315,
+        "left": 111,
+        "right": 681
       },
       "base": "story-front-door"
     },
     {
       "id": "story-ada-room-recorder",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6437,16 +6473,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-recorder-dad",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6454,17 +6492,19 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       },
       "base": "story-ada-room-recorder"
     },
     {
       "id": "story-ada-room-recorder-glow-1",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6472,16 +6512,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-recorder-glow-2",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6489,16 +6531,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-recorder-glow-3",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6506,8 +6550,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
@@ -6523,8 +6569,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 188,
-        "bottom": 293
+        "top": 111,
+        "bottom": 288,
+        "left": 264,
+        "right": 699
       }
     },
     {
@@ -6540,8 +6588,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 176,
-        "bottom": 285
+        "top": 228,
+        "bottom": 315,
+        "left": 324,
+        "right": 795
       }
     },
     {
@@ -6557,16 +6607,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 176,
-        "bottom": 285
+        "top": 228,
+        "bottom": 315,
+        "left": 324,
+        "right": 795
       }
     },
     {
       "id": "story-ada-room-night",
-      "path": "/art/story-composed/base-ada-room-night.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-night.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6574,16 +6626,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 250,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-sleep",
-      "path": "/art/story-composed/base-ada-room-night.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-night.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6591,34 +6645,36 @@
         "y": 0.5
       },
       "subject": {
-        "top": 250,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       },
       "base": "story-ada-room-night"
     },
     {
       "id": "story-ada-room-sleep-glow",
       "path": "/art/story-composed/story-ada-room-sleep-glow.webp",
-      "width": 440,
-      "height": 302,
-      "displayWidth": 220,
-      "displayHeight": 151,
+      "width": 282,
+      "height": 168,
+      "displayWidth": 141,
+      "displayHeight": 84,
       "facing": "front",
       "pivot": {
         "x": 0,
         "y": 0
       },
       "at": {
-        "x": 361,
-        "y": 194
+        "x": 657,
+        "y": 120
       }
     },
     {
       "id": "story-ada-room-morning",
-      "path": "/art/story-composed/base-ada-room-morning.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-morning.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6626,16 +6682,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 348
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-morning-cats",
-      "path": "/art/story-composed/base-ada-room-morning.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-morning.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6643,8 +6701,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 348
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       },
       "base": "story-ada-room-morning"
     },
@@ -6661,16 +6721,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 182,
-        "bottom": 274
+        "top": 224,
+        "bottom": 324,
+        "left": 42,
+        "right": 452
       }
     },
     {
       "id": "story-ada-room-party",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6678,16 +6740,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-party-glow-1",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6695,16 +6759,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-party-glow-2",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6712,16 +6778,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-party-glow-3",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6729,16 +6797,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-night-glowing",
-      "path": "/art/story-composed/base-ada-room-night.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house-night.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6746,16 +6816,18 @@
         "y": 0.5
       },
       "subject": {
-        "top": 250,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       }
     },
     {
       "id": "story-ada-room-party-ada",
-      "path": "/art/story-composed/base-ada-room-unpolished.webp",
-      "width": 1920,
+      "path": "/art/story-composed/base-house.webp",
+      "width": 2880,
       "height": 1080,
-      "displayWidth": 960,
+      "displayWidth": 1440,
       "displayHeight": 540,
       "facing": "front",
       "pivot": {
@@ -6763,8 +6835,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 255,
-        "bottom": 300
+        "top": 123,
+        "bottom": 213,
+        "left": 528,
+        "right": 912
       },
       "base": "story-ada-room-party"
     },
@@ -6781,8 +6855,10 @@
         "y": 0.5
       },
       "subject": {
-        "top": 168,
-        "bottom": 278
+        "top": 156,
+        "bottom": 324,
+        "left": 384,
+        "right": 757
       },
       "base": "story-schoolyard"
     },
