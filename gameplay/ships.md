@@ -697,9 +697,9 @@ turrets fire while it advances, with no speed to advance.
   a two-shot Laser burst with 0.15 seconds between shots while Ada is within
   its 750-world-unit engagement range. Burst frequency follows
   [Enemy weapons](#enemy-weapons). It stops firing beyond 750 and never pursues.
-- **State:** retain hull damage, mount clocks and destruction within one flight
-  and across Continue. Fresh entry resets the platform with the enemy population
-  while retaining its ore-field geography. Ada bounces off the intact platform
+- **State:** a platform despawns and respawns like other ambient enemies
+  ([Ranges](rules.md#ranges)): it returns complete at full HP, even after it was
+  destroyed, and pays its reward again. Its ore-field geography stays. Ada bounces off the intact platform
   on contact. It uses the [platform reward](economy.md#earning-stardust).
 
 ## Phantom roster
