@@ -1929,8 +1929,11 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   units of a seeded centre in the chunk, with the usual 20-world-unit gap and
   the same size weights, and are exempt from the quadrant rule. A clump rock
   with no clear position within 48 attempts spills into the chunk's scattered
-  layer and is placed by the slot and quadrant rules, so each galaxy reaches its
-  full density and clumps stay as full as space allows.
+  layer and is placed by the slot and quadrant rules. A spilled rock with no
+  room there goes to a neighbouring chunk's scattered layer by the same rules,
+  trying the eight neighbours in a seeded order, at full art. Placement must not
+  depend on the order chunks are generated in. Each galaxy reaches its full
+  density and clumps stay as full as space allows.
 - Slot rock requests use weights of 40% Small, 35% Medium, 20% Large and 5% Huge
   in every galaxy. Each chunk orders seeded draws by footprint, largest first.
   When that order drops a rock, the chunk replans from the same seeded stream in
