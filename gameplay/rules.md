@@ -961,7 +961,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   station, destination and landmark inside the explored area shows, scanned or
   not, and no place outside it shows. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
-  charts a landmark. The one exception is a destination a quest step has revealed: its
+  charts a landmark. A discovery cache inside the explored area shows with the
+  Stardust glyph until collected. The one exception is a destination a quest
+  step or story line has revealed, such as Andromeda's Hidden relay: its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle,
   25000 world units around its origin, that the explored area covers, rounded
@@ -989,7 +991,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Valid saves retain their discoveries and story progress across later flights.
   Landmark labels use the stable shared [Quests](quests.md#landmarks) contract.
   Places outside the explored area never appear, except a destination that a
-  quest step has revealed ([Quests](quests.md#marker-eligibility)). Placement and
+  quest step or story line has revealed ([Quests](quests.md#marker-eligibility)). Placement and
   discovery generation keep every mapped place at least 1020 world units
   apart, including outposts and the waypoint. Story destinations keep at least 1200 world units apart.
   Nearby place chips can overlap. Within overlapping

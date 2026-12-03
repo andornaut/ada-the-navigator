@@ -477,7 +477,9 @@ Full all-edge rendered acceptance remains unverified here.
 - A quest step reveals its destination when the step becomes current, for
   story quests, activities and jobs alike. The destination gets its local map
   entry with its real icon and counts as explicitly revealed, so the tracked
-  objective marks it at any distance. A search step reveals its search area
+  objective marks it at any distance. A place a story line adds to the map,
+  such as Andromeda's Hidden relay, counts as a quest reveal. A search step
+  reveals its search area
   only; hidden items stay undisclosed. Places no current or completed step has
   named keep the discoverability rules: unknown sensed places use `?`, and
   identification shows their real icon.
@@ -503,7 +505,8 @@ units discards the visit, and a later visible marker can start a new one.
 Target knowledge persists independently.
 
 Pickups, discovery caches, Hunt glints and navigation-only waypoints keep their
-existing cues and actions. The arrival line requires a live, identified or known
+existing cues and actions. A discovery cache also gets a map chip with the
+Stardust glyph. The arrival line requires a live, identified or known
 place with applicable copy. See [in-flight narration](rules.md#astra-and-penny-in-flight).
 
 Evaluate eligibility, icon, lifetime and rendering through one shared pipeline.
@@ -558,8 +561,10 @@ unknown target keeps its question-mark glyph. Its tint can indicate the task
 category without revealing the target's name or kind. Multiple contributions
 still produce one marker. Follow the work item for the overlap rule and evidence.
 
-Every identified enemy marker is threat red. Heavies (frigates, capitals, the
-flagship, ore-field platforms and hostile stations) use a distinct heavy enemy
+Bosses, including the Phantom flagship, use the story chip (story tint and
+waypoint glyph) on both the edge marker and the map. Every other identified
+enemy marker is threat red. Heavies (frigates, capitals,
+ore-field platforms and hostile stations) use a distinct heavy enemy
 marker, also threat red; small craft and retaliators use the standard enemy
 marker. An unidentified marker whose target is a story or job task keeps its
 task colour; every other unidentified marker keeps the generic colour.

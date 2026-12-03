@@ -1518,7 +1518,11 @@ or replay rewards.
   Beacon, then " · " and the distance from Ada. When the place is the held
   job's target, the job's "Job: {objective}" line follows. The holodisk
   waypoint's name is Lost holodisk. A job's own spot, such as a search area,
-  shows the job title as its name and no type or "Job:" line.
+  shows the job title as its name and no type or "Job:" line. A sensed place
+  Ada has not seen is named Unknown signal, on its chip and panel title, and its
+  second line shows only the distance.
+- Tracked edge label: the target's map name. A station drops the galaxy word,
+  since the target is always in the current galaxy ("Glimmer Station").
 - Map distance: world units divided by 1000, in light-years: one decimal below
   10 ("0.4 light-years"), whole numbers from 10 ("12 light-years"), en-US
   grouping, and "1 light-year" when it rounds to 1.
