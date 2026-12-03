@@ -1813,9 +1813,10 @@ world units, limited by the remaining moving-rock request. Each member counts
 toward the target. A destroyed moving rock drops loot like a static rock of
 its size.
 On each launch attempt, a solo rock or cluster rolls one seeded heading and one
-speed from 25 to 125 world units per second. Cluster members share that heading
-and cap the rolled speed individually at 125 for Small, 93.75 for Medium, 62.5
-for Large and 31.25 for Huge. An admitted rock travels in a straight line at
+uniform speed fraction from 0 to 1. Each rock's speed is that fraction across
+its size's range, the same in every galaxy: Small 60 to 125, Medium 40 to 90,
+Large 25 to 60 and Huge 15 to 30 world units per second. Cluster members share
+the heading and the fraction. An admitted rock travels in a straight line at
 constant velocity until a collision and may rotate.
 Authored current debris follows its current.
 
@@ -1920,14 +1921,22 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   keep the usual 20-world-unit gap from the wreck's footprint. Local admission
   (budget, archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
+- Half of each chunk's ordinary slot-rock request is scattered and half is
+  clumped. The scattered half follows the slot and quadrant rules below. For
+  the clumped half, each chunk rolls a seeded 1-in-3 chance to hold a clump: a
+  clump holds 1.5 times the chunk's full request, rounded down, so clumped rocks
+  average half of all ordinary rocks. Clump rocks are placed within 300 world
+  units of a seeded centre in the chunk, with the usual 20-world-unit gap and
+  the same size weights, and are exempt from the quadrant rule. A clump rock
+  with no clear position within 48 attempts is dropped.
 - Slot rock requests use weights of 40% Small, 35% Medium, 20% Large and 5% Huge
   in every galaxy. Each chunk orders seeded draws by footprint, largest first.
   When that order drops a rock, the chunk replans from the same seeded stream in
   five other size orders and keeps the order that admits the most rocks, largest
   first on a tie. When the galaxy's ordinary rocks per chunk (its request over
   nine chunks) is at least seven, every chunk uses the smallest footprint
-  variant of each drawn size; only Sunflower, at about 6.7, uses full
-  silhouettes. Within the 48-attempt budget,
+  variant of each drawn size. At the current densities (at most about 6.7)
+  every galaxy uses full silhouettes. Within the 48-attempt budget,
   slots try seeded corners and midpoints, then tangent points derived from
   overlaps at those positions, then uniform draws with any attempts left.
   Feature shapes remain Large only.
@@ -1963,11 +1972,11 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   station, destination, flight start or Travel arrival zone keeps moving and is
   never removed; arrival grace covers Ada at a launch or arrival point.
 
-Ordinary slot-rock requests per open 3×3-chunk area are 60 in Sunflower,
-63 in Whirlpool, 66 in Needle, 69 in Andromeda, 72 in Cartwheel and 75 in Phantom.
-Within each galaxy, the target is uniform.
-Moving-rock requests use the number of ordinary slot rocks actually placed and
-the galaxy’s mover share: 25%, 28%, 31%, 34%, 37% or 40% in galaxy order.
+Ordinary slot-rock requests per open 3×3-chunk area are 40 in Sunflower,
+44 in Whirlpool, 48 in Needle, 52 in Andromeda, 56 in Cartwheel and 60 in Phantom.
+Within each galaxy, the mean target is uniform; clumps make it uneven locally.
+Moving-rock requests are 30% of the ordinary slot rocks actually placed, in
+every galaxy.
 Count individual rocks in a moving cluster toward that request. A protected or
 blocked path can still reduce the delivered number.
 
@@ -2014,7 +2023,10 @@ radii.
 |           | outer  |     1.95 |   0.129 |     0.179 |         0.107 |        0.050 |     0.268 |         0 |
 
 A target passes when at least 90% of sampled 3x3-chunk areas, over fixed seeds
-in every galaxy and region, deliver at least 90% of their requested count. A
+in every galaxy and region, deliver at least 90% of their requested count. For
+ordinary slot rocks, the per-area check covers the scattered half; clumped
+rocks pass when the galaxy-wide total over the same seeds delivers at least 90%
+of the clumped request. A
 delivered spawn is placed and admitted. The check runs in the default test
 suite.
 
