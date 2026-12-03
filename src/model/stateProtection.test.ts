@@ -449,7 +449,9 @@ describe("guards fire back wherever Ada attacks from", () => {
   });
 
   it("answers within 3.5 s, closing to its 350 range, when Ada fires on Sounder's Manta from its site", () => {
-    const model = new GameModel(content, () => 173, SAVE_RESTORE);
+    // A launch whose Manta stands inside the play view from the site's edge: one out of view
+    // holds its fire.
+    const model = new GameModel(content, () => 178, SAVE_RESTORE);
     model.state.unlocked = [1, 3];
     model.state.prologueSeen = true;
     model.state.progress[1].holodisk = true;
