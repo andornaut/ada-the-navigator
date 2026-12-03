@@ -1433,8 +1433,7 @@ wrapped displacement.
 | Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
 | Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
 | Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
-| Small craft engagement     |   400 | Swarm, fighter, interceptor and retaliator fighting range                     |
-| Heavy engagement           |   500 | Frigate, platform and capital fighting range, the flagship included           |
+| Engagement                 |   400 | Every enemy's fighting range, small craft, heavies and the flagship alike     |
 | Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
 | Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
 | Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
