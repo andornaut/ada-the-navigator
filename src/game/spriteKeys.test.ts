@@ -58,7 +58,7 @@ describe("object sprite keys", () => {
   it("keeps every streamed enemy's hull and part sprites through the update's cleanup", () => {
     // Ambient packs roll as Ada nears their cell and roll afresh after a stream-out.
     const flight = createFlight(CONTENT, 5, 23, { known: [] });
-    useEncounterRandom(flight, randomStream(7, "encounters"));
+    useEncounterRandom(flight, randomStream(18, "encounters"));
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const step = () => stepFlight(CONTENT, 1 / 60, idle, flight);
     const check = (stage: string) => {
