@@ -545,27 +545,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     state.accepts() &&
     !modalOpen() &&
     pause.openContextQuests(details);
-  const weapons = createWeaponSelector(settings.root, {
-    labels: options.weaponLabels,
-    onHold: (choice, origin) => {
-      if (!state.accepts()) {
-        return;
-      }
-      weaponDetail.open(
-        weaponName(CONTENT.labels, choice.id),
-        weaponDetailLines(choice.id, choice.level),
-        origin,
-        {
-          ammo: choice.ammo,
-          ammoLabel: CONTENT.labels.ammo ?? "",
-          id: choice.id,
-          level: choice.level,
-        },
-      );
-    },
-    onSelect: (weapon) => state.accepts() && options.onWeaponSelect(weapon),
-    reducedMotion: () => reducedMotion,
-  });
   const weaponDetail = createWeaponDetailCard(settings.root, {
     closeLabel: options.pause.labels.close,
     onOpenChange: () => syncModal(),
@@ -640,6 +619,29 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     reducedMotion: () => reducedMotion,
     shieldLabel: options.shieldLabel,
+  });
+  // After the status pill in the overlay, so Tab crosses the HUD row as it shows: pause, the
+  // pill, then the weapons.
+  const weapons = createWeaponSelector(settings.root, {
+    labels: options.weaponLabels,
+    onHold: (choice, origin) => {
+      if (!state.accepts()) {
+        return;
+      }
+      weaponDetail.open(
+        weaponName(CONTENT.labels, choice.id),
+        weaponDetailLines(choice.id, choice.level),
+        origin,
+        {
+          ammo: choice.ammo,
+          ammoLabel: CONTENT.labels.ammo ?? "",
+          id: choice.id,
+          level: choice.level,
+        },
+      );
+    },
+    onSelect: (weapon) => state.accepts() && options.onWeaponSelect(weapon),
+    reducedMotion: () => reducedMotion,
   });
   // The chip draws under the HUD controls: it goes first among them.
   const notices = createItemNotices(settings.root, {
