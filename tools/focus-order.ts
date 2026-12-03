@@ -26,14 +26,25 @@ export interface FocusTarget {
 }
 
 /**
- * How a group orders its targets: `rows` left to right within each row, rows top to bottom; or
- * `centres` by box centre top to bottom, then left to right (the Map's places).
+ * How a group orders its targets: `rows` left to right within each row, rows top to bottom;
+ * `centres` by box centre top to bottom, then left to right (the Map's places); or `across` by
+ * box centre left to right (the galaxy map's route markers).
  */
-export type FocusGroupOrder = "centres" | "rows";
+export type FocusGroupOrder = "across" | "centres" | "rows";
 
 export interface FocusGroup {
   readonly order?: FocusGroupOrder;
   readonly selector: string;
+}
+
+/**
+ * Groups for side-by-side columns, each read top to bottom and the columns left to right (Art's
+ * Paused card, Ship card, Shop panes and Cheats): one per child of `container`, in DOM order.
+ */
+export function columnGroups(container: string, count = 4): FocusGroup[] {
+  return Array.from({ length: count }, (_, index) => ({
+    selector: `${container} > :nth-child(${index + 1}) *`,
+  }));
 }
 
 const centreY = (box: FocusBox) => box.y + box.height / 2;
@@ -76,7 +87,11 @@ export function visualFocusOrder(
   const open = targets.filter((target) => !target.close);
   const ordered = groups.flatMap(({ order = "rows" }, index) => {
     const members = open.filter((target) => target.group === index);
-    return order === "centres" ? centreOrder(members) : rowOrder(members);
+    return order === "centres"
+      ? centreOrder(members)
+      : order === "across"
+        ? [...members].sort((a, b) => centreX(a.box) - centreX(b.box))
+        : rowOrder(members);
   });
   const rest = open.filter((target) => target.group < 0 || target.group >= groups.length);
   return [...ordered, ...rowOrder(rest), ...rowOrder(targets.filter((target) => target.close))];

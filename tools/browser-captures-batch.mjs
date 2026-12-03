@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { pauseClock, save, toWorld } from "./browser-support.mjs";
-import { checkFocusOrder } from "./focus-order.ts";
+import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
 // The visible-art batch review sets for tools/browser-captures.mjs: canonical saves of each view
 // the batch redraws (the fleet, stations, pickups, landmarks, Needle, craft and whales,
@@ -5372,24 +5372,29 @@ export function batchCaptures(ctx) {
   // Achievements with its pager.
   async function focusOrderHome() {
     const run = focusOrderRun("focus-order");
+    // The start screen's actions, then the HUD row left to right (Menu, then Exit where shown).
+    const startGroups = [{ selector: ".ada-start *" }];
+    // A storybook page (art/layout.md "Storybook page"): the text column while it scrolls, the
+    // choices, Previous and the primary, then the HUD row left to right with Skip.
+    const storyGroups = [{ selector: ".ada-story-panel :not(.ada-story-skip)" }];
     const first = await ctx.openHome(null);
     await run.step("start-new", async () => {
       await first.locator('.ada-start [data-action="start"]').waitFor({ state: "visible" });
-      await run.check(first, "start-new");
+      await run.check(first, "start-new", { groups: startGroups });
     });
     await run.step("story", async () => {
       await first.locator('.ada-start [data-action="start"]').click();
       const next = '.ada-story-panel:not([hidden]) [data-action="story-next"]';
       await first.locator(next).waitFor({ state: "visible" });
       await first.waitForTimeout(1500);
-      await run.check(first, "story-first-page");
+      await run.check(first, "story-first-page", { groups: storyGroups });
       await first.locator(next).click();
       await first.waitForTimeout(1500);
-      await run.check(first, "story-second-page");
+      await run.check(first, "story-second-page", { groups: storyGroups });
     });
     const page = await ctx.openHome(canonical(flightModel(1), "focus-order-home"));
     await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
-    await run.step("start-saved", () => run.check(page, "start-saved"));
+    await run.step("start-saved", () => run.check(page, "start-saved", { groups: startGroups }));
     await run.step("restart", async () => {
       await openWith(page, "restart", '[data-dialog="restart"]');
       await run.check(page, "restart", { scope: '[data-dialog="restart"]' });
@@ -5418,7 +5423,10 @@ export function batchCaptures(ctx) {
       await openWith(page, "menu-cheats", ".ada-cheats-card, [data-cheat]");
       const cheats = page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
       await cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
-      await run.check(page, "cheats", { scope: "[data-focus-order-scope]" });
+      await run.check(page, "cheats", {
+        groups: columnGroups("[data-focus-order-scope] .ada-cheat-items"),
+        scope: "[data-focus-order-scope]",
+      });
       await cheats.locator('[data-cheat="selectiveReset"]').click();
       const rewind = '[data-dialog="rewind-quests"]';
       await page.locator(rewind).waitFor({ state: "visible" });
@@ -5457,16 +5465,25 @@ export function batchCaptures(ctx) {
     const page = ctx.page();
     await page.clock.resume();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
-    await run.step("hud", () => run.check(page, "hud"));
+    // The HUD's top row: pause, the status pill, then the weapons.
+    await run.step("hud", () =>
+      run.check(page, "hud", { scope: '[data-action="pause"], .ada-status, .ada-weapon-group' }),
+    );
     const pause = '[data-dialog="pause"]';
     const ship = '[data-dialog="ship"]';
     await run.step("paused", async () => {
       await openWith(page, "pause", pause);
-      await run.check(page, "paused", { scope: pause });
+      await run.check(page, "paused", {
+        groups: columnGroups(`${pause} .ui-layout-columns`),
+        scope: pause,
+      });
     });
     await run.step("ship", async () => {
       await openWith(page, "pause-ship", ship);
-      await run.check(page, "ship", { scope: ship });
+      await run.check(page, "ship", {
+        groups: columnGroups(`${ship} .ada-ship-sections`, 5),
+        scope: ship,
+      });
     });
     const detail = async (surface, item, dialog, dismiss) => {
       await run.step(surface, async () => {
@@ -5524,7 +5541,15 @@ export function batchCaptures(ctx) {
     await run.step("galaxies", async () => {
       await openWith(page, "map-galaxies", '.ada-route[data-dialog="galaxies"]');
       await page.waitForTimeout(400);
-      await run.check(page, "galaxies", { scope: '.ada-route[data-dialog="galaxies"]' });
+      // Gameplay's order: the markers in route order, left to right, then Earth, the destination
+      // action and the close X.
+      await run.check(page, "galaxies", {
+        groups: [
+          { order: "across", selector: ".ada-route-marker:not([data-earth])" },
+          { selector: ".ada-route-marker[data-earth]" },
+        ],
+        scope: '.ada-route[data-dialog="galaxies"]',
+      });
     });
     run.finish();
   }
@@ -5554,7 +5579,10 @@ export function batchCaptures(ctx) {
       run.step(`station-${name}`, async () => {
         await visibleAction(page, `open-${name}`).click();
         await page.waitForTimeout(500);
-        await run.check(page, `station-${name}`, { scope: station });
+        await run.check(page, `station-${name}`, {
+          groups: columnGroups(`${station} .ada-station-panes`, 5),
+          scope: station,
+        });
       }),
     );
     await run.step("purchase-confirm", async () => {

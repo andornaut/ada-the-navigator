@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  columnGroups,
   type FocusBox,
   type FocusTarget,
   rowOrder,
@@ -79,5 +80,35 @@ describe("visualFocusOrder", () => {
       "footer",
       "close",
     ]);
+  });
+
+  it("reads route markers left to right whatever their heights", () => {
+    const order = visualFocusOrder(
+      [
+        target("third", box(200, 10), { group: 0 }),
+        target("first", box(0, 80), { group: 0 }),
+        target("second", box(100, 40), { group: 0 }),
+      ],
+      [{ order: "across", selector: "markers" }],
+    );
+    expect(labels(order)).toEqual(["first", "second", "third"]);
+  });
+
+  it("reads side-by-side columns down each column, the columns left to right", () => {
+    const groups = columnGroups(".columns", 2);
+    expect(groups.map(({ selector }) => selector)).toEqual([
+      ".columns > :nth-child(1) *",
+      ".columns > :nth-child(2) *",
+    ]);
+    const order = visualFocusOrder(
+      [
+        target("right-top", box(200, 0), { group: 1 }),
+        target("left-bottom", box(0, 60), { group: 0 }),
+        target("right-bottom", box(200, 60), { group: 1 }),
+        target("left-top", box(0, 0), { group: 0 }),
+      ],
+      groups,
+    );
+    expect(labels(order)).toEqual(["left-top", "left-bottom", "right-top", "right-bottom"]);
   });
 });
