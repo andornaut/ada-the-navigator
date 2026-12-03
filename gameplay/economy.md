@@ -254,7 +254,7 @@ within 5000 world units of Ada is marked by the direction indicator, so stations
 remain findable. A station protects Ada only while she is docked; near it,
 normal combat applies ([Protection](rules.md#protection)). Ada docks with Use
 (Dock) outside danger ([Flight and combat](rules.md#flight-and-combat)) within
-Talk range, 160 world units from the station's centre, like any
+Talk range, 150 world units from the station's centre, like any
 other destination; the station has no dock mouth and flying over it does
 nothing. Undocking leaves Ada at rest where she docked, so
 Use offers Dock again at once, and starts the 3-second arrival grace. A normal docking opens the Station welcome with

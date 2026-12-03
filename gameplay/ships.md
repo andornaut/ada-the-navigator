@@ -226,8 +226,8 @@ beyond the leader's spacing radius ([Hulls](#hulls), [Keep moving](#keep-moving)
 intercepts Ada within 600 and falls back to `hitAndRun` without its leader.
 Hull impacts with Ada follow [Flight and combat](rules.md#flight-and-combat).
 Finite pursuit and return home still apply.
-When an encounter pages back into the same flight, its survivors are restored by
-role, so a destroyed capital never returns as an escort or the reverse. Fresh entry
+When a retained encounter pages back into the same flight, its survivors are
+restored by role, so a destroyed capital never returns as an escort or the reverse. Fresh entry
 resets enemy populations; Continue preserves the existing flight. The first galaxy is mildly
 more aggressive than the base catalog, and difficulty rises along the route (see
 [Difficulty](#difficulty)). Escorts also fall back when their leader leaves combat.
@@ -447,8 +447,9 @@ as it fires.
   [ordinary heavy reward](economy.md#earning-stardust) once. The
   [active finale flagship](#archies-flagship) surrenders. Routine combat has
   no disabled state or manual Salvage action.
-- **State.** Hull HP, mount clocks and surrender persist across paging and
-  Continue. Preserve completed encounters and paid or claimed states. Legacy
+- **State.** Hull HP, mount clocks and surrender persist across Continue, and
+  across paging for [retained enemies](rules.md#persistence-and-regeneration).
+  An ambient heavy despawns and respawns like small craft. Preserve completed encounters and paid or claimed states. Legacy
   mount damage has no effect on weapons or thrust. Legacy disabled,
   unclaimed encounters must resume or resolve without a softlock or duplicate
   reward. Fresh entry resets enemy populations without reopening resolved story.
@@ -693,8 +694,8 @@ turrets fire while it advances, with no speed to advance.
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
   a two-shot Laser burst with 0.15 seconds between shots while Ada is within
-  520 world units. Burst frequency follows [Enemy weapons](#enemy-weapons).
-  It stops firing beyond 520 and never pursues.
+  its 750-world-unit engagement range. Burst frequency follows
+  [Enemy weapons](#enemy-weapons). It stops firing beyond 750 and never pursues.
 - **State:** retain hull damage, mount clocks and destruction within one flight
   and across Continue. Fresh entry resets the platform with the enemy population
   while retaining its ore-field geography. Ada bounces off the intact platform
@@ -980,6 +981,8 @@ surrender at 16 HP and excludes it from active peers.
 
 Call `stepEnemy(definition, context, state)` on a fixed simulation slice, preferably
 1/60 second, using one immutable pre-movement peer snapshot for the entire slice.
+Loaded enemies off screen step at a reduced rate; Tech chooses that rate and
+reports it. Each enemy checks line of sight at 10 Hz.
 Context supplies Ada's maximum speed and width, player position, targeting permission,
 explicit visibility and initial pack sizes. Inputs must be finite;
 use positive dimensions, nonnegative speeds and stable unique entity/part IDs.
@@ -1012,7 +1015,12 @@ rotate to face their movement; a forward-gun ship with its nose on Ada turns its
 hull toward its aim point ([Physics](#physics)). Collision and muzzle positions
 follow the drawn hull and turret headings.
 
-Sight aggression latches on visible perception. Retaliators patrol without
+Sight aggression latches on visible perception. Perception is 1000 world units
+for every enemy, and line of sight is capped at it: no enemy sees or tracks Ada
+beyond 1000. Engagement range is 360 for the swarm, fighter, interceptor and
+retaliator, and 750 for frigates, platforms and capitals
+([Ranges](rules.md#ranges)). When one pack member spots Ada, every live member
+within 600 world units of it wakes with it. Retaliators patrol without
 attacking until hit.
 Engaged craft move by their behaviours ([Ships](#behaviours)) and separate from
 peers. Smooth seeded variation gives each mobile ship a stable patrol shape
@@ -1232,9 +1240,9 @@ Combat speed, pursuit limits, weapon intent and damage remain unchanged.
 
 ### Finite pursuit
 
-The home radius is 2500 units for free-roaming swarms and fighters, 3000 for
-interceptors, 1500 for frigates, and 1000 for retaliators, capitals and the
-finale flagship. Escorts keep their leader-relative behavior.
+The home radius is 2500 units for every mobile enemy, retained ships and the
+finale flagship included ([Ranges](rules.md#ranges)). Escorts keep their
+leader-relative behavior.
 Keep authored guard patrols, blockade limits and industrial noncombat navigation.
 Use the ship's established home and retain existing authored home handling.
 
@@ -1263,8 +1271,10 @@ either clears the return latch and resets its pursuit clock. Unknown
 observation never re-engages it. After a retreat, sight recovery also requires
 engagement admission and the home leash; return recovery keeps its existing
 `rearmSeconds` delay. Save and restore the latch, the pursuit clock, unseen time and
-time since the return began; unloading or resetting them must not renew a
-pursuit. Observation is supplied by the runtime; last-seen state never reads
+time since the return began through Continue. A ship that streams out
+mid-chase is stored settled at home: not engaged, with no last-seen position
+and its clocks at zero
+([Persistence and regeneration](rules.md#persistence-and-regeneration)). Observation is supplied by the runtime; last-seen state never reads
 hidden target coordinates.
 
 ### Bounded retreat follow-up

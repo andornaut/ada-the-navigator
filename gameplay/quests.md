@@ -89,7 +89,7 @@ layout regeneration like stations. Restart clears jobs and boards.
 
 ### Tow handling
 
-Ada attaches the tow with Use (Tow) within 120 world units of
+Ada attaches the tow with Use (Tow) within Talk range, 150 world units, of
 the stranded craft. The craft trails on an 80 world unit line, pulled along when
 the line is taut, and passes through scenery so it never snags. While towing:
 
@@ -214,7 +214,7 @@ In-flight lines, each played once per save:
 ## Exploration leads
 
 Fresh piloting places optional exploration sites near Ada. Each site offers
-Use (Scan) within the 160 world unit Talk range. An explicit Scan records the
+Use (Scan) within the 150 world unit Talk range. An explicit Scan records the
 site once and shows [Astra's scan receipt](player-copy.md#canonical-astra-outcome-copy).
 A site does not chart a landmark or count toward mapping progress. Wreck sites
 yield their existing loot. Other sites pay no discovery reward. Sites and
@@ -401,7 +401,7 @@ extent does not expand the mapping-progress or survey-area denominator.
   Sensing and identification alone do not chart it. It shows on the local map
   once it lies inside the explored area, charted or not: `?` until Ada sees it
   on screen, then its real icon.
-- Within the existing station Talk range of 160 world units, an uncharted
+- Within the existing station Talk range of 150 world units, an uncharted
   landmark offers Use (Scan), with the nearby Use callout. Only explicit Scan
   charts it and plays the existing "New place mapped." conversation, committing
   survey and achievement progress once. Passable flyover does not chart it or
@@ -448,7 +448,9 @@ display name “Sunken Kite”.
 
 ### Status and scope
 
-The shared range is **5,000 world units**. Tech implements the registry in
+The shared range is **5,000 world units** for points of interest, required
+route guards and bosses, and **2,560** for every other enemy
+([Ranges](rules.md#ranges)). Tech implements the registry in
 `src/model/targetMarkers.ts` and edge placement in `src/ui/layout/targetMarkers.ts`.
 See [the marker work item](../docs/work/ada-0253.md) for implementation evidence.
 Full all-edge rendered acceptance remains unverified here.
@@ -474,9 +476,11 @@ Full all-edge rendered acceptance remains unverified here.
   A project contributes only when its active task resolves to an authoritative
   physical site and passes the existing marker eligibility rules. A project
   row or visual world change alone does not create a marker.
-- Ordinary eligible off-screen targets remain marked within 5,000 world units.
-  Leaving range hides the marker without erasing knowledge; re-entry restores
-  it. An on-screen target needs no edge icon.
+- Ordinary eligible off-screen targets remain marked within 5,000 world units,
+  except enemies: every enemy, whatever its size, is marked within 2,560, and
+  required route guards and bosses keep 5,000. Leaving range hides the marker
+  without erasing knowledge; re-entry restores it. An on-screen target needs no
+  edge icon.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
   target or save/Continue must not remove an otherwise eligible marker.
 - Destroyed or explicitly removed targets clear their markers. Unloading a
@@ -541,7 +545,8 @@ margin. Measure actual visible art, outline and scale rather than transparent
 image bounds; do not infer universal zero error or exact one-to-two-pixel
 containment from component evidence. Penny's `?`, known quests, bosses and other
 markers follow this placement rule. The 5,000-unit range applies to ordinary
-markers; the tracked objective below has its own range.
+markers, required route guards and bosses; other enemies use 2,560, and the
+tracked objective below has its own range.
 
 ### Tracked quest objective
 

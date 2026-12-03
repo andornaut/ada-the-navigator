@@ -880,11 +880,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   look by role, the current objective's destination is marked by the direction
   indicator, and the Use disc's action symbol and the conversation name tab identify
   speakers up close.
-- Talk range is 160 world units, centre to centre: from Ada's position to the
-  object's, with no hull or drawn-size radius. It is one value for Use at a
-  settlement, outpost, station or the hub, Dock included. When several are in
-  range, the nearest wins, and a destination on a blocked route is excluded.
-  Other ranges are their own values: tow attach 120 and station discovery 320.
+- Talk range is 150 world units ([Ranges](#ranges)), centre to centre: from
+  Ada's position to the object's, with no hull or drawn-size radius. It is the
+  one interaction range for Talk, Use, Dock, Deliver, Scan, Astra's hint and
+  Tow attach, at a settlement, outpost, station, the hub, a point of interest
+  or a stranded craft. When several are in range, the nearest wins, and a
+  destination on a blocked route is excluded. Station discovery is its own
+  value, 320.
 - An explicit Use within Talk range of a point of interest always answers. It
   takes the available action; otherwise it gives the applicable refusal or
   [quest details](quests.md#quest-details-through-contextual-use); otherwise
@@ -1413,11 +1415,34 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   ([Ships](ships.md#hostile-station-defenders-and-encounter-lifetime)).
 - Exclusion zones remain placement and movement rules and grant no protection.
   A station's exclusion zone reaches 320 world units from its centre and a
-  friendly destination's 160. No rock, moving-rock path or enemy group is placed
+  friendly destination's 150 ([Ranges](#ranges)). No rock, moving-rock path or enemy group is placed
   in either, and enemy ships steer and move outside them. The 160-world-unit
   arrival clearance keeps rocks off each launch and arrival point, and the
   2000-world-unit calm radius above keeps encounters off it. Environmental wrecks keep
   their own exclusion zone ([Spawn targets](#spawn-targets)).
+
+## Ranges
+
+Each range below is one shared constant in source, checked by a test against
+this table. Distances are centre to centre, in world units, by the shortest
+wrapped displacement.
+
+| Range                      | Value | Used by                                                                       |
+| -------------------------- | ----: | ----------------------------------------------------------------------------- |
+| Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                   |
+| Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
+| Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
+| Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
+| Small craft engagement     |   360 | Swarm, fighter, interceptor and retaliator fighting range                     |
+| Heavy engagement           |   750 | Frigate, platform and capital fighting range, the flagship included           |
+| Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
+| Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
+| Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
+| Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it |
+| Respawn                    |  2048 | Ada's distance from a seeded placement that respawns its ordinary enemies     |
+| Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                         |
+| Guard and boss edge marker |  5000 | Off-screen markers for required route guards and bosses                       |
+| Point of interest sensing  |  5000 | Penny's sensing and off-screen markers for points of interest                 |
 
 ## Interactions and navigation
 
@@ -1435,7 +1460,7 @@ conversation box, the box takes the press. Resources collect on contact. Mining 
 
 Functional landmarks remain recognizable foreground objects even though Ada
 can fly through them. Pure background decoration is muted and has no quest,
-reward or collision role. Within the existing station Talk range (160 world
+reward or collision role. Within the existing station Talk range (150 world
 units), an uncharted landmark offers Use (Scan) and the same nearby Use callout
 pattern as stations. Astra's instruction is "Fly closer, then press {useIcon} to
 scan it." Render `{useIcon}` as the actual inline Use control glyph, never as
@@ -1484,9 +1509,10 @@ in the new game receives a fresh seed.
 Fresh entry creates a separate encounter identity and resets the enemy population,
 including heavy ships, hostile stations, escorts, damage, casualties, wreck outcomes
 and enemy retention records. Required guards still follow the current story gates;
-resolved story encounters do not return. Within a flight, paging and Continue retain
-the existing hull damage, equipped weapon levels and claimed outcomes. Continue
-preserves completed progress and paid or claimed loot. Legacy part damage and
+resolved story encounters do not return. Within a flight, Continue retains the
+existing hull damage, equipped weapon levels and claimed outcomes, and paging
+retains them for retained enemies (below). Continue preserves completed
+progress and paid or claimed loot. Legacy part damage and
 unclaimed disabled encounters need compatible restoration without duplicate
 rewards or blocked progression. Uncollected pickups remain
 run-local as specified below.
@@ -1542,9 +1568,10 @@ Deposited ore and Stardust persist.
 
 Preauthored chunk shapes, contents and points of interest assemble near Ada.
 They provide the existing galaxy variety of open areas, asteroid clusters and
-narrow passages without adding stories or indoor transitions. Active and generation
-distances are provisional tuning: three chunks for active space and two for
-nearby generation. Retention depends on distance, not elapsed time.
+narrow passages without adding stories or indoor transitions. Active space is
+the simulation radius, a 2560-world-unit circle (5 chunks of 512) around Ada
+([Ranges](#ranges)). Nearby generation reaches two chunks, provisional tuning.
+Retention depends on distance, not elapsed time.
 
 Ordinary scenery and trash may be discarded beyond the retention distance and
 regenerated on backtracking. Bound ordinary chunk, object and pack-history metadata
@@ -1553,14 +1580,21 @@ remain exact even when ordinary contents regenerate. Revisits never count as fre
 exploration. Compact visited information can grow with visited chunks; meaningful
 persistent history can also grow with interactions and important encounters.
 
-Within one flight, retain frigates and capital ships independently of disposable
-chunks, including hull damage, mount clocks, AI state and destroyed-ship tombstones.
+Within one flight, retain required guards, bosses, hunting packs, hostile
+stations and salvage outcomes independently of disposable chunks, including hull
+damage, mount clocks, AI state and destroyed-ship tombstones. Every other enemy
+is ordinary, ambient frigates and capitals included: it despawns like small
+craft once it is beyond the simulation radius. Its pack respawns from its seeded
+placement only when Ada returns within 2048 world units of that placement, and
+it comes back complete at full hull HP, with no casualty record.
 Interacted NPC state, story, quests, routes and destinations also persist
 independently of those chunks. Important guards must not reroll or disappear on
 paging or Continue to bypass a required fight. Fresh entry resets enemy retention
 while preserving the galaxy's geography and story gates.
 
 Retained inactive AI and debris freeze without advancing movement or cooldowns.
+A retained ship that streams out mid-chase is stored settled at home: not
+engaged, with no last-seen position and its pursuit clocks at zero.
 Reactivation applies no catch-up damage or elapsed-time simulation. Projectiles
 remain globally owned exactly once and expire after a finite lifetime.
 Unloading is not defeat, a resource drop, a pack casualty or a feedback event.
@@ -1808,7 +1842,10 @@ Enemy speeds are fixed in world units and the same in every galaxy (see
 block required quest routes in the first five galaxies. A required story or quest
 guard frigate must always be present and blocks its route until destroyed.
 Only its support fighters may number zero to two, within existing
-caps. General ambient frigates retain two mandatory escorts; see
+caps. When Ada comes within Talk range of a blocked destination, its guard is
+cued and flies toward her. The summons is released after 30 seconds or once Ada
+is 2500 world units from the cue point; the guard then returns home and can be
+cued again. General ambient frigates retain two mandatory escorts; see
 [Ships](ships.md#required-guard-frigates-and-support-fighters).
 
 Plan actual required sites, guard hulls and exclusion zones before optional
