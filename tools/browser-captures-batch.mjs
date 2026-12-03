@@ -55,6 +55,7 @@ const [
   { ROUTE_OPPORTUNITY_SECONDS },
   { UI_FONT_FACE },
   { PLATFORM_SIGNATURE },
+  { exploreAround },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -92,11 +93,30 @@ const [
   import(new URL("../src/model/explorationPacing.ts", import.meta.url)),
   import(new URL("../src/data/layout.ts", import.meta.url)),
   import(new URL("../src/data/enemySignatures.ts", import.meta.url)),
+  import(new URL("../src/testing/explored.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/tokens.ts", import.meta.url));
 
 const ALL = [1, 2, 3, 4, 5, 6];
+/**
+ * Each galaxy's nearest landmark of each of its own two kinds (ada-0480), by its permanent id, so a
+ * capture of an earlier revision shows the same place as its former kind.
+ */
+const GALAXY_KIND_SITES = [
+  [1, "seedCloud", "landmark:1:30"],
+  [1, "sunstone", "landmark:1:31"],
+  [2, "spentMine", "landmark:2:12"],
+  [2, "geode", "landmark:2:65"],
+  [3, "iceComet", "landmark:3:77"],
+  [3, "eddy", "landmark:3:75"],
+  [4, "oldGate", "landmark:4:67"],
+  [4, "spire", "landmark:4:50"],
+  [5, "starNursery", "landmark:5:42"],
+  [5, "rogueMoon", "landmark:5:68"],
+  [6, "ghostLight", "landmark:6:30"],
+  [6, "echoShell", "landmark:6:78"],
+];
 const scope = "Canonical visible-art batch fixture for before/after review";
 
 /**
@@ -6162,6 +6182,189 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
+  /** A galaxy's own kind's landmark by its permanent id (GALAXY_KIND_SITES). */
+  function kindSite(galaxy, id) {
+    const site = landmarkSites(galaxy).find((entry) => entry.id === id);
+    assert.ok(site, `Galaxy ${galaxy} has landmark ${id}`);
+    return site;
+  }
+
+  // Each galaxy's own two landmark kinds in flight (ada-0480): Ada beside the nearest of each kind,
+  // held still; the eddy, ghost light and echo shell show frame A, the others their layers.
+  async function landmarkKinds() {
+    await inTurn(GALAXY_KIND_SITES, async ([galaxy, kind, id]) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      beside(flight, kindSite(galaxy, id), { x: -110, y: -20 });
+      withoutEnemies(flight);
+      await still(`landmark-kinds-${GALAXY_ID[galaxy]}-${kind}`, model);
+    });
+  }
+
+  // The same landmarks on the local map at 800x360 (ada-0480): each charted beside Ada, its chip
+  // the kind's glyph on the generic face and its panel's type line naming the kind.
+  async function mapLandmarkKinds() {
+    await inTurn(GALAXY_KIND_SITES, async ([galaxy, kind, id]) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      const site = kindSite(galaxy, id);
+      beside(flight, site, { x: -110, y: -20 });
+      withoutEnemies(flight);
+      const progress = model.state.progress[galaxy];
+      progress.charted = [...new Set([...progress.charted, site.id])];
+      exploreAround(progress, [site, flight.player]);
+      const name = `map-landmark-kinds-${GALAXY_ID[galaxy]}-${kind}`;
+      await open(canonical(model, name), {
+        frozen: false,
+        viewport: { height: 360, width: 800 },
+      });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      const map = page.locator('[data-dialog="map"]');
+      await map.waitFor({ state: "visible" });
+      const chip = map.locator(`button[data-place="${site.id}"]`);
+      if (await chip.count()) {
+        const box = await chip.boundingBox();
+        assert.ok(box, "The landmark's chip is laid out");
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      }
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}.png`);
+    });
+  }
+
+  /** Sunflower with its chapter complete, Ada `screen` from the growers' outpost. */
+  function supplyModel(screen) {
+    const model = flightModel(1);
+    Object.assign(model.state.progress[1], {
+      holodisk: true,
+      introduced: true,
+      questComplete: true,
+      resolved: true,
+      stage: 4,
+    });
+    const flight = model.state.flight;
+    const growers = located(model, "growers");
+    const progress = model.state.progress[1];
+    progress.known = [...new Set([...progress.known, "growers"])];
+    const [station] = stationsNear(ECONOMY, 1, 40000, growers)
+      .filter((site) => Math.hypot(site.x - growers.x, site.y - growers.y) >= 3000)
+      .sort(
+        (a, b) =>
+          Math.hypot(a.x - growers.x, a.y - growers.y) -
+          Math.hypot(b.x - growers.x, b.y - growers.y),
+      );
+    assert.ok(station, "Sunflower has a station for the supply run");
+    progress.stations = [...new Set([...progress.stations, station.id])];
+    beside(flight, growers, screen);
+    exploreAround(progress, [growers, flight.player]);
+    withoutEnemies(flight);
+    flight.shots = [];
+    model.state.dialogue = null;
+    return { growers, model };
+  }
+
+  // The repeat badge (ada-0483) at 800x360: an offered supply run's outpost off the view's right
+  // edge, its edge marker and Map chip badged upper left; then Cartwheel's hub offering the mining
+  // contract with a posted lead, badged in both corners on its edge marker and chip; then the hub
+  // in forced colours.
+  async function mapRepeat() {
+    const viewport = { height: 360, width: 800 };
+    const openMap = async (page) => {
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+    };
+    const shots = async (model, name, forced = false) => {
+      await open(canonical(model, name), { frozen: false, viewport });
+      const page = ctx.page();
+      if (forced) {
+        await page.emulateMedia({ forcedColors: "active" });
+      }
+      await page.clock.resume();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}-flight.png`);
+      await openMap(page);
+      await ctx.pageShot(`${name}-map.png`);
+      if (forced) {
+        await page.emulateMedia({ forcedColors: "none" });
+      }
+    };
+    const { model: supply } = supplyModel({ x: 560, y: -60 });
+    supply.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    supply.state.dialogue = null;
+    withoutEnemies(supply.state.flight);
+    await shots(supply, "map-repeat-1-outpost");
+
+    const hub = hubModel([]);
+    Object.assign(hub.state.progress[2], { holodisk: true });
+    const hubFlight = hub.state.flight;
+    const at = ensureDestination(CONTENT, "hub", hubFlight);
+    const spot = { x: Math.round(at.x + 3000), y: Math.round(at.y) };
+    const boards = (hub.state.jobs.boards[2] ??= {});
+    boards.hub = [
+      ...(boards.hub ?? []),
+      {
+        id: `lead:poi:2:${spot.x},${spot.y}:0`,
+        item: JOB_POOL[2].craft[0],
+        reward: 105,
+        station: "hub",
+        target: { id: "", ...spot },
+        type: "rescue",
+      },
+    ];
+    beside(hubFlight, at, { x: -560, y: 60 });
+    exploreAround(hub.state.progress[2], [at, hubFlight.player]);
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    hub.state.dialogue = null;
+    withoutEnemies(hubFlight);
+    hubFlight.shots = [];
+    await shots(hub, "map-repeat-2-hub-lead");
+    await shots(hub, "map-repeat-3-forced", true);
+  }
+
+  // The Repeatable mark (ada-0483) at 800x360: the supply run's Talk offer headed by its name, the
+  // hub board's mining contract row, and the held supply run's Quests row.
+  async function repeatableLabels() {
+    const viewport = { height: 360, width: 800 };
+    const { model: offer } = supplyModel({ x: -40, y: -10 });
+    offer.interact();
+    assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
+    await open(canonical(offer, "repeatable-labels-1-talk"), { frozen: false, viewport });
+    const talk = ctx.page();
+    await talk.clock.resume();
+    await talk.waitForTimeout(500);
+    await ctx.pageShot("repeatable-labels-1-talk.png");
+
+    const hub = hubModel([]);
+    Object.assign(hub.state.progress[2], { holodisk: true });
+    hub.state.docked = "hub";
+    hub.jobBoard();
+    await open(canonical(hub, "repeatable-labels-2-board"), { frozen: false, viewport });
+    const board = ctx.page();
+    await board.clock.resume();
+    await board.locator('[data-action="open-jobs"]').click();
+    await board.locator(".ada-job-list").waitFor({ state: "visible" });
+    await board.waitForTimeout(300);
+    await ctx.pageShot("repeatable-labels-2-board.png");
+
+    offer.choose("take");
+    offer.state.dialogue = null;
+    await open(canonical(offer, "repeatable-labels-3-quests"), { frozen: false, viewport });
+    const quests = ctx.page();
+    await quests.clock.resume();
+    await quests.locator('[data-action="pause"]').click();
+    await quests.locator('[data-action="pause-map"]').click();
+    await quests.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+    await quests.locator('[data-action="map-quests"]').click();
+    await quests.locator('[data-dialog="quests"]').waitFor({ state: "visible" });
+    await quests.waitForTimeout(300);
+    await ctx.pageShot("repeatable-labels-3-quests.png");
+  }
+
   return {
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
@@ -6216,13 +6419,16 @@ export function batchCaptures(ctx) {
     "hostile-tops": hostileTops,
     "keep-moving": keepMoving,
     landmarks,
+    "landmark-kinds": landmarkKinds,
     "map-bounds": mapBounds,
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),
     "map-followups": mapFollowups,
+    "map-landmark-kinds": mapLandmarkKinds,
     "map-leads": mapLeads,
     "map-poi-phantom": mapPoi(6),
     "map-poi-sunflower": mapPoi(1),
+    "map-repeat": mapRepeat,
     markers,
     needle,
     "nose-heavy-missile": noseSet("heavyMissile", 1),
@@ -6236,6 +6442,7 @@ export function batchCaptures(ctx) {
     "phaser-ring-720": () => phaserRingHud({ height: 360, width: 720 }),
     pickups,
     placements,
+    "repeatable-labels": repeatableLabels,
     resources,
     ship,
     "ship-fixes": shipFixes,
