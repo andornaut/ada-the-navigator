@@ -135,7 +135,6 @@ const LIGHT_FIELD = {
   // Ada's Phaser beam: its amber band and amber bloom disc draw over their silhouettes grown by
   // `edge` px in the field's edge colour (art/weapons.md, Phaser beam).
   phaser: { edge: 1 },
-  indicatorStroke: 4,
   // Edge markers' ink outline, as the Scattershot dot's (space-palette.md, Edge markers).
   markerOutline: 1,
   jets: {

@@ -70,8 +70,8 @@ draws round at that size.
 - Show it only while the holodisk's location is known, centred on the
   holodisk's waypoint under the pickup, at any range until the holodisk is
   recovered. A holodisk whose location is unknown shows no beacon.
-- It is always paired with a direction indicator: the existing discovery
-  indicator arrow, drawn in `#e868c8` for the holodisk waypoint.
+- It is always paired with the holodisk waypoint's
+  [edge marker](space-palette.md#edge-markers).
 
 ## Inserting
 
