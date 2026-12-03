@@ -424,6 +424,14 @@ it("centres a middle slot, such as a pager, between the footer's pinned actions"
   expect(f.prop(f.pager, "--ui-action-width")).toBe("200");
 });
 
+it("centres a counted pager on the full footer with a secondary Close at the left edge", () => {
+  const f = setup([{ role: "secondary", width: 64 }], () => ({ height: 48, width: 200 }));
+  f.card.fit();
+  // The small card's 368 footer: Close at the left edge, the pager centred on the whole row.
+  expect(f.prop(f.nodes[0]!.parentElement, "--ui-action-x")).toBe("0");
+  expect(f.prop(f.pager, "--ui-action-x")).toBe(String((368 - 200) / 2));
+});
+
 it("measures the middle slot again once the first pass shows the footer slot", () => {
   const laid = { card: undefined as Node | undefined };
   // The Kit hides the footer slot until the card has laid out a footer.

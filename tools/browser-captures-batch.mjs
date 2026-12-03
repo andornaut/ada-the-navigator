@@ -4042,8 +4042,12 @@ export function batchCaptures(ctx) {
         };
       };
       const slot = group.closest(".ui-modal-footer");
+      const middle = [...group.children].find(
+        (child) => child.classList.contains("ui-action-middle") && shown(child),
+      );
       return {
         card: card.dataset.dialog ?? card.closest("[data-dialog]")?.dataset.dialog,
+        ...(middle ? { middle: insets(middle) } : {}),
         faces: [...group.children]
           .filter((face) => face.classList.contains("ui-action") && shown(face))
           .map((face) => ({
@@ -4059,7 +4063,7 @@ export function batchCaptures(ctx) {
   async function pairFooter(
     figures,
     name,
-    { edges = false, flight = false, model, open, paging, primary },
+    { counted = false, edges = false, flight = false, model, open, paging, primary },
   ) {
     await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
       const shot = `${name}-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
@@ -4075,6 +4079,7 @@ export function batchCaptures(ctx) {
       await page.waitForTimeout(300);
       await ctx.pageShot(`${shot}.png`);
       figures[shot] = {
+        counted,
         edges,
         ...(await footerFaces(page, primary)),
         ...(paging ? { paging: await pagingFaces(page, paging) } : {}),
@@ -4093,10 +4098,23 @@ export function batchCaptures(ctx) {
       JSON.stringify(figures),
     );
     const detail = JSON.stringify(figures);
-    for (const [shot, { edges, faces, slot, unit }] of Object.entries(figures)) {
+    for (const [shot, { counted, edges, faces, middle, slot, unit }] of Object.entries(figures)) {
       // The Kit's odd unit goes right of a centred pair, and each drawn edge snaps to a device
       // pixel, 1 / unit logical px.
       const slack = 1 + 1 / unit;
+      if (counted) {
+        // A counted pager centres on the full row; the row's other action keeps its left edge.
+        assert.ok(middle, `${shot}: the pager shows: ${detail}`);
+        assert.ok(
+          Math.abs(middle.left - middle.right) <= slack,
+          `${shot}: ${middle.left} left and ${middle.right} right of the pager: ${detail}`,
+        );
+        assert.ok(
+          Math.abs(faces[0].left - slot.left) <= slack,
+          `${shot}: ${faces[0].action} keeps the left edge: ${detail}`,
+        );
+        continue;
+      }
       const last = faces.at(-1);
       assert.ok(last?.primary, `${shot}: the primary is rightmost: ${detail}`);
       if (edges) {
@@ -4262,7 +4280,27 @@ export function batchCaptures(ctx) {
       "Paging buttons in logical px from their row's edges",
       JSON.stringify(figures),
     );
+    // The counted pagers: Previous, the count and Next centred on the full footer, Close at its
+    // left edge.
+    const pagers = {};
+    await pairFooter(pagers, "two-button-centre-pager-achievements", {
+      counted: true,
+      open: openFromMenu("menu-achievements"),
+      primary: "achievements-close-footer",
+    });
+    await pairFooter(pagers, "two-button-centre-pager-quests", {
+      counted: true,
+      flight: true,
+      model: twoJobs,
+      open: async (page) => {
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        await page.locator('[data-action="quest-next"]').waitFor();
+      },
+      primary: "quest-close",
+    });
     assertPaging(figures);
+    assertPairs("two-button-centre-pagers", pagers);
   }
 
   // The welcome and Talk at each galaxy's nearest seeded station and Cartwheel's hub, whose

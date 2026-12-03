@@ -264,7 +264,8 @@ export function createAchievementsCard(
   });
   bindings.push(headerClose);
   const cardClose = headerClose.element;
-  // Previous, the count and Next centred in the Kit card's pinned footer, Close at its right.
+  // Previous, the count and Next centred on the Kit card's full footer, Close at its left edge;
+  // with one page Close alone, centred (art/layout.md "Modals" footer rule).
   const card = createKitCard(
     document,
     cardClose,
@@ -277,7 +278,7 @@ export function createAchievementsCard(
       size,
       title,
     },
-    () => [{ button: dismiss, role: "primary" }],
+    () => [{ button: dismiss, role: "secondary" }],
   );
   card.card.dataset.dialog = "achievements";
   const list = document.createElement("div");
