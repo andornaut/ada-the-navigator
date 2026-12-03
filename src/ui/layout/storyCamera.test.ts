@@ -168,11 +168,11 @@ describe("story camera", () => {
 
   describe("the house cutaway on its 1440 canvas", () => {
     const house = { height: 540, width: 1440 };
-    // Art's three room centres, each box 300 wide to fit a 779-wide crop.
+    // Art's three room boxes (art/storybook.md), each within a 779-wide crop.
     const rooms = {
-      adaRoom: { bottom: 330, left: 570, right: 870, top: 180 },
-      frontHall: { bottom: 330, left: 240, right: 540, top: 180 },
-      kitchen: { bottom: 330, left: 900, right: 1200, top: 180 },
+      adaRoom: { bottom: 213, left: 528, right: 912, top: 123 },
+      frontHall: { bottom: 315, left: 111, right: 681, top: 225 },
+      kitchen: { bottom: 315, left: 693, right: 1383, top: 225 },
     } as const;
 
     it.each(VIEWS.filter(({ name }) => name !== "2560x1080"))(
@@ -185,9 +185,11 @@ describe("story camera", () => {
             expectCovers(rect, view);
             const at = landed(rect, house, subject);
             expect(at.x, room).toBeCloseTo(view.width / 2, 9);
-            // The whole room shows across.
-            expect(rect.x + scale * subject.left, room).toBeGreaterThanOrEqual(0);
-            expect(rect.x + scale * subject.right, room).toBeLessThanOrEqual(view.width);
+            // The whole room shows across wherever it fits the view.
+            if (scale * (subject.right - subject.left) <= view.width) {
+              expect(rect.x + scale * subject.left, room).toBeGreaterThanOrEqual(0);
+              expect(rect.x + scale * subject.right, room).toBeLessThanOrEqual(view.width);
+            }
             expectFramed(rect, view, house, subject, stripTop);
           }
         }
@@ -197,10 +199,10 @@ describe("story camera", () => {
     it("keeps the three crops distinct on the phone, one room each", () => {
       const view = logicalView({ height: 390, width: 844 });
       const left = (subject: SubjectBand) => storyCamera(view, 221, { canvas: house, subject }).x;
-      // About 330 of overhang a side: each room's crop starts 330 further along the house.
-      expect(left(rooms.frontHall)).toBeCloseTo(view.width / 2 - 390, 9);
+      // About 330 of overhang a side: each room's crop starts about 330 further along the house.
+      expect(left(rooms.frontHall)).toBeCloseTo(view.width / 2 - 396, 9);
       expect(left(rooms.adaRoom)).toBeCloseTo(view.width / 2 - 720, 9);
-      expect(left(rooms.kitchen)).toBeCloseTo(view.width / 2 - 1050, 9);
+      expect(left(rooms.kitchen)).toBeCloseTo(view.width / 2 - 1038, 9);
       expect(left(rooms.kitchen)).toBeGreaterThanOrEqual(view.width - 1440);
     });
 

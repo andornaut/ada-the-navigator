@@ -25,6 +25,7 @@ import {
   storyCanvases,
   storySubjects,
 } from "../story/storyArt.ts";
+import { readStoryCompositionAssets } from "../story/storyCompositions.ts";
 import { STORY_BUTTON } from "./controls.ts";
 import {
   hudRect,
@@ -303,12 +304,19 @@ describe("Gameplay's limits", () => {
   });
 });
 
-const MANIFEST = JSON.parse(
-  readFileSync(new URL("../../../public/art/manifest.json", import.meta.url), "utf8"),
-) as { assets: ArtAsset[] };
+const publicJson = (path: string): unknown =>
+  JSON.parse(readFileSync(new URL(`../../../public${path}`, import.meta.url), "utf8"));
+const MANIFEST = publicJson("/art/manifest.json") as {
+  assets: ArtAsset[];
+  storyCompositions?: string;
+};
+// The rows as the storybook reads them, through the composition document when one is linked.
+const RESOLVED = MANIFEST.storyCompositions
+  ? readStoryCompositionAssets(MANIFEST.assets, publicJson(MANIFEST.storyCompositions))!
+  : MANIFEST.assets;
 const BASES = storyBases(MANIFEST.assets);
-const SUBJECTS = storySubjects(MANIFEST.assets);
-const CANVASES = storyCanvases(MANIFEST.assets);
+const SUBJECTS = storySubjects(RESOLVED);
+const CANVASES = storyCanvases(RESOLVED);
 const subject = (key: Background) => SUBJECTS[key]!;
 // A page's camera on a background, placed as its base's subject like the storybook.
 const camera = (screen: Screen, key: Background, strip: number | null) =>
@@ -369,22 +377,34 @@ describe("story background placement", () => {
   it("frames every scene in the current manifest at every screen, with and without a panel", () => {
     for (const key of Object.keys(BACKGROUND_ART) as Background[]) {
       const box = subject(BASES[key] ?? key);
+      const canvas = CANVASES[key]!;
       expect(box, key).toBeDefined();
-      // Art's current rows give no columns, so every canvas centres across until they do.
-      expect(box.left, key).toBeUndefined();
-      expect(CANVASES[key], key).toEqual(STORY_BACKGROUND);
+      expect(canvas.height, key).toBe(STORY_BACKGROUND.height);
+      expect(canvas.width, key).toBeGreaterThanOrEqual(STORY_BACKGROUND.width);
+      // A row without columns centres across; one with them centres its box.
+      const across =
+        box.left === undefined || box.right === undefined
+          ? canvas.width / 2
+          : (box.left + box.right) / 2;
       for (const screen of SCREENS) {
         const { view } = screen;
+        const scale = storyBackgroundScale(view, canvas);
         for (const strip of [null, view.height / 2, 113]) {
+          const name = `${key} ${screen.name} ${strip}`;
           const rect = camera(screen, key, strip);
-          const scale = storyBackgroundScale(view);
-          expect(rect.x, key).toBe((view.width - 960 * scale) / 2);
-          expect(rect.y, key).toBeLessThanOrEqual(0);
-          expect(rect.y + rect.height, key).toBeGreaterThanOrEqual(view.height);
-          // The band centres in the strip unless the canvas's bottom edge meets the view's.
-          const middle = rect.y + (scale * (box.top + box.bottom)) / 2;
-          if (rect.y + rect.height > view.height) {
-            expect(middle, `${key} ${screen.name} ${strip}`).toBeCloseTo(
+          expect(rect.width, name).toBe(canvas.width * scale);
+          expect(rect.x, name).toBeLessThanOrEqual(0);
+          expect(rect.x + rect.width, name).toBeGreaterThanOrEqual(view.width - 1e-9);
+          expect(rect.y, name).toBeLessThanOrEqual(0);
+          expect(rect.y + rect.height, name).toBeGreaterThanOrEqual(view.height - 1e-9);
+          // Each axis centres unless the canvas's edge meets the view's on that side.
+          const pinnedX = rect.x === 0 || Math.abs(rect.x + rect.width - view.width) < 1e-9;
+          if (!pinnedX) {
+            expect(rect.x + scale * across, name).toBeCloseTo(view.width / 2, 9);
+          }
+          const pinnedY = rect.y === 0 || Math.abs(rect.y + rect.height - view.height) < 1e-9;
+          if (!pinnedY) {
+            expect(rect.y + (scale * (box.top + box.bottom)) / 2, name).toBeCloseTo(
               (strip ?? view.height) / 2,
               9,
             );
