@@ -304,19 +304,43 @@ export function grownParts(obstacle: Parts, body: Parts): Parts {
   );
 }
 
-const GROWN = new WeakMap<Parts, WeakMap<Parts, Parts>>();
-/** `grownParts` built once per obstacle and body outline. */
+/** Pairs kept per generation of the `grown` cache. */
+export const GROWN_GENERATION = 512;
+type GrownGeneration = WeakMap<Parts, WeakMap<Parts, Parts>>;
+// Rock frames and enemy poses pair in far more ways than a flight meets at once, so the pairs
+// live in two generations: a pair met again moves to the current one, and a full current
+// generation retires the previous, whose pairs are then released. A retained pair keeps its
+// identity, which the outline bounds cached against it key on.
+const grownCache: { current: GrownGeneration; previous: GrownGeneration; size: number } = {
+  current: new WeakMap(),
+  previous: new WeakMap(),
+  size: 0,
+};
+
+/** The pairs the current `grown` generation holds: at most GROWN_GENERATION. */
+export function grownCacheSize(): number {
+  return grownCache.size;
+}
+
+/** `grownParts` built once per obstacle and body outline while the pair stays in use. */
 export function grown(obstacle: Parts, body: Parts): Parts {
-  let byBody = GROWN.get(obstacle);
+  const known = grownCache.current.get(obstacle)?.get(body);
+  if (known) {
+    return known;
+  }
+  const parts = grownCache.previous.get(obstacle)?.get(body) ?? grownParts(obstacle, body);
+  if (grownCache.size >= GROWN_GENERATION) {
+    grownCache.previous = grownCache.current;
+    grownCache.current = new WeakMap();
+    grownCache.size = 0;
+  }
+  let byBody = grownCache.current.get(obstacle);
   if (!byBody) {
     byBody = new WeakMap();
-    GROWN.set(obstacle, byBody);
+    grownCache.current.set(obstacle, byBody);
   }
-  let parts = byBody.get(body);
-  if (!parts) {
-    parts = grownParts(obstacle, body);
-    byBody.set(body, parts);
-  }
+  byBody.set(body, parts);
+  grownCache.size++;
   return parts;
 }
 
