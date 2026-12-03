@@ -4906,8 +4906,8 @@ export function batchCaptures(ctx) {
     withoutEnemies(model.state.flight);
     const shot = "ada-0494-projects-intro-relay";
     const page = await openView(shot, viewport, true, model);
-    const { line, name } = PROJECT_INTRODUCTIONS[1];
-    const lines = [`Message from ${name}.`, line, "Count me in!"];
+    const { lines: message, name } = PROJECT_INTRODUCTIONS[1];
+    const lines = [`Message from ${name}.`, ...message, "Count me in!"];
     await inTurn([...lines.entries()], async ([index, text]) => {
       await page
         .locator(".ada-conversation:not([hidden])")

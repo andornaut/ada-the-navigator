@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { classic, DISPLAY, drawn, FRAME } from "../../../art/tools/ship-model.ts";
 import { SVG_DECIMALS, svgNumber } from "../../../art/tools/svg-text.ts";
 import { CONVERSATIONS } from "../../data/conversations.ts";
+import { PROJECT_RELAYS, PROJECT_THANKS } from "../../data/projects.ts";
+import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { SHIP_HEADINGS } from "../../model/nose.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
 import { PILL } from "./controls.ts";
@@ -228,12 +230,15 @@ describe("conversation box", () => {
     // A generous body advance per character bounds each line's width.
     const advance = TYPE.body.size * 0.6;
     const column = conversationSpeakerLayout(true, "left", 480).text.width;
-    for (const conversation of CONVERSATIONS) {
-      for (const line of conversation.lines) {
-        for (const text of [line.text, line.desktop ?? ""]) {
-          expect(text.length * advance, text).toBeLessThanOrEqual(CONVERSATION_BOX.lines * column);
-        }
-      }
+    const texts = [
+      ...[...CONVERSATIONS, ...PROJECT_RELAYS, ...PROJECT_THANKS].flatMap(({ lines }) =>
+        lines.flatMap((line) => [line.text, line.desktop ?? ""]),
+      ),
+      STATION_KEEPER_COPY.projects,
+    ];
+    expect(PROJECT_RELAYS.flatMap(({ lines }) => lines)).toHaveLength(20);
+    for (const text of texts) {
+      expect(text.length * advance, text).toBeLessThanOrEqual(CONVERSATION_BOX.lines * column);
     }
   });
 

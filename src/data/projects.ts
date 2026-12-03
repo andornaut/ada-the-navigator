@@ -152,8 +152,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
       name: "Practice berth",
       site: "needlePractice",
       speaker: "elderLoom",
-      thanks:
-        "A young pilot sat here all morning. By afternoon, they were ready to try the turn again.",
+      thanks: "A young pilot sat here all morning. By afternoon, they were ready to try again.",
     },
   ],
   5: [
@@ -200,38 +199,48 @@ export function galaxyProjects(galaxy: GalaxyNumber): readonly CommunityProject[
 }
 
 /**
- * Who sends each galaxy's projects message and what it says (gameplay/player-copy.md "Projects
- * introduction"); Astra relays it on the galaxy's first flight after its projects unlock.
+ * Who sends each galaxy's projects message and its two lines (gameplay/player-copy.md "Projects
+ * introduction"); Astra relays the whole message on the galaxy's first flight after its projects
+ * unlock.
  */
 export const PROJECT_INTRODUCTIONS: Readonly<
-  Partial<Record<GalaxyNumber, { readonly name: string; readonly line: string }>>
+  Partial<
+    Record<GalaxyNumber, { readonly name: string; readonly lines: readonly [string, string] }>
+  >
 > = {
   1: {
-    line:
-      "Our exchange is running, thanks to you! Every station here is saving Stardust to build " +
-      "something new. Want to help?",
+    lines: [
+      "Our exchange is running, thanks to you!",
+      "Every station here is saving Stardust to build something new. Want to help?",
+    ],
     name: "the growers",
   },
   2: {
-    line: "The hub is open to everyone now. Every station is taking Stardust to make room for all of us.",
+    lines: [
+      "The hub is open to everyone now.",
+      "Every station is taking Stardust to make room for all of us.",
+    ],
     name: "Quartz",
   },
   3: {
-    line:
-      "I'm home with my family again. The stations here are gathering Stardust for things that " +
-      "keep our young ones safe.",
+    lines: [
+      "I'm home with my family again.",
+      "The stations here are gathering Stardust for things that keep our young ones safe.",
+    ],
     name: "Marlo",
   },
   4: {
-    line:
-      "You threaded the Eye with patience. Now help our young pilots: the stations are gathering " +
-      "Stardust for the practice channel.",
+    lines: [
+      "You threaded the Eye with patience. Now help our young pilots.",
+      "The stations are gathering Stardust for the practice channel.",
+    ],
     name: "Elder Loom",
   },
   5: {
-    line:
-      "The beacon's lit and the routes are safe again. The stations are collecting Stardust to " +
-      "keep them that way. Want to pitch in?",
+    lines: [
+      "The beacon's lit and the routes are safe again.",
+      "The stations are collecting Stardust to keep them that way. Want to pitch in?",
+    ],
     name: "Pip",
   },
 };
@@ -243,13 +252,13 @@ export function projectsWelcomeKey(galaxy: GalaxyNumber): string {
 
 /** Each galaxy's relayed projects message, which plays once a save. */
 export const PROJECT_RELAYS: readonly Conversation[] = Object.entries(PROJECT_INTRODUCTIONS).map(
-  ([key, { line, name }]) => {
+  ([key, { lines, name }]) => {
     const galaxy = Number(key) as GalaxyNumber;
     return {
       id: `projects:relay:${galaxy}`,
       lines: [
         { speaker: "astra", text: `Message from ${name}.` },
-        { speaker: "astra", text: line },
+        ...lines.map((text) => ({ speaker: "astra" as const, text })),
         { mood: "happy", speaker: "ada", text: "Count me in!" },
       ],
       priority: "lore",

@@ -150,14 +150,18 @@ describe("projects introduction", () => {
     const start = COPY.indexOf("### Projects introduction");
     const section = COPY.slice(start, COPY.indexOf("\n### ", start));
     const prose = section.replace(/\s+/gu, " ");
-    const rows = [...section.matchAll(/^\| (\w+) +\| ([^|]+?) +\| "([^"]+)" +\|$/gmu)].map(
-      ([, galaxy, name, line]) => [GALAXY_NAMES[galaxy!], { line, name }] as const,
+    const rows = [
+      ...section.matchAll(/^\| (\w+) +\| ([^|]+?) +\| "([^"]+)" +\| "([^"]+)" +\|$/gmu),
+    ].map(
+      ([, galaxy, name, first, second]) =>
+        [GALAXY_NAMES[galaxy!], { lines: [first, second], name }] as const,
     );
     expect(rows).toHaveLength(5);
     expect(Object.fromEntries(rows)).toEqual(PROJECT_INTRODUCTIONS);
     expect(PROJECT_GALAXIES).toEqual(rows.map(([galaxy]) => galaxy).sort());
     expect(prose).toContain(
-      'Astra: "Message from {name}." Then the character\'s line, and Ada: "Count me in!" (happy)',
+      'Astra speaks the whole relay: "Message from {name}.", then the character\'s lines below as ' +
+        'consecutive Astra lines, then Ada: "Count me in!" (happy).',
     );
     expect(prose).toContain(`"${STATION_KEEPER_COPY.projects}"`);
     for (const conversation of PROJECT_RELAYS) {
@@ -177,14 +181,14 @@ describe("projects introduction", () => {
       expect(relayed(listen(before, 40), galaxy)).toEqual([]);
       resolve(before, galaxy);
       const first = resumed(before);
-      const { line, name } = PROJECT_INTRODUCTIONS[galaxy]!;
+      const { lines, name } = PROJECT_INTRODUCTIONS[galaxy]!;
       expect(
-        relayed(listen(first, 120, `projects:relay:${galaxy}:2`), galaxy).map(
+        relayed(listen(first, 120, `projects:relay:${galaxy}:3`), galaxy).map(
           ({ mood, speaker, text }) => ({ mood, speaker, text }),
         ),
       ).toEqual([
         { mood: "neutral", speaker: "astra", text: `Message from ${name}.` },
-        { mood: "neutral", speaker: "astra", text: line },
+        ...lines.map((text) => ({ mood: "neutral", speaker: "astra", text })),
         { mood: "happy", speaker: "ada", text: "Count me in!" },
       ]);
       expect(first.state.seenConversations).toContain(`projects:relay:${galaxy}`);
