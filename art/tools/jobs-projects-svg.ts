@@ -1,8 +1,9 @@
+import { REPEAT_ARROW } from "./repeat-arrow.ts";
 import { svgText } from "./svg-text.ts";
 import { writeUiIcon } from "./ui-icon-sources.ts";
 
 const jobs = {
-  activity: "M17 7a7.4 7.4 0 1 0 0 6m0-10v4.5h-4.5",
+  activity: REPEAT_ARROW.d,
   delivery: "M2 4h16v3H2Z",
   hunt: "M13 8a5.3 5.3 0 1 1-10.6 0 5.3 5.3 0 0 1 10.6 0Zm-1.4 4.5 6 5.1",
   rescue: "M13 6v7a4.5 4.5 0 0 1-9 0l3-3m8-6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
@@ -46,3 +47,13 @@ for (const [family, glyphs] of Object.entries({ job: jobs, project: projects }))
     }
   }
 }
+
+// The Repeatable status icon: the activity glyph's repeat arrow at 12 px, its stroke weighted as
+// the 12 x 8 check beside Owned (2.4 on the 20 grid). Its cream fill is the file's default only:
+// the runtime draws it as a mask in its row's text colour (art/shop.md "Repeatable mark").
+writeUiIcon(
+  "icon-repeat-12",
+  svgText(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="${REPEAT_ARROW.d}" fill="none" stroke="${states[0][1]}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  ),
+);

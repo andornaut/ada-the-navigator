@@ -16,6 +16,7 @@ The [Shop](shop.md) and Jobs & Projects draw their glyphs from
 | Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller              | 20x20 |
 | Shop paint swatch         | The paint scheme's idle frame 12                        | 32x32 |
 | Owned and In use          | `icon-shop-check.svg`                                   | 12x8  |
+| Repeatable                | `icon-repeat-12`, a mask                                | 12x12 |
 | Upgrade badge             | `icon-shop-upgrade-badge.svg`                           | 12x12 |
 
 [Weapon icons](weapon-icons.md) lists each weapon and ammunition mask.
@@ -38,6 +39,12 @@ Active activities use the target's map chip and the Quests “Job:” line.
 | Rescue and tow | `icon-job-rescue`   | Tow hook and eye           |
 | Lost-item hunt | `icon-job-hunt`     | Magnifier                  |
 | Activity       | `icon-job-activity` | Circular repeat arrow      |
+
+The repeat arrow's path is `art/tools/repeat-arrow.ts`. The same tool that
+writes the job icons writes `icon-repeat-12`, the arrow at 12 x 12 with a 2.4
+stroke on its 20 grid (1.44 px, the check mark's weight), packed into
+`icons-12x12.svg` for the [Repeatable mark](shop.md#repeatable-mark). The
+Map's [repeat badge](map.md#symbols) scales the same path into its disc.
 
 ## Project icons
 

@@ -834,7 +834,9 @@ the bearing square to it the badge's centre sits 21 in (20 plus
 `EDGE_MARKERS.gap`), and the badge spans 1 to 35 in from the safe edge. Along
 a bearing at angle `a` to the edge's normal, the centre sits
 `max(14, 20 * cos a) + 1` in. The badge takes no light-field outline, so dark
-and light fields place it alike.
+and light fields place it alike. A [chip badge](space-palette.md#chip-badges-on-edge-markers)
+(repeat or lead) widens the extent to 15 on its slot's two sides, so on an
+edge facing a used slot the centre sits `max(15, 20 * cos a) + 1` in.
 
 The tables below are nominal geometry for the enemy, heavy and guard discs at
 the stated views, before raster rounding. See
@@ -1091,6 +1093,18 @@ the compact style at `STORY_SKIP.right.besideSettings` (57 from the HUD rect's
 right). It shows only when this page and the immediate next page both offer
 Next. An unvisited outcome with an unknown successor leaves Skip hidden.
 Skip keeps its existing destination and leaves material decisions pending.
+
+An activity's Talk offer (Accept and Not now) shows the activity's name as
+the text column's heading, Gameplay's activity name as on its board row
+(proposal: the offer page has no heading yet). The
+[Repeatable mark](shop.md#repeatable-mark) follows the name on the heading's
+line, `SPACING.gap` (8) after it, its 20 line box centred on the heading's
+28: the 12 `icon-repeat-12` in cream, `SPACING.markGap` (6), then
+“Repeatable” in `TYPE.label` supporting `#b8b3c9` (5.53:1 on the card). When
+the name and mark do not fit the column's measure together, the mark wraps to
+its own line under the name, `SPACING.rowGap` (4) below it, at the column's
+left edge. The heading's `SPACING.gap` to the name tab or paragraph follows
+the mark's line.
 
 The Interaction material-choice path includes the non-Dock `activityDrop`
 confirmation. Its Cancel and Drop choices require a selection and hide

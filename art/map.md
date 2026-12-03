@@ -273,6 +273,15 @@ the standard 44 px button face as its reference.
 Quest labels wrap from the text column. Corresponding plain rows align to
 that same column.
 
+An activity's row (under “Station jobs”) adds the
+[Repeatable mark](shop.md#repeatable-mark) as its own line under the label,
+in the text column: `SPACING.rowGap` (4) below the label's last line, the 12
+`icon-repeat-12` centred on the 20 line box, `SPACING.markGap` (6) to
+“Repeatable” in `TYPE.label`. Icon and text take the row's label colour: ink
+`#181425` on the secondary face `#9690b4` (5.95:1), and each focus, press and
+forced-colors state the label takes. The row grows by 24, and its chip stays
+centred on the text column as on other rows.
+
 ## Symbols
 
 Every place carries a symbol key (`MapPlace.symbol`, the table below), the
@@ -315,22 +324,37 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `MAP_SYMBOL.lead.size`        | 12    | Lead badge disc diameter, `map-lead-badge.svg`                  |
 | `MAP_SYMBOL.lead.rim`         | 1     | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
 | `MAP_SYMBOL.lead.offset`      | 9, -9 | Badge centre from the chip centre; reach 18.73, inside the 19   |
+| `MAP_SYMBOL.repeat.size`      | 12    | Repeat badge disc diameter, `map-repeat-badge.svg`              |
+| `MAP_SYMBOL.repeat.rim`       | 1     | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5 |
+| `MAP_SYMBOL.repeat.offset`    | 9, -9 | As the lead badge; -9, -9 on a chip that also carries a lead    |
 
-| Symbol           | Place                       | Glyph                     | Type line   |
-| ---------------- | --------------------------- | ------------------------- | ----------- |
-| `station`        | A trading station           | `map-station.svg`         | Station     |
-| `growers`        | The growers' outpost        | `map-growers.svg`         | Outpost     |
-| `workshop`       | The workshop outpost        | `map-workshop.svg`        | Outpost     |
-| `salvagers`      | The salvagers' outpost      | `map-salvagers.svg`       | Outpost     |
-| `destination`    | Any other story destination | `map-destination.svg`     | Story place |
-| `destination`    | A boss's waypoint           | `map-destination.svg`     | Story place |
-| `holodisk`       | Known, unrecovered holodisk | `map-holodisk.svg`        | Holodisk    |
-| `nebula`         | A nebula landmark           | `map-nebula.svg`          | Nebula      |
-| `wreck`          | A wreck landmark            | `map-wreck.svg`           | Wreck       |
-| `beacon`         | A beacon landmark           | `map-beacon.svg`          | Beacon      |
-| `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station     |
-| `stardust`       | An uncollected cache        | `map-stardust.svg`        | Not set     |
-| `job`            | A held job's own spot       | `map-job-<type>.svg`      | None        |
+| Symbol           | Place                       | Glyph                     | Type line    |
+| ---------------- | --------------------------- | ------------------------- | ------------ |
+| `station`        | A trading station           | `map-station.svg`         | Station      |
+| `growers`        | The growers' outpost        | `map-growers.svg`         | Outpost      |
+| `workshop`       | The workshop outpost        | `map-workshop.svg`        | Outpost      |
+| `salvagers`      | The salvagers' outpost      | `map-salvagers.svg`       | Outpost      |
+| `destination`    | Any other story destination | `map-destination.svg`     | Story place  |
+| `destination`    | A boss's waypoint           | `map-destination.svg`     | Story place  |
+| `holodisk`       | Known, unrecovered holodisk | `map-holodisk.svg`        | Holodisk     |
+| `nebula`         | A nebula landmark           | `map-nebula.svg`          | Nebula       |
+| `wreck`          | A wreck landmark            | `map-wreck.svg`           | Wreck        |
+| `beacon`         | A beacon landmark           | `map-beacon.svg`          | Beacon       |
+| `seedCloud`      | Sunflower's seed cloud      | `map-seed-cloud.svg`      | Seed cloud   |
+| `sunstone`       | Sunflower's sunstone        | `map-sunstone.svg`        | Sunstone     |
+| `iceComet`       | Whirlpool's ice comet       | `map-ice-comet.svg`       | Ice comet    |
+| `eddy`           | Whirlpool's eddy            | `map-eddy.svg`            | Eddy         |
+| `oldGate`        | Needle's old gate           | `map-old-gate.svg`        | Old gate     |
+| `spire`          | Needle's spire              | `map-spire.svg`           | Spire        |
+| `starNursery`    | Andromeda's star nursery    | `map-star-nursery.svg`    | Star nursery |
+| `rogueMoon`      | Andromeda's rogue moon      | `map-rogue-moon.svg`      | Rogue moon   |
+| `spentMine`      | Cartwheel's spent mine      | `map-spent-mine.svg`      | Spent mine   |
+| `geode`          | Cartwheel's geode           | `map-geode.svg`           | Geode        |
+| `ghostLight`     | Phantom's ghost light       | `map-ghost-light.svg`     | Ghost light  |
+| `echoShell`      | Phantom's echo shell        | `map-echo-shell.svg`      | Echo shell   |
+| `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station      |
+| `stardust`       | An uncollected cache        | `map-stardust.svg`        | Not set      |
+| `job`            | A held job's own spot       | `map-job-<type>.svg`      | None         |
 
 | Task tint | Value     | Face of                                                 |
 | --------- | --------- | ------------------------------------------------------- |
@@ -341,7 +365,10 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 
 - A chip's face is its task tint (`TASK_COLORS`), the same tint as the
   target's edge marker: story quest first, then station job, then community
-  project, else `generic`. The glyph tells places apart.
+  project, else `generic`. The glyph tells places apart. Every landmark kind,
+  the twelve galaxy kinds included ([Landmarks](../gameplay/quests.md#landmarks)),
+  follows this rule: `generic` until a task targets it, the job-orange face as
+  a survey's target.
 - A hostile station's face is the space palette's `threat` red (`#FF6B6B`,
   `palette.threat`, as its edge marker draws it), whatever task it serves.
 - Bosses, the Phantom flagship included, take the story chip: their Map
@@ -411,15 +438,46 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 - The badge is not a press target. The chip's press area, focus and
   selection are unchanged. In forced colors the badge draws a `ButtonText`
   disc with a `ButtonFace` rim and "!", in every chip state.
+- Repeat badge: while an activity is offered or active, its offering place's
+  chip carries the repeat badge
+  ([Repeatable activities](../gameplay/quests.md#repeatable-activities)). The
+  offering places are the outposts and story destinations whose activity Talk
+  offers, and the mining hub, a station. The badge changes nothing else on the
+  chip: its glyph, `?` or identified state, face, press area, focus and
+  selection stay as they are. Station jobs and posted leads take no repeat badge.
+- The badge is `map-repeat-badge.svg`, a two-colour SVG drawn in its own
+  colours, not a mask: the lead badge's 12 disc, an ink `#181425` disc inside
+  a 1 px row supporting `#C0BBD0` rim, carrying the job board's activity icon,
+  the repeat arrow ([Job icons](shop-icons.md#job-icons)), in the same row
+  supporting. The arrow is `icon-job-activity`'s path scaled by 0.34 about its
+  arc's centre to the badge centre, a 1.19 px round-capped stroke, reaching
+  3.91 from the centre, 1.09 inside the ink disc. On a chip at `(x, y)` its
+  centre is `(x + 9, y - 9)`, as the lead badge's, reaching 18.73 inside the 19
+  keep-clear, and draws in the same layer, directly above its chip.
+- Both badges (proposal for Gameplay and Tech): a chip that carries a lead
+  badge and a repeat badge, such as the mining hub posting a lead while its
+  mining contract is on offer, keeps the lead badge at `(x + 9, y - 9)` and
+  mirrors the repeat badge to `(x - 9, y - 9)`. It reaches 18.73 there too, the
+  objective indicator's ink edge (`y - 21`) stays 6 clear of the badge top
+  (`y - 15`) and the two badges are 6 apart. Of the offering places' glyphs
+  the upper-left badge covers part of the growers, salvagers and destination
+  glyphs; the station keeps 1.81 and the workshop 2.94 of clearance. At the
+  upper right it covers part of the growers, workshop, salvagers and
+  destination glyphs, as the lead badge does.
+- The two badges differ in mark, a "!" against a repeat arrow, and in hue,
+  saturated orange against a grey lavender. Their rims share a luminance
+  (1.00:1), so in greyscale the mark tells them apart.
+- In forced colors the repeat badge draws a `ButtonText` disc with a
+  `ButtonFace` rim and arrow, in every chip state. It is not a press target.
 
 Draw order, bottom to top: field, fog, the search area, landmark chips, other chips (an
-issuer's lead badge directly above its chip), the objective indicator, the selected chip,
-its ring and its lead badge, Ada, then the header,
+issuer's lead badge and an offering place's repeat badge directly above its chip), the
+objective indicator, the selected chip, its ring and its badges, Ada, then the header,
 footer, tools and panel. Within a layer, later places in the map's order draw on top.
 
 ### Glyphs
 
-Twenty-one 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Thirty-three 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
@@ -433,8 +491,12 @@ and Map chips draw from. The same tool writes `map-lead-badge.svg` from a 12 x
 12 grid for the "!" over two circles. It is the one two-colour map glyph, drawn as an
 image in its own colours, not a mask, and is written loose to `public/art/ui/icons/`,
 outside the icon sheets; the tool fails if it reaches past the 19 keep-clear
-or its mark comes within 1 px of the rim. Rebuild with
-`node art/tools/map-icons.ts`.
+or its mark comes within 1 px of the rim. It also writes `map-repeat-badge.svg`
+loose beside it, on the lead badge's disc and rim, with the repeat arrow from
+`art/tools/repeat-arrow.ts` as its mark; the tool fails if the arrow, stroke
+included, comes within 1 px of the rim. Rebuild with
+`node art/tools/map-icons.ts`, then pack the sheets with
+`node art/tools/ui-icon-sheets.ts --out <scratch directory>`.
 
 The hostile station's symbol, `map-hostile-station`, is a 2 px hexagonal ring
 round a solid hexagonal core 6 across, with a 3 px square gun pod on each of
@@ -443,6 +505,30 @@ reaches 10.82, inside the face.
 
 `map-unknown` is a `?`: a hooked 2 px stroke over a 2 px dot, 10 wide and 16
 tall, centred on the grid (side bearings 5 and 2), reaching 8.54.
+
+The twelve galaxy landmark kinds each have a glyph, distinct at 1x from each
+other and from every other chip glyph. Each reaches 11.18 or less, inside the
+face and clear of the edge marker pointer's 12.78.
+
+| Glyph              | Galaxy    | Drawing                                                             | Reach |
+| ------------------ | --------- | ------------------------------------------------------------------- | ----- |
+| `map-seed-cloud`   | Sunflower | Drift of round spores in four sizes, 2 to 7 across                  | 11.18 |
+| `map-sunstone`     | Sunflower | Faceted boulder, a 1 px facet line knocked out, five 2 px glow rays | 9.90  |
+| `map-ice-comet`    | Whirlpool | Round head at the lower left, three parallel 2 px diagonal streaks  | 10.00 |
+| `map-eddy`         | Whirlpool | 2 px spiral of about one and a half turns, two 2 x 2 glints         | 10.00 |
+| `map-old-gate`     | Needle    | Ring of eight stone blocks, 1 px joints, hollow centre              | 9.49  |
+| `map-spire`        | Needle    | Tall pointed crystal, 1 px facet line, a low shard on each side     | 10.00 |
+| `map-star-nursery` | Andromeda | Wide three-lobed cloud, three plus stars knocked out, one beside it | 9.43  |
+| `map-rogue-moon`   | Andromeda | Solid disc with three craters knocked out                           | 7.81  |
+| `map-spent-mine`   | Cartwheel | Rock mound round a timber-framed tunnel mouth                       | 10.30 |
+| `map-geode`        | Cartwheel | Split half's bowl, three crystal points rising from it              | 9.49  |
+| `map-ghost-light`  | Phantom   | Orb in a 1 px halo open behind it, trailing two motes               | 10.63 |
+| `map-echo-shell`   | Phantom   | Ribbed scallop on its hinge                                         | 9.49  |
+
+The eddy's spiral has no head, unlike the repeat arrow's open circle; the
+old gate is hollow, unlike the growers' petals round a disc; the star
+nursery's stars are knocked out of its cloud, unlike the nebula's two dots
+above it.
 
 `map-stardust` is the discovery cache's glyph: the four-point star of
 [`icon-stardust-20`](stardust.md#ui-icon) with its concave shoulders, as one
@@ -498,7 +584,20 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-hostile-station.svg` | Hexagonal ring round a hex core, four corner pods                | `fa39d4ba5894803437c537d884d9c6ab59685f06805e1ec6ee2b16eab8ef5fdf` |
 | `map-unknown.svg`         | Question mark: hooked stroke over a dot                          | `898894fe3eb124310d92b3bce0c3cc394b095be17a54488aca20bd65b8c59dcf` |
 | `map-stardust.svg`        | Four-point Stardust star with concave shoulders                  | `9f993eb556919d5076052293943304f8c841512f56ede8ebde48613a50efd530` |
+| `map-seed-cloud.svg`      | Drift of round spores in four sizes                              | `a35c7b43540d26044afdaa77b1e109d67a0ede0ee5a1ef7e39be169273ee8f44` |
+| `map-sunstone.svg`        | Faceted boulder under five glow rays                             | `05e22a4146d2b07a5fafc6d10e8eb9eab4261d58840f4f96d0f322ba3f823d01` |
+| `map-ice-comet.svg`       | Round head trailing three parallel streaks                       | `f4de189f17c3cb7f52dca477461cde6bbc395bb548de5f78cafb60bbb162c269` |
+| `map-eddy.svg`            | Spiral of dust with two glints                                   | `d85937b53952015f68f520c4203ee30da0d867b85a868abf341589717ec8aeca` |
+| `map-old-gate.svg`        | Ring of eight carved stone blocks                                | `2727f1996e5d13f6a042a94befc2e85f53dda98b1c84c1e72ca25ba744550e2a` |
+| `map-spire.svg`           | Tall pointed crystal with two low shards                         | `ae0431e227803dcb02cec6e2d8b7a40f7ebb0fed4c62269741756114c381a34b` |
+| `map-star-nursery.svg`    | Cloud with young stars knocked out and one beside it             | `93794aa50d845fb0c2b913b7d65fbbecc8b5170a4b79a48e75435c4df8b0b308` |
+| `map-rogue-moon.svg`      | Disc with three craters                                          | `ff13fe8e1e5c50f9b0b354c8a9aa1529f0dc56136a9c46d35c696b6915f035e3` |
+| `map-spent-mine.svg`      | Rock mound round a timber-framed tunnel mouth                    | `5f246b75c6a8a698190013b386aa305ab86589abbc1bcfdea94de6f41a0f6e06` |
+| `map-geode.svg`           | Split half's bowl with three crystal points                      | `04598f6e2ee058f9a03d45c071f0835e07f740d0578f0e78c38cbc39a1f0a937` |
+| `map-ghost-light.svg`     | Orb in an open halo trailing two motes                           | `1b1681d5bb0d2e92742871f4d8133239da5051dcbd8ed51b620a60b47091918f` |
+| `map-echo-shell.svg`      | Ribbed scallop on its hinge                                      | `b1cb8a6d3009113da1665d12f4bb03fcd44ab8f6c1574eb06204792964daf30c` |
 | `map-lead-badge.svg`      | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
+| `map-repeat-badge.svg`    | Ink disc, row supporting rim and repeat arrow, 12 x 12           | `229f6bc6fb8acafa74697101baeb2a525a5221513be1544fd17898f2d5b48cb2` |
 
 ### Contrast per field
 
@@ -516,6 +615,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Search area dash                          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim                            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc                           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Repeat badge rim                          | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
+| Repeat badge disc                         | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
 | Ada hull                                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
 | Objective stroke                          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
 | Selection band                            | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
@@ -536,8 +637,14 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 - The lead badge's ink disc carries it on the light fields, 7.17:1 or more on
   the field and 4.93:1 or more on the fog (Cartwheel); its orange rim carries
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog. The orange "!" is
-  9.71:1 on the disc. It is the one map mark whose ink part is a disc inside
-  its rim rather than its outer edge.
+  9.71:1 on the disc. It and the repeat badge are the map marks whose ink
+  part is a disc inside their rim rather than their outer edge.
+- The repeat badge's ink disc carries it on the light fields, 7.17:1 or more
+  on the field and 4.93:1 or more on the fog (Cartwheel); its row supporting
+  rim carries it on Phantom, 4.62:1 on the field and 3.16:1 on the fog. The
+  arrow is 9.66:1 on the disc. Against the chip faces the ink disc is 6.49:1
+  (`threat`) to 12.43:1 (`generic`); the rim is 1.00:1 to 1.48:1 against them,
+  so the ink disc and the chip's ink edge, not the rim, part badge and chip.
 - Glyphs are ink on the task tint face: 7.01:1 (project) to 12.43:1
   (generic); 9.71:1 on job and 9.14:1 on story.
 - Tool glyphs on the navy disc: supporting 6.83:1, as in flight.

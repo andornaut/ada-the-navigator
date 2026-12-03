@@ -125,6 +125,39 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
   to the system colours; the glyph and the `?` keep each target apart.
 - A badge carries its own ink edge and takes no light-field outline.
 
+#### Chip badges on edge markers
+
+A target badge carries the same small badges as its Map chip: the
+[repeat badge](map.md#symbols) while its place offers or holds an activity,
+and the lead badge where its chip carries one. Each is the chip's 12 disc,
+drawn above the badge in the edge marker layer, unchanged in size and colour,
+and not a press target.
+
+- Slots: a badge centre sits at one of four diagonal slots, 9 across and 9
+  up or down from the disc centre, reaching 18.73. Badges take slots in the
+  order upper right `(+9, -9)`, upper left `(-9, -9)`, lower left `(-9, +9)`,
+  lower right `(+9, +9)`, the lead badge first. On a Map chip that gives the
+  repeat badge the upper right alone and the upper left beside a lead badge.
+- Pointer clearance: on an edge marker a slot whose quadrant holds the
+  pointer's bearing is skipped (the upper-right quadrant runs from straight
+  up to straight right, and so on round). A badge on any other slot covers
+  the pointer out to 15.21 from the centre at most, so the outer 4.79 of the
+  pointer's 6 past the 14 rim, apex included, stays clear; a badge in the
+  pointer's own quadrant would cover it out to 18.72, all but its tip. The
+  badge's arrow and "!" sit inside its own ink disc, so no glyph pixel's
+  12.78 clearance from the pointer changes.
+- Placement: a badge widens the marker's drawn extent to 15 from the centre
+  on its two sides (9 plus the 6 radius), against the disc's 14. On an edge
+  that faces a badge slot in use, the centre sits `max(15, 20 * cos a) + 1`
+  in, so the badge keeps the 1 px gap ([Layout](layout.md#edge-markers)).
+- Contrast and forced colors are the Map chip's
+  ([Contrast per field](map.md#contrast-per-field)): the ink disc carries the
+  badge on the light fields and the rim on Phantom (repeat 4.62:1, lead
+  4.64:1).
+- Proposal for Gameplay and Tech: the four-slot order and the quadrant skip
+  are Art's rule for markers; Gameplay has not set whether a lead badge shows
+  on an edge marker.
+
 ### Threat discs
 
 | Kind                                            | Glyph                                                                                      | Colour            |

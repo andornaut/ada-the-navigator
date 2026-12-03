@@ -15,6 +15,7 @@ owns the strings, prices, stock order, eligibility and transaction rules.
 | Item glyphs         | Weapon and ammo SVG masks, equipment and project SVGs. See [Shop icons](shop-icons.md).               |
 | Job glyphs          | `icon-job-*.svg` and disabled counterparts. See [Shop icons](shop-icons.md#job-icons).                |
 | Status mark         | `icon-shop-check.svg`, 12x8                                                                           |
+| Repeatable mark     | `icon-repeat-12`, 12x12, as a mask. See [Repeatable mark](#repeatable-mark).                          |
 | Ship paint swatches | The scheme's 48-heading ship art, `ship-48` for Classic and `ship-<scheme>-48` for other schemes      |
 
 Text uses the [controls text tokens](controls.md#colour-tokens). Titles are
@@ -142,6 +143,38 @@ flat disabled appearance and remain inspectable.
 
 Use changes in face fill, text or icon colour for focus, press and selection.
 Keep the tile's ordinary border in every state.
+
+### Repeatable mark
+
+Every activity carries the Repeatable mark, Gameplay's “Repeatable” beside
+the repeat arrow, on its board row, its [Quests row](map.md#shared-quests)
+and its [Talk offer](layout.md#conversation-card). It follows the Owned
+status pattern: a small icon, `SHOP_ROW.markGap` (6), then the word in
+`TYPE.label`.
+
+| Part | Art                                                                                                 |
+| ---- | --------------------------------------------------------------------------------------------------- |
+| Icon | `icon-repeat-12`, 12 x 12, the activity glyph's repeat arrow, centred on the text's line box        |
+| Gap  | 6 (`SHOP_ROW.markGap`, `SPACING.markGap`) from the icon to the word                                 |
+| Word | “Repeatable” in `TYPE.label`, never truncated                                                       |
+| Mask | The icon is drawn as a CSS mask, so it takes its surface's icon colour (the file's cream is unused) |
+
+| Surface            | Ground    | Icon            | Word                        | Contrast (word)      |
+| ------------------ | --------- | --------------- | --------------------------- | -------------------- |
+| Board row          | `#46425e` | Cream `#ead4aa` | Row supporting `#c0bbd0`    | 5.11:1 (icon 6.58:1) |
+| Board row, busy    | `#2f2d3d` | Row disabled    | Row disabled `#a6a2b8`      | 5.42:1               |
+| Quests row         | `#9690b4` | Ink `#181425`   | Ink, the row's label colour | 5.95:1               |
+| Talk offer heading | `#3b3850` | Cream `#ead4aa` | Supporting `#b8b3c9`        | 5.53:1 (icon 7.76:1) |
+
+- On the board the mark leads the row's detail line: the icon, 6, the word,
+  then `SPACING.gap` (8) to the activity's goal, which truncates after it.
+  The name keeps its whole line, the row stays 40 high and the spoken row
+  label keeps the full goal. The mark applies to the Active activity row and
+  to the mining contract's offer row.
+- A state that recolours the row's text (focus, press) recolours the icon and
+  the word together to that text colour. In forced colors both use the row's
+  text system colour.
+- Station jobs and posted leads carry no mark.
 
 A job offer opens its details and Cancel and Accept. Reward shows the amount
 and Stardust icon with equivalent spoken text. Ore in descriptions stays
