@@ -8,6 +8,7 @@ import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import { ENEMY_FORWARD_GUNS, ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -15,6 +16,7 @@ import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES, worldSceneryBodyContact } from "./asteroids.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { GameModel } from "./game.ts";
+import { worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject, Vec } from "./types.ts";
 
 // Engaged ship motion around a rock's shadow (gameplay/ships.md "Keep moving"), flown through the
@@ -249,13 +251,13 @@ describe("an engaged swarm craft whose line of fire a rock blocks and then clear
 
 describe("an engaged fighter that a rock's push leaves just inside a station's zone", () => {
   it("moves back out at least at the floor instead of stopping on the edge", () => {
-    const model = flightModel(ADA);
+    const site = worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, 1, 20000, ADA).sort(
+      (a, b) => Math.hypot(a.x - ADA.x, a.y - ADA.y) - Math.hypot(b.x - ADA.x, b.y - ADA.y),
+    )[0]!;
+    const model = flightModel(site);
     const flight = model.state.flight!;
-    const station = flight.objects
-      .filter((object) => object.kind === "station")
-      .sort(
-        (a, b) => Math.hypot(a.x - ADA.x, a.y - ADA.y) - Math.hypot(b.x - ADA.x, b.y - ADA.y),
-      )[0]!;
+    const station = flight.objects.find((object) => object.id === site.id)!;
+    expect(station.kind).toBe("station");
     const zone = ECONOMY.station.exclusionRadius;
     // Ada waits outside the zone, so the fighter fights her across its edge.
     const outward = { x: 0, y: -1 };

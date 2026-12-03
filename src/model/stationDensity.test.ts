@@ -149,9 +149,12 @@ describe("saved station ids", () => {
     expect(restored.flight!.world.notables).not.toHaveProperty(retired);
   });
 
-  it("still rejects an id that names no station and is not a station id", () => {
-    const { saved } = dockedSave();
-    saved.progress[1].stations.push("beacon:1,0");
-    expect(restoreSave(JSON.stringify(saved))).toBeNull();
-  });
+  it.each(["station:nowhere", "station:infill:x,0", "beacon:1,0"])(
+    "still rejects %s, which no station layer ever named",
+    (id) => {
+      const { saved } = dockedSave();
+      saved.progress[1].stations.push(id);
+      expect(restoreSave(JSON.stringify(saved))).toBeNull();
+    },
+  );
 });

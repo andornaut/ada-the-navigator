@@ -1342,13 +1342,15 @@ function optionalTasks(value: unknown): boolean {
   );
 }
 
+const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
+
 /**
- * Drops each saved station id that no station of its galaxy has any more, with the records that
- * only that station keys (gameplay/economy.md "Stations"). Other unknown ids still reject the save.
+ * Drops each saved id of the retired additional station layer, which no longer exists, with the
+ * records that only that station keys (gameplay/economy.md "Stations"). Other unknown ids still
+ * reject the save.
  */
-function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNumber): void {
-  const retired = (galaxy: GalaxyNumber, id: unknown) =>
-    typeof id === "string" && id.startsWith("station:") && !namesSavedStation(ECONOMY, galaxy, id);
+function dropRetiredStations(value: Record<string, unknown>): void {
+  const retired = (id: unknown) => typeof id === "string" && RETIRED_STATION_ID.test(id);
   const progress = value.progress as Record<string, unknown>;
   for (const galaxy of GALAXY_NUMBERS) {
     const p = progress[galaxy];
@@ -1356,14 +1358,14 @@ function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNum
       continue;
     }
     if (Array.isArray(p.stations)) {
-      p.stations = p.stations.filter((id) => !retired(galaxy, id));
+      p.stations = p.stations.filter((id) => !retired(id));
     }
     if (record(p.greetings)) {
-      for (const id of Object.keys(p.greetings).filter((key) => retired(galaxy, key))) {
+      for (const id of Object.keys(p.greetings).filter((key) => retired(key))) {
         delete p.greetings[id];
       }
     }
-    if (galaxy === 5 && record(p.andromeda) && retired(5, p.andromeda.station)) {
+    if (record(p.andromeda) && retired(p.andromeda.station)) {
       delete p.andromeda.station;
       delete p.andromeda.courierAmbush;
     }
@@ -1371,11 +1373,11 @@ function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNum
     const board = boards?.[galaxy];
     if (record(board)) {
       for (const [station, offers] of Object.entries(board)) {
-        if (retired(galaxy, station)) {
+        if (retired(station)) {
           delete board[station];
         } else if (Array.isArray(offers)) {
           board[station] = offers.filter(
-            (offer) => !(record(offer) && record(offer.target) && retired(galaxy, offer.target.id)),
+            (offer) => !(record(offer) && record(offer.target) && retired(offer.target.id)),
           );
         }
       }
@@ -1383,7 +1385,7 @@ function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNum
     const task = record(value.tasks) ? value.tasks[galaxy] : undefined;
     if (
       record(task) &&
-      (retired(galaxy, task.station) || (record(task.target) && retired(galaxy, task.target.id)))
+      (retired(task.station) || (record(task.target) && retired(task.target.id)))
     ) {
       delete (value.tasks as Record<string, unknown>)[galaxy];
     }
@@ -1393,11 +1395,7 @@ function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNum
     for (const key of Object.keys(restock)) {
       try {
         const identity: unknown = JSON.parse(key);
-        if (
-          Array.isArray(identity) &&
-          GALAXY_NUMBERS.includes(identity[0] as GalaxyNumber) &&
-          retired(identity[0] as GalaxyNumber, identity[1])
-        ) {
+        if (Array.isArray(identity) && retired(identity[1])) {
           delete restock[key];
         }
       } catch {
@@ -1405,19 +1403,19 @@ function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNum
       }
     }
   }
-  if (retired(selected, value.docked)) {
+  if (retired(value.docked)) {
     value.docked = null;
   }
   const flight = value.flight;
   if (record(flight)) {
     if (Array.isArray(flight.objects)) {
       flight.objects = flight.objects.filter(
-        (object) => !(record(object) && object.kind === "station" && retired(selected, object.id)),
+        (object) => !(record(object) && object.kind === "station" && retired(object.id)),
       );
     }
     const notables =
       record(flight.world) && record(flight.world.notables) ? flight.world.notables : undefined;
-    for (const id of Object.keys(notables ?? {}).filter((key) => retired(selected, key))) {
+    for (const id of Object.keys(notables ?? {}).filter((key) => retired(key))) {
       delete notables![id];
     }
   }
@@ -1444,7 +1442,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
-    dropRetiredStations(value, value.selectedGalaxy as GalaxyNumber);
+    dropRetiredStations(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

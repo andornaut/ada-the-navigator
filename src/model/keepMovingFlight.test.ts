@@ -121,6 +121,12 @@ describe("keep moving in flight", () => {
       const beforeA = { x: a.x, y: a.y };
       const beforeB = { x: b.x, y: b.y };
       stepModel(model);
+      // Ships and rocks the region spawns meanwhile leave, so the pair meet only each other.
+      flight.objects = flight.objects.filter(
+        (object) =>
+          object.kind !== "rock" &&
+          (object.kind !== "enemy" || object.id === a.id || object.id === b.id),
+      );
       if (step === 0) {
         // The first ship moves before the second. Its X move alone closes on the peer,
         // but the combined tangent step separates them.
