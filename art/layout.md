@@ -803,7 +803,9 @@ eligibility, range, lifetime and identification. Its
 each marker on the projected Ada-to-target bearing. HUD and dialogue overlap
 is diagnostic and does not shift or discard the marker. A tracked marker sits
 at the same edge intersection as every other marker and draws under the HUD;
-its label and badge follow it.
+its label and badge follow it. An on-screen target's marker highlight stays
+directly above its target, draws under the HUD and never moves to avoid HUD
+ink.
 
 The shared DOM layer measures visible glyph extents, including applicable
 light-field outlines, in `src/ui/pennyMarkers.ts`.
