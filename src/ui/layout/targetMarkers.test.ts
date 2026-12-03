@@ -194,7 +194,7 @@ describe("tracked objective placement", () => {
     trackedLabel: "Practice Channel",
   });
 
-  it("clears the HUD along the same bearing with the measured tag included", () => {
+  it("sits at the edge intersection under the HUD, with the measured tag included", () => {
     const target = track(marker("tracked", 2000, 2000));
     const ordinary = marker("ordinary", 2000, 2000);
     const blocked = [{ height: 18, width: 104, x: 308, y: 326 }];
@@ -207,13 +207,12 @@ describe("tracked objective placement", () => {
       [target, ordinary],
     );
     expect(unchanged!.at).toEqual({ x: 360, y: 347 });
-    expect(result!.anchor).toEqual({ x: 360, y: 347 });
-    expect(result!.at).toEqual({ x: 360, y: 310 });
-    expect(result!.crowded).toBe(false);
+    expect(result!.at).toEqual({ x: 360, y: 347 });
+    expect(result!.crowded).toBe(true);
     bearing(result!.at, { x: 0, y: 1 });
   });
 
-  it("stays at its edge, overlapping, where the HUD runs on along the bearing", () => {
+  it("stays at its edge intersection where the HUD runs on along the bearing", () => {
     // Up and left past the status pill, the bearing runs under the wide dialogue card.
     const target = track(marker("tracked", -1866, -134));
     const blocked = [
@@ -224,8 +223,9 @@ describe("tracked objective placement", () => {
     const [result] = layoutTargetMarkers({ ...trackedContext, blocked, extent: () => glyph }, [
       target,
     ]);
-    expect(result!.at).toEqual(result!.anchor);
-    expect(result!.anchor.y).toBe(13);
+    // The top edge inset by the gap and half the glyph, on the bearing from Ada at (360, 180).
+    expect(result!.at.x).toBeCloseTo(360 - 1732 * ((180 - 13) / 1000), 8);
+    expect(result!.at.y).toBe(13);
     expect(result!.crowded).toBe(true);
     bearing(result!.at, { x: -1732, y: -1000 });
   });
