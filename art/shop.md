@@ -120,8 +120,9 @@ press. Once unlocked, an unaffordable pack uses the same refusal state.
 
 ## Jobs & Projects
 
-The page and footer both say Jobs & Projects. A project-only station can
-open the page. Jobs-only stations hide the project pane.
+The page and footer both say Jobs & Projects. Every station has jobs. A
+station without projects hides the project pane and centres the Jobs pane
+([Shop panes](layout.md#shop-panes)).
 
 ### Job board
 
