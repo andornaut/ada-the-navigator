@@ -161,30 +161,49 @@ export interface FocusPage {
   keyboard: { press(key: string): Promise<void> };
 }
 
-/** One surface's check: the order it should take and the focus each Tab press reached. */
+/** One surface's check: the order it should take and the focus each key press reached. */
 export interface FocusOrderResult {
   readonly actual: readonly string[];
   readonly expected: readonly string[];
+  readonly key: string;
   readonly passed: boolean;
   readonly surface: string;
 }
 
+/** The keys that step focus back: from the first control they reach the last, then go on up. */
+const BACK_KEYS = new Set(["ArrowLeft", "ArrowUp", "Shift+Tab"]);
+
 /**
- * Tabs through the surface under `scope` from its first control in visual order, once per further
- * control, and compares each focus reached with visualFocusOrder; the close X must come last. A
- * focus outside the surface records the focused element's tag and action.
+ * The order `key` should reach from the first of `order`: forward keys follow it, and back keys
+ * (BACK_KEYS) wrap to the last and run back up, as the shared focus step does.
+ */
+export function keyFocusOrder<T>(order: readonly T[], key: string): T[] {
+  return BACK_KEYS.has(key) && order.length > 0
+    ? [order[0]!, ...order.slice(1).reverse()]
+    : [...order];
+}
+
+/**
+ * Presses `key` (Tab by default; the arrow keys step the same order) through the surface under
+ * `scope` from its first control in visual order, once per further control, and compares each
+ * focus reached with visualFocusOrder, read back up for a back key (keyFocusOrder); the close X
+ * must come last. A focus outside the surface records the focused element's tag and action.
  */
 export async function checkFocusOrder(
   page: FocusPage,
   surface: string,
-  { groups = [], scope }: { readonly groups?: readonly FocusGroup[]; readonly scope: string },
+  {
+    groups = [],
+    key = "Tab",
+    scope,
+  }: { readonly groups?: readonly FocusGroup[]; readonly key?: string; readonly scope: string },
 ): Promise<FocusOrderResult> {
   const targets = await page.evaluate(collectFocusTargets, {
     groups: groups.map(({ selector }) => selector),
     scope,
   });
-  const order = visualFocusOrder(targets, groups);
-  const name = new Map(targets.map(({ key, label }) => [key, label]));
+  const order = keyFocusOrder(visualFocusOrder(targets, groups), key);
+  const name = new Map(targets.map((target) => [target.key, target.label]));
   const expected = order.map(({ label }) => label);
   const focused = () =>
     page.evaluate(() => {
@@ -194,12 +213,12 @@ export async function checkFocusOrder(
         `outside:${active?.tagName.toLowerCase() ?? "none"}:${active?.dataset.action ?? ""}`
       );
     }, undefined);
-  // One Tab press per further target, each in turn, recording what it focused.
+  // One key press per further target, each in turn, recording what it focused.
   const tabThrough = async (presses: number, seen: readonly string[]): Promise<string[]> => {
     if (presses === 0) {
       return [...seen];
     }
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(key);
     return tabThrough(presses - 1, [...seen, await focused()]);
   };
   let actual: string[] = [];
@@ -214,6 +233,7 @@ export async function checkFocusOrder(
   return {
     actual: reached,
     expected,
+    key,
     passed: JSON.stringify(actual) === JSON.stringify(order.map(({ key }) => key)),
     surface,
   };

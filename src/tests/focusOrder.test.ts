@@ -4,6 +4,7 @@ import {
   columnGroups,
   type FocusBox,
   type FocusTarget,
+  keyFocusOrder,
   rowOrder,
   visualFocusOrder,
 } from "../../tools/focus-order.ts";
@@ -110,5 +111,20 @@ describe("visualFocusOrder", () => {
       groups,
     );
     expect(labels(order)).toEqual(["left-top", "left-bottom", "right-top", "right-bottom"]);
+  });
+});
+
+describe("keyFocusOrder", () => {
+  it("keeps the order for Tab and the forward arrow keys", () => {
+    for (const key of ["Tab", "ArrowDown", "ArrowRight"]) {
+      expect(keyFocusOrder(["a", "b", "c"], key)).toEqual(["a", "b", "c"]);
+    }
+  });
+
+  it("wraps a back key from the first control to the last, then runs back up", () => {
+    for (const key of ["ArrowUp", "ArrowLeft", "Shift+Tab"]) {
+      expect(keyFocusOrder(["a", "b", "c"], key)).toEqual(["a", "c", "b"]);
+    }
+    expect(keyFocusOrder([], "ArrowUp")).toEqual([]);
   });
 });

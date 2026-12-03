@@ -6431,6 +6431,284 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
+  // Pause keyboard (game-policies "Controls and input", gc-0016 D2): at 1280x720 and 720x360,
+  // Escape opens Pause from flight; on every Pause surface the arrow keys step focus through the
+  // same order Tab takes (ArrowDown and ArrowRight forward, ArrowUp and ArrowLeft back, wrapping);
+  // Enter and Space activate the focused control; Escape backs out one layer and restores focus
+  // to the control that opened it, and on Pause resumes. Each set saves its results as
+  // <set>.json and fails on any miss.
+  function pauseKeyboardRun(name) {
+    const results = [];
+    const fail = (view, surface, error) =>
+      results.push({ error: error.stack ?? String(error), passed: false, surface, view });
+    return {
+      /** The arrow keys' order on the surface under `scope`, each key from its first control. */
+      async arrows(page, view, surface, { keys = ["ArrowDown", "ArrowUp"], ...options } = {}) {
+        await inTurn(keys, async (key) => {
+          try {
+            const result = await checkFocusOrder(page, surface, { key, scope: "body", ...options });
+            results.push({ view, ...result });
+          } catch (error) {
+            fail(view, `${surface} ${key}`, error);
+          }
+        });
+      },
+      /** Runs one surface's steps; a failure is recorded and the run goes on. */
+      async step(view, surface, run) {
+        try {
+          await run();
+          results.push({ passed: true, surface, view });
+        } catch (error) {
+          fail(view, surface, error);
+        }
+      },
+      finish() {
+        save(`${name}.json`, results);
+        const failed = results.filter(({ passed }) => !passed);
+        assert.deepEqual(failed, [], `Pause keyboard misses: ${JSON.stringify(failed, null, 1)}`);
+      },
+    };
+  }
+  /** The focused control's action, item, cheat, label or tag. */
+  const focusName = (page) =>
+    page.evaluate(() => {
+      const active = document.activeElement;
+      return active instanceof HTMLElement
+        ? (active.dataset.action ??
+            active.dataset.item ??
+            active.dataset.cheat ??
+            active.getAttribute("aria-label") ??
+            active.tagName.toLowerCase())
+        : "none";
+    });
+  const focusMatches = (page, selector) =>
+    page.evaluate((match) => document.activeElement?.matches(match) ?? false, selector);
+  /** Presses ArrowDown until focus is on `selector`, at most `left` more times. */
+  async function arrowTo(page, selector, left = 40) {
+    if (await focusMatches(page, selector)) {
+      return;
+    }
+    if (left === 0) {
+      throw new Error(`ArrowDown never reached ${selector}; focus is on ${await focusName(page)}`);
+    }
+    await page.keyboard.press("ArrowDown");
+    await arrowTo(page, selector, left - 1);
+  }
+  const shows = async (page, selector) => {
+    await page.locator(`${selector} >> visible=true`).first().waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+  };
+  /** Arrows to `selector`, presses `key` (Enter or Space) and waits for `opened` to show. */
+  async function keyOpen(page, selector, key, opened) {
+    await arrowTo(page, selector);
+    await page.keyboard.press(key);
+    await shows(page, opened);
+  }
+  /** Presses Escape, waits for `shown` and checks focus returned to `focus`. */
+  async function escapeTo(page, shown, focus) {
+    await page.keyboard.press("Escape");
+    await shows(page, shown);
+    if (focus !== undefined && !(await focusMatches(page, focus))) {
+      throw new Error(`Escape restored focus to ${await focusName(page)}, not ${focus}`);
+    }
+  }
+
+  // In flight with two delivery jobs and Scattershot, at each size: Escape opens Pause; then
+  // Paused, the Ship card and a detail card, Quests, the Map and Galaxies, Achievements, Settings
+  // with a switch, Cheats with its Rewind confirmation, Escape resuming from Pause, Back to
+  // title, and the start screen's Menu with its Settings.
+  async function pauseKeyboard() {
+    const run = pauseKeyboardRun("pause-keyboard");
+    const model = twoJobs();
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    const flight = model.state.flight;
+    flight.objects = [];
+    flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "scattershot"])];
+    flight.ammo.scattershot = Math.max(flight.ammo.scattershot, 20);
+    const serialized = canonical(model, "pause-keyboard");
+    const pause = '[data-dialog="pause"]';
+    const ship = '[data-dialog="ship"]';
+    const map = '[data-dialog="map"]';
+    const settings = '[data-dialog="settings"]';
+    const menu = '[data-dialog="menu"]';
+    const action = (id) => `[data-action="${id}"]`;
+    await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
+      await page.waitForTimeout(500);
+      await run.step(view, "escape-opens-pause", async () => {
+        await page.keyboard.press("Escape");
+        await shows(page, pause);
+      });
+      await run.arrows(page, view, "paused", {
+        groups: columnGroups(`${pause} .ui-layout-columns`),
+        keys: ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"],
+        scope: pause,
+      });
+      await run.step(view, "ship-enter", async () => {
+        await keyOpen(page, action("pause-ship"), "Enter", ship);
+      });
+      await run.arrows(page, view, "ship", {
+        groups: columnGroups(`${ship} .ada-ship-sections`, 5),
+        scope: ship,
+      });
+      await run.step(view, "resource-space", async () => {
+        await keyOpen(page, '[data-item="resource:stardust"]', " ", '[data-dialog="resource"]');
+        await escapeTo(page, ship, '[data-item="resource:stardust"]');
+        await escapeTo(page, pause, action("pause-ship"));
+      });
+      await run.step(view, "quests-space", async () => {
+        await keyOpen(page, action("pause-quests"), " ", ".ada-quests-screen");
+      });
+      await run.arrows(page, view, "quests", { scope: ".ada-quests-screen" });
+      await run.step(view, "quests-escape", () => escapeTo(page, pause, action("pause-quests")));
+      await run.step(view, "map-enter", () => keyOpen(page, action("pause-map"), "Enter", map));
+      await run.arrows(page, view, "map", { groups: MAP_GROUPS, scope: ".ada-map-screen" });
+      await run.step(view, "galaxies-enter", async () => {
+        await keyOpen(page, action("map-galaxies"), "Enter", '.ada-route[data-dialog="galaxies"]');
+      });
+      // Left and Right step the route chart's galaxy, a key the chart owns.
+      await run.arrows(page, view, "galaxies", {
+        groups: [
+          { order: "across", selector: ".ada-route-marker:not([data-earth])" },
+          { selector: ".ada-route-marker[data-earth]" },
+        ],
+        scope: '.ada-route[data-dialog="galaxies"]',
+      });
+      await run.step(view, "galaxies-escape", async () => {
+        await escapeTo(page, map, action("map-galaxies"));
+        await escapeTo(page, pause, action("pause-map"));
+      });
+      await run.step(view, "achievements-enter", async () => {
+        await keyOpen(page, action("pause-achievements"), "Enter", '[data-dialog="achievements"]');
+      });
+      await run.arrows(page, view, "achievements", { scope: '[data-dialog="achievements"]' });
+      await run.step(view, "achievements-escape", () =>
+        escapeTo(page, pause, action("pause-achievements")),
+      );
+      await run.step(view, "settings-space", () =>
+        keyOpen(page, action("pause-settings"), " ", settings),
+      );
+      await run.arrows(page, view, "settings", {
+        groups: [
+          { selector: '[data-settings-column="left"] *' },
+          { selector: '[data-settings-column="right"] *' },
+        ],
+        scope: settings,
+      });
+      // Each distinct Enter or Space press toggles a focused switch once.
+      await run.step(view, "settings-switch", async () => {
+        const toggle = `${settings} [role="switch"]`;
+        await arrowTo(page, toggle);
+        const checked = () =>
+          page.evaluate(() => document.activeElement?.getAttribute("aria-checked"));
+        const before = await checked();
+        await page.keyboard.press(" ");
+        await page.waitForTimeout(200);
+        const spaced = await checked();
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(200);
+        const entered = await checked();
+        assert.notEqual(spaced, before, "Space toggles the focused switch");
+        assert.equal(entered, before, "Enter toggles it back");
+        await escapeTo(page, pause, action("pause-settings"));
+      });
+      await run.step(view, "cheats-enter", () =>
+        keyOpen(page, action("pause-cheats"), "Enter", ".ada-cheats-card, [data-cheat]"),
+      );
+      const cheats = page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
+      await run.step(view, "cheats-scope", () =>
+        cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", "")),
+      );
+      await run.arrows(page, view, "cheats", {
+        groups: columnGroups("[data-focus-order-scope] .ada-cheat-items"),
+        scope: "[data-focus-order-scope]",
+      });
+      const rewind = '[data-dialog="rewind-quests"]';
+      await run.step(view, "rewind-enter", () =>
+        keyOpen(page, '[data-cheat="selectiveReset"]', "Enter", rewind),
+      );
+      await run.arrows(page, view, "rewind", { scope: rewind });
+      await run.step(view, "rewind-escape", async () => {
+        await escapeTo(page, "[data-focus-order-scope]", '[data-cheat="selectiveReset"]');
+        await cheats.evaluate((node) => node.removeAttribute("data-focus-order-scope"));
+        await escapeTo(page, pause, action("pause-cheats"));
+      });
+      await run.step(view, "escape-resumes", async () => {
+        await page.keyboard.press("Escape");
+        await page.locator(pause).waitFor({ state: "hidden" });
+        await page.locator(`${action("pause")} >> visible=true`).waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await page.keyboard.press("Escape");
+        await shows(page, pause);
+      });
+      await run.step(view, "back-to-title-enter", () =>
+        keyOpen(page, action("pause-backToTitle"), "Enter", `.ada-start ${action("continue")}`),
+      );
+      await run.step(view, "start-escape-menu", async () => {
+        await page.keyboard.press("Escape");
+        await shows(page, menu);
+      });
+      await run.arrows(page, view, "menu", { scope: menu });
+      await run.step(view, "menu-settings", async () => {
+        await keyOpen(page, action("menu-settings"), "Enter", settings);
+        await escapeTo(page, menu, action("menu-settings"));
+        await page.keyboard.press("Escape");
+        await page.locator(menu).waitFor({ state: "hidden" });
+      });
+    });
+    run.finish();
+  }
+
+  // Docked at Cartwheel's hub, at each size: the arrow keys on the welcome and each pane, Enter
+  // opening a pane, Escape from a pane back to the welcome, Escape on the welcome undocking
+  // (art/shop.md), then Escape in flight opening Pause.
+  async function pauseKeyboardStation() {
+    const run = pauseKeyboardRun("pause-keyboard-station");
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    hub.state.economy.stardust = 2000;
+    hub.state.flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    const serialized = canonical(hub, "pause-keyboard-station");
+    const station = "[data-station]";
+    await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await visibleAction(page, "undock").waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await run.arrows(page, view, "station-welcome", { scope: station });
+      await inTurn(["shop", "jobs", "exchange"], async (pane) => {
+        await run.step(view, `station-${pane}-enter`, () =>
+          keyOpen(page, `[data-action="open-${pane}"]`, "Enter", `[data-dialog="${pane}"]`),
+        );
+        await run.arrows(page, view, `station-${pane}`, {
+          groups: columnGroups(`${station} .ada-station-panes`, 5),
+          scope: station,
+        });
+        await run.step(view, `station-${pane}-escape`, () =>
+          escapeTo(page, '[data-dialog="station"]', `[data-action="open-${pane}"]`),
+        );
+      });
+      await run.step(view, "station-escape-undocks", async () => {
+        await page.keyboard.press("Escape");
+        await page.locator(station).waitFor({ state: "hidden" });
+        await page.waitForTimeout(500);
+        await page.keyboard.press("Escape");
+        await shows(page, '[data-dialog="pause"]');
+      });
+    });
+    run.finish();
+  }
+
   /** A galaxy's own kind's landmark by its permanent id (GALAXY_KIND_SITES). */
   function kindSite(galaxy, id) {
     const site = landmarkSites(galaxy).find((entry) => entry.id === id);
@@ -6619,6 +6897,8 @@ export function batchCaptures(ctx) {
     "focus-order": focusOrderHome,
     "focus-order-flight": focusOrderFlight,
     "focus-order-station": focusOrderStation,
+    "pause-keyboard": pauseKeyboard,
+    "pause-keyboard-station": pauseKeyboardStation,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,
