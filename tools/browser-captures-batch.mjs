@@ -2496,6 +2496,36 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Two packs of three fighters in Sunflower at a phone's 844x390 view, 2 device px per CSS px:
+  // on the left a pack under a plain id, on the right one under a rolled ambient pack's id
+  // (pack:<cell>#<roll>, placeAmbientGroup). Each hull draws with its jets.
+  async function enemyRenderScale() {
+    const model = flightModel(1);
+    model.state.flight.objects = [];
+    const packs = [
+      ["browser-art:plain", -170],
+      ["pack:3,4#17", 130],
+    ];
+    const { combat } = model.state.flight;
+    for (const [pack, x] of packs) {
+      combat.initialPackSizes = { ...combat.initialPackSizes, [pack]: 3 };
+      for (const [index, y] of [-40, 0, 40].entries()) {
+        addEnemy(model, {
+          archetype: "fighter",
+          id: `${pack}:${index}`,
+          screen: { x: x + (index === 1 ? 40 : 0), y },
+          setup: (enemy) => {
+            enemy.packId = pack;
+          },
+        });
+      }
+    }
+    await still("enemy-render-scale-fighters", model, {
+      deviceScaleFactor: 2,
+      viewport: { height: 390, width: 844 },
+    });
+  }
+
   // An engaged swarm craft at a rock's shadow edge in Sunflower (gameplay/ships.md "Keep moving"):
   // it starts hidden behind a large rock in a roomy field, clears its line of fire, keeps its nose
   // on Ada through a brief loss of sight and fires, released from its saved start and stepped
@@ -5680,6 +5710,7 @@ export function batchCaptures(ctx) {
     effects,
     "enemy-facing": enemyFacing,
     "enemy-missiles": enemyMissiles,
+    "enemy-render-scale": enemyRenderScale,
     fleet,
     "fleet-craft": fleetCraft,
     "fleet-tops": fleetTops,
