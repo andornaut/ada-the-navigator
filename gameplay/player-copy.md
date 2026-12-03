@@ -1297,6 +1297,24 @@ station with no specialty line, such as the Cartwheel hub:
 - Several: "You've been charting! Here's {amount} Stardust for your {count} new
   charts."
 
+### Projects introduction
+
+On the first docking in a galaxy after its projects unlock
+([Donations](economy.md#donations)), the keeper adds this line in the same place
+as the chart line, before it when both apply: "We're building again! Our
+community projects are posted beside the job board."
+
+On the first flight in that galaxy after they unlock, Astra: "Message from
+{name}." Then the character's line, and Ada: "Count me in!" (happy)
+
+| Galaxy    | Name        | Line                                                                                                                            |
+| --------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | the growers | "Our exchange is running, thanks to you! Every station here is saving Stardust to build something new. Want to help?"           |
+| Whirlpool | Marlo       | "I'm home with my family again. The stations here are gathering Stardust for things that keep our young ones safe."             |
+| Needle    | Elder Loom  | "You threaded the Eye with patience. Now help our young pilots: the stations are gathering Stardust for the practice channel."  |
+| Andromeda | Pip         | "The beacon's lit and the routes are safe again. The stations are collecting Stardust to keep them that way. Want to pitch in?" |
+| Cartwheel | Quartz      | "The hub is open to everyone now. Every station is taking Stardust to make room for all of us."                                 |
+
 ### Retained keeper and scene copy
 
 The generic keeper pools remain exported as legacy data. The mining hub

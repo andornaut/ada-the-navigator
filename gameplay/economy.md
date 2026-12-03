@@ -480,7 +480,15 @@ Sunflower, Whirlpool, Needle, Andromeda and Cartwheel offer community
 projects. Once the galaxy's space story and Earth resolution are complete,
 every station in that galaxy offers its projects, which Ada funds with
 Stardust. Phantom has no community projects. Show the project pane only when
-the galaxy has an unlocked, nonempty project catalog. Jobs and held-task access
+the galaxy has an unlocked, nonempty project catalog. The Station footer button
+and page title read "Jobs" until then and "Jobs & Projects" once the galaxy's
+projects unlock; Phantom's always read "Jobs".
+
+Two messages introduce a galaxy's projects, each once per save. On Ada's first
+flight in the galaxy after they unlock, Astra relays a message from the
+chapter's character. On her first docking there after they unlock, the keeper
+adds the projects line to the Station welcome. The copy is in
+[Projects introduction](player-copy.md#projects-introduction). Jobs and held-task access
 follow their existing rules. A funded project visibly changes the galaxy, plays its thank-you line,
 counts toward achievements and makes one ally who joins the Phantom finale
 (see [Ships](ships.md#finale-allies)).
