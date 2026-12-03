@@ -225,8 +225,11 @@ describe("Cartwheel mining patrol placement", () => {
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-/** A pinned encounter source whose rolls place a fighter group on the field's west approach. */
-const PATROL_ROLLS = 49;
+/**
+ * A pinned encounter source whose rolls place a fighter group on the field's west approach, where
+ * the seeded rocks and landmarks leave the patrol room.
+ */
+const PATROL_ROLLS = 19;
 
 function discoverMiningPatrol(knowHub: boolean, rolls = PATROL_ROLLS) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -254,6 +257,9 @@ function discoverMiningPatrol(knowHub: boolean, rolls = PATROL_ROLLS) {
   }
   const world = flightWorldContext(flight);
   const ore = worldOreFieldInCell(world, 2, { x: -1, y: 4 })!;
+  // The field's approach rolls from the pinned stream whether or not Ada visited the hub first,
+  // so both cases roll the same groups there.
+  useEncounterRandom(flight, randomStream(rolls, "mining-patrol"));
   // Approach from the west, so the field's encounter cells roll beyond Ada's generation reach.
   for (const x of [ore.x - 3200, ore.x - 2400, ore.x]) {
     flight.player = { x, y: ore.y };
