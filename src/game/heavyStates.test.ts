@@ -24,6 +24,7 @@ vi.mock("./sceneAssets.ts", () => ({ familyArt: vi.fn(), filterTexture: vi.fn() 
 vi.mock("./sceneHud.ts", () => ({
   drawCraftJets: vi.fn(),
   frameTop: vi.fn(() => 0),
+  keylineReach: vi.fn(() => 0),
   keylineSilhouette: vi.fn(),
   keylineSprite: vi.fn(),
 }));

@@ -42,10 +42,19 @@ import { hullOffset } from "../model/shipPhysics.ts";
 import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
 import type { GameScene } from "./scene.ts";
 import { familyArt } from "./sceneAssets.ts";
-import { drawCraftJets, frameTop, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
+import {
+  drawCraftJets,
+  frameTop,
+  keylineReach,
+  keylineSilhouette,
+  keylineSprite,
+} from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
 import { drawTaper, groupTexture, objectSprite } from "./sceneSprites.ts";
 import { acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
+
+/** The least alpha a pixel shows at, so a hull's antialiased fringe counts as drawn. */
+const VISIBLE_ALPHA = 1 / 255;
 
 /** The scene state and methods this module's functions use. */
 export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
@@ -339,23 +348,29 @@ export function drawEnemySprite(
   const definition = enemyEquipmentDefinition(scene.model.state.flight!.galaxy, enemy);
   if (!scene.warpCover && !scene.model.state.docked && hasCompactHullHud(id, enemy)) {
     // The bar sits on the hull as drawn, not its frames' transparent margins: centred on its
-    // outline, above its topmost drawn pixel.
+    // outline, above its topmost visible pixel (art/heavies.md "Hull bar").
     const outline = enemyHull(enemy, position);
     const left = point.x - frame.pivot.x * frame.displayWidth!;
     const top = point.y - frame.pivot.y * frame.displayHeight!;
     const bounds = outline
       ? drawnHullBounds(point, outline)
       : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top };
-    // The topmost pixel at alpha 0.5 or more over the hull and its parts.
-    const drawnTop = Math.min(
-      ...drawn.map(
-        (sprite) =>
-          sprite.y + (frameTop(scene, sprite.frame) - sprite.originY) * sprite.displayHeight,
-      ),
+    // Any alpha over the hull and its parts, antialiased fringe included, and on a light field
+    // the keyline its alpha-0.5 silhouette grows by.
+    const keyline = keylineReach(scene, enemy.archetype);
+    const visibleTop = Math.min(
+      ...drawn.map((sprite) => {
+        const rowAt = (fraction: number) =>
+          sprite.y + (fraction - sprite.originY) * sprite.displayHeight;
+        return Math.min(
+          rowAt(frameTop(scene, sprite.frame, VISIBLE_ALPHA)),
+          rowAt(frameTop(scene, sprite.frame)) - keyline,
+        );
+      }),
     );
     drawCompactHullHud(
       scene.indicatorInk,
-      { ...bounds, top: Math.min(bounds.top, drawnTop) },
+      { ...bounds, top: Number.isFinite(visibleTop) ? visibleTop : bounds.top },
       enemy.hp,
       definition.hp,
     );

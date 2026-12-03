@@ -180,9 +180,16 @@ export function drawnTop(
   return top;
 }
 
-/** The topmost row of a frame with alpha 0.5 or more, as a fraction of its height. */
-export function frameTop(scene: Pick<HudContext, "frameTops">, frame: Textures.Frame): number {
-  const key = `${frame.texture.key}#${String(frame.name)}@${frame.cutWidth}`;
+/**
+ * The topmost row of a frame with alpha `threshold` (0 to 1) or more, by default 0.5, as a fraction
+ * of its height.
+ */
+export function frameTop(
+  scene: Pick<HudContext, "frameTops">,
+  frame: Textures.Frame,
+  threshold = KEYLINE_ALPHA,
+): number {
+  const key = `${frame.texture.key}#${String(frame.name)}@${frame.cutWidth}>${threshold}`;
   const known = scene.frameTops.get(key);
   if (known !== undefined) {
     return known;
@@ -207,7 +214,7 @@ export function frameTop(scene: Pick<HudContext, "frameTops">, frame: Textures.F
       height,
     );
     const data = context.getImageData(0, 0, width, height).data;
-    row = alphaTopRow(data, width, height, KEYLINE_ALPHA);
+    row = alphaTopRow(data, width, height, threshold);
   }
   const fraction = row / height;
   scene.frameTops.set(key, fraction);
@@ -225,12 +232,18 @@ export function keylineSprite(
   sprite: GameObjects.Image,
   depth?: number,
 ): void {
-  if (
-    scene.light &&
-    (LIGHT_FIELD.keylined.includes(kind) || LIGHT_FIELD.destinationKeyline.kinds.includes(kind))
-  ) {
-    scene.keyed.push({ depth, key, sprite, width: keylineWidth(LIGHT_FIELD, kind) });
+  const width = keylineReach(scene, kind);
+  if (width) {
+    scene.keyed.push({ depth, key, sprite, width });
   }
+}
+
+/** How far a kind's keyline reaches beyond its silhouette on this field: 0 when it has none. */
+export function keylineReach(scene: Pick<HudContext, "light">, kind: string): number {
+  return scene.light &&
+    (LIGHT_FIELD.keylined.includes(kind) || LIGHT_FIELD.destinationKeyline.kinds.includes(kind))
+    ? keylineWidth(LIGHT_FIELD, kind)
+    : 0;
 }
 
 /** The scene state a craft's jets draw with. */
