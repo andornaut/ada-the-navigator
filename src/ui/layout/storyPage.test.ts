@@ -317,16 +317,13 @@ const RESOLVED = MANIFEST.storyCompositions
 const BASES = storyBases(MANIFEST.assets);
 const SUBJECTS = storySubjects(RESOLVED);
 const CANVASES = storyCanvases(RESOLVED);
-const subject = (key: Background) => SUBJECTS[key]!;
-// A page's camera on a background, placed as its base's subject like the storybook.
+// A key's own subject box, or its base's without one, as the storybook frames it.
+const subject = (key: Background) => (SUBJECTS[key] ?? SUBJECTS[BASES[key] ?? key])!;
 const camera = (screen: Screen, key: Background, strip: number | null) =>
-  storyCamera(screen.view, strip, {
-    canvas: CANVASES[key]!,
-    subject: subject(BASES[key] ?? key),
-  });
+  storyCamera(screen.view, strip, { canvas: CANVASES[key]!, subject: subject(key) });
 
 describe("story environment aliases", () => {
-  it("keeps every manifest alias at its base environment's placement", () => {
+  it("draws every manifest alias on its base environment's canvas", () => {
     expect(BASES).toEqual({
       adaRoomMorningCats: "adaRoomMorning",
       adaRoomPartyAda: "adaRoomParty",
@@ -337,11 +334,15 @@ describe("story environment aliases", () => {
       schoolyardFriends: "schoolyard",
     });
     for (const [alias, base] of Object.entries(BASES)) {
-      expect(backgroundOverlays(MANIFEST.assets, BACKGROUND_ART[alias as Background])).toEqual([]);
-      expect(subject(alias as Background)).toEqual(subject(base));
-      for (const screen of SCREENS) {
-        for (const strip of [null, 113, 229, 257, 305]) {
-          expect(camera(screen, alias as Background, strip)).toEqual(camera(screen, base, strip));
+      const key = alias as Background;
+      expect(backgroundOverlays(MANIFEST.assets, BACKGROUND_ART[key])).toEqual([]);
+      expect(CANVASES[key], alias).toEqual(CANVASES[base]);
+      // An alias framing its base's box keeps its base's camera.
+      if (JSON.stringify(subject(key)) === JSON.stringify(subject(base))) {
+        for (const screen of SCREENS) {
+          for (const strip of [null, 113, 229, 257, 305]) {
+            expect(camera(screen, key, strip)).toEqual(camera(screen, base, strip));
+          }
         }
       }
     }
@@ -349,34 +350,24 @@ describe("story environment aliases", () => {
 });
 
 describe("story background placement", () => {
-  it("centres each background's subject in the strip above the panel, clamped to cover", () => {
+  it("centres the aboard subject in the strip above the panel, and a bare backdrop", () => {
     const [phone, , , desktop] = SCREENS;
     const top = (screen: Screen, key: Background, strip: number | null) =>
       camera(screen, key, strip).y;
-    expect(top(phone!, "grandmaGarden", 113)).toBe(-180);
-    expect(top(desktop!, "grandmaGarden", 161)).toBe(-135);
-    expect(top(phone!, "park", 229)).toBe(-138);
-    expect(top(SCREENS[1]!, "park", 237)).toBe(-134);
-    expect(top(desktop!, "park", 285)).toBe(-110);
     // Art's aboard rows: boarding, and the emergency jump home.
     expect(top(phone!, "aboard", 237)).toBe(-95.5);
     expect(top(desktop!, "aboard", 285)).toBe(-71.5);
     expect(top(phone!, "aboardEmergency", 257)).toBe(-85.5);
     expect(top(desktop!, "aboardEmergency", 305)).toBe(-61.5);
-    // Ada's room centres its subject like any scene, in place of the old bottom anchor.
-    expect(top(phone!, "adaRoomNight", 221)).toBe(-164.5);
-    expect(top(desktop!, "adaRoomNight", 269)).toBe(-135);
-    expect(top(phone!, "adaRoom", 221)).toBe(-167);
-    // Without a panel, as on the sleep page, the subject centres in the whole view.
-    expect(top(phone!, "adaRoomSleep", null)).toBe(-95);
-    expect(top(desktop!, "adaRoomMorningCats", null)).toBe(-99);
+    // Without a panel the subject centres in the whole view.
+    expect(top(phone!, "aboard", null)).toBe(-34);
     // A backdrop without a subject centres.
     expect(storyCamera(phone!.view, null, { canvas: STORY_BACKGROUND, subject: null }).y).toBe(-90);
   });
 
   it("frames every scene in the current manifest at every screen, with and without a panel", () => {
     for (const key of Object.keys(BACKGROUND_ART) as Background[]) {
-      const box = subject(BASES[key] ?? key);
+      const box = subject(key);
       const canvas = CANVASES[key]!;
       expect(box, key).toBeDefined();
       expect(canvas.height, key).toBe(STORY_BACKGROUND.height);

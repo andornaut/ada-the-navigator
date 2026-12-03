@@ -1097,15 +1097,15 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   };
   // The story camera for a background: its subject box centred in the strip above the run's
   // tallest panel on it, or in the whole view while no panel shows, clamped to keep cover. An
-  // alias takes its base's subject and strip, so the sleep scene keeps the night's; a backdrop
-  // without a page centres its canvas.
+  // alias shares its base's strip and frames its own subject box, or its base's without one; a
+  // backdrop without a page centres its canvas.
   const placement = (key: Background, anchored: boolean): Rect => {
     const { height, width } = viewSize();
     const panelShown = rendered !== null && rendered.sleep !== true;
     const stripTop = anchored && panelShown ? (stripTops.get(stripOf(key)) ?? null) : null;
     return storyCamera({ height, width }, stripTop, {
       canvas: art.canvases[key] ?? STORY_BACKGROUND,
-      subject: anchored ? (art.subjects[anchorOf(key)] ?? null) : null,
+      subject: anchored ? (art.subjects[key] ?? art.subjects[anchorOf(key)] ?? null) : null,
     });
   };
   const place = (node: HTMLDivElement, key: Background, anchored: boolean) => {
