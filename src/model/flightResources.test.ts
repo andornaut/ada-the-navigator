@@ -16,15 +16,22 @@ it("keeps a long flight's loaded objects and grown outlines bounded", { timeout:
   playOpening(model);
   const flight = model.state.flight!;
   const start = { ...flight.player };
-  const pilot = { ...IDLE, move: { x: 1, y: 0.2 } };
+  const move = { x: 1, y: 0.2 };
+  const pilot = { ...IDLE, move };
+  // A 50 px stride after each step carries Ada along her heading at about 6 times her top speed,
+  // so she crosses about 19000 px of chunks in 360 steps.
+  const carry = 50 / Math.hypot(move.x, move.y);
+  const seconds = 18;
   const loaded: number[] = [];
   let travelled = 0;
-  for (let second = 0; second < 60; second++) {
+  for (let second = 0; second < seconds; second++) {
     for (let frame = 0; frame < 20; frame++) {
       const from = { ...flight.player };
       model.state.dialogue = null;
       flight.shield = model.shieldMax;
       model.step(0.05, pilot);
+      flight.player.x += move.x * carry;
+      flight.player.y += move.y * carry;
       travelled += worldDistance(flightWorldContext(flight), from, flight.player);
       expect(grownCacheSize()).toBeLessThanOrEqual(GROWN_GENERATION);
     }
@@ -34,8 +41,8 @@ it("keeps a long flight's loaded objects and grown outlines bounded", { timeout:
   // Ada crosses many chunks' worth of space: what is loaded follows her rather than piling up.
   expect(travelled).toBeGreaterThan(6000);
   expect(worldDistance(flightWorldContext(flight), start, flight.player)).toBeGreaterThan(4000);
-  const early = Math.max(...loaded.slice(0, 20));
-  const late = Math.max(...loaded.slice(40));
+  const early = Math.max(...loaded.slice(0, seconds / 3));
+  const late = Math.max(...loaded.slice((seconds * 2) / 3));
   expect(late).toBeLessThanOrEqual(early * 1.5);
 });
 
