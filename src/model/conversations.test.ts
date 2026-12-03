@@ -29,7 +29,7 @@ import {
 } from "./conversations.ts";
 import { GameModel } from "./game.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
-import type { SpaceObject } from "./types.ts";
+import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const { cooldownSeconds, pennyIntervalSeconds, pennyRange, quietSeconds } = CONVERSATION_TUNING;
@@ -867,6 +867,18 @@ describe("conversations in the game", () => {
    * warning nor Penny comes before the first lesson.
    */
   // A first flight, with the heard conversations already heard.
+  /** Removes the rocks that could take a shot held at `at`, so their chunks do not load them again. */
+  function clearRocks(flight: FlightState, at: Vec): void {
+    for (const object of flight.objects) {
+      if (
+        object.kind === "rock" &&
+        Math.hypot(object.x - at.x, object.y - at.y) < object.radius + 50
+      ) {
+        flight.world.notables[object.id] = null;
+      }
+    }
+    flight.objects = flight.objects.filter((object) => flight.world.notables[object.id] !== null);
+  }
   function flying(heard: readonly string[] = []): GameModel {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     // As after a real first launch: the prologue and its achievement are behind Ada.
@@ -1087,6 +1099,7 @@ describe("conversations in the game", () => {
     const flight = model.state.flight!;
     // Far from any friendly place with danger running and the shield low, as in a fight.
     flight.player.x += CONTENT.tuning.exclusionRadius * 3;
+    clearRocks(flight, { x: flight.player.x, y: flight.player.y + 300 });
     flight.dangerFor = 5;
     // An enemy shot held in the battle square for 5 s keeps the danger running.
     flight.shots.push({
@@ -1136,6 +1149,7 @@ describe("conversations in the game", () => {
     expect(model.conversation?.key).toBe("lesson:move:0");
     const flight = model.state.flight!;
     flight.player.x += CONTENT.tuning.exclusionRadius * 3;
+    clearRocks(flight, { x: flight.player.x, y: flight.player.y + 300 });
     flight.dangerFor = 5;
     // The held shot outlasts the refusal, so the danger and the warning's trigger hold.
     flight.shots.push({

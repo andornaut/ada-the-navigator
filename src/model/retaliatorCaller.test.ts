@@ -159,6 +159,16 @@ it.each(["retaliatorCargoHauler", "retaliatorMiningFreighter"] as const)(
       flight,
     )!;
     expect(actor).toBeDefined();
+    // A rock between them hides Ada, so the caller never sights her and pages out as it stands.
+    flight.objects.push({
+      asteroid: "asteroid-h1",
+      hp: 50,
+      id: "occluder",
+      kind: "rock",
+      radius: 90,
+      x: point.x + 200,
+      y: point.y,
+    });
     const home = { ...actor.enemy!.home };
     syncFlightRegion(CONTENT, flight);
     const plan = vi.spyOn(planner, "retaliatorNavigation");

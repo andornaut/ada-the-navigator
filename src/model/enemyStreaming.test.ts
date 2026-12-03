@@ -34,7 +34,14 @@ import {
   worldSyncFlightRegion,
 } from "./geography.ts";
 import type { FlightInput, FlightState, SpaceObject, Vec } from "./types.ts";
-import { flightEncounterSeed, flightWorldContext, worldDistance } from "./world/index.ts";
+import {
+  flightEncounterSeed,
+  flightWorldContext,
+  periodicWorldGrid,
+  worldCellKey,
+  worldCellsNear,
+  worldDistance,
+} from "./world/index.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -43,8 +50,12 @@ function emptyFlight(): FlightState {
   const flight = createFlight(CONTENT, 1, 7, { known: [] });
   flight.objects = [];
   flight.world = { notables: {}, version: 1 };
-  flight.chunks = [];
   flight.player = { x: 0, y: 0 };
+  // The chunks around the origin count as generated, so no rock loads there.
+  const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
+  flight.chunks = [...worldCellsNear(grid, SIMULATION_RADIUS, flight.player)].map((cell) =>
+    worldCellKey(grid, cell),
+  );
   return flight;
 }
 
@@ -300,7 +311,7 @@ describe("ambient encounter rolls", () => {
 
   it("re-rolls a cell, under a fresh pack, once its enemies have despawned", () => {
     const flight = createFlight(CONTENT, 5, 23, { known: [] });
-    useEncounterRandom(flight, pinned(7));
+    useEncounterRandom(flight, pinned(18));
     flight.player = { x: 15000, y: 3000 };
     fly(flight, 1);
     const before = { ...flight.encounterCells };

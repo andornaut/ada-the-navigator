@@ -940,11 +940,15 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
     };
     const free = (point: Point) =>
       !scenery().some((object) => blocks(object, point, point, CONTENT.tuning.flight.shipRadius));
-    // Start within the existing wing fighter's sight range, with an actual solid rock in the way.
+    // Start within the existing wing fighter's sight range, with an actual solid rock in the way,
+    // where the lead, which would wake its wing, cannot see Ada either.
+    const rockBetween = (actor: Actor, point: Point) =>
+      scenery().some((object) => object.kind === "rock" && blocks(object, actor, point));
     const blindApproach = viewpoints.find(
       (point) =>
         inRange(wing!, point) &&
-        scenery().some((object) => object.kind === "rock" && blocks(object, wing!, point)) &&
+        rockBetween(wing!, point) &&
+        (!inRange(lead!, point) || rockBetween(lead!, point)) &&
         free(point),
     );
     expect(blindApproach, "a flyable approach occluded by seeded terrain").toBeDefined();
