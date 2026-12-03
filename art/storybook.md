@@ -8,6 +8,9 @@
   `story-overnight.json`. `art/tools/diorama.ts` holds the solids, painter,
   lights and treatment. `node art/tools/route-sky.ts` writes the environment
   sky and ground and their manifest entries.
+- `node art/tools/pixel-scenes.ts <directory>`, inside the isolated art
+  container, writes each [pixel scene](#pixel-scenes)'s native PNG and its 6x
+  base for inspection.
 - Story backgrounds are environment plates. The
   [Garden Party figure layers](#garden-party-figure-layers) are explicit scene
   compositions. The galaxy map retains Ada and Penny on the route ground
@@ -25,7 +28,8 @@
 `node art/tools/story-compositions.ts <candidate-directory>` builds the additive
 WebP package from authored scene producers and retained PNG references, lossy at
 quality 80 (method 6,
-alpha quality 100, so the patches' binary alpha stays exact). It does not
+alpha quality 100, so the patches' binary alpha stays exact); pixel-scene bases
+are lossless. It does not
 activate the root manifest or remove reference images. The package contains
 twelve full bases across nine locations, a polished-rock patch, recorder,
 invitation and party-card four-state sheets, three shared glow patches, two
@@ -35,8 +39,9 @@ galaxy-map character images.
 
 `art/sources/story-reference.json` preserves the authored scene paths, subject
 bands and overlay positions independently of the activated runtime manifest.
-The producer paints the bedroom plates, Grandma’s garden, community garden,
-front door and concert hall from `art/tools/storybook.ts`. It keeps the original
+The producer draws the [pixel scenes](#pixel-scenes) from
+`art/tools/pixel-scenes.ts` and paints the other bedroom plates, Grandma’s
+garden, community garden and concert hall from `art/tools/storybook.ts`. It keeps the original
 PNGs in `art/sources/story/`. Other scenes read the preserved PNG
 inputs, falling back to their original public paths before cutover. Pass
 `--bedroom-only` after the output directory to build and check just the
@@ -76,6 +81,92 @@ offline cache closure are paired with the consumer, not performed by this
 generator. Ordinary half-art placement is owned by the shared story component;
 this package does not alter its logical canvas or the bedroom/run camera math.
 
+## Pixel scenes
+
+`story-park`, `story-ada-room`, `story-kitchen` and `story-front-door` (and its
+alias `story-front-door-mom`) are pixel-art scenes. These scenes remain
+isometric dioramas under [treatment d](#treatment-d):
+
+- `story-ada-room-unpolished`, its cats alias, the glow frames and the
+  recorder, invitation and party variants with their glow frames
+- `story-ada-room-night`, the sleep scene and overlay, `story-ada-room-morning`
+  and its cats alias
+- `story-grandma-garden` and its spilled and replanted states
+- `story-community-garden` and the rain scene
+- `story-schoolyard`, `story-school-hallway` and `story-concert-hall`
+
+Pixel scenes are drawn at 180 native rows by 320 columns (960 by 540 logical)
+or, for the house, 480 columns (1440 by 540 logical), and scaled 6x by nearest
+neighbour to the encoded base, so each art pixel is 3 logical px. They have no
+blur, desaturation, haze or treatment d. Character sprites keep their shipped
+size; Ada's story sprite is 18 native rows.
+
+`art/tools/pixel-scene.ts` holds the canvas, palette helpers, outlined
+rectangles, lines and polygons, 4x4 ordered dithering, light-source pixels that
+a lighting grade keeps, Archie source loading and region copy, and the exact 6x
+export. Scatter uses a seeded stream, so reruns are byte-identical.
+
+Archie's backdrops are copied into `art/sources/archie/` from
+`andornaut/archies-dog-walks` `public/art/images/` at commit
+`416b79996328b18455fc983ba25b23e24177f8f9`, reused wholesale with the user's
+authorization:
+
+| File                       | SHA-256                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| `backdrop-high-park.png`   | `cf1ce9461d5de99fd77a8f05b3ea03e657735bdbdadae7771c1231bde51857f5` |
+| `backdrop-cabbagetown.png` | `7227c371511c147f09599893a4d3a82ce957ef8a0bbb315f2008890ad5eca219` |
+
+### Park
+
+`art/tools/pixel-park.ts` clears the zoo sign, gate, fence, animals, castle and
+cart from Archie's High Park to one lawn by tiling clean forest columns, adds a
+dark hedge band, extends the foreground down from Archie's own 22-row period,
+then draws the bench and the dig spot: the soil mound with the spade, the open
+hole and the dug-up grey rock.
+
+### House cutaway
+
+`art/tools/pixel-house.ts` draws one section of Ada's house under a
+Cabbagetown bay-and-gable roof, over Archie's Cabbagetown sky and neighbours.
+Each storey is 30 rows: a 25-row back wall, a 5-row floor and a 4-row slab.
+
+- Upstairs, left to right: the landing with the stair head and a light-wood
+  guard rail, Ada's room (bed, shelf, poster, chair, desk with the rock and the
+  lamp, curtained window, bookcase), the bathroom and a linen closet.
+- Downstairs: the front hall (umbrella stand, front door, mat and Penny's bowl,
+  coats and Penny's lead on hooks, shoe rack, the stairs and under-stair
+  cupboard, console table, mirror, radiator) and the kitchen (fridge with Ada's
+  drawing, cabinets with the hob and pot, sink under a window, jars, a round
+  table with two empty chairs under the clock, a second window, two cat bowls).
+- Below the house: a bed of shrubs along the foundation, the stoop and stone
+  walk, the lawn, a low iron fence with an open gateway, the sidewalk, the curb
+  and a grass boulevard. There is no road.
+- Windows show dusk through glass, darkened toward the frame; the lit attic
+  window and Archie's lit neighbour windows are dimmed to match. Every window
+  stays below the rock glow's luma (`#96ecde`).
+- `house({ lighting, rock, supper })` draws every variant on one layout.
+  `lighting` is `day` (the evening sky), `night` or `morning` (grades that keep
+  light-source pixels); `rock` is `unpolished` or `polished` (the glowing
+  pattern and a faint halo); `supper` sets the kitchen table. `story-ada-room`
+  is day with the polished rock and no supper; `story-kitchen` and
+  `story-front-door` share one base with supper.
+
+### Subject boxes
+
+Each pixel scene's composition entry gives `subject: { top, bottom, left, right }`,
+logical px on its own canvas, edges exclusive: the box the story camera frames.
+Each box is at most 779 logical px wide, so it fits an 844 by 390 phone's view at
+1:1. The house bases (`base-house`, and `base-house-supper` shared by the kitchen
+and front door) are 2880 by 1080 encoded with `displayWidth` 1440; the
+composition document's `canvas` stays 960 by 540.
+
+| Scene                                      | Canvas | Rows     | Columns   | Frames                                     |
+| ------------------------------------------ | -----: | -------- | --------- | ------------------------------------------ |
+| `story-park`                               |    960 | 249..318 | 336..627  | The bench and the dig spot, spade and rock |
+| `story-ada-room`                           |   1440 | 123..213 | 528..912  | Ada's room                                 |
+| `story-kitchen`                            |   1440 | 225..315 | 693..1383 | The kitchen                                |
+| `story-front-door`, `story-front-door-mom` |   1440 | 225..315 | 111..681  | The front hall                             |
+
 ## Garden Party environments
 
 | Scene ID                       | Composition                                          | Subject  |
@@ -107,7 +198,8 @@ keeps its figure IDs and placements. Ada has separate poses for each scene.
 
 Every storybook background, like the aboard backdrop, is a 960 by 540 logical px canvas
 with `displayWidth` 960 and `displayHeight` 540 and the pivot at the centre: a
-1920 by 1080 opaque PNG at 2x, or for the [aboard backdrop](aboard.md) an SVG
+1920 by 1080 opaque image at 2x (the house cutaway is 1440 by 540, encoded at
+2880 by 1080), or for the [aboard backdrop](aboard.md) an SVG
 of 960 by 540 user units. The canvas scales up only to cover views larger than
 its display size. Non-bedroom canvases are centred horizontally. Their base
 vertical placement uses the [run anchor](layout.md#storybook-page) to centre the
@@ -138,7 +230,7 @@ edge below; wider views reveal more backdrop at the sides.
 
 ## Style
 
-- Isometric dioramas in the game's projection (`projectAt`, view direction
+- Isometric scenes are dioramas in the game's projection (`projectAt`, view direction
   (1, 1, 1), +z up): rooms as two back walls on a floor slab, outdoor scenes as
   a 24-unit square lot floating on the backdrop.
 - Convex solids are flat-shaded in Oklab: a face loses 0.07 L by its +x normal
@@ -150,7 +242,7 @@ edge below; wider views reveal more backdrop at the sides.
 
 ## Treatment d
 
-Applied after rendering, in order:
+Applied to the isometric scenes after rendering, in order:
 
 1. Gaussian blur, sigma 1.2 design px (2.2 canvas px), as three extended box
    passes per axis.
@@ -170,15 +262,12 @@ and the scene's subject stays clearest above it.
 
 | Id                               | Scene                                                 | Backdrop              | Key colours                                                               |
 | -------------------------------- | ----------------------------------------------------- | --------------------- | ------------------------------------------------------------------------- |
-| `story-park`                     | Park: pond, bench, three trees, the dig spot and rock | `#cfe4e8` → `#dfeadb` | grass `#8cc777`, path `#e8d3a2`, pond `#8fc8de`, rock `#93877e`           |
 | `story-ada-room-unpolished`      | Ada's room, the rock on the desk as dug up            | `#d9d2e6` → `#cfc5de` | wall `#dfc9e9`, floor `#d9b98f`, blanket `#7da6e2`, rock `#93877e`        |
 | `story-ada-room`                 | Ada's room, the polished rock's faint glowing pattern | `#d9d2e6` → `#cfc5de` | as above, glow line `#53d1c2`, glow `#96ecde`                             |
 | `story-grandma-garden`           | Grandma's house, fence, raised beds in bloom, tree    | `#bfe0e8` → `#d9ecd6` | grass `#76bd5e`, wall `#f0d7a8`, roof `#d06a55`, blooms `#ef7f8f`         |
 | `story-community-garden`         | Fenced lot: shed, one sprouting and two empty beds    | `#d3dfe6` → `#dfe6dc` | ground `#cfae82`, patches `#a9c98b`, shed `#b49ad6`, bin `#6f9a7a`        |
 | `story-schoolyard`               | School, hopscotch, play structure and slide, tree     | `#cfe0ea` → `#dde6e4` | asphalt `#b6aebf`, brick `#d48f7e`, slide `#f2c95c`, bars `#ea8f84`       |
 | `story-school-hallway`           | Lockers, notice board, two doors, bench               | `#c7d3e6` → `#a9b8d2` | wall `#f1e3c6`, lockers `#5fb3a6`, floor `#d8c29c`, bench `#7d8fc0`       |
-| `story-kitchen`                  | Kitchen at home: round table set for supper, counter  | `#e9dccb` → `#e1d2c2` | wall `#f6e2b8`, cabinets `#93c2b0`, cloth `#ef9b84`, tiles `#d9b487`      |
-| `story-front-door`               | Front door, coats and lead, shoe rack, dog's bowl     | `#e6dccd` → `#dcd0c0` | door `#a98bc4`, floor `#d6b48e`, coats `#f0c95e` and `#86ade0`            |
 | `story-ada-room-recorder`        | `story-ada-room` with the recorder on a song sheet    | `#d9d2e6` → `#cfc5de` | as `story-ada-room`, recorder `#69473a`, rings `#efe4c8`                  |
 | `story-concert-hall`             | Corner stage, curtains, piano, spotlight, chair rows  | `#d8cde0` → `#cbbfd2` | wall `#efe2cf`, floor `#d7ad7c`, curtain `#d34263`, chairs `#6f93cf`      |
 | `story-grandma-garden-spilled`   | `story-grandma-garden` with the tray spilled          | `#bfe0e8` → `#d9ecd6` | as `story-grandma-garden`, tray `#4f6a5a`, pots `#d9825b`, soil `#633b28` |
@@ -186,7 +275,10 @@ and the scene's subject stays clearest above it.
 | `story-ada-room-night`           | Ada's room at night: moon and stars, lamp off         | `#1d2452` → `#2a2f5e` | wall `#445487`, floor `#414c64`, blanket `#1d4484`, glass `#16245e`       |
 | `story-ada-room-morning`         | Morning: empty bed, sunlight and the rock             | `#f6d9b4` → `#efcfb4` | wall `#ffd5cb`, floor `#f3b65f`, blanket `#a6b3cb`, glass `#fad98a`       |
 
-Full palettes are in the generator. Colours are before treatment d.
+Full palettes are in the generator. Colours are before treatment d. The
+`story-ada-room` row gives the palette its isometric variants share; the scene
+itself is the [house cutaway](#house-cutaway), as are `story-kitchen` and
+`story-front-door`, and `story-park` is the [pixel park](#park).
 
 - Phantom's opening and its room boarding narration use
   `story-ada-room-invitations`: the ordinary room with two blank cream cards
@@ -211,20 +303,15 @@ Full palettes are in the generator. Colours are before treatment d.
 - The new backgrounds add their props to the scenes of `story-ada-room` and
   `story-grandma-garden`, which draw without them; the garden's table stands
   clear of its beds.
-- Every Ada's room background (unpolished, the room and its glow frames, the
+- Every isometric Ada's room background (unpolished, the glow frames, the
   recorder room and its glow frames, night, morning and the sleep overlays) has
   a doorway in the left wall beside the bed's head (y 4.05 to 6.25, 6 units
   high), open onto the landing: its frame in the palette's desk wood, the
   landing in the lamp shade's colour (lit by day, `#6c6a72` at night) and its
   floor in drawer wood, so each background's grade carries over. The rock shelf
   sits between the corner and the doorway (y 1.0 to 3.6), clear of the trim.
-- Cartwheel's dinner is in `story-kitchen`, a room of the same size and
-  projection raised 88 rows so the table's near edge ends on row 293: sage
-  cabinets with the hob, a pot and the sink under a dusk window along the right
-  wall; a round clock, a shelf of jars and the fridge with Ada's drawing on the
-  left; checked tiles, two cat bowls, and supper on a cloth-covered round table
-  under a warm lamp glow (`#ffe2a0`, radius 3.4, peak 70). The chairs remain
-  unoccupied.
+- Cartwheel's dinner is in `story-kitchen`, the house cutaway's kitchen with
+  supper on the cloth-covered round table. The chairs remain unoccupied.
 
 The game names each page's location by a background key
 (`Background` in `src/data/storybook.ts`):
@@ -276,8 +363,9 @@ their scene's background (Grandma's choice uses `story-grandma-garden`).
 ## Subject bands
 
 Each background's manifest entry carries `subject: { top, bottom }`, the canvas
-rows (logical px) its key objects span, written by its generator
-(`art/tools/storybook.ts`, `art/tools/aboard.ts`). For non-bedroom backgrounds,
+rows (logical px) its key objects span (pixel scenes add `left` and `right`; see
+[subject boxes](#subject-boxes)), written by its generator
+(`art/tools/storybook.ts`, `art/tools/aboard.ts`, `art/tools/pixel-scenes.ts`). For non-bedroom backgrounds,
 the story page offsets the canvas so the band centres in the strip above the tallest panel in the
 story run ([run anchor](layout.md#storybook-page)). At a 360-high view the canvas can
 rise at most 180 (90 past centred), so a band's bottom shows only while it is
@@ -290,15 +378,15 @@ fixed bottom anchor.
 
 | Id                               | Band     | Key objects                                            |
 | -------------------------------- | -------- | ------------------------------------------------------ |
-| `story-park`                     | 220..285 | The dig spot and rock, the bench and the pond          |
+| `story-park`                     | 249..318 | The bench and the dig spot with its spade and rock     |
 | `story-ada-room-unpolished`      | 255..300 | The rock on the desk                                   |
-| `story-ada-room`                 | 255..300 | The rock on the desk; the glow frames share it         |
+| `story-ada-room`                 | 123..213 | Ada's room in the house cutaway                        |
 | `story-grandma-garden`           | 199..285 | The raised beds in bloom beside the house              |
 | `story-community-garden`         | 180..290 | The sprouting bed, the empty beds, the shed            |
 | `story-schoolyard`               | 168..278 | The play structure beside the school's door            |
 | `story-school-hallway`           | 184..290 | The notice board beside the near door                  |
-| `story-kitchen`                  | 146..293 | The dinner setting and table to its near edge          |
-| `story-front-door`               | 175..280 | The coats and Penny's lead on their hooks by the door  |
+| `story-kitchen`                  | 225..315 | The kitchen in the house cutaway                       |
+| `story-front-door`               | 225..315 | The front hall in the house cutaway                    |
 | `story-ada-room-night`           | 250..300 | The rock's glow on the desk; the sleep scene shares it |
 | `story-ada-room-morning`         | 255..348 | The empty bed and the rock on the desk                 |
 | `aboard`                         | 172..256 | The ship's canopy and the hull round it                |
@@ -308,7 +396,10 @@ fixed bottom anchor.
 | `story-grandma-garden-spilled`   | 176..285 | The seedling tray on the potting table and the beds    |
 | `story-grandma-garden-replanted` | 176..285 | The seedling tray on the potting table and the beds    |
 
-The viewport columns below are CSS sizes; coordinates are logical px. Their
+The table below covers the isometric scenes under the current runtime anchors;
+the pixel scenes centre their subject box in the strip above the panel with the
+paired story camera and are not listed. The viewport columns are CSS sizes;
+coordinates are logical px. Their
 logical views are 720x360, 779.08x360 and 720x405. Bedroom cover scale is 1 at
 all three, so every bedroom variant uses fixed top -180, -180 and -135.
 The bedroom row lists this base top before the upper-half translation. Other
@@ -329,7 +420,6 @@ characters, the heading and two choices).
 | Background, runs                                           | 720x360, insets                | 844x390, insets                | 1280x720                       |
 | ---------------------------------------------------------- | ------------------------------ | ------------------------------ | ------------------------------ |
 | `story-grandma-garden`, first launch                       | y -180*: 19..105, top 113      | y -180*: 19..105, top 113      | y -135*: 64..150, top 161      |
-| `story-park`, first launch                                 | y -138: 82..147, top 229       | y -134: 86..151, top 237       | y -110: 110..175, top 285      |
 | `story-ada-room*`, every run, alias and glow frame         | y -180 (fixed bottom)          | y -180 (fixed bottom)          | y -135 (fixed bottom)          |
 | `aboard`, first launch (standing, questions, seated)       | y -167.5: 4.5..88.5, top 93    | y -167.5: 4.5..88.5, top 93    | y -135*: 37..121, top 141      |
 | `story-community-garden`, visit, chapter 1 resolution      | y -178.5: 1.5..111.5, top 113  | y -178.5: 1.5..111.5, top 113  | y -135*: 45..155, top 161      |
@@ -339,8 +429,6 @@ characters, the heading and two choices).
 | `aboard-emergency`, jump home                              | y -85.5: 86.5..170.5, top 257  | y -85.5: 86.5..170.5, top 257  | y -61.5: 110.5..194.5, top 305 |
 | `story-school-hallway`, visit, chapter 2 opening           | y -170.5: 13.5..119.5, top 133 | y -170.5: 13.5..119.5, top 133 | y -135*: 49..155, top 181      |
 | `story-schoolyard`, visit, chapter 2 resolution            | y -156.5: 11.5..121.5, top 133 | y -156.5: 11.5..121.5, top 133 | y -132.5: 35.5..145.5, top 181 |
-| `story-front-door`, visit, chapter 3 opening               | y -171: 4..109, top 113        | y -171: 4..109, top 113        | y -135*: 40..145, top 161      |
-| `story-park`, visit, chapter 3 resolution                  | y -180*: 40..105, top 143      | y -176: 44..109, top 153       | y -135*: 85..150, top 201      |
 | `story-concert-hall`, new chapter at the limit             | y -180*: 8..113, top 113       | y -180*: 8..113, top 113       | y -135*: 53..158, top 161      |
 | `story-grandma-garden-spilled`, new chapter at the limit   | y -174: 2..111, top 113        | y -174: 2..111, top 113        | y -135*: 41..150, top 161      |
 | `story-grandma-garden-replanted`, new chapter at the limit | y -174: 2..111, top 113        | y -174: 2..111, top 113        | y -135*: 41..150, top 161      |
