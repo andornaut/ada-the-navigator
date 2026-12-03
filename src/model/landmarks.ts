@@ -1,7 +1,6 @@
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import {
-  LANDMARK_LABEL_OVERRIDES,
   LANDMARK_NAME_FORMAT,
   LANDMARK_TUNING,
   type LandmarkGalaxy,
@@ -91,10 +90,6 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
 
 /** Resolves authored names and the stable word qualifiers of generated landmarks. */
 export function landmarkLabel(label: (key: string) => string, site: LandmarkSite): string {
-  const authored = LANDMARK_LABEL_OVERRIDES[site.id];
-  if (authored !== undefined) {
-    return label(authored);
-  }
   const base = label(site.name);
   return site.nameWords === undefined
     ? base

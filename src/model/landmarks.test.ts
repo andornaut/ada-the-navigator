@@ -19,22 +19,18 @@ describe("landmark identity labels", () => {
     }
   });
 
-  it("names a site by its authored override without changing its identity", () => {
+  it("names every generated site by its base name and words, with no authored override", () => {
     const wreck = {
-      id: "landmark:3:116",
+      id: "landmark:3:79",
       kind: "wreck",
       name: "landmark3Wreck1",
-      nameWords: identityWords(BigInt(6 * 116 + 2)),
+      nameWords: identityWords(BigInt(6 * 79 + 2)),
       x: 0,
       y: 0,
     } as const;
-    expect(wreck.nameWords).toBe("Comet Lantern Kite");
-    expect(landmarkLabel(label, wreck)).toBe("Sunken Kite");
-    expect(landmarkLabel(label, { ...wreck, id: "landmark:3:79" })).toBe(
-      `${label(wreck.name)} ${wreck.nameWords}`,
-    );
+    expect(landmarkLabel(label, wreck)).toBe(`${label(wreck.name)} ${wreck.nameWords}`);
     // The permanent indices end at 79.
-    expect(landmarkById(3, wreck.id)).toBeUndefined();
+    expect(landmarkById(3, "landmark:3:116")).toBeUndefined();
     const retained = retainedLandmarkSites(3).find(({ name }) => name === wreck.name)!;
     expect(landmarkLabel(label, retained)).toBe("Sunken Skimmer");
   });
