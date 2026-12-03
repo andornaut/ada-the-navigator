@@ -356,12 +356,14 @@ export function drawEnemySprite(
       ? drawnHullBounds(point, outline)
       : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top };
     // Any alpha over the hull and its parts, antialiased fringe included, and on a light field
-    // the keyline its alpha-0.5 silhouette grows by.
+    // the keyline its alpha-0.5 silhouette grows by. Linear filtering spreads each texture row
+    // half a texel further as drawn at game scale.
     const keyline = keylineReach(scene, enemy.archetype);
     const visibleTop = Math.min(
       ...drawn.map((sprite) => {
+        const texel = sprite.displayHeight / Math.max(1, sprite.frame.cutHeight);
         const rowAt = (fraction: number) =>
-          sprite.y + (fraction - sprite.originY) * sprite.displayHeight;
+          sprite.y + (fraction - sprite.originY) * sprite.displayHeight - texel / 2;
         return Math.min(
           rowAt(frameTop(scene, sprite.frame, VISIBLE_ALPHA)),
           rowAt(frameTop(scene, sprite.frame)) - keyline,
