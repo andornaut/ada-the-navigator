@@ -413,12 +413,20 @@ extent does not expand the mapping-progress or survey-area denominator.
 ### Chart sales
 
 Every landmark Ada charts by Scan becomes an unsold chart, unless the scan
-completes her held survey job. A surveyed landmark pays only its job and is
-never sold. Docking at any station in the chart's galaxy sells all of that
-galaxy's unsold charts at once, with no accept step and no Quests visit. The
-sale pays when the Station welcome opens: the keeper's paragraph adds the
-chart line from [Greeters](player-copy.md#ordinary-station-welcome), then the
-`chartsSold` notice shows. A chart sells once; unsold and sold charts persist
+completes her held survey job. A landmark pays once, by its survey job or its
+chart sale, never both. Taking a survey for an unsold chart's landmark
+withdraws that chart from sale, and the survey pays. A survey offer whose
+landmark's chart is already sold is invalid and replaced like any charted
+target.
+
+Docking at any station in the chart's galaxy sells all of that galaxy's unsold
+charts at once, with no accept step and no Quests visit. The sale pays when the
+Station welcome opens, and the keeper's paragraph adds the chart line, with the
+amount, from [Greeters](player-copy.md#ordinary-station-welcome). A station
+with no keeper, such as Phantom's before the aftermath, still buys, without the
+line. The `chartsSold` notice is an ordinary notice, shown after Undock as the
+receipt. Continuing a save made while docked keeps the payment and does not
+replay the line. A chart sells once; unsold and sold charts persist
 like charted landmarks, and Restart clears them. Landmarks a save charted before
 chart sales existed count as sold.
 
@@ -428,7 +436,7 @@ prices are final amounts and do not use `questReward`. They are provisional
 until the pacing simulation runs.
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
-"Station jobs", with the landmark icon. The row takes no task slot, has no Drop
+"Station jobs", with the Survey job icon. The row takes no task slot, has no Drop
 and no marker or direction indicator, since any station there buys.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."

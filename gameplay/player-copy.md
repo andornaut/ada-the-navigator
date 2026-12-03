@@ -1291,11 +1291,13 @@ Later dockings cycle through one line per visit in this order, per station.
 3. "How was the flight in?"
 
 When the docking sells charts ([Chart sales](quests.md#chart-sales)), the keeper
-adds one line after the welcome or later-docking line, before the specialty
-line:
+adds one line before the specialty line: after the flavor line on a first
+docking, after the later-docking line otherwise, and after the greeting at a
+station with no specialty line, such as the Cartwheel hub:
 
-- One chart: "You charted {landmark}! We'll buy that chart."
-- Several: "You've been charting! We'll buy all {count} new charts."
+- One chart: "You charted {landmark}! Here's {amount} Stardust for that chart."
+- Several: "You've been charting! Here's {amount} Stardust for your {count} new
+  charts."
 
 ### Retained keeper and scene copy
 
