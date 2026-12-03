@@ -970,8 +970,9 @@ regardless of the contact's mount ID. Every enemy follows one hit rule: a valid
 hit tells the ship where Ada is and engages it, even when it cannot see her. For
 10 seconds after the hit it knows her position as though it sees her and may
 fire back from anywhere, without the visible-game-area limit
-([Rules](rules.md#flight-and-combat)); each further hit restarts the 10 seconds. Range,
-nose arc and weapon reach still apply. Individual hull damage
+([Rules](rules.md#flight-and-combat)); each further hit restarts the 10 seconds. The
+engagement range does not gate that fire; only the nose arc and the weapon's own
+reach apply. Individual hull damage
 can trigger a bounded morale retreat without killing a craft. Pack losses can
 trigger the same retreat for survivors. Active morale retreat suppresses fire, and
 a forward-gun ship in either retreat also turns to its travel direction;
