@@ -453,23 +453,27 @@ The original 12 landmarks retain their four names per kind exactly. New
 landmarks use stable ids `landmark:{galaxy}:{index}`, with permanent indices
 12 through 79; these are identity indices, never discovery order. Select the
 base name from the existing four canonical names of the actual kind using
-`index % 4`. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWords}".
+`index % 4`. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWord}".
 
-For a new landmark, encode its full stable identity as
-`N = 6 * index + (galaxy - 1)`, for galaxy numbers 1 through 6. Render the minimal
-base-16 digits as words from this ordered alphabet, separated by spaces:
-Amber, Beacon, Comet, Dawn, Ember, Fern, Glimmer, Haven, Iris, Juniper, Kite,
-Lantern, Meadow, Nova, Orbit, Pebble. Zero is Amber; nonzero encodings have no
-leading zero digit. This is injective across galaxies and permanent indices,
-without raw numeric UI, full UTF-8 id encoding or collision-prone hashes.
-The finite 80-per-galaxy identity domain needs at most three qualifier words.
-Do not add a redundant galaxy name, new stories or assets. Tech must report an
-actual longest-label example for UI wrapping rather than invent an abbreviation.
+A new landmark's qualifier is one word from the ordered list below. Group the
+galaxy's new landmarks by base name and order each group by index; the nth
+landmark in a group takes the list's nth word. Rank over the galaxy's full
+placement, not the sites one flight shows, so a name never changes when a story
+destination hides a neighbour. At most 47 permanent indices share a base name,
+so the 50 words always suffice, and every label is unique in its galaxy. An
+original landmark keeps its bare base name. Do not add a galaxy name, numbers,
+new stories or assets.
+
+Acorn, Alder, Aspen, Birch, Bluebell, Bracken, Cedar, Dapple, Dove, Dune, Elm,
+Finch, Flicker, Gale, Gorse, Hazel, Heather, Heron, Indigo, Ivy, Jay, Kestrel,
+Larch, Lark, Linnet, Lupin, Maple, Marigold, Myrtle, Nettle, Nimbus, Oak,
+Osprey, Plume, Poppy, Primrose, Quill, Robin, Rowan, Russet, Sorrel, Tansy,
+Teasel, Thistle, Umber, Vale, Velvet, Wren, Yarrow, Zephyr.
 
 `LandmarkSite.name` remains a canonical base-name key. Only new sites have the
-optional `nameWords` qualifier. The shared `landmarkLabel(labelFn, site)` returns
-legacy labels unchanged and formats new labels consistently for Scan, Penny,
-the map, survey offers and task details. Names remain stable across revisits
+optional `nameWords` qualifier, holding the one word. The shared
+`landmarkLabel(labelFn, site)` returns legacy labels unchanged and formats new
+labels consistently for Scan, Penny, the map, survey offers and task details. Names remain stable across revisits
 and saves. No generated landmark has an authored display name.
 
 | Galaxy    | Nebulae                                                 | Wrecks                                                               | Beacons                                                |
