@@ -237,7 +237,7 @@ describe("landmarks", () => {
   });
 
   it("keeps all 72 retained base names aligned with the authored landmark table", () => {
-    const rows = tableRows("## Landmarks");
+    const rows = tableRows("`LandmarkSite.name` remains a canonical base-name key.");
     // The table lists all six galaxies in route order.
     expect(rows.map(([galaxy]) => galaxy)).toEqual(ROUTE.map((galaxy) => galaxyCard(galaxy).name));
     const named = LANDMARK_GALAXIES.flatMap((galaxy) =>

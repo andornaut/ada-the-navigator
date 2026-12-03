@@ -130,7 +130,8 @@ describe("map screen strings", () => {
     expect(COPY).toContain(
       `a line naming its kind: ${station}, ${outpost}, ${story} (other story destinations, ` +
         `such as the whale and its family; the mining hub is a ${station}), ` +
-        `${holodisk}, ${nebula}, ${wreck}, ${beacon} or ${cache}, then " · " and the distance ` +
+        `${holodisk}, ${nebula}, ${wreck}, ${beacon}, the galaxy's own landmark kinds ` +
+        `([Landmarks](quests.md#landmarks)) or ${cache}, then " · " and the distance ` +
         "from Ada.",
     );
     expect(COPY).toContain(`A discovery cache's name is ${CONTENT.labels.mapStardustCache}.`);
