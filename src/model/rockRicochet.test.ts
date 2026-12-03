@@ -281,7 +281,7 @@ describe("rock ricochet in flight", () => {
     expect({ x: still.x, y: still.y }).toEqual(rest);
   });
 
-  it("absorbs a struck static rock at an arrival disk, as it does moving rocks", () => {
+  it("keeps struck static and moving rocks moving across an arrival point", () => {
     const flight = empty();
     flight.player = { x: 0, y: 900 };
     const drifting: SpaceObject = {
@@ -289,8 +289,23 @@ describe("rock ricochet in flight", () => {
       settle: RULES.settleSeconds,
       velocity: { x: -80, y: 0 },
     };
-    flight.objects.push(drifting);
-    stepFlight(CONTENT, 2, idle, flight);
-    expect(flight.objects).not.toContain(drifting);
+    const mover: SpaceObject = {
+      ...rock(`${MOVING_ROCK_PREFIX}m`, smallest, { x: 0, y: CONTENT.tuning.exclusionRadius + 60 }),
+      kind: "debris",
+      velocity: { x: 0, y: -80 },
+    };
+    // The region's own rocks generate on the first step; only these two remain.
+    stepFlight(CONTENT, 0.001, idle, flight);
+    flight.objects = [drifting, mover];
+    // The flight starts at the origin, an arrival point.
+    for (let t = 0; t < 4; t += 0.1) {
+      stepFlight(CONTENT, 0.1, idle, flight);
+    }
+    expect(flight.objects).toContain(drifting);
+    expect(flight.objects).toContain(mover);
+    expect(drifting.hp).toBeGreaterThan(0);
+    expect(mover.hp).toBeGreaterThan(0);
+    expect(mover.y).toBeCloseTo(CONTENT.tuning.exclusionRadius + 60 - 320, 6);
+    expect(drifting.x).toBeLessThan(CONTENT.tuning.exclusionRadius + 60 - 80);
   });
 });

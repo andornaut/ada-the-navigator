@@ -11,7 +11,7 @@ import { pointOnCurrent, worldCurrentInCell, worldCurrentsNear } from "../curren
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
 import { passableRock, rockPassing } from "../rockPassage.ts";
-import { MOVING_ROCK_PREFIX, ricochetRocks } from "../rockRicochet.ts";
+import { ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
 import {
@@ -24,7 +24,6 @@ import {
 } from "../world/index.ts";
 
 interface DebrisMotion {
-  readonly arrivalPoints: (flight: FlightState) => readonly Vec[];
   readonly bumpAda: (
     content: GameContent,
     flight: FlightState,
@@ -181,7 +180,6 @@ export function moveDebris(
 ): void {
   const world = flightWorldContext(flight);
   let exclusionZones: { area: Vec; radius: number }[] | undefined;
-  let arrivalDisks: typeof exclusionZones;
   for (const object of flight.objects) {
     if (object.river) {
       // River debris follows its current and bumps Ada on contact like other traveling debris.
@@ -205,8 +203,8 @@ export function moveDebris(
     const next = settling
       ? settleRock(dt, object)
       : stepDebris(dt, { id: object.id, position: object, velocity: object.velocity });
-    // Stations and destinations absorb moving debris other than rocks, which pass beneath them
-    // (rockPassage.ts); moving rocks, struck static rocks among them, end at arrival disks.
+    // Stations and destinations absorb moving debris other than rocks. Zones gate only placement
+    // and launch for rocks, which keep moving and pass beneath them (rockPassage.ts).
     if (!exclusionZones) {
       exclusionZones = [];
       for (const area of flight.objects) {
@@ -219,14 +217,7 @@ export function moveDebris(
     const reach = placementRadius(object);
     const crosses = ({ area, radius }: { area: Vec; radius: number }): boolean =>
       segmentDistance(worldPoint(world, object, area), object, next.position) < radius + reach;
-    if (
-      (!passableRock(object) && exclusionZones.some(crosses)) ||
-      ((settling || object.id.startsWith(MOVING_ROCK_PREFIX)) &&
-        (arrivalDisks ??= motion.arrivalPoints(flight).map((area) => ({
-          area,
-          radius: content.tuning.exclusionRadius,
-        }))).some(crosses))
-    ) {
+    if (!passableRock(object) && exclusionZones.some(crosses)) {
       object.hp = 0;
       continue;
     }

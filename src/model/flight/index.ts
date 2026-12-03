@@ -370,7 +370,7 @@ function frameOf(flight: FlightState, object: SpaceObject): number {
   return sceneryFrames.frame(flight, reducedMotions.get(flight) ?? false, object);
 }
 const projectileScenery = { drawnOf, frameOf };
-const debrisMotion = { ...projectileScenery, arrivalPoints, bumpAda };
+const debrisMotion = { ...projectileScenery, bumpAda };
 
 /** Whether a point lies inside an existing friendly protected place. */
 function pendingRequiredRoutes(flight: FlightState): readonly RequiredWorldReservation[] {
