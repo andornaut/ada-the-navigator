@@ -262,10 +262,11 @@ other destination; the station has no dock mouth and flying over it does
 nothing. Undocking leaves Ada at rest where she docked, so
 Use offers Dock again at once, and starts the 3-second arrival grace. A normal docking opens the Station welcome with
 the keeper's paragraph and the available service actions (see
-[Species and greeters](rules.md#species-and-greeters)). Jobs is offered only at a
-station with jobs. Every station offers Exchange. Jobs-only stations retain
-Jobs & Projects and Exchange. Retail stations have two distinct stock panes
-selected from Weapons, Equipment and Ammo. Equipment includes ship upgrades
+[Species and greeters](rules.md#species-and-greeters)). Every station offers Jobs
+and Exchange. Each ordinary station also has one shop specialty, Equipment or
+Weapons and ammo, chosen from its stable identity, about half each; named story
+stations offer every service. A shop has two distinct stock panes selected from
+Weapons, Equipment and Ammo. Equipment includes ship upgrades
 and paint. Reachable shops in a galaxy collectively offer all three categories.
 Select initial offer identities from stable station identity and the galaxy
 catalogue, independently of balance, ownership and ammunition counts. Each

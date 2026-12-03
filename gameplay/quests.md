@@ -8,7 +8,7 @@ conversations, carried items and persistence.
 
 ## Station jobs
 
-Stations with the jobs specialty have a board of small helping jobs. A job takes two to five
+Every station has a board of small helping jobs. A job takes two to five
 minutes, reads simply for a 12-year-old and is non-violent at its core: no job
 asks Ada to destroy anything, and drones met on the way are incidental. Ordinary
 job targets keep 1000 world units clear of the frigates, capitals and
@@ -272,7 +272,7 @@ The wreck recovery and receipt are approved and pending at combat revision
 ### Posted leads
 
 - Scanning a job lead posts it as a job on its issuer's board. The issuer is the
-  station with jobs that Ada has discovered nearest the site, by wrapped
+  station Ada has discovered nearest the site, by wrapped
   distance, when she scans it. Astra's scan receipt names that station.
 - Scanning never accepts the job. Ada docks at the issuer and accepts it on the
   board into the galaxy's one optional task slot. Accept, the busy refusals,
