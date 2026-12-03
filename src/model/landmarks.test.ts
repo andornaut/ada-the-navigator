@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { LANDMARK_GALAXIES, LANDMARK_WORDS } from "../data/jobs.ts";
+import { LANDMARK_GALAXIES, LANDMARK_WORDS, landmarkKinds, landmarkNameKey } from "../data/jobs.ts";
 import { landmarkById, landmarkLabel, landmarkSites, landmarkWord } from "./landmarks.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { identityWords, stationWords } from "./stations/index.ts";
@@ -45,6 +45,22 @@ describe("landmark identity labels", () => {
       expect(Math.max(...seen.values())).toBeLessThanOrEqual(LANDMARK_WORDS.length);
     },
   );
+
+  it("uses no qualifier word that appears in any base name", () => {
+    const words = new Set<string>(LANDMARK_WORDS);
+    expect(words.size).toBe(50);
+    for (const galaxy of LANDMARK_GALAXIES) {
+      for (const kind of landmarkKinds(galaxy)) {
+        for (const nth of [1, 2, 3, 4]) {
+          const base = label(landmarkNameKey(galaxy, kind, nth));
+          expect(base).not.toBe("");
+          for (const part of base.split(" ")) {
+            expect(words.has(part), `${base} contains ${part}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
 
   it("names a 51st landmark sharing a base name with a leading word for each pass", () => {
     expect(landmarkWord(0)).toBe("Acorn");

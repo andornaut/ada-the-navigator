@@ -246,7 +246,7 @@ export const LANDMARK_WORDS = [
   "Sorrel",
   "Tansy",
   "Teasel",
-  "Thistle",
+  "Tern",
   "Umber",
   "Vale",
   "Velvet",
