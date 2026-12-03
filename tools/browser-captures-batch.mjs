@@ -2548,7 +2548,12 @@ export function batchCaptures(ctx) {
         };
         if (galaxy === 6) {
           phantomFlagship(model, { x: 0, y: -340 });
-          expected[PHANTOM_FLAGSHIP] = { identified: true, symbol: "heavy", taskCategory: "story" };
+          // A boss is the story chip: the waypoint glyph on the story tint.
+          expected[PHANTOM_FLAGSHIP] = {
+            identified: true,
+            symbol: "destination",
+            taskCategory: "story",
+          };
         }
         const shown = Object.fromEntries(
           model
