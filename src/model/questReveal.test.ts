@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { inspectAdaSave } from "../saving/integrity.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
@@ -132,6 +133,45 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(place(resumed, "salvagers")).toMatchObject({ objective: true, symbol: "salvagers" });
     resumed.step(1 / 60, idle);
     expect(marker(resumed, "salvagers")).toMatchObject({ identified: true, symbol: "salvagers" });
+  });
+
+  it("keeps the save valid while a revealed site waits in its required plan", () => {
+    // The browser smoke's friendly fixture: food aboard at the growers, their guard salvaged,
+    // where the workshop's reserved guard cannot yet be placed.
+    const model = flying();
+    Object.assign(model.state.progress[1], {
+      discoveries: 1,
+      introduced: true,
+      known: ["growers"],
+      questItem: "food",
+      stage: 1,
+    });
+    const flight = model.state.flight!;
+    ensureDestination(CONTENT, "growers", flight);
+    model.state.economy.stardust = 50;
+    expect(model.teleport("growers")).toBe(true);
+    for (const guard of flight.objects) {
+      if (guard.kind === "enemy" && guard.routeId === "growers") {
+        guard.enemy!.salvaged = true;
+      }
+    }
+    for (let frame = 0; frame < 30; frame++) {
+      model.step(1 / 60, idle);
+    }
+    const site = model.state.progress[1].requiredSites!.workshop!;
+    expect(flight.requiredPlans?.workshop).toBeDefined();
+    expect(flight.objects.some(({ id }) => id === "workshop")).toBe(false);
+    expect(marker(model, "workshop")).toMatchObject({
+      identified: true,
+      symbol: "workshop",
+      trackedLabel: "Workshop",
+      x: site.x,
+      y: site.y,
+    });
+    expect(place(model, "workshop")).toMatchObject({ objective: true, x: site.x, y: site.y });
+    expect(flight.markerActors?.knowledge.workshop).toBeUndefined();
+    expect(model.state.progress[1].markerKnowledge?.workshop).toBeUndefined();
+    expect(inspectAdaSave(model.save()).status).toBe("valid");
   });
 
   it("keeps a search step's destination undisclosed", () => {

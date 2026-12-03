@@ -1626,7 +1626,11 @@ export class GameModel {
     const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
     const contributions: TargetContribution[] = [
       ...known.map((id) => ({ id, source: "ordinary" as const })),
-      ...revealed.map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
+      // Only a placed place takes knowledge: a site still held in its required plan saves none,
+      // and the tracked waypoint marks it meanwhile.
+      ...revealed
+        .filter(({ id }) => this.markerPoint(f, id))
+        .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
     ];
     const lead = this.scanLeads.get(f);
     const leadTarget = lead && resolveTargetObject(f, lead.targetId);
