@@ -5325,6 +5325,82 @@ export function batchCaptures(ctx) {
     await shots(phantom, "map-followups-3-flagship");
   }
 
+  // Quest tracking (gameplay/quests.md "Tracked quest objective") at 800x360: Sunflower's story
+  // step and a survey taken from the nearest jobs board, Ada between them. The flight, the Quests
+  // list, the survey's and the story's Quest Details, a Track quest press where the build offers
+  // one for the survey, then the list and the flight again.
+  async function questTracking() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const viewport = { height: 360, width: 800 };
+    const model = flightModel(1);
+    const { flight } = model.state;
+    Object.assign(model.state.progress[1], { introduced: true, questItem: "food", stage: 1 });
+    const issuer = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })
+      .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
+      .find(({ id }) => {
+        model.state.docked = id;
+        return model.stationServices?.jobs;
+      });
+    assert.ok(issuer, "Sunflower has a seeded station with jobs");
+    ensureStation(CONTENT, issuer.id, flight);
+    const survey = model.jobBoard().find(({ type }) => type === "survey");
+    assert.ok(survey, "The board offers a survey");
+    assert.equal(model.acceptJob(survey.id), "accepted", "Ada takes the survey");
+    model.undock();
+    beside(flight, issuer, { x: -300, y: 120 });
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    model.step(1 / 60, idle);
+    model.state.dialogue = null;
+    withoutEnemies(flight);
+    flight.shots = [];
+    await open(canonical(model, "quest-tracking"), { frozen: false, viewport });
+    const page = ctx.page();
+    await page.clock.resume();
+    await page.waitForTimeout(600);
+    await ctx.pageShot("quest-tracking-1-flight.png");
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-quests"]').click();
+    const quests = page.locator('[data-dialog="quests"]');
+    await quests.waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await ctx.pageShot("quest-tracking-2-quests.png");
+    await quests.locator('[data-quest-id^="job:1:"]').first().click();
+    await page.waitForTimeout(300);
+    await ctx.pageShot("quest-tracking-3-job.png");
+    const track = page.locator('[data-action="quest-track"]:visible');
+    if (await track.count()) {
+      await track.first().click();
+      await page.waitForTimeout(300);
+    } else {
+      await page.locator('[data-action="quest-back"]:visible').first().click();
+      await page.waitForTimeout(300);
+    }
+    await ctx.pageShot("quest-tracking-4-quests.png");
+    await quests.locator('[data-quest-id^="story:1:"]').first().click();
+    await page.waitForTimeout(300);
+    await ctx.pageShot("quest-tracking-5-story.png");
+    // Back out of Quests and the pause card to flight.
+    const leave = async (turns) => {
+      if (turns === 0 || !(await quests.isVisible())) {
+        return;
+      }
+      await page
+        .locator('[data-action="quest-back"]:visible, [data-action="quest-close"]:visible')
+        .first()
+        .click();
+      await page.waitForTimeout(250);
+      await leave(turns - 1);
+    };
+    await leave(3);
+    const resume = page.locator('[data-action="pause-resume"]');
+    if (await resume.isVisible()) {
+      await resume.click();
+    }
+    await page.waitForTimeout(600);
+    await ctx.pageShot("quest-tracking-6-flight.png");
+  }
+
   // Chart sales (gameplay/quests.md "Chart sales") at 720x360, Ada beside Sunflower's nearest
   // station with two charted landmarks: "before" has both sold, as every chart was before chart
   // sales; "after" has both unsold. Each shows the Quests list, its chart row's details, the
@@ -5749,6 +5825,7 @@ export function batchCaptures(ctx) {
       }),
     "approach-ring": approachRing,
     "chart-sales": chartSales,
+    "quest-tracking": questTracking,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
     "asteroid-density": asteroidDensity,
