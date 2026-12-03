@@ -5,7 +5,7 @@
 // ordinary rocks picked by the selection rule), `<dir>/crystal-ore-fields-cartwheel.svg` (two
 // Cartwheel ore fields at game scale) and `<dir>/crystal-frames.svg` (every spin frame of every
 // spinning variant at 2x on Cartwheel). Every rock draws over its 1 px ink keyline.
-// `<dir>/crystal-fits.json` lists each variant's fitted crystal sizes or vein scales and, per frame,
+// `<dir>/crystal-fits.json` lists each variant's fitted crystal sizes or vein lifts and, per frame,
 // the pixels its shipped SVG draws outside its plain rock's shipped SVG at 4 px per frame px.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -301,7 +301,7 @@ async function alpha(row: Row, k: number): Promise<Uint8Array> {
 // where its plain rock draws none.
 async function fits() {
   crystalVariants(catalog.asteroids as never);
-  const out: Record<string, { outside: number[]; sizes?: number[]; veinScales?: number[] }> = {};
+  const out: Record<string, { outside: number[]; sizes?: number[]; veinLifts?: number[] }> = {};
   for (const row of catalog.crystals.rocks) {
     const plain = look(CRYSTAL_VARIANTS.find(({ id }) => id === row.id)!.shape);
     const outside: number[] = [];
@@ -312,7 +312,7 @@ async function fits() {
     out[row.id] = {
       outside,
       ...(VEIN_FITS.has(row.id)
-        ? { veinScales: VEIN_FITS.get(row.id)! }
+        ? { veinLifts: VEIN_FITS.get(row.id)! }
         : { sizes: CRYSTAL_FITS.get(row.id)! }),
     };
   }
@@ -335,7 +335,7 @@ console.log(`share over 100000 ids: ${measuredShare()}`);
 writeFileSync(`${dir}/crystal-frames.svg`, frameSheet());
 const fitted = await fits();
 writeFileSync(`${dir}/crystal-fits.json`, `${JSON.stringify(fitted, null, 2)}\n`);
-for (const [id, { outside, sizes, veinScales }] of Object.entries(fitted)) {
-  const fit = veinScales ? `vein scales ${veinScales.join(", ")}` : `sizes ${sizes!.join(", ")}`;
+for (const [id, { outside, sizes, veinLifts }] of Object.entries(fitted)) {
+  const fit = veinLifts ? `vein lifts ${veinLifts.join(", ")}` : `sizes ${sizes!.join(", ")}`;
   console.log(`${id}: ${fit}; outside pixels max ${Math.max(...outside)}`);
 }

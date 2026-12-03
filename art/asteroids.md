@@ -9,9 +9,7 @@ scenery: greyscale sprites tinted per galaxy at runtime.
   (formatted with the project's Prettier settings) and links it from the root
   manifest as `asteroids`. It also writes the [crystal rock](#crystal-rocks)
   sheets and their rows and selection rule under `crystals` in
-  `asteroids.json`. Use `node art/tools/asteroids.ts --crystal-sheets` to update
-  only the packed crystal sheets against the existing catalog. Reruns are
-  byte-identical.
+  `asteroids.json`. Reruns are byte-identical.
 - The models are seeded, so a shape changes only when its seed, aspect, width or
   class rules change in the generator.
 - The build reads the field colours from
@@ -355,7 +353,7 @@ least 1 ore, with any further ore and Stardust rolled as usual
 
 | Size   | `small` (1 in 4 outside Cartwheel) | `full` (every ore-field rock)        |
 | ------ | ---------------------------------- | ------------------------------------ |
-| medium | One narrow embedded vein           | Three narrow embedded veins          |
+| medium | Flush vein, about 12% of the crown | Flush vein, about 30% of the crown   |
 | large  | Two standing crystals              | Five standing crystals               |
 | huge   | Two standing crystals              | None: ore fields place no huge rocks |
 
@@ -381,18 +379,26 @@ crosses the plain rock's drawn outline in any frame, so collision and the
 light-field keyline are unchanged. Checked per frame against the plain rock's
 shipped SVG at 4 px per frame px: no ore pixel outside it.
 
-- Standing crystals (large and huge) are pointed hexagonal prisms rooted
-  under the visible crown. The producer tries multiple seats at each size and
-  prefers a tall projected profile with a visible root. Each prism stays
-  half a frame px inside the silhouette and clear of the other crystals.
-  The stone beneath the prisms keeps its neutral ramp.
-- Medium rocks have tapered, angular seams with a dark wall and a narrow
-  band of purple ore. The segments follow the crown triangles and turn with
-  the rock. The full variant adds two separated veins to the small variant.
-  The producer fits each strand within the silhouette in all 24 frames.
-- Both treatments use the ore palette under the world light. Medium veins
-  use its dark purple tones. Standing crystals use the full ore ramp across
-  their shaded sides and mauve tips.
+- Standing crystals (large and huge) grow from the crown facets nearest the
+  rock's vertical axis, each a hexagonal prism with a pointed tip tilted along
+  its facet's normal. Each takes the largest of 1 to 0.2 of its design size
+  (length, with width held at 0.7 or more) that keeps half a frame px inside the
+  silhouette in every frame and clear of the crystals before it; one that fits
+  at no size is left out, with its seat. Static rocks fit them at 0.3 to 1.
+- A spinning medium rock's crown meets its outline in some frames, so it takes
+  a flush vein instead: a connected patch of upward crown facets, grown from the
+  one nearest the vertical axis through neighbours that are not thin slivers,
+  until it covers 12% (small) or 30% (full) of the upward facet area. Each vein
+  facet carries a low crystal point inset by 22% of the facet, three facets
+  meeting at a point raised 0.07 to 0.35 of the facet's size, the highest that
+  keeps half a frame px inside the silhouette in every frame; a facet whose
+  point fits at none stays flat. Small veins cover 2 or 3 facets and full veins
+  6 to 9, so every medium shape shows a visible difference.
+- Colour: one ore ramp and the play stone's tone mapping under the world light.
+  Standing crystals take the ore ramp (`ramp`) and their seat facets its
+  shadow tones (`#A56490`, `#774667`, `#58324C`); vein facets and their points
+  take those shadow tones, so medium veins show the same darker purples as the
+  large rocks' crystals.
 - The SVGs declare frame size, as the plain rocks' do.
 
 Sheets in `public/art/asteroids/`:
