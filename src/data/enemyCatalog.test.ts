@@ -390,6 +390,15 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
+  it("sizes the Shoulder frigate at 4.35 Ada widths and the Twin hull at 5", () => {
+    // Sunflower flies the Shoulder frigate; Whirlpool, Needle and Andromeda the Twin hull.
+    expect(enemyDefinition(1, "frigate").sizeRatio).toBe(4.35);
+    for (const galaxy of [3, 4, 5] as const) {
+      expect(enemyDefinition(galaxy, "frigate").assetKey).toBe("frigateTwin");
+      expect(enemyDefinition(galaxy, "frigate").sizeRatio).toBe(5);
+    }
+  });
+
   it("gives the flagship a 320 HP hull and retains the legacy 18 HP part fields", () => {
     const flagship = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(flagship.hardpoints.every((part) => part.hp === 18)).toBe(true);

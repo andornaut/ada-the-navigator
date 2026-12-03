@@ -3,7 +3,7 @@ export const ENEMY_SIZE_RATIOS = {
   capital: 6,
   fighter: 1,
   flagship: 6,
-  frigate: 5,
+  frigate: 4.35,
   hostileStation: 7,
   interceptor: 1,
   platform: 4,
@@ -12,10 +12,12 @@ export const ENEMY_SIZE_RATIOS = {
 } as const;
 
 /**
- * Approved spans of the hulls that differ from their class's, by body key: the Cargo Hauler
- * spans 2.5 Ada widths, while the Manta gunship and Mining Freighter keep the retaliator's 3.
+ * Approved spans of the hulls that differ from their class's, by body or design key: the Cargo
+ * Hauler spans 2.5 Ada widths, while the Manta gunship and Mining Freighter keep the
+ * retaliator's 3; the Twin hull frigate spans 5 beside the Shoulder frigate's 4.35.
  */
 export const HULL_SIZE_RATIOS: Readonly<Record<string, number>> = {
+  frigateTwin: 5,
   retaliatorCargoHauler: 2.5,
 };
 

@@ -35,7 +35,7 @@
           "role": "turret"
         }
       ],
-      "sizeRatio": 5
+      "sizeRatio": 4.35
     },
     "capital": {
       "hardpoints": [

@@ -1,7 +1,9 @@
 import { expect, it } from "vitest";
 
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { muzzleArtForDefinition } from "../data/enemyMuzzles.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
+import { fixedMuzzleOffset } from "./muzzles.ts";
 
 const ada = { x: 0, y: 0 };
 const definition = enemyDefinition(1, "retaliator", "second:retaliator");
@@ -53,6 +55,25 @@ it("fires the retaliator's Multi-Laser and Rapid Missile from one port on separa
   expect(lasers.length % definition.secondFire!.angles.length).toBe(0);
   expect(definition.secondFire!.interval).not.toBe(definition.fire.interval);
   expect(state.secondCooldown).toBeGreaterThanOrEqual(0);
+});
+
+it("fires the Multi-Laser from Art's prow port and the Rapid Missile from the launcher", () => {
+  const state = engaged();
+  const step = stepEnemy(definition, context(state), state);
+  const lasers = step.fire.filter((shot) => shot.weapon === "multiLaser");
+  expect(lasers).toHaveLength(definition.secondFire!.angles.length);
+  expect(definition.secondPort).toBe("prow");
+  const port = fixedMuzzleOffset(
+    muzzleArtForDefinition(definition),
+    definition.secondPort!,
+    state.facing,
+  )!;
+  for (const shot of lasers) {
+    expect(shot.origin.x).toBeCloseTo(state.position.x + port.x, 9);
+    expect(shot.origin.y).toBeCloseTo(state.position.y + port.y, 9);
+  }
+  const missile = step.fire.find((shot) => shot.weapon === "rapidMissile")!;
+  expect(missile.origin).not.toEqual(lasers[0]!.origin);
 });
 
 it("resumes the second clock exactly across a JSON round trip", () => {

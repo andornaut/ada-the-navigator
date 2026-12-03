@@ -1,9 +1,10 @@
 import type { EnemyActorKind } from "./enemyActors.ts";
-import { ENEMY_SIZE_RATIOS } from "./enemyDimensions.ts";
+import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "./enemyDimensions.ts";
 import {
   type EnemyGeometryKey,
   enemyGeometryKey,
   type HeavyHullProfile,
+  ordinaryHeavy,
   PHANTOM_FLAGSHIP_ID,
 } from "./enemyIdentity.ts";
 import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
@@ -1101,6 +1102,8 @@ export function mountedEnemyDefinition(
       ),
       hp: (boss ? namedBossHullHp(galaxy) : unscaledHullHp(galaxy, archetype)) * DIFFICULTY_SCALE,
       perception: catalog.perception,
+      // A heavy design such as the Twin hull frigate keeps its own approved span.
+      sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,
       ...(second
         ? {
             secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second.weapon })),
