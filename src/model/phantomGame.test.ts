@@ -61,6 +61,8 @@ it.each([
     withPhantom(
       (model) => {
         const flight = model.state.flight!;
+        // Ambient rocks stay out of the shot, so only the beam spends the shield.
+        flight.objects = flight.objects.filter(({ kind }) => kind !== "rock" && kind !== "debris");
         const weapon = kind === "phaser" ? "phaser" : "chargedLance";
         const id = `${kind}-proof`;
         const definition = enemyDefinition(6, archetype, id);

@@ -3373,6 +3373,43 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Each galaxy's open field at the asteroid-density point, then a close-up with the largest
+  // clump generated there drawn just above Ada. `points` fixes the close-up points instead,
+  // so another revision can be captured at the same places.
+  async function asteroidClumps(points = {}) {
+    const point = { x: 6000, y: 3500 };
+    const views = [...ALL]
+      .sort((a, b) => ROUTE_POSITION[a] - ROUTE_POSITION[b])
+      .map((galaxy) => ({ galaxy, position: ROUTE_POSITION[galaxy] }));
+    await inTurn(views, async ({ galaxy, position }) => {
+      const name = `asteroid-clumps-${position}-${GALAXY_ID[galaxy]}`;
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      flight.player = { ...point };
+      populateFlight(CONTENT, model.state.progress[galaxy], flight);
+      withoutEnemies(flight);
+      await still(`${name}-open`, model);
+      let centre = points[galaxy];
+      if (!centre) {
+        const clumps = new Map();
+        for (const rock of flight.objects) {
+          const [kind, chunk] = rock.id.split(":");
+          if (rock.kind === "rock" && kind === "rock-clump") {
+            clumps.set(chunk, [...(clumps.get(chunk) ?? []), rock]);
+          }
+        }
+        const largest = [...clumps.values()].sort((a, b) => b.length - a.length)[0];
+        assert.ok(largest, `Galaxy ${galaxy} generates a clump near the open point`);
+        centre = {
+          x: largest.reduce((sum, rock) => sum + rock.x, 0) / largest.length,
+          y: largest.reduce((sum, rock) => sum + rock.y, 0) / largest.length,
+        };
+      }
+      beside(flight, centre, { x: 0, y: -120 });
+      await still(`${name}-close`, model);
+    });
+  }
+
   // Ada-0390 action footers: a migrated card at the wide 1280x720 and the 720x360 play view,
   // idle, then with its footer action held down to show the pressed face over the same box.
   const FOOTER_VIEWPORTS = [
@@ -5828,6 +5865,7 @@ export function batchCaptures(ctx) {
     "quest-tracking": questTracking,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
+    "asteroid-clumps": () => asteroidClumps(),
     "asteroid-density": asteroidDensity,
     backdrops,
     controls,

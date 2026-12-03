@@ -22,7 +22,13 @@ import { noseOffset, nosePoint } from "./nose.ts";
 import { projectileOpacity } from "./playerProjectiles.ts";
 import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
-import { flightWorldContext, worldDistance } from "./world/index.ts";
+import {
+  flightWorldContext,
+  periodicWorldGrid,
+  worldCellKey,
+  worldCellsNear,
+  worldDistance,
+} from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(weapon: Weapon) {
@@ -247,6 +253,12 @@ describe("Phaser hitscan beam", () => {
     flight.ownedWeapons = ["phaser"];
     flight.facing = { x: 1, y: 0 };
     flight.player = { x: seam - 30, y: 0 };
+    // Only the fixture: the chunks around the seam count as generated, so no ambient rock
+    // crosses the beam.
+    const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
+    flight.chunks = [...worldCellsNear(grid, 3 * grid.pitch, flight.player)].map((cell) =>
+      worldCellKey(grid, cell),
+    );
     flight.objects = [
       sturdy("across", -seam + 100, nose.y),
       { hp: 12, id: "rock", kind: "rock", radius: 5, x: -seam + 25, y: nose.y },
