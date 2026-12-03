@@ -382,6 +382,12 @@ a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation.
+`ada-0493-station-shops` (720x360 with the phone insets) and its
+`-720`, `-844-insets`, `-1280` and `-1920` variants dock at Sunflower's four
+nearest stations and Cartwheel's hub for the first welcome, take the welcome,
+the Shop and Jobs & Projects where the footer offers them, and save each
+station's footer actions and each pane page's inner width and panes in logical
+px, with every box that scrolls, in a fixture file.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
 insets at 720x360, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels

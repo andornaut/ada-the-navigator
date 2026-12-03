@@ -4846,6 +4846,123 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
+  // docked for its first welcome at `viewport`, with the phone insets when `insets`: the welcome,
+  // the Shop and Jobs & Projects where the footer offers them. The set saves, in logical px, each
+  // station's footer actions and each pane page's inner width and panes (box, content width,
+  // rows and cut names), with every box that scrolls (art/layout.md "Shop panes").
+  async function stationShops(name, viewport, insets) {
+    const figures = {};
+    const dockAt = (galaxy, station, model) => {
+      beside(model.state.flight, station, { x: -120, y: -20 });
+      withoutEnemies(model.state.flight);
+      model.state.flight.dangerFor = 0;
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(model.state.docked, station.id, `Ada docks at galaxy ${galaxy}'s ${station.id}`);
+      return model;
+    };
+    const ordinary = (rank) => () => {
+      const model = flightModel(1);
+      const station = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 })
+        .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
+        .map(({ id }) => ensureStation(CONTENT, id, model.state.flight))
+        .filter(Boolean)[rank];
+      assert.ok(station, `Sunflower places a station of rank ${rank}`);
+      return dockAt(1, station, model);
+    };
+    const hub = () => {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+      model.state.progress[2].opened = true;
+      model.startGalaxy(2);
+      visitCartwheelHubFixture(CONTENT, model);
+      model.state.flight.dangerFor = 0;
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(model.state.docked, "hub", "The fixture docks at the hub");
+      return model;
+    };
+    const stations = [
+      ...[0, 1, 2, 3].map((rank) => [`sunflower-${rank}`, ordinary(rank)]),
+      ["cartwheel-hub", hub],
+    ];
+    // The visible page's panes in logical px, relative to the panes' inner box.
+    const panes = (card) =>
+      card.evaluate((node) => {
+        const unit =
+          parseFloat(
+            getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+          ) || 1;
+        const grid = node.querySelector(".ada-station-panes");
+        if (!grid) {
+          return null;
+        }
+        const box = grid.getBoundingClientRect();
+        const logical = (value) => Math.round((value / unit) * 100) / 100;
+        return {
+          inner: logical(box.width),
+          panes: [...grid.children]
+            .filter((section) => !section.hidden)
+            .map((section) => {
+              const rect = section.getBoundingClientRect();
+              const style = getComputedStyle(section);
+              const edges =
+                parseFloat(style.borderLeftWidth) +
+                parseFloat(style.paddingLeft) +
+                parseFloat(style.paddingRight) +
+                parseFloat(style.borderRightWidth);
+              return {
+                content: logical(rect.width - edges),
+                cut: [...section.querySelectorAll(".ada-shop-name > span")]
+                  .filter((text) => text.scrollWidth > text.clientWidth + 1)
+                  .map((text) => text.textContent),
+                divider: logical(parseFloat(style.borderLeftWidth)),
+                group: section.dataset.stockGroup ?? null,
+                left: logical(rect.left - box.left),
+                rows: section.querySelectorAll(".ada-shop-row").length,
+                width: logical(rect.width),
+              };
+            }),
+        };
+      });
+    await inTurn(stations, async ([station, make]) => {
+      const shot = `ada-0493-station-shops-${name}-${station}`;
+      const page = await openView(shot, viewport, true, make());
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+      const take = async (view) => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-${view}.png`);
+        return { overflow: await overflowing(card), panes: await panes(card) };
+      };
+      const actions = await page
+        .locator("[data-station] .ada-station-footer [data-action] >> visible=true")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.action));
+      const figure = { actions, welcome: await take("welcome") };
+      if (actions.includes("open-shop")) {
+        await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+        figure.shop = await take("shop");
+        await page.locator('[data-station] [data-action="shop-back"] >> visible=true').click();
+      }
+      if (actions.includes("open-jobs")) {
+        await page.locator('[data-station] [data-action="open-jobs"] >> visible=true').click();
+        figure.jobs = await take("jobs");
+      }
+      figures[station] = figure;
+    });
+    ctx.fixtureFile(
+      `ada-0493-station-shops-${name}`,
+      "Each station's footer actions and pane geometry in logical px, with boxes that scroll",
+      JSON.stringify(figures),
+    );
+    return figures;
+  }
+
   // Where a lipped control's parts sit on its visible face, in logical px from its top, read at
   // the capture's 2 device px per CSS px. The face is the run of rows matching the control's
   // middle row, down a column 4 in from its left edge, between the top edge and the lip (the
@@ -6374,6 +6491,15 @@ export function batchCaptures(ctx) {
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
+    "ada-0493-station-shops": () =>
+      stationShops("720x360-insets", { height: 360, width: 720 }, true),
+    "ada-0493-station-shops-720": () => stationShops("720x360", { height: 360, width: 720 }, false),
+    "ada-0493-station-shops-844-insets": () =>
+      stationShops("844x390-insets", { height: 390, width: 844 }, true),
+    "ada-0493-station-shops-1280": () =>
+      stationShops("1280x720", { height: 720, width: 1280 }, false),
+    "ada-0493-station-shops-1920": () =>
+      stationShops("1920x1080", { height: 1080, width: 1920 }, false),
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "ada-0390-modal-frame": modalFrame,
