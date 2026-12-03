@@ -4563,6 +4563,78 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Sunflower's three known outposts on the local map (ada-0487) at 1280x720, after Ada flies
+  // from the launch through each in step order: main's layout, which placed them 1200 apart
+  // beside the launch for every seed, then the seeded layout that keeps them 6000 to 12000 apart.
+  // Each map draws at its opening zoom and two steps out.
+  async function storySpacingSunflower() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const former = {
+      growers: { x: 0, y: -2381 },
+      salvagers: { x: -1200, y: -2381 },
+      workshop: { x: 1200, y: -2381 },
+    };
+    const layouts = [
+      ["before", former],
+      ["after", null],
+    ];
+    await inTurn(layouts, async ([level, sites]) => {
+      const model = new GameModel(CONTENT, () => 7, SAVE_RESTORE);
+      model.state.unlocked = ALL;
+      model.state.economy.levels.shield = 3;
+      // Known outposts stand on the map wherever Ada has explored.
+      const outposts = ["growers", "workshop", "salvagers"];
+      model.state.progress[1].known = [...outposts];
+      if (sites) {
+        model.state.progress[1].requiredSites = structuredClone(sites);
+      }
+      model.startGalaxy(1);
+      playOpening(model);
+      const flight = model.state.flight;
+      assert.ok(flight, "The fixture requires Sunflower's flight");
+      model.state.progress[1].introduced = true;
+      const route = outposts.map((id) => ensureDestination(CONTENT, id, flight));
+      let from = { ...flight.player };
+      for (const [index, to] of route.entries()) {
+        const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 400));
+        for (let step = 1; step <= steps; step++) {
+          flight.player = {
+            x: from.x + ((to.x - from.x) * step) / steps,
+            y: from.y + ((to.y - from.y) * step) / steps,
+          };
+          flight.velocity = { x: 0, y: 0 };
+          model.state.dialogue = null;
+          model.step(1 / 60, idle);
+          withoutEnemies(flight);
+          flight.shots = [];
+        }
+        // Ada sees each outpost on screen as she arrives, so each draws its own icon.
+        model.state.dialogue = null;
+        model.markerTargetDisplayed(outposts[index]);
+        from = { ...to };
+      }
+      model.state.dialogue = null;
+      const name = `story-spacing-sunflower-${level}`;
+      await open(canonical(model, name), {
+        frozen: false,
+        viewport: { height: 720, width: 1280 },
+      });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.waitForTimeout(400);
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}-map.png`);
+      await inTurn([1, 2], async (out) => {
+        await page.locator('.ada-map-tool[data-tool="zoomOut"]').click();
+        await page.waitForTimeout(400);
+        await ctx.pageShot(`${name}-map-out-${out}.png`);
+      });
+    });
+  }
+
   // The local map as Ada explores (ada-0477) at 800x360: at the start, along a route and after a
   // wide loop, each with the flight and its edge markers first. After the route, one place Ada has
   // seen draws its icon among the places only sensed.
@@ -4947,6 +5019,7 @@ export function batchCaptures(ctx) {
     "stations-sunflower-cartwheel": stationsSunflowerCartwheel,
     "stations-whirlpool-needle": stationsWhirlpoolNeedle,
     "shop-row-centring": shopRowCentring,
+    "story-spacing-sunflower": storySpacingSunflower,
     "station-footer-gap": stationFooterGap,
     "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
