@@ -20,41 +20,58 @@ export interface RegionSpawnTargets {
 export const SPAWN_AREA_CHUNKS = 9;
 /** Ordinary slot-rock requests per open area, flat within each galaxy and indexed by galaxy ID. */
 export const SLOT_ROCKS_PER_AREA: Readonly<Record<GalaxyNumber, number>> = {
-  1: 60,
-  2: 72,
-  3: 63,
-  4: 66,
-  5: 69,
-  6: 75,
+  1: 40,
+  2: 56,
+  3: 44,
+  4: 48,
+  5: 52,
+  6: 60,
 };
+/**
+ * Ordinary slot rocks per chunk of open area at or above which every slot uses its size's most
+ * compact silhouette (gameplay/rules.md "Spawn targets").
+ */
+export const SLOT_ROCK_COMPACT_FROM = 7;
+/**
+ * Clumped ordinary slot rocks (gameplay/rules.md "Spawn targets"): the share of each chunk's
+ * request that is scattered, the chance a chunk holds a clump, the clump's size as a multiple of
+ * the chunk's full request (rounded down), the farthest a clump rock's centre lies from the
+ * clump's seeded centre, and the kind that names clump rocks and prefixes their ids.
+ */
+export const SLOT_ROCK_CLUMPS = {
+  chance: 1 / 3,
+  kind: "rock-clump",
+  radius: 300,
+  scale: 1.5,
+  scattered: 0.5,
+} as const;
 /**
  * Moving rocks (gameplay/rules.md "Space encounters and feedback"): the share of chosen rocks
  * that lead a cluster, how many placed rocks each leader pulls (equal weight, inclusive) and the
- * farthest a pulled rock's centre lies from the leader's; the seconds of straight path checked
- * against exclusion zones and arrival clearances; and the speed range in world units per second,
- * whose top supplies the per-size caps at launch and after a ricochet.
+ * farthest a pulled rock's centre lies from the leader's; the share of placed ordinary rocks
+ * requested as movers in every galaxy; the seconds of straight path checked against exclusion
+ * zones and arrival clearances; and each size's speed range in world units per second, whose top
+ * is also that size's cap after a ricochet.
  */
-export const MOVING_ROCKS = {
+export const MOVING_ROCKS: {
+  readonly cluster: {
+    readonly radius: number;
+    readonly share: number;
+    readonly size: readonly [number, number];
+  };
+  readonly pathSeconds: number;
+  readonly share: number;
+  readonly speed: Readonly<Record<AsteroidSize, readonly [number, number]>>;
+} = {
   cluster: { radius: 300, share: 0.5, size: [1, 3] },
   pathSeconds: 30,
-  speed: [25, 125],
-} as const;
-/** Share of placed ordinary rocks requested as movers, by runtime galaxy ID. */
-export const MOVING_ROCK_SHARES: Readonly<Record<GalaxyNumber, number>> = {
-  1: 0.25,
-  2: 0.37,
-  3: 0.28,
-  4: 0.31,
-  5: 0.34,
-  6: 0.4,
+  share: 0.3,
+  speed: { huge: [20, 60], large: [30, 90], medium: [40, 120], small: [50, 150] },
 };
-/** Shares of the upper ambient speed bound, by asteroid size. */
-export const ASTEROID_SPEED_SHARE: Readonly<Record<AsteroidSize, number>> = {
-  huge: 0.25,
-  large: 0.5,
-  medium: 0.75,
-  small: 1,
-};
+/** The fastest any rock launches or leaves a ricochet, in world units per second. */
+export const MOVING_ROCK_TOP_SPEED = Math.max(
+  ...Object.values(MOVING_ROCKS.speed).map(([, most]) => most),
+);
 /**
  * Each galaxy's enemy density factor: the share of encounter lattice cells that hold a group is
  * 0.75 times it (gameplay/ships.md "Ambient admission"). It scales enemy densities only; the

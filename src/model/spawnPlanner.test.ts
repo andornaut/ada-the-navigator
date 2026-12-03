@@ -1,3 +1,4 @@
+import { chanceRound, randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -16,6 +17,8 @@ import {
   type SpawnRules,
   type SpawnSeeds,
 } from "./spawn/planner/index.ts";
+import type { Vec } from "./types.ts";
+import { periodicWorldGrid, worldCellKey } from "./world/index.ts";
 
 const CLUSTER = { radius: 300, share: 0.5, size: [1, 3] } as const;
 /** Tries per spawn for every fixture target. */
@@ -47,18 +50,23 @@ const band: SpawnBand = {
       density: 1.5,
       from: ["big", "small"],
       kind: "mover",
-      speed: [10, 80],
+      speed: { large: [10, 80], small: [10, 80] },
       tries: TRIES,
     },
   ],
   rocks: [
-    { density: 0.6, kind: "big", shapes: [{ id: "big-a", radius: 70, weight: 1 }], tries: TRIES },
+    {
+      density: 0.6,
+      kind: "big",
+      shapes: [{ id: "big-a", radius: 70, size: "large", weight: 1 }],
+      tries: TRIES,
+    },
     {
       density: 6,
       kind: "small",
       shapes: [
-        { id: "small-a", radius: 15, weight: 2 },
-        { id: "small-b", radius: 30, weight: 1 },
+        { id: "small-a", radius: 15, size: "small", weight: 2 },
+        { id: "small-b", radius: 30, size: "small", weight: 1 },
       ],
       tries: TRIES,
     },
@@ -171,7 +179,7 @@ describe("planRegion", () => {
     expect(protectedArea.report.kinds.huge?.drops.protected).toBe(1);
   });
 
-  it("checks a cluster's actual per-rock paths after capping a shared launch draw", () => {
+  it("maps a cluster's shared speed fraction across each size's range and checks each path", () => {
     const mixed = {
       ...rules,
       bands: [
@@ -183,10 +191,10 @@ describe("planRegion", () => {
               cluster: { radius: 2000, share: 1, size: [1, 1] as const },
               density: 2,
               from: ["small", "large"],
-              fromPlaced: { baseline: 1, kind: "small" },
+              fromPlaced: { kinds: ["small"] },
               kind: "mover",
               path: 30,
-              speed: [125, 125] as const,
+              speed: { large: [30, 90] as const, small: [50, 150] as const },
               tries: 1,
             },
           ],
@@ -215,10 +223,13 @@ describe("planRegion", () => {
     expect(small.moving?.clustered).toBe(true);
     const fast = small.moving!.velocity;
     const slow = large.moving!.velocity;
-    expect(Math.hypot(fast.x, fast.y)).toBeCloseTo(125);
-    expect(Math.hypot(slow.x, slow.y)).toBeCloseTo(62.5);
-    expect(slow.x).toBeCloseTo(fast.x / 2);
-    expect(slow.y).toBeCloseTo(fast.y / 2);
+    const fraction = (Math.hypot(fast.x, fast.y) - 50) / 100;
+    expect(fraction).toBeGreaterThan(0);
+    expect(fraction).toBeLessThan(1);
+    expect(Math.hypot(slow.x, slow.y)).toBeCloseTo(30 + 60 * fraction);
+    // Both ranges are 3 / 5 apart, so the shared fraction and heading keep that ratio.
+    expect(slow.x).toBeCloseTo((fast.x * 3) / 5);
+    expect(slow.y).toBeCloseTo((fast.y * 3) / 5);
 
     const protectedArea = (rock: SpawnPlacement, seconds: number) => ({
       ...area,
@@ -235,7 +246,7 @@ describe("planRegion", () => {
         },
       ],
     });
-    // Behind the large rock's actual path, on the path it would have at the shared raw speed.
+    // Beyond the large rock's path end, where the Small speed would have carried it.
     expect(planRegion(mixed, seeds(17), protectedArea(large, 24))).toEqual(plan);
     const blocked = planRegion(mixed, seeds(17), protectedArea(small, 24));
     expect(blocked.placements.every((rock) => !rock.moving)).toBe(true);
@@ -461,7 +472,7 @@ describe("planRegion", () => {
     expect(rocksPerChoice({ ...target, cluster: { ...CLUSTER, radius: 50 } }, rocks)).toBe(1);
     expect(
       rocksPerChoice(
-        { density: 1, from: ["big"], kind: "solo", speed: [10, 80], tries: TRIES },
+        { density: 1, from: ["big"], kind: "solo", speed: { large: [10, 80] }, tries: TRIES },
         rocks,
       ),
     ).toBe(1);
@@ -1254,5 +1265,155 @@ describe("planRegion", () => {
     expect(Object.values(plan.report.kinds).some((kind) => (kind.rejections.seam ?? 0) > 0)).toBe(
       true,
     );
+  });
+});
+
+describe("clumps", () => {
+  const CLUMP = { chance: 1 / 3, kind: "clump", radius: 300, scale: 1.5, scattered: 0.5 } as const;
+  const SIDE = 512 * 16;
+  const shapes = [
+    { id: "s", radius: 15, size: "small", weight: 0.4 },
+    { id: "m", radius: 32, size: "medium", weight: 0.35 },
+    { id: "l", radius: 60, size: "large", weight: 0.2 },
+    { id: "h", radius: 100, size: "huge", weight: 0.05 },
+  ] as const;
+  const slot = { clump: CLUMP, density: 6, kind: "slot", shapes, tries: 48 };
+  const clumped: SpawnRules = {
+    ...rules,
+    bands: [
+      {
+        enemies: [],
+        from: 0,
+        moving: [],
+        rocks: [{ density: 0.3, kind: "feature", shapes: [shapes[2]], tries: 48 }, slot],
+      },
+    ],
+    gap: 20,
+    worldSide: SIDE,
+  };
+  const grid = periodicWorldGrid(clumped, clumped.chunkSize);
+  const alone = (cell: Vec, seed = 5, exclusions: readonly ExclusionZone[] = []) =>
+    planRegion(clumped, seeds(seed), { cell, columns: 1, exclusions, rows: 1 });
+  const cells = (x0: number, y0: number, columns: number, rows: number): Vec[] =>
+    Array.from({ length: columns * rows }, (_, index) => ({
+      x: x0 + (index % columns),
+      y: y0 + Math.floor(index / columns),
+    }));
+  const expectClear = (placements: readonly SpawnPlacement[]) => {
+    for (const [a, b] of pairs(placements)) {
+      expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(
+        a.radius + b.radius + clumped.gap - 1e-6,
+      );
+    }
+  };
+
+  it("seeds a clump in a third of chunks, 1.5 times the full request, within its radius", () => {
+    let holding = 0;
+    let outside = 0;
+    let scattered = 0;
+    let clumpRocks = 0;
+    const all = cells(-8, -8, 16, 16);
+    for (const cell of all) {
+      const key = worldCellKey(grid, cell);
+      const plan = alone(cell);
+      const seeded = randomStream(5, `spawn:clump:${key}:clump`);
+      const holds = seeded() < CLUMP.chance;
+      const origin = { x: cell.x * grid.pitch + grid.phase, y: cell.y * grid.pitch + grid.phase };
+      const centre = { x: origin.x + seeded() * grid.pitch, y: origin.y + seeded() * grid.pitch };
+      const request = chanceRound(randomStream(5, `spawn:clump:${key}:count`), slot.density);
+      const report = plan.report.kinds.clump;
+      expect(plan.report.kinds.slot!.requested).toBe(
+        chanceRound(randomStream(5, `spawn:slot:${key}:count`), slot.density * CLUMP.scattered),
+      );
+      scattered += plan.report.kinds.slot!.delivered;
+      const rocks = plan.placements.filter(({ kind }) => kind === "clump");
+      if (!holds) {
+        expect(report).toBeUndefined();
+        continue;
+      }
+      holding++;
+      expect(report!.requested).toBe(Math.floor(CLUMP.scale * request));
+      expect(report!.delivered + report!.dropped).toBe(report!.requested);
+      clumpRocks += rocks.length;
+      for (const rock of rocks) {
+        expect(Math.hypot(rock.x - centre.x, rock.y - centre.y)).toBeLessThanOrEqual(CLUMP.radius);
+        if (
+          rock.x < origin.x ||
+          rock.y < origin.y ||
+          rock.x >= origin.x + grid.pitch ||
+          rock.y >= origin.y + grid.pitch
+        ) {
+          outside++;
+        }
+      }
+    }
+    expect(holding / all.length).toBeGreaterThan(0.27);
+    expect(holding / all.length).toBeLessThan(0.4);
+    // Clumps reach into neighbouring chunks and hold about as many rocks as are scattered.
+    expect(outside).toBeGreaterThan(0);
+    expect(clumpRocks / scattered).toBeGreaterThan(0.75);
+    expect(clumpRocks / scattered).toBeLessThan(1.25);
+  });
+
+  it("plans each chunk the same alone, in a region or across the seam, in any order", () => {
+    const block = cells(-2, -2, 6, 6);
+    const own = (plan: SpawnPlan, key: string) =>
+      plan.placements.filter((placement) => placement.chunk === key);
+    const together = planRegion(clumped, seeds(5), {
+      cell: { x: -2, y: -2 },
+      columns: 6,
+      exclusions: [],
+      rows: 6,
+    });
+    const forward = block.map((cell) => alone(cell));
+    const backward = [...block]
+      .reverse()
+      .map((cell) => alone(cell))
+      .reverse();
+    expect(backward).toEqual(forward);
+    block.forEach((cell, index) => {
+      const plan = forward[index]!;
+      expect(own(together, worldCellKey(grid, cell))).toEqual(plan.placements);
+      // The alias one world side away plans the same rocks, shifted by the side.
+      const alias = alone({ x: cell.x + 16, y: cell.y - 16 });
+      expect(alias.report).toEqual(plan.report);
+      expect(alias.placements.map(({ id }) => id)).toEqual(plan.placements.map(({ id }) => id));
+      alias.placements.forEach((placement, rock) => {
+        expect(placement.x - SIDE).toBeCloseTo(plan.placements[rock]!.x, 9);
+        expect(placement.y + SIDE).toBeCloseTo(plan.placements[rock]!.y, 9);
+      });
+    });
+  });
+
+  it("keeps every rock clear of every other across chunks and the seam", () => {
+    let conflicts = 0;
+    // Columns -10 to -5 straddle the seam between columns 7 and -8.
+    for (const x0 of [-10, 2]) {
+      const plans = cells(x0, 0, 6, 6).map((cell) => alone(cell, 9));
+      conflicts += plans.reduce(
+        (sum, plan) => sum + (plan.report.kinds.clump?.rejections[SPAWN_RULE.clump] ?? 0),
+        0,
+      );
+      expectClear(plans.flatMap((plan) => plan.placements));
+    }
+    // Neighbouring clumps met, and each kept to its own side of their centres' bisector.
+    expect(conflicts).toBeGreaterThan(0);
+  });
+
+  it("places clump rocks around zones elsewhere in the clump's disc", () => {
+    const cell = cells(-8, -8, 16, 16).find(
+      (candidate) => (alone(candidate).report.kinds.clump?.delivered ?? 0) > 4,
+    )!;
+    const rocks = alone(cell).placements.filter(({ kind }) => kind === "clump");
+    const disc = { kind: "disc", radius: 80, x: rocks[0]!.x, y: rocks[0]!.y } as const;
+    const moved = alone(cell, 5, [{ applies: ["rock"], rule: "protected", shape: disc }]);
+    const kept = moved.placements.filter(({ kind }) => kind === "clump");
+    expect(moved.report.kinds.clump!.rejections.protected).toBeGreaterThan(0);
+    expect(kept.length).toBe(rocks.length);
+    for (const rock of kept) {
+      expect(Math.hypot(rock.x - disc.x, rock.y - disc.y)).toBeGreaterThanOrEqual(
+        disc.radius + rock.radius,
+      );
+    }
   });
 });

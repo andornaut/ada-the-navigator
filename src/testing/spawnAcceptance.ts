@@ -2,9 +2,10 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { planRegion } from "../model/spawn/planner/index.ts";
+import { clumpRing, planRegion } from "../model/spawn/planner/index.ts";
 import {
   spawnGatherReach,
+  spawnMargin,
   spawnRules,
   worldSpawnExclusions,
   worldSpawnSites,
@@ -18,11 +19,6 @@ export const ACCEPTANCE_SEEDS = [11, 23, 37, 41, 59, 67, 73, 89] as const;
 export const AREAS_PER_BAND = 160;
 /** Sampled areas are this many chunks on a side. */
 const AREA_CHUNKS = 3;
-/**
- * Chunks of enemy groups planned around each area, uncounted, as flight plans the neighbouring
- * lattice cells; rocks are planned in the area alone.
- */
-const AREA_MARGIN = 4;
 
 export interface KindAcceptance {
   /** Sampled areas that requested at least one of the kind. */
@@ -67,6 +63,9 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
   const context = { worldSide: GALAXY_SIDE };
   const rules = spawnRules(galaxy, GALAXY_SIDE);
   const gatherReach = spawnGatherReach(rules);
+  // Enemy groups are planned in uncounted chunks around each area, as flight plans them around
+  // a chunk; rocks are planned in the area, around the scattered rocks of its clumps' reach.
+  const margin = spawnMargin(rules);
   const from = rules.bands[band]!.from;
   const to = rules.bands[band + 1]?.from ?? Infinity;
   const grid = periodicWorldGrid(context, rules.chunkSize);
@@ -94,18 +93,19 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
     } while (Math.hypot(point.x, point.y) < from);
     const centre = worldCellAt(grid, point);
     const half = Math.floor(AREA_CHUNKS / 2);
-    const planned = AREA_CHUNKS + 2 * AREA_MARGIN;
+    const planned = AREA_CHUNKS + 2 * margin;
     // Every planned chunk lies within this distance of the sampled point.
     const reach = planned * grid.pitch;
     const seed = ACCEPTANCE_SEEDS[sample % ACCEPTANCE_SEEDS.length]!;
-    // Rocks are planned in the area alone, so only enemy zones need the margin's reach.
+    // Rock zones reach the scattered rocks of every chunk the area's clumps place around; only
+    // enemy zones need the margin's reach.
     const exclusions = [
       ...worldSpawnExclusions(
         context,
         galaxy,
         seed,
         [{ x: 0, y: 0 }],
-        AREA_CHUNKS * grid.pitch,
+        (AREA_CHUNKS + 2 * clumpRing(rules)) * grid.pitch,
         point,
       ).filter((zone) => !zone.applies.includes("enemy")),
       ...worldSpawnExclusions(context, galaxy, seed, [{ x: 0, y: 0 }], reach, point).filter(
@@ -116,7 +116,7 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
       rules,
       { encounter: seed, world: seed },
       {
-        cell: { x: centre.x - half - AREA_MARGIN, y: centre.y - half - AREA_MARGIN },
+        cell: { x: centre.x - half - margin, y: centre.y - half - margin },
         columns: planned,
         exclusions,
         report: {

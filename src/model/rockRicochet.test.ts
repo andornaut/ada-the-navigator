@@ -145,8 +145,10 @@ describe("rock ricochet", () => {
     ricochetRocks(context, { ...RULES, maxSpeed: 1000 }, uncapped);
     expect(Math.max(...uncapped.map(speed))).toBeGreaterThan(RULES.maxSpeed);
     ricochetRocks(context, RULES, [big, small]);
-    expect(speed(big)).toBeCloseTo(RULES.maxSpeed * 0.25);
-    expect(speed(small)).toBeCloseTo(RULES.maxSpeed);
+    // Each size's cap is the top of its launch range: Huge 60, Small 150.
+    expect(speed(big)).toBeCloseTo(60);
+    expect(speed(small)).toBeCloseTo(150);
+    expect(RULES.maxSpeed).toBe(150);
   });
 
   it("lets a clustered mover leave the cluster's shared velocity", () => {

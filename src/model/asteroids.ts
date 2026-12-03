@@ -7,7 +7,7 @@ import {
   type CrystalSelection,
 } from "../data/asteroidCatalog.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
-import { ASTEROID_SPEED_SHARE } from "../data/spawnTargets.ts";
+import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import {
   closestOnSegment,
@@ -92,9 +92,12 @@ function hash(seed: number, text: string): number {
   value = Math.imul(value, 0x2c1b3c6d) >>> 0;
   return (value ^ (value >>> 12)) >>> 0;
 }
-/** Clamp magnitude to the rock's size limit while preserving its heading. */
+/**
+ * Clamp magnitude to the rock's size limit while preserving its heading: its size's top launch
+ * speed, scaled by `maximum` over the fastest top.
+ */
 export function cappedAsteroidVelocity(maximum: number, size: AsteroidSize, velocity: Vec): Vec {
-  const limit = maximum * ASTEROID_SPEED_SHARE[size];
+  const limit = (maximum * MOVING_ROCKS.speed[size][1]) / MOVING_ROCK_TOP_SPEED;
   const speed = Math.hypot(velocity.x, velocity.y);
   return speed > limit
     ? { x: (velocity.x * limit) / speed, y: (velocity.y * limit) / speed }

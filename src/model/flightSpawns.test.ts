@@ -37,7 +37,7 @@ const WORLD_SEED = 4471;
 const ROUTE = { from: 8000, to: 27000, y: 2600 } as const;
 // Chunks this close to either end are loaded beside Ada, inside her clearance.
 const END_CHUNKS = 3;
-const PLANNED = /^(rock:|rock-feature:|moving:)/;
+const PLANNED = /^(rock:|rock-feature:|rock-clump:|moving:)/;
 
 /** A planned flight id's chunk key. */
 function chunkOf(id: string): string {
@@ -214,6 +214,8 @@ describe("flight spawns from the planner", () => {
   it("keeps every chunk's static rocks clear of every other footprint across chunk edges", () => {
     const keys = inner(east);
     const rules = spawnRules(GALAXY, GALAXY_SIDE);
+    const statics: (Seen & { id: string })[] = [];
+    let clumped = 0;
     for (const key of keys) {
       const [x, y] = key.split(",").map(Number) as [number, number];
       const origin = worldCellOrigin(grid, { x, y });
@@ -221,11 +223,25 @@ describe("flight spawns from the planner", () => {
         if (rock.kind !== "rock") {
           continue;
         }
-        // Lanes keep a static rock's centre inside its chunk's quadrants.
+        statics.push({ ...rock, id });
+        if (id.startsWith("rock-clump:")) {
+          clumped++;
+          continue;
+        }
+        // Lanes keep a scattered or feature rock's centre inside its chunk's quadrants.
         expect(rock.x - origin.x, id).toBeGreaterThan(rules.corridor!);
         expect(origin.x + grid.pitch - rock.x, id).toBeGreaterThan(rules.corridor!);
         expect(rock.y - origin.y, id).toBeGreaterThan(rules.corridor!);
         expect(origin.y + grid.pitch - rock.y, id).toBeGreaterThan(rules.corridor!);
+      }
+    }
+    expect(clumped).toBeGreaterThan(0);
+    // Clump rocks reach across chunk edges and still keep the gap from every other rock.
+    for (const [index, a] of statics.entries()) {
+      for (const b of statics.slice(index + 1)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} and ${b.id}`).toBeGreaterThanOrEqual(
+          a.radius + b.radius - 1e-6,
+        );
       }
     }
   });

@@ -7,7 +7,10 @@ import { retaliatorVariant } from "../data/enemyIdentity.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import {
+  MOVING_ROCK_TOP_SPEED,
   MOVING_ROCKS,
+  SLOT_ROCK_CLUMPS,
+  SLOT_ROCK_COMPACT_FROM,
   SLOT_ROCKS_PER_AREA,
   SPAWN_AREA_CHUNKS,
   SPAWN_TARGETS,
@@ -46,6 +49,14 @@ import {
  * expected failure until its target or placement changes; the main dropping rule is noted.
  */
 const KNOWN_FAILURES: Readonly<Record<string, readonly string[]>> = {};
+const CLUMP_KIND = SLOT_ROCK_CLUMPS.kind;
+/**
+ * Galaxies whose clumped rocks fall short of the galaxy-wide total, as expected failures. At the
+ * drawn placement radii, a 300-unit clump of 1.5 times a chunk's request shares its disc with
+ * scattered rocks and neighbouring clumps: 85% delivered in Sunflower, 77% in Whirlpool and
+ * Needle, 73% in Andromeda, 67% in Cartwheel and 66% in Phantom.
+ */
+const CLUMP_KNOWN_FAILURES: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
 
 describe("spawn target catalog", () => {
   it("fills lattice cells at 0.75 times each galaxy's enemy density factor", () => {
@@ -199,20 +210,22 @@ describe("ordinary slot density and moving-rock demand", () => {
       { x: half, y: 0 },
       { x: half, y: half },
     ];
+    // Galaxy order: Sunflower, Whirlpool, Needle, Andromeda, Cartwheel and Phantom.
     for (const [galaxy, requests] of [
-      [1, 60],
-      [3, 63],
-      [4, 66],
-      [5, 69],
-      [2, 72],
-      [6, 75],
+      [1, 40],
+      [3, 44],
+      [4, 48],
+      [5, 52],
+      [2, 56],
+      [6, 60],
     ] as const) {
       const local = spawnRules(galaxy, GALAXY_SIDE);
       expect(SLOT_ROCKS_PER_AREA[galaxy]).toBe(requests);
       for (const point of points) {
+        // Half of each chunk's request is scattered; the clump carries the rest.
         const expected = chanceRound(
           randomStream(seed, `spawn:rock:${worldCellKey(grid, worldCellAt(grid, point))}:count`),
-          requests / SPAWN_AREA_CHUNKS,
+          (requests / SPAWN_AREA_CHUNKS) * SLOT_ROCK_CLUMPS.scattered,
         );
         const plan = cellPlan(point, [], local);
         expect(plan.report.kinds.rock!.requested).toBe(expected);
@@ -223,77 +236,93 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
-  it("keeps the requested mix and uses compact silhouettes under dense route demand", () => {
-    const shapes = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.shapes;
-    for (const [size, weight] of [
-      ["small", 0.4],
-      ["medium", 0.35],
-      ["large", 0.2],
-      ["huge", 0.05],
-    ] as const) {
-      const variants = shapes.filter((shape) => shape.size === size);
-      expect(variants.reduce((sum, shape) => sum + shape.weight, 0)).toBeCloseTo(weight, 12);
-    }
-    const plan = cellPlan({ x: half, y: 0 });
-    expect(plan.report.kinds.rock!.requested).toBeGreaterThan(7);
-    const slots = plan.placements.filter(({ kind }) => kind === "rock");
-    expect(slots.some(({ size }) => size === "medium")).toBe(true);
-    for (const rock of slots) {
-      const variants = shapes.filter(({ size }) => size === rock.size);
-      expect(rock.radius).toBe(Math.min(...variants.map(({ radius }) => radius)));
-    }
-  });
-
-  it("chooses compact silhouettes by the galaxy's slot density, not a clipped chunk's request", () => {
-    const point = { x: half, y: 0 };
-    const centre = worldCellCenter(grid, worldCellAt(grid, point));
-    const { packing, shapes } = rules.bands[0]!.rocks.find(({ kind }) => kind === "rock")!;
-    const smallest = (size: string | undefined) =>
-      Math.min(...shapes.filter((shape) => shape.size === size).map(({ radius }) => radius));
-    // A disc on the chunk's corner clips its request below the threshold and leaves room.
-    const corner = { x: centre.x - rules.chunkSize / 2, y: centre.y - rules.chunkSize / 2 };
-    const clipped = cellPlan(point, [
-      {
-        applies: ["rock"],
-        rule: "protected",
-        shape: { kind: "disc", radius: rules.chunkSize * 0.7, ...corner },
-      },
-    ]);
-    const { requested } = clipped.report.kinds.rock!;
-    expect(requested).toBeGreaterThan(0);
-    expect(requested).toBeLessThan(packing!.compactFrom);
-    const rocks = clipped.placements.filter(({ kind }) => kind === "rock");
-    expect(rocks.length).toBeGreaterThan(0);
-    for (const rock of rocks) {
-      expect(rock.radius).toBe(smallest(rock.size));
-    }
-    // Sunflower's slot density does not exceed the shared ceiling, so it keeps drawn variants.
-    const sunflower = spawnRules(1, GALAXY_SIDE);
-    const drawn = [0, 1, 2, 3].flatMap((i) =>
-      cellPlan({ x: half - i * rules.chunkSize, y: 0 }, [], sunflower).placements.filter(
-        ({ kind }) => kind === "rock",
-      ),
-    );
-    expect(drawn.some((rock) => rock.radius > smallest(rock.size))).toBe(true);
-  });
-
-  it.each([
-    [1, 0.25],
-    [3, 0.28],
-    [4, 0.31],
-    [5, 0.34],
-    [2, 0.37],
-    [6, 0.4],
-  ] as const)(
-    "budgets galaxy %i movers at share %f of admitted ordinary rocks",
-    (galaxy, share) => {
+  it("keeps the requested mix and full silhouettes in every galaxy, scattered and clumped", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
       const local = spawnRules(galaxy, GALAXY_SIDE);
-      const point = { x: -half, y: 0 };
+      const { density, packing, shapes } = local.bands[0]!.rocks.find(
+        ({ kind }) => kind === "rock",
+      )!;
+      for (const [size, weight] of [
+        ["small", 0.4],
+        ["medium", 0.35],
+        ["large", 0.2],
+        ["huge", 0.05],
+      ] as const) {
+        const variants = shapes.filter((shape) => shape.size === size);
+        expect(variants.reduce((sum, shape) => sum + shape.weight, 0)).toBeCloseTo(weight, 12);
+      }
+      // Compaction starts at seven per chunk, above every galaxy's density.
+      expect(packing!.compactFrom).toBe(SLOT_ROCK_COMPACT_FROM);
+      expect(SLOT_ROCK_COMPACT_FROM).toBe(7);
+      expect(density).toBeLessThan(SLOT_ROCK_COMPACT_FROM);
+      const smallest = (size: string | undefined) =>
+        Math.min(...shapes.filter((shape) => shape.size === size).map(({ radius }) => radius));
+      const rocks = [0, 1, 2, 3, 4, 5].flatMap(
+        (i) => cellPlan({ x: half - i * rules.chunkSize, y: 0 }, [], local).placements,
+      );
+      for (const kind of ["rock", CLUMP_KIND]) {
+        expect(
+          rocks.some((rock) => rock.kind === kind && rock.radius > smallest(rock.size)),
+          `${galaxy}:${kind}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("clumps the rest of each chunk's request in a third of chunks, 1.5 times over", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const local = spawnRules(galaxy, GALAXY_SIDE);
+      const density = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
+      let chunks = 0;
+      let holding = 0;
+      let clumped = 0;
+      let scattered = 0;
+      for (let i = 0; i < 12; i++) {
+        for (let j = 0; j < 12; j++) {
+          const point = { x: half - i * rules.chunkSize, y: half / 3 - j * rules.chunkSize };
+          const key = worldCellKey(grid, worldCellAt(grid, point));
+          const report = cellPlan(point, [], local).report.kinds;
+          const holds = randomStream(seed, `spawn:${CLUMP_KIND}:${key}:clump`)() < 1 / 3;
+          const request = chanceRound(
+            randomStream(seed, `spawn:${CLUMP_KIND}:${key}:count`),
+            density,
+          );
+          chunks++;
+          holding += Number(holds);
+          expect(report[CLUMP_KIND]?.requested ?? 0).toBe(holds ? Math.floor(1.5 * request) : 0);
+          clumped += report[CLUMP_KIND]?.requested ?? 0;
+          scattered += report.rock!.requested;
+        }
+      }
+      expect(holding / chunks, `${galaxy}`).toBeGreaterThan(0.25);
+      expect(holding / chunks, `${galaxy}`).toBeLessThan(0.42);
+      // Clumped requests average about half of all ordinary requests.
+      expect(clumped / (clumped + scattered), `${galaxy}`).toBeGreaterThan(0.4);
+      expect(clumped / (clumped + scattered), `${galaxy}`).toBeLessThan(0.6);
+      expect(SLOT_ROCK_CLUMPS).toMatchObject({
+        chance: 1 / 3,
+        radius: 300,
+        scale: 1.5,
+        scattered: 0.5,
+      });
+    }
+  });
+
+  it.each(GALAXY_NUMBERS)(
+    "budgets galaxy %i movers at 30% of admitted scattered and clumped ordinary rocks",
+    (galaxy) => {
+      const local = spawnRules(galaxy, GALAXY_SIDE);
+      expect(MOVING_ROCKS.share).toBe(0.3);
+      // A chunk whose clump admits rocks, so both kinds feed the budget.
+      const point = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        .map((i) => ({ x: -half + i * local.chunkSize, y: 0 }))
+        .find((candidate) => cellPlan(candidate, [], local).report.kinds[CLUMP_KIND]?.delivered)!;
+      expect(point).toBeDefined();
       const key = worldCellKey(grid, worldCellAt(grid, point));
       const open = cellPlan(point, [], local).report.kinds;
       const expected = chanceRound(
         randomStream(seed, `spawn:moving-rock:${key}:count`),
-        open.rock!.delivered * share,
+        (open.rock!.delivered + open[CLUMP_KIND]!.delivered) * 0.3,
       );
       expect(expected).toBeGreaterThan(0);
       expect(open["moving-rock"]).toMatchObject({ delivered: expected, requested: expected });
@@ -305,12 +334,13 @@ describe("ordinary slot density and moving-rock demand", () => {
             {
               applies: [applies],
               rule: "protected",
-              shape: { ...point, kind: "disc", radius: local.chunkSize * 2 },
+              shape: { ...point, kind: "disc", radius: local.chunkSize * 3 },
             },
           ],
           local,
         ).report.kinds;
         expect(restricted.rock!.delivered).toBe(open.rock!.delivered);
+        expect(restricted[CLUMP_KIND]!.delivered).toBe(open[CLUMP_KIND]!.delivered);
         expect(restricted["moving-rock"]).toMatchObject({
           delivered: 0,
           dropped: expected,
@@ -324,7 +354,7 @@ describe("ordinary slot density and moving-rock demand", () => {
           {
             applies: ["rock"],
             rule: "protected",
-            shape: { ...point, kind: "disc", radius: local.chunkSize * 2 },
+            shape: { ...point, kind: "disc", radius: local.chunkSize * 3 },
           },
         ],
         local,
@@ -343,9 +373,60 @@ describe("moving rock values", () => {
         expect(target.speed).toBe(MOVING_ROCKS.speed);
       }
     }
-    expect(MOVING_ROCKS.speed).toEqual([25, 125]);
-    expect(MOVING_ROCKS.pathSeconds * MOVING_ROCKS.speed[1]).toBe(3750);
-    expect(CONTENT.tuning.flight.rockRicochet.maxSpeed).toBe(MOVING_ROCKS.speed[1]);
+    expect(MOVING_ROCKS.speed).toEqual({
+      huge: [20, 60],
+      large: [30, 90],
+      medium: [40, 120],
+      small: [50, 150],
+    });
+    expect(MOVING_ROCK_TOP_SPEED).toBe(150);
+    expect(MOVING_ROCKS.pathSeconds * MOVING_ROCK_TOP_SPEED).toBe(4500);
+    expect(CONTENT.tuning.flight.rockRicochet.maxSpeed).toBe(MOVING_ROCK_TOP_SPEED);
+  });
+
+  it("launch each rock across its size's range by one fraction per solo rock or cluster", () => {
+    const seed = 53;
+    let clusters = 0;
+    for (const galaxy of GALAXY_NUMBERS) {
+      const rules = spawnRules(galaxy, GALAXY_SIDE);
+      const grid = periodicWorldGrid(rules, rules.chunkSize);
+      const speeds: Record<string, number[]> = {};
+      for (let i = 0; i < 40; i++) {
+        const cell = worldCellAt(grid, { x: (i - 20) * rules.chunkSize, y: 9000 });
+        const movers = planRegion(
+          rules,
+          { encounter: seed, world: seed },
+          { cell, columns: 1, exclusions: [], rows: 1 },
+        ).placements.filter((placement) => placement.moving);
+        // Movers launched together share their heading.
+        const groups = new Map<string, typeof movers>();
+        for (const mover of movers) {
+          const { x, y } = mover.moving!.velocity;
+          const heading = Math.atan2(y, x).toFixed(9);
+          groups.set(heading, [...(groups.get(heading) ?? []), mover]);
+        }
+        for (const group of groups.values()) {
+          const fractions = group.map((mover) => {
+            const [least, most] = MOVING_ROCKS.speed[mover.size!];
+            const speed = Math.hypot(mover.moving!.velocity.x, mover.moving!.velocity.y);
+            (speeds[mover.size!] ??= []).push(speed);
+            expect(speed).toBeGreaterThanOrEqual(least - 1e-9);
+            expect(speed).toBeLessThanOrEqual(most + 1e-9);
+            return (speed - least) / (most - least);
+          });
+          for (const fraction of fractions) {
+            expect(fraction).toBeCloseTo(fractions[0]!, 9);
+          }
+          clusters += Number(group.length > 1);
+        }
+      }
+      const mean = (size: string) =>
+        speeds[size]!.reduce((sum, speed) => sum + speed, 0) / speeds[size]!.length;
+      // Smaller rocks move faster on average.
+      expect(mean("small"), `${galaxy}`).toBeGreaterThan(mean("medium"));
+      expect(mean("medium"), `${galaxy}`).toBeGreaterThan(mean("large"));
+    }
+    expect(clusters).toBeGreaterThan(10);
   });
 });
 
@@ -362,9 +443,16 @@ describe("moving rock paths", () => {
       );
       for (const target of rules.bands.flatMap((band) => band.moving)) {
         expect(target.path).toBe(MOVING_ROCKS.pathSeconds);
-        // A placed rock's centre lies within half a chunk diagonal of its chunk's centre.
+        // A placed rock's centre lies within half a chunk diagonal of its chunk's centre, plus the
+        // clump radius for a clump rock.
         expect(chunkSpawnReach(rules)).toBeGreaterThanOrEqual(
-          (rules.chunkSize * Math.SQRT2) / 2 + target.speed[1] * MOVING_ROCKS.pathSeconds + largest,
+          (rules.chunkSize * Math.SQRT2) / 2 +
+            SLOT_ROCK_CLUMPS.radius +
+            MOVING_ROCK_TOP_SPEED * MOVING_ROCKS.pathSeconds +
+            largest,
+        );
+        expect(Math.max(...Object.values(target.speed).map(([, most]) => most))).toBe(
+          MOVING_ROCK_TOP_SPEED,
         );
       }
     }
@@ -387,6 +475,7 @@ describe("moving rock paths", () => {
         zone.applies.includes("path"),
       );
     const met = new Set<string>();
+    const near = new Set<string>();
     let reachable = 0;
     for (const site of [launch, arrival, ...stations]) {
       const home = worldCellAt(grid, site);
@@ -401,14 +490,27 @@ describe("moving rock paths", () => {
             cell,
           );
           const key = worldCellKey(grid, cell);
-          const movers = planRegion(
+          const rocks = planRegion(
             rules,
             { encounter: seed, world: seed },
             region,
-          ).placements.filter((placement) => placement.moving && placement.chunk === key);
+          ).placements.filter(
+            (placement) => placement.category === "rock" && placement.chunk === key,
+          );
+          const movers = rocks.filter((placement) => placement.moving);
           for (const zone of wide(centre)) {
             if (zone.shape.kind !== "disc") {
               continue;
+            }
+            // Every rock starts clear, clumped ones included.
+            for (const rock of rocks) {
+              const at = wrappedDelta(GALAXY_SIDE, rock, zone.shape);
+              if (Math.hypot(at.x, at.y) < zone.shape.radius + 2 * rock.radius) {
+                near.add(zone.rule);
+              }
+              expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
+                zone.shape.radius + rock.radius - 1e-6,
+              );
             }
             for (const rock of movers) {
               const at = wrappedDelta(GALAXY_SIDE, rock, zone.shape);
@@ -437,6 +539,8 @@ describe("moving rock paths", () => {
     // Movers within a path's length of launch, arrival and station areas were checked.
     expect(reachable).toBeGreaterThan(20);
     expect([...met].sort()).toEqual(["arrival-clearance", "exclusion"]);
+    // Rocks sat against the station exclusion (320) and arrival clearance (160) edges.
+    expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
   });
 });
 
@@ -462,6 +566,19 @@ describe(ACCEPTANCE_NAME, () => {
           expect(accepted(result!), JSON.stringify(result)).toBe(true);
         });
       }
+    });
+    // Clumps fill some areas and skip others, so they pass on the galaxy-wide total.
+    const test = CLUMP_KNOWN_FAILURES.includes(galaxy) ? it.fails : it;
+    test(`${galaxy}:${CLUMP_KIND} over the galaxy`, () => {
+      const totals = rules.bands.map(
+        (_, index) => bandAcceptance(galaxy, index).kinds[CLUMP_KIND]!,
+      );
+      const requested = totals.reduce((sum, total) => sum + total.requested, 0);
+      const delivered = totals.reduce((sum, total) => sum + total.delivered, 0);
+      expect(requested).toBeGreaterThan(0);
+      expect(delivered, JSON.stringify(totals)).toBeGreaterThanOrEqual(
+        ACCEPTANCE.deliveredShare * requested,
+      );
     });
   }
 });

@@ -1,6 +1,7 @@
 import { ECONOMY } from "../data/economy.ts";
 import { ordinaryHeavy } from "../data/enemyIdentity.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
+import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
 import type { GameContent } from "../data/types.ts";
 import { enemyDefeated } from "./ai/index.ts";
 import { markerActorTracked, markerObjectTracked } from "./markerKnowledge.ts";
@@ -454,8 +455,21 @@ export function worldSyncFlightRegion(
   }
   const loaded = new Map(flight.objects.map((object) => [object.id, object] as const));
   const leader = (id: string) => loaded.get(id) ?? flight.world.notables[id];
-  const inRange = (object: SpaceObject) =>
-    worldDistance(context, object, flight.player) <= SIMULATION_RADIUS;
+  const grid = periodicWorldGrid(context, content.tuning.chunkSize);
+  // A chunk keeps its record while all of it lies within the simulation radius.
+  const recorded = (cell: Vec) =>
+    worldDistance(context, worldCellCenter(grid, cell), flight.player) + grid.pitch / Math.SQRT2 <=
+    SIMULATION_RADIUS;
+  // A static clump rock may lie beside the chunk that plans it, so it also stays while that
+  // chunk keeps its record, and returns when the chunk generates again.
+  const inRange = (object: SpaceObject) => {
+    if (worldDistance(context, object, flight.player) <= SIMULATION_RADIUS) {
+      return true;
+    }
+    const [kind, owner = ""] = object.id.split(":");
+    const cell = object.kind === "rock" && kind === SLOT_ROCK_CLUMPS.kind && chunkCoordinates(owner);
+    return Boolean(cell && recorded(cell));
+  };
   // An ambient pack streams out together, once none of its members is within range.
   const nearPacks = new Set<string>();
   for (const object of flight.objects) {
@@ -503,16 +517,10 @@ export function worldSyncFlightRegion(
     }
   }
   flight.objects = active;
-  const grid = periodicWorldGrid(context, content.tuning.chunkSize);
   const seen = new Set<string>();
   const chunks = flight.chunks.flatMap((value) => {
     const point = chunkCoordinates(value);
-    if (
-      point === null ||
-      worldDistance(context, worldCellCenter(grid, point), flight.player) +
-        grid.pitch / Math.SQRT2 >
-        SIMULATION_RADIUS
-    ) {
+    if (point === null || !recorded(point)) {
       return [];
     }
     if (context.worldSide === undefined) {

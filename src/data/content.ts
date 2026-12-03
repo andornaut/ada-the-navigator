@@ -5,7 +5,7 @@ import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./p
 import { PREMISE } from "./premiseCopy.ts";
 import { DESTINATION_EXCLUSION_RADIUS, TALK_RANGE } from "./ranges.ts";
 import { SHIP_PHYSICS } from "./shipPhysics.ts";
-import { MOVING_ROCKS } from "./spawnTargets.ts";
+import { MOVING_ROCK_TOP_SPEED } from "./spawnTargets.ts";
 import type { GameContent } from "./types.ts";
 import { BASE_PROJECTILE_SPEED } from "./weaponCatalog.ts";
 export const CONTENT: GameContent = {
@@ -782,7 +782,7 @@ export const CONTENT: GameContent = {
       rockRadius: 20,
       // A soft knock: 0.3 of the closing speed, at most the top moving-rock speed, and a struck
       // static rock rests within 3 s (gameplay/rules.md "Space encounters and feedback").
-      rockRicochet: { maxSpeed: MOVING_ROCKS.speed[1], restitution: 0.3, settleSeconds: 3 },
+      rockRicochet: { maxSpeed: MOVING_ROCK_TOP_SPEED, restitution: 0.3, settleSeconds: 3 },
       sceneryRecoil: 24,
       sceneryRestitution: 0.4,
       shipRadius: 10,

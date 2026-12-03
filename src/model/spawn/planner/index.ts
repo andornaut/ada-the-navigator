@@ -8,11 +8,7 @@ import {
 } from "@andornaut/game-kit/runtime/random";
 
 import type { AsteroidSize, CrystalFlag } from "../../../data/asteroidCatalog.ts";
-import {
-  cappedAsteroidVelocity,
-  type PlacedCrystals,
-  placedRockCrystals,
-} from "../../asteroids.ts";
+import { type PlacedCrystals, placedRockCrystals } from "../../asteroids.ts";
 import type { Vec } from "../../types.ts";
 import {
   nearestImage,
@@ -36,8 +32,26 @@ export interface SpawnShape {
   readonly weight: number;
 }
 
+/**
+ * The clumped part of a rock target. A chunk places `scattered` of its request under the usual
+ * slot rules; with a seeded `chance` it also holds one clump of `scale` times its full request,
+ * rounded down, whose rock centres lie within `radius` of a seeded centre in the chunk. Clump
+ * rocks keep the gap and use the target's size weights but not the quadrant lanes, so a clump
+ * can reach into neighbouring chunks.
+ */
+export interface ClumpTarget {
+  readonly chance: number;
+  /** The report and id kind of clump rocks. */
+  readonly kind: string;
+  readonly radius: number;
+  readonly scale: number;
+  readonly scattered: number;
+}
+
 /** Static rocks of one kind, as a mean count per chunk. */
 export interface RockTarget {
+  /** Absent, the whole request is scattered. */
+  readonly clump?: ClumpTarget;
   readonly density: number;
   readonly kind: string;
   /** Use stratified requests and try seeded boundary positions before random positions. */
@@ -64,6 +78,9 @@ export interface ClusterTarget {
   readonly size: readonly [number, number];
 }
 
+/** A speed range in world units per second. */
+export type SpeedRange = readonly [number, number];
+
 /**
  * Moving rocks per chunk, chosen from that chunk's placed rocks of the `from` kinds. Every rock
  * that moves, leader or pulled, counts toward the density.
@@ -73,16 +90,20 @@ export interface MovingTarget {
   readonly cluster?: ClusterTarget;
   readonly density: number;
   readonly from: readonly string[];
-  /** When present, density is the share of actual placements of this source kind. */
-  readonly fromPlaced?: { readonly kind: string };
+  /** When present, density is the share of actual placements of these source kinds. */
+  readonly fromPlaced?: { readonly kinds: readonly string[] };
   readonly kind: string;
   /**
    * Seconds of straight travel checked against zones that apply to paths; a velocity whose path
    * touches one is redrawn, up to `tries` velocities. Absent, paths are not checked.
    */
   readonly path?: number;
-  /** Speed range in world units per second; headings are uniform. */
-  readonly speed: readonly [number, number];
+  /**
+   * Speed range by rock size; a rock of a size without a range never moves. Each launch draws
+   * one uniform heading and one uniform fraction, which every rock of the cluster maps across
+   * its own size's range.
+   */
+  readonly speed: Readonly<Partial<Record<AsteroidSize, SpeedRange>>>;
   /** Velocities drawn per chosen rock before it and its cluster stay still. */
   readonly tries: number;
 }
@@ -330,6 +351,8 @@ export interface LatticeDraw {
 export const SPAWN_RULE = {
   admission: "admission",
   capacity: "capacity",
+  /** A clump rock leaves its clump's share of space beside a neighbouring clump's centre. */
+  clump: "clump",
   corridor: "corridor",
   noSourceRock: "no-source-rock",
   overlap: "overlap",
@@ -482,7 +505,27 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
   const tries = rules.bands.flatMap((band) =>
     [...band.enemies, ...band.moving, ...band.rocks].map((target) => target.tries),
   );
+  const unit = (value: number) => Number.isFinite(value) && value >= 0 && value <= 1;
+  const clumps = rules.bands.map((band) => band.rocks.filter((target) => target.clump));
   if (
+    clumps.some(
+      (targets) =>
+        targets.length > 1 ||
+        targets.some(
+          ({ clump }) =>
+            !unit(clump!.chance) ||
+            !unit(clump!.scattered) ||
+            !(Number.isFinite(clump!.radius) && clump!.radius >= 0) ||
+            !(Number.isFinite(clump!.scale) && clump!.scale >= 0),
+        ),
+    ) ||
+    rules.bands.some((band) =>
+      band.moving.some((target) =>
+        Object.values(target.speed).some(
+          ([least, most]) => !(Number.isFinite(most) && least >= 0 && least <= most),
+        ),
+      ),
+    ) ||
     !counts.every(Number.isSafeInteger) ||
     !tries.every((count) => Number.isSafeInteger(count) && count >= 1) ||
     region.columns < 0 ||
@@ -752,10 +795,79 @@ function disc(next: Random, centre: Vec, radius: number): Vec {
   return { x: centre.x + Math.cos(angle) * distance, y: centre.y + Math.sin(angle) * distance };
 }
 
-function velocity(next: Random, speed: readonly [number, number]): Vec {
-  const heading = next() * 2 * Math.PI;
-  const magnitude = speed[0] + next() * (speed[1] - speed[0]);
+/** A launch draw's velocity for a rock whose size has `range`. */
+function launchVelocity(heading: number, fraction: number, range: SpeedRange): Vec {
+  const magnitude = range[0] + fraction * (range[1] - range[0]);
   return { x: Math.cos(heading) * magnitude, y: Math.sin(heading) * magnitude };
+}
+
+/**
+ * The shape a drawn slot shape takes: its size's most compact variant at or above the target's
+ * `compactFrom` density, else itself.
+ */
+function slotVariant(target: RockTarget): (shape: SpawnShape) => SpawnShape {
+  const packing = target.packing;
+  if (!packing || target.density < packing.compactFrom) {
+    return (shape) => shape;
+  }
+  const compact = new Map<AsteroidSize, SpawnShape>();
+  for (const variant of target.shapes) {
+    if (variant.size && variant.radius < (compact.get(variant.size)?.radius ?? Infinity)) {
+      compact.set(variant.size, variant);
+    }
+  }
+  return (shape) => (shape.size ? (compact.get(shape.size) ?? shape) : shape);
+}
+
+/**
+ * Whether a chunk holds a clump, and its centre as an offset from the chunk's origin, from the
+ * world seed and the chunk's key alone.
+ */
+function clumpCentre(
+  world: number,
+  size: number,
+  clump: ClumpTarget,
+  key: string,
+): Vec | undefined {
+  const seeded = randomStream(world, `spawn:${clump.kind}:${key}:clump`);
+  const holds = seeded() < clump.chance;
+  const centre = { x: seeded() * size, y: seeded() * size };
+  return holds ? centre : undefined;
+}
+
+/** The farthest a clump rock's footprint reaches beyond its own chunk. */
+export function clumpOverhang(rules: SpawnRules): number {
+  return Math.max(
+    0,
+    ...rules.bands.flatMap((band) =>
+      band.rocks.flatMap((target) =>
+        target.clump
+          ? [target.clump.radius + Math.max(0, ...target.shapes.map((shape) => shape.radius))]
+          : [],
+      ),
+    ),
+  );
+}
+
+/**
+ * Chunks on each side of a clump's own chunk whose scattered and feature rocks it places around,
+ * and whose clump centres share its space: two clump rocks' footprints, each within the clump
+ * overhang of its own chunk, with the gap between them.
+ */
+export function clumpRing(rules: SpawnRules): number {
+  const overhang = clumpOverhang(rules);
+  return overhang > 0 ? Math.ceil((2 * overhang + rules.gap) / rules.chunkSize) : 0;
+}
+
+/**
+ * How far a point lies inside its clump's share of space beside a neighbouring clump's centre:
+ * its distance from their perpendicular bisector, toward its own centre. Two rocks whose
+ * footprints plus half the gap stay inside their own shares keep the gap from each other.
+ */
+function shareDepth(centre: Vec, rival: Vec, point: Vec): number {
+  const across = { x: rival.x - centre.x, y: rival.y - centre.y };
+  const length = Math.hypot(across.x, across.y);
+  return length / 2 - ((point.x - centre.x) * across.x + (point.y - centre.y) * across.y) / length;
 }
 
 /**
@@ -768,6 +880,14 @@ function velocity(next: Random, speed: readonly [number, number]): Vec {
  * and position comes from named streams per kind and chunk, so a kind's requests never shift
  * with another kind's draws. Rock and moving-rock streams use the world seed and enemy streams
  * the encounter seed. Stations and points of interest are not inputs and never block.
+ *
+ * Scattered and feature rocks stay inside their chunk's lanes and depend only on the chunk, its
+ * zones and enemy footprints. A clump, which may reach into neighbouring chunks, places around
+ * them: its chunk plans the scattered and feature rocks of every chunk it can reach, and each
+ * clump rock keeps its footprint plus half the gap on its own side of the perpendicular
+ * bisector between its clump's seeded centre and each neighbouring clump's. Clump centres follow
+ * from the world seed and chunk keys alone, so every chunk's rocks keep the gap from each other's
+ * whatever order chunks are planned in, across wrap seams too.
  */
 export function planRegion(
   rules: SpawnRules,
@@ -808,6 +928,293 @@ export function planRegion(
   const blocked = (category: SpawnCategory, at: Footprint): string | undefined =>
     excludedBy(rules, region, category, at) ??
     (index.overlap(rules.gap, at) ? SPAWN_RULE.overlap : undefined);
+  // Enemy footprints alone, which every chunk's rocks keep clear of.
+  const enemyIndex = new SpatialIndex(Math.max(64, size / 4));
+
+  // Chunks by their cell in the region's frame, the region's own or a neighbour's.
+  const byCell = new Map(area.map((chunk) => [`${chunk.cell.x},${chunk.cell.y}`, chunk]));
+  const chunkAt = (cell: Vec): Chunk => {
+    const name = `${cell.x},${cell.y}`;
+    let chunk = byCell.get(name);
+    if (!chunk) {
+      const origin = { x: cell.x * size + grid.phase, y: cell.y * size + grid.phase };
+      chunk = {
+        band: spawnBandAt(rules, { x: origin.x + size / 2, y: origin.y + size / 2 }),
+        cell,
+        counted: false,
+        key: worldCellKey(grid, cell),
+        origin,
+      };
+      byCell.set(name, chunk);
+    }
+    return chunk;
+  };
+
+  // Places one kind's scattered or feature requests in a chunk, keeping clear of zones, enemy
+  // footprints and the chunk's own earlier rocks in `own`, which holds the admitted rocks after.
+  const arrangeKind = (chunk: Chunk, kind: string, target: RockTarget, own: SpatialIndex) => {
+    const count = chanceRound(
+      stream(seeds.world, kind, chunk, "count"),
+      target.density * open(chunk, "rock") * (target.clump?.scattered ?? 1),
+    );
+    const weights = target.shapes.map(({ weight }) => weight);
+    const draw = (random: Random, spawn: number) => ({
+      shape: weightedPick(random, target.shapes, weights),
+      spawn,
+    });
+    // Strata preserve the requested weights. A larger footprint has fewer eligible
+    // positions, so it gets first choice of the available space.
+    const packing = target.packing;
+    const layout = packing
+      ? randomInt(stream(seeds.world, kind, chunk, "layout"), 0, 20)
+      : undefined;
+    const requests = (next: Random) =>
+      packing
+        ? Array.from({ length: count }, (_, spawn) =>
+            draw(() => (spawn + next()) / count, spawn),
+          ).sort((a, b) => b.shape.radius - a.shape.radius)
+        : undefined;
+    const variantOf = slotVariant(target);
+    // The most compact Medium variant, whose corner room a Huge reserves.
+    const medium = packing
+      ? target.shapes
+          .filter((shape) => shape.size === "medium")
+          .sort((a, b) => a.radius - b.radius)[0]
+      : undefined;
+    const mediumRequests =
+      requests(stream(seeds.world, kind, chunk, "place"))?.filter(
+        ({ shape }) => shape.size === "medium",
+      ).length ?? 0;
+    const rockBlocked = (at: Footprint) => {
+      const rule = excludedBy(rules, region, "rock", at);
+      if (rule) {
+        return { rule };
+      }
+      const obstacle = enemyIndex.overlap(rules.gap, at) ?? own.overlap(rules.gap, at);
+      return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
+    };
+    // Places the chunk's requests in one order from a fresh placement stream, adding each
+    // admitted rock to the index so later requests keep clear of it.
+    const arrange = (sizes?: readonly AsteroidSize[]) => {
+      const next = stream(seeds.world, kind, chunk, "place");
+      const drawn = requests(next);
+      const rank = (shape: SpawnShape) => (shape.size ? sizes!.indexOf(shape.size) : -1);
+      // A stable sort keeps the larger variant first within each size.
+      const ordered = sizes ? [...drawn!].sort((a, b) => rank(a.shape) - rank(b.shape)) : drawn;
+      const result = {
+        count,
+        drops: [] as string[],
+        placed: [] as SpawnPlacement[],
+        rejected: [] as string[],
+      };
+      for (let order = 0; order < count; order++) {
+        const { shape, spawn } = ordered?.[order] ?? draw(next, order);
+        const variant = variantOf(shape);
+        const leavesRoom =
+          variant.size === "huge" && medium && rules.corridor !== undefined && mediumRequests
+            ? hugeLeavesRoom(
+                rules.gap,
+                rules.corridor,
+                size,
+                medium.radius,
+                variant.radius,
+                mediumRequests,
+                rockBlocked,
+                chunk.origin,
+              )
+            : undefined;
+        // Seven rotates successive Small requests through both the 16 corners and 20
+        // midpoints while leaving the earlier, more constrained placements unchanged.
+        const rotation = kind === "rock" && variant.size === "small" ? 7 * order : 0;
+        const placed = placeRock(
+          rules,
+          size,
+          chunk,
+          next,
+          target.tries,
+          variant,
+          layout,
+          rotation,
+          (at) =>
+            rockBlocked(at) ??
+            (leavesRoom && !leavesRoom(at) ? { rule: SPAWN_RULE.capacity } : undefined),
+        );
+        if (typeof placed === "string") {
+          result.drops.push(placed);
+          continue;
+        }
+        result.rejected.push(...placed.rejected);
+        if (!placed.at) {
+          result.drops.push(placed.rejected.at(-1)!);
+          continue;
+        }
+        const id = `${kind}:${chunk.key}:${spawn}`;
+        const crystals = placedRockCrystals(rules.crystals, seeds.world, {
+          id,
+          shape: variant.id,
+        });
+        const placement: SpawnPlacement = {
+          category: "rock",
+          chunk: chunk.key,
+          id,
+          kind,
+          radius: variant.radius,
+          shape: variant.id,
+          ...(variant.size ? { size: variant.size } : {}),
+          ...placed.at,
+          ...(crystals ? { crystals } : {}),
+        };
+        own.add(placement);
+        result.placed.push(placement);
+      }
+      return result;
+    };
+    const checkpoint = own.checkpoint();
+    let best = arrange();
+    // A sized chunk that drops a request retries the other size orders and keeps the one
+    // that admits the most, preferring the earlier order on a tie.
+    if (packing && best.drops.length) {
+      own.rollback(best.placed, checkpoint);
+      for (const sizes of ROCK_ARRANGEMENTS) {
+        const other = arrange(sizes);
+        own.rollback(other.placed, checkpoint);
+        if (other.placed.length > best.placed.length) {
+          best = other;
+        }
+        if (!best.drops.length) {
+          break;
+        }
+      }
+      for (const placement of best.placed) {
+        own.add(placement);
+      }
+    }
+    return best;
+  };
+  // Each chunk's scattered and feature rocks, kind by kind. They depend only on the chunk, its
+  // zones and enemy footprints, never on clumps, so a neighbour's clump can place around them.
+  const statics = new Map<string, Map<string, ReturnType<typeof arrangeKind>>>();
+  const staticsOf = (chunk: Chunk) => {
+    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    let kinds = statics.get(name);
+    if (!kinds) {
+      kinds = new Map();
+      const own = new SpatialIndex(Math.max(64, size / 4));
+      for (const kind of kindsOf(rules, (band) => band.rocks)) {
+        const target = chunk.band.rocks.find((rock) => rock.kind === kind);
+        if (target?.shapes.length) {
+          kinds.set(kind, arrangeKind(chunk, kind, target, own));
+        }
+      }
+      statics.set(name, kinds);
+    }
+    return kinds;
+  };
+
+  // Places a chunk's clump around the scattered and feature rocks of every chunk it can reach.
+  // Each rock takes the first of its tries, uniform in the clump's disc, that keeps its footprint
+  // plus half the gap inside the clump's share of space beside every neighbouring clump's centre
+  // and clears the clump's earlier rocks, zones and enemy footprints.
+  const ring = clumpRing(rules);
+  const placeClump = (
+    tally: Tally,
+    chunk: Chunk,
+    target: RockTarget,
+    clump: ClumpTarget,
+    slots: number[],
+  ) => {
+    const offset = clumpCentre(seeds.world, size, clump, chunk.key);
+    if (!offset) {
+      return;
+    }
+    const kind = clump.kind;
+    const count = Math.floor(
+      clump.scale * chanceRound(stream(seeds.world, kind, chunk, "count"), target.density),
+    );
+    tally.request(kind, count);
+    if (!count) {
+      return;
+    }
+    const centre = { x: chunk.origin.x + offset.x, y: chunk.origin.y + offset.y };
+    const largest = Math.max(...target.shapes.map((shape) => shape.radius));
+    const reach = clump.radius + 2 * largest + rules.gap;
+    const rivals: Vec[] = [];
+    const nearby = new SpatialIndex(Math.max(64, size / 4));
+    for (let dx = -ring; dx <= ring; dx++) {
+      for (let dy = -ring; dy <= ring; dy++) {
+        const other = chunkAt({ x: chunk.cell.x + dx, y: chunk.cell.y + dy });
+        const rival = other.band.rocks.find((rock) => rock.clump)?.clump;
+        const at = rival && clumpCentre(seeds.world, size, rival, other.key);
+        if (at && other.key !== chunk.key) {
+          rivals.push({ x: other.origin.x + at.x, y: other.origin.y + at.y });
+        }
+        const gapX = Math.max(other.origin.x - centre.x, 0, centre.x - other.origin.x - size);
+        const gapY = Math.max(other.origin.y - centre.y, 0, centre.y - other.origin.y - size);
+        if (Math.hypot(gapX, gapY) < reach) {
+          for (const arranged of staticsOf(other).values()) {
+            for (const placement of arranged.placed) {
+              nearby.add(placement);
+            }
+          }
+        }
+      }
+    }
+    const next = stream(seeds.world, kind, chunk, "place");
+    const weights = target.shapes.map(({ weight }) => weight);
+    const variantOf = slotVariant(target);
+    const drawn = Array.from({ length: count }, (_, spawn) => ({
+      shape: variantOf(weightedPick(() => (spawn + next()) / count, target.shapes, weights)),
+      spawn,
+    })).sort((a, b) => b.shape.radius - a.shape.radius);
+    const own = new SpatialIndex(Math.max(64, size / 4));
+    for (const { shape, spawn } of drawn) {
+      let rule: string | undefined;
+      let placed: Footprint | undefined;
+      for (let attempt = 0; attempt < target.tries && !placed; attempt++) {
+        const at = { ...disc(next, centre, clump.radius), radius: shape.radius };
+        rule = rivals.some((rival) =>
+          rival.x === centre.x && rival.y === centre.y
+            ? true
+            : shareDepth(centre, rival, at) < shape.radius + rules.gap / 2 - EPSILON,
+        )
+          ? SPAWN_RULE.clump
+          : (excludedBy(rules, region, "rock", at) ??
+            ((own.overlap(rules.gap, at) ??
+            nearby.overlap(rules.gap, at) ??
+            enemyIndex.overlap(rules.gap, at))
+              ? SPAWN_RULE.overlap
+              : undefined));
+        if (rule) {
+          tally.reject(kind, rule);
+        } else {
+          placed = at;
+        }
+      }
+      if (!placed) {
+        tally.drop(kind, rule!);
+        continue;
+      }
+      const id = `${kind}:${chunk.key}:${spawn}`;
+      const crystals = placedRockCrystals(rules.crystals, seeds.world, { id, shape: shape.id });
+      const placement: SpawnPlacement = {
+        category: "rock",
+        chunk: chunk.key,
+        id,
+        kind,
+        radius: shape.radius,
+        shape: shape.id,
+        ...(shape.size ? { size: shape.size } : {}),
+        x: placed.x,
+        y: placed.y,
+        ...(crystals ? { crystals } : {}),
+      };
+      own.add(placement);
+      index.add(placement);
+      slots.push(placements.length);
+      placements.push(placement);
+      tally.deliver(kind);
+    }
+  };
 
   const rocks = (area: readonly Chunk[]) => {
     for (const kind of kindsOf(rules, (band) => band.rocks)) {
@@ -817,155 +1224,20 @@ export function planRegion(
         if (!target || !target.shapes.length) {
           continue;
         }
-        const count = chanceRound(
-          stream(seeds.world, kind, chunk, "count"),
-          target.density * open(chunk, "rock"),
-        );
         const slots = rockSlots.get(chunk.key) ?? [];
         rockSlots.set(chunk.key, slots);
-        tally.request(kind, count);
-        const weights = target.shapes.map(({ weight }) => weight);
-        const draw = (random: Random, spawn: number) => ({
-          shape: weightedPick(random, target.shapes, weights),
-          spawn,
-        });
-        // Strata preserve the requested weights. A larger footprint has fewer eligible
-        // positions, so it gets first choice of the available space.
-        const packing = target.packing;
-        const layout = packing
-          ? randomInt(stream(seeds.world, kind, chunk, "layout"), 0, 20)
-          : undefined;
-        const requests = (next: Random) =>
-          packing
-            ? Array.from({ length: count }, (_, spawn) =>
-                draw(() => (spawn + next()) / count, spawn),
-              ).sort((a, b) => b.shape.radius - a.shape.radius)
-            : undefined;
-        const compact = new Map<AsteroidSize, SpawnShape>();
-        if (packing) {
-          for (const variant of target.shapes) {
-            if (variant.size && variant.radius < (compact.get(variant.size)?.radius ?? Infinity)) {
-              compact.set(variant.size, variant);
-            }
-          }
-        }
-        const medium = compact.get("medium");
-        const mediumRequests =
-          requests(stream(seeds.world, kind, chunk, "place"))?.filter(
-            ({ shape }) => shape.size === "medium",
-          ).length ?? 0;
-        const rockBlocked = (at: Footprint) => {
-          const rule = excludedBy(rules, region, "rock", at);
-          if (rule) {
-            return { rule };
-          }
-          const obstacle = index.overlap(rules.gap, at);
-          return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
-        };
-        // Places the chunk's requests in one order from a fresh placement stream, adding each
-        // admitted rock to the index so later requests keep clear of it.
-        const arrange = (sizes?: readonly AsteroidSize[]) => {
-          const next = stream(seeds.world, kind, chunk, "place");
-          const drawn = requests(next);
-          const rank = (shape: SpawnShape) => (shape.size ? sizes!.indexOf(shape.size) : -1);
-          // A stable sort keeps the larger variant first within each size.
-          const ordered = sizes ? [...drawn!].sort((a, b) => rank(a.shape) - rank(b.shape)) : drawn;
-          const result = {
-            drops: [] as string[],
-            placed: [] as SpawnPlacement[],
-            rejected: [] as string[],
-          };
-          for (let order = 0; order < count; order++) {
-            const { shape, spawn } = ordered?.[order] ?? draw(next, order);
-            const variant =
-              shape.size && packing && target.density >= packing.compactFrom
-                ? (compact.get(shape.size) ?? shape)
-                : shape;
-            const leavesRoom =
-              variant.size === "huge" && medium && rules.corridor !== undefined && mediumRequests
-                ? hugeLeavesRoom(
-                    rules.gap,
-                    rules.corridor,
-                    size,
-                    medium.radius,
-                    variant.radius,
-                    mediumRequests,
-                    rockBlocked,
-                    chunk.origin,
-                  )
-                : undefined;
-            // Seven rotates successive Small requests through both the 16 corners and 20
-            // midpoints while leaving the earlier, more constrained placements unchanged.
-            const rotation = kind === "rock" && variant.size === "small" ? 7 * order : 0;
-            const placed = placeRock(
-              rules,
-              size,
-              chunk,
-              next,
-              target.tries,
-              variant,
-              layout,
-              rotation,
-              (at) =>
-                rockBlocked(at) ??
-                (leavesRoom && !leavesRoom(at) ? { rule: SPAWN_RULE.capacity } : undefined),
-            );
-            if (typeof placed === "string") {
-              result.drops.push(placed);
-              continue;
-            }
-            result.rejected.push(...placed.rejected);
-            if (!placed.at) {
-              result.drops.push(placed.rejected.at(-1)!);
-              continue;
-            }
-            const id = `${kind}:${chunk.key}:${spawn}`;
-            const crystals = placedRockCrystals(rules.crystals, seeds.world, {
-              id,
-              shape: variant.id,
-            });
-            const placement: SpawnPlacement = {
-              category: "rock",
-              chunk: chunk.key,
-              id,
-              kind,
-              radius: variant.radius,
-              shape: variant.id,
-              ...(variant.size ? { size: variant.size } : {}),
-              ...placed.at,
-              ...(crystals ? { crystals } : {}),
-            };
-            index.add(placement);
-            result.placed.push(placement);
-          }
-          return result;
-        };
-        const checkpoint = index.checkpoint();
-        let best = arrange();
-        // A sized chunk that drops a request retries the other size orders and keeps the one
-        // that admits the most, preferring the earlier order on a tie.
-        if (packing && best.drops.length) {
-          index.rollback(best.placed, checkpoint);
-          for (const sizes of ROCK_ARRANGEMENTS) {
-            const other = arrange(sizes);
-            index.rollback(other.placed, checkpoint);
-            if (other.placed.length > best.placed.length) {
-              best = other;
-            }
-            if (!best.drops.length) {
-              break;
-            }
-          }
-          for (const placement of best.placed) {
-            index.add(placement);
-          }
-        }
+        const best = staticsOf(chunk).get(kind)!;
+        tally.request(kind, best.count);
         best.rejected.forEach((rule) => tally.reject(kind, rule));
         best.drops.forEach((rule) => tally.drop(kind, rule));
         for (const placement of best.placed) {
+          index.add(placement);
           slots.push(placements.length);
           placements.push(placement);
           tally.deliver(kind);
+        }
+        if (target.clump) {
+          placeClump(tally, chunk, target, target.clump, slots);
         }
       }
     }
@@ -981,14 +1253,19 @@ export function planRegion(
         const slots = rockSlots.get(chunk.key) ?? [];
         const placedRocks = slots.map((slot) => placements[slot]!);
         const sources = placedRocks.filter(
-          (placement) => !placement.moving && target.from.includes(placement.kind),
+          (placement) =>
+            !placement.moving &&
+            target.from.includes(placement.kind) &&
+            placement.size !== undefined &&
+            target.speed[placement.size] !== undefined,
         );
         const fromPlaced = target.fromPlaced;
         const blocked = sources.map((placement) => excludedBy(rules, region, "moving", placement));
         const eligible = sources.filter((_, index) => !blocked[index]);
         // The placed-rock rule budgets individual movers, including each pulled cluster member.
         const demand = fromPlaced
-          ? placedRocks.filter(({ kind }) => kind === fromPlaced.kind).length * target.density
+          ? placedRocks.filter(({ kind }) => fromPlaced.kinds.includes(kind)).length *
+            target.density
           : (target.density * open(chunk, "moving")) / rocksPerChoice(target, eligible);
         let remaining = chanceRound(stream(seeds.world, kind, chunk, "count"), demand);
         if (!remaining) {
@@ -1000,17 +1277,17 @@ export function planRegion(
           }
         }
         const free = new Set(shuffled(stream(seeds.world, kind, chunk, "choose"), eligible));
-        // Each attempt draws one heading and speed, then checks each rock's capped path.
-        // A failed attempt redraws the whole group within the existing velocity budget.
+        // Each attempt draws one heading and one speed fraction, then checks each rock's path
+        // at its own size's speed. A failed attempt redraws the whole group within the existing
+        // velocity budget.
         const move = (rocks: readonly SpawnPlacement[], next: Random) => {
           let rule: string | undefined;
           for (let attempt = 0; attempt < target.tries; attempt++) {
-            const motion = velocity(next, target.speed);
+            const heading = next() * 2 * Math.PI;
+            const fraction = next();
             const launches = rocks.map((rock) => ({
               rock,
-              velocity: rock.size
-                ? cappedAsteroidVelocity(target.speed[1], rock.size, motion)
-                : { ...motion },
+              velocity: launchVelocity(heading, fraction, target.speed[rock.size!]!),
             }));
             const seconds = target.path;
             rule = undefined;
@@ -1114,6 +1391,7 @@ export function planRegion(
     }
     for (const placement of formation) {
       index.add(placement);
+      enemyIndex.add(placement);
       placements.push(placement);
     }
     tally.deliver(kind);

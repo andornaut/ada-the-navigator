@@ -23,8 +23,9 @@ import {
   ENEMY_DENSITY_FACTORS,
   type EnemyGroupTargets,
   LATTICE_OCCUPANCY,
-  MOVING_ROCK_SHARES,
   MOVING_ROCKS,
+  SLOT_ROCK_CLUMPS,
+  SLOT_ROCK_COMPACT_FROM,
   SLOT_ROCKS_PER_AREA,
   SPAWN_AREA_CHUNKS,
   SPAWN_BLEND_WIDTH,
@@ -43,6 +44,7 @@ import type { Vec } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 import { SPAWN_GAP, worldFitsEncounter } from "../encounters/index.ts";
 import {
+  clumpRing,
   enemyGroupReach,
   type EnemyTarget,
   type ExclusionZone,
@@ -188,7 +190,8 @@ function enemyTargets(
 /**
  * The spawn target catalog as planner rules (gameplay/rules.md "Spawn targets"): enemy groups
  * first, then feature and slot rocks, all ordinary asteroids, then moving rocks chosen from them.
- * Slot rocks scale toward the chart edge. Movers take their share from admitted slot rocks.
+ * Half of each chunk's slot request is scattered and the rest gathers in seeded clumps. Movers
+ * take a flat share of admitted scattered and clumped slot rocks, at speeds set by size.
  * Large-only features and enemy groups follow the table. Enemy groups sit on the encounter
  * lattice, one seeded anchor per occupied cell with the kind drawn by the table's densities.
  * Groups keep the quiet distance over the root of the encounter rate apart. Salvage sites come
@@ -208,9 +211,9 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
       moving: [
         {
           cluster: MOVING_ROCKS.cluster,
-          density: MOVING_ROCK_SHARES[galaxy],
-          from: ["rock-feature", "rock"],
-          fromPlaced: { kind: "rock" },
+          density: MOVING_ROCKS.share,
+          from: ["rock-feature", "rock", SLOT_ROCK_CLUMPS.kind],
+          fromPlaced: { kinds: ["rock", SLOT_ROCK_CLUMPS.kind] },
           kind: MOVING_KIND,
           path: MOVING_ROCKS.pathSeconds,
           speed: MOVING_ROCKS.speed,
@@ -225,11 +228,10 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
           tries: PLACEMENT_TRIES.rocks,
         },
         {
+          clump: SLOT_ROCK_CLUMPS,
           density: slotsPerChunk,
           kind: "rock",
-          // Share Sunflower's per-chunk ceiling across the route. Comparing to each target's
-          // own ceiling would disable compact placement at every flat density.
-          packing: { compactFrom: Math.ceil(SLOT_ROCKS_PER_AREA[1] / SPAWN_AREA_CHUNKS) },
+          packing: { compactFrom: SLOT_ROCK_COMPACT_FROM },
           shapes: sized(field.slotSizes),
           tries: PLACEMENT_TRIES.rocks,
         },
@@ -367,17 +369,19 @@ export function worldSpawnSites(
 
 /**
  * Chunks around a planned chunk whose enemy groups are planned with it, uncounted: every group
- * whose footprint plus the gap can reach the chunk anchors within them.
+ * whose footprint plus the gap can reach the chunk, or a chunk whose rocks its clump places
+ * around, anchors within them.
  */
 export function spawnMargin(rules: SpawnRules): number {
-  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize);
+  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + clumpRing(rules);
 }
 
 /**
  * One chunk's planning region: the chunk itself, with the enemy groups of the margin around it
  * planned first, so its rocks leave their space. Rocks and moving rocks are planned in the
- * chunk alone. Every static footprint stays inside its chunk's outside lanes, including Huge
- * rocks whose footprint needs the chunk's interior quadrant boundaries.
+ * chunk alone. Every scattered and feature footprint stays inside its chunk's outside lanes,
+ * including Huge rocks whose footprint needs the chunk's interior quadrant boundaries; clump rocks
+ * may reach into neighbouring chunks and place around those chunks' scattered and feature rocks.
  * The region is a function of the chunk, its zones and sites, so a chunk plans the same
  * content whichever neighbour loads it.
  */
@@ -399,8 +403,9 @@ export function chunkSpawnRegion(
 }
 
 /**
- * World units from a chunk's centre that its planning region, every group in it and every
- * moving rock's checked path reach, so a chunk's zones include every one a path can meet.
+ * World units from a chunk's centre that its planning region, every group in it, every rock of
+ * its clump and every moving rock's checked path reach, so a chunk's zones include every one a
+ * path can meet.
  */
 export function chunkSpawnReach(rules: SpawnRules): number {
   const rock = Math.max(
@@ -412,12 +417,19 @@ export function chunkSpawnReach(rules: SpawnRules): number {
   const path = Math.max(
     0,
     ...rules.bands.flatMap((band) =>
-      band.moving.map((target) => (target.path ?? 0) * target.speed[1]),
+      band.moving.flatMap((target) =>
+        Object.values(target.speed).map(([, most]) => (target.path ?? 0) * most),
+      ),
     ),
+  );
+  // A clump rock's centre lies up to the clump radius beyond its chunk.
+  const clump = Math.max(
+    0,
+    ...rules.bands.flatMap((band) => band.rocks.map((target) => target.clump?.radius ?? 0)),
   );
   return Math.max(
     (spawnMargin(rules) + 0.5) * rules.chunkSize * Math.SQRT2 + enemyGroupReach(rules),
-    (rules.chunkSize * Math.SQRT2) / 2 + path + rock,
+    (rules.chunkSize * Math.SQRT2) / 2 + clump + path + rock,
   );
 }
 

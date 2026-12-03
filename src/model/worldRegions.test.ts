@@ -116,4 +116,18 @@ describe("periodic chunk retention", () => {
     prunePackState(flight);
     expect(flight.combat.initialPackSizes).toEqual({});
   });
+  it("pages a static clump rock with the chunk that planned it, not the cell it lies in", () => {
+    const flight = empty();
+    flight.player = { x: 256, y: 256 };
+    const size = CONTENT.tuning.chunkSize;
+    const at = (cell: number) => cell * size + size / 2;
+    // Active chunks reach three cells from Ada's.
+    const kept = object("rock-clump:3,0:0", at(4));
+    const owned = object("rock-clump:4,0:1", at(3));
+    const scattered = object("rock:3,0:0", at(4));
+    const moving = { ...object("moving:rock-clump:3,0:2", at(4)), kind: "debris" as const };
+    flight.objects = [kept, owned, scattered, moving];
+    worldSyncFlightRegion(context, CONTENT, flight);
+    expect(flight.objects).toEqual([kept]);
+  });
 });
