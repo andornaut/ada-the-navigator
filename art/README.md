@@ -70,6 +70,8 @@ Gameplay supplies semantic requirements.
 - [Destruction](destruction.md) and [weapon effects](weapons.md) cover combat.
 - The [polish set](polish-production.md) lists its groups, staging and the
   [Tech handoff](polish-handoff.md).
+- The [asset audit](asset-audit.md) judges every asset group against the art
+  principles.
 - [Stardust](stardust.md), the [holodisk](holodisk.md) and
   [quantum jump](quantum-jump.md) cover pickups and travel.
 

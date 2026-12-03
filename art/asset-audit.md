@@ -1,0 +1,135 @@
+# Art asset audit
+
+Every art asset group in `public/art` judged against the art principles of the
+station, enemy ship and friendly object redesigns: connected solids, clean lines
+and simple large shapes, flat tones under one light, functional detail at a
+medium level, no repeated parallel stripes, no thin rods or spars, no flat-plate
+forms and nothing recognisable as a specific film design. Groups with their own
+items are listed under [Excluded](#excluded) and are not judged here.
+
+Verdicts: **keep**, **polished** (improved by the [polish set](polish-production.md),
+with its commits) or **needs work** (the rule it breaks). Pixel UI chrome and
+icons follow the UI's pixel and vector icon rules ([UI](ui.md),
+[Map](map.md)); the solid-form rules apply to world art.
+
+## Interface
+
+| Group                             | Files                                                                                                   | Verdict                                                                           | Rule broken | Evidence |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------- | -------- |
+| Weapon glyphs                     | `ui/icons/icons-20x20.svg` `weapon-*`                                                                   | Polished, 4a448ff5e                                                               | None        | E1, B1   |
+| Hostile-station map glyph         | `ui/icons/icons-20x20.svg` `map-hostile-station`                                                        | Polished, 4a448ff5e; now drawn in the shared 20 px map glyph grid ([Map](map.md)) | None        | E1, B1   |
+| Icon sheets                       | `ui/icons/icons-12x12.svg`, `-12x8`, `-16x16`, `-20x20`, `-35x35`, `map-lead-badge`, `map-repeat-badge` | Keep                                                                              | None        | E2       |
+| HUD discs                         | `ui/hud-discs/*`                                                                                        | Keep                                                                              | None        | E3       |
+| UI chrome sprites                 | `ui/sprites/ui-*.png`                                                                                   | Keep                                                                              | None        | E4       |
+| Disabled frames                   | `ui-close` frame 2, `ui-switch` frames 2 and 3, `icons-35x35-disabled.svg`, `icons-20x20-disabled.svg`  | Polished, c9c025f3f, 1fb63d935                                                    | None        | E5, B2   |
+| Raster UI icons and the rock item | `ui/sprites/icon-*.png`, `rock-closeup.png`                                                             | Keep; the unpolished rock's speckle is its rough state ([Rock](rock.md))          | None        | E4       |
+| Title wordmark and UI font        | `ui/title-wordmark.svg`, `ui/fonts/*`                                                                   | Keep                                                                              | None        | E6       |
+| App icon                          | `app-icon/*`                                                                                            | Keep; drawn from Ada's ship model                                                 | None        | E6       |
+| Galaxy preview cards              | `previews/card-*.png`                                                                                   | Polished, ac7ba0056                                                               | None        | B3       |
+
+## Backdrops
+
+| Group                            | Files                                                                    | Verdict                                              | Rule broken                                                                                                                        | Evidence |
+| -------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Motif field                      | `backdrop-lattice.json` and one per galaxy                               | Polished, 2fdb12eba, 4eb03b0eb                       | None                                                                                                                               | B4       |
+| Solid giant decorations          | Sunflower and Andromeda frames 4 to 6, Cartwheel, Whirlpool, Phantom     | Polished, 4a25bef6a, da0c4898b, dfc95be34, 73ae2b834 | None                                                                                                                               | E7, B5   |
+| Needle giant decorations         | `needle/decoration-sheet.svg`                                            | Polished, same commits; needs work                   | No thin spars: each needle's cones taper to hairline points, so at game scale the needle reads as a flat blade (flat-plate form)   | E7, B5   |
+| Sunflower planet frames          | `sunflower/decoration-set-sheet.svg` frames 1 to 3                       | Needs work                                           | No flat-plate forms and connected solids: two free polygon regions; no thin rods: 13 px ring strokes; regions reach the frame edge | E7, B5   |
+| Andromeda planet frames          | `andromeda/decoration-set-sheet.svg` frames 1 to 3                       | Keep                                                 | None                                                                                                                               | E7, B5   |
+| Nebula and haze textures         | `whirlpool/nebula-*.png`, `phantom/nebula-*.png`, `andromeda/haze.png`   | Needs work                                           | Flat tones: blurred gradient blobs under the flat motif field                                                                      | E8       |
+| Title field                      | `title-field.png`                                                        | Needs work                                           | Flat tones: blurred haze behind the stars                                                                                          | E6       |
+| Route sky and ground             | `route-sky.webp`, `route-ground.png`                                     | Needs work                                           | Flat tones: painted gradient sky, glows and a soft treeline                                                                        | E9       |
+| Aboard backdrop                  | `aboard.svg`, `aboard-emergency.svg`, `aboard-holodisk-*.svg`            | Needs work                                           | Flat tones: blurred nebula, soft light discs and a gradient behind the flat ship                                                   | E10      |
+| Play asteroids and crystal rocks | `asteroids/asteroid-*-sheet.svg`, `asteroids.json`                       | Keep, unchanged by decision                          | None                                                                                                                               | E11      |
+| Backdrop rocks                   | `asteroids/backdrop-*.svg`                                               | Keep, unchanged by decision                          | None                                                                                                                               | E11      |
+| Traveling debris                 | The five debris sheets, `cartwheel/debris.json`, `whirlpool/debris.json` | Polished, c095026b3, da0c4898b, dfc95be34            | None                                                                                                                               | E12, B6  |
+
+## Effects
+
+Runtime effects are drawn by Tech's renderer from Art's data and
+specifications. Their rendered evidence is the in-game capture sets named in
+[Evidence](#evidence).
+
+| Group                                                    | Files                                                                                           | Verdict                                                         | Rule broken | Evidence |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------- | -------- |
+| Quantum jump                                             | `quantum-jump-tunnel.webp`, `-field.webp`, `-glow.png`, `-star.png`, `quantum-jump.json` `iris` | Polished, 1f5021d8b, 65a056fb8                                  | None        | B7, C1   |
+| Missile and mine frames                                  | `weapons/*-sheet.svg`                                                                           | Polished, 179278b7c, 28bd8852a, 8e445d3d7                       | None        | E13, B8  |
+| Bolt, pellet, fan, blasts, beams, sparks and ring burst  | [Weapons](weapons.md), `enemy-weapons.json`                                                     | Polished, dc932e57e, 9e08b182e, 9edfb7914, 8365a30b3, 26d41d0f3 | None        | C2       |
+| Destruction shards and flash                             | `enemies/destruction.json`, `enemies/destruction-flash.svg`                                     | Polished, 3526067a8                                             | None        | E14, C3  |
+| Current streaks, edge stitch, Eye debris and Needle band | `whirlpool/currents.json`, `needle/channels.json`, `needle/eye.json`, `needle/band.json`        | Polished, 2d7469bd8, 85d0e5eba, 6ebb1d20c, b0f676148            | None        | C4       |
+| Tow line and lost item ping                              | `cartwheel/friendly-tow.json` `line`, `jobs.json` `glint.ping`                                  | Polished, 2095b9c55, e93c63333                                  | None        | C4       |
+
+## Cast
+
+| Group       | Files                          | Verdict                     | Rule broken | Evidence |
+| ----------- | ------------------------------ | --------------------------- | ----------- | -------- |
+| Portraits   | `portraits/*`, `*/portraits/*` | Keep, unchanged by decision | None        | E15      |
+| Pet sprites | `characters/*`                 | Keep, unchanged by decision | None        | E15      |
+
+## Excluded
+
+| Group                                                                                       | Item     |
+| ------------------------------------------------------------------------------------------- | -------- |
+| Stations, outposts, hostile stations and project overlays                                   | ada-0384 |
+| Enemy ships, their parts, jets, hardpoints and shard sources                                | ada-0385 |
+| Friendly craft, whales, beacons, landmarks, ring gates, caches and pickups                  | ada-0386 |
+| Ada's ship, jets, paint and materials                                                       | ada-0387 |
+| Earth story scenes, compositions and story sprites (`story/`, `story-composed/`, `story-*`) | ada-0488 |
+
+Palettes and layout data (`space-palette.json`, `ui/palette.json`, manifests) hold no drawn art.
+
+## Evidence
+
+Run from a checkout of the named commit. `polish-contact-sheet.ts` reads the UI
+icon sources, so run `node art/tools/weapon-icons.ts`,
+`node art/tools/shared-resource-svg.ts` and `node art/tools/map-icons.ts` first.
+A single file renders with
+`git show <commit>:public/art/<file> > f.svg && rsvg-convert -z <scale> f.svg -o f.png`.
+
+| Key | Commit    | Command                                                                                                 |
+| --- | --------- | ------------------------------------------------------------------------------------------------------- |
+| E1  | 58983a6fd | `node art/tools/polish-contact-sheet.ts <dir> glyphs`                                                   |
+| E2  | 58983a6fd | `rsvg-convert` of each `ui/icons/*.svg` at 2x to 4x on `#8a86a0`                                        |
+| E3  | 58983a6fd | `rsvg-convert -z 2` of each `ui/hud-discs/*-rest.svg`, `-focus.svg`, `-refused.svg` and `-disabled.svg` |
+| E4  | 58983a6fd | Each `ui/sprites/*.png` at 2x and 4x, nearest neighbour                                                 |
+| E5  | 58983a6fd | `node art/tools/polish-contact-sheet.ts <dir> disabled`                                                 |
+| E6  | 58983a6fd | `title-field.png` at 1/3, `ui/title-wordmark.svg` at 2x, `ui/fonts/font-body.png` and `app-icon/*`      |
+| E7  | 58983a6fd | `node art/tools/polish-contact-sheet.ts <dir> decorations`                                              |
+| E8  | 58983a6fd | `whirlpool/nebula-*.png`, `phantom/nebula-*.png` and `andromeda/haze.png` on `#514955`                  |
+| E9  | 58983a6fd | `route-sky.webp` and `route-ground.png` at 1/3                                                          |
+| E10 | 58983a6fd | `rsvg-convert -z 0.75` of `aboard.svg`, `aboard-emergency.svg` and `aboard-holodisk-sheet.svg`          |
+| E11 | 58983a6fd | `rsvg-convert -z 0.5` of the asteroid sheets and `asteroids/backdrop-*.svg`                             |
+| E12 | 58983a6fd | `node art/tools/polish-contact-sheet.ts <dir> debris`                                                   |
+| E13 | 58983a6fd | `node art/tools/polish-contact-sheet.ts <dir> weapons`                                                  |
+| E14 | 58983a6fd | `rsvg-convert` of `enemies/destruction-flash.svg` at 1x and 4x                                          |
+| E15 | 58983a6fd | The portrait and `characters/*.png` sheets at 4x                                                        |
+
+In-game captures (`node tools/browser-check.mjs start --captures .check-results/ada-check-UUID <set>`,
+[checks](../docs/reference/checks.md#art-review-captures)):
+
+| Key | Sets                                     |
+| --- | ---------------------------------------- |
+| C1  | `ada-0388-polish` (warp iris), `effects` |
+| C2  | `weapons-flat`, `enemy-weapons`          |
+| C3  | `effects`                                |
+| C4  | `effects`, `needle`                      |
+
+## Before and after
+
+Each polished static group rendered at its parent commit and on main, at game
+scale and enlarged.
+
+| Key | Group                   | Before                                        | After                                          | Scales                                   | Command                                                                                                  |
+| --- | ----------------------- | --------------------------------------------- | ---------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| B1  | Weapon and map glyphs   | 4a448ff5e^                                    | 4a448ff5e                                      | 1x, 6x                                   | The `weapon-*` views of `ui/icons/icons-20x20.svg` and `map-hostile-station` of `icons-24x24.svg`        |
+| B2  | Disabled frames         | c9c025f3f^: the enabled frame at half opacity | c9c025f3f, 1fb63d935                           | 1x, 4x                                   | E5, beside the enabled frames at opacity 0.5                                                             |
+| B3  | Galaxy preview cards    | 1e80b5433^: captured `previews/galaxy-*.png`  | ac7ba0056: `previews/card-*.png`               | 1x, 3x                                   | The PNGs at each commit                                                                                  |
+| B4  | Motif field             | 2fdb12eba^                                    | 2fdb12eba, 4eb03b0eb                           | 720 by 360 camera, at 1/2                | `node art/tools/backdrop.ts --preview <dir>` at each commit                                              |
+| B5  | Giant decorations       | 4a25bef6a^                                    | 4a25bef6a, da0c4898b, dfc95be34, 73ae2b834     | 1/4 of the frame, then E7                | The frames of each galaxy's decoration sheet                                                             |
+| B6  | Traveling debris        | c095026b3^                                    | c095026b3, da0c4898b, dfc95be34                | 1x, 3x                                   | The frames of the five debris sheets                                                                     |
+| B7  | Quantum jump            | 1f5021d8b^                                    | 1f5021d8b                                      | Tunnel and field at 0.42, star 1x and 6x | The four rasters at each commit                                                                          |
+| B8  | Missile and mine frames | 179278b7c, then 28bd8852a                     | abde73bc1 (main), 8e445d3d7 for enemy missiles | Game scale, 4x                           | Headings 0 to 28 by 4 of each `weapons/*-sheet.svg`; before 179278b7c the renderer drew missiles in code |
+
+The runtime effects (C2 to C4) and the destruction shard timing change only
+data and renderer code; their before and after are in-game captures of the
+parent and polish commits.
