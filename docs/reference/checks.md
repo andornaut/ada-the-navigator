@@ -338,7 +338,9 @@ must resolve to GrayText.
 `weapon-selected` (1280x720) and `weapon-selected-720` (720x360) take the
 weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
 pressed, Multi-Laser focused and every disc disabled, in normal and forced
-colors.
+colors. Each saves the drawn gap, read in device pixels, from the selected
+ring's ink outline to its count pill, and fails unless it is 0.5 logical px
+within one device row.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the

@@ -241,6 +241,9 @@ const weaponPress = { margin: HUD_ROW.reach * GROUP_SCALE };
 const weaponGap = (HUD_BUTTON.gap + 2 * HUD_ROW.reach) * GROUP_SCALE;
 const weaponSizes = { weapon: { face: HUD_BUTTON.disc, icon: HUD_BUTTON.glyph } };
 
+// The count pill's top below the disc's, which tops the weapon button.
+const AMMO_PILL_TOP = HUD_AMMO_COUNT.top - HUD_ROW.reach;
+
 export const WEAPON_STYLE = `
 .ada-controls .ada-weapon-selector{
   position:absolute;
@@ -319,11 +322,14 @@ ${(Object.keys(WEAPON_FILLS) as Weapon[])
 }`,
   )
   .join("\n")}
+/* The count pill and the gain below it take their offset below the disc in a translation: a laid
+   out top at a half px paints at a whole px, 0.5 lower than specified at 720x360, while a
+   translation keeps the fraction. */
 .ada-controls .ada-ammo{
   position:absolute;
   left:50%;
-  top:${units(HUD_AMMO_COUNT.top - HUD_ROW.reach)};
-  transform:translateX(-50%);
+  top:0;
+  transform:translate(-50%,${units(AMMO_PILL_TOP)});
   box-sizing:border-box;
   height:${units(HUD_AMMO_COUNT.height)};
   padding:0 ${units(HUD_AMMO_COUNT.padding)};
@@ -338,8 +344,8 @@ ${(Object.keys(WEAPON_FILLS) as Weapon[])
 .ada-controls .ada-ammo-gain{
   position:absolute;
   left:50%;
-  top:${units(HUD_AMMO_COUNT.top - HUD_ROW.reach + HUD_AMMO_COUNT.height + 4)};
-  transform:translateX(-50%);
+  top:0;
+  transform:translate(-50%,${units(AMMO_PILL_TOP + HUD_AMMO_COUNT.height + 4)});
   padding:0 ${units(HUD_AMMO_COUNT.padding)};
   border-radius:${units(HUD_AMMO_COUNT.radius)};
   background:${INK};

@@ -15,6 +15,7 @@ import {
   HUD_AMMO_COUNT,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
+  HUD_ROW,
   HUD_WEAPON_LEVEL,
   hudButtonTarget,
   hudRect,
@@ -394,6 +395,23 @@ describe("HUD weapon buttons", () => {
     // After the empty rule, so the disabled band wins on every unselected disc.
     expect(WEAPON_STYLE.indexOf(".ada-weapon[data-state=empty] .ada-disc::after{")).toBeLessThan(
       WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"),
+    );
+  });
+
+  it("offsets the count pill and its gain below the disc by translation, keeping a half px", () => {
+    // A laid-out top at a half px paints at a whole px; the translation keeps the pill 0.5 below
+    // the selected ring's outline at every scale.
+    const rule = (selector: string) =>
+      WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`))!;
+    const below = HUD_AMMO_COUNT.top - HUD_ROW.reach;
+    expect(below % 1).toBe(0.5);
+    const pill = rule(".ada-controls .ada-ammo");
+    expect(pill).toContain("top:0;");
+    expect(pill).toContain(`transform:translate(-50%,${units(below)});`);
+    const gain = rule(".ada-controls .ada-ammo-gain");
+    expect(gain).toContain("top:0;");
+    expect(gain).toContain(
+      `transform:translate(-50%,${units(below + HUD_AMMO_COUNT.height + 4)});`,
     );
   });
 
