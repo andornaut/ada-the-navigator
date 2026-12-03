@@ -270,12 +270,12 @@ Heavies:
 
 | Position | `frigate` hull | Frigate weapons | `capital` hull | Capital weapons | Heavy share | Turret platform hull | Hostile station hull |
 | -------: | -------------: | --------------: | -------------: | --------------: | ----------: | -------------------: | -------------------: |
-|        1 |             40 |               2 |             80 |               4 |          ×1 |                   60 |               Absent |
-|        2 |             45 |               2 |            100 |               4 |          ×1 |                   65 |               Absent |
-|        3 |             50 |               3 |            120 |               6 |        ×1.2 |                   70 |               Absent |
-|        4 |             55 |               3 |            140 |               6 |        ×1.3 |                   75 |                  175 |
-|        5 |             60 |               4 |            160 |               8 |        ×1.4 |                   80 |                  200 |
-|        6 |             65 |               4 |            180 |               8 |        ×1.5 |                   85 |                  225 |
+|        1 |             60 |               2 |            100 |               4 |          ×1 |                   80 |               Absent |
+|        2 |             65 |               2 |            120 |               4 |          ×1 |                   85 |               Absent |
+|        3 |             70 |               3 |            140 |               6 |        ×1.2 |                   90 |               Absent |
+|        4 |             75 |               3 |            160 |               6 |        ×1.3 |                   95 |                  195 |
+|        5 |             80 |               4 |            180 |               8 |        ×1.4 |                  100 |                  220 |
+|        6 |             85 |               4 |            200 |               8 |        ×1.5 |                  105 |                  245 |
 
 - Small-craft columns are hull HP. Outside Sunflower's staged ambient roster,
   the group bonus adds to both ends of each `swarm` and `fighter` group range. Lead is how much of Ada's movement enemy
