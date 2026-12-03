@@ -266,10 +266,11 @@ the keeper's paragraph and the available service actions (see
 (with its Projects pane once unlocked), Exchange and a Shop. Every shop has two
 stock panes, without tabs, scrolling or pagination: Weapons or Equipment on the
 left and Ammo, which every shop sells, on the right. An ordinary station's
-left pane is Weapons or Equipment, half each, from its stable identity; named
-story stations sell Equipment. Each galaxy has at least one reachable shop
-selling Weapons and one selling Equipment. Equipment includes ship upgrades and
-paint.
+left pane alternates by station cell like a checkerboard: Weapons when the
+cell's x + y + galaxy number is even, Equipment when it is odd. Named story
+stations sell Equipment. Each galaxy has a shop selling Weapons and one selling
+Equipment within 1.5 station cells of its flight start. Equipment includes
+ship upgrades and paint.
 Select initial offer identities from stable station identity and the galaxy
 catalogue, independently of balance, ownership and ammunition counts. Each
 pane shows two to four distinct eligible offers, or all eligible offers if

@@ -706,13 +706,15 @@ Saved identities are never rewritten.
 The model supplies `StationGreeting.displayName` separately from
 `keeper: KeeperKey`, which selects the existing portrait. Its
 `GameModel.stationServices` is null off dock, or a readonly `StationServices`
-value with `exchange: true` and boolean `equipment`, `weaponsAmmo`, `jobs`,
-`projects` and `heldTask` fields. `StationService` names the specialties
-`equipment`, `weaponsAmmo` and `jobs`. The UI consumes these facts and the
-formatted greeting; it never derives service availability from dialogue.
-Projects preserve their existing availability. Active task details and Drop
-remain available at any station through `heldTask`; only new job offers require
-`jobs`. Existing story hubs retain all their approved capabilities.
+value with `exchange: true`, `jobs: true`, `shop: StationShop` and boolean
+`projects` and `heldTask` fields. `StationShop` is
+`readonly [StationOutfit, "ammo"]`, where `StationOutfit` is `"weapons"` or
+`"equipment"`, the left and right stock panes in order;
+`stationShop(galaxy, id)` in `src/model/stations/commerce/services.ts` derives
+it. The UI consumes these facts and the formatted greeting; it never derives
+service availability from dialogue. Projects preserve their existing
+availability. Active task details and Drop remain available at any station
+through `heldTask`.
 
 | Galaxy    | Given-name components | Family-name components       |
 | --------- | --------------------- | ---------------------------- |
