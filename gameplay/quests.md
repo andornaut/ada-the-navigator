@@ -459,7 +459,7 @@ A new landmark's qualifier is one word from the ordered list below. Group the
 galaxy's new landmarks by base name and order each group by index; the nth
 landmark in a group takes the list's nth word. Rank over the galaxy's full
 placement, not the sites one flight shows, so a name never changes when a story
-destination hides a neighbour. At most 47 permanent indices share a base name,
+destination hides a neighbour. At most 17 permanent indices share a base name,
 so the 50 words always suffice, and every label is unique in its galaxy. An
 original landmark keeps its bare base name. Do not add a galaxy name, numbers,
 new stories or assets.
@@ -468,13 +468,14 @@ Acorn, Alder, Aspen, Birch, Bluebell, Bracken, Cedar, Dapple, Dove, Dune, Elm,
 Finch, Flicker, Gale, Gorse, Hazel, Heather, Heron, Indigo, Ivy, Jay, Kestrel,
 Larch, Lark, Linnet, Lupin, Maple, Marigold, Myrtle, Nettle, Nimbus, Oak,
 Osprey, Plume, Poppy, Primrose, Quill, Robin, Rowan, Russet, Sorrel, Tansy,
-Teasel, Thistle, Umber, Vale, Velvet, Wren, Yarrow, Zephyr.
+Teasel, Tern, Umber, Vale, Velvet, Wren, Yarrow, Zephyr.
 
 `LandmarkSite.name` remains a canonical base-name key. Only new sites have the
 optional `nameWords` qualifier, holding the one word. The shared
 `landmarkLabel(labelFn, site)` returns legacy labels unchanged and formats new
-labels consistently for Scan, Penny, the map, survey offers and task details. Names remain stable across revisits
-and saves. No generated landmark has an authored display name.
+labels consistently for Scan, Penny, the map, survey offers and task details.
+Names remain stable across revisits and saves. No generated landmark has an
+authored display name.
 
 | Galaxy    | Nebulae                                                 | Wrecks                                                               | Beacons                                                |
 | --------- | ------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
