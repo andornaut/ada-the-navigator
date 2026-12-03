@@ -966,8 +966,12 @@ Preserve initial pack sizes separately through losses
 and save/load. No functions, maps, clocks or runtime objects belong in saved state.
 
 `damageEnemy(definition, hit, state)` applies finite positive damage to the hull
-regardless of the contact's mount ID. A valid hit latches retaliation even when
-the target is currently unseen. Individual hull damage
+regardless of the contact's mount ID. Every enemy follows one hit rule: a valid
+hit tells the ship where Ada is and engages it, even when it cannot see her. For
+10 seconds after the hit it knows her position as though it sees her and may
+fire back from anywhere, without the visible-game-area limit
+([Rules](rules.md#flight-and-combat)); each further hit restarts the 10 seconds. Range,
+nose arc and weapon reach still apply. Individual hull damage
 can trigger a bounded morale retreat without killing a craft. Pack losses can
 trigger the same retreat for survivors. Active morale retreat suppresses fire, and
 a forward-gun ship in either retreat also turns to its travel direction;
@@ -1110,7 +1114,7 @@ enemies and keep their own waiting behaviour.
   engagement range, in the last 1.5 seconds keeps that fight while she is hidden
   or just beyond that range. It holds its band or tactic against her last-seen
   position, a forward-gun ship with its nose on it, and fires only while it
-  sees her within range. Breaking off, fleeing or returning ends that fight.
+  sees her within range or within 10 seconds of a hit. Breaking off, fleeing or returning ends that fight.
   After it, an engaged ship that cannot see Ada keeps flying: it investigates
   her fixed last-seen position and patrols around it until it sees her again or
   its chase ends. It never waits in place for line of sight.
@@ -1339,7 +1343,9 @@ actual intents and adapter commands in the following scenarios:
   observation query order consumes no RNG and cannot change subsequent spawn streams.
 - Ballistic debris has identical velocity through repeated steps and no fire intent.
 - A visible sight fighter chases and fires; an untouched retaliator does neither.
-  Damage activates retaliation. Unknown visibility never grants permission.
+  Damage engages any enemy and, for 10 seconds per hit, lets it fire back
+  from outside the visible game area. Unknown visibility never grants
+  permission outside that window.
 - Independent cooldowns survive JSON round trips. Long elapsed fire slices preserve
   scheduled offsets; projectile integration uses each offset exactly once.
 - Pursuit ends on distance, time spent unseen or out of firing range, or lost

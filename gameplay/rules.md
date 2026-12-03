@@ -1179,7 +1179,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   and projectile speeds are in [Ships](ships.md#enemy-weapons); enemy
   projectiles fly at 0.6 times Ada's level 1 speed for the weapon from forward-gun
   ships and 0.8 times from heavies. An enemy
-  fires only while it is inside the visible game area. An enemy Heavy Missile
+  fires only while it is inside the visible game area, except that for 10
+  seconds after Ada hits it, it may fire back from anywhere; each further hit
+  restarts the 10 seconds ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
   hit removes 5, 7 or 9 HP at levels 1, 2 and 3.
 - Laser bolts travel at 500, 600 and 700 world units per second at weapon
   levels 1, 2 and 3; Multi-Laser bolts at 400 at every level. Laser and Multi-Laser bolts and Phaser
