@@ -9659,7 +9659,7 @@
       "ordinary": {
         "value": "small",
         "sizes": ["medium", "large", "huge"],
-        "share": 0.25,
+        "share": 0.5,
         "salt": "crystals",
         "except": ["cartwheel"]
       }

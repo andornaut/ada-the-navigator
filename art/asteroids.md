@@ -351,7 +351,7 @@ look and its yield: a destroyed crystal rock skips the ammo roll and gives at
 least 1 ore, with any further ore and Stardust rolled as usual
 ([Economy](../gameplay/economy.md#earning-stardust)).
 
-| Size   | `small` (1 in 4 outside Cartwheel) | `full` (every ore-field rock)        |
+| Size   | `small` (1 in 2 outside Cartwheel) | `full` (every ore-field rock)        |
 | ------ | ---------------------------------- | ------------------------------------ |
 | medium | Flush vein, about 12% of the crown | Flush vein, about 30% of the crown   |
 | large  | Two standing crystals              | Five standing crystals               |
@@ -362,7 +362,7 @@ Selection:
 - `full`: every Cartwheel ore-field rock (medium and large).
 - `small`: a placed rock outside an ore field, of a size in `ordinary.sizes`
   (medium, large, huge), in a galaxy not in `ordinary.except` (Cartwheel), when
-  `unit(flight.seed, placement id, "crystals") < 0.25`. `unit` is the
+  `unit(flight.seed, placement id, "crystals") < 0.5`. `unit` is the
   world-seeded hash in `src/model/asteroids.ts` that rock spin already uses:
   FNV-1a over `{id}:{salt}` from the seed, then a final mix, over 2^32. The
   placement id is the static rock's object id; a moving rock hashes its placed

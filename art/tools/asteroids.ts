@@ -190,7 +190,7 @@ const CRYSTAL_SELECTION = {
   ordinary: {
     value: "small",
     sizes: CRYSTAL_SMALL_SIZES,
-    share: 0.25,
+    share: 0.5,
     salt: "crystals",
     except: ["cartwheel"],
   },
