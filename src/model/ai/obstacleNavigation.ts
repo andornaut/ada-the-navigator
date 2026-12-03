@@ -1,11 +1,16 @@
 import type { Point } from "../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS, type ShipPhysics } from "../../data/shipPhysics.ts";
-import { direction, stepShipMotion, turnToward } from "../shipPhysics.ts";
+import { direction, type ShipMotion, stepShipMotion, turnToward } from "../shipPhysics.ts";
 import { magnitude, rotate } from "./course.ts";
 import type { EnemyState } from "./enemyAi.ts";
-import type { NavigationQuery } from "./navigationQuery.ts";
+import type { NavigationPose, NavigationQuery } from "./navigationQuery.ts";
 import { navigationHorizon } from "./prediction.ts";
+
+/** A predicted pose with the motion that carries it to the next sample. */
+interface Sample extends NavigationPose {
+  readonly motion: ShipMotion;
+}
 
 /** Predict the existing turn/acceleration/braking response before choosing an obstacle detour. */
 export function avoidObstacles(
@@ -46,43 +51,90 @@ export function steerAroundObstacles(
     }
   }
   const desired = direction(request);
+  // The prediction integrates the course at the runtime step, as the ship will fly it, up to
+  // ENEMY_AVOIDANCE.integrationSteps steps; it checks the exact next runtime step first.
   const firstStep = Math.min(horizon, stepSeconds);
+  const rest = horizon - firstStep;
+  const integrationStep = Math.max(firstStep, rest / ENEMY_AVOIDANCE.integrationSteps);
   const samples = ENEMY_AVOIDANCE.predictionSamples;
-  const predictionStep = (horizon - firstStep) / (samples - 1);
   const safe = (course: Point, clearance: number): boolean => {
-    let position = { ...state.position };
-    let facing = { ...state.facing };
-    let motion = { heading: state.heading, velocity: { ...state.velocity } };
-    let time = 0;
-    let cleared = query.clear({ facing, position, time }, clearance);
-    // Check the exact next runtime step before sampling the remaining prediction horizon.
-    for (let step = 0; step < samples; step++) {
-      const dt = step === 0 ? firstStep : predictionStep;
+    const path: Sample[] = [
+      {
+        facing: { ...state.facing },
+        motion: { heading: state.heading, velocity: { ...state.velocity } },
+        position: { ...state.position },
+        time: 0,
+      },
+    ];
+    // Distance flown to each pose, for the sweep bound between checked poses.
+    const flown = [0];
+    for (let time = 0; time < horizon;) {
+      const dt = time ? Math.min(integrationStep, horizon - time) : firstStep;
       if (dt <= 0) {
-        continue;
+        break;
       }
-      motion = stepShipMotion(
+      const from = path[path.length - 1]!;
+      const motion = stepShipMotion(
         physics,
         dt,
-        { maxSpeed: physics.maxSpeed, restHeading: facing },
+        { maxSpeed: physics.maxSpeed, restHeading: from.facing },
         { direction: course, speed: speed * share },
-        motion,
+        from.motion,
       );
-      position = { x: position.x + motion.velocity.x * dt, y: position.y + motion.velocity.y * dt };
       time += dt;
-      if (magnitude(motion.velocity)) {
-        facing = turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, facing);
+      const step = { x: motion.velocity.x * dt, y: motion.velocity.y * dt };
+      path.push({
+        facing: magnitude(motion.velocity)
+          ? turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, from.facing)
+          : from.facing,
+        motion,
+        position: { x: from.position.x + step.x, y: from.position.y + step.y },
+        time,
+      });
+      flown.push(flown[flown.length - 1]! + magnitude(step));
+    }
+    // Whether every pose from `from` to `to` keeps the berth. A pose between two checked poses is
+    // on the path between them with one end's drawn heading, so it lies within the path's length,
+    // plus the fastest obstacle's travel, of that end. Near the berth the span halves until it
+    // is one integration step or moves at most ENEMY_AVOIDANCE.sweepResolution.
+    const kept = (from: number, to: number): boolean => {
+      const sweep =
+        flown[to]! - flown[from]! + query.obstacleSpeed * (path[to]!.time - path[from]!.time);
+      if (to - from <= 1 || sweep <= ENEMY_AVOIDANCE.sweepResolution) {
+        return query.clear(path[to]!, clearance);
       }
-      // Each sample meets moving obstacles at the same elapsed time, so relative motion counts.
-      const pose = { facing, position, time };
-      if (!query.clear(pose, 0)) {
-        return false;
+      if (
+        query.clear(path[from]!, clearance + sweep) &&
+        query.clear(path[to]!, clearance + sweep)
+      ) {
+        return true;
       }
-      const clear = query.clear(pose, clearance);
-      if (cleared && !clear) {
-        return false;
+      const middle = Math.floor((from + to) / 2);
+      return kept(from, middle) && kept(middle, to);
+    };
+    // A ship already inside the berth must leave it without contact, then keep it.
+    let cleared = query.clear(path[0]!, clearance);
+    const last = path.length - 1;
+    const checkpoints = [0, Math.min(1, last)];
+    for (let sample = 1; sample < samples; sample++) {
+      checkpoints.push(Math.max(1, Math.round((last * sample) / (samples - 1))));
+    }
+    for (let index = 1; index < checkpoints.length; index++) {
+      const [from, to] = [checkpoints[index - 1]!, checkpoints[index]!];
+      if (to <= from) {
+        continue;
       }
-      cleared ||= clear;
+      if (cleared) {
+        if (!kept(from, to)) {
+          return false;
+        }
+      } else {
+        // Each pose meets moving obstacles at the same elapsed time, so relative motion counts.
+        if (!query.clear(path[to]!, 0)) {
+          return false;
+        }
+        cleared = query.clear(path[to]!, clearance);
+      }
     }
     return cleared;
   };

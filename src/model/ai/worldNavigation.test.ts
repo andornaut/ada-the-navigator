@@ -44,7 +44,7 @@ it("matches authored hull contacts across wrapped positions, headings, frames an
       frameOf: () => frame,
       worldSide: 2000,
     };
-    const query = worldNavigationQuery(context, [rock], definition, { ...enemy, radius: 40 })!;
+    const query = worldNavigationQuery(context, [rock], definition, 1, { ...enemy, radius: 40 })!;
     expect(query).toBeDefined();
     const preparedReads = metadataReads;
     for (let heading = 0; heading < 16; heading++) {
@@ -105,7 +105,7 @@ it("tests a moving rock where its velocity puts it at each pose's time", () => {
     { x: 0, y: 0 },
   );
   const context = { drawnOf: scenerySilhouette, frameOf: () => 0 };
-  const query = worldNavigationQuery(context, [rock], definition, { ...enemy, radius: 40 })!;
+  const query = worldNavigationQuery(context, [rock], definition, 1, { ...enemy, radius: 40 })!;
   for (const time of [0, 0.5, 2, 4]) {
     const placed: SpaceObject = {
       asteroid: shape.id,
@@ -116,7 +116,7 @@ it("tests a moving rock where its velocity puts it at each pose's time", () => {
       x: rock.x + velocity.x * time,
       y: rock.y + velocity.y * time,
     };
-    const stationary = worldNavigationQuery(context, [placed], definition, {
+    const stationary = worldNavigationQuery(context, [placed], definition, 1, {
       ...enemy,
       radius: 40,
     })!;
@@ -159,7 +159,7 @@ it("admits a moving rock only when its path over the look-ahead comes within rea
     y: 0,
   });
   const query = (object: SpaceObject) =>
-    worldNavigationQuery(context, [object], definition, { ...enemy, radius: 40 });
+    worldNavigationQuery(context, [object], definition, 1, { ...enemy, radius: 40 });
   // Closing fast enough to cross the 1000-unit gap within the look-ahead.
   const closing = -1200 / lookAhead;
   expect(query(rock(far, closing))).toBeDefined();
@@ -185,7 +185,7 @@ it("rechecks clearance when either centre changes between checks of the same pos
     { x: -990, y: 0 },
   );
   const context = { drawnOf: scenerySilhouette, frameOf: () => 0, worldSide: 2000 };
-  const query = worldNavigationQuery(context, [rock], definition, { ...enemy, radius: 40 })!;
+  const query = worldNavigationQuery(context, [rock], definition, 1, { ...enemy, radius: 40 })!;
   const pose = { facing: enemy.facing, position: { ...enemy.position }, time: 0 };
   expect(query.clear(pose, 0)).toBe(false);
   expect(query.clear(pose, 40)).toBe(false);
@@ -214,7 +214,7 @@ it("keeps zero-clearance contact at the expanded outline's outer bound", () => {
     { x: 0, y: 0 },
   );
   const context = { drawnOf: scenerySilhouette, frameOf: () => 0 };
-  const query = worldNavigationQuery(context, [rock], definition, { ...enemy, radius: 40 })!;
+  const query = worldNavigationQuery(context, [rock], definition, 1, { ...enemy, radius: 40 })!;
   const outline = scenerySilhouette(rock)!.frames[0]!;
   const hull = enemyHull(enemy)!;
   const vertices = grown(worldParts(outline), worldParts(hull)).flat();

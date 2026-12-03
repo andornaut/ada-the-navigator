@@ -1,8 +1,15 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
+import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import { enemyCatalog } from "../../data/enemyCatalog.ts";
+import {
+  type EnemyGeometryKey,
+  enemyGeometryKey,
+  PHANTOM_FLAGSHIP_ID,
+} from "../../data/enemyIdentity.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
+import type { RoutePosition } from "../../data/galaxies.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import { actualGap } from "../../testing/aiGeometry.ts";
 import { ASTEROID_SHAPES, scenerySilhouette, worldSceneryBodyContact } from "../asteroids.ts";
@@ -13,62 +20,167 @@ import { createEnemy } from "./enemyAi.ts";
 import { avoidObstacles, steerAroundObstacles } from "./obstacleNavigation.ts";
 import { worldNavigationQuery } from "./worldNavigation/index.ts";
 
-it("steers the released navigation core past an authored asteroid using current hull physics", () => {
-  const shape = [...ASTEROID_SHAPES.values()].find((s) => s.size === "large")!;
-  const rock: SpaceObject = {
-    asteroid: shape.id,
-    hp: 10,
-    id: "navigation-rock",
-    kind: "rock",
-    radius: shape.radius,
-    x: 0,
-    y: 0,
-  };
-  const definition = enemyCatalog.frigate;
-  const radius = CONTENT.tuning.flight.shipRadius * definition.sizeRatio;
-  let state = createEnemy(
-    definition,
-    { archetype: "frigate", id: "navigation-guard", packId: null, phase: 0.4 },
-    { x: -800, y: 0 },
-  );
-  state.facing = { x: 1, y: 0 };
-  const dt = 1 / 60;
-  let closest = Infinity;
-  for (let step = 0; state.position.x < 500 && step < 2400; step++) {
-    const query = worldNavigationQuery(
-      { drawnOf: scenerySilhouette, frameOf: () => 0 },
-      [rock],
-      definition,
-      { ...state, radius },
-    );
-    const direct = direction({ x: 800 - state.position.x, y: -state.position.y });
-    const request = query
-      ? avoidObstacles(definition.physics, query, dt, definition.physics.maxSpeed, state, direct)
-      : direct;
-    const motion = stepShipMotion(
-      definition.physics,
-      dt,
-      { maxSpeed: definition.physics.maxSpeed, restHeading: state.facing },
-      { direction: request, speed: definition.physics.maxSpeed * Math.hypot(request.x, request.y) },
-      { heading: state.heading, velocity: state.velocity },
-    );
-    state = {
-      ...state,
-      facing: turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, state.facing),
-      heading: motion.heading,
-      position: {
-        x: state.position.x + motion.velocity.x * dt,
-        y: state.position.y + motion.velocity.y * dt,
-      },
-      velocity: motion.velocity,
-    };
-    expect(worldSceneryBodyContact({}, rock, state.position, enemyHull(state)!, 0)).toBeNull();
-    closest = Math.min(closest, actualGap(rock, state.position, state.facing));
+/** Every hull that navigates: the stationary platforms and hostile stations never steer. */
+const NAVIGATING_HULLS: readonly EnemyGeometryKey[] = [
+  "swarm",
+  "fighter",
+  "interceptor",
+  "retaliator",
+  "retaliatorCargoHauler",
+  "retaliatorMiningFreighter",
+  "frigate",
+  "frigateTwin",
+  "capital",
+  "capitalBroad",
+  "capitalCrossbow",
+  "capitalForked",
+  "capitalManta",
+  "capitalOutrigger",
+  "archie",
+];
+
+/** The first identity and route position drawing each hull. */
+const HULL_IDENTITIES = new Map<
+  EnemyGeometryKey,
+  {
+    readonly archetype: Extract<EnemyActorKind, keyof typeof enemyCatalog>;
+    readonly id: string;
+    readonly position: RoutePosition;
   }
-  expect(state.position.x).toBeGreaterThan(500);
-  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);
-  expect(rock.radius).toBe(shape.radius);
+>();
+for (const position of [1, 2, 3, 4, 5, 6] as const) {
+  for (const archetype of [
+    "swarm",
+    "fighter",
+    "interceptor",
+    "retaliator",
+    "frigate",
+    "capital",
+  ] as const) {
+    const ids = archetype === "capital" ? [PHANTOM_FLAGSHIP_ID] : [];
+    for (let index = 0; index < 32; index++) {
+      ids.push(`navigation-${archetype}-${index}`);
+    }
+    for (const id of ids) {
+      const key = enemyGeometryKey({ archetype, id }, position);
+      if (!HULL_IDENTITIES.has(key)) {
+        HULL_IDENTITIES.set(key, { archetype, id, position });
+      }
+    }
+  }
+}
+
+it("finds an identity drawing every navigating hull", () => {
+  expect([...HULL_IDENTITIES.keys()].sort()).toEqual([...NAVIGATING_HULLS].sort());
 });
+
+/**
+ * Cartwheel's and Phantom's capital designs, slow and wide, commit to a detour whose request turns
+ * toward the rock as they pass it; no course then keeps the preferred berth, and they keep the
+ * passage berth (Obstacle clearance in the ships rules).
+ */
+const PASSAGE_BERTH_HULLS: readonly EnemyGeometryKey[] = ["capitalForked", "capitalOutrigger"];
+
+/**
+ * The closest the hull as drawn comes to a large authored asteroid while it steers from 800 units
+ * west of it to 800 east, and the hull's final x.
+ */
+function passRock(key: EnemyGeometryKey): { closest: number; x: number } {
+  {
+    const { archetype, id, position } = HULL_IDENTITIES.get(key)!;
+    const shape = [...ASTEROID_SHAPES.values()].find((s) => s.size === "large")!;
+    const rock: SpaceObject = {
+      asteroid: shape.id,
+      hp: 10,
+      id: "navigation-rock",
+      kind: "rock",
+      radius: shape.radius,
+      x: 0,
+      y: 0,
+    };
+    const definition = enemyCatalog[archetype];
+    const radius = CONTENT.tuning.flight.shipRadius * definition.sizeRatio;
+    let state = createEnemy(
+      definition,
+      { archetype, id, packId: null, phase: 0.4 },
+      { x: -800, y: 0 },
+    );
+    state.facing = { x: 1, y: 0 };
+    expect(enemyGeometryKey(state, position)).toBe(key);
+    const dt = 1 / 60;
+    let closest = Infinity;
+    for (let step = 0; state.position.x < 500 && step < 2400; step++) {
+      const query = worldNavigationQuery(
+        { drawnOf: scenerySilhouette, frameOf: () => 0 },
+        [rock],
+        definition,
+        position,
+        { ...state, radius },
+      );
+      const direct = direction({ x: 800 - state.position.x, y: -state.position.y });
+      // As stepEnemy does, a detour holds its side (ENEMY_AVOIDANCE.sideHoldSeconds).
+      const steered = query
+        ? steerAroundObstacles(
+            definition.physics,
+            query,
+            dt,
+            definition.physics.maxSpeed,
+            state,
+            direct,
+          )
+        : { request: direct };
+      const request = steered.request;
+      const motion = stepShipMotion(
+        definition.physics,
+        dt,
+        { maxSpeed: definition.physics.maxSpeed, restHeading: state.facing },
+        {
+          direction: request,
+          speed: definition.physics.maxSpeed * Math.hypot(request.x, request.y),
+        },
+        { heading: state.heading, velocity: state.velocity },
+      );
+      const age = state.age + dt;
+      state = {
+        ...state,
+        age,
+        ...("side" in steered && steered.side
+          ? { avoidSide: { at: age, side: steered.side } }
+          : {}),
+        facing: turnToward(dt, SHARED_SHIP_PHYSICS.hullTurnSeconds, motion.velocity, state.facing),
+        heading: motion.heading,
+        position: {
+          x: state.position.x + motion.velocity.x * dt,
+          y: state.position.y + motion.velocity.y * dt,
+        },
+        velocity: motion.velocity,
+      };
+      const hull = enemyHull(state, position)!;
+      expect(worldSceneryBodyContact({}, rock, state.position, hull, 0)).toBeNull();
+      closest = Math.min(closest, actualGap(hull, rock, state.position));
+    }
+    return { closest, x: state.position.x };
+  }
+}
+
+it.each(NAVIGATING_HULLS.filter((key) => !PASSAGE_BERTH_HULLS.includes(key)))(
+  "keeps the %s hull as drawn outside its berth while it steers past an authored asteroid",
+  (key) => {
+    const { closest, x } = passRock(key);
+    expect(x).toBeGreaterThan(500);
+    expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);
+  },
+);
+
+it.each(PASSAGE_BERTH_HULLS)(
+  "keeps the %s hull as drawn outside the passage berth while it steers past an authored asteroid",
+  (key) => {
+    const { closest, x } = passRock(key);
+    expect(x).toBeGreaterThan(500);
+    expect(closest).toBeLessThan(ENEMY_AVOIDANCE.clearance);
+    expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
+  },
+);
 
 it("keeps navigation absent when no obstacle reaches the canonical prediction range", () => {
   const definition = enemyCatalog.frigate;
@@ -78,7 +190,7 @@ it("keeps navigation absent when no obstacle reaches the canonical prediction ra
     { x: 0, y: 0 },
   );
   expect(
-    worldNavigationQuery({ drawnOf: scenerySilhouette, frameOf: () => 0 }, [], definition, {
+    worldNavigationQuery({ drawnOf: scenerySilhouette, frameOf: () => 0 }, [], definition, 1, {
       ...enemy,
       radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
     }),
@@ -104,6 +216,7 @@ it("bounds tiny-step prediction while checking the exact first runtime pose", ()
     escape() {
       return null;
     },
+    obstacleSpeed: 0,
   };
   const request = avoidObstacles(
     definition.physics,
@@ -139,6 +252,7 @@ it("bounds tiny-step prediction while checking the exact first runtime pose", ()
         escape() {
           return null;
         },
+        obstacleSpeed: 0,
       },
       dt,
       definition.physics.maxSpeed,
@@ -201,6 +315,7 @@ function passMovingRock(
       { drawnOf: scenerySilhouette, frameOf: () => 0 },
       [object],
       definition,
+      1,
       { ...state, radius },
     );
     const direct = direction({ x: 4000 - state.position.x, y: -state.position.y });
@@ -227,7 +342,7 @@ function passMovingRock(
     };
     const moved = { ...object, x: at.x + rock.velocity.x * dt, y: at.y + rock.velocity.y * dt };
     hit ||= worldSceneryBodyContact({}, moved, state.position, enemyHull(state)!, 0) !== null;
-    closest = Math.min(closest, actualGap(moved, state.position, state.facing));
+    closest = Math.min(closest, actualGap(enemyHull(state, 1)!, moved, state.position));
     track.push(state.position);
   }
   return { closest, hit, swerved, track };
@@ -288,6 +403,7 @@ it("keeps a detour on the side it took until the hold lapses", () => {
       Math.hypot(position.x, position.y) < 1 ||
       Math.abs(Math.atan2(position.y, position.x)) > Math.PI / 12,
     escape: () => null,
+    obstacleSpeed: 0,
   };
   const state = {
     ...createEnemy(
@@ -323,7 +439,7 @@ it("keeps a detour on the side it took until the hold lapses", () => {
   expect(
     steerAroundObstacles(
       physics,
-      { clear: () => true, escape: () => null },
+      { clear: () => true, escape: () => null, obstacleSpeed: 0 },
       1 / 60,
       definition.physics.maxSpeed,
       state,

@@ -12,16 +12,21 @@ export const ENEMY_STRAFE = {
 /**
  * Navigation-only world-space hull clearance and bounded prediction resolution. A detour side, once
  * taken, is tried first until `sideHoldSeconds` after the ship last needed it, so a ship passing a
- * rock keeps to one side of it.
+ * rock keeps to one side of it. Prediction integrates each course at the runtime step, at most
+ * `integrationSteps` steps over its horizon, and checks clearance at `predictionSamples` poses;
+ * near a berth the span between checked poses halves until it is one step or moves the hull at
+ * most `sweepResolution` world units relative to the obstacles.
  */
 export const ENEMY_AVOIDANCE = {
   clearance: 80,
   directions: 16,
+  integrationSteps: 600,
   lookAheadScale: 1.25,
   passageClearance: 40,
   predictionSamples: 12,
   sideHoldSeconds: 1,
   steeringDirections: 12,
+  sweepResolution: 2,
 } as const;
 
 /** Existing steering thresholds and frequency, independent of catalog speed and amplitude. */

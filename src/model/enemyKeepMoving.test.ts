@@ -337,10 +337,12 @@ describe("every movable enemy keeps moving", () => {
     const wall = {
       clear: (pose: { position: Vec }) => pose.position.x <= 0,
       escape: () => null,
+      obstacleSpeed: 0,
     };
     const box = {
       clear: (pose: { position: Vec }) => pose.position.x === 0 && pose.position.y === 0,
       escape: () => null,
+      obstacleSpeed: 0,
     };
     expect(
       steerAroundObstacles(definition.physics, wall, dt, definition.physics.maxSpeed, state, {

@@ -1,5 +1,6 @@
 import type { EnemyDefinition } from "../../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../../data/enemyNavigation.ts";
+import type { RoutePosition } from "../../../data/galaxies.ts";
 import {
   sceneryBound,
   type Silhouette,
@@ -80,18 +81,27 @@ function boundsOf(parts: Parts): OutlineBounds {
 /**
  * Scenery berth uses authored geometry; protected-area routing and physical collision stay separate.
  * A moving obstacle is tested at its position extrapolated by its velocity to each pose's time,
- * and is a candidate when that path over the look-ahead passes within reach.
+ * and is a candidate when that path over the look-ahead passes within reach. The enemy keeps its
+ * berth from its hull as drawn at route `position`: its galaxy design, variant and mounts.
  */
 export function worldNavigationQuery(
   context: NavigationWorld,
   objects: readonly SpaceObject[],
   definition: Pick<EnemyDefinition, "navigation" | "physics">,
-  enemy: Pick<EnemyState, "archetype" | "facing" | "position"> & { readonly radius: number },
+  position: RoutePosition,
+  enemy: Pick<EnemyState, "archetype" | "facing" | "position"> &
+    Partial<Pick<EnemyState, "aim" | "hullProfile" | "id">> & { readonly radius: number },
 ): NavigationQuery | undefined {
   const lookAhead = navigationLookAhead(definition);
   // Broad-phase reach: the farthest the enemy can travel over the look-ahead.
   const reach = definition.physics.maxSpeed * lookAhead;
-  const initialHull = enemyHull(enemy);
+  const identity = {
+    archetype: enemy.archetype,
+    ...(enemy.aim === undefined ? {} : { aim: enemy.aim }),
+    ...(enemy.hullProfile === undefined ? {} : { hullProfile: enemy.hullProfile }),
+    ...(enemy.id === undefined ? {} : { id: enemy.id }),
+  };
+  const initialHull = enemyHull({ ...identity, facing: enemy.facing }, position);
   const hullRadius = initialHull ? partsReach(worldParts(initialHull)) : enemy.radius;
   const pathDistance = (object: SpaceObject): number => {
     const velocity = object.velocity;
@@ -143,7 +153,7 @@ export function worldNavigationQuery(
   const bodyAt = (pose: NavigationPose): void => {
     if (previousPose !== pose) {
       previousPose = pose;
-      body = enemyHull({ archetype: enemy.archetype, facing: pose.facing });
+      body = enemyHull({ ...identity, facing: pose.facing }, position);
       bodyReach = body ? partsReach(worldParts(body)) : enemy.radius;
     }
   };
@@ -294,5 +304,9 @@ export function worldNavigationQuery(
       }
       return deepest?.normal ?? null;
     },
+    obstacleSpeed: Math.max(
+      0,
+      ...obstacles.map(({ velocity }) => (velocity ? Math.hypot(velocity.x, velocity.y) : 0)),
+    ),
   };
 }

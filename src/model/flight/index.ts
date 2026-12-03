@@ -1653,12 +1653,7 @@ export function openCartwheelClaimField(
     ({ id }) => id === claim.fieldId,
   );
   if (field) {
-    placeOreField(
-      content,
-      field,
-      new Set(flight.objects.map(({ id }) => id)),
-      flight,
-    );
+    placeOreField(content, field, new Set(flight.objects.map(({ id }) => id)), flight);
   }
 }
 
@@ -3773,6 +3768,7 @@ function enemies(
       },
       flight.objects,
       definition,
+      ROUTE_POSITION[flight.galaxy],
       { ...state, position: before, radius: object.radius },
     );
     const stationGuardAnchor = guardPatrolFrame(content, flight, object);

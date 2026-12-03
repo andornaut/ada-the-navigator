@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../data/enemyNavigation.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { actualGap } from "../testing/aiGeometry.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { markerModel } from "../testing/markerModel.ts";
@@ -94,8 +95,19 @@ it.each([false, true])(
       expect(flight.objects.filter(({ id }) => id === guard.id)).toHaveLength(1);
       expect(flight.summonedGuards ?? []).not.toContain(guard.id);
       expect(flight.shots.some((shot) => shot.enemy)).toBe(false);
-      expect(worldSceneryBodyContact({}, rock, guard, enemyHull(guard.enemy!)!, 0)).toBeNull();
-      closest = Math.min(closest, actualGap(rock, guard, guard.enemy!.facing));
+      expect(
+        worldSceneryBodyContact(
+          {},
+          rock,
+          guard,
+          enemyHull(guard.enemy!, ROUTE_POSITION[flight.galaxy])!,
+          0,
+        ),
+      ).toBeNull();
+      closest = Math.min(
+        closest,
+        actualGap(enemyHull(guard.enemy!, ROUTE_POSITION[flight.galaxy])!, rock, guard),
+      );
       const anchor = questGuardAnchor(questGuardPlacementContext(CONTENT, flight), guard)!;
       expect(worldDistance(flightWorldContext(flight), destination, guard)).toBeGreaterThanOrEqual(
         anchor.clearanceRadius,
