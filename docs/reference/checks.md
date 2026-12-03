@@ -311,7 +311,8 @@ port destroyed, four frames 150 ms apart. `enemy-weapons` releases a Cartwheel
 retaliator, Phantom's frigate, capital and flagship, both Phantom platform
 variants and Andromeda's hostile station nose on to Ada with every weapon
 firing at its galaxy's level, each 450 ms in, whole and close up.
-`enemy-weapons-battle` takes Sunflower's and Phantom's engaged frigate and
+`enemy-weapons-battle` takes a Phantom interceptor engaged nose on, whole and close up,
+then Sunflower's and Phantom's engaged frigate and
 capital with their hull bars, then a busy Phantom battle. `crystal-rocks`
 lays plain rocks beside small-crystal variants of the same shapes at game scale
 in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's

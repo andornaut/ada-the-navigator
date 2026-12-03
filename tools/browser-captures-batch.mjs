@@ -2880,6 +2880,7 @@ export function batchCaptures(ctx) {
       ["station-andromeda", 5, [{ archetype: "hostileStation", screen: { x: -150, y: -20 } }]],
     ],
     "enemy-weapons-battle": [
+      ["interceptor", 6, [{ archetype: "interceptor", screen: { x: -170, y: -20 } }]],
       [
         "hull-bar-sunflower",
         1,
