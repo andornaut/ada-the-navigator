@@ -952,7 +952,7 @@ token above; strings are Gameplay's.
 | Ship          | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                                             | Body         |
 | Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                                     | Text column  |
 | Station       | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))                                | None         |
-| Shop          | Kit header: shared balances, centred title, close X. Two fixed stock panes. Pinned Kit footer                                                                                                                                           | None         |
+| Shop          | Kit header: shared balances, centred title, close X. One or two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                              | None         |
 | Job board     | Kit header: shared balances, centred Jobs & Projects title, close X. Fixed Jobs and Community projects panes. Pinned Kit footer                                                                                                         | None         |
 | Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
 | Buy confirm   | Header with top-right X. Item well. Description (weapons). Offered price. Action row with Cancel (secondary, left) and Buy (primary, right). The X invokes Cancel. See [Buy confirm](shop.md#buy-confirm).                              | None         |
@@ -1383,12 +1383,41 @@ Clearances, smallest at 720x360 with insets:
   edge and top on the HUD rect's corner, and its target reaches 7.5 past it
   (into the 43 inset with phone insets).
 
-### Shop item row
+### Shop panes
 
-Shop uses two fixed equal-width panes with an 8 px gap. The second pane
-has a 1 px left separator and 8 px left padding. Each `TYPE.label` heading
-sits 8 px above its list. Rows fill the pane's inner width, with up to four
-offers and a `SPACING.rowGap` (4) between rows.
+A shop has one stock pane per category it sells, one or two. Every pane is
+the two-pane column width `P`, so rows, truncation and the trailing slot never
+depend on the pane count.
+
+- Column: `P = floor((inner - 17) / 2)`, where `inner` is the card's inner
+  width (card width less two 16 content insets) and 17 is the divider gutter:
+  `SPACING.gap` (8), a 1 px `cardRim` divider, `SPACING.gap` (8).
+- Two panes fill the inner width: the left pane is `P` at the inner left
+  edge, the divider sits `P + 8` in, and the right pane is `inner - P - 17`,
+  so it takes the odd px and its right edge meets the footer's right edge.
+  The divider runs the body's full height, from the header's bottom to the
+  footer separator.
+- One pane is `P` wide at `floor((inner - P) / 2)` from the inner left edge,
+  the odd px of the spare width on its right. It has no divider.
+- Each pane is its `TYPE.label` heading (Gameplay's category label, on a 20
+  line at the body's top, left-aligned on the pane, truncated with an
+  ellipsis) and, 8 below, its rows: 40 high, `SPACING.rowGap` (4) apart, at
+  the pane's full width. Panes top-align; spare height stays empty below the
+  shorter list.
+- Up to four offers fit without scrolling: `20 + 8 + 4 * 40 + 3 * 4` = 200,
+  the body at 2:1 with phone insets, the last row's bottom on the separator.
+
+| View                       | Card    | `inner` | Body | Two panes    | One pane, left / `P` / right |
+| -------------------------- | ------- | ------- | ---- | ------------ | ---------------------------- |
+| 720x360, insets 43, 43, 19 | 634x325 | 602     | 200  | 292, 17, 293 | 155 / 292 / 155              |
+| 720x360, left notch 43     | 661x325 | 629     | 200  | 306, 17, 306 | 161 / 306 / 162              |
+| 844x390, insets 47, 47, 21 | 688x324 | 656     | 199  | 319, 17, 320 | 168 / 319 / 169              |
+| 1280x720, 1920x1080        | 688x328 | 656     | 203  | 319, 17, 320 | 168 / 319 / 169              |
+
+The 844x390 insets are CSS px (43.4, 43.4 and 19.4 logical); its 199 body is
+1 short of four rows.
+
+### Shop item row
 
 Each `ui-button-tile` is one control. Geometry uses `SHOP_ROW` and the
 Station pane rules in `src/ui/layout/stationStyle.ts`.
@@ -1428,7 +1457,8 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 ### Job board row
 
-Jobs & Projects uses the same fixed panes and compact tile geometry. Jobs
+Jobs & Projects uses the two-pane [Shop panes](#shop-panes) geometry and
+compact tile geometry. Jobs
 occupy the left pane and Community projects the right where offered.
 Each tile keeps the glyph and text beside a trailing reward, contribution or
 status. Decisions use a separate detail dialog. The board has no pager or
@@ -1855,6 +1885,7 @@ identify pending runtime changes.
 | Story panel: content-fitted per page, a `TYPE.story` text column beside a column of 36 `STORY_BUTTON` choices and page controls, over a background framed per story run by its subject box                                   | A bottom panel up to 640 wide over a centred background, `TYPE.body` prose, 48 stacked choices                                                          |
 | Story page HUD row on the 12 edge rect (the HUD symmetry rule)                                                                                                                                                               | Skip and Settings on the `CONTROL_EDGE` 8 HUD rect                                                                                                      |
 | Shop row: name to trailing slot is `SPACING.gap`; the paint heading sits on a 20 line                                                                                                                                        | 16; a 24 line                                                                                                                                           |
+| Shop panes: one or two, each `P` wide; two panes fill the inner width around a centred 8, 1, 8 divider gutter, and one pane centres                                                                                          | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
 | Galaxy selection is a route map (`GALAXY_MAP`): six galaxy markers on an arc, a panel, Earth and Jump                                                                                                                        | A modal card per galaxy with Previous, Home, Jump and Next (`GALAXY_CARD`)                                                                              |
 | Pause offers Map: a full-screen map (`MAP_SCREEN`, [Map](map.md)) with symbol chips, fog and a place panel                                                                                                                   | A 288x160 chart in a Map card (`MAP_CARD`)                                                                                                              |
 

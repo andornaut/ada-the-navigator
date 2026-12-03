@@ -50,11 +50,12 @@ every Station page.
 
 ## Shop
 
-Two fixed, equal panes sit side by side under the Shop title, with compact
-headings and a divider. Each station chooses and orders two of Weapons,
-Equipment and Ammo. Each pane shows up to four offers in a single column.
-Sparse stock keeps the pane layout. Equipment includes paint alongside
-equipment tracks. Shop has no inner tabs, pagination or scrolling.
+Each category the station's shop sells, one or two of Weapons, Equipment and
+Ammo, is one stock pane under the Shop title with a compact heading. Two panes
+sit side by side with a divider; one pane is centred at the same width. Each
+pane shows two to four offers in a single column. Sparse stock keeps the pane
+layout. Equipment includes paint alongside equipment tracks. Shop has no inner
+tabs, pagination or scrolling. Geometry is in [Shop panes](layout.md#shop-panes).
 
 ### Item row
 
@@ -124,7 +125,7 @@ open the page. Jobs-only stations hide the project pane.
 
 ### Job board
 
-The fixed pane grid matches Shop, with Jobs on the left and Community
+The pane grid matches a two-pane Shop, with Jobs on the left and Community
 projects on the right. The Jobs pane shows at most four rows without
 pagination: the held job, the hub activity, the posted lead, then offers by
 slot. Offers past the cap wait on the board, and unfunded projects take no
