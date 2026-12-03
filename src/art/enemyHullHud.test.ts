@@ -55,8 +55,8 @@ describe("compact hull HUD", () => {
     const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
     drawCompactHullHud(ink, { bottom: 230, left: 250, right: 350, top: 150 }, 16, 64);
     expect(ink.fillRect.mock.calls).toEqual([
-      [284, 143, 32, 4],
-      [285, 144, 7.5, 2],
+      [268, 139, 64, 8],
+      [269, 140, 15.5, 6],
     ]);
   });
 
@@ -67,8 +67,8 @@ describe("compact hull HUD", () => {
     drawCompactHullHud(ink, { ...left, bottom: 0 }, 16, 16);
     drawCompactHullHud(ink, left, 16, 16);
     expect(ink.fillRect.mock.calls).toEqual([
-      [0, 0, 32, 4],
-      [1, 1, 30, 2],
+      [0, 0, 64, 8],
+      [1, 1, 62, 6],
     ]);
   });
 });

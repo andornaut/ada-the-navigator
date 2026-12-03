@@ -575,7 +575,7 @@ describe("emitted primitive marker geometry", () => {
         y: 100,
       },
     );
-    expect(indicatorInk.fillRect.mock.calls.map(([, , width]) => width)).toEqual([32, 15]);
+    expect(indicatorInk.fillRect.mock.calls.map(([, , width]) => width)).toEqual([64, 31]);
     expect(f.ink.lineStyle.mock.calls.some(([width]) => width === 3)).toBe(false);
   });
 

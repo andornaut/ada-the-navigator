@@ -21,8 +21,8 @@ const NAMED_BOSSES = new Set<string>([
   WHIRLPOOL_CAPITAL_BOSS.id,
 ]);
 
-const WIDTH = 32;
-const HEIGHT = 4;
+const WIDTH = 64;
+const HEIGHT = 8;
 const GAP = 3;
 const RIM = 1;
 const TRACK = Number.parseInt(COLOURS.ink.slice(1), 16);
