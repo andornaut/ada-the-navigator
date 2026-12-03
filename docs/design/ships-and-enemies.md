@@ -30,3 +30,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0437 | Give capital bosses distinct weapon loadouts                             | [ada-0437.md](../work/ada-0437.md) |
 | ada-0440 | Tune Rapid and Heavy Missile progression                                 | [ada-0440.md](../work/ada-0440.md) |
 | ada-0484 | Harmonize ranges and bound enemy chase, streaming and markers            | [ada-0484.md](../work/ada-0484.md) |
+| ada-0492 | Return fire for 10 s after a hit                                         | [ada-0492.md](../work/ada-0492.md) |
