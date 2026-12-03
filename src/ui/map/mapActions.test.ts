@@ -557,6 +557,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     "cancelFieldAction",
     "resolveFieldPointer",
     "release",
+    "focusOrder",
   ]) {
     f.execute(`const ${name} = ${actual(name)};`);
   }
