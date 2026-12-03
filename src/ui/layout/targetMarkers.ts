@@ -70,8 +70,12 @@ function rayInterval(start: number, delta: number, low: number, high: number): [
   return [Math.min(a, b), Math.max(a, b)];
 }
 
-/** Keep the tracked glyph on the bearing when the ink at its edge anchor meets the HUD. */
-function clearEdge(anchor: Vec, centre: Vec, blocked: readonly Rect[]): Vec {
+/**
+ * Keep the tracked glyph on the bearing when the ink at its edge anchor meets the HUD, moving it
+ * inward at most `reach`; where the HUD runs further along the bearing, it stays at the edge and
+ * overlaps (gameplay/quests.md: a tracked marker labels the edge, and overlap is allowed).
+ */
+function clearEdge(reach: number, anchor: Vec, centre: Vec, blocked: readonly Rect[]): Vec {
   const delta = { x: centre.x - anchor.x, y: centre.y - anchor.y };
   const spans = blocked.map((box) => {
     const [nearX, farX] = rayInterval(anchor.x, delta.x, box.x, box.x + box.width);
@@ -85,7 +89,9 @@ function clearEdge(anchor: Vec, centre: Vec, blocked: readonly Rect[]): Vec {
       at = end;
     }
   }
-  return at <= 1 ? { x: anchor.x + delta.x * at, y: anchor.y + delta.y * at } : anchor;
+  return at <= 1 && at * Math.hypot(delta.x, delta.y) <= reach
+    ? { x: anchor.x + delta.x * at, y: anchor.y + delta.y * at }
+    : anchor;
 }
 
 /** Prefer directly above the target, using the nearest clear position at or above that height. */
@@ -179,7 +185,7 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
         ? anchor
         : inWorld
           ? clearAbove(anchor, rect, blocked)
-          : clearEdge(anchor, centre, blocked);
+          : clearEdge(Math.max(size.width, size.height) + 2 * context.gap, anchor, centre, blocked);
       const box = bounds(size, at);
       const crowded = [...context.blocked, ...placed].some((other) => overlaps(box, other));
       placed.push(box);

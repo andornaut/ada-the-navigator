@@ -213,6 +213,23 @@ describe("tracked objective placement", () => {
     bearing(result!.at, { x: 0, y: 1 });
   });
 
+  it("stays at its edge, overlapping, where the HUD runs on along the bearing", () => {
+    // Up and left past the status pill, the bearing runs under the wide dialogue card.
+    const target = track(marker("tracked", -1866, -134));
+    const blocked = [
+      { height: 27, width: 139, x: 63, y: 15 },
+      { height: 60, width: 480, x: 120, y: 67 },
+    ];
+    const glyph = { height: 24, width: 24 };
+    const [result] = layoutTargetMarkers({ ...trackedContext, blocked, extent: () => glyph }, [
+      target,
+    ]);
+    expect(result!.at).toEqual(result!.anchor);
+    expect(result!.anchor.y).toBe(13);
+    expect(result!.crowded).toBe(true);
+    bearing(result!.at, { x: -1732, y: -1000 });
+  });
+
   it("puts the whole marker above the projected target and slides around measured HUD ink", () => {
     const target = track(marker("tracked", 80, 80), true);
     const [clear] = layoutTargetMarkers(trackedContext, [target]);
