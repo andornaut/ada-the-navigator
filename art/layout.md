@@ -1173,7 +1173,7 @@ Constants: `ACHIEVEMENTS_CARD`, `ACHIEVEMENTS_LIST_TOP`, `achievementRowsIn`,
 | --------------------- | ------------ | ------- | -----: | --------: | ---: | ----: |
 | 720x360               | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
 | 720x360, phone insets | 634x325      | 634x260 |    293 |       193 |    2 |     4 |
-| 844x390, phone insets | 693x325      | 688x260 |    320 |       193 |    2 |     4 |
+| 844x390, phone insets | 688x325      | 688x260 |    320 |       193 |    2 |     4 |
 | 1280x720 (720x405)    | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
 
 Each content rect edge rounds to the nearest whole px; the phone insets (the
