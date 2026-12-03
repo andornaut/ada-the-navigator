@@ -443,8 +443,8 @@ as it fires.
 
 ## Hostile station hull
 
-Hostile stations have six active weapon parts in Andromeda, seven in Cartwheel
-and eight in Phantom. Their hull HP is set by [Difficulty](#difficulty).
+Hostile stations use all eight weapon mounts in every galaxy
+([Enemy weapons](#enemy-weapons)). Their hull HP is set by [Difficulty](#difficulty).
 A hostile station takes hull damage and is destroyed at 0 hull HP.
 Friendly stations retain one HP.
 

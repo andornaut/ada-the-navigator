@@ -1012,9 +1012,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   waiting at a station, such as Cartwheel's miner and visitors, are not map
   places; the station stands for them. The explored record covers the whole
   galaxy; only its area inside the charting circle counts. Its stored resolution must keep the drawn
-  reveal and the percentage within one percentage point of the exact area. An
-  existing chunk record converts by treating each recorded chunk centre as a
-  flown point. The
+  reveal and the percentage within one percentage point of the exact area. The
   explored area persists per galaxy (see
   [What each event keeps](#what-each-event-keeps)). Choosing
   any visible named map marker, including a charted point of interest, offers
