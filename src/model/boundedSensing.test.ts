@@ -113,16 +113,17 @@ function knowingFarLandmarks(count: number) {
 
 describe("bounded target sensing", () => {
   it("reads the same targets each frame when Ada knows ten times as many far away", () => {
-    const few = workPerFrame(knowingFarLandmarks(18), 60);
-    const many = workPerFrame(knowingFarLandmarks(180), 60);
+    // A galaxy holds about 80 landmarks, over 60 of them beyond 20,000 from the launch.
+    const few = workPerFrame(knowingFarLandmarks(6), 60);
+    const many = workPerFrame(knowingFarLandmarks(60), 60);
     expect(many).toEqual(few);
     // Reading every target, as before, grows with them.
     reads.full = true;
     try {
-      const fewFull = workPerFrame(knowingFarLandmarks(18), 20);
-      const manyFull = workPerFrame(knowingFarLandmarks(180), 20);
-      expect(manyFull.targets - fewFull.targets).toBeGreaterThanOrEqual(162);
-      expect(manyFull.points - fewFull.points).toBeGreaterThanOrEqual(162);
+      const fewFull = workPerFrame(knowingFarLandmarks(6), 20);
+      const manyFull = workPerFrame(knowingFarLandmarks(60), 20);
+      expect(manyFull.targets - fewFull.targets).toBeGreaterThanOrEqual(54);
+      expect(manyFull.points - fewFull.points).toBeGreaterThanOrEqual(54);
     } finally {
       reads.full = false;
     }
