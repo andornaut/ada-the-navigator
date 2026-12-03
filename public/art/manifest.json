@@ -12484,6 +12484,278 @@
       "archetype": "frigate"
     },
     {
+      "id": "enemy-frigate-triple-top-0",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-1",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-2",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-3",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-4",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-5",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-6",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-7",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-8",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-9",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-10",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-11",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-12",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-13",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-14",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
+      "id": "enemy-frigate-triple-top-15",
+      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate"
+    },
+    {
       "id": "enemy-frigate-rail-top-0",
       "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
       "svgSheet": true,
@@ -28788,6 +29060,278 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-archie-triple-top-0",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-1",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-2",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-3",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-4",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-5",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-6",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-7",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-8",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-9",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-10",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-11",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-12",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-13",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-14",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-archie-triple-top-15",
+      "path": "/art/enemies/archie-parts-batch-88-1.svg",
+      "width": 88,
+      "height": 88,
+      "displayWidth": 38.5,
+      "displayHeight": 38.5,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "archie",
+      "svgSheet": true
+    },
+    {
       "id": "ore-nugget",
       "path": "/art/ore-nugget.png",
       "width": 9,
@@ -35388,278 +35932,6 @@
       "archetype": "capital"
     },
     {
-      "id": "enemy-archie-gun-top-0",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-0",
-      "aimIndex": 0,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-1",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-1",
-      "aimIndex": 1,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-2",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-2",
-      "aimIndex": 2,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-3",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-3",
-      "aimIndex": 3,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-4",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-4",
-      "aimIndex": 4,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-5",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-5",
-      "aimIndex": 5,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-6",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-6",
-      "aimIndex": 6,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-7",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-7",
-      "aimIndex": 7,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-8",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-8",
-      "aimIndex": 8,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-9",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-9",
-      "aimIndex": 9,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-10",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-10",
-      "aimIndex": 10,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-11",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-11",
-      "aimIndex": 11,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-12",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-12",
-      "aimIndex": 12,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-13",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-13",
-      "aimIndex": 13,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-14",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-14",
-      "aimIndex": 14,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-gun-top-15",
-      "path": "/art/enemies/archie-parts-batch-88-1.svg",
-      "width": 88,
-      "height": 88,
-      "displayWidth": 38.5,
-      "displayHeight": 38.5,
-      "facing": "world-15",
-      "aimIndex": 15,
-      "top": "gun",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
       "id": "enemy-archie-rail-top-0",
       "path": "/art/enemies/archie-parts-batch-88-1.svg",
       "width": 88,
@@ -36492,6 +36764,294 @@
       "archetype": "retaliator"
     },
     {
+      "id": "enemy-retaliator-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliator-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
       "id": "enemy-retaliatorCargoHauler-turret-intact-0",
       "path": "/art/enemies/fleetRetaliatorCargoHauler-turret-intact-sheet.svg",
       "svgSheet": true,
@@ -37045,6 +37605,294 @@
       "facing": "world-15",
       "aimIndex": 15,
       "top": "turret",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorCargoHauler-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
       "pivot": {
         "x": 0.5,
         "y": 0.5
@@ -37626,6 +38474,294 @@
       },
       "archetype": "retaliator",
       "svgSheetMember": "enemy-retaliator-turret-top-15"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
+    },
+    {
+      "id": "enemy-retaliatorMiningFreighter-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "svgSheet": true,
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator"
     },
     {
       "id": "enemy-hostileStation-0",
@@ -38465,294 +39601,6 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-0-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-0-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-0",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
       "id": "enemy-hostileStation-weapon-1-intact-0",
       "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
       "width": 32,
@@ -38807,7 +39655,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-6"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-3",
@@ -38825,8 +39673,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-7"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-4",
@@ -38845,7 +39692,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-8"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-5",
@@ -38864,7 +39711,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-9"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-6",
@@ -38883,7 +39730,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-10"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-7",
@@ -38902,7 +39749,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-8",
@@ -38921,7 +39768,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-9",
@@ -38940,7 +39787,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-intact-10",
@@ -39110,7 +39957,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-3",
@@ -39128,7 +39976,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-4",
@@ -39146,7 +39995,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-5",
@@ -39165,7 +40015,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-9"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-6",
@@ -39183,7 +40033,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-7",
@@ -39201,7 +40052,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-8",
@@ -39219,7 +40071,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-9",
@@ -39238,7 +40091,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-1-destroyed-10",
@@ -39355,304 +40208,6 @@
       "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
     },
     {
-      "id": "enemy-hostileStation-weapon-1-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-0"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-6"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-10"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-11"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-13"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-14"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-1-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-1",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-15"
-    },
-    {
       "id": "enemy-hostileStation-weapon-2-intact-0",
       "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
       "width": 32,
@@ -39668,7 +40223,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-1",
@@ -39687,7 +40243,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-9"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-2",
@@ -39706,7 +40262,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-10"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-6"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-3",
@@ -39725,7 +40281,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-7"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-4",
@@ -39744,7 +40300,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-8"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-5",
@@ -39763,7 +40319,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-9"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-6",
@@ -39782,7 +40338,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-10"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-7",
@@ -39933,7 +40489,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
     },
     {
       "id": "enemy-hostileStation-weapon-2-intact-15",
@@ -39951,7 +40508,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-0",
@@ -39969,7 +40527,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-1",
@@ -39988,7 +40547,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-9"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-2",
@@ -40006,8 +40565,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-10"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-3",
@@ -40025,8 +40583,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-3"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-4",
@@ -40044,8 +40601,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-4"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-5",
@@ -40064,7 +40620,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-9"
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-6",
@@ -40100,8 +40656,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-7"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-8",
@@ -40119,8 +40674,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-8"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-9",
@@ -40233,7 +40787,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
     },
     {
       "id": "enemy-hostileStation-weapon-2-destroyed-15",
@@ -40251,307 +40806,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-9"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-10"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-3"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-5"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-8"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-11"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-12"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-13"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-2-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-2",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-0",
@@ -40570,7 +40826,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-1",
@@ -40589,7 +40845,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-2",
@@ -40608,7 +40864,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-3",
@@ -40627,7 +40883,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-4",
@@ -40646,7 +40902,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-5",
@@ -40665,7 +40921,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-6",
@@ -40759,7 +41015,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-11",
@@ -40777,7 +41034,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-11"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-12",
@@ -40795,7 +41053,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-12"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-13",
@@ -40813,7 +41072,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-13"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-14",
@@ -40831,7 +41091,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
     },
     {
       "id": "enemy-hostileStation-weapon-3-intact-15",
@@ -40850,7 +41111,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-0",
@@ -40869,7 +41130,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-1",
@@ -40888,7 +41149,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-2",
@@ -40907,7 +41168,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-3",
@@ -40926,7 +41187,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-3"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-4",
@@ -40945,7 +41206,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-4"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-5",
@@ -40964,7 +41225,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-6",
@@ -40982,8 +41243,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-6"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-7",
@@ -41002,7 +41262,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-7"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-8",
@@ -41021,7 +41281,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-8"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-8"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-9",
@@ -41058,7 +41318,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-11",
@@ -41076,7 +41337,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-11"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-12",
@@ -41094,7 +41356,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-12"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-13",
@@ -41112,7 +41375,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-13"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-14",
@@ -41130,7 +41394,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
     },
     {
       "id": "enemy-hostileStation-weapon-3-destroyed-15",
@@ -41149,306 +41414,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-0"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-3"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-4"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-5"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-8"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-3-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-3",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-15"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-0",
@@ -41466,8 +41432,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-1",
@@ -41486,7 +41451,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-9"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-2",
@@ -41505,7 +41470,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-10"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-3",
@@ -41599,7 +41564,8 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true
+      "svgSheet": true,
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-8",
@@ -41618,7 +41584,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-9",
@@ -41637,7 +41603,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-10",
@@ -41656,7 +41622,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-11",
@@ -41675,7 +41641,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-11"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-12",
@@ -41694,7 +41660,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-12"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-13",
@@ -41713,7 +41679,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-13"
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-14",
@@ -41731,8 +41697,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-4-intact-15",
@@ -41750,8 +41715,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-0",
@@ -41769,8 +41733,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-1",
@@ -41789,7 +41752,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-9"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-2",
@@ -41808,7 +41771,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-10"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-3",
@@ -41884,7 +41847,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-6"
+      "svgSheetMember": "enemy-hostileStation-weapon-3-destroyed-6"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-7",
@@ -41903,7 +41866,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-7"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-8",
@@ -41922,7 +41885,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-8"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-9",
@@ -41941,7 +41904,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-10",
@@ -41960,7 +41923,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-11",
@@ -41979,7 +41942,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-11"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-12",
@@ -41998,7 +41961,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-12"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-13",
@@ -42017,7 +41980,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-13"
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-14",
@@ -42035,8 +41998,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-4-destroyed-15",
@@ -42054,312 +42016,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-0"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-3"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-capped-4"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-5"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-14"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-4-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-4",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-15"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-0",
@@ -42378,7 +42035,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-1",
@@ -42397,7 +42054,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-2",
@@ -42435,7 +42092,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-4",
@@ -42454,7 +42111,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-5",
@@ -42473,7 +42130,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-6",
@@ -42492,7 +42149,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-7",
@@ -42511,7 +42168,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-8",
@@ -42530,7 +42187,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-9",
@@ -42549,7 +42206,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-10",
@@ -42587,7 +42244,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-11"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-12",
@@ -42606,7 +42263,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-12"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-13",
@@ -42625,7 +42282,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-13"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-14",
@@ -42644,7 +42301,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-intact-15",
@@ -42663,7 +42320,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-0",
@@ -42682,7 +42339,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-1",
@@ -42701,7 +42358,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-2",
@@ -42739,7 +42396,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-4",
@@ -42758,7 +42415,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-4"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-5",
@@ -42777,7 +42434,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-6",
@@ -42796,7 +42453,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-3-destroyed-6"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-7",
@@ -42815,7 +42472,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-7"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-8",
@@ -42834,7 +42491,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-8"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-9",
@@ -42853,7 +42510,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-10",
@@ -42891,7 +42548,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-11"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-12",
@@ -42910,7 +42567,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-12"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-13",
@@ -42929,7 +42586,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-13"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-14",
@@ -42948,7 +42605,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-5-destroyed-15",
@@ -42967,311 +42624,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-0"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-11"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-12"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-13"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-14"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-5-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-5",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-15"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-0",
@@ -43290,7 +42643,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-1",
@@ -43309,7 +42662,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-2",
@@ -43328,7 +42681,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-3",
@@ -43347,7 +42700,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-4",
@@ -43366,7 +42719,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-5",
@@ -43385,7 +42738,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-6",
@@ -43479,8 +42832,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-11",
@@ -43498,8 +42850,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-11"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-12",
@@ -43517,8 +42868,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-12"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-13",
@@ -43536,8 +42886,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-13"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-14",
@@ -43555,8 +42904,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-intact-15",
@@ -43575,7 +42923,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-0",
@@ -43594,7 +42942,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-1",
@@ -43613,7 +42961,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-2",
@@ -43632,7 +42980,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-3",
@@ -43651,7 +42999,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-3"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-4",
@@ -43670,7 +43018,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-4"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-5",
@@ -43689,7 +43037,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-6",
@@ -43708,7 +43056,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-6"
+      "svgSheetMember": "enemy-hostileStation-weapon-3-destroyed-6"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-7",
@@ -43727,7 +43075,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-7"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-8",
@@ -43746,7 +43094,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-8"
+      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-8"
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-9",
@@ -43783,8 +43131,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-11",
@@ -43802,8 +43149,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-11"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-12",
@@ -43821,8 +43167,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-12"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-13",
@@ -43840,8 +43185,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-13"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-14",
@@ -43859,8 +43203,7 @@
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-weapon-6-destroyed-15",
@@ -43879,310 +43222,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-7"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-11"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-12"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-13"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-14"
-    },
-    {
-      "id": "enemy-hostileStation-weapon-6-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-6",
-      "state": "capped",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-0",
@@ -44201,7 +43241,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-0"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-1",
@@ -44220,7 +43260,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-2",
@@ -44334,7 +43374,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-8",
@@ -44353,7 +43393,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-9",
@@ -44372,7 +43412,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-10",
@@ -44391,7 +43431,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-11",
@@ -44410,7 +43450,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-12",
@@ -44429,7 +43469,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-13",
@@ -44448,7 +43488,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-14",
@@ -44467,7 +43507,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-14"
     },
     {
       "id": "enemy-hostileStation-weapon-7-intact-15",
@@ -44486,7 +43526,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-intact-15"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-0",
@@ -44505,7 +43545,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-0"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-1",
@@ -44524,7 +43564,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-2",
@@ -44619,7 +43659,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-destroyed-6"
+      "svgSheetMember": "enemy-hostileStation-weapon-3-destroyed-6"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-7",
@@ -44638,7 +43678,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-8",
@@ -44657,7 +43697,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-destroyed-8"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-9",
@@ -44676,7 +43716,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-1"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-10",
@@ -44695,7 +43735,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-2"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-11",
@@ -44714,7 +43754,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-12",
@@ -44733,7 +43773,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-13",
@@ -44752,7 +43792,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-1-intact-3"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-14",
@@ -44771,7 +43811,7 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-14"
     },
     {
       "id": "enemy-hostileStation-weapon-7-destroyed-15",
@@ -44790,316 +43830,283 @@
       },
       "archetype": "hostileStation",
       "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheetMember": "enemy-hostileStation-weapon-0-destroyed-15"
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-0",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-0",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 0,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-1",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-1",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 1,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-2",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-2",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 2,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-3",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-3",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 3,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-3"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-4",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-4",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 4,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-2-capped-4"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-5",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-5",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 5,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-5"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-6",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-6",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 6,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-7",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-7",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 7,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-1-capped-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-8",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-8",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 8,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-6-capped-8"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-9",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-9",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 9,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-1"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-10",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-10",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 10,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-0-capped-2"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-11",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-11",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 11,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-12",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-12",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 12,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-13",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-13",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 13,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-14",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-14",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 14,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
-      "id": "enemy-hostileStation-weapon-7-capped-15",
-      "path": "/art/enemies/hostileStationCoral-bases-sheet.svg",
-      "width": 32,
-      "height": 32,
-      "displayWidth": 14,
-      "displayHeight": 14,
+      "id": "enemy-hostileStation-rail-top-15",
+      "path": "/art/enemies/fleetTop-rail-sheet.svg",
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
       "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "weapon-7",
-      "state": "capped",
+      "aimIndex": 15,
+      "top": "rail",
       "pivot": {
         "x": 0.5,
         "y": 0.5
       },
       "archetype": "hostileStation",
-      "svgSheet": true,
-      "svgSheetMember": "enemy-hostileStation-weapon-4-intact-7"
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-0",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45111,12 +44118,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-1",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45128,12 +44135,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-2",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45145,12 +44152,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-3",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45162,12 +44169,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-4",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45179,12 +44186,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-5",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45196,12 +44203,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-6",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45213,12 +44220,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-7",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45230,12 +44237,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-8",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45247,12 +44254,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-9",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45264,12 +44271,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-10",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45281,12 +44288,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-11",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45298,12 +44305,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-12",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45315,12 +44322,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-13",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45332,12 +44339,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-14",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45349,12 +44356,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-pod-top-15",
       "path": "/art/enemies/fleetTop-pod-sheet.svg",
-      "svgSheet": true,
       "width": 40,
       "height": 40,
       "displayWidth": 17.5,
@@ -45366,12 +44373,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-0",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45383,12 +44390,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-1",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45400,12 +44407,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-2",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45417,12 +44424,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-3",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45434,12 +44441,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-4",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45451,12 +44458,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-5",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45468,12 +44475,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-6",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45485,12 +44492,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-7",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45502,12 +44509,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-8",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45519,12 +44526,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-9",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45536,12 +44543,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-10",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45553,12 +44560,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-11",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45570,12 +44577,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-12",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45587,12 +44594,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-13",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45604,12 +44611,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-14",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45621,12 +44628,12 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "enemy-hostileStation-dome-top-15",
       "path": "/art/enemies/fleetTop-dome-sheet.svg",
-      "svgSheet": true,
       "width": 32,
       "height": 32,
       "displayWidth": 14,
@@ -45638,7 +44645,280 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "hostileStation"
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-0",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-1",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-2",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-3",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-4",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-5",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-6",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-7",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-8",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-9",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-10",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-11",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-12",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-13",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-14",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-hostileStation-dish-top-15",
+      "path": "/art/enemies/fleetTop-dish-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "dish",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "hostileStation",
+      "svgSheet": true
     },
     {
       "id": "weapon-rapidMissile-0",

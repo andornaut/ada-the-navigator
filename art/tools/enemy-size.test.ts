@@ -167,8 +167,8 @@ test("platform and hostile station accept approved tiers and reject wrong bands,
     "weapon-7",
   ]);
   assert.deepEqual(STATION_TIERS, [
-    { positions: [4, 4], armed: 6 },
-    { positions: [5, 5], armed: 7 },
+    { positions: [4, 4], armed: 8 },
+    { positions: [5, 5], armed: 8 },
     { positions: [6, 6], armed: 8 },
   ]);
   for (const [name, fill, tiers] of [
@@ -204,9 +204,14 @@ test("platform and hostile station accept approved tiers and reject wrong bands,
     const wrongBand = structuredClone(layout);
     wrongBand.tiers[0]!.positions = [1, 2];
     assert.throws(() => checkMounts(craft, wrongBand), /position bands/);
+    // Only a mount some tier leaves unarmed needs its capped state; a station arms all eight.
     const missingCap = structuredClone(craft);
     delete missingCap.hardpoints.at(-1)!.model.capped;
-    assert.throws(() => checkMounts(missingCap, layout), /capped state/);
+    if (tiers.some(({ armed }) => armed < fill.length)) {
+      assert.throws(() => checkMounts(missingCap, layout), /capped state/);
+    } else {
+      assert.doesNotThrow(() => checkMounts(missingCap, layout));
+    }
     const nonweapon = structuredClone(craft);
     nonweapon.hardpoints[0]!.model.role = "engine";
     assert.throws(() => checkMounts(nonweapon, layout), /weapon hardpoint/);
@@ -228,8 +233,8 @@ test("heavy top exports contain only the adopted canonical signature weapons", (
   assert.deepEqual(Object.keys(archie.mounts!.weapons).sort(), [
     "chargedLance",
     "heavyMissile",
-    "laser",
     "mineLayer",
+    "multiLaser",
   ]);
   for (const model of [capital, archie]) {
     assert.equal(model.mounts!.weapons.mineLayer!.aim, "aft");

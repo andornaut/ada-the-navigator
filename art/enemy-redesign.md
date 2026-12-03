@@ -29,8 +29,8 @@ Spans are Ada widths from `src/data/enemyDimensions.ts`.
 | `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                |     1 |
 | `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods           |     1 |
 | `interceptor` | Spear                                  |    1 | Phaser, flush emitter nose cap. One drive cone            |     1 |
-| `retaliator`  | Manta gunship                          |    3 | Rapid Missile, one aimed `pod` top. Three stern mouths    |     2 |
-| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile, one aimed `pod` top. Three nozzles         |     2 |
+| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths   |     2 |
+| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles  |     2 |
 | `frigate`     | Shoulder frigate, Twin hull            |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others |     3 |
 | `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere        |     4 |
 | Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states         |     5 |
@@ -48,6 +48,8 @@ Spans are Ada widths from `src/data/enemyDimensions.ts`.
   profile variants retire with their hulls. Admiral Archie's flagship keeps its
   shipped design.
 - Health and speed are unchanged.
+- Every frigate, capital and retaliator also fires the Multi-Laser from fixed
+  front ports ([Fixed front guns](#fixed-front-guns)).
 
 ## Pipeline
 
@@ -108,7 +110,7 @@ Layers per class:
 | Layer                                 | Small craft                  | Retaliator hulls    | Frigates and capitals    |
 | ------------------------------------- | ---------------------------- | ------------------- | ------------------------ |
 | Hull sheet, 16 headings               | Yes                          | Yes                 | Yes                      |
-| Hardpoint bases, intact and destroyed | None                         | Turret base         | Engines, command, mounts |
+| Hardpoint bases, intact and destroyed | None                         | Turret base, prow   | Engines, command, mounts |
 | Capped plates                         | None                         | None                | Every weapon mount       |
 | Aimed tops, 16 aims                   | None, weapons are hull ports | `pod`               | Per weapon, stage 5      |
 | Jets and mouths                       | In the jets file             | In the jets file    | Per engine hardpoint     |
@@ -167,13 +169,21 @@ state and the `pod` top, named `turret` in its rows and file:
   visible at that heading.
 - `{key}-turret-top-sheet.svg`: the top at 16 aims, centred on its pivot. It
   draws over the hull and collar at every heading.
+- `{key}-prow-intact-sheet.svg`: the fixed front Multi-Laser's flush port
+  (`prow`, [Fixed front guns](#fixed-front-guns)) at the 16 hull headings,
+  centred on its anchor and cut by the hull. It is never destroyed, so its one
+  state is `intact`.
 - `{key}-hardpoints.json`, version 1, in the shipped retaliator's schema:
   `headings[k]` gives the collar's `anchor`, the top's `pivot` and the collar's
   convex `collision`; `tops.turret[i]` gives the two shot origins (one per
   bright cell) and the top's convex collision at aim `i`, relative to the
-  pivot. It adds `hull` and the hardpoint's `offset` from the hull pivot, x to
-  starboard and y aft.
-- The shards add the launcher, collar and top aimed ahead, as one loose part.
+  pivot. It adds `hull` and each hardpoint's `offset` from the hull pivot, x to
+  starboard and y aft. `prow` follows `turret`: `states` `["intact"]`, `top`
+  null, `aim` `facing`, and per heading its `anchor`, `muzzles`, intact
+  `collision` and `hidden`; `order` is the hull, then the two bases far to
+  near.
+- The shards add the launcher, collar and top aimed ahead, as one loose part;
+  the prow port breaks with the hull around it.
 - The Manta gunship wears the family's hull paint. The stems keep their role
   paint; their collar, top, jets, nozzle glow and dark works take the family's,
   so the garnet and needle rows name the coral stem sheets and claim has its
@@ -212,7 +222,8 @@ shoulders.
 - Destroyed: a mount is a low scorched stump with a breach; an engine keeps its
   block, its cones lose their flared lips and glow, and one mouth holds an
   ember. Capped: the collar closed by a low plate.
-- `gun` and `rail` tops at 16 aims, one shot origin each.
+- `gun`, `rail` and `triple` (frame 40) tops at 16 aims, one shot origin each
+  on `gun` and `rail` and three on `triple`.
 - `{key}-parts-{size}-sheet.svg` holds every base set and top of one frame
   size, a set of 16 to a row.
 - `{key}-jets.json`: two mouths tagged `hardpoint` `engine`, and `hull`.
@@ -318,18 +329,25 @@ dreadnought and the Forked fortress are the new frame keys `capitalManta` and
 `capitalForked`, each in its own galaxy's manifest. The `capitalNarrow` and
 `capitalCompact` rows and sidecars have no replacement.
 
-### Fixed front Lasers
+### Fixed front guns
 
-Each frigate carries one fixed front Laser and each capital two
-([gameplay/ships.md](../gameplay/ships.md)). Each is a weapon hardpoint at the
-prow that fires along the facing only: a flush port, a bright emitter panel in a
-thin dark rim let into the prow deck and following its slope, with no barrel.
-Destroyed, the rim is a low cut-back stump with a dark breach and no emitter.
-One port sits on the centreline (`prow`); a pair sits either side of it
-(`prow-left` at negative x, `prow-right`).
+Each frigate and retaliator carries one fixed front gun and each capital two,
+all firing the Multi-Laser (`HEAVY_SIGNATURES.frontGun` and
+`SMALL_CRAFT_SECOND_WEAPONS` in `src/data/enemySignatures.ts`). Each is a
+weapon hardpoint at the prow that fires along the facing only: a flush port, a
+bright emitter panel in a thin dark rim let into the prow deck and following
+its slope, with no barrel. As with the fighter's nose port, the Multi-Laser's
+fan leaves from the port's one shot origin, so the port draws as before.
+Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
+a retaliator's port is never destroyed. One port sits on the centreline
+(`prow`); a pair sits either side of it (`prow-left` at negative x,
+`prow-right`). A retaliator's `prow` stands ahead of its launcher.
 
 | Craft             | Hardpoints            | Offset              | Base frame |
 | ----------------- | --------------------- | ------------------- | ---------: |
+| Manta gunship     | `prow`                | `[0, -33.7]`        |         32 |
+| Cargo Hauler      | `prow`                | `[0, -82.29]`       |         32 |
+| Mining Freighter  | `prow`                | `[0, -14.28]`       |         24 |
 | Shoulder frigate  | `prow`                | `[0, -130.29]`      |         32 |
 | Twin hull         | `prow`                | `[0, -72]`          |         32 |
 | Hammer            | `prow-left`, `-right` | `[∓38.84, -185.08]` |         48 |
@@ -339,14 +357,16 @@ One port sits on the centreline (`prow`); a pair sits either side of it
 | Crossbow          | `prow-left`, `-right` | `[∓4.8, -166.8]`    |         32 |
 | Forked fortress   | `prow-left`, `-right` | `[∓35.42, -185.08]` |         40 |
 
-- `{key}-hardpoints.json` lists the Lasers after the mounts and in each
-  heading's layer order. Each Laser has `role` `turret`, `top` null, `aim` `facing`, states `intact`
-  and `destroyed`, and its `offset`. Per heading it has `anchor`, collision by
+- `{key}-hardpoints.json` lists the guns after the mounts (after `turret` on a
+  retaliator) and in each heading's layer order. Each gun has `role` `turret`,
+  `top` null, `aim` `facing`, states `intact` and `destroyed` (`intact` only on
+  a retaliator), and its `offset`. Per heading it has `anchor`, collision by
   state, `hidden` by the mounts' rule, and `muzzles`: one shot origin in hull
-  frame px on the emitter's face, which fires along heading k. A hidden Laser
+  frame px on the emitter's face, which fires along heading k. A hidden gun
   still fires.
-- The Lasers' base frames are rows of the part sheet of their frame size, ids
-  `enemy-{stem}-{h}-{state}-{k}`.
+- A frigate's or capital's gun base frames are rows of the part sheet of their
+  frame size, ids `enemy-{stem}-{h}-{state}-{k}`; a retaliator's are
+  `{key}-prow-intact-sheet.svg`, ids `enemy-{stem}-prow-intact-{k}`.
 
 ### Weapon tops
 
@@ -354,31 +374,39 @@ Every top is a separate solid that pivots about its mount's collar centre, at
 16 aims, with its shot origins and convex collision per aim. The mount radius
 is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
 
-| Weapon         | Top      | Frame | Shot origins | Carried by                                | Design                                               |
-| -------------- | -------- | ----: | -----------: | ----------------------------------------- | ---------------------------------------------------- |
-| `laser`        | `gun`    |    40 |            1 | Frigate mounts, platform                  | One narrow block along the aim, bright muzzle face   |
-| `multiLaser`   | `triple` |    40 |            3 | None: the fighter fires from hull ports   | Three stub lobes fanned from a back bar, bright tips |
-| `phaser`       | `dish`   |    32 |            1 | None: the interceptor fires from its nose | Low disc wider than its collar, dark centre, one dot |
-| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, hostile station              | Low flat box, two bright cells on the face           |
-| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`                            | Dark sled carrying one large missile                 |
-| `scattershot`  | `spread` |    56 |            5 | Capital mounts                            | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                     | Capacitor block, two short broad rails round a slot  |
-| `mineLayer`    | `hopper` |    40 |            1 | Capital `stern-right`, held aft           | Square tray holding two round mines                  |
-| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-5`                | Dome over a bright ring, no barrel                   |
+| Weapon         | Top      | Frame | Shot origins | Carried by                                                    | Design                                               |
+| -------------- | -------- | ----: | -----------: | ------------------------------------------------------------- | ---------------------------------------------------- |
+| `laser`        | `gun`    |    40 |            1 | Frigate and capital mounts                                    | One narrow block along the aim, bright muzzle face   |
+| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts, Broad wing      | Three stub lobes fanned from a back bar, bright tips |
+| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Broad wing, Crossbow        | Low disc wider than its collar, dark centre, one dot |
+| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile | Low flat box, two bright cells on the face           |
+| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Crossbow    | Dark sled carrying one large missile                 |
+| `scattershot`  | `spread` |    56 |            5 | Capital mounts                                                | Flared fan with a wide bright mouth                  |
+| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                         | Capacitor block, two short broad rails round a slot  |
+| `mineLayer`    | `hopper` |    40 |            1 | Capital `stern-right`, held aft                               | Square tray holding two round mines                  |
+| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`                              | Dome over a bright ring, no barrel                   |
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones
   meet on the light's terminator at every aim.
-- A ship's tops are in its part sheets and hardpoints file. The tops the
-  hostile station and the platform carry ship at game scale as
-  `fleetTop-pod-sheet.svg` and `fleetTop-dome-sheet.svg` in the coral, claim
-  and garnet folders and `fleetTop-gun-sheet.svg` in the claim folder, under
-  the ids `enemy-{family}-hostileStation-pod-top-{i}`,
-  `enemy-{family}-hostileStation-dome-top-{i}` (`enemy-` for coral) and
-  `enemy-claim-platform-turret-top-{i}`.
+- A ship's tops are in its part sheets and hardpoints file. Each frigate's
+  `weaponTops` maps `heavyMissile` to `rail`, `laser` to `gun` and
+  `multiLaser` to `triple`; a capital's lists the tops its route loadouts put
+  on its mounts. The fighter and interceptor fire the Multi-Laser and Phaser
+  from hull ports.
+- `WEAPON_TOPS` in [fleet-models.ts](tools/fleet-models.ts) names each
+  carried top's carriers: the hostile station's `rail`, `dome`, `dish` and
+  `pod` in the coral, claim and garnet families, and the platform's `triple`
+  and `pod` in claim. One top can have several carriers. Each ships at game
+  scale as `fleetTop-{t}-sheet.svg` in each family folder that draws it, once
+  per family, with its nested roots named by that family's first carrier:
+  `enemy-{family}-hostileStation-{t}-top-{i}` (`enemy-` for coral) and
+  `enemy-claim-platform-triple-top-{i}`. The claim platform's `pod` rows name
+  the claim station's `pod` roots with `svgSheetMember`. The hostile station
+  producer writes the rows.
 - [fleet-tops.json](fleet-tops.json) holds the shot origins and collision of
-  `gun`, `pod`, `dome`, `triple` and `dish` per aim, relative to the pivot, and
-  the mount's radius and collar height. `triple` and `dish` have no carrier, so
-  no sheet of them ships.
+  `gun`, `pod`, `dome`, `triple`, `dish` and `rail` per aim, relative to the
+  pivot, each top's `carriers` (`{stem} {top}`), and the mount's radius and
+  collar height. `gun` has no carrier, so no sheet of it ships.
 
 A sheet whose frames equal one already written ships once: its rows name that
 file and its nested roots with `svgSheetMember`. The Mining Freighter's top is
@@ -404,7 +432,7 @@ destroyed; a capital shows its lance profile, its mine profile, route positions
 1 to 2 and every hardpoint destroyed. `fleet-weapon-tops.svg` shows the nine
 tops on a collar at 16 aims, at 1x, 2x and 4x. `fleet-prow-lasers-{key}.svg`
 shows each frigate and capital, and Archie's flagship, at the even headings
-armed, with its fixed front Lasers destroyed, and armed with each Laser's shot
+armed, with its fixed front guns destroyed, and armed with each gun's shot
 origin and facing marked.
 
 ## In the game

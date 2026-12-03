@@ -173,12 +173,12 @@ pivot, berth and dock.
 the Claim turret platform at 16 headings, with their rows and `hardpoints`
 sidecars in the manifests. Reruns are byte-identical. Each design has no engine or command part.
 
-| Design                 | Key                    | Row prefix                    | Folder                    | Frame | Display | Mounts                                                                            |
-| ---------------------- | ---------------------- | ----------------------------- | ------------------------- | ----: | ------: | --------------------------------------------------------------------------------- |
-| Coral hostile station  | `hostileStationCoral`  | `enemy-hostileStation`        | `/art/enemies/`           |   376 |   164.5 | `weapon-0` to `-3` on the upper arm tips, `-4` to `-7` on the lower               |
-| Claim hostile station  | `hostileStationClaim`  | `enemy-claim-hostileStation`  | `/art/cartwheel/enemies/` |   376 |   164.5 | `weapon-0` to `-7` on the wheel's corners                                         |
-| Garnet hostile station | `hostileStationGarnet` | `enemy-garnet-hostileStation` | `/art/andromeda/enemies/` |   376 |   164.5 | `weapon-0` to `-5` on the upper deck's corners, `-6` and `-7` on the lower deck's |
-| Claim turret platform  | `platformWheel`        | `enemy-claim-platform`        | `/art/cartwheel/enemies/` |   216 |    94.5 | `port`, `starboard`, `aft` on the wheel's corners                                 |
+| Design                 | Key                    | Row prefix                    | Folder                    | Frame | Display | Mounts                                                                          |
+| ---------------------- | ---------------------- | ----------------------------- | ------------------------- | ----: | ------: | ------------------------------------------------------------------------------- |
+| Coral hostile station  | `hostileStationCoral`  | `enemy-hostileStation`        | `/art/enemies/`           |   376 |   164.5 | Arm tips in order round the hull, even ids on the upper arms, odd on the lower  |
+| Claim hostile station  | `hostileStationClaim`  | `enemy-claim-hostileStation`  | `/art/cartwheel/enemies/` |   376 |   164.5 | `weapon-0` to `-7` on the wheel's corners                                       |
+| Garnet hostile station | `hostileStationGarnet` | `enemy-garnet-hostileStation` | `/art/andromeda/enemies/` |   376 |   164.5 | Upper deck's corners in order round the hull, `-3` and `-7` on the lower deck's |
+| Claim turret platform  | `platformWheel`        | `enemy-claim-platform`        | `/art/cartwheel/enemies/` |   216 |    94.5 | `port`, `starboard`, `aft` on the wheel's corners                               |
 
 - Forms: coral is four arms over four, turned 45 degrees, with lamps on the
   hub only. Claim is one open eight-sided wheel over a solid eight-sided deck
@@ -187,7 +187,8 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   on a heavy hub.
 - Size: each hull is scaled so its widest breadth as it turns is its contract
   span, 7 Ada widths for a station and 4 for the platform
-  (`src/data/enemyDimensions.ts`), as the fleet producer sizes its craft. The
+  (`src/data/enemyDimensions.ts`), as the fleet producer sizes its craft. On
+  every station `weapon-i` stands opposite `weapon-(i+4)`. The
   frame is the smallest multiple of 8 frame px that holds the hull and every
   base at every heading; display size is `frame * 0.4375`.
 - Files per design: `{key}-sheet.svg` (16 hull roots, four to a row),
@@ -195,9 +196,10 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
 - Hull rows are `{prefix}-{k}`, the platform's included: its hull turns with
   its heading.
 - Bases are `{prefix}-{mount}-{state}-{k}` in a 32 frame px frame (display 14)
-  centred on the mount's anchor, in three states: `intact` (the collar),
-  `capped` (the collar closed by a low plate) and `destroyed` (a scorched
-  stump with a breach). A base is drawn with its hull and keeps only the part
+  centred on the mount's anchor, in the states `intact` (the collar) and
+  `destroyed` (a scorched stump with a breach), and `capped` (the collar closed
+  by a low plate) for a mount some tier leaves unarmed: the platform's `aft`.
+  Station mounts have no capped state. A base is drawn with its hull and keeps only the part
   the hull leaves visible. Bases that draw alike share one root through
   `svgSheetMember`.
 - Mounts fit the enemy fleet's tops: collar radius 4.6 display px and height
@@ -206,10 +208,13 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
 - `{key}-hardpoints.json` is the version 1 schema. `hull` is the drawn hull's
   `length` (fore and aft) and `width` (across) in frame px, the model's extents
   as the enemy fleet's, and its spacing `radius`, the larger half. `hardpoints`,
-  `fill`, `weaponTops` and `tiers` come from the design: a station fires rapid
-  missiles from pods and the ring burst from the dome on `weapon-5`, and arms
-  6, 7 and 8 mounts at route positions 4, 5 and 6; the platform fires lasers
-  from its turrets and arms 2 and 3 mounts at positions 5 and 6. `headings[k]` holds
+  `fill`, `weaponTops` and `tiers` come from `src/data/enemySignatures.ts`: a
+  station arms all eight mounts at route positions 4, 5 and 6, with Heavy
+  Missile `rail` on `weapon-0` and `-4`, Ring burst `dome` on `-1` and `-5`,
+  Phaser `dish` on `-2` and `-6` and Rapid Missile `pod` on `-3` and `-7`; each
+  station hardpoint names its top. The platform is a Multi-Laser `triple` or a
+  Rapid Missile `pod` variant, its `weaponTops` lists both, and it arms 2 and 3
+  mounts at positions 5 and 6. `headings[k]` holds
   `order` (the hull, then the mounts far to near), each mount's `anchor`,
   `pivot` and per-state `collision`, and the hull's `collision`. A
   mount whose intact collar shows less than half at a heading is `hidden`
@@ -217,8 +222,11 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   is drawing data only: 28 mount headings of the coral station's
   lower arms and 10 of the Garnet station's lower deck.
 - `tops` (shot origins and collision per aim) comes from the fleet's
-  [fleet-tops.json](fleet-tops.json): `pod` and `dome` for the stations and
-  `gun` as the platform's `turret`.
+  [fleet-tops.json](fleet-tops.json): `rail`, `dome`, `dish` and `pod` for the
+  stations, `triple` and `pod` for the platform.
+- Top rows are `{prefix}-{t}-top-{i}` for each top the design carries, in the
+  fleet's `fleetTop-{t}-sheet.svg` in the design's folder. The producer owns
+  every row under a design's prefix, so a top it no longer carries drops out.
 - The dome on the coral hub is cut on the light turned into mesh space at
   each heading.
 
@@ -262,8 +270,8 @@ the friendly objects set.
 1. Model solids and the six main stations. Built.
 2. Outposts, their states and the project solids. Built.
 3. Hostile stations and the Claim platform at 16 headings, their weapon bases
-   and one hardpoints file per family. Built. Weapon tops (`pod`, `dome`,
-   `gun`) are the [enemy fleet producer](enemy-redesign.md)'s.
+   and one hardpoints file per family. Built. Weapon tops (`rail`, `dome`,
+   `dish`, `pod`, `triple`) are the [enemy fleet producer](enemy-redesign.md)'s.
 
 ## Open points
 

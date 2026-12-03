@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { ENEMY_SIZE_RATIOS } from "../../src/data/enemyDimensions.ts";
-import { HOSTILE_STATION_SIGNATURE } from "../../src/data/enemySignatures.ts";
+import { hostileStationWeapon } from "../../src/data/enemySignatures.ts";
 import {
   ADA_MODEL_SPAN,
   allStatePoints,
@@ -31,7 +31,12 @@ test("station uses the reviewed complete assembly and exactly one canonical norm
   );
   for (const [index, part] of craft.hardpoints.entries()) {
     const original = source.hardpoints[index]!;
-    const expected = part.id === HOSTILE_STATION_SIGNATURE.special.mount ? "dome" : "pod";
+    const expected = {
+      heavyMissile: "rail",
+      ringBurst: "dome",
+      phaser: "dish",
+      rapidMissile: "pod",
+    }[hostileStationWeapon(part.id) as string];
     assert.equal(part.model.top!.name, expected);
     assert.equal(part.model.role, "turret");
     assert.ok(part.model.capped && part.model.destroyed);
@@ -63,8 +68,8 @@ test("all sixteen station headings and independent turret aims retain physical f
   assert.deepEqual(
     craft.mounts!.tiers.map(({ armed, positions }) => ({ armed, positions })),
     [
-      { armed: 6, positions: [4, 4] },
-      { armed: 7, positions: [5, 5] },
+      { armed: 8, positions: [4, 4] },
+      { armed: 8, positions: [5, 5] },
       { armed: 8, positions: [6, 6] },
     ],
   );

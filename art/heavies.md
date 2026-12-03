@@ -41,10 +41,12 @@ more canvas space. Damage and capped states inherit the intact transform.
 
 Weapon pools and platform/station fill orders and tiers consume
 `src/data/enemySignatures.ts`. Frigate tops are Heavy Missile and Laser;
-capital-class tops are charged Lance, Scatter and an aft Mine launcher.
+capital-class tops are charged Lance, Scatter and an aft Mine launcher;
+Archie's add Heavy Missile and Multi-Laser for his Phantom loadout.
 Platform tiers use `port`, `starboard`, `aft`, with two active at position 5
-and three at position 6. Every platform part is a weapon base; unused bases
-have a capped state. Runtime selection and damage values remain consumer data.
+and three at position 6. Every platform part is a weapon base; the `aft` base,
+which position 5 leaves unarmed, has a capped state. Runtime selection and
+damage values remain consumer data.
 
 - The frigate screens with fighter escorts. A faceted hammerhead leads a
   narrow neck, two tapered sponson recesses and a stern with paired slit ports
@@ -116,13 +118,19 @@ One top per weapon, the same design on every mount and class, so a turret reads
 its weapon and echoes the player weapon's glyph (`{a}-{t}-top-{i}`). Each class
 draws the tops of the weapons it can hold.
 
-| Weapon         | Top      | Frigate | Capital, Archie |
-| -------------- | -------- | :-----: | :-------------: |
-| `laser`        | `gun`    |   yes   |                 |
-| `heavyMissile` | `rail`   |   yes   |                 |
-| `scattershot`  | `spread` |         |       yes       |
-| `chargedLance` | `lance`  |         |       yes       |
-| `mineLayer`    | `hopper` |         |       yes       |
+| Weapon         | Top      | Frigate | Capital, Archie | Archie only |
+| -------------- | -------- | :-----: | :-------------: | :---------: |
+| `laser`        | `gun`    |   yes   |                 |             |
+| `heavyMissile` | `rail`   |   yes   |                 |     yes     |
+| `multiLaser`   | `triple` |         |                 |     yes     |
+| `scattershot`  | `spread` |         |       yes       |             |
+| `chargedLance` | `lance`  |         |       yes       |             |
+| `mineLayer`    | `hopper` |         |       yes       |             |
+
+Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
+Charged Lance, Mine Layer, Multi-Laser (`claw-left`, `weapon-right`) and Heavy
+Missile. His Multi-Laser `triple` is three long thin amber barrels fanned from
+one origin on the turret head, with three shot origins per aim.
 
 The Heavy Missile pairs a dark housing with a broad plate face. The Charged
 Lance has continuous bright rails and a dark centre. The Mine Layer has two
@@ -209,14 +217,15 @@ like the hull frame.
 - `hardpoints[]`, in Art's order: `id`, `role`, `states`
   (`["intact", "destroyed"]`) and `top`: the one top design the hardpoint
   always carries, or `null`. Weapon mounts are `null`: their top is the ship's
-  weapon's. A fixed front Laser adds `aim` `facing`. A mount heavy (frigate,
+  weapon's. A fixed front gun adds `aim` `facing`. A mount heavy (frigate,
   capital, Archie) adds `capped`, whether the mount has capped plate sprites.
   `offset` is the hardpoint's origin from the hull pivot in frame px, x to
   starboard and y aft.
 - `fill` (mount heavies): the weapon mount ids in fill order.
 - `weaponTops` (mount heavies): every weapon the class can hold mapped to
-  `{ "top", "aim" }`, `aim` being `target` or `aft`. Archie's equals the
-  capital's.
+  `{ "top", "aim" }`, `aim` being `target` or `aft`. Archie's lists his
+  loadout's weapons with the fleet's top and aim for each
+  (`art/tools/capital-tops.ts`).
 - `tiers[]` (mount heavies): `positions` (`[1, 2]`, `[3, 4]`, `[5, 6]`) and
   `mounts`, every mount id in fill order mapped to `{ "armed": true }` or `null`
   for a capped plate. Pick the tier whose `positions` holds the galaxy's route
@@ -231,13 +240,15 @@ like the hull frame.
   hardpoint's `top`).
 
 The platform exports canonical `fill`, `weaponTops` and single-position
-`tiers`: two Laser mounts at position 5 and three at position 6. Unused
-weapon bases draw their capped state.
+`tiers`: two armed mounts at position 5 and three at position 6, each the
+variant's Multi-Laser or Rapid Missile. Its unused `aft` base draws its capped
+state.
 
 `art/tools/heavies.ts` fails unless `weaponTops` covers the class's weapons,
 every top has 16 aims each with a muzzle and collision, each band arms the
 catalog's mounts in fill order, every armed mount has a pivot at every heading,
-and Archie's `weaponTops` and `tiers` equal the capital's.
+Archie's `weaponTops` agree with the fleet's top contract and his `tiers`
+equal the capital's.
 
 Sample (capital, abridged):
 
@@ -393,7 +404,7 @@ tiers and tops on a more threatening hull, in the coral family palette.
   tower stump with the ears' stumps, a broken visor, a breach and one ember.
 - `engine-left`, `engine-right`: the capital's nacelles 1.1 times larger at
   `[∓0.27, 0.44]`.
-- `prow-left`, `prow-right`: the two fixed front Lasers, one flush port on
+- `prow-left`, `prow-right`: the two fixed front Multi-Lasers, one flush port on
   each prong behind its tip at `[∓0.13, -0.6]` (`[∓0.1124, -0.5187]` once
   normalized): a bright amber emitter panel in a dark rim on the deck, firing
   along the facing. Destroyed: a scorched stump with a breach and one ember, as
@@ -504,13 +515,19 @@ as `platformWheel`. Its body spans 4 Ada widths.
   `turret` role. Bases `enemy-claim-platform-{mount}-{state}-{k}` in
   `platformWheel-bases-sheet.svg`, frame 32 (display 14), in the `intact`,
   `capped` and `destroyed` states. There are no engines.
-- The platform fires lasers and arms 2 mounts at route position 5 and 3 at
-  position 6. Its turret top is the enemy fleet's `gun`: 16 rows
-  `enemy-claim-platform-turret-top-{i}` in `fleetTop-gun-sheet.svg`, frame 40
-  (display 17.5), one shot origin per aim
-  ([Weapon tops](enemy-redesign.md#weapon-tops)).
-- `platformWheel-hardpoints.json` holds the layout, tiers, per-heading
-  collision and the `gun` top's shot origins and collision under `tops`.
+- Each platform is one weapon variant, drawn with equal weight in play:
+  Multi-Laser or Rapid Missile on every armed mount. It arms 2 mounts at route
+  position 5 and 3 at position 6. Its tops are the enemy fleet's: `triple`, 16
+  rows `enemy-claim-platform-triple-top-{i}` in `fleetTop-triple-sheet.svg`
+  with three shot origins per aim, and `pod`, 16 rows
+  `enemy-claim-platform-pod-top-{i}` that name the Claim station's roots in
+  `fleetTop-pod-sheet.svg` (`svgSheetMember`) with two shot origins per aim,
+  each frame 40 (display 17.5) ([Weapon tops](enemy-redesign.md#weapon-tops)).
+- `platformWheel-hardpoints.json` holds the layout, tiers and per-heading
+  collision. Its `weaponTops` maps `multiLaser` to `triple` and `rapidMissile`
+  to `pod`, so one file serves both variants, and `tops` holds both tops' shot
+  origins and collision. Each hardpoint's `top` is null: the variant's weapon
+  names it.
 - `platform` in `art/tools/claim-jumpers.ts` is a test model the enemy size
   test checks for its span, mounts and tiers; it ships no art.
 
@@ -536,12 +553,17 @@ draw scale stays 0.4375, so centred collision, anchors and muzzles retain
 their world positions. Top-local metadata, weapons and the empty jets file
 keep their original frames.
 
-Stable IDs `weapon-0` through `weapon-7` are all weapon bases. Canonical
-single-position tiers arm the numeric prefixes 6, 7 and 8 at route positions
-4, 5 and 6. Unused bases are capped. `weapon-5` has the RingBurst dome;
-every other active base has a Rapid Missile pod. The native designs retain
-eight RingBurst tips and four Rapid Missile tips per aim. The station has
-no engine or command parts. Runtime hull/part HP and selection remain Tech data.
+Stable IDs `weapon-0` through `weapon-7` are all weapon bases, and on every
+station `weapon-i` stands opposite `weapon-(i+4)`. Canonical single-position
+tiers arm all eight at route positions 4, 5 and 6, so no base is capped. Each
+pair carries one weapon: Heavy Missile `rail` on `weapon-0` and `weapon-4`,
+Ring burst `dome` on `weapon-1` and `weapon-5`, Phaser `dish` on `weapon-2`
+and `weapon-6`, and Rapid Missile `pod` on `weapon-3` and `weapon-7`. The
+shipped tops are the enemy fleet's: one shot origin per aim on `rail` and
+`dish`, eight on `dome` and two on `pod`, with 16 rows
+`{prefix}-{t}-top-{i}` each in `fleetTop-{t}-sheet.svg` in the family's
+folder. The station has no engine or command parts. Runtime hull/part HP and
+selection remain Tech data.
 
 The glyph `map-hostile-station` is a 20 px whole-pixel ink mask in
 [hostile-station-icon.ts](tools/hostile-station-icon.ts): a 2 px hexagonal

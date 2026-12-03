@@ -6060,6 +6060,294 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-needle-frigate-triple-top-0",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-0",
+      "aimIndex": 0,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-1",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-1",
+      "aimIndex": 1,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-2",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-2",
+      "aimIndex": 2,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-3",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-3",
+      "aimIndex": 3,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-4",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-4",
+      "aimIndex": 4,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-5",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-5",
+      "aimIndex": 5,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-6",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-6",
+      "aimIndex": 6,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-7",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-7",
+      "aimIndex": 7,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-8",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-8",
+      "aimIndex": 8,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-9",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-9",
+      "aimIndex": 9,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-10",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-10",
+      "aimIndex": 10,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-11",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-11",
+      "aimIndex": 11,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-12",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-12",
+      "aimIndex": 12,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-13",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-13",
+      "aimIndex": 13,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-14",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-14",
+      "aimIndex": 14,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-frigate-triple-top-15",
+      "path": "/art/needle/enemies/fleetFrigateTwin-parts-40-sheet.svg",
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "facing": "world-15",
+      "aimIndex": 15,
+      "top": "triple",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "frigate",
+      "family": "needle",
+      "svgSheet": true
+    },
+    {
       "id": "enemy-needle-frigate-rail-top-0",
       "path": "/art/needle/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "width": 48,
@@ -18523,6 +18811,326 @@
       "svgSheet": true
     },
     {
+      "id": "enemy-needle-retaliator-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-0"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-1"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-2"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-3"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-4"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-5"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-6"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-7"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-8"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-9"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-10"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-11"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-12"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-13"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-14"
+    },
+    {
+      "id": "enemy-needle-retaliator-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliator-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliator-prow-intact-15"
+    },
+    {
       "id": "enemy-needle-retaliatorCargoHauler-turret-intact-0",
       "path": "/art/needle/enemies/fleetRetaliatorCargoHauler-turret-intact-sheet.svg",
       "width": 24,
@@ -19113,6 +19721,326 @@
       "archetype": "retaliator",
       "family": "needle",
       "svgSheet": true
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-0"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-1"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-2"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-3"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-4"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-5"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-6"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-7"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-8"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-9"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-10"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-11"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-12"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-13"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-14"
+    },
+    {
+      "id": "enemy-needle-retaliatorCargoHauler-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliatorCargoHauler-prow-intact-sheet.svg",
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorCargoHauler-prow-intact-15"
     },
     {
       "id": "enemy-needle-retaliatorMiningFreighter-turret-intact-0",
@@ -19721,6 +20649,326 @@
       "family": "needle",
       "svgSheet": true,
       "svgSheetMember": "enemy-needle-retaliator-turret-top-15"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-0",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-0"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-1",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-1"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-2",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-2"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-3",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-3"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-4",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-4"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-5",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-5"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-6",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-6"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-7",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-7"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-8",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-8"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-9",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-9"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-10",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-10"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-11",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-11"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-12",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-12"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-13",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-13"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-14",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-14"
+    },
+    {
+      "id": "enemy-needle-retaliatorMiningFreighter-prow-intact-15",
+      "path": "/art/enemies/fleetRetaliatorMiningFreighter-prow-intact-sheet.svg",
+      "width": 24,
+      "height": 24,
+      "displayWidth": 10.5,
+      "displayHeight": 10.5,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "retaliator",
+      "family": "needle",
+      "svgSheet": true,
+      "svgSheetMember": "enemy-retaliatorMiningFreighter-prow-intact-15"
     },
     {
       "id": "needle-practice-berth-a",

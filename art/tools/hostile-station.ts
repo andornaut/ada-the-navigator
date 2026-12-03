@@ -1,4 +1,4 @@
-import { HOSTILE_STATION_SIGNATURE } from "../../src/data/enemySignatures.ts";
+import { HOSTILE_STATION_SIGNATURE, hostileStationWeapon } from "../../src/data/enemySignatures.ts";
 import { coral, coralRear, coralSide, insignia, plate } from "./crafts.ts";
 import { ADA_MODEL_SPAN, normalizeHeavy, partPoints } from "./enemy-size.ts";
 import { capital, type HeavyCraft, ring, STATION_FILL, STATION_TIERS, weapons } from "./heavies.ts";
@@ -15,10 +15,7 @@ export function hostileStationSource(): HeavyCraft {
   );
   const outer = (radius + baseRadius) / Math.cos(Math.PI / 16);
   const deck = Math.min(...source.intact.map(({ z0 }) => z0));
-  const pool = weapons(deck, [
-    HOSTILE_STATION_SIGNATURE.remaining,
-    HOSTILE_STATION_SIGNATURE.special.weapon,
-  ]);
+  const pool = weapons(deck, HOSTILE_STATION_SIGNATURE.pairs);
   return {
     name: "hostileStation",
     title: "Hostile station",
@@ -55,10 +52,7 @@ export function hostileStationSource(): HeavyCraft {
     ],
     hardpoints: STATION_FILL.map((id, index) => {
       const angle = (index * Math.PI) / 4;
-      const kind =
-        id === HOSTILE_STATION_SIGNATURE.special.mount
-          ? HOSTILE_STATION_SIGNATURE.special.weapon
-          : HOSTILE_STATION_SIGNATURE.remaining;
+      const kind = hostileStationWeapon(id);
       return {
         id,
         offset: [

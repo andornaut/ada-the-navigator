@@ -24,6 +24,7 @@ import {
   HEAVY_MOUNT_RADIUS,
   HEAVY_TOPS,
   WEAPON_TOPS,
+  sheetCarrier,
   stump,
   type FleetTop,
   collar,
@@ -127,11 +128,11 @@ export function weaponTops(designs: typeof WEAPON_TOPS = WEAPON_TOPS) {
       PART_TOLERANCES,
     ),
     collarFrame: size,
-    tops: Object.entries(designs).map(([name, { build, carrier }]) => {
+    tops: Object.entries(designs).map(([name, { build, carriers }]) => {
       const top = scaledTop(paint, build, k);
       return {
         name,
-        carrier,
+        carriers,
         top,
         frames: Array.from({ length: ENEMY_HEADINGS }, (_, aim) =>
           draw(
@@ -160,7 +161,7 @@ export type Scaled = FleetCraft & {
   top?: FleetTop & { frame: number };
   // A frigate's hardpoint layers and the tops its mounts carry, by top design.
   layers?: Layer[];
-  // A frigate's or capital's fixed front Lasers: weapon hardpoints outside the mount fill.
+  // A frigate's or capital's fixed front guns, and a retaliator's: weapon hardpoints outside the mount fill.
   lasers?: Layer[];
   // `aims` is the top's mesh per aim, each lit for that aim.
   tops?: Record<string, ScaledTop>;
@@ -168,7 +169,7 @@ export type Scaled = FleetCraft & {
   headings?: FleetPart[][];
 };
 // One hardpoint of a frigate or capital: its base sprite's centre, its top's pivot when it is a
-// weapon mount, the shot origin when it is a fixed front Laser, and its base solids by state.
+// weapon mount, the shot origin when it is a fixed front gun, and its base solids by state.
 export type Layer = {
   id: string;
   role: "engine" | "command" | "turret";
@@ -203,7 +204,7 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
   const scaleParts = (parts: readonly FleetPart[]) =>
     parts.map((part) => ({ ...part, mesh: meshScale(part.mesh, [k, k, k]) }));
   const parts = scaleParts(craft.parts);
-  const { heavy, lit, minFrame, mount, muzzle, ...rest } = craft;
+  const { heavy, lit, minFrame, mount, muzzle, ports, ...rest } = craft;
   const result: Scaled = {
     ...rest,
     parts,
@@ -238,6 +239,19 @@ function scaled(paint: Paint, craft: FleetCraft): Scaled {
       muzzles: top.muzzles.map((point) => at(k, point)),
       frame: fit(vertices(topMesh)),
     };
+    // The fixed front gun's port: never destroyed, so intact only.
+    result.lasers = (ports ?? []).map((port) => {
+      const intact = meshScale(port.intact, [k, k, k]);
+      const anchor = at(k, port.at);
+      return {
+        id: port.id,
+        role: "turret",
+        anchor,
+        muzzle: at(k, port.muzzle),
+        frame: fit(vertices(intact), anchor),
+        states: { intact },
+      };
+    });
   }
   if (heavy) {
     const scale = (mesh: Mesh) => meshScale(mesh, [k, k, k]);
@@ -559,7 +573,7 @@ export function layerFrame(craft: Scaled, layer: Layer, state: string, yaw: numb
 }
 
 // Where a hull heading places a frigate hardpoint's base sprite centre, its top's pivot and a
-// fixed front Laser's shot origin, in frame px.
+// fixed front gun's shot origin, in frame px.
 export function layerPlacement(
   craft: Scaled,
   layer: Layer,
@@ -669,11 +683,20 @@ function jets(craft: Scaled, frames: readonly Frame[]): string {
 // The version 1 hardpoints file of a craft with one aimed, indestructible launcher: the collar's
 // anchor and the top's pivot per hull heading, and the top's shot origins and collision per aim,
 // relative to the pivot. `offset` is the mount from the hull pivot in frame px, x to starboard and y
-// aft.
-function hardpoints(craft: Scaled, bases: readonly Frame[], tops: readonly Frame[]): string {
-  const { frame: size, pivot } = craft.base!;
+// aft. A retaliator's fixed front gun follows, as a frigate's: `aim` `facing`, its port's anchor,
+// intact collision and `hidden` per heading, and `muzzles`, its shot origin in hull frame px.
+function hardpoints(
+  craft: Scaled,
+  bases: readonly Frame[],
+  tops: readonly Frame[],
+  prows: readonly Frame[][],
+): string {
+  const { anchor: seat, frame: size, pivot } = craft.base!;
   const top = craft.top!;
   const [x, y] = local(pivot);
+  const ports = craft.lasers ?? [];
+  // The launcher's collar as a layer, for the depth order of the bases.
+  const turret = { id: "turret", anchor: seat } as Layer;
   return json({
     version: 1,
     archetype: craft.archetype,
@@ -687,12 +710,23 @@ function hardpoints(craft: Scaled, bases: readonly Frame[], tops: readonly Frame
         top: "turret",
         offset: [round(x), round(y)],
       },
+      ...ports.map(({ anchor: point, id, role }) => {
+        const [px, py] = local(point);
+        return {
+          id,
+          role,
+          states: ["intact"],
+          top: null,
+          aim: "facing",
+          offset: [round(px), round(py)],
+        };
+      }),
     ],
     headings: Array.from({ length: ENEMY_HEADINGS }, (_, yaw) => {
       const placed = placement(craft, yaw);
       return {
         index: yaw,
-        order: ["hull", "turret"],
+        order: ports.length ? layerOrder(craft, yaw, [turret, ...ports]) : ["hull", "turret"],
         hardpoints: [
           {
             id: "turret",
@@ -707,6 +741,24 @@ function hardpoints(craft: Scaled, bases: readonly Frame[], tops: readonly Frame
               ),
             },
           },
+          ...ports.map((layer, index) => {
+            const port = layerPlacement(craft, layer, yaw);
+            const drawn = prows[index]!;
+            return {
+              id: layer.id,
+              anchor: port.anchor,
+              muzzles: [port.muzzle!],
+              ...(drawn[yaw]!.share! < 0.5 ? { hidden: true } : {}),
+              collision: {
+                intact: moved(
+                  drawn,
+                  yaw,
+                  port.anchor[0] - layer.frame / 2,
+                  port.anchor[1] - layer.frame / 2,
+                ),
+              },
+            };
+          }),
         ],
       };
     }),
@@ -756,6 +808,7 @@ type HeavyLayout = {
 const FRIGATE_WEAPON_TOPS = {
   heavyMissile: { top: "rail", aim: "target" },
   laser: { top: "gun", aim: "target" },
+  multiLaser: { top: "triple", aim: "target" },
 } as const;
 
 export const HEAVY_LAYOUTS: Readonly<Record<keyof typeof HEAVY_TOPS, HeavyLayout>> = {
@@ -808,7 +861,7 @@ const moved = (frames: readonly Frame[], index: number, dx: number, dy: number) 
 
 // The version 1 hardpoints file of a frigate or capital, in the shipped class's schema, with
 // `hull` and each hardpoint's `offset` from the hull pivot in frame px, x to starboard and y aft.
-// The fixed front Lasers follow the mounts: each has `aim` `facing` and, per heading, `muzzles`,
+// The fixed front guns follow the mounts: each has `aim` `facing` and, per heading, `muzzles`,
 // its shot origin in hull frame px, which fires along the heading.
 function heavyHardpoints(craft: Scaled, hull: readonly Frame[], drawn: HeavyFrames): string {
   const layers = [...craft.layers!, ...(craft.lasers ?? [])];
@@ -894,7 +947,11 @@ type Group = { kind: "hull" | "part" | "fleck"; mesh: Mesh };
 
 // Hull wedges in cut order, then loose parts in model order, then the four flecks, from `parts`.
 function groups(craft: Scaled, parts: readonly FleetPart[] = craft.parts): Group[] {
-  const body = parts.filter(({ loose }) => !loose).flatMap(({ mesh }) => mesh);
+  // A retaliator's front gun port breaks with the hull around it.
+  const body = [
+    ...parts.filter(({ loose }) => !loose).flatMap(({ mesh }) => mesh),
+    ...(craft.layers ? [] : (craft.lasers ?? []).flatMap(({ states }) => states.intact!)),
+  ];
   const ray = (degrees: number) =>
     [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)] as const;
   const wedges = craft.cuts.map((from, i): Group => {
@@ -1128,7 +1185,14 @@ function entries(
   });
 }
 
-type Drawn = { hull: Frame[]; bases?: Frame[]; tops?: Frame[]; heavy?: HeavyFrames };
+// A retaliator's `prows` are its front gun ports' intact frames, one set per port.
+type Drawn = {
+  hull: Frame[];
+  bases?: Frame[];
+  tops?: Frame[];
+  prows?: Frame[][];
+  heavy?: HeavyFrames;
+};
 
 // A craft's sets in one family: the hull; for a retaliator its collar per hull heading and its
 // top per aim; for a frigate every hardpoint base by state and every top design, packed by frame
@@ -1167,6 +1231,13 @@ function sheets(craft: Scaled, family: FleetFamily, drawn: Drawn): Sheet[] {
             frames: tint(drawn.tops),
             fields: (aimIndex: number) => ({ aimIndex, top: "turret" }),
           },
+          ...(craft.lasers ?? []).map((layer, index): Sheet => ({
+            file: `${craft.key}-${layer.id}-intact-sheet.svg`,
+            size: layer.frame,
+            ids: ids(`-${layer.id}-intact`),
+            frames: tint(drawn.prows![index]!),
+            fields: (directionIndex) => ({ directionIndex, hardpoint: layer.id, state: "intact" }),
+          })),
         ]
       : []),
     ...(drawn.heavy
@@ -1217,6 +1288,9 @@ async function main() {
           ? {
               bases: headings.map((yaw) => baseFrame(craft, yaw)),
               tops: headings.map((aim) => topFrame(craft, aim)),
+              prows: (craft.lasers ?? []).map((layer) =>
+                headings.map((yaw) => layerFrame(craft, layer, "intact", yaw)),
+              ),
             }
           : {}),
         ...(craft.layers ? { heavy: heavyFrames(craft) } : {}),
@@ -1279,7 +1353,7 @@ async function main() {
         put(
           "/art/enemies/",
           `${craft.key}-hardpoints.json`,
-          hardpoints(craft, frames.bases, frames.tops),
+          hardpoints(craft, frames.bases, frames.tops, frames.prows ?? []),
         );
       }
       if (frames.heavy) {
@@ -1342,17 +1416,19 @@ async function main() {
     mergeEntries(manifest, (id) => ids.has(id), assets);
     mergeSidecars(manifest, (craft) => craft in sidecars, sidecars);
   }
-  // The tops no fleet hull carries. A carried design's sheet is written in each family that
-  // draws it, for the hostile station and the platform. Every design's shot origins and
-  // collision are staged as data.
+  // The tops no fleet hull carries. A carried design's sheet is written once in each family that
+  // draws it, its nested roots named by that family's first carrier, for the hostile stations and
+  // the platform. Every design's shot origins and collision are staged as data.
   const tops = weaponTops();
-  for (const { carrier, frames, name, top } of tops.tops) {
-    for (const family of carrier?.families ?? []) {
+  for (const { frames, name, top } of tops.tops) {
+    for (const family of FLEET_FAMILIES) {
+      const carrier = sheetCarrier(name, family);
+      if (!carrier) continue;
       const manifest = MANIFESTS[family];
       const directory = manifest === "core" ? "/art/enemies/" : `/art/${manifest}/enemies/`;
       const file = `fleetTop-${name}-sheet.svg`;
       const ids = frames.map(
-        (_, index) => `${prefix(family)}${carrier!.stem}-${carrier!.top}-top-${index}`,
+        (_, index) => `${prefix(family)}${carrier.stem}-${carrier.top}-top-${index}`,
       );
       const drawn = frames.map((each) => ({ ...each, svg: recolour(family, each.svg) }));
       writeOnce(directory, new Map(), new Map([[file, sheet(top.frame, drawn, ids)]]));
@@ -1365,11 +1441,11 @@ async function main() {
         version: 1,
         mount: { radius: tops.radius, collarHeight: tops.collarHeight },
         tops: Object.fromEntries(
-          tops.tops.map(({ carrier, frames, name, top }) => [
+          tops.tops.map(({ carriers, frames, name, top }) => [
             name,
             {
               frame: top.frame,
-              ...(carrier ? { carrier: `${carrier.stem} ${carrier.top}` } : {}),
+              carriers: carriers.map(({ stem, top: carried }) => `${stem} ${carried}`),
               aims: frames.map(({ collision }, aim) => ({
                 index: aim,
                 muzzles: top.muzzles.map((point) => anchor(ENEMY_HEADINGS, 0, aim, local(point))),

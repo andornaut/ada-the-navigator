@@ -41,12 +41,12 @@ including physical hardpoints and their source-oriented tops. Ada's reference
 span is derived from the ship model's wing corners. Jets, effects and padding
 are excluded. Broken and capped parts inherit the intact assembly transform.
 
-| Archetype     | Body span (Ada widths) | Geometry                                                 |
-| ------------- | ---------------------: | -------------------------------------------------------- |
-| `swarm`       |                   0.65 | Small beetle, forward mandibles                          |
-| `fighter`     |                      1 | Horseshoe pincers, claw guns                             |
-| `interceptor` |                      1 | Sharp diamond, light tip caps, amber Phaser nose cap     |
-| `retaliator`  |                      3 | Cargo hauler or mining freighter, aimed missile launcher |
+| Archetype     | Body span (Ada widths) | Geometry                                                                              |
+| ------------- | ---------------------: | ------------------------------------------------------------------------------------- |
+| `swarm`       |                   0.65 | Small beetle, forward mandibles                                                       |
+| `fighter`     |                      1 | Horseshoe pincers, claw guns                                                          |
+| `interceptor` |                      1 | Sharp diamond, light tip caps, amber Phaser nose cap                                  |
+| `retaliator`  |                      3 | Cargo hauler or mining freighter, aimed missile launcher, flush Multi-Laser prow port |
 
 Industrial asset stems are `retaliatorCargoHauler` and
 `retaliatorMiningFreighter`, under each existing family prefix. Both retain

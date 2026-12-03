@@ -277,7 +277,7 @@ export type FleetBlock = {
   intact: Mesh;
   destroyed: Mesh;
 };
-// A fixed front Laser: a flush port at the prow that fires along the facing only. Its solids
+// A fixed front gun, the Multi-Laser: a flush port at the prow that fires along the facing only. Its solids
 // intact and destroyed are about `at`, and `muzzle` is the centre of its emitter face.
 export type FleetLaser = { id: string; at: Point; muzzle: Point; intact: Mesh; destroyed: Mesh };
 export type FleetHeavy = {
@@ -305,6 +305,9 @@ export type FleetCraft = {
   muzzle?: Point;
   // The aimed launcher of a retaliator, which carries the `pod` top.
   mount?: FleetMount;
+  // A retaliator's fixed front Multi-Laser: one flush prow port on the centreline, ahead of the
+  // launcher, that fires along the facing only. It is never destroyed.
+  ports?: FleetLaser[];
   // The engines, command tower and weapon mounts of a frigate or capital.
   heavy?: FleetHeavy;
   // The families that fly the craft, when not all of them.
@@ -895,36 +898,40 @@ export function domeTop(p: Paint, r: number, light?: Point): FleetTop {
 }
 
 type TopBuilder = (p: Paint, r: number, light?: Point) => FleetTop;
-// The tops no fleet hull carries, at game scale. `carrier` is the shipped top a design replaces:
-// its frame key, its `top` name and the families that draw it. The fighter and interceptor fire
-// the Multi-Laser and Phaser from hull ports, so `triple` and `dish` have no carrier.
+// A structure that carries a top: its frame key, the top's name in its hardpoints file and rows,
+// and the families that draw it.
+export type TopCarrier = { stem: string; top: string; families: readonly FleetFamily[] };
+const STATION_FAMILIES = ["coral", "claim", "garnet"] as const;
+const station = (top: string): TopCarrier => ({
+  stem: "hostileStation",
+  top,
+  families: STATION_FAMILIES,
+});
+const platform = (top: string): TopCarrier => ({ stem: "platform", top, families: ["claim"] });
+// The tops no fleet hull carries, at game scale, and the hostile stations and turret platform
+// that carry them. A top with no carrier ships as data only.
 export const WEAPON_TOPS: Readonly<
-  Record<
-    string,
-    {
-      build: TopBuilder;
-      carrier?: { stem: string; top: string; families: readonly FleetFamily[] };
-    }
-  >
+  Record<string, { build: TopBuilder; carriers: readonly TopCarrier[] }>
 > = {
-  gun: { build: gunTop, carrier: { stem: "platform", top: "turret", families: ["claim"] } },
-  pod: {
-    build: podTop,
-    carrier: { stem: "hostileStation", top: "pod", families: ["coral", "claim", "garnet"] },
-  },
-  dome: {
-    build: domeTop,
-    carrier: { stem: "hostileStation", top: "dome", families: ["coral", "claim", "garnet"] },
-  },
-  triple: { build: tripleTop },
-  dish: { build: dishTop },
+  gun: { build: gunTop, carriers: [] },
+  pod: { build: podTop, carriers: [station("pod"), platform("pod")] },
+  dome: { build: domeTop, carriers: [station("dome")] },
+  triple: { build: tripleTop, carriers: [platform("triple")] },
+  dish: { build: dishTop, carriers: [station("dish")] },
+  rail: { build: railTop, carriers: [station("rail")] },
 };
+
+// The carrier whose row ids name the nested roots of a top's sheet in one family: the first that
+// family draws. The other carriers' rows in that family name those roots.
+export function sheetCarrier(name: string, family: FleetFamily): TopCarrier | undefined {
+  return WEAPON_TOPS[name]?.carriers.find(({ families }) => families.includes(family));
+}
 
 // The top designs a class's mounts carry.
 export const HEAVY_TOPS: Readonly<
   Record<"frigate" | "capital", Readonly<Record<string, TopBuilder>>>
 > = {
-  frigate: { gun: gunTop, rail: railTop },
+  frigate: { gun: gunTop, rail: railTop, triple: tripleTop },
   capital: { spread: spreadTop, lance: lanceTop, hopper: hopperTop },
 };
 export const CAPITAL_TOP_BUILDERS = {
@@ -1011,6 +1018,7 @@ function manta(p: Paint): FleetCraft {
     ],
     mouths: [-4.5, 0, 4.5].map((w) => ({ at: [-17, w, 6.5] as Point, radius: 1.7 })),
     mount: { at: [-5, 0, 13.6], radius: MOUNT_RADIUS },
+    ports: prowPorts(p, { l: 17, w: 0, hw: 1, depth: 4.5, fore: 7, aft: 10 }),
     fleck: p.hull,
     cuts: [-90, -30, 30, 90, 150, 210],
   };
@@ -1077,6 +1085,7 @@ function cargoHauler(p: Paint): FleetCraft {
     ],
     mouths: nozzleBreadths.map((w) => ({ at: [-46, w, 7] as Point, radius: 3.4 })),
     mount: { at: [3, 0, 9.5], radius: WELL_RADIUS },
+    ports: prowPorts(p, { l: 38, w: 0, hw: 1.2, depth: 4, fore: 7.8, aft: 11.96 }),
     fleck: p.saddle,
     cuts: [-90, -45, 0, 45, 90, 180],
   };
@@ -1145,6 +1154,7 @@ function miningFreighter(p: Paint): FleetCraft {
     ],
     mouths: [-5.5, 0, 5.5].map((w) => ({ at: [-25, w, 7] as Point, radius: 3.2 })),
     mount: { at: [-5, 0, 15], radius: MOUNT_RADIUS },
+    ports: prowPorts(p, { l: 7, w: 0, hw: 2, depth: 1.5, fore: 16, aft: 16 }),
     fleck: p.mining,
     cuts: [-90, -30, 30, 90, 150, 210],
   };
@@ -1187,7 +1197,7 @@ function driveCone(
   if (state === "ember") bx(m, cut - 0.4, cut, w - ember, w + ember, z - ember, z + ember, p.gun);
 }
 
-// A fixed front Laser's flush prow port: a bright emitter panel in a thin dark rim, let into the
+// A fixed front gun's flush prow port: a bright emitter panel in a thin dark rim, let into the
 // prow deck and following its slope. Its forward face is at station l, centred on breadth w; the
 // deck there is `fore` high and `aft` high `depth` aft of it. hw is the emitter's half-breadth.
 // Destroyed, the rim is a low cut-back stump with a dark breach and no emitter. One port on the
@@ -1551,7 +1561,7 @@ type CapitalSpec = Pick<FleetCraft, "stem" | "key" | "design" | "families"> & {
   command: FleetBlock;
   drive: { blocks: FleetBlock[]; mouths: FleetMouth[] };
   pairs: Pairs;
-  // The two fixed front Lasers' ports, either side of the centreline.
+  // The two fixed front guns' ports, either side of the centreline.
   prow: ProwPort;
 };
 const capital = (

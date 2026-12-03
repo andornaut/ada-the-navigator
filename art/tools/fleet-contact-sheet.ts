@@ -7,8 +7,8 @@
 // loadouts with their tier's caps and any aft hoppers. Both show a destroyed row.
 // `<dir>/fleet-weapon-tops.svg` shows every weapon top on a mount collar at its 16 aims, at 1x, 2x
 // and 4x. `<dir>/fleet-prow-lasers-{key}.svg` shows each frigate and capital at the even headings,
-// fully armed and aimed ahead, then with its fixed front Lasers destroyed, then armed with a debug
-// overlay: each Laser's shot origin as a ring (dashed where the hull hides the port) and the facing
+// fully armed and aimed ahead, then with its fixed front guns destroyed, then armed with a debug
+// overlay: each front gun's shot origin as a ring (dashed where the hull hides the port) and the facing
 // it fires along as a line.
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -156,8 +156,8 @@ function loadoutTops(weapons: ReadonlyMap<string, string>): Record<string, strin
   );
 }
 
-// The prow Lasers' review rows of a frigate or capital at the even headings: armed and aimed
-// ahead, with the Lasers destroyed, and armed with the shot origins and facings marked.
+// The front guns' review rows of a frigate or capital at the even headings: armed and aimed
+// ahead, with the guns destroyed, and armed with the shot origins and facings marked.
 function prowRows(craft: Scaled): Row[] {
   const headings = Array.from({ length: ENEMY_HEADINGS / 2 }, (_, index) => index * 2);
   const hulls = headings.map((yaw) => frame(craft, yaw));
@@ -210,8 +210,8 @@ function prowRows(craft: Scaled): Row[] {
 
 type Row = { silhouette: string; body: string }[];
 
-// Admiral Archie's flagship from art/tools/heavies.ts with its fixed front Lasers, in the prow
-// Lasers' review rows. Its hull keyline strokes every hull polygon under the drawn hull.
+// Admiral Archie's flagship from art/tools/heavies.ts with its fixed front guns, in the prow
+// guns' review rows. Its hull keyline strokes every hull polygon under the drawn hull.
 function archieProw(): { frame: number; rows: Row[] } {
   const styled = restrainHeavyHull(archie);
   const { files } = build(styled, place({ version: 1, archetypes: {} }, styled));
@@ -314,18 +314,17 @@ function sheet<T extends { frame: number }>(
 
 // Every weapon top on a mount collar at its 16 aims, at 1x, 2x and 4x on each family's field.
 function topSheet(): string {
-  const { gun, pod, dome, triple, dish } = WEAPON_TOPS;
-  const { rail } = HEAVY_TOPS.frigate;
+  const { gun, pod, dome, triple, dish, rail } = WEAPON_TOPS;
   const { spread, lance, hopper } = HEAVY_TOPS.capital;
   const set = weaponTops({
     gun: gun!,
     triple: triple!,
     dish: dish!,
     pod: pod!,
-    rail: { build: rail! },
-    spread: { build: spread! },
-    lance: { build: lance! },
-    hopper: { build: hopper! },
+    rail: rail!,
+    spread: { build: spread!, carriers: [] },
+    lance: { build: lance!, carriers: [] },
+    hopper: { build: hopper!, carriers: [] },
     dome: dome!,
   });
   const cell = Math.max(set.collarFrame, ...set.tops.map(({ top }) => top.frame));

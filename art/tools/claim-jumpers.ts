@@ -1,6 +1,6 @@
 // The Claim turret platform model the enemy size test checks for its span, mounts and tiers, in
 // the claim jumpers' rust, steel and ember. It ships no art: the hostile station producer draws
-// the platform's hull and bases and the enemy fleet producer its gun top. Contract:
+// the platform's hull and bases and the enemy fleet producer its variants' tops. Contract:
 // art/heavies.md (Turret platform).
 import { PLATFORM_SIGNATURE } from "../../src/data/enemySignatures.ts";
 
@@ -232,7 +232,12 @@ export const platform: HeavyCraft = normalizeHeavy({
   mounts: {
     fill: PLATFORM_FILL,
     tiers: PLATFORM_TIERS,
-    weapons: { [PLATFORM_SIGNATURE.weapon]: { top: platformTurret().top!, aim: "target" } },
+    weapons: Object.fromEntries(
+      PLATFORM_SIGNATURE.variants.map((weapon) => [
+        weapon,
+        { top: platformTurret().top!, aim: "target" as const },
+      ]),
+    ),
   },
   fixed: true,
 });

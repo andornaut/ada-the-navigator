@@ -3,12 +3,14 @@
 // with the enemy keyline, at 1x and at 2x. Each design shows its galaxy's armed count: the mounts
 // past it are capped, and at 2x the first mount is destroyed. `tops` is a folder holding the
 // enemy fleet's top sheets under their public paths (`enemies/fleetTop-pod-sheet.svg` and so on);
-// with it each armed mount the hull does not hide carries its top, aimed outward. A dot marks
-// each top's pivot, hollow where the hull hides the mount.
+// with it each armed mount the hull does not hide carries its top, aimed outward: a station's
+// mount its own weapon's, the platform's the first variant's. A dot marks each top's pivot,
+// hollow where the hull hides the mount.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { DISPLAY_SCALE } from "./crafts.ts";
-import { baseKey, DESIGNS, draw, order } from "./hostile-stations.ts";
+import { sheetCarrier } from "./fleet-models.ts";
+import { baseKey, type Design, DESIGNS, draw, order } from "./hostile-stations.ts";
 import { ENEMY_HEADINGS } from "./projection.ts";
 
 const FIELDS: Readonly<Record<string, { field: string; edge: string }>> = {
@@ -19,13 +21,16 @@ const FIELDS: Readonly<Record<string, { field: string; edge: string }>> = {
 // The mounts each design arms where its galaxy flies it, and the top each mount carries.
 const ARMED: Readonly<Record<string, number>> = {
   hostileStationCoral: 8,
-  hostileStationClaim: 7,
-  hostileStationGarnet: 6,
+  hostileStationClaim: 8,
+  hostileStationGarnet: 8,
   platformWheel: 2,
 };
-const topOf = (key: string, mount: string) =>
-  key === "platformWheel" ? "turret" : mount === "weapon-5" ? "dome" : "pod";
-const SHEETS: Readonly<Record<string, string>> = { turret: "gun", pod: "pod", dome: "dome" };
+// The nested root of a top's frame at one aim in the design's family sheet: its first carrier's.
+function rootId(design: Design, name: string, aim: number): string {
+  const { stem, top } = sheetCarrier(name, design.family)!;
+  const family = design.family === "coral" ? "enemy-" : `enemy-${design.family}-`;
+  return `${family}${stem}-${top}-top-${aim}`;
+}
 const BASE_FRAME = 32;
 const GAP = 8;
 const LABEL = 26;
@@ -37,7 +42,7 @@ function main() {
   const sheets = new Map<string, string>();
   // One top's root: its frame size and content.
   const top = (folder: string, name: string, id: string) => {
-    const path = `${tops}/${folder}fleetTop-${SHEETS[name]}-sheet.svg`;
+    const path = `${tops}/${folder}fleetTop-${name}-sheet.svg`;
     if (!tops || !existsSync(path)) return undefined;
     if (!sheets.has(path)) sheets.set(path, readFileSync(path, "utf8"));
     const root = new RegExp(`<svg id="${id}"[^>]* width="(\\d+)"[^>]*>(.*?)</svg>`, "u").exec(
@@ -84,10 +89,10 @@ function main() {
           const mount = design.mounts.find((m) => m.id === id)!.at;
           const outward = Math.round((Math.atan2(mount[1], mount[0]) / Math.PI) * 8);
           const aim = (((yaw + outward) % ENEMY_HEADINGS) + ENEMY_HEADINGS) % ENEMY_HEADINGS;
-          const name = topOf(design.key, id);
+          const name = design.top(id) ?? design.tops[0]!;
           const carried =
             state(id) === "intact" && share >= 0.5
-              ? top(folder, name, `${design.prefix}-${name}-top-${aim}`)
+              ? top(folder, name, rootId(design, name, aim))
               : undefined;
           const dot = `<circle cx="${pivot[0]}" cy="${pivot[1]}" r="1.6" fill="${share < 0.5 ? "none" : "#00e5ff"}" stroke="#00e5ff" stroke-width="0.8"/>`;
           return {

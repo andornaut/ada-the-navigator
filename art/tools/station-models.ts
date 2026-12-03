@@ -651,7 +651,7 @@ export function twin(lit: boolean, options: Twin = {}): Mesh {
 // ------------------------------------------------------------------ hostile stations
 
 // A hostile structure at heading 0: forward +x, port +y. `mounts` are the deck points its weapon
-// bases stand on, in `fill` order.
+// bases stand on, in `fill` order. On a station, `weapon-i` and `weapon-(i+4)` stand opposite.
 export type Hostile = { hull: Mesh; mounts: { id: string; at: Point }[] };
 
 const CLAIM_RIM = mat("#b4532a", "#8a3b1c", "#632a15");
@@ -727,7 +727,8 @@ export function hostileClaim(): Hostile {
 }
 
 // Garnet: two six-sided decks, the lower one larger and turned 30 degrees. Six mounts stand on
-// the upper deck's corners and two on opposite corners of the lower deck.
+// the upper deck's corners and two, `weapon-3` and `weapon-7`, on opposite corners of the lower
+// deck, in order round the hull.
 export function hostileGarnet(): Hostile {
   const amber = lamp("#ffb02e", true);
   const hull: Mesh = [];
@@ -745,13 +746,16 @@ export function hostileGarnet(): Hostile {
   return {
     hull,
     mounts: weapons((i) =>
-      i < 6 ? [...pol(69, 30 + i * 60), 14] : [...pol(86, i === 6 ? 0 : 180), -7],
+      i % 4 === 3
+        ? [...pol(86, i === 3 ? 180 : 0), -7]
+        : [...pol(69, 30 + (i % 4) * 60 + (i >= 4 ? 180 : 0)), 14],
     ),
   };
 }
 
-// Coral: four arms over four, turned 45 degrees, with lamps on the hub only. Four mounts stand on
-// the upper arm tips and four on the lower. `light` is the light in mesh space.
+// Coral: four arms over four, turned 45 degrees, with lamps on the hub only. The mounts stand on
+// the arm tips in order round the hull, the even ones on the upper arms and the odd ones on the
+// lower. `light` is the light in mesh space.
 export function hostileCoral(light?: Point): Hostile {
   const hull = twin(true, {
     arms: 4,
@@ -771,9 +775,7 @@ export function hostileCoral(light?: Point): Hostile {
   });
   return {
     hull,
-    mounts: weapons((i) =>
-      i < 4 ? [...pol(86, 45 + i * 90), 28] : [...pol(86, (i - 4) * 90), -28],
-    ),
+    mounts: weapons((i) => [...pol(86, 45 + i * 45), i % 2 === 0 ? 28 : -28]),
   };
 }
 

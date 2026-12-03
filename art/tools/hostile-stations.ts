@@ -5,12 +5,21 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import {
+  HOSTILE_STATION_SIGNATURE,
+  hostileStationSignatureTiers,
+  hostileStationWeapon,
+  PLATFORM_SIGNATURE,
+  platformSignatureTiers,
+  type SignatureTier,
+} from "../../src/data/enemySignatures.ts";
+
 import { DISPLAY_SCALE } from "./crafts.ts";
 import { packHullRoots } from "./hull-roots.ts";
 import { traceEnemyFills } from "./enemy-outline.ts";
 import { ADA_MODEL_SPAN, enemySizeRatio } from "./enemy-size.ts";
 import { tonePaths } from "./fleet.ts";
-import { shade } from "./fleet-models.ts";
+import { type FleetFamily, shade, sheetCarrier } from "./fleet-models.ts";
 import { type ManifestFile, mergeEntries, mergeSidecars, type Sidecars } from "./manifest.ts";
 import { depth, ENEMY_HEADINGS, json, type Point, projectAt, rotate, round } from "./projection.ts";
 import type { Fill } from "./silhouette.ts";
@@ -37,6 +46,17 @@ const BASE_FRAME = 32;
 const HIDDEN_SHARE = 0.5;
 const STATES = ["intact", "destroyed", "capped"] as const;
 type State = (typeof STATES)[number];
+// Whether some tier leaves the mount at `index` in fill order unarmed, so it has a capped plate.
+const cappable = (design: Design, index: number) =>
+  design.tiers.some(({ armed }) => index >= armed);
+// The states a mount's base draws in: capped only where a tier leaves it unarmed.
+const statesOf = (design: Scaled, id: string): readonly State[] =>
+  cappable(
+    design,
+    design.mounts.findIndex((mount) => mount.id === id),
+  )
+    ? STATES
+    : STATES.filter((state) => state !== "capped");
 // The face group of a weapon base, resolved against the hull.
 const BASE = 1;
 
@@ -64,8 +84,8 @@ export type Design = {
   manifest: ManifestFile;
   // The id prefix of its rows: `{prefix}-{k}` hulls and `{prefix}-{mount}-{state}-{k}` bases.
   prefix: string;
-  // The tops of art/fleet-tops.json that each of its top names draws.
-  tops: Readonly<Record<string, string>>;
+  // The tops of art/fleet-tops.json it carries, by the name its hardpoints file and rows give them.
+  tops: readonly string[];
   // The top name each weapon draws on the mount that fires it.
   weapons: Readonly<Record<string, string>>;
   // The top name a mount carries whatever it fires, or null where the weapon names it.
@@ -77,15 +97,28 @@ export type Design = {
   build: (light: Point) => Hostile;
 };
 
-// A station fires rapid missiles from pods and the ring burst from the dome on `weapon-5`, and
-// arms six, seven and eight mounts at route positions 4, 5 and 6.
-const STATION_WEAPONS = { rapidMissile: "pod", ringBurst: "dome" } as const;
-const stationTop = (mount: string) => (mount === "weapon-5" ? "dome" : "pod");
-const STATION_TIERS = [
-  { positions: [4, 4], armed: 6 },
-  { positions: [5, 5], armed: 7 },
-  { positions: [6, 6], armed: 8 },
-] as const;
+// The top each station or platform weapon draws (art/heavies.md "Weapon tops").
+const TOP_OF: Readonly<Record<string, string>> = {
+  heavyMissile: "rail",
+  ringBurst: "dome",
+  phaser: "dish",
+  rapidMissile: "pod",
+  multiLaser: "triple",
+};
+const weaponTops = (weapons: readonly string[]) =>
+  Object.fromEntries(weapons.map((weapon) => [weapon, TOP_OF[weapon]!]));
+// The catalog's tiers: route positions and how many mounts each arms.
+const tiersOf = (tiers: readonly SignatureTier[]) =>
+  tiers.map(({ mounts, positions }) => ({
+    positions,
+    armed: Object.values(mounts).filter(Boolean).length,
+  }));
+// A station arms all eight mounts in every galaxy, each pair of weapons on opposite mounts:
+// Heavy Missile `rail`, Ring burst `dome`, Phaser `dish` and Rapid Missile `pod`.
+const STATION_WEAPONS = weaponTops(HOSTILE_STATION_SIGNATURE.pairs);
+const STATION_TOPS = Object.values(STATION_WEAPONS);
+const stationTop = (mount: string) => TOP_OF[hostileStationWeapon(mount)]!;
+const STATION_TIERS = tiersOf(hostileStationSignatureTiers());
 
 export const DESIGNS: readonly Design[] = [
   {
@@ -95,7 +128,7 @@ export const DESIGNS: readonly Design[] = [
     family: "coral",
     manifest: "core",
     prefix: "enemy-hostileStation",
-    tops: { pod: "pod", dome: "dome" },
+    tops: STATION_TOPS,
     weapons: STATION_WEAPONS,
     top: stationTop,
     tiers: STATION_TIERS,
@@ -108,7 +141,7 @@ export const DESIGNS: readonly Design[] = [
     family: "claim",
     manifest: "cartwheel",
     prefix: "enemy-claim-hostileStation",
-    tops: { pod: "pod", dome: "dome" },
+    tops: STATION_TOPS,
     weapons: STATION_WEAPONS,
     top: stationTop,
     tiers: STATION_TIERS,
@@ -121,7 +154,7 @@ export const DESIGNS: readonly Design[] = [
     family: "garnet",
     manifest: "andromeda",
     prefix: "enemy-garnet-hostileStation",
-    tops: { pod: "pod", dome: "dome" },
+    tops: STATION_TOPS,
     weapons: STATION_WEAPONS,
     top: stationTop,
     tiers: STATION_TIERS,
@@ -134,13 +167,12 @@ export const DESIGNS: readonly Design[] = [
     family: "claim",
     manifest: "cartwheel",
     prefix: "enemy-claim-platform",
-    tops: { turret: "gun" },
-    weapons: { laser: "turret" },
+    // One weapon variant per platform, the Multi-Laser `triple` or the Rapid Missile `pod`, on
+    // every active mount.
+    tops: PLATFORM_SIGNATURE.variants.map((weapon) => TOP_OF[weapon]!),
+    weapons: weaponTops(PLATFORM_SIGNATURE.variants),
     top: () => null,
-    tiers: [
-      { positions: [5, 5], armed: 2 },
-      { positions: [6, 6], armed: 3 },
-    ],
+    tiers: tiersOf(platformSignatureTiers()),
     build: hostilePlatform,
   },
 ];
@@ -337,7 +369,7 @@ export function draw(source: Design): Drawn {
   const placements = new Map<string, Placement[]>();
   for (const { id, at } of design.mounts) {
     const shares: number[] = [];
-    for (const state of STATES) {
+    for (const state of statesOf(design, id)) {
       const mesh = base(paint, at, state);
       bases.set(
         baseKey(id, state),
@@ -394,10 +426,9 @@ const TOPS = fileURLToPath(new URL("../fleet-tops.json", import.meta.url));
 
 type Aim = { index: number; muzzles: V2[]; collision: V2[][] };
 // The enemy fleet's staged tops (art/enemy-redesign.md), when its producer has written them.
-const fleetTops = (): Record<string, { aims: Aim[] }> | undefined =>
-  existsSync(TOPS)
-    ? (JSON.parse(readFileSync(TOPS, "utf8")) as { tops: Record<string, { aims: Aim[] }> }).tops
-    : undefined;
+type Staged = Record<string, { frame: number; aims: Aim[] }>;
+const fleetTops = (): Staged | undefined =>
+  existsSync(TOPS) ? (JSON.parse(readFileSync(TOPS, "utf8")) as { tops: Staged }).tops : undefined;
 
 // The version 1 hardpoints file. A mount the hull hides at a heading is `hidden` there. `tops`
 // holds the shot origins and collision of the fleet's tops.
@@ -417,12 +448,12 @@ function hardpoints(drawn: Drawn): string {
       width: round(design.width),
       radius: round(Math.max(design.length, design.width) / 2),
     },
-    hardpoints: ids.map((id) => ({
+    hardpoints: ids.map((id, index) => ({
       id,
       role: "turret",
       states: ["intact", "destroyed"],
       top: design.top(id),
-      capped: true,
+      capped: cappable(design, index),
     })),
     fill: ids,
     weaponTops: Object.fromEntries(
@@ -446,7 +477,10 @@ function hardpoints(drawn: Drawn): string {
           pivot,
           ...(share < HIDDEN_SHARE ? { hidden: true } : {}),
           collision: Object.fromEntries(
-            STATES.map((state) => [state, moved(bases.get(baseKey(id, state))!, yaw, corner)]),
+            statesOf(design, id).map((state) => [
+              state,
+              moved(bases.get(baseKey(id, state))!, yaw, corner),
+            ]),
           ),
         };
       }),
@@ -454,9 +488,9 @@ function hardpoints(drawn: Drawn): string {
     })),
     ...(staged && {
       tops: Object.fromEntries(
-        Object.entries(design.tops).map(([name, top]) => {
+        design.tops.map((top) => {
           if (!staged[top]) throw new Error(`fleet-tops.json has no ${top} top`);
-          return [name, staged[top].aims];
+          return [top, staged[top].aims];
         }),
       ),
     }),
@@ -476,7 +510,7 @@ function basesSheet({ design, bases }: Drawn): { text: string; member: Map<strin
   const first = new Map<string, string>();
   const roots: string[] = [];
   for (const { id: mount } of design.mounts) {
-    for (const state of STATES) {
+    for (const state of statesOf(design, mount)) {
       for (const [yaw, { svg }] of bases.get(baseKey(mount, state))!.entries()) {
         const id = `${design.prefix}-${mount}-${state}-${yaw}`;
         const same = first.get(untitled(svg));
@@ -543,7 +577,7 @@ function main() {
       written.assets.push(row(`${design.prefix}-${yaw}`, files.hull, design.frame, yaw));
     }
     for (const { id: mount } of design.mounts) {
-      for (const state of STATES) {
+      for (const state of statesOf(design, mount)) {
         for (let yaw = 0; yaw < ENEMY_HEADINGS; yaw++) {
           const id = `${design.prefix}-${mount}-${state}-${yaw}`;
           written.assets.push({
@@ -551,6 +585,35 @@ function main() {
             ...(member.get(id) !== id && { svgSheetMember: member.get(id) }),
           });
         }
+      }
+    }
+    // Each top it carries: rows of the fleet's top sheet in its folder, whose nested roots are
+    // named by the family's first carrier of that top.
+    const staged = fleetTops();
+    for (const top of design.tops) {
+      const size = staged?.[top]?.frame;
+      const root = sheetCarrier(top, design.family as FleetFamily);
+      if (!size || !root) throw new Error(`${design.key}: no staged ${top} top`);
+      const family = design.family === "coral" ? "enemy-" : `enemy-${design.family}-`;
+      for (let aim = 0; aim < ENEMY_HEADINGS; aim++) {
+        const id = `${design.prefix}-${top}-top-${aim}`;
+        const member = `${family}${root.stem}-${root.top}-top-${aim}`;
+        written.assets.push({
+          id,
+          path: `${folder}fleetTop-${top}-sheet.svg`,
+          width: size,
+          height: size,
+          displayWidth: size * DISPLAY_SCALE,
+          displayHeight: size * DISPLAY_SCALE,
+          facing: `world-${aim}`,
+          aimIndex: aim,
+          top,
+          pivot: { x: 0.5, y: 0.5 },
+          archetype: design.archetype,
+          ...(design.family !== "coral" && { family: design.family }),
+          svgSheet: true,
+          ...(member !== id && { svgSheetMember: member }),
+        });
       }
     }
     written.sidecars[design.archetype] = { hardpoints: files.hardpoints };
@@ -562,7 +625,11 @@ function main() {
   // A row keeps its place in its manifest, and a new one follows the row written before it.
   for (const [manifest, { assets, sidecars }] of rows) {
     const ids = new Set(assets.map(({ id }) => id));
-    mergeEntries(manifest, (id) => ids.has(id), assets);
+    // A design owns every row under its prefix, so a top it no longer carries drops out.
+    const owned = DESIGNS.filter((design) => design.manifest === manifest).map(
+      ({ prefix }) => `${prefix}-`,
+    );
+    mergeEntries(manifest, (id) => ids.has(id) || owned.some((at) => id.startsWith(at)), assets);
     mergeSidecars(manifest, (craft, kind) => kind === "hardpoints" && craft in sidecars, sidecars);
   }
 }
