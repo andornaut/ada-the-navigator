@@ -75,11 +75,11 @@ it("finds an identity drawing every navigating hull", () => {
 });
 
 /**
- * Cartwheel's and Phantom's capital designs, slow and wide, commit to a detour whose request turns
- * toward the rock as they pass it; no course then keeps the preferred berth, and they keep the
- * passage berth (Obstacle clearance in the ships rules).
+ * Cartwheel's capital design, slow and wide, commits to a detour whose request turns toward the
+ * rock as it passes; no course then keeps the preferred berth, and it keeps the passage berth
+ * (Obstacle clearance in the ships rules).
  */
-const PASSAGE_BERTH_HULLS: readonly EnemyGeometryKey[] = ["capitalForked", "capitalOutrigger"];
+const PASSAGE_BERTH_HULLS: readonly EnemyGeometryKey[] = ["capitalOutrigger"];
 
 /**
  * The closest the hull as drawn comes to a large authored asteroid while it steers from 800 units

@@ -342,30 +342,52 @@ export function enemyHull(
     Partial<Pick<EnemyState, "id" | "aim" | "hullProfile">>,
   position?: RoutePosition,
 ): Parts | null {
+  return enemyHullByFacing(enemy, position)(enemy.facing);
+}
+
+/**
+ * An enemy's hull as drawn (enemyHull) for any facing, resolving its geometry once, for the many
+ * poses of one enemy that a navigation prediction checks. A mount without an aim faces with the
+ * hull.
+ */
+export function enemyHullByFacing(
+  enemy: Pick<EnemyState, "archetype"> & Partial<Pick<EnemyState, "id" | "aim" | "hullProfile">>,
+  position?: RoutePosition,
+): (facing: Vec) => Parts | null {
   const key = enemyGeometryKey(enemy, position);
   const outline = OUTLINES[key];
   if (!outline) {
-    return null;
+    return () => null;
   }
-  const heading = index16(enemy.facing);
   const mounts = [...outline.hardpoints].filter(([, part]) => !part.damageable);
-  return mounts.length
-    ? assembled([
-        outline.hulls[heading]!,
-        ...mounts.map(([id, part]) =>
-          composedPart(
-            key,
-            outline,
-            part,
-            id,
-            heading,
-            true,
-            part.top ? { aft: false, top: part.top } : null,
-            index16(enemy.aim ?? enemy.facing),
+  const aim = enemy.aim ? index16(enemy.aim) : undefined;
+  const hulls: (Parts | undefined)[] = [];
+  return (facing) => {
+    const heading = index16(facing);
+    const known = hulls[heading];
+    if (known) {
+      return known;
+    }
+    const hull = mounts.length
+      ? assembled([
+          outline.hulls[heading]!,
+          ...mounts.map(([id, part]) =>
+            composedPart(
+              key,
+              outline,
+              part,
+              id,
+              heading,
+              true,
+              part.top ? { aft: false, top: part.top } : null,
+              aim ?? heading,
+            ),
           ),
-        ),
-      ])
-    : outline.hulls[heading]!;
+        ])
+      : outline.hulls[heading]!;
+    hulls[heading] = hull;
+    return hull;
+  };
 }
 
 const PART_OUTLINES = new Map<string, Parts>();

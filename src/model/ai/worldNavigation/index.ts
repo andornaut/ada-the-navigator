@@ -18,7 +18,7 @@ import {
   partsReach,
   worldParts,
 } from "../../convex.ts";
-import { enemyHull } from "../../enemyBody.ts";
+import { enemyHullByFacing } from "../../enemyBody.ts";
 import type { SpaceObject, Vec } from "../../types.ts";
 import { type WorldContext, worldDistance, worldPoint } from "../../world/index.ts";
 import type { EnemyState } from "../enemyAi.ts";
@@ -95,13 +95,8 @@ export function worldNavigationQuery(
   const lookAhead = navigationLookAhead(definition);
   // Broad-phase reach: the farthest the enemy can travel over the look-ahead.
   const reach = definition.physics.maxSpeed * lookAhead;
-  const identity = {
-    archetype: enemy.archetype,
-    ...(enemy.aim === undefined ? {} : { aim: enemy.aim }),
-    ...(enemy.hullProfile === undefined ? {} : { hullProfile: enemy.hullProfile }),
-    ...(enemy.id === undefined ? {} : { id: enemy.id }),
-  };
-  const initialHull = enemyHull({ ...identity, facing: enemy.facing }, position);
+  const hullAt = enemyHullByFacing(enemy, position);
+  const initialHull = hullAt(enemy.facing);
   const hullRadius = initialHull ? partsReach(worldParts(initialHull)) : enemy.radius;
   const pathDistance = (object: SpaceObject): number => {
     const velocity = object.velocity;
@@ -148,12 +143,12 @@ export function worldNavigationQuery(
       ? { x: object.x + velocity.x * pose.time, y: object.y + velocity.y * pose.time }
       : object;
   let previousPose: NavigationPose | undefined;
-  let body: ReturnType<typeof enemyHull> = null;
+  let body: ReturnType<typeof hullAt> = null;
   let bodyReach = enemy.radius;
   const bodyAt = (pose: NavigationPose): void => {
     if (previousPose !== pose) {
       previousPose = pose;
-      body = enemyHull({ ...identity, facing: pose.facing }, position);
+      body = hullAt(pose.facing);
       bodyReach = body ? partsReach(worldParts(body)) : enemy.radius;
     }
   };

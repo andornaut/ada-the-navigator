@@ -97,23 +97,39 @@ export function steerAroundObstacles(
     // on the path between them with one end's drawn heading, so it lies within the path's length,
     // plus the fastest obstacle's travel, of that end. Near the berth the span halves until it
     // is one integration step or moves at most ENEMY_AVOIDANCE.sweepResolution.
+    // Clearance is monotonic, so each pose remembers the widest margin it kept and the narrowest
+    // it lost, and is not queried again for an answer they already give.
+    const keptAt: number[] = [];
+    const lostAt: number[] = [];
+    const clear = (index: number, margin: number): boolean => {
+      if (margin <= (keptAt[index] ?? -1)) {
+        return true;
+      }
+      if (margin >= (lostAt[index] ?? Infinity)) {
+        return false;
+      }
+      const result = query.clear(path[index]!, margin);
+      if (result) {
+        keptAt[index] = margin;
+      } else {
+        lostAt[index] = margin;
+      }
+      return result;
+    };
     const kept = (from: number, to: number): boolean => {
       const sweep =
         flown[to]! - flown[from]! + query.obstacleSpeed * (path[to]!.time - path[from]!.time);
       if (to - from <= 1 || sweep <= ENEMY_AVOIDANCE.sweepResolution) {
-        return query.clear(path[to]!, clearance);
+        return clear(to, clearance);
       }
-      if (
-        query.clear(path[from]!, clearance + sweep) &&
-        query.clear(path[to]!, clearance + sweep)
-      ) {
+      if (clear(from, clearance + sweep) && clear(to, clearance + sweep)) {
         return true;
       }
       const middle = Math.floor((from + to) / 2);
       return kept(from, middle) && kept(middle, to);
     };
     // A ship already inside the berth must leave it without contact, then keep it.
-    let cleared = query.clear(path[0]!, clearance);
+    let cleared = clear(0, clearance);
     const last = path.length - 1;
     const checkpoints = [0, Math.min(1, last)];
     for (let sample = 1; sample < samples; sample++) {
@@ -130,10 +146,10 @@ export function steerAroundObstacles(
         }
       } else {
         // Each pose meets moving obstacles at the same elapsed time, so relative motion counts.
-        if (!query.clear(path[to]!, 0)) {
+        if (!clear(to, 0)) {
           return false;
         }
-        cleared = query.clear(path[to]!, clearance);
+        cleared = clear(to, clearance);
       }
     }
     return cleared;

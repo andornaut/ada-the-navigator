@@ -20,7 +20,7 @@ export const ENEMY_STRAFE = {
 export const ENEMY_AVOIDANCE = {
   clearance: 80,
   directions: 16,
-  integrationSteps: 600,
+  integrationSteps: 64,
   lookAheadScale: 1.25,
   passageClearance: 40,
   predictionSamples: 12,
