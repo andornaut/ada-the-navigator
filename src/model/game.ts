@@ -6292,8 +6292,8 @@ export class GameModel {
     ];
   }
   /**
-   * The job track's quest: the one Ada tracks while it is active, else a held course or scouting
-   * run, which guide by it; none once she stopped tracking.
+   * The job track's quest: the one Ada tracks while it is active, else a held activity, which
+   * guides on an empty job track; none once she stopped tracking.
    */
   private jobTrack(f: FlightState): string | null {
     const tracked = f.trackedJob;
@@ -6304,10 +6304,7 @@ export class GameModel {
       return tracked;
     }
     const activity = heldActivity(f.galaxy, this.state);
-    return activity?.id === "threadNeedle" ||
-      (activity?.id === "courierRun" && activity.courier?.scout)
-      ? taskQuestId(f.galaxy, activity)
-      : null;
+    return activity ? taskQuestId(f.galaxy, activity) : null;
   }
   /** The story track's quest: the active story step unless Ada stopped tracking it. */
   private storyTrack(f: FlightState): string | null {

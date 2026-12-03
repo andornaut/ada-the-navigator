@@ -43,10 +43,10 @@ describe("current quest tracking", () => {
       expect(game.canTrackQuest(id)).toBe(false);
       expect(game.trackQuest(id)).toBe(false);
     }
-    // The story track follows the active step; an activity takes the job track.
-    expect(game.trackedQuestIds).toEqual(["story:3:3"]);
+    // The story track follows the active step; a held activity guides on the empty job track.
+    expect(game.trackedQuestIds).toEqual(["story:3:3", "activity:3:guideCalf"]);
     expect(game.canTrackQuest("story:3:3")).toBe(false);
-    expect(game.canTrackQuest("activity:3:guideCalf")).toBe(true);
+    expect(game.canTrackQuest("activity:3:guideCalf")).toBe(false);
     game.state.tasks[3] = delivery();
     const id = "job:3:shared-id";
     expect(game.canTrackQuest(id)).toBe(true);

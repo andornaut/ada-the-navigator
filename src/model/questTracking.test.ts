@@ -127,6 +127,21 @@ describe("quest tracking", () => {
     expect(flight.trackedJob).toBeUndefined();
   });
 
+  it("lets a held activity guide an empty job track, and accepting a job ends a stop", () => {
+    const { flight, model } = fixture();
+    const supply = "activity:1:supplyRun";
+    model.state.tasks[1] = { id: "supplyRun", kind: "activity", place: "growers", reward: 30 };
+    expect(model.trackedQuestIds).toEqual(["story:1:1", supply]);
+    expect(model.stopTrackingQuest(supply)).toBe(true);
+    expect(model.trackedQuestIds).toEqual(["story:1:1"]);
+    expect(model.canTrackQuest(supply)).toBe(true);
+    delete model.state.tasks[1];
+    // The job track's stop holds with no job, until Ada accepts one.
+    expect(flight.trackedJob).toBeNull();
+    const job = acceptJob(model, flight);
+    expect(model.trackedQuestIds).toEqual(["story:1:1", job]);
+  });
+
   it("keeps both tracks and a stop through a save, and starts afresh on a new visit", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.prologueSeen = true;
