@@ -8,6 +8,8 @@ import { composite, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
+import { exportScene, type Subject } from "./pixel-scene.ts";
+import { PIXEL_SCENES } from "./pixel-scenes.ts";
 import {
   BACKGROUNDS,
   overnightOverlays,
@@ -19,7 +21,7 @@ import {
 interface Asset {
   id: string;
   path: string;
-  subject?: { top: number; bottom: number };
+  subject?: { top: number; bottom: number } | Subject;
   at?: { x: number; y: number };
 }
 interface Rect {
@@ -99,8 +101,23 @@ const earthLocations = new Map(
       id === "story-concert-hall",
   ).map((scene) => [scene.id, scene]),
 );
-const images = new Map<string, RgbaImage>();
+const pixelScenes = new Map(PIXEL_SCENES.map((scene) => [scene.id, scene]));
+// Reference aliases (same authored path) draw their pixel scene, such as story-front-door-mom.
+for (const asset of originals.values()) {
+  const canonical = PIXEL_SCENES.find(({ id }) => originals.get(id)?.path === asset.path);
+  if (canonical && !pixelScenes.has(asset.id)) pixelScenes.set(asset.id, canonical);
+}
+const pixelImages = new Map<string, RgbaImage>();
+/** A scene's authored image: its pixel scene's 6x base, otherwise the painted or archived plate. */
 const original = (id: string): RgbaImage => {
+  const scene = pixelScenes.get(id);
+  if (!scene) return legacy(id);
+  if (!pixelImages.has(scene.id)) pixelImages.set(scene.id, exportScene(scene.draw()));
+  return pixelImages.get(scene.id)!;
+};
+const images = new Map<string, RgbaImage>();
+/** The painted or archived plate, which the bedroom variants still patch against. */
+const legacy = (id: string): RgbaImage => {
   if (!images.has(id)) {
     if (id === rainScene) {
       const lot = decodePng(readFileSync(`${references}community-garden-rain.png`));
@@ -110,15 +127,15 @@ const original = (id: string): RgbaImage => {
       return lot;
     }
     if (id === peakNightScene) {
-      const night = original("story-ada-room-night");
+      const night = legacy("story-ada-room-night");
       const peak = { ...night, data: new Uint8Array(night.data) };
       const { x, y } = originals.get(sleepGlow)!.at!;
-      composite({ x: x * 2, y: y * 2 }, original(sleepGlow), peak);
+      composite({ x: x * 2, y: y * 2 }, legacy(sleepGlow), peak);
       images.set(id, peak);
       return peak;
     }
-    if (id === partyOpening) return original(PARTY_ROOM);
-    if (id === lunchScene) return original("story-schoolyard");
+    if (id === partyOpening) return legacy(PARTY_ROOM);
+    if (id === lunchScene) return legacy("story-schoolyard");
     const partyStage = PARTY_ROOM_STAGES.find((stage) => stage.id === id);
     if (partyStage) {
       const image = partyStage.render();
@@ -135,7 +152,7 @@ const original = (id: string): RgbaImage => {
         id,
         id === artwork.id
           ? paint(artwork.palette, artwork.build(artwork.palette))
-          : original(artwork.id),
+          : legacy(artwork.id),
       );
     } else if (id === sleepGlow) {
       const { at, image } = overnightOverlays()[sleepGlow];
@@ -262,10 +279,15 @@ export async function buildStoryCompositions(
     at?: { x: number; y: number };
   }[] = [];
   const scenes: Record<string, { base: string; layers: Layer[]; subject: Asset["subject"] }> = {};
+  const pixelSubjects = new Map(PIXEL_SCENES.map(({ id, subject }) => [id, subject]));
   const generated = new Map<string, RgbaImage>();
   const decoded = new Map<string, RgbaImage>();
   const bytes: Record<string, number> = {};
   const publish = async (id: string, image: RgbaImage, lossless = false) => {
+    if (generated.has(id)) {
+      assert.deepEqual(image, generated.get(id), `Shared base pixels: ${id}`);
+      return id;
+    }
     const path = `/art/story-composed/${id}.webp`;
     const encoded = lossless
       ? await encodeLosslessWebp(image)
@@ -301,19 +323,29 @@ export async function buildStoryCompositions(
     "story-front-door",
     "story-concert-hall",
   ].filter(
+    (id) =>
+      !pixelScenes.has(id) &&
+      (!bedroomOnly || bedrooms.has(id)) &&
+      (!earthLocationsOnly || earthLocations.has(id)),
+  );
+  const pixelIds = PIXEL_SCENES.map(({ id }) => id).filter(
     (id) => (!bedroomOnly || bedrooms.has(id)) && (!earthLocationsOnly || earthLocations.has(id)),
   );
-  const addScene = (id: string, base: string, layers: Layer[]) => {
-    const subject = subjects.get(id) ?? originals.get(id)?.subject;
+  const addScene = (id: string, base: string, layers: Layer[], subject?: Asset["subject"]) => {
+    subject ??= pixelSubjects.get(id) ?? subjects.get(id) ?? originals.get(id)?.subject;
     assert(subject, `Missing original subject band ${id}`);
     scenes[id] = { base, layers, subject };
   };
+  // Pixel scenes publish lossless: their 6x blocks stay exact, and scenes sharing pixels share
+  // one base.
+  for (const id of pixelIds)
+    addScene(id, await publish(pixelScenes.get(id)!.base, original(id), true), []);
   for (const id of baseIds) {
     const base = await publish(`base-${id.slice(6)}`, original(id));
     addScene(id, base, []);
   }
   const patch = async (id: string, from: string, to: string): Promise<Layer> => {
-    const { image, rect } = difference(original(from), original(to));
+    const { image, rect } = difference(legacy(from), legacy(to));
     return {
       asset: await publish(id, image),
       atLogical: { x: rect.x / 2, y: rect.y / 2 },
@@ -329,7 +361,7 @@ export async function buildStoryCompositions(
       "story-ada-room",
     );
     const stages: Layer[][] = [[polished]];
-    addScene("story-ada-room", day, stages[0]!);
+    if (!scenes["story-ada-room"]) addScene("story-ada-room", day, stages[0]!);
     for (let stage = 1; stage <= 3; stage++) {
       const id = `story-ada-room-glow-${stage}`;
       stages.push([polished, await patch(`glow-${stage}`, "story-ada-room", id)]);
@@ -339,8 +371,8 @@ export async function buildStoryCompositions(
       const cells = Array.from({ length: 4 }, (_, stage) => {
         const suffix = stage === 0 ? "" : `-glow-${stage}`;
         return difference(
-          original(`story-ada-room${suffix}`),
-          original(`story-ada-room-${prop}${suffix}`),
+          legacy(`story-ada-room${suffix}`),
+          legacy(`story-ada-room-${prop}${suffix}`),
         );
       });
       // Separate padded cells avoid cross-state sampling through the cropped overlay boxes.
@@ -399,7 +431,13 @@ export async function buildStoryCompositions(
     const canonical = [...originals.values()].find(
       (entry) => scenes[entry.id] && entry.path === asset.path,
     );
-    if (canonical) addScene(asset.id, scenes[canonical.id]!.base, scenes[canonical.id]!.layers);
+    if (canonical)
+      addScene(
+        asset.id,
+        scenes[canonical.id]!.base,
+        scenes[canonical.id]!.layers,
+        pixelSubjects.get(canonical.id),
+      );
   }
   const authoredFigures = new Map<string, RgbaImage>();
   for (const [id, figures] of Object.entries(figureScenes)) {
@@ -439,9 +477,9 @@ export async function buildStoryCompositions(
   const decodedScenes: Record<string, ReturnType<typeof displayDifference>> = {};
   for (const [id, scene] of Object.entries(scenes)) {
     const authored = authoredFigures.get(id) ?? original(id);
-    assert.deepEqual(
-      compose(generated, scene),
-      new Uint8Array(authored.data),
+    // Buffer equality keeps a failure's message short; a deepEqual diff of a full base is not.
+    assert(
+      Buffer.from(compose(generated, scene)).equals(Buffer.from(authored.data)),
       `Exact source-over reconstruction: ${id}`,
     );
     reconstructed.push(id);
@@ -466,7 +504,7 @@ export async function buildStoryCompositions(
       {
         codec:
           "Published ArtKit WebP: lossy quality 80, method 6, alpha quality 100; lossless figures",
-        baseCount: baseIds.length,
+        baseCount: new Set(Object.values(scenes).map(({ base }) => base)).size,
         generatedPaths: Object.keys(bytes).length,
         retainedPaths: ["/art/story/ada-skywatch.png", "/art/story/penny-sitting.png"],
         bytes,
