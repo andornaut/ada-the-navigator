@@ -49,7 +49,7 @@ Stations, outposts, enemy ships and Ada's ship are outside this plan.
    with the shared checker's thresholds and ship in
    [pickups.json](../public/art/pickups/pickups.json).
 7. Rows. The producer writes each object's rows, data links and sidecars into
-   its manifest; the whales stay staged (see [Whale switch](#whale-switch)).
+   its manifest, the whales' included (see [Whale switch](#whale-switch)).
 
 `node art/tools/friendly.ts` writes the files and rows; reruns are
 byte-identical. `node art/tools/friendly-contact-sheet.ts <dir> [scale ...]`
@@ -376,8 +376,8 @@ Frames, ids and data:
   99th percentile of frame pixels by 2 levels for Marlo and the adult and by
   3 at the calves' worst headings, at display size; two decimals hold 1 level
   and cost 37% more compressed bytes.
-- `/art/friendly-whales.json`, staged as the `whales` link of Whirlpool and
-  Phantom, in the shape of the shipped `whales.json`. The loop timings, each
+- `/art/friendly-whales.json`, the `whales` link of Whirlpool and Phantom,
+  in the shape of the shipped `whales.json`. The loop timings, each
   kind's `stationaryHeading`, `reducedMotion` and the `family` offsets are
   read from the shipped file and unchanged. Per heading it holds the frame,
   the display size, the pivot and `footprintRadius`: the world distance from
@@ -413,8 +413,8 @@ headings, and `friendly-whales.svg`, every kind's 16 headings.
 
 ## Manifests
 
-`node art/tools/friendly.ts` writes every friendly row but the whales' into
-its manifest with `mergeEntries`, so each row keeps its place, with the
+`node art/tools/friendly.ts` writes every friendly row, the whales' included,
+into its manifest with `mergeEntries`, so each row keeps its place, with the
 `pickups`, `needleGates` and `tow` links, the craft `jets` sidecars and the
 project placements of
 [friendly-projects.ts](tools/friendly-projects.ts): the `spareBeacon`,
@@ -433,24 +433,12 @@ in `frames` for its `climb`.
 
 ## Whale switch
 
-The whale rows and the `whales` link of Whirlpool and Phantom stay staged in
-[friendly-rows.json](friendly-rows.json) beside the shipped whale art. Tech
-replaces the shipped rows with the staged rows of the same ids, in the
-manifest each is staged under. What changes:
-
-- Every heading of a kind shares one square frame with a centre pivot, at
-  display scale 0.4375. The shipped rows had a frame and a pivot per heading
-  at display scale 1.
-- The whales draw larger than the shipped ones and each footprint radius
-  grows with them, so spacing tuned to the shipped radii needs a look.
-- The sheets are `friendly-{kind}-sheet-{n}.svg`, several headings to a
-  sheet, and the data file's
-  `palette` and `sheets` fields differ from the shipped `palette` and `files`.
-  `src/game/whaleArt.ts` reads `kinds`, `family` and `reducedMotion`, which
-  keep their shape; `src/game/whaleArt.test.ts` asserts the shipped sizes.
-
-After the switch the producer writes the whales into their manifests and
-`friendly-rows.json` is removed.
+The whales are switched and live. Their rows are in the core and Whirlpool
+manifests, and the `whales` link of Whirlpool and Phantom names
+`/art/friendly-whales.json`; the producer writes both. Every heading of a kind
+shares one square frame with a centre pivot, at display scale 0.4375.
+[whaleArt.ts](../src/art/whaleArt.ts) reads `kinds`, `family` and
+`reducedMotion` from the data file.
 
 ## Stages
 

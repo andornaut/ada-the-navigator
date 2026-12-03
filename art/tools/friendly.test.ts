@@ -33,11 +33,6 @@ type Row = {
   pivot: { x: number; y: number };
   moorings?: { x: number; y: number; outward: [number, number] }[];
 };
-type Staged = Record<
-  string,
-  { assets: Row[]; data?: Record<string, string>; sidecars?: Record<string, { jets: string }> }
->;
-
 type Manifest = {
   assets: Row[];
   sidecars?: Record<string, { jets?: string }>;
@@ -45,8 +40,6 @@ type Manifest = {
 };
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
-// The whales stage their rows; every other friendly row is in its manifest.
-const staged = JSON.parse(read("../friendly-rows.json")) as Staged;
 const manifests = Object.fromEntries(
   (["core", ...GALAXIES] as const).map((file) => [file, readManifest(file) as unknown as Manifest]),
 ) as Record<ManifestFile, Manifest>;
@@ -69,8 +62,10 @@ const drawnIds: readonly [ManifestFile, string][] = [
 ];
 const row = (manifest: ManifestFile, id: string) =>
   manifests[manifest].assets.find((entry) => entry.id === id);
-const whaleRows = Object.values(staged).flatMap(({ assets }) => assets);
-// The producer's rows: the live rows of its drawn frames and the staged whale rows.
+const whaleRows = (["core", "whirlpool"] as const).flatMap((manifest) =>
+  manifests[manifest].assets.filter(({ id }) => id.startsWith("whale-")),
+);
+// The producer's rows: the rows of its drawn frames and of the whale loop frames.
 const produced = [...drawnIds.map(([manifest, id]) => row(manifest, id)!), ...whaleRows];
 
 test("every frame fits its frame with a margin, on a grid of 8", () => {
@@ -106,7 +101,7 @@ test("an object's frames share one outline unless its shape changes", () => {
   }
 });
 
-test("every drawn frame has its row in its manifest, and only the whales stay staged", () => {
+test("every drawn frame and every whale loop frame has its row in its manifest", () => {
   for (const [manifest, id] of drawnIds) assert.ok(row(manifest, id), `${manifest} ${id}`);
   assert.deepEqual(
     whaleRows.map(({ id }) => id).toSorted(),
@@ -387,12 +382,12 @@ type WhaleData = {
   }[];
 };
 
-test("each whale kind stages 16 headings of 8 loop frames in one square frame", () => {
+test("each whale kind has 16 headings of 8 loop frames in one square frame", () => {
   for (const kind of WHALE_KINDS) {
     const frame = whaleFrame(kind);
     assert.equal(frame % 8, 0, kind);
     const manifest = kind === "whale" || kind === "adult" ? "core" : "whirlpool";
-    const rows = staged[manifest]!.assets.filter(({ id }) => id.startsWith(`whale-${kind}-`));
+    const rows = manifests[manifest].assets.filter(({ id }) => id.startsWith(`whale-${kind}-`));
     assert.equal(rows.length, 16 * WHALE_LOOP_FRAMES, kind);
     // Whole headings share a sheet, and no sheet is longer than the ceiling on either edge.
     const sheets = [...new Set(rows.map(({ path }) => path))];
@@ -440,8 +435,8 @@ test("the whale data keeps the shipped loop, family and still headings, with a f
     ],
     reducedMotion: { frame: 0 },
   };
-  for (const manifest of ["whirlpool", "phantom"]) {
-    const data = json(staged[manifest]!.data!.whales!) as WhaleData;
+  for (const manifest of ["whirlpool", "phantom"] as const) {
+    const data = json(link(manifest, "whales")) as WhaleData;
     assert.equal(data.headings, 16);
     assert.deepEqual(data.family, shipped.family);
     assert.deepEqual(data.reducedMotion, shipped.reducedMotion);

@@ -1,9 +1,8 @@
 // The friendly object producer (art/friendly-redesign.md). `node art/tools/friendly.ts` writes
 // the pickups, caches, landmarks, galaxy beacons, ring gates and friendly craft as sheets of
-// nested roots, their data files, their manifest rows, data links and sidecars, and where the
-// project sprites stand (art/tools/friendly-projects.ts). The whales are written beside the
-// shipped whale art, with their rows and data link staged in art/friendly-rows.json.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+// nested roots, the whales as sheets of their loop frames, their data files, their manifest rows,
+// data links and sidecars, and where the project sprites stand (art/tools/friendly-projects.ts).
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { contrast } from "@andornaut/art-kit/build/colour";
@@ -517,9 +516,9 @@ function craftFiles(live: Record<string, Rows>) {
   return crafts;
 }
 
-// Writes each whale kind's sheets and the whale data, and stages their rows
-// and the `whales` link of every manifest that carries one.
-function stageWhales(staged: Record<string, Rows>) {
+// Writes each whale kind's sheets and the whale data, and adds their rows and the `whales` link
+// of every manifest that carries one to `live`.
+function whaleFiles(live: Record<string, Rows>) {
   const whales = drawnWhales();
   const files = new Map<string, string>();
   for (const whale of whales) {
@@ -529,7 +528,7 @@ function stageWhales(staged: Record<string, Rows>) {
   }
   const paths = writeOnce("/art/whales/", new Map(), files);
   for (const whale of whales) {
-    const entry = (staged[WHALE_MANIFEST[whale.kind]] ??= { assets: [] });
+    const entry = (live[WHALE_MANIFEST[whale.kind]] ??= { assets: [] });
     const { headings } = whaleLayout(whale.frame);
     for (const yaw of whale.headings.keys()) {
       const sheet = Math.floor(yaw / headings);
@@ -548,7 +547,7 @@ function stageWhales(staged: Record<string, Rows>) {
     new Map([[WHALE_DATA_FILE, json(whaleData(whales, shipped))]]),
   ).get(WHALE_DATA_FILE)!;
   for (const manifest of ["whirlpool", "phantom"]) {
-    const entry = (staged[manifest] ??= { assets: [] });
+    const entry = (live[manifest] ??= { assets: [] });
     entry.data = { ...entry.data, whales: data };
   }
   return whales;
@@ -673,7 +672,6 @@ export function checkWhirlpoolFloor(): void {
   }
 }
 
-const ROWS = fileURLToPath(new URL("../friendly-rows.json", import.meta.url));
 const PICKUPS = "pickups.json";
 const GATE_SHEET = "ring-gates-sheet.svg";
 const GATE_DATA = "ring-gates.json";
@@ -695,7 +693,6 @@ async function main() {
   checkWhirlpoolFloor();
   const objects = drawnObjects();
   const live: Record<string, Rows> = {};
-  const staged: Record<string, Rows> = {};
   const groups = new Map<string, DrawnObject[]>();
   for (const object of objects) {
     const key = `${object.manifest} ${object.sheet}`;
@@ -730,12 +727,10 @@ async function main() {
   ).get(WHIRLPOOL_PROJECTS_FILE)!;
   const whirlpool = (live.whirlpool ??= { assets: [] });
   whirlpool.data = { ...whirlpool.data, whirlpoolProjects };
+  const whales = whaleFiles(live);
   writeManifests(live);
   writeProjects(PROJECTS);
-  const whales = stageWhales(staged);
   await writeHolodiskIcon();
-  const text = json(staged);
-  if (!existsSync(ROWS) || readFileSync(ROWS, "utf8") !== text) writeFileSync(ROWS, text);
   for (const { name, width, height, pivot, drawn } of objects) {
     const [x0, y0, x1, y1] = drawn[0]!.drawn;
     console.log(
