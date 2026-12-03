@@ -50,9 +50,9 @@ every Station page.
 
 ## Shop
 
-Each category the station's shop sells, one or two of Weapons, Equipment and
-Ammo, is one stock pane under the Shop title with a compact heading. Two panes
-sit side by side with a divider; one pane is centred at the same width. Each
+Every shop has two stock panes under the Shop title, each with a compact
+heading: Weapons or Equipment on the left and Ammo on the right
+([Gameplay](../gameplay/economy.md)), side by side with a divider. Each
 pane shows two to four offers in a single column. Sparse stock keeps the pane
 layout. Equipment includes paint alongside equipment tracks. Shop has no inner
 tabs, pagination or scrolling. Geometry is in [Shop panes](layout.md#shop-panes).
