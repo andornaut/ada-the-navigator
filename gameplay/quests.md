@@ -778,13 +778,12 @@ the final delivery rewards. Stored base rewards use the same one-time
 - Every activity is marked repeatable with the shared repeat-arrow icon and the
   text "Repeatable", together: on its Talk offer card after the heading, on its
   board row and on its Quests row. While an activity is offered or active, its
-  offering place's map chip and edge marker carry a repeat badge, placed as the
-  lead badge is; the chip's own glyph, state and tint are unchanged. A lead
-  badge sits upper right; with both, the repeat badge takes upper left. On an
-  edge marker, badges fill upper right, upper left, lower left, then lower
-  right, skipping the quadrant the pointer occupies. The Talk offer page's
-  heading is the activity's name from the table below, with the Repeatable mark
-  after it. Station jobs and posted leads carry no repeat mark.
+  offering place's map chip and edge marker carry a repeat badge; the chip's own
+  glyph, state and tint are unchanged. The repeat badge always sits upper left
+  and the lead badge upper right, on map chips and edge markers alike; neither
+  moves for space or the edge marker's pointer, which draws above them. The Talk
+  offer page's heading is the activity's name from the table below, with the
+  Repeatable mark after it. Station jobs and posted leads carry no repeat mark.
 - On a board, the Active activity row shows the shared activity icon, a circular
   repeat arrow, in place of a job type's icon; its title is the activity's name.
   Its detail line is its goal: "Carry
