@@ -361,9 +361,9 @@ Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
 Lasers. The profile stream is keyed by route position and ship ID.
 
-Named bosses are capitals with 30% more hull HP than their galaxy's `capital`
-hull, rounded to the nearest whole number: Hammer 130, Manta Dreadnought 156,
-Crossbow 182, Broad Wing 208 and Outrigger Carrier 234. Archie's flagship keeps
+Named bosses are capitals with 50% more hull HP than their galaxy's `capital`
+hull: Hammer 150, Manta Dreadnought 180, Crossbow 210, Broad Wing 240 and
+Outrigger Carrier 270. Archie's flagship keeps
 its own hull. Named bosses use these fixed turret loadouts in addition to two
 fixed front Multi-Lasers. The four-type limit counts the whole ship, including
 the front guns.
