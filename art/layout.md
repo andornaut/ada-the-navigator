@@ -233,11 +233,13 @@ below.
   (Cancel, Buy) and every other two-action card. Station page footers are
   exempt: their service buttons are a navigation row, so they stay pinned to
   the left edge and Undock to the right whatever the count, and the footer
-  never shifts between pages. Paging buttons are also exempt: Previous pins
-  to the left edge and Next to the right edge, whether one or both show, so
-  neither moves when the other appears or hides. Otherwise the secondary actions run from the left edge in focus order,
-  `BUTTON_GAP` (16) apart, the primary sits at the right edge, and a middle
-  slot (a pager) centres in the footer. When two neighbours would sit closer
+  never shifts between pages. Paging buttons without a page count are also
+  exempt: Previous pins to the left edge and Next to the right edge, whether
+  one or both show, so neither moves when the other appears or hides. A pager
+  with a page indicator (a count or dots) centres Previous, the indicator and
+  Next on the footer's full width, and any other action in that row sits at
+  the left edge. Otherwise the secondary actions run from the left edge in
+  focus order, `BUTTON_GAP` (16) apart, and the primary sits at the right edge. When two neighbours would sit closer
   than 16 or a face would leave the footer, the footer stacks: the middle slot first, then the secondary
   actions, then the primary at the bottom, `STACK_BUTTON_GAP` (8) apart, each
   action at the widest action's width, centred. Hidden actions take no space.
@@ -937,22 +939,22 @@ token above; strings are Gameplay's.
 
 ### Cards
 
-| Screen        | Groups (top to bottom)                                                                                                                                                                                                | Scroll group |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Settings      | Header and close X. Control columns ([Settings card](#settings-card)) and the supporting build label in the body. Footer: centred primary Back                                                                        | Body         |
-| Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions in the body. Footer: centred secondary Back                                                                                  | Body         |
-| Update offer  | Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge                                                                                                           | None         |
-| Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                         | Body         |
-| Menu          | Header, close. Equal-size action stack in the body, alphabetical: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. No footer                                         | Body         |
-| Paused        | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                       | Body         |
-| Ship          | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                           | Body         |
-| Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                   | Text column  |
-| Station       | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))              | None         |
-| Shop          | Kit header: shared balances, centred title, close X. Two fixed stock panes. Pinned Kit footer                                                                                                                         | None         |
-| Job board     | Kit header: shared balances, centred Jobs & Projects title, close X. Fixed Jobs and Community projects panes. Pinned Kit footer                                                                                       | None         |
-| Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                    | None         |
-| Buy confirm   | Header with top-right X. Item well. Description (weapons). Offered price. Action row with Cancel (secondary, left) and Buy (primary, right). The X invokes Cancel. See [Buy confirm](shop.md#buy-confirm).            | None         |
-| Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred and primary Close at the right edge; with one page, Close alone, centred | Body         |
+| Screen        | Groups (top to bottom)                                                                                                                                                                                                         | Scroll group |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Settings      | Header and close X. Control columns ([Settings card](#settings-card)) and the supporting build label in the body. Footer: centred primary Back                                                                                 | Body         |
+| Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions in the body. Footer: centred secondary Back                                                                                           | Body         |
+| Update offer  | Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge                                                                                                                    | None         |
+| Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                  | Body         |
+| Menu          | Header, close. Equal-size action stack in the body, alphabetical: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. No footer                                                  | Body         |
+| Paused        | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                                | Body         |
+| Ship          | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                                    | Body         |
+| Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                            | Text column  |
+| Station       | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))                       | None         |
+| Shop          | Kit header: shared balances, centred title, close X. Two fixed stock panes. Pinned Kit footer                                                                                                                                  | None         |
+| Job board     | Kit header: shared balances, centred Jobs & Projects title, close X. Fixed Jobs and Community projects panes. Pinned Kit footer                                                                                                | None         |
+| Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                             | None         |
+| Buy confirm   | Header with top-right X. Item well. Description (weapons). Offered price. Action row with Cancel (secondary, left) and Buy (primary, right). The X invokes Cancel. See [Buy confirm](shop.md#buy-confirm).                     | None         |
+| Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and Close at the left edge; with one page, Close alone, centred | Body         |
 
 The Paused card shows no objective or job lines. Both columns start at the same
 height, with `BUTTON_GAP` between columns and `STACK_BUTTON_GAP` between
@@ -1151,7 +1153,7 @@ Constants: `ACHIEVEMENTS_CARD`, `ACHIEVEMENTS_LIST_TOP`, `achievementRowsIn`,
 | Condition  | `TYPE.body`, in the text column under the name, at most two lines                                                                                                                                                                                                                                                                                                          |
 | Row gap    | `SPACING.gap` 8                                                                                                                                                                                                                                                                                                                                                            |
 | Rows       | As many as fit the body room, so the list never scrolls: `max(1, floor((room + 8) / 68))`, room = the body height the Kit card's last layout leaves between the header and the footer (`bodyRoom`): content height - 60 - `SPACING.gap` - `TEXT_BUTTON.height` - 16. Before the first layout, the same from the modal's padding box height. Every page keeps the same rows |
-| Footer     | The Kit footer, 8 below the list: the [pager](controls.md#cards-and-modals) in the middle slot, centred, and primary Close at the right edge; with one page the pager hides and Close centres                                                                                                                                                                              |
+| Footer     | The Kit footer, 8 below the list: the [pager](controls.md#cards-and-modals) centred on the full width and Close at the left edge; with one page the pager hides and Close centres                                                                                                                                                                                          |
 
 | View                  | Content rect | Card    | Column | Body room | Rows | Pages |
 | --------------------- | ------------ | ------- | -----: | --------: | ---: | ----: |
@@ -1186,9 +1188,10 @@ The Quests list and detail are one Large Kit card. When wrapped detail exceeds
 the content rect, the body scrolls alone; the title and close X stay above it
 and the footer, including Back when opened from the list, stays pinned below
 it. Both footers follow the [footer rule](#modals): secondary actions from the
-left edge `BUTTON_GAP` (16) apart, the primary dismissal on the right edge, and
-on a list with more than one page the [pager](controls.md#cards-and-modals)
-centred in the middle slot. A list of one page has no pager. The paged list
+left edge `BUTTON_GAP` (16) apart and the primary dismissal on the right edge.
+On a list with more than one page the [pager](controls.md#cards-and-modals)
+centres on the full width and the dismissal moves to the left edge. A list of
+one page has no pager. The paged list
 keeps its tallest page's height since the card opened, so a shorter last page
 leaves the card's size and the footer's place unchanged. The Map's Quests
 opens the same card.
@@ -1824,7 +1827,7 @@ identify pending runtime changes.
 | Cards are Game Kit modal frame cards: the header is `max(title + 2 * 16, 42 + 8)` (60 for one line) with the title centred in it, and the footer is pinned 8 below the body and 16 above the card's bottom                   | Header balance with the first group at 58; the footer inside the card body                                                                              |
 | Station pages are Kit cards that fill the content rect's height: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator       | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
 | Achievements rows fit the Kit card's body room, the list at 60: three rows at a 328 content rect, two at the phone insets' 325, and the list never scrolls                                                                   | The list at 50 and three rows at every view, the body scrolling at the phone insets                                                                     |
-| Pagers are the Game Kit pager: Previous, the page count and Next 8 apart in the footer's middle slot; Previous and Next stay visible and are disabled at the list's ends                                                     | Previous and Next hidden at the list's ends                                                                                                             |
+| Pagers are the Game Kit pager: Previous, the page count and Next 8 apart, centred on the footer's full width; Previous and Next stay visible and are disabled at the list's ends                                             | Previous and Next hidden at the list's ends                                                                                                             |
 | Pause, Menu, Exit and Use are Game Kit HUD discs with Art's faces; a press plays a 3-frame, 180 ms pressed strip and holds its last frame until release                                                                      | Pose SVGs swapped per `ui-pause` tag; Use drawn on the Phaser canvas                                                                                    |
 | Prose never widens a card                                                                                                                                                                                                    | 36em prose cap                                                                                                                                          |
 | Notices show in the conversation box's slot (`CONVERSATION_BOX`)                                                                                                                                                             | A `NOTICE` strip on the HUD rect's top                                                                                                                  |

@@ -109,7 +109,8 @@ underneath.
   their arrangement is the [footer rule](layout.md#modals).
 - Pager: Achievements and the Quests list, including the Map's Quests, page
   with the Game Kit pager: Previous, the page count and Next in that focus
-  order, `STACK_BUTTON_GAP` (8) apart, centred in the footer's middle slot.
+  order, `STACK_BUTTON_GAP` (8) apart, centred on the footer's full width, with any
+  other footer action at the left edge.
   Previous and Next are secondary standard text buttons. The count
   (`{page}/{pages}`) takes no focus or presses and is announced politely;
   Achievements draws it in the supporting text colour. Both steps stay
