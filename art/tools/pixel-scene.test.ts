@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { brightestWindow, GLOW, house, HOUSE_SCENES } from "./pixel-house.ts";
-import { exportScene, LOGICAL, luma, NATIVE, PixelCanvas, SCALE } from "./pixel-scene.ts";
-import { PIXEL_SCENES } from "./pixel-scenes.ts";
+import { exportScene, LOGICAL, luma, NATIVE, PixelCanvas, SCALE, sameRgb } from "./pixel-scene.ts";
+import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 
 const drawn = new Map(PIXEL_SCENES.map((scene) => [scene.id, scene.draw()]));
 
@@ -33,20 +33,25 @@ test("the export is an exact 6x nearest-neighbour copy of the native canvas", ()
   }
 });
 
-test("the park, hallway and concert hall keep the 960-wide canvas; the house pans across 1440", () => {
+test("the house pans across 1440 and every other scene keeps the 960-wide canvas", () => {
   const widths = Object.fromEntries(PIXEL_SCENES.map(({ id, width }) => [id, width * LOGICAL]));
   assert.deepEqual(widths, {
     "story-park": 960,
     "story-ada-room": 1440,
     "story-kitchen": 1440,
     "story-front-door": 1440,
+    "story-grandma-garden": 960,
+    "story-community-garden": 960,
+    "story-community-garden-rain": 960,
+    "story-schoolyard": 960,
+    "story-schoolyard-friends": 960,
     "story-school-hallway": 960,
     "story-concert-hall": 960,
   });
 });
 
 test("subject boxes lie inside their canvas and fit a 779 by 360 phone view", () => {
-  for (const { id, subject, width } of PIXEL_SCENES) {
+  for (const { id, subject, width } of [...PIXEL_SCENES, ...PIXEL_STATES]) {
     const { bottom, left, right, top } = subject;
     assert(left >= 0 && left < right && right <= width * LOGICAL, `${id} columns`);
     assert(top >= 0 && top < bottom && bottom <= NATIVE.height * LOGICAL, `${id} rows`);
@@ -114,4 +119,25 @@ test("polygons fill by pixel centre and dithering follows the Bayer level", () =
   const half = new PixelCanvas(4, 4, [0, 0, 0]);
   half.dither(0, 0, 3, 3, [0, 0, 0], [1, 1, 1], 8);
   assert.equal(filled(half).filter(([r]) => r === 1).length, 8);
+});
+
+test("Grandma's garden states change only the potting table's corner of the lawn", () => {
+  const base = drawn.get("story-grandma-garden")!;
+  for (const state of PIXEL_STATES) {
+    assert.equal(state.base, "base-grandma-garden", state.id);
+    const canvas = state.draw();
+    const changed: [number, number][] = [];
+    for (let y = 0; y < canvas.height; y++)
+      for (let x = 0; x < canvas.width; x++)
+        if (!sameRgb(canvas.get(x, y), base.get(x, y))) changed.push([x, y]);
+    assert(changed.length > 0, state.id);
+    for (const [x, y] of changed) assert(x >= 100 && x <= 175 && y >= 75 && y <= 110, state.id);
+  }
+});
+
+test("the schoolyard friends share the schoolyard's drawing", () => {
+  assert.deepEqual(
+    drawn.get("story-schoolyard-friends")!.data,
+    drawn.get("story-schoolyard")!.data,
+  );
 });

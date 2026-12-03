@@ -8,8 +8,10 @@ import { composite, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
+import { RAIN_FIGURES } from "./pixel-community-garden.ts";
 import { exportScene, type Subject } from "./pixel-scene.ts";
-import { PIXEL_SCENES } from "./pixel-scenes.ts";
+import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
+import { SCHOOLYARD_FIGURES } from "./pixel-schoolyard.ts";
 import {
   BACKGROUNDS,
   overnightOverlays,
@@ -58,23 +60,9 @@ const sleepGlow = "story-ada-room-sleep-glow";
 const figureScenes = {
   // Reverse the historical party room's 74-row lift to match the shared bedroom camera.
   [partyOpening]: [["story-ada-list", 308, 258, 2]],
-  [rainScene]: [
-    ["story-party-grandma", 379, 185, 1],
-    ["story-party-mom", 428, 187, 1],
-    ["story-party-dad", 494, 182, 1],
-    ["story-party-casey", 350, 217, 1],
-    ["story-party-ada", 408, 218, 1],
-    ["story-party-sam", 467, 216, 1],
-    ["story-party-friend", 523, 218, 1],
-    ["story-party-penny", 548, 224, 1],
-  ],
+  [rainScene]: RAIN_FIGURES,
   [peakNightScene]: [["story-ada-night", 233, 290, 2]],
-  [lunchScene]: [
-    ["story-schoolyard-casey", 501, 218, 1],
-    ["story-schoolyard-ada", 525, 222, 1],
-    ["story-schoolyard-sam", 552, 220, 1],
-    ["story-schoolyard-friend", 574, 219, 1],
-  ],
+  [lunchScene]: SCHOOLYARD_FIGURES,
 } as const;
 const sharedFigurePaths = new Map([
   ["story-schoolyard-casey", "story-party-casey"],
@@ -84,8 +72,6 @@ const sharedFigurePaths = new Map([
 const subjects = new Map([
   ...PARTY_ROOM_STAGES.map(({ id }) => [id, { top: 255, bottom: 300 }] as const),
   [partyOpening, { top: 255, bottom: 300 }],
-  [lunchScene, { top: 168, bottom: 278 }],
-  [rainScene, { top: 182, bottom: 274 }],
   [peakNightScene, { top: 250, bottom: 300 }],
 ]);
 const originals = new Map(manifest.assets.map((asset) => [asset.id, asset]));
@@ -101,7 +87,8 @@ const earthLocations = new Map(
       id === "story-concert-hall",
   ).map((scene) => [scene.id, scene]),
 );
-const pixelScenes = new Map(PIXEL_SCENES.map((scene) => [scene.id, scene]));
+// Pixel states draw like their scenes but publish only as patches over their scene's base.
+const pixelScenes = new Map([...PIXEL_SCENES, ...PIXEL_STATES].map((scene) => [scene.id, scene]));
 // Reference aliases (same authored path) draw their pixel scene, such as story-front-door-mom.
 for (const asset of originals.values()) {
   const canonical = PIXEL_SCENES.find(({ id }) => originals.get(id)?.path === asset.path);
@@ -279,7 +266,9 @@ export async function buildStoryCompositions(
     at?: { x: number; y: number };
   }[] = [];
   const scenes: Record<string, { base: string; layers: Layer[]; subject: Asset["subject"] }> = {};
-  const pixelSubjects = new Map(PIXEL_SCENES.map(({ id, subject }) => [id, subject]));
+  const pixelSubjects = new Map(
+    [...PIXEL_SCENES, ...PIXEL_STATES].map(({ id, subject }) => [id, subject]),
+  );
   const generated = new Map<string, RgbaImage>();
   const decoded = new Map<string, RgbaImage>();
   const bytes: Record<string, number> = {};
@@ -344,8 +333,8 @@ export async function buildStoryCompositions(
     const base = await publish(`base-${id.slice(6)}`, original(id));
     addScene(id, base, []);
   }
-  const patch = async (id: string, from: string, to: string): Promise<Layer> => {
-    const { image, rect } = difference(legacy(from), legacy(to));
+  const patch = async (id: string, from: string, to: string, render = legacy): Promise<Layer> => {
+    const { image, rect } = difference(render(from), render(to));
     return {
       asset: await publish(id, image),
       atLogical: { x: rect.x / 2, y: rect.y / 2 },
@@ -405,7 +394,7 @@ export async function buildStoryCompositions(
   for (const state of bedroomOnly ? [] : ["spilled", "replanted"]) {
     const id = `story-grandma-garden-${state}`;
     addScene(id, scenes["story-grandma-garden"]!.base, [
-      await patch(`garden-${state}`, "story-grandma-garden", id),
+      await patch(`garden-${state}`, "story-grandma-garden", id, original),
     ]);
   }
   if (day) {
