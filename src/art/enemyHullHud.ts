@@ -10,6 +10,8 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import { COLOURS } from "../data/uiColours.ts";
 import type { EnemyState } from "../model/ai/index.ts";
+import type { Parts } from "../model/convex.ts";
+import type { Vec } from "../model/types.ts";
 
 const COMPACT_HULLS = new Set<EnemyActorKind>(["platform", "frigate", "capital", "hostileStation"]);
 const NAMED_BOSSES = new Set<string>([
@@ -58,7 +60,24 @@ interface HullInk {
   fillRect(x: number, y: number, width: number, height: number): unknown;
 }
 
-/** Draw above the hull's current heading, inside the flight camera's logical viewport. */
+/** The screen bounds of a hull's drawn outline (screen px from its centre) centred at `point`. */
+export function drawnHullBounds(point: Vec, outline: Parts): HullBounds {
+  const bounds = { bottom: -Infinity, left: Infinity, right: -Infinity, top: Infinity };
+  for (const part of outline) {
+    for (const vertex of part) {
+      bounds.bottom = Math.max(bounds.bottom, point.y + vertex.y);
+      bounds.left = Math.min(bounds.left, point.x + vertex.x);
+      bounds.right = Math.max(bounds.right, point.x + vertex.x);
+      bounds.top = Math.min(bounds.top, point.y + vertex.y);
+    }
+  }
+  return bounds;
+}
+
+/**
+ * Draw centred on the hull's drawn bounds at its current heading, the bar's bottom GAP above the
+ * hull's top, inside the flight camera's logical viewport.
+ */
 export function drawCompactHullHud(
   ink: HullInk,
   hull: HullBounds,

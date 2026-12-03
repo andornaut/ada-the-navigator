@@ -6,6 +6,7 @@ import { Math as PhaserMath, type Scene, TintModes } from "phaser";
 import {
   composeEnemy,
   drawCompactHullHud,
+  drawnHullBounds,
   type EffectShape,
   type EnemyArt,
   type EnemyEffect,
@@ -34,6 +35,7 @@ import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { MINE_LAYER } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
+import { enemyHull } from "../model/enemyBody.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { activeEnemyBeams, activeRingEmissions, type EnemyBeam } from "../model/flight/index.ts";
 import { hullOffset } from "../model/shipPhysics.ts";
@@ -334,11 +336,15 @@ export function drawEnemySprite(
   });
   const definition = enemyEquipmentDefinition(scene.model.state.flight!.galaxy, enemy);
   if (!scene.warpCover && !scene.model.state.docked && hasCompactHullHud(id, enemy)) {
+    // The bar sits on the hull's drawn outline, not its frame's transparent margins.
+    const outline = enemyHull(enemy, position);
     const left = point.x - frame.pivot.x * frame.displayWidth!;
     const top = point.y - frame.pivot.y * frame.displayHeight!;
     drawCompactHullHud(
       scene.indicatorInk,
-      { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top },
+      outline
+        ? drawnHullBounds(point, outline)
+        : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top },
       enemy.hp,
       definition.hp,
     );
