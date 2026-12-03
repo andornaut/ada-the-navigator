@@ -202,14 +202,25 @@ describe("ambient encounter rolls", () => {
   /** A seeded source the test pins in place of entropy. */
   const pinned = (seed: number) => randomStream(seed, "encounters");
 
-  function fly(flight: FlightState, frames: number, onFrame?: (frame: number) => void) {
-    const input = { ...idle, move: { x: 1, y: 0.2 } };
+  /**
+   * Flies Ada east by north-east at 60 Hz. A `stride` also carries her that far along her heading
+   * after each frame, so she crosses the encounter lattice several times faster than her top speed
+   * allows and meets as many groups in a fraction of the frames.
+   */
+  function fly(flight: FlightState, frames: number, onFrame?: (frame: number) => void, stride = 0) {
+    const move = { x: 1, y: 0.2 };
+    const input = { ...idle, move };
+    const carry = stride / Math.hypot(move.x, move.y);
     for (let frame = 0; frame < frames; frame++) {
       flight.shield = 10;
       stepFlight(CONTENT, 1 / 60, input, flight);
       onFrame?.(frame);
+      flight.player.x += move.x * carry;
+      flight.player.y += move.y * carry;
     }
   }
+  /** Per-frame carry for the long flights: about 1400 px/s with her own speed, 7 times her top. */
+  const STRIDE = 20;
 
   it("never places a rolled group within Ada's view", () => {
     const flight = createFlight(CONTENT, 5, 23, { known: [] });
@@ -230,16 +241,22 @@ describe("ambient encounter rolls", () => {
     );
     const seen = new Set(flight.objects.map(({ id }) => id));
     let rolled = 0;
-    fly(flight, 60 * 60, () => {
-      for (const object of flight.objects) {
-        if (object.kind === "enemy" && !seen.has(object.id)) {
-          seen.add(object.id);
-          rolled++;
-          const reach = worldDistance(flightWorldContext(flight), object, flight.player);
-          expect(reach).toBeGreaterThan(view + object.radius);
+    // Each roll is checked on its own frame, before the stride carries Ada on.
+    fly(
+      flight,
+      60 * 15,
+      () => {
+        for (const object of flight.objects) {
+          if (object.kind === "enemy" && !seen.has(object.id)) {
+            seen.add(object.id);
+            rolled++;
+            const reach = worldDistance(flightWorldContext(flight), object, flight.player);
+            expect(reach).toBeGreaterThan(view + object.radius);
+          }
         }
-      }
-    });
+      },
+      STRIDE,
+    );
     expect(rolled).toBeGreaterThan(0);
   }, 120_000);
 
@@ -248,28 +265,31 @@ describe("ambient encounter rolls", () => {
     useEncounterRandom(flight, pinned(11));
     const sizes: number[] = [];
     const ids = new Set<string>();
-    fly(flight, 60 * 180, (frame) => {
-      // Every loaded enemy is identified, as if it had been drawn on screen.
-      const enemies = flight.objects.filter((object) => object.kind === "enemy");
-      enemies.forEach(({ id }) => ids.add(id));
-      flight.markerActors = {
-        encounterSeed: flightEncounterSeed(flight),
-        knowledge: {
-          ...flight.markerActors?.knowledge,
-          ...Object.fromEntries(enemies.map(({ id }) => [id, "identified" as const])),
-        },
-      };
-      if (frame % 600 === 0) {
+    fly(
+      flight,
+      60 * 20,
+      () => {
+        // Every loaded enemy is identified, as if it had been drawn on screen.
+        const enemies = flight.objects.filter((object) => object.kind === "enemy");
+        enemies.forEach(({ id }) => ids.add(id));
+        flight.markerActors = {
+          encounterSeed: flightEncounterSeed(flight),
+          knowledge: {
+            ...flight.markerActors?.knowledge,
+            ...Object.fromEntries(enemies.map(({ id }) => [id, "identified" as const])),
+          },
+        };
         sizes.push(Object.keys(flight.world.notables).length);
         // No ambient enemy is ever retained.
         for (const notable of Object.values(flight.world.notables)) {
           expect(notable?.kind !== "enemy" || notable.persistent === true).toBe(true);
         }
-      }
-      for (const id of Object.keys(flight.markerActors.knowledge)) {
-        expect(loaded(flight, id)).toBe(true);
-      }
-    });
+        for (const id of Object.keys(flight.markerActors.knowledge)) {
+          expect(loaded(flight, id)).toBe(true);
+        }
+      },
+      STRIDE,
+    );
     // Many packs came and went, yet only loaded actors keep knowledge and nothing piles up.
     expect(ids.size).toBeGreaterThan(20);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(10);
@@ -299,9 +319,9 @@ describe("ambient encounter rolls", () => {
     const run = () => {
       const flight = createFlight(CONTENT, 1, 23, { known: [] });
       useEncounterRandom(flight, pinned(3));
-      fly(flight, 60 * 40);
+      fly(flight, 60 * 10, undefined, STRIDE);
       flight.player = { x: flight.player.x - 9000, y: flight.player.y };
-      fly(flight, 60 * 20);
+      fly(flight, 60 * 5, undefined, STRIDE);
       return JSON.stringify(flight);
     };
     expect(run()).toBe(run());
