@@ -235,7 +235,7 @@ Chibi's walk skips unavailable zones. Tapping an open marker moves the ship
 there. The ship starts on the farthest unlocked galaxy, so on the first boarding
 it sits on Sunflower, the only open galaxy, with "Jump to Sunflower" as the
 action. Tab focuses every galaxy marker in route order, then Earth and the
-destination action. Tapping, or focusing with Tab, a locked marker shows its
+destination action, with the close X last. Tapping, or focusing with Tab, a locked marker shows its
 panel while the ship stays on its open galaxy; the action then reads "Progress
 the story to unlock", is unavailable and refuses with the shared refusal
 feedback. Left or Right returns the panel to the ship's galaxy. A panel under
