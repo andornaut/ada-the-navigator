@@ -102,6 +102,8 @@ describe("Cartwheel art", () => {
       ["claim parts", part],
       ["portraits", portrait],
       ["rare decorations", (id) => cartwheelDecorations.has(id), 3],
+      // Its own two landmark kinds (art/landmarks.md).
+      ["landmarks", (id) => id.startsWith("landmark-"), 2],
     ];
     for (const id of cartwheel) {
       expect(
@@ -119,7 +121,7 @@ describe("Cartwheel art", () => {
         .get(3)!
         .every(
           (id) =>
-            /^(whale|whirlpool|nebula-whirlpool|craft-stranded|enemy-frigateTwin|enemy-capitalManta)-/.test(
+            /^(whale|whirlpool|nebula-whirlpool|craft-stranded|enemy-frigateTwin|enemy-capitalManta|landmark)-/.test(
               id,
             ) ||
             portrait(id) ||
@@ -134,6 +136,7 @@ describe("Cartwheel art", () => {
         .every(
           (id) =>
             id.startsWith("outpost-") ||
+            id.startsWith("landmark-") ||
             id.startsWith("craft-stranded-") ||
             portrait(id) ||
             sunflowerDecorations.has(id),

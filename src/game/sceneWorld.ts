@@ -39,7 +39,7 @@ import {
   whalesCurrent,
 } from "../art/index.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
-import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
+import { type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import { currentsNear, flowFraction } from "../model/currents.ts";
@@ -450,9 +450,9 @@ export function drawJobs(scene: WorldContext): void {
       );
     } else if (landmark.kind === "beacon" && art?.beacon) {
       drawLandmarkMotion(scene, key, art.beacon, point);
-    } else if (ownKind(landmark.kind) && art?.kinds?.[landmark.kind]) {
+    } else if (art?.kinds && Object.hasOwn(art.kinds, landmark.kind)) {
       // A galaxy's own kind (art/landmarks.md): still layers bottom first, or looping frames.
-      const own = art.kinds[landmark.kind]!;
+      const own = art.kinds[landmark.kind as GalaxyLandmarkKind]!;
       if ("motion" in own) {
         drawLandmarkMotion(scene, key, own.motion, point);
       } else {
@@ -653,10 +653,6 @@ function drawLandmarkMotion(
     ...(motion.keyline ? { keyline: motion.keyline } : {}),
   });
 }
-
-/** Whether a landmark kind is one of a galaxy's own two. */
-const ownKind = (kind: string): kind is GalaxyLandmarkKind =>
-  Object.values(GALAXY_LANDMARK_KINDS).some((kinds) => kinds.some((own) => own === kind));
 
 export function drawLandmarkLayer(
   scene: WorldContext,
