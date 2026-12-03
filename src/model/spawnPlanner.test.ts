@@ -1211,7 +1211,8 @@ describe("planRegion", () => {
     });
 
     it("checks at most each order's tries per request, and retries only after a drop", () => {
-      const open = counting([disc(-4096, -4096)]);
+      // Off the chunk's corner: near enough to be checked, clear of every rock.
+      const open = counting([disc(-130, -130)]);
       chunk(open.counted);
       expect(open.counter.checks).toBeGreaterThan(0);
       expect(open.counter.checks).toBeLessThanOrEqual(3 * 48);
@@ -1269,7 +1270,14 @@ describe("planRegion", () => {
 });
 
 describe("clumps", () => {
-  const CLUMP = { chance: 1 / 3, kind: "clump", radius: 300, scale: 1.5, scattered: 0.5 } as const;
+  const CLUMP = {
+    chance: 1 / 3,
+    kind: "clump",
+    radius: 300,
+    scale: 1.5,
+    scattered: 0.5,
+    spill: "spill",
+  } as const;
   const SIDE = 512 * 16;
   const shapes = [
     { id: "s", radius: 15, size: "small", weight: 0.4 },
@@ -1312,6 +1320,7 @@ describe("clumps", () => {
     let outside = 0;
     let scattered = 0;
     let clumpRocks = 0;
+    let spilled = 0;
     const all = cells(-8, -8, 16, 16);
     for (const cell of all) {
       const key = worldCellKey(grid, cell);
@@ -1335,6 +1344,18 @@ describe("clumps", () => {
       expect(report!.requested).toBe(Math.floor(CLUMP.scale * request));
       expect(report!.delivered + report!.dropped).toBe(report!.requested);
       clumpRocks += rocks.length;
+      // A clump rock without room spills into the chunk's scattered layer, inside its lanes.
+      expect(plan.report.kinds.spill?.requested ?? 0).toBe(report!.dropped);
+      spilled += plan.report.kinds.spill?.delivered ?? 0;
+      for (const rock of plan.placements.filter(({ kind }) => kind === "spill")) {
+        for (const [at, from] of [
+          [rock.x, origin.x],
+          [rock.y, origin.y],
+        ] as const) {
+          expect(at - from).toBeGreaterThanOrEqual(rock.radius + clumped.corridor!);
+          expect(from + grid.pitch - at).toBeGreaterThanOrEqual(rock.radius + clumped.corridor!);
+        }
+      }
       for (const rock of rocks) {
         expect(Math.hypot(rock.x - centre.x, rock.y - centre.y)).toBeLessThanOrEqual(CLUMP.radius);
         if (
@@ -1351,6 +1372,7 @@ describe("clumps", () => {
     expect(holding / all.length).toBeLessThan(0.4);
     // Clumps reach into neighbouring chunks and hold about as many rocks as are scattered.
     expect(outside).toBeGreaterThan(0);
+    expect(spilled).toBeGreaterThan(0);
     expect(clumpRocks / scattered).toBeGreaterThan(0.75);
     expect(clumpRocks / scattered).toBeLessThan(1.25);
   });

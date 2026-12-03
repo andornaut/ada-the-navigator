@@ -37,7 +37,7 @@ const WORLD_SEED = 4471;
 const ROUTE = { from: 8000, to: 27000, y: 2600 } as const;
 // Chunks this close to either end are loaded beside Ada, inside her clearance.
 const END_CHUNKS = 3;
-const PLANNED = /^(rock:|rock-feature:|rock-clump:|moving:)/;
+const PLANNED = /^(rock:|rock-feature:|rock-clump:|rock-spill:|moving:)/;
 
 /** A planned flight id's chunk key. */
 function chunkOf(id: string): string {

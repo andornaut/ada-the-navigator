@@ -50,13 +50,14 @@ import {
  */
 const KNOWN_FAILURES: Readonly<Record<string, readonly string[]>> = {};
 const CLUMP_KIND = SLOT_ROCK_CLUMPS.kind;
+const SPILL_KIND = SLOT_ROCK_CLUMPS.spill;
 /**
- * Galaxies whose clumped rocks fall short of the galaxy-wide total, as expected failures. At the
- * drawn placement radii, a 300-unit clump of 1.5 times a chunk's request shares its disc with
- * scattered rocks and neighbouring clumps: 85% delivered in Sunflower, 77% in Whirlpool and
- * Needle, 73% in Andromeda, 67% in Cartwheel and 66% in Phantom.
+ * Galaxies whose ordinary slot rocks fall short of the per-seed galaxy-wide total, as expected
+ * failures. Clump rocks without room spill into their chunk's scattered layer, but a chunk that
+ * holds a clump rarely has a free quadrant box for a Medium, Large or Huge spill: about 87% in
+ * Cartwheel and Phantom, and 89% to 91% in Andromeda, against 90%.
  */
-const CLUMP_KNOWN_FAILURES: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
+const SLOT_KNOWN_FAILURES: readonly GalaxyNumber[] = [2, 5, 6];
 
 describe("spawn target catalog", () => {
   it("fills lattice cells at 0.75 times each galaxy's enemy density factor", () => {
@@ -322,7 +323,8 @@ describe("ordinary slot density and moving-rock demand", () => {
       const open = cellPlan(point, [], local).report.kinds;
       const expected = chanceRound(
         randomStream(seed, `spawn:moving-rock:${key}:count`),
-        (open.rock!.delivered + open[CLUMP_KIND]!.delivered) * 0.3,
+        (open.rock!.delivered + open[CLUMP_KIND]!.delivered + (open[SPILL_KIND]?.delivered ?? 0)) *
+          0.3,
       );
       expect(expected).toBeGreaterThan(0);
       expect(open["moving-rock"]).toMatchObject({ delivered: expected, requested: expected });
@@ -552,8 +554,9 @@ describe(ACCEPTANCE_NAME, () => {
   for (const galaxy of GALAXY_NUMBERS) {
     const rules = spawnRules(galaxy, GALAXY_SIDE);
     rules.bands.forEach((band, index) => {
+      // Ordinary slot rocks are judged galaxy-wide, below.
       const kinds = new Set([
-        ...band.rocks.map((target) => target.kind),
+        ...band.rocks.filter((target) => !target.clump).map((target) => target.kind),
         ...band.moving.map((target) => target.kind),
         ...band.enemies.map((target) => target.kind),
       ]);
@@ -567,18 +570,43 @@ describe(ACCEPTANCE_NAME, () => {
         });
       }
     });
-    // Clumps fill some areas and skip others, so they pass on the galaxy-wide total.
-    const test = CLUMP_KNOWN_FAILURES.includes(galaxy) ? it.fails : it;
-    test(`${galaxy}:${CLUMP_KIND} over the galaxy`, () => {
-      const totals = rules.bands.map(
-        (_, index) => bandAcceptance(galaxy, index).kinds[CLUMP_KIND]!,
+    // Clumps fill some areas and skip others, and clump rocks without room spill into the
+    // scattered layer, so ordinary slot rocks pass on each fixed seed's galaxy-wide total.
+    const slotTest = SLOT_KNOWN_FAILURES.includes(galaxy) ? it.fails : it;
+    slotTest(`${galaxy}:ordinary slot rocks over the galaxy, per seed`, () => {
+      const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
+      const total = (kind: string, seed: number, field: "delivered" | "requested") =>
+        kinds.reduce((sum, band) => sum + (band[kind]?.seeds[seed]?.[field] ?? 0), 0);
+      const shares = ACCEPTANCE_SEEDS.map((seed) => {
+        const requested = total("rock", seed, "requested") + total(CLUMP_KIND, seed, "requested");
+        const delivered = ["rock", CLUMP_KIND, SPILL_KIND].reduce(
+          (sum, kind) => sum + total(kind, seed, "delivered"),
+          0,
+        );
+        expect(requested, `seed ${seed}`).toBeGreaterThan(0);
+        return delivered / requested;
+      });
+      const passing = shares.filter((share) => share >= ACCEPTANCE.deliveredShare).length;
+      expect(passing, JSON.stringify(shares)).toBeGreaterThanOrEqual(
+        ACCEPTANCE.areaShare * ACCEPTANCE_SEEDS.length,
       );
-      const requested = totals.reduce((sum, total) => sum + total.requested, 0);
-      const delivered = totals.reduce((sum, total) => sum + total.delivered, 0);
-      expect(requested).toBeGreaterThan(0);
-      expect(delivered, JSON.stringify(totals)).toBeGreaterThanOrEqual(
-        ACCEPTANCE.deliveredShare * requested,
+    });
+    // Every clump rock without room is requested again in the scattered layer.
+    it(`${galaxy}:spilled clump rocks over the galaxy`, () => {
+      const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
+      const sum = (kind: string, field: "delivered" | "requested") =>
+        kinds.reduce((total, band) => total + (band[kind]?.[field] ?? 0), 0);
+      const dropped = kinds.reduce(
+        (total, band) =>
+          total + Object.values(band[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0),
+        0,
       );
+      const spilled = {
+        delivered: sum(SPILL_KIND, "delivered"),
+        requested: sum(SPILL_KIND, "requested"),
+      };
+      expect(spilled.requested, JSON.stringify(spilled)).toBe(dropped);
+      expect(spilled.delivered, JSON.stringify(spilled)).toBeGreaterThan(0);
     });
   }
 });

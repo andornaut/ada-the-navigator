@@ -212,8 +212,8 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
         {
           cluster: MOVING_ROCKS.cluster,
           density: MOVING_ROCKS.share,
-          from: ["rock-feature", "rock", SLOT_ROCK_CLUMPS.kind],
-          fromPlaced: { kinds: ["rock", SLOT_ROCK_CLUMPS.kind] },
+          from: ["rock-feature", "rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill],
+          fromPlaced: { kinds: ["rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill] },
           kind: MOVING_KIND,
           path: MOVING_ROCKS.pathSeconds,
           speed: MOVING_ROCKS.speed,
@@ -369,11 +369,11 @@ export function worldSpawnSites(
 
 /**
  * Chunks around a planned chunk whose enemy groups are planned with it, uncounted: every group
- * whose footprint plus the gap can reach the chunk, or a chunk whose rocks its clump places
- * around, anchors within them.
+ * whose footprint plus the gap can reach the chunk, or a chunk whose rocks a clump that reaches
+ * it places around, anchors within them.
  */
 export function spawnMargin(rules: SpawnRules): number {
-  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + clumpRing(rules);
+  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + 2 * clumpRing(rules);
 }
 
 /**

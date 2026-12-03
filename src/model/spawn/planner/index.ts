@@ -37,7 +37,8 @@ export interface SpawnShape {
  * slot rules; with a seeded `chance` it also holds one clump of `scale` times its full request,
  * rounded down, whose rock centres lie within `radius` of a seeded centre in the chunk. Clump
  * rocks keep the gap and use the target's size weights but not the quadrant lanes, so a clump
- * can reach into neighbouring chunks.
+ * can reach into neighbouring chunks. A clump rock with no clear position spills into the
+ * chunk's scattered layer under the slot rules.
  */
 export interface ClumpTarget {
   readonly chance: number;
@@ -46,6 +47,8 @@ export interface ClumpTarget {
   readonly radius: number;
   readonly scale: number;
   readonly scattered: number;
+  /** The report and id kind of spilled clump rocks. */
+  readonly spill: string;
 }
 
 /** Static rocks of one kind, as a mean count per chunk. */
@@ -367,7 +370,7 @@ interface Footprint extends Vec {
 
 /** Placed footprints bucketed by square cells, for gap checks against nearby entries only. */
 class SpatialIndex {
-  private readonly buckets = new Map<string, Footprint[]>();
+  private readonly buckets = new Map<number, Footprint[]>();
   private largest = 0;
   private readonly size: number;
 
@@ -376,7 +379,7 @@ class SpatialIndex {
   }
 
   add(entry: Footprint): void {
-    const key = `${Math.floor(entry.x / this.size)},${Math.floor(entry.y / this.size)}`;
+    const key = this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size));
     const bucket = this.buckets.get(key);
     if (bucket) {
       bucket.push(entry);
@@ -399,7 +402,7 @@ class SpatialIndex {
     this.largest = checkpoint;
     for (const entry of [...entries].reverse()) {
       const bucket = this.buckets.get(
-        `${Math.floor(entry.x / this.size)},${Math.floor(entry.y / this.size)}`,
+        this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size)),
       );
       if (bucket?.at(-1) !== entry) {
         throw new Error("Only the latest spatial index entries can be removed");
@@ -408,7 +411,15 @@ class SpatialIndex {
     }
   }
 
+  /** A bucket's numeric key, exact for cell indices within 2^20 of zero. */
+  private key(x: number, y: number): number {
+    return (x + 0x100000) * 0x200000 + (y + 0x100000);
+  }
+
   overlap(gap: number, at: Footprint): Footprint | undefined {
+    if (!this.buckets.size) {
+      return undefined;
+    }
     const reach = at.radius + gap + this.largest;
     const [x0, x1] = [
       Math.floor((at.x - reach) / this.size),
@@ -420,7 +431,7 @@ class SpatialIndex {
     ];
     for (let x = x0; x <= x1; x++) {
       for (let y = y0; y <= y1; y++) {
-        for (const other of this.buckets.get(`${x},${y}`) ?? []) {
+        for (const other of this.buckets.get(this.key(x, y)) ?? []) {
           if (
             Math.hypot(other.x - at.x, other.y - at.y) <
             other.radius + at.radius + gap - EPSILON
@@ -667,13 +678,13 @@ const OPEN_SAMPLES = 8;
  */
 function openShare(
   rules: SpawnRules,
-  region: SpawnRegion,
+  exclusions: readonly ExclusionZone[],
   category: SpawnCategory,
   size: number,
   origin: Vec,
 ): number {
   const centre = { x: origin.x + size / 2, y: origin.y + size / 2 };
-  const zones = region.exclusions.filter(
+  const zones = exclusions.filter(
     (zone) =>
       zone.applies.includes(category) &&
       zoneGap(rules, (size / 2) * Math.SQRT2, zone.shape, centre) < (size / 2) * Math.SQRT2,
@@ -699,11 +710,11 @@ function openShare(
 /** The rule of the first applicable zone the footprint touches. */
 function excludedBy(
   rules: SpawnRules,
-  region: SpawnRegion,
+  zones: readonly ExclusionZone[],
   category: SpawnCategory,
   at: Footprint,
 ): string | undefined {
-  return region.exclusions.find(
+  return zones.find(
     (zone) =>
       zone.applies.includes(category) && zoneGap(rules, at.radius, zone.shape, at) < at.radius,
   )?.rule;
@@ -835,6 +846,16 @@ function clumpCentre(
   return holds ? centre : undefined;
 }
 
+/** The largest footprint radius any rock target places. */
+function largestRock(rules: SpawnRules): number {
+  return Math.max(
+    0,
+    ...rules.bands.flatMap((band) =>
+      band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
+    ),
+  );
+}
+
 /** The farthest a clump rock's footprint reaches beyond its own chunk. */
 export function clumpOverhang(rules: SpawnRules): number {
   return Math.max(
@@ -886,8 +907,10 @@ function shareDepth(centre: Vec, rival: Vec, point: Vec): number {
  * them: its chunk plans the scattered and feature rocks of every chunk it can reach, and each
  * clump rock keeps its footprint plus half the gap on its own side of the perpendicular
  * bisector between its clump's seeded centre and each neighbouring clump's. Clump centres follow
- * from the world seed and chunk keys alone, so every chunk's rocks keep the gap from each other's
- * whatever order chunks are planned in, across wrap seams too.
+ * from the world seed and chunk keys alone. A clump's rocks with no room spill into its chunk's
+ * lanes under the slot rules, around the chunk's rocks and every clump that can reach it; no
+ * clump depends on a spill. Every chunk's rocks therefore keep the gap from each other's whatever
+ * order chunks are planned in, across wrap seams too.
  */
 export function planRegion(
   rules: SpawnRules,
@@ -915,7 +938,7 @@ export function planRegion(
     const key = `${chunk.key}:${category}`;
     let share = shares.get(key);
     if (share === undefined) {
-      share = openShare(rules, region, category, size, chunk.origin);
+      share = openShare(rules, zonesNear(chunk), category, size, chunk.origin);
       shares.set(key, share);
     }
     return share;
@@ -926,7 +949,7 @@ export function planRegion(
     randomStream(seed, `spawn:${kind}:${chunk.key}:${part}`);
   // The first applicable rule a candidate breaks, or undefined when it is accepted.
   const blocked = (category: SpawnCategory, at: Footprint): string | undefined =>
-    excludedBy(rules, region, category, at) ??
+    excludedBy(rules, region.exclusions, category, at) ??
     (index.overlap(rules.gap, at) ? SPAWN_RULE.overlap : undefined);
   // Enemy footprints alone, which every chunk's rocks keep clear of.
   const enemyIndex = new SpatialIndex(Math.max(64, size / 4));
@@ -948,6 +971,49 @@ export function planRegion(
       byCell.set(name, chunk);
     }
     return chunk;
+  };
+
+  // The zones that can touch a rock of the chunk, its clump's included, so each try checks
+  // only those. A path zone keeps only its runs of segments within that reach.
+  const zoneReach = (size * Math.SQRT2) / 2 + clumpOverhang(rules) + largestRock(rules);
+  const nearZones = new Map<string, ExclusionZone[]>();
+  const zonesNear = (chunk: Chunk) => {
+    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    let zones = nearZones.get(name);
+    if (!zones) {
+      const centre = { x: chunk.origin.x + size / 2, y: chunk.origin.y + size / 2 };
+      zones = region.exclusions.flatMap((zone) => {
+        if (!(zoneGap(rules, zoneReach, zone.shape, centre) < zoneReach)) {
+          return [];
+        }
+        const shape = zone.shape;
+        if (shape.kind !== "path" || shape.points.length < 3) {
+          return [zone];
+        }
+        const at =
+          rules.worldSide === undefined
+            ? centre
+            : nearestImage(rules.worldSide, shape.points[0]!, centre).point;
+        const runs: Vec[][] = [];
+        let run: Vec[] | undefined;
+        for (let index = 1; index < shape.points.length; index++) {
+          const a = shape.points[index - 1]!;
+          const b = shape.points[index]!;
+          if (pointSegment(at, a, b) - shape.halfWidth < zoneReach) {
+            if (!run) {
+              run = [a];
+              runs.push(run);
+            }
+            run.push(b);
+          } else {
+            run = undefined;
+          }
+        }
+        return runs.map((points) => ({ ...zone, shape: { ...shape, points } }));
+      });
+      nearZones.set(name, zones);
+    }
+    return zones;
   };
 
   // Places one kind's scattered or feature requests in a chunk, keeping clear of zones, enemy
@@ -986,7 +1052,7 @@ export function planRegion(
         ({ shape }) => shape.size === "medium",
       ).length ?? 0;
     const rockBlocked = (at: Footprint) => {
-      const rule = excludedBy(rules, region, "rock", at);
+      const rule = excludedBy(rules, zonesNear(chunk), "rock", at);
       if (rule) {
         return { rule };
       }
@@ -1111,29 +1177,38 @@ export function planRegion(
     return kinds;
   };
 
-  // Places a chunk's clump around the scattered and feature rocks of every chunk it can reach.
-  // Each rock takes the first of its tries, uniform in the clump's disc, that keeps its footprint
-  // plus half the gap inside the clump's share of space beside every neighbouring clump's centre
-  // and clears the clump's earlier rocks, zones and enemy footprints.
+  // A chunk's clump around the scattered and feature rocks of every chunk it can reach, or
+  // undefined without one. Each rock takes the first of its tries, uniform in the clump's disc,
+  // that keeps its footprint plus half the gap inside the clump's share of space beside every
+  // neighbouring clump's centre and clears the clump's earlier rocks, zones and enemy footprints.
+  // It depends on no spill, so a neighbour's spill can place around it.
   const ring = clumpRing(rules);
-  const placeClump = (
-    tally: Tally,
-    chunk: Chunk,
-    target: RockTarget,
-    clump: ClumpTarget,
-    slots: number[],
-  ) => {
-    const offset = clumpCentre(seeds.world, size, clump, chunk.key);
-    if (!offset) {
-      return;
+  const clumps = new Map<string, ReturnType<typeof planClump>>();
+  const planClump = (chunk: Chunk) => {
+    const target = chunk.band.rocks.find((rock) => rock.clump);
+    const clump = target?.clump;
+    const offset = clump && clumpCentre(seeds.world, size, clump, chunk.key);
+    if (!target || !clump || !offset) {
+      return undefined;
     }
     const kind = clump.kind;
     const count = Math.floor(
       clump.scale * chanceRound(stream(seeds.world, kind, chunk, "count"), target.density),
     );
-    tally.request(kind, count);
+    const result = {
+      clump,
+      count,
+      dropped: [] as {
+        readonly rule: string;
+        readonly shape: SpawnShape;
+        readonly spawn: number;
+      }[],
+      placed: [] as SpawnPlacement[],
+      rejected: [] as string[],
+      target,
+    };
     if (!count) {
-      return;
+      return result;
     }
     const centre = { x: chunk.origin.x + offset.x, y: chunk.origin.y + offset.y };
     const largest = Math.max(...target.shapes.map((shape) => shape.radius));
@@ -1178,45 +1253,153 @@ export function planRegion(
             : shareDepth(centre, rival, at) < shape.radius + rules.gap / 2 - EPSILON,
         )
           ? SPAWN_RULE.clump
-          : (excludedBy(rules, region, "rock", at) ??
+          : (excludedBy(rules, zonesNear(chunk), "rock", at) ??
             ((own.overlap(rules.gap, at) ??
             nearby.overlap(rules.gap, at) ??
             enemyIndex.overlap(rules.gap, at))
               ? SPAWN_RULE.overlap
               : undefined));
         if (rule) {
-          tally.reject(kind, rule);
+          result.rejected.push(rule);
         } else {
           placed = at;
         }
       }
       if (!placed) {
-        tally.drop(kind, rule!);
+        result.dropped.push({ rule: rule!, shape, spawn });
         continue;
       }
-      const id = `${kind}:${chunk.key}:${spawn}`;
-      const crystals = placedRockCrystals(rules.crystals, seeds.world, { id, shape: shape.id });
-      const placement: SpawnPlacement = {
-        category: "rock",
-        chunk: chunk.key,
-        id,
-        kind,
-        radius: shape.radius,
-        shape: shape.id,
-        ...(shape.size ? { size: shape.size } : {}),
-        x: placed.x,
-        y: placed.y,
-        ...(crystals ? { crystals } : {}),
-      };
+      const placement = rockPlacement(chunk, kind, spawn, shape, placed);
       own.add(placement);
-      index.add(placement);
-      slots.push(placements.length);
-      placements.push(placement);
-      tally.deliver(kind);
+      result.placed.push(placement);
     }
+    return result;
+  };
+  const clumpOf = (chunk: Chunk) => {
+    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    if (!clumps.has(name)) {
+      clumps.set(name, planClump(chunk));
+    }
+    return clumps.get(name);
+  };
+  // The clump rocks that found no room, scattered in the chunk instead under the slot and
+  // quadrant rules, largest first. They keep clear of the chunk's own rocks, every clump that
+  // can reach the chunk, zones and enemy footprints.
+  const spillOf = (chunk: Chunk, planned: NonNullable<ReturnType<typeof planClump>>) => {
+    const result = {
+      drops: [] as string[],
+      placed: [] as SpawnPlacement[],
+      rejected: [] as string[],
+    };
+    if (!planned.dropped.length) {
+      return result;
+    }
+    const kind = planned.clump.spill;
+    const own = new SpatialIndex(Math.max(64, size / 4));
+    for (const arranged of staticsOf(chunk).values()) {
+      arranged.placed.forEach((placement) => own.add(placement));
+    }
+    // Only clumps whose seeded centre lies within a rock's reach of the chunk can touch a spill.
+    const largest = Math.max(...planned.target.shapes.map((shape) => shape.radius));
+    const reach = planned.clump.radius + 2 * largest + rules.gap;
+    for (let dx = -ring; dx <= ring; dx++) {
+      for (let dy = -ring; dy <= ring; dy++) {
+        const other = chunkAt({ x: chunk.cell.x + dx, y: chunk.cell.y + dy });
+        const rival = other.band.rocks.find((rock) => rock.clump)?.clump;
+        const at = rival && clumpCentre(seeds.world, size, rival, other.key);
+        if (!at) {
+          continue;
+        }
+        const x = other.origin.x + at.x;
+        const y = other.origin.y + at.y;
+        const gapX = Math.max(chunk.origin.x - x, 0, x - chunk.origin.x - size);
+        const gapY = Math.max(chunk.origin.y - y, 0, y - chunk.origin.y - size);
+        if (Math.hypot(gapX, gapY) < reach) {
+          clumpOf(other)?.placed.forEach((placement) => own.add(placement));
+        }
+      }
+    }
+    const next = stream(seeds.world, kind, chunk, "place");
+    const layout = randomInt(stream(seeds.world, kind, chunk, "layout"), 0, 20);
+    for (const { shape, spawn } of planned.dropped) {
+      const placed = placeRock(
+        rules,
+        size,
+        chunk,
+        next,
+        planned.target.tries,
+        shape,
+        layout,
+        0,
+        (at) => {
+          const rule = excludedBy(rules, zonesNear(chunk), "rock", at);
+          if (rule) {
+            return { rule };
+          }
+          const obstacle = enemyIndex.overlap(rules.gap, at) ?? own.overlap(rules.gap, at);
+          return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
+        },
+      );
+      if (typeof placed === "string") {
+        result.drops.push(placed);
+        continue;
+      }
+      result.rejected.push(...placed.rejected);
+      if (!placed.at) {
+        result.drops.push(placed.rejected.at(-1)!);
+        continue;
+      }
+      const placement = rockPlacement(chunk, kind, spawn, shape, placed.at);
+      own.add(placement);
+      result.placed.push(placement);
+    }
+    return result;
+  };
+  const rockPlacement = (
+    chunk: Chunk,
+    kind: string,
+    spawn: number,
+    shape: SpawnShape,
+    at: Vec,
+  ): SpawnPlacement => {
+    const id = `${kind}:${chunk.key}:${spawn}`;
+    const crystals = placedRockCrystals(rules.crystals, seeds.world, { id, shape: shape.id });
+    return {
+      category: "rock",
+      chunk: chunk.key,
+      id,
+      kind,
+      radius: shape.radius,
+      shape: shape.id,
+      ...(shape.size ? { size: shape.size } : {}),
+      x: at.x,
+      y: at.y,
+      ...(crystals ? { crystals } : {}),
+    };
   };
 
   const rocks = (area: readonly Chunk[]) => {
+    const commit = (
+      tally: Tally,
+      kind: string,
+      slots: number[],
+      requested: number,
+      arranged: {
+        readonly drops: readonly string[];
+        readonly placed: readonly SpawnPlacement[];
+        readonly rejected: readonly string[];
+      },
+    ) => {
+      tally.request(kind, requested);
+      arranged.rejected.forEach((rule) => tally.reject(kind, rule));
+      arranged.drops.forEach((rule) => tally.drop(kind, rule));
+      for (const placement of arranged.placed) {
+        index.add(placement);
+        slots.push(placements.length);
+        placements.push(placement);
+        tally.deliver(kind);
+      }
+    };
     for (const kind of kindsOf(rules, (band) => band.rocks)) {
       for (const chunk of area) {
         const tally = chunk.counted ? reported : ignored;
@@ -1227,17 +1410,23 @@ export function planRegion(
         const slots = rockSlots.get(chunk.key) ?? [];
         rockSlots.set(chunk.key, slots);
         const best = staticsOf(chunk).get(kind)!;
-        tally.request(kind, best.count);
-        best.rejected.forEach((rule) => tally.reject(kind, rule));
-        best.drops.forEach((rule) => tally.drop(kind, rule));
-        for (const placement of best.placed) {
-          index.add(placement);
-          slots.push(placements.length);
-          placements.push(placement);
-          tally.deliver(kind);
-        }
-        if (target.clump) {
-          placeClump(tally, chunk, target, target.clump, slots);
+        commit(tally, kind, slots, best.count, best);
+        const planned = target.clump && clumpOf(chunk);
+        if (planned) {
+          commit(tally, planned.clump.kind, slots, planned.count, {
+            drops: planned.dropped.map(({ rule }) => rule),
+            placed: planned.placed,
+            rejected: planned.rejected,
+          });
+          if (planned.dropped.length) {
+            commit(
+              tally,
+              planned.clump.spill,
+              slots,
+              planned.dropped.length,
+              spillOf(chunk, planned),
+            );
+          }
         }
       }
     }
@@ -1260,7 +1449,9 @@ export function planRegion(
             target.speed[placement.size] !== undefined,
         );
         const fromPlaced = target.fromPlaced;
-        const blocked = sources.map((placement) => excludedBy(rules, region, "moving", placement));
+        const blocked = sources.map((placement) =>
+          excludedBy(rules, region.exclusions, "moving", placement),
+        );
         const eligible = sources.filter((_, index) => !blocked[index]);
         // The placed-rock rule budgets individual movers, including each pulled cluster member.
         const demand = fromPlaced
@@ -1473,7 +1664,10 @@ export function planRegion(
           targets.map((option) => option.density),
         );
         // Open-area requests leave out cells whose anchor lies in a zone that applies to enemies.
-        if (rules.openArea && excludedBy(rules, region, "enemy", { ...seeded, radius: 0 })) {
+        if (
+          rules.openArea &&
+          excludedBy(rules, region.exclusions, "enemy", { ...seeded, radius: 0 })
+        ) {
           continue;
         }
         const tally = chunk.counted ? reported : ignored;

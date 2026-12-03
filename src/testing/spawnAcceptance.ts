@@ -29,6 +29,10 @@ export interface KindAcceptance {
   /** Areas that delivered at least `ACCEPTANCE.deliveredShare` of their requests. */
   readonly passing: number;
   readonly requested: number;
+  /** Requests and deliveries over the areas planned with each fixed seed. */
+  readonly seeds: Readonly<
+    Record<number, { readonly delivered: number; readonly requested: number }>
+  >;
 }
 
 export interface BandAcceptance {
@@ -78,6 +82,7 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
       drops: Record<string, number>;
       passing: number;
       requested: number;
+      seeds: Record<number, { delivered: number; requested: number }>;
     }
   >();
   for (let sample = 0; sample < AREAS_PER_BAND; sample++) {
@@ -97,15 +102,15 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
     // Every planned chunk lies within this distance of the sampled point.
     const reach = planned * grid.pitch;
     const seed = ACCEPTANCE_SEEDS[sample % ACCEPTANCE_SEEDS.length]!;
-    // Rock zones reach the scattered rocks of every chunk the area's clumps place around; only
-    // enemy zones need the margin's reach.
+    // Rock zones reach the scattered rocks of every chunk that a clump reaching the area places
+    // around; only enemy zones need the margin's reach.
     const exclusions = [
       ...worldSpawnExclusions(
         context,
         galaxy,
         seed,
         [{ x: 0, y: 0 }],
-        (AREA_CHUNKS + 2 * clumpRing(rules)) * grid.pitch,
+        (AREA_CHUNKS + 4 * clumpRing(rules)) * grid.pitch,
         point,
       ).filter((zone) => !zone.applies.includes("enemy")),
       ...worldSpawnExclusions(context, galaxy, seed, [{ x: 0, y: 0 }], reach, point).filter(
@@ -139,10 +144,14 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
         drops: {},
         passing: 0,
         requested: 0,
+        seeds: {},
       };
       total.areas++;
       total.requested += report.requested;
       total.delivered += report.delivered;
+      const bySeed = (total.seeds[seed] ??= { delivered: 0, requested: 0 });
+      bySeed.requested += report.requested;
+      bySeed.delivered += report.delivered;
       if (report.delivered >= ACCEPTANCE.deliveredShare * report.requested) {
         total.passing++;
       }
