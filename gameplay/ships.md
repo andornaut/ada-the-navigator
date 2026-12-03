@@ -314,21 +314,10 @@ ship's nose follow it:
 
 ### Enemy weapons
 
-All enemy types, including swarms, escorts, heavies, hostile stations and the
-flagship, roll one equipped weapon level at spawn. All six shared weapons on that
-enemy use the same result. Lance, Mine and Ring remain level 1. Save and Continue
-retain the result within the flight; a fresh galaxy entry resets enemies and
-rolls new loadouts. Rolls use a dedicated stream independent of geography,
-encounter composition, ship identity/profile selection and loot.
-
-| Galaxy    | Level 1 | Level 2 | Level 3 |
-| --------- | ------: | ------: | ------: |
-| Sunflower |    100% |      0% |      0% |
-| Whirlpool |     75% |     25% |      0% |
-| Needle    |     50% |     50% |      0% |
-| Andromeda |     25% |     75% |      0% |
-| Cartwheel |      0% |     75% |     25% |
-| Phantom   |      0% |     50% |     50% |
+Every enemy, including swarms, escorts, heavies, hostile stations and the
+flagship, uses its galaxy's equipped weapon level for all six shared weapons:
+level 1 in Sunflower and Whirlpool, level 2 in Needle and Andromeda, and level 3
+in Cartwheel and Phantom. Lance, Mine and Ring remain level 1.
 
 Each shared-weapon mount fires at the listed fraction of Ada's rate for the
 same weapon at the same level. Divide Ada's interval by the listed fraction
@@ -376,8 +365,7 @@ An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
 Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
-Lasers. The profile stream is keyed by route position and ship ID, separate
-from the equipped-level roll.
+Lasers. The profile stream is keyed by route position and ship ID.
 
 Named bosses use these fixed turret loadouts in addition to two fixed front
 Lasers. The four-type limit counts the whole ship, including the front Lasers.
@@ -954,9 +942,9 @@ projectile speed. Missile profiles travel straight; there is no homing rule.
 
 `createEnemy(definition, identity, position)` creates JSON-serializable state. Identity
 includes a stable ID, actor kind, nullable pack ID, seeded phase in radians and
-an optional equipped weapon level. The adapter resolves one equipped level at
-spawn through its dedicated per-ship stream. An absent saved level means level 1;
-reconstructing a saved definition does not reroll it. The rules consume no
+an optional equipped weapon level. The adapter sets the equipped level from the galaxy
+([Enemy weapons](#enemy-weapons)). An absent saved level uses the galaxy's
+level. The rules consume no
 randomness and do not mutate supplied state. Serialize phase, age, engagement, flee latch, velocity, hull
 HP, surrender, mount cooldowns, burst positions, initialized fire phases, home
 position, last-seen position and age, pursuit elapsed time, returning latch and
