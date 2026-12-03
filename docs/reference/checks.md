@@ -378,7 +378,18 @@ anything in its body scrolls, or the Equipment pane does not show its four rows
 whole. `station-welcome-fit` (720x360 with the phone insets) and
 `station-welcome-fit-1280` (1280x720) dock at each galaxy's nearest station
 and Cartwheel's hub, whose title wraps to two lines, take the welcome and Talk,
-and fail if anything in either body scrolls. The
+and fail if anything in either body scrolls.
+`shop-row-centring` docks at Cartwheel's hub at 720x360 with the phone insets
+and 2 device px per CSS px, and crops each control: the Shop's Equipment rows
+Owned, priced, held pressed, focused, In use and unaffordable, an ammo row, a
+job row, the footer's Talk and Undock, Undock pressed and disabled, the Paused
+card's Map, Resume and Resume disabled, and a story page's compact Skip, shown
+over the choice that hides it. It reads each face from the drawn rows and each
+part from its box, with text from its first cap top to its last baseline, and
+every Shop, Jobs and projects row's text lines against their text column. It
+saves the figures and fails if a part's centre sits more than 0.5 from its
+face's, or a line reaches past its column or overflows it without an ellipsis.
+The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

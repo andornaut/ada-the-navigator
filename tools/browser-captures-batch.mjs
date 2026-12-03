@@ -51,6 +51,7 @@ const [
   { hit },
   { worldRecordObjectRemoval },
   { ROUTE_OPPORTUNITY_SECONDS },
+  { UI_FONT_FACE },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -86,6 +87,7 @@ const [
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
   import(new URL("../src/model/geography.ts", import.meta.url)),
   import(new URL("../src/model/explorationPacing.ts", import.meta.url)),
+  import(new URL("../src/data/layout.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -4078,6 +4080,308 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // Where a lipped control's parts sit on its visible face, in logical px from its top, read at
+  // the capture's 2 device px per CSS px. The face is the run of rows matching the control's
+  // middle row, down a column 4 in from its left edge, between the top edge and the lip (the
+  // whole control when flat). Each part is its laid-out box; `text` spans the first line's cap
+  // top to the last line's baseline by the UI font's metrics (UI_FONT_FACE), and `ink` the rows
+  // that draw the text.
+  async function controlCentres(page, control, name) {
+    const box = await control.boundingBox();
+    assert.ok(box, `${name} is laid out`);
+    const clip = {
+      height: Math.ceil(box.height + 8),
+      width: Math.ceil(box.width + 8),
+      x: Math.max(0, Math.floor(box.x - 4)),
+      y: Math.max(0, Math.floor(box.y - 4)),
+    };
+    const image = await page.screenshot({ clip });
+    await ctx.pageShot(`${name}.png`, clip);
+    return control.evaluate(
+      async (node, { encoded, frame, metrics }) => {
+        const app = document.querySelector("#app");
+        const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+        const top = node.getBoundingClientRect().top;
+        const logical = (y) => Math.round(((y - top) / unit) * 100) / 100;
+        const span = (rect) => rect && { bottom: logical(rect.bottom), top: logical(rect.top) };
+        // The face: the rows matching the middle row's colour down the column.
+        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const drawing = canvas.getContext("2d");
+        drawing.drawImage(bitmap, 0, 0);
+        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
+        const scale = width / frame.width;
+        const rect = node.getBoundingClientRect();
+        const x = Math.round((rect.left + 4 * unit - frame.x) * scale);
+        const rgb = (y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+        const middle = Math.round(((rect.top + rect.bottom) / 2 - frame.y) * scale);
+        const face = rgb(middle);
+        const same = (y) =>
+          rgb(y).reduce((sum, value, index) => sum + Math.abs(value - face[index]), 0) < 30;
+        let faceTop = middle;
+        while (faceTop > 0 && same(faceTop - 1)) {
+          faceTop -= 1;
+        }
+        let faceBottom = middle;
+        while (faceBottom < height - 1 && same(faceBottom + 1)) {
+          faceBottom += 1;
+        }
+        const device = (row) => frame.y + row / scale;
+        // Text ink from the content-area boxes of the label's or name's lines.
+        const textNode =
+          node.querySelector(".ada-shop-name, .ui-control-label, .ui-button-label") ?? node;
+        const lines = [];
+        for (
+          const walker = document.createTreeWalker(textNode, NodeFilter.SHOW_TEXT);
+          walker.nextNode();
+        ) {
+          if (
+            walker.currentNode.data.trim() &&
+            walker.currentNode.parentElement.getClientRects().length
+          ) {
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            const size = parseFloat(getComputedStyle(walker.currentNode.parentElement).fontSize);
+            for (const line of range.getClientRects()) {
+              const baseline =
+                line.top + (line.height * metrics.ascent) / (metrics.ascent + metrics.descent);
+              lines.push({ baseline, capTop: baseline - metrics.capHeight * size });
+            }
+          }
+        }
+        lines.sort((a, b) => a.baseline - b.baseline);
+        const text = lines.length
+          ? { bottom: logical(lines.at(-1).baseline), top: logical(lines[0].capTop) }
+          : null;
+        // The drawn ink: the rows, across the text's box, holding a pixel nearer its colour
+        // than the face's.
+        const textBox = textNode.getBoundingClientRect();
+        const ink = getComputedStyle(textNode).color.match(/\d+/gu).slice(0, 3).map(Number);
+        const near = (pixel, colour) =>
+          pixel.reduce((sum, value, index) => sum + Math.abs(value - colour[index]), 0);
+        const left = Math.max(0, Math.round((textBox.left - frame.x) * scale));
+        const right = Math.min(width, Math.round((textBox.right - frame.x) * scale));
+        const inked = [];
+        for (let y = faceTop; y <= faceBottom; y += 1) {
+          for (let column = left; column < right; column += 1) {
+            const pixel = [...data.slice((y * width + column) * 4, (y * width + column) * 4 + 3)];
+            if (near(pixel, ink) < near(pixel, face)) {
+              inked.push(y);
+              break;
+            }
+          }
+        }
+        const part = (selector) => span(node.querySelector(selector)?.getBoundingClientRect());
+        return {
+          check: part(".ada-owned"),
+          face: { bottom: logical(device(faceBottom + 1)), top: logical(device(faceTop)) },
+          ink: inked.length
+            ? { bottom: logical(device(inked.at(-1) + 1)), top: logical(device(inked[0])) }
+            : null,
+          name: part(".ada-shop-name"),
+          pill: part(".ada-price"),
+          text,
+          well: part(".ada-well"),
+        };
+      },
+      { encoded: image.toString("base64"), frame: clip, metrics: UI_FONT_FACE },
+    );
+  }
+
+  // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub at 720x360 with the phone
+  // insets, at 2 device px per CSS px. Each control is cropped and read (controlCentres): the
+  // Equipment rows Owned, with a price, held pressed, with keyboard focus, In use and, at 300
+  // Stardust, unaffordable; an ammo row with its price; a job row; the footer's Talk and Undock,
+  // Undock held pressed and disabled; the Paused card's Map and Resume; and a story page's
+  // compact Skip where it shows. The set
+  // saves the figures, then fails if a part's centre sits more than 0.5 from its face's.
+  async function shopRowCentring() {
+    const viewport = { height: 360, width: 720 };
+    const figures = {};
+    const row = (page, item) =>
+      page.locator(`[data-shop-stock] .ada-shop-row[data-item*='${item}'] >> visible=true`);
+    const open = async (stardust) => {
+      const name = `shop-row-centring-${stardust}`;
+      await ctx.openFixture(canonical(shopStockHub(stardust), name), {
+        deviceScaleFactor: 2,
+        frozen: false,
+        viewport,
+      });
+      const page = ctx.page();
+      await page.clock.resume();
+      await pauseClock(page);
+      await ctx.phoneInsets();
+      await page.clock.resume();
+      await page.locator('[data-station] [data-action="open-shop"] >> visible=true').waitFor();
+      await openStockedShop(page, name);
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      return page;
+    };
+    const read = async (page, name, control) => {
+      figures[name] = await controlCentres(page, control, `shop-row-centring-${name}`);
+    };
+    // A press held on the paused clock, so the action's hold never fires, then released away.
+    const held = async (page, name, control) => {
+      const box = await control.boundingBox();
+      await pauseClock(page);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await read(page, name, control);
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      await page.clock.resume();
+      await page.waitForTimeout(100);
+      // A row's release still opens its Buy confirmation; Escape returns to the Shop.
+      if (await page.locator("[data-station-confirm]:not([hidden])").isVisible()) {
+        await page.keyboard.press("Escape");
+        await page.waitForTimeout(300);
+      }
+    };
+    // Each shown row's text lines that reach past their text column, or past the row's trailing
+    // slot or inner edge, or overflow it without an ellipsis.
+    const outside = {};
+    const textOutside = (page) =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".ada-shop-row")]
+          .filter((node) => node.getClientRects().length > 0)
+          .flatMap((node) => {
+            const name = node.querySelector(".ada-shop-name");
+            if (!name) {
+              return [];
+            }
+            const column = name.getBoundingClientRect();
+            const slot = node.querySelector(".ada-shop-slot")?.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            const inner =
+              node.getBoundingClientRect().right -
+              parseFloat(style.borderRightWidth) -
+              parseFloat(style.paddingRight);
+            const end = Math.min(column.right, slot && slot.width > 0 ? slot.left : inner);
+            return [...name.children]
+              .filter((line) => line.getClientRects().length > 0)
+              .map((line) => {
+                const box = line.getBoundingClientRect();
+                const lineStyle = getComputedStyle(line);
+                const clipped = line.scrollWidth > line.clientWidth + 1;
+                return {
+                  ellipsis:
+                    lineStyle.textOverflow === "ellipsis" && lineStyle.overflowX === "hidden",
+                  past: Math.round((box.right - end) * 100) / 100,
+                  clipped,
+                  text: line.textContent,
+                };
+              })
+              .filter(({ clipped, ellipsis, past }) => past > 0.5 || (clipped && !ellipsis));
+          }),
+      );
+    // The figures save even when a control fails to show, so a partial run still reports.
+    try {
+      const rich = await open(2000);
+      await read(rich, "row-owned", row(rich, '"engine"'));
+      await read(rich, "row-price", row(rich, '"shield"'));
+      await read(rich, "row-in-use", row(rich, '"cobalt"'));
+      await read(rich, "row-ammo", row(rich, '"multiLaser"'));
+      await held(rich, "row-pressed", row(rich, '"shield"'));
+      await rich.keyboard.press("Shift");
+      await row(rich, '"shield"').focus();
+      await rich.waitForTimeout(100);
+      await read(rich, "row-focused", row(rich, '"shield"'));
+      await rich.evaluate(() => document.activeElement?.blur?.());
+      outside.shop = await textOutside(rich);
+      const footer = (action) =>
+        rich.locator(`[data-station] [data-action="${action}"] >> visible=true`);
+      await read(rich, "footer-talk", footer("open-talk"));
+      await read(rich, "footer-undock", footer("undock"));
+      await held(rich, "footer-undock-pressed", footer("undock"));
+      await footer("undock").evaluate((button) => {
+        button.disabled = true;
+      });
+      await rich.waitForTimeout(100);
+      await read(rich, "footer-undock-disabled", footer("undock"));
+      await footer("undock").evaluate((button) => {
+        button.disabled = false;
+      });
+      await footer("open-jobs").click();
+      const job = rich.locator(".ada-job-list .ada-shop-row >> visible=true").first();
+      await job.waitFor();
+      await rich.mouse.move(0, 0);
+      await rich.waitForTimeout(300);
+      await read(rich, "row-job", job);
+      outside.jobs = await textOutside(rich);
+      // The Paused card's capped Map and Resume labels (pauseCard.ts) in flight.
+      await footer("undock").click();
+      await rich.locator('[data-action="pause"]').click();
+      await rich.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
+      await rich.mouse.move(0, 0);
+      await rich.waitForTimeout(300);
+      await read(rich, "pause-map", rich.locator('[data-action="pause-map"]'));
+      await read(rich, "pause-resume", rich.locator('[data-action="pause-resume"]'));
+      // A primary action outside the footer, disabled: Resume's flat face.
+      const resume = rich.locator('[data-action="pause-resume"]');
+      await resume.evaluate((button) => {
+        button.disabled = true;
+      });
+      await rich.waitForTimeout(100);
+      await read(rich, "pause-resume-disabled", resume);
+      await resume.evaluate((button) => {
+        button.disabled = false;
+      });
+      const poor = await open(300);
+      await read(poor, "row-unaffordable", row(poor, '"shield"'));
+      outside["shop-300"] = await textOutside(poor);
+      // A story page's compact Skip, where the page shows it.
+      const story = await ctx.openHome(storyResizeModel().save(), {
+        deviceScaleFactor: 2,
+        viewport,
+      });
+      await story.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      await story.locator('[data-action="story-choice"]').first().waitFor();
+      await story.waitForTimeout(500);
+      await pauseClock(story);
+      // This page asks a choice, so it hides Skip; shown here, it is the 28 compact action.
+      await story
+        .locator(".ada-story-skip")
+        .first()
+        .evaluate((button) => {
+          button.hidden = false;
+        });
+      await story.waitForTimeout(100);
+      const skip = story.locator(".ada-story-skip >> visible=true");
+      if (await skip.count()) {
+        await read(story, "compact-skip", skip.first());
+      }
+    } finally {
+      ctx.fixtureFile(
+        "shop-row-centring-text-columns",
+        "Row text lines past their text column or clipped without an ellipsis",
+        JSON.stringify(outside),
+      );
+      ctx.fixtureFile(
+        "shop-row-centring",
+        "Each control's visible face and its parts' extents, in logical px from its top",
+        JSON.stringify(figures),
+      );
+    }
+    const centre = (extent) => (extent.top + extent.bottom) / 2;
+    // Text centres from its first cap top to its last baseline (`text`); the drawn `ink` also
+    // holds ascenders and descenders, and `name` the line boxes, so both are left to review.
+    const offsets = Object.entries(figures).flatMap(([name, { face, ...parts }]) =>
+      Object.entries(parts)
+        .filter(([part, extent]) => extent && part !== "ink" && part !== "name")
+        .map(([part, extent]) => [`${name} ${part}`, centre(extent) - centre(face)])
+        .filter(([, offset]) => Math.abs(offset) > 0.5),
+    );
+    assert.deepEqual(offsets, [], `Every part centres on its face: ${JSON.stringify(figures)}`);
+    assert.deepEqual(
+      Object.values(outside).flat(),
+      [],
+      `Row text stays in its column: ${JSON.stringify(outside)}`,
+    );
+    assert.ok(figures["compact-skip"], "The compact Skip is read");
+  }
+
   // Cartwheel's hub docked with the Shop stock of the shop-rows set: Equipment holds a maxed
   // track, the Shield upgrade, the paint In use and Iris last; Ammo an owned weapon's pack, a full
   // pack and a pack that Requires its weapon.
@@ -4642,6 +4946,7 @@ export function batchCaptures(ctx) {
     "stations-andromeda-phantom": stationsAndromedaPhantom,
     "stations-sunflower-cartwheel": stationsSunflowerCartwheel,
     "stations-whirlpool-needle": stationsWhirlpoolNeedle,
+    "shop-row-centring": shopRowCentring,
     "station-footer-gap": stationFooterGap,
     "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
