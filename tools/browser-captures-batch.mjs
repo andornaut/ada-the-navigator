@@ -2879,13 +2879,7 @@ export function batchCaptures(ctx) {
       ["platform-rapid-missile", 6, [{ ...platform("rapidMissile"), screen: { x: -170, y: -20 } }]],
       ["station-andromeda", 5, [{ archetype: "hostileStation", screen: { x: -150, y: -20 } }]],
     ],
-    "enemy-weapons-battle": [
-      // On its attack approach inside engagement range, closing nose on at top speed.
-      [
-        "interceptor",
-        6,
-        [{ archetype: "interceptor", closing: true, screen: { x: -290, y: -100 } }],
-      ],
+    "enemy-hull-bars": [
       ...[
         ["sunflower", 1],
         ["phantom", 6],
@@ -2918,6 +2912,14 @@ export function batchCaptures(ctx) {
           ],
         ],
       ]),
+    ],
+    "enemy-weapons-battle": [
+      // On its attack approach inside engagement range, closing nose on at top speed.
+      [
+        "interceptor",
+        6,
+        [{ archetype: "interceptor", closing: true, screen: { x: -290, y: -100 } }],
+      ],
       [
         "battle",
         6,
@@ -2974,36 +2976,43 @@ export function batchCaptures(ctx) {
     });
   }
   /**
-   * Each hull bar's gap in a canvas capture, in logical px: from the bar's ink bottom to the first
-   * pixel below it that differs from the field there (art/heavies.md "Hull bar"). A bar is the
-   * refusal-red fill inside its ink track, 64 logical px wide.
+   * Each hull bar's gap in a canvas capture, in logical px: from the bar's ink bottom to the hull's
+   * topmost visible pixel, the first row below the bar, across it and a bar's width either side,
+   * where the capture differs from `field`, the same view without the heavies (art/heavies.md
+   * "Hull bar"). A bar is the refusal-red fill inside its ink track, 64 logical px wide.
    */
-  async function hullBarGaps(page, image) {
+  async function hullBarGaps(page, image, field) {
     return page.evaluate(
       async ({ encoded, fill, ink }) => {
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-        const drawing = canvas.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        const rgb = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+        const pixels = async (base64) => {
+          const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          const drawing = canvas.getContext("2d");
+          drawing.drawImage(bitmap, 0, 0);
+          return drawing.getImageData(0, 0, bitmap.width, bitmap.height);
+        };
+        const [shot, bare] = await Promise.all(encoded.map(pixels));
+        const { height, width } = shot;
+        const rgb = ({ data }, x, y) => [
+          ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3),
+        ];
         const near = (a, b, tolerance) =>
           Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= tolerance;
         const seen = new Set();
         const gaps = [];
         for (let y = 0; y < height; y++) {
           for (let x = 0; x < width; x++) {
-            if (seen.has(y * width + x) || !near(rgb(x, y), fill, 12)) {
+            if (seen.has(y * width + x) || !near(rgb(shot, x, y), fill, 12)) {
               continue;
             }
             // The fill's rows and columns, then its track around it.
             let right = x;
-            while (right + 1 < width && near(rgb(right + 1, y), fill, 12)) {
+            while (right + 1 < width && near(rgb(shot, right + 1, y), fill, 12)) {
               right += 1;
             }
             let bottom = y;
-            while (bottom + 1 < height && near(rgb(x, bottom + 1), fill, 12)) {
+            while (bottom + 1 < height && near(rgb(shot, x, bottom + 1), fill, 12)) {
               bottom += 1;
             }
             for (let row = y; row <= bottom; row++) {
@@ -3012,27 +3021,30 @@ export function batchCaptures(ctx) {
               }
             }
             let left = x;
-            while (left > 0 && near(rgb(left - 1, y), ink, 12)) {
+            while (left > 0 && near(rgb(shot, left - 1, y), ink, 12)) {
               left -= 1;
             }
             let end = right;
-            while (end + 1 < width && near(rgb(end + 1, y), ink, 12)) {
+            while (end + 1 < width && near(rgb(shot, end + 1, y), ink, 12)) {
               end += 1;
             }
             let base = bottom;
-            while (base + 1 < height && near(rgb(x, base + 1), ink, 12)) {
+            while (base + 1 < height && near(rgb(shot, x, base + 1), ink, 12)) {
               base += 1;
             }
             const scale = (end - left + 1) / 64;
             if (scale < 1 || bottom - y < 2) {
               continue;
             }
-            // Under each track column, the first row that leaves the field drawn just below it.
             let first = Infinity;
-            for (let column = left; column <= end; column++) {
-              const field = rgb(column, base + 1);
-              for (let row = base + 2; row < Math.min(height, base + 40 * scale); row++) {
-                if (!near(rgb(column, row), field, 24)) {
+            const reach = Math.round(64 * scale);
+            for (
+              let column = Math.max(0, left - reach);
+              column <= Math.min(width - 1, end + reach);
+              column++
+            ) {
+              for (let row = base + 1; row < Math.min(height, base + 40 * scale); row++) {
+                if (!near(rgb(shot, column, row), rgb(bare, column, row), 24)) {
                   first = Math.min(first, row);
                   break;
                 }
@@ -3043,7 +3055,11 @@ export function batchCaptures(ctx) {
         }
         return gaps;
       },
-      { encoded: image.toString("base64"), fill: [228, 87, 78], ink: [24, 20, 37] },
+      {
+        encoded: [image.toString("base64"), field.toString("base64")],
+        fill: [228, 87, 78],
+        ink: [24, 20, 37],
+      },
     );
   }
   const enemyWeaponSet = (set) => async () => {
@@ -3087,7 +3103,13 @@ export function batchCaptures(ctx) {
       if (placed.some(({ hold }) => hold)) {
         await ctx.page().clock.runFor(450);
         const image = await ctx.shot(`art-${fixture}.png`);
-        const gaps = await hullBarGaps(ctx.page(), image);
+        // The same flight at the same clock without its heavies, so only their pixels differ.
+        withoutEnemies(flight);
+        await open(canonical(model, `${fixture}-field`));
+        await ctx.release();
+        await ctx.page().clock.runFor(450);
+        const field = await ctx.shot(`art-${fixture}-field.png`);
+        const gaps = await hullBarGaps(ctx.page(), image, field);
         assert.equal(gaps.length, placed.length, `${fixture} draws a hull bar over each heavy`);
         for (const gap of gaps) {
           assert.ok(
@@ -6159,6 +6181,7 @@ export function batchCaptures(ctx) {
     "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,
     "enemy-weapons": enemyWeaponSet("enemy-weapons"),
+    "enemy-hull-bars": enemyWeaponSet("enemy-hull-bars"),
     "enemy-weapons-battle": enemyWeaponSet("enemy-weapons-battle"),
     fleet,
     "fleet-craft": fleetCraft,

@@ -311,11 +311,12 @@ port destroyed, four frames 150 ms apart. `enemy-weapons` releases a Cartwheel
 retaliator, Phantom's frigate, capital and flagship, both Phantom platform
 variants and Andromeda's hostile station nose on to Ada with every weapon
 firing at its galaxy's level, each 450 ms in, whole and close up.
-`enemy-weapons-battle` takes a Phantom interceptor closing nose on inside
-engagement range, whole and close up, then Sunflower's and Phantom's engaged
-frigate and capital with their hull bars at two headings each, asserting each
-bar's ink sits 3 logical px, within 0.5, above the first visible hull pixel,
-then a busy Phantom battle. `crystal-rocks`
+`enemy-hull-bars` takes Sunflower's and Phantom's engaged frigate and capital
+with their hull bars at two headings each, and each view again without its
+heavies (`-field`), asserting each bar's ink sits 3 logical px, within 0.5,
+above the first pixel the heavies change. `enemy-weapons-battle` takes a
+Phantom interceptor closing nose on inside engagement range, whole and close
+up, then a busy Phantom battle. `crystal-rocks`
 lays plain rocks beside small-crystal variants of the same shapes at game scale
 in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
