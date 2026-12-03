@@ -49,6 +49,7 @@ export const staticIcons = [
   "map-nebula",
   "map-recentre",
   "map-salvagers",
+  "map-stardust",
   "map-station",
   "map-unknown",
   "map-workshop",

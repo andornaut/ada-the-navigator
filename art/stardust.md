@@ -84,13 +84,15 @@ pickup's design reference: the `rest` frame's four-point star with its concave
 shoulders traced as a vector, a white core in a light star, the top and left
 rays and the upper-left quarter in the body tone, the right and bottom rays
 and the other quarters in shade, the four Stardust colours under a 2 px ink
-outline. It is a vector, never the pickup upscaled.
+outline. It is a vector, never the pickup upscaled. It is full colour, so the
+discovery cache's Map chip and edge marker draw its ink silhouette,
+[`map-stardust`](map.md#glyphs), instead.
 
-| Drawn at | Use                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------- |
-| 20 px    | HUD status pill, station balances, confirm price, Exchange, ship card and the Penny markers |
-| 16 px    | Shop price pills                                                                            |
-| 12 px    | Station pane count hint                                                                     |
+| Drawn at | Use                                                                      |
+| -------- | ------------------------------------------------------------------------ |
+| 20 px    | HUD status pill, station balances, confirm price, Exchange and ship card |
+| 16 px    | Shop price pills                                                         |
+| 12 px    | Station pane count hint                                                  |
 
 ## HUD count
 

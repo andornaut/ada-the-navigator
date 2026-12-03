@@ -273,6 +273,30 @@ const SYMBOLS: Readonly<Record<string, readonly string[]>> = {
     E,
     E,
   ],
+  // A discovery cache: icon-stardust-20's four-point star with concave shoulders
+  // (art/tools/currency-svg.ts) as one silhouette, symmetric under a quarter turn.
+  stardust: [
+    E,
+    E,
+    ".........##.........",
+    ".........##.........",
+    ".........##.........",
+    "........####........",
+    "........####........",
+    ".......######.......",
+    ".....##########.....",
+    "..################..",
+    "..################..",
+    ".....##########.....",
+    ".......######.......",
+    "........####........",
+    "........####........",
+    ".........##.........",
+    ".........##.........",
+    ".........##.........",
+    E,
+    E,
+  ],
 };
 
 const TOOLS: Readonly<Record<string, readonly string[]>> = {

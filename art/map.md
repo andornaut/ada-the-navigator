@@ -1,11 +1,12 @@
 # Map
 
 The pause card's Map opens a full-screen map of the current galaxy: Ada's
-position and heading, every discovered destination and station, charted
-landmarks, the objective once mapped, and how much of the galaxy is mapped
-(Gameplay's rule, `gameplay/rules.md` "Pause"). A quest step's named place
-appears with its real icon before it is discovered; other undiscovered places
-never appear. Every distance and size comes from [Layout](layout.md) or the tokens
+position and heading, the [explored area](#fog) and every place inside it, the
+objective once mapped, how much of the galaxy is mapped and how many of its
+landmarks are charted (Gameplay's rule, `gameplay/rules.md` "Pause"). A place
+inside the explored area that Ada has not seen shows `?`. A place a quest step
+or story line reveals appears with its real icon wherever it lies; no other
+place outside the explored area appears. Every distance and size comes from [Layout](layout.md) or the tokens
 below; states and colours of shared controls are in [Controls](controls.md).
 
 Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `TASK_COLORS`, `MAP_GLYPHS`
@@ -48,7 +49,7 @@ oval as a distinct marker inside the playable field.
 
 One ink panel in two lines. The row holds, left to right: the galaxy name
 (`TYPE.heading`, white), a divider, "{percent}% mapped" (`TYPE.label`, cream),
-a matching divider, then a row of ten survey pips. Under it, the survey note `mapSurveyInfo`
+a matching divider, then a row of ten landmark pips. Under it, the survey note `mapSurveyInfo`
 (`TYPE.body`, supporting `#b8b3c9`), "Mapping progress only tracks the
 galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
 
@@ -61,7 +62,7 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
 | `MAP_SCREEN.header.divider`  | 1x16  | Both dividers use supporting `#b8b3c9` and are centred on the row                                      |
 | `MAP_SCREEN.header.pip`      | 8     | Pip diameter                                                                                           |
 | `MAP_SCREEN.header.pipPitch` | 11    | Pip centre to centre, with a 3 px gap between discs                                                    |
-| `MAP_SCREEN.header.pips`     | 10    | Pips in the row, one per tenth of the survey; the row is 107 wide (`9 * pipPitch + pip`)               |
+| `MAP_SCREEN.header.pips`     | 10    | Pips in the row, one per tenth of the charted landmarks; the row is 107 wide (`9 * pipPitch + pip`)    |
 
 - Left: the page rect's left, 16 at the 720 base and 43 with phone insets.
   Top: the page rect's top.
@@ -77,11 +78,16 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
 - At a viewport width of 720 CSS px or less or a height of 360 CSS px or
   less, move the header contents down 1 logical px. Top padding is 1 and
   bottom padding is 7 within the fixed 64 logical px panel.
-- Each pip stands for one tenth of the survey. The first
-  `floor(percent / 10)` pips are filled cream `#ead4aa` discs, where `percent`
-  is the header's displayed whole percent; the rest are 1 px `#b8b3c9` rings of
-  the same diameter, hollow, so the two read apart by shape as well as colour.
-  0 to 9% fills none, 100% fills all ten.
+- The pips count charted landmarks, not the percent. Each pip stands for one
+  tenth of the landmarks inside the charting circle (`chartRadius`, 25000
+  world units round the galaxy's origin). The first
+  `floor(10 * charted / total)` pips are filled cream `#ead4aa` discs
+  (`filledPips` of `LocalMap.surveyed`), where `charted` counts the charted
+  landmarks inside the circle and `total` every landmark inside it; the rest
+  are 1 px `#b8b3c9` rings of the same diameter, hollow, so the two read apart
+  by shape as well as colour. Under a tenth charted fills none, every landmark
+  charted fills all ten, and a galaxy with no landmark inside the circle fills
+  none.
 - The header's width is capped at `mapHeaderCap`:
   `toolColumnLeft - SPACING.gap - header left`, 470 at the 720 base
   (`494 - 8 - 16`) and 416 with phone insets (`467 - 8 - 43`), so it
@@ -317,11 +323,13 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `workshop`       | The workshop outpost        | `map-workshop.svg`        | Outpost     |
 | `salvagers`      | The salvagers' outpost      | `map-salvagers.svg`       | Outpost     |
 | `destination`    | Any other story destination | `map-destination.svg`     | Story place |
+| `destination`    | A boss's waypoint           | `map-destination.svg`     | Story place |
 | `holodisk`       | Known, unrecovered holodisk | `map-holodisk.svg`        | Holodisk    |
 | `nebula`         | A nebula landmark           | `map-nebula.svg`          | Nebula      |
 | `wreck`          | A wreck landmark            | `map-wreck.svg`           | Wreck       |
 | `beacon`         | A beacon landmark           | `map-beacon.svg`          | Beacon      |
 | `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station     |
+| `stardust`       | An uncollected cache        | `map-stardust.svg`        | Not set     |
 | `job`            | A held job's own spot       | `map-job-<type>.svg`      | None        |
 
 | Task tint | Value     | Face of                                                 |
@@ -329,13 +337,22 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `generic` | `#EAD4AA` | A place with no eligible task                           |
 | `job`     | `#FEAE34` | A station job's target or own spot, and a lead's issuer |
 | `project` | `#8F9CF0` | A community project's site                              |
-| `story`   | `#65C9BF` | A story quest's target                                  |
+| `story`   | `#65C9BF` | A story quest's target, and every boss's waypoint       |
 
 - A chip's face is its task tint (`TASK_COLORS`), the same tint as the
   target's edge marker: story quest first, then station job, then community
   project, else `generic`. The glyph tells places apart.
 - A hostile station's face is the space palette's `threat` red (`#FF6B6B`,
   `palette.threat`, as its edge marker draws it), whatever task it serves.
+- Bosses, the Phantom flagship included, take the story chip: their Map
+  waypoint is the `destination` symbol, `map-destination` on the story tint
+  `#65C9BF` face, whatever task it serves, and their edge marker is the same
+  chip as a [target badge](space-palette.md#target-badges). A boss never takes
+  a threat disc, the `threat` face or the holodisk symbol.
+- A discovery cache inside the explored area is a `stardust` chip,
+  `map-stardust` on its task tint face, until collected; its edge marker draws
+  the same glyph. Its name and type line are Gameplay's and not yet in
+  `gameplay/player-copy.md`.
 - Unknown state: a target not yet identified shows `map-unknown`, a `?`, on
   its task tint face, else `generic`, with no place name, the same as its
   edge marker.
@@ -402,7 +419,7 @@ footer, tools and panel. Within a layer, later places in the map's order draw on
 
 ### Glyphs
 
-Twenty 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Twenty-one 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
@@ -427,6 +444,13 @@ reaches 10.82, inside the face.
 `map-unknown` is a `?`: a hooked 2 px stroke over a 2 px dot, 10 wide and 16
 tall, centred on the grid (side bearings 5 and 2), reaching 8.54.
 
+`map-stardust` is the discovery cache's glyph: the four-point star of
+[`icon-stardust-20`](stardust.md#ui-icon) with its concave shoulders, as one
+ink silhouette. The tips are 2 px wide, the star spans 16 px on both axes
+(rows and columns 2 to 17) and the grid is symmetric under a quarter turn,
+reaching 8.06. `icon-stardust-20` is full colour under an ink outline, so it
+never serves as a mask; chips and edge markers draw `map-stardust`.
+
 ### Search area
 
 A held hunt's search area, the circle Gameplay marks around the lost item
@@ -448,8 +472,8 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
   px at `maxScale` before clipping. At `minScale` the chip alone marks the hunt
   in all three views.
 - It takes no press: the hunt's chip is the place.
-- The search area is always explored: the hunt's own spot is a discovered
-  place, so the fog reveals 1500 world units around it, past the 900 radius.
+- The search area draws over the fog, so it shows whether or not Ada has
+  explored around it.
 
 | SVG                       | Glyph                                                            | SHA-256                                                            |
 | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -473,6 +497,7 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-recentre.svg`        | Crosshair: ring, centre dot and four ticks                       | `e50643fe1cd9b792a6f4ab3d56b288a29f356dc205a2ebe294332d6d2a6b2014` |
 | `map-hostile-station.svg` | Hexagonal ring round a hex core, four corner pods                | `fa39d4ba5894803437c537d884d9c6ab59685f06805e1ec6ee2b16eab8ef5fdf` |
 | `map-unknown.svg`         | Question mark: hooked stroke over a dot                          | `898894fe3eb124310d92b3bce0c3cc394b095be17a54488aca20bd65b8c59dcf` |
+| `map-stardust.svg`        | Four-point Stardust star with concave shoulders                  | `9f993eb556919d5076052293943304f8c841512f56ede8ebde48613a50efd530` |
 | `map-lead-badge.svg`      | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
 
 ### Contrast per field
@@ -530,15 +555,18 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 
 Unexplored space is fog: one flat colour over the field, with a feathered edge
 around what Ada has explored. It draws directly over the field, under every
-symbol, the [search area](#search-area) and the chrome. A held job's own spot is a
-discovered place for the reveal, so a hunt's search area is never fogged.
+symbol, the [search area](#search-area) and the chrome. The explored area is
+every point within the reveal radius of Ada's flown path
+(`src/model/explored.ts`); places, quest reveals and Ada's position add none of
+their own.
 
-| Token                       | Value | Rule                                                                             |
-| --------------------------- | ----- | -------------------------------------------------------------------------------- |
-| `MAP_SCREEN.fog.reveal`     | 1500  | World units explored around each explored chunk centre, discovered place and Ada |
-| `chunkSize`                 | 512   | The centre of each 512-unit world chunk Ada has visited in this galaxy           |
-| `MAP_SCREEN.fog.feather`    | 0.16  | Gaussian edge, sigma as a share of the reveal's on-screen x radius               |
-| `MAP_SCREEN.fog.minFeather` | 3     | Sigma never below 3 logical px                                                   |
+| Token                       | Value | Rule                                                                                                |
+| --------------------------- | ----- | --------------------------------------------------------------------------------------------------- |
+| `EXPLORED_RADIUS`           | 5000  | Reveal radius in world units from the flown path: the shared sensing and edge marker range          |
+| `EXPLORED_CELL`             | 250   | The flown record's grid: each 250-unit cell the flown path crosses                                  |
+| `FLOWN_STEP`                | 1000  | A move longer than this between two steps is Travel here or a jump, not flown, and explores nothing |
+| `MAP_SCREEN.fog.feather`    | 0.16  | Gaussian edge, sigma as a share of the reveal's on-screen x radius                                  |
+| `MAP_SCREEN.fog.minFeather` | 3     | Sigma never below 3 logical px                                                                      |
 
 - Colour: the sRGB channel mean of the galaxy's `environment` and
   `environmentDetail`, rounded half up. It steps darker than the field on the
@@ -552,13 +580,21 @@ discovered place for the reveal, so a hunt's search area is never fogged.
 | Whirlpool | `#9CB4AA` | 1.32              |
 | Phantom   | `#6C6072` | 1.46              |
 
-- A world circle of radius `reveal` projects to an axis-aligned ellipse with
-  radii `reveal * sqrt(2) * scale` across and half that down. Draw the fog
-  over the whole view, masked by the union of those ellipses at every explored
-  chunk centre, every discovered place and Ada, the mask blurred by
-  `sigma = max(minFeather, feather * rx)`.
-- The explored record (explored chunk ids) persists per galaxy across flights
-  and clears on Restart.
+- The record marks every cell within the reveal radius of a flown cell as
+  covered. Draw the fog over the whole view and cut the covered cells from it
+  in one fill, each cell projected to a diamond `2 * 250 * scale` across and
+  `250 * scale` down, the cut blurred by `sigma = max(minFeather, feather * rx)`.
+  `rx = 5000 * sqrt(2) * scale` is the reveal circle's on-screen x radius, so
+  the feather scales with the reveal:
+
+| View, CSS px    | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
+| --------------- | ------------------ | ------------------- | ------------------ | ------------------- |
+| 844x390, insets | 147.0              | 23.5                | 23.0               | 3.7                 |
+| 720x360 (base)  | 148.8              | 23.8                | 21.2               | 3.4                 |
+| 1280x720        | 168.6              | 27.0                | 26.8               | 4.3                 |
+
+- The explored record (the flown cells, run-length encoded) persists per
+  galaxy across flights and clears on Restart.
 - Marks on fog: on the light fields the ink edge is 4.93:1 (Cartwheel) or more
   on the fog; on Phantom the faces are 2.03:1 (holodisk) or more and the ink
   edge 3.04:1.
