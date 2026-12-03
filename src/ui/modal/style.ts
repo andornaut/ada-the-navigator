@@ -1,5 +1,3 @@
-import { HIT_RULE, hitMargin } from "@andornaut/game-kit/runtime/ui/hitAreas";
-
 import { SCREEN } from "../../data/screen.ts";
 import { CARD_CLOSE, CARD_CONTENT, cardTitleReserve } from "../layout/cardFrame.ts";
 import { COLOURS } from "../layout/colours.ts";
@@ -10,7 +8,7 @@ import {
   CHEAT_GRANT_ICON,
   CONTROL_ROW,
   FOCUS_RING,
-  STORY_BUTTON,
+  STORY_HIT,
   TEXT_BUTTON,
 } from "../layout/controls.ts";
 import { font, fromHudEdge, slice, units, VIEW_PROPERTIES } from "../layout/css.ts";
@@ -43,14 +41,6 @@ const buttonY = (offset: number, edge: number) =>
   `calc(var(--ada-button-inset-y) + ${units(offset)} - ${slice(edge)})`;
 const NORMAL_PADDING = `${buttonY(0, top)} ${BUTTON_SIDE} ${buttonY(lipHeight, bottom)}`;
 const SUNK_PADDING = `${buttonY(pressedSink, top)} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
-
-// The story action's press area grows its face by hitAround's margin on each side.
-const STORY_HIT = hitMargin(HIT_RULE, {
-  height: STORY_BUTTON.height,
-  width: STORY_BUTTON.height,
-  x: 0,
-  y: 0,
-});
 
 // A focusable reading region's authored focus treatment (art/controls.md "Buttons"): a cream band
 // between ink fringes, FOCUS_RING.outset outside the region (the HTML form of ui-focus). Buttons

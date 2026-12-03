@@ -1,7 +1,14 @@
 import type { ButtonMetrics } from "@andornaut/game-kit/runtime/ui/buttonLayout";
+import { HIT_RULE, hitMargin } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 
-import { BUTTON_SLICE, CARD_SLICE, FRAME_LINE, TEXT_BUTTON } from "../../data/layout.ts";
+import {
+  BUTTON_SLICE,
+  CARD_SLICE,
+  FRAME_LINE,
+  STORY_BUTTON,
+  TEXT_BUTTON,
+} from "../../data/layout.ts";
 
 export {
   BUTTON_SLICE,
@@ -32,6 +39,14 @@ export function buttonProperty(sheet: (typeof BUTTON_SHEETS)[number], tag: Butto
 export const WHOLE_PX_EDGES = [
   ...new Set([CARD_SLICE, BUTTON_SLICE.bottom, BUTTON_SLICE.left, BUTTON_SLICE.top, FRAME_LINE]),
 ].sort((a, b) => a - b);
+
+/** How far a story action's press area reaches past its face on each side: hitAround's margin. */
+export const STORY_HIT = hitMargin(HIT_RULE, {
+  height: STORY_BUTTON.height,
+  width: STORY_BUTTON.height,
+  x: 0,
+  y: 0,
+});
 
 /** Square currency glyph in the Cheats grant actions. */
 export const CHEAT_GRANT_ICON = 20;

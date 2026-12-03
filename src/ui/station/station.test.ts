@@ -29,7 +29,7 @@ import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/contentCard.ts";
-import { FRAME_LINE } from "../layout/controls.ts";
+import { FRAME_LINE, STORY_HIT } from "../layout/controls.ts";
 import { units } from "../layout/css.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { STATION_FOOTER } from "../layout/stationCard.ts";
@@ -2218,7 +2218,9 @@ it("keeps the station dialogue column visible when Talk mounts actions", () => {
   // The Kit card's footer is outside the panel, so a fork has one row.
   expect(footerRule(STATION_STYLE, fork)).toContain("grid-template-rows:minmax(0,1fr);");
   // The panel fills the page's body; the header holds the balances, so it has no top room.
-  expect(footerRule(STATION_STYLE, panel)).toContain("padding:0");
+  // Below, it keeps the bottom-anchored action's press area inside the body, which never
+  // scrolls for it.
+  expect(footerRule(STATION_STYLE, panel)).toContain(`padding:0 0 ${units(STORY_HIT)};`);
   expect(
     footerRule(STATION_STYLE, `${content} > :is(.ada-station-talk,.ada-station-panes)`),
   ).toContain("flex:1 1 0");

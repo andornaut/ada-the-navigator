@@ -6,6 +6,7 @@ import {
   FOCUS_RING,
   FRAME_LINE,
   PILL,
+  STORY_HIT,
   TEXT_BUTTON,
 } from "./controls.ts";
 import { font, slice, units } from "./css.ts";
@@ -52,6 +53,8 @@ ${PAGE_CONTENT}{
 ${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes){
   flex:1 1 0
 }
+/* The panel keeps STORY_HIT below its bottom-anchored action, so the action's press area stays
+   inside the body and the body never scrolls for it. */
 ${TALK_PANEL}{
   position:static;
   transform:none;
@@ -59,7 +62,7 @@ ${TALK_PANEL}{
   width:100%;
   min-height:0;
   max-height:none;
-  padding:0;
+  padding:0 0 ${units(STORY_HIT)};
   flex-direction:column;
   gap:${units(SPACING.gap)}
 }
