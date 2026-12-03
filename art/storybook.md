@@ -1,12 +1,12 @@
 # Storybook art
 
-- Rebuild with `node art/tools/storybook.ts` (optionally one background id)
-  inside the isolated art container. It writes environment-only Earth
-  backgrounds, the overnight rock-glow overlay and the galaxy map's Ada/Penny
-  sprites to `public/art/story/`,
-  their `story-` root manifest entries, `story-transition.json` and
-  `story-overnight.json`. `node art/tools/route-sky.ts` writes the environment
-  sky and ground and their manifest entries.
+- `node art/tools/story-compositions.ts <candidate-directory>`, inside the
+  isolated art container, builds every Earth story scene as the
+  [shared scene package](#shared-scene-package).
+- `node art/tools/storybook.ts`, inside the isolated art container, writes the
+  galaxy map's Ada/Penny sprites to `public/art/story/`, their root manifest
+  rows and `story-transition.json`. `node art/tools/route-sky.ts` writes the
+  environment sky and ground and their manifest entries.
 - `node art/tools/pixel-scenes.ts <directory>`, inside the isolated art
   container, writes each [pixel scene](#pixel-scenes)'s native PNG and its 6x
   base for inspection.
@@ -17,36 +17,27 @@
   portraits appear in the story panel for the existing speakers; narration
   has no added portrait. Story copy, speaker identities and props remain
   unchanged. Astra and the rock's glow retain their existing effects.
-- Output is deterministic: the same source writes byte-identical PNGs.
-- When the root manifest links `storyCompositions`, the legacy generator refuses
-  before writing PNGs or replacing story rows. Use the shared composition producer
-  for active story output; preserved authored PNG inputs remain outside public art.
+- Output is deterministic: the same source writes byte-identical files.
 
 ## Shared scene package
 
 `node art/tools/story-compositions.ts <candidate-directory>` builds the additive
-WebP package from authored scene producers and retained PNG references, lossy at
-quality 80 (method 6,
-alpha quality 100, so the patches' binary alpha stays exact); pixel-scene bases
-and the Ada's-room patches, sheets and sleep overlay are lossless. It does not
-activate the root manifest or remove reference images. The package contains
+WebP package from the pixel-scene producers and the Garden Party figure PNGs.
+The two garden-state patches are lossy at quality 80 (method 6, alpha quality
+100, so the patches' binary alpha stays exact); the pixel-scene bases, the
+Ada's-room patches, sheets and sleep overlay and the figures are lossless. It
+does not activate the root manifest. The package contains
 the full bases, an unpolished-rock patch, recorder, invitation and party-card
 four-state sheets, three shared glow patches, two garden-state patches and the
 sleep-glow overlay, with lossless Garden Party figures, and reuses the two
 galaxy-map character images; `story-compositions-report.json` counts them.
 
-`art/sources/story-reference.json` preserves the authored scene paths, subject
-bands and overlay positions independently of the activated runtime manifest.
+`art/sources/story-reference.json` lists the story scene IDs independently of
+the activated runtime manifest; IDs that share a path are aliases of one scene.
 The producer draws every scene: the [pixel scenes](#pixel-scenes) and their
 states from `art/tools/pixel-scenes.ts` and the Ada's-room variants from
-`art/tools/pixel-house.ts`. The original PNGs stay in `art/sources/story/`.
-Pass
-`--bedroom-only` after the output directory to build and check just the
-bedroom bases, layers and aliases. Pass `--earth-locations-only` to build and check
-just Grandma's garden, the community garden, the front door and the concert hall
-and their variants. Merge selected IDs into
-the complete composition document when pairing with the consumer. Paired retirement moves those
-authored inputs out of `public/art/story/`; it does not discard their bytes.
+`art/tools/pixel-house.ts`. It reads the Garden Party figure PNGs from
+`art/sources/story/`.
 
 The Garden Party closing places the Ada-in-bed sprite at its shipped size over
 the night base and rock-glow layer at logical (543, 147), in the bed by the
@@ -62,9 +53,10 @@ independent source rectangles. The producer checks exact native RGBA reconstruct
 resolved scene from the lossless pieces before encoding, then rebuilds each
 scene from the decoded WebP pieces and fails if it differs from the authored
 scene at display size (2x2 box means, per RGB channel byte) by a mean above 1,
-a 99th percentile above 6 or a max above 48. It preserves the original subject
-bands and aliases. `story-compositions-report.json` records both checks:
-`nativeRgbaExact` for the source and `decoded` for each scene's figures.
+a 99th percentile above 6 or a max above 48. Each scene takes its pixel scene's
+subject box; aliases share their scene's. `story-compositions-report.json`
+records both checks: `nativeRgbaExact` for the source and `decoded` for each
+scene's figures.
 
 Activate a candidate by copying its `story-composed/*.webp` over
 `public/art/story-composed/`, and its `story-compositions.json` and

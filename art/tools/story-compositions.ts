@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, resolve } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
@@ -13,7 +13,6 @@ import { ADA_ROOM_SUBJECT, house, ROOM_FIGURES, ROOM_VARIANTS } from "./pixel-ho
 import { exportScene, type Subject } from "./pixel-scene.ts";
 import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 import { SCHOOLYARD_FIGURES } from "./pixel-schoolyard.ts";
-import { BACKGROUNDS, paint, PARTY_ROOM } from "./storybook.ts";
 
 interface Asset {
   id: string;
@@ -48,6 +47,7 @@ const manifest = JSON.parse(
   assets: Asset[];
 };
 const rainScene = "story-community-garden-rain";
+const partyRoom = "story-ada-room-party";
 const partyOpening = "story-ada-room-party-ada";
 const lunchScene = "story-schoolyard-friends";
 const peakNightScene = "story-ada-room-night-glowing";
@@ -66,18 +66,6 @@ const sharedFigurePaths = new Map([
   ["story-schoolyard-friend", "story-party-friend"],
 ]);
 const originals = new Map(manifest.assets.map((asset) => [asset.id, asset]));
-const bedrooms = new Map(
-  BACKGROUNDS.filter(({ id }) => id.startsWith("story-ada-room")).map((scene) => [scene.id, scene]),
-);
-const earthLocations = new Map(
-  BACKGROUNDS.filter(
-    ({ id }) =>
-      id.startsWith("story-grandma-garden") ||
-      id === "story-community-garden" ||
-      id === "story-front-door" ||
-      id === "story-concert-hall",
-  ).map((scene) => [scene.id, scene]),
-);
 // Pixel states draw like their scenes but publish only as patches over their scene's base.
 const pixelScenes = new Map([...PIXEL_SCENES, ...PIXEL_STATES].map((scene) => [scene.id, scene]));
 // Reference aliases (same authored path) draw their pixel scene, such as story-front-door-mom.
@@ -86,53 +74,15 @@ for (const asset of originals.values()) {
   if (canonical && !pixelScenes.has(asset.id)) pixelScenes.set(asset.id, canonical);
 }
 const pixelImages = new Map<string, RgbaImage>();
-/**
- * A scene's authored image: its pixel scene's 6x base, an Ada's-room variant's whole house
- * drawing, otherwise the painted or archived plate.
- */
+/** A scene's authored image: its pixel scene's 6x base or an Ada's-room variant's house drawing. */
 const original = (id: string): RgbaImage => {
   const scene = pixelScenes.get(id);
   const variant = ROOM_VARIANTS[id];
-  if (!scene && !variant) return legacy(id);
+  assert(scene || variant, `Missing pixel scene ${id}`);
   const key = scene?.id ?? id;
   if (!pixelImages.has(key))
     pixelImages.set(key, exportScene(scene ? scene.draw() : house(variant!).canvas));
   return pixelImages.get(key)!;
-};
-const images = new Map<string, RgbaImage>();
-/** The painted or archived plate. */
-const legacy = (id: string): RgbaImage => {
-  if (!images.has(id)) {
-    if (id === rainScene) {
-      const lot = decodePng(readFileSync(`${references}community-garden-rain.png`));
-      const rain = decodePng(readFileSync(`${references}rain.png`));
-      composite({ x: 0, y: 0 }, resizeNearest(lot.width, lot.height, rain), lot);
-      images.set(id, lot);
-      return lot;
-    }
-    if (id === lunchScene) return legacy("story-schoolyard");
-    const asset = originals.get(id);
-    assert(asset, `Missing authored scene ${id}`);
-    const archived = `${references}${basename(asset.path)}`;
-    const sourceId = `story-${basename(asset.path, ".png")}`;
-    const artwork = bedrooms.get(sourceId) ?? earthLocations.get(sourceId);
-    if (artwork) {
-      images.set(
-        id,
-        id === artwork.id
-          ? paint(artwork.palette, artwork.build(artwork.palette))
-          : legacy(artwork.id),
-      );
-    } else {
-      images.set(
-        id,
-        decodePng(
-          readFileSync(existsSync(archived) ? archived : `${source}${asset.path.slice(5)}`),
-        ),
-      );
-    }
-  }
-  return images.get(id)!;
 };
 
 /** Opaque replacement pixels preserve the authored opaque scene under normal source-over. */
@@ -222,14 +172,7 @@ function displayDifference(width: number, height: number, a: Uint8Array, b: Uint
 }
 
 /** Generate additive candidates only; the consumer owns activation and offline closure. */
-export async function buildStoryCompositions(
-  output: string,
-  {
-    bedroomOnly = false,
-    earthLocationsOnly = false,
-  }: { bedroomOnly?: boolean; earthLocationsOnly?: boolean } = {},
-) {
-  assert(!(bedroomOnly && earthLocationsOnly), "Select one composition scope");
+export async function buildStoryCompositions(output: string) {
   const directory = resolve(output);
   assert.notEqual(directory, resolve(source), "Use a separate candidate directory");
   mkdirSync(`${directory}/story-composed`, { recursive: true });
@@ -276,41 +219,16 @@ export async function buildStoryCompositions(
     });
     return id;
   };
-  const baseIds = [
-    "story-park",
-    "story-grandma-garden",
-    "story-community-garden",
-    rainScene,
-    "story-schoolyard",
-    "story-school-hallway",
-    "story-kitchen",
-    "story-front-door",
-    "story-concert-hall",
-  ].filter(
-    (id) =>
-      !pixelScenes.has(id) &&
-      (!bedroomOnly || bedrooms.has(id)) &&
-      (!earthLocationsOnly || earthLocations.has(id)),
-  );
-  const pixelIds = PIXEL_SCENES.map(({ id }) => id).filter(
-    (id) => (!bedroomOnly || bedrooms.has(id)) && (!earthLocationsOnly || earthLocations.has(id)),
-  );
   const addScene = (id: string, base: string, layers: Layer[], subject?: Asset["subject"]) => {
     subject ??=
-      pixelSubjects.get(id) ??
-      (id.startsWith("story-ada-room") ? ADA_ROOM_SUBJECT : undefined) ??
-      originals.get(id)?.subject;
-    assert(subject, `Missing original subject band ${id}`);
+      pixelSubjects.get(id) ?? (id.startsWith("story-ada-room") ? ADA_ROOM_SUBJECT : undefined);
+    assert(subject, `Missing subject box ${id}`);
     scenes[id] = { base, layers, subject };
   };
   // Pixel scenes publish lossless: their 6x blocks stay exact, and scenes sharing pixels share
   // one base.
-  for (const id of pixelIds)
-    addScene(id, await publish(pixelScenes.get(id)!.base, original(id), true), []);
-  for (const id of baseIds) {
-    const base = await publish(`base-${id.slice(6)}`, original(id));
-    addScene(id, base, []);
-  }
+  for (const { base, id } of PIXEL_SCENES)
+    addScene(id, await publish(base, original(id), true), []);
   const patch = async (id: string, from: string, to: string, lossless = false): Promise<Layer> => {
     const { image, rect } = difference(original(from), original(to));
     return {
@@ -322,81 +240,73 @@ export async function buildStoryCompositions(
   };
   // Ada's-room variants patch the day house: the dug-up rock, the boarding glow frames and
   // the desk props on each glow stage. Like the house, they publish lossless.
-  const day = scenes["story-ada-room"]?.base;
-  if (day) {
-    addScene("story-ada-room-unpolished", day, [
-      await patch("prop-unpolished-rock", "story-ada-room", "story-ada-room-unpolished", true),
-    ]);
-    const stages: Layer[][] = [[]];
-    for (let stage = 1; stage <= 3; stage++) {
-      const id = `story-ada-room-glow-${stage}`;
-      stages.push([await patch(`glow-${stage}`, "story-ada-room", id, true)]);
-      addScene(id, day, stages[stage]!);
-    }
-    for (const prop of ["recorder", "invitations", "party"]) {
-      const cells = Array.from({ length: 4 }, (_, stage) => {
-        const suffix = stage === 0 ? "" : `-glow-${stage}`;
-        return difference(
-          original(`story-ada-room${suffix}`),
-          original(`story-ada-room-${prop}${suffix}`),
+  const day = scenes["story-ada-room"]!.base;
+  addScene("story-ada-room-unpolished", day, [
+    await patch("prop-unpolished-rock", "story-ada-room", "story-ada-room-unpolished", true),
+  ]);
+  const stages: Layer[][] = [[]];
+  for (let stage = 1; stage <= 3; stage++) {
+    const id = `story-ada-room-glow-${stage}`;
+    stages.push([await patch(`glow-${stage}`, "story-ada-room", id, true)]);
+    addScene(id, day, stages[stage]!);
+  }
+  for (const prop of ["recorder", "invitations", "party"]) {
+    const cells = Array.from({ length: 4 }, (_, stage) => {
+      const suffix = stage === 0 ? "" : `-glow-${stage}`;
+      return difference(
+        original(`story-ada-room${suffix}`),
+        original(`story-ada-room-${prop}${suffix}`),
+      );
+    });
+    // Separate padded cells avoid cross-state sampling through the cropped overlay boxes.
+    const width = Math.max(...cells.map(({ image }) => image.width));
+    const height = Math.max(...cells.map(({ image }) => image.height));
+    const sheet = blankImage(width * 4, height);
+    for (const [index, { image }] of cells.entries()) {
+      for (let y = 0; y < image.height; y++) {
+        sheet.data.set(
+          image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4),
+          (y * sheet.width + index * width) * 4,
         );
-      });
-      // Separate padded cells avoid cross-state sampling through the cropped overlay boxes.
-      const width = Math.max(...cells.map(({ image }) => image.width));
-      const height = Math.max(...cells.map(({ image }) => image.height));
-      const sheet = blankImage(width * 4, height);
-      for (const [index, { image }] of cells.entries()) {
-        for (let y = 0; y < image.height; y++) {
-          sheet.data.set(
-            image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4),
-            (y * sheet.width + index * width) * 4,
-          );
-        }
       }
-      const asset = await publish(`prop-${prop}`, sheet, true);
-      for (const [stage, { image, rect }] of cells.entries()) {
-        addScene(`story-ada-room-${prop}${stage === 0 ? "" : `-glow-${stage}`}`, day, [
-          ...stages[stage]!,
-          {
-            asset,
-            atLogical: { x: rect.x / 2, y: rect.y / 2 },
-            displayWidth: image.width / 2,
-            displayHeight: image.height / 2,
-            sourceRect: { x: stage * width, y: 0, width: image.width, height: image.height },
-          },
-        ]);
-      }
+    }
+    const asset = await publish(`prop-${prop}`, sheet, true);
+    for (const [stage, { image, rect }] of cells.entries()) {
+      addScene(`story-ada-room-${prop}${stage === 0 ? "" : `-glow-${stage}`}`, day, [
+        ...stages[stage]!,
+        {
+          asset,
+          atLogical: { x: rect.x / 2, y: rect.y / 2 },
+          displayWidth: image.width / 2,
+          displayHeight: image.height / 2,
+          sourceRect: { x: stage * width, y: 0, width: image.width, height: image.height },
+        },
+      ]);
     }
   }
-  for (const state of bedroomOnly ? [] : ["spilled", "replanted"]) {
+  for (const state of ["spilled", "replanted"]) {
     const id = `story-grandma-garden-${state}`;
     addScene(id, scenes["story-grandma-garden"]!.base, [
       await patch(`garden-${state}`, "story-grandma-garden", id),
     ]);
   }
   // The sleep overlay is the night house's difference from its peak glow.
-  let sleepAt: { x: number; y: number } | undefined;
-  if (day) {
-    const { image: glow, rect } = difference(
-      original("story-ada-room-night"),
-      original(peakNightScene),
-    );
-    const at = { x: rect.x / 2, y: rect.y / 2 };
-    sleepAt = at;
-    await publish(sleepGlow, glow, true);
-    assets.at(-1)!.at = at;
-    addScene(peakNightScene, scenes["story-ada-room-night"]!.base, [
-      {
-        asset: sleepGlow,
-        atLogical: at,
-        displayWidth: glow.width / 2,
-        displayHeight: glow.height / 2,
-      },
-    ]);
-    addScene(partyOpening, day, [...scenes[PARTY_ROOM]!.layers]);
-  }
-  if (!bedroomOnly && !earthLocationsOnly)
-    addScene(lunchScene, scenes["story-schoolyard"]!.base, []);
+  const { image: glow, rect } = difference(
+    original("story-ada-room-night"),
+    original(peakNightScene),
+  );
+  const sleepAt = { x: rect.x / 2, y: rect.y / 2 };
+  await publish(sleepGlow, glow, true);
+  assets.at(-1)!.at = sleepAt;
+  addScene(peakNightScene, scenes["story-ada-room-night"]!.base, [
+    {
+      asset: sleepGlow,
+      atLogical: sleepAt,
+      displayWidth: glow.width / 2,
+      displayHeight: glow.height / 2,
+    },
+  ]);
+  addScene(partyOpening, day, [...scenes[partyRoom]!.layers]);
   // Preserve environment-only aliases and their individual run placement bands.
   for (const asset of originals.values()) {
     if (!asset.id.startsWith("story-") || scenes[asset.id] || !asset.subject) continue;
@@ -413,7 +323,6 @@ export async function buildStoryCompositions(
   }
   const authoredFigures = new Map<string, RgbaImage>();
   for (const [id, figures] of Object.entries(figureScenes)) {
-    if (!scenes[id]) continue;
     const plate = original(id);
     const authored = { ...plate, data: new Uint8Array(plate.data) };
     for (const [name, x, y, scale] of figures) {
@@ -470,13 +379,11 @@ export async function buildStoryCompositions(
   }
   const document = { version: 1, canvas: { width: 960, height: 540 }, assets, scenes };
   // The overnight sequence places the sleep overlay at its new anchor.
-  if (sleepAt) {
-    const overnight = JSON.parse(readFileSync(`${source}story-overnight.json`, "utf8")) as {
-      overnight: { overlays: Record<string, { at: { x: number; y: number } }> };
-    };
-    overnight.overnight.overlays[sleepGlow]!.at = sleepAt;
-    writeFileSync(`${directory}/story-overnight.json`, `${JSON.stringify(overnight, null, 2)}\n`);
-  }
+  const overnight = JSON.parse(readFileSync(`${source}story-overnight.json`, "utf8")) as {
+    overnight: { overlays: Record<string, { at: { x: number; y: number } }> };
+  };
+  overnight.overnight.overlays[sleepGlow]!.at = sleepAt;
+  writeFileSync(`${directory}/story-overnight.json`, `${JSON.stringify(overnight, null, 2)}\n`);
   writeFileSync(`${directory}/story-compositions.json`, `${JSON.stringify(document, null, 2)}\n`);
   writeFileSync(
     `${directory}/story-compositions-report.json`,
@@ -514,13 +421,5 @@ export async function buildStoryCompositions(
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   assert(process.argv[2], "Pass a separate additive candidate output directory");
-  const scope = process.argv[3];
-  assert(
-    scope === undefined || scope === "--bedroom-only" || scope === "--earth-locations-only",
-    "Unknown composition scope",
-  );
-  await buildStoryCompositions(process.argv[2], {
-    bedroomOnly: scope === "--bedroom-only",
-    earthLocationsOnly: scope === "--earth-locations-only",
-  });
+  await buildStoryCompositions(process.argv[2]);
 }
