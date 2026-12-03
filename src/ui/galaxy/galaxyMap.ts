@@ -1129,6 +1129,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     screen.remove();
     throw error;
   }
+  // Keyboard order: the markers in route order, Earth, the destination action, then the close X.
+  // Tab and the arrow keys both step through it; Left and Right stay with the chart.
+  const focusOrder = () => [...markers.map(({ button }) => button), earth, jump, closeX];
   const leaveForeground = registerForegroundSurface({
     dismiss: () => ({
       activate: options.onClose,
@@ -1137,7 +1140,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     }),
     preserveKey: ownsChartKey,
     root: screen,
-    tabTargets: () => [...markers.map(({ button }) => button), earth, jump, closeX],
+    tabTargets: focusOrder,
+    targets: focusOrder,
   });
   return {
     /** The warp ship now draws over Ada's, which hides until the map closes. */

@@ -428,7 +428,9 @@ export function createAchievementsCard(
         dismiss: () => ({ activate: close, available: () => !modal.hidden, element: card.card }),
         layer: "modal",
         root: card.card,
+        // Tab and the arrow keys both step the card's controls in screen order.
         tabTargets: () => focusTargets(card.card),
+        targets: () => focusTargets(card.card),
       });
       leavePressView = () => {
         releaseForeground();

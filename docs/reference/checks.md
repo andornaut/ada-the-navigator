@@ -451,6 +451,22 @@ until every enemy and rock in view draws Art's frames (`data-enemies` and
 paused page clock. A capture run fails only on a page error, a failed request or
 a fixture that never draws Art's frames; Art reviews the images.
 
+`pause-keyboard` drives the keyboard alone at 1280x720 and 720x360, in flight
+with two delivery jobs: Escape opens Pause, then on the Paused card, the Ship
+card, Quests, the Map, Galaxies, Achievements, Settings, Cheats and its Rewind
+confirmation and the start screen's Menu, ArrowDown and ArrowUp (and on Paused
+ArrowRight and ArrowLeft) must reach every control in the order Tab takes,
+wrapping at either end. Galaxies leaves Left and Right to its chart. Enter or
+Space opens each surface from Pause, Space opens a Ship detail card, Space and
+Enter each toggle a Settings switch once, Escape backs out one layer and
+returns focus to the control that opened it, Escape on Pause resumes, and
+Escape on the start screen opens the Menu. `pause-keyboard-station` docks at
+Cartwheel's hub and checks the arrow keys on the welcome, Shop, Jobs &
+Projects and Exchange, Enter opening each page, Escape returning to the welcome
+with focus on the service, Escape on the welcome undocking and Escape in
+flight opening Pause. Each saves its results as `<set>.json` and fails on any
+miss.
+
 The ship-fix sets run at 2 device px per CSS px, each view with a close-up of
 Ada's canopy, tail and plume roots. `ship-fixes` takes the start screen and the
 warp's settle-24, settle-16 and settle-10 poses. `ship-fixes-l`, `ship-fixes-m`
