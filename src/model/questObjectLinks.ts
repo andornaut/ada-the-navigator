@@ -8,7 +8,8 @@ export type QuestObjectLink = Pick<QuestEntry, "galaxy" | "line">;
 export interface QuestObjectContext<Entry extends QuestObjectLink = QuestEntry> {
   readonly galaxy: GalaxyNumber;
   readonly quests: readonly Entry[];
-  readonly knownIds: readonly string[];
+  /** The ids Ada knows, by membership. */
+  readonly knownIds: Pick<ReadonlySet<string>, "has">;
   readonly storyTargets: readonly string[];
   readonly task?: Readonly<OptionalTask>;
 }
@@ -23,7 +24,7 @@ export function questsForObject<Entry extends QuestObjectLink>(
   context: QuestObjectContext<Entry>,
   id: string,
 ): readonly Entry[] {
-  if (!context.knownIds.includes(id)) {
+  if (!context.knownIds.has(id)) {
     return [];
   }
   const task = context.task;

@@ -211,7 +211,7 @@ export function projectInRangeQuestDetails(
     if (
       !(gap <= reach) ||
       (gap === reach && closest !== null) ||
-      !context.knownIds.includes(id) ||
+      !context.knownIds.has(id) ||
       (flight.galaxy === 4 && isNeedleCourseStart(id)) ||
       context.protectedUsePlace(id)
     ) {

@@ -195,7 +195,7 @@ describe("Use shows only within interaction range", () => {
     const details = projectInRangeQuestDetails(
       {
         galaxy: 1,
-        knownIds: ["craft"],
+        knownIds: new Set(["craft"]),
         protectedUsePlace: () => false,
         quests: [quest as unknown as QuestEntry],
         range: RANGE,

@@ -18,7 +18,7 @@ export function projectMarkerDetails(
   context: MarkerDetailContext,
   flight: Pick<FlightState, "galaxy" | "player" | "topology">,
   projection: {
-    readonly known: readonly string[];
+    readonly known: Pick<ReadonlySet<string>, "has">;
     readonly storyTargets: readonly string[];
     readonly waypointId: string | undefined;
   },

@@ -88,7 +88,7 @@ describe("canonical quest object associations", () => {
     const before = structuredClone(model.state);
     const context = {
       galaxy: 1 as const,
-      knownIds: ["growers", "workshop"],
+      knownIds: new Set(["growers", "workshop"]),
       quests: model.quests,
       storyTargets: [],
       task: model.state.tasks[1]!,
@@ -98,7 +98,7 @@ describe("canonical quest object associations", () => {
       "story:1:1",
       "job:1:held",
     ]);
-    expect(questsForObject({ ...context, knownIds: ["growers"] }, "workshop")).toEqual([]);
+    expect(questsForObject({ ...context, knownIds: new Set(["growers"]) }, "workshop")).toEqual([]);
     expect(model.state).toEqual(before);
   });
 
@@ -118,7 +118,7 @@ describe("canonical quest object associations", () => {
     };
     expect(
       questsForObject(
-        { galaxy: 1, knownIds: ["unrelated"], quests: [entry], storyTargets: [] },
+        { galaxy: 1, knownIds: new Set(["unrelated"]), quests: [entry], storyTargets: [] },
         "unrelated",
       ),
     ).toEqual([]);

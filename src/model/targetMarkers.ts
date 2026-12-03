@@ -112,6 +112,8 @@ export interface TargetKnowledgeStore {
   readonly scope: object;
   get(id: string): TargetKnowledge | undefined;
   ids(): readonly string[];
+  /** `id`'s place in ids(), or undefined when ids() lacks it; absent, ids() orders. */
+  rank?(id: string): number | undefined;
   remove(id: string): void;
   set(id: string, knowledge: TargetKnowledge): void;
 }
@@ -127,15 +129,59 @@ export interface TargetRegistryEntry {
   readonly contributors: Set<TargetContributor>;
   readonly id: string;
   marker: TargetMarker | null;
+  /** Its place among the registry's entries, which keep the order they were added in. */
+  readonly order: number;
 }
 
 /** One identity survives range, narration and materialization changes in the same galaxy. */
 export class TargetMarkerRegistry {
   private scope: object | null = null;
   private readonly targets = new Map<string, TargetRegistryEntry>();
+  private added = 0;
 
   entries(): readonly TargetRegistryEntry[] {
     return [...this.targets.values()];
+  }
+
+  /** `id`'s entry order, or undefined without an entry. */
+  order(id: string): number | undefined {
+    return this.targets.get(id)?.order;
+  }
+
+  /**
+   * The targets of `among` a full evaluation takes, in its order: known ones in the store's order,
+   * then registered ones in entry order, then contributed ones in contribution order, then the
+   * tracked one.
+   */
+  private ordered(
+    store: TargetKnowledgeStore,
+    grouped: ReadonlyMap<string, unknown>,
+    tracked: string | undefined,
+    among: Iterable<string>,
+  ): string[] {
+    const stored = store.rank
+      ? (id: string) => store.rank!(id)
+      : (
+          (ranks) => (id: string) =>
+            ranks.get(id)
+        )(new Map(store.ids().map((id, rank) => [id, rank])));
+    const contributed = new Map([...grouped.keys()].map((id, index) => [id, index]));
+    const keyed: [string, number, number][] = [];
+    for (const id of new Set(among)) {
+      const rank = stored(id);
+      const order = this.targets.get(id)?.order;
+      const index = contributed.get(id);
+      if (rank !== undefined) {
+        keyed.push([id, 0, rank]);
+      } else if (order !== undefined) {
+        keyed.push([id, 1, order]);
+      } else if (index !== undefined) {
+        keyed.push([id, 2, index]);
+      } else if (id === tracked) {
+        keyed.push([id, 3, 0]);
+      }
+    }
+    return keyed.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([id]) => id);
   }
 
   /** Explicit destruction/removal uses the same ledger and does not depend on a UI read. */
@@ -153,9 +199,15 @@ export class TargetMarkerRegistry {
     return store;
   }
 
+  /**
+   * Evaluates every known, registered, contributed and tracked target, or only those of them in
+   * `among`, in the same order, for a caller that knows every other target would leave its
+   * knowledge, entry and marker as they are.
+   */
   evaluate(
     context: TargetRegistryContext | TargetRegistryStoreContext,
     contributions: readonly TargetContribution[],
+    among?: Iterable<string>,
   ): TargetMarker[] {
     const store = this.bind(context);
     const grouped = new Map<string, TargetContribution[]>();
@@ -164,8 +216,10 @@ export class TargetMarkerRegistry {
       group.push(contribution);
       grouped.set(contribution.id, group);
     }
-    const ids = new Set([...store.ids(), ...this.targets.keys(), ...grouped.keys()]);
-    if (context.tracked) {
+    const ids = among
+      ? this.ordered(store, grouped, context.tracked?.id, among)
+      : new Set([...store.ids(), ...this.targets.keys(), ...grouped.keys()]);
+    if (context.tracked && ids instanceof Set) {
       ids.add(context.tracked.id);
     }
     const markers: TargetMarker[] = [];
@@ -200,7 +254,7 @@ export class TargetMarkerRegistry {
       }
       let entry = this.targets.get(id);
       if (!entry) {
-        entry = { contributors: new Set(), id, marker: null };
+        entry = { contributors: new Set(), id, marker: null, order: this.added++ };
         this.targets.set(id, entry);
       }
       entry.contributors.clear();

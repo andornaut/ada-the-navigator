@@ -79,6 +79,17 @@ and attached binding checks at completed producer boundaries. The shared dispatc
 owns tap/hold gestures; factory callbacks retain native click ownership. See the
 [current action contract and scoped coverage](../docs/design/ui/ui-layout-tree.md#registered-actions-and-completed-producers).
 
+Target sensing and edge markers do per-frame work independent of how many targets Ada
+knows. One registry (`TargetMarkerRegistry` in
+[`targetMarkers.ts`](model/targetMarkers.ts)) decides knowledge and markers. Each
+frame it evaluates only the targets that can change: those filed within the marker
+range in a wrap-aware grid ([`targetSensing.ts`](model/targetSensing.ts)), loaded and
+just-unloaded objects, moving waypoints, indicated, revealed, tracked and scanned
+targets, and targets whose knowledge was written or that just became known. A change
+to anything else that decides knowledge (the galaxy's records, sites or encounter)
+evaluates every target that frame. Penny's sensing reads the landmarks and sites in
+the same grid cells around Ada.
+
 ### Assets and build
 
 - **Shared kits:** game-kit, art-kit and delivery-kit are installed from their

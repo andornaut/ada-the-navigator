@@ -292,7 +292,7 @@ import {
   stationForMapDestination,
   withinChartingRadius,
 } from "./map.ts";
-import { markerKnowledgeStore } from "./markerBindings.ts";
+import { markerKnowledgeStore, takeKnowledgeChanges } from "./markerBindings.ts";
 import { markerActorTracked } from "./markerKnowledge.ts";
 import {
   ensureNeedleActivityPatrols,
@@ -427,6 +427,16 @@ import {
   type TargetResolution,
   type TrackedTarget,
 } from "./targetMarkers.ts";
+import {
+  firstIndex,
+  newTargetSensing,
+  placeTarget,
+  sameEpoch,
+  type SiteIndex,
+  siteIndex,
+  siteIndexesNear,
+  type TargetSensing,
+} from "./targetSensing.ts";
 import type {
   Aboard,
   CourierApproach,
@@ -630,9 +640,16 @@ export class GameModel {
   private projection: {
     readonly flight: FlightState;
     objects?: ReadonlyMap<string, SpaceObject>;
-    sites?: readonly (LandmarkSite | ProceduralPoi)[];
+    sites?: SiteIndex<LandmarkSite | ProceduralPoi>;
     stations?: ReturnType<typeof flightStationContext>;
   } | null = null;
+  /** Each flight's scannable sites, indexed while they stay the same (siteIndexOf). */
+  private readonly siteIndexes = new WeakMap<
+    FlightState,
+    SiteIndex<LandmarkSite | ProceduralPoi>
+  >();
+  /** What each flight's marker projections keep between frames (projectTargetMarkersOnce). */
+  private readonly targetSensing = new WeakMap<FlightState, TargetSensing>();
   /** Ambient encounters roll from the game's entropy, unseeded (flight.ts rollEncounterCells). */
   private readonly encounterDraw = () => (this.entropy() >>> 0) / 2 ** 32;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
@@ -999,10 +1016,11 @@ export class GameModel {
   }
 
   /** Use the existing marker/landmark identities and the flight's wrapped closing velocity. */
+  /** `landmarks` holds at least each landmark within Penny's range, in their order. */
   private poiApproach(
     flight: FlightState,
     sensed: readonly string[],
-    landmarks: ReturnType<typeof flightLandmarkSites>,
+    landmarks: readonly (LandmarkSite | ProceduralPoi)[],
   ): PoiApproach | undefined {
     if (flight.velocity.x === 0 && flight.velocity.y === 0) {
       return undefined;
@@ -1151,7 +1169,7 @@ export class GameModel {
       if (!this.scannedSite(id)) {
         return { speaker: "astra", text: LANDMARK_SCAN_COPY.surveyAbout };
       }
-      const site = this.scannableSites(flight).find((candidate) => candidate.id === id);
+      const site = this.scannableSite(flight, id);
       return site
         ? {
             speaker: "astra",
@@ -1324,7 +1342,7 @@ export class GameModel {
       }
       return (
         Boolean(worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id)) ||
-        this.scannableSites(f).some((site) => site.id === id)
+        this.scannableSite(f, id) !== undefined
       );
     });
   }
@@ -1340,7 +1358,7 @@ export class GameModel {
       return null;
     }
     const object = resolved.state === "present" ? resolved.object : undefined;
-    const landmark = object ? undefined : this.scannableSites(f).find((site) => site.id === id);
+    const landmark = object ? undefined : this.scannableSite(f, id);
     const station = object
       ? undefined
       : worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
@@ -1372,7 +1390,10 @@ export class GameModel {
         : cache
           ? litCaches?.has(id) === true || this.markerStore(f).get(id) === "identified"
           : true,
-      known: progress.known.includes(id) || progress.stations.includes(id) || this.scannedSite(id),
+      known:
+        firstIndex(progress.known, id) !== undefined ||
+        firstIndex(progress.stations, id) !== undefined ||
+        this.scannedSite(id),
       symbol: hunt
         ? "job"
         : object?.kind === "enemy"
@@ -1396,7 +1417,7 @@ export class GameModel {
   /** Colour existing task associations without admitting or identifying another target. */
   private markerTaskContext(
     f: FlightState,
-    known: readonly string[],
+    known: Pick<ReadonlySet<string>, "has">,
     quests?: readonly QuestObjectLink[],
   ) {
     const progress = this.state.progress[f.galaxy];
@@ -1496,7 +1517,7 @@ export class GameModel {
       const { x, y } = station;
       return { id, kind: "station", label: this.label("station"), symbol: "station", x, y };
     }
-    const site = this.scannableSites(f).find((candidate) => candidate.id === id);
+    const site = this.scannableSite(f, id);
     if (!site) {
       return null;
     }
@@ -1600,7 +1621,7 @@ export class GameModel {
 
   private trackedMarker(
     f: FlightState,
-    known: readonly string[],
+    known: Pick<ReadonlySet<string>, "has">,
     storyTargets: readonly string[],
     job: IndicatorTarget | null,
     needle: NeedleTrackedObjective | null,
@@ -1662,7 +1683,7 @@ export class GameModel {
       return waypoint(job.id, job, "job", held.item, held.type);
     }
     const id = held ? job?.id : (storyTargets[1] ?? storyTargets[0]);
-    if (id && known.includes(id)) {
+    if (id && known.has(id)) {
       const site = landmarkById(f.galaxy, id);
       const label = this.current.stations.includes(id)
         ? shortStationName(id)
@@ -1790,17 +1811,44 @@ export class GameModel {
   ) {
     const progress = this.state.progress[f.galaxy];
     const store = this.markerStore(f);
-    const known = [
-      ...new Set([
-        ...progress.known,
-        ...progress.stations,
-        ...progress.charted,
-        ...this.explorationSites(f)
-          .filter(({ id }) => this.scannedSite(id))
-          .map(({ id }) => id),
-        ...store.ids().filter((id) => store.get(id) === "identified"),
-      ]),
-    ];
+    // Every target, or only those that can change between frames (markerSensing).
+    const { departed, examined, sensing } = readOnly
+      ? { departed: new Set<string>(), examined: null, sensing: undefined }
+      : this.markerSensing(f, store);
+    // Each examined target's place in the store, and in the known list as a full read builds it.
+    const ranks = new Map<string, number | undefined>();
+    const rank = (id: string) => {
+      if (!ranks.has(id)) {
+        ranks.set(id, store.rank?.(id));
+      }
+      return ranks.get(id);
+    };
+    const places = new Map<string, readonly [number, number] | null>();
+    const knownPlace = (id: string) => {
+      if (!places.has(id)) {
+        places.set(id, this.knownTargetPlace(f, store, rank(id), id));
+      }
+      return places.get(id)!;
+    };
+    const byPlace = (a: readonly number[], b: readonly number[]) =>
+      a.reduce((order, value, index) => order || value - b[index]!, 0);
+    // A full read's known list; a bounded one has its examined part, in the same order.
+    const fullKnown = examined
+      ? null
+      : [
+          ...new Set([
+            ...progress.known,
+            ...progress.stations,
+            ...progress.charted,
+            ...this.explorationSites(f)
+              .filter(({ id }) => this.scannedSite(id))
+              .map(({ id }) => id),
+            ...store.ids().filter((id) => store.get(id) === "identified"),
+          ]),
+        ];
+    const knownIds: Pick<ReadonlySet<string>, "has"> = fullKnown
+      ? new Set(fullKnown)
+      : { has: (id) => knownPlace(id) !== null };
     const encounterIds =
       f.galaxy === 6 &&
       !progress.questComplete &&
@@ -1814,15 +1862,57 @@ export class GameModel {
       this.flightIndicators(f, job, needle).map(({ id, kind }) => [id, kind]),
     );
     const revealed = this.revealedPlaces(f);
-    const candidates = new Set([
-      ...known,
-      ...store.ids(),
-      ...indicators.keys(),
+    const revealedIds = revealed.map(({ id }) => id);
+    const indicatorIds = [...indicators.keys()];
+    const tasks = this.markerTaskContext(
+      f,
+      fullKnown
+        ? new Set([...fullKnown, ...revealedIds])
+        : { has: (id) => knownIds.has(id) || revealedIds.includes(id) },
+    );
+    const tracked = this.trackedMarker(f, knownIds, tasks.storyTargets, job, needle, revealed);
+    const lead = this.scanLeads.get(f);
+    const leadTarget = lead && this.targetObject(f, lead.targetId);
+    const activeLead =
+      lead &&
+      leadTarget?.state === "present" &&
+      this.scanLeadAvailable(f, lead.origin, leadTarget.object)
+        ? lead
+        : undefined;
+    // The indicated, encounter, revealed, tracked and scanned targets are read wherever they are.
+    for (const id of [
+      ...indicatorIds,
       ...encounterIds,
-      ...revealed.map(({ id }) => id),
-    ]);
-    const tasks = this.markerTaskContext(f, [...known, ...revealed.map(({ id }) => id)]);
-    const tracked = this.trackedMarker(f, known, tasks.storyTargets, job, needle, revealed);
+      ...revealedIds,
+      ...(tracked ? [tracked.id] : []),
+      ...(activeLead ? [activeLead.targetId] : []),
+    ]) {
+      examined?.add(id);
+    }
+    // A full read takes candidates as known, stored, indicated, encounter, then revealed targets.
+    const candidateOrder = (id: string): readonly number[] | null => {
+      const place = knownPlace(id);
+      const stored = rank(id);
+      const lists = [indicatorIds, encounterIds, revealedIds];
+      const listed = lists.findIndex((list) => list.includes(id));
+      return place
+        ? [0, ...place]
+        : stored !== undefined
+          ? [1, stored, 0]
+          : listed >= 0
+            ? [2 + listed, lists[listed]!.indexOf(id), 0]
+            : null;
+    };
+    const known =
+      fullKnown ??
+      [...examined!]
+        .filter((id) => knownPlace(id) !== null)
+        .sort((a, b) => byPlace(knownPlace(a)!, knownPlace(b)!));
+    const candidates = fullKnown
+      ? new Set([...fullKnown, ...store.ids(), ...indicatorIds, ...encounterIds, ...revealedIds])
+      : [...examined!]
+          .filter((id) => candidateOrder(id) !== null)
+          .sort((a, b) => byPlace(candidateOrder(a)!, candidateOrder(b)!));
     const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
     const contributions: TargetContribution[] = [
       ...known.map((id) => ({ id, source: "ordinary" as const })),
@@ -1832,14 +1922,6 @@ export class GameModel {
         .filter(({ id }) => this.markerPoint(f, id))
         .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
     ];
-    const lead = this.scanLeads.get(f);
-    const leadTarget = lead && this.targetObject(f, lead.targetId);
-    const activeLead =
-      lead &&
-      leadTarget?.state === "present" &&
-      this.scanLeadAvailable(f, lead.origin, leadTarget.object)
-        ? lead
-        : undefined;
     if (activeLead) {
       contributions.push({
         id: activeLead.targetId,
@@ -1886,20 +1968,39 @@ export class GameModel {
       }
     }
     const points = new Map<string, PennyPoint>();
+    // The hunt spot and the holodisk's waypoint move without a load or a knowledge write.
+    const moving = (id: string) => id === "holodisk" || id.startsWith("job:");
+    const place = (point: Vec | null, keep: boolean, id: string) => {
+      if (sensing) {
+        placeTarget(sensing, point, keep, id);
+      }
+    };
+    // A known object that left the loaded objects without a retained record stays read until it
+    // resolves again or Ada forgets it.
+    const vanished = (id: string) =>
+      moving(id) || departed.has(id) || sensing?.moving.has(id) === true;
+    const resolvedIds = new Set<string>();
     const resolve = (id: string): TargetResolution => {
+      resolvedIds.add(id);
       const resolved = this.targetObject(f, id);
       if (resolved.state === "removed") {
+        place(null, false, id);
         return { state: "removed" };
       }
       const waypoint = tracked?.id === id ? tracked.waypoint : undefined;
       // Course flags stay physical places. Their flight guidance comes from the active course step.
       if (!waypoint && f.galaxy === 4 && isNeedleCourseStart(id)) {
+        place(null, vanished(id), id);
         return { state: "unresolved" };
       }
       const point = waypoint ?? this.markerPoint(f, id, litCaches);
       if (!point) {
+        place(null, vanished(id), id);
         return { state: "unresolved" };
       }
+      // A loaded object is read while it is loaded and once more after it unloads.
+      const loaded = this.projection?.objects?.has(id) === true;
+      place(waypoint || loaded || moving(id) ? null : point, !loaded, id);
       points.set(id, point);
       // Every enemy but a required route guard, a boss or a hostile station is marked within
       // the enemy marker range (gameplay/rules.md "Ranges").
@@ -1935,12 +2036,112 @@ export class GameModel {
           ...(tracked ? { tracked } : {}),
         },
         contributions,
+        examined ?? undefined,
       )
       .flatMap((marker) => {
         const point = points.get(marker.id);
         return point ? [{ ...point, ...marker }] : [];
       });
-    return { known, markers, storyTargets: tasks.storyTargets, waypointId: tracked?.waypoint?.id };
+    // An examined id the registry passed over is no target: only a write, a load or a
+    // contribution makes it one again, and each of those has it read.
+    for (const id of examined ?? []) {
+      if (!resolvedIds.has(id)) {
+        place(null, false, id);
+      }
+    }
+    return {
+      known: knownIds,
+      markers,
+      storyTargets: tasks.storyTargets,
+      waypointId: tracked?.waypoint?.id,
+    };
+  }
+
+  /**
+   * The targets a projection must evaluate (null for every one) and what the flight keeps between
+   * projections. Between frames a target's knowledge or marker can change only if it lies within
+   * the marker range, moves, is or was just loaded, had its knowledge written or just became
+   * known; any other change (the epoch) evaluates every target, as each frame once did.
+   */
+  private markerSensing(
+    f: FlightState,
+    store: TargetKnowledgeStore,
+  ): { departed: ReadonlySet<string>; examined: Set<string> | null; sensing: TargetSensing } {
+    const progress = this.state.progress[f.galaxy];
+    const lists = [progress.known, progress.stations, progress.charted];
+    const world = flightWorldContext(f);
+    const epoch = [
+      progress,
+      this.current,
+      this.current.charted,
+      this.current.explorationSites,
+      store.scope,
+      progress.markerKnowledge,
+      f.markerActors,
+      flightEncounterSeed(f),
+      world.worldSide,
+      this.siteIndexOf(f),
+      ...lists,
+    ];
+    const changed = takeKnowledgeChanges(store.scope);
+    const loaded = new Set(f.objects.map(({ id }) => id));
+    const previous = this.targetSensing.get(f);
+    const departed = new Set([...(previous?.loaded ?? [])].filter((id) => !loaded.has(id)));
+    if (
+      !previous ||
+      !sameEpoch(previous.epoch, epoch) ||
+      lists.some((list, index) => list.length < previous.lengths[index]!)
+    ) {
+      const sensing = newTargetSensing(
+        world,
+        epoch,
+        lists.map(({ length }) => length),
+      );
+      sensing.loaded = loaded;
+      this.targetSensing.set(f, sensing);
+      return { departed, examined: null, sensing };
+    }
+    const examined = new Set([
+      ...changed,
+      ...previous.grid.near(TARGET_MARKER_RANGE, f.player),
+      ...previous.moving,
+      ...previous.loaded,
+      ...loaded,
+    ]);
+    lists.forEach((list, index) => {
+      for (let at = previous.lengths[index]!; at < list.length; at++) {
+        examined.add(list[at]!);
+      }
+      previous.lengths[index] = list.length;
+    });
+    previous.loaded = loaded;
+    return { departed, examined, sensing: previous };
+  }
+
+  /**
+   * A known target's place in a full projection's known list, as its part (progress.known,
+   * stations, charted, scanned sites, identified knowledge) and its index there; null for a
+   * target Ada does not know. `rank` is its place in the store, if it is stored.
+   */
+  private knownTargetPlace(
+    f: FlightState,
+    store: TargetKnowledgeStore,
+    rank: number | undefined,
+    id: string,
+  ): readonly [number, number] | null {
+    const progress = this.state.progress[f.galaxy];
+    const lists = [progress.known, progress.stations, progress.charted];
+    for (let part = 0; part < lists.length; part++) {
+      const index = firstIndex(lists[part]!, id);
+      if (index !== undefined) {
+        return [part, index];
+      }
+    }
+    const site = this.siteIndexOf(f).siteOrder.get(id);
+    if (site !== undefined && this.scannedSite(id)) {
+      return [3, site];
+    }
+    return rank !== undefined && store.get(id) === "identified" ? [4, rank] : null;
   }
 
   /** Resolve a displayed flight marker against current world and quest state without updating it. */
@@ -2313,7 +2514,7 @@ export class GameModel {
       this.state.dialogue ||
       this.state.docked ||
       this.scannedSite(id) ||
-      !this.scannableSites(f).some((site) => site.id === id)
+      this.scannableSite(f, id) === undefined
     ) {
       return;
     }
@@ -2329,22 +2530,37 @@ export class GameModel {
   }
 
   private scannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
-    const scope = this.projection;
-    if (scope?.flight === flight) {
-      return (scope.sites ??= this.flightScannableSites(flight));
-    }
-    return this.flightScannableSites(flight);
+    return this.siteIndexOf(flight).list;
   }
 
-  private flightScannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
-    const landmarks = flightLandmarkSites(flight);
-    const sites = this.explorationSites(flight);
-    return sites.length ? [...landmarks, ...sites] : landmarks;
+  /** The scannable site with `id`, as scannableSites(flight).find would find it. */
+  private scannableSite(flight: FlightState, id: string): LandmarkSite | ProceduralPoi | undefined {
+    return this.siteIndexOf(flight).byId.get(id);
+  }
+
+  /** The flight's landmarks and exploration sites, indexed once inside a projection. */
+  private siteIndexOf(flight: FlightState): SiteIndex<LandmarkSite | ProceduralPoi> {
+    const scope = this.projection;
+    if (scope?.flight === flight) {
+      return (scope.sites ??= this.flightSiteIndex(flight));
+    }
+    return this.flightSiteIndex(flight);
+  }
+
+  private flightSiteIndex(flight: FlightState): SiteIndex<LandmarkSite | ProceduralPoi> {
+    const index = siteIndex<LandmarkSite | ProceduralPoi>(
+      flightWorldContext(flight),
+      this.siteIndexes.get(flight),
+      flightLandmarkSites(flight),
+      this.explorationSites(flight),
+    );
+    this.siteIndexes.set(flight, index);
+    return index;
   }
 
   private scannedSite(id: string): boolean {
     return (
-      this.current.charted.includes(id) ||
+      firstIndex(this.current.charted, id) !== undefined ||
       explorationSiteScanned(this.current.explorationSites?.[id])
     );
   }
@@ -2789,7 +3005,7 @@ export class GameModel {
     // An explicit Use answer at a target counts as that visit's approach line.
     this.coverPoiArrival(flight, id);
     if (this.scannedSite(id)) {
-      const site = this.scannableSites(flight).find((candidate) => candidate.id === id);
+      const site = this.scannableSite(flight, id);
       if (site) {
         this.notify(
           fill(LANDMARK_SCAN_COPY.outcomeRemembered, {
@@ -2873,7 +3089,7 @@ export class GameModel {
     return projectInRangeQuestDetails(
       {
         galaxy: flight.galaxy,
-        knownIds: [...progress.known, ...progress.stations, ...progress.charted],
+        knownIds: new Set([...progress.known, ...progress.stations, ...progress.charted]),
         quests: this.quests,
         storyTargets: [this.objectiveId(flight.galaxy), questItemDestination(progress)].filter(
           (id): id is string => typeof id === "string",
@@ -4776,23 +4992,37 @@ export class GameModel {
         this.dismissNotice();
       }
     }
-    const landmarks = flightLandmarkSites(f);
-    const unknownPoi = pennyPoints(
-      this.current,
-      this.holodiskWaypoint,
-      [...landmarks, ...this.explorationSites(f)].filter(({ id }) => !this.scannedSite(id)),
-      f,
-      flightWorldContext(f).worldSide,
-    );
-    // Sensing is the range alone: each place within it gains its `?` marker and map entry,
-    // whether or not Penny's line has played for it.
-    const sensingStore = this.markerStore(f);
-    for (const id of unknownPoi) {
-      if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
-        sensingStore.set(id, "sensed");
+    // An object loaded now is read at the next projection, even one it has unloaded by then.
+    const sensing = this.targetSensing.get(f);
+    if (sensing) {
+      for (const { id } of f.objects) {
+        sensing.loaded.add(id);
       }
     }
-    const approach = this.poiApproach(f, unknownPoi, landmarks);
+    const { approach, unknownPoi } = this.inProjection(f, () => {
+      // Only the landmarks and sites in the cells around Ada can lie within Penny's range.
+      const index = this.siteIndexOf(f);
+      const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
+      const sensed = pennyPoints(
+        this.current,
+        this.holodiskWaypoint,
+        near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
+        f,
+        flightWorldContext(f).worldSide,
+      );
+      // Sensing is the range alone: each place within it gains its `?` marker and map entry,
+      // whether or not Penny's line has played for it.
+      const sensingStore = this.markerStore(f);
+      for (const id of sensed) {
+        if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
+          sensingStore.set(id, "sensed");
+        }
+      }
+      const landmarks = near.flatMap((at) =>
+        at < index.landmarks.length ? [index.list[at]!] : [],
+      );
+      return { approach: this.poiApproach(f, sensed, landmarks), unknownPoi: sensed };
+    });
     this.cueGrowersApproach(f);
     this.cueMarkedPoiArrivals(f);
     if (f.galaxy === 1 || f.galaxy === 3) {
@@ -5168,13 +5398,13 @@ export class GameModel {
     });
     const tasks = this.markerTaskContext(
       f,
-      [
+      new Set([
         ...this.current.known,
         ...this.current.stations,
         ...this.current.charted,
         ...map.places.filter(({ kind }) => kind === "holodisk").map(({ id }) => id),
         ...revealed.map(({ id }) => id),
-      ],
+      ]),
       map.quests.flatMap((line) =>
         line.kind === "job" || line.kind === "story" ? [{ galaxy: f.galaxy, line }] : [],
       ),
