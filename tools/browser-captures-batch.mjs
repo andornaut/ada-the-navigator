@@ -21,6 +21,7 @@ const [
     activateRequiredRoute,
     activateRequiredWhirlpoolRoute,
     ensureDestination,
+    ensureDestinationAt,
     ensureStation,
     populateFlight,
     shipSpeedFraction,
@@ -50,6 +51,7 @@ const [
   { default: quantumJumpData },
   { hit },
   { worldRecordObjectRemoval },
+  { ANDROMEDA_REDACT },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -84,6 +86,7 @@ const [
   import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
   import(new URL("../src/model/geography.ts", import.meta.url)),
+  import(new URL("../src/data/capitalBosses.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -3054,6 +3057,36 @@ export function batchCaptures(ctx) {
     await closeMap();
     await page.waitForTimeout(500);
     await ctx.pageShot("salvagers-yard-5-marker.png");
+    // Where the tracked label overlaps the HUD, the HUD draws on top (art/layout.md "Edge markers").
+    const stacking = await page.evaluate(() => {
+      const label = document.querySelector(".ada-penny-tracked");
+      if (!label) {
+        return null;
+      }
+      const box = label.getBoundingClientRect();
+      const hud = [...document.querySelectorAll(".ada-controls *")].find((node) => {
+        const other = node.getBoundingClientRect();
+        return (
+          other.width > 0 &&
+          other.left < box.right &&
+          other.right > box.left &&
+          other.top < box.bottom &&
+          other.bottom > box.top
+        );
+      });
+      if (!hud) {
+        return { overlap: false };
+      }
+      const other = hud.getBoundingClientRect();
+      const x = (Math.max(box.left, other.left) + Math.min(box.right, other.right)) / 2;
+      const y = (Math.max(box.top, other.top) + Math.min(box.bottom, other.bottom)) / 2;
+      const top = document.elementFromPoint(x, y);
+      return { overlap: true, underHud: !label.contains(top) };
+    });
+    assert.ok(
+      stacking === null || !stacking.overlap || stacking.underHud,
+      `The tracked label draws under the HUD: ${JSON.stringify(stacking)}`,
+    );
     await openMap();
     // The map may restore its selection; a second tap on a selected place would clear it.
     const travel = map.locator('[data-action="map-travel"]');
@@ -3994,6 +4027,81 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("map-leads-7-forced-map.png");
   }
 
+  // The map follow-ups at 800x360: a discovery cache's edge marker and map chip, sensed then seen;
+  // Phantom's flagship as the story chip on its edge marker and the map, with the redrawn
+  // objective indicator; and Andromeda's hidden relay on the fog once its story line adds it.
+  async function mapFollowups() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const viewport = { height: 360, width: 800 };
+    const openMap = async (page) => {
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+    };
+    const shots = async (model, name) => {
+      await open(canonical(model, name), { frozen: false, viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}-flight.png`);
+      await openMap(page);
+      await ctx.pageShot(`${name}-map.png`);
+    };
+    // A cache off the view's right edge, within range.
+    const sunflower = flightModel(1);
+    const flight = sunflower.state.flight;
+    withoutEnemies(flight);
+    sunflower.step(1 / 60, idle);
+    sunflower.state.dialogue = null;
+    const cache = {
+      amount: ECONOMY.discoveryStardust,
+      hp: 1,
+      id: "browser-cache:followup",
+      kind: "pickup",
+      radius: 10,
+      role: "discovery",
+      ...at(flight, { x: 560, y: -40 }),
+    };
+    flight.objects.push(cache);
+    sunflower.step(1 / 60, idle);
+    sunflower.state.dialogue = null;
+    withoutEnemies(flight);
+    flight.shots = [];
+    await shots(sunflower, "map-followups-1-cache-sensed");
+    sunflower.markerTargetDisplayed(cache.id, new Set([cache.id]));
+    await shots(sunflower, "map-followups-2-cache-seen");
+
+    const phantom = flightModel(6);
+    withoutEnemies(phantom.state.flight);
+    phantom.step(1 / 60, idle);
+    phantom.state.dialogue = null;
+    phantomFlagship(phantom, { x: -620, y: -60 });
+    await shots(phantom, "map-followups-3-flagship");
+
+    const andromeda = flightModel(5);
+    withoutEnemies(andromeda.state.flight);
+    andromeda.step(1 / 60, idle);
+    andromeda.state.dialogue = null;
+    const progress = andromeda.state.progress[5];
+    const relay = { x: Math.round(andromeda.state.flight.player.x + 30000), y: 4000 };
+    progress.redact = {
+      outcome: "defeated",
+      phase: "resolved",
+      relay,
+      site: { x: relay.x, y: relay.y + 800 },
+    };
+    // A resolved encounter belongs to the finished chapter, its relay placed in the flight.
+    Object.assign(progress, { questComplete: true, stage: 6 });
+    progress.known = [...progress.known, ANDROMEDA_REDACT.relayId];
+    ensureDestinationAt(CONTENT, ANDROMEDA_REDACT.relayId, relay, andromeda.state.flight);
+    await open(canonical(andromeda, "map-followups-4-relay"), { frozen: false, viewport });
+    const page = ctx.page();
+    await page.clock.resume();
+    await openMap(page);
+    await ctx.pageShot("map-followups-4-relay-map.png");
+  }
+
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-achievements-insets": achievementsInsets,
@@ -4040,6 +4148,7 @@ export function batchCaptures(ctx) {
     "map-bounds": mapBounds,
     "map-explored-phantom": mapExplored(6),
     "map-explored-sunflower": mapExplored(1),
+    "map-followups": mapFollowups,
     "map-leads": mapLeads,
     markers,
     needle,
