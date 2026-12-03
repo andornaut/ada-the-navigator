@@ -1118,6 +1118,9 @@ faces move to it.
   It follows the [footer pattern](#groups): service buttons from the left
   edge, `BUTTON_GAP` (16) apart, and primary Undock on the right edge. See
   [Station and shop](shop.md#station-pages) for service order and dismissal.
+- Welcome and Talk: the dialogue panel keeps `STORY_HIT` (9) below its
+  bottom-anchored Next, so Next's face sits 9 above the separator and its
+  press area stays inside the body.
 
 ### Achievements card
 
