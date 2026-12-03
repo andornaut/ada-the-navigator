@@ -2880,7 +2880,12 @@ export function batchCaptures(ctx) {
       ["station-andromeda", 5, [{ archetype: "hostileStation", screen: { x: -150, y: -20 } }]],
     ],
     "enemy-weapons-battle": [
-      ["interceptor", 6, [{ archetype: "interceptor", screen: { x: -170, y: -20 } }]],
+      // On its attack approach inside engagement range, closing nose on at top speed.
+      [
+        "interceptor",
+        6,
+        [{ archetype: "interceptor", closing: true, screen: { x: -290, y: -100 } }],
+      ],
       [
         "hull-bar-sunflower",
         1,
@@ -2914,8 +2919,11 @@ export function batchCaptures(ctx) {
       ],
     ],
   };
-  /** Points `enemy` at Ada and sets every clock it carries to fire within the first frames. */
-  function firing(flight, enemy) {
+  /**
+   * Points `enemy` at Ada and sets every clock it carries to fire within the first frames; a
+   * `closing` ship also flies at her at its top speed.
+   */
+  function firing(flight, enemy, closing) {
     const size = Math.hypot(flight.player.x - enemy.position.x, flight.player.y - enemy.position.y);
     const nose = {
       x: (flight.player.x - enemy.position.x) / size,
@@ -2938,6 +2946,12 @@ export function batchCaptures(ctx) {
     if (definition.secondFire) {
       enemy.secondCooldown = 0.2;
     }
+    if (closing) {
+      enemy.velocity = {
+        x: nose.x * definition.physics.maxSpeed,
+        y: nose.y * definition.physics.maxSpeed,
+      };
+    }
     enemy.hardpoints.forEach((part, index) => {
       part.cooldown = 0.05 + 0.04 * index;
       part.aim = nose;
@@ -2952,7 +2966,7 @@ export function batchCaptures(ctx) {
       const placed =
         ships === "flagship"
           ? [{ enemy: phantomFlagship(model, { x: -220, y: -30 }), screen: { x: -220, y: -30 } }]
-          : ships.map(({ hold, screen, ...ship }, index) => ({
+          : ships.map(({ closing, hold, screen, ...ship }, index) => ({
               enemy: addEnemy(model, {
                 ...ship,
                 id: `browser-art:enemy-weapons-${name}-${index}`,
@@ -2965,12 +2979,13 @@ export function batchCaptures(ctx) {
                 },
                 weaponLevel,
               }),
+              closing,
               hold,
               screen,
             }));
-      for (const { enemy, hold } of placed) {
+      for (const { closing, enemy, hold } of placed) {
         if (!hold) {
-          firing(flight, enemy);
+          firing(flight, enemy, closing);
         }
       }
       const fixture = `enemy-weapons-${name}`;
