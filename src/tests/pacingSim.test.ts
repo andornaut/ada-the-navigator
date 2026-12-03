@@ -86,8 +86,20 @@ function expectWorldParity(seeds: readonly number[]) {
 }
 
 describe("pacing simulation contracts", () => {
-  it("matches real flight generation in four pinned launch worlds with caches and moving rocks", () => {
-    const { cachePickups, movingRockWorlds } = expectWorldParity([1, 2]);
+  it("matches real flight generation in pinned launch worlds with caches and moving rocks", () => {
+    // Caches are rare, so the first seed whose launch window holds one joins the pinned seeds.
+    const cacheSeed = Array.from({ length: 200 }, (_, index) => index + 3).find((seed) =>
+      ([1, 2] as const).some((galaxy) =>
+        [-2, -1, 0, 1, 2].some((x) =>
+          [-2, -1, 0, 1, 2].some(
+            (y) =>
+              generateChunk({ catalog: ECONOMY, galaxy, seed, spawnWeights }, { x: 0, y: 0 }, x, y)
+                .caches.length > 0,
+          ),
+        ),
+      ),
+    )!;
+    const { cachePickups, movingRockWorlds } = expectWorldParity([1, 2, cacheSeed]);
     expect(cachePickups).toBeGreaterThan(0);
     expect(movingRockWorlds).toBeGreaterThan(0);
   });

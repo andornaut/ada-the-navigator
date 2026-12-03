@@ -21,6 +21,7 @@ import {
 } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -1998,31 +1999,39 @@ describe("shop purchases", () => {
 });
 
 describe("discovery cache rarity", () => {
-  it("places caches on template slots at the pickup share", () => {
+  it("places at most one cache in about 0.7% of chunks, about 50 in the charting circle", () => {
     const tuning = CONTENT.tuning;
-    const weights = tuning.flight.spawnWeights;
     let caches = 0;
     let chunks = 0;
-    for (let x = -20; x < 20; x++) {
-      for (let y = -20; y < 20; y++) {
-        caches += planChunkCaches(CHUNK_CATALOG, {
-          clearance: tuning.flight.shipRadius,
-          field: ASTEROID_FIELDS[1]!,
-          galaxy: 1,
-          objectsPerChunk: tuning.flight.objectsPerChunk,
-          radius: tuning.flight.rockRadius,
-          seed: 99,
-          shapes: [...ASTEROID_SHAPES.values()],
-          shipRadius: tuning.flight.shipRadius,
-          size: tuning.chunkSize,
-          spawnWeights: weights,
-          x,
-          y,
-        }).length;
-        chunks++;
+    for (const galaxy of [1, 6] as const) {
+      for (let x = -100; x < 100; x++) {
+        for (let y = -100; y < 100; y++) {
+          const found = planChunkCaches(CHUNK_CATALOG, {
+            clearance: tuning.flight.shipRadius,
+            field: byPosition(ASTEROID_FIELDS, galaxy),
+            galaxy,
+            objectsPerChunk: tuning.flight.objectsPerChunk,
+            radius: tuning.flight.rockRadius,
+            seed: 99,
+            shapes: [...ASTEROID_SHAPES.values()],
+            shipRadius: tuning.flight.shipRadius,
+            size: tuning.chunkSize,
+            spawnWeights: tuning.flight.spawnWeights,
+            x,
+            y,
+          }).length;
+          expect(found).toBeLessThanOrEqual(1);
+          caches += found;
+          chunks++;
+        }
       }
     }
-    expect(weights.pickup).toBe(0.0136);
-    expect(caches / chunks).toBeCloseTo(weights.pickup * tuning.flight.objectsPerChunk, 1);
+    const rate = caches / chunks;
+    const charted = (rate * Math.PI * 25000 ** 2) / tuning.chunkSize ** 2;
+    console.info("CACHE_RATE", JSON.stringify({ caches, charted, chunks, rate }));
+    expect(rate).toBeGreaterThan(0.006);
+    expect(rate).toBeLessThan(0.008);
+    expect(charted).toBeGreaterThan(40);
+    expect(charted).toBeLessThan(60);
   });
 });

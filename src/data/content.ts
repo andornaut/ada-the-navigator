@@ -782,8 +782,9 @@ export const CONTENT: GameContent = {
       sceneryRestitution: 0.4,
       shipRadius: 10,
       // Chunk template slot rolls: only a pickup roll places a discovery cache, so the pickup
-      // share sets the cache rate. Rocks and enemies come from the spawn planner.
-      spawnWeights: { enemy: 0.6064, pickup: 0.0136, rock: 0.38 },
+      // share sets the cache rate, about 0.7% of chunks (gameplay/economy.md "Earning
+      // Stardust"). Rocks and enemies come from the spawn planner.
+      spawnWeights: { enemy: 0.6185, pickup: 0.0015, rock: 0.38 },
     },
     hazardDamage: 1,
     introFreshDistance: 10800,

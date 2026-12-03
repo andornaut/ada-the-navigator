@@ -1,5 +1,6 @@
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import type { EconomyCatalog } from "../data/economy.ts";
+import { carriesStardust } from "./drops.ts";
 import { stardustPickupReach } from "./pickupBody.ts";
 import type { SpaceObject, Vec } from "./types.ts";
 
@@ -48,6 +49,20 @@ export function discoveryCacheGroup(
     member.amount === catalog.discoveryStardust &&
     member.radius === stardustPickupReach(catalog.stardustPickupRadius, member.amount);
   return legacy || bundle ? group : undefined;
+}
+
+/**
+ * A discovery cache's pickup: a chunk's generated Stardust bundle (or a surviving single of the
+ * previous layout), or a pickup placed with the `discovery` role.
+ */
+export function isDiscoveryCachePickup(
+  catalog: Pick<EconomyCatalog, "discoveryStardust" | "stardustPickupRadius">,
+  object: SpaceObject,
+): boolean {
+  return (
+    discoveryCacheGroup(catalog, object) !== undefined ||
+    (object.kind === "pickup" && object.role === "discovery" && carriesStardust(object))
+  );
 }
 
 /** A conservative projected radius for a glyph and its light-field keyline. */

@@ -679,7 +679,7 @@ describe("Penny's points of interest", () => {
       object("salvagers", "destination", pennyRange + 1),
       object("growers", "destination", 100),
       object("station:1:0", "station", 200),
-      object("cache", "pickup", 300, { role: "discovery" }),
+      object("cache", "pickup", 300, { amount: 5, role: "discovery" }),
       object("rock", "rock", 50),
       object("holodisk", "destination", 400),
     ],

@@ -27,6 +27,7 @@ import {
   type Speaker,
   SPEAKERS,
 } from "../data/conversations.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { BUILT } from "../data/galaxies.ts";
 import { NOTICE_TIMING } from "../data/noticeTiming.ts";
 import {
@@ -40,6 +41,7 @@ import { phantomSettlementCopy } from "./phantom/authored/index.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
 import type { ScanOutcome } from "./scanOutcomes.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
+import { isDiscoveryCachePickup } from "./stardustPlacement.ts";
 import type { DialogueChoice, FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
 import { nearestImage } from "./world/index.ts";
 
@@ -302,7 +304,7 @@ export function pennyPoints(
           : !progress.known.includes(object.id)
         : object.kind === "station"
           ? !progress.stations.includes(object.id)
-          : object.role === "discovery" && object.kind === "pickup" && object.hp > 0,
+          : isDiscoveryCachePickup(ECONOMY, object) && object.hp > 0,
     ),
     ...landmarks,
   ]

@@ -176,9 +176,9 @@ function featureQuadrant(
 }
 
 /**
- * A chunk's discovery caches: the template slots whose seeded roll draws a cache, clear of the
- * lanes by the cache radius and the ship's half width, and a ship-width gap from the template's
- * feature quadrant. Caches are independent of the spawn planner's rocks.
+ * A chunk's discovery cache, at most one: the first template slot whose seeded roll draws a cache,
+ * clear of the lanes by the cache radius and the ship's half width, and a ship-width gap from the
+ * template's feature quadrant. Caches are independent of the spawn planner's rocks.
  */
 export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): ChunkCache[] {
   validate(raw);
@@ -217,6 +217,7 @@ export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): 
       continue;
     }
     caches.push({ id: `chunk:${options.x},${options.y}:${slot}`, ...at });
+    break;
   }
   return caches;
 }

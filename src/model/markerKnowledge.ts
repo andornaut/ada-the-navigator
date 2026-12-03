@@ -1,4 +1,5 @@
-import { carriesStardust } from "./drops.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { isDiscoveryCachePickup } from "./stardustPlacement.ts";
 import type { TargetKnowledgeRecord } from "./targetMarkers.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { flightEncounterSeed } from "./world/index.ts";
@@ -56,10 +57,6 @@ export function markerObjectTracked(
   return (
     markerActorTracked(flight, object.id) &&
     ((object.kind === "enemy" && object.enemy !== undefined) ||
-      (object.kind === "pickup" &&
-        object.role === "discovery" &&
-        carriesStardust(object) &&
-        !object.upgrade &&
-        !object.ammoPack))
+      (isDiscoveryCachePickup(ECONOMY, object) && !object.upgrade && !object.ammoPack))
   );
 }

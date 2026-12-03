@@ -368,7 +368,7 @@ import {
   type ShopRow,
   type ShopTab,
 } from "./shop.ts";
-import { discoveryCacheGroup } from "./stardustPlacement.ts";
+import { discoveryCacheGroup, isDiscoveryCachePickup } from "./stardustPlacement.ts";
 import {
   advanceStationRestock,
   newStationRestock,
@@ -958,16 +958,22 @@ export class GameModel {
     }
   }
 
-  /** A visible member can announce its generated bundle once per encounter, including Continue. */
+  /**
+   * A visible member identifies its generated bundle, which maps it, and can announce it once per
+   * encounter, including Continue.
+   */
   discoveryCacheDisplayed(group: string): void {
     const flight = this.state.flight;
-    if (
-      !flight ||
-      this.screen !== "space" ||
-      this.state.dialogue ||
-      this.state.docked ||
-      this.seenCacheGroups.has(group)
-    ) {
+    if (!flight || this.screen !== "space" || this.state.dialogue || this.state.docked) {
+      return;
+    }
+    const store = this.markerStore(flight);
+    for (const object of flight.objects) {
+      if (discoveryCacheGroup(ECONOMY, object) === group && object.hp > 0) {
+        store.set(object.id, "identified");
+      }
+    }
+    if (this.seenCacheGroups.has(group)) {
       return;
     }
     const member = flight.objects.find((object) => discoveryCacheGroup(ECONOMY, object) === group);
@@ -1346,20 +1352,22 @@ export class GameModel {
     if (!point || (object && object.hp <= 0)) {
       return null;
     }
+    const cache = object !== undefined && isDiscoveryCachePickup(ECONOMY, object);
     return {
       category:
         station ||
         object?.kind === "station" ||
         (object?.kind === "destination" && deliveryDestination(id))
           ? "station"
-          : landmark || (object?.kind === "pickup" && object.role === "discovery")
+          : landmark || cache
             ? "discovery"
             : "objective",
       id,
+      // A cache is identified once Ada has seen it on screen.
       identifiable: hunt
         ? worldDistance(flightWorldContext(f), hunt, f.player) <= JOB_TUNING.hunt.glint
-        : object?.kind === "pickup" && object.role === "discovery"
-          ? litCaches?.has(id) === true
+        : cache
+          ? litCaches?.has(id) === true || this.markerStore(f).get(id) === "identified"
           : true,
       known: progress.known.includes(id) || progress.stations.includes(id) || this.scannedSite(id),
       symbol: hunt
@@ -1378,9 +1386,7 @@ export class GameModel {
       x: point.x,
       y: point.y,
       ...(hunt ? { jobType: "hunt" as const } : {}),
-      ...(object?.kind === "pickup" && object.role === "discovery"
-        ? { item: "stardust" as const }
-        : {}),
+      ...(cache ? { item: "stardust" as const } : {}),
     };
   }
 
@@ -1544,12 +1550,24 @@ export class GameModel {
         });
       }
     }
-    // A discovery cache until it is collected (gameplay/rules.md "Pause").
-    for (const object of f.objects) {
-      if (object.kind === "pickup" && object.role === "discovery" && object.hp > 0) {
+    // A discovery cache once Ada has seen it on screen, until it is collected (gameplay/rules.md
+    // "Pause"), with one chip for a cache's members.
+    const caches = new Set<string>();
+    for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
+      if (!object) {
+        continue;
+      }
+      const cache = discoveryCacheGroup(ECONOMY, object) ?? object.id;
+      if (
+        isDiscoveryCachePickup(ECONOMY, object) &&
+        object.hp > 0 &&
+        seen(object.id) &&
+        !caches.has(cache)
+      ) {
+        caches.add(cache);
         places.set(object.id, {
           id: object.id,
-          identified: seen(object.id),
+          identified: true,
           kind: "cache",
           label: this.label("mapStardustCache"),
           symbol: "stardust",

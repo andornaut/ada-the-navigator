@@ -9,6 +9,8 @@ import { EXPLORED_RADIUS, insideExplored } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { CHARTING_RADIUS } from "./map.ts";
+import { stardustPickupReach } from "./pickupBody.ts";
+import { discoveryStardustId } from "./stardustPlacement.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -139,31 +141,34 @@ describe("the explored area on the local map", () => {
     });
   });
 
-  it("maps a discovery cache inside the explored area, as ? until seen, until it is collected", () => {
+  it("maps a sensed discovery cache only once Ada has seen it, until it is collected", () => {
     const { flight, model } = flying();
     model.step(0.05, IDLE);
+    const group = "chunk:5,0:1";
     const cache = {
-      amount: 5,
+      amount: ECONOMY.discoveryStardust,
       hp: 1,
-      id: "browser-cache:test",
+      id: discoveryStardustId(group, 0),
       kind: "pickup",
-      radius: 10,
-      role: "discovery",
-      x: 3000,
-      y: 0,
+      radius: stardustPickupReach(ECONOMY.stardustPickupRadius, ECONOMY.discoveryStardust),
+      role: "stardust",
+      x: flight.player.x + 600,
+      y: flight.player.y,
     } as const;
     flight.objects.push({ ...cache });
+    model.step(0.05, IDLE);
+    const marker = () =>
+      model
+        .targetMarkers({ height: 360, width: 720, x: 0, y: 0 })
+        .find(({ id }) => id === cache.id);
+    // Sensed: an edge marker, but no `?` chip on the map.
+    expect(marker()).toMatchObject({ category: "discovery", item: "stardust" });
     const entry = () => model.map!.places.find(({ id }) => id === cache.id);
-    expect(entry()).toMatchObject({
-      identified: false,
-      kind: "cache",
-      label: "",
-      symbol: "stardust",
-      travel: false,
-    });
-    model.markerTargetDisplayed(cache.id, new Set([cache.id]));
+    expect(entry()).toBeUndefined();
+    model.discoveryCacheDisplayed(group);
     expect(entry()).toMatchObject({
       identified: true,
+      kind: "cache",
       label: CONTENT.labels.mapStardustCache,
       symbol: "stardust",
       travel: false,
