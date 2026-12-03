@@ -695,8 +695,8 @@ turrets fire while it advances, with no speed to advance.
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
   a two-shot Laser burst with 0.15 seconds between shots while Ada is within
-  its 400-world-unit engagement range. Burst frequency follows
-  [Enemy weapons](#enemy-weapons). It stops firing beyond 400 and never pursues.
+  its 350-world-unit engagement range. Burst frequency follows
+  [Enemy weapons](#enemy-weapons). It stops firing beyond 350 and never pursues.
 - **State:** a platform despawns with other ambient enemies
   ([Ranges](rules.md#ranges)). When its field loads again, the field rolls its
   platform afresh; a new platform is complete at full HP. The ore field stays. Ada bounces off the intact platform
@@ -1018,7 +1018,7 @@ follow the drawn hull and turret headings.
 
 Sight aggression latches on visible perception. Perception is 1000 world units
 for every enemy, and line of sight is capped at it: no enemy sees or tracks Ada
-beyond 1000. Engagement range is 400 for every enemy
+beyond 1000. Engagement range is 350 for every enemy
 ([Ranges](rules.md#ranges)). When one pack member spots Ada, every live member
 within 600 world units of it wakes with it. Retaliators patrol without
 attacking until hit.
