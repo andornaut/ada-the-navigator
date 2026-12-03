@@ -1208,8 +1208,9 @@ resumes tracing once it reaches home.
 ### Obstacle clearance
 
 The optional read-only navigation query steers around authored scenery using
-each ship's drawn hull in its galaxy and drawn obstacle outlines. `ENEMY_AVOIDANCE` in
-`src/data/enemyNavigation.ts` supplies the preferred 80-world-unit berth,
+each ship's drawn hull in its galaxy, its mounts facing with the hull, and
+drawn obstacle outlines. `ENEMY_AVOIDANCE` in `src/data/enemyNavigation.ts`
+supplies the preferred 80-world-unit berth,
 40-unit constrained-passage berth and a 1.25 look-ahead multiplier for time
 and query reach. Before scaling, look-ahead is the greater of the turn and
 acceleration times plus the braking time. The steering grid has 12 directions.
@@ -1218,11 +1219,11 @@ degrees to either side. Once a ship detours to one side, it tries that side
 first, at both berths, until 1 second after it last needed a detour; otherwise
 each berth takes the smallest detour, its seeded side first. Quest guard home
 placement uses a separate 16-direction grid. Prediction integrates each course
-at the game's own physics step, at most 64 steps over its horizon, and checks
-clearance at 12 evenly spaced poses; near a berth it checks every integrated
-pose between them, unless they are at most 2 world units apart relative to the
-obstacles. Moving rocks are obstacles at their predicted position at each
-checked pose. A moving
+at the game's own physics step, at most 32 steps over its horizon, and checks
+clearance at 12 poses: the first physics step, then 11 evenly spaced to the end
+of the horizon. Near a berth it checks every integrated pose between them,
+unless they are at most 2 world units apart relative to the obstacles. Moving
+rocks are obstacles at their predicted position at each checked pose. A moving
 rock is a candidate when its straight path over the look-ahead comes within the
 query reach. Each moving rock is predicted along a straight line from its
 current velocity, including debris-river rocks, whose curved path this
