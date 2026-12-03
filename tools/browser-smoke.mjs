@@ -559,13 +559,16 @@ try {
     actual.every((value, index) => Math.abs(value - expected[index]) <= within);
   // The map's header starts at the safe page inset. Its
   // right at most its cap, SPACING.gap short of the tools, from the same insets. The pip row is ten
-  // full-size pips at the approved diameter and pitch, unscaled, the first floor(percent / 10)
-  // filled cream and the rest hollow rings. The widest header, the longest galaxy name with "100%
-  // mapped", measured in the header's own fonts, stays in the cap.
+  // full-size pips at the approved diameter and pitch, unscaled, one filled cream per whole tenth
+  // of the charting circle's landmarks charted (`mapSurveyed`) and the rest hollow rings. The
+  // widest header, the longest galaxy name with "100% mapped", measured in the header's own fonts,
+  // stays in the cap.
   const mapLayout = await import(new URL("../src/ui/map/layout/index.ts", import.meta.url));
   const { SPACING: mapSpacing } = await import(new URL("../src/data/layout.ts", import.meta.url));
   const { GALAXIES } = await import(new URL("../src/data/storybook.ts", import.meta.url));
   const mapHeaders = {};
+  // The open map's share of its charting circle's landmarks charted, which fills the pips.
+  let mapSurveyed = 0;
   async function checkMapHeader(insets, view, name) {
     const [x, y, width] = await logicalBox(".ada-map-screen .ada-map-header");
     const left = mapLayout.mapHeaderLeft(insets, view);
@@ -732,11 +735,11 @@ try {
               ? entry.background === cream && entry.border === cream
               : entry.border === supporting && entry.background === "rgba(0, 0, 0, 0)"),
         ) &&
-        filled === mapLayout.filledPips(percent) &&
+        filled === mapLayout.filledPips(mapSurveyed) &&
         measured.pips.every((entry, index) => entry.filled === index < filled),
       `${name}: the header shows ten unscaled pips, ${mapLayout.filledPips(
-        percent,
-      )} filled at ${percent}%: ${JSON.stringify(measured)}`,
+        mapSurveyed,
+      )} filled with ${mapSurveyed} of the survey charted: ${JSON.stringify(measured)}`,
     );
     assert.ok(
       measured.gaps.length === gapCount &&
@@ -2959,12 +2962,42 @@ try {
       (await page.locator('#game-status[data-mode="space"]').count()) === 1,
     "A refused Galaxies keeps the local map and the flight",
   );
+  // Every place inside the explored area shows; only an identified one is named, and an unknown
+  // one is the unknown signal with its distance alone.
   const known = dangerInput.state.progress[dangerInput.state.flight.galaxy];
-  const chips = mapScreen.locator(".ada-map-places .ada-map-place");
+  const namedPlaces = new Set([
+    ...known.known,
+    ...known.stations,
+    ...known.charted,
+    ...dangerInput.map.places.filter((place) => place.identified).map(({ id }) => id),
+  ]);
+  const shownChips = await mapScreen
+    .locator(".ada-map-places .ada-map-place")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        id: node.dataset.place,
+        identified: node.dataset.identified,
+        label: node.getAttribute("aria-label"),
+      })),
+    );
   assert.ok(
-    (await chips.count()) <= known.known.length + known.stations.length,
-    "Map shows only discovered places",
+    shownChips.every((chip) =>
+      chip.identified === "false" ? chip.label === "Unknown signal" : namedPlaces.has(chip.id),
+    ),
+    `Map names only identified places: ${JSON.stringify(shownChips)}`,
   );
+  const unknownChips = mapScreen.locator('.ada-map-places .ada-map-place[data-identified="false"]');
+  if ((await unknownChips.count()) > 0) {
+    await unknownChips.first().dispatchEvent("click");
+    const unknownLine = (await mapScreen.locator(".ada-map-detail").first().textContent()) ?? "";
+    assert.match(
+      unknownLine,
+      /^(?:\d[\d,]*(?:\.\d)? light-years|1 light-year)$/u,
+      "An unknown place's panel shows its distance alone",
+    );
+    await unknownChips.first().dispatchEvent("click");
+  }
+  const chips = mapScreen.locator('.ada-map-places .ada-map-place[data-identified="true"]');
   if ((await chips.count()) > 0) {
     // A selected place's panel names its type and distance from Ada, and in danger the danger
     // line, whatever the place offers.
@@ -3092,11 +3125,10 @@ try {
       "line wraps in the place panel, left of the footer, and the selected target pans clear " +
       "of the panel's rendered height",
   );
-  // The survey pips in the 30s (art/map.md "Header"): three cream discs, then seven rings.
-  // Galaxy one's survey counts more than 50 places, so one landmark can step its percent by two;
-  // the fixture takes the first percent at or above 35. The safe fixture charts what lies in range
-  // of Ada first, so the flight charts nothing more before the map opens, then charts survey
-  // landmarks in catalog order until the header reads at least 35.
+  // The survey pips at 35 to 39% of the circle's landmarks charted (gameplay/rules.md "Pause"):
+  // three cream discs, then seven rings. The safe fixture charts what lies in range of Ada first,
+  // so the flight charts nothing more before the map opens, then charts survey landmarks in
+  // catalog order until at least 35% are charted. The header's percent is the explored area's.
   const [{ chartLandmarks, landmarkSites }, { withinChartingRadius }] = await Promise.all([
     import(new URL("../src/model/landmarks.ts", import.meta.url)),
     import(new URL("../src/model/map.ts", import.meta.url)),
@@ -3106,18 +3138,19 @@ try {
   const pipsProgress = pipsInput.state.progress[pipsGalaxy];
   chartLandmarks(pipsGalaxy, pipsProgress, pipsInput.state.flight.player);
   for (const site of landmarkSites(pipsGalaxy).filter(withinChartingRadius)) {
-    if (pipsInput.map.mapped >= 35) {
+    if (pipsInput.map.surveyed >= 0.35) {
       break;
     }
     if (!pipsProgress.charted.includes(site.id)) {
       pipsProgress.charted.push(site.id);
     }
   }
-  const pipsPercent = pipsInput.map.mapped;
+  const pipsSurveyed = pipsInput.map.surveyed;
   assert.ok(
-    pipsPercent >= 35 && pipsPercent < 40,
-    `The pip fixture's survey reads 35 to 39%: ${pipsPercent}`,
+    pipsSurveyed >= 0.35 && pipsSurveyed < 0.4,
+    `The pip fixture charts 35 to 39% of its survey: ${pipsSurveyed}`,
   );
+  mapSurveyed = pipsSurveyed;
   await seedOnce(pipsInput.save(), "ada-browser.map-pips-35.v1");
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
@@ -3128,13 +3161,13 @@ try {
     ["map-pips-35-1280x720", "map-pips-35-720x360-insets"].map((name) => ({
       ...mapHeaders[name].pips,
       filled: 3,
-      percent: pipsPercent,
     })),
-    `At ${pipsPercent}% surveyed the header fills three pips and leaves seven rings`,
+    `With ${pipsSurveyed} of the survey charted the header fills three pips and leaves seven rings`,
   );
+  mapSurveyed = 0;
   save("map-header-proof.json", mapHeaders);
   events.checks.push(
-    "At 35 to 39% surveyed the map header shows three cream pips and seven rings at 1280x720 " +
+    "With 35 to 39% of the survey charted the map header shows three cream pips and seven rings at 1280x720 " +
       "and at 720x360 with phone insets",
   );
   // The shared Quests list's proofs (art/map.md "Quests modal"): three quests across two
