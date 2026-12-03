@@ -835,8 +835,8 @@ the bearing square to it the badge's centre sits 21 in (20 plus
 a bearing at angle `a` to the edge's normal, the centre sits
 `max(14, 20 * cos a) + 1` in. The badge takes no light-field outline, so dark
 and light fields place it alike. A [chip badge](space-palette.md#chip-badges-on-edge-markers)
-(repeat or lead) widens the extent to 15 on its slot's two sides, so on an
-edge facing a used slot the centre sits `max(15, 20 * cos a) + 1` in.
+(repeat upper left, lead upper right) widens the extent to 15 on its corner's two sides, so on an
+edge facing a used corner the centre sits `max(15, 20 * cos a) + 1` in.
 
 The tables below are nominal geometry for the enemy, heavy and guard discs at
 the stated views, before raster rounding. See

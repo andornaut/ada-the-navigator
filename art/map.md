@@ -305,28 +305,28 @@ and search dashes keep their authored geometry.
 
 The Local Map selection ring uses the existing 19 logical px keep-clear reservation.
 
-| Token                         | Value | Rule                                                            |
-| ----------------------------- | ----- | --------------------------------------------------------------- |
-| `MAP_SYMBOL.chip`             | 28    | Disc diameter                                                   |
-| `MAP_SYMBOL.edge`             | 1     | Ink `#181425` edge inside the disc; face radius 13              |
-| `MAP_SYMBOL.glyph`            | 20    | Ink glyph mask, centred; every glyph pixel lies inside the face |
-| `MAP_SYMBOL.ring.radius`      | 17    | Band centre radius                                              |
-| `MAP_SYMBOL.ring.band`        | 2     | Active mint `#65C9BF` band width                                |
-| `MAP_SYMBOL.ring.fringe`      | 1     | Ink `#181425` fringe per side, giving a 19 px outer radius      |
-| `MAP_SYMBOL.objective.tip`    | 23    | Indicator tip above the chip centre                             |
-| `MAP_SYMBOL.objective.length` | 18    | Tip to base, so the base sits 41 above the chip centre          |
-| `MAP_SYMBOL.objective.half`   | 6     | Half the base width (12)                                        |
-| `MAP_SYMBOL.objective.stroke` | 2     | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque       |
-| `MAP_SYMBOL.objective.ink`    | 4     | Ink stroke under it on the same path, round joins; ink fill     |
-| `MAP_SYMBOL.ada.size`         | 28    | Arrow box, centred on Ada's position                            |
-| `MAP_SYMBOL.ada.keyline`      | 1.5   | Ink keyline outside the hull (a 3 ink stroke under the fill)    |
-| `MAP_SYMBOL.hit`              | 48    | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`       |
-| `MAP_SYMBOL.lead.size`        | 12    | Lead badge disc diameter, `map-lead-badge.svg`                  |
-| `MAP_SYMBOL.lead.rim`         | 1     | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
-| `MAP_SYMBOL.lead.offset`      | 9, -9 | Badge centre from the chip centre; reach 18.73, inside the 19   |
-| `MAP_SYMBOL.repeat.size`      | 12    | Repeat badge disc diameter, `map-repeat-badge.svg`              |
-| `MAP_SYMBOL.repeat.rim`       | 1     | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5 |
-| `MAP_SYMBOL.repeat.offset`    | 9, -9 | As the lead badge; -9, -9 on a chip that also carries a lead    |
+| Token                         | Value  | Rule                                                            |
+| ----------------------------- | ------ | --------------------------------------------------------------- |
+| `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                   |
+| `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13              |
+| `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face |
+| `MAP_SYMBOL.ring.radius`      | 17     | Band centre radius                                              |
+| `MAP_SYMBOL.ring.band`        | 2      | Active mint `#65C9BF` band width                                |
+| `MAP_SYMBOL.ring.fringe`      | 1      | Ink `#181425` fringe per side, giving a 19 px outer radius      |
+| `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                             |
+| `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre          |
+| `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                        |
+| `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque       |
+| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; ink fill     |
+| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                            |
+| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)    |
+| `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`       |
+| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                  |
+| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5     |
+| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the 19   |
+| `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`              |
+| `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5 |
+| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror               |
 
 | Symbol           | Place                       | Glyph                     | Type line    |
 | ---------------- | --------------------------- | ------------------------- | ------------ |
@@ -452,18 +452,15 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
   supporting. The arrow is `icon-job-activity`'s path scaled by 0.34 about its
   arc's centre to the badge centre, a 1.19 px round-capped stroke, reaching
   3.91 from the centre, 1.09 inside the ink disc. On a chip at `(x, y)` its
-  centre is `(x + 9, y - 9)`, as the lead badge's, reaching 18.73 inside the 19
-  keep-clear, and draws in the same layer, directly above its chip.
-- Both badges (proposal for Gameplay and Tech): a chip that carries a lead
-  badge and a repeat badge, such as the mining hub posting a lead while its
-  mining contract is on offer, keeps the lead badge at `(x + 9, y - 9)` and
-  mirrors the repeat badge to `(x - 9, y - 9)`. It reaches 18.73 there too, the
-  objective indicator's ink edge (`y - 21`) stays 6 clear of the badge top
-  (`y - 15`) and the two badges are 6 apart. Of the offering places' glyphs
-  the upper-left badge covers part of the growers, salvagers and destination
-  glyphs; the station keeps 1.81 and the workshop 2.94 of clearance. At the
-  upper right it covers part of the growers, workshop, salvagers and
-  destination glyphs, as the lead badge does.
+  centre is always `(x - 9, y - 9)`, the upper left, whether or not the chip
+  also carries a lead badge, so the corner itself marks a repeatable place:
+  upper left is repeat, upper right is lead. It reaches 18.73 inside the 19
+  keep-clear and draws in the same layer, directly above its chip.
+- The objective indicator's ink edge (`y - 21`) stays 6 clear of the badge
+  top (`y - 15`), and beside a lead badge the two are 6 apart. Of the
+  offering places' glyphs the upper-left badge covers part of the growers,
+  salvagers and destination glyphs; the station keeps 1.81 and the workshop
+  2.94 of clearance.
 - The two badges differ in mark, a "!" against a repeat arrow, and in hue,
   saturated orange against a grey lavender. Their rims share a luminance
   (1.00:1), so in greyscale the mark tells them apart.

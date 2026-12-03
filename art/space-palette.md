@@ -133,17 +133,14 @@ and the lead badge where its chip carries one. Each is the chip's 12 disc,
 drawn above the badge in the edge marker layer, unchanged in size and colour,
 and not a press target.
 
-- Slots: a badge centre sits at one of four diagonal slots, 9 across and 9
-  up or down from the disc centre, reaching 18.73. Badges take slots in the
-  order upper right `(+9, -9)`, upper left `(-9, -9)`, lower left `(-9, +9)`,
-  lower right `(+9, +9)`, the lead badge first. On a Map chip that gives the
-  repeat badge the upper right alone and the upper left beside a lead badge.
-- Pointer clearance: on an edge marker a slot whose quadrant holds the
-  pointer's bearing is skipped (the upper-right quadrant runs from straight
-  up to straight right, and so on round). A badge on any other slot covers
-  the pointer out to 15.21 from the centre at most, so the outer 4.79 of the
-  pointer's 6 past the 14 rim, apex included, stays clear; a badge in the
-  pointer's own quadrant would cover it out to 18.72, all but its tip. The
+- Slots: each badge keeps its Map chip corner, so the corner carries the
+  meaning: the lead badge upper right `(+9, -9)`, the repeat badge upper left
+  `(-9, -9)`, reaching 18.73. Neither moves for space or for the pointer.
+- Pointer: the part of the teardrop outside the 14 rim (edge and face) draws
+  above the badges, so the pointer stays whole in every direction. A badge
+  in the pointer's quadrant loses the sliver under the pointer, at most out
+  to 18.72 from the centre; in the other quadrants it covers the pointer out
+  to 15.21 at most and the pointer draws over that part. The
   badge's arrow and "!" sit inside its own ink disc, so no glyph pixel's
   12.78 clearance from the pointer changes.
 - Placement: a badge widens the marker's drawn extent to 15 from the centre
