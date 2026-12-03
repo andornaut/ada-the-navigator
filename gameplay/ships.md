@@ -398,7 +398,7 @@ is centred on its facing.
 Projectile speeds are world units per second. The three enemy-only weapons:
 
 - **Ring burst:** 8 bolts outward in a ring at 320 world units per second,
-  1.5 damage each. Hostile stations fire every 3 seconds in Andromeda and
+  1.5 damage each, each reaching a fixed 350. Hostile stations fire every 3 seconds in Andromeda and
   every 2 seconds in Cartwheel and Phantom.
 - **Mine layer:** drops a stationary mine behind the ship every 2 seconds in
   Cartwheel and Phantom, at most 4 at a time. A mine deals 3 damage when Ada's drawn ship touches its drawn
