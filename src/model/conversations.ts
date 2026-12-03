@@ -74,6 +74,8 @@ export interface ConversationFacts {
   readonly aimed: boolean;
   /** A capital ship within sight range. */
   readonly capitalInSight: boolean;
+  /** A Scan added an unsold chart since the last step: Astra's chart hint plays once a save. */
+  readonly chartedForSale?: boolean;
   readonly collectedStardust: boolean;
   readonly docked: boolean;
   /** First-meeting cues this step, in the current galaxy. */
@@ -893,6 +895,10 @@ export class ConversationDirector {
           this.request((trigger) => trigger.kind === "mapped");
         }
       }
+    }
+    // Asked for after the chart's mapped line, which a Scan queues first.
+    if (facts.chartedForSale) {
+      this.request((trigger) => trigger.kind === "chartHint");
     }
     const approach = facts.poiApproach;
     if (approach) {

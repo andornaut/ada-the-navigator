@@ -62,6 +62,8 @@ export type ConversationTrigger =
   /** A newly mapped destination or landmark. */
   | { readonly kind: "mapped" }
   | { readonly kind: "stationMapped" }
+  /** The save's first unsold chart, after its mapped line (gameplay/quests.md "Chart sales"). */
+  | { readonly kind: "chartHint" }
   /** Ada back in range of a station mapped before, once per station each flight. */
   | { readonly kind: "stationReturn" }
   | { readonly kind: "frigate" }
@@ -346,6 +348,16 @@ export const CONVERSATIONS: readonly Conversation[] = [
     [happy("ada", "Astra, put that on the map!"), line("astra", "Already done, Navigator.")],
     [MAPPED_PLACE_RETURN_LINE, happy("ada", "Good. I want to visit again.")],
   ]),
+  {
+    id: "hint:chart",
+    lines: [
+      line("astra", "Stations pay for fresh charts. We can sell this one when we dock."),
+      happy("ada", "Exploring pays!"),
+    ],
+    priority: "lore",
+    repeat: "never",
+    trigger: { kind: "chartHint" },
+  },
   ...pool(
     "reaction:station",
     { priority: "lore", repeat: "always", trigger: { kind: "stationMapped" } },

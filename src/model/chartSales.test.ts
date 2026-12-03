@@ -1,0 +1,321 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { CHART_PRICES } from "../data/jobs.ts";
+import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { chartPrice, chartsQuestId } from "./chartSales.ts";
+import { ensureStation } from "./flight/index.ts";
+import { GameModel } from "./game.ts";
+import { landmarkLabel, landmarkSites } from "./landmarks.ts";
+import { stationSpecialty } from "./stations/commerce/index.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import type { Vec } from "./types.ts";
+
+const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
+const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+const ORIGIN = { x: 0, y: 0 };
+const label = (key: string) => CONTENT.labels[key] ?? "";
+
+/** A calm flight in a galaxy with every lesson heard, nothing in reach. */
+function flying(galaxy: GalaxyNumber = 1): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.prologueSeen = true;
+  model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
+  model.state.unlocked = [...GALAXY_NUMBERS];
+  model.startGalaxy(galaxy);
+  playOpening(model);
+  model.state.dialogue = null;
+  const flight = model.state.flight!;
+  flight.objects = [];
+  flight.shots = [];
+  flight.dangerFor = 0;
+  return model;
+}
+
+/** Places Ada at rest at a point, out of danger. */
+function at(model: GameModel, point: Vec): void {
+  const flight = model.state.flight!;
+  flight.player = { x: point.x, y: point.y };
+  flight.velocity = { x: 0, y: 0 };
+  flight.dangerFor = 0;
+  model.state.dialogue = null;
+}
+
+/** Scans a landmark of the flight's galaxy by explicit Use. */
+function scan(model: GameModel, id: string): void {
+  const galaxy = model.state.flight!.galaxy;
+  const site = landmarkSites(galaxy).find((landmark) => landmark.id === id)!;
+  at(model, site);
+  model.step(0.01, idle);
+  expect(model.useTarget).toEqual({ action: "scan", id });
+  model.interact();
+  expect(model.state.progress[galaxy].charted).toContain(id);
+}
+
+/** The galaxy's discovered station nearest its origin, with a keeper. */
+function nearestStation(model: GameModel) {
+  const flight = model.state.flight!;
+  const { galaxy } = flight;
+  const near = worldStationsNear(flightStationContext(flight), ECONOMY, galaxy, 40_000, ORIGIN);
+  const [station] = near.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  ensureStation(CONTENT, station!.id, flight);
+  const stations = model.state.progress[flight.galaxy].stations;
+  if (!stations.includes(station!.id)) {
+    stations.push(station!.id);
+  }
+  return station!;
+}
+
+/** Galaxy one's first station with a job board, placed in the flight. */
+function jobsStation(model: GameModel) {
+  const flight = model.state.flight!;
+  const near = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, ORIGIN);
+  const station = near.find(({ id }) => stationSpecialty(1, id) === "jobs")!;
+  ensureStation(CONTENT, station.id, flight);
+  return station;
+}
+
+/** Docks at the galaxy's nearest station by Use. */
+function dock(model: GameModel): string {
+  const station = nearestStation(model);
+  at(model, station);
+  model.interact();
+  expect(model.state.docked).toBe(station.id);
+  return station.id;
+}
+
+/** Holds Ada still, tapping through each line, and returns the instances heard in order. */
+function listen(model: GameModel, seconds: number, terminal: string): string[] {
+  const flight = model.state.flight!;
+  const point = { ...flight.player };
+  const heard: string[] = [];
+  for (let step = 0; step < seconds / 0.05; step++) {
+    flight.objects = flight.objects.filter(
+      (object) => object.kind !== "enemy" && object.kind !== "hazard" && object.kind !== "debris",
+    );
+    flight.shots = [];
+    at(model, point);
+    model.step(0.05, idle);
+    model.dismissNotice();
+    const line = model.conversation;
+    if (line) {
+      const instance = line.key.slice(0, line.key.lastIndexOf(":"));
+      if (!heard.includes(instance)) {
+        heard.push(instance);
+      }
+      model.dismissConversation();
+      if (instance === terminal) {
+        break;
+      }
+    }
+  }
+  return heard;
+}
+
+describe("chart sales", () => {
+  it("prices a chart by its galaxy's route position, as quests.md has it", () => {
+    expect(CHART_PRICES).toEqual({ 1: 50, 2: 65, 3: 85, 4: 85, 5: 85, 6: 85 });
+    expect(QUESTS).toContain(
+      "50 Stardust at position 1, 65 at position 2 and 85 at positions 3 to 6",
+    );
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(chartPrice(galaxy)).toBe(CHART_PRICES[ROUTE_POSITION[galaxy]]);
+    }
+    // Sunflower, Whirlpool, Needle, Andromeda, Cartwheel and Phantom, in route order.
+    const prices = [1, 3, 4, 5, 2, 6].map((galaxy) => chartPrice(galaxy as GalaxyNumber));
+    expect(prices).toEqual([50, 65, 85, 85, 85, 85]);
+  });
+
+  it("uses quests.md's and player-copy.md's strings", () => {
+    const table = QUESTS.replace(/ +/gu, " ");
+    for (const key of ["chartsTitle", "chartTitle", "chartsAbout", "chartsSold"]) {
+      expect(table).toContain(`| \`${key}\` | ${label(key)} |`);
+    }
+    expect(COPY).toContain(`- One chart: "${STATION_KEEPER_COPY.charts.one}"`);
+    expect(COPY).toContain(`- Several: "${STATION_KEEPER_COPY.charts.several}"`);
+  });
+
+  it("adds an unsold chart on Scan, lists it in Quests and keeps it across a save", () => {
+    const model = flying();
+    const [first, second] = landmarkSites(1);
+    scan(model, first!.id);
+    expect(model.state.progress[1].unsoldCharts).toEqual([first!.id]);
+    const row = () => model.quests.find(({ id }) => id === chartsQuestId(1));
+    expect(row()).toMatchObject({
+      galaxy: 1,
+      line: {
+        description: "Any station there will buy them.",
+        kind: "job",
+        reward: "50 Stardust",
+        target: null,
+        text: "Sell 1 chart in Sunflower",
+      },
+      locations: [{ id: chartsQuestId(1), symbol: first!.kind }],
+    });
+    // The row links to no place, so the charted landmark keeps its own Use answer.
+    expect(model.useTarget).toEqual({ action: "use", id: first!.id });
+    expect(model.contextQuestDetails).toBeNull();
+    scan(model, second!.id);
+    expect(model.state.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
+    expect(row()?.line).toMatchObject({
+      reward: "100 Stardust",
+      text: "Sell 2 charts in Sunflower",
+    });
+    // One row per galaxy, which takes no task slot and cannot be tracked.
+    expect(model.quests.filter(({ id }) => id.startsWith("charts:"))).toHaveLength(1);
+    expect(model.state.tasks[1]).toBeUndefined();
+    expect(model.canTrackQuest(chartsQuestId(1))).toBe(false);
+    expect(model.trackQuest(chartsQuestId(1))).toBe(false);
+
+    const restored = restoreSave(model.save())!;
+    expect(restored.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.quests.find(({ id }) => id === chartsQuestId(1))?.line.text).toBe(
+      "Sell 2 charts in Sunflower",
+    );
+  });
+
+  it("never sells a chart that completes the held survey", () => {
+    const model = flying();
+    const station = jobsStation(model);
+    model.state.docked = station.id;
+    const offer = model.jobBoard().find(({ type }) => type === "survey")!;
+    expect(model.acceptJob(offer.id)).toBe("accepted");
+    const held = structuredClone(model.state.tasks[1]!);
+    model.undock();
+    if (held.kind !== "job") {
+      throw new Error("Expected a survey");
+    }
+    const other = landmarkSites(1).find(({ id }) => id !== held.target.id)!;
+    scan(model, other.id);
+    expect(model.state.progress[1].unsoldCharts).toEqual([other.id]);
+    scan(model, held.target.id);
+    expect(model.state.tasks[1]).toBeUndefined();
+    expect(model.state.progress[1].unsoldCharts).toEqual([other.id]);
+  });
+
+  it("withdraws an unsold chart that a later survey of its landmark pays", () => {
+    const model = flying();
+    const station = jobsStation(model);
+    model.state.docked = station.id;
+    model.jobBoard();
+    const board = model.state.jobs.boards[1]![station.id]!;
+    const offer = board.find(({ type }) => type === "survey")!;
+    model.undock();
+    scan(model, offer.target.id);
+    expect(model.state.progress[1].unsoldCharts).toEqual([offer.target.id]);
+    const before = model.state.economy.stardust;
+    model.state.docked = station.id;
+    expect(model.acceptJob(offer.id)).toBe("accepted");
+    model.undock();
+    model.step(0.01, idle);
+    expect(model.state.tasks[1]).toBeUndefined();
+    expect(model.state.economy.stardust).toBeGreaterThan(before);
+    expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+  });
+
+  it("sells only the docked galaxy's charts on Dock: keeper line first, then the notice", () => {
+    const model = flying();
+    const [first, second] = landmarkSites(1);
+    const whirlpool = landmarkSites(3)[0]!;
+    model.state.progress[1].charted.push(first!.id, second!.id);
+    model.state.progress[1].unsoldCharts = [first!.id, second!.id];
+    model.state.progress[3].charted.push(whirlpool.id);
+    model.state.progress[3].unsoldCharts = [whirlpool.id];
+    const stardust = model.state.economy.stardust;
+    const station = dock(model);
+    expect(model.state.economy.stardust).toBe(stardust + 100);
+    expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+    expect(model.state.progress[1].charted).toEqual([first!.id, second!.id]);
+    expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
+    const greeting = model.stationGreeting!;
+    expect(greeting.count).toBe(4);
+    const specialty = STATION_KEEPER_COPY.services[stationSpecialty(1, station) ?? "exchange"];
+    expect(model.dockWelcome()!.line).toBe(
+      [
+        "Come on in.",
+        "We hum while we work.",
+        "You've been charting! We'll buy all 2 new charts.",
+        specialty,
+      ].join(" "),
+    );
+    expect(model.state.notice).toBe("Charts sold: +100 Stardust");
+    // The notice waits under the Station welcome and shows once it closes.
+    expect(model.noticeOpacity).toBe(0);
+    expect(model.quests.some(({ id }) => id === chartsQuestId(1))).toBe(false);
+    expect(model.quests.some(({ id }) => id === chartsQuestId(3))).toBe(true);
+    model.undock();
+    expect(model.noticeOpacity).toBeGreaterThan(0);
+
+    // A chart sells once; a later docking with one new chart names its landmark.
+    scan(model, landmarkSites(1)[2]!.id);
+    const before = model.state.economy.stardust;
+    dock(model);
+    expect(model.state.economy.stardust).toBe(before + 50);
+    const name = landmarkLabel(label, landmarkSites(1)[2]!);
+    expect(model.dockWelcome()!.line).toBe(
+      `Good to see you again. You charted ${name}! We'll buy that chart.`,
+    );
+    model.undock();
+    const after = model.state.economy.stardust;
+    dock(model);
+    expect(model.state.economy.stardust).toBe(after);
+    expect(model.dockWelcome()!.line).toBe("Back to trade?");
+  });
+
+  it("sells at the galaxy's own route-position price", () => {
+    const model = flying(3);
+    const [first, second, third] = landmarkSites(3);
+    model.state.progress[3].charted.push(first!.id, second!.id, third!.id);
+    model.state.progress[3].unsoldCharts = [first!.id, second!.id, third!.id];
+    const stardust = model.state.economy.stardust;
+    dock(model);
+    expect(model.state.economy.stardust).toBe(stardust + 3 * 65);
+    expect(model.state.notice).toBe("Charts sold: +195 Stardust");
+  });
+
+  it("restores charts saved before chart sales as sold, and rejects stray charts", () => {
+    const model = flying();
+    const [first, second] = landmarkSites(1);
+    model.state.progress[1].charted.push(first!.id, second!.id);
+    type Saved = { progress: Record<string, { unsoldCharts?: unknown }> };
+    const saved = JSON.parse(model.save()) as Saved;
+    expect(saved.progress[1]).not.toHaveProperty("unsoldCharts");
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.progress[1].charted).toEqual([first!.id, second!.id]);
+    expect(resumed.quests.some(({ id }) => id === chartsQuestId(1))).toBe(false);
+    const stardust = resumed.state.economy.stardust;
+    dock(resumed);
+    expect(resumed.state.economy.stardust).toBe(stardust);
+    expect(resumed.state.notice).toBe("");
+
+    for (const unsoldCharts of [[landmarkSites(1)[3]!.id], [first!.id, first!.id], "x"]) {
+      const galaxy = { ...saved.progress[1], unsoldCharts };
+      expect(restoreSave({ ...saved, progress: { ...saved.progress, 1: galaxy } })).toBeNull();
+    }
+  });
+
+  it("plays Astra's chart hint once a save, after the first chart's mapped line", () => {
+    const model = flying();
+    const [first, second] = landmarkSites(1);
+    scan(model, first!.id);
+    const heard = listen(model, 60, "hint:chart");
+    expect(heard).toContain("hint:chart");
+    const mapped = heard.findIndex((instance) =>
+      /^(?:poi:1:(?:namedLandmark|generatedLandmark):|reaction:mapped)/u.test(instance),
+    );
+    expect(mapped).toBeGreaterThanOrEqual(0);
+    expect(mapped).toBeLessThan(heard.indexOf("hint:chart"));
+    expect(model.state.seenConversations).toContain("hint:chart");
+    scan(model, second!.id);
+    expect(listen(model, 60, "hint:chart")).not.toContain("hint:chart");
+  });
+});

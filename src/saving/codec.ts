@@ -1264,6 +1264,19 @@ function chartedIds(galaxy: GalaxyNumber, value: unknown): boolean {
   );
 }
 /**
+ * Unsold charts: absent, or distinct charted landmarks. A save without them restores every
+ * charted landmark as sold (gameplay/quests.md "Chart sales").
+ */
+function unsoldCharts(charted: readonly string[], value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) &&
+      strings(value) &&
+      new Set(value).size === value.length &&
+      value.every((id) => charted.includes(String(id))))
+  );
+}
+/**
  * A saved job offer: a station of the galaxy issues it, and its target is a landmark for a
  * survey, a station or outpost for a delivery, or a spot for a rescue or hunt.
  */
@@ -1558,6 +1571,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !donations(id as GalaxyNumber, p.donated) ||
         !greetingCounts(id as GalaxyNumber, p.greetings) ||
         !chartedIds(id as GalaxyNumber, p.charted) ||
+        !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
         !revealedProjects(id as GalaxyNumber, p.donated, p.revealed) ||
         !validExploredRecord(p.explored) ||
         (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||

@@ -5244,6 +5244,68 @@ export function batchCaptures(ctx) {
     await shots(phantom, "map-followups-3-flagship");
   }
 
+  // Chart sales (gameplay/quests.md "Chart sales") at 720x360, Ada beside Sunflower's nearest
+  // station with two charted landmarks: "before" has both sold, as every chart was before chart
+  // sales; "after" has both unsold. Each shows the Quests list, its chart row's details, the
+  // Station welcome that Dock opens and the flight after Undock.
+  async function chartSales() {
+    const viewport = { height: 360, width: 720 };
+    const fixture = (unsold) => {
+      const model = flightModel(1);
+      const { flight } = model.state;
+      const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+      );
+      assert.ok(site, "Sunflower has a seeded station");
+      const station = ensureStation(CONTENT, site.id, flight);
+      model.state.progress[1].stations.push(site.id);
+      const [first, second] = landmarkSites(1);
+      const charts = [first.id, second.id];
+      model.state.progress[1].charted.push(...charts);
+      if (unsold) {
+        model.state.progress[1].unsoldCharts = [...charts];
+      }
+      beside(flight, station, { x: -120, y: -20 });
+      withoutEnemies(flight);
+      flight.dangerFor = 0;
+      return canonical(model, `chart-sales-${unsold ? "after" : "before"}`);
+    };
+    await inTurn(["before", "after"], async (state) => {
+      const shot = `chart-sales-${state}`;
+      const serialized = fixture(state === "after");
+      await open(serialized, { frozen: false, viewport });
+      let page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-quests"]').click();
+      const quests = page.locator('[data-dialog="quests"]');
+      await quests.waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-1-quests.png`);
+      const row = quests.locator('[data-quest-id="charts:1"]');
+      assert.equal(await row.count(), state === "after" ? 1 : 0, `${state}: the chart row`);
+      if (state === "after") {
+        await row.click();
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-2-quest.png`);
+      }
+      // Dock from flight on a fresh load of the same fixture.
+      await open(serialized, { frozen: false, viewport });
+      page = ctx.page();
+      await page.clock.resume();
+      await page.evaluate(() => document.activeElement?.blur());
+      await page.keyboard.press("KeyE");
+      const undock = page.locator('[data-station] [data-action="undock"] >> visible=true');
+      await undock.waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-3-welcome.png`);
+      await undock.click();
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-4-undocked.png`);
+    });
+  }
+
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-achievements-insets": achievementsInsets,
@@ -5266,6 +5328,7 @@ export function batchCaptures(ctx) {
         press: "dismiss-ship-paint",
       }),
     "approach-ring": approachRing,
+    "chart-sales": chartSales,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
     "asteroid-density": asteroidDensity,

@@ -111,6 +111,7 @@ import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "./
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "./chapterProtocol.ts";
 import { chapterRuntime } from "./chapters.ts";
+import { chartPrice, chartSaleLine, chartsQuestEntry } from "./chartSales.ts";
 import { applyEconomyCheat, type CheatId, economyCheatAvailable } from "./cheats.ts";
 import {
   ConversationDirector,
@@ -680,6 +681,8 @@ export class GameModel {
   private noticeRank: NoticeRank = "notice";
   /** Held-job moments since the last flight step, for the conversation director. */
   private jobMoments: (JobMoment | "jobComplete")[] = [];
+  /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
+  private chartedForSale = false;
   /** Whether Ada has docked this flight, which marks the dock lesson done. */
   private dockedThisFlight = false;
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
@@ -2223,6 +2226,7 @@ export class GameModel {
   private beginConversations(): void {
     this.seenCacheGroups.clear();
     this.scannedLandmarks = [];
+    this.chartedForSale = false;
     this.scanOutcomes = [];
     // The line pools shuffle from the flight's own seed, so they never draw on launch seeds.
     this.talk.beginFlight(
@@ -3317,6 +3321,8 @@ export class GameModel {
     if (this.held?.id === held.id) {
       return false;
     }
+    // A surveyed landmark pays only its job and is never sold.
+    this.withdrawChart(flight.galaxy, held.target.id);
     this.emitScanOutcome(flight, held.target.id, source, [{ kind: "quest", quest }]);
     return true;
   }
@@ -3689,16 +3695,49 @@ export class GameModel {
    * A docking's keeper greeting (gameplay/rules.md "Species and greeters"): the full greeting the
    * first time, then one later line in turn. The docking counts as greeted at once.
    */
-  private greet(galaxy: GalaxyNumber, id: string): void {
+  private greet(galaxy: GalaxyNumber, id: string, chartLine?: string): void {
     const greetings = this.state.progress[galaxy].greetings;
     const docked = greetings[id] ?? 0;
-    this.restoreGreeting(galaxy, id, docked);
+    this.restoreGreeting(galaxy, id, docked, chartLine);
     if (this.greeting) {
       greetings[id] = docked + 1;
     }
   }
-  private restoreGreeting(galaxy: GalaxyNumber, id: string, docked: number): void {
-    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked);
+  private restoreGreeting(
+    galaxy: GalaxyNumber,
+    id: string,
+    docked: number,
+    chartLine?: string,
+  ): void {
+    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, chartLine);
+  }
+  /**
+   * Sells the galaxy's unsold charts as a docking opens the Station welcome (gameplay/quests.md
+   * "Chart sales"): pays each at the galaxy's chart price and returns the keeper's chart line
+   * with the amount, or undefined with none to sell.
+   */
+  private sellCharts(
+    galaxy: GalaxyNumber,
+  ): { readonly amount: number; readonly line: string } | undefined {
+    const progress = this.state.progress[galaxy];
+    const charts = progress.unsoldCharts ?? [];
+    delete progress.unsoldCharts;
+    if (!charts.length) {
+      return undefined;
+    }
+    const amount = charts.length * chartPrice(galaxy);
+    this.state.economy.stardust += amount;
+    return { amount, line: chartSaleLine((key) => this.label(key), galaxy, charts) };
+  }
+  /** Removes a landmark from its galaxy's unsold charts. */
+  private withdrawChart(galaxy: GalaxyNumber, id: string): void {
+    const progress = this.state.progress[galaxy];
+    const charts = progress.unsoldCharts?.filter((chart) => chart !== id) ?? [];
+    if (charts.length) {
+      progress.unsoldCharts = charts;
+    } else {
+      delete progress.unsoldCharts;
+    }
   }
   /** The docked station keeper's line on show; null where the generic welcome shows. */
   get stationGreeting(): StationGreeting | null {
@@ -3759,7 +3798,12 @@ export class GameModel {
       }
     }
     this.dockedThisFlight = true;
-    this.greet(f.galaxy, id);
+    // The keeper's chart line shows first; the sale's notice follows it.
+    const sale = this.sellCharts(f.galaxy);
+    this.greet(f.galaxy, id, sale?.line);
+    if (sale) {
+      this.notify(fill(this.label("chartsSold"), { amount: sale.amount }));
+    }
     const held = this.held;
     if (held?.type === "delivery" && held.station === id) {
       held.carrying = true;
@@ -4975,6 +5019,8 @@ export class GameModel {
     materializeGeneratedHostileStations(this.content, this.current, f);
     const jobMoments = this.jobMoments;
     this.jobMoments = [];
+    const chartedForSale = this.chartedForSale;
+    this.chartedForSale = false;
     const near = (range: number) => (object: { x: number; y: number }) =>
       Math.hypot(object.x - f.player.x, object.y - f.player.y) <= range;
     const held = this.noticeShowing ? this.noticeRank : null;
@@ -5057,6 +5103,7 @@ export class GameModel {
     this.talk.step(dt, held, {
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
       capitalInSight: heavyInSight("capital", SCREEN, f, NAMED_CAPITAL_IDS[f.galaxy]),
+      chartedForSale,
       collectedStardust: events.some((event) => event.type === "stardust"),
       docked: this.dockedThisFlight,
       dronesNear: dronesNear(f),
@@ -5726,6 +5773,9 @@ export class GameModel {
       kind: "landmarkCharted",
     });
     if (!this.reconcileScannedSurvey(flight, "scan", scan.id)) {
+      // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
+      (this.current.unsoldCharts ??= []).push(scan.id);
+      this.chartedForSale = true;
       this.emitScanOutcome(flight, scan.id, "scan", []);
     }
     this.stepJob(flight);
@@ -6233,7 +6283,7 @@ export class GameModel {
 
   /**
    * All accepted tasks and introduced, unresolved story quests, then each untaken posted lead's
-   * Station jobs row, derived without switching galaxies.
+   * Station jobs row, then each galaxy's unsold charts' row, derived without switching galaxies.
    */
   get quests(): readonly QuestEntry[] {
     const entries = projectQuestEntries(
@@ -6247,7 +6297,15 @@ export class GameModel {
         GALAXY_NUMBERS.map((galaxy) => [galaxy, this.locatedProgress(galaxy)]),
       ) as Record<GalaxyNumber, GalaxyProgress>,
     );
-    return [...entries, ...GALAXY_NUMBERS.flatMap((galaxy) => this.leadEntries(galaxy))];
+    const label = (key: string) => this.label(key);
+    return [
+      ...entries,
+      ...GALAXY_NUMBERS.flatMap((galaxy) => this.leadEntries(galaxy)),
+      ...GALAXY_NUMBERS.flatMap(
+        (galaxy) =>
+          chartsQuestEntry(label, galaxy, this.state.progress[galaxy].unsoldCharts ?? []) ?? [],
+      ),
+    ];
   }
   /** Each untaken posted lead's Quests row: "Lead posted at {station}.", tracking its issuer. */
   private leadEntries(galaxy: GalaxyNumber): QuestEntry[] {

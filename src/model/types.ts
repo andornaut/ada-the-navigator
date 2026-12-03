@@ -332,6 +332,11 @@ export interface GalaxyProgress {
   donated: Record<string, number>;
   /** Charted landmark ids (model/landmarks.ts). */
   charted: string[];
+  /**
+   * Charted landmarks not yet sold, in charting order (gameplay/quests.md "Chart sales"); absent
+   * with none. A charted landmark not listed has sold or paid its survey.
+   */
+  unsoldCharts?: string[];
   /** Funded projects whose world change has played its reveal, in reveal order. */
   revealed: string[];
   /**

@@ -62,6 +62,19 @@ export const JOB_REWARDS: Readonly<
 };
 
 /**
+ * Stardust per sold chart by route position (quests.md "Chart sales"): final amounts, never
+ * scaled by questReward.
+ */
+export const CHART_PRICES: Readonly<Record<RoutePosition, number>> = {
+  1: 50,
+  2: 65,
+  3: 85,
+  4: 85,
+  5: 85,
+  6: 85,
+};
+
+/**
  * Each galaxy's pool: what its jobs carry, tow and look for (quests.md "Job pool"). Phantom's
  * travelers only need towing.
  */
