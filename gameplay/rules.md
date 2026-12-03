@@ -1922,13 +1922,15 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   (budget, archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
 - Half of each chunk's ordinary slot-rock request is scattered and half is
-  clumped. The scattered half follows the slot and quadrant rules below. For
-  the clumped half, each chunk rolls a seeded 1-in-3 chance to hold a clump: a
-  clump holds 1.5 times the chunk's full request, rounded down, so clumped rocks
+  clumped. The scattered half follows the slot and quadrant rules below. For the
+  clumped half, each chunk rolls a seeded 1-in-3 chance to hold a clump: a clump
+  holds 1.5 times the chunk's full request, rounded down, so clumped rocks
   average half of all ordinary rocks. Clump rocks are placed within 300 world
   units of a seeded centre in the chunk, with the usual 20-world-unit gap and
   the same size weights, and are exempt from the quadrant rule. A clump rock
-  with no clear position within 48 attempts is dropped.
+  with no clear position within 48 attempts spills into the chunk's scattered
+  layer and is placed by the slot and quadrant rules, so each galaxy reaches its
+  full density and clumps stay as full as space allows.
 - Slot rock requests use weights of 40% Small, 35% Medium, 20% Large and 5% Huge
   in every galaxy. Each chunk orders seeded draws by footprint, largest first.
   When that order drops a rock, the chunk replans from the same seeded stream in
@@ -2023,10 +2025,9 @@ radii.
 |           | outer  |     1.95 |   0.129 |     0.179 |         0.107 |        0.050 |     0.268 |         0 |
 
 A target passes when at least 90% of sampled 3x3-chunk areas, over fixed seeds
-in every galaxy and region, deliver at least 90% of their requested count. For
-ordinary slot rocks, the per-area check covers the scattered half; clumped
-rocks pass when the galaxy-wide total over the same seeds delivers at least 90%
-of the clumped request. A
+in every galaxy and region, deliver at least 90% of their requested count.
+Ordinary slot rocks are judged galaxy-wide instead: in at least 90% of the fixed
+seeds, each galaxy's sampled total delivers at least 90% of its total request. A
 delivered spawn is placed and admitted. The check runs in the default test
 suite.
 
