@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { partKey } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { GameModel } from "../model/game.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -62,7 +63,7 @@ describe("actual target render acknowledgment", () => {
     (nodes) => {
       const f = fixture();
       f.context.enemySprites.clear();
-      f.context[nodes].set("poi:1:0,0:0:salvage#base", f.node);
+      f.context[nodes].set(partKey("poi:1:0,0:0:salvage", "base"), f.node);
       acknowledgeTargetDraws(f.context);
       expect(f.displayed).toHaveBeenCalledExactlyOnceWith("poi:1:0,0:0", f.context.litCaches);
     },

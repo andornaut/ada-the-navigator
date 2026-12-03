@@ -19,6 +19,7 @@ import {
   LIGHT_FIELD,
   mine,
   mineSolid,
+  partKey,
   type PartPose,
   type PartSprite,
   playDepth,
@@ -317,7 +318,7 @@ export function drawEnemySprite(
   }
   const depth = playDepth(point.y);
   sprites.forEach((part, index) => {
-    const key = part.hardpoint === null ? id : `${id}#${part.layer}:${part.hardpoint}`;
+    const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
     const sprite = objectSprite(scene, key, part.frame.id)
       .setDisplaySize(part.frame.displayWidth!, part.frame.displayHeight!)
       .setOrigin(part.frame.pivot.x, part.frame.pivot.y)
@@ -327,10 +328,7 @@ export function drawEnemySprite(
     // Every part's keyline shares one slot beneath the whole craft, so they join as one shape.
     keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6);
     const hp = part.hardpoint === null ? undefined : state(part.hardpoint)?.hp;
-    if (
-      hp !== undefined &&
-      scene.hitFlashes.observe(`${id}#${part.layer}:${part.hardpoint}`, hp, scene.time.now)
-    ) {
+    if (hp !== undefined && scene.hitFlashes.observe(key, hp, scene.time.now)) {
       sprite.setTint(0xffffff).setTintMode(TintModes.FILL);
     }
   });

@@ -3,6 +3,7 @@ import {
   enemyJetTriangles,
   finaleAllyCraft,
   jumpStepAt,
+  partKey,
   PHANTOM_ALLIES_ART,
   type PhantomAllyArt,
   playDepth,
@@ -154,7 +155,7 @@ function drawAllyJump(scene: ObjectsContext, id: string, age: number, point: Vec
       continue;
     }
     scene.passes(
-      objectSprite(scene, `${id}#jump:${texture}`, texture, frame)
+      objectSprite(scene, partKey(id, `jump:${texture}`), texture, frame)
         .setPosition(point.x, point.y)
         .setDisplaySize(asset!.displayWidth!, asset!.displayHeight!)
         .setDepth(playDepth(point.y) + 0.00001),
@@ -176,7 +177,7 @@ function drawAuthoredDeparture(
   ally: PhantomDeparture,
   depthLimit: number,
 ): void {
-  const id = `phantomAlly:${ally.id}#departure`;
+  const id = partKey(`phantomAlly:${ally.id}`, "departure");
   const at = scene.project(ally);
   const facing = ally.facing;
   if (!facing) {
@@ -252,7 +253,7 @@ function drawAllyBody(
     }
   };
   if (ally.behavior === "whale") {
-    const key = `${id}#whale`;
+    const key = partKey(id, "whale");
     drawWhale(scene, phantomWhaleKind(ally), key, ally, {
       heading: shipDirection(16, ally.facing),
       moving: speed > 1,
@@ -306,7 +307,12 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
     if (jump && authored) {
       drawAuthoredDeparture(scene, { ...authored, jump }, ally, depthLimit);
     } else {
-      drawAllyJump(scene, `phantomAlly:${ally.id}#departure`, ally.age, scene.project(ally));
+      drawAllyJump(
+        scene,
+        partKey(`phantomAlly:${ally.id}`, "departure"),
+        ally.age,
+        scene.project(ally),
+      );
     }
   }
   const delay =

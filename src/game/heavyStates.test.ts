@@ -9,6 +9,7 @@ import {
   enemyFrameSets,
   SALVAGED,
   salvagedMatrix,
+  spriteOwner,
   spritesBounds,
 } from "../art/index.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
@@ -73,7 +74,7 @@ describe("disabled heavy", () => {
     expect(banners).toEqual([]);
     const keys = vi.mocked(objectSprite).mock.calls.map(([, key]) => key);
     expect(keys).toContain(enemy.id);
-    expect(keys.every((key) => key === enemy.id || key.startsWith(`${enemy.id}#`))).toBe(true);
+    expect(keys.every((key) => spriteOwner(key) === enemy.id)).toBe(true);
     expect(UI_STYLESHEET).not.toContain("ada-disabled-banner");
   });
 });

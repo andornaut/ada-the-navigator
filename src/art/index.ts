@@ -327,8 +327,8 @@ export {
   type SpacePalette,
 } from "./spacePalette.ts";
 export {
-  BEACON_SUFFIX,
-  FLASH_SUFFIX,
+  beaconKey,
+  flashKey,
   hubBayKey,
   hubBuoyKey,
   hubStoryKey,

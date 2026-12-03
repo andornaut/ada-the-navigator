@@ -6,7 +6,7 @@ import { Math as PhaserMath, type Scene } from "phaser";
 import {
   ammoPackFrame,
   type AsteroidOutline,
-  BEACON_SUFFIX,
+  beaconKey,
   blinkRow,
   boundsOnScreen,
   cacheApproached,
@@ -18,7 +18,7 @@ import {
   driftChips,
   type EffectShape,
   familyMembers,
-  FLASH_SUFFIX,
+  flashKey,
   footprintOutline,
   hexNumber,
   holodiskFrame,
@@ -460,7 +460,7 @@ export function drawOutpostParts(
   const keylineDepth = depth + parts[0]!.order * 1e-7 - 2e-6;
   for (const part of parts) {
     // Under the outpost's id (spriteOwner), so each part lives as long as its outpost.
-    const key = part.order === 0 ? id : `${id}#part${part.order}`;
+    const key = part.order === 0 ? id : partKey(id, `part${part.order}`);
     const sprite = objectSprite(scene, key, part.frame.id)
       .setDisplaySize(part.frame.displayWidth!, part.frame.displayHeight!)
       .setOrigin(part.frame.pivot.x, part.frame.pivot.y)
@@ -581,7 +581,7 @@ export function drawDestination(
     object.id === "family" &&
     scene.whaleArt &&
     familyMembers(scene.model.calfAway, scene.whaleArt.family).every(({ kind, offset }) =>
-      drawWhale(scene, kind, `${object.id}:${kind}`, {
+      drawWhale(scene, kind, partKey(object.id, kind), {
         x: object.x + offset.x,
         y: object.y + offset.y,
       }),
@@ -666,12 +666,13 @@ export function drawGuidedCalf(scene: ObjectsContext): void {
 /**
  * A whale at its world position, pivot on the world plane: stationary in its fixed heading and
  * idle loop from its own phase, or in `motion`'s heading with the swim loop while it moves. Its
- * loop's frames load on first draw; false until frame 0 has.
+ * loop's frames load on first draw; false until frame 0 has. `key` is its sprite key: its
+ * owner's id, or a part key under it.
  */
 export function drawWhale(
   scene: ObjectsContext,
   kind: WhaleKind,
-  id: string,
+  key: string,
   at: Vec,
   motion?: {
     readonly heading: number;
@@ -691,7 +692,7 @@ export function drawWhale(
         art,
         motion?.moving ?? false,
         scene.reducedMotion,
-        whalePhase(id, art.idleMs * frames.length),
+        whalePhase(key, art.idleMs * frames.length),
         scene.time.now,
       )
     ]!;
@@ -704,7 +705,6 @@ export function drawWhale(
     return true;
   }
   const point = scene.project(at);
-  const key = id.includes("#") || !id.includes(":") ? id : `${id.split(":")[0]}#${kind}`;
   const sprite = objectSprite(scene, key, frame.id)
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
@@ -735,7 +735,7 @@ export function drawHolodisk(scene: ObjectsContext, object: SpaceObject, point: 
       scene.reducedMotion || Boolean(scene.fieldLight ?? scene.light),
       scene.time.now,
     );
-    objectSprite(scene, `${object.id}${BEACON_SUFFIX}`, row.id)
+    objectSprite(scene, beaconKey(object.id), row.id)
       .setDisplaySize(row.displayWidth!, row.displayHeight!)
       .setOrigin(row.pivot.x, row.pivot.y)
       .setPosition(point.x, point.y)
@@ -970,7 +970,7 @@ export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec
   const flash = wreckFlashAt(data, timing, wreck);
   if (flash && scene.textures.exists("destruction-flash")) {
     const flashWidth = flash.width * scale;
-    objectSprite(scene, `${object.id}${FLASH_SUFFIX}`, "destruction-flash")
+    objectSprite(scene, flashKey(object.id), "destruction-flash")
       .setDisplaySize(flashWidth, (flashWidth * data.flash.height) / data.flash.width)
       .setOrigin(0.5, 0.5)
       .setPosition(point.x, point.y)

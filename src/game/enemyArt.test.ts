@@ -35,6 +35,7 @@ import {
   jetLength,
   layoutTier,
   mountedTop,
+  partKey,
   type PartPose,
   readEnemyJets,
   readHardpointLayout,
@@ -42,6 +43,7 @@ import {
   readSidecars,
   selectEnemyFrame,
   selectEnemyJetPalette,
+  spriteOwner,
   turretMuzzles,
 } from "../art/index.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
@@ -755,12 +757,13 @@ describe("composed heavies", () => {
 
   it(`flashes a hit hardpoint for ${HIT_FLASH_MS} ms after its hit points drop`, () => {
     const flashes = new HitFlashes();
-    expect(flashes.observe("a#port", 3, 0)).toBe(false);
-    expect(flashes.observe("a#port", 2, 16)).toBe(true);
-    expect(flashes.observe("a#port", 2, 16 + HIT_FLASH_MS - 1)).toBe(true);
-    expect(flashes.observe("a#port", 2, 16 + HIT_FLASH_MS)).toBe(false);
-    flashes.retain(new Set(), (key) => key.split("#")[0]!);
-    expect(flashes.observe("a#port", 1, 500)).toBe(false);
+    const port = partKey("a", "port");
+    expect(flashes.observe(port, 3, 0)).toBe(false);
+    expect(flashes.observe(port, 2, 16)).toBe(true);
+    expect(flashes.observe(port, 2, 16 + HIT_FLASH_MS - 1)).toBe(true);
+    expect(flashes.observe(port, 2, 16 + HIT_FLASH_MS)).toBe(false);
+    flashes.retain(new Set(), spriteOwner);
+    expect(flashes.observe(port, 1, 500)).toBe(false);
   });
 });
 

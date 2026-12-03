@@ -27,6 +27,7 @@ import {
   poolRings,
   revealAlpha,
   selectEnemyFrame,
+  spriteOwner,
   stationFrame,
   strandedCraftId,
   streakMarks,
@@ -435,14 +436,14 @@ export function drawJobs(scene: WorldContext): void {
       // A wreck site's frigate wreck is the site, drawn with the enemies at the same point.
     } else if (landmark.kind === "nebula" && art?.nebula && galaxy) {
       art.nebula.forEach((layer, index) =>
-        drawLandmarkLayer(scene, `${key}#${index}`, layer.frame, point, index, {
+        drawLandmarkLayer(scene, partKey(key, String(index)), layer.frame, point, index, {
           ...(layer.keyline ? { keyline: layer.keyline } : {}),
           ...(layer.tint ? { tint: nebulaTint(art, galaxy, layer.tint) } : {}),
         }),
       );
     } else if (landmark.kind === "wreck" && art?.wreck) {
       art.wreck.forEach((layer, index) =>
-        drawLandmarkLayer(scene, `${key}#${index}`, layer.frame, point, index, {
+        drawLandmarkLayer(scene, partKey(key, String(index)), layer.frame, point, index, {
           ...(layer.keyline ? { keyline: layer.keyline } : {}),
         }),
       );
@@ -519,7 +520,7 @@ export function drawJobs(scene: WorldContext): void {
     }
     if (!scene.settingsOpen) {
       const sprites = [...scene.landmarkSprites].filter(
-        ([id, sprite]) => (id === key || id.startsWith(`${key}#`)) && sprite.visible,
+        ([id, sprite]) => spriteOwner(id) === key && sprite.visible,
       );
       const visible =
         sprites.length > 0

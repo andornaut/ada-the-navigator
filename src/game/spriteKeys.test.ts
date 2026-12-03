@@ -1,12 +1,17 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import {
-  BEACON_SUFFIX,
+  beaconKey,
   hubBayKey,
   hubBuoyKey,
   hubStoryKey,
   partKey,
+  SPRITE_PART_SEPARATOR,
   spriteOwner,
   staleSpriteKeys,
 } from "../art/spriteKeys.ts";
@@ -18,6 +23,7 @@ import { storyShips } from "../model/storyShips.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
+import { CORE_MANIFEST } from "../testing/publicArt.ts";
 
 describe("object sprite keys", () => {
   it("keeps the hub's bay, buoys and story craft through the update's cleanup", () => {
@@ -81,9 +87,71 @@ describe("object sprite keys", () => {
     check("rolled again after a stream-out");
   });
 
-  it("owns an extra sprite by the id before its first #", () => {
-    expect(spriteOwner(`holodisk${BEACON_SUFFIX}`)).toBe("holodisk");
+  it("owns an extra sprite by the id before the first part separator", () => {
+    expect(spriteOwner(beaconKey("holodisk"))).toBe("holodisk");
     expect(spriteOwner(hubStoryKey("hub", "visitor-1"))).toBe("hub");
+    expect(spriteOwner(partKey(partKey("phantomAlly:pip", "departure"), "jump:a"))).toBe(
+      "phantomAlly:pip",
+    );
+    // An object id may hold #, as a rolled pack member's does, and still owns its sprites.
+    expect(spriteOwner(partKey("pack:10,3#0:0", "1:engine"))).toBe("pack:10,3#0:0");
     expect(spriteOwner("growers")).toBe("growers");
+  });
+});
+
+describe("the sprite part separator", () => {
+  const printable = /^[\x20-\x7e]+$/u;
+
+  it("lies outside printable ASCII, which every flight object id in each galaxy keeps to", () => {
+    expect(printable.test(SPRITE_PART_SEPARATOR)).toBe(false);
+    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [1, 2, 3, 4, 5, 6];
+      model.startGalaxy(galaxy);
+      const flight = model.state.flight!;
+      // A few rolled cells away from the launch as well as what the launch loads.
+      for (const player of [
+        { x: 15000, y: 3000 },
+        { x: -9000, y: 12000 },
+      ]) {
+        flight.player = player;
+        stepFlight(
+          CONTENT,
+          1 / 60,
+          { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false },
+          flight,
+        );
+        const ids = flight.objects.map(({ id }) => id);
+        expect(ids.filter((id) => !printable.test(id))).toEqual([]);
+      }
+    }
+  });
+
+  it("appears in no content, art manifest or source file but the sprite key module", () => {
+    expect(JSON.stringify(CONTENT)).not.toContain(SPRITE_PART_SEPARATOR);
+    expect(JSON.stringify(CORE_MANIFEST)).not.toContain(SPRITE_PART_SEPARATOR);
+    const root = fileURLToPath(new URL("../", import.meta.url));
+    const sources = readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.ts$/u.test(entry.name))
+      .map((entry) => join(entry.parentPath, entry.name));
+    expect(sources.length).toBeGreaterThan(100);
+    // The character itself or its escape.
+    const holders = sources.filter((path) => {
+      const text = readFileSync(path, "utf8");
+      return (
+        !path.endsWith(join("art", "spriteKeys.ts")) &&
+        (text.includes(SPRITE_PART_SEPARATOR) || /\\(?:u001f|u\{0*1f\}|x1f)/iu.test(text))
+      );
+    });
+    expect(holders).toEqual([]);
+    // No scene file builds an object sprite or hit flash key by hand.
+    const handBuilt = sources.filter(
+      (path) =>
+        !path.endsWith(".test.ts") &&
+        /(?:objectSprite\(\s*scene,\s*|hitFlashes\.observe\(\s*)`[^`]*#/u.test(
+          readFileSync(path, "utf8"),
+        ),
+    );
+    expect(handBuilt).toEqual([]);
   });
 });

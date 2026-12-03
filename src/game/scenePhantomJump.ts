@@ -1,5 +1,11 @@
 import jumpData from "../../public/art/quantum-jump.json" with { type: "json" };
-import { type AllyJump, type AllyJumpStep, allyJumpStep, readQuantumJump } from "../art/index.ts";
+import {
+  type AllyJump,
+  type AllyJumpStep,
+  allyJumpStep,
+  partKey,
+  readQuantumJump,
+} from "../art/index.ts";
 import { toScreen } from "../model/convex.ts";
 import type { Vec } from "../model/types.ts";
 import type { ObjectsContext } from "./sceneObjects.ts";
@@ -57,7 +63,7 @@ function drawJumpAsset(
   if (frame === undefined || !scene.textures.exists(texture)) {
     return;
   }
-  objectSprite(scene, `${id}#jump:${texture}`, texture, frame)
+  objectSprite(scene, partKey(id, `jump:${texture}`), texture, frame)
     .setOrigin(0.5)
     .setPosition(at.x, at.y)
     .setDisplaySize(asset!.displayWidth! * scale, asset!.displayHeight! * scale)
@@ -127,7 +133,7 @@ export function drawStretchedAlly(
     .setRotation(angle)
     .setScale(view.step?.stretch ?? 1, 1);
   const image = (layer: string) => {
-    const sprite = objectSprite(scene, `${id}#stretched:${layer}`, frame.id)
+    const sprite = objectSprite(scene, partKey(id, `stretched:${layer}`), frame.id)
       .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
       .setOrigin(frame.pivot.x, frame.pivot.y)
       .setPosition(0, 0)

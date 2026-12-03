@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import manifest from "../../public/art/andromeda/manifest.json";
 import core from "../../public/art/manifest.json";
-import { selectEnemyFrame, staleSpriteKeys } from "../art/index.ts";
+import { partKey, selectEnemyFrame, staleSpriteKeys } from "../art/index.ts";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { worldNearestSettlerStation } from "../model/andromeda/places/index.ts";
@@ -178,7 +178,7 @@ describe("visible Andromeda courier", () => {
   it("registers sight after placing the existing textured craft with a retained sprite owner", () => {
     const { context, flight } = frame();
     const sprite = calls.sprite.mock.results[0]!.value;
-    const key = "darkBeacon#andromeda:lane-courier";
+    const key = partKey("darkBeacon", "andromeda:lane-courier");
     expect(calls.sprite).toHaveBeenCalledWith(context, key, expect.stringMatching(/^craft-pip-/u));
     expect(staleSpriteKeys(new Set(flight.objects.map(({ id }) => id)), [key])).toEqual([]);
     expect(context.passes).toHaveBeenCalledWith(sprite);

@@ -5,7 +5,7 @@ import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
 import needleManifest from "../../public/art/needle/manifest.json";
-import { craftArt, selectEnemyFrame, spriteOwner, storyCraftSets } from "../art/index.ts";
+import { craftArt, partKey, selectEnemyFrame, spriteOwner, storyCraftSets } from "../art/index.ts";
 import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
@@ -44,7 +44,7 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     drawnTops: new Map(),
     enemySprites: new Map(),
     landmarkSprites: new Map([
-      [`${id}#0`, { displayHeight: 84, frame: {}, originY: 0.5, visible: true, y: 100 }],
+      [partKey(id, "0"), { displayHeight: 84, frame: {}, originY: 0.5, visible: true, y: 100 }],
     ]),
     model: {
       jobScenery: { landmarks: [landmark] },
@@ -216,7 +216,12 @@ it("acknowledges only a visible, uncovered landmark and preserves its foreground
     settingsOpen: false,
     time: { now: 0 },
   };
-  const context = createContext({ SCREEN: { height: 360, width: 720 }, drawLandmarkLayer: layer });
+  const context = createContext({
+    SCREEN: { height: 360, width: 720 },
+    drawLandmarkLayer: layer,
+    partKey,
+    spriteOwner,
+  });
   const render = runInContext(
     `${functions("./sceneWorld.ts", ["drawJobs"])};drawJobs`,
     context,
@@ -247,7 +252,10 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     destinationPlaceholderTops: new Map(),
     drawnTops: new Map(),
     enemySprites: new Map([
-      [`${id}:salvage#hull`, { displayHeight: 60, frame: {}, originY: 0.5, visible: true, y: 100 }],
+      [
+        partKey(`${id}:salvage`, "hull"),
+        { displayHeight: 60, frame: {}, originY: 0.5, visible: true, y: 100 },
+      ],
     ]),
     ink,
     jobArt: {
@@ -282,6 +290,7 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     explorationWreckId,
     explorationWreckSite,
     frameTop: () => 0.25,
+    partKey,
     spriteOwner,
     useCalloutAlpha,
     useCalloutLift,
