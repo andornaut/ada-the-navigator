@@ -874,8 +874,9 @@ however often Restart lets Ada repeat it:
 | Full Palette       | Ship paints ever owned, Classic included                     |
 
 The other achievements show no count. When the list is longer than the card, it
-pages with Previous at the footer's left edge, the page count centred and Next
-at its right edge. Achievements is not on the pause card.
+pages with Previous, the page count and Next centred as one group on the
+footer's full row; any other action in that row sits at its left edge.
+Achievements is not on the pause card.
 
 | Key                   | Text                |
 | --------------------- | ------------------- |
