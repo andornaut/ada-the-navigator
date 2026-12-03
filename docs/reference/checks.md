@@ -383,13 +383,15 @@ a word, meets the balances or leaves the card's centre.
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation.
 `ada-0493-station-shops` (720x360 with the phone insets) and its
-`-720`, `-844-insets`, `-1280` and `-1920` variants dock at Sunflower's four
-nearest stations and Cartwheel's hub for the first welcome, take the welcome,
-the Shop and Jobs & Projects where the footer offers them, and save each
-station's footer actions and each pane page's inner width and panes in logical
-px, with every box that scrolls, in a fixture file. They fail if a station
-lacks Shop or Jobs & Projects, a pane page scrolls, or a pane departs from
-art/layout.md "Shop panes", with the inner width checked against its table.
+`-720`, `-844-insets` (a phone's 47, 47 and 21 CSS px safe-area insets),
+`-1280` and `-1920` variants dock at Sunflower's four nearest stations and
+Cartwheel's hub for the first welcome, take the welcome, the Shop and Jobs &
+Projects where the footer offers them, and save each station's footer actions
+and each pane page's body height, row clearance above the footer separator,
+inner width and panes in logical px, with every box that scrolls, in a fixture
+file. They fail if a station lacks Shop or Jobs & Projects, a pane page
+scrolls, a row overlaps the separator, or a pane departs from art/layout.md
+"Shop panes", with the inner width checked against its table.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
 insets at 720x360, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels

@@ -469,16 +469,22 @@ const PHONE_INSETS = { bottom: 19, left: 43, right: 43, top: 0 };
 /**
  * Publishes the view properties the view scale bridge would for the phone insets on the open
  * fixture's canvas size, then steps the held flight a frame so the scene lays out with them.
+ * `css`, when given, is a device's safe-area insets in CSS px, used as they are.
  */
-async function phoneInsets() {
+async function phoneInsets(css) {
   const size = await page.evaluate(() => {
     const canvas = document.querySelector("#game-canvas > canvas").getBoundingClientRect();
     return { height: canvas.height, width: canvas.width };
   });
   const plain = viewScale.playLayout(size);
-  const cssInsets = Object.fromEntries(
-    Object.entries(PHONE_INSETS).map(([side, value]) => [side, value * plain.s]),
-  );
+  const cssInsets =
+    css ??
+    Object.fromEntries(
+      Object.entries(PHONE_INSETS).map(([side, value]) => [side, value * plain.s]),
+    );
+  const insets = css
+    ? Object.fromEntries(Object.entries(css).map(([side, value]) => [side, value / plain.s]))
+    : { ...PHONE_INSETS };
   await page.evaluate(
     ({ entries, event }) => {
       const app = document.querySelector("#app");
@@ -488,7 +494,7 @@ async function phoneInsets() {
       window.dispatchEvent(new Event(event));
     },
     {
-      entries: viewScale.viewProperties({ ...plain, cssInsets, insets: { ...PHONE_INSETS } }),
+      entries: viewScale.viewProperties({ ...plain, cssInsets, insets }),
       event: viewScale.VIEW_SCALE_EVENT,
     },
   );

@@ -4853,7 +4853,9 @@ export function batchCaptures(ctx) {
   // the Shop and Jobs & Projects where the footer offers them. The set saves, in logical px, each
   // station's footer actions and each pane page's inner width and panes (box, content width,
   // rows and cut names), with every box that scrolls (art/layout.md "Shop panes"). It fails if a
-  // station lacks Shop or Jobs & Projects, a pane page scrolls, or a pane leaves the pane rule.
+  // station lacks Shop or Jobs & Projects, a pane page scrolls, a row overlaps the footer separator
+  // or a pane leaves the pane rule. `insets` is true for the phone insets, or a device's safe-area
+  // insets in CSS px.
   async function stationShops(name, viewport, insets) {
     const figures = {};
     const dockAt = (galaxy, station, model) => {
@@ -4901,7 +4903,20 @@ export function batchCaptures(ctx) {
         }
         const box = grid.getBoundingClientRect();
         const logical = (value) => Math.round((value / unit) * 100) / 100;
+        // The footer separator's top edge, and the lowest row's bottom edge above it.
+        const footer = node.querySelector(":scope > .ui-modal-footer");
+        const separator =
+          footer.getBoundingClientRect().top + parseFloat(getComputedStyle(footer, "::before").top);
+        const lowest = Math.max(
+          ...[...grid.querySelectorAll(".ada-shop-row")].map(
+            (row) => row.getBoundingClientRect().bottom,
+          ),
+        );
         return {
+          body: logical(
+            node.querySelector(":scope > .ui-modal-body").getBoundingClientRect().height,
+          ),
+          clearance: logical(separator - lowest),
           inner: logical(box.width),
           panes: [...grid.children]
             .filter((section) => !section.hidden)
@@ -4932,7 +4947,7 @@ export function batchCaptures(ctx) {
       const page = await openView(shot, viewport, true, make());
       if (insets) {
         await pauseClock(page);
-        await ctx.phoneInsets();
+        await ctx.phoneInsets(insets === true ? undefined : insets);
         await page.clock.resume();
       }
       const card = page.locator("[data-station] .ada-station-page >> visible=true");
@@ -4980,6 +4995,7 @@ export function batchCaptures(ctx) {
           near(inner, SHOP_PANE_INNER[name], `${label} inner width`);
         }
         assert.deepEqual(overflow, [], `${label}: nothing scrolls`);
+        assert.ok(panes.clearance > -0.05, `${label}: the lowest row overlaps the separator`);
         if (panes.panes.length === 2) {
           const [left, right] = panes.panes;
           near(left.left, 0, `${label} left pane x`);
@@ -6532,8 +6548,13 @@ export function batchCaptures(ctx) {
     "ada-0493-station-shops": () =>
       stationShops("720x360-insets", { height: 360, width: 720 }, true),
     "ada-0493-station-shops-720": () => stationShops("720x360", { height: 360, width: 720 }, false),
+    // A 844x390 phone's safe-area insets in CSS px.
     "ada-0493-station-shops-844-insets": () =>
-      stationShops("844x390-insets", { height: 390, width: 844 }, true),
+      stationShops(
+        "844x390-insets",
+        { height: 390, width: 844 },
+        { bottom: 21, left: 47, right: 47, top: 0 },
+      ),
     "ada-0493-station-shops-1280": () =>
       stationShops("1280x720", { height: 720, width: 1280 }, false),
     "ada-0493-station-shops-1920": () =>
