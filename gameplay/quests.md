@@ -535,7 +535,9 @@ the current galaxy. For a search step, guide to its known search area when
 available. Hidden items remain undisclosed. The tracked highlight uses the
 same registry entry, real location icon and wrapped bearing as ordinary
 guidance. Add a quest badge and a short target label at the edge while it is
-off screen. Move the highlight above the target while it is on screen.
+off screen. Move the highlight above the target while it is on screen. It
+stays directly above the target and draws under the HUD, like edge markers; it
+never moves to avoid HUD overlap.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 
