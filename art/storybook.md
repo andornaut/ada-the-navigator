@@ -578,6 +578,13 @@ Reduced motion (2400 ms): hold the unoccupied night room for 2000 ms with
 the glow steady, then one 400 ms cross-fade to the morning page's background. In the
 breath only the glow patch changes, once per 1.5 s.
 
+## Ada's sprites
+
+`art/tools/storybook.ts` draws the galaxy map's `story-ada-skywatch` and
+`story-penny-sitting` from the pixel sprite parts in `art/tools/ada-sprites.ts`,
+whose head is the neutral frame of Ada's portrait. They stand on the route
+ground at their established placement and scale.
+
 ## Household cat sprites
 
 `art/tools/household-cats.ts` writes separate sitting and curled sprites to
