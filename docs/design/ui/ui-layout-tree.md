@@ -59,9 +59,9 @@ Art, widget identity and policy; their presence does not imply an unfinished
 replacement or establish that every UI wrapper is tree-managed.
 
 [The action footer](../../../src/ui/actionFooter.ts) places a card's footer
-buttons with the Game Kit action group: a sole action centred, secondary left
-and primary right 16 px apart, stacked 8 px apart at one width when the row
-does not fit. Each button sits in a face, its presentation wrapper or a
+buttons with the Game Kit action group: a sole action centred, and two actions
+centred as one pair, secondary left and primary right 16 px apart, stacked 8 px
+apart at one width when the row does not fit. Each button sits in a face, its presentation wrapper or a
 `createFooterFace` wrapper, and the face is its press area. The caller fits the
 footer when it shows; the footer refits on view resizes.
 

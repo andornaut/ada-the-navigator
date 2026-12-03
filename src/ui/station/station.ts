@@ -392,6 +392,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       close,
       {
         fill: true,
+        // The services are a navigation row: they stay at the left edge and Undock at the right
+        // whatever the count, so the footer never shifts between pages.
+        footerAlign: "edges",
         id,
         insets: { bottom: STATION_FOOTER.bottom },
         size: "large",

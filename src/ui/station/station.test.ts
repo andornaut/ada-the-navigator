@@ -2287,6 +2287,8 @@ it("pins the station footer's services left and Undock right in each page's Kit 
     '.map(([key, button]) => ({ button, role: key === "undock" ? "primary" : "secondary" }))',
   );
   expect(source).toContain("insets: { bottom: STATION_FOOTER.bottom },");
+  // The services are a navigation row: one service and Undock stay at the edges, not a pair.
+  expect(source).toContain('footerAlign: "edges",');
 });
 
 it("arranges Cancel and Buy on the Kit action footer under the purchase confirmation", () => {

@@ -41,7 +41,8 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
 
 /**
  * A card footer on the Game Kit action group: secondary actions at the left, the primary at the
- * right and a sole action centred, each face as wide as its button and the standard gap apart.
+ * right, and a sole action or a pair of two without a middle slot centred, each face as wide as
+ * its button and the standard gap apart.
  * The footer is as wide as its row, so the card body centres it; with a middle slot it fills its
  * parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
  * the faces at one width. Press areas are the faces. The caller appends each

@@ -1,3 +1,4 @@
+import type { ActionFooterAlign } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import type { ModalClose, ModalFrameInsets } from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
@@ -27,6 +28,12 @@ export interface KitCardOptions {
   /** Whether the body takes the whole room between the header and footer, however short its
    * content, so the card fills the modal's content height. */
   readonly fill?: boolean;
+  /**
+   * The footer's alignment. auto, the default, centres exactly two visible actions without a
+   * middle slot as one pair; edges keeps the secondary actions at the left edge and the primary at
+   * the right whatever their count.
+   */
+  readonly footerAlign?: ActionFooterAlign;
   /** The title's font role (data-font-role), where it differs from the heading's. */
   readonly fontRole?: string;
   /**
@@ -96,7 +103,8 @@ function contentRect(modal: HTMLElement, unit: number) {
 /**
  * An Ada card on the Game Kit modal frame: the Kit header with its centred title between the
  * close X's mirrored clearances, the scroll body, and the footer pinned below it with secondary
- * actions at the left, the primary at the right and a sole action centred. Width families are
+ * actions at the left and the primary at the right; a sole action, or two without a middle slot
+ * as one pair, centred unless footerAlign is edges. Width families are
  * CARD_WIDTH_CAPS, inside the modal's padding. Ada's modal layer, focus and dismissal stay with
  * the caller; the card refits on view resizes.
  */
@@ -168,6 +176,7 @@ export function createKitCard(
                 size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
               })),
               context: {
+                ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
                 gap: "standard" as const,
                 press: { margin: 0 },
                 ...(shown === undefined ? {} : { middle: shown }),

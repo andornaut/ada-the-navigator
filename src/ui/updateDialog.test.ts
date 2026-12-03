@@ -373,7 +373,7 @@ it("constructs typed Cancel/Update now with synchronous offer notification and p
   expect(f.restore).toHaveBeenCalledOnce();
   f.dialog.dispose();
 });
-it("pins Cancel and Update now in the Kit card's footer in focus order, its X last", () => {
+it("puts Cancel and Update now in the Kit card's footer in focus order, its X last", () => {
   const f = setup(true);
   const cancel = f.button("cancel");
   const accept = f.button("accept");

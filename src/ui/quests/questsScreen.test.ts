@@ -980,7 +980,7 @@ it("starts a quest line's label on the 42 text column, its disc centred in the 2
 });
 
 it("leaves the Quests footer's placement to the Kit card, the pager in its middle slot", () => {
-  // The Kit pins secondary actions left and the primary dismissal right, the standard gap apart;
+  // The Kit places the actions: a pair centred, more pinned to the edges, the standard gap apart;
   // no Quests rule moves a footer face.
   const uncommented = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
   expect(uncommented).not.toMatch(/\.ada-(?:quest|flight-log)-footer/u);

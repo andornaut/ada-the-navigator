@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createFooterFace } from "./actionFooter.ts";
 import { createKitCard, KIT_CARD_CLOSE } from "./kitCard.ts";
-import { CARD_CLOSE, CARD_CONTENT } from "./layout/index.ts";
+import { BUTTON_GAP, CARD_CLOSE, CARD_CONTENT } from "./layout/index.ts";
 
 vi.mock("./layoutDom/index.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
@@ -145,6 +145,7 @@ function setup(
   middle?: () => { readonly height: number; readonly width: number } | undefined,
   extra: {
     readonly fill?: boolean;
+    readonly footerAlign?: "auto" | "edges";
     readonly insets?: { readonly bottom: number };
     readonly start?: boolean;
   } = {},
@@ -169,6 +170,7 @@ function setup(
     close as unknown as HTMLButtonElement,
     {
       ...(extra.fill ? { fill: true } : {}),
+      ...(extra.footerAlign === undefined ? {} : { footerAlign: extra.footerAlign }),
       ...(extra.insets === undefined ? {} : { insets: extra.insets }),
       ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
@@ -337,7 +339,17 @@ it("reports the body room its last layout left between the header and footer", (
   expect(f.card.bodyRoom()).toBe(328 - header - CARD_CONTENT.gap - 48 - CARD_CONTENT.padding);
 });
 
-it("pins a secondary action left and the primary right, in focus order", () => {
+// Each face's left edge and width in the small card's 368 footer.
+const faceSpans = (f: ReturnType<typeof setup>) =>
+  f.nodes.map((button) => {
+    const face = button.parentElement!;
+    return {
+      width: Number(f.prop(face, "--ui-action-width")),
+      x: Number(f.prop(face, "--ui-action-x")),
+    };
+  });
+
+it("centres two actions as one pair, the secondary left and the primary right, in focus order", () => {
   const f = setup([
     { role: "secondary", width: 80 },
     { role: "primary", width: 120 },
@@ -345,8 +357,43 @@ it("pins a secondary action left and the primary right, in focus order", () => {
   f.card.fit();
   const [cancel, restart] = f.nodes.map((button) => button.parentElement!);
   expect(f.card.footer.children[0]).toBe(cancel);
-  expect(f.prop(cancel, "--ui-action-x")).toBe("0");
-  expect(f.prop(restart, "--ui-action-x")).toBe(String(368 - 120));
+  const [secondary, primary] = faceSpans(f);
+  expect(primary!.x).toBeGreaterThan(secondary!.x);
+  expect(primary!.x - (secondary!.x + secondary!.width)).toBe(BUTTON_GAP);
+  // The spare width falls equally either side of the pair, within the odd unit.
+  const left = secondary!.x;
+  const right = 368 - (primary!.x + primary!.width);
+  expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
+  expect(left).toBe((368 - 80 - BUTTON_GAP - 120) / 2);
+  expect(f.prop(restart, "--ui-action-x")).toBe(String(left + 80 + BUTTON_GAP));
+});
+
+it("keeps three or more actions at the footer's edges", () => {
+  const f = setup([
+    { role: "secondary", width: 64 },
+    { role: "secondary", width: 64 },
+    { role: "primary", width: 96 },
+  ]);
+  f.card.fit();
+  const [first, second, primary] = faceSpans(f);
+  expect(first!.x).toBe(0);
+  expect(second!.x).toBe(64 + BUTTON_GAP);
+  expect(primary!.x).toBe(368 - 96);
+});
+
+it("keeps two actions at the edges when the footer aligns to them", () => {
+  const f = setup(
+    [
+      { role: "secondary", width: 80 },
+      { role: "primary", width: 120 },
+    ],
+    undefined,
+    { footerAlign: "edges" },
+  );
+  f.card.fit();
+  const [secondary, primary] = faceSpans(f);
+  expect(secondary!.x).toBe(0);
+  expect(primary!.x).toBe(368 - 120);
 });
 
 it("waits for the card to show, refits on view resizes and stops after disposal", () => {
