@@ -18,6 +18,7 @@ import {
   ensureDestination,
   ensureDestinationAt,
   ensureStation,
+  generateChunksAround,
   questGuardPlacementContext,
 } from "../flight/index.ts";
 import { LATE_CHAPTER_ROUTES } from "../game/campaignState.ts";
@@ -34,6 +35,7 @@ import {
   courierAmbushRepresented,
   courierAmbushTerrainCovered,
   courierAmbushWarningActive,
+  evictCourierAmbient,
   planCourierAmbush,
   setCourierSpawnReservation,
   stepCourierAmbush,
@@ -403,11 +405,15 @@ function reserveAndromedaCourier(context: ChapterContext): void {
   if (!leg) {
     return;
   }
-  // Test the ordinary allocation and existing objects before protecting future seeded space.
+  // Test the ordinary allocation and existing objects before protecting future seeded space. Ada
+  // takes the leg at its station, so seeded content where she has never flown can already be
+  // placed near the footprint: the reservation clears it, as unloading would.
+  const placement = questGuardPlacementContext(content, flight);
   const candidate = admitCourierAmbush(
     {
-      ...questGuardPlacementContext(content, flight),
+      ...placement,
       checkPlayer: false,
+      ignoreAmbient: true,
       plannedClear: () => true,
       stage: progress.stage,
     },
@@ -416,6 +422,7 @@ function reserveAndromedaCourier(context: ChapterContext): void {
   );
   if (candidate && "packs" in candidate) {
     setCourierSpawnReservation(flight, candidate.attempt.plan);
+    evictCourierAmbient(placement, candidate.attempt.plan);
   }
 }
 
@@ -457,6 +464,13 @@ function stepCourierAmbushLeg(context: ChapterContext, seconds: number, previous
     const { leg, plan } = geometry;
     if (plan && stepCourierAmbush(clock, plan, { phase: "armed" }).phase === "armed") {
       return;
+    }
+    // The planned footprint reaches past Ada's generated chunks at the warning line, so its
+    // pairs' and exit's terrain is generated before the coverage check.
+    if (plan) {
+      for (const point of [...plan.pairs.map(({ centre }) => centre), plan.escape.to]) {
+        generateChunksAround(content, point, flight);
+      }
     }
     const allocation = admitCourierAmbush(
       {

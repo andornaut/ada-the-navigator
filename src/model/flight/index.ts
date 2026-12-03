@@ -609,6 +609,24 @@ function generate(
   ensureDebrisRivers(canonicalObject, content, point, flight);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
+  generateChunks(content, point, cartwheelHubKnown, flight);
+}
+
+/**
+ * Generates the ordinary chunks around a point away from Ada, as her own travel would, so planned
+ * story geometry can be checked against their terrain before she reaches it. Nothing retained is
+ * activated there.
+ */
+export function generateChunksAround(content: GameContent, point: Vec, flight: FlightState): void {
+  generateChunks(content, point, false, flight);
+}
+
+function generateChunks(
+  content: GameContent,
+  point: Vec,
+  cartwheelHubKnown: boolean,
+  flight: FlightState,
+): void {
   const size = content.tuning.chunkSize;
   const generated = generatedChunks(flight);
   const existing = new Set(flight.objects.map((object) => object.id));

@@ -41,11 +41,13 @@ import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { exploredArea, exploredFlownCells } from "./explored.ts";
 import { ensureStation, questGuardPlacementContext } from "./flight/index.ts";
+import { flightChunkKey } from "./flight/pilotMovement.ts";
 import { GameModel } from "./game.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { flightStationContext, stationDisplayName, worldStationById } from "./stations/index.ts";
+import { markVisited } from "./visited.ts";
 import { flightWorldContext, worldDelta, worldDistance, worldPoint } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -829,10 +831,11 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
     expect(restoreSave(beforeWarning)).not.toBeNull();
     model = relaunch(CONTENT, beforeWarning);
     route = routeBeforeWarning(model);
+    crossCourierLine(model, route.plan);
+    // Crossing generates the footprint's terrain past Ada's own chunks before admission.
     expect(
       courierAmbushTerrainCovered({ content: CONTENT, flight: route.flight }, route.plan),
     ).toBe(true);
-    crossCourierLine(model, route.plan);
     expect(andromedaCourierAttempt(route.progress)?.state).toEqual({
       elapsed: 0,
       phase: "warned",
@@ -976,8 +979,16 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
     expect(takeAndromedaCourierWarning(resumed)).toBeUndefined();
     expect(andromedaCourierMarkers(resumed)?.escape).toEqual(route.plan.escape);
     expect(resumed.world.notables[casualty.id]).toBeNull();
-    expect(courierActors(model).map(({ id }) => id)).toEqual([ids[0], ids[2], ids[3]]);
-    expect(resumed.world.notables[hit.id]?.enemy?.hp).toBe(hit.hp);
+    // The story station's neighbourhood can load retained actors beside it on Continue, so they
+    // may be active or retained.
+    expect(
+      courierActors(model)
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual([ids[0], ids[2], ids[3]].sort());
+    const retainedHit =
+      resumed.objects.find(({ id }) => id === hit.id) ?? resumed.world.notables[hit.id];
+    expect(retainedHit?.enemy?.hp).toBe(hit.hp);
   });
   stage("releases the second pair on its clock after Continue", () => {
     model.step(1.21, idle);
@@ -1007,6 +1018,21 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
   });
 });
 
+it.each([11, 173, 211, 301])(
+  "admits the courier ambush at the warning line with single-density stations (seed %i)",
+  (seed) => {
+    const model = acceptCourierLeg(launch(seed));
+    model.step(0.001, idle);
+    const route = routeBeforeWarning(model);
+    crossCourierLine(model, route.plan);
+    expect(andromedaCourierAttempt(route.progress)?.state).toEqual({
+      elapsed: 0,
+      phase: "warned",
+    });
+    expect(courierActors(model)).toHaveLength(4);
+  },
+);
+
 it("keeps a blocked seeded leg open and refuses to spend another attempt after Continue", () => {
   const previsitedBlockers = new Set<string>();
   const launched = launch(3);
@@ -1023,6 +1049,8 @@ it("keeps a blocked seeded leg open and refuses to spend another attempt after C
     launched.undock();
     flight.player = { ...plan.warning };
     flight.velocity = { x: 0, y: 0 };
+    // Flying there would have entered the warning line's chunk.
+    markVisited(flight.visited, flightChunkKey(CONTENT, flight, plan.warning));
     launched.step(0.001, idle);
     const { from, halfWidth, to } = plan.escape;
     const end = worldPoint(world, from, to);

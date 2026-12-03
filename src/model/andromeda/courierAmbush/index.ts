@@ -3,13 +3,15 @@ import { enemyActorDefinition } from "../../../data/enemyActorDefinition.ts";
 import { classSpacingRadius, spacingRadius } from "../../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
-import type { Vec } from "../../../data/types.ts";
+import type { GameContent, Vec } from "../../../data/types.ts";
 import { createEnemy } from "../../ai/index.ts";
 import { ASTEROID_SHAPES, placementRadius, silhouetteWorldReach } from "../../asteroids.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { rollEnemyWeaponLevel } from "../../enemyEquipment.ts";
+import { persistentObject, recordUnloadedPackMember } from "../../geography.ts";
 import { stationPopulationObjects } from "../../hostileStations/index.ts";
 import { hostileStationContext } from "../../hostileStations/placement/index.ts";
+import { markerObjectTracked } from "../../markerKnowledge.ts";
 import { SPAWN_GAP, worldFitsEncounter, worldSpawnerStage } from "../../spawn/encounters/index.ts";
 import type { ExclusionZone } from "../../spawn/planner/index.ts";
 import {
@@ -18,10 +20,13 @@ import {
 } from "../../stations/formation/index.ts";
 import { flightStationContext, settlementById, worldStationById } from "../../stations/index.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "../../types.ts";
+import { visitedChunk } from "../../visited.ts";
 import {
   flightEncounterSeed,
   flightWorldContext,
   periodicWorldGrid,
+  worldCell,
+  worldCellAt,
   worldCellKey,
   worldCellsNear,
   type WorldContext,
@@ -185,6 +190,8 @@ interface CourierAmbushAdmission extends StationPlacementContext {
   readonly stage: number;
   /** Check both pairs and the escape against planned geometry beyond represented objects. */
   readonly plannedClear: (plan: CourierAmbushPlan) => boolean;
+  /** Ambient scenery and packs, which a reservation clears from the footprint, do not count. */
+  readonly ignoreAmbient?: boolean;
 }
 
 export type CourierAmbushAllocation =
@@ -250,6 +257,93 @@ function clearOfEscape(
   return Math.hypot(point.x - nearest.x, point.y - nearest.y) >= escape.halfWidth + radius;
 }
 
+/** Ada has flown through the point's chunk or one beside it, so it has been in her view. */
+function seenChunk(content: GameContent, flight: FlightState, point: Vec): boolean {
+  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
+  const cell = worldCellAt(grid, point);
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const near = worldCell(grid, { x: cell.x + dx, y: cell.y + dy });
+      if (visitedChunk(flight.visited, worldCellKey(grid, near))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Ordinary chunk scenery and an unengaged ambient pack that Ada has never had in view: seeded
+ * space a courier reservation clears. Content she has seen stands.
+ */
+function courierAmbient(content: GameContent, flight: FlightState, object: SpaceObject): boolean {
+  if (
+    persistentObject(object) ||
+    markerObjectTracked(flight, object) ||
+    seenChunk(content, flight, object)
+  ) {
+    return false;
+  }
+  return (
+    object.kind === "rock" ||
+    object.kind === "debris" ||
+    (object.kind === "enemy" &&
+      object.enemy?.packId?.startsWith("pack:") === true &&
+      !object.enemy.engaged)
+  );
+}
+
+/**
+ * Clears the ambient content inside a reserved ambush footprint, as unloading it would: every
+ * ambient pack with a member in the local population radius, and scenery that blocks the escape
+ * or a member's place. The reservation keeps later seeded content out.
+ */
+export function evictCourierAmbient(
+  context: StationPlacementContext,
+  plan: CourierAmbushPlan,
+): void {
+  const { content, flight } = context;
+  const world = flightWorldContext(flight);
+  const { midpoint, reach } = courierFootprint(world, plan);
+  const local = SPAWNER_POLICIES[GALAXY].localRadius + reach;
+  const actors = [
+    ...makePair(context, plan.pairs[0].members, 0),
+    ...makePair(context, plan.pairs[1].members, 1),
+  ];
+  const ambient = flight.objects.filter((object) => courierAmbient(content, flight, object));
+  const ambientIds = new Set(ambient.map(({ id }) => id));
+  const packs = new Set(
+    ambient
+      .filter(
+        (object) => object.kind === "enemy" && worldDistance(world, midpoint, object) <= local,
+      )
+      .map((object) => object.enemy!.packId!),
+  );
+  const evicted = new Set(
+    ambient
+      .filter((object) =>
+        object.kind === "enemy"
+          ? packs.has(object.enemy!.packId!)
+          : !clearOfEscape(world, plan.escape, object) ||
+            !stationFormationClear(
+              {
+                ...context,
+                checkPlayer: false,
+                ignoreIds: new Set([...ambientIds].filter((id) => id !== object.id)),
+              },
+              actors,
+            ),
+      )
+      .map(({ id }) => id),
+  );
+  for (const object of flight.objects) {
+    if (evicted.has(object.id)) {
+      recordUnloadedPackMember(object, flight);
+    }
+  }
+  flight.objects = flight.objects.filter(({ id }) => !evicted.has(id));
+}
+
 /** Plan both pairs and their escape without mutating flight. Commit the resulting batch and attempt together. */
 export function admitCourierAmbush(
   context: CourierAmbushAdmission,
@@ -265,7 +359,9 @@ export function admitCourierAmbush(
   const world = hostileStationContext(flight);
   const position = ROUTE_POSITION[GALAXY];
   const hullRadius = classSpacingRadius(position, "fighter");
-  const population = stationPopulationObjects(flight);
+  const population = stationPopulationObjects(flight).filter(
+    (object) => !(context.ignoreAmbient && courierAmbient(context.content, flight, object)),
+  );
   const policy = SPAWNER_POLICIES[GALAXY];
   const plan = planCourierAmbush({ ...world, memberSpacing: 2 * hullRadius + SPAWN_GAP }, leg);
   if (
@@ -293,7 +389,20 @@ export function admitCourierAmbush(
       { archetype: "fighter", count: actors.length },
       reach,
     ) ||
-    !stationFormationClear(context, actors) ||
+    !stationFormationClear(
+      context.ignoreAmbient
+        ? {
+            ...context,
+            ignoreIds: new Set([
+              ...(context.ignoreIds ?? []),
+              ...flight.objects
+                .filter((object) => courierAmbient(context.content, flight, object))
+                .map(({ id }) => id),
+            ]),
+          }
+        : context,
+      actors,
+    ) ||
     ![...population, ...actors].every((object) => clearOfEscape(world, plan.escape, object)) ||
     !context.plannedClear(plan)
   ) {
