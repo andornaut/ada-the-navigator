@@ -1514,10 +1514,9 @@ or replay rewards.
 - Map tools, accessible labels: Center on Ada; Zoom in; Zoom out.
 - Map place panel: under the place's name, a line naming its kind: Station,
   Outpost, Story place (other story destinations, such as the whale and its family;
-  the mining hub is a Station), Holodisk, Nebula, Wreck or
-  Beacon, then " · " and the distance from Ada. When the place is the held
+  the mining hub is a Station), Holodisk, Nebula, Wreck, Beacon or Cache, then " · " and the distance from Ada. When the place is the held
   job's target, the job's "Job: {objective}" line follows. The holodisk
-  waypoint's name is Lost holodisk. A job's own spot, such as a search area,
+  waypoint's name is Lost holodisk. A discovery cache's name is Stardust cache. A job's own spot, such as a search area,
   shows the job title as its name and no type or "Job:" line. A sensed place
   Ada has not seen is named Unknown signal, on its chip and panel title, and its
   second line shows only the distance.
