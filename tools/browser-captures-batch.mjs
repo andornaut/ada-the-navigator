@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-import { pauseClock, toWorld } from "./browser-support.mjs";
+import { pauseClock, save, toWorld } from "./browser-support.mjs";
 
 // The visible-art batch review sets for tools/browser-captures.mjs: canonical saves of each view
 // the batch redraws (the fleet, stations, pickups, landmarks, Needle, craft and whales,
@@ -50,6 +50,7 @@ const [
   { default: quantumJumpData },
   { hit },
   { worldRecordObjectRemoval },
+  { ROUTE_OPPORTUNITY_SECONDS },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -84,6 +85,7 @@ const [
   import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
   import(new URL("../src/model/geography.ts", import.meta.url)),
+  import(new URL("../src/model/explorationPacing.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -4320,6 +4322,75 @@ export function batchCaptures(ctx) {
     };
   }
 
+  // Points of interest at a mid exploration level (ada-0479, ada-0481, ada-0482): the wide loop
+  // of map-explored, piloted with the site counter held full so every newly entered chunk
+  // searches for an exploration site, then the map at 800x360 and the counts of stations in the
+  // charting circle, mapped places by kind and admitted sites by kind.
+  function mapPoi(galaxy) {
+    return async () => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      const hold = { x: 0, y: 0 };
+      const fly = (path) => {
+        for (let leg = 1; leg < path.length; leg++) {
+          const from = path[leg - 1];
+          const to = path[leg];
+          const length = Math.hypot(to.x - from.x, to.y - from.y);
+          const steps = Math.max(1, Math.ceil(length / 400));
+          const move = length ? { x: (to.x - from.x) / length, y: (to.y - from.y) / length } : hold;
+          for (let step = 1; step <= steps; step++) {
+            flight.player = {
+              x: from.x + ((to.x - from.x) * step) / steps,
+              y: from.y + ((to.y - from.y) * step) / steps,
+            };
+            flight.velocity = { x: 0, y: 0 };
+            const pacing = flight.exploration?.pacing;
+            if (pacing) {
+              flight.exploration.pacing = { ...pacing, freshSeconds: ROUTE_OPPORTUNITY_SECONDS };
+            }
+            model.state.dialogue = null;
+            model.step(1 / 60, { aim: { x: 0, y: 0 }, move, use: false });
+            withoutEnemies(flight);
+            flight.shots = [];
+          }
+        }
+        flight.velocity = { x: 0, y: 0 };
+        model.state.dialogue = null;
+      };
+      fly([{ ...flight.player }, { x: 9000, y: -3000 }, { x: 14000, y: 6000 }]);
+      const loop = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => ({
+        x: 17000 * Math.cos((index * Math.PI) / 4),
+        y: 17000 * Math.sin((index * Math.PI) / 4),
+      }));
+      fly([{ ...flight.player }, ...loop]);
+      const name = `map-poi-${GALAXY_ID[galaxy]}`;
+      const places = model.map?.places ?? [];
+      const count = (entries, key) =>
+        entries.reduce((totals, entry) => {
+          totals[entry[key]] = (totals[entry[key]] ?? 0) + 1;
+          return totals;
+        }, {});
+      const sites = Object.values(model.state.progress[galaxy].explorationSites ?? {}).map(
+        (site) => ({ kind: typeof site === "boolean" ? "legacy" : site.kind }),
+      );
+      save(`${name}-counts.json`, {
+        mapPlaces: count(places, "kind"),
+        sites: { total: sites.length, ...count(sites, "kind") },
+        stationsInChartingCircle: stationsNear(ECONOMY, galaxy, 25000, { x: 0, y: 0 }).length,
+      });
+      await open(canonical(model, name), { frozen: false, viewport: { height: 360, width: 800 } });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.waitForTimeout(400);
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`${name}-map.png`);
+    };
+  }
+
   // A posted lead (ada-0475) at 800x360: its issuer's chip badged on the map, then selected, the
   // Quests list's Station jobs row, then the lead tracked: the issuer's edge marker with its quest
   // badge and short label. Then the flight and the map in forced colours.
@@ -4524,6 +4595,8 @@ export function batchCaptures(ctx) {
     "map-explored-sunflower": mapExplored(1),
     "map-followups": mapFollowups,
     "map-leads": mapLeads,
+    "map-poi-phantom": mapPoi(6),
+    "map-poi-sunflower": mapPoi(1),
     markers,
     needle,
     "nose-heavy-missile": noseSet("heavyMissile", 1),
