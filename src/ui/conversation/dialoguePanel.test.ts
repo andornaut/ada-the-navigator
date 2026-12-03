@@ -21,12 +21,15 @@ import {
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
 import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
 
-it("centers dialogue navigation in one row with a 16 logical pixel gap", () => {
+it("keeps dialogue Previous left and Next right in one row with a 16 logical pixel gap", () => {
   const row = DIALOGUE_PANEL_STYLE.match(/\.ada-dialogue-controls\{([^}]+)\}/u)?.[1];
   expect(row).toContain("display:flex");
-  expect(row).toContain("justify-content:center");
+  // art/layout.md "Modals" footer rule: paging buttons keep their edges, one or both shown.
+  expect(row).toContain("justify-content:space-between");
   expect(row).toContain("column-gap:calc(var(--ada-unit) * 16px)");
   expect(row).not.toContain("flex-wrap");
+  const next = DIALOGUE_PANEL_STYLE.match(/\.ada-dialogue-controls > \.ada-primary\{([^}]+)\}/u);
+  expect(next?.[1]).toContain("margin-left:auto");
 });
 
 class Element {

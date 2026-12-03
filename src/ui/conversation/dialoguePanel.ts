@@ -34,15 +34,20 @@ export const DIALOGUE_PANEL_STYLE = `
 .ada-controls .ada-station-talk .ada-story-choices{
   gap:${units(SPACING.gap)}
 }
+/* Paging buttons keep their edges (art/layout.md "Modals" footer rule): Previous at the left and
+   Next, the primary, at the right, whether one or both show. */
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls{
   display:flex;
   flex:none;
-  justify-content:center;
+  justify-content:space-between;
   column-gap:${units(BUTTON_GAP)};
   margin-top:auto
 }
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls > .ada-button{
   min-width:0
+}
+.ada-controls .ada-dialogue-panel .ada-dialogue-controls > .ada-primary{
+  margin-left:auto
 }
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls[hidden],
 .ada-controls .ada-dialogue-panel .ada-story-choices[hidden]{

@@ -431,15 +431,29 @@ it("grows the half spread past the lower half up to the safe-area and HUD cap", 
   expect(panel).toBeLessThanOrEqual(360 - (12 + STORY_PANEL_TOP) - SPACING.pageInset);
 });
 
-it("keeps Previous in the bottom row and centers linear page controls", () => {
+it("keeps Previous in the bottom row and linear page controls at the edges", () => {
   const page = openingScene(CONTENT, 1, true).pages.find(({ id }) => id === "opening")!;
   const view = storyPageView(page, page.choices!, true, false);
   expect(view.choices?.[1]?.label).toBe("I'd like to meet the organizer.");
   expect(view).toMatchObject({ canGoBack: true, canSkip: false, next: false });
+  // art/layout.md "Modals" footer rule: Previous at the left and Next at the right, whether one
+  // or both show.
   const linear = rule(".ada-controls .ada-story-controls.ada-story-linear");
-  expect(linear).toContain("justify-content:center");
+  expect(linear).toContain("justify-content:space-between");
   expect(linear).toContain(`gap:${units(STORY_CHOICE_GAP)}`);
   expect(STORY_CHOICE_GAP).toBe(16);
+  expect(
+    rule('.ada-controls .ada-story-controls.ada-story-linear > [data-action="story-next"]'),
+  ).toContain("margin-left:auto");
+  expect(rule(".ada-controls .ada-story-controls.ada-story-no-next > .ada-button")).toContain(
+    "justify-self:start",
+  );
+  // A lone named action is not a paging button: it centres.
+  expect(
+    rule(
+      ".ada-controls .ada-story-controls.ada-story-no-previous:not(.ada-story-linear) > .ada-button",
+    ),
+  ).toContain("justify-self:center");
 });
 
 it.each([true, false])(

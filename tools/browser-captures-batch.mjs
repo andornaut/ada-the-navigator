@@ -4059,7 +4059,7 @@ export function batchCaptures(ctx) {
   async function pairFooter(
     figures,
     name,
-    { edges = false, flight = false, model, open, primary },
+    { edges = false, flight = false, model, open, paging, primary },
   ) {
     await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
       const shot = `${name}-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
@@ -4074,7 +4074,11 @@ export function batchCaptures(ctx) {
       await page.mouse.move(0, 0);
       await page.waitForTimeout(300);
       await ctx.pageShot(`${shot}.png`);
-      figures[shot] = { edges, ...(await footerFaces(page, primary)) };
+      figures[shot] = {
+        edges,
+        ...(await footerFaces(page, primary)),
+        ...(paging ? { paging: await pagingFaces(page, paging) } : {}),
+      };
       await page.emulateMedia({ forcedColors: "active" });
       await page.waitForTimeout(150);
       await ctx.pageShot(`${shot}-forced.png`);
@@ -4143,11 +4147,13 @@ export function batchCaptures(ctx) {
   // purchase confirmation, Cancel and Buy on Ada's action footer.
   async function twoButtonCentreStation() {
     const figures = {};
+    // The keeper's greeting above it pages on with a lone Next, which keeps the right edge.
     await pairFooter(figures, "two-button-centre-station-welcome", {
       edges: true,
       flight: true,
       model: () => shopStockHub(2000),
       open: async () => {},
+      paging: "[data-station] .ada-dialogue-controls",
       primary: "undock",
     });
     await pairFooter(figures, "two-button-centre-station-confirm", {
@@ -4163,6 +4169,100 @@ export function batchCaptures(ctx) {
       primary: "confirm-buy",
     });
     assertPairs("two-button-centre-station", figures);
+    assertPaging(figures);
+  }
+  /**
+   * The shown paging row matching `selector`: whether it holds plain paging (a storybook row's
+   * linear pages, or any dialogue row), and each shown button in logical px from the row's left
+   * and right edges.
+   */
+  function pagingFaces(page, selector) {
+    return page.locator(`${selector} >> visible=true`).evaluate((row) => {
+      const app = document.querySelector("#app");
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const origin = row.getBoundingClientRect();
+      return {
+        buttons: [...row.children]
+          .filter((button) => button.getClientRects().length > 0 && !button.hidden)
+          .map((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              action: button.dataset.action,
+              left: (rect.left - origin.left) / unit,
+              next: button.classList.contains("ada-primary"),
+              right: (origin.right - rect.right) / unit,
+            };
+          }),
+        linear:
+          row.classList.contains("ada-dialogue-controls") ||
+          row.classList.contains("ada-story-linear"),
+        unit,
+      };
+    });
+  }
+  /**
+   * Fails unless each paging row keeps Previous at its left edge and Next at its right, whether
+   * one or both show (art/layout.md "Modals" footer rule). A storybook page's named action is not
+   * a paging button, so only its Previous is held to the edge.
+   */
+  function assertPaging(figures) {
+    const detail = JSON.stringify(figures);
+    for (const [shot, { paging }] of Object.entries(figures)) {
+      if (paging === undefined) {
+        continue;
+      }
+      const { buttons, linear, unit } = paging;
+      assert.ok(buttons.length > 0, `${shot}: the paging row shows a button: ${detail}`);
+      for (const { left, next, right } of buttons) {
+        if (!next) {
+          assert.ok(left <= 1 / unit, `${shot}: Previous keeps the left edge: ${detail}`);
+        } else if (linear) {
+          assert.ok(right <= 1 / unit, `${shot}: Next keeps the right edge: ${detail}`);
+        }
+      }
+    }
+  }
+  // A first launch's storybook: the opening's first page offers a lone Next, and the page after
+  // it Previous and Next, at 1280x720 and with the phone insets at 720x360, in normal and forced
+  // colours.
+  async function twoButtonCentrePaging() {
+    const figures = {};
+    const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+    await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
+      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const page = await ctx.openHome(null, { viewport });
+      await page.locator('[data-action="start"]').waitFor();
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      await page.locator('[data-action="start"]').click();
+      const next = page.locator(`${panel} [data-action="story-next"]`);
+      await inTurn(["first", "second"], async (step) => {
+        if (step === "first") {
+          await next.waitFor();
+        } else {
+          await next.click();
+          await page.locator(`${panel} [data-action="story-previous"]`).waitFor();
+        }
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(1500);
+        const shot = `two-button-centre-paging-story-${step}-${size}`;
+        await ctx.pageShot(`${shot}.png`);
+        figures[shot] = { paging: await pagingFaces(page, `${panel} .ada-story-controls`) };
+        await page.emulateMedia({ forcedColors: "active" });
+        await page.waitForTimeout(150);
+        await ctx.pageShot(`${shot}-forced.png`);
+        await page.emulateMedia({ forcedColors: "none" });
+      });
+    });
+    ctx.fixtureFile(
+      "two-button-centre-paging",
+      "Paging buttons in logical px from their row's edges",
+      JSON.stringify(figures),
+    );
+    assertPaging(figures);
   }
 
   // The welcome and Talk at each galaxy's nearest seeded station and Cartwheel's hub, whose
@@ -5181,6 +5281,7 @@ export function batchCaptures(ctx) {
     "story-spacing-sunflower": storySpacingSunflower,
     "station-footer-gap": stationFooterGap,
     "two-button-centre": twoButtonCentre,
+    "two-button-centre-paging": twoButtonCentrePaging,
     "two-button-centre-station": twoButtonCentreStation,
     "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),

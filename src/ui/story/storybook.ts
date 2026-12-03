@@ -619,10 +619,15 @@ ${STORY_PORTRAIT_RULES}
   grid-template-columns:minmax(0,1fr);
   grid-template-areas:"previous"
 }
+/* Paging buttons keep their edges (art/layout.md "Modals" footer rule): Previous at the left and
+   Next at the right, whether one or both show. */
 .ada-controls .ada-story-controls.ada-story-linear{
   display:flex;
-  justify-content:center;
+  justify-content:space-between;
   gap:${units(STORY_CHOICE_GAP)}
+}
+.ada-controls .ada-story-controls.ada-story-linear > [data-action="story-next"]{
+  margin-left:auto
 }
 
 .ada-controls .ada-story-panel[data-topic-page] :is(.ada-story-choice-column,.ada-story-choices){
@@ -659,7 +664,11 @@ ${STORY_PORTRAIT_RULES}
   width:100%;
   justify-self:stretch
 }
-.ada-controls .ada-story-controls:is(.ada-story-no-previous,.ada-story-no-next) > .ada-button{
+/* A lone Previous keeps the left edge; a page's lone named action centres. */
+.ada-controls .ada-story-controls.ada-story-no-next > .ada-button{
+  justify-self:start
+}
+.ada-controls .ada-story-controls.ada-story-no-previous:not(.ada-story-linear) > .ada-button{
   justify-self:center
 }
 
