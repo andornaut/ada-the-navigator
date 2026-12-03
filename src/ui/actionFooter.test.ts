@@ -38,12 +38,27 @@ class Node {
   constructor(ownerDocument: unknown) {
     this.ownerDocument = ownerDocument;
   }
+  get childNodes() {
+    return this.children;
+  }
+  get nextSibling(): Node | null {
+    const siblings = this.parentElement?.children ?? [];
+    return siblings[siblings.indexOf(this) + 1] ?? null;
+  }
   append(...nodes: Node[]) {
     for (const node of nodes) {
-      node.parentElement?.children.splice(node.parentElement.children.indexOf(node), 1);
-      node.parentElement = this;
-      this.children.push(node);
+      this.insertBefore(node, null);
     }
+  }
+  contains(node: Node | null): boolean {
+    return node === this || this.children.some((child) => child.contains(node));
+  }
+  insertBefore(node: Node, reference: Node | null) {
+    node.parentElement?.children.splice(node.parentElement.children.indexOf(node), 1);
+    node.parentElement = this;
+    const at = reference === null ? -1 : this.children.indexOf(reference);
+    this.children.splice(at < 0 ? this.children.length : at, 0, node);
+    return node;
   }
   getClientRects() {
     return this.hidden || this.parentElement?.hidden ? [] : [this.size];
@@ -77,6 +92,7 @@ function setup(widths: readonly number[], roles: readonly ("primary" | "secondar
     }),
   });
   const document = {
+    activeElement: null,
     createElement: () => new Node(document),
     defaultView: view,
   };
@@ -143,7 +159,7 @@ it("centres a sole action in a footer as wide as its face, with the face as its 
   expect(outsets(f.faces[0]!)).toEqual(["0", "0", "0", "0"]);
 });
 
-it("keeps the caller's focus order and pins the primary right of the secondary, 16 apart", () => {
+it("keeps faces in screen order and pins the primary right of the secondary, 16 apart", () => {
   const f = setup([70, 105], ["secondary", "primary"]);
   f.footer.fit();
   expect(f.element.children).toEqual(f.faces);
@@ -151,6 +167,14 @@ it("keeps the caller's focus order and pins the primary right of the secondary, 
   expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("191");
   expect(box(f.faces[0]!)).toEqual(["0", "0", "70", "48"]);
   expect(box(f.faces[1]!)).toEqual(["86", "0", "105", "48"]);
+});
+
+it("moves a primary appended first after the secondary, so focus follows the row", () => {
+  const f = setup([105, 70], ["primary", "secondary"]);
+  f.footer.fit();
+  expect(f.element.children).toEqual([f.faces[1], f.faces[0]]);
+  expect(box(f.faces[1]!)).toEqual(["0", "0", "70", "48"]);
+  expect(box(f.faces[0]!)).toEqual(["86", "0", "105", "48"]);
 });
 
 it("stacks at one width when the row does not fit, and overflows a face wider than the room", () => {

@@ -70,6 +70,9 @@ class Element extends EventTarget {
     setProperty: (name: string, value: string) => this.properties.set(name, value),
   };
   textContent = "";
+  get childNodes() {
+    return this.children;
+  }
   append(...nodes: Element[]) {
     for (const node of nodes) {
       node.parentElement = this;

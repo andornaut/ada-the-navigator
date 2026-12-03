@@ -9,7 +9,7 @@ import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 
 /**
  * The footer actions a layout tree mounted in a Kit card's footer: each presentation face's native
- * button, in focus order, by its button role.
+ * button, in DOM order (screen order once Kit has arranged them), by its button role.
  */
 export function presentedFooterActions(footer: HTMLElement): FooterAction[] {
   return [...footer.children].map((face) => {
@@ -67,7 +67,10 @@ export interface KitCard {
   readonly body: HTMLElement;
   readonly header: HTMLElement;
   readonly title: HTMLElement;
-  /** The pinned footer's action group: append each footer button's face here in focus order. */
+  /**
+   * The pinned footer's action group: append each footer button's face here; Kit moves the faces
+   * into screen order, which focus follows.
+   */
   readonly footer: HTMLElement;
   setSize(size: CardSize): void;
   setTitle(title: string): void;

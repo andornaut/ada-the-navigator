@@ -440,7 +440,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     part.dataset.balance = key;
     balances.append(part);
   }
-  // The services and Undock, in focus order; the shown page's Kit footer holds their faces.
+  // The services and Undock; the shown page's Kit footer holds their faces in screen order.
   const menuFaces = document.createElement("div");
   const menuActions: Record<StationMenuButton, () => void> = {
     exchange: () => showExchange(),
@@ -450,7 +450,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     undock: options.undock,
   };
   // A hidden service hides its face, so the footer leaves it no room; the faces move to the shown
-  // page's footer in focus order.
+  // page's footer, which arranges them in screen order.
   const placeMenu = (page: KitCard) => {
     for (const button of menuButtons.values()) {
       const face = button.parentElement!;

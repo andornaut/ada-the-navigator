@@ -80,6 +80,17 @@ class Node {
   get firstChild(): Node | null {
     return this.children[0] ?? null;
   }
+  get nextSibling(): Node | null {
+    const siblings = this.parentElement?.children ?? [];
+    return siblings[siblings.indexOf(this) + 1] ?? null;
+  }
+  insertBefore(node: Node, reference: Node | null) {
+    node.remove();
+    node.parentElement = this;
+    const at = reference === null ? -1 : this.children.indexOf(reference);
+    this.children.splice(at < 0 ? this.children.length : at, 0, node);
+    return node;
+  }
   prepend(...nodes: Node[]) {
     for (const node of nodes.toReversed()) {
       node.remove();
@@ -151,6 +162,7 @@ function setup(
   } = {},
 ) {
   const document = {
+    activeElement: null,
     createElement: (tag: string) => new Node(document, tag.toUpperCase()),
     defaultView: view,
   };

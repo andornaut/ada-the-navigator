@@ -45,9 +45,9 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
  * its button and the standard gap apart.
  * The footer is as wide as its row, so the card body centres it; with a middle slot it fills its
  * parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
- * the faces at one width. Press areas are the faces. The caller appends each
- * button's face to element in focus order; the footer follows view resizes, and the caller fits
- * it when it shows.
+ * the faces at one width. Press areas are the faces. The caller appends each button's face to
+ * element and Kit moves the faces into screen order, which focus follows; the footer follows view
+ * resizes, and the caller fits it when it shows.
  */
 export function createActionFooter(
   document: Document,
