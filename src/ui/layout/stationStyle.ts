@@ -1,4 +1,5 @@
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { UI_FONT_FACE } from "./cardFrame.ts";
 import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
 import {
   BUTTON_SLICE,
@@ -18,10 +19,10 @@ const { bottom, left, right, top } = BUTTON_SLICE;
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
 const ROW_SIDE = `calc(${units(SHOP_ROW.inset)} - ${slice(left)})`;
-// The row's content centres on each state's face: the normal face over the lip, the pressed face
-// sunk into it, the disabled face over the full height.
-const NORMAL_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight)} + ${slice(top)} - ${slice(bottom)})`;
-const PRESSED_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.pressedSink)} + ${slice(
+// The row's content box centres on its frame's face (art/layout.md "Shop item row"): the rows
+// between the top edge and the lip, or the whole tile on the flat frame. The pressed face sinks
+// pressedSink and the content moves with it by translation, so the box keeps the well's height.
+const NORMAL_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.topEdge)} + ${slice(
   top,
 )} - ${slice(bottom)})`;
 const FLAT_TOP = `calc(${slice(bottom)} - ${slice(top)})`;
@@ -40,6 +41,10 @@ const TILE_FACE = `${TILE_ROW}:is([data-state=inUse],:focus-visible):where(
 )`;
 // The station footer's current page stripe along its bottom edge, at rest and with keyboard focus.
 const CURRENT_PAGE_STRIPE = { focused: 8, rest: 6 } as const;
+// A trimmed text line's ink beyond its cap-to-baseline box: the font's ascent above the cap top
+// and its descent below the baseline.
+const ABOVE_CAP = `${UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight}em`;
+const BELOW_BASELINE = `${UI_FONT_FACE.descent}em`;
 // A glyph size at the well's scale: 1 in rows, CONFIRM_ITEM.glyphScale in the confirm.
 const scaled = (size: number) => `calc(${units(size)} * var(--glyph-scale,1))`;
 
@@ -232,19 +237,23 @@ ${PAGE_CONTENT} > .ada-station-panes{
   height:${units(SHOP_ROW.height - SPACING.gap)};
   min-height:0
 }
+/* Each name line is trimmed to its ink, from the cap top to the alphabetic baseline, and the lines
+   keep their pitch, so the row centres the text's ink on its face (art/layout.md "Shop item
+   row"). Each line ends in an ellipsis at the text column's edge; its clip box reaches the font's
+   ascent above the cap top and its descent below the baseline, so no glyph is cut, and margins of
+   the same size keep the lines' places. */
 .ada-controls .ada-station-panes .ada-shop-name{
   line-height:${units(TYPE.body.lineHeight - SPACING.rowGap)};
+  row-gap:calc(${units(TYPE.body.lineHeight - SPACING.rowGap)} - 1cap);
   overflow-wrap:normal
 }
 .ada-controls .ada-station-panes .ada-shop-name > span{
+  text-box:trim-both cap alphabetic;
+  padding-block:${ABOVE_CAP} ${BELOW_BASELINE};
+  margin-block:calc(-1 * ${ABOVE_CAP}) calc(-1 * ${BELOW_BASELINE});
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
-}
-/* Shop wells and status badges centre on the full tile, including its bottom lip. */
-.ada-controls [data-shop-stock] .ada-shop-row:not([data-state=unaffordable]) > :is(.ada-well,.ada-shop-slot){
-  position:relative;
-  inset-block-start:${units(TEXT_BUTTON.lipHeight / 2)}
 }
 /* Locked ammo keeps its pack size and requirement together beneath its name. */
 .ada-controls [data-shop-stock] .ada-shop-row[data-requires-weapon] .ada-shop-name{
@@ -433,8 +442,10 @@ ${PAGE_CONTENT} > .ada-station-panes{
   }
 }
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
-  padding:${units(TEXT_BUTTON.pressedSink)} ${ROW_SIDE} ${PRESSED_BOTTOM};
   border-image-source:var(${buttonProperty("ui-button-tile", "pressed")})
+}
+.ada-controls .ada-shop-row:active:not([data-state=unaffordable]) > *{
+  translate:0 ${units(TEXT_BUTTON.pressedSink)}
 }
 /* Unaffordable: the flat disabled frame over the full height, still focusable and pressable. */
 .ada-controls .ada-shop-row[data-state=unaffordable]{

@@ -538,7 +538,6 @@ it("uses standard Map and Resume actions with stable nodes and one native listen
   pause.open();
   for (const control of [map, resume]) {
     expect(control.matches(".ui-standard-button")).toBe(true);
-    expect(control.querySelector(".ada-pause-cap-label")?.textContent).toBe(control.textContent);
     expect(control.listeners.get("click")).toHaveLength(1);
     expect(resolve(control)?.available()).toBe(true);
   }

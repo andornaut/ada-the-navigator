@@ -213,9 +213,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
             button.dataset.action = `pause-${initial.id}`;
             button.classList.toggle("ada-primary", initial.role === "primary");
             setButtonRole(initial.role, button);
-            if (initial.id === "map" || initial.id === "resume") {
-              button.querySelector(".ui-control-label")!.classList.add("ada-pause-cap-label");
-            }
             buttons.set(initial.id, button);
             const update = (data: PauseTreeAction) => {
               available = data.available;

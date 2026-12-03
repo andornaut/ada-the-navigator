@@ -98,7 +98,6 @@ describe("view scale", () => {
       1: 2,
       2: 4,
       4: 7,
-      6: 11,
     });
     // The galaxy preview's 1 px frame at 1.78x and 2.67x: round(1 * s) whole CSS px.
     expect(playLayout({ height: 1080, width: 1920 }).slices[1]).toBe(3);

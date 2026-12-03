@@ -28,12 +28,14 @@ import {
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
+import { UI_FONT_FACE } from "../layout/cardFrame.ts";
 import { SCROLL } from "../layout/contentCard.ts";
-import { FRAME_LINE, STORY_HIT } from "../layout/controls.ts";
-import { units } from "../layout/css.ts";
-import { CONFIRM_ITEM } from "../layout/shopCard.ts";
+import { BUTTON_SLICE, FRAME_LINE, STORY_HIT, TEXT_BUTTON } from "../layout/controls.ts";
+import { slice, units } from "../layout/css.ts";
+import { CONFIRM_ITEM, SHOP_ROW } from "../layout/shopCard.ts";
 import { STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
+import { SPACING } from "../layout/tokens.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -177,11 +179,53 @@ describe("weapon shop glyphs", () => {
 });
 
 describe("shop style", () => {
-  it("centres the stock wells and right-hand badges on the full tile lip", () => {
-    const row = ".ada-controls [data-shop-stock] .ada-shop-row";
-    const selector = `${row}:not([data-state=unaffordable]) > :is(.ada-well,.ada-shop-slot)`;
-    expect(STATION_STYLE).toContain(`${selector}{`);
-    expect(STATION_STYLE).toContain("inset-block-start:calc(var(--ada-unit) * 2px)");
+  it("centres each row's content on its frame's face, moving it with the pressed face", () => {
+    // art/layout.md "Shop item row": on the 40 row the normal face runs 2 to 38 and the flat face
+    // 0 to 40, both centred at 20; the pressed face runs 4 to 40, centred at 22.
+    const rule = (selector: string) => {
+      const from = STATION_STYLE.indexOf(`${selector}{`);
+      expect(from, selector).toBeGreaterThanOrEqual(0);
+      return STATION_STYLE.slice(from, STATION_STYLE.indexOf("}", from));
+    };
+    const { bottom, left, top } = BUTTON_SLICE;
+    const { lipHeight, pressedSink, topEdge } = TEXT_BUTTON;
+    const height = SHOP_ROW.height - SPACING.gap;
+    const side = `calc(${units(8)} - ${slice(left)})`;
+    // The content box lies between the frame's slices less its padding; its centre is the face's.
+    const centre = (above: number, below: number) => (top + above + height - bottom - below) / 2;
+    const normalBelow = lipHeight - topEdge + top - bottom;
+    expect(centre(0, normalBelow)).toBe((topEdge + height - lipHeight) / 2);
+    expect(centre(0, normalBelow)).toBe(20);
+    expect(rule(".ada-controls .ada-shop-row")).toContain(
+      `padding:0 ${side} calc(${units(lipHeight - topEdge)} + ${slice(top)} - ${slice(bottom)})`,
+    );
+    // Pressed: the same box, its content translated down with the sunk face.
+    const pressed = ".ada-controls .ada-shop-row:active:not([data-state=unaffordable])";
+    expect(rule(pressed)).not.toContain("padding");
+    expect(rule(`${pressed} > *`)).toContain(`translate:0 ${units(pressedSink)}`);
+    expect(centre(0, normalBelow) + pressedSink).toBe(22);
+    // Flat: the face is the whole tile.
+    const flatAbove = bottom - top;
+    expect(centre(flatAbove, 0)).toBe(height / 2);
+    expect(rule(".ada-controls .ada-shop-row[data-state=unaffordable]")).toContain(
+      `padding:calc(${slice(bottom)} - ${slice(top)}) ${side} 0`,
+    );
+    // No part moves on its own: the well, name and trailing slot share the content's centre.
+    expect(STATION_STYLE).not.toContain("inset-block-start");
+    // The name's lines trim to their ink, cap top to baseline, at their 16 pitch, so the block
+    // that centres is the text's ink. Each ends in an ellipsis at the column's edge; its clip box
+    // reaches the font's ascent and descent, offset by margins, so no glyph is cut.
+    const line = SHOP_ROW.nameLine - SPACING.rowGap;
+    const name = ".ada-controls .ada-station-panes .ada-shop-name";
+    expect(rule(name)).toContain(`row-gap:calc(${units(line)} - 1cap)`);
+    expect(rule(`${name} > span`)).toContain("text-box:trim-both cap alphabetic");
+    const span = rule(`${name} > span`);
+    expect(span).toContain("overflow:hidden");
+    expect(span).toContain("text-overflow:ellipsis");
+    const above = `${UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight}em`;
+    const below = `${UI_FONT_FACE.descent}em`;
+    expect(span).toContain(`padding-block:${above} ${below}`);
+    expect(span).toContain(`margin-block:calc(-1 * ${above}) calc(-1 * ${below})`);
   });
 
   it("masks an unavailable row's paint swatch in its disabled ink, with no element opacity", () => {

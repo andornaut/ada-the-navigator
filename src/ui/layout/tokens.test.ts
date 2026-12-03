@@ -53,14 +53,17 @@ describe("layout tokens", () => {
       height: 48,
       inset: 16,
       label: { lineHeight: 22, size: 18, weight: 700 },
-      lipHeight: 4,
+      lipHeight: 2,
       pressedSink: 2,
+      topEdge: 2,
       verticalInset: 11,
     });
-    // A one-line label fills the 44 face with its 22 line box and 11 insets.
+    // A one-line label fills the 44 face, between the 2 top edge and the 2 lip, with its 22 line
+    // box and 11 insets; the press sinks the face by the whole lip.
     expect(2 * TEXT_BUTTON.verticalInset + TEXT_BUTTON.label.lineHeight).toBe(
-      TEXT_BUTTON.height - TEXT_BUTTON.lipHeight,
+      TEXT_BUTTON.height - TEXT_BUTTON.topEdge - TEXT_BUTTON.lipHeight,
     );
+    expect(TEXT_BUTTON.pressedSink).toBe(TEXT_BUTTON.lipHeight);
     expect(CONTROL_ROW).toEqual({
       gap: 8,
       height: 48,
@@ -71,8 +74,8 @@ describe("layout tokens", () => {
     expect(FOCUS_RING.outset).toBe(4);
     expect(FOCUS_RING.fringe + FOCUS_RING.band + FOCUS_RING.fringe).toBe(FOCUS_RING.outset);
     expect(PILL).toMatchObject({ height: 28, padding: 8, radius: 4 });
-    expect(WHOLE_PX_EDGES).toEqual([1, 2, 4, 6]);
-    expect(BUTTON_SLICE).toEqual({ bottom: 6, left: 2, right: 2, top: 4 });
+    expect(WHOLE_PX_EDGES).toEqual([1, 2, 4]);
+    expect(BUTTON_SLICE).toEqual({ bottom: 4, left: 2, right: 2, top: 4 });
   });
 
   it("frame cards with Chibi's close and padding", () => {

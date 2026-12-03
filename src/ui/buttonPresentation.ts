@@ -65,7 +65,7 @@ export function presentAdaButtonContent<A extends string>(
           right: Number.parseFloat(style?.borderRightWidth ?? "0") || 0,
           top: Number.parseFloat(style?.borderTopWidth ?? "0") || 0,
         },
-        faceInsets: { bottom: TEXT_BUTTON.lipHeight, left: 0, right: 0, top: 0 },
+        faceInsets: { bottom: TEXT_BUTTON.lipHeight, left: 0, right: 0, top: TEXT_BUTTON.topEdge },
       },
       button,
     );

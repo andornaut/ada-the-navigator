@@ -33,14 +33,16 @@ const FRAME = slice(CARD_SLICE);
 const lessSlice = (length: number, edge: number) => `calc(${units(length)} - ${slice(edge)})`;
 
 // Button content insets: the label's line box 11 below the face's top and above its bottom, 16 in
-// from each side, inside the nine-slice edges. Normal faces sit on the lip; pressed and disabled
-// faces sink by pressedSink.
-const { height, inset, lipHeight, pressedSink, verticalInset } = TEXT_BUTTON;
+// from each side, inside the nine-slice edges. The normal face lies between the top edge and the
+// lip, the pressed face sinks by pressedSink over the lip, and the flat disabled face shares the
+// normal face's centre.
+const { height, inset, lipHeight, pressedSink, topEdge, verticalInset } = TEXT_BUTTON;
 const BUTTON_SIDE = lessSlice(inset, left);
 const buttonY = (offset: number, edge: number) =>
   `calc(var(--ada-button-inset-y) + ${units(offset)} - ${slice(edge)})`;
-const NORMAL_PADDING = `${buttonY(0, top)} ${BUTTON_SIDE} ${buttonY(lipHeight, bottom)}`;
-const SUNK_PADDING = `${buttonY(pressedSink, top)} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
+const NORMAL_PADDING = `${buttonY(topEdge, top)} ${BUTTON_SIDE} ${buttonY(lipHeight, bottom)}`;
+const SUNK_TOP = buttonY(topEdge + pressedSink, top);
+const SUNK_PADDING = `${SUNK_TOP} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
 
 // A focusable reading region's authored focus treatment (art/controls.md "Buttons"): a cream band
 // between ink fringes, FOCUS_RING.outset outside the region (the HTML form of ui-focus). Buttons
@@ -399,7 +401,7 @@ ${UI_SCOPE} .ada-button:not(:where(${SPECIAL_BUTTON_SHAPES})){
 }
 /* Numeric amount controls and quest list entries keep their purpose-specific geometry. */
 ${UI_SCOPE} .ada-button:where(${SPECIAL_BUTTON_SHAPES}){
-  --ada-button-inset-y:${units((height - lipHeight - TYPE.label.lineHeight) / 2)};
+  --ada-button-inset-y:${units((height - topEdge - lipHeight - TYPE.label.lineHeight) / 2)};
   font:${font(TYPE.label)}
 }
 ${UI_SCOPE} .ada-button.ada-primary{
@@ -415,7 +417,7 @@ ${UI_SCOPE} .ada-button.ada-primary:active:not(:disabled){
   border-image-source:var(--ui-button-primary-pressed)
 }
 ${UI_SCOPE} .ada-button:disabled{
-  padding:${SUNK_PADDING};
+  padding:${NORMAL_PADDING};
   color:${TEXT_TOKENS.disabledLabel};
   background:${BUTTON_FACE.disabled};
   border-color:${BUTTON_FACE.disabled};
@@ -436,7 +438,7 @@ ${UI_SCOPE} .ada-button.ada-unavailable,
 ${UI_SCOPE} .ada-button.ada-unavailable:active,
 ${UI_SCOPE} .ada-button[aria-disabled="true"],
 ${UI_SCOPE} .ada-button[aria-disabled="true"]:active{
-  padding:${SUNK_PADDING};
+  padding:${NORMAL_PADDING};
   color:${TEXT_TOKENS.disabledLabel};
   background:${BUTTON_FACE.disabled};
   border-color:${BUTTON_FACE.disabled};

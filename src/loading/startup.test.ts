@@ -335,9 +335,9 @@ it.each([
       borderWidthPx: unit,
       heightPx: 48 * unit,
       highlightHeightPx: unit,
-      paddingBottomPx: 4 * unit,
+      paddingBottomPx: 2 * unit,
       paddingXPx: 16 * unit,
-      shadeHeightPx: 4 * unit,
+      shadeHeightPx: 2 * unit,
       widthPx: "content",
     },
     palette: {
@@ -354,7 +354,7 @@ it.each([
     panel: {
       bodyActionGapPx: 24,
       borderWidthPx: 1,
-      lipHeightPx: 4,
+      lipHeightPx: 2,
       maxWidthPx: 328,
       paddingBottomPx: 16,
       paddingTopPx: 24,

@@ -14,7 +14,7 @@ it("draws a disabled crash button with the standard disabled look at full opacit
   // art/controls.md "Disabled states", standard text button: the flat Disabled face, no lip,
   // Disabled label; GrayText in forced colors.
   expect(declarations("button:disabled:where(.crash-button)")).toEqual([
-    "padding-block:2px;background:#2f2d3d;box-shadow:none;color:#9a96ad;cursor:default;",
+    "padding-block:1px;background:#2f2d3d;box-shadow:none;color:#9a96ad;cursor:default;",
     "color:GrayText;",
   ]);
   expect(CRASH_RECOVERY_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")).not.toMatch(/opacity/u);

@@ -12,8 +12,8 @@ const CRASH_RECOVERY = {
   shortViewportHeight: 400,
 } as const;
 
-// A flat disabled face splits the 4 px lip evenly above and below the label.
-const CRASH_FLAT_INSET = 2;
+// A flat disabled face splits the lip evenly above and below the label.
+const CRASH_FLAT_INSET = TEXT_BUTTON.lipHeight / 2;
 
 export const CRASH_RECOVERY_STYLE = `
 .crash > .crash-panel {

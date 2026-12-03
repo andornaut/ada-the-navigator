@@ -47,8 +47,9 @@ export const TYPE = {
 
 // controls (src/ui/layout/controls.ts)
 
-// Standard actions: 48 high, a 44 face over a 4 lip, pressed sinks 2; content inset 16 across
-// and 11 down, so a wrapped label grows the face by one 22 px line box per line. Compact faces (row
+// Standard actions: 48 high, a 44 face between a 2 top edge and a 2 lip; pressed, the face sinks
+// 2 and covers the lip. Content insets 16 across and 11 down from the face, so a wrapped label
+// grows the face by one 22 px line box per line. Compact faces (row
 // actions and pills) are the native 28 high nine-slice frame; the compact Install action is 72
 // wide, or its label plus compactInset on each side when that is wider.
 export const TEXT_BUTTON = {
@@ -58,8 +59,10 @@ export const TEXT_BUTTON = {
   height: 48,
   inset: 16,
   label: { lineHeight: 22, size: 18, weight: TYPE.label.weight },
-  lipHeight: 4,
+  lipHeight: 2,
   pressedSink: 2,
+  // The frame's rows above the face: a face row and the 1 px highlight line.
+  topEdge: 2,
   verticalInset: 11,
 } as const;
 
@@ -93,7 +96,7 @@ export const INLINE_CONTROL = {
 } as const;
 
 // The button sheets' nine-slice margins (left, top, right, bottom), as the UI manifest gives them.
-export const BUTTON_SLICE = { bottom: 6, left: 2, right: 2, top: 4 } as const;
+export const BUTTON_SLICE = { bottom: 4, left: 2, right: 2, top: 4 } as const;
 
 // The card frame's nine-slice edge (ui-settings-card).
 export const CARD_SLICE = 2;
@@ -630,7 +633,8 @@ export const MAP_SYMBOL = {
 } as const;
 
 const QUEST_LINE_CHIP = 28;
-const QUEST_LINE_INSET = (TEXT_BUTTON.height - TEXT_BUTTON.lipHeight - QUEST_LINE_CHIP) / 2;
+const QUEST_LINE_INSET =
+  (TEXT_BUTTON.height - TEXT_BUTTON.topEdge - TEXT_BUTTON.lipHeight - QUEST_LINE_CHIP) / 2;
 
 // MAP_SCREEN's authored parts; src/ui/map/layout/mapScreen.ts adds chartRadius, hudRow.
 export const MAP_SCREEN_LAYOUT = {
