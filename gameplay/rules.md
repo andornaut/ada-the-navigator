@@ -1894,6 +1894,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   point of interest's footprint is its drawn art plus the 20-world-unit
   placement gap. The launch check above still keeps movers from launching into
   a destination.
+- Zones gate placement and launch only. A moving rock that later enters a
+  station, destination, flight start or Travel arrival zone keeps moving and is
+  never removed; arrival grace covers Ada at a launch or arrival point.
 
 Ordinary slot-rock requests per open 3×3-chunk area are 60 in Sunflower,
 63 in Whirlpool, 66 in Needle, 69 in Andromeda, 72 in Cartwheel and 75 in Phantom.
