@@ -4089,13 +4089,17 @@ export function batchCaptures(ctx) {
       JSON.stringify(figures),
     );
     const detail = JSON.stringify(figures);
-    for (const [shot, { edges, faces, slot }] of Object.entries(figures)) {
+    for (const [shot, { edges, faces, slot, unit }] of Object.entries(figures)) {
+      // The Kit's odd unit goes right of a centred pair, and each drawn edge snaps to a device
+      // pixel, 1 / unit logical px.
+      const slack = 1 + 1 / unit;
       const last = faces.at(-1);
       assert.ok(last?.primary, `${shot}: the primary is rightmost: ${detail}`);
       if (edges) {
         assert.ok(faces.length >= 2, `${shot}: the footer shows its services: ${detail}`);
         assert.ok(
-          Math.abs(faces[0].left - slot.left) <= 1 && Math.abs(last.right - slot.right) <= 1,
+          Math.abs(faces[0].left - slot.left) <= slack &&
+            Math.abs(last.right - slot.right) <= slack,
           `${shot}: the footer keeps its edges: ${detail}`,
         );
         continue;
@@ -4103,9 +4107,12 @@ export function batchCaptures(ctx) {
       assert.equal(faces.length, 2, `${shot}: two actions: ${detail}`);
       const [secondary, primary] = faces;
       const gap = primary.left - (secondary.left + secondary.width);
-      assert.ok(Math.abs(gap - BUTTON_GAP) <= 1, `${shot}: ${gap} between the pair: ${detail}`);
       assert.ok(
-        Math.abs(secondary.left - primary.right) <= 1,
+        Math.abs(gap - BUTTON_GAP) <= 1 / unit,
+        `${shot}: ${gap} between the pair: ${detail}`,
+      );
+      assert.ok(
+        Math.abs(secondary.left - primary.right) <= slack,
         `${shot}: ${secondary.left} left and ${primary.right} right of the pair: ${detail}`,
       );
     }

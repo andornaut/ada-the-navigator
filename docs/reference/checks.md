@@ -395,7 +395,8 @@ welcome and a Shop purchase confirmation, each at 1280x720 and with the phone
 insets at 720x360, in normal and forced colours. Each saves its footer faces in
 a fixture file and fails unless a two-action footer centres its pair, the
 primary on the right `BUTTON_GAP` from the secondary and the spare width equal
-on each side within 1 logical px, or unless the Station welcome keeps its
+on each side within the Kit's odd unit and a device pixel, or unless the
+Station welcome keeps its
 services and Undock at the footer's edges. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
