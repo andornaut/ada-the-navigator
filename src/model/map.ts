@@ -45,21 +45,35 @@ export function destinationSymbol(id: string): MapSymbol {
   return DESTINATIONS[id]?.mapKind ?? "destination";
 }
 
-/** The place panel's type line kinds (gameplay/player-copy.md "Map place panel"). */
-export type MapPlaceType =
-  "beacon" | "cache" | "holodisk" | "nebula" | "outpost" | "station" | "story" | "wreck";
+/**
+ * The place panel's type line kinds (gameplay/player-copy.md "Map place panel"): every landmark
+ * kind names itself.
+ */
+export type MapPlaceType = LandmarkKind | "cache" | "holodisk" | "outpost" | "station" | "story";
 
 const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   beacon: "beacon",
   destination: "story",
+  echoShell: "echoShell",
+  eddy: "eddy",
+  geode: "geode",
+  ghostLight: "ghostLight",
   growers: "outpost",
   holodisk: "holodisk",
   hostileStation: "station",
+  iceComet: "iceComet",
   job: null,
   nebula: "nebula",
+  oldGate: "oldGate",
+  rogueMoon: "rogueMoon",
   salvagers: "outpost",
+  seedCloud: "seedCloud",
+  spentMine: "spentMine",
+  spire: "spire",
+  starNursery: "starNursery",
   stardust: "cache",
   station: "station",
+  sunstone: "sunstone",
   workshop: "outpost",
   wreck: "wreck",
 };

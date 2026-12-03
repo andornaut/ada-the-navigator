@@ -21,7 +21,19 @@ export const POI_ART: {
 } = {
   landmarks: {
     beacon: { bottom: 35, left: -47.25, right: 47.25, top: -35 },
+    echoShell: { bottom: 38.5, left: -64.75, right: 64.75, top: -38.5 },
+    eddy: { bottom: 49, left: -78.75, right: 78.75, top: -49 },
+    geode: { bottom: 29.75, left: -61.25, right: 61.25, top: -29.75 },
+    ghostLight: { bottom: 43.75, left: -43.75, right: 43.75, top: -43.75 },
+    iceComet: { bottom: 52.5, left: -99.75, right: 99.75, top: -52.5 },
     nebula: { bottom: 112.5, left: -237.5, right: 237.5, top: -112.5 },
+    oldGate: { bottom: 54.25, left: -56, right: 56, top: -54.25 },
+    rogueMoon: { bottom: 52.5, left: -52.5, right: 52.5, top: -52.5 },
+    seedCloud: { bottom: 31.5, left: -73.5, right: 73.5, top: -31.5 },
+    spentMine: { bottom: 56, left: -61.25, right: 61.25, top: -56 },
+    spire: { bottom: 63, left: -19.25, right: 19.25, top: -63 },
+    starNursery: { bottom: 55, left: -95, right: 95, top: -55 },
+    sunstone: { bottom: 43.75, left: -43.75, right: 43.75, top: -43.75 },
     wreck: { bottom: 52.5, left: -96.25, right: 96.25, top: -52.5 },
   },
   outposts: {

@@ -188,6 +188,18 @@
           "speaker": "astra",
           "text": "Outpost pilots used lights like that to mark their routes between stops."
         }
+      ],
+      "seedCloud": [
+        {
+          "speaker": "astra",
+          "text": "Sunflower seeds, drifting between the stars. They bloom wherever they settle."
+        }
+      ],
+      "sunstone": [
+        {
+          "speaker": "astra",
+          "text": "A sunstone. It soaks up light all day and glows for years."
+        }
       ]
     },
     "storyPlace": {
@@ -431,6 +443,18 @@
         {
           "speaker": "astra",
           "text": "The lamp is easy to pick out through a haze of mining dust."
+        }
+      ],
+      "spentMine": [
+        {
+          "speaker": "astra",
+          "text": "An old mine, picked clean. The miners left their scaffolds behind."
+        }
+      ],
+      "geode": [
+        {
+          "speaker": "astra",
+          "text": "A geode. Split open, it's all crystal inside."
         }
       ]
     },
@@ -676,6 +700,18 @@
           "speaker": "astra",
           "text": "The mount has room for a wide signal lens."
         }
+      ],
+      "iceComet": [
+        {
+          "speaker": "astra",
+          "text": "An ice comet. The whales follow their tails to find fresh water."
+        }
+      ],
+      "eddy": [
+        {
+          "speaker": "astra",
+          "text": "An eddy. Dust spins here for centuries before it settles."
+        }
       ]
     },
     "storyPlace": {
@@ -919,6 +955,18 @@
         {
           "speaker": "astra",
           "text": "The lens has a narrow stripe across it, like the markers on the practice channel."
+        }
+      ],
+      "oldGate": [
+        {
+          "speaker": "astra",
+          "text": "An old gate. Someone carved it long before anyone flew the channels."
+        }
+      ],
+      "spire": [
+        {
+          "speaker": "astra",
+          "text": "A crystal spire. Pilots here steer by them when the way narrows."
         }
       ]
     },
@@ -1174,6 +1222,18 @@
           "speaker": "astra",
           "text": "The mount looks like it was designed to trade out a lamp quickly."
         }
+      ],
+      "starNursery": [
+        {
+          "speaker": "astra",
+          "text": "A star nursery. Every one of those sparks is a new star."
+        }
+      ],
+      "rogueMoon": [
+        {
+          "speaker": "astra",
+          "text": "A rogue moon, with no planet at all. It wandered here alone."
+        }
       ]
     },
     "storyPlace": {
@@ -1417,6 +1477,18 @@
         {
           "speaker": "astra",
           "text": "The old shielding lets the light out through a narrow opening."
+        }
+      ],
+      "ghostLight": [
+        {
+          "speaker": "astra",
+          "text": "A ghost light. It fades when you get close. Keep your eyes on it."
+        }
+      ],
+      "echoShell": [
+        {
+          "speaker": "astra",
+          "text": "An echo shell. It hums back at whatever passes by."
         }
       ]
     },

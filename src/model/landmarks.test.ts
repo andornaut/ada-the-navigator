@@ -19,14 +19,22 @@ describe("landmark identity labels", () => {
     }
   });
 
-  it("gives the Whirlpool wreck its short name without changing its identity", () => {
-    const wreck = landmarkById(3, "landmark:3:116")!;
-    expect(wreck).toMatchObject({
+  it("names a site by its authored override without changing its identity", () => {
+    const wreck = {
+      id: "landmark:3:116",
       kind: "wreck",
       name: "landmark3Wreck1",
-      nameWords: "Comet Lantern Kite",
-    });
+      nameWords: identityWords(BigInt(6 * 116 + 2)),
+      x: 0,
+      y: 0,
+    } as const;
+    expect(wreck.nameWords).toBe("Comet Lantern Kite");
     expect(landmarkLabel(label, wreck)).toBe("Sunken Kite");
+    expect(landmarkLabel(label, { ...wreck, id: "landmark:3:79" })).toBe(
+      `${label(wreck.name)} ${wreck.nameWords}`,
+    );
+    // The permanent indices end at 79.
+    expect(landmarkById(3, wreck.id)).toBeUndefined();
     const retained = retainedLandmarkSites(3).find(({ name }) => name === wreck.name)!;
     expect(landmarkLabel(label, retained)).toBe("Sunken Skimmer");
   });

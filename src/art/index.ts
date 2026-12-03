@@ -188,13 +188,15 @@ export {
   validJetProfile,
 } from "./jetGeometry.ts";
 export {
-  beaconLandmarkFrame,
   dashes,
+  type GalaxyLandmarkArt,
   glintFrame,
   glintPing,
   type JobArt,
   type JobFrame,
   type LandmarkLayer,
+  type LandmarkMotion,
+  landmarkMotionFrame,
   type MapArea,
   nebulaTint,
   readJobArt,

@@ -56,21 +56,19 @@ it("matches Art's station, outpost and landmark art (src/art/stationArt.ts)", ()
   }
   const jobs = (
     art("jobs.json") as {
-      landmarks: {
-        beacon: { frames: string[] };
-        nebula: { layers: { id: string }[] };
-        wreck: { layers: { id: string }[] };
-      };
+      landmarks: Record<string, { frames?: string[]; galaxy?: string; layers?: { id: string }[] }>;
     }
   ).landmarks;
-  const frames = (ids: readonly string[]) => ids.map((id) => byId.get(id)!);
-  expect(POI_ART).toEqual({
-    landmarks: {
-      beacon: drawn(frames(jobs.beacon.frames)),
-      nebula: drawn(frames(jobs.nebula.layers.map(({ id }) => id))),
-      wreck: drawn(frames(jobs.wreck.layers.map(({ id }) => id))),
-    },
-    outposts,
-    stations,
-  });
+  // A galaxy's own kinds draw from that galaxy's manifest, the shared kinds from core.
+  const landmarks = Object.fromEntries(
+    Object.entries(jobs).map(([kind, { frames, galaxy, layers }]) => {
+      const source = galaxy
+        ? new Map(assets(`${galaxy}/manifest.json`).map((asset) => [asset.id, asset]))
+        : byId;
+      const ids = frames ?? layers!.map(({ id }) => id);
+      return [kind, drawn(ids.map((id) => source.get(id)!))];
+    }),
+  );
+  expect(Object.keys(landmarks)).toHaveLength(15);
+  expect(POI_ART).toEqual({ landmarks, outposts, stations });
 });

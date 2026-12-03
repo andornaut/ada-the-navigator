@@ -1,5 +1,5 @@
 import { ECONOMY } from "./economy.ts";
-import { LANDMARK_KINDS, LANDMARK_TUNING, type LandmarkKind } from "./jobs.ts";
+import { LANDMARK_KINDS, LANDMARK_TUNING, type SharedLandmarkKind } from "./jobs.ts";
 
 /** Additional nonstory places use the existing survey's initial per-area density, without its credit. */
 export const PROCEDURAL_POIS = {
@@ -23,7 +23,7 @@ export const PROCEDURAL_POIS = {
 } as const;
 
 /** Generic existing labels distinguish these places from the twelve named survey landmarks. */
-export const PROCEDURAL_POI_NAMES: Readonly<Record<LandmarkKind, string>> = {
+export const PROCEDURAL_POI_NAMES: Readonly<Record<SharedLandmarkKind, string>> = {
   beacon: "mapKindBeacon",
   nebula: "mapKindNebula",
   wreck: "mapKindWreck",

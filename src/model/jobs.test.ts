@@ -8,11 +8,13 @@ import { ECONOMY } from "../data/economy.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { carriedItemName } from "../data/itemNames.ts";
 import {
+  GALAXY_LANDMARK_KINDS,
   JOB_REWARDS,
   JOB_TUNING,
   LANDMARK_GALAXIES,
   LANDMARK_KINDS,
   LANDMARK_TUNING,
+  landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
@@ -198,9 +200,7 @@ describe("landmarks", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const sites = landmarkSites(galaxy);
       expect(sites).toHaveLength(LANDMARK_TUNING.count);
-      expect(new Set(sites.map(({ kind }) => kind))).toEqual(
-        new Set(["nebula", "wreck", "beacon"]),
-      );
+      expect(new Set(sites.map(({ kind }) => kind))).toEqual(new Set(landmarkKinds(galaxy)));
       for (const site of sites) {
         expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(LANDMARK_TUNING.radius);
         expect(stationsNear(ECONOMY, galaxy, 1500, site)).toEqual([]);
@@ -260,6 +260,29 @@ describe("landmarks", () => {
           [1, 2, 3, 4].map((nth) => label(landmarkNameKey(galaxy, kind, nth))),
         ),
       );
+    }
+  });
+
+  it("name each galaxy's own kinds from the authored table, four in order", () => {
+    const rows = tableRows("Each galaxy's own landmark kinds use these four canonical names");
+    const kinds = tableRows("| Galaxy    | Own landmark kinds");
+    expect(rows).toHaveLength(12);
+    for (const galaxy of LANDMARK_GALAXIES) {
+      const name = GALAXY_NAMES[galaxy - 1]!;
+      const own = GALAXY_LANDMARK_KINDS[galaxy];
+      // The kinds table names each galaxy's keys in the same order.
+      expect(kinds.find(([row]) => row === name)![2]).toBe(
+        own.map((kind) => `\`${kind}\``).join(", "),
+      );
+      const named = rows.filter(([row]) => row === name);
+      expect(named.map(([, kind]) => kind)).toEqual(
+        own.map((kind) => label(`mapKind${kind[0]!.toUpperCase()}${kind.slice(1)}`)),
+      );
+      for (const [index, kind] of own.entries()) {
+        expect(named[index]![2]!.split(", ")).toEqual(
+          [1, 2, 3, 4].map((nth) => label(landmarkNameKey(galaxy, kind, nth))),
+        );
+      }
     }
   });
 
@@ -1016,7 +1039,7 @@ describe("jobs in play", () => {
     const saved = JSON.parse(model.save()) as ReturnType<typeof newGameState>;
     expect(restoreSave(saved)).toEqual(model.state);
     const badLandmark = structuredClone(saved);
-    badLandmark.progress[1].charted = [`landmark:1:${LANDMARK_TUNING.count}`];
+    badLandmark.progress[1].charted = ["landmark:1:nowhere"];
     expect(restoreSave(badLandmark)).toBeNull();
     const badJob = structuredClone(saved);
     (badJob.tasks[1] as HeldJob).station = "station:nowhere";

@@ -26,7 +26,7 @@ import { isPlatformWeapon, type PlatformWeapon } from "../data/enemySignatures.t
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
-import { JOB_TYPES } from "../data/jobs.ts";
+import { JOB_TYPES, LANDMARK_TUNING } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
@@ -1453,6 +1453,42 @@ function dropRetiredStations(value: Record<string, unknown>): void {
   }
 }
 
+const REMOVED_LANDMARK_ID = /^landmark:[1-6]:([1-9]\d*)$/u;
+
+/**
+ * Drops each saved landmark id at a permanent index past the galaxy's landmarks (gameplay/quests.md
+ * "Landmarks"): its charted entry, and every board offer and held job surveying it. Other unknown
+ * ids still reject the save.
+ */
+function dropRemovedLandmarks(value: Record<string, unknown>): void {
+  const removed = (id: unknown) => {
+    const index = typeof id === "string" ? REMOVED_LANDMARK_ID.exec(id)?.[1] : undefined;
+    return index !== undefined && Number(index) >= LANDMARK_TUNING.count;
+  };
+  const surveys = (offer: unknown) =>
+    record(offer) && offer.type === "survey" && record(offer.target) && removed(offer.target.id);
+  const progress = value.progress as Record<string, unknown>;
+  const boards = record(value.jobs) && record(value.jobs.boards) ? value.jobs.boards : {};
+  const tasks = record(value.tasks) ? value.tasks : {};
+  for (const galaxy of GALAXY_NUMBERS) {
+    const p = progress[galaxy];
+    if (record(p) && Array.isArray(p.charted)) {
+      p.charted = p.charted.filter((id) => !removed(id));
+    }
+    const board = boards[galaxy];
+    if (record(board)) {
+      for (const [station, offers] of Object.entries(board)) {
+        if (Array.isArray(offers)) {
+          board[station] = offers.filter((offer) => !surveys(offer));
+        }
+      }
+    }
+    if (surveys(tasks[galaxy])) {
+      delete tasks[galaxy];
+    }
+  }
+}
+
 /**
  * Restores the current format only; before version 1 an older save is not migrated. Other
  * versions and missing or malformed fields are rejected whole, so the store resets them: a partial
@@ -1475,6 +1511,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       return null;
     }
     dropRetiredStations(value);
+    dropRemovedLandmarks(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

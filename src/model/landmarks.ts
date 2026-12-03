@@ -1,10 +1,11 @@
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import {
-  LANDMARK_KINDS,
   LANDMARK_LABEL_OVERRIDES,
   LANDMARK_NAME_FORMAT,
   LANDMARK_TUNING,
+  type LandmarkGalaxy,
+  landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -31,9 +32,11 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
   }
   const placed = [...retained];
   const { attempts, count, placeClearance, radius, spacing } = LANDMARK_TUNING;
+  // New placements draw evenly among the galaxy's five kinds (gameplay/quests.md "Landmarks").
+  const own = landmarkKinds(galaxy as LandmarkGalaxy);
   const kinds = Array.from(
     { length: Math.max(0, count - placed.length) },
-    (_, index) => LANDMARK_KINDS[index % LANDMARK_KINDS.length]!,
+    (_, index) => own[index % own.length]!,
   );
   const kindRoll = dropRandom(seed, `expanded-landmark-kinds:${galaxy}`);
   for (let index = kinds.length - 1; index > 0; index--) {

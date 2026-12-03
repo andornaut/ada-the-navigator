@@ -1,11 +1,13 @@
 import { GALAXY_ID } from "../data/galaxies.ts";
+import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import type { Vec } from "../model/types.ts";
 import { loopFrame } from "./worldArt.ts";
 
-// The station jobs' art in flight (art/jobs.md), from public/art/jobs.json and the core manifest's
-// landmark-* and hunt-glint entries: the three landmark kinds, a hunt's search area rim and its
-// lost item's glint with its ping.
+// The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the
+// core manifest's landmark-* and hunt-glint entries and each galaxy manifest's own landmarks: the
+// shared landmark kinds, each galaxy's own two, a hunt's search area rim and its lost item's
+// glint with its ping.
 
 export interface JobFrame {
   readonly displayHeight?: number;
@@ -23,14 +25,27 @@ export interface LandmarkLayer<T extends JobFrame = JobFrame> {
   readonly tint?: "nebulaCore" | "nebulaOuter";
 }
 
+/** A moving landmark: whole frames in turn every `frameMs`, looping; reduced motion holds one. */
+export interface LandmarkMotion<T extends JobFrame = JobFrame> {
+  readonly frameMs: number;
+  readonly frames: readonly T[];
+  readonly keyline?: string;
+  /** The index of the frame reduced motion holds. */
+  readonly reducedFrame: number;
+}
+
+/**
+ * A galaxy's own landmark kind (art/landmarks.md): still layers bottom first, or a moving kind's
+ * frames, from that galaxy's manifest.
+ */
+export type GalaxyLandmarkArt<T extends JobFrame = JobFrame> =
+  | { readonly galaxy: string; readonly layers: readonly LandmarkLayer<T>[] }
+  | { readonly galaxy: string; readonly motion: LandmarkMotion<T> };
+
 export interface JobArt<T extends JobFrame = JobFrame> {
-  readonly beacon?: {
-    readonly frameMs: number;
-    readonly frames: readonly [T, T];
-    readonly keyline?: string;
-    /** The frame reduced motion holds, 0 or 1. */
-    readonly reducedFrame: 0 | 1;
-  };
+  readonly beacon?: LandmarkMotion<T>;
+  /** Each galaxy's own landmark kinds whose frames are loaded, by kind. */
+  readonly kinds?: Readonly<Partial<Record<GalaxyLandmarkKind, GalaxyLandmarkArt<T>>>>;
   readonly glint?: {
     readonly asset: T;
     readonly keyline?: string;
@@ -117,24 +132,53 @@ function readLayers<T extends JobFrame>(
   return read.every((layer) => layer !== undefined) ? read : undefined;
 }
 
-function readBeacon<T extends JobFrame>(assets: readonly T[], value: unknown): JobArt<T>["beacon"] {
-  const beacon = fields(value);
-  const ids = beacon?.frames;
-  if (!Array.isArray(ids) || ids.length !== 2 || !positive(beacon!.frameMs)) {
+/** A moving landmark's two or more frames, frameMs and the frame reduced motion holds. */
+function readMotion<T extends JobFrame>(
+  assets: readonly T[],
+  value: unknown,
+): LandmarkMotion<T> | undefined {
+  const motion = fields(value);
+  const ids = motion?.frames;
+  if (!Array.isArray(ids) || ids.length < 2 || !positive(motion!.frameMs)) {
     return undefined;
   }
-  const a = frameOf(assets, ids[0]);
-  const b = frameOf(assets, ids[1]);
-  const held = ids.indexOf(beacon!.reducedMotion);
-  if (!a || !b || (held !== 0 && held !== 1)) {
+  const frames = ids.map((id) => frameOf(assets, id));
+  const held = ids.indexOf(motion!.reducedMotion);
+  if (!frames.every((frame) => frame !== undefined) || held < 0) {
     return undefined;
   }
   return {
-    frameMs: beacon!.frameMs,
-    frames: [a, b],
+    frameMs: motion!.frameMs,
+    frames,
     reducedFrame: held,
-    ...(typeof beacon!.keyline === "string" ? { keyline: beacon!.keyline } : {}),
+    ...(typeof motion!.keyline === "string" ? { keyline: motion!.keyline } : {}),
   };
+}
+
+const GALAXY_LANDMARK_KIND_SET: ReadonlySet<string> = new Set(
+  Object.values(GALAXY_LANDMARK_KINDS).flat(),
+);
+
+/** Each galaxy's own kinds whose frames `assets` holds, from jobs.json `landmarks`. */
+function readGalaxyKinds<T extends JobFrame>(
+  assets: readonly T[],
+  landmarks: Fields,
+): JobArt<T>["kinds"] {
+  const kinds: Partial<Record<GalaxyLandmarkKind, GalaxyLandmarkArt<T>>> = {};
+  for (const [kind, value] of Object.entries(landmarks)) {
+    const galaxy = fields(value)?.galaxy;
+    if (typeof galaxy !== "string" || !GALAXY_LANDMARK_KIND_SET.has(kind)) {
+      continue;
+    }
+    const layers = readLayers(assets, value);
+    const motion = layers ? undefined : readMotion(assets, value);
+    if (layers) {
+      kinds[kind as GalaxyLandmarkKind] = { galaxy, layers };
+    } else if (motion) {
+      kinds[kind as GalaxyLandmarkKind] = { galaxy, motion };
+    }
+  }
+  return Object.keys(kinds).length > 0 ? kinds : undefined;
 }
 
 function readGlint<T extends JobFrame>(assets: readonly T[], value: unknown): JobArt<T>["glint"] {
@@ -259,7 +303,8 @@ export function readJobArt<T extends JobFrame>(
       : undefined;
   const nebula = readLayers(assets, landmarks.nebula);
   const wreck = readLayers(assets, landmarks.wreck);
-  const beacon = readBeacon(assets, landmarks.beacon);
+  const beacon = readMotion(assets, landmarks.beacon);
+  const kinds = readGalaxyKinds(assets, landmarks);
   const glint = readGlint(assets, file.glint);
   const mapArea = readMapArea(file);
   return {
@@ -267,6 +312,7 @@ export function readJobArt<T extends JobFrame>(
     ...(nebula ? { nebula } : {}),
     ...(wreck ? { wreck } : {}),
     ...(beacon ? { beacon } : {}),
+    ...(kinds ? { kinds } : {}),
     ...(glint ? { glint } : {}),
     ...(searchArea ? { searchArea } : {}),
     ...(mapArea ? { mapArea } : {}),
@@ -282,17 +328,20 @@ export function nebulaTint(
   return (art.tints[GALAXY_ID[galaxy]] ?? art.tints.base!)[tint];
 }
 
-/** The beacon's frame at timeMs: A then B, each frameMs; reduced motion holds its frame. */
-export function beaconLandmarkFrame(
-  beacon: NonNullable<JobArt["beacon"]>,
+/**
+ * A moving landmark's frame index at timeMs: each frame in turn for frameMs, looping; reduced
+ * motion holds its frame.
+ */
+export function landmarkMotionFrame(
+  motion: LandmarkMotion,
   reducedMotion: boolean,
   timeMs: number,
-): 0 | 1 {
-  return reducedMotion
-    ? beacon.reducedFrame
-    : Math.floor(timeMs / beacon.frameMs) % 2 === 0
-      ? 0
-      : 1;
+): number {
+  if (reducedMotion) {
+    return motion.reducedFrame;
+  }
+  const count = motion.frames.length;
+  return ((Math.floor(timeMs / motion.frameMs) % count) + count) % count;
 }
 
 /** The glint's sheet frame at timeMs, from its loop; reduced motion holds rest. */

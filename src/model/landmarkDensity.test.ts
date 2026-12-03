@@ -4,7 +4,13 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
-import { LANDMARK_TUNING } from "../data/jobs.ts";
+import {
+  GALAXY_LANDMARK_KINDS,
+  LANDMARK_KINDS,
+  LANDMARK_TUNING,
+  landmarkKinds,
+  landmarkNameKey,
+} from "../data/jobs.ts";
 import { STATION_NAME_WORDS } from "../data/stationCopy.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
@@ -30,12 +36,12 @@ const label = (key: string) => CONTENT.labels[key] ?? "";
 describe("expanded landmark placement", () => {
   it.each([1, 2, 3, 4, 5, 6] as const)("accepts the target safely in galaxy %i", (galaxy) => {
     const sites = landmarkSites(galaxy);
-    expect(LANDMARK_TUNING.count).toBe(200);
+    expect(LANDMARK_TUNING.count).toBe(80);
     expect(LANDMARK_TUNING.radius).toBe(80000);
-    expect(sites).toHaveLength(200);
+    expect(sites).toHaveLength(80);
     expect(sites.slice(0, 12)).toEqual(retainedLandmarkSites(galaxy));
-    expect(new Set(sites.map(({ id }) => id)).size).toBe(200);
-    expect(new Set(sites.map((site) => landmarkLabel(label, site))).size).toBe(200);
+    expect(new Set(sites.map(({ id }) => id)).size).toBe(80);
+    expect(new Set(sites.map((site) => landmarkLabel(label, site))).size).toBe(80);
     for (const [index, site] of sites.entries()) {
       expect(site.id).toBe(`landmark:${galaxy}:${index}`);
       expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(80000);
@@ -76,7 +82,7 @@ describe("expanded landmark placement", () => {
     const names = GALAXY_NUMBERS.flatMap((galaxy) =>
       landmarkSites(galaxy).map((site) => landmarkLabel(label, site)),
     );
-    expect(new Set(names).size).toBe(1200);
+    expect(new Set(names).size).toBe(480);
   });
 
   it.each([false, true])(
@@ -103,11 +109,11 @@ describe("expanded landmark placement", () => {
         flight.objects.push(...destinations);
       }
       const eligible = flightLandmarkSites(flight);
-      expect(eligible).toHaveLength(199);
+      expect(eligible).toHaveLength(79);
       expect(eligible.map(({ id }) => id)).not.toContain(target.id);
       expect(eligible).toContainEqual(sites[0]);
       expect(isLandmark(1, target.id)).toBe(true);
-      expect(ACHIEVEMENT_TOTALS.landmarks[1]).toBe(200);
+      expect(ACHIEVEMENT_TOTALS.landmarks[1]).toBe(80);
       flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
       for (const object of destinations) {
         object.x += GALAXY_SIDE;
@@ -207,5 +213,59 @@ describe("expanded landmark placement", () => {
     expect(restored.economy.stardust).toBe(money);
     expect(isLandmark(1, "landmark:1:0200")).toBe(false);
     expect(isLandmark(1, "landmark:1:200")).toBe(false);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6] as const)(
+    "draws galaxy %i's new placements evenly among its five kinds, named from their table",
+    (galaxy) => {
+      const sites = landmarkSites(galaxy);
+      const kinds = landmarkKinds(galaxy);
+      expect(kinds).toEqual([...LANDMARK_KINDS, ...GALAXY_LANDMARK_KINDS[galaxy]]);
+      const added = sites.slice(12);
+      const counts = kinds.map((kind) => added.filter((site) => site.kind === kind).length);
+      expect(counts.reduce((sum, count) => sum + count, 0)).toBe(68);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+      for (const [offset, site] of added.entries()) {
+        const index = offset + 12;
+        expect(site.name).toBe(landmarkNameKey(galaxy, site.kind, (index % 4) + 1));
+        expect(label(site.name)).not.toBe("");
+        expect(landmarkLabel(label, site)).toBe(`${label(site.name)} ${site.nameWords}`);
+      }
+      // The retained 12 keep the shared kinds only.
+      expect(new Set(sites.slice(0, 12).map(({ kind }) => kind))).toEqual(new Set(LANDMARK_KINDS));
+    },
+  );
+
+  it("drops saved charted ids and surveys past the last permanent index on restore", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    const kept = landmarkSites(1)[79]!;
+    model.state.progress[1].charted.push(kept.id);
+    const saved = JSON.parse(model.save()) as {
+      jobs: { boards: Record<string, Record<string, unknown[]>> };
+      progress: Record<string, { charted: string[] }>;
+      tasks: Record<string, unknown>;
+    };
+    const survey = (id: string) => ({
+      id: `job:${id}`,
+      item: "",
+      reward: 10,
+      station: "station:0,0",
+      target: { id, x: 0, y: 0 },
+      type: "survey",
+    });
+    saved.progress[1]!.charted.push("landmark:1:80", "landmark:1:199");
+    saved.progress[2]!.charted.push("landmark:2:150");
+    saved.jobs.boards[1] = { "station:0,0": [survey("landmark:1:120")] };
+    saved.tasks[1] = { ...survey("landmark:1:80"), kind: "job" };
+    const restored = restoreSave(saved)!;
+    expect(restored).not.toBeNull();
+    expect(restored.progress[1].charted).toEqual([kept.id]);
+    expect(restored.progress[2].charted).toEqual([]);
+    expect(restored.jobs.boards[1]?.["station:0,0"]).toEqual([]);
+    expect(restored.tasks[1]).toBeUndefined();
+    // An id that never named a landmark still rejects the save.
+    saved.progress[1]!.charted.push("landmark:1:x");
+    expect(restoreSave(saved)).toBeNull();
   });
 });

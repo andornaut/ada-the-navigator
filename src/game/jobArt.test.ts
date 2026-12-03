@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  beaconLandmarkFrame,
   dashes,
   glintFrame,
   glintPing,
   type JobFrame,
+  landmarkMotionFrame,
   LIGHT_FIELD,
   nebulaTint,
   readJobArt,
   readMapArea,
 } from "../art/index.ts";
 import { HUNT_GLINT } from "../model/pickupBody.ts";
-import { CORE_MANIFEST, publicJson } from "../testing/publicArt.ts";
+import { CORE_MANIFEST, GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 
 const FILE = publicJson("/art/jobs.json") as Record<string, unknown>;
 const assets = CORE_MANIFEST.assets as unknown as JobFrame[];
@@ -52,10 +52,10 @@ describe("the station jobs' art in flight", () => {
   it("alternates the beacon's arcs every 700 ms and holds frame A under reduced motion", () => {
     const beacon = art.beacon!;
     expect(beacon.frames.map(({ id }) => id)).toEqual(["landmark-beacon-a", "landmark-beacon-b"]);
-    expect([0, 699, 700, 1399, 1400].map((t) => beaconLandmarkFrame(beacon, false, t))).toEqual([
+    expect([0, 699, 700, 1399, 1400].map((t) => landmarkMotionFrame(beacon, false, t))).toEqual([
       0, 0, 1, 1, 0,
     ]);
-    expect(beaconLandmarkFrame(beacon, true, 700)).toBe(0);
+    expect(landmarkMotionFrame(beacon, true, 700)).toBe(0);
   });
 
   it("plays the glint's sheet loop, rest under reduced motion", () => {
@@ -131,10 +131,110 @@ describe("the station jobs' art in flight", () => {
     expect(Math.max(...xs)).toBeLessThanOrEqual(7.5);
   });
 
+  it("reads each galaxy's own kinds from its manifest: still layers, or looping frames", () => {
+    const own = [...GALAXY_MANIFESTS.values()].flatMap(
+      ({ assets: rows }) => rows as unknown as JobFrame[],
+    );
+    const kinds = readJobArt([...assets, ...own], FILE)!.kinds!;
+    const summary = Object.fromEntries(
+      Object.entries(kinds).map(([kind, entry]) => [
+        kind,
+        "motion" in entry
+          ? {
+              frameMs: entry.motion.frameMs,
+              frames: entry.motion.frames.map(({ id }) => id),
+              galaxy: entry.galaxy,
+              keyline: entry.motion.keyline,
+              reducedFrame: entry.motion.reducedFrame,
+            }
+          : {
+              galaxy: entry.galaxy,
+              layers: entry.layers.map(({ frame, keyline }) => [frame.id, keyline]),
+            },
+      ]),
+    );
+    expect(Object.keys(summary).sort()).toEqual(
+      [
+        "echoShell",
+        "eddy",
+        "geode",
+        "ghostLight",
+        "iceComet",
+        "oldGate",
+        "rogueMoon",
+        "seedCloud",
+        "spentMine",
+        "spire",
+        "starNursery",
+        "sunstone",
+      ].sort(),
+    );
+    // Still kinds list their layers bottom first; a layer without a keyline draws without one.
+    expect(summary.seedCloud).toEqual({
+      galaxy: "sunflower",
+      layers: [
+        ["landmark-seed-cloud-motes", undefined],
+        ["landmark-seed-cloud-seeds", "seedCloud"],
+      ],
+    });
+    expect(summary.iceComet).toEqual({
+      galaxy: "whirlpool",
+      layers: [
+        ["landmark-ice-comet-tail", undefined],
+        ["landmark-ice-comet-head", "iceComet"],
+      ],
+    });
+    expect(summary.starNursery).toEqual({
+      galaxy: "andromeda",
+      layers: [
+        ["landmark-star-nursery-outer", undefined],
+        ["landmark-star-nursery-middle", undefined],
+        ["landmark-star-nursery-core", undefined],
+        ["landmark-star-nursery-stars", "starNursery"],
+      ],
+    });
+    for (const [kind, id] of [
+      ["sunstone", "landmark-sunstone"],
+      ["oldGate", "landmark-old-gate"],
+      ["spire", "landmark-spire"],
+      ["rogueMoon", "landmark-rogue-moon"],
+      ["spentMine", "landmark-spent-mine"],
+      ["geode", "landmark-geode"],
+    ] as const) {
+      expect(summary[kind], kind).toMatchObject({ layers: [[id, kind]] });
+    }
+    // Moving kinds loop their frames like the beacon; reduced motion holds frame A.
+    expect(summary.eddy).toEqual({
+      frameMs: 500,
+      frames: ["a", "b", "c", "d"].map((frame) => `landmark-eddy-${frame}`),
+      galaxy: "whirlpool",
+      keyline: "eddy",
+      reducedFrame: 0,
+    });
+    expect(summary.ghostLight).toMatchObject({ frameMs: 1100, keyline: "ghostLight" });
+    expect(summary.echoShell).toMatchObject({ frameMs: 700, keyline: "echoShell" });
+    const eddy = kinds.eddy!;
+    expect("motion" in eddy).toBe(true);
+    if ("motion" in eddy) {
+      expect(
+        [0, 499, 500, 1000, 1500, 1999, 2000].map((t) =>
+          landmarkMotionFrame(eddy.motion, false, t),
+        ),
+      ).toEqual([0, 0, 1, 2, 3, 3, 0]);
+      expect(landmarkMotionFrame(eddy.motion, true, 1500)).toBe(0);
+    }
+    for (const kind of Object.keys(summary)) {
+      expect(LIGHT_FIELD.keylined, kind).toContain(kind);
+    }
+    // Without the galaxy's manifest loaded, its kinds keep their placeholder.
+    expect(art.kinds).toBeUndefined();
+  });
+
   it("keeps a part's placeholder when its frames are missing", () => {
     const bare = readJobArt([], FILE)!;
     expect(bare.nebula).toBeUndefined();
     expect(bare.beacon).toBeUndefined();
+    expect(bare.kinds).toBeUndefined();
     expect(bare.glint).toBeUndefined();
     expect(bare.searchArea).toBeDefined();
     expect(readJobArt(assets, { ...FILE, version: 2 })).toBeUndefined();

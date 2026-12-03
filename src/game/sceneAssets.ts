@@ -967,8 +967,11 @@ export function readGalaxyArt(scene: AssetsContext): void {
   scene.backdropRules ??= readBackdropRules(scene.cache.json.get("backdrop-layers"));
   readEnemyArt(scene);
   const loaded = scene.manifest.assets.filter((asset) => scene.textures.exists(asset.id));
+  // Each loaded galaxy's own landmark frames join core's for the job art (art/landmarks.md).
+  const landmarkAssets: Asset[] = [...scene.shipAssets];
   for (const [galaxy, manifest] of scene.galaxyManifests) {
     const own = manifest.assets.filter((asset) => scene.textures.exists(asset.id));
+    landmarkAssets.push(...own.filter(({ id }) => id.startsWith("landmark-")));
     const stations = readGalaxyStationArt(own);
     if (stations) {
       scene.galaxyStations.set(galaxy, stations);
@@ -979,7 +982,7 @@ export function readGalaxyArt(scene: AssetsContext): void {
     );
   }
   scene.towLine = readTowLine(scene.cache.json.get("tow"));
-  scene.jobArt = readJobArt(scene.shipAssets, scene.cache.json.get("jobs"));
+  scene.jobArt = readJobArt(landmarkAssets, scene.cache.json.get("jobs"));
   scene.hubArt = readHubArt(loaded);
   scene.buoyArt = readBuoyArt(loaded);
   // Each craft's frames from a galaxy manifest, else core's shared craft.

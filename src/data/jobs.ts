@@ -147,13 +147,47 @@ export const JOB_LORE: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>
   6: ["Not every traveler here chose to stay.", "Even a dark rim has stars."],
 };
 
+/** The landmark kinds every galaxy has (gameplay/quests.md "Landmarks"). */
+export type SharedLandmarkKind = "nebula" | "wreck" | "beacon";
+/** The two landmark kinds each galaxy has of its own (gameplay/quests.md "Landmarks"). */
+export type GalaxyLandmarkKind =
+  | "seedCloud"
+  | "sunstone"
+  | "iceComet"
+  | "eddy"
+  | "oldGate"
+  | "spire"
+  | "starNursery"
+  | "rogueMoon"
+  | "spentMine"
+  | "geode"
+  | "ghostLight"
+  | "echoShell";
 /** A landmark's kind: drawn in the galaxy's own palette. */
-export type LandmarkKind = "nebula" | "wreck" | "beacon";
-export const LANDMARK_KINDS: readonly LandmarkKind[] = ["nebula", "wreck", "beacon"];
+export type LandmarkKind = SharedLandmarkKind | GalaxyLandmarkKind;
+/** The shared kinds, in the names table's column order; the retained 12 use only these. */
+export const LANDMARK_KINDS: readonly SharedLandmarkKind[] = ["nebula", "wreck", "beacon"];
 
 /** Every galaxy, by galaxy: each names four landmarks of each kind. */
 export type LandmarkGalaxy = 1 | 2 | 3 | 4 | 5 | 6;
 export const LANDMARK_GALAXIES: readonly LandmarkGalaxy[] = [1, 2, 3, 4, 5, 6];
+
+/** Each galaxy's own two landmark kinds, in the names table's order. */
+export const GALAXY_LANDMARK_KINDS: Readonly<
+  Record<LandmarkGalaxy, readonly [GalaxyLandmarkKind, GalaxyLandmarkKind]>
+> = {
+  1: ["seedCloud", "sunstone"],
+  2: ["spentMine", "geode"],
+  3: ["iceComet", "eddy"],
+  4: ["oldGate", "spire"],
+  5: ["starNursery", "rogueMoon"],
+  6: ["ghostLight", "echoShell"],
+};
+
+/** A galaxy's five landmark kinds: the shared three, then its own two. */
+export function landmarkKinds(galaxy: LandmarkGalaxy): readonly LandmarkKind[] {
+  return [...LANDMARK_KINDS, ...GALAXY_LANDMARK_KINDS[galaxy]];
+}
 
 /**
  * The player-string key of a galaxy's nth landmark (1 to 4) of a kind, in quests.md's
@@ -175,8 +209,8 @@ export const LANDMARK_TUNING = {
   attempts: 10000,
   /** Charting range: flying this close charts a landmark at once. */
   chart: 300,
-  /** Total target, including the retained landmarks. */
-  count: 200,
+  /** Total target, including the retained landmarks: permanent indices 0 through 79. */
+  count: 80,
   /** Clearance from stations and story destinations. */
   placeClearance: 1500,
   /** Within this distance of the galaxy's world origin. */

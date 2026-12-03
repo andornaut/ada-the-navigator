@@ -1,20 +1,20 @@
+import type { LandmarkKind } from "./jobs.ts";
+
 /**
  * A place's map symbol (art/map.md "Symbols"): a station, galaxy one's three outposts by name,
  * any other story destination, the holodisk, each landmark kind, or a held job's own spot.
  */
 export type MapSymbol =
-  | "beacon"
+  | LandmarkKind
   | "destination"
   | "growers"
   | "holodisk"
   | "hostileStation"
   | "job"
-  | "nebula"
   | "salvagers"
   | "stardust"
   | "station"
-  | "workshop"
-  | "wreck";
+  | "workshop";
 
 export interface DestinationData {
   /**

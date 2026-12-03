@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { expect, it } from "vitest";
 
@@ -7,7 +9,7 @@ import { CONTENT as GAME_CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
-import { LANDMARK_KINDS } from "../data/jobs.ts";
+import { GALAXY_LANDMARK_KINDS, LANDMARK_KINDS, landmarkKinds } from "../data/jobs.ts";
 import { poiAmbientLine, poiApproachPool, poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import deck from "../data/poiFlavourCopy.json";
 import type { GameContent } from "../data/types.ts";
@@ -50,6 +52,22 @@ const CONTENT: GameContent = {
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
+/** player-copy.md's one Astra line per galaxy landmark kind, by the kind's name. */
+const OWN_KIND_LORE: ReadonlyMap<string, string> = new Map(
+  readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8")
+    .split("Each galaxy's own landmark kinds add one Astra line to their pool:")[1]!
+    .split("\n\n")[1]!
+    .split(/\n- /u)
+    .map((item) => item.replace(/^- /u, "").replace(/\s*\n\s*/gu, " "))
+    .map((item) => {
+      const [name, quote] = item.split(/: (?=")/u);
+      return [name!, quote!.slice(1, -1)] as const;
+    }),
+);
+/** A landmark kind's name, as the map's type line shows it. */
+const LABEL = (kind: string) =>
+  CONTENT.labels[`mapKind${kind[0]!.toUpperCase()}${kind.slice(1)}`] ?? "";
+
 const facts: ConversationFacts = {
   aimed: false,
   capitalInSight: false,
@@ -81,7 +99,7 @@ it("binds all authored pools to the exact established identities and their two d
     const copy = deck[galaxy];
     const sites = retainedLandmarkSites(galaxy);
     expect(Object.keys(copy.namedLandmark).sort()).toEqual(sites.map(({ id }) => id).sort());
-    expect(Object.keys(copy.generatedLandmark).sort()).toEqual([...LANDMARK_KINDS].sort());
+    expect(Object.keys(copy.generatedLandmark).sort()).toEqual([...landmarkKinds(galaxy)].sort());
     const story = new Set(galaxyRoute(galaxy));
     if (galaxy === 3 || galaxy === 4) {
       story.add("holodisk");
@@ -113,6 +131,14 @@ it("binds all authored pools to the exact established identities and their two d
       const variants = poiDiscoveryPool(galaxy, { id: "generated", kind: "landmark", symbol });
       expect(variants.map(({ lines }) => lines[0])).toEqual(copy.generatedLandmark[symbol]);
     }
+    // Each galaxy's own kinds add one Astra line from player-copy.md.
+    for (const symbol of GALAXY_LANDMARK_KINDS[galaxy]) {
+      const variants = poiDiscoveryPool(galaxy, { id: "generated", kind: "landmark", symbol });
+      expect(variants).toHaveLength(1);
+      const [line] = variants[0]!.lines;
+      expect(line!.speaker).toBe("astra");
+      expect(OWN_KIND_LORE.get(LABEL(symbol))).toBe(line!.text);
+    }
     for (const id of story) {
       expect(
         poiDiscoveryPool(galaxy, { id, kind: "storyPlace" }).map(({ lines }) => lines[0]),
@@ -121,9 +147,9 @@ it("binds all authored pools to the exact established identities and their two d
     for (const kind of ["station", "cache"] as const) {
       expect(poiDiscoveryPool(galaxy, { kind }).map(({ lines }) => lines[0])).toEqual(copy[kind]);
     }
-    pools += sites.length + LANDMARK_KINDS.length + story.size + 2;
+    pools += sites.length + landmarkKinds(galaxy).length + story.size + 2;
   }
-  expect(pools).toBe(121);
+  expect(pools).toBe(133);
   expect(poiDiscoveryPool(1, { id: "family", kind: "storyPlace" })).toEqual([]);
   expect(poiDiscoveryPool(1, { id: "constructor", kind: "storyPlace" })).toEqual([]);
 });

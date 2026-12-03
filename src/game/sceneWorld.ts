@@ -3,7 +3,6 @@
 import { Math as PhaserMath, type Scene } from "phaser";
 
 import {
-  beaconLandmarkFrame,
   boundsOnScreen,
   buoyFrame,
   buoyPlaces,
@@ -19,6 +18,8 @@ import {
   hubBuoyKey,
   hubStoryKey,
   type JobFrame,
+  type LandmarkMotion,
+  landmarkMotionFrame,
   LIGHT_FIELD,
   nebulaTint,
   nurseryFrame,
@@ -38,7 +39,7 @@ import {
   whalesCurrent,
 } from "../art/index.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
-import { JOB_TUNING } from "../data/jobs.ts";
+import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import { currentsNear, flowFraction } from "../model/currents.ts";
@@ -448,11 +449,19 @@ export function drawJobs(scene: WorldContext): void {
         }),
       );
     } else if (landmark.kind === "beacon" && art?.beacon) {
-      const frame =
-        art.beacon.frames[beaconLandmarkFrame(art.beacon, scene.reducedMotion, scene.time.now)];
-      drawLandmarkLayer(scene, key, frame, point, 0, {
-        ...(art.beacon.keyline ? { keyline: art.beacon.keyline } : {}),
-      });
+      drawLandmarkMotion(scene, key, art.beacon, point);
+    } else if (ownKind(landmark.kind) && art?.kinds?.[landmark.kind]) {
+      // A galaxy's own kind (art/landmarks.md): still layers bottom first, or looping frames.
+      const own = art.kinds[landmark.kind]!;
+      if ("motion" in own) {
+        drawLandmarkMotion(scene, key, own.motion, point);
+      } else {
+        own.layers.forEach((layer, index) =>
+          drawLandmarkLayer(scene, `${key}#${index}`, layer.frame, point, index, {
+            ...(layer.keyline ? { keyline: layer.keyline } : {}),
+          }),
+        );
+      }
     } else if (landmark.kind === "nebula") {
       scene.ink.fillStyle(scene.palette.environmentDetail, 0.22);
       scene.ink.fillEllipse(point.x, point.y, 220, 110);
@@ -632,6 +641,23 @@ export function drawJobs(scene: WorldContext): void {
  * One landmark layer on the ground layer, under every play object: its frame at the landmark's
  * point, multiplied by its galaxy tint, keylined on a light field when its kind is.
  */
+/** A moving landmark's current frame, the beacon's or a galaxy kind's, keylined as its kind. */
+function drawLandmarkMotion(
+  scene: WorldContext,
+  key: string,
+  motion: LandmarkMotion<JobFrame>,
+  point: Vec,
+): void {
+  const frame = motion.frames[landmarkMotionFrame(motion, scene.reducedMotion, scene.time.now)]!;
+  drawLandmarkLayer(scene, key, frame, point, 0, {
+    ...(motion.keyline ? { keyline: motion.keyline } : {}),
+  });
+}
+
+/** Whether a landmark kind is one of a galaxy's own two. */
+const ownKind = (kind: string): kind is GalaxyLandmarkKind =>
+  Object.values(GALAXY_LANDMARK_KINDS).some((kinds) => kinds.some((own) => own === kind));
+
 export function drawLandmarkLayer(
   scene: WorldContext,
   key: string,

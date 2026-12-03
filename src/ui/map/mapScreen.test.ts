@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
+import { GALAXY_LANDMARK_KINDS } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
@@ -193,6 +194,32 @@ describe("map place type lines", () => {
     expect(lines("nebula")).toEqual(["Nebula · 0.4 light-years"]);
     expect(lines("wreck")).toEqual(["Wreck · 0.4 light-years"]);
     expect(lines("beacon")).toEqual(["Beacon · 0.4 light-years"]);
+  });
+
+  it("name each galaxy's own landmark kinds and draw Art's glyph on their generic chip", () => {
+    // gameplay/quests.md "Landmarks": each galaxy's two kind names, in its keys' order.
+    const rows = QUESTS.split("Each galaxy's own landmark kinds use these four canonical names")[1]!
+      .split("\n\n")[1]!
+      .split("\n")
+      .slice(2)
+      .map((line) => line.split("|").map((cell) => cell.trim()));
+    expect(rows).toHaveLength(12);
+    const galaxies = ["Sunflower", "Cartwheel", "Whirlpool", "Needle", "Andromeda", "Phantom"];
+    const named = Object.entries(GALAXY_LANDMARK_KINDS).flatMap(([galaxy, own]) => {
+      const names = rows.filter((row) => row[1] === galaxies[Number(galaxy) - 1]);
+      return own.map((kind, index) => [kind, names[index]![2]!] as const);
+    });
+    for (const [kind, name] of named) {
+      const shown = place(kind);
+      expect(placeLines(LABELS, ADA, null, shown), kind).toEqual([`${name} · 0.4 light-years`]);
+      const glyph = `map-${kind.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`)}`;
+      expect(MAP_GLYPHS[kind]).toBe(glyph);
+      expect(chipGlyph(shown)).toBe(glyph);
+      expect(uiIconUrl(glyph)).toBe(`/art/ui/icons/icons-20x20.svg#${glyph}`);
+      // The task-tint rule: generic until a survey targets it, then the job face.
+      expect(chipFace(shown)).toBe(TASK_COLORS.generic);
+      expect(chipFace({ ...shown, job: true })).toBe(TASK_COLORS.job);
+    }
   });
 
   it("follow the type line with the job line on the held job's target only", () => {

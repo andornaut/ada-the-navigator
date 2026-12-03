@@ -5,6 +5,7 @@ import {
   type LandmarkGalaxy,
   type LandmarkKind,
   landmarkNameKey,
+  type SharedLandmarkKind,
 } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { dropRandom } from "./drops.ts";
@@ -42,7 +43,7 @@ const sites = new Map<GalaxyNumber, readonly LandmarkSite[]>();
  * The galaxy's seeded kinds, a third of each in an order its seed shuffles. Their own stream keeps
  * the placement's positions unchanged.
  */
-function seededKinds(galaxy: LandmarkGalaxy & GalaxyNumber, seed: number): LandmarkKind[] {
+function seededKinds(galaxy: LandmarkGalaxy & GalaxyNumber, seed: number): SharedLandmarkKind[] {
   const next = dropRandom(seed, `landmark-kinds:${galaxy}`);
   const per = LANDMARK_TUNING.retained.count / LANDMARK_KINDS.length;
   const kinds = LANDMARK_KINDS.flatMap((kind) => Array.from({ length: per }, () => kind));
