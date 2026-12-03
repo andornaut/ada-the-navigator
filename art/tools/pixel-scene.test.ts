@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { brightestWindow, GLOW, house, HOUSE_SCENES } from "./pixel-house.ts";
+import {
+  brightestWindow,
+  GLOW,
+  house,
+  HOUSE_SCENES,
+  type HouseOptions,
+  ROOM_VARIANTS,
+  ROOMS,
+} from "./pixel-house.ts";
 import { exportScene, LOGICAL, luma, NATIVE, PixelCanvas, SCALE, sameRgb } from "./pixel-scene.ts";
 import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 
@@ -38,6 +46,8 @@ test("the house pans across 1440 and every other scene keeps the 960-wide canvas
   assert.deepEqual(widths, {
     "story-park": 960,
     "story-ada-room": 1440,
+    "story-ada-room-night": 1440,
+    "story-ada-room-morning": 1440,
     "story-kitchen": 1440,
     "story-front-door": 1440,
     "story-grandma-garden": 960,
@@ -75,11 +85,53 @@ test("kitchen and front door share one drawing; Ada's room differs only by suppe
   assert.notDeepEqual(drawn.get("story-ada-room")!.data, drawn.get("story-kitchen")!.data);
 });
 
-test("every window, the lit attic one included, stays dimmer than the rock's glow", () => {
-  for (const { options } of Object.values(HOUSE_SCENES)) {
+const allOptions: HouseOptions[] = [
+  ...Object.values(HOUSE_SCENES).map(({ options }) => options),
+  ...Object.values(ROOM_VARIANTS),
+];
+
+test("outside the boarding glow, every window, the lit attic one included, stays dimmer than the rock's glow", () => {
+  for (const options of allOptions.filter(({ glow }) => !glow)) {
     const drawing = house(options);
     assert(drawing.windows.length >= 7);
     assert(brightestWindow(drawing) < luma(GLOW) - 20, `brightest ${brightestWindow(drawing)}`);
+  }
+});
+
+test("the rock is the brightest point of every glowing room, and of the whole night house", () => {
+  for (const options of allOptions.filter(({ glow, lighting }) => glow || lighting === "night")) {
+    const { canvas, rock } = house(options);
+    const area =
+      options.lighting === "night" ? { left: 0, top: 0, right: 479, bottom: 179 } : ROOMS.adaRoom;
+    let [inside, outside] = [0, 0];
+    for (let y = area.top; y <= area.bottom; y++)
+      for (let x = area.left; x <= area.right; x++) {
+        const value = luma(canvas.get(x, y));
+        const onRock = x >= rock.left && x <= rock.right && y >= rock.top && y <= rock.bottom;
+        if (onRock) inside = Math.max(inside, value);
+        else outside = Math.max(outside, value);
+      }
+    assert(inside > outside, `${JSON.stringify(options)}: rock ${inside}, elsewhere ${outside}`);
+  }
+});
+
+test("Ada's-room variants change only her room, so their patches stay inside it", () => {
+  const bases = new Map<string, PixelCanvas>();
+  for (const options of Object.values(ROOM_VARIANTS)) {
+    const key = options.lighting;
+    if (!bases.has(key))
+      bases.set(key, house({ lighting: options.lighting, rock: "polished", supper: false }).canvas);
+    const base = bases.get(key)!;
+    const { canvas } = house(options);
+    const { bottom, left, right, top } = ROOMS.adaRoom;
+    for (let y = 0; y < canvas.height; y++)
+      for (let x = 0; x < canvas.width; x++)
+        if (x < left || x > right || y < top || y > bottom)
+          assert.deepEqual(
+            canvas.get(x, y),
+            base.get(x, y),
+            `${JSON.stringify(options)} at (${x}, ${y})`,
+          );
   }
 });
 

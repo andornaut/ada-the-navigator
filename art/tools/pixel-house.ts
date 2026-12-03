@@ -7,14 +7,17 @@
 // Scale: Ada's shipped story sprite is 18 native rows. Each storey is 30 rows: a 25-row back
 // wall, a 5-row floor plane, then a 4-row section slab.
 import {
+  bayer,
   type Box,
   hex,
   loadSource,
+  LOGICAL,
   luma,
   mix,
   type PixelCanvas,
   type PixelScene,
   type Rgb,
+  sameRgb,
   sceneCanvas,
   seeded,
   subjectOf,
@@ -79,6 +82,8 @@ const CURTAIN_D = hex("c9647e");
 const CURTAIN_INK = hex("7a3448");
 const GLOW_LINE = hex("53d1c2");
 export const GLOW = hex("96ecde");
+/** The light the glow casts on the room, a little paler than the glow itself. */
+const WASH = mix(GLOW, WHITE, 0.25);
 const LAMP = hex("f2c95c");
 const LAMP_D = hex("d39b38");
 const METAL = hex("5b6788");
@@ -96,6 +101,14 @@ const ROCK = hex("93877e");
 const ROCK_L = hex("b8aea5");
 const ROCK_D = hex("6c625b");
 const ROCK_INK = hex("2f2826");
+// Desk props: Phantom's blank cards, Needle's recorder on its song sheet, the party cards.
+const PAPER = hex("fbf7ee");
+const PAPER_INK = hex("b9a98c");
+const RECORDER = hex("69473a");
+const RECORDER_L = hex("8c6450");
+const RINGS = hex("efe4c8");
+const STAFF = hex("8a7f9c");
+const PARTY_CARDS = ["f6757a", "fee761", "63c74d", "8fb2dc"].map(hex);
 // The banister in light wood, so the stair head reads as a rail rather than a dark band.
 const RAIL = WOOD_L;
 const RAIL_EDGE = WOOD;
@@ -171,6 +184,13 @@ export const ROOMS = {
   landing: { left: IX0, top: UP.ceil, right: 171, bottom: UP.floor1 },
   linen: { left: 409, top: UP.ceil, right: IX1, bottom: UP.floor1 },
 } as const satisfies Record<string, Box>;
+/** The rock's cells on Ada's desk, which stands from column 51 of her room, top row foot - 11. */
+const ROCK_BOX: Box = {
+  left: ROOMS.adaRoom.left + 63,
+  top: UP.foot - 16,
+  right: ROOMS.adaRoom.left + 70,
+  bottom: UP.foot - 12,
+};
 /** The front door's leaf, and the stairs' first riser. */
 const FRONT_DOOR = { left: 56, right: 69 } as const;
 const STAIR_X = 122;
@@ -184,13 +204,69 @@ export interface HouseOptions {
   rock: "unpolished" | "polished";
   /** Supper on the kitchen table. */
   supper: boolean;
+  /** A boarding glow frame: the rock's glow grown to a third, two thirds or all of the room. */
+  glow?: 1 | 2 | 3;
+  /** At night, the rock's peak glow, the top of the sleep scene's breath. */
+  peak?: boolean;
+  /** What lies on the desk's free left end. */
+  desk?: "invitations" | "recorder" | "party";
 }
 
 export interface House {
   canvas: PixelCanvas;
   /** Every window pane's glass, for the brightness check against the rock's glow. */
   windows: Box[];
+  /** The rock's cells on the desk. */
+  rock: Box;
 }
+
+/** Window glass and the sky behind the house for one lighting. */
+interface Outside {
+  /** Glass bands, top to bottom, and the rooftops seen through it. */
+  glass: readonly Rgb[];
+  skyline: Rgb;
+  /** Archie's sky colours replaced: his flat sky by bands down the canvas, the rest one to one. */
+  sky?: { bands: readonly Rgb[]; pairs: readonly (readonly [Rgb, Rgb])[] };
+}
+
+const NIGHT_SKY = ["10143a", "131843", "171d4c", "1b2255", "20285c"].map(hex);
+const MORNING_SKY = ["a9c6e6", "bcd2e6", "d3dbe0", "ecd9c4", "f6d4b0"].map(hex);
+const OUTSIDE: Record<Lighting, Outside> = {
+  day: { glass: WINDOW_BANDS, skyline: WINDOW_SKYLINE },
+  night: {
+    glass: ["121839", "151b42", "181f4a", "1c2452", "202959"].map(hex),
+    skyline: hex("0b0e26"),
+    sky: {
+      bands: NIGHT_SKY,
+      pairs: [
+        [DUSK_PINK, hex("232b60")],
+        [DUSK_ORANGE, hex("262f66")],
+        [DUSK_YELLOW, hex("2a346c")],
+        [SKYLINE, hex("0e1230")],
+      ],
+    },
+  },
+  morning: {
+    glass: ["b9d3e8", "d6dee0", "f3d7b0", "f8cf98", "fbd690"].map(hex).map(glass),
+    skyline: glass(hex("9d97b8")),
+    sky: {
+      bands: MORNING_SKY,
+      pairs: [
+        [DUSK_PINK, hex("f8c6a4")],
+        [DUSK_ORANGE, hex("fbd49c")],
+        [DUSK_YELLOW, hex("fde3aa")],
+        [SKYLINE, hex("a29fc2")],
+      ],
+    },
+  },
+};
+/** Night: the moon and stars, drawn as light so the grade keeps them; all stay below the rock. */
+const MOON = hex("aeb4ca");
+const MOON_D = hex("8e95ad");
+const STAR = hex("9aa3c8");
+const SUN = hex("fff0c2");
+const SUN_HALO = hex("ffe1a6");
+const SUNBEAM = hex("ffd98a");
 
 type Draw = (c: PixelCanvas, windows: Box[], options: HouseOptions) => void;
 
@@ -207,9 +283,11 @@ const pattern = (
 
 /**
  * Archie's Cabbagetown sky, neighbours and roofline from two overlapping 240-column spans of the
- * 360-column source, joined behind the house; its lit windows dimmed like the house's.
+ * 360-column source, joined behind the house; its lit windows dimmed like the house's. At night
+ * and in the morning the sky is recoloured as light the grade keeps, and at night the
+ * neighbours' lamplit windows stay warm.
  */
-function background(c: PixelCanvas) {
+function background(c: PixelCanvas, lighting: Lighting) {
   const source = loadSource("backdrop-cabbagetown.png");
   c.copy(source, { left: 10, top: 0, right: 249, bottom: GARDEN - 1 }, 0, 0);
   c.copy(source, { left: 115, top: 0, right: 354, bottom: GARDEN - 1 }, 240, 0);
@@ -218,6 +296,42 @@ function background(c: PixelCanvas) {
     [ARCHIE_LIT_L, LIT_L],
     [ARCHIE_GLASS, mix(ARCHIE_GLASS, WIN_FRAME, 0.45)],
   ]);
+  const { sky } = OUTSIDE[lighting];
+  if (!sky) return;
+  const lit = lighting === "night" ? [LIT, LIT_L] : [];
+  const span = GARDEN - 30;
+  for (let y = 0; y < GARDEN; y++)
+    for (let x = 0; x < c.width; x++) {
+      const at = c.get(x, y);
+      if (sameRgb(at, SKY)) {
+        const band = Math.min(sky.bands.length - 1, (y * sky.bands.length) / span);
+        const step = Math.floor(band + bayer(x, y) / 16 - 0.5);
+        c.light(x, y, sky.bands[Math.max(0, Math.min(sky.bands.length - 1, step))]!);
+      } else {
+        const pair = sky.pairs.find(([from]) => sameRgb(at, from));
+        if (pair) c.light(x, y, pair[1]);
+        else if (lit.some((colour) => sameRgb(at, colour))) c.light(x, y, at);
+      }
+    }
+  if (lighting === "night") {
+    const random = seeded(7);
+    for (let k = 0; k < 70; k++) {
+      const [x, y] = [random.int(0, c.width), random.int(0, 40)];
+      if (sky.bands.some((band) => sameRgb(c.get(x, y), band)))
+        c.light(x, y, k % 5 ? mix(STAR, NIGHT_SKY[0]!, 0.35) : STAR);
+    }
+  } else {
+    // The low sun over the rooftops on the right, with a dithered halo.
+    const [sx, sy] = [446, 24];
+    for (let y = sy - 9; y <= sy + 9; y++)
+      for (let x = sx - 9; x <= sx + 9; x++) {
+        const d = Math.hypot(x - sx, y - sy);
+        const here = c.get(x, y);
+        if (!sky.bands.some((band) => sameRgb(here, band))) continue;
+        if (d <= 4.5) c.light(x, y, SUN);
+        else if (d <= 6.5 || (d <= 9 && bayer(x, y) < 6)) c.light(x, y, SUN_HALO);
+      }
+  }
 }
 
 function roomBox(
@@ -283,20 +397,35 @@ function outerWalls(c: PixelCanvas) {
   c.hline(HX0 - 2, HX1 + 2, SLAB0 + 5, STONE_D);
 }
 
-/** A window of dusk sky with rooftops, a frame and a sill. */
-function window(c: PixelCanvas, windows: Box[], x0: number, y0: number, x1: number, y1: number) {
+/** A window of the lighting's sky with rooftops, a frame and a sill; stars at night. */
+function window(
+  c: PixelCanvas,
+  windows: Box[],
+  lighting: Lighting,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+) {
+  const { glass: bands, skyline } = OUTSIDE[lighting];
   const height = y1 - y0 + 1;
+  const pane = lighting === "day" ? c.px.bind(c) : c.light.bind(c);
   for (let y = y0; y <= y1; y++)
-    c.hline(
-      x0,
-      x1,
-      y,
-      WINDOW_BANDS[
-        Math.min(WINDOW_BANDS.length - 1, Math.floor(((y - y0) * WINDOW_BANDS.length) / height))
-      ]!,
-    );
+    for (let x = x0; x <= x1; x++)
+      pane(
+        x,
+        y,
+        bands[Math.min(bands.length - 1, Math.floor(((y - y0) * bands.length) / height))]!,
+      );
   for (let x = x0; x <= x1; x++)
-    c.vline(x, y1 - (Math.floor(x / 4) % 3 ? 2 : 4), y1, WINDOW_SKYLINE);
+    for (let y = y1 - (Math.floor(x / 4) % 3 ? 2 : 4); y <= y1; y++) pane(x, y, skyline);
+  if (lighting === "night")
+    for (const [dx, dy] of [
+      [2, 1],
+      [x1 - x0 - 3, 2],
+      [Math.floor((x1 - x0) / 2) + 2, 4],
+    ] as const)
+      if (y0 + dy < y1 - 4) c.light(x0 + dx, y0 + dy, STAR);
   const mullion = Math.floor((x0 + x1) / 2);
   c.vline(mullion, y0, y1, TRIM);
   c.hline(x0 - 1, x1 + 1, y0 - 1, TRIM);
@@ -314,7 +443,7 @@ function window(c: PixelCanvas, windows: Box[], x0: number, y0: number, x1: numb
   );
 }
 
-const roof: Draw = (c, windows) => {
+const roof: Draw = (c, windows, { lighting }) => {
   const eave = ATTIC - 1;
   const ridge = 12;
   const [lx0, lx1, rx0, rx1] = [HX0 - 8, HX0 + 58, HX1 + 8, HX1 - 58];
@@ -356,8 +485,15 @@ const roof: Draw = (c, windows) => {
   c.line(gx0 + 2, eave, apexX, apexY + 2, INK);
   c.line(gx1 - 2, eave, apexX, apexY + 2, INK);
   c.rect(apexX - 7, 16, apexX + 7, 30, WIN_FRAME);
+  // Lamplit at dusk; dark glass at night and in the morning.
+  const { glass: bands } = OUTSIDE[lighting];
   for (let y = 18; y <= 29; y++)
-    for (let x = apexX - 5; x <= apexX + 5; x++) c.light(x, y, y <= 21 ? LIT_L : LIT);
+    for (let x = apexX - 5; x <= apexX + 5; x++)
+      c.light(
+        x,
+        y,
+        lighting === "day" ? (y <= 21 ? LIT_L : LIT) : bands[Math.floor(((y - 18) * 5) / 12)]!,
+      );
   c.vline(apexX, 18, 29, WIN_FRAME);
   c.hline(apexX - 5, apexX + 5, 24, WIN_FRAME);
   c.rect(apexX - 8, 31, apexX + 8, 32, WHITE);
@@ -368,36 +504,86 @@ const roof: Draw = (c, windows) => {
 
 const ROCK_SHAPE = ["..XXXX..", ".XLLMMX.", "XLMGBMDX", "XGMMGGDX", ".XXXXXX."];
 
-/** The rock on the desk; polished, its pattern and a faint halo glow. */
-function rock(c: PixelCanvas, rx: number, base: number, polished: boolean) {
+/**
+ * The rock on the desk, its cells' box returned. Polished, every cell is light the grade keeps,
+ * and `shine` (0 faint to 1 full) brightens the pattern and tints the stone; its halo is
+ * `glowWash`.
+ */
+function rock(c: PixelCanvas, rx: number, base: number, shine?: number): Box {
   const ry = base - ROCK_SHAPE.length + 1;
-  const cells = ROCK_SHAPE.flatMap((row, j) =>
-    [...row].flatMap((key, i) => (key === "." ? [] : [[rx + i, ry + j, key] as const])),
-  );
-  if (polished) {
-    const near = mix(WALL, GLOW, 0.6);
-    const far = mix(WALL, GLOW, 0.35);
-    for (let y = ry - 3; y <= base; y++)
-      for (let x = rx - 3; x < rx + 11; x++) {
-        if (cells.some(([cx, cy]) => cx === x && cy === y)) continue;
-        const d = Math.min(
-          ...cells.map(([cx, cy]) => Math.max(Math.abs(x - cx), Math.abs(y - cy))),
-        );
-        if (d === 1) c.light(x, y, near);
-        else if (d === 2 && (x + y) % 2 === 0) c.light(x, y, far);
-      }
-    for (const i of [1, 3, 5]) c.light(rx + i, base + 2, mix(WOOD_L, GLOW, 0.6));
-  }
   const ink: Record<string, Rgb> = { X: ROCK_INK, L: ROCK_L, M: ROCK, D: ROCK_D, G: ROCK, B: ROCK };
-  for (const [x, y, key] of cells) {
-    if (polished && key === "G") c.light(x, y, GLOW_LINE);
-    else if (polished && key === "B") c.light(x, y, GLOW);
-    else c.px(x, y, ink[key]!);
-  }
-  if (!polished) c.px(rx + 2, ry + 3, SOIL);
+  for (const [j, row] of ROCK_SHAPE.entries())
+    for (const [i, key] of [...row].entries()) {
+      if (key === ".") continue;
+      const [x, y] = [rx + i, ry + j];
+      if (shine === undefined) c.px(x, y, ink[key]!);
+      else if (key === "G") c.light(x, y, mix(GLOW_LINE, mix(GLOW, WHITE, 0.6), shine));
+      else if (key === "B") c.light(x, y, shine > 0 ? WHITE : mix(GLOW, WHITE, 0.5));
+      else c.light(x, y, key === "X" ? ink[key]! : mix(ink[key]!, GLOW, 0.4 * shine));
+    }
+  if (shine === undefined) c.px(rx + 2, ry + 3, SOIL);
+  return { left: rx, top: ry, right: rx + ROCK_SHAPE[0]!.length - 1, bottom: base };
 }
 
-const adaRoom: Draw = (c, windows, { rock: state }) => {
+/**
+ * The rock's glow over Ada's room: within `radius` of the rock (rows counting 1 / 0.6, so the
+ * halo is an ellipse 0.6 as high as wide) the falloff is linear, posterised into four solid bands
+ * with ordered dither only across each band's outer half; band k of 4 mixes toward the glow
+ * colour by k / 4 of `peak`. Light sources keep their colour.
+ */
+function glowWash(c: PixelCanvas, rock: Box, radius: number, peak: number) {
+  const { bottom, left, right, top } = ROOMS.adaRoom;
+  for (let y = top; y <= bottom; y++)
+    for (let x = left; x <= right; x++) {
+      if (c.emissive[y * c.width + x]) continue;
+      const dx = Math.max(rock.left - x, 0, x - rock.right);
+      const dy = Math.max(rock.top - y, 0, y - rock.bottom) / 0.6;
+      const s = 4 * (1 - Math.hypot(dx, dy) / radius);
+      if (s <= 0.5) continue;
+      let band = Math.floor(s);
+      if (s - band > 0.5 && bayer(x, y) < (s - band - 0.5) * 32) band++;
+      if (band > 0) c.px(x, y, mix(c.get(x, y), WASH, (Math.min(band, 4) / 4) * peak));
+    }
+}
+
+/** The rock's halo radius and peak for each glowing state. */
+const HALO = {
+  faint: [5, 0.55],
+  night: [14, 0.75],
+  peak: [22, 0.85],
+  1: [20, 0.6],
+  2: [48, 0.65],
+  3: [130, 0.7],
+} as const;
+
+/** The desk props on the free left end, from column `x` (nine columns), standing on `surface`. */
+function deskProps(c: PixelCanvas, x: number, surface: number, kind: HouseOptions["desk"]) {
+  if (kind === "invitations") {
+    // Two blank cream cards standing side by side.
+    c.box(x, surface - 5, x + 4, surface, PAPER, PAPER_INK);
+    c.box(x + 4, surface - 4, x + 8, surface, PAPER, PAPER_INK);
+  } else if (kind === "party") {
+    // Four coloured cards standing in two rows, the front pair lower.
+    for (const [k, colour] of PARTY_CARDS.entries()) {
+      const [a, top] = [x + (k % 2) * 4 + (k < 2 ? 0 : 1), surface - (k < 2 ? 6 : 3)];
+      c.box(a, top, a + 3, surface, colour, mix(colour, INK, 0.45));
+    }
+  } else if (kind === "recorder") {
+    // The song sheet lying on the desk, the recorder on it: ivory beak left, two ivory rings,
+    // the bell flaring at the right.
+    c.hline(x, x + 8, surface, PAPER_INK);
+    c.hline(x, x + 8, surface - 1, PAPER);
+    for (let k = x + 1; k < x + 8; k += 2) c.px(k, surface - 1, STAFF);
+    c.hline(x + 1, x + 8, surface - 2, RECORDER);
+    c.px(x, surface - 2, RINGS);
+    for (const k of [x + 3, x + 5]) c.px(k, surface - 2, RINGS);
+    c.px(x + 1, surface - 3, RECORDER_L);
+    c.hline(x + 7, x + 8, surface - 3, RECORDER);
+  }
+}
+
+const adaRoom: Draw = (c, windows, options) => {
+  const { desk, lighting, rock: state } = options;
   const st = UP;
   const { left: x0, right: x1 } = ROOMS.adaRoom;
   roomBox(c, x0, x1, st, WALL, FLOOR);
@@ -465,20 +651,18 @@ const adaRoom: Draw = (c, windows, { rock: state }) => {
   c.px(dx1 - 5, top + 4, WOOD_INK);
   c.px(dx1 - 5, top + 8, WOOD_INK);
   const surface = top - 1;
-  c.rect(dx0 + 2, surface - 2, dx0 + 3, surface, TEAL);
-  c.px(dx0 + 2, surface - 3, RED);
-  c.px(dx0 + 3, surface - 3, GOLD);
-  const lx = dx1 - 4;
+  deskProps(c, dx0 + 2, surface, desk);
+  const lx = dx1 - 2;
   c.hline(lx - 1, lx + 1, surface, METAL);
   c.vline(lx, surface - 3, surface - 1, METAL);
   c.hline(lx - 1, lx + 1, surface - 5, LAMP);
   c.hline(lx - 2, lx + 2, surface - 4, LAMP);
   c.px(lx + 2, surface - 4, LAMP_D);
   c.hline(lx - 1, lx + 1, surface - 6, WOOD_INK);
-  rock(c, dx0 + 10, surface, state === "polished");
+  rock(c, ROCK_BOX.left, ROCK_BOX.bottom, state === "polished" ? shine(options) : undefined);
   // Window with pink curtains.
   const [wx0, wx1, wy0, wy1] = [x0 + 83, x0 + 97, st.ceil + 5, st.ceil + 14];
-  window(c, windows, wx0, wy0, wx1, wy1);
+  window(c, windows, lighting, wx0, wy0, wx1, wy1);
   c.hline(wx0 - 6, wx1 + 6, wy0 - 3, WOOD_INK);
   for (const cx0 of [wx0 - 5, wx1 + 3]) {
     for (let y = wy0 - 2; y < wy1 + 4; y++) {
@@ -489,6 +673,15 @@ const adaRoom: Draw = (c, windows, { rock: state }) => {
     }
     c.hline(cx0, cx0 + 2, wy1 - 2, GOLD);
   }
+  if (lighting === "night")
+    for (const [dy, a, b] of [
+      [1, 3, 4],
+      [2, 2, 5],
+      [3, 2, 5],
+      [4, 3, 4],
+    ] as const)
+      for (let x = wx1 - 6 + a; x <= wx1 - 6 + b; x++)
+        c.light(x, wy0 + dy, x === wx1 - 6 + a || dy === 4 ? MOON_D : MOON);
   // Bookcase in the corner.
   const [kx0, kx1] = [x0 + 108, x0 + 122];
   c.rect(kx0, F - 18, kx1, F, WOOD_INK);
@@ -502,6 +695,10 @@ const adaRoom: Draw = (c, windows, { rock: state }) => {
     for (const [k, colour] of colours.entries())
       c.vline(kx0 + 2 + k * 2, row - 3 - (k % 2), row, colour);
   c.hline(kx0 + 1, kx1 - 1, F - 18, WOOD_L);
+  // The pencil cup on top.
+  c.rect(kx0 + 2, F - 21, kx0 + 3, F - 19, TEAL);
+  c.px(kx0 + 2, F - 22, RED);
+  c.px(kx0 + 3, F - 22, GOLD);
 };
 
 /** A white radiator under a window, legs on `foot`. */
@@ -529,18 +726,18 @@ function plant(c: PixelCanvas, x: number, foot: number) {
     c.px(x + dx, foot + dy, (dx + dy) % 2 ? GREEN : LEAF_D);
 }
 
-const landing: Draw = (c, windows) => {
+const landing: Draw = (c, windows, { lighting }) => {
   const st = UP;
   roomBox(c, IX0, ROOMS.landing.right, st, HALL_WALL, HALL_FLOOR);
-  window(c, windows, 46, st.ceil + 6, 58, st.ceil + 14);
+  window(c, windows, lighting, 46, st.ceil + 6, 58, st.ceil + 14);
   plant(c, 50, st.foot);
-  window(c, windows, 84, st.ceil + 6, 98, st.ceil + 14);
+  window(c, windows, lighting, 84, st.ceil + 6, 98, st.ceil + 14);
   radiator(c, 85, 97, st.foot);
   c.box(158, st.ceil + 6, 166, st.ceil + 12, TEAL, WOOD_INK);
   c.rect(160, st.ceil + 8, 164, st.ceil + 10, mix(TEAL, WHITE, 0.4));
 };
 
-const bathroom: Draw = (c, windows) => {
+const bathroom: Draw = (c, windows, { lighting }) => {
   const st = UP;
   const { left: x0, right: x1 } = ROOMS.bathroom;
   roomBox(c, x0, x1, st, BATH_WALL, BATH_FLOOR, mix(BATH_FLOOR, INK, 0.18));
@@ -582,7 +779,7 @@ const bathroom: Draw = (c, windows) => {
   c.rect(x0 + 65, st.ceil + 12, x0 + 69, st.ceil + 18, CURTAIN);
   c.hline(x0 + 65, x0 + 69, st.ceil + 17, CURTAIN_D);
   // Small window over a wicker hamper.
-  window(c, windows, x0 + 78, st.ceil + 5, x0 + 88, st.ceil + 12);
+  window(c, windows, lighting, x0 + 78, st.ceil + 5, x0 + 88, st.ceil + 12);
   c.rect(x0 + 78, F - 8, x0 + 88, F, WOOD_D);
   c.rect(x0 + 79, F - 7, x0 + 87, F - 1, WOOD_L);
   for (let y = F - 6; y < F; y += 2) c.hline(x0 + 79, x0 + 87, y, WOOD);
@@ -753,7 +950,7 @@ const stairs: Draw = (c) => {
   post(x0 + 9, guard - 2, UP.foot);
 };
 
-const kitchen: Draw = (c, windows, { supper }) => {
+const kitchen: Draw = (c, windows, { lighting, supper }) => {
   const st = GR;
   const { left: x0, right: x1 } = ROOMS.kitchen;
   roomBox(c, x0, x1, st, KITCHEN_WALL, TILE, TILE_D);
@@ -810,7 +1007,7 @@ const kitchen: Draw = (c, windows, { supper }) => {
   c.px(hx + 11, counter - 4, INK);
   // Sink under the window.
   const [wx0, wx1] = [cx0 + 38, cx0 + 56];
-  window(c, windows, wx0, st.ceil + 3, wx1, st.ceil + 11);
+  window(c, windows, lighting, wx0, st.ceil + 3, wx1, st.ceil + 11);
   const sx0 = wx0 + 2;
   c.rect(sx0, counter, sx0 + 13, counter + 1, STEEL_D);
   c.hline(sx0 + 1, sx0 + 12, counter, STEEL);
@@ -881,7 +1078,7 @@ const kitchen: Draw = (c, windows, { supper }) => {
   c.vline(tx, st.ceil + 5, st.ceil + 6, INK);
   c.px(tx + 1, st.ceil + 6, INK);
   // A window past the table with a plant on its sill.
-  window(c, windows, x0 + 180, st.ceil + 4, x0 + 196, st.ceil + 12);
+  window(c, windows, lighting, x0 + 180, st.ceil + 4, x0 + 196, st.ceil + 12);
   plant(c, x0 + 186, st.ceil + 14);
   // Two cat bowls.
   for (const [bx, colour] of [
@@ -987,16 +1184,59 @@ const garden: Draw = (c) => {
   lawn(c, CURB + 2, c.height - 1);
 };
 
-/** Recolours the whole drawing except its light sources. */
+/**
+ * Recolours the whole drawing except its light sources: night is a dark blue grade (part
+ * desaturated, then scaled toward blue), morning a warm wash.
+ */
 function light(c: PixelCanvas, lighting: Lighting) {
-  if (lighting === "night") c.grade((rgb) => mix(mix(rgb, [0, 0, 0], 0.55), [29, 36, 82], 0.3));
-  else if (lighting === "morning") c.grade((rgb) => mix(rgb, [255, 214, 170], 0.14));
+  if (lighting === "night")
+    c.grade((rgb) => {
+      const grey = luma(rgb);
+      const [r, g, b] = mix(rgb, [grey, grey, grey], 0.4);
+      return [Math.round(r * 0.2 + 8), Math.round(g * 0.24 + 11), Math.round(b * 0.36 + 32)];
+    });
+  else if (lighting === "morning") c.grade((rgb) => mix(rgb, [255, 196, 128], 0.22));
 }
+
+/**
+ * Low morning sun through every window below the roof: a dithered shaft falling to the left
+ * from below the sill to the front of the floor, and a brighter patch where it lands, kept
+ * inside the window's room.
+ */
+function sunbeams(c: PixelCanvas, windows: readonly Box[]) {
+  for (const pane of windows) {
+    const room = Object.values(ROOMS).find(
+      ({ left, right, top, bottom }) =>
+        pane.left >= left && pane.right <= right && pane.top >= top && pane.bottom <= bottom,
+    );
+    if (!room) continue;
+    const floor0 = room.bottom - 4;
+    for (let y = pane.bottom + 3; y <= room.bottom; y++) {
+      const shift = Math.round((y - pane.bottom) * 0.6);
+      for (let x = Math.max(room.left, pane.left - shift); x <= pane.right - shift; x++) {
+        const amount = y >= floor0 ? 0.55 : bayer(x, y) < 8 ? 0.3 : 0.12;
+        c.px(x, y, mix(c.get(x, y), SUNBEAM, amount));
+      }
+    }
+  }
+}
+
+/** The rock's glow for the drawing's state: none unpolished, else its halo. */
+function rockGlow(c: PixelCanvas, { glow, lighting, peak, rock: state }: HouseOptions) {
+  if (state === "unpolished") return;
+  const [radius, amount] =
+    HALO[glow ?? (lighting === "night" ? (peak ? "peak" : "night") : "faint")];
+  glowWash(c, ROCK_BOX, radius, amount);
+}
+
+/** The polished rock's shine: brighter through the boarding frames and at night. */
+const shine = ({ glow, lighting, peak }: HouseOptions) =>
+  glow ? glow / 3 : lighting === "night" ? (peak ? 0.6 : 0.3) : 0;
 
 export function house(options: HouseOptions): House {
   const c = sceneCanvas(INK, WIDTH);
   const windows: Box[] = [];
-  background(c);
+  background(c, options.lighting);
   // The attic void behind the section.
   c.rect(HX0, ATTIC, HX1, SLAB0 + 2, INK);
   for (const draw of [landing, adaRoom, bathroom, linen, hall, kitchen]) draw(c, windows, options);
@@ -1013,7 +1253,9 @@ export function house(options: HouseOptions): House {
   roof(c, windows, options);
   garden(c, windows, options);
   light(c, options.lighting);
-  return { canvas: c, windows };
+  if (options.lighting === "morning") sunbeams(c, windows);
+  rockGlow(c, options);
+  return { canvas: c, windows, rock: ROCK_BOX };
 }
 
 /** The brightest window pixel's luma, which stays below the rock glow's. */
@@ -1027,13 +1269,51 @@ export const brightestWindow = ({ canvas, windows }: House) =>
   );
 
 const DAY: HouseOptions = { lighting: "day", rock: "polished", supper: false };
-const SUPPER: HouseOptions = { lighting: "day", rock: "polished", supper: true };
+const NIGHT: HouseOptions = { ...DAY, lighting: "night" };
+const MORNING: HouseOptions = { ...DAY, lighting: "morning" };
+const SUPPER: HouseOptions = { ...DAY, supper: true };
 
-/** The day bedroom, and the supper house the kitchen and front door share. */
+/** The house bases: Ada's room by day, night and morning, and the supper house. */
 export const HOUSE_SCENES = {
   "story-ada-room": { base: "base-house", options: DAY, room: ROOMS.adaRoom },
+  "story-ada-room-night": { base: "base-house-night", options: NIGHT, room: ROOMS.adaRoom },
+  "story-ada-room-morning": { base: "base-house-morning", options: MORNING, room: ROOMS.adaRoom },
   "story-kitchen": { base: "base-house-supper", options: SUPPER, room: ROOMS.kitchen },
   "story-front-door": { base: "base-house-supper", options: SUPPER, room: ROOMS.frontHall },
+} as const;
+
+/** The box every Ada's-room scene frames, so its variants and cross-fades share one camera. */
+export const ADA_ROOM_SUBJECT = subjectOf(ROOMS.adaRoom);
+
+const boarding = (id: string, options: HouseOptions) => ({
+  [id]: options,
+  ...Object.fromEntries(
+    ([1, 2, 3] as const).map((glow) => [`${id}-glow-${glow}`, { ...options, glow }]),
+  ),
+});
+
+/**
+ * Ada's-room variants drawn whole, which the composition producer patches over their house
+ * base; aliases of the same drawing are listed with it.
+ */
+export const ROOM_VARIANTS: Readonly<Record<string, HouseOptions>> = {
+  "story-ada-room-unpolished": { ...DAY, rock: "unpolished" },
+  "story-ada-room-unpolished-cats": { ...DAY, rock: "unpolished" },
+  ...boarding("story-ada-room", DAY),
+  ...boarding("story-ada-room-invitations", { ...DAY, desk: "invitations" }),
+  ...boarding("story-ada-room-recorder", { ...DAY, desk: "recorder" }),
+  "story-ada-room-recorder-dad": { ...DAY, desk: "recorder" },
+  ...boarding("story-ada-room-party", { ...DAY, desk: "party" }),
+  "story-ada-room-party-ada": { ...DAY, desk: "party" },
+  "story-ada-room-night-glowing": { ...NIGHT, peak: true },
+};
+
+/** Logical top-left of the figures placed in Ada's room: in the doorway, and in bed. */
+export const ROOM_FIGURES = {
+  /** Ada with her list (26 by 54), feet on the floor in the doorway in the cut wall. */
+  list: { x: (ROOMS.adaRoom.left - 2) * LOGICAL - 13, y: (UP.foot + 1) * LOGICAL - 54 },
+  /** Ada in bed (48 by 42), her blanket's hem on the bed rail, her head by the pillow. */
+  night: { x: (ROOMS.adaRoom.left + 5) * LOGICAL, y: (UP.foot - 4) * LOGICAL - 42 },
 } as const;
 
 export const HOUSE: readonly PixelScene[] = Object.entries(HOUSE_SCENES).map(

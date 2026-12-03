@@ -71,6 +71,8 @@ export function seeded(seed: number) {
 
 // 4x4 Bayer thresholds, 0 to 15.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const;
+/** The 4x4 Bayer threshold at a pixel, 0 to 15. */
+export const bayer = (x: number, y: number) => BAYER[(y & 3) * 4 + (x & 3)]!;
 
 /** An opaque RGB pixel canvas; every primitive clips to the canvas and takes inclusive bounds. */
 export class PixelCanvas {

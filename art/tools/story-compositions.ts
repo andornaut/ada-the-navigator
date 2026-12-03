@@ -9,16 +9,11 @@ import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
 import { RAIN_FIGURES } from "./pixel-community-garden.ts";
+import { ADA_ROOM_SUBJECT, house, ROOM_FIGURES, ROOM_VARIANTS } from "./pixel-house.ts";
 import { exportScene, type Subject } from "./pixel-scene.ts";
 import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 import { SCHOOLYARD_FIGURES } from "./pixel-schoolyard.ts";
-import {
-  BACKGROUNDS,
-  overnightOverlays,
-  paint,
-  PARTY_ROOM,
-  PARTY_ROOM_STAGES,
-} from "./storybook.ts";
+import { BACKGROUNDS, paint, PARTY_ROOM } from "./storybook.ts";
 
 interface Asset {
   id: string;
@@ -58,21 +53,17 @@ const lunchScene = "story-schoolyard-friends";
 const peakNightScene = "story-ada-room-night-glowing";
 const sleepGlow = "story-ada-room-sleep-glow";
 const figureScenes = {
-  // Reverse the historical party room's 74-row lift to match the shared bedroom camera.
-  [partyOpening]: [["story-ada-list", 308, 258, 2]],
+  // Ada stands in the doorway with her list, full length: the waist-up story-ada-list sprite has
+  // nothing in the cutaway to stand behind.
+  [partyOpening]: [["story-party-ada", ROOM_FIGURES.list.x, ROOM_FIGURES.list.y, 1]],
   [rainScene]: RAIN_FIGURES,
-  [peakNightScene]: [["story-ada-night", 233, 290, 2]],
+  [peakNightScene]: [["story-ada-night", ROOM_FIGURES.night.x, ROOM_FIGURES.night.y, 1]],
   [lunchScene]: SCHOOLYARD_FIGURES,
 } as const;
 const sharedFigurePaths = new Map([
   ["story-schoolyard-casey", "story-party-casey"],
   ["story-schoolyard-sam", "story-party-sam"],
   ["story-schoolyard-friend", "story-party-friend"],
-]);
-const subjects = new Map([
-  ...PARTY_ROOM_STAGES.map(({ id }) => [id, { top: 255, bottom: 300 }] as const),
-  [partyOpening, { top: 255, bottom: 300 }],
-  [peakNightScene, { top: 250, bottom: 300 }],
 ]);
 const originals = new Map(manifest.assets.map((asset) => [asset.id, asset]));
 const bedrooms = new Map(
@@ -95,15 +86,21 @@ for (const asset of originals.values()) {
   if (canonical && !pixelScenes.has(asset.id)) pixelScenes.set(asset.id, canonical);
 }
 const pixelImages = new Map<string, RgbaImage>();
-/** A scene's authored image: its pixel scene's 6x base, otherwise the painted or archived plate. */
+/**
+ * A scene's authored image: its pixel scene's 6x base, an Ada's-room variant's whole house
+ * drawing, otherwise the painted or archived plate.
+ */
 const original = (id: string): RgbaImage => {
   const scene = pixelScenes.get(id);
-  if (!scene) return legacy(id);
-  if (!pixelImages.has(scene.id)) pixelImages.set(scene.id, exportScene(scene.draw()));
-  return pixelImages.get(scene.id)!;
+  const variant = ROOM_VARIANTS[id];
+  if (!scene && !variant) return legacy(id);
+  const key = scene?.id ?? id;
+  if (!pixelImages.has(key))
+    pixelImages.set(key, exportScene(scene ? scene.draw() : house(variant!).canvas));
+  return pixelImages.get(key)!;
 };
 const images = new Map<string, RgbaImage>();
-/** The painted or archived plate, which the bedroom variants still patch against. */
+/** The painted or archived plate. */
 const legacy = (id: string): RgbaImage => {
   if (!images.has(id)) {
     if (id === rainScene) {
@@ -113,22 +110,7 @@ const legacy = (id: string): RgbaImage => {
       images.set(id, lot);
       return lot;
     }
-    if (id === peakNightScene) {
-      const night = legacy("story-ada-room-night");
-      const peak = { ...night, data: new Uint8Array(night.data) };
-      const { x, y } = originals.get(sleepGlow)!.at!;
-      composite({ x: x * 2, y: y * 2 }, legacy(sleepGlow), peak);
-      images.set(id, peak);
-      return peak;
-    }
-    if (id === partyOpening) return legacy(PARTY_ROOM);
     if (id === lunchScene) return legacy("story-schoolyard");
-    const partyStage = PARTY_ROOM_STAGES.find((stage) => stage.id === id);
-    if (partyStage) {
-      const image = partyStage.render();
-      images.set(id, image);
-      return image;
-    }
     const asset = originals.get(id);
     assert(asset, `Missing authored scene ${id}`);
     const archived = `${references}${basename(asset.path)}`;
@@ -141,10 +123,6 @@ const legacy = (id: string): RgbaImage => {
           ? paint(artwork.palette, artwork.build(artwork.palette))
           : legacy(artwork.id),
       );
-    } else if (id === sleepGlow) {
-      const { at, image } = overnightOverlays()[sleepGlow];
-      assert.deepEqual(at, asset.at, "The authored overnight overlay anchor must stay fixed");
-      images.set(id, image);
     } else {
       images.set(
         id,
@@ -300,9 +278,6 @@ export async function buildStoryCompositions(
   };
   const baseIds = [
     "story-park",
-    "story-ada-room-unpolished",
-    "story-ada-room-night",
-    "story-ada-room-morning",
     "story-grandma-garden",
     "story-community-garden",
     rainScene,
@@ -321,7 +296,10 @@ export async function buildStoryCompositions(
     (id) => (!bedroomOnly || bedrooms.has(id)) && (!earthLocationsOnly || earthLocations.has(id)),
   );
   const addScene = (id: string, base: string, layers: Layer[], subject?: Asset["subject"]) => {
-    subject ??= pixelSubjects.get(id) ?? subjects.get(id) ?? originals.get(id)?.subject;
+    subject ??=
+      pixelSubjects.get(id) ??
+      (id.startsWith("story-ada-room") ? ADA_ROOM_SUBJECT : undefined) ??
+      originals.get(id)?.subject;
     assert(subject, `Missing original subject band ${id}`);
     scenes[id] = { base, layers, subject };
   };
@@ -333,35 +311,34 @@ export async function buildStoryCompositions(
     const base = await publish(`base-${id.slice(6)}`, original(id));
     addScene(id, base, []);
   }
-  const patch = async (id: string, from: string, to: string, render = legacy): Promise<Layer> => {
-    const { image, rect } = difference(render(from), render(to));
+  const patch = async (id: string, from: string, to: string, lossless = false): Promise<Layer> => {
+    const { image, rect } = difference(original(from), original(to));
     return {
-      asset: await publish(id, image),
+      asset: await publish(id, image, lossless),
       atLogical: { x: rect.x / 2, y: rect.y / 2 },
       displayWidth: rect.width / 2,
       displayHeight: rect.height / 2,
     };
   };
-  const day = scenes["story-ada-room-unpolished"]?.base;
+  // Ada's-room variants patch the day house: the dug-up rock, the boarding glow frames and
+  // the desk props on each glow stage. Like the house, they publish lossless.
+  const day = scenes["story-ada-room"]?.base;
   if (day) {
-    const polished = await patch(
-      "prop-polished-rock",
-      "story-ada-room-unpolished",
-      "story-ada-room",
-    );
-    const stages: Layer[][] = [[polished]];
-    if (!scenes["story-ada-room"]) addScene("story-ada-room", day, stages[0]!);
+    addScene("story-ada-room-unpolished", day, [
+      await patch("prop-unpolished-rock", "story-ada-room", "story-ada-room-unpolished", true),
+    ]);
+    const stages: Layer[][] = [[]];
     for (let stage = 1; stage <= 3; stage++) {
       const id = `story-ada-room-glow-${stage}`;
-      stages.push([polished, await patch(`glow-${stage}`, "story-ada-room", id)]);
+      stages.push([await patch(`glow-${stage}`, "story-ada-room", id, true)]);
       addScene(id, day, stages[stage]!);
     }
     for (const prop of ["recorder", "invitations", "party"]) {
       const cells = Array.from({ length: 4 }, (_, stage) => {
         const suffix = stage === 0 ? "" : `-glow-${stage}`;
         return difference(
-          legacy(`story-ada-room${suffix}`),
-          legacy(`story-ada-room-${prop}${suffix}`),
+          original(`story-ada-room${suffix}`),
+          original(`story-ada-room-${prop}${suffix}`),
         );
       });
       // Separate padded cells avoid cross-state sampling through the cropped overlay boxes.
@@ -376,7 +353,7 @@ export async function buildStoryCompositions(
           );
         }
       }
-      const asset = await publish(`prop-${prop}`, sheet);
+      const asset = await publish(`prop-${prop}`, sheet, true);
       for (const [stage, { image, rect }] of cells.entries()) {
         addScene(`story-ada-room-${prop}${stage === 0 ? "" : `-glow-${stage}`}`, day, [
           ...stages[stage]!,
@@ -394,13 +371,19 @@ export async function buildStoryCompositions(
   for (const state of bedroomOnly ? [] : ["spilled", "replanted"]) {
     const id = `story-grandma-garden-${state}`;
     addScene(id, scenes["story-grandma-garden"]!.base, [
-      await patch(`garden-${state}`, "story-grandma-garden", id, original),
+      await patch(`garden-${state}`, "story-grandma-garden", id),
     ]);
   }
+  // The sleep overlay is the night house's difference from its peak glow.
+  let sleepAt: { x: number; y: number } | undefined;
   if (day) {
-    const glow = original(sleepGlow);
-    const at = originals.get(sleepGlow)!.at!;
-    await publish(sleepGlow, glow);
+    const { image: glow, rect } = difference(
+      original("story-ada-room-night"),
+      original(peakNightScene),
+    );
+    const at = { x: rect.x / 2, y: rect.y / 2 };
+    sleepAt = at;
+    await publish(sleepGlow, glow, true);
     assets.at(-1)!.at = at;
     addScene(peakNightScene, scenes["story-ada-room-night"]!.base, [
       {
@@ -486,6 +469,14 @@ export async function buildStoryCompositions(
     decodedScenes[id] = difference;
   }
   const document = { version: 1, canvas: { width: 960, height: 540 }, assets, scenes };
+  // The overnight sequence places the sleep overlay at its new anchor.
+  if (sleepAt) {
+    const overnight = JSON.parse(readFileSync(`${source}story-overnight.json`, "utf8")) as {
+      overnight: { overlays: Record<string, { at: { x: number; y: number } }> };
+    };
+    overnight.overnight.overlays[sleepGlow]!.at = sleepAt;
+    writeFileSync(`${directory}/story-overnight.json`, `${JSON.stringify(overnight, null, 2)}\n`);
+  }
   writeFileSync(`${directory}/story-compositions.json`, `${JSON.stringify(document, null, 2)}\n`);
   writeFileSync(
     `${directory}/story-compositions-report.json`,
