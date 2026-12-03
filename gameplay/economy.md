@@ -264,11 +264,13 @@ Use offers Dock again at once, and starts the 3-second arrival grace. A normal d
 the keeper's paragraph and the available service actions (see
 [Species and greeters](rules.md#species-and-greeters)). Every station offers Jobs
 (with its Projects pane once unlocked), Exchange and a Shop. An ordinary
-station's shop sells one or two of the categories Weapons, Equipment and Ammo:
-the count is one or two, half each, then the categories are chosen evenly, both
-from the station's stable identity. Named story stations sell two, always
-including Equipment. Each category the shop sells is one stock pane, so a shop
-has one or two panes, without tabs, scrolling or pagination. Equipment
+station's shop sells one or two of the categories Weapons, Equipment and Ammo,
+chosen from the station's stable identity: half sell one category, Weapons or
+Equipment evenly, and half sell two, one of the three pairs evenly. Ammo is
+never sold alone, so every shop stocks Laser levels or upgrades. Named story
+stations sell two, always including Equipment. Each category the shop sells is
+one stock pane, so a shop has one or two panes, without tabs, scrolling or
+pagination. Equipment
 includes ship upgrades and paint. Reachable shops in a galaxy collectively offer all three categories.
 Select initial offer identities from stable station identity and the galaxy
 catalogue, independently of balance, ownership and ammunition counts. Each

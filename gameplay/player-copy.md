@@ -1281,7 +1281,6 @@ chosen from what its shop sells.
 | -------------- | ---------------------------- |
 | Weapons only   | Need a new weapon?           |
 | Equipment only | Need anything for your ship? |
-| Ammo only      | Running low on ammo?         |
 | Two categories | Take a look around the shop. |
 
 Later dockings cycle through one line per visit in this order, per station.
