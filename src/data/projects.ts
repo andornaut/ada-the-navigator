@@ -199,6 +199,66 @@ export function galaxyProjects(galaxy: GalaxyNumber): readonly CommunityProject[
   return PROJECTS[galaxy] ?? [];
 }
 
+/**
+ * Who sends each galaxy's projects message and what it says (gameplay/player-copy.md "Projects
+ * introduction"); Astra relays it on the galaxy's first flight after its projects unlock.
+ */
+export const PROJECT_INTRODUCTIONS: Readonly<
+  Partial<Record<GalaxyNumber, { readonly name: string; readonly line: string }>>
+> = {
+  1: {
+    line:
+      "Our exchange is running, thanks to you! Every station here is saving Stardust to build " +
+      "something new. Want to help?",
+    name: "the growers",
+  },
+  2: {
+    line: "The hub is open to everyone now. Every station is taking Stardust to make room for all of us.",
+    name: "Quartz",
+  },
+  3: {
+    line:
+      "I'm home with my family again. The stations here are gathering Stardust for things that " +
+      "keep our young ones safe.",
+    name: "Marlo",
+  },
+  4: {
+    line:
+      "You threaded the Eye with patience. Now help our young pilots: the stations are gathering " +
+      "Stardust for the practice channel.",
+    name: "Elder Loom",
+  },
+  5: {
+    line:
+      "The beacon's lit and the routes are safe again. The stations are collecting Stardust to " +
+      "keep them that way. Want to pitch in?",
+    name: "Pip",
+  },
+};
+
+/** The seen key of a galaxy's projects line at its first docking after they unlock. */
+export function projectsWelcomeKey(galaxy: GalaxyNumber): string {
+  return `projects:welcome:${galaxy}`;
+}
+
+/** Each galaxy's relayed projects message, which plays once a save. */
+export const PROJECT_RELAYS: readonly Conversation[] = Object.entries(PROJECT_INTRODUCTIONS).map(
+  ([key, { line, name }]) => {
+    const galaxy = Number(key) as GalaxyNumber;
+    return {
+      id: `projects:relay:${galaxy}`,
+      lines: [
+        { speaker: "astra", text: `Message from ${name}.` },
+        { speaker: "astra", text: line },
+        { mood: "happy", speaker: "ada", text: "Count me in!" },
+      ],
+      priority: "lore",
+      repeat: "never",
+      trigger: { galaxy, kind: "projects" },
+    };
+  },
+);
+
 /** Each project's thank-you, a one-line space conversation that plays once, when it is funded. */
 export const PROJECT_THANKS: readonly Conversation[] = Object.values(PROJECTS)
   .flat()

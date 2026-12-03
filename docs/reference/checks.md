@@ -393,6 +393,13 @@ file. They fail if a station lacks Shop or Jobs & Projects, a pane page
 scrolls, a row overlaps the separator, a Shop's panes are not Weapons or
 Equipment then Ammo, or a pane departs from art/layout.md "Shop panes", with
 the inner width checked against its table.
+`ada-0494-projects-intro` docks by Use at Sunflower's nearest station at
+720x360 before its projects unlock and on the first docking after, saving the
+welcome and the Jobs page each time, then saves each line of Astra's relayed
+projects message on the first flight after unlock. It fails if the footer
+button or the Jobs page title is not "Jobs" before and "Jobs & Projects" after,
+if the keeper's projects line shows before unlock or is missing after, or if a
+relayed line does not show.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
 insets at 720x360, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels

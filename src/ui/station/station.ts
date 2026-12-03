@@ -463,6 +463,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       }
     }
   };
+  const menuTree = (jobs: string) =>
+    stationMenuTree({
+      ...labels,
+      exchange: EXCHANGE_COPY.title,
+      jobs,
+      ...(talk && { talk: CONTENT.labels.talk ?? "" }),
+    });
   const menuLayout = mountLayout<StationMenuSchema>(
     {
       components: {
@@ -501,11 +508,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       },
       host: document.createElement("div"),
     },
-    stationMenuTree({
-      ...labels,
-      exchange: EXCHANGE_COPY.title,
-      ...(talk && { talk: CONTENT.labels.talk ?? "" }),
-    }),
+    menuTree(labels.jobs),
   );
   const undock = menuButtons.get("undock")!;
   const openShop = menuButtons.get("shop")!;
@@ -570,13 +573,19 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const confirmActions = confirmFooter.element;
   confirmActions.append(createFooterFace(cancel), createFooterFace(buy));
 
-  const jobsCard = pageCard(
-    "ada-station-jobs",
-    "jobs",
-    labels.jobsProjects,
-    closeControl("jobs-back"),
-  );
+  const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
   jobsCard.frame.hidden = true;
+  // The footer button and page title read Jobs until the galaxy's projects unlock
+  // (gameplay/economy.md "Donations").
+  let jobsLabel = labels.jobs;
+  const labelJobs = (projects: boolean): void => {
+    const next = projects ? labels.jobsProjects : labels.jobs;
+    if (next !== jobsLabel) {
+      jobsLabel = next;
+      menuLayout.update(menuTree(next));
+      jobsCard.setTitle(next);
+    }
+  };
   const jobList = document.createElement("div");
   jobList.className = "ada-job-list";
   const projectList = document.createElement("div");
@@ -1003,6 +1012,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     stationCard.setTitle(options.stationTitle() ?? labels.station);
     openShop.hidden = !groups;
     openJobs.hidden = !stationJobsShown(options.services());
+    labelJobs(options.services()?.projects === true);
     if ((view === "shop" && openShop.hidden) || (view === "jobs" && openJobs.hidden)) {
       closeConfirm();
       view = "card";

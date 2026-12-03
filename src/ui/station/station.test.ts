@@ -1907,13 +1907,13 @@ function expectContribution(detail: StationFixtureNode, visible: number): void {
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
 }
 
-it("keeps the Jobs & Projects route for Jobs without showing a Community projects pane", () => {
+it("labels the route Jobs and shows no Community projects pane before projects unlock", () => {
   const f = constructedStation();
   f.station.setOpen(true);
-  expect(f.action("open-jobs").textContent).toBe(f.labels.jobsProjects);
+  expect(f.action("open-jobs").textContent).toBe(f.labels.jobs);
   f.activate(f.action("open-jobs"));
   const board = f.native.get("jobs-back")!;
-  expect(board.title.textContent).toBe(f.labels.jobsProjects);
+  expect(board.title.textContent).toBe(f.labels.jobs);
   const job = board.body.querySelector('[data-job="job-1"]')!;
   expect(job.closest("[hidden]")).toBeNull();
   const projects = board.body.querySelector(".ada-station-projects")!;
@@ -1988,11 +1988,37 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
   expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
+it("renames the Jobs button and page Jobs & Projects once the galaxy's projects unlock", () => {
+  let projects = false;
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    () => ({ exchange: true, heldTask: false, jobs: true, projects, shop: ["weapons", "ammo"] }),
+  );
+  f.station.setOpen(true);
+  expect(f.action("open-jobs").textContent).toBe(f.labels.jobs);
+  f.activate(f.action("open-jobs"));
+  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobs);
+  f.station.setOpen(false);
+  projects = true;
+  f.station.setOpen(true);
+  expect(f.action("open-jobs").textContent).toBe(f.labels.jobsProjects);
+  f.activate(f.action("open-jobs"));
+  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobsProjects);
+});
+
 it("opens Jobs and Projects and can donate at a station with Projects", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   expect(f.action("open-shop").hidden).toBe(false);
   expect(f.action("open-jobs").hidden).toBe(false);
+  expect(f.action("open-jobs").textContent).toBe(f.labels.jobsProjects);
   f.activate(f.action("open-jobs"));
   expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobsProjects);
   const projects = f.native.get("jobs-back")!.body.querySelector(".ada-station-projects")!;

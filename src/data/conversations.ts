@@ -79,6 +79,8 @@ export type ConversationTrigger =
   | { readonly kind: "archie"; readonly galaxy?: GalaxyNumber; readonly held: number }
   | { readonly kind: "quiet"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "funded"; readonly project: string }
+  /** Astra's relayed message on the galaxy's first flight after its projects unlock. */
+  | { readonly kind: "projects"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "penny" }
   /** A held job's moment: the tow line attaching or Ada entering a search area. */
   | { readonly kind: "job"; readonly moment: JobMoment }

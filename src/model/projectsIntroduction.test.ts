@@ -1,0 +1,261 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import {
+  galaxyProjects,
+  PROJECT_INTRODUCTIONS,
+  PROJECT_RELAYS,
+  projectsWelcomeKey,
+} from "../data/projects.ts";
+import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { ensureStation } from "./flight/index.ts";
+import { GameModel } from "./game.ts";
+import { landmarkSites } from "./landmarks.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import type { Vec } from "./types.ts";
+
+const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
+const ECONOMY_DOC = readFileSync(new URL("../../gameplay/economy.md", import.meta.url), "utf8");
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+const ORIGIN = { x: 0, y: 0 };
+const GALAXY_NAMES: Readonly<Record<string, GalaxyNumber>> = {
+  Andromeda: 5,
+  Cartwheel: 2,
+  Needle: 4,
+  Sunflower: 1,
+  Whirlpool: 3,
+};
+const PROJECT_GALAXIES = GALAXY_NUMBERS.filter((galaxy) => galaxyProjects(galaxy).length > 0);
+
+/** A calm flight in a galaxy with every lesson and its arrival heard, nothing in reach. */
+function flying(galaxy: GalaxyNumber): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.prologueSeen = true;
+  model.state.seenConversations.push("lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust");
+  model.state.unlocked = [...GALAXY_NUMBERS];
+  model.startGalaxy(galaxy);
+  playOpening(model);
+  calm(model);
+  return model;
+}
+
+function calm(model: GameModel): void {
+  model.state.dialogue = null;
+  const flight = model.state.flight!;
+  flight.objects = [];
+  flight.shots = [];
+  flight.dangerFor = 0;
+}
+
+/** Completes the galaxy's space story and Earth resolution, which unlocks its projects. */
+function resolve(model: GameModel, galaxy: GalaxyNumber): void {
+  Object.assign(model.state.progress[galaxy], {
+    holodisk: true,
+    questComplete: true,
+    resolved: true,
+  });
+}
+
+/** The saved game continued in a new model: the next flight in its galaxy. */
+function resumed(model: GameModel): GameModel {
+  const next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+  next.continueGame();
+  calm(next);
+  return next;
+}
+
+/** Places Ada at rest at a point, out of danger. */
+function at(model: GameModel, point: Vec): void {
+  const flight = model.state.flight!;
+  flight.player = { x: point.x, y: point.y };
+  flight.velocity = { x: 0, y: 0 };
+  flight.dangerFor = 0;
+  model.state.dialogue = null;
+}
+
+/** The galaxy's station nearest its origin, discovered and placed in the flight. */
+function nearestStation(model: GameModel) {
+  const flight = model.state.flight!;
+  const near = worldStationsNear(
+    flightStationContext(flight),
+    ECONOMY,
+    flight.galaxy,
+    40_000,
+    ORIGIN,
+  );
+  const [station] = near.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  ensureStation(CONTENT, station!.id, flight);
+  const stations = model.state.progress[flight.galaxy].stations;
+  if (!stations.includes(station!.id)) {
+    stations.push(station!.id);
+  }
+  return station!;
+}
+
+/** Docks at the galaxy's nearest station by Use and returns the Station welcome's sentences. */
+function dock(model: GameModel): string {
+  const station = nearestStation(model);
+  at(model, station);
+  model.interact();
+  expect(model.state.docked).toBe(station.id);
+  return model.dockWelcome()?.line ?? "";
+}
+
+/**
+ * Holds Ada still for a while and returns every line heard. A projects relay plays out line by
+ * line; a tap dismisses any other conversation.
+ */
+function listen(model: GameModel, seconds: number, until?: string) {
+  const flight = model.state.flight!;
+  const point = { ...flight.player };
+  const heard: { key: string; mood: string; speaker: string; text: string }[] = [];
+  for (let step = 0; step < seconds / 0.05; step++) {
+    flight.objects = flight.objects.filter(
+      (object) => object.kind !== "enemy" && object.kind !== "hazard" && object.kind !== "debris",
+    );
+    flight.shots = [];
+    at(model, point);
+    model.step(0.05, idle);
+    model.dismissNotice();
+    const line = model.conversation;
+    if (line) {
+      if (!heard.some(({ key }) => key === line.key)) {
+        heard.push({ key: line.key, mood: line.mood, speaker: line.speaker, text: line.text });
+      }
+      if (line.key === until) {
+        break;
+      }
+      if (!line.key.startsWith("projects:relay:")) {
+        model.dismissConversation();
+      }
+    }
+  }
+  return heard;
+}
+
+const relayed = <Line extends { readonly key: string }>(
+  heard: readonly Line[],
+  galaxy: GalaxyNumber,
+): Line[] => heard.filter(({ key }) => key.startsWith(`projects:relay:${galaxy}:`));
+
+describe("projects introduction", () => {
+  it("relays each galaxy's projects message in player-copy.md's words", () => {
+    const start = COPY.indexOf("### Projects introduction");
+    const section = COPY.slice(start, COPY.indexOf("\n### ", start));
+    const prose = section.replace(/\s+/gu, " ");
+    const rows = [...section.matchAll(/^\| (\w+) +\| ([^|]+?) +\| "([^"]+)" +\|$/gmu)].map(
+      ([, galaxy, name, line]) => [GALAXY_NAMES[galaxy!], { line, name }] as const,
+    );
+    expect(rows).toHaveLength(5);
+    expect(Object.fromEntries(rows)).toEqual(PROJECT_INTRODUCTIONS);
+    expect(PROJECT_GALAXIES).toEqual(rows.map(([galaxy]) => galaxy).sort());
+    expect(prose).toContain(
+      'Astra: "Message from {name}." Then the character\'s line, and Ada: "Count me in!" (happy)',
+    );
+    expect(prose).toContain(`"${STATION_KEEPER_COPY.projects}"`);
+    for (const conversation of PROJECT_RELAYS) {
+      expect(conversation.repeat).toBe("never");
+      expect(conversation.lines.at(-1)).toEqual({
+        mood: "happy",
+        speaker: "ada",
+        text: "Count me in!",
+      });
+    }
+  });
+
+  it.each(PROJECT_GALAXIES)(
+    "has Astra relay galaxy %i's message on its first flight after unlock, once a save",
+    (galaxy) => {
+      const before = flying(galaxy);
+      expect(relayed(listen(before, 40), galaxy)).toEqual([]);
+      resolve(before, galaxy);
+      const first = resumed(before);
+      const { line, name } = PROJECT_INTRODUCTIONS[galaxy]!;
+      expect(
+        relayed(listen(first, 120, `projects:relay:${galaxy}:2`), galaxy).map(
+          ({ mood, speaker, text }) => ({ mood, speaker, text }),
+        ),
+      ).toEqual([
+        { mood: "neutral", speaker: "astra", text: `Message from ${name}.` },
+        { mood: "neutral", speaker: "astra", text: line },
+        { mood: "happy", speaker: "ada", text: "Count me in!" },
+      ]);
+      expect(first.state.seenConversations).toContain(`projects:relay:${galaxy}`);
+      expect(relayed(listen(resumed(first), 40), galaxy)).toEqual([]);
+    },
+    30_000,
+  );
+
+  it("relays no projects message in Phantom, which has none", () => {
+    expect(PROJECT_INTRODUCTIONS[6]).toBeUndefined();
+    expect(PROJECT_RELAYS.some(({ trigger }) => "galaxy" in trigger && trigger.galaxy === 6)).toBe(
+      false,
+    );
+  });
+
+  it("adds the keeper's projects line to the galaxy's first docking after unlock only", () => {
+    const model = flying(1);
+    expect(dock(model)).not.toContain(STATION_KEEPER_COPY.projects);
+    model.undock();
+    expect(model.state.seenConversations).not.toContain(projectsWelcomeKey(1));
+
+    resolve(model, 1);
+    const unlocked = resumed(model);
+    const welcome = dock(unlocked);
+    expect(welcome.split(STATION_KEEPER_COPY.projects)).toHaveLength(2);
+    expect(welcome.endsWith(` ${STATION_KEEPER_COPY.projects}`)).toBe(true);
+    expect(unlocked.state.seenConversations).toContain(projectsWelcomeKey(1));
+    unlocked.undock();
+    expect(dock(unlocked)).not.toContain(STATION_KEEPER_COPY.projects);
+    unlocked.undock();
+    expect(dock(resumed(unlocked))).not.toContain(STATION_KEEPER_COPY.projects);
+  });
+
+  it("puts the projects line in the chart line's place, before it, on a first welcome", () => {
+    const model = flying(1);
+    resolve(model, 1);
+    const [first, second] = landmarkSites(1);
+    model.state.progress[1].charted.push(first!.id, second!.id);
+    model.state.progress[1].unsoldCharts = [first!.id, second!.id];
+    const welcome = dock(model);
+    const opening = [
+      STATION_KEEPER_COPY.intro,
+      STATION_KEEPER_COPY.flavor[1],
+      STATION_KEEPER_COPY.projects,
+      "You've been charting! Here's 100 Stardust for your 2 new charts.",
+    ].join(" ");
+    expect(welcome.startsWith(`${opening} Need `), welcome).toBe(true);
+  });
+
+  it("keeps each galaxy's projects line to its own galaxy", () => {
+    const model = flying(1);
+    resolve(model, 3);
+    expect(dock(model)).not.toContain(STATION_KEEPER_COPY.projects);
+    expect(model.state.seenConversations).not.toContain(projectsWelcomeKey(1));
+    expect(model.state.seenConversations).not.toContain(projectsWelcomeKey(3));
+  });
+
+  it("offers Projects beside Jobs only once the galaxy's projects unlock, never in Phantom", () => {
+    expect(ECONOMY_DOC.replace(/\s+/gu, " ")).toContain(
+      'The Station footer button and page title read "Jobs" until then and "Jobs & Projects" ' +
+        "once the galaxy's projects unlock; Phantom's always read \"Jobs\".",
+    );
+    const model = flying(1);
+    dock(model);
+    expect(model.stationServices?.projects).toBe(false);
+    resolve(model, 1);
+    expect(model.stationServices?.projects).toBe(true);
+
+    const phantom = flying(6);
+    resolve(phantom, 6);
+    phantom.state.docked = nearestStation(phantom).id;
+    expect(phantom.stationServices?.projects).toBe(false);
+  });
+});

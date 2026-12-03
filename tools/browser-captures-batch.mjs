@@ -38,7 +38,7 @@ const [
   { SHIP_REACH },
   { currentsNear, pointOnCurrent },
   { JOB_POOL },
-  { PROJECTS },
+  { PROJECT_INTRODUCTIONS, PROJECTS },
   { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
   { ORE_FIELD_ROLE, oreFieldInCell },
@@ -56,6 +56,7 @@ const [
   { UI_FONT_FACE },
   { PLATFORM_SIGNATURE },
   { exploreAround },
+  { STATION_KEEPER_COPY },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -94,6 +95,7 @@ const [
   import(new URL("../src/data/layout.ts", import.meta.url)),
   import(new URL("../src/data/enemySignatures.ts", import.meta.url)),
   import(new URL("../src/testing/explored.ts", import.meta.url)),
+  import(new URL("../src/data/stationCopy.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/tokens.ts", import.meta.url));
@@ -4846,6 +4848,75 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // Ada-0494 projects introduction at 720x360: Sunflower's nearest station docked by Use before
+  // its projects unlock, where the footer reads Jobs, and on the first docking after, where it
+  // reads Jobs & Projects and the keeper adds the projects line; then each line of Astra's relayed
+  // message on the first flight after they unlock. Each docking saves its welcome and its Jobs
+  // page, and the set fails if a label, the keeper line or a relayed line differs from
+  // gameplay/player-copy.md "Projects introduction".
+  async function projectsIntro() {
+    const viewport = { height: 360, width: 720 };
+    const heard = (model) => {
+      const lessons = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
+      model.state.seenConversations.push(...lessons, "arrival:1");
+      return model;
+    };
+    const unlock = (model) => {
+      Object.assign(model.state.progress[1], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+      });
+      return model;
+    };
+    const card = (page) => page.locator("[data-station] .ada-station-page >> visible=true");
+    await inTurn(
+      [
+        ["locked", "Jobs", false],
+        ["unlocked", "Jobs & Projects", true],
+      ],
+      async ([state, jobs, unlocked]) => {
+        const model = heard(stationModel(1));
+        if (unlocked) {
+          unlock(model);
+        }
+        const shot = `ada-0494-projects-intro-${state}`;
+        const page = await openView(shot, viewport, true, model);
+        await page.keyboard.press("KeyE");
+        await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-welcome.png`);
+        const welcome = await card(page).innerText();
+        const button = page.locator('[data-station] [data-action="open-jobs"] >> visible=true');
+        assert.equal((await button.innerText()).trim(), jobs, `${state}: the footer reads ${jobs}`);
+        assert.equal(
+          welcome.includes(STATION_KEEPER_COPY.projects),
+          unlocked,
+          `${state}: the keeper's projects line: ${welcome}`,
+        );
+        await button.click();
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-jobs.png`);
+        const title = (await card(page).locator(".ui-modal-title").innerText()).trim();
+        assert.equal(title, jobs, `${state}: the Jobs page title reads ${jobs}`);
+      },
+    );
+    const model = heard(unlock(flightModel(1)));
+    withoutEnemies(model.state.flight);
+    const shot = "ada-0494-projects-intro-relay";
+    const page = await openView(shot, viewport, true, model);
+    const { line, name } = PROJECT_INTRODUCTIONS[1];
+    const lines = [`Message from ${name}.`, line, "Count me in!"];
+    await inTurn([...lines.entries()], async ([index, text]) => {
+      await page
+        .locator(".ada-conversation:not([hidden])")
+        .filter({ hasText: text })
+        .waitFor({ state: "visible", timeout: 60_000 });
+      await ctx.pageShot(`${shot}-${index + 1}.png`);
+    });
+  }
+
   // The panes' inner width at each ada-0493 capture view (art/layout.md "Shop panes").
   const SHOP_PANE_INNER = { "1280x720": 656, "1920x1080": 656, "720x360-insets": 602 };
   // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
@@ -6566,6 +6637,7 @@ export function batchCaptures(ctx) {
       stationShops("1280x720", { height: 720, width: 1280 }, false),
     "ada-0493-station-shops-1920": () =>
       stationShops("1920x1080", { height: 1080, width: 1920 }, false),
+    "ada-0494-projects-intro": projectsIntro,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
     "ada-0390-modal-frame": modalFrame,

@@ -524,6 +524,11 @@ export class ConversationDirector {
     this.request((trigger) => trigger.kind === "funded" && trigger.project === project);
   }
 
+  /** Astra relays the galaxy's projects message, once a save (data/projects.ts). */
+  introduceProjects(galaxy: GalaxyNumber): void {
+    this.request((trigger) => trigger.kind === "projects" && trigger.galaxy === galaxy);
+  }
+
   /** A verified first encounter uses the same request path as observed flight facts. */
   encounter(cue: EncounterCue): void {
     this.request(

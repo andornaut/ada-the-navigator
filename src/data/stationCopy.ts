@@ -59,6 +59,11 @@ export const STATION_KEEPER_COPY = {
     6: "It’s quiet here. You can catch your breath.",
   },
   intro: "Come on in.",
+  /**
+   * The keeper's line on the galaxy's first docking after its projects unlock, before any chart
+   * line (gameplay/player-copy.md "Projects introduction").
+   */
+  projects: "We're building again! Our community projects are posted beside the job board.",
   returning: ["Good to see you again.", "Back to trade?", "How was the flight in?"],
   /** The first welcome's specialty line, from what the shop sells beside Ammo. */
   shop: {

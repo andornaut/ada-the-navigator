@@ -6,7 +6,7 @@ import { stationMenuTree } from "./stationMenuTree.ts";
 it("orders the three Station sections before primary Undock", () => {
   const tree = stationMenuTree({
     exchange: "Exchange",
-    jobsProjects: "Jobs & Projects",
+    jobs: "Jobs & Projects",
     shop: "Shop",
     undock: "Undock",
   });

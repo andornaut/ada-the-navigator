@@ -59,10 +59,16 @@ import {
   poiDiscoveryPool,
 } from "../data/poiDiscoveryLore.ts";
 import { holodiskInsertion } from "../data/premiseCopy.ts";
-import { galaxyProjects, PROJECT_THANKS } from "../data/projects.ts";
+import {
+  galaxyProjects,
+  PROJECT_RELAYS,
+  PROJECT_THANKS,
+  projectsWelcomeKey,
+} from "../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
 import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
+import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Weapon } from "../data/types.ts";
@@ -801,7 +807,7 @@ export class GameModel {
     // Achievements the save already reached unlock without notices.
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
     this.talk = new ConversationDirector(
-      [...CONVERSATIONS, ...PROJECT_THANKS],
+      [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
       this.state.seenConversations,
     );
     this.talk.setEligibilityReader(() => {
@@ -2319,6 +2325,9 @@ export class GameModel {
       randomStream(this.state.flight?.seed ?? 1, "line-pools"),
     );
     const flight = this.state.flight;
+    if (flight && this.projectsUnlocked(flight.galaxy)) {
+      this.talk.introduceProjects(flight.galaxy);
+    }
     if (flight?.galaxy === 3 && this.current.holodisk) {
       const pickup = whirlpoolDiskPickupId(flight);
       if (this.state.seenConversations.includes(pickup)) {
@@ -3568,11 +3577,10 @@ export class GameModel {
    */
   get projects(): ProjectView[] | null {
     const galaxy = this.state.flight?.galaxy;
-    if (!this.state.docked || !galaxy || !projectsOffered(this.state.progress[galaxy])) {
+    if (!this.state.docked || !galaxy || !this.projectsUnlocked(galaxy)) {
       return null;
     }
-    const catalog = galaxyProjects(galaxy);
-    return catalog.length ? projectViews(catalog, this.state.progress[galaxy]) : null;
+    return projectViews(galaxyProjects(galaxy), this.state.progress[galaxy]);
   }
   /** The donation confirm for a docked galaxy's project (projects.ts). */
   donationRequest(id: string): DonationRequest {
@@ -3779,18 +3787,32 @@ export class GameModel {
   private greet(galaxy: GalaxyNumber, id: string, chartLine?: string): void {
     const greetings = this.state.progress[galaxy].greetings;
     const docked = greetings[id] ?? 0;
-    this.restoreGreeting(galaxy, id, docked, chartLine);
+    // The galaxy's first greeted docking after its projects unlock announces them, once a save.
+    const welcome = projectsWelcomeKey(galaxy);
+    const projects =
+      this.projectsUnlocked(galaxy) && !this.state.seenConversations.includes(welcome);
+    this.restoreGreeting(galaxy, id, docked, [
+      ...(projects ? [STATION_KEEPER_COPY.projects] : []),
+      ...(chartLine === undefined ? [] : [chartLine]),
+    ]);
     if (this.greeting) {
       greetings[id] = docked + 1;
+      if (projects) {
+        this.state.seenConversations.push(welcome);
+      }
     }
   }
   private restoreGreeting(
     galaxy: GalaxyNumber,
     id: string,
     docked: number,
-    chartLine?: string,
+    news?: readonly string[],
   ): void {
-    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, chartLine);
+    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, news);
+  }
+  /** The galaxy's community projects are open: its chapter is resolved and it has a catalog. */
+  private projectsUnlocked(galaxy: GalaxyNumber): boolean {
+    return projectsOffered(this.state.progress[galaxy]) && galaxyProjects(galaxy).length > 0;
   }
   /**
    * Sells the galaxy's unsold charts as a docking opens the Station welcome (gameplay/quests.md

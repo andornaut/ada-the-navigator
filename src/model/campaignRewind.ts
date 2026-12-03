@@ -1,17 +1,21 @@
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { PROJECT_THANKS } from "../data/projects.ts";
+import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../data/projects.ts";
 import type { GameContent } from "../data/types.ts";
 import { type Entropy, GameModel, newGameState } from "./game.ts";
 import { newProgress } from "./progress.ts";
 import type { SaveRestore } from "./saveSchema.ts";
 import type { GalaxyProgress, GameSave } from "./types.ts";
 
-const reopenedConversations = new Set(
-  [...CONVERSATIONS, ...PROJECT_THANKS]
-    .filter(({ trigger }) => ["chapter", "encounter", "funded", "meeting"].includes(trigger.kind))
+// A rewound chapter locks its projects again, so their introductions play once more on unlock.
+const reopenedConversations = new Set([
+  ...[...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS]
+    .filter(({ trigger }) =>
+      ["chapter", "encounter", "funded", "meeting", "projects"].includes(trigger.kind),
+    )
     .map(({ id }) => id),
-);
+  ...GALAXY_NUMBERS.map((galaxy) => projectsWelcomeKey(galaxy)),
+]);
 
 function rewindProgress(saved: GalaxyProgress): GalaxyProgress {
   return {

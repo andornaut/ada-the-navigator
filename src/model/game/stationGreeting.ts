@@ -44,15 +44,16 @@ export function keeperStationName(galaxy: GalaxyNumber, id: string): string {
 }
 
 /**
- * A docking's keeper lines. A chart sale's line follows the welcome or later-docking line and
- * precedes the specialty line (gameplay/player-copy.md "Ordinary station welcome").
+ * A docking's keeper lines. Its news, the projects line and then a chart sale's line, follows the
+ * welcome or later-docking line and precedes the specialty line (gameplay/player-copy.md
+ * "Ordinary station welcome", "Projects introduction").
  */
 export function resolveStationGreeting(
   state: KeeperContext,
   galaxy: GalaxyNumber,
   id: string,
   docked: number,
-  chartLine?: string,
+  news: readonly string[] = [],
 ): StationGreetingVisit | null {
   const keeper = keeperAt(state, galaxy, id);
   if (!keeper) {
@@ -62,20 +63,19 @@ export function resolveStationGreeting(
   const station = keeperStationName(galaxy, id);
   const name = stationKeeperPersonalName(galaxy, id);
   const displayName = id === HUB_STATION ? name : `${name} of ${station}`;
-  const charts = chartLine === undefined ? [] : [chartLine];
   const lines =
     id === HUB_STATION
-      ? [...greetingLines(keeper.greetings, docked), ...charts]
+      ? [...greetingLines(keeper.greetings, docked), ...news]
       : docked === 0
         ? [
             STATION_KEEPER_COPY.intro,
             STATION_KEEPER_COPY.flavor[galaxy],
-            ...charts,
+            ...news,
             STATION_KEEPER_COPY.shop[shop[0]],
           ]
         : [
             STATION_KEEPER_COPY.returning[(docked - 1) % STATION_KEEPER_COPY.returning.length]!,
-            ...charts,
+            ...news,
           ];
   return { displayName, index: 0, keeper: keeper.key, lines };
 }

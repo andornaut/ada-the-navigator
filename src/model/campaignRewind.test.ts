@@ -38,7 +38,13 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
     stage: 4,
   });
   save.jobs.made = 8;
-  save.seenConversations = ["lesson:scan", "meeting:1:growers"];
+  // The projects introductions reopen with the projects they introduce.
+  save.seenConversations = [
+    "lesson:scan",
+    "meeting:1:growers",
+    "projects:relay:1",
+    "projects:welcome:1",
+  ];
 
   const rewind = rewindCampaign(save);
   expect(rewind).toMatchObject({
