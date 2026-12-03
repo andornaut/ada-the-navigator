@@ -1786,7 +1786,12 @@ export function refreshScene(scene: UiContext, covered = false): void {
     ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
     inDanger: scene.model.inDanger,
     job: scene.model.jobObjective,
-    map: covered ? null : scene.model.map,
+    // Built on first read, then kept: a closed Paused card reads its view only as it opens.
+    get map() {
+      const map = covered ? null : scene.model.map;
+      Object.defineProperty(this, "map", { value: map });
+      return map;
+    },
     menuContext: start ? "start" : "nonplay",
     navigation: entry,
     place: entry === "pause" ? "flight" : null,

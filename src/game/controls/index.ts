@@ -106,6 +106,7 @@ import {
   showTouchChrome,
 } from "../chrome/index.ts";
 import { bindDesktopInput } from "./desktopDom.ts";
+import { pauseWhenShown } from "./pauseViews.ts";
 
 export interface ControlsOptions {
   readonly frameTurn: () => FrameTurn;
@@ -381,7 +382,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     reducedMotion: () => reducedMotion,
   });
-  const pause = createPauseCards(settings.root, {
+  const pauseCards = createPauseCards(settings.root, {
     labels: {
       ...options.pause.labels,
       achievements: options.achievements.title,
@@ -411,6 +412,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     reducedMotion: () => reducedMotion,
     shipFrame: (heading) => options.pause.shipFrame?.(heading),
   });
+  const pause = pauseWhenShown(pauseCards);
   const achievements = createAchievementsCard(settings.root, {
     labels: options.achievements,
     onOpenChange: (open) => {

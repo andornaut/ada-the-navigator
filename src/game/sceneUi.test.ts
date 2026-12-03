@@ -776,6 +776,25 @@ describe("universal pause caller", () => {
     expect(pauseView(model, model.screen, true).map).toBeNull();
   });
 
+  it("builds the local map only when the Paused cards read the frame's view, once", () => {
+    const model = flight();
+    let builds = 0;
+    const counted = new Proxy(model, {
+      get(target, key) {
+        if (key === "map") {
+          builds++;
+        }
+        return Reflect.get(target, key, target) as unknown;
+      },
+    });
+    const view = pauseView(counted);
+    expect(builds).toBe(0);
+    const map = view.map;
+    expect(map?.player).toEqual(model.state.flight!.player);
+    expect(view.map).toBe(map);
+    expect(builds).toBe(1);
+  });
+
   it("offers Menu on each Earth story page without advancing or answering its choice", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.start();
