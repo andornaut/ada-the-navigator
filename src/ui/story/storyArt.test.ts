@@ -6,7 +6,7 @@ import { CONTENT } from "../../data/content.ts";
 import { BACKGROUND_ART } from "../../data/storybook.ts";
 import type { ArtBackground } from "../../data/types.ts";
 import { boardingScene, prologueScene } from "../../model/storybook.ts";
-import { STORY_BACKGROUND } from "../layout/storyPage.ts";
+import { STORY_BACKGROUND, type SubjectBand } from "../layout/storyPage.ts";
 import {
   type ArtAsset,
   loadStoryArt,
@@ -14,6 +14,8 @@ import {
   storyBackgroundKey,
   storyBackgrounds,
   storyBases,
+  storyCanvas,
+  storyCanvases,
   storySubjects,
   transitionSteps,
   transitionStepsForBackgrounds,
@@ -49,17 +51,49 @@ const LABELS = { next: "Next", pickUpRock: "Pick up the rock." };
 const KEYS = Object.keys(BACKGROUND_ART) as ArtBackground[];
 
 describe("storybook art", () => {
-  it("resolves every background key to a manifest image on Art's 960 by 540 canvas", () => {
+  it("resolves every background key to a manifest image 540 high and at least 960 wide", () => {
+    const canvases = storyCanvases(assets);
     for (const key of KEYS) {
       const entry = asset(BACKGROUND_ART[key]);
       expect(entry, key).toBeDefined();
-      expect([entry?.displayWidth, entry?.displayHeight], key).toEqual([
-        STORY_BACKGROUND.width,
-        STORY_BACKGROUND.height,
-      ]);
+      expect(entry?.displayHeight, key).toBe(STORY_BACKGROUND.height);
+      expect(entry?.displayWidth, key).toBeGreaterThanOrEqual(STORY_BACKGROUND.width);
+      expect(canvases[key], key).toEqual({
+        height: entry!.displayHeight,
+        width: entry!.displayWidth,
+      });
       expect(existsSync(publicFile(entry!.path)), entry!.path).toBe(true);
       expect(backgrounds[key]).toBe(entry!.path);
     }
+  });
+
+  it("reads a subject box's columns only as a pair, left before right", () => {
+    const row = (subject: Record<string, number>): ArtAsset => ({
+      displayHeight: 540,
+      displayWidth: 1440,
+      id: BACKGROUND_ART.kitchen,
+      path: "/art/house.webp",
+      subject: subject as unknown as SubjectBand,
+    });
+    const read = (subject: Record<string, number>) => storySubjects([row(subject)]).kitchen;
+    expect(read({ bottom: 330, left: 900, right: 1200, top: 180 })).toEqual({
+      bottom: 330,
+      left: 900,
+      right: 1200,
+      top: 180,
+    });
+    expect(read({ bottom: 330, top: 180 })).toEqual({ bottom: 330, top: 180 });
+    expect(read({ bottom: 330, left: 900, top: 180 })).toEqual({ bottom: 330, top: 180 });
+    expect(read({ bottom: 330, left: 1200, right: 900, top: 180 })).toEqual({
+      bottom: 330,
+      top: 180,
+    });
+    expect(storyCanvases([row({ bottom: 330, top: 180 })]).kitchen).toEqual({
+      height: 540,
+      width: 1440,
+    });
+    // A row without a display size keeps the default story canvas.
+    expect(storyCanvas([{ id: "x", path: "/art/x.webp" }], "x")).toEqual(STORY_BACKGROUND);
   });
 
   it("places compatibility aliases as their environment base", () => {
@@ -197,10 +231,12 @@ describe("storybook art", () => {
       "width:max(calc(var(--ada-unit) * 960px), 100cqw, calc(100cqh * 960 / 540));",
     );
     expect(art).toContain("aspect-ratio:960 / 540;");
-    expect(art).toContain("left:calc(50% + var(--ada-story-art-offset-x, 0px));");
-    // Its top is the run anchor, set as each page shows.
+    expect(art).toContain(
+      "left:calc(50% - max(calc(var(--ada-unit) * 960px), 100cqw, calc(100cqh * 960 / 540)) / 2);",
+    );
+    // The story camera sets its rect as each page shows; no transform moves it past that.
     expect(art).toContain("top:0;");
-    expect(art).toContain("transform:translateX(-50%);");
+    expect(art).not.toContain("transform");
     expect(art).toContain("image-rendering:pixelated");
   });
 

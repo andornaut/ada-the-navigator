@@ -17,7 +17,14 @@ import {
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
-import { type ArtAsset, backgroundOverlays, storyBases } from "../story/storyArt.ts";
+import { isBedroom } from "../story/bedroom.ts";
+import {
+  type ArtAsset,
+  backgroundOverlays,
+  storyBases,
+  storyCanvases,
+  storySubjects,
+} from "../story/storyArt.ts";
 import { STORY_BUTTON } from "./controls.ts";
 import {
   hudRect,
@@ -27,11 +34,13 @@ import {
   STORY_ROOM_PANEL_TOP,
 } from "./playView.ts";
 import {
+  STORY_BACKGROUND,
   STORY_CHOICE_GAP,
   STORY_PANEL,
   STORY_TOPIC_PREVIOUS_MIN,
   STORY_TOPIC_PREVIOUS_SHARE,
-  storyBackgroundTop,
+  storyBackgroundScale,
+  storyCamera,
   storyChoiceWidth,
   storyPanelLayout,
 } from "./storyPage.ts";
@@ -298,8 +307,15 @@ const MANIFEST = JSON.parse(
   readFileSync(new URL("../../../public/art/manifest.json", import.meta.url), "utf8"),
 ) as { assets: ArtAsset[] };
 const BASES = storyBases(MANIFEST.assets);
-const subject = (key: Background) =>
-  MANIFEST.assets.find(({ id }) => id === BACKGROUND_ART[key])!.subject!;
+const SUBJECTS = storySubjects(MANIFEST.assets);
+const CANVASES = storyCanvases(MANIFEST.assets);
+const subject = (key: Background) => SUBJECTS[key]!;
+// A page's camera on a background, placed as its base's subject like the storybook.
+const camera = (screen: Screen, key: Background, strip: number | null) =>
+  storyCamera(screen.view, strip, {
+    canvas: CANVASES[key]!,
+    subject: subject(BASES[key] ?? key),
+  });
 
 describe("story environment aliases", () => {
   it("keeps every manifest alias at its base environment's placement", () => {
@@ -316,10 +332,8 @@ describe("story environment aliases", () => {
       expect(backgroundOverlays(MANIFEST.assets, BACKGROUND_ART[alias as Background])).toEqual([]);
       expect(subject(alias as Background)).toEqual(subject(base));
       for (const screen of SCREENS) {
-        for (const strip of [113, 229, 257, 305]) {
-          expect(storyBackgroundTop(screen.view, subject(alias as Background), strip)).toBe(
-            storyBackgroundTop(screen.view, subject(base), strip),
-          );
+        for (const strip of [null, 113, 229, 257, 305]) {
+          expect(camera(screen, alias as Background, strip)).toEqual(camera(screen, base, strip));
         }
       }
     }
@@ -327,10 +341,10 @@ describe("story environment aliases", () => {
 });
 
 describe("story background placement", () => {
-  it("centres each background's subject band in the strip above the panel, clamped to cover", () => {
+  it("centres each background's subject in the strip above the panel, clamped to cover", () => {
     const [phone, , , desktop] = SCREENS;
-    const top = (screen: Screen, key: Background, strip: number) =>
-      storyBackgroundTop(screen.view, subject(key), strip);
+    const top = (screen: Screen, key: Background, strip: number | null) =>
+      camera(screen, key, strip).y;
     expect(top(phone!, "grandmaGarden", 113)).toBe(-180);
     expect(top(desktop!, "grandmaGarden", 161)).toBe(-135);
     expect(top(phone!, "park", 229)).toBe(-138);
@@ -341,10 +355,43 @@ describe("story background placement", () => {
     expect(top(desktop!, "aboard", 285)).toBe(-71.5);
     expect(top(phone!, "aboardEmergency", 257)).toBe(-85.5);
     expect(top(desktop!, "aboardEmergency", 305)).toBe(-61.5);
-    expect(top(phone!, "adaRoomNight", 257)).toBe(-146.5);
-    expect(top(desktop!, "adaRoomNight", 305)).toBe(-122.5);
-    // A backdrop without a panel centres.
-    expect(storyBackgroundTop(phone!.view, null, null)).toBe(-90);
+    // Ada's room centres its subject like any scene, in place of the old bottom anchor.
+    expect(top(phone!, "adaRoomNight", 221)).toBe(-164.5);
+    expect(top(desktop!, "adaRoomNight", 269)).toBe(-135);
+    expect(top(phone!, "adaRoom", 221)).toBe(-167);
+    // Without a panel, as on the sleep page, the subject centres in the whole view.
+    expect(top(phone!, "adaRoomSleep", null)).toBe(-95);
+    expect(top(desktop!, "adaRoomMorningCats", null)).toBe(-99);
+    // A backdrop without a subject centres.
+    expect(storyCamera(phone!.view, null, { canvas: STORY_BACKGROUND, subject: null }).y).toBe(-90);
+  });
+
+  it("frames every scene in the current manifest at every screen, with and without a panel", () => {
+    for (const key of Object.keys(BACKGROUND_ART) as Background[]) {
+      const box = subject(BASES[key] ?? key);
+      expect(box, key).toBeDefined();
+      // Art's current rows give no columns, so every canvas centres across until they do.
+      expect(box.left, key).toBeUndefined();
+      expect(CANVASES[key], key).toEqual(STORY_BACKGROUND);
+      for (const screen of SCREENS) {
+        const { view } = screen;
+        for (const strip of [null, view.height / 2, 113]) {
+          const rect = camera(screen, key, strip);
+          const scale = storyBackgroundScale(view);
+          expect(rect.x, key).toBe((view.width - 960 * scale) / 2);
+          expect(rect.y, key).toBeLessThanOrEqual(0);
+          expect(rect.y + rect.height, key).toBeGreaterThanOrEqual(view.height);
+          // The band centres in the strip unless the canvas's bottom edge meets the view's.
+          const middle = rect.y + (scale * (box.top + box.bottom)) / 2;
+          if (rect.y + rect.height > view.height) {
+            expect(middle, `${key} ${screen.name} ${strip}`).toBeCloseTo(
+              (strip ?? view.height) / 2,
+              9,
+            );
+          }
+        }
+      }
+    }
   });
 
   it("anchors the first launch's run on its tallest page on each background", () => {
@@ -355,8 +402,10 @@ describe("story background placement", () => {
       const highest = new Map<Background, number>();
       for (const page of run.filter(({ sleep }) => !sleep)) {
         const { top } = panelFor(page, screen);
-        // An alias's pages count as pages on its base.
-        const anchor = BASES[page.background] ?? page.background;
+        // An alias's pages count as pages on its base; every room variant shares one strip.
+        const anchor = isBedroom(page.background)
+          ? "adaRoom"
+          : (BASES[page.background] ?? page.background);
         highest.set(anchor, Math.min(highest.get(anchor) ?? top, top));
       }
       return Object.fromEntries(highest);
@@ -365,14 +414,12 @@ describe("story background placement", () => {
     expect(tops(SCREENS[0]!)).toEqual({
       aboard: 141,
       adaRoom: 221,
-      adaRoomUnpolished: 231,
       grandmaGarden: 129,
       park: 229,
     });
     expect(tops(SCREENS[3]!)).toEqual({
       aboard: 189,
       adaRoom: 269,
-      adaRoomUnpolished: 279,
       grandmaGarden: 177,
       park: 285,
     });

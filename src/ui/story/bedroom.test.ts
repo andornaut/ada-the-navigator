@@ -3,46 +3,17 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
 import { jumpHomeScene, roomBackground, roomScene } from "../../model/storybook.ts";
-import { PAUSE_BUTTON } from "../layout/playView.ts";
-import { STORY_BACKGROUND, storyBackgroundScale } from "../layout/storyPage.ts";
-import { SPACING } from "../layout/tokens.ts";
-import { bedroomBackground, bedroomSideOffset, bedroomTop } from "./bedroom.ts";
+import { bedroomBackground, isBedroom } from "./bedroom.ts";
 
 describe("shared bedroom", () => {
-  const variants = Object.entries(BACKGROUND_ART)
-    .filter(([, id]) => id.startsWith("story-ada-room"))
-    .map(([key]) => key as Background);
-
-  it.each([
-    { height: 360, top: -180, width: 720 },
-    { height: 390, top: -150, width: 844 },
-    { height: 405, top: -135, width: 720 },
-    { height: 720, top: 0, width: 1280 },
-  ])(
-    "keeps every room variant on the same covered canvas at $width x $height",
-    ({ height, top, width }) => {
-      expect(variants.length).toBeGreaterThan(5);
-      for (const key of variants) {
-        expect(bedroomTop({ height, width }, key)).toBe(top);
-      }
-      expect(bedroomTop({ height, width }, "aboard")).toBeNull();
-    },
-  );
-
-  it("moves the tall covering canvas just far enough to clear the Menu", () => {
-    const occupied = { left: (233 / 960) * 100, width: 10 };
-    const view = { height: 960, width: 720 };
-    const canvas = STORY_BACKGROUND.width * storyBackgroundScale(view);
-    const overhang = (canvas - view.width) / 2;
-    const hudLeft = 12;
-    const shift = bedroomSideOffset(view, occupied, hudLeft);
-    const left = (occupied.left / 100) * canvas - overhang + shift;
-    const { art, hit } = PAUSE_BUTTON;
-    expect(left).toBeCloseTo(hudLeft + hit.x + (hit.width + art.width) / 2 + SPACING.gap);
-    expect(left + (occupied.width / 100) * canvas).toBeLessThan(view.width);
-    expect(shift).toBeGreaterThan(0);
-    expect(shift).toBeLessThan(overhang);
-    expect(bedroomSideOffset({ height: 390, width: 844 }, occupied, hudLeft)).toBe(0);
+  it("counts every room variant, and nothing else, as Ada's room", () => {
+    const keys = Object.keys(BACKGROUND_ART) as Background[];
+    expect(keys.filter(isBedroom).length).toBeGreaterThan(5);
+    for (const key of keys) {
+      expect(isBedroom(key), key).toBe(BACKGROUND_ART[key].startsWith("story-ada-room"));
+    }
+    expect(isBedroom("aboard")).toBe(false);
+    expect(isBedroom("frontDoor")).toBe(false);
   });
 
   it("keeps morning light through the immediate room continuation without changing the story", () => {

@@ -113,3 +113,4 @@ Reference: [UI layout tree](ui/ui-layout-tree.md), [ship screen](ui/ship-screen.
 | ada-0461 | Show Galaxy Map selection immediately with a teal ring                          | [ada-0461.md](../work/ada-0461.md) |
 | ada-0467 | Outline the equipped weapon on the flight HUD                                   | [ada-0467.md](../work/ada-0467.md) |
 | ada-0477 | Map the explored area from Ada's flown path                                     | [ada-0477.md](../work/ada-0477.md) |
+| ada-0489 | Centre each story scene on its subject box                                      | [ada-0489.md](../work/ada-0489.md) |

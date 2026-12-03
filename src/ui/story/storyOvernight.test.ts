@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { BACKGROUND_ART, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { jumpHomeScene } from "../../model/storybook.ts";
+import { STORY_BACKGROUND } from "../layout/storyPage.ts";
 import {
   type ArtAsset,
   breathAlpha,
@@ -62,14 +63,14 @@ describe("Art's overnight room", () => {
   });
 
   it("places only the environmental glow overlay on the 960 by 540 canvas", () => {
-    const glow = readOverlay(manifest.assets, "story-ada-room-sleep-glow");
+    const glow = readOverlay(manifest.assets, STORY_BACKGROUND, "story-ada-room-sleep-glow");
     expect(glow).not.toBeNull();
     expect(overnight.overlays).toEqual([glow]);
     expect(Object.keys(data.overnight.overlays as object)).toEqual(["story-ada-room-sleep-glow"]);
     expect(glow!.box.left).toBeCloseTo((361 / 960) * 100, 12);
     expect(existsSync(publicFile(glow!.url))).toBe(true);
-    expect(readOverlay(manifest.assets, "story-ada-room-night")).toBeNull();
-    expect(readOverlay(manifest.assets, "missing")).toBeNull();
+    expect(readOverlay(manifest.assets, STORY_BACKGROUND, "story-ada-room-night")).toBeNull();
+    expect(readOverlay(manifest.assets, STORY_BACKGROUND, "missing")).toBeNull();
   });
 
   it("holds the night 400 ms, breathes the glow 1500 ms and cross-fades to the morning alias 600 ms", () => {
@@ -82,7 +83,7 @@ describe("Art's overnight room", () => {
       {
         kind: "breath",
         ms: 1500,
-        overlay: readOverlay(manifest.assets, "story-ada-room-sleep-glow"),
+        overlay: readOverlay(manifest.assets, STORY_BACKGROUND, "story-ada-room-sleep-glow"),
       },
       { fadeMs: 600, holdMs: 0, kind: "background", overlays: [], url: overnight.to },
     ]);

@@ -8,7 +8,7 @@ import {
   vectorSheetSource,
 } from "../../art/index.ts";
 import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
-import { STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
+import { type Size, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
 import { readStoryCompositionAssets, validStorySourceRect } from "./storyCompositions.ts";
 
 export type { CanvasBox, StoryOverlay, StorySourceRect } from "../../art/index.ts";
@@ -33,7 +33,7 @@ export interface ArtAsset {
   readonly at?: { readonly x: number; readonly y: number };
   /** A composite background's overlay entries, drawn over its path in order. */
   readonly overlays?: readonly string[];
-  /** A background's subject band, for the story page's run anchor. */
+  /** A background's subject box, for the story camera. */
   readonly subject?: SubjectBand;
   readonly width?: number;
 }
@@ -116,9 +116,11 @@ export interface StoryTransition {
 export interface StoryArt extends StoryBackgroundArt {
   /** Each composite background's base, by key, for the keys whose base the game names. */
   readonly bases: Partial<Record<Background, Background>>;
+  /** Each background's canvas size in logical px, from its entry's display size. */
+  readonly canvases: Partial<Record<Background, Size>>;
   readonly holodisk: Holodisk | null;
   readonly overnight: Overnight | null;
-  /** Each background's subject band, for the keys whose entry gives one. */
+  /** Each background's subject box, for the keys whose entry gives one. */
   readonly subjects: Partial<Record<Background, SubjectBand>>;
   readonly transitions: readonly StoryTransition[];
 }
@@ -163,21 +165,59 @@ export function storyBases(assets: readonly ArtAsset[]): Partial<Record<Backgrou
   ) as Partial<Record<Background, Background>>;
 }
 
-/** Each background key's subject band, for the keys whose entry gives rows top above bottom. */
+/**
+ * Each background key's subject box, for the keys whose entry gives rows top above bottom, with
+ * its columns when the entry gives left before right.
+ */
 export function storySubjects(
   assets: readonly ArtAsset[],
 ): Partial<Record<Background, SubjectBand>> {
   return Object.fromEntries(
     Object.entries(BACKGROUND_ART).flatMap(([key, id]) => {
       const subject = assets.find((asset) => asset.id === id)?.subject;
-      return subject &&
-        Number.isFinite(subject.top) &&
-        Number.isFinite(subject.bottom) &&
-        subject.top <= subject.bottom
-        ? [[key, { bottom: subject.bottom, top: subject.top }]]
-        : [];
+      if (
+        !subject ||
+        !Number.isFinite(subject.top) ||
+        !Number.isFinite(subject.bottom) ||
+        subject.top > subject.bottom
+      ) {
+        return [];
+      }
+      const { left, right } = subject;
+      const columns =
+        left !== undefined &&
+        right !== undefined &&
+        Number.isFinite(left) &&
+        Number.isFinite(right) &&
+        left <= right
+          ? { left, right }
+          : {};
+      return [[key, { bottom: subject.bottom, ...columns, top: subject.top }]];
     }),
   ) as Partial<Record<Background, SubjectBand>>;
+}
+
+/** An entry's canvas size from its display size, or the default story canvas without one. */
+export function storyCanvas(assets: readonly ArtAsset[], id: string): Size {
+  const { displayHeight: height, displayWidth: width } =
+    assets.find((asset) => asset.id === id) ?? {};
+  return height !== undefined &&
+    width !== undefined &&
+    Number.isFinite(height) &&
+    Number.isFinite(width) &&
+    height > 0 &&
+    width > 0
+    ? { height, width }
+    : STORY_BACKGROUND;
+}
+
+/** Each background key's canvas size, for the keys the manifest lists. */
+export function storyCanvases(assets: readonly ArtAsset[]): Partial<Record<Background, Size>> {
+  return Object.fromEntries(
+    Object.entries(BACKGROUND_ART).flatMap(([key, id]) =>
+      assets.some((asset) => asset.id === id) ? [[key, storyCanvas(assets, id)]] : [],
+    ),
+  ) as Partial<Record<Background, Size>>;
 }
 
 function readSteps(
@@ -276,27 +316,34 @@ export function transitionStepsForBackgrounds(
 }
 
 /**
- * An entry's box on the background canvas from its `at` (its top-left, logical px) and display
+ * An entry's box on its background's canvas from its `at` (its top-left, logical px) and display
  * size, or null if it has no placement. Astra's sheet and every overlay are placed this way.
  */
-function canvasBox(entry: ArtAsset): CanvasBox | null {
+function canvasBox(canvas: Size, entry: ArtAsset): CanvasBox | null {
   const { at, displayHeight, displayWidth } = entry;
   if (!at || !displayHeight || !displayWidth) {
     return null;
   }
   const percent = (value: number, of: number) => (value / of) * 100;
   return {
-    height: percent(displayHeight, STORY_BACKGROUND.height),
-    left: percent(at.x, STORY_BACKGROUND.width),
-    top: percent(at.y, STORY_BACKGROUND.height),
-    width: percent(displayWidth, STORY_BACKGROUND.width),
+    height: percent(displayHeight, canvas.height),
+    left: percent(at.x, canvas.width),
+    top: percent(at.y, canvas.height),
+    width: percent(displayWidth, canvas.width),
   };
 }
 
-/** A manifest entry placed over a background by its `at`, or null if it is missing or unplaced. */
-export function readOverlay(assets: readonly ArtAsset[], id: string): StoryOverlay | null {
+/**
+ * A manifest entry placed by its `at` over a background canvas of the given size, or null if it
+ * is missing or unplaced.
+ */
+export function readOverlay(
+  assets: readonly ArtAsset[],
+  canvas: Size,
+  id: string,
+): StoryOverlay | null {
   const entry = assets.find((asset) => asset.id === id);
-  const box = entry && canvasBox(entry);
+  const box = entry && canvasBox(canvas, entry);
   if (!entry || !box) {
     return null;
   }
@@ -328,7 +375,8 @@ export function backgroundOverlays(
   id: string,
 ): readonly StoryOverlay[] {
   const names = assets.find((asset) => asset.id === id)?.overlays ?? [];
-  const overlays = names.map((name) => readOverlay(assets, name));
+  const canvas = storyCanvas(assets, id);
+  const overlays = names.map((name) => readOverlay(assets, canvas, name));
   return overlays.every((overlay) => overlay !== null) ? overlays : [];
 }
 
@@ -396,12 +444,21 @@ export function overnightMs(steps: readonly OvernightStep[]): number {
   );
 }
 
-// A sequence's overlays, each at its manifest `at`; null if any is missing or misplaced, or none.
-function readPlaced(assets: readonly ArtAsset[], value: unknown): StoryOverlay[] | null {
+// A sequence's overlays over the background `on`, each at its manifest `at`; null if any is
+// missing or misplaced, or none.
+function readPlaced(
+  assets: readonly ArtAsset[],
+  on: unknown,
+  value: unknown,
+): StoryOverlay[] | null {
+  if (typeof on !== "string") {
+    return null;
+  }
+  const canvas = storyCanvas(assets, on);
   const placed = Object.entries((value ?? {}) as Record<string, unknown>).map(([id, entry]) => {
     const at = (entry as { at?: { x?: unknown; y?: unknown } } | null)?.at;
     const manifest = assets.find((asset) => asset.id === id)?.at;
-    const overlay = readOverlay(assets, id);
+    const overlay = readOverlay(assets, canvas, id);
     return overlay && manifest && at?.x === manifest.x && at.y === manifest.y ? overlay : null;
   });
   return placed.length > 0 && placed.every((overlay) => overlay !== null) ? placed : null;
@@ -423,7 +480,7 @@ export function readOvernight(assets: readonly ArtAsset[], data: unknown): Overn
   const from = image(value.from);
   const sleep = image(value.sleep);
   const to = image(value.to);
-  const placed = readPlaced(assets, value.overlays);
+  const placed = readPlaced(assets, value.from, value.overlays);
   if (!from || !sleep || !to || !placed) {
     return null;
   }
@@ -471,7 +528,7 @@ export function readHolodisk(assets: readonly ArtAsset[], data: unknown): Holodi
     return null;
   }
   const value = record as Record<string, unknown>;
-  const placed = readPlaced(assets, value.overlays);
+  const placed = readPlaced(assets, BACKGROUND_ART.aboard, value.overlays);
   if (value.background !== BACKGROUND_ART.aboard || !placed || !nonnegative(value.exitFadeMs)) {
     return null;
   }
@@ -631,6 +688,7 @@ export async function loadStoryArt(supplied?: StoryArtManifest): Promise<StoryAr
   return {
     backgrounds: storyBackgrounds(assets),
     bases: storyBases(assets),
+    canvases: storyCanvases(assets),
     composites: storyComposites(assets),
     holodisk: await loadHolodisk(assets, holodisk),
     overnight: readOvernight(assets, overnight),

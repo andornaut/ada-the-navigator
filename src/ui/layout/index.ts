@@ -91,8 +91,8 @@ export {
   STORY_TOPIC_PREVIOUS_SHARE,
   storyBackdropRect,
   storyBackgroundScale,
-  storyBackgroundTop,
-  storyHalfArtOffset,
+  storyCamera,
+  type StoryScene,
   type SubjectBand,
 } from "./storyPage.ts";
 export {

@@ -1,3 +1,4 @@
+import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -58,9 +59,7 @@ import {
   STORY_SKIP,
   STORY_TOPIC_PREVIOUS_MIN,
   STORY_TOPIC_PREVIOUS_SHARE,
-  storyBackgroundTop,
-  storyHalfArtOffset,
-  type SubjectBand,
+  storyCamera,
   TYPE,
   units,
   VIEW_PROPERTIES,
@@ -75,7 +74,7 @@ import {
 import { FOCUS_STYLE, TEXT_TOKENS } from "../modal.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
-import { bedroomBackground, bedroomSideOffset, bedroomTop } from "./bedroom.ts";
+import { bedroomBackground, isBedroom } from "./bedroom.ts";
 import {
   breathKeyframes,
   loadStoryArt,
@@ -429,16 +428,15 @@ export const STORYBOOK_STYLE = `
   pointer-events:auto
 }
 
-/* Art's canvas at display size, centred by default and scaled up only to cover a view past it,
-   nearest neighbour. Both images share any bedroom crop. The top is the story run's anchor
-   (art/layout.md "Run anchor"), set as each page shows. The incoming frame fades over the base. */
+/* Art's canvas at display size, scaled up only to cover a view past it, nearest neighbour. Its
+   rect is the story camera's, set as each page shows; this default centres Art's default canvas
+   across. The incoming frame fades over the base. */
 .ada-controls .ada-story-art{
   position:absolute;
-  left:calc(50% + var(--ada-story-art-offset-x, 0px));
+  left:calc(50% - ${ART_WIDTH} / 2);
   top:0;
   width:${ART_WIDTH};
   aspect-ratio:${STORY_BACKGROUND.width} / ${STORY_BACKGROUND.height};
-  transform:translateX(-50%);
   background:center / 100% 100% no-repeat;
   image-rendering:pixelated
 }
@@ -894,6 +892,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   let art: StoryArt = {
     backgrounds: {},
     bases: {},
+    canvases: {},
     composites: {},
     holodisk: null,
     overnight: null,
@@ -1073,6 +1072,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const panelTop = (unit: number) => frameBoxIn(layer, panel).y / unit;
   // The background a key is placed as: a composite's base, else itself.
   const anchorOf = (key: Background): Background => art.bases[key] ?? key;
+  // The background whose run strip a key uses: every variant of Ada's room shares one.
+  const stripOf = (key: Background): Background => (isBedroom(key) ? "adaRoom" : anchorOf(key));
   // Measures each page of the story run in the panel, keeping the highest panel top on each
   // background: the run's anchor for it, so the background never moves between its pages.
   const measureRun = (page: StoryPageView) => {
@@ -1088,58 +1089,54 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     for (const runPage of run.pages.filter(({ sleep }) => !sleep)) {
       fill(tallestView(runPage));
       const top = panelTop(unit);
-      const anchor = anchorOf(runPage.background);
-      tops.set(anchor, Math.min(tops.get(anchor) ?? top, top));
+      const strip = stripOf(runPage.background);
+      tops.set(strip, Math.min(tops.get(strip) ?? top, top));
     }
     panel.hidden = panelHidden;
     stripTops = tops;
   };
-  // The canvas top for a background in the current run: its anchor, or centred without a panel.
-  // An alias is placed as its base, so the sleep scene keeps the night's placement.
-  const placement = (key: Background, anchored: boolean): string => {
+  // The story camera for a background: its subject box centred in the strip above the run's
+  // tallest panel on it, or in the whole view while no panel shows, clamped to keep cover. An
+  // alias takes its base's subject and strip, so the sleep scene keeps the night's; a backdrop
+  // without a page centres its canvas.
+  const placement = (key: Background, anchored: boolean): Rect => {
     const { height, width } = viewSize();
-    const roomTop = bedroomTop({ height, width }, key);
-    if (roomTop !== null) {
-      return units(roomTop);
-    }
-    const anchor = anchorOf(key);
-    const subject: SubjectBand | null = anchored ? (art.subjects[anchor] ?? null) : null;
-    const top = storyBackgroundTop({ height, width }, subject, stripTops.get(anchor) ?? null);
-    return units(top);
+    const panelShown = rendered !== null && rendered.sleep !== true;
+    const stripTop = anchored && panelShown ? (stripTops.get(stripOf(key)) ?? null) : null;
+    return storyCamera({ height, width }, stripTop, {
+      canvas: art.canvases[key] ?? STORY_BACKGROUND,
+      subject: anchored ? (art.subjects[anchorOf(key)] ?? null) : null,
+    });
   };
   const place = (node: HTMLDivElement, key: Background, anchored: boolean) => {
-    node.style.top = placement(key, anchored);
-    if (node === base) {
-      const half = Boolean(rendered && !rendered.sleep);
-      const view = viewSize();
-      const roomTop = bedroomTop(view, key);
-      let side = 0;
-      if (roomTop !== null) {
-        const occupied = art.composites.adaRoomNightGlowing?.find(
-          ({ url }) => url === "/art/story-composed/story-ada-night.webp",
-        );
-        if (occupied) {
-          const hudLeft =
-            parseFloat(getComputedStyle(root).getPropertyValue(VIEW_PROPERTIES.hud("left"))) || 0;
-          side = bedroomSideOffset(view, occupied.box, hudLeft / view.unit);
-        }
-      }
-      background.style.setProperty("--ada-story-art-offset-x", units(side));
-      const offset =
-        half && !rendered?.aboard
-          ? storyHalfArtOffset(
-              view,
-              art.subjects[anchorOf(key)] ?? null,
-              roomTop ??
-                storyBackgroundTop(
-                  view,
-                  anchored ? (art.subjects[anchorOf(key)] ?? null) : null,
-                  stripTops.get(anchorOf(key)) ?? null,
-                ),
-              roomTop !== null,
-            )
-          : 0;
-      background.style.transform = offset === 0 ? "" : `translateY(${units(offset)})`;
+    const { height, width, x, y } = placement(key, anchored);
+    Object.assign(node.style, {
+      height: units(height),
+      left: units(x),
+      top: units(y),
+      width: units(width),
+    });
+  };
+  // Copies one frame's camera to the other, so a cross-fade draws both with one camera.
+  const keepPlacement = (from: HTMLDivElement, to: HTMLDivElement) => {
+    const { height, left, top, width } = from.style;
+    Object.assign(to.style, { height, left, top, width });
+  };
+  // A cross-fade frame keeps the base's camera; one on a canvas of another size, such as aboard
+  // after the house, takes its own.
+  const placeStep = (node: HTMLDivElement, url: string) => {
+    const key = storyBackgroundKey(art.backgrounds, shownKey, url);
+    const canvas = key ? art.canvases[key] : undefined;
+    const current = shownKey ? art.canvases[shownKey] : undefined;
+    if (
+      key &&
+      canvas &&
+      current &&
+      (canvas.width !== current.width || canvas.height !== current.height)
+    ) {
+      place(node, key, true);
+    } else if (node !== base) {
+      keepPlacement(base, node);
     }
   };
   const image = (url: string | undefined) => (url ? `url('${url}')` : "");
@@ -1219,14 +1216,9 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       );
       ms = step.ms;
     } else {
-      // Each environment step uses its own anchor, including the initial night hold.
+      // Each environment step fades in at the base's camera, including the initial night hold.
       incoming.style.backgroundImage = image(step.url);
-      const key = storyBackgroundKey(art.backgrounds, shownKey, step.url);
-      if (key) {
-        place(incoming, key, true);
-      } else {
-        incoming.style.top = base.style.top;
-      }
+      placeStep(incoming, step.url);
       showIncomingOverlays(step.overlays);
       if (step.fadeMs > 0) {
         nightAnimations.push(
@@ -1239,7 +1231,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       } else {
         // A zero-duration fade is a cut at the start of the hold.
         base.style.backgroundImage = image(step.url);
-        base.style.top = incoming.style.top;
+        keepPlacement(incoming, base);
         showOverlays(step.overlays, 1);
         incoming.style.backgroundImage = "";
         showIncomingOverlays([]);
@@ -1249,7 +1241,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     nightTimer = setTimeout(() => {
       if (step.kind === "background") {
         base.style.backgroundImage = image(step.url);
-        base.style.top = incoming.style.top;
+        keepPlacement(incoming, base);
         showOverlays(step.overlays, 1);
         incoming.style.backgroundImage = "";
         showIncomingOverlays([]);
@@ -1335,7 +1327,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
     if (step.fadeMs > 0) {
       incoming.style.backgroundImage = image(step.url);
-      incoming.style.top = base.style.top;
+      placeStep(incoming, step.url);
       showIncomingOverlays(step.overlays ?? []);
       fade = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: step.fadeMs,
@@ -1345,6 +1337,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
     timer = setTimeout(() => {
       base.style.backgroundImage = image(step.url);
+      placeStep(base, step.url);
       showOverlays(step.overlays ?? [], 1);
       stop();
       play(steps, done, index + 1);
@@ -1514,7 +1507,6 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     panel.hidden = true;
     skip.hidden = true;
     layer.classList.remove("ada-story-half");
-    background.style.transform = "";
     play(steps, () => render(page, backdrop, focusFirst, exit));
   };
   void loadStoryArt().then((loaded) => {

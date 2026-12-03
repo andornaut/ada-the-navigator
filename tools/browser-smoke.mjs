@@ -1031,17 +1031,16 @@ try {
         (node) => node.querySelector(".ada-story-tab:not([hidden])")?.textContent ?? "",
       ),
       text: (await panel.locator(".ada-story-paragraph").textContent()) ?? "",
-      // The spread: its top and the canvas top in logical px, and whether the text column scrolls.
+      // The spread: its top and the canvas rect in logical px, and whether the text column scrolls.
       spread: await panel.evaluate((node) => {
         const unit = Number(
           getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
         );
         const view = document.querySelector(".ada-story-background").getBoundingClientRect();
         const round = (value) => Math.round((value / unit) * 100) / 100;
+        const art = document.querySelector(".ada-story-art").getBoundingClientRect();
         return {
-          artTop: round(
-            document.querySelector(".ada-story-art").getBoundingClientRect().top - view.top,
-          ),
+          art: [art.left - view.left, art.top - view.top, art.width].map(round).join(","),
           heading: node.querySelector(".ada-story-heading:not([hidden])")?.textContent ?? "",
           scrolls: node.querySelector(".ada-story-copy").classList.contains("ada-story-scrolls"),
           choicesScroll: node
@@ -1407,7 +1406,7 @@ try {
     const tops = new Set(
       launchPages
         .filter((entry) => entry.background === background)
-        .map(({ spread }) => spread.artTop),
+        .map(({ spread }) => spread.art),
     );
     assert.equal(tops.size, 1, `${background} keeps one placement through the run: ${[...tops]}`);
   }

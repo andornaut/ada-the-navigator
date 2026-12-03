@@ -2,6 +2,8 @@ import { STORY_BACKGROUND } from "../layout/index.ts";
 import type { ArtAsset, StoryOverlay, StorySourceRect } from "./storyArt.ts";
 
 interface CompositionAsset extends ArtAsset {
+  readonly displayHeight: number;
+  readonly displayWidth: number;
   readonly height: number;
   readonly pixelRatio: 2;
   readonly width: number;
@@ -15,6 +17,27 @@ const positive = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
+
+// A scene canvas: Art's story height, and at least its width; the house cutaway is wider.
+const wideCanvas = (width: unknown, height: unknown): boolean =>
+  height === STORY_BACKGROUND.height &&
+  typeof width === "number" &&
+  Number.isInteger(width) &&
+  width >= STORY_BACKGROUND.width;
+
+// A subject's columns: none, or left before right within the canvas width; null when invalid.
+function readColumns(
+  subject: Record<string, unknown>,
+  width: number,
+): { readonly left?: number; readonly right?: number } | null {
+  const { left, right } = subject;
+  if (left === undefined && right === undefined) {
+    return {};
+  }
+  return finite(left) && finite(right) && left >= 0 && left < right && right <= width
+    ? { left, right }
+    : null;
+}
 
 function readAsset(value: unknown): CompositionAsset | undefined {
   const asset = fields(value);
@@ -63,8 +86,7 @@ export function readStoryCompositionAssets(
   const scenes = fields(root?.scenes);
   if (
     root?.version !== 1 ||
-    canvas?.width !== STORY_BACKGROUND.width ||
-    canvas.height !== STORY_BACKGROUND.height ||
+    !wideCanvas(canvas?.width, canvas?.height) ||
     !Array.isArray(root.assets) ||
     !scenes
   ) {
@@ -87,17 +109,18 @@ export function readStoryCompositionAssets(
     const subject = fields(scene?.subject);
     const original = assets.find((asset) => asset.id === id);
     const base = typeof scene?.base === "string" ? declared.get(scene.base) : undefined;
+    const columns = subject && readColumns(subject, base?.displayWidth ?? 0);
     if (
       !original ||
       !base ||
-      base.displayWidth !== STORY_BACKGROUND.width ||
-      base.displayHeight !== STORY_BACKGROUND.height ||
+      !wideCanvas(base.displayWidth, base.displayHeight) ||
       !Array.isArray(scene?.layers) ||
       !finite(subject?.top) ||
       !finite(subject.bottom) ||
       subject.top < 0 ||
       subject.bottom <= subject.top ||
-      subject.bottom > STORY_BACKGROUND.height
+      subject.bottom > base.displayHeight ||
+      !columns
     ) {
       return undefined;
     }
@@ -148,9 +171,11 @@ export function readStoryCompositionAssets(
     }
     resolved.set(id, {
       ...original,
+      displayHeight: base.displayHeight,
+      displayWidth: base.displayWidth,
       overlays,
       path: base.path,
-      subject: { bottom: subject.bottom, top: subject.top },
+      subject: { bottom: subject.bottom, ...columns, top: subject.top },
     });
   }
   return [...resolved.values()];

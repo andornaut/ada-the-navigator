@@ -165,20 +165,18 @@ function viewportCases(call: ReturnType<typeof recorder>): void {
     call("galaxyMap.ts", "markerCentre", galaxyMap.markerCentre, view, 1);
     call("storyPage.ts", "storyPanelLayout", storyPage.storyPanelLayout, insets, view);
     call("storyPage.ts", "storyBackgroundScale", storyPage.storyBackgroundScale, view);
-    // Grandma's garden band under its tallest first-launch panel, and the centred backdrop.
-    for (const [subject, stripTop] of [
-      [{ bottom: 285, top: 199 }, 113],
-      [{ bottom: 298, top: 175 }, 250],
-      [null, null],
+    // Grandma's garden band under its tallest first-launch panel, a house room on its wide canvas
+    // with and without a panel, and the centred backdrop.
+    const canvas = storyPage.STORY_BACKGROUND;
+    const house = { height: 540, width: 1440 };
+    for (const [stripTop, scene] of [
+      [113, { canvas, subject: { bottom: 285, top: 199 } }],
+      [250, { canvas, subject: { bottom: 298, top: 175 } }],
+      [250, { canvas: house, subject: { bottom: 300, left: 330, right: 450, top: 200 } }],
+      [null, { canvas: house, subject: { bottom: 300, left: 990, right: 1110, top: 200 } }],
+      [null, { canvas, subject: null }],
     ] as const) {
-      call(
-        "storyPage.ts",
-        "storyBackgroundTop",
-        storyPage.storyBackgroundTop,
-        view,
-        subject,
-        stripTop,
-      );
+      call("storyPage.ts", "storyCamera", storyPage.storyCamera, view, stripTop, scene);
     }
     call("touchControls.ts", "stickRestCentres", touchControls.stickRestCentres, view, insets);
     call("touchControls.ts", "stickTargets", touchControls.stickTargets, view, insets);

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ABOARD_HOLODISK_FRAMES } from "../../art/index.ts";
 import { holodiskScene } from "../../model/storybook.ts";
+import { STORY_BACKGROUND } from "../layout/storyPage.ts";
 import {
   type ArtAsset,
   loadStoryArt,
@@ -30,7 +31,8 @@ const timelineAssets = manifest.assets.map((asset) => {
   return svgSheet ? resolved : asset;
 });
 const holodisk = readHolodisk(timelineAssets, data)!;
-const frame = (index: number) => readOverlay(timelineAssets, `aboard-holodisk-${index}`)!;
+const frame = (index: number) =>
+  readOverlay(timelineAssets, STORY_BACKGROUND, `aboard-holodisk-${index}`)!;
 const variant = (change: Record<string, unknown>) => ({
   holodisk: { ...data.holodisk, ...change },
 });
