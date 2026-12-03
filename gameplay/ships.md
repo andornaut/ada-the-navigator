@@ -1010,8 +1010,8 @@ follow the drawn hull and turret headings.
 
 Sight aggression latches on visible perception. Perception is 1000 world units
 for every enemy, and line of sight is capped at it: no enemy sees or tracks Ada
-beyond 1000. Engagement range is 350 for every enemy
-([Ranges](rules.md#ranges)). When one pack member spots Ada, every live member
+beyond 1000. Engagement range is 350 for every enemy except a hostile station,
+which fights from 450 ([Ranges](rules.md#ranges)). When one pack member spots Ada, every live member
 within 600 world units of it wakes with it. Retaliators patrol without
 attacking until hit.
 Engaged craft move by their behaviours ([Ships](#behaviours)) and separate from

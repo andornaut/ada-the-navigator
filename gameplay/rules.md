@@ -1424,8 +1424,8 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   ([Ships](ships.md#hostile-station-defenders-and-encounter-lifetime)).
 - Exclusion zones remain placement and movement rules and grant no protection.
   A station's exclusion zone reaches 320 world units from its centre and a
-  friendly destination's 150 ([Ranges](#ranges)). No rock, moving-rock path or enemy group is placed
-  in either, and enemy ships steer and move outside them. The 160-world-unit
+  friendly destination's 150 ([Ranges](#ranges)). No rock or enemy group is
+  placed in either, and enemy ships steer and move outside them. The 160-world-unit
   arrival clearance keeps rocks off each launch and arrival point, and the
   2000-world-unit calm radius above keeps encounters off it. Environmental wrecks keep
   their own exclusion zone ([Spawn targets](#spawn-targets)).
@@ -1442,7 +1442,8 @@ wrapped displacement.
 | Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
 | Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
 | Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
-| Engagement                 |   350 | Every enemy's fighting range, small craft, heavies and the flagship alike     |
+| Engagement                 |   350 | Every enemy's fighting range except hostile stations                          |
+| Hostile station engagement |   450 | A hostile station's fighting range                                            |
 | Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
 | Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
 | Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
@@ -1811,11 +1812,11 @@ nearest eligible, unassigned slot or feature rocks in its own chunk within 300
 world units, limited by the remaining moving-rock request. Each member counts
 toward the target. A destroyed moving rock drops loot like a static rock of
 its size.
-On each launch attempt, a solo rock or cluster rolls one seeded heading and one
+At launch, a solo rock or cluster rolls one seeded heading and one
 uniform speed fraction from 0 to 1. Each rock's speed is that fraction across
 its size's range, the same in every galaxy: Small 50 to 150, Medium 40 to
 120, Large 30 to 90 and Huge 20 to 60 world units per second. Cluster members share
-the heading and the fraction. An admitted rock travels in a straight line at
+the heading and the fraction. A moving rock travels in a straight line at
 constant velocity until a collision and may rotate.
 Authored current debris follows its current.
 
@@ -1953,14 +1954,10 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   preserves the available Medium corner capacity up to the number of Medium
   requests. Later placement can still leave requests unfilled.
 - Cartwheel's claim jumpers gather at ore fields ([Ships](ships.md#cartwheel-roster)).
-- A solo rock or cluster launches only if every member's footprint clears the
-  zones along its own 30-second straight path at capped velocity. These zones cover
-  stations, destinations present in flight, the flight start and Travel
-  arrivals. For movers, the Needle channel restricts only their starting
-  positions. Each failed attempt redraws the heading and speed for the whole
-  group. After 24 failures, every member stays static and counts as one
-  dropped mover under the first rule that blocked the final attempt, with no
-  replacement.
+- A solo rock or cluster launches from a starting footprint that clears
+  stations, destinations present in flight, the flight start, Travel arrivals
+  and the Needle channel. Its path is not checked: a moving rock may cross any
+  of them.
 - Once moving, a rock may hit any object and ricochets off eligible asteroids,
   including ore-field rocks. Legacy orbiting rocks become eligible as static
   rocks when their orbit is cleared. Debris-river rocks and whale quest debris
@@ -1970,8 +1967,7 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   other rocks) until it no longer overlaps. This applies to every rock except
   debris-river rocks and whale quest debris, which stay solid. The
   point of interest's footprint is its drawn art plus the 20-world-unit
-  placement gap. The launch check above still keeps movers from launching into
-  a destination.
+  placement gap.
 - Zones gate placement and launch only. A moving rock that later enters a
   station, destination, flight start or Travel arrival zone keeps moving and is
   never removed; arrival grace covers Ada at a launch or arrival point.
