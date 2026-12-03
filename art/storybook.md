@@ -41,7 +41,7 @@ galaxy-map character images.
 bands and overlay positions independently of the activated runtime manifest.
 The producer draws the [pixel scenes](#pixel-scenes) from
 `art/tools/pixel-scenes.ts` and paints the other bedroom plates, Grandma’s
-garden, community garden and concert hall from `art/tools/storybook.ts`. It keeps the original
+garden and community garden from `art/tools/storybook.ts`. It keeps the original
 PNGs in `art/sources/story/`. Other scenes read the preserved PNG
 inputs, falling back to their original public paths before cutover. Pass
 `--bedroom-only` after the output directory to build and check just the
@@ -83,8 +83,9 @@ this package does not alter its logical canvas or the bedroom/run camera math.
 
 ## Pixel scenes
 
-`story-park`, `story-ada-room`, `story-kitchen` and `story-front-door` (and its
-alias `story-front-door-mom`) are pixel-art scenes. These scenes remain
+`story-park`, `story-ada-room`, `story-kitchen`, `story-front-door` (and its
+alias `story-front-door-mom`), `story-school-hallway` and `story-concert-hall`
+are pixel-art scenes. These scenes remain
 isometric dioramas under [treatment d](#treatment-d):
 
 - `story-ada-room-unpolished`, its cats alias, the glow frames and the
@@ -93,7 +94,7 @@ isometric dioramas under [treatment d](#treatment-d):
   and its cats alias
 - `story-grandma-garden` and its spilled and replanted states
 - `story-community-garden` and the rain scene
-- `story-schoolyard`, `story-school-hallway` and `story-concert-hall`
+- `story-schoolyard`
 
 Pixel scenes are drawn at 180 native rows by 320 columns (960 by 540 logical)
 or, for the house, 480 columns (1440 by 540 logical), and scaled 6x by nearest
@@ -151,14 +152,45 @@ Each storey is 30 rows: a 25-row back wall, a 5-row floor and a 4-row slab.
   is day with the polished rock and no supper; `story-kitchen` and
   `story-front-door` share one base with supper.
 
+### School hallway
+
+`art/tools/pixel-school-hallway.ts` draws a long Toronto public-school corridor
+seen across from its far side in one-point perspective: a ceiling of tiles and
+fluorescent fixtures above, the back wall front-on at 14.4 native px per metre
+(Ada's 18 rows are 1.25 m), and polished vinyl tiles below with a teal border
+course, a coloured tile every fourth course and the wall reflected on alternate
+rows by the wall. Left to right along the wall: the stair doors under a green
+exit sign, nine lockers, a classroom door with its transom and room plate, the
+cork notice board over a blue bench with a backpack, a drinking fountain, a
+second classroom door, eleven lockers and a lit trophy case. Glazed-tile
+wainscot with a teal band runs below; borrowed-light windows into the
+classrooms, a row of children's paintings, a clock and a speaker sit above.
+Lockers are 24 rows, doors 26 and the wall 60. A basketball lies in front of
+the bench.
+
+### Concert hall
+
+`art/tools/pixel-concert-hall.ts` ray-casts the hall's shell per pixel from the
+back of the seats, 16 m from the proscenium with the eye 3 m up, at 14.4 native
+px per metre on the proscenium plane, then projects the furniture onto it. A
+gilt proscenium with a crest frames the stage: the red main curtain drawn open
+into two tied-back legs under a scalloped valance, a darker backdrop, a grand
+piano with its bench on the left, and a spotlight from the lighting batten
+whose beam lands in a pool on the empty stage right of centre. The proscenium
+wall has a backstage door with an exit sign on each side; each side wall has
+wood wainscot, two wall lights and an exit door under its sign. Rows of blue
+chairs, seen from behind, fill the floor either side of a carpeted centre aisle
+down to the bottom edge, nearer rows larger.
+
 ### Subject boxes
 
 Each pixel scene's composition entry gives `subject: { top, bottom, left, right }`,
 logical px on its own canvas, edges exclusive: the box the story camera frames.
-Each box is at most 779 logical px wide, so it fits an 844 by 390 phone's view at
-1:1. The house bases (`base-house`, and `base-house-supper` shared by the kitchen
-and front door) are 2880 by 1080 encoded with `displayWidth` 1440; the
-composition document's `canvas` stays 960 by 540.
+Each box is at most 779 logical px wide and 180 tall, so it fits above the story
+panel in an 844 by 390 phone's view at 1:1. The house bases (`base-house`, and
+`base-house-supper` shared by the kitchen and front door) are 2880 by 1080
+encoded with `displayWidth` 1440; the composition document's `canvas` stays
+960 by 540.
 
 | Scene                                      | Canvas | Rows     | Columns   | Frames                                     |
 | ------------------------------------------ | -----: | -------- | --------- | ------------------------------------------ |
@@ -166,6 +198,8 @@ composition document's `canvas` stays 960 by 540.
 | `story-ada-room`                           |   1440 | 123..213 | 528..912  | Ada's room                                 |
 | `story-kitchen`                            |   1440 | 225..315 | 693..1383 | The kitchen                                |
 | `story-front-door`, `story-front-door-mom` |   1440 | 225..315 | 111..681  | The front hall                             |
+| `story-school-hallway`                     |    960 | 138..318 | 102..837  | Lockers, doors, notice board and bench     |
+| `story-concert-hall`                       |    960 | 111..288 | 264..699  | The stage in its proscenium                |
 
 ## Garden Party environments
 
@@ -267,9 +301,9 @@ and the scene's subject stays clearest above it.
 | `story-grandma-garden`           | Grandma's house, fence, raised beds in bloom, tree    | `#bfe0e8` → `#d9ecd6` | grass `#76bd5e`, wall `#f0d7a8`, roof `#d06a55`, blooms `#ef7f8f`         |
 | `story-community-garden`         | Fenced lot: shed, one sprouting and two empty beds    | `#d3dfe6` → `#dfe6dc` | ground `#cfae82`, patches `#a9c98b`, shed `#b49ad6`, bin `#6f9a7a`        |
 | `story-schoolyard`               | School, hopscotch, play structure and slide, tree     | `#cfe0ea` → `#dde6e4` | asphalt `#b6aebf`, brick `#d48f7e`, slide `#f2c95c`, bars `#ea8f84`       |
-| `story-school-hallway`           | Lockers, notice board, two doors, bench               | `#c7d3e6` → `#a9b8d2` | wall `#f1e3c6`, lockers `#5fb3a6`, floor `#d8c29c`, bench `#7d8fc0`       |
+| `story-school-hallway`           | Corridor: lockers, doors, notice board, bench         | pixel scene           | wall `#f1e3c6`, lockers `#5fb3a6`, floor `#d8c29c`, bench `#7d8fc0`       |
 | `story-ada-room-recorder`        | `story-ada-room` with the recorder on a song sheet    | `#d9d2e6` → `#cfc5de` | as `story-ada-room`, recorder `#69473a`, rings `#efe4c8`                  |
-| `story-concert-hall`             | Corner stage, curtains, piano, spotlight, chair rows  | `#d8cde0` → `#cbbfd2` | wall `#efe2cf`, floor `#d7ad7c`, curtain `#d34263`, chairs `#6f93cf`      |
+| `story-concert-hall`             | Proscenium stage, piano, spotlight, chair rows        | pixel scene           | wall `#efe2cf`, floor `#d7ad7c`, curtain `#d34263`, chairs `#6f93cf`      |
 | `story-grandma-garden-spilled`   | `story-grandma-garden` with the tray spilled          | `#bfe0e8` → `#d9ecd6` | as `story-grandma-garden`, tray `#4f6a5a`, pots `#d9825b`, soil `#633b28` |
 | `story-grandma-garden-replanted` | `story-grandma-garden` with the tray replanted        | `#bfe0e8` → `#d9ecd6` | as above, seedlings `#70c943`, trowel `#9aa6b4`, sack `#c9a978`           |
 | `story-ada-room-night`           | Ada's room at night: moon and stars, lamp off         | `#1d2452` → `#2a2f5e` | wall `#445487`, floor `#414c64`, blanket `#1d4484`, glass `#16245e`       |
@@ -278,7 +312,9 @@ and the scene's subject stays clearest above it.
 Full palettes are in the generator. Colours are before treatment d. The
 `story-ada-room` row gives the palette its isometric variants share; the scene
 itself is the [house cutaway](#house-cutaway), as are `story-kitchen` and
-`story-front-door`, and `story-park` is the [pixel park](#park).
+`story-front-door`. `story-park` is the [pixel park](#park), and
+`story-school-hallway` and `story-concert-hall` are the [school hallway](#school-hallway)
+and [concert hall](#concert-hall) pixel scenes.
 
 - Phantom's opening and its room boarding narration use
   `story-ada-room-invitations`: the ordinary room with two blank cream cards
@@ -290,8 +326,7 @@ itself is the [house cutaway](#house-cutaway), as are `story-kitchen` and
   its song sheet at the desk's free left end, left of the rock, so the rock
   stays the brightest point. It closes in `story-concert-hall`, the stage seen
   from the hall, with the spotlight on the empty stage. The recorder room draws Ada's
-  room at the same camera as every other bedroom variant. The concert hall
-  rises 31 rows to clear the phone dialogue panel at the stair landing.
+  room at the same camera as every other bedroom variant.
 - Andromeda opens, resolves and closes in Grandma's garden with a potting table
   on the lawn by the house and a green tray of eight terracotta pots on it.
   `story-grandma-garden-spilled` (the opening, its branch pages and the
@@ -384,7 +419,7 @@ fixed bottom anchor.
 | `story-grandma-garden`           | 199..285 | The raised beds in bloom beside the house              |
 | `story-community-garden`         | 180..290 | The sprouting bed, the empty beds, the shed            |
 | `story-schoolyard`               | 168..278 | The play structure beside the school's door            |
-| `story-school-hallway`           | 184..290 | The notice board beside the near door                  |
+| `story-school-hallway`           | 138..318 | The lockers, doors, notice board and bench             |
 | `story-kitchen`                  | 225..315 | The kitchen in the house cutaway                       |
 | `story-front-door`               | 225..315 | The front hall in the house cutaway                    |
 | `story-ada-room-night`           | 250..300 | The rock's glow on the desk; the sleep scene shares it |
@@ -392,7 +427,7 @@ fixed bottom anchor.
 | `aboard`                         | 172..256 | The ship's canopy and the hull round it                |
 | `aboard-emergency`               | 172..256 | The ship's canopy and the hull round it                |
 | `story-ada-room-recorder`        | 255..300 | The rock and the recorder on the desk                  |
-| `story-concert-hall`             | 188..293 | The stage, piano and spotlight                         |
+| `story-concert-hall`             | 111..288 | The stage, piano and spotlight in the proscenium       |
 | `story-grandma-garden-spilled`   | 176..285 | The seedling tray on the potting table and the beds    |
 | `story-grandma-garden-replanted` | 176..285 | The seedling tray on the potting table and the beds    |
 
@@ -427,9 +462,7 @@ characters, the heading and two choices).
 | `aboard`, boarding after an unlock                         | y -99.5: 72.5..156.5, top 229  | y -99.5: 72.5..156.5, top 229  | y -75.5: 96.5..180.5, top 277  |
 | `aboard`, holodisk moment, fourth memory line              | y -125.5: 46.5..130.5, top 177 | y -125.5: 46.5..130.5, top 177 | y -101.5: 70.5..154.5, top 225 |
 | `aboard-emergency`, jump home                              | y -85.5: 86.5..170.5, top 257  | y -85.5: 86.5..170.5, top 257  | y -61.5: 110.5..194.5, top 305 |
-| `story-school-hallway`, visit, chapter 2 opening           | y -170.5: 13.5..119.5, top 133 | y -170.5: 13.5..119.5, top 133 | y -135*: 49..155, top 181      |
 | `story-schoolyard`, visit, chapter 2 resolution            | y -156.5: 11.5..121.5, top 133 | y -156.5: 11.5..121.5, top 133 | y -132.5: 35.5..145.5, top 181 |
-| `story-concert-hall`, new chapter at the limit             | y -180*: 8..113, top 113       | y -180*: 8..113, top 113       | y -135*: 53..158, top 161      |
 | `story-grandma-garden-spilled`, new chapter at the limit   | y -174: 2..111, top 113        | y -174: 2..111, top 113        | y -135*: 41..150, top 161      |
 | `story-grandma-garden-replanted`, new chapter at the limit | y -174: 2..111, top 113        | y -174: 2..111, top 113        | y -135*: 41..150, top 161      |
 
@@ -438,8 +471,7 @@ takes its base's placement. Bedroom variants share the same model scale and came
 variants add desk props without shifting the room.
 
 The aboard band under Astra's three questions spans 84 rows in a 93-row strip.
-The concert hall rises 31 rows to clear the phone dialogue panel at the stair landing. Bedroom variants
-keep one camera and use the runtime's shared bedroom placement.
+Bedroom variants keep one camera and use the runtime's shared bedroom placement.
 
 ## Environment aliases
 

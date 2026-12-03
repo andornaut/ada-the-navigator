@@ -33,13 +33,15 @@ test("the export is an exact 6x nearest-neighbour copy of the native canvas", ()
   }
 });
 
-test("the park keeps the 960-wide canvas and the house pans across 1440", () => {
+test("the park, hallway and concert hall keep the 960-wide canvas; the house pans across 1440", () => {
   const widths = Object.fromEntries(PIXEL_SCENES.map(({ id, width }) => [id, width * LOGICAL]));
   assert.deepEqual(widths, {
     "story-park": 960,
     "story-ada-room": 1440,
     "story-kitchen": 1440,
     "story-front-door": 1440,
+    "story-school-hallway": 960,
+    "story-concert-hall": 960,
   });
 });
 

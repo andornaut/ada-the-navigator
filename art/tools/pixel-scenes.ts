@@ -4,11 +4,13 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { writePng } from "./paint.ts";
+import { CONCERT_HALL } from "./pixel-concert-hall.ts";
 import { HOUSE } from "./pixel-house.ts";
 import { PARK } from "./pixel-park.ts";
 import { exportScene, type PixelScene } from "./pixel-scene.ts";
+import { SCHOOL_HALLWAY } from "./pixel-school-hallway.ts";
 
-export const PIXEL_SCENES: readonly PixelScene[] = [PARK, ...HOUSE];
+export const PIXEL_SCENES: readonly PixelScene[] = [PARK, ...HOUSE, SCHOOL_HALLWAY, CONCERT_HALL];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const directory = process.argv[2];
