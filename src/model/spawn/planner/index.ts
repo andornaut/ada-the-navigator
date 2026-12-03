@@ -282,6 +282,11 @@ export interface SpawnRegion {
     readonly neighbours?: readonly SpawnPass[];
     readonly rows: number;
   };
+  /**
+   * Zones that apply to the rocks and moving rocks of the report's chunks alone, such as a
+   * clearance that moves, which the plans other chunks share must not depend on.
+   */
+  readonly reportExclusions?: readonly ExclusionZone[];
   /** Points enemy groups may gather beside, by site kind. */
   readonly sites?: Readonly<Record<string, readonly Vec[]>>;
 }
@@ -1024,6 +1029,11 @@ export function planRegion(
     slot: (size * Math.SQRT2) / 2 + largestRock(rules),
   } as const;
   const nearZones = new Map<string, ExclusionZone[]>();
+  // A counted chunk's rocks also keep out of the report's own zones.
+  const rockZones = (chunk: Chunk): readonly ExclusionZone[] =>
+    chunk.counted && region.reportExclusions?.length
+      ? [...region.exclusions, ...region.reportExclusions]
+      : region.exclusions;
   const zonesNear = (chunk: Chunk, use: keyof typeof reaches): readonly ExclusionZone[] => {
     const name = `${chunk.cell.x},${chunk.cell.y}:${use}`;
     let zones = nearZones.get(name);
@@ -1032,7 +1042,7 @@ export function planRegion(
       const centre = { x: chunk.origin.x + size / 2, y: chunk.origin.y + size / 2 };
       // A narrower reach clips the clump's list, which already holds every zone in reach.
       const from: readonly ExclusionZone[] =
-        use === "clump" ? region.exclusions : zonesNear(chunk, "clump");
+        use === "clump" ? rockZones(chunk) : zonesNear(chunk, "clump");
       zones = from.flatMap((zone) => {
         if (!(zoneGap(rules, reach, zone.shape, centre) < reach)) {
           return [];
@@ -1624,7 +1634,7 @@ export function planRegion(
         );
         const fromPlaced = target.fromPlaced;
         const blocked = sources.map((placement) =>
-          excludedBy(rules, region.exclusions, "moving", placement),
+          excludedBy(rules, rockZones(chunk), "moving", placement),
         );
         const eligible = sources.filter((_, index) => !blocked[index]);
         // The placed-rock rule budgets individual movers, including each pulled cluster member.

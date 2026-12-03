@@ -190,6 +190,7 @@ import {
   worldCellAt,
   worldCellCenter,
   worldCellKey,
+  worldCellOrigin,
   worldCellsNear,
   worldDelta,
   worldDistance,
@@ -298,8 +299,8 @@ import {
 } from "../spawn/planner/index.ts";
 import {
   chunkSpawnReach,
-  chunkSpawnRegion,
   spawnGatherReach,
+  spawnMargin,
   spawnRules,
   worldSpawnExclusions,
   worldSpawnSites,
@@ -642,15 +643,22 @@ function generateChunks(content: GameContent, point: Vec, flight: FlightState): 
   combat(flight);
   // Chunks within two of Ada's generate; a chunk's record lapses once any of it lies beyond the
   // simulation radius (geography.ts), so no content it held streams out while it is recorded.
+  const fresh: Vec[] = [];
   for (const cell of worldCellsNear(grid, grid.pitch * 2, point)) {
     const key = worldCellKey(grid, cell);
-    if (generated.has(key)) {
-      continue;
+    if (!generated.has(key)) {
+      fresh.push(cell);
     }
+  }
+  // The new chunks' rocks are planned together, which shares the neighbourhood they depend on;
+  // each plans as it would alone.
+  const planned = plannedRocks(content, grid, fresh, point, flight);
+  for (const cell of fresh) {
+    const key = worldCellKey(grid, cell);
     flight.chunks.push(key);
     generated.add(key);
     chunkIndexes.get(flight)!.length = flight.chunks.length;
-    placeRocks(content, grid, worldCell(grid, cell), existing, flight);
+    placeRocks(content, grid, worldCell(grid, cell), planned.get(key) ?? [], existing, flight);
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
   }
@@ -827,45 +835,113 @@ function flightRockRules(flight: FlightState): SpawnRules {
   return rocks;
 }
 
-/** One chunk's seeded rocks and moving rocks, planned without enemy groups. */
-function plannedRocks(
-  content: GameContent,
-  grid: WorldGrid,
-  cell: Vec,
-  flight: FlightState,
-): SpawnPlacement[] {
-  const rules = flightRockRules(flight);
-  const key = worldCellKey(grid, cell);
-  const centre = worldCellCenter(grid, cell);
-  const reach = chunkSpawnReach(rules);
-  const region = chunkSpawnRegion(
-    rules,
-    flightSpawnExclusions(content, flight, reach, centre),
-    worldSpawnSites(
-      flightWorldContext(flight),
-      flight.galaxy,
-      reach + spawnGatherReach(rules),
-      centre,
-    ),
-    cell,
-  );
-  return planRegion(
-    rules,
-    { encounter: flightEncounterSeed(flight), world: flight.seed },
-    region,
-  ).placements.filter((placement) => placement.chunk === key);
+/**
+ * Ada's clearance for rocks. It moves with her, so it shapes only the chunks being generated,
+ * never the neighbourhood plans that later chunks share.
+ */
+function playerClearance(content: GameContent, flight: FlightState): ExclusionZone {
+  return {
+    applies: ["rock", "moving"],
+    rule: "player-clearance",
+    shape: {
+      kind: "disc",
+      radius: content.tuning.exclusionRadius,
+      x: flight.player.x,
+      y: flight.player.y,
+    },
+  };
 }
 
 /**
- * Adds one chunk's seeded rocks and moving rocks that are not already present or recorded as
- * removed. Rocks follow the galaxy's seed alone. A rolled ambient group already loaded keeps its
- * footprint: a rock that would meet it is left out while the chunk is loaded, as the seeded
- * planner kept rocks off its seeded groups.
+ * The seeded rocks and moving rocks of `cells`, planned without enemy groups in one region around
+ * them, as each chunk's placements by its key, in the chunk's own canonical frame. Rocks follow
+ * the galaxy's seed alone.
+ */
+function plannedRocks(
+  content: GameContent,
+  grid: WorldGrid,
+  cells: readonly Vec[],
+  point: Vec,
+  flight: FlightState,
+): Map<string, SpawnPlacement[]> {
+  const byChunk = new Map<string, SpawnPlacement[]>();
+  if (!cells.length) {
+    return byChunk;
+  }
+  // Each cell in one frame beside the point's cell, so the region stays whole across a seam.
+  const home = worldCellAt(grid, point);
+  const period = grid.periodCells;
+  const unwrap = (value: number, from: number) =>
+    period === undefined
+      ? value
+      : from +
+        ((((value - from) % period) + period + Math.floor(period / 2)) % period) -
+        Math.floor(period / 2);
+  const frame = cells.map((cell) => ({
+    canonical: worldCell(grid, cell),
+    cell: { x: unwrap(cell.x, home.x), y: unwrap(cell.y, home.y) },
+  }));
+  const xs = frame.map(({ cell }) => cell.x);
+  const ys = frame.map(({ cell }) => cell.y);
+  const first = { x: Math.min(...xs), y: Math.min(...ys) };
+  const columns = Math.max(...xs) - first.x + 1;
+  const rows = Math.max(...ys) - first.y + 1;
+  const rules = flightRockRules(flight);
+  const margin = spawnMargin(rules);
+  const corner = worldCellOrigin(grid, first);
+  const centre = {
+    x: corner.x + (columns * grid.pitch) / 2,
+    y: corner.y + (rows * grid.pitch) / 2,
+  };
+  const reach = chunkSpawnReach(rules) + (Math.hypot(columns - 1, rows - 1) * grid.pitch) / 2;
+  const { placements } = planRegion(
+    rules,
+    { encounter: flightEncounterSeed(flight), world: flight.seed },
+    {
+      cell: { x: first.x - margin, y: first.y - margin },
+      columns: columns + 2 * margin,
+      exclusions: flightSpawnExclusions(content, flight, reach, centre),
+      report: { cell: first, columns, neighbours: ["enemies"], rows },
+      reportExclusions: [playerClearance(content, flight)],
+      rows: rows + 2 * margin,
+      sites: worldSpawnSites(
+        flightWorldContext(flight),
+        flight.galaxy,
+        reach + spawnGatherReach(rules),
+        centre,
+      ),
+    },
+  );
+  const shifts = new Map(
+    frame.map(({ canonical, cell }) => [
+      worldCellKey(grid, canonical),
+      {
+        x: (canonical.x - cell.x) * grid.pitch,
+        y: (canonical.y - cell.y) * grid.pitch,
+      },
+    ]),
+  );
+  for (const placement of placements) {
+    const shift = shifts.get(placement.chunk);
+    if (shift) {
+      const list = byChunk.get(placement.chunk) ?? [];
+      list.push({ ...placement, x: placement.x + shift.x, y: placement.y + shift.y });
+      byChunk.set(placement.chunk, list);
+    }
+  }
+  return byChunk;
+}
+
+/**
+ * Adds one chunk's planned rocks and moving rocks that are not already present or recorded as
+ * removed. A rolled ambient group already loaded keeps its footprint: a rock that would meet it
+ * is left out while the chunk is loaded, as the seeded planner kept rocks off its seeded groups.
  */
 function placeRocks(
   content: GameContent,
   grid: WorldGrid,
   cell: Vec,
+  planned: readonly SpawnPlacement[],
   existing: Set<string>,
   flight: FlightState,
 ): void {
@@ -878,16 +954,12 @@ function placeRocks(
       ? [{ ...object.enemy.home, radius: actorFootprint(flight, object) }]
       : [],
   );
-  for (const placement of plannedRocks(content, grid, cell, flight)) {
+  for (const placement of planned) {
     if (
       groups.every(
         (member) =>
           worldDistance(world, member, placement) >= member.radius + placement.radius + gap,
-      ) &&
-      // Ada's clearance moves with her, so it leaves a planned rock out when its chunk loads
-      // instead of shaping the plan, which neighbouring chunks share whenever they load.
-      worldDistance(world, placement, flight.player) >=
-        content.tuning.exclusionRadius + placement.radius
+      )
     ) {
       placeRock(placement, existing, flight);
     }
@@ -1193,7 +1265,11 @@ function cartwheelPatrolTerrain(
     {
       cell: { x: cell.x - span, y: cell.y - span },
       columns: span * 2 + 1,
-      exclusions: flightSpawnExclusions(content, flight, radius, field),
+      // A prediction of chunks not yet generated, with Ada's clearance where she is now.
+      exclusions: [
+        ...flightSpawnExclusions(content, flight, radius, field),
+        playerClearance(content, flight),
+      ],
       rows: span * 2 + 1,
       sites: worldSpawnSites(grid, flight.galaxy, radius + spawnGatherReach(rules), field),
     },

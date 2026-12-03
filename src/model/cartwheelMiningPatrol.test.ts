@@ -240,7 +240,9 @@ function discoverMiningPatrol(knowHub: boolean, rolls = PATROL_ROLLS) {
   const progress = model.state.progress[2];
   progress.opened = true;
   model.state.economy.levels.engine = ECONOMY.engineLevels.maxSpeed.length + 1;
-  const flight = createUnpopulatedFlight(CONTENT, 2, 1, model.state.economy, 1);
+  // Encounter 30 allocates a four-fighter pack beside the field, whose seeded terrain leaves
+  // room to patrol, whether or not the hub is known.
+  const flight = createUnpopulatedFlight(CONTENT, 2, 1, model.state.economy, 30);
   flight.topology = CURRENT_FLIGHT_TOPOLOGY;
   useEncounterRandom(flight, randomStream(rolls, "mining-patrol"));
   model.state.flight = flight;
