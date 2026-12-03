@@ -208,6 +208,8 @@ describe("Needle contextual Use and automatic guidance", () => {
       const layout = needleCourses(flight)![course];
       const indicator = () => model.indicatorTargets.filter((target) => target.id === id);
       if (ringIndex === 0) {
+        // The Eye's entry lies beyond the marker range of the launch, so Ada nears each flag.
+        flight.player = { x: layout.path[0]!.x, y: layout.path[0]!.y + 1000 };
         expect(indicator()).toEqual([{ ...layout.path[0]!, id, kind: "objective" }]);
       }
       visit(model, id);

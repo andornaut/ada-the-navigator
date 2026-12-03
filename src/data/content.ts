@@ -796,7 +796,8 @@ export const CONTENT: GameContent = {
     shieldMax: 10,
     shieldRechargeDelay: 20,
     speedCurveExponent: 2.5,
-    // A relaunch spaces story destinations at least this far apart, beyond the Map's 1020.
+    // A relaunch spaces destinations at least this far apart, beyond the Map's 1020; a
+    // chapter's story places keep their wider spacing (storyPlaces.ts).
     storySpacing: 1200,
     // Talk range, centre to centre (gameplay/rules.md "Ranges").
     talkRange: TALK_RANGE,

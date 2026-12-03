@@ -12,8 +12,11 @@ export const NEEDLE = {
   exitPackRadius: 110,
   eye: EYE,
   eyeGates: EYE.gates.length + 2,
-  /** Keep the two courses separate and their entries away from the teaching station. */
-  eyeOffset: { x: 2000, y: -2000 },
+  /**
+   * The Eye's entry stands a story leg from Practice and at least the story spacing from Loom
+   * and Practice (gameplay/rules.md), keeping the courses separate.
+   */
+  eyeOffset: { x: 5000, y: -5000 },
   fastFraction: 0.75,
   gate: GATES,
   insideDebrisEvery: 10,

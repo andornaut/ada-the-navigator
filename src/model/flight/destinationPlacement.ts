@@ -4,13 +4,20 @@ import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent } from "../../data/types.ts";
 import { worldInCurrent } from "../currents.ts";
+import { CHARTING_RADIUS } from "../explored.ts";
 import { landmarkSites } from "../landmarks.ts";
 import { readRequiredPlan } from "../requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { direction } from "../shipPhysics.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
+import {
+  spacedStoryChapter,
+  storyPlaceCandidates,
+  storyPlaceClear,
+  storyPlaceOrigin,
+} from "../storyPlaces.ts";
 import type { FlightState, SpaceObject, Vec } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
 
 interface DestinationPlacementContext {
   readonly activateRequiredRoute: (content: GameContent, id: string, flight: FlightState) => void;
@@ -85,19 +92,93 @@ export function ensureDestination(
     target.y += heading.x * spacing;
   }
   // A nearby clear point keeps the destination in its original region.
-  for (const point of destinationCandidates(target)) {
-    if (destinationClear(content, flight, point)) {
-      return ensureDestinationAt(context, content, id, point, flight);
+  let point = target;
+  for (const candidate of destinationCandidates(target)) {
+    if (destinationClear(content, flight, candidate)) {
+      point = candidate;
+      break;
     }
   }
-  return ensureDestinationAt(context, content, id, target, flight);
+  // A story place that would break its chapter's spacing moves to a seeded site that keeps it.
+  const site = storyPlaceSpaced(flight, id, point)
+    ? point
+    : (storyPlacement(content, flight, id) ?? point);
+  return ensureDestinationAt(context, content, id, site, flight);
 }
+
+/** A flight's placed story places, reserved sites included, by id. */
+export function placedStoryPlaces(
+  flight: FlightState,
+  ids: readonly string[],
+): ReadonlyMap<string, Vec> {
+  const placed = new Map<string, Vec>();
+  for (const id of ids) {
+    const site =
+      flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
+      readRequiredRolePlan(flight, id)?.site ??
+      readRequiredPlan(flight, id)?.site;
+    if (site) {
+      placed.set(id, { x: site.x, y: site.y });
+    }
+  }
+  return placed;
+}
+
+/** Whether a story place at `point` keeps its chapter's spacing; true for any other place. */
+export function storyPlaceSpaced(flight: FlightState, id: string, point: Vec): boolean {
+  const chapter = spacedStoryChapter(flight.galaxy, id);
+  return (
+    !chapter ||
+    storyPlaceClear(
+      flightWorldContext(flight),
+      chapter,
+      placedStoryPlaces(flight, chapter.places),
+      id,
+      point,
+    )
+  );
+}
+
+/**
+ * A later story place's seeded site inside the charting circle, keeping its chapter's spacing
+ * and the destination clearances (gameplay/rules.md). Null keeps the existing placement: for a
+ * chapter's first place, a place with its own rules, before any earlier place is placed, or
+ * when no candidate fits.
+ */
+function storyPlacement(content: GameContent, flight: FlightState, id: string): Vec | null {
+  const chapter = spacedStoryChapter(flight.galaxy, id);
+  if (!chapter) {
+    return null;
+  }
+  const placed = placedStoryPlaces(flight, chapter.places);
+  const from = storyPlaceOrigin(chapter, placed, id);
+  if (!from) {
+    return null;
+  }
+  const world = flightWorldContext(flight);
+  for (const point of storyPlaceCandidates(flight.seed, id, from)) {
+    canonicalPosition(flight, point);
+    if (
+      Math.hypot(point.x, point.y) <= CHARTING_RADIUS &&
+      storyPlaceClear(world, chapter, placed, id, point) &&
+      destinationClear(content, flight, point)
+    ) {
+      return point;
+    }
+  }
+  return null;
+}
+
+const CANDIDATE_RINGS = 8;
+const CANDIDATE_STEP = CURRENTS.width[1] / 2;
+/** How far the destination search moves a site from its target at most. */
+export const DESTINATION_SEARCH_REACH = CANDIDATE_RINGS * CANDIDATE_STEP;
 
 /** Story sites and their formations share the same bounded, ordered placement search. */
 export function* destinationCandidates(target: Vec): Iterable<Vec> {
   yield target;
-  const step = CURRENTS.width[1] / 2;
-  for (let ring = 1; ring <= 8; ring++) {
+  const step = CANDIDATE_STEP;
+  for (let ring = 1; ring <= CANDIDATE_RINGS; ring++) {
     for (let spoke = 0; spoke < 16; spoke++) {
       const angle = (spoke * Math.PI) / 8;
       yield {

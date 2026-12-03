@@ -136,8 +136,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
   });
 
   it("keeps the save valid while a revealed site waits in its required plan", () => {
-    // The browser smoke's friendly fixture: food aboard at the growers, their guard salvaged,
-    // where the workshop's reserved guard cannot yet be placed.
+    // The browser smoke's friendly fixture: food aboard at the growers, their guard salvaged.
     const model = flying();
     Object.assign(model.state.progress[1], {
       discoveries: 1,
@@ -155,10 +154,12 @@ describe("a quest step reveals its destination when it becomes current", () => {
         guard.enemy!.salvaged = true;
       }
     }
+    const site = model.state.progress[1].requiredSites!.workshop!;
+    // A quantum jump arrival beside the workshop keeps its reserved guard from being placed.
+    flight.arrivals = [...(flight.arrivals ?? []), { x: site.x, y: site.y }];
     for (let frame = 0; frame < 30; frame++) {
       model.step(1 / 60, idle);
     }
-    const site = model.state.progress[1].requiredSites!.workshop!;
     expect(flight.requiredPlans?.workshop).toBeDefined();
     expect(flight.objects.some(({ id }) => id === "workshop")).toBe(false);
     expect(marker(model, "workshop")).toMatchObject({

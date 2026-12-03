@@ -141,10 +141,17 @@ export function initNeedle(context: ChapterContext): void {
     context.flight.needle = state;
   }
   const layout = needleCourses(context.flight)!;
-  ensureDestinationAt(context.content, "needlePractice", layout.practice.path[0]!, context.flight);
-  ensureDestinationAt(context.content, "needleEye", layout.eye.path[0]!, context.flight);
+  const world = flightWorldContext(context.flight);
+  for (const [id, course] of [
+    ["needlePractice", layout.practice],
+    ["needleEye", layout.eye],
+  ] as const) {
+    const start = course.path[0]!;
+    const flag = ensureDestinationAt(context.content, id, start, context.flight);
+    // A restored flight's flag stands at its course's current entry.
+    Object.assign(flag, world.worldSide === undefined ? start : wrapPoint(world.worldSide, start));
+  }
   if (!context.progress.holodisk) {
-    const world = flightWorldContext(context.flight);
     const retained = context.flight.world.notables.holodisk;
     if (retained) {
       worldActivateFlightRegion(world, context.content, retained, context.flight);

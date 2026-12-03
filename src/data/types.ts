@@ -183,7 +183,7 @@ export interface GameContent {
      * disabled heavy (gameplay/rules.md).
      */
     talkRange: number;
-    /** The least distance between a flight's story destinations (gameplay/rules.md). */
+    /** The least distance between a flight's destinations; story places keep STORY_SPACING. */
     storySpacing: number;
     whaleDebris: { asteroids: string[]; count: number; hp: number; spacing: number };
     flight: {

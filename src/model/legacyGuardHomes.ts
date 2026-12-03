@@ -1,3 +1,4 @@
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { liveEnemy } from "./geography.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { flightWorldContext, type WorldContext } from "./world/index.ts";
@@ -45,7 +46,9 @@ export function legacyGuardHomeUpdates(
       !guard.enemy ||
       guard.enemy.archetype !== "frigate" ||
       guard.enemy.disabled ||
-      !liveEnemy(guard)
+      !liveEnemy(guard) ||
+      // A Phantom blockade holds at its settlement rather than outside it as a route guard.
+      (PHANTOM_DESTINATIONS as readonly string[]).includes(guard.routeId)
     ) {
       continue;
     }

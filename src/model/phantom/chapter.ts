@@ -9,6 +9,7 @@ import {
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../data/phantom.ts";
+import { STORY_SPACING } from "../../data/storyPlaces.ts";
 import { encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { rayCircle } from "../convex.ts";
@@ -148,7 +149,15 @@ export function phantomBossHud(
     canSalvage,
   );
 }
-/** A far-side waypoint clears every settlement, including their whole placement spread. */
+/** Waypoint search bearings and inward steps, in world units. */
+const FLAGSHIP_BEARINGS = 32;
+const FLAGSHIP_STEP = 100;
+/**
+ * The waypoint stands at least the flagship distance from every settlement and, since any
+ * settlement can be freed last, within the longest story leg of each (gameplay/rules.md). It
+ * searches inward from the far-side point on the seed's bearing, then on the next bearings, and
+ * keeps the far-side point when no point fits.
+ */
 export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]): Vec {
   const center = settlements.reduce(
     (sum, point) => ({
@@ -160,7 +169,25 @@ export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]):
   const reach =
     Math.max(0, ...settlements.map((point) => distance(center, point))) + T.flagshipDistance;
   const angle = dropRandom(seed, PHANTOM_FLAGSHIP)() * Math.PI * 2;
-  return { x: center.x + Math.cos(angle) * reach, y: center.y + Math.sin(angle) * reach };
+  const at = (bearing: number, radius: number) => ({
+    x: center.x + Math.cos(bearing) * radius,
+    y: center.y + Math.sin(bearing) * radius,
+  });
+  const fits = (point: Vec) =>
+    settlements.every((settlement) => {
+      const apart = distance(settlement, point);
+      return apart >= T.flagshipDistance && apart <= STORY_SPACING.longestLeg;
+    });
+  for (let spoke = 0; spoke < FLAGSHIP_BEARINGS; spoke++) {
+    const bearing = angle + (spoke * Math.PI * 2) / FLAGSHIP_BEARINGS;
+    for (let radius = reach; radius >= 0; radius -= FLAGSHIP_STEP) {
+      const point = at(bearing, radius);
+      if (fits(point)) {
+        return point;
+      }
+    }
+  }
+  return at(angle, reach);
 }
 function spawnGroup(
   context: ChapterContext,

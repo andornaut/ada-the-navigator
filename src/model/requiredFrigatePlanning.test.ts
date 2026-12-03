@@ -179,7 +179,12 @@ it("generates optional content around hidden required footprints and retains cap
   const reservations: RequiredWorldReservation[] = Object.values(
     flight.requiredPlans ?? {},
   ).flatMap((plan) => requiredPlanActors(plan).map((guard) => ({ guard, site: plan.site })));
-  expect(reservations).toHaveLength(3);
+  // Each spaced site reserves its leader, and any escorts its neighbourhood admits.
+  expect(
+    reservations
+      .filter(({ guard, site }) => guard.id === `route:${site.id}`)
+      .map(({ site }) => site.id),
+  ).toEqual(["growers", "workshop", "salvagers"]);
   expect(progress.known).toEqual([]);
   expect(flight.objects.some((actor) => actor.routeId || progress.known.includes(actor.id))).toBe(
     false,

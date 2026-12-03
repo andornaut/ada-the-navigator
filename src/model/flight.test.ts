@@ -335,8 +335,9 @@ it("retains nonzero movement-facing through released coasting and rest before pl
   expect(flight.velocity).toEqual({ x: 0, y: 0 });
   expect(flight.facing).toEqual({ x: 1, y: 0 });
   const before = { ...flight.player };
-  const first = ensureDestination(CONTENT, "growers", flight);
-  const second = ensureDestination(CONTENT, "workshop", flight);
+  // Places outside a chapter's story places, which keep their own spacing.
+  const first = ensureDestination(CONTENT, "first", flight);
+  const second = ensureDestination(CONTENT, "second", flight);
   expect(first.x).toBeGreaterThan(before.x);
   expect(second.x).toBeGreaterThan(before.x);
   expect(Math.hypot(first.x - second.x, first.y - second.y)).toBeGreaterThanOrEqual(
@@ -347,8 +348,8 @@ it("retains nonzero movement-facing through released coasting and rest before pl
 it("places distinct quest destinations for legacy zero-facing saves without leaving them on the player", () => {
   const flight = empty();
   flight.facing = { x: 0, y: 0 };
-  const first = ensureDestination(CONTENT, "growers", flight);
-  const second = ensureDestination(CONTENT, "workshop", flight);
+  const first = ensureDestination(CONTENT, "first", flight);
+  const second = ensureDestination(CONTENT, "second", flight);
   expect(first.y).toBeLessThan(flight.player.y);
   expect(second.y).toBeLessThan(flight.player.y);
   expect(Math.hypot(first.x - second.x, first.y - second.y)).toBeGreaterThanOrEqual(

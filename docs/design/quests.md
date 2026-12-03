@@ -22,3 +22,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0474 | Reveal a quest step's destination when the step becomes current              | [ada-0474.md](../work/ada-0474.md) |
 | ada-0475 | Badge posted leads on the local map and list them in Quests                  | [ada-0475.md](../work/ada-0475.md) |
 | ada-0481 | Retire the Resources exploration site                                        | [ada-0481.md](../work/ada-0481.md) |
+| ada-0487 | Space each chapter's story places 6000 to 12000 apart                        | [ada-0487.md](../work/ada-0487.md) |

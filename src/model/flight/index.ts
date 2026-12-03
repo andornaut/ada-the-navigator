@@ -203,12 +203,14 @@ import { crossbowAttack, crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { ensureDebrisRivers, moveDebris } from "./debrisMotion.ts";
 import {
+  DESTINATION_SEARCH_REACH,
   destinationCandidates,
   destinationClear,
   ensureDestination as ensureFlightDestination,
   ensureDestinationAt as ensureFlightDestinationAt,
   isHeld,
   placeDestinationAhead as placeFlightDestinationAhead,
+  storyPlaceSpaced,
 } from "./destinationPlacement.ts";
 import { destroyEnemy, isExplorationWreck, stepWrecks, wreckId } from "./destruction.ts";
 import {
@@ -3081,7 +3083,11 @@ function placeWhirlpoolFormation(
   const span = requiredSiteSpan(content, reach);
   const heading = direction(length(projection.facing) ? projection.facing : { x: 0, y: -1 });
   const fromLaunch = worldDelta(world, projection.player, site);
-  const distance = Math.max(0, span - fromLaunch.x * heading.x - fromLaunch.y * heading.y);
+  // A site the whole search keeps beyond the launch span stays put and may move any way.
+  const beyond = Math.hypot(fromLaunch.x, fromLaunch.y) - DESTINATION_SEARCH_REACH >= span;
+  const distance = beyond
+    ? 0
+    : Math.max(0, span - fromLaunch.x * heading.x - fromLaunch.y * heading.y);
   const preferred = { x: site.x + heading.x * distance, y: site.y + heading.y * distance };
   const moving = new Set([site.id, ...actors.map(({ id }) => id)]);
   const occupants = [
@@ -3100,8 +3106,9 @@ function placeWhirlpoolFormation(
     const retry = worldDelta(world, preferred, point);
     if (
       !fixed &&
-      (retry.x * heading.x + retry.y * heading.y < 0 ||
-        !destinationClear(content, placement, point))
+      ((!beyond && retry.x * heading.x + retry.y * heading.y < 0) ||
+        !destinationClear(content, placement, point) ||
+        !storyPlaceSpaced(projection, site.id, point))
     ) {
       continue;
     }
