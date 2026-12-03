@@ -4,8 +4,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import {
   type StationPlacementContext,
-  worldInfillStationInCell,
-  worldLegacyStationsNear,
+  worldStationInCell,
   worldStationsNear,
 } from "./stations/index.ts";
 import { stationDistance } from "./stations/primary/index.ts";
@@ -18,48 +17,40 @@ function exhaustive(
   radius: number,
   point: Vec,
 ) {
-  const sites = worldLegacyStationsNear(context, ECONOMY, galaxy, radius, point);
   const grid = periodicWorldGrid(context, ECONOMY.station.cellSize);
-  for (const cell of worldCellsNear(grid, radius + grid.pitch, point)) {
-    const site = worldInfillStationInCell(context, ECONOMY, galaxy, cell);
-    if (site && stationDistance(context, site, point) <= radius) {
-      sites.push(site);
-    }
-  }
-  return sites;
+  return [...worldCellsNear(grid, radius + 2 * grid.pitch, point)].flatMap((cell) => {
+    const site = worldStationInCell(context, ECONOMY, galaxy, cell);
+    return site && stationDistance(context, site, point) <= radius ? [site] : [];
+  });
 }
+
+const sorted = (sites: readonly (Vec & { id: string })[]) =>
+  [...new Map(sites.map((site) => [site.id, site])).values()].sort((a, b) =>
+    a.id.localeCompare(b.id),
+  );
 
 describe("station query candidate bounds", () => {
   it.each([1, 2, 3, 4, 5, 6] as const)(
-    "preserves exhaustive galaxy %i query order at cell and wrapped boundaries",
+    "finds every galaxy %i station at cell and wrapped boundaries",
     (galaxy) => {
-      for (const context of [
-        {},
-        { worldSide: GALAXY_SIDE },
-        { stationExclusions: [{ x: 12000, y: 0 }] },
-      ] satisfies StationPlacementContext[]) {
+      for (const context of [{}, { worldSide: GALAXY_SIDE }] satisfies StationPlacementContext[]) {
         const grid = periodicWorldGrid(context, ECONOMY.station.cellSize);
         const origin = worldCellOrigin(grid, { x: 3, y: -2 });
+        const found = exhaustive(context, galaxy, 20000, { x: 0, y: 0 })[0]!;
+        expect(found).toBeDefined();
         for (const point of [
           origin,
           { x: origin.x + grid.pitch / 2, y: origin.y },
           { x: GALAXY_SIDE / 2 - 1, y: -GALAXY_SIDE / 2 + 1 },
+          { x: found.x + 450, y: found.y },
+          { x: found.x + 450 - 1e-7, y: found.y },
+          { x: found.x + 450 + 1e-7, y: found.y },
         ]) {
           for (const radius of [0, 1, 450, 4000]) {
-            expect(worldStationsNear(context, ECONOMY, galaxy, radius, point)).toEqual(
-              exhaustive(context, galaxy, radius, point),
+            expect(sorted(worldStationsNear(context, ECONOMY, galaxy, radius, point))).toEqual(
+              sorted(exhaustive(context, galaxy, radius, point)),
             );
           }
-        }
-        const found = exhaustive(context, galaxy, 20000, { x: 0, y: 0 }).find((site) =>
-          site.id.startsWith("station:infill:"),
-        );
-        expect(found).toBeDefined();
-        for (const delta of [0, -1e-7, 1e-7]) {
-          const point = { x: found!.x + 450 + delta, y: found!.y };
-          expect(worldStationsNear(context, ECONOMY, galaxy, 450, point)).toEqual(
-            exhaustive(context, galaxy, 450, point),
-          );
         }
       }
     },

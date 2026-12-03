@@ -8,13 +8,12 @@ import { wrapCoordinate } from "./world/index.ts";
 /** World units per side of a station query block. */
 const BLOCK = 6000;
 
-// Each flight's station queries by block, and its stations for the latest explored record, kept
-// while the flight's destination exclusions hold: the record changes only as Ada flies new cells.
+// Each flight's station queries by block, and its stations for the latest explored record: seeded
+// station sites never change during a flight, and the record changes only as Ada flies new cells.
 const queries = new WeakMap<
   FlightState,
   {
     readonly blocks: Map<string, readonly StationSite[]>;
-    readonly exclusions: string;
     latest?: { readonly explored: string; readonly sites: readonly StationSite[] };
   }
 >();
@@ -22,12 +21,9 @@ const queries = new WeakMap<
 /** Every friendly station whose site lies inside the galaxy's explored area. */
 export function exploredStations(explored: string, flight: FlightState): readonly StationSite[] {
   const context = flightStationContext(flight);
-  const exclusions = JSON.stringify(
-    context.stationExclusions?.map(({ x, y }) => [Math.round(x), Math.round(y)]) ?? [],
-  );
   let entry = queries.get(flight);
-  if (!entry || entry.exclusions !== exclusions) {
-    entry = { blocks: new Map(), exclusions };
+  if (!entry) {
+    entry = { blocks: new Map() };
     queries.set(flight, entry);
   }
   if (entry.latest?.explored === explored) {

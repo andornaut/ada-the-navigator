@@ -1,51 +1,30 @@
 import type { EconomyCatalog } from "../../data/economy.ts";
-import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
-import { flightDestinationSites } from "../destinationContext.ts";
-import { retainedLandmarkSites as landmarkSites } from "../retainedLandmarks.ts";
 import type { FlightState, Vec } from "../types.ts";
-import {
-  flightWorldContext,
-  periodicWorldGrid,
-  worldCell,
-  type WorldCellContext,
-  worldCellKey,
-  worldCellOrigin,
-  worldCellsNear,
-  wrapPoint,
-} from "../world/index.ts";
+import { flightWorldContext, type WorldCellContext } from "../world/index.ts";
 import { retainedSettlementWithin } from "./legacySettlements.ts";
 import {
-  GALAXY_SEEDS,
   HUB_STATION,
-  mix,
   type PrimaryStationContext,
   stationDistance as distance,
-  stationPlacementCandidates,
   type StationSite,
-  unit,
-  worldLegacyStationById as legacyStationById,
-  worldLegacyStationsNear as legacyStationsNear,
-  worldStationInCell as legacyStationInCell,
+  worldLegacyStationById as primaryStationById,
+  worldLegacyStationsNear as primaryStationsNear,
+  worldStationInCell as primaryStationInCell,
 } from "./primary/index.ts";
 export { HUB_STATION, type StationSite } from "./primary/index.ts";
 
-export interface StationPlacementContext extends WorldCellContext {
-  readonly stationExclusions?: readonly Vec[];
-}
+/** Station placement reads only the world's topology: one seeded station per grid cell. */
+export type StationPlacementContext = WorldCellContext;
 
-/** Retained destinations exclude only new sites, without changing their seeded coordinates. */
 export function flightStationContext(flight: FlightState): StationPlacementContext {
-  return {
-    ...flightWorldContext(flight),
-    stationExclusions: flightDestinationSites(flight),
-  };
+  return flightWorldContext(flight);
 }
 
 // Legacy settlement generation reads the original station grid without this flight constraint.
 function primaryStationContext(
-  context: WorldCellContext,
+  context: StationPlacementContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
 ): PrimaryStationContext {
@@ -60,12 +39,12 @@ function primaryStationContext(
 }
 
 export function worldStationInCell(
-  context: WorldCellContext,
+  context: StationPlacementContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   cell: Vec,
 ): StationSite | null {
-  return legacyStationInCell(
+  return primaryStationInCell(
     primaryStationContext(context, catalog, galaxy),
     catalog,
     galaxy,
@@ -73,23 +52,25 @@ export function worldStationInCell(
   );
 }
 
-export function worldLegacyStationById(
-  context: WorldCellContext,
+/** A station by its canonical id; null for any id no station of the galaxy has. */
+export function worldStationById(
+  context: StationPlacementContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   id: string,
 ): StationSite | null {
-  return legacyStationById(primaryStationContext(context, catalog, galaxy), catalog, galaxy, id);
+  return primaryStationById(primaryStationContext(context, catalog, galaxy), catalog, galaxy, id);
 }
 
-export function worldLegacyStationsNear(
-  context: WorldCellContext,
+/** Stations whose centres are within `radius` of a point. */
+export function worldStationsNear(
+  context: StationPlacementContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   radius: number,
   point: Vec,
 ): StationSite[] {
-  return legacyStationsNear(
+  return primaryStationsNear(
     primaryStationContext(context, catalog, galaxy),
     catalog,
     galaxy,
@@ -109,124 +90,12 @@ export function worldNamesStation(
   );
 }
 
-/** An additional station near a grid vertex, with clearance from primary stations. */
-export function worldInfillStationInCell(
-  context: StationPlacementContext,
-  catalog: EconomyCatalog,
-  galaxy: GalaxyNumber,
-  rawCell: Vec,
-): StationSite | null {
-  const grid = periodicWorldGrid(context, catalog.station.cellSize);
-  const cell = worldCell(grid, rawCell);
-  const seed = GALAXY_SEEDS[galaxy];
-  if (seed === undefined || unit(mix(seed, cell.x, cell.y)) >= catalog.station.chance) {
-    return null;
-  }
-  const origin = worldCellOrigin(grid, cell);
-  const extent = Math.min(
-    catalog.station.jitter / 2,
-    (grid.pitch - catalog.station.minimumSpacing) / 2,
-  );
-  if (extent < 0) {
-    return null;
-  }
-  for (const raw of stationPlacementCandidates(origin, extent)) {
-    const point = context.worldSide === undefined ? raw : wrapPoint(context.worldSide, raw);
-    if (distance(context, { x: 0, y: 0 }, point) < catalog.station.originClearance) {
-      continue;
-    }
-    if (
-      worldLegacyStationsNear(context, catalog, galaxy, catalog.station.minimumSpacing, point).some(
-        (site) => distance(context, site, point) < catalog.station.minimumSpacing,
-      )
-    ) {
-      continue;
-    }
-    if (
-      landmarkSites(galaxy).some(
-        (site) => distance(context, site, point) <= LANDMARK_TUNING.placeClearance,
-      )
-    ) {
-      continue;
-    }
-    if (
-      galaxy === 5 &&
-      retainedSettlementWithin(context, catalog, catalog.station.destinationClearance, point)
-    ) {
-      continue;
-    }
-    if (
-      context.stationExclusions?.some(
-        (destination) =>
-          distance(context, destination, point) < catalog.station.destinationClearance,
-      )
-    ) {
-      return null;
-    }
-    return { ...point, id: `station:infill:${cell.x},${cell.y}` };
-  }
-  return null;
-}
-
-/** Both placement layers share canonical lookup and reject aliases. */
-export function worldStationById(
-  context: StationPlacementContext,
-  catalog: EconomyCatalog,
-  galaxy: GalaxyNumber,
-  id: string,
-): StationSite | null {
-  if (!id.startsWith("station:infill:")) {
-    return worldLegacyStationById(context, catalog, galaxy, id);
-  }
-  const match = /^station:infill:(-?(?:0|[1-9]\d*)),(-?(?:0|[1-9]\d*))$/.exec(id);
-  if (!match || match[1] === "-0" || match[2] === "-0") {
-    return null;
-  }
-  const cell = { x: Number(match[1]), y: Number(match[2]) };
-  if (!Number.isSafeInteger(cell.x) || !Number.isSafeInteger(cell.y)) {
-    return null;
-  }
-  const grid = periodicWorldGrid(context, catalog.station.cellSize);
-  if (worldCellKey(grid, cell) !== `${match[1]},${match[2]}`) {
-    return null;
-  }
-  return worldInfillStationInCell(context, catalog, galaxy, cell);
-}
-
-/** Bounded local queries include vertex sites just outside the legacy cell envelope. */
-export function worldStationsNear(
-  context: StationPlacementContext,
-  catalog: EconomyCatalog,
-  galaxy: GalaxyNumber,
-  radius: number,
-  point: Vec,
-): StationSite[] {
-  const sites = worldLegacyStationsNear(context, catalog, galaxy, radius, point);
-  const grid = periodicWorldGrid(context, catalog.station.cellSize);
-  const extent = Math.min(
-    catalog.station.jitter / 2,
-    (grid.pitch - catalog.station.minimumSpacing) / 2,
-  );
-  // Every candidate lies within this disc of its cell origin, including wrapped cells.
-  const candidateReach = radius + Math.SQRT2 * Math.max(0, extent);
-  for (const cell of worldCellsNear(grid, radius + grid.pitch, point)) {
-    if (distance(context, worldCellOrigin(grid, cell), point) > candidateReach) {
-      continue;
-    }
-    const site = worldInfillStationInCell(context, catalog, galaxy, cell);
-    if (site && distance(context, site, point) <= radius) {
-      sites.push(site);
-    }
-  }
-  return sites;
-}
-
 /**
  * The nearest undiscovered station within the catalog's indicator range of a point, which
  * the direction indicator marks; null when there is none.
  */
 export function worldStationIndicatorTarget(
-  context: StationPlacementContext,
+  context: WorldCellContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   discovered: readonly string[],

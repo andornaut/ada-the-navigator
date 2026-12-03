@@ -1339,6 +1339,87 @@ function optionalTasks(value: unknown): boolean {
 }
 
 /**
+ * Drops each saved station id that no station of its galaxy has any more, with the records that
+ * only that station keys (gameplay/economy.md "Stations"). Other unknown ids still reject the save.
+ */
+function dropRetiredStations(value: Record<string, unknown>, selected: GalaxyNumber): void {
+  const retired = (galaxy: GalaxyNumber, id: unknown) =>
+    typeof id === "string" && id.startsWith("station:") && !namesSavedStation(ECONOMY, galaxy, id);
+  const progress = value.progress as Record<string, unknown>;
+  for (const galaxy of GALAXY_NUMBERS) {
+    const p = progress[galaxy];
+    if (!record(p)) {
+      continue;
+    }
+    if (Array.isArray(p.stations)) {
+      p.stations = p.stations.filter((id) => !retired(galaxy, id));
+    }
+    if (record(p.greetings)) {
+      for (const id of Object.keys(p.greetings).filter((key) => retired(galaxy, key))) {
+        delete p.greetings[id];
+      }
+    }
+    if (galaxy === 5 && record(p.andromeda) && retired(5, p.andromeda.station)) {
+      delete p.andromeda.station;
+      delete p.andromeda.courierAmbush;
+    }
+    const boards = record(value.jobs) && record(value.jobs.boards) ? value.jobs.boards : undefined;
+    const board = boards?.[galaxy];
+    if (record(board)) {
+      for (const [station, offers] of Object.entries(board)) {
+        if (retired(galaxy, station)) {
+          delete board[station];
+        } else if (Array.isArray(offers)) {
+          board[station] = offers.filter(
+            (offer) => !(record(offer) && record(offer.target) && retired(galaxy, offer.target.id)),
+          );
+        }
+      }
+    }
+    const task = record(value.tasks) ? value.tasks[galaxy] : undefined;
+    if (
+      record(task) &&
+      (retired(galaxy, task.station) || (record(task.target) && retired(galaxy, task.target.id)))
+    ) {
+      delete (value.tasks as Record<string, unknown>)[galaxy];
+    }
+  }
+  const restock = record(value.stationRestock) ? value.stationRestock.stations : undefined;
+  if (record(restock)) {
+    for (const key of Object.keys(restock)) {
+      try {
+        const identity: unknown = JSON.parse(key);
+        if (
+          Array.isArray(identity) &&
+          GALAXY_NUMBERS.includes(identity[0] as GalaxyNumber) &&
+          retired(identity[0] as GalaxyNumber, identity[1])
+        ) {
+          delete restock[key];
+        }
+      } catch {
+        // A malformed key fails restock validation.
+      }
+    }
+  }
+  if (retired(selected, value.docked)) {
+    value.docked = null;
+  }
+  const flight = value.flight;
+  if (record(flight)) {
+    if (Array.isArray(flight.objects)) {
+      flight.objects = flight.objects.filter(
+        (object) => !(record(object) && object.kind === "station" && retired(selected, object.id)),
+      );
+    }
+    const notables =
+      record(flight.world) && record(flight.world.notables) ? flight.world.notables : undefined;
+    for (const id of Object.keys(notables ?? {}).filter((key) => retired(selected, key))) {
+      delete notables![id];
+    }
+  }
+}
+
+/**
  * Restores the current format only; before version 1 an older save is not migrated. Other
  * versions and missing or malformed fields are rejected whole, so the store resets them: a partial
  * restore can invalidate quest state. The result shares no references with `saved`.
@@ -1359,6 +1440,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
+    dropRetiredStations(value, value.selectedGalaxy as GalaxyNumber);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

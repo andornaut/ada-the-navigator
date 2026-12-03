@@ -35,3 +35,4 @@ prices and pacing.
 | ada-0465 | Tune enemy hull HP and Stardust rewards                                                | [ada-0465.md](../work/ada-0465.md) |
 | ada-0466 | Use hull-only combat and recover wreck loot by Scan                                    | [ada-0466.md](../work/ada-0466.md) |
 | ada-0476 | Keep ammunition buyable, show the offered upgrade level and grey unavailable shop rows | [ada-0476.md](../work/ada-0476.md) |
+| ada-0479 | Return stations to single density                                                      | [ada-0479.md](../work/ada-0479.md) |

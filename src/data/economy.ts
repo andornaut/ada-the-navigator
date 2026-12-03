@@ -114,7 +114,7 @@ export interface EconomyCatalog {
     cellSize: number;
     /** Side of the square band inside each cell where a station may sit. */
     jitter: number;
-    /** Minimum separation after doubling station density without moving legacy sites. */
+    /** Minimum separation between stations (gameplay/economy.md "Stations"). */
     minimumSpacing: number;
     /** Chance that a grid cell holds a station. */
     chance: number;

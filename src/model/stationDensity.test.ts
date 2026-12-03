@@ -6,56 +6,58 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementById, settlementsNear } from "./andromeda/places/index.ts";
-import { ensureDestination, ensureStation } from "./flight/index.ts";
+import { CHARTING_RADIUS } from "./explored.ts";
+import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import {
   flightStationContext,
-  retainedSettlementWithin,
   stationById,
   stationsNear,
-  worldInfillStationInCell,
-  worldLegacyStationsNear,
   worldStationById,
   worldStationInCell,
   worldStationsNear,
 } from "./stations/index.ts";
 import { periodicWorldGrid, worldCellAt, worldCellCenter, wrappedDistance } from "./world/index.ts";
 
-describe("additive station density", () => {
+describe("station density", () => {
   it.each([1, 2, 3, 4, 5, 6] as const)(
-    "approximately doubles accepted sites in galaxy %i without moving legacy stations",
+    "places one station per 12,000 square in galaxy %i, about 13 in the charting circle",
     (galaxy) => {
-      const radius = 240000;
-      const point = { x: 0, y: 0 };
-      const legacy = worldLegacyStationsNear({}, ECONOMY, galaxy, radius, point);
-      const actual = stationsNear(ECONOMY, galaxy, radius, point);
-      const infill = actual.filter(({ id }) => id.startsWith("station:infill:"));
+      const context = { worldSide: GALAXY_SIDE };
+      const charted = worldStationsNear(context, ECONOMY, galaxy, CHARTING_RADIUS, { x: 0, y: 0 });
+      const radius = GALAXY_SIDE / 2;
+      const accepted = worldStationsNear(context, ECONOMY, galaxy, radius, { x: 0, y: 0 });
+      const density = accepted.length / (Math.PI * radius ** 2);
       console.info(
         "ACCEPTED_DENSITY",
-        JSON.stringify({
-          galaxy,
-          infill: infill.length,
-          legacy: legacy.length,
-          ratio: actual.length / legacy.length,
-          total: actual.length,
-        }),
+        JSON.stringify({ charted: charted.length, galaxy, perCell: density * 12000 ** 2 }),
       );
-      expect(actual.filter(({ id }) => !id.startsWith("station:infill:"))).toEqual(legacy);
-      expect(actual.length / legacy.length).toBeGreaterThanOrEqual(1.95);
-      expect(actual.length / legacy.length).toBeLessThanOrEqual(2.05);
-      expect(new Set(actual.map(({ id }) => id)).size).toBe(actual.length);
+      // The circle holds 13.6 cells; each galaxy's seeded jitter moves a few sites across its edge.
+      expect(charted.length).toBeGreaterThanOrEqual(9);
+      expect(charted.length).toBeLessThanOrEqual(17);
+      expect(density * 12000 ** 2).toBeGreaterThan(0.95);
+      expect(density * 12000 ** 2).toBeLessThan(1.05);
+      expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
       let minimum = Infinity;
-      for (const [index, first] of actual.entries()) {
-        expect(stationById(ECONOMY, galaxy, first.id)).toEqual(first);
-        for (const second of actual.slice(index + 1)) {
-          minimum = Math.min(minimum, Math.hypot(first.x - second.x, first.y - second.y));
+      for (const [index, first] of accepted.entries()) {
+        expect(first.id).toMatch(/^station:-?\d+,-?\d+$/);
+        expect(worldStationById(context, ECONOMY, galaxy, first.id)).toEqual(first);
+        for (const second of accepted.slice(index + 1)) {
+          minimum = Math.min(minimum, wrappedDistance(GALAXY_SIDE, first, second));
         }
       }
-      expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing - 1e-8);
+      expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing);
     },
   );
 
-  it("keeps Andromeda's accepted settlements clear of every new station", () => {
+  it("names no station by a former infill id", () => {
+    expect(stationById(ECONOMY, 1, "station:infill:1,0")).toBeNull();
+    expect(worldStationById({ worldSide: GALAXY_SIDE }, ECONOMY, 1, "station:infill:1,0")).toBe(
+      null,
+    );
+  });
+
+  it("keeps Andromeda's accepted settlements clear of every station", () => {
     const settlements = settlementsNear(ECONOMY, 96000, { x: 0, y: 0 });
     expect(settlements.length).toBeGreaterThan(100);
     for (const settlement of settlements) {
@@ -97,111 +99,59 @@ describe("additive station density", () => {
     model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(flight.objects).toContainEqual(expect.objectContaining(settlement));
   });
+});
 
-  it("keeps Andromeda's original settlement clear when the new grid admits a nearby infill cell", () => {
-    const context = { worldSide: GALAXY_SIDE };
-    const settlement = settlementsNear(ECONOMY, GALAXY_SIDE / 2, { x: 0, y: 0 }).find(
-      ({ id }) => id === "settlement:-4,1",
-    )!;
-    const infill = worldInfillStationInCell(context, ECONOMY, 5, { x: -3, y: 2 });
-    expect(infill).not.toBeNull();
-    expect(wrappedDistance(GALAXY_SIDE, infill!, settlement)).toBeGreaterThanOrEqual(
-      ECONOMY.station.destinationClearance,
-    );
-  });
+describe("saved station ids", () => {
+  const retired = "station:infill:1,0";
 
-  it("uses strict infill IDs and includes offset sites in tiny boundary queries", () => {
-    for (const id of [
-      "station:infill:-0,1",
-      "station:infill:01,2",
-      "station:infill:1.5,2",
-      "station:infill:9007199254740992,2",
-    ]) {
-      expect(stationById(ECONOMY, 1, id)).toBeNull();
-    }
-    const site = worldInfillStationInCell({}, ECONOMY, 5, { x: 1, y: 1 })!;
-    expect(site).not.toBeNull();
-    expect(stationsNear(ECONOMY, 5, 0, site)).toEqual([site]);
-  });
-
-  it("keeps infill and retained settlements canonical across a periodic seam", () => {
-    const context = { worldSide: GALAXY_SIDE };
-    const grid = periodicWorldGrid(context, ECONOMY.station.cellSize);
-    const radius = Math.floor(grid.periodCells! / 2);
-    const edge = -radius;
-    const accepted = [];
-    for (let y = -4; y <= 4; y++) {
-      const site = worldInfillStationInCell(context, ECONOMY, 5, { x: edge, y });
-      if (!site) {
-        continue;
-      }
-      accepted.push(site);
-      expect(worldStationById(context, ECONOMY, 5, site.id)).toEqual(site);
-      expect(
-        worldStationsNear(context, ECONOMY, 5, 0, { x: site.x + GALAXY_SIDE, y: site.y }),
-      ).toEqual([site]);
-      expect(
-        retainedSettlementWithin(context, ECONOMY, ECONOMY.station.destinationClearance, site),
-      ).toBe(false);
-      const blocked = { ...context, stationExclusions: [{ x: site.x + GALAXY_SIDE, y: site.y }] };
-      expect(worldStationById(blocked, ECONOMY, 5, site.id)).toBeNull();
-    }
-    expect(accepted.length).toBeGreaterThan(0);
-    expect(worldStationById(context, ECONOMY, 5, `station:infill:${radius + 1},0`)).toBeNull();
-  });
-
-  it("round-trips a genuinely docked infill station without growing the save schema", () => {
+  function dockedSave() {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.prologueSeen = true;
     model.startGalaxy(1);
     model.state.dialogue = null;
     const flight = model.state.flight!;
-    const site = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:infill:1,0")!;
-    expect(ensureStation(CONTENT, site.id, flight)).toMatchObject(site);
+    const site = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:1,0")!;
+    const station = ensureStation(CONTENT, site.id, flight)!;
     flight.player = { x: site.x, y: site.y };
     flight.dangerFor = 0;
     model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     model.interact();
     expect(model.state.docked).toBe(site.id);
-    const restored = restoreSave(model.save())!;
+    model.undock();
+    const saved = JSON.parse(model.save());
+    return { saved, station };
+  }
+
+  it("drops a station id that no longer exists and keeps the rest of the save", () => {
+    const { saved, station } = dockedSave();
+    const progress = saved.progress[1];
+    progress.stations.push(retired);
+    progress.greetings[retired] = 2;
+    saved.jobs.boards[1] = { ...saved.jobs.boards[1], [retired]: [] };
+    saved.stationRestock ??= { flightSeconds: 0, stations: {} };
+    saved.stationRestock.stations[JSON.stringify([1, retired])] = {};
+    saved.flight.objects.push({ ...station, id: retired, x: station.x + 9000 });
+    saved.flight.world.notables[retired] = null;
+    saved.docked = retired;
+
+    const restored = restoreSave(JSON.stringify(saved))!;
     expect(restored).not.toBeNull();
-    expect(restored.docked).toBe(site.id);
-    expect(restored.flight!.objects).toContainEqual(expect.objectContaining(site));
+    expect(restored.progress[1].stations).toEqual([station.id]);
+    expect(restored.progress[1].greetings).not.toHaveProperty(retired);
+    expect(restored.progress[1].greetings[station.id]).toBe(1);
+    expect(restored.jobs.boards[1]).not.toHaveProperty(retired);
+    expect(Object.keys(restored.stationRestock!.stations)).not.toContain(
+      JSON.stringify([1, retired]),
+    );
+    expect(restored.docked).toBeNull();
+    expect(restored.flight!.objects.some(({ id }) => id === retired)).toBe(false);
+    expect(restored.flight!.objects).toContainEqual(expect.objectContaining({ id: station.id }));
+    expect(restored.flight!.world.notables).not.toHaveProperty(retired);
   });
 
-  it.each([false, true])(
-    "suppresses infill beside a retained destination (resident=%s) consistently",
-    (resident) => {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      model.state.prologueSeen = true;
-      model.startGalaxy(1);
-      model.state.dialogue = null;
-      const flight = model.state.flight!;
-      const site = worldStationById(
-        flightStationContext(flight),
-        ECONOMY,
-        1,
-        "station:infill:1,0",
-      )!;
-      const destination = ensureDestination(CONTENT, "growers", flight);
-      destination.x = site.x;
-      destination.y = site.y;
-      if (resident) {
-        flight.objects = flight.objects.filter(({ id }) => id !== destination.id);
-        flight.world.notables[destination.id] = destination;
-      }
-      const before = { x: destination.x, y: destination.y };
-      const context = flightStationContext(flight);
-      expect(worldStationById(context, ECONOMY, 1, site.id)).toBeNull();
-      expect(worldStationsNear(context, ECONOMY, 1, 0, site)).toEqual([]);
-      expect(ensureStation(CONTENT, site.id, flight)).toBeNull();
-      expect(destination).toMatchObject(before);
-      model.state.progress[1].stations.push(site.id);
-      model.state.docked = site.id;
-      expect(model.stationServices).toBeNull();
-      expect(model.jobBoard()).toEqual([]);
-      expect(model.destinations().some(({ id }) => id === site.id)).toBe(false);
-      expect(model.map!.places.some(({ id }) => id === site.id)).toBe(false);
-    },
-  );
+  it("still rejects an id that names no station and is not a station id", () => {
+    const { saved } = dockedSave();
+    saved.progress[1].stations.push("beacon:1,0");
+    expect(restoreSave(JSON.stringify(saved))).toBeNull();
+  });
 });

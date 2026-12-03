@@ -33,7 +33,7 @@ export function stationShopCategories(
 
 /** Coordinate assignment stays stable when nearby stations are added or discovered. */
 export function stationSpecialty(galaxy: number, id: string): StationService | null {
-  const match = /^station:(?:infill:)?(-?\d+),(-?\d+)$/.exec(id);
+  const match = /^station:(-?\d+),(-?\d+)$/.exec(id);
   if (!match) {
     return null;
   }

@@ -87,8 +87,6 @@ describe("regenerating ordinary chunks and persistent notables", () => {
   it.each([
     ["station:1,0", false],
     ["station:1,0", true],
-    ["station:infill:1,0", false],
-    ["station:infill:1,0", true],
   ] as const)(
     "regenerates untouched %s after save/Continue (previous archive=%s)",
     (id, archived) => {
@@ -142,7 +140,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
   it("retains an explicitly persistent or modified seeded station", () => {
     for (const modification of [{ persistent: true }, { hp: 2 }]) {
       const flight = empty();
-      const site = stationById(ECONOMY, 1, "station:infill:1,0")!;
+      const site = stationById(ECONOMY, 1, "station:1,0")!;
       const station = ensureStation(CONTENT, site.id, flight)!;
       Object.assign(station, modification);
       flight.player = {

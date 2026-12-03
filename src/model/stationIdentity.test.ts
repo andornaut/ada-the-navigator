@@ -6,19 +6,18 @@ describe("procedural station identity labels", () => {
   it.each([
     ["station:0,0", "Amber"],
     ["station:-1,2", "Beacon Haven Meadow"],
-    ["station:infill:-1,2", "Beacon Kite Glimmer"],
   ])("gives %s its compact stable label", (id, expected) => {
     expect(stationWords(id)).toBe(expected);
   });
 
-  it("keeps signed cells and placement namespaces distinct", () => {
+  it("keeps signed cells and unknown ids distinct", () => {
     const ids: string[] = [];
     for (let x = -12; x <= 12; x++) {
       for (let y = -12; y <= 12; y++) {
-        ids.push(`station:${x},${y}`, `station:infill:${x},${y}`);
+        ids.push(`station:${x},${y}`);
       }
     }
-    ids.push("station:future:0,0", "station:-0,0", "station:00,0", "");
+    ids.push("station:infill:0,0", "station:future:0,0", "station:-0,0", "station:00,0", "");
     expect(new Set(ids.map(stationWords)).size).toBe(ids.length);
   });
 

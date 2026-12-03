@@ -6,7 +6,6 @@ import type { GalaxyNumber } from "../data/types.ts";
 import {
   HUB_STATION,
   type StationPlacementContext,
-  worldLegacyStationsNear,
   worldStationById,
   worldStationsNear,
 } from "./stations/index.ts";
@@ -55,9 +54,7 @@ function worldStationRank(
     return null;
   }
   const reach = Math.hypot(site.x, site.y);
-  const stationsNear =
-    context.worldSide === undefined ? worldLegacyStationsNear : worldStationsNear;
-  return stationsNear(context, catalog, galaxy, reach, { x: 0, y: 0 }).filter((other) => {
+  return worldStationsNear(context, catalog, galaxy, reach, { x: 0, y: 0 }).filter((other) => {
     const near = Math.hypot(other.x, other.y);
     return near < reach || (near === reach && other.id < site.id);
   }).length;

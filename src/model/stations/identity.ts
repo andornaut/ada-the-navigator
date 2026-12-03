@@ -5,10 +5,11 @@ const pair = (left: bigint, right: bigint): bigint =>
   ((left + right) * (left + right + 1n)) / 2n + right;
 
 function identityNumber(id: string): bigint {
-  const match = /^station:(infill:)?(-?(?:0|[1-9]\d*)),(-?(?:0|[1-9]\d*))$/.exec(id);
-  if (match && match[2] !== "-0" && match[3] !== "-0") {
-    const cell = pair(zigzag(BigInt(match[2]!)), zigzag(BigInt(match[3]!)));
-    return 2n * pair(cell, match[1] ? 1n : 0n);
+  const match = /^station:(-?(?:0|[1-9]\d*)),(-?(?:0|[1-9]\d*))$/.exec(id);
+  if (match && match[1] !== "-0" && match[2] !== "-0") {
+    const cell = pair(zigzag(BigInt(match[1]!)), zigzag(BigInt(match[2]!)));
+    // The pair's zero second term keeps every station's established words.
+    return 2n * pair(cell, 0n);
   }
   // Odd values reserve a separate namespace for complete unknown identity encodings.
   let value = 1n;
@@ -18,7 +19,7 @@ function identityNumber(id: string): bigint {
   return 2n * value + 1n;
 }
 
-/** Compact full identity encoding includes layer and signed coordinates without allocation. */
+/** Compact full identity encoding includes signed coordinates without allocation. */
 export function stationWords(id: string): string {
   return identityWords(identityNumber(id));
 }
