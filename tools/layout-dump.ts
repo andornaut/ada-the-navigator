@@ -25,7 +25,7 @@ import * as storyPage from "../src/ui/layout/storyPage.ts";
 import * as tokens from "../src/ui/layout/tokens.ts";
 import * as touchControls from "../src/ui/layout/touchControls.ts";
 import * as viewScale from "../src/ui/layout/viewScale.ts";
-import { mapFog, mapScreen } from "../src/ui/map/layout/index.ts";
+import { mapScreen } from "../src/ui/map/layout/index.ts";
 
 /** The layout modules sampled by this diagnostic, keyed by file name. */
 export const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
@@ -36,7 +36,6 @@ export const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unk
   "css.ts": css,
   "galaxyMap.ts": galaxyMap,
   "itemNotice.ts": itemNotice,
-  "mapFog.ts": mapFog,
   "mapScreen.ts": mapScreen,
   "playView.ts": playView,
   "shopCard.ts": shopCard,
@@ -492,11 +491,7 @@ function mapCases(call: ReturnType<typeof recorder>): void {
     call("mapScreen.ts", "fogBlur", mapScreen.fogBlur, 4.5);
   }
   call("mapScreen.ts", "fogColor", mapScreen.fogColor, 0xc9b98a, 0xbbad74);
-  const reveal = call("mapScreen.ts", "fogReveal", mapScreen.fogReveal, 0.02);
-  call("mapFog.ts", "fogStampBounds", mapFog.fogStampBounds, reveal);
-  for (const symbol of ["station", "hostileStation", "job"] as const) {
-    call("mapScreen.ts", "mapGlyphSize", mapScreen.mapGlyphSize, symbol);
-  }
+  call("mapScreen.ts", "fogReveal", mapScreen.fogReveal, 0.02);
   call("mapScreen.ts", "adaAngle", mapScreen.adaAngle, { x: 0, y: -1 });
 }
 

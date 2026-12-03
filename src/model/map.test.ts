@@ -9,21 +9,27 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import {
+  EXPLORED_CELL,
+  exploredArea,
+  exploredFlownCells,
+  exploredFromChunks,
+  exploredPercent,
+  NO_EXPLORED,
+  recordFlownPath,
+} from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game.ts";
 import { landmarkSites } from "./landmarks.ts";
 import {
-  chartedChunk,
+  type AreaMapPlace,
   CHARTING_RADIUS,
-  chartingChunks,
-  chunkId,
+  destinationSymbol,
   type LandmarkChart,
   localMap,
   type MapContext,
   NO_LANDMARKS,
   placeType,
-  recordExplored,
-  validExplored,
   withinChartingRadius,
 } from "./map.ts";
 import {
@@ -144,6 +150,61 @@ describe("priced local Map teleport", () => {
   });
 });
 
+/**
+ * The places a galaxy's model would offer: its discovered destinations and stations and charted
+ * landmarks, each identified, as GameModel's map composes them.
+ */
+function identifiedPlaces(
+  placement: Parameters<typeof worldStationById>[0],
+  flight: MapContext["flight"],
+  progress: MapContext["progress"],
+  landmarks: LandmarkChart,
+  label: MapContext["label"],
+): AreaMapPlace[] {
+  const destinations = progress.known.flatMap((id): AreaMapPlace[] => {
+    const object = flight.objects.find((entry) => entry.kind === "destination" && entry.id === id);
+    return object
+      ? [
+          {
+            id,
+            identified: true,
+            kind: "destination",
+            label: label(id, "destination"),
+            symbol: destinationSymbol(id),
+            x: object.x,
+            y: object.y,
+          },
+        ]
+      : [];
+  });
+  const stations = progress.stations.flatMap((id): AreaMapPlace[] => {
+    const site = worldStationById(placement, ECONOMY, flight.galaxy as GalaxyNumber, id);
+    return site
+      ? [
+          {
+            id,
+            identified: true,
+            kind: "station",
+            label: label(id, "station"),
+            symbol: "station",
+            x: site.x,
+            y: site.y,
+          },
+        ]
+      : [];
+  });
+  const charted = landmarks.charted.map(({ id, kind, label: name, x, y }): AreaMapPlace => ({
+    id,
+    identified: true,
+    kind: "landmark",
+    label: name,
+    symbol: kind,
+    x,
+    y,
+  }));
+  return [...destinations, ...stations, ...charted];
+}
+
 function context(
   model: GameModel,
   progress: MapContext["progress"],
@@ -152,15 +213,14 @@ function context(
   job: MapContext["job"] = null,
   quests: MapContext["quests"] = { job: null, story: "", storyComplete: false },
 ): MapContext {
+  const label: MapContext["label"] = (id, kind) => `${kind}:${id}`;
   return {
-    catalog: ECONOMY,
-    chunkSize: CONTENT.tuning.chunkSize,
-    destinations: galaxyRoute(1),
-    explored: [],
+    areaPlaces: identifiedPlaces({}, model.state.flight!, progress, landmarks, label),
+    explored: NO_EXPLORED,
     flight: model.state.flight!,
     holodisk: null,
     job,
-    label: (id, kind) => `${kind}:${id}`,
+    label,
     landmarks,
     objective,
     progress,
@@ -195,6 +255,7 @@ describe("galaxy map", () => {
     expect(map.places).toEqual([
       {
         id: "growers",
+        identified: true,
         job: false,
         kind: "destination",
         label: "destination:growers",
@@ -214,7 +275,7 @@ describe("galaxy map", () => {
     ]);
   });
 
-  it("shows discovered stations, counting only those in the charted area", () => {
+  it("shows discovered stations wherever they lie, adding nothing to the percent", () => {
     const model = flying();
     const near = inside[0]!;
     const map = localMap(context(model, { known: [], stations: [near.id, beyond.id] }));
@@ -222,11 +283,10 @@ describe("galaxy map", () => {
       [near.id, "station", near.x, near.y],
       [beyond.id, "station", beyond.x, beyond.y],
     ]);
-    const total = galaxyRoute(1).length + inside.length;
-    expect(map.mapped).toBe(Math.floor(100 / total));
+    expect(map.mapped).toBe(0);
   });
 
-  it("counts discovered destinations and charted-area stations as the percent mapped", () => {
+  it("maps the explored share of the charting circle, rounded down, whatever is discovered", () => {
     const model = flying();
     for (const id of galaxyRoute(1)) {
       ensureDestination(CONTENT, id, model.state.flight!);
@@ -234,12 +294,18 @@ describe("galaxy map", () => {
     const all = localMap(
       context(model, { known: [...galaxyRoute(1)], stations: inside.map(({ id }) => id) }),
     );
-    expect(all.mapped).toBe(100);
-    const half = localMap(context(model, { known: ["growers"], stations: [inside[0]!.id] }));
-    expect(half.mapped).toBe(Math.floor((100 * 2) / (galaxyRoute(1).length + inside.length)));
+    expect(all.mapped).toBe(0);
+    // A 20000 flight across the origin explores a 10000-wide stadium: 14.19% of the circle.
+    const flown = recordFlownPath(NO_EXPLORED, { x: -10000, y: 0 }, { x: 10000, y: 0 });
+    const stadium = 20000 * 10000 + Math.PI * 5000 ** 2;
+    const exact = (100 * stadium) / (Math.PI * CHARTING_RADIUS ** 2);
+    expect(Math.floor(exact)).toBe(14);
+    expect(
+      localMap({ ...context(model, { known: [], stations: [] }), explored: flown }).mapped,
+    ).toBe(14);
   });
 
-  it("charts landmarks through their slot: shown, counted, and a Travel target", () => {
+  it("charts landmarks through their slot: shown, filling the survey pips, and a Travel target", () => {
     const model = flying();
     const landmarks: LandmarkChart = {
       charted: [{ id: "comet", kind: "nebula", label: "Comet", x: 1000, y: 2000 }],
@@ -249,6 +315,7 @@ describe("galaxy map", () => {
     expect(map.places).toEqual([
       {
         id: "comet",
+        identified: true,
         job: false,
         kind: "landmark",
         label: "Comet",
@@ -259,7 +326,8 @@ describe("galaxy map", () => {
         y: 2000,
       },
     ]);
-    expect(map.mapped).toBe(Math.floor(100 / (galaxyRoute(1).length + inside.length + 2)));
+    expect(map.surveyed).toBe(0.5);
+    expect(map.mapped).toBe(0);
   });
 
   it("marks the held job's target: a shown place, or its own spot that counts for nothing", () => {
@@ -293,6 +361,7 @@ describe("galaxy map", () => {
     expect(onPlace.searchArea).toBeNull();
     expect(spot.places.at(-1)).toEqual({
       id: "job:7",
+      identified: true,
       job: true,
       jobType: "hunt",
       kind: "job",
@@ -401,10 +470,9 @@ describe("galaxy map", () => {
       "wreck",
     ]);
     expect(map.facing).toEqual(flight.facing);
-    // The flight starts in chunk 0,0, which the galaxy's explored record holds.
-    const size = CONTENT.tuning.chunkSize;
-    expect(model.state.progress[1].explored).toEqual(["0,0"]);
-    expect(model.map?.explored).toEqual([{ x: size / 2, y: size / 2 }]);
+    // Nothing is explored until Ada flies.
+    expect(model.state.progress[1].explored).toBe(NO_EXPLORED);
+    expect(model.map?.explored).toEqual([]);
   });
 
   it("is the model's Map in flight, labelled as the destinations list, and absent at home", () => {
@@ -417,7 +485,7 @@ describe("galaxy map", () => {
     expect(model.map).toBeNull();
   });
 
-  it("shows, counts and allows travel to a landmark only after explicit Scan", () => {
+  it("shows an explored landmark as unknown, and names, counts and offers Travel on Scan", () => {
     const model = flying();
     const flight = model.state.flight!;
     model.state.dialogue = null;
@@ -427,28 +495,35 @@ describe("galaxy map", () => {
     flight.player = { x: landmark.x + CONTENT.tuning.talkRange / 2, y: landmark.y };
     model.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(model.state.progress[1].charted).not.toContain(landmark.id);
+    // Inside the explored area before Scan: placed, but unknown, unnamed and no Travel target.
+    expect(model.map?.places.find(({ id }) => id === landmark.id)).toMatchObject({
+      identified: false,
+      label: "",
+      travel: false,
+    });
+    const surveyed = model.map!.surveyed;
     model.interact();
     expect(model.state.progress[1].charted).toContain(landmark.id);
     // The landmark's own name, from its player-string key.
     const label = CONTENT.labels[landmark.name];
     expect(label).toBeTruthy();
-    expect(model.map?.places).toEqual([
-      {
-        id: landmark.id,
-        job: false,
-        kind: "landmark",
-        label,
-        objective: false,
-        symbol: landmark.kind,
-        taskCategory: "generic",
-        travel: true,
-        x: landmark.x,
-        y: landmark.y,
-      },
-    ]);
-    const total =
-      galaxyRoute(1).length + inside.length + landmarkSites(1).filter(withinChartingRadius).length;
-    expect(model.map?.mapped).toBe(Math.floor(100 / total));
+    expect(model.map?.places.find(({ id }) => id === landmark.id)).toEqual({
+      id: landmark.id,
+      identified: true,
+      job: false,
+      kind: "landmark",
+      label,
+      objective: false,
+      symbol: landmark.kind,
+      taskCategory: "generic",
+      travel: true,
+      x: landmark.x,
+      y: landmark.y,
+    });
+    // Scan charts it for the survey pips; the percent is the explored area alone.
+    const survey = landmarkSites(1).filter(withinChartingRadius).length;
+    expect(model.map?.surveyed).toBeCloseTo(surveyed + 1 / survey);
+    expect(model.map?.mapped).toBe(exploredPercent(model.state.progress[1].explored));
     model.state.economy.stardust = 50;
     expect(model.teleport(landmark.id)).toBe(true);
     expect(flight.player).toEqual({ x: landmark.x, y: landmark.y });
@@ -495,6 +570,7 @@ describe("galaxy map", () => {
     const site = progress.requiredSites!.holodisk!;
     expect(model.map?.places.find(({ kind }) => kind === "holodisk")).toEqual({
       id: "holodisk",
+      identified: true,
       job: false,
       kind: "holodisk",
       label: "Lost holodisk",
@@ -537,63 +613,77 @@ describe("galaxy map", () => {
     ]);
   });
 
-  it("keeps the explored chunks across flights and clears them on Restart", () => {
-    const size = CONTENT.tuning.chunkSize;
+  it("keeps the flown area across flights and clears it on Restart", () => {
     const far = { x: 5000, y: 3000 };
-    const centre = { x: 9.5 * size, y: 5.5 * size };
+    const flownAt = (explored: string) =>
+      exploredFlownCells(explored).some(
+        ({ x, y }) =>
+          Math.abs(x - far.x) <= EXPLORED_CELL / 2 && Math.abs(y - far.y) <= EXPLORED_CELL / 2,
+      );
     const model = flying();
     const flight = model.state.flight!;
     model.state.dialogue = null;
     flight.objects = [];
-    flight.velocity = { x: 0, y: 0 };
+    flight.velocity = { x: 400, y: 0 };
     flight.player = { ...far };
     model.step(0.05, IDLE);
-    expect(model.state.progress[1].explored).toContain(chunkId(size, far));
+    expect(flownAt(model.state.progress[1].explored)).toBe(true);
+    const explored = model.state.progress[1].explored;
     // An encounter the far chunk rolls would keep Ada in danger and refuse the trip home.
     flight.objects = flight.objects.filter((object) => object.kind !== "enemy");
     flight.dangerFor = 0;
     model.returnHome();
     model.startGalaxy(1);
     playOpening(model);
-    // A new flight starts at the origin, and the record still reveals the far chunk.
+    // A new flight starts at the origin, and the record still reveals the far area.
     expect(model.state.flight!.player).toEqual({ x: 0, y: 0 });
-    expect(model.map?.explored).toContainEqual(centre);
+    expect(flownAt(model.state.progress[1].explored)).toBe(true);
+    expect(model.map?.explored.length).toBe(exploredArea(explored).covered.reduce((a, b) => a + b));
     model.returnHome();
     const reloaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
-    expect(reloaded.state.progress[1].explored).toContain(chunkId(size, far));
+    expect(flownAt(reloaded.state.progress[1].explored)).toBe(true);
     reloaded.restart();
     expect(reloaded.screen).toBe("start");
-    expect(reloaded.state.progress[1].explored).toEqual([]);
+    expect(reloaded.state.progress[1].explored).toBe(NO_EXPLORED);
     reloaded.startGalaxy(1);
     playOpening(reloaded);
-    expect(reloaded.map?.explored).not.toContainEqual(centre);
+    expect(flownAt(reloaded.state.progress[1].explored)).toBe(false);
   });
 
-  it("records only charting-disc chunks, once each, bounded by the disc's 7500 chunks", () => {
-    const size = CONTENT.tuning.chunkSize;
-    expect(chartingChunks(size)).toBe(7500);
-    const explored: string[] = [];
-    recordExplored(size, explored, { x: 10, y: 10 });
-    recordExplored(size, explored, { x: 20, y: 20 });
-    recordExplored(size, explored, { x: CHARTING_RADIUS + size, y: 0 });
-    expect(explored).toEqual(["0,0"]);
-    expect(chartedChunk(size, { x: 48, y: 0 })).toBe(true);
-    expect(chartedChunk(size, { x: 49, y: 0 })).toBe(false);
-    expect(validExplored(size, ["0,0", "-3,7"])).toBe(true);
-    expect(validExplored(size, [])).toBe(true);
-    for (const bad of [["0,0", "0,0"], ["49,0"], ["0, 0"], ["01,0"], [0], "0,0", null]) {
-      expect(validExplored(size, bad), JSON.stringify(bad)).toBe(false);
-    }
-  });
-
-  it("keeps a saved explored record and refuses an invalid one", () => {
+  it("keeps a saved explored record, converts a chunk record and refuses an invalid one", () => {
     const saved = JSON.parse(
       new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).save(),
     ) as GameState;
-    saved.progress[2].explored = ["0,0", "1,-1"];
-    expect(restoreSave(saved)?.progress[2].explored).toEqual(["0,0", "1,-1"]);
-    for (const bad of [["0,0", "0,0"], ["200,0"], ["x"], {}]) {
-      saved.progress[2].explored = bad as string[];
+    const flown = recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 3000, y: 0 });
+    saved.progress[2].explored = flown;
+    expect(restoreSave(saved)?.progress[2].explored).toBe(flown);
+    // A former chunk record takes each chunk's centre as a flown point.
+    const size = CONTENT.tuning.chunkSize;
+    (saved.progress[2] as { explored: unknown }).explored = ["0,0", "1,-1"];
+    const converted = restoreSave(saved)?.progress[2].explored;
+    expect(converted).toBe(
+      exploredFromChunks(size, [
+        { x: 0, y: 0 },
+        { x: 1, y: -1 },
+      ]),
+    );
+    const centres = [
+      { x: size / 2, y: size / 2 },
+      { x: 1.5 * size, y: -size / 2 },
+    ];
+    const cells = exploredFlownCells(converted!);
+    expect(cells).toHaveLength(2);
+    for (const centre of centres) {
+      expect(
+        cells.some(
+          ({ x, y }) =>
+            Math.abs(x - centre.x) <= EXPLORED_CELL / 2 &&
+            Math.abs(y - centre.y) <= EXPLORED_CELL / 2,
+        ),
+      ).toBe(true);
+    }
+    for (const bad of [["0,0", "0,0"], ["x"], {}, "0.", "zzzzzzz", "5.0.1"]) {
+      (saved.progress[2] as { explored: unknown }).explored = bad;
       expect(restoreSave(saved), JSON.stringify(bad)).toBeNull();
     }
   });
@@ -644,27 +734,22 @@ describe("galaxy map", () => {
     for (const id of ["miner", "visitors"]) {
       ensureDestination(CONTENT, id, flight);
     }
+    const progress = { known: ["hub", "miner", "visitors"], stations: [] };
+    const label = (id: string) => id;
     const context = {
-      catalog: ECONOMY,
-      chunkSize: CONTENT.tuning.chunkSize,
-      destinations: galaxyRoute(2),
-      explored: [],
+      areaPlaces: identifiedPlaces({}, flight, progress, NO_LANDMARKS, label),
+      explored: NO_EXPLORED,
       flight,
       holodisk: null,
       job: null,
-      label: (id: string) => id,
+      label,
       landmarks: NO_LANDMARKS,
       objective: "miner",
-      progress: { known: ["hub", "miner", "visitors"], stations: [] },
+      progress,
       quests: { job: null, story: "", storyComplete: false },
     } satisfies MapContext;
     const map = localMap(context);
     expect(map.places.map(({ id, objective }) => [id, objective])).toEqual([["hub", true]]);
-    // The percent counts the hub alone of the three.
-    const none = localMap({ ...context, progress: { known: [], stations: [] } });
-    const hub = localMap({ ...context, progress: { known: ["hub"], stations: [] } });
-    expect(map.mapped).toBe(hub.mapped);
-    expect(hub.mapped).toBeGreaterThanOrEqual(none.mapped);
   });
 
   it("reads each story destination's Map kind from its data: the hub a Station", () => {
@@ -751,7 +836,20 @@ describe("periodic map metadata and separate procedural places", () => {
       x: 500000,
       y: -500000,
     };
-    const periodic = localMap({ ...base, chartedPois: [site, site], worldSide: 1_152_000 });
+    const poi = {
+      id: site.id,
+      identified: true,
+      kind: "landmark" as const,
+      label: site.label,
+      symbol: site.kind,
+      x: site.x,
+      y: site.y,
+    };
+    const periodic = localMap({
+      ...base,
+      areaPlaces: [...base.areaPlaces, poi, poi],
+      worldSide: 1_152_000,
+    });
     expect(original).not.toHaveProperty("worldSide");
     expect(periodic.worldSide).toBe(1_152_000);
     expect(periodic.places.filter(({ id }) => id === site.id)).toHaveLength(1);
@@ -772,7 +870,17 @@ it("offers Travel to an exposed holodisk marker in every galaxy", () => {
   for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
     const mapped = localMap({
       ...base,
-      destinations: ["holodisk"],
+      areaPlaces: [
+        {
+          id: "holodisk",
+          identified: true,
+          kind: "destination",
+          label: "Holodisk",
+          symbol: "holodisk",
+          x: 20,
+          y: 30,
+        },
+      ],
       flight: {
         ...base.flight,
         galaxy,
@@ -787,10 +895,22 @@ it("resolves discovered periodic stations by canonical ID without exposing other
   const model = flying();
   const worldSide = 1_152_000;
   const site = worldStationInCell({ worldSide }, ECONOMY, 1, { x: -48, y: -48 })!;
-  const from = { ...context(model, { known: [], stations: [site.id] }), worldSide };
+  const base = context(model, { known: [], stations: [site.id] });
+  const from = {
+    ...base,
+    areaPlaces: identifiedPlaces(
+      { worldSide },
+      model.state.flight!,
+      base.progress,
+      NO_LANDMARKS,
+      base.label,
+    ),
+    worldSide,
+  };
   expect(localMap(from).places.filter(({ kind }) => kind === "station")).toEqual([
     {
       id: site.id,
+      identified: true,
       job: false,
       kind: "station",
       label: `station:${site.id}`,
@@ -801,5 +921,7 @@ it("resolves discovered periodic stations by canonical ID without exposing other
       y: site.y,
     },
   ]);
-  expect(localMap({ ...from, progress: { known: [], stations: [] } }).places).toEqual([]);
+  expect(
+    localMap({ ...from, areaPlaces: [], progress: { known: [], stations: [] } }).places,
+  ).toEqual([]);
 });

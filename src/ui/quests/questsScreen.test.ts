@@ -802,6 +802,7 @@ it("locates the revealed story objective from the current map when the quest has
   };
   const channel: MapPlace = {
     id: "needlePractice",
+    identified: true,
     job: false,
     kind: "destination",
     label: "Practice Channel",

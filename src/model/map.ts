@@ -1,109 +1,51 @@
 import { DESTINATIONS, type MapSymbol } from "../data/destinations.ts";
-import type { EconomyCatalog } from "../data/economy.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import {
-  type StationPlacementContext,
-  worldStationById,
-  worldStationsNear,
-} from "./stations/index.ts";
+  CHARTING_RADIUS,
+  exploredCells,
+  exploredFromChunks,
+  exploredPercent,
+  insideExplored,
+  validExploredRecord,
+} from "./explored.ts";
+import type { StationPlacementContext } from "./stations/index.ts";
 import type { FlightState, Vec } from "./types.ts";
 import { chunkCoordinates } from "./visited.ts";
 
 // The pause menu's Map (gameplay/rules.md "Pause"): the current galaxy with Ada's position, the
-// discovered destinations and stations, charted landmarks, the places the current quest steps
-// reveal, the held station job's target (gameplay/quests.md), and how much of the galaxy is
-// mapped, a known holodisk waypoint until its holodisk is recovered. Other undiscovered places
-// never appear.
+// explored area and every station, destination and landmark inside it, the places the current
+// quest steps reveal, the held station job's target (gameplay/quests.md), a known holodisk
+// waypoint until its holodisk is recovered, and how much of the charting circle is explored.
+// No other place appears.
 
-/**
- * The charted area: a circle of this many world units around the galaxy's origin, which holds its
- * destinations, the stations that count toward the percent and its landmarks. Stations beyond it
- * still show once discovered.
- */
-export const CHARTING_RADIUS = 25000;
+export { CHARTING_RADIUS };
 
 export const CHARTING_ORIGIN: Readonly<Vec> = { x: 0, y: 0 };
 
-/** A chunk's id, "x,y" in chunk coordinates (flight chunks), from a world point in it. */
-export function chunkId(chunkSize: number, point: Vec): string {
-  return `${Math.floor(point.x / chunkSize)},${Math.floor(point.y / chunkSize)}`;
-}
-
-/** Whether a chunk's centre lies in the charting disc: the explored record keeps only these. */
-export function chartedChunk(chunkSize: number, chunk: Vec): boolean {
-  return withinChartingRadius({
-    x: (chunk.x + 0.5) * chunkSize,
-    y: (chunk.y + 0.5) * chunkSize,
-  });
-}
-
-const chunkCounts = new Map<number, number>();
-/**
- * The charting disc's chunk count, the explored record's bound: 7500 ids at the 512 chunk size,
- * at most 7 characters each, so at most about 75 KB of save per galaxy.
- */
-export function chartingChunks(chunkSize: number): number {
-  const known = chunkCounts.get(chunkSize);
-  if (known !== undefined) {
-    return known;
-  }
-  const reach = Math.ceil(CHARTING_RADIUS / chunkSize);
-  let count = 0;
-  for (let x = -reach - 1; x <= reach; x++) {
-    for (let y = -reach - 1; y <= reach; y++) {
-      count += chartedChunk(chunkSize, { x, y }) ? 1 : 0;
-    }
-  }
-  chunkCounts.set(chunkSize, count);
-  return count;
+/** A legacy explored chunk id, "x,y" in chunk coordinates, as its chunk. */
+function legacyChunk(id: unknown): Vec | null {
+  return typeof id === "string" ? chunkCoordinates(id) : null;
 }
 
 /**
- * Adds the chunk holding point to a galaxy's explored record (GalaxyProgress.explored) when the
- * chunk lies in the charting disc and is new to it.
+ * A saved explored record in its current form, or null: a former chunk record converts, each
+ * recorded chunk centre taken as a flown point (gameplay/rules.md "Pause").
  */
-export function recordExplored(chunkSize: number, explored: string[], point: Vec): void {
-  const id = chunkId(chunkSize, point);
-  const chunk = chunkCoordinates(id);
-  if (chunk && chartedChunk(chunkSize, chunk) && !explored.includes(id)) {
-    explored.push(id);
+export function savedExploredRecord(chunkSize: number, value: unknown): string | null {
+  if (validExploredRecord(value)) {
+    return value;
   }
-}
-
-// Each explored record's chunk centres, kept while the record only grows (recordExplored), so
-// the Map, built every frame, decodes each id once.
-const centres = new WeakMap<
-  readonly string[],
-  { chunkSize: number; list: readonly Vec[]; size: number }
->();
-function exploredCentres(chunkSize: number, explored: readonly string[]): readonly Vec[] {
-  const known = centres.get(explored);
-  if (known && known.size === explored.length && known.chunkSize === chunkSize) {
-    return known.list;
+  if (!Array.isArray(value)) {
+    return null;
   }
-  const list = explored.flatMap((id) => {
-    const chunk = chunkCoordinates(id);
-    return chunk ? [{ x: (chunk.x + 0.5) * chunkSize, y: (chunk.y + 0.5) * chunkSize }] : [];
-  });
-  centres.set(explored, { chunkSize, list, size: explored.length });
-  return list;
-}
-
-/** A saved explored record: distinct chunk ids, each in the charting disc, so within its bound. */
-export function validExplored(chunkSize: number, value: unknown): value is string[] {
-  if (!Array.isArray(value) || value.length > chartingChunks(chunkSize)) {
-    return false;
-  }
-  return (
-    new Set(value).size === value.length &&
-    value.every((id) => {
-      const chunk = typeof id === "string" ? chunkCoordinates(id) : null;
-      return chunk !== null && chartedChunk(chunkSize, chunk);
-    })
-  );
+  const chunks = value.map(legacyChunk);
+  return chunks.every((chunk): chunk is Vec => chunk !== null) &&
+    new Set(value).size === value.length
+    ? exploredFromChunks(chunkSize, chunks)
+    : null;
 }
 
 /** A charted landmark, as the landmark model reports it. */
@@ -130,7 +72,7 @@ export type MapPlaceKind =
   "destination" | "holodisk" | "hostileStation" | "job" | "landmark" | "station";
 
 /** A story destination's symbol: the Map kind its data declares (data/destinations.ts). */
-function destinationSymbol(id: string): MapSymbol {
+export function destinationSymbol(id: string): MapSymbol {
   return DESTINATIONS[id]?.mapKind ?? "destination";
 }
 
@@ -163,6 +105,11 @@ export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unre
 export interface MapPlace {
   readonly hostileStationStatus?: HostileStationMapStatus;
   readonly id: string;
+  /**
+   * Whether Ada has seen or discovered it, or a quest step names it: else its chip shows `?`,
+   * unnamed, as its edge marker does (gameplay/rules.md "Pause").
+   */
+  readonly identified: boolean;
   /** Whether it is the held job's target. */
   readonly job: boolean;
   /** A held job's own spot's job type, whose glyph its chip shows; an activity's has none. */
@@ -226,20 +173,34 @@ export interface LocalMap {
   /** Omitted for a legacy flight; explicit side selects periodic map geometry. */
   readonly worldSide?: number;
   /**
-   * Where Ada has explored, for the fog: the centre of each chunk in the galaxy's explored record.
-   * An empty record draws no fog.
+   * The explored area for the light reveal: the centre of each `EXPLORED_CELL` square whose centre
+   * lies within the reveal radius of Ada's flown path. An empty record draws no fog.
    */
   readonly explored: readonly Vec[];
   /** Ada's facing, which her arrow points along. */
   readonly facing: Vec;
-  /** Whole percent of the charted area's places discovered or charted, rounded down. */
+  /** The explored share of the charting circle, whole percent rounded down. */
   readonly mapped: number;
+  /** The share of the charting circle's landmarks charted, which fills the survey pips. */
+  readonly surveyed: number;
   readonly places: readonly MapPlace[];
   readonly player: Vec;
   /** The Quests modal's lines; empty with nothing to do. */
   readonly quests: readonly QuestLine[];
   /** A held hunt's search area: its centre, the hunt's own spot, and its world radius. */
   readonly searchArea: (Vec & { readonly radius: number }) | null;
+}
+
+/**
+ * A station, destination or landmark the map shows while it lies inside the explored area, or
+ * once identified, with whether Ada has identified it.
+ */
+export interface AreaMapPlace extends Vec {
+  readonly id: string;
+  readonly identified: boolean;
+  readonly kind: "destination" | "landmark" | "station";
+  readonly label: string;
+  readonly symbol: MapSymbol;
 }
 
 /** A place a current quest step names, shown before Ada discovers it. */
@@ -252,17 +213,15 @@ export interface RevealedMapPlace extends Vec {
 
 export interface MapContext extends StationPlacementContext {
   readonly knownHostileStationPlaces?: readonly KnownHostileStationMapPlace[];
-  /** Known procedural POIs, separate from the bounded authored survey and its credit. */
-  readonly chartedPois?: readonly MapLandmark[];
   /** Taken from the active flight topology, never inferred from the current build. */
   readonly worldSide?: number;
-  readonly catalog: EconomyCatalog;
-  /** World units per chunk, whose visited centres are the explored record. */
-  readonly chunkSize: number;
-  /** The galaxy's story destinations, every one of which counts toward the percent. */
-  readonly destinations: readonly string[];
-  /** The galaxy's explored record across flights: chunk ids (GalaxyProgress.explored). */
-  readonly explored: readonly string[];
+  /**
+   * Every station, destination and landmark the galaxy holds near the explored area, discovered
+   * or not; the map shows those inside it.
+   */
+  readonly areaPlaces: readonly AreaMapPlace[];
+  /** The galaxy's explored record across flights (GalaxyProgress.explored). */
+  readonly explored: string;
   readonly flight: Pick<FlightState, "facing" | "objects" | "player" | "galaxy">;
   /** The revealed Whirlpool story waypoint until the holodisk is recovered, or null. */
   readonly holodisk: Vec | null;
@@ -349,70 +308,44 @@ export function selectMapTravelTarget(
 export const withinChartingRadius = (point: Vec) =>
   Math.hypot(point.x - CHARTING_ORIGIN.x, point.y - CHARTING_ORIGIN.y) <= CHARTING_RADIUS;
 
-/** The galaxy's map from what Ada has discovered and charted, and nothing else. */
+/**
+ * The galaxy's map: the explored area, every place inside it, and the places a quest step names,
+ * Ada's held job's target and the chapter's waypoints wherever they lie.
+ */
 export function localMap(context: MapContext): LocalMap {
-  const { catalog, flight, landmarks, objective, progress } = context;
+  const { flight, landmarks, objective, progress } = context;
   const galaxy = flight.galaxy as GalaxyNumber;
-  const mapped = (id: string) => stationForMapDestination(galaxy, id) === null;
   const objectivePlace =
     objective === null ? null : (stationForMapDestination(galaxy, objective) ?? objective);
   type Place = Omit<MapPlace, "travel">;
-  const destinations = progress.known.filter(mapped).flatMap((id): Place[] => {
-    const object = flight.objects.find((entry) => entry.kind === "destination" && entry.id === id);
-    return object
+  // An identified place stays mapped wherever it lies: Ada found it there, or an authored
+  // disclosure such as Andromeda's relay put it on the map. A quest step's revealed place shows
+  // as revealed, its real icon, inside the explored area or on the fog.
+  const revealedIds = new Set((context.revealed ?? []).map(({ id }) => id));
+  const listed = new Set<string>();
+  const area = context.areaPlaces.flatMap((place): Place[] =>
+    stationForMapDestination(galaxy, place.id) === null &&
+    !revealedIds.has(place.id) &&
+    !listed.has(place.id) &&
+    listed.add(place.id) &&
+    (place.identified || insideExplored(context.explored, place))
       ? [
           {
-            id,
+            ...place,
             job: false,
-            kind: "destination",
-            label: context.label(id, "destination"),
-            objective: id === objectivePlace,
-            symbol: destinationSymbol(id),
-            x: object.x,
-            y: object.y,
+            label: place.identified ? place.label : "",
+            objective: place.identified && place.id === objectivePlace,
           },
         ]
-      : [];
-  });
-  const stations = progress.stations.flatMap((id): Place[] => {
-    const site = worldStationById(context, catalog, galaxy, id);
-    return site
-      ? [
-          {
-            id,
-            job: false,
-            kind: "station",
-            label: context.label(id, "station"),
-            objective: id === objectivePlace,
-            symbol: "station",
-            x: site.x,
-            y: site.y,
-          },
-        ]
-      : [];
-  });
-  const charted: Place[] = landmarks.charted.map(({ id, kind, label, x, y }) => ({
-    id,
-    job: false,
-    kind: "landmark",
-    label,
-    objective: false,
-    symbol: kind,
-    x,
-    y,
-  }));
-  const found =
-    context.destinations.filter((id) => mapped(id) && progress.known.includes(id)).length +
-    stations.filter(withinChartingRadius).length +
-    charted.filter(withinChartingRadius).length;
-  const total =
-    context.destinations.filter(mapped).length +
-    worldStationsNear(context, catalog, galaxy, CHARTING_RADIUS, CHARTING_ORIGIN).length +
-    (landmarks.surveyTotal ?? landmarks.total);
+      : [],
+  );
+  const surveyed = landmarks.charted.filter(withinChartingRadius).length;
+  const survey = landmarks.surveyTotal ?? landmarks.total;
   const waypoint: Place[] = context.holodisk
     ? [
         {
           id: "holodisk",
+          identified: true,
           job: false,
           kind: "holodisk",
           label: context.label("holodisk", "holodisk"),
@@ -427,6 +360,7 @@ export function localMap(context: MapContext): LocalMap {
     const { id, label, optionalEncounter, x, y } = context.chapterWaypoint;
     waypoint.push({
       id,
+      identified: true,
       job: false,
       kind: "destination",
       label,
@@ -437,24 +371,8 @@ export function localMap(context: MapContext): LocalMap {
       y,
     });
   }
-  const places = [...destinations, ...stations, ...charted, ...waypoint];
+  const places = [...area, ...waypoint];
   const present = new Set(places.map(({ id }) => id));
-  for (const { id, kind, label, x, y } of context.chartedPois ?? []) {
-    if (present.has(id)) {
-      continue;
-    }
-    present.add(id);
-    places.push({
-      id,
-      job: false,
-      kind: "landmark",
-      label,
-      objective: false,
-      symbol: kind,
-      x,
-      y,
-    });
-  }
   for (const place of context.knownHostileStationPlaces ?? []) {
     if (!present.has(place.id)) {
       present.add(place.id);
@@ -464,16 +382,28 @@ export function localMap(context: MapContext): LocalMap {
   for (const { id, kind, label, symbol, x, y } of context.revealed ?? []) {
     if (!present.has(id)) {
       present.add(id);
-      places.push({ id, job: false, kind, label, objective: id === objectivePlace, symbol, x, y });
+      places.push({
+        id,
+        identified: true,
+        job: false,
+        kind,
+        label,
+        objective: id === objectivePlace,
+        symbol,
+        x,
+        y,
+      });
     }
   }
   const { job } = context;
   const marked = places.map((entry) => (entry.id === job?.id ? { ...entry, job: true } : entry));
+  // A place unidentified on the map is unnamed there, so it names no quest target either.
   const spot: Place[] =
     job && !places.some((entry) => entry.id === job.id)
       ? [
           {
             id: job.id,
+            identified: true,
             job: true,
             ...(job.type ? { jobType: job.type } : {}),
             kind: "job",
@@ -485,7 +415,6 @@ export function localMap(context: MapContext): LocalMap {
           },
         ]
       : [];
-  const { chunkSize } = context;
   const shown = [...marked, ...spot].map((place) => ({
     ...place,
     travel: place.label.trim().length > 0,
@@ -519,12 +448,13 @@ export function localMap(context: MapContext): LocalMap {
         : [];
   return {
     ...(context.worldSide === undefined ? {} : { worldSide: context.worldSide }),
-    explored: exploredCentres(chunkSize, context.explored),
+    explored: exploredCells(context.explored),
     facing: { x: flight.facing.x, y: flight.facing.y },
-    mapped: total > 0 ? Math.floor((100 * Math.min(found, total)) / total) : 0,
+    mapped: exploredPercent(context.explored),
     places: shown,
     player: { x: flight.player.x, y: flight.player.y },
     quests: [...story, ...jobLine],
     searchArea: job?.area ? { radius: job.area, x: job.x, y: job.y } : null,
+    surveyed: survey > 0 ? Math.min(surveyed, survey) / survey : 0,
   };
 }

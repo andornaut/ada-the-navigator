@@ -165,6 +165,17 @@ describe("cheats", () => {
     expect(model.state.achievements.activities).toBe(activities + 1);
     // Every paint the equipment cheat grants counts toward the paints achievement.
     expect(model.state.achievements.unlocked).toContain("fullPalette");
-    expect(model.state.progress).toEqual(progress);
+    // The step explores and senses round Ada; neither is story progress.
+    const flown = Object.fromEntries(
+      Object.entries(model.state.progress).map(([galaxy, entry]) => [
+        galaxy,
+        {
+          ...progress[Number(galaxy) as keyof typeof progress],
+          explored: entry.explored,
+          markerKnowledge: entry.markerKnowledge,
+        },
+      ]),
+    );
+    expect(model.state.progress).toEqual(flown);
   });
 });

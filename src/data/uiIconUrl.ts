@@ -1,4 +1,4 @@
-// Checked <view> IDs in the eight static UI sheets. Each key is the original SVG basename.
+// Checked <view> IDs in the seven static UI sheets. Each key is the original SVG basename.
 export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   achievements: "icons-20x20.svg",
   "ammo-energy": "icons-20x20.svg",
@@ -79,7 +79,7 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "map-destination": "icons-20x20.svg",
   "map-growers": "icons-20x20.svg",
   "map-holodisk": "icons-20x20.svg",
-  "map-hostile-station": "icons-24x24.svg",
+  "map-hostile-station": "icons-20x20.svg",
   "map-job": "icons-20x20.svg",
   "map-job-delivery": "icons-20x20.svg",
   "map-job-hunt": "icons-20x20.svg",
@@ -89,6 +89,7 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   "map-recentre": "icons-20x20.svg",
   "map-salvagers": "icons-20x20.svg",
   "map-station": "icons-20x20.svg",
+  "map-unknown": "icons-20x20.svg",
   "map-workshop": "icons-20x20.svg",
   "map-wreck": "icons-20x20.svg",
   "map-zoom-in": "icons-20x20.svg",

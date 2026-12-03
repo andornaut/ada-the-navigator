@@ -371,6 +371,7 @@ const MAP: LocalMap = {
   player: { x: 0, y: 0 },
   quests: [],
   searchArea: null,
+  surveyed: 0,
 };
 const state = (change: Partial<PauseState> = {}): PauseState => ({
   carrying: false,
@@ -642,6 +643,7 @@ it.each(["map-close", "map-close-x"])("binds the standalone Map %s once", (id) =
 
 const STATION: MapPlace = {
   id: "station:0,0",
+  identified: true,
   job: false,
   kind: "station",
   label: "Station",
@@ -1989,6 +1991,7 @@ it("returns through a borrowed Locate Map to the contextual quest, then to unpau
   const { options, pause, root } = cards();
   const known: MapPlace = {
     id: "growers",
+    identified: true,
     job: false,
     kind: "destination",
     label: "Growers",

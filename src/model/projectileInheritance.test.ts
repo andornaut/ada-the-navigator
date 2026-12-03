@@ -13,7 +13,7 @@ const progress: GalaxyProgress = {
   destroyedEnemies: 0,
   discoveries: 0,
   donated: {},
-  explored: [],
+  explored: "",
   greetings: {},
   holodisk: false,
   introduced: false,

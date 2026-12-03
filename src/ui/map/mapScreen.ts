@@ -73,14 +73,13 @@ import {
   innerRegion,
   keepClear,
   MAP_COLORS,
-  MAP_FACES,
   MAP_GLYPHS,
-  MAP_JOB_FACE,
   MAP_PANEL,
   MAP_SCREEN,
   MAP_SYMBOL,
+  MAP_THREAT_FACE,
   MAP_TOOLS,
-  mapGlyphSize,
+  MAP_UNKNOWN_GLYPH,
   mapHeaderGeometry,
   mapHeaderLeft,
   mapHeaderWidthForView,
@@ -319,6 +318,10 @@ export function placeLines(
     return [];
   }
   const distance = mapDistance(labels, Math.hypot(place.x - from.x, place.y - from.y));
+  // An unidentified place shows its distance alone: its kind stays undisclosed, as its `?` chip.
+  if (!place.identified) {
+    return [distance];
+  }
   const lines = [
     labels.typeLine.replace("{type}", labels.types[type]).replace("{distance}", distance),
   ];
@@ -359,6 +362,9 @@ export function panelHeight(reason: boolean, lines = 2, hasActions = false): num
   const action = hasActions ? SPACING.gap + row : 0;
   return 2 * padding + Math.max(row, text) + action + (reason ? reasonGap + reasonLine : 0);
 }
+
+/** The accessible and panel name of a place or marker not yet identified. */
+export const UNKNOWN_SIGNAL = "Unknown signal";
 
 export const MAP_SCREEN_STYLE = `
 /* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
@@ -424,8 +430,8 @@ export const MAP_SCREEN_STYLE = `
 }
 .ada-controls .ada-map-screen .ada-map-place::before{
   content:"";
-  width:var(--map-glyph-size, ${units(MAP_SYMBOL.glyph)});
-  height:var(--map-glyph-size, ${units(MAP_SYMBOL.glyph)});
+  width:${units(MAP_SYMBOL.glyph)};
+  height:${units(MAP_SYMBOL.glyph)};
   background:currentColor;
   -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
   mask:var(--glyph) center / 100% 100% no-repeat
@@ -864,23 +870,30 @@ export function createMapShipMarker(
 }
 
 // A place's chip node: its face, glyph, kind and marks.
-/** A chip's face colour: main's orange for a held job's target or spot, else its symbol's face. */
+/**
+ * A chip's face: its task tint, the same as its edge marker's (art/map.md "Symbols"), a held job's
+ * target, own spot or lead issuer taking the job tint when it has no other, else `generic`; a
+ * hostile station's is the threat red.
+ */
 export function chipFace(
-  place: Pick<MapPlace, "job" | "pendingJobLead" | "taskCategory"> & {
-    readonly symbol: keyof typeof MAP_FACES;
-  },
+  place: Pick<MapPlace, "job" | "pendingJobLead" | "taskCategory" | "symbol">,
 ): string {
-  return place.taskCategory
-    ? TASK_COLORS[place.taskCategory]
-    : place.job || place.pendingJobLead
-      ? MAP_JOB_FACE
-      : MAP_FACES[place.symbol];
+  if (place.symbol === "hostileStation") {
+    return MAP_THREAT_FACE;
+  }
+  return TASK_COLORS[place.taskCategory ?? (place.job || place.pendingJobLead ? "job" : "generic")];
 }
 
-/** A chip's glyph: a held job's own spot takes its job type's, every other place its symbol's. */
+/**
+ * A chip's glyph, shared with the target's edge marker: `?` until the place is identified, a held
+ * job's own spot its job type's, every other place its symbol's.
+ */
 export function chipGlyph(
-  place: Pick<MapPlace, "jobType"> & { readonly symbol: keyof typeof MAP_GLYPHS },
+  place: Pick<MapPlace, "jobType" | "symbol"> & { readonly identified?: boolean },
 ): string | null {
+  if (place.identified === false) {
+    return MAP_UNKNOWN_GLYPH;
+  }
   return place.jobType ? `map-job-${place.jobType}` : MAP_GLYPHS[place.symbol];
 }
 
@@ -890,7 +903,7 @@ function dressChip(chip: HTMLElement, place: MapPlace): void {
   chip.dataset.kind = place.kind;
   chip.dataset.symbol = place.symbol;
   chip.style.setProperty("--face", chipFace(place));
-  chip.style.setProperty("--map-glyph-size", units(mapGlyphSize(place.symbol)));
+  chip.dataset.identified = String(place.identified);
   // A held job's own spot takes its job type's glyph (art/map.md "Symbols").
   const glyph = chipGlyph(place);
   if (place.jobType) {
@@ -905,6 +918,11 @@ function dressChip(chip: HTMLElement, place: MapPlace): void {
   }
   chip.toggleAttribute("data-job", place.job);
   chip.toggleAttribute("data-objective", place.objective);
+}
+
+/** A place's name on the map: its label, or the unknown signal's until Ada identifies it. */
+export function placeName(place: Pick<MapPlace, "identified" | "label">): string {
+  return place.identified ? place.label : UNKNOWN_SIGNAL;
 }
 
 // The Map's search area tokens (art/map.md "Search area"), from public/art/jobs.json.
@@ -1563,7 +1581,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     // Header.
     galaxyInk.textContent = state.field?.name ?? "";
     percentInk.textContent = labels.mapPercent.replace("{percent}", String(state.map.mapped));
-    const filled = filledPips(state.map.mapped);
+    const filled = filledPips(state.map.surveyed);
     if (pips.dataset.filled !== String(filled)) {
       pips.dataset.filled = String(filled);
       for (const [index, pip] of [...pips.children].entries()) {
@@ -1679,7 +1697,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       dressChip(chip, place);
       chip.setAttribute(
         "aria-label",
-        place.pendingJobLead ? `${place.label}. ${labels.jobsProjects}` : place.label,
+        place.pendingJobLead ? `${placeName(place)}. ${labels.jobsProjects}` : placeName(place),
       );
       chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
@@ -1722,8 +1740,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     empty.hidden = place !== null || !mapShowsEmpty(places());
     if (place) {
       dressChip(panelChip, place);
-      if (name.textContent !== place.label) {
-        name.textContent = place.label;
+      if (name.textContent !== placeName(place)) {
+        name.textContent = placeName(place);
       }
       const lines = detailLines(place);
       detail.forEach((line, index) => {
@@ -1746,7 +1764,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (place && panel.scrollHeight > panel.clientHeight) {
       panel.tabIndex = 0;
       panel.setAttribute("role", "region");
-      panel.setAttribute("aria-label", place.label);
+      panel.setAttribute("aria-label", placeName(place));
     } else {
       panel.removeAttribute("tabindex");
       panel.removeAttribute("role");

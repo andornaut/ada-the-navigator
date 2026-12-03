@@ -640,21 +640,24 @@ describe("conversation triggers", () => {
     expect(heard.filter((entry) => entry === "penny:1:a")).toHaveLength(1);
   });
 
-  it("let Penny sense at most once a minute, passing points that come near meanwhile", () => {
+  it("let Penny sense at most once a minute, keeping points that come near meanwhile unheard", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     run(talk, 0.05, { pennyPoints: ["a"] });
     tapThrough(talk);
     run(talk, cooldownSeconds + 1, { pennyPoints: ["b"] });
     expect(talk.showing).toBeNull();
-    expect(heard).toContain("penny:1:b");
+    expect(heard).not.toContain("penny:1:b");
     run(talk, pennyIntervalSeconds - cooldownSeconds - 1.2);
     run(talk, 0.05, { pennyPoints: ["c"] });
     expect(talk.showing).toBeNull();
     run(talk, 0.3);
-    run(talk, 0.05, { pennyPoints: ["d"] });
+    // When her interval ends she takes the nearest unheard place still in range, listed first; b,
+    // which Ada has left, waits until it is next in range.
+    run(talk, 0.05, { pennyPoints: ["d", "c"] });
     expect(showing(talk)).toBe("penny:1:d:0");
-    expect(heard).toEqual(expect.arrayContaining(["penny:1:c", "penny:1:d"]));
-    // Only the points she sensed count toward her finds, not the ones passed while she rested.
+    expect(heard).toContain("penny:1:d");
+    expect(heard).not.toEqual(expect.arrayContaining(["penny:1:b"]));
+    expect(heard).not.toEqual(expect.arrayContaining(["penny:1:c"]));
     expect(talk.takeSensed()).toEqual(["penny:1:a", "penny:1:d"]);
     expect(talk.takeSensed()).toEqual([]);
   });

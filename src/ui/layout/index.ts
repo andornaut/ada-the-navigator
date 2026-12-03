@@ -40,7 +40,7 @@ export {
 export { ITEM_NOTICE, noticeIconLayout } from "./itemNotice.ts";
 export { NAVIGATION_DISCS } from "./navigationButton.ts";
 export { PAGE_DIVIDER_STYLE } from "./pageDivider.ts";
-export { PENNY_MARKER } from "./pennyMarkers.ts";
+export { badgeExtent, PENNY_MARKER, teardropPath } from "./pennyMarkers.ts";
 export {
   countSlot,
   EQUIPPED_WEAPON_OUTLINE_WIDTH,

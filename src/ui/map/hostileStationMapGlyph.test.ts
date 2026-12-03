@@ -4,9 +4,10 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { HOSTILE_STATION_COPY } from "../../data/hostileStationCopy.ts";
+import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { HostileStationMapStatus, KnownHostileStationMapPlace } from "../../model/map.ts";
-import { MAP_FACES, MAP_GLYPHS, MAP_SYMBOL, mapGlyphSize } from "./layout/mapScreen.ts";
+import { MAP_GLYPHS, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import { createMapPresentationRevision } from "./mapRenderQueue.ts";
 import { chipFace, chipGlyph, mapScreenLabels, placeLines, travelState } from "./mapScreen.ts";
 
@@ -18,16 +19,20 @@ it("uses the native hostile-station asset while retaining friendly station ident
     new URL(`../../../public${uiIconUrl("map-hostile-station")}`, import.meta.url),
     "utf8",
   );
-  expect(source).toContain(`width="${MAP_SYMBOL.hostileStationGlyph}"`);
-  expect(source).toContain(`height="${MAP_SYMBOL.hostileStationGlyph}"`);
-  expect(mapGlyphSize("hostileStation")).toBe(MAP_SYMBOL.hostileStationGlyph);
-  expect(mapGlyphSize("station")).toBe(MAP_SYMBOL.glyph);
-  expect(mapGlyphSize("job")).toBe(MAP_SYMBOL.glyph);
+  // The shared 20 px sheet holds it with every other map glyph.
+  expect(uiIconUrl("map-hostile-station")).toBe(
+    uiIconUrl("map-station").replace("map-station", "map-hostile-station"),
+  );
+  expect(source).toContain('<view id="map-hostile-station"');
 });
 
-it("retains the canonical station palette and existing target emphasis without a new action", () => {
-  expect(chipFace({ job: false, symbol: "hostileStation" })).toBe(MAP_FACES.station);
-  expect(chipFace({ job: true, symbol: "hostileStation" })).toBe(MAP_FACES.job);
+it("faces a hostile station in threat red whatever its task, without a new action", () => {
+  expect(chipFace({ job: false, symbol: "hostileStation" })).toBe(MAP_THREAT_FACE);
+  expect(chipFace({ job: true, symbol: "hostileStation" })).toBe(MAP_THREAT_FACE);
+  expect(chipFace({ job: false, symbol: "hostileStation", taskCategory: "story" })).toBe(
+    MAP_THREAT_FACE,
+  );
+  expect(MAP_THREAT_FACE).not.toBe(TASK_COLORS.generic);
   expect(travelState(false, false, false, { travel: false })).toEqual({
     offered: false,
     reason: null,
@@ -46,6 +51,7 @@ it("presents canonical identified rows without granting services in any current 
     const row: KnownHostileStationMapPlace = {
       hostileStationStatus,
       id: "hostile-site:5:1",
+      identified: true,
       job: false,
       kind: "hostileStation",
       label: HOSTILE_STATION_COPY.label,
@@ -57,7 +63,6 @@ it("presents canonical identified rows without granting services in any current 
     };
     expect(row.label).toBe("Hostile station");
     expect(chipGlyph(row)).toBe("map-hostile-station");
-    expect(mapGlyphSize(row.symbol)).toBe(24);
     expect(placeLines(labels, { x: 0, y: 0 }, null, row)).toEqual([
       labels.typeLine
         .replace("{type}", labels.types.station)

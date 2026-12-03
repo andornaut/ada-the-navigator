@@ -19,6 +19,7 @@ export function hostileStationMapPlaces(
               : "present"
             : current.state,
         id,
+        identified: true,
         job: false,
         kind: "hostileStation",
         label: HOSTILE_STATION_COPY.label,

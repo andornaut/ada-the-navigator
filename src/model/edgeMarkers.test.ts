@@ -51,9 +51,8 @@ describe("edge marker kinds", () => {
     const kind = ENEMY_MARKER_KINDS.hostileStation;
     expect(kind).toBe("hostileStation");
     expect(BLOCKING_MARKER_KINDS[kind]).toBeUndefined();
-    // A hostile station draws the heavy's disc.
-    expect(EDGE_MARKER_GLYPHS[kind]).toEqual(EDGE_MARKER_GLYPHS.heavy);
-    expect(edgeMarkerInset(0, kind)).toBe(7);
+    // A hostile station is a target badge, not a threat disc.
+    expect(Object.keys(EDGE_MARKER_GLYPHS)).not.toContain(kind);
   });
 
   it("marks small enemies as enemy, the large ships as heavy, stations and outposts as station", () => {
@@ -97,13 +96,11 @@ describe("edge marker kinds", () => {
     expect(edgeMarkerKind({ ...enemy("fighter", NEAR), routeId: "holodisk" })).toBe("enemy");
   });
 
-  it("keeps generic enemies at six pixels and heavy, guard, hostile and station icons at twelve", () => {
+  it("keeps generic enemies at six pixels and the heavy and guard discs at twelve", () => {
     expect(EDGE_MARKER_GLYPHS).toEqual({
       enemy: { disc: 6 },
       guard: { bar: { height: 2, width: 7 }, disc: 12 },
       heavy: { disc: 12 },
-      hostileStation: { disc: 12 },
-      station: { diamond: 12, stroke: 2 },
     });
     expect(range).toBe(5000);
     expect(gap).toBe(1);
@@ -117,7 +114,6 @@ describe("edge marker kinds", () => {
     const { bar, disc } = EDGE_MARKER_GLYPHS.guard;
     expect(disc).toBe(EDGE_MARKER_GLYPHS.heavy.disc);
     expect(disc / 2 - Math.hypot(bar.width / 2, bar.height / 2)).toBeCloseTo(2.36, 2);
-    expect(edgeMarkerInset(1, "station")).toBe(8);
   });
 });
 
@@ -211,15 +207,14 @@ describe("canonical edge marker lifecycle", () => {
 
 describe("edge marker placement", () => {
   it.each(
-    (["enemy", "heavy", "station"] as const).flatMap((kind) =>
+    (["enemy", "heavy", "guard"] as const).flatMap((kind) =>
       [0, 1].map((outline) => [kind, outline] as const),
     ),
   )(
     "draws a %s marker's outermost pixel 1 in on every side and corner, outline %i",
     (kind, outline) => {
-      const glyph: { readonly diamond?: number; readonly disc?: number } = EDGE_MARKER_GLYPHS[kind];
-      // The drawn half extent: the disc's radius or the diamond's vertex, with the outline around it.
-      const half = (glyph.disc ?? glyph.diamond ?? 0) / 2 + outline;
+      // The drawn half extent: the disc's radius, with the outline around it.
+      const half = EDGE_MARKER_GLYPHS[kind].disc / 2 + outline;
       const from = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
       const far = 100000;
       const inset = edgeMarkerInset(outline, kind);

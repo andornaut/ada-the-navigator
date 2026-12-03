@@ -18,28 +18,25 @@ export const EDGE_MARKERS = {
 } as const;
 
 /**
- * Each kind's glyph in logical px (art/space-palette.md "Edge markers"): a filled disc for
- * enemies, heavies, guards and hostile stations, in the space palette's threat, the guard's with
- * an ink bar across its centre and a hostile station's the heavy's disc; an unfilled diamond with
- * a 2 stroke inside its extent for stations, in pointOfInterest. A field with foreground edges,
- * every galaxy's, outlines each in ink (lightField.markerOutline); the guard's bar adds none.
+ * The threat discs in logical px (art/space-palette.md "Threat discs"): a filled disc for an
+ * identified enemy, heavy or guard, in the space palette's threat, the guard's with an ink bar
+ * across its centre. A field with foreground edges, every galaxy's, outlines each in ink
+ * (lightField.markerOutline); the guard's bar adds none. Every other marker, a hostile station's
+ * included, is a target badge: its Map chip with a pointer (ui/layout/pennyMarkers.ts).
  */
 export const EDGE_MARKER_GLYPHS = {
   enemy: { disc: 6 },
   guard: { bar: { height: 2, width: 7 }, disc: 12 },
   heavy: { disc: 12 },
-  hostileStation: { disc: 12 },
-  station: { diamond: 12, stroke: 2 },
 } as const;
+export type ThreatDiscKind = keyof typeof EDGE_MARKER_GLYPHS;
 
 /**
- * How far in from the game area's edge a marker's centre sits: half its glyph's drawn extent,
- * plus the `outline` drawn around it (0 on a field without foreground edges), plus
- * EDGE_MARKERS.gap.
+ * How far in from the game area's edge a threat disc's centre sits: half its disc, plus the
+ * `outline` drawn around it (0 on a field without foreground edges), plus EDGE_MARKERS.gap.
  */
-export function edgeMarkerInset(outline: number, kind: EdgeMarkerKind): number {
-  const glyph: { readonly diamond?: number; readonly disc?: number } = EDGE_MARKER_GLYPHS[kind];
-  return (glyph.disc ?? glyph.diamond ?? 0) / 2 + outline + EDGE_MARKERS.gap;
+export function edgeMarkerInset(outline: number, kind: ThreatDiscKind): number {
+  return EDGE_MARKER_GLYPHS[kind].disc / 2 + outline + EDGE_MARKERS.gap;
 }
 
 /**

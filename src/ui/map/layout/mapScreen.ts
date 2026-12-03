@@ -11,6 +11,7 @@ import {
   TEXT_BUTTON,
 } from "../../../data/layout.ts";
 import { TASK_COLORS } from "../../../data/taskCategories.ts";
+import { EXPLORED_RADIUS } from "../../../model/explored.ts";
 import { CHARTING_ORIGIN, CHARTING_RADIUS } from "../../../model/map.ts";
 import { wrapPoint } from "../../../model/world/index.ts";
 import {
@@ -76,25 +77,10 @@ export const MAP_COLORS = {
 } as const;
 
 /**
- * Each symbol's chip face. A held job's own spot keeps the job's orange, as does any place that is
- * the job's target (the faces of gameplay/quests.md's job marks).
+ * A hostile station's chip and edge marker face: the space palette's `threat` red, whatever task it
+ * serves (art/map.md "Symbols"). Every other chip's face is its task tint (`TASK_COLORS`).
  */
-const STATION_FACE = UNLISTED_COLOURS.mapPointOfInterest;
-
-export const MAP_FACES: Readonly<Record<MapSymbol | "hostileStation", string>> = {
-  beacon: COLOURS.cream,
-  destination: TASK_COLORS.story,
-  growers: UNLISTED_COLOURS.mapGrowers,
-  holodisk: COLOURS.holodisk,
-  hostileStation: STATION_FACE,
-  job: TASK_COLORS.job,
-  nebula: COLOURS.cream,
-  salvagers: TASK_COLORS.project,
-  station: STATION_FACE,
-  workshop: UNLISTED_COLOURS.mapWorkshop,
-  wreck: COLOURS.cream,
-};
-export const MAP_JOB_FACE = MAP_FACES.job;
+export const MAP_THREAT_FACE = UNLISTED_COLOURS.alertRed;
 
 /** Each symbol's glyph: Art's map-*.svg masks (art/tools/map-icons.ts), including the generic job spot. */
 export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | null>> = {
@@ -111,10 +97,8 @@ export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | 
   wreck: "map-wreck",
 };
 
-/** Native hostile-station art keeps its authored extent; other Map glyphs retain their size. */
-export function mapGlyphSize(symbol: keyof typeof MAP_GLYPHS): number {
-  return symbol === "hostileStation" ? MAP_SYMBOL.hostileStationGlyph : MAP_SYMBOL.glyph;
-}
+/** A target not yet identified: the `?`, shared by its Map chip and edge marker. */
+export const MAP_UNKNOWN_GLYPH = "map-unknown";
 
 /** The compact tools, left to right, with their glyphs. */
 export const MAP_TOOLS = [
@@ -225,9 +209,12 @@ export function mapHeaderWidthForView(
   return Math.min(preferred, cap) / pixelUnit;
 }
 
-/** Filled survey pips: one per whole tenth of the header's displayed percent. */
-export function filledPips(percent: number): number {
-  return clamp(0, MAP_SCREEN.header.pips, Math.floor(percent / 10));
+/**
+ * Filled survey pips: one per whole tenth of the charting circle's landmarks charted
+ * (gameplay/rules.md "Pause"), from that charted share.
+ */
+export function filledPips(surveyed: number): number {
+  return clamp(0, MAP_SCREEN.header.pips, Math.floor(surveyed * 10 + 1e-9));
 }
 
 /**
@@ -663,14 +650,17 @@ export function fogColor(environment: number, environmentDetail: number): string
   return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** The fog reveal's on-screen ellipse radii at a scale, and its feather sigma. */
+/**
+ * The reveal radius's on-screen ellipse radii at a scale (model/explored.ts EXPLORED_RADIUS), and
+ * the fog's feather sigma.
+ */
 export function fogReveal(scale: number): {
   readonly rx: number;
   readonly ry: number;
   readonly sigma: number;
 } {
-  const { feather, minFeather, reveal } = MAP_SCREEN.fog;
-  const rx = reveal * Math.SQRT2 * scale;
+  const { feather, minFeather } = MAP_SCREEN.fog;
+  const rx = EXPLORED_RADIUS * Math.SQRT2 * scale;
   return { rx, ry: rx / 2, sigma: Math.max(minFeather, feather * rx) };
 }
 

@@ -103,7 +103,11 @@ function approach(kind: "resources" | "salvage", seed: number) {
 it("admits an optional Scan from fresh piloting and retains its exact map identity without survey credit", () => {
   const { candidate, flight, model, progress } = fixture("resources");
   expect(flight.exploration?.pacing).toEqual({ freshSeconds: 0, nextOpportunity: 1 });
-  expect(model.map!.places.some(({ id }) => id === candidate.id)).toBe(false);
+  // Inside the explored area before Scan, the site shows as an unknown place with no Travel.
+  expect(model.map!.places.find(({ id }) => id === candidate.id)).toMatchObject({
+    identified: false,
+    travel: false,
+  });
   model.state.economy.stardust = 50;
   const departure = { ...flight.player };
   expect(model.canTeleport(candidate.id)).toBe(false);

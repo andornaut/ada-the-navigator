@@ -290,7 +290,12 @@ it("deduplicates visible legacy and bundled caches by group, with no marker, rew
   const received = hear(model, CONVERSATION_TUNING.cooldownSeconds + 1);
   expect(received.filter((line) => words.includes(line))).toHaveLength(2);
   expect(new Set(received.filter((line) => words.includes(line))).size).toBe(2);
-  expect(model.state.progress[1].markerKnowledge).toEqual(marker);
+  // The caches write no marker; Penny's range sensing of other places is not theirs.
+  const knowledge = Object.keys(model.state.progress[1].markerKnowledge ?? {});
+  expect(knowledge.filter((id) => groups.some((group) => id.includes(group)))).toEqual([]);
+  expect(knowledge.filter((id) => !(id in (marker ?? {})) && !id.startsWith("landmark:"))).toEqual(
+    [],
+  );
   expect(model.state.progress[1].charted).toEqual([]);
   expect(model.state.economy.stardust).toBe(stardust);
 });
@@ -362,7 +367,7 @@ it("queues Whirlpool holodisk lore only for the loaded body without recovering i
   expect(model.state.progress[3].holodisk).toBe(false);
 });
 
-it("distinguishes an actually displayed Penny cue from a silent point passed during her rest", () => {
+it("distinguishes an actually displayed Penny cue from a point that waits out her rest", () => {
   const penny = CONVERSATIONS.find(({ trigger }) => trigger.kind === "penny")!;
   const heard: string[] = [];
   const talk = new ConversationDirector([penny], heard);
@@ -372,7 +377,8 @@ it("distinguishes an actually displayed Penny cue from a silent point passed dur
   expect(talk.showing?.instance).toBe(pennyInstance(1, "spoken"));
   expect(talk.heardPennyPoint("spoken")).toBe(true);
   talk.step(0.05, null, { ...facts, pennyPoints: ["spoken", "passed"] });
-  expect(heard).toContain(pennyInstance(1, "passed"));
+  // A place that comes into range while she rests stays unheard for her next turn.
+  expect(heard).not.toContain(pennyInstance(1, "passed"));
   expect(talk.heardPennyPoint("passed")).toBe(false);
 });
 

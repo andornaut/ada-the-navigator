@@ -39,6 +39,7 @@ import { closestOnSegment, outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
+import { exploredArea, exploredFlownCells } from "./explored.ts";
 import { ensureStation, questGuardPlacementContext } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
@@ -567,8 +568,13 @@ describe("mounted Andromeda chapter", () => {
     visit(model, "pip");
     model.interact();
     const { explored: revisited, redact: resumed, ...story } = model.state.progress[5];
-    expect(revisited.slice(0, explored.length)).toEqual(explored);
-    expect(revisited).toHaveLength(explored.length + 1);
+    // The revisit keeps the earlier explored area and adds where Ada then flew.
+    const before = exploredArea(explored).flown;
+    const after = exploredArea(revisited).flown;
+    expect(before.every((cell, index) => cell === 0 || after[index] === 1)).toBe(true);
+    expect(exploredFlownCells(revisited).length).toBeGreaterThan(
+      exploredFlownCells(explored).length,
+    );
     expect(story).toEqual(completed);
     expect(model.state.dialogue?.context).toBe("activity:courier");
     expect(resumed).toMatchObject({ phase: "active", site: redact?.site });

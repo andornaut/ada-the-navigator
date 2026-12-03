@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { FALLBACK_SPACE_PALETTE, readGalaxyFields } from "../../../art/spacePalette.ts";
 import type { GalaxyNumber } from "../../../data/types.ts";
 import { uiIconUrl } from "../../../data/uiIconUrl.ts";
+import { EXPLORED_RADIUS } from "../../../model/explored.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
 import { CARD_CLOSE } from "../../layout/cardFrame.ts";
 import { logicalView, NO_INSETS, safeInsets, safeRect, viewScale } from "../../layout/playView.ts";
@@ -89,7 +90,7 @@ describe("map screen tokens", () => {
       chartRadius: 25000,
       dragThreshold: 8,
       fitMargin: 22,
-      fog: { feather: 0.16, minFeather: 3, reveal: 1500, sample: 250 },
+      fog: { feather: 0.16, minFeather: 3 },
       header: {
         alpha: 0.65,
         dividerGap: 12,
@@ -186,8 +187,8 @@ describe("map projection and fit", () => {
     expect(mapHeaderWidthForView(phone, BASE, 500, 2)).toBe(mapHeaderCap(phone, BASE));
   });
 
-  it("fills one survey pip per whole tenth of the displayed percent", () => {
-    expect([0, 9, 10, 55, 99, 100].map(filledPips)).toEqual([0, 0, 1, 5, 9, 10]);
+  it("fills one survey pip per whole tenth of the landmarks charted", () => {
+    expect([0, 0.09, 0.1, 0.55, 0.99, 1, 3 / 10].map(filledPips)).toEqual([0, 0, 1, 5, 9, 10, 3]);
   });
 
   it("draws ten 8-pixel pips at an 11-pixel pitch", () => {
@@ -393,12 +394,13 @@ describe("fog and Ada", () => {
     expect(([1, 2, 3, 6] as const).map(fog)).toEqual(["#c2b37f", "#9f7f73", "#9cb4aa", "#6c6072"]);
   });
 
-  it("reveals an ellipse twice as wide as it is tall with a floored feather", () => {
-    const reveal = fogReveal(0.005);
-    expect(reveal.rx).toBeCloseTo(1500 * Math.SQRT2 * 0.005);
+  it("projects the 5000 reveal radius twice as wide as tall, with a floored feather", () => {
+    expect(MAP_SCREEN.fog).not.toHaveProperty("reveal");
+    const reveal = fogReveal(0.0005);
+    expect(reveal.rx).toBeCloseTo(EXPLORED_RADIUS * Math.SQRT2 * 0.0005);
     expect(reveal.ry).toBeCloseTo(reveal.rx / 2);
     expect(reveal.sigma).toBe(3);
-    expect(fogReveal(0.04).sigma).toBeCloseTo(0.16 * 1500 * Math.SQRT2 * 0.04);
+    expect(fogReveal(0.04).sigma).toBeCloseTo(0.16 * EXPLORED_RADIUS * Math.SQRT2 * 0.04);
   });
 
   it("points Ada's arrow along her projected facing", () => {

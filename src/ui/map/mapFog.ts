@@ -1,113 +1,55 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
+import { EXPLORED_CELL } from "../../model/explored.ts";
 import type { LocalMap } from "../../model/map.ts";
 import { UNLISTED_COLOURS } from "../layout/index.ts";
-import {
-  fogBlur,
-  fogReveal,
-  type FogStampBounds,
-  fogStampBounds,
-  type MapView,
-  toScreen,
-} from "./layout/index.ts";
-
-interface FogStamp {
-  readonly canvas: HTMLCanvasElement;
-  readonly rx: number;
-  readonly ry: number;
-  readonly sigma: number;
-  readonly x: number;
-  readonly y: number;
-}
-// Weak keys release the stamp with its target canvas.
-const stamps = new WeakMap<CanvasRenderingContext2D, FogStamp>();
-function fogStamp(context: CanvasRenderingContext2D, bounds: FogStampBounds): FogStamp | null {
-  const { height, pixels, rx, ry, sigma, width, x, y } = bounds;
-  if (!context.canvas?.ownerDocument) {
-    return null;
-  }
-  const previous = stamps.get(context);
-  if (pixels > context.canvas.width * context.canvas.height) {
-    if (previous) {
-      previous.canvas.width = 0;
-      previous.canvas.height = 0;
-      stamps.delete(context);
-    }
-    return null;
-  }
-  if (previous?.rx === rx && previous.ry === ry && previous.sigma === sigma) {
-    return previous;
-  }
-  const canvas = previous?.canvas ?? context.canvas?.ownerDocument.createElement("canvas");
-  const raster = canvas?.getContext("2d");
-  if (!canvas || !raster) {
-    return null;
-  }
-  canvas.width = width;
-  canvas.height = height;
-  raster.filter = fogBlur(sigma);
-  raster.fillStyle = UNLISTED_COLOURS.fogMask;
-  raster.beginPath();
-  raster.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  raster.fill();
-  const stamp = { canvas, rx, ry, sigma, x, y };
-  stamps.set(context, stamp);
-  return stamp;
-}
+import { fogBlur, fogReveal, type MapView, toScreen } from "./layout/index.ts";
 
 /**
- * Draw the current fog at full device resolution. Bound each filtered operation to its ellipse
- * plus eight Gaussian sigmas and two device pixels; the feather remains inside the clip.
- * One Gaussian stamp per target is retained at the current radii and device scale.
- * The stamp contains no discovery data and never exceeds the target canvas pixel budget.
+ * Draw the fog with its light reveal: exactly the explored area, the union of its covered cells.
+ * Each cell projects to a diamond `EXPLORED_CELL * scale` across each way and half that down;
+ * the union is cut from the fog in one blurred fill, so its feather is the reveal's. Cells whose
+ * diamond and feather miss the canvas are skipped.
  */
 export function drawMapFog(
   context: CanvasRenderingContext2D,
   inner: Rect,
   current: MapView,
-  map: Pick<LocalMap, "explored" | "places" | "player">,
+  map: Pick<LocalMap, "explored">,
   px: number,
   colour: string,
   width: number,
   height: number,
 ): void {
-  const reveal = fogReveal(current.scale);
-  const bounds = fogStampBounds({
-    rx: reveal.rx * px,
-    ry: reveal.ry * px,
-    sigma: reveal.sigma * px,
-  });
-  const { clipHeight, clipWidth, padding, rx, ry, sigma } = bounds;
-  const stamp = fogStamp(context, bounds);
+  const sigma = fogReveal(current.scale).sigma * px;
+  const across = EXPLORED_CELL * current.scale * px;
+  const down = across / 2;
+  // A hair of overlap keeps neighbouring diamonds from leaving antialiased seams.
+  const halfAcross = across + 0.5;
+  const halfDown = down + 0.5;
+  const reach = halfAcross + 3 * sigma;
   context.globalCompositeOperation = "source-over";
   context.filter = "none";
   context.fillStyle = colour;
   context.fillRect(0, 0, width, height);
   context.globalCompositeOperation = "destination-out";
-  context.filter = stamp ? "none" : fogBlur(sigma);
+  context.filter = fogBlur(sigma);
   context.fillStyle = UNLISTED_COLOURS.fogMask;
-  for (const point of [...map.explored, ...map.places, map.player]) {
-    const at = toScreen(inner, current, point);
+  context.beginPath();
+  for (const cell of map.explored) {
+    const at = toScreen(inner, current, cell);
     const x = at.x * px;
     const y = at.y * px;
-    const left = Math.floor(x - rx) - padding;
-    const top = Math.floor(y - ry) - padding;
-    if (left >= width || top >= height || left + clipWidth <= 0 || top + clipHeight <= 0) {
+    if (x + reach < 0 || y + reach < 0 || x - reach > width || y - reach > height) {
       continue;
     }
-    context.save();
-    context.beginPath();
-    context.rect(left, top, clipWidth, clipHeight);
-    context.clip();
-    if (stamp) {
-      context.drawImage(stamp.canvas, x - stamp.x, y - stamp.y);
-    } else {
-      context.beginPath();
-      context.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      context.fill();
-    }
-    context.restore();
+    context.moveTo(x, y - halfDown);
+    context.lineTo(x + halfAcross, y);
+    context.lineTo(x, y + halfDown);
+    context.lineTo(x - halfAcross, y);
+    context.closePath();
   }
+  context.fill();
   context.globalCompositeOperation = "source-over";
   context.filter = "none";
 }

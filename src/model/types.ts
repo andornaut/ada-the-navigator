@@ -325,10 +325,10 @@ export interface GalaxyProgress {
   /** Funded projects whose world change has played its reveal, in reveal order. */
   revealed: string[];
   /**
-   * The Map's explored record across flights: the id of each chunk in the charting disc Ada has
-   * visited (model/map.ts recordExplored). Restart clears it.
+   * The Map's explored record across flights: the cells of the wrapped galaxy Ada's flown path
+   * has crossed, run-length encoded (model/explored.ts). Restart clears it.
    */
-  explored: string[];
+  explored: string;
   /** A story ship scene cut short by the end of a flight, replayed at the hub. */
   replayScene?: StorySceneId;
   /** Guides of the calf accepted so far, which seed the next calf's start; absent before one. */

@@ -42,6 +42,7 @@ import { holodisksHeld } from "../model/conversations.ts";
 import { EARLY_LANCE_SECONDS, earlyEncounterKind } from "../model/earlyEncounterRuntime.ts";
 import { BEAM_TIMING } from "../model/enemyBeamState.ts";
 import { validExplorationSites, validExplorationState } from "../model/explorationState.ts";
+import { validExploredRecord } from "../model/explored.ts";
 import { validGalaxyGeography } from "../model/galaxyGeography.ts";
 import {
   ACTIVE_CHUNK_RADIUS,
@@ -54,7 +55,7 @@ import {
   validHostileStationSites,
 } from "../model/hostileStations/index.ts";
 import { isLandmark } from "../model/landmarks.ts";
-import { validExplored } from "../model/map.ts";
+import { savedExploredRecord } from "../model/map.ts";
 import {
   markerObjectTracked,
   validMarkerActors,
@@ -1395,6 +1396,13 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           p.needle.eyeLit = NEEDLE.eyeGates;
         }
       }
+      if (record(p)) {
+        // A former chunk record converts, each chunk centre a flown point.
+        const explored = savedExploredRecord(CONTENT.tuning.chunkSize, p.explored);
+        if (explored !== null) {
+          p.explored = explored;
+        }
+      }
       if (
         !record(p) ||
         !validBossProgress(id, p) ||
@@ -1457,7 +1465,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !greetingCounts(id as GalaxyNumber, p.greetings) ||
         !chartedIds(id as GalaxyNumber, p.charted) ||
         !revealedProjects(id as GalaxyNumber, p.donated, p.revealed) ||
-        !validExplored(CONTENT.tuning.chunkSize, p.explored) ||
+        !validExploredRecord(p.explored) ||
         (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
         (p.guides !== undefined && !(Number.isSafeInteger(p.guides) && nonnegative(p.guides))) ||
         (p.replayScene !== undefined &&

@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
-import { ECONOMY } from "../data/economy.ts";
 import {
   ANDROMEDA_REDACT,
   type AndromedaRedactPlacementPort,
@@ -81,9 +80,17 @@ it.each(["defeated", "salvaged"] as const)(
     const relayPlaces = () =>
       localMap({
         ...flightStationContext(flight),
-        catalog: ECONOMY,
-        chunkSize: content.tuning.chunkSize,
-        destinations: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip],
+        areaPlaces: flight.objects
+          .filter(({ kind }) => kind === "destination")
+          .map(({ id, x, y }) => ({
+            id,
+            identified: progress.known.includes(id),
+            kind: "destination" as const,
+            label: id,
+            symbol: "destination" as const,
+            x,
+            y,
+          })),
         explored: progress.explored,
         flight,
         holodisk: null,

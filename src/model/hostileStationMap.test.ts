@@ -66,6 +66,7 @@ it("maps only identified sites and permits travel without altering chart totals"
   expect(map.places.find(({ id }) => id === site.id)).toEqual({
     hostileStationStatus: "present",
     id: site.id,
+    identified: true,
     job: false,
     kind: "hostileStation",
     label: "Hostile station",

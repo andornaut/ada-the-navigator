@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
+import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
-import { MAP_FACES, MAP_GLYPHS } from "./layout/mapScreen.ts";
+import { MAP_GLYPHS, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import {
   chipFace,
   chipGlyph,
@@ -17,7 +18,9 @@ import {
   mapScreenLabels,
   panelHeight,
   placeLines,
+  placeName,
   travelState,
+  UNKNOWN_SIGNAL,
 } from "./mapScreen.ts";
 
 // Gameplay's player copy, with its line wrapping undone, and the quests document as written.
@@ -29,6 +32,7 @@ const LABELS = mapScreenLabels(CONTENT.labels);
 const ADA = { x: 0, y: 0 };
 const place = (symbol: MapSymbol, change: Partial<MapPlace> = {}): MapPlace => ({
   id: symbol,
+  identified: true,
   job: false,
   kind: "destination",
   label: symbol,
@@ -38,6 +42,31 @@ const place = (symbol: MapSymbol, change: Partial<MapPlace> = {}): MapPlace => (
   x: 400,
   y: 0,
   ...change,
+});
+
+describe("explored places and posted leads on the map", () => {
+  it("shows an unknown place as the ? with its distance alone: no name, kind or Travel", () => {
+    const unknown = place("growers", { identified: false, label: "" });
+    expect(chipGlyph(unknown)).toBe("map-unknown");
+    expect(existsSync(new URL(`../../../public${uiIconUrl("map-unknown")}`, import.meta.url))).toBe(
+      true,
+    );
+    expect(placeLines(LABELS, ADA, null, unknown)).toEqual([mapDistance(LABELS, 400)]);
+    expect(placeName(unknown)).toBe(UNKNOWN_SIGNAL);
+    expect(placeName(place("growers"))).toBe("growers");
+    // A task tint shows on the unknown face as on its edge marker.
+    expect(chipFace({ ...unknown, taskCategory: "story" })).toBe(TASK_COLORS.story);
+  });
+
+  it("faces each chip in its task tint, a lead issuer's job tint, a hostile station's threat", () => {
+    expect(chipFace(place("growers"))).toBe(TASK_COLORS.generic);
+    expect(chipFace(place("station", { pendingJobLead: true }))).toBe(TASK_COLORS.job);
+    expect(chipFace(place("station", { pendingJobLead: true, taskCategory: "story" }))).toBe(
+      TASK_COLORS.story,
+    );
+    expect(chipFace({ job: true, symbol: "hostileStation" })).toBe(MAP_THREAT_FACE);
+    expect(MAP_SCREEN_STYLE).not.toContain("--map-glyph-size");
+  });
 });
 
 describe("map screen strings", () => {
@@ -222,7 +251,7 @@ describe("map screen place panel", () => {
     // The inline face identifies the job and remains the base for the state tints.
     expect(chipFace(place("station", { job: true }))).toBe("#feae34");
     expect(chipFace(place("job", { job: true, kind: "job" }))).toBe("#feae34");
-    expect(chipFace(place("station"))).toBe(MAP_FACES.station);
+    expect(chipFace(place("station"))).toBe(TASK_COLORS.generic);
     expect(MAP_SCREEN_STYLE).not.toMatch(/\[data-job\]\{[^}]*--face/u);
     expect(chipGlyph(place("station", { job: true }))).toBe(MAP_GLYPHS.station);
     expect(chipGlyph(place("job", { job: true, kind: "job" }))).toBe("map-job");

@@ -594,8 +594,6 @@ export const MAP_SYMBOL = {
   glyph: 20,
   /** Press area: hitAround of the chip, HIT_RULE.minTarget. */
   hit: 48,
-  /** The native hostile-station icon, at its authored extent. */
-  hostileStationGlyph: 24,
   objective: {
     /** The indicator's drawing box around the chip centre: across, down, and its top above it. */
     box: { height: 28, top: 48, width: 16 },
@@ -627,10 +625,6 @@ export const MAP_SCREEN_LAYOUT = {
     feather: 0.16,
     /** Sigma never below this. */
     minFeather: 3,
-    /** World units explored around each explored point, each discovered place and Ada. */
-    reveal: 1500,
-    /** Most world units flown between explored points. */
-    sample: 250,
   },
   header: {
     /** Ink panel alpha, the HUD panel's. */

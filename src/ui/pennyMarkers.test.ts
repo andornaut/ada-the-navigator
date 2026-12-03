@@ -22,16 +22,18 @@ import {
 } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
 import { units } from "./layout/css.ts";
-import { PENNY_MARKER } from "./layout/pennyMarkers.ts";
+import { badgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { safeGameArea } from "./layout/playView.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
 import { playLayout } from "./layout/viewScale.ts";
-import { MAP_COLORS, MAP_SYMBOL } from "./map/index.ts";
+import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
 import {
   createPennyMarkerLayer,
   PENNY_MARKERS_STYLE,
+  pennyFace,
   pennyGlyph,
   pennyMarkerInkExtent,
+  trackedLabelPosition,
 } from "./pennyMarkers.ts";
 let viewUnit = 1;
 /** The symbol whose fixture glyph is 24 and so protrudes from its 24 badge's 1 border. */
@@ -55,19 +57,21 @@ const marker: PennyMarker = {
   y: 0,
 };
 describe("Penny's existing marker art", () => {
-  it("draws a hostile station as the heavy's threat disc, with no badge icon", () => {
-    expect(pennyGlyph({ ...marker, identified: true, symbol: "hostileStation" })).toBeNull();
-    expect(pennyGlyph({ ...marker, identified: false, symbol: "hostileStation" })).toBeNull();
-    expect(PENNY_MARKERS_STYLE).toContain('data-symbol="hostileStation"');
-    expect(PENNY_MARKERS_STYLE).not.toContain("map-hostile-station");
+  it("draws a hostile station as a threat-red badge with its Map glyph, not a threat disc", () => {
+    const hostile = { ...marker, identified: true, symbol: "hostileStation" } as const;
+    expect(pennyGlyph(hostile)).toBe(uiIconUrl("map-hostile-station"));
+    expect(pennyGlyph({ ...hostile, identified: false })).toBe(uiIconUrl("map-unknown"));
+    // The field's threat red, the same red as the Map chip's.
+    expect(pennyFace(hostile, "#ff6b6b")).toBe("#ff6b6b");
+    expect(chipFace({ ...hostile, job: false }).toLowerCase()).toBe("#ff6b6b");
+    expect(MAP_THREAT_FACE.toLowerCase()).toBe("#ff6b6b");
+    expect(PENNY_MARKERS_STYLE).not.toContain('data-threat="hostileStation"');
     for (const light of [false, true]) {
-      expect(
-        pennyMarkerInkExtent({ ...marker, identified: true, symbol: "hostileStation" }, light),
-      ).toEqual(pennyMarkerInkExtent({ ...marker, identified: true, symbol: "heavy" }, light));
+      expect(pennyMarkerInkExtent(hostile, light)).toEqual(badgeExtent(0));
     }
   });
-  it("uses canonical real target glyphs while keeping unknown targets anonymous", () => {
-    expect(pennyGlyph(marker)).toBeNull();
+  it("shares each target's Map chip glyph, the ? until it is identified", () => {
+    expect(pennyGlyph(marker)).toBe(uiIconUrl("map-unknown"));
     for (const [symbol, glyph] of [
       ["station", "map-station"],
       ["destination", "map-destination"],
@@ -76,48 +80,87 @@ describe("Penny's existing marker art", () => {
       ["growers", "map-growers"],
     ] as const) {
       expect(pennyGlyph({ ...marker, identified: true, symbol })).toBe(uiIconUrl(glyph));
-      expect(pennyGlyph({ ...marker, identified: false, symbol })).toBeNull();
+      expect(uiIconUrl(chipGlyph({ identified: true, symbol })!)).toBe(uiIconUrl(glyph));
+      expect(pennyGlyph({ ...marker, identified: false, symbol })).toBe(uiIconUrl("map-unknown"));
       expect(existsSync(new URL(`../../public${uiIconUrl(glyph)}`, import.meta.url))).toBe(true);
     }
     const job: PennyMarker = { ...marker, category: "objective", symbol: "job" };
     expect(pennyGlyph({ ...job, identified: true })).toBe(uiIconUrl("map-job"));
-    expect(pennyGlyph(job)).toBeNull();
+    expect(pennyGlyph(job)).toBe(uiIconUrl("map-unknown"));
     expect(pennyGlyph({ ...job, identified: true, jobType: "hunt" })).toBe(
       uiIconUrl("map-job-hunt"),
     );
-    expect(pennyGlyph({ ...job, jobType: "hunt" })).toBeNull();
+    expect(pennyGlyph({ ...job, jobType: "hunt" })).toBe(uiIconUrl("map-unknown"));
     expect(
       pennyGlyph({ ...marker, category: "discovery", identified: true, item: "stardust" }),
     ).toBe(uiIconUrl("icon-stardust-20"));
-    expect(PENNY_MARKERS_STYLE).toContain("/art/ui/fonts/font-body.png");
+    // The font atlas's ? is retired for the shared map-unknown glyph.
+    expect(PENNY_MARKERS_STYLE).not.toContain("font-body.png");
   });
-  it("retains the opaque paint baseline; protruding native glyph alpha is handled by the caller", () => {
+  it("tints a badge as its Map chip: task tint, a lead issuer's job tint, a hostile station's threat", () => {
+    for (const taskCategory of Object.keys(TASK_COLORS) as TaskCategory[]) {
+      for (const identified of [false, true]) {
+        expect(pennyFace({ ...marker, identified, taskCategory }, "#123456")).toBe(
+          chipFace({ job: false, symbol: "wreck", taskCategory }),
+        );
+      }
+    }
+    expect(pennyFace(marker, "#123456")).toBe(TASK_COLORS.generic);
+    expect(chipFace({ job: false, pendingJobLead: true, symbol: "station" })).toBe(TASK_COLORS.job);
+  });
+  it("measures a badge as its 28 disc plus the pointer's apex 20 along the bearing", () => {
+    expect(PENNY_MARKER.size).toBe(MAP_SYMBOL.chip);
+    expect(PENNY_MARKER.size).toBe(28);
+    expect(PENNY_MARKER.pointer.apex).toBe(20);
+    expect(PENNY_MARKER.pointer.faceApex).toBeCloseTo(18.571, 3);
     for (const symbol of ["wreck", "station", "destination"] as const) {
       for (const identified of [false, true]) {
         expect(pennyMarkerInkExtent({ ...marker, identified, symbol }, true)).toEqual({
-          height: 24,
-          width: 24,
+          height: 28,
+          offset: { x: 3, y: 0 },
+          width: 34,
         });
       }
     }
-    expect(pennyMarkerInkExtent({ ...marker, identified: true, item: "stardust" }, true)).toEqual({
-      height: 24,
-      width: 24,
-    });
+    // Down: 14 above the centre, 20 below it.
+    const down = badgeExtent(Math.PI / 2);
+    expect(down.height).toBeCloseTo(34);
+    expect(down.offset.y).toBeCloseTo(3);
+    // On a diagonal the apex at 20 cos 45 = 14.14 just passes the disc's 14.
+    const diagonal = badgeExtent(Math.PI / 4);
+    expect(diagonal.width).toBeCloseTo(14 + 20 * Math.SQRT1_2);
+    // Per bearing the centre sits max(14, 20 cos a) in from a side edge.
+    for (const angle of [0, 0.3, 0.8, 1.2, Math.PI / 2]) {
+      const extent = badgeExtent(angle);
+      expect(extent.width / 2 + extent.offset.x).toBeCloseTo(Math.max(14, 20 * Math.cos(angle)));
+    }
+    // The sides of each teardrop are tangent to its disc: the apex angle is 2 acos(r / apex).
+    expect((2 * Math.acos(14 / 20) * 180) / Math.PI).toBeCloseTo(91.15, 1);
+    expect(teardropPath(14, 20)).toMatch(/^M20 0L/u);
     for (const light of [false, true]) {
       const outline = light ? 2 * LIGHT_FIELD.markerOutline : 0;
       expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol: "enemy" }, light)).toEqual(
         { height: 6 + outline, width: 6 + outline },
       );
-      for (const symbol of ["guard", "heavy", "hostileStation"] as const) {
+      for (const symbol of ["guard", "heavy"] as const) {
         expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol }, light)).toEqual({
           height: 12 + outline,
           width: 12 + outline,
         });
       }
     }
-    expect(PENNY_MARKER.question.width).toBeLessThan(PENNY_MARKER.size);
-    expect(PENNY_MARKER.question.height).toBeLessThan(PENNY_MARKER.size);
+  });
+  it("places the tracked label beside its marker on the side toward Ada, clear of the chip", () => {
+    const size = { height: 24, width: 80 };
+    const centre = { x: 360, y: 180 };
+    // From the right edge the label sits to the chip's left; from the top, below it.
+    expect(trackedLabelPosition({ x: 700, y: 180 }, centre, size, 18)).toEqual({ x: 602, y: 168 });
+    expect(trackedLabelPosition({ x: 20, y: 180 }, centre, size, 18)).toEqual({ x: 38, y: 168 });
+    expect(trackedLabelPosition({ x: 360, y: 20 }, centre, size, 18)).toEqual({ x: 320, y: 38 });
+    expect(trackedLabelPosition({ x: 360, y: 340 }, centre, size, 18)).toEqual({
+      x: 320,
+      y: 298,
+    });
   });
   it.each([
     { height: 360, width: 720 },
@@ -127,12 +170,13 @@ describe("Penny's existing marker art", () => {
     const layout = playLayout(css),
       area = safeGameArea(layout.insets, layout.view);
     expect(area).toEqual({ height: 360, width: 720, x: 0, y: 0 });
-    const ink = pennyMarkerInkExtent(marker, false);
+    const ink = badgeExtent(0);
+    expect(pennyMarkerInkExtent(marker, false)).toEqual(ink);
     const [placement] = layoutTargetMarkers(
       { area, blocked: [], extent: () => ink, gap: 4, player: { x: 0, y: 0 } },
       [{ ...marker, x: 4000, y: -4000 }],
     );
-    expect((area.width - placement!.at.x - ink.width / 2) * layout.s).toBeCloseTo(
+    expect((area.width - placement!.at.x - ink.offset.x - ink.width / 2) * layout.s).toBeCloseTo(
       EDGE_MARKERS.gap * layout.s,
       9,
     );
@@ -185,11 +229,13 @@ class ElementFixture extends EventTarget {
       y = number(this.style.top),
       width = 24 * viewUnit,
       height = width;
-    if (this.className === "ada-penny-marker" && this.dataset.identified === "true") {
-      if (this.dataset.symbol === "enemy") {
+    if (this.className === "ada-penny-marker") {
+      // A badge's box is its 28 disc; a threat disc's is the disc.
+      width = height = 28 * viewUnit;
+      if (this.dataset.threat === "enemy") {
         width = height = 6 * viewUnit;
       }
-      if (["heavy", "guard", "hostileStation"].includes(this.dataset.symbol!)) {
+      if (["heavy", "guard"].includes(this.dataset.threat!)) {
         width = height = 12 * viewUnit;
       }
     }
@@ -344,7 +390,9 @@ it("activates the latest marker once and gates hidden, unavailable, and removed 
     ui.place({ x: 0, y: 0 }, { height: 360, width: 720, x: 0, y: 0 }, undefined, markers);
   place([marker]);
   const button = layer.children[0]!;
-  expect(button.children.map(({ className }) => className)).toEqual(["ada-penny-glyph"]);
+  // The pointer's SVG, then the glyph.
+  expect(button.children).toHaveLength(2);
+  expect(button.children[1]!.className).toBe("ada-penny-glyph");
   const held = resolveAdaHoldAction(root as unknown as HTMLElement, button);
   expect(held?.rule.holdMs).toBe(500);
 
@@ -398,9 +446,9 @@ it("keeps the same marker node while identifying it and clearing its identity ag
     expect(chip.dataset.identified).toBe("false");
     expect(chip.dataset).not.toHaveProperty("target");
     expect(chip.dataset).not.toHaveProperty("symbol");
-    expect(chip.properties.has("--glyph")).toBe(false);
+    expect(chip.properties.get("--glyph")).toBe(`url('${uiIconUrl("map-unknown")}')`);
     expect(chip.attributes.size).toBe(0);
-    expect(chip.firstElementChild?.attributes.size).toBe(0);
+    expect(chip.children[1]?.attributes.size).toBe(0);
   };
   expectUnknown();
   expect(chip.properties.get("--marker-face")).toBe("#ead4aa");
@@ -427,12 +475,12 @@ it("keeps the same marker node while identifying it and clearing its identity ag
     ui.place({ x: 0, y: 0 }, area, undefined, [{ ...target, category, identified: true, symbol }]);
     expect(chip.properties.get("--marker-face")).toBe(TASK_COLORS.generic);
   }
-  expect(PENNY_MARKER.size).toBe(24);
+  expect(PENNY_MARKER.size).toBe(28);
   expect(PENNY_MARKERS_STYLE).toContain("border-radius:50%");
   expect(PENNY_MARKERS_STYLE).not.toContain("ada-penny-direction");
-  expect(chip.children).toHaveLength(1);
-  expect(chip.children[0]!.className).toBe("ada-penny-glyph");
-  expect(chip.children[0]!.children).toHaveLength(0);
+  expect(chip.children).toHaveLength(2);
+  expect(chip.children[1]!.className).toBe("ada-penny-glyph");
+  expect(chip.children[1]!.children).toHaveLength(0);
   ui.place({ x: 0, y: 0 }, area, undefined, [target]);
   expectUnknown();
   ui.place({ x: 0, y: 0 }, area, undefined, []);
@@ -469,8 +517,9 @@ describe("enemy marker colour and outline in every galaxy", () => {
   const area = { height: 360, width: 720, x: 0, y: 0 };
   const categories = [undefined, ...(Object.keys(TASK_COLORS) as TaskCategory[])];
   const threats = ["enemy", "heavy", "guard", "hostileStation"] as const;
+  const discs = ["enemy", "heavy", "guard"] as const;
 
-  it("edges every galaxy in ink: the foreground edge, each enemy disc's ring and badge border", () => {
+  it("edges every galaxy in ink: the foreground edge, each enemy disc's ring and badge edge", () => {
     expect(styles.map(({ galaxy }) => galaxy)).toEqual([...GALAXY_NUMBERS]);
     for (const { galaxy, style } of styles) {
       expect([galaxy, foregroundEdge(galaxy), style.light]).toEqual([
@@ -484,12 +533,15 @@ describe("enemy marker colour and outline in every galaxy", () => {
     expect(MAP_COLORS.ink.toLowerCase()).toBe(spaceColorCss(LIGHT_FIELD.ink));
     expect(LIGHT_FIELD.markerOutline).toBe(1);
     expect(MAP_SYMBOL.edge).toBe(1);
-    expect(PENNY_MARKERS_STYLE).toContain(`border:${units(1)} solid ${MAP_COLORS.ink};`);
-    for (const symbol of threats) {
+    // A badge's ink teardrop under its face teardrop, inset by the 1 edge; no light-field outline.
+    expect(PENNY_MARKERS_STYLE).toContain(`.ada-penny-edge{fill:${MAP_COLORS.ink}}`);
+    expect(PENNY_MARKERS_STYLE).toContain(".ada-penny-face{fill:var(--marker-face)}");
+    for (const symbol of discs) {
       expect(PENNY_MARKERS_STYLE).toContain(
-        `[data-symbol="${symbol}"][data-light="true"]{\nbox-shadow:0 0 0 ${units(1)} ${MAP_COLORS.ink}}`,
+        `[data-threat="${symbol}"][data-light="true"]{\nbox-shadow:0 0 0 ${units(1)} ${MAP_COLORS.ink}}`,
       );
     }
+    expect(PENNY_MARKERS_STYLE).not.toContain('[data-threat="hostileStation"]');
     expect(PENNY_MARKERS_STYLE).not.toContain("--marker-edge");
   });
   it.each(styles)(
@@ -516,7 +568,7 @@ describe("enemy marker colour and outline in every galaxy", () => {
   );
   it.each(styles)("rings every enemy disc in its ink outline in galaxy $galaxy", ({ style }) => {
     const { root, ui } = layer();
-    for (const symbol of threats) {
+    for (const symbol of discs) {
       ui.place({ x: 0, y: 0 }, area, style, [{ ...marker, identified: true, symbol }]);
       const node = root.children[0]!.children[0]!;
       expect(node.dataset.light).toBe(String(style.light));
@@ -570,10 +622,11 @@ it("renders two coincident IDs at their ray despite the blocking HUD and retains
     [a, b] = layer.children;
   expect(layer.children).toHaveLength(2);
   expect(layer.children.map((n) => n.dataset.target)).toEqual([undefined, undefined]);
+  // Pointing down, each badge's apex 20 below its centre sits 1 inside the bottom edge.
   for (const node of layer.children) {
     const bounds = node.getBoundingClientRect();
     expect(bounds.x + bounds.width / 2).toBe(360);
-    expect(bounds.y + bounds.height / 2).toBe(347);
+    expect(bounds.y + bounds.height / 2).toBe(339);
     expect(node.dataset.crowded).toBe("true");
   }
   ui.place({ x: 0, y: 0 }, area, style, [second, first]);
@@ -640,22 +693,23 @@ it.each([false, true])(
     ui.place({ x: 0, y: 0 }, area, style, [target]);
     const node = root.children[0]!.children[0]!;
     const left = () => Number(node.style.left.match(/-?\d+(?:\.\d+)?/u)?.[0]);
-    expect(left()).toBe(695);
+    // A badge's disc box starts 14 before its centre; its pointer's apex reaches 20 past it.
+    expect(area.width - left() - 14 - 20).toBe(EDGE_MARKERS.gap);
     expect(node.dataset.identified).toBe("false");
     for (const symbol of ["enemy", "guard", "heavy", "hostileStation", "station"] as const) {
       const known = { ...target, identified: true, symbol };
       ui.place({ x: 0, y: 0 }, area, style, [known]);
       expect(root.children[0]!.children[0]).toBe(node);
-      const body = symbol === "enemy" ? 6 : symbol === "station" ? 24 : 12;
-      const outside = symbol !== "station" && light ? LIGHT_FIELD.markerOutline : 0;
-      expect(area.width - left() - body - outside).toBe(EDGE_MARKERS.gap);
+      const disc = symbol === "enemy" ? 6 : symbol === "guard" || symbol === "heavy" ? 12 : 0;
+      const ink = disc ? disc + (light ? LIGHT_FIELD.markerOutline : 0) : 14 + 20;
+      expect(area.width - left() - ink).toBe(EDGE_MARKERS.gap);
       expect(node.dataset.target).toBe(target.id);
       expect(node.dataset.identified).toBe("true");
     }
     ui.destroy();
   },
 );
-it("unions actual native SVG alpha outside the badge and removes pending image callbacks on disposal", () => {
+it("places a badge from its geometry, on the device grid, reading no glyph alpha", () => {
   protruding = "station";
   const root = new ElementFixture(),
     images: ElementFixture[] = [];
@@ -688,16 +742,12 @@ it("unions actual native SVG alpha outside the badge and removes pending image c
     );
     const node = root.children[0]!.children[0]!;
     const left = Number.parseFloat(node.style.left) / unit;
-    const actualGlyphSupportRight = left + 24 + 1 / unit;
-    // The support's edge moves inward to the device pixel grid only, so the gap stays 1 at
-    // devicePixelRatio 2 too, where a whole CSS px snap would have taken 1 more.
-    expect(720 - actualGlyphSupportRight).toBe(1);
+    // The pointer's apex, 20 past the disc's centre, sits 1 inside the edge at every scale.
+    expect(720 - (left + 14 + 20)).toBe(1);
     expect(node.dataset.target).toBe(target.id);
   }
-  expect(images).toHaveLength(1);
-  expect(images[0]!.onload).not.toBeNull();
+  expect(images).toHaveLength(0);
   ui.destroy();
-  expect(images[0]!.onload).toBeNull();
 });
 
 it("keeps one registry node across the tracked edge, world and label transitions", () => {
@@ -720,21 +770,32 @@ it("keeps one registry node across the tracked edge, world and label transitions
   ui.place(player, area, undefined, [target]);
   const layer = root.children[0]!;
   const node = layer.children[0]!;
-  expect(node.children.map(({ className }) => className)).toEqual(["ada-penny-glyph"]);
+  expect(node.children).toHaveLength(2);
   expect(node.dataset.tracked).toBe("true");
   expect(node.properties.get("--glyph")).toContain(uiIconUrl("map-station"));
   const edge = node.style.left;
   expect(node.pulses).toBe(1);
+  // Off screen, the quest badge and short label sit beside the chip, toward Ada, and follow it.
+  const tag = layer.children[1]!;
+  expect(tag.className).toBe("ada-penny-tracked");
+  expect(tag.children.map(({ className }) => className)).toEqual(["ada-penny-tracked-badge", ""]);
+  expect(tag.children[1]!.textContent).toBe("Practice Channel");
+  expect(tag.properties.get("--marker-face")).toBe(node.properties.get("--marker-face"));
+  expect(Number.parseFloat(tag.style.left)).toBeLessThan(Number.parseFloat(node.style.left));
+  ui.place(player, area, undefined, [{ ...target, x: 1200, y: -800 }]);
+  expect(layer.children[1]).toBe(tag);
+  expect(tag.style.top).not.toBe("");
 
   const onScreen = { ...target, onScreen: true, x: 10, y: 0 };
   ui.place(player, area, undefined, [onScreen]);
+  // On screen the marker highlights its target with no label.
   expect(layer.children).toEqual([node]);
-  expect(node.children).toEqual([node.firstElementChild]);
+  expect(node.children).toHaveLength(2);
   expect(node.style.left).not.toBe(edge);
   expect(node.pulses).toBe(1);
 
   ui.place(player, area, undefined, [{ ...onScreen, trackedLabel: "Ring 2" }]);
-  expect(node.children).toEqual([node.firstElementChild]);
+  expect(node.children).toHaveLength(2);
   expect(node.pulses).toBe(2);
   ui.place(player, area, { color: "black", light: true, reducedMotion: true }, [
     { ...onScreen, trackedLabel: "Ring 3" },
@@ -743,7 +804,7 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(node.cancelledPulses).toBe(2);
 
   ui.place(player, area, undefined, [{ ...onScreen, identified: false }]);
-  expect(node.children).toEqual([node.firstElementChild]);
+  expect(node.children).toHaveLength(2);
   expect(node.dataset).not.toHaveProperty("tracked");
   expect(node.dataset).not.toHaveProperty("target");
 });

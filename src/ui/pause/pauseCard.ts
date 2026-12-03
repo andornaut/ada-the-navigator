@@ -113,6 +113,7 @@ const NO_MAP: LocalMap = {
   player: { x: 0, y: 0 },
   quests: [],
   searchArea: null,
+  surveyed: 0,
 };
 
 // An action stack: full-width actions a gap apart, filling the card's inner width.

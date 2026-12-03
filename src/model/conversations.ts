@@ -331,7 +331,7 @@ export class ConversationDirector {
   /** Seconds until Penny can sense another point. */
   private pennyWait = 0;
   private playedThisFlight = new Set<string>();
-  /** Penny's sensed points since the last takeSensed, as their instances; rested-past ones never. */
+  /** Penny's sensed points since the last takeSensed, as their instances. */
   private sensedPoints: string[] = [];
   /** Mapped stations in range last step; null until the flight's first step. */
   private nearStations: ReadonlySet<string> | null = null;
@@ -997,11 +997,10 @@ export class ConversationDirector {
     const unsensed = facts.pennyPoints.filter(
       (id) => !this.seen.includes(pennyInstance(galaxy, id)),
     );
+    // A place that comes into range while Penny rests stays unheard. When she can speak again she
+    // takes the nearest unheard place still in range; one Ada has left waits until it is next in
+    // range (gameplay/rules.md "Astra and Penny in flight").
     if (this.pennyWait > 0) {
-      // Points that come into range while Penny rests pass unsensed.
-      for (const id of unsensed) {
-        this.seen.push(pennyInstance(galaxy, id));
-      }
       return;
     }
     const [point] = unsensed;

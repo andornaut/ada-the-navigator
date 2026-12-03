@@ -1,9 +1,7 @@
-import * as mapFog from "./mapFog.ts";
 import * as mapScreen from "./mapScreen.ts";
 
 // The layout dump snapshots each module under its original name.
-export { mapFog, mapScreen };
-export { type FogStampBounds, fogStampBounds } from "./mapFog.ts";
+export { mapScreen };
 export {
   chipRect,
   clampView,
@@ -16,14 +14,13 @@ export {
   innerRegion,
   keepClear,
   MAP_COLORS,
-  MAP_FACES,
   MAP_GLYPHS,
-  MAP_JOB_FACE,
   MAP_PANEL,
   MAP_SCREEN,
   MAP_SYMBOL,
+  MAP_THREAT_FACE,
   MAP_TOOLS,
-  mapGlyphSize,
+  MAP_UNKNOWN_GLYPH,
   mapHeaderCap,
   mapHeaderGeometry,
   mapHeaderLeft,

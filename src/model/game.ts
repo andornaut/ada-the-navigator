@@ -148,6 +148,8 @@ import {
   type ExplorationSiteKind,
   explorationSiteScanned,
 } from "./explorationState.ts";
+import { FLOWN_STEP, recordFlownPath } from "./explored.ts";
+import { exploredStations } from "./exploredStations.ts";
 import {
   activateRequiredCartwheelRoute,
   activateRequiredWhirlpoolRoute,
@@ -279,10 +281,11 @@ import {
 import { landmarkScanTarget } from "./landmarkScan.ts";
 import { recoverLegacyQuestGuards } from "./legacyGuardRecovery.ts";
 import {
+  type AreaMapPlace,
+  destinationSymbol,
   type LocalMap,
   localMap,
   type MapContext,
-  recordExplored,
   type RevealedMapPlace,
   selectMapTravelTarget,
   stationForMapDestination,
@@ -1446,6 +1449,77 @@ export class GameModel {
     return { id, kind: "landmark", label, symbol: site.kind, x: site.x, y: site.y };
   }
 
+  /**
+   * Every station, destination and landmark near the explored area, each identified once Ada has
+   * discovered, charted or seen it (gameplay/rules.md "Pause"). The holodisk keeps its waypoint.
+   */
+  private mapAreaPlaces(
+    f: FlightState,
+    labels: ReadonlyMap<string, string>,
+    objective: string | null,
+  ): AreaMapPlace[] {
+    const progress = this.current;
+    const store = this.markerStore(f);
+    const seen = (id: string) => store.get(id) === "identified";
+    const places = new Map<string, AreaMapPlace>();
+    for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
+      // The holodisk keeps its own disclosure: mapped once known, never as an unknown place.
+      if (
+        !object ||
+        object.kind !== "destination" ||
+        object.hp <= 0 ||
+        (object.id === "holodisk" && !progress.known.includes(object.id)) ||
+        places.has(object.id)
+      ) {
+        continue;
+      }
+      const { id, x, y } = object;
+      places.set(id, {
+        id,
+        identified: progress.known.includes(id) || seen(id),
+        kind: "destination",
+        label: labels.get(id) ?? this.destinationLabel(id),
+        symbol: destinationSymbol(id),
+        x,
+        y,
+      });
+    }
+    const discovered = progress.stations.flatMap((id) => {
+      const site = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
+      return site ? [site] : [];
+    });
+    for (const { id, x, y } of [...exploredStations(progress.explored, f), ...discovered]) {
+      if (!places.has(id)) {
+        places.set(id, {
+          id,
+          identified: progress.stations.includes(id) || seen(id),
+          kind: "station",
+          label: id === objective ? this.keeperStationName(f.galaxy, id) : this.label("station"),
+          symbol: "station",
+          x,
+          y,
+        });
+      }
+    }
+    for (const site of this.scannableSites(f)) {
+      if (!places.has(site.id)) {
+        places.set(site.id, {
+          id: site.id,
+          identified: this.scannedSite(site.id) || seen(site.id),
+          kind: "landmark",
+          label:
+            "opportunity" in site
+              ? this.label(site.name)
+              : landmarkLabel((key) => this.label(key), site),
+          symbol: site.kind,
+          x: site.x,
+          y: site.y,
+        });
+      }
+    }
+    return [...places.values()];
+  }
+
   private trackedMarker(
     f: FlightState,
     known: readonly string[],
@@ -1657,7 +1731,11 @@ export class GameModel {
         indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
         indicator === "job",
       );
-      categories.set(id, category);
+      // A posted lead's issuer takes the job tint on its edge marker, as on its Map chip.
+      categories.set(
+        id,
+        category === "generic" && this.postedLeadIssuer(f.galaxy, id) ? "job" : category,
+      );
       if (links.length > 0) {
         contributions.push({ id, source: "quest" });
       }
@@ -3697,7 +3775,6 @@ export class GameModel {
     }
     this.restoreCourierPosition(flight, true);
     this.prepareSunflowerBoss(flight);
-    this.explore(this.state.flight);
     this.ensureWhaleDebris();
     this.beginConversations();
     const context = this.chapterContext();
@@ -3710,9 +3787,16 @@ export class GameModel {
     materializeGeneratedHostileStations(this.content, this.current, flight);
     this.reopenInteraction();
   }
-  /** Records the chunk Ada is in to the galaxy's explored record, which the Map's fog reveals. */
-  private explore(f: FlightState): void {
-    recordExplored(this.content.tuning.chunkSize, this.current.explored, f.player);
+  /**
+   * Adds the path Ada flew this step to the galaxy's explored record, which the Map reveals. A
+   * Travel or jump moves her without flying, so it adds nothing (gameplay/rules.md "Pause").
+   */
+  private explore(f: FlightState, from: Vec): void {
+    const delta = worldDelta(flightWorldContext(f), from, f.player);
+    if (Math.hypot(delta.x, delta.y) <= FLOWN_STEP) {
+      const to = { x: from.x + delta.x, y: from.y + delta.y };
+      this.current.explored = recordFlownPath(this.current.explored, from, to);
+    }
   }
   /** Whether a cheat has anything left to grant (gameplay/cheats.md "Cheats"). */
   cheatAvailable(id: CheatId): boolean {
@@ -3956,7 +4040,6 @@ export class GameModel {
     if (flight.calf) {
       flight.calf.following = false;
     }
-    this.explore(flight);
     return true;
   }
   /**
@@ -4167,6 +4250,7 @@ export class GameModel {
     // Before the step, so a sensed cache collected this step still counts as reached.
     reachSensed(PENNY_FIND_RANGE, f.galaxy, f.objects, f.player, this.state.achievements);
     const previousFreshDistance = f.freshDistance;
+    const flownFrom = { ...f.player };
     const travel: {
       nearRoute?: (point: Vec) => boolean;
       attempt?: { cell: string; region: ExplorationSiteRegion; ordinal: number };
@@ -4257,7 +4341,7 @@ export class GameModel {
       }
     }
     this.carryStoryPickups(dt, f);
-    this.explore(f);
+    this.explore(f, flownFrom);
     this.flightEvents = events;
     this.pullLoadout();
     const mapped: string[] = this.scannedLandmarks.splice(0);
@@ -4551,6 +4635,14 @@ export class GameModel {
       f,
       flightWorldContext(f).worldSide,
     );
+    // Sensing is the range alone: each place within it gains its `?` marker and map entry,
+    // whether or not Penny's line has played for it.
+    const sensingStore = this.markerStore(f);
+    for (const id of unknownPoi) {
+      if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
+        sensingStore.set(id, "sensed");
+      }
+    }
     const approach = this.poiApproach(f, unknownPoi, landmarks);
     this.cueGrowersApproach(f);
     this.cueMarkedPoiArrivals(f);
@@ -4869,12 +4961,7 @@ export class GameModel {
         : optionalBossWaypoint
           ? { chapterWaypoint: optionalBossWaypoint }
           : {}),
-      catalog: ECONOMY,
-      chartedPois: this.explorationSites(f)
-        .filter(({ id }) => this.scannedSite(id))
-        .map((site) => ({ ...site, label: this.label(site.name) })),
-      chunkSize: this.content.tuning.chunkSize,
-      destinations: galaxyRoute(f.galaxy),
+      areaPlaces: this.mapAreaPlaces(f, labels, objective),
       explored: this.current.explored,
       flight: f,
       holodisk: this.whirlpoolDiskWaypoint(f),
@@ -4938,15 +5025,12 @@ export class GameModel {
         line.kind === "job" || line.kind === "story" ? [{ galaxy: f.galaxy, line }] : [],
       ),
     );
-    const boards = this.state.jobs.boards[f.galaxy];
-    const held = heldJob(f.galaxy, this.state)?.id;
     const task = this.state.tasks[f.galaxy];
     return {
       ...map,
       places: map.places.map((place) => {
         const pendingJobLead =
-          place.kind === "station" &&
-          boards?.[place.id]?.some((offer) => isPostedLead(offer) && offer.id !== held);
+          place.kind === "station" && place.identified && this.postedLeadIssuer(f.galaxy, place.id);
         const links = tasks.links(place.id);
         const questLinks = links.flatMap(({ line }) => {
           const id =
@@ -4971,6 +5055,15 @@ export class GameModel {
         };
       }),
     };
+  }
+  /** Whether a station's board holds a posted lead Ada has not taken (gameplay/quests.md). */
+  private postedLeadIssuer(galaxy: GalaxyNumber, id: string): boolean {
+    const held = heldJob(galaxy, this.state)?.id;
+    return (
+      this.state.jobs.boards[galaxy]?.[id]?.some(
+        (offer) => isPostedLead(offer) && offer.id !== held,
+      ) ?? false
+    );
   }
   /** The current objective's destination in a galaxy, if it has one (indicators.ts). */
   private objectiveId(galaxy: GalaxyNumber): string | null {
