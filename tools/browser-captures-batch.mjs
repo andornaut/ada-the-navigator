@@ -3789,6 +3789,367 @@ export function batchCaptures(ctx) {
     );
   }
 
+  /**
+   * The drawn gaps around a shown Kit card's footer buttons, in logical px, read from the
+   * screenshot's pixels at 1 device px per CSS px. A column between the first two buttons, or
+   * beside a sole button, gives the card face's colour, the first drawn row above the footer (a
+   * separator, or the body's content) and the card frame's first row below it. Down each button's
+   * centre column, `above` counts the face rows from that drawn row to the button's top and
+   * `below` from the button's bottom to the frame.
+   */
+  async function footerGaps(page, card) {
+    const boxes = await card.evaluate((node) => {
+      const shown = (element) =>
+        element.getClientRects().length > 0 && !element.closest("[hidden]");
+      const rect = (element) => {
+        const { bottom, left, right, top } = element.getBoundingClientRect();
+        return { bottom, left, right, top };
+      };
+      const app = document.querySelector("#app");
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const buttons = [...node.querySelectorAll(".ui-modal-footer button")].filter(shown);
+      return {
+        buttons: buttons.map((button) => ({ action: button.dataset.action, ...rect(button) })),
+        card: rect(node),
+        footer: rect(node.querySelector(".ui-modal-footer")),
+        unit,
+      };
+    });
+    assert.ok(boxes.buttons.length > 0, "The footer shows a button");
+    const top = Math.floor(boxes.footer.top - 40 * boxes.unit);
+    const clip = {
+      height: Math.ceil(boxes.card.bottom + 2) - top,
+      width: Math.ceil(boxes.card.right) - Math.floor(boxes.card.left),
+      x: Math.floor(boxes.card.left),
+      y: top,
+    };
+    const image = await page.screenshot({ clip });
+    const rows = await page.evaluate(
+      async ({ encoded, frame, geometry }) => {
+        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const drawing = canvas.getContext("2d");
+        drawing.drawImage(bitmap, 0, 0);
+        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
+        const at = (x, y) => data.slice((y * width + x) * 4, (y * width + x) * 4 + 3);
+        const differs = (a, b) =>
+          Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24;
+        const [first, second] = geometry.buttons;
+        const middle = Math.round((first.top + first.bottom) / 2 - frame.y);
+        const reference = Math.round(
+          (second === undefined
+            ? first.left - 6 * geometry.unit
+            : (first.right + second.left) / 2) - frame.x,
+        );
+        const face = at(reference, middle);
+        let drawn = middle;
+        while (drawn > 0 && !differs(at(reference, drawn), face)) {
+          drawn -= 1;
+        }
+        let edge = middle;
+        while (edge < height - 1 && !differs(at(reference, edge), face)) {
+          edge += 1;
+        }
+        return geometry.buttons.map((button) => {
+          const x = Math.round((button.left + button.right) / 2 - frame.x);
+          let buttonTop = drawn + 1;
+          while (buttonTop < edge && !differs(at(x, buttonTop), face)) {
+            buttonTop += 1;
+          }
+          let buttonBottom = edge - 1;
+          while (buttonBottom > buttonTop && !differs(at(x, buttonBottom), face)) {
+            buttonBottom -= 1;
+          }
+          return {
+            above: buttonTop - drawn - 1,
+            action: button.action,
+            below: edge - buttonBottom - 1,
+          };
+        });
+      },
+      { encoded: image.toString("base64"), frame: clip, geometry: boxes },
+    );
+    const logical = (value) => Math.round((value / boxes.unit) * 100) / 100;
+    return {
+      buttons: rows.map(({ above, action, below }) => ({
+        above: logical(above),
+        action,
+        below: logical(below),
+      })),
+      unit: boxes.unit,
+    };
+  }
+
+  // The Shop's Equipment rows, each with whether it shows whole inside every box that clips it.
+  const equipmentRows = (page) =>
+    page.evaluate(() => {
+      const section = document.querySelector('[data-shop-stock] [data-stock-group="equipment"]');
+      return [...section.querySelectorAll(".ada-shop-row")].map((row) => {
+        const { bottom, top } = row.getBoundingClientRect();
+        let clipBottom = Infinity;
+        let clipTop = -Infinity;
+        for (let node = row.parentElement; node; node = node.parentElement) {
+          if (getComputedStyle(node).overflowY !== "visible") {
+            const box = node.getBoundingClientRect();
+            clipBottom = Math.min(clipBottom, box.top + node.clientTop + node.clientHeight);
+            clipTop = Math.max(clipTop, box.top + node.clientTop);
+          }
+        }
+        return {
+          bottom,
+          clipBottom,
+          clipTop,
+          item: row.dataset.item,
+          top,
+          visible: top >= clipTop - 0.5 && bottom <= clipBottom + 0.5,
+        };
+      });
+    });
+
+  // The boxes in a card's body, the body included, that scroll: their content outgrows them.
+  const overflowing = (card) =>
+    card.evaluate((node) =>
+      [node.querySelector(".ui-modal-body"), ...node.querySelectorAll(".ui-modal-body *")]
+        .filter(
+          (box) =>
+            /auto|scroll/u.test(getComputedStyle(box).overflowY) &&
+            box.scrollHeight > box.clientHeight + 1,
+        )
+        .map((box) => `${box.className}: ${box.scrollHeight} in ${box.clientHeight}`),
+    );
+
+  // Station footer gaps: docked at Cartwheel's hub with the shop-rows stock, at 1280x720 and
+  // with the phone insets at 720x360. Each Station page (the welcome, Talk, Jobs & Projects,
+  // Exchange and Shop) is taken and its drawn gaps above and below each footer button are read
+  // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
+  // a separator, is read the same way for comparison. The set saves the figures, then fails if a
+  // Station page's gaps above and below a button differ by more than 1 logical px, anything in
+  // its body scrolls, or the Equipment pane does not show its four rows whole.
+  async function stationFooterGap() {
+    const figures = {};
+    await inTurn(
+      [
+        { insets: false, viewport: { height: 720, width: 1280 } },
+        { insets: true, viewport: { height: 360, width: 720 } },
+      ],
+      async ({ insets, viewport }) => {
+        const size = `${viewport.width}x${viewport.height}`;
+        const shot = `station-footer-gap-${size}`;
+        const page = await openView(shot, viewport, true, shopStockHub(2000));
+        if (insets) {
+          await pauseClock(page);
+          await ctx.phoneInsets();
+          await page.clock.resume();
+        }
+        const card = page.locator("[data-station] .ada-station-page >> visible=true");
+        await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+        const pages = {};
+        const measure = async (name) => {
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(300);
+          await ctx.pageShot(`${shot}-${name}.png`);
+          pages[name] = { ...(await footerGaps(page, card)), overflow: await overflowing(card) };
+        };
+        await measure("welcome");
+        await inTurn(
+          [
+            ["talk", "open-talk"],
+            ["jobs", "open-jobs"],
+            ["exchange", "open-exchange"],
+          ],
+          async ([name, action]) => {
+            await page.locator(`[data-station] [data-action="${action}"] >> visible=true`).click();
+            await measure(name);
+          },
+        );
+        await openStockedShop(page, shot);
+        await measure("shop");
+        const equipment = await equipmentRows(page);
+        await page.locator('[data-station] [data-action="undock"] >> visible=true').click();
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-ship"]').click();
+        const ship = page.locator('[data-dialog="ship"]');
+        await ship.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-ship.png`);
+        const shipGaps = await footerGaps(page, ship);
+        figures[size] = { equipment, pages, ship: shipGaps };
+      },
+    );
+    ctx.fixtureFile(
+      "station-footer-gap",
+      "Drawn Station footer gaps in logical px, scrolling body boxes and the Equipment rows",
+      JSON.stringify(figures),
+    );
+    const detail = JSON.stringify(figures);
+    for (const [size, { equipment, pages }] of Object.entries(figures)) {
+      for (const [name, { buttons, overflow }] of Object.entries(pages)) {
+        for (const { above, action, below } of buttons) {
+          assert.ok(
+            Math.abs(above - below) <= 1,
+            `${size} ${name} ${action}: ${above} above and ${below} below: ${detail}`,
+          );
+        }
+        assert.deepEqual(overflow, [], `${size} ${name}: nothing in the body scrolls`);
+      }
+      assert.equal(equipment.length, 4, `${size}: the Equipment pane holds four rows`);
+      assert.deepEqual(
+        equipment.filter(({ visible }) => !visible).map(({ item }) => item),
+        [],
+        `${size}: every Equipment row shows whole: ${detail}`,
+      );
+    }
+  }
+
+  // The welcome and Talk at each galaxy's nearest seeded station and Cartwheel's hub, whose
+  // titles run to two lines, at `viewport`, with the phone insets when `insets`. Each page is
+  // taken and read for anything in its body that scrolls; the set saves the figures and fails if
+  // anything does. `station-welcome-fit` takes 720x360 with the phone insets,
+  // `station-welcome-fit-1280` 1280x720, so each set stays within the run's limit.
+  async function stationWelcomeFit(viewport, insets) {
+    const size = `${viewport.width}x${viewport.height}`;
+    const figures = {};
+    // Docked at the galaxy's nearest seeded station that its flight places.
+    const docked = (galaxy) => {
+      const model = flightModel(galaxy);
+      const { flight } = model.state;
+      const station = stationsNear(ECONOMY, galaxy, 40000, { x: 0, y: 0 })
+        .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
+        .map(({ id }) => ensureStation(CONTENT, id, flight))
+        .find(Boolean);
+      assert.ok(station, `Galaxy ${galaxy} places a seeded station`);
+      beside(flight, station, { x: -120, y: -20 });
+      withoutEnemies(flight);
+      flight.dangerFor = 0;
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.ok(model.state.docked, `Ada docks at galaxy ${galaxy}'s nearest station`);
+      return model;
+    };
+    const hub = () => {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+      model.state.progress[2].opened = true;
+      model.startGalaxy(2);
+      visitCartwheelHubFixture(CONTENT, model);
+      model.state.flight.dangerFor = 0;
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(model.state.docked, "hub", "The fixture docks at the hub");
+      return model;
+    };
+    const stations = [
+      ...[1, 2, 3, 4, 5, 6].map((galaxy) => [GALAXY_ID[galaxy], () => docked(galaxy)]),
+      ["cartwheel-hub", hub],
+    ];
+    await inTurn(stations, async ([name, model]) => {
+      const shot = `station-welcome-fit-${size}-${name}`;
+      const page = await openView(shot, viewport, true, model());
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+      const read = async (view) => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-${view}.png`);
+        return {
+          overflow: await overflowing(card),
+          title: await card.locator(".ui-modal-title").textContent(),
+        };
+      };
+      figures[name] = { welcome: await read("welcome") };
+      await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+      figures[name].talk = await read("talk");
+    });
+    ctx.fixtureFile(
+      `station-welcome-fit-${size}`,
+      "Each station's title and the boxes that scroll in its welcome and Talk bodies",
+      JSON.stringify(figures),
+    );
+    for (const [name, pages] of Object.entries(figures)) {
+      for (const [view, { overflow }] of Object.entries(pages)) {
+        assert.deepEqual(overflow, [], `${size} ${name} ${view}: nothing in the body scrolls`);
+      }
+    }
+  }
+
+  // Cartwheel's hub docked with the Shop stock of the shop-rows set: Equipment holds a maxed
+  // track, the Shield upgrade, the paint In use and Iris last; Ammo an owned weapon's pack, a full
+  // pack and a pack that Requires its weapon.
+  function shopStockHub(stardust) {
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    const { economy, flight } = hub.state;
+    flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    flight.ownedWeapons = ["multiLaser", "rapidMissile"];
+    flight.ammo = {
+      ...flight.ammo,
+      multiLaser: 500,
+      phaser: 0,
+      rapidMissile: ECONOMY.ammo.capacity,
+    };
+    flight.levels = { ...flight.levels, engine: 3, shield: 1 };
+    Object.assign(economy, {
+      ammo: { ...flight.ammo },
+      levels: structuredClone(flight.levels),
+      ownedWeapons: [...flight.ownedWeapons],
+      paint: "cobalt",
+      paints: ["classic", "cobalt"],
+      stardust,
+    });
+    const slot = (item) => ({ item });
+    hub.state.stationRestock = {
+      flightSeconds: hub.state.stationRestock?.flightSeconds ?? 0,
+      stations: {
+        [JSON.stringify([2, "hub"])]: {
+          "ammo:0": slot({ kind: "ammo", weapon: "multiLaser" }),
+          "ammo:1": slot({ kind: "ammo", weapon: "rapidMissile" }),
+          "ammo:2": slot({ kind: "ammo", weapon: "phaser" }),
+          "equipment:0": slot({ kind: "track", track: "engine" }),
+          "equipment:1": slot({ kind: "track", track: "shield" }),
+          "equipment:2": slot({ kind: "paint", scheme: "cobalt" }),
+          "equipment:3": slot({ kind: "paint", scheme: "iris" }),
+        },
+      },
+    };
+    return hub;
+  }
+
+  // Opens the Shop on the docked page. The paint swatches come from the ship's material cache,
+  // which fills after the scene loads; reopen the Shop until every swatch has its image.
+  async function openStockedShop(page, shot) {
+    const swatched = () =>
+      page.evaluate(() => {
+        const swatches = [...document.querySelectorAll("[data-shop-stock] .ada-glyph-swatch")];
+        return (
+          swatches.length > 0 &&
+          swatches.every(
+            (node) => node.getAttribute("src") || node.style.getPropertyValue("--icon"),
+          )
+        );
+      });
+    const openShop = async (attempts) => {
+      await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+      await page.locator("[data-shop-stock] .ada-shop-row >> visible=true").first().waitFor();
+      await page.waitForTimeout(300);
+      if (attempts > 1 && !(await swatched())) {
+        await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+        await page.waitForTimeout(500);
+        await openShop(attempts - 1);
+      }
+    };
+    await openShop(10);
+    assert.ok(await swatched(), `Every paint swatch draws (${shot})`);
+  }
+
   // Ada-0476 Shop rows: docked at Cartwheel's hub with its Equipment slots holding a maxed track
   // (Owned), the Shield upgrade offer, the paint In use and an unowned paint, and its Ammo slots
   // an owned weapon's pack, a pack at 9,999 and a pack that Requires its weapon. 300 Stardust
@@ -3806,46 +4167,7 @@ export function batchCaptures(ctx) {
     ];
     await inTurn(views, ({ insets, viewport }) =>
       inTurn(balances, async ([balance, stardust]) => {
-        const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-        Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
-        hub.state.progress[2].opened = true;
-        hub.startGalaxy(2);
-        visitCartwheelHubFixture(CONTENT, hub);
-        const { economy, flight } = hub.state;
-        flight.dangerFor = 0;
-        hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
-        assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-        flight.ownedWeapons = ["multiLaser", "rapidMissile"];
-        flight.ammo = {
-          ...flight.ammo,
-          multiLaser: 500,
-          phaser: 0,
-          rapidMissile: ECONOMY.ammo.capacity,
-        };
-        flight.levels = { ...flight.levels, engine: 3, shield: 1 };
-        Object.assign(economy, {
-          ammo: { ...flight.ammo },
-          levels: structuredClone(flight.levels),
-          ownedWeapons: [...flight.ownedWeapons],
-          paint: "cobalt",
-          paints: ["classic", "cobalt"],
-          stardust,
-        });
-        const slot = (item) => ({ item });
-        hub.state.stationRestock = {
-          flightSeconds: hub.state.stationRestock?.flightSeconds ?? 0,
-          stations: {
-            [JSON.stringify([2, "hub"])]: {
-              "ammo:0": slot({ kind: "ammo", weapon: "multiLaser" }),
-              "ammo:1": slot({ kind: "ammo", weapon: "rapidMissile" }),
-              "ammo:2": slot({ kind: "ammo", weapon: "phaser" }),
-              "equipment:0": slot({ kind: "track", track: "engine" }),
-              "equipment:1": slot({ kind: "track", track: "shield" }),
-              "equipment:2": slot({ kind: "paint", scheme: "cobalt" }),
-              "equipment:3": slot({ kind: "paint", scheme: "iris" }),
-            },
-          },
-        };
+        const hub = shopStockHub(stardust);
         const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
         const page = await openView(shot, viewport, true, hub);
         if (insets) {
@@ -3854,30 +4176,7 @@ export function batchCaptures(ctx) {
           await page.clock.resume();
         }
         await page.locator('[data-station] [data-action="open-shop"] >> visible=true').waitFor();
-        // The paint swatches come from the ship's material cache, which fills after the scene
-        // loads; reopen the Shop until every swatch has its image.
-        const swatched = () =>
-          page.evaluate(() => {
-            const swatches = [...document.querySelectorAll("[data-shop-stock] .ada-glyph-swatch")];
-            return (
-              swatches.length > 0 &&
-              swatches.every(
-                (node) => node.getAttribute("src") || node.style.getPropertyValue("--icon"),
-              )
-            );
-          });
-        const openShop = async (attempts) => {
-          await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
-          await page.locator("[data-shop-stock] .ada-shop-row >> visible=true").first().waitFor();
-          await page.waitForTimeout(300);
-          if (attempts > 1 && !(await swatched())) {
-            await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
-            await page.waitForTimeout(500);
-            await openShop(attempts - 1);
-          }
-        };
-        await openShop(10);
-        assert.ok(await swatched(), `Every paint swatch draws (${shot})`);
+        await openStockedShop(page, shot);
         await page.mouse.move(0, 0);
         await page.waitForTimeout(300);
         const rows = await page.evaluate(() =>
@@ -4251,6 +4550,9 @@ export function batchCaptures(ctx) {
     "stations-andromeda-phantom": stationsAndromedaPhantom,
     "stations-sunflower-cartwheel": stationsSunflowerCartwheel,
     "stations-whirlpool-needle": stationsWhirlpoolNeedle,
+    "station-footer-gap": stationFooterGap,
+    "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
+    "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,
     "story-resize": storyResize,

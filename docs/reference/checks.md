@@ -366,7 +366,19 @@ the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
-purchase confirmation. The
+purchase confirmation.
+`station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
+insets at 720x360, with the Shop's Equipment pane holding four rows. On the
+welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels
+between the separator and each footer button's top, and between the button's
+bottom and the card frame, and every box in the body that scrolls, then reads
+the Ship card's footer for comparison. It saves the figures in a fixture file
+and fails if a Station page's two gaps differ by more than 1 logical px,
+anything in its body scrolls, or the Equipment pane does not show its four rows
+whole. `station-welcome-fit` (720x360 with the phone insets) and
+`station-welcome-fit-1280` (1280x720) dock at each galaxy's nearest station
+and Cartwheel's hub, whose title wraps to two lines, take the welcome and Talk,
+and fail if anything in either body scrolls. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at
