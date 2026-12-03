@@ -1184,10 +1184,10 @@ Inside the Quest detail card, the route panel's From and To labels and endpoint
 text use 14 px type on an 18 px line (`QUEST_ROUTE_TYPE`, logical px). Quest
 body copy keeps `TYPE.body` at 16 px on a 20 px line.
 
-An objective row's symbol is the same chip as the Quests list row: a disc in
-the symbol's face colour with a 1 ink edge inside it and the ink glyph
-centred, 20 across to match the row's 20 px line, never a bare ink glyph on
-the card face.
+Quest symbols draw as the [Map chip](map.md): a disc in the symbol's face
+colour with a 1 ink (`#181425`) edge inside it and the ink glyph centred,
+never a bare ink glyph on the card face. The Quests list row's chip is 24
+across; an objective row's is 20 across to match its 20 px line.
 
 The Quests list and detail are one Large Kit card. When wrapped detail exceeds
 the content rect, the body scrolls alone; the title and close X stay above it
