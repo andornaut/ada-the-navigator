@@ -36,7 +36,6 @@ describe("light-field rule", () => {
       // The row a light field holds the beacon on: its A row, as reduced motion does.
       holodiskBeacon: blinkRow(readBeaconArt(ART_MANIFEST.assets)!, true, 0).id,
       hudOutline: 1,
-      indicatorStroke: 4,
       ink: INK,
       keyline: 1,
       markerOutline: 1,

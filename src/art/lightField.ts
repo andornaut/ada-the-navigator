@@ -15,7 +15,6 @@ export interface LightField {
   readonly effects: readonly string[];
   readonly holodiskBeacon: string;
   readonly hudOutline: number;
-  readonly indicatorStroke: number;
   readonly ink: number;
   /**
    * Whether a keylined craft's drawn jets join its keyline silhouette, and the kinds whose jets
@@ -62,7 +61,6 @@ export function readLightField(value: unknown): LightField | undefined {
     !enemy ||
     !positive(rule.keyline) ||
     !positive(rule.shotEdge) ||
-    !positive(rule.indicatorStroke) ||
     !positive(rule.markerOutline) ||
     !positive(outline?.width) ||
     !positive(destination?.width) ||
@@ -81,7 +79,6 @@ export function readLightField(value: unknown): LightField | undefined {
     effects: rule.effects,
     holodiskBeacon: rule.holodiskBeacon,
     hudOutline: outline.width,
-    indicatorStroke: rule.indicatorStroke,
     ink,
     jetKeyline: { exempt: jetKeyline.exempt, join: jetKeyline.join },
     jets: { enemy },
