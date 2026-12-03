@@ -148,7 +148,8 @@ space nor a gap.
   row, for a page or card footer that spans the inner width. Pin the
   secondary actions to the left edge and the primary to the right edge; the
   spare width falls between the two ends. Neighbouring faces at either end
-  stay `BUTTON_GAP` apart.
+  stay `BUTTON_GAP` apart. A footer whose only content is two actions centres
+  the pair instead, primary on the right, `BUTTON_GAP` between the faces.
 - Action stack: buttons stretch to the group's shared inner width,
   `STACK_BUTTON_GAP` apart, with the primary at the bottom.
 - Control grid: non-action tiles keep equal widths in up to two columns,
@@ -226,7 +227,10 @@ below.
   body starts at 60. A two-line title spans 16 to 72 and the body starts at 88.
 - Footer rule: each face is its button's measured border box rounded up to a
   whole logical px. A sole visible action with no middle slot is centred.
-  Otherwise the secondary actions run from the left edge in focus order,
+  Exactly two visible actions with no middle slot centre together as one
+  pair, the secondary left and the primary right, `BUTTON_GAP` (16) apart:
+  the update offer (Cancel, Update), the Station purchase confirmation
+  (Cancel, Buy) and every other two-action card. Otherwise the secondary actions run from the left edge in focus order,
   `BUTTON_GAP` (16) apart, the primary sits at the right edge, and a middle
   slot (a pager) centres in the footer. When two neighbours would sit closer
   than 16 or a face would leave the footer, the footer stacks: the middle slot first, then the secondary
