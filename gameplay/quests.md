@@ -588,11 +588,24 @@ tracked objective below has its own range.
 
 ### Tracked quest objective
 
-Highlight one objective in the current galaxy. Default to the active story
-step. Quest Details offers “Track quest” for an active job in that galaxy;
-selecting it replaces the story highlight. Return to the story highlight if the
-tracked job ends or Ada leaves its galaxy. Follow the selected quest's current
-step as it updates.
+Track at most two objectives in the current galaxy: one story quest and one
+job. Story quests use the story track, which defaults to the active story step.
+Jobs, repeatable activities and posted leads use the job track. Accepting a job
+or activity tracks it. Each track follows its quest's current step as it
+updates and ends when that quest ends or Ada leaves its galaxy; the story track
+then moves to the next active story step.
+
+Quest Details offers “Track quest” for an untracked active quest in the current
+galaxy, replacing that quest's track, and “Stop tracking” for a tracked one.
+Stopping holds until Ada tracks a quest on that track again.
+
+The tracked badge is the tracked highlight's own badge: the destination glyph
+on a disc in the quest's [task tint](#task-category-colours), story teal or job
+amber. It marks a tracked quest at the right end of its Quests row and beside
+its Quest Details title, with the accessible name “Tracked”. The row shows no
+“Tracked” text. Both tracked highlights draw at once, each in its own tint.
+When both tracks target one place, it draws one highlight, in the story tint,
+as for any shared target.
 
 A tracked, explicitly revealed destination remains marked at any distance in
 the current galaxy. For a search step, guide to its known search area when
