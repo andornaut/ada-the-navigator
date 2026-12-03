@@ -410,6 +410,37 @@ extent does not expand the mapping-progress or survey-area denominator.
   retention and the displayed-target contract.
 - Charted landmarks persist across flights and regeneration. Restart clears them.
 
+### Chart sales
+
+Every landmark Ada charts by Scan becomes an unsold chart, unless the scan
+completes her held survey job. A surveyed landmark pays only its job and is
+never sold. Docking at any station in the chart's galaxy sells all of that
+galaxy's unsold charts at once, with no accept step and no Quests visit. The
+sale pays when the Station welcome opens: the keeper's paragraph adds the
+chart line from [Greeters](player-copy.md#ordinary-station-welcome), then the
+`chartsSold` notice shows. A chart sells once; unsold and sold charts persist
+like charted landmarks, and Restart clears them. Landmarks a save charted before
+chart sales existed count as sold.
+
+A chart's price follows its galaxy's route position, about a third of a survey:
+50 Stardust at position 1, 65 at position 2 and 85 at positions 3 to 6. Chart
+prices are final amounts and do not use `questReward`. They are provisional
+until the pacing simulation runs.
+
+While a galaxy has unsold charts, the Quests list shows one row for it under
+"Station jobs", with the landmark icon. The row takes no task slot, has no Drop
+and no marker or direction indicator, since any station there buys.
+
+The first chart of a save adds Astra's chart hint after its "New place mapped."
+conversation ([In-flight conversations](player-copy.md#in-flight-conversations)).
+
+| Key           | Text                             |
+| ------------- | -------------------------------- |
+| `chartsTitle` | Sell {count} charts in {galaxy}  |
+| `chartTitle`  | Sell 1 chart in {galaxy}         |
+| `chartsAbout` | Any station there will buy them. |
+| `chartsSold`  | Charts sold: +{amount} Stardust  |
+
 The original 12 landmarks retain their four names per kind exactly. New
 landmarks use stable ids `landmark:{galaxy}:{index}`, with permanent indices
 12 through 199; these are identity indices, never discovery order. Select the

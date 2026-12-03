@@ -30,6 +30,9 @@ Exploring finds a station every few minutes.
 
 ## Earning Stardust
 
+Charted landmarks sell at any station in their galaxy; see
+[Chart sales](quests.md#chart-sales).
+
 A hostile station resolves its ordinary heavy reward on first hull destruction
 in the encounter. Continue preserves prior payment or claim, including legacy
 station payouts. Defenders retain their ordinary drops. Site and encounter lifetimes follow

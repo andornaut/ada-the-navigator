@@ -1110,6 +1110,11 @@ New destination mapped:
 - Astra: "Saved to the map. We can come back any time." Ada: "Good. I want to
   visit again." (happy)
 
+First landmark chart of a save, once, after the mapped line:
+
+- Astra: "Stations pay for fresh charts. We can sell this one when we dock."
+  Ada: "Exploring pays!" (happy)
+
 New station mapped:
 
 - Astra: "A station. Shops, jobs and friendly faces." Ada: "Let's say hello."
@@ -1284,6 +1289,13 @@ Later dockings cycle through one line per visit in this order, per station.
 1. "Good to see you again."
 2. "Back to trade?"
 3. "How was the flight in?"
+
+When the docking sells charts ([Chart sales](quests.md#chart-sales)), the keeper
+adds one line after the welcome or later-docking line, before the specialty
+line:
+
+- One chart: "You charted {landmark}! We'll buy that chart."
+- Several: "You've been charting! We'll buy all {count} new charts."
 
 ### Retained keeper and scene copy
 
