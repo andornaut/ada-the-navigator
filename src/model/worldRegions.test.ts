@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { SIMULATION_RADIUS } from "../data/ranges.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight } from "./flight/index.ts";
 import {
@@ -116,18 +117,26 @@ describe("periodic chunk retention", () => {
     prunePackState(flight);
     expect(flight.combat.initialPackSizes).toEqual({});
   });
-  it("pages a static clump rock with the chunk that planned it, not the cell it lies in", () => {
+  it("keeps a static clump rock loaded while the chunk that planned it keeps its record", () => {
     const flight = empty();
     flight.player = { x: 256, y: 256 };
     const size = CONTENT.tuning.chunkSize;
-    const at = (cell: number) => cell * size + size / 2;
-    // Active chunks reach three cells from Ada's.
-    const kept = object("rock-clump:3,0:0", at(4));
-    const owned = object("rock-clump:4,0:1", at(3));
-    const scattered = object("rock:3,0:0", at(4));
-    const moving = { ...object("moving:rock-clump:3,0:2", at(4)), kind: "debris" as const };
-    flight.objects = [kept, owned, scattered, moving];
+    // Beyond the simulation radius, beside chunk 4,0, which lies wholly within it.
+    const beyond = 5 * size + 400;
+    expect(beyond - flight.player.x).toBeGreaterThan(SIMULATION_RADIUS);
+    expect(4 * size + size / 2 - flight.player.x + size / Math.SQRT2).toBeLessThanOrEqual(
+      SIMULATION_RADIUS,
+    );
+    expect(5 * size + size / 2 - flight.player.x + size / Math.SQRT2).toBeGreaterThan(
+      SIMULATION_RADIUS,
+    );
+    const kept = object("rock-clump:4,0:0", beyond);
+    const near = object("rock-clump:9,0:0", 3 * size);
+    const owned = object("rock-clump:5,0:1", beyond);
+    const scattered = object("rock:4,0:0", beyond);
+    const moving = { ...object("moving:rock-clump:4,0:2", beyond), kind: "debris" as const };
+    flight.objects = [kept, near, owned, scattered, moving];
     worldSyncFlightRegion(context, CONTENT, flight);
-    expect(flight.objects).toEqual([kept]);
+    expect(flight.objects).toEqual([kept, near]);
   });
 });

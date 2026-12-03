@@ -294,6 +294,7 @@ import {
 import {
   type ExclusionZone,
   planRegion,
+  SpawnMemo,
   type SpawnPlacement,
   type SpawnRules,
 } from "../spawn/planner/index.ts";
@@ -598,6 +599,9 @@ function generatedChunks(flight: FlightState): Set<string> {
   return index.keys;
 }
 
+/** Chunks generate within this many chunk widths of Ada. */
+const GENERATED_CELLS = 2;
+
 const planningRequiredWorld = new WeakSet<FlightState>();
 const initializingRequiredChapter = new WeakSet<FlightState>();
 
@@ -644,7 +648,7 @@ function generateChunks(content: GameContent, point: Vec, flight: FlightState): 
   // Chunks within two of Ada's generate; a chunk's record lapses once any of it lies beyond the
   // simulation radius (geography.ts), so no content it held streams out while it is recorded.
   const fresh: Vec[] = [];
-  for (const cell of worldCellsNear(grid, grid.pitch * 2, point)) {
+  for (const cell of worldCellsNear(grid, grid.pitch * GENERATED_CELLS, point)) {
     const key = worldCellKey(grid, cell);
     if (!generated.has(key)) {
       fresh.push(cell);
@@ -658,7 +662,7 @@ function generateChunks(content: GameContent, point: Vec, flight: FlightState): 
     flight.chunks.push(key);
     generated.add(key);
     chunkIndexes.get(flight)!.length = flight.chunks.length;
-    placeRocks(content, grid, worldCell(grid, cell), planned.get(key) ?? [], existing, flight);
+    placeRocks(grid, worldCell(grid, cell), planned.get(key) ?? [], existing, flight);
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
   }
@@ -836,8 +840,8 @@ function flightRockRules(flight: FlightState): SpawnRules {
 }
 
 /**
- * Ada's clearance for rocks. It moves with her, so it shapes only the chunks being generated,
- * never the neighbourhood plans that later chunks share.
+ * Ada's clearance for rocks. It moves with her, so it removes the rocks of the chunks being
+ * generated where they touch it and never shapes the neighbourhood plans that later chunks share.
  */
 function playerClearance(content: GameContent, flight: FlightState): ExclusionZone {
   return {
@@ -852,10 +856,19 @@ function playerClearance(content: GameContent, flight: FlightState): ExclusionZo
   };
 }
 
+/** Each flight's rock layers, kept between the steps that generate chunks and never saved. */
+const spawnMemos = new WeakMap<FlightState, SpawnMemo>();
+
+/** The chunks a flight's spawn memo holds. */
+export function flightSpawnMemoSize(flight: FlightState): number {
+  return spawnMemos.get(flight)?.size ?? 0;
+}
+
 /**
  * The seeded rocks and moving rocks of `cells`, planned without enemy groups in one region around
  * them, as each chunk's placements by its key, in the chunk's own canonical frame. Rocks follow
- * the galaxy's seed alone.
+ * the galaxy's seed alone. The region reuses the rock layers of earlier steps' regions, and the
+ * memo forgets chunks beyond any region planned from here.
  */
 function plannedRocks(
   content: GameContent,
@@ -894,6 +907,11 @@ function plannedRocks(
     y: corner.y + (rows * grid.pitch) / 2,
   };
   const reach = chunkSpawnReach(rules) + (Math.hypot(columns - 1, rows - 1) * grid.pitch) / 2;
+  let memo = spawnMemos.get(flight);
+  if (!memo) {
+    memo = new SpawnMemo();
+    spawnMemos.set(flight, memo);
+  }
   const { placements } = planRegion(
     rules,
     { encounter: flightEncounterSeed(flight), world: flight.seed },
@@ -901,6 +919,7 @@ function plannedRocks(
       cell: { x: first.x - margin, y: first.y - margin },
       columns: columns + 2 * margin,
       exclusions: flightSpawnExclusions(content, flight, reach, centre),
+      memo,
       report: { cell: first, columns, neighbours: ["enemies"], rows },
       reportExclusions: [playerClearance(content, flight)],
       rows: rows + 2 * margin,
@@ -912,6 +931,10 @@ function plannedRocks(
       ),
     },
   );
+  const farthest = Math.max(
+    ...frame.map(({ cell }) => Math.max(Math.abs(cell.x - home.x), Math.abs(cell.y - home.y))),
+  );
+  memo.retain(worldCell(grid, home), Math.max(farthest, GENERATED_CELLS + 1) + margin);
   const shifts = new Map(
     frame.map(({ canonical, cell }) => [
       worldCellKey(grid, canonical),
@@ -938,7 +961,6 @@ function plannedRocks(
  * is left out while the chunk is loaded, as the seeded planner kept rocks off its seeded groups.
  */
 function placeRocks(
-  content: GameContent,
   grid: WorldGrid,
   cell: Vec,
   planned: readonly SpawnPlacement[],

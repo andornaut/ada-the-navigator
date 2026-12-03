@@ -6,13 +6,19 @@ import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { createUnpopulatedFlight, stepFlight, useEncounterRandom } from "./flight/index.ts";
+import {
+  createUnpopulatedFlight,
+  flightSpawnMemoSize,
+  stepFlight,
+  useEncounterRandom,
+} from "./flight/index.ts";
 import { escortPackId } from "./geography.ts";
 import { planRegion, type SpawnSeeds } from "./spawn/planner/index.ts";
 import {
   chunkSpawnReach,
   chunkSpawnRegion,
   spawnGatherReach,
+  spawnMargin,
   spawnRules,
   worldSpawnExclusions,
   worldSpawnSites,
@@ -201,6 +207,25 @@ describe("flight spawns from the planner", () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+  });
+
+  it("keeps the rock layers of chunks within planning reach of Ada and forgets the rest", () => {
+    const flight = createUnpopulatedFlight(CONTENT, GALAXY, WORLD_SEED, undefined, encounter);
+    flight.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
+    // Chunks generate within two chunk widths of Ada, and plan their rocks without enemy groups
+    // with a margin around them.
+    const rules = spawnRules(GALAXY, GALAXY_SIDE);
+    const reach =
+      3 + spawnMargin({ ...rules, bands: rules.bands.map((band) => ({ ...band, enemies: [] })) });
+    const sizes: number[] = [];
+    for (let x = ROUTE.from; x <= ROUTE.to; x += grid.pitch) {
+      flight.player = { x, y: ROUTE.y };
+      flight.shield = Infinity;
+      stepFlight(CONTENT, 1e-6, idle, flight);
+      sizes.push(flightSpawnMemoSize(flight));
+    }
+    expect(Math.min(...sizes)).toBeGreaterThan(0);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual((2 * reach + 1) ** 2);
   });
 
   it("loads the same chunk content whichever direction Ada approaches from", () => {

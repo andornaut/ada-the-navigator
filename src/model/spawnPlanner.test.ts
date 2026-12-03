@@ -2,6 +2,7 @@ import { chanceRound, randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import {
+  clumpDepth,
   type EnemyTarget,
   type ExclusionZone,
   planRegion,
@@ -11,6 +12,7 @@ import {
   type SpawnBand,
   spawnBandAt,
   type SpawnCategory,
+  SpawnMemo,
   type SpawnPlacement,
   type SpawnPlan,
   type SpawnRegion,
@@ -1433,6 +1435,101 @@ describe("clumps", () => {
     }
     // Neighbouring clumps met, and each kept to its own side of their centres' bisector.
     expect(conflicts).toBeGreaterThan(0);
+  });
+
+  // A chunk planned as flight plans it: with every chunk its rocks depend on around it.
+  const DEPTH = clumpDepth(clumped) + 1;
+  const around = (
+    cell: Vec,
+    options: {
+      readonly exclusions?: readonly ExclusionZone[];
+      readonly memo?: SpawnMemo;
+      readonly reportExclusions?: readonly ExclusionZone[];
+    } = {},
+  ) =>
+    planRegion(clumped, seeds(5), {
+      cell: { x: cell.x - DEPTH, y: cell.y - DEPTH },
+      columns: 2 * DEPTH + 1,
+      exclusions: options.exclusions ?? [],
+      report: { cell, columns: 1, neighbours: ["enemies"], rows: 1 },
+      rows: 2 * DEPTH + 1,
+      ...(options.memo ? { memo: options.memo } : {}),
+      ...(options.reportExclusions ? { reportExclusions: options.reportExclusions } : {}),
+    });
+  const expectPlan = (actual: SpawnPlan, expected: SpawnPlan) => {
+    expect(actual.report).toEqual(expected.report);
+    expect(actual.placements.map(({ id }) => id)).toEqual(expected.placements.map(({ id }) => id));
+    actual.placements.forEach((placement, index) => {
+      const other = expected.placements[index]!;
+      expect(placement.x, placement.id).toBeCloseTo(other.x, 6);
+      expect(placement.y, placement.id).toBeCloseTo(other.y, 6);
+    });
+  };
+
+  it("reuses a memo's layers and plans each chunk as it would without one", () => {
+    const memo = new SpawnMemo();
+    // Columns 4 to 9 cross the seam between columns 7 and -8, in both directions.
+    const row = [4, 5, 6, 7, 8, 9].map((x) => ({ x, y: 1 }));
+    for (const cell of [...row, ...[...row].reverse()]) {
+      expectPlan(around(cell, { memo }), around(cell));
+    }
+    expect(memo.size).toBeGreaterThanOrEqual((2 * DEPTH - 1) ** 2);
+    // A plan from another seed starts again rather than reuse the memo's layers.
+    const other = planRegion(clumped, seeds(6), {
+      cell: { x: -DEPTH, y: -DEPTH },
+      columns: 2 * DEPTH + 1,
+      exclusions: [],
+      memo,
+      report: { cell: { x: 0, y: 0 }, columns: 1, neighbours: ["enemies"], rows: 1 },
+      rows: 2 * DEPTH + 1,
+    });
+    expect(other).toEqual(
+      planRegion(clumped, seeds(6), {
+        cell: { x: -DEPTH, y: -DEPTH },
+        columns: 2 * DEPTH + 1,
+        exclusions: [],
+        report: { cell: { x: 0, y: 0 }, columns: 1, neighbours: ["enemies"], rows: 1 },
+        rows: 2 * DEPTH + 1,
+      }),
+    );
+  });
+
+  it("forgets a memo's layers near a zone that joins or leaves the region's zones", () => {
+    const memo = new SpawnMemo();
+    const cell = { x: 2, y: 2 };
+    const plain = around(cell, { memo });
+    const neighbour = around({ x: 3, y: 2 }, { memo });
+    const zones = [plain, neighbour].map((plan): ExclusionZone => {
+      const rock = plan.placements.find(({ kind }) => kind === "slot" || kind === "clump")!;
+      return {
+        applies: ["rock"],
+        rule: "protected",
+        shape: { kind: "disc", radius: 40, x: rock.x, y: rock.y },
+      };
+    });
+    const zoned = around(cell, { exclusions: zones, memo });
+    expectPlan(zoned, around(cell, { exclusions: zones }));
+    expect(
+      (zoned.report.kinds.slot!.rejections.protected ?? 0) +
+        (zoned.report.kinds.clump?.rejections.protected ?? 0),
+    ).toBeGreaterThan(0);
+    expectPlan(around(cell, { memo }), plain);
+  });
+
+  it("drops the report's rocks inside its own zones and leaves every other plan alone", () => {
+    const cell = { x: 1, y: -3 };
+    const plain = around(cell);
+    const rock = plain.placements.find(({ kind }) => kind === "slot")!;
+    const clearance: ExclusionZone = {
+      applies: ["rock", "moving"],
+      rule: "clearance",
+      shape: { kind: "disc", radius: 1, x: rock.x, y: rock.y },
+    };
+    const cleared = around(cell, { reportExclusions: [clearance] });
+    expect(cleared.placements).toEqual(plain.placements.filter(({ id }) => id !== rock.id));
+    expect(cleared.report.kinds.slot!.drops.clearance).toBe(1);
+    const next = { x: cell.x + 1, y: cell.y };
+    expect(around(next, { reportExclusions: [clearance] })).toEqual(around(next));
   });
 
   it("places clump rocks around zones elsewhere in the clump's disc", () => {

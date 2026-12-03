@@ -13,6 +13,7 @@ import type { Vec } from "../../types.ts";
 import {
   nearestImage,
   periodicWorldGrid,
+  worldCell,
   worldCellKey,
   type WorldGrid,
   wrappedDelta,
@@ -283,8 +284,13 @@ export interface SpawnRegion {
     readonly rows: number;
   };
   /**
-   * Zones that apply to the rocks and moving rocks of the report's chunks alone, such as a
-   * clearance that moves, which the plans other chunks share must not depend on.
+   * Rock layers kept from earlier regions planned with the same rules and seeds, reused where
+   * the zones and enemy footprints they depend on are unchanged.
+   */
+  readonly memo?: SpawnMemo;
+  /**
+   * Zones that remove the report's chunks' rocks where they touch, after planning, and keep its
+   * moving rocks out, such as a clearance that moves. No other chunk's plan depends on them.
    */
   readonly reportExclusions?: readonly ExclusionZone[];
   /** Points enemy groups may gather beside, by site kind. */
@@ -443,6 +449,25 @@ class SpatialIndex {
     return (x + 0x100000) * 0x200000 + (y + 0x100000);
   }
 
+  /** Every entry that comes within the gap of `at`. */
+  within(gap: number, at: Footprint): Footprint[] {
+    if (this.entries.length <= LINEAR_ENTRIES) {
+      return this.entries.filter((other) => touches(gap, other, at));
+    }
+    const reach = at.radius + gap + this.largest;
+    const found: Footprint[] = [];
+    for (let x = Math.floor((at.x - reach) / this.size); x <= (at.x + reach) / this.size; x++) {
+      for (let y = Math.floor((at.y - reach) / this.size); y <= (at.y + reach) / this.size; y++) {
+        for (const other of this.buckets.get(this.key(x, y)) ?? []) {
+          if (touches(gap, other, at)) {
+            found.push(other);
+          }
+        }
+      }
+    }
+    return found;
+  }
+
   overlap(gap: number, at: Footprint): Footprint | undefined {
     if (this.entries.length <= LINEAR_ENTRIES) {
       return this.entries.find((other) => touches(gap, other, at));
@@ -522,6 +547,117 @@ class Tally {
         ]),
       ),
     };
+  }
+}
+
+/** One kind's scattered or feature rocks in a chunk. */
+interface Arranged {
+  readonly count: number;
+  readonly drops: readonly string[];
+  readonly placed: readonly SpawnPlacement[];
+  readonly rejected: readonly string[];
+}
+
+/** A chunk's clump: its rocks, and the rocks without room, which spill. */
+interface PlannedClump {
+  readonly clump: ClumpTarget;
+  readonly count: number;
+  readonly dropped: readonly {
+    readonly rule: string;
+    readonly shape: SpawnShape;
+    readonly spawn: number;
+  }[];
+  readonly placed: readonly SpawnPlacement[];
+  readonly rejected: readonly string[];
+  readonly target: RockTarget;
+}
+
+/** A chunk's memoized rock layers, in coordinates relative to its origin. */
+interface MemoRecord {
+  base?: {
+    readonly leftovers: readonly { readonly shape: SpawnShape; readonly spawn: number }[];
+    readonly placed: readonly SpawnPlacement[];
+    readonly rejected: readonly string[];
+  };
+  /** The chunk's canonical cell. */
+  readonly cell: Vec;
+  clump?: { readonly value: PlannedClump | undefined };
+  /** The enemy footprints the chunk's own rocks meet. */
+  env: string;
+  /** Where spilled rocks would fit in the chunk, by source chunk key and spawn. */
+  readonly fits: Map<string, Vec | undefined>;
+  /** Where the chunk's spilled rocks land, by spawn: an offset to a neighbour and a position. */
+  readonly landings: Map<number, { readonly at: Vec; readonly offset: Vec } | undefined>;
+  statics?: ReadonlyMap<string, Arranged>;
+}
+
+/** Chebyshev distance in cells, the short way round a periodic world. */
+function cellDistance(periodCells: number | undefined, a: Vec, b: Vec): number {
+  const along = (d: number) =>
+    periodCells === undefined
+      ? Math.abs(d)
+      : Math.min(Math.abs(d) % periodCells, periodCells - (Math.abs(d) % periodCells));
+  return Math.max(along(a.x - b.x), along(a.y - b.y));
+}
+
+/**
+ * Rock layers kept between regions planned with the same rules and seeds, by canonical chunk.
+ * Each layer depends on the zones and enemy footprints of the chunks within its reach alone, so
+ * a region reuses a layer while those stay the same and plans the rest again; the result equals
+ * planning without it.
+ */
+export class SpawnMemo {
+  private key?: {
+    readonly encounter: number;
+    readonly periodCells: number | undefined;
+    readonly rules: SpawnRules;
+    readonly world: number;
+  };
+  private readonly records = new Map<string, MemoRecord>();
+  /** The last region's zones that apply to rocks, by signature. */
+  private zones: ReadonlyMap<string, ExclusionZone> | undefined;
+
+  /** The chunks it holds. */
+  get size(): number {
+    return this.records.size;
+  }
+
+  /** Forgets every chunk farther than `radius` cells from `cell`. */
+  retain(cell: Vec, radius: number): void {
+    for (const [key, record] of this.records) {
+      if (cellDistance(this.key?.periodCells, record.cell, cell) > radius) {
+        this.records.delete(key);
+      }
+    }
+  }
+
+  /** The records for these rules and seeds, emptied when they differ from the last region's. */
+  recordsFor(
+    rules: SpawnRules,
+    seeds: SpawnSeeds,
+    periodCells: number | undefined,
+  ): Map<string, MemoRecord> {
+    const key = this.key;
+    if (
+      key?.rules !== rules ||
+      key.world !== seeds.world ||
+      key.encounter !== seeds.encounter ||
+      key.periodCells !== periodCells
+    ) {
+      this.records.clear();
+      this.zones = undefined;
+      this.key = { encounter: seeds.encounter, periodCells, rules, world: seeds.world };
+    }
+    return this.records;
+  }
+
+  /** Stores a region's rock zones and returns the last region's. */
+  exchangeZones(
+    zones: ReadonlyMap<string, ExclusionZone> | undefined,
+  ): ReadonlyMap<string, ExclusionZone> | undefined {
+    const last = this.zones;
+    this.zones = zones;
+    return last;
   }
 }
 
@@ -690,10 +826,16 @@ function zoneGap(
   }
   let nearest = Infinity;
   for (let index = 1; index < shape.points.length; index++) {
-    nearest = Math.min(
-      nearest,
-      segmentDistance(start, finish, shape.points[index - 1]!, shape.points[index]!),
-    );
+    const a = shape.points[index - 1]!;
+    const b = shape.points[index]!;
+    // A segment whose box lies no nearer than the nearest segment so far cannot be nearer.
+    if (
+      outside(Math.min(a.x, b.x), Math.max(a.x, b.x), start.x, finish.x) >= nearest ||
+      outside(Math.min(a.y, b.y), Math.max(a.y, b.y), start.y, finish.y) >= nearest
+    ) {
+      continue;
+    }
+    nearest = Math.min(nearest, segmentDistance(start, finish, a, b));
   }
   return nearest - shape.halfWidth;
 }
@@ -969,6 +1111,7 @@ export function planRegion(
   const grid = periodicWorldGrid(rules, rules.chunkSize);
   const size = grid.pitch;
   const area = chunks(rules, grid, region);
+  const regionChunks = area;
   const index = new SpatialIndex(Math.max(64, size / 4));
   for (const placed of draw?.placed ?? []) {
     index.add(placed);
@@ -1029,7 +1172,7 @@ export function planRegion(
     slot: (size * Math.SQRT2) / 2 + largestRock(rules),
   } as const;
   const nearZones = new Map<string, ExclusionZone[]>();
-  // A counted chunk's rocks also keep out of the report's own zones.
+  // A counted chunk's moving rocks also keep out of the report's own zones.
   const rockZones = (chunk: Chunk): readonly ExclusionZone[] =>
     chunk.counted && region.reportExclusions?.length
       ? [...region.exclusions, ...region.reportExclusions]
@@ -1042,7 +1185,7 @@ export function planRegion(
       const centre = { x: chunk.origin.x + size / 2, y: chunk.origin.y + size / 2 };
       // A narrower reach clips the clump's list, which already holds every zone in reach.
       const from: readonly ExclusionZone[] =
-        use === "clump" ? rockZones(chunk) : zonesNear(chunk, "clump");
+        use === "clump" ? region.exclusions : zonesNear(chunk, "clump");
       zones = from.flatMap((zone) => {
         if (!(zoneGap(rules, reach, zone.shape, centre) < reach)) {
           return [];
@@ -1060,7 +1203,14 @@ export function planRegion(
         for (let index = 1; index < shape.points.length; index++) {
           const a = shape.points[index - 1]!;
           const b = shape.points[index]!;
-          if (pointSegment(at, a, b) - shape.halfWidth < reach) {
+          const limit = reach + shape.halfWidth;
+          const near =
+            at.x > Math.min(a.x, b.x) - limit &&
+            at.x < Math.max(a.x, b.x) + limit &&
+            at.y > Math.min(a.y, b.y) - limit &&
+            at.y < Math.max(a.y, b.y) + limit &&
+            pointSegment(at, a, b) - shape.halfWidth < reach;
+          if (near) {
             if (!run) {
               run = [a];
               runs.push(run);
@@ -1076,6 +1226,172 @@ export function planRegion(
     }
     return zones;
   };
+
+  // With a memo, every chunk whose nearby enemy groups the region plans records the zones and
+  // enemy footprints its own rocks meet. A layer depends on those of the chunks within its
+  // radius alone: it is reused, and kept, only where all of them are recorded in this region, and
+  // forgotten where one of them changes.
+  const ring = clumpRing(rules);
+  const radii = {
+    base: 2 * ring,
+    clump: ring,
+    fits: 2 * ring,
+    landings: 2 * ring + 1,
+    statics: 0,
+  } as const;
+  let records = region.memo?.recordsFor(rules, seeds, grid.periodCells);
+  const insets = new Map<string, number>();
+  const cellName = (chunk: Chunk) => `${chunk.cell.x},${chunk.cell.y}`;
+  const number = (value: number) => (Math.round(value * 1000) / 1000).toString();
+  // A position in the world's own frame, the same from every image of it.
+  const side = rules.worldSide;
+  const wrap = (value: number) =>
+    side === undefined ? value : value - Math.floor(value / side) * side;
+  const at = (point: Vec) => `${number(wrap(point.x))},${number(wrap(point.y))}`;
+  const signatures = new WeakMap<object, string>();
+  const zoneSignature = (zone: ExclusionZone) => {
+    let signature = signatures.get(zone);
+    if (signature === undefined) {
+      const shape = zone.shape;
+      const form =
+        shape.kind === "disc"
+          ? `disc:${number(shape.radius)}:${at(shape)}`
+          : `path:${number(shape.halfWidth)}:${shape.points.map(at).join(" ")}`;
+      signature = `${zone.rule}:${zone.applies.join("+")}:${form}`;
+      signatures.set(zone, signature);
+    }
+    return signature;
+  };
+  const enemySignature = (enemy: Footprint) => {
+    let signature = signatures.get(enemy);
+    if (signature === undefined) {
+      signature = `${(enemy as SpawnPlacement).id}:${number(enemy.radius)}:${at(enemy)}`;
+      signatures.set(enemy, signature);
+    }
+    return signature;
+  };
+  const envOf = (chunk: Chunk) =>
+    enemyIndex
+      .within(0, {
+        radius: reaches.slot + rules.gap,
+        x: chunk.origin.x + size / 2,
+        y: chunk.origin.y + size / 2,
+      })
+      .map(enemySignature)
+      .sort()
+      .join(";");
+  let recorded = false;
+  const record = () => {
+    if (recorded || !records) {
+      return;
+    }
+    recorded = true;
+    const enemyRing = Math.ceil((enemyGroupReach(rules) + rules.gap) / size);
+    const envs = new Map<string, string>();
+    const changed: Vec[] = [];
+    for (const chunk of regionChunks) {
+      const inset =
+        Math.min(
+          chunk.cell.x - region.cell.x,
+          chunk.cell.y - region.cell.y,
+          region.cell.x + region.columns - 1 - chunk.cell.x,
+          region.cell.y + region.rows - 1 - chunk.cell.y,
+        ) - enemyRing;
+      if (inset < 0) {
+        continue;
+      }
+      const env = envOf(chunk);
+      // A region wider than the world meets a chunk twice; it plans without the memo when the
+      // two meet different neighbours.
+      if (envs.has(chunk.key) && envs.get(chunk.key) !== env) {
+        records.clear();
+        region.memo!.exchangeZones(undefined);
+        records = undefined;
+        return;
+      }
+      envs.set(chunk.key, env);
+      insets.set(cellName(chunk), inset);
+      const known = records.get(chunk.key);
+      if (known?.env !== env) {
+        const cell = worldCell(grid, chunk.cell);
+        changed.push(cell);
+        records.set(chunk.key, { cell, env, fits: new Map(), landings: new Map() });
+      }
+    }
+    // A zone that applies to rocks and joins or leaves the region's zones changes every chunk
+    // whose rocks it can meet.
+    const zones = new Map(
+      region.exclusions
+        .filter((zone) => zone.applies.includes("rock"))
+        .map((zone) => [zoneSignature(zone), zone]),
+    );
+    const last = region.memo!.exchangeZones(zones);
+    const altered = last
+      ? [
+          ...[...zones].filter(([signature]) => !last.has(signature)),
+          ...[...last].filter(([signature]) => !zones.has(signature)),
+        ].map(([, zone]) => zone)
+      : [];
+    if (!changed.length && !altered.length) {
+      return;
+    }
+    // Forgets each layer of a chunk that depends on a chunk within its radius that `meets`.
+    const forget = (known: MemoRecord, meets: (radius: number) => boolean) => {
+      if (meets(radii.statics)) {
+        delete known.statics;
+      }
+      if (meets(radii.clump)) {
+        delete known.clump;
+      }
+      if (meets(radii.base)) {
+        delete known.base;
+      }
+      if (meets(radii.fits)) {
+        known.fits.clear();
+      }
+      if (meets(radii.landings)) {
+        known.landings.clear();
+      }
+    };
+    for (const known of records.values()) {
+      if (
+        !known.statics &&
+        !known.clump &&
+        !known.base &&
+        !known.fits.size &&
+        !known.landings.size
+      ) {
+        continue;
+      }
+      if (changed.length) {
+        const nearest = Math.min(
+          ...changed.map((cell) => cellDistance(grid.periodCells, cell, known.cell)),
+        );
+        forget(known, (radius) => nearest <= radius);
+      }
+      if (altered.length) {
+        const centre = {
+          x: known.cell.x * size + grid.phase + size / 2,
+          y: known.cell.y * size + grid.phase + size / 2,
+        };
+        // The nearest any chunk within `radius` cells, and every rock in its lanes, can be.
+        const span = (radius: number) => radius * size * Math.SQRT2 + reaches.slot + rules.gap;
+        const nearest = Math.min(
+          ...altered.map((zone) => zoneGap(rules, span(radii.landings), zone.shape, centre)),
+        );
+        forget(known, (radius) => nearest < span(radius));
+      }
+    }
+  };
+  // A chunk's record where every chunk within `radius` is recorded in this region.
+  const memoOf = (chunk: Chunk, radius: number) =>
+    records && (insets.get(cellName(chunk)) ?? -1) >= radius ? records.get(chunk.key) : undefined;
+  const moved = (by: Vec, placement: SpawnPlacement): SpawnPlacement => ({
+    ...placement,
+    x: placement.x + by.x,
+    y: placement.y + by.y,
+  });
+  const against = (chunk: Chunk) => ({ x: -chunk.origin.x, y: -chunk.origin.y });
 
   // Places one kind's scattered or feature requests in a chunk, keeping clear of zones, enemy
   // footprints and the chunk's own earlier rocks in `own`, which holds the admitted rocks after.
@@ -1220,18 +1536,40 @@ export function planRegion(
   };
   // Each chunk's scattered and feature rocks, kind by kind. They depend only on the chunk, its
   // zones and enemy footprints, never on clumps, so a neighbour's clump can place around them.
-  const statics = new Map<string, Map<string, ReturnType<typeof arrangeKind>>>();
+  const statics = new Map<string, ReadonlyMap<string, Arranged>>();
   const staticsOf = (chunk: Chunk) => {
-    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    const name = cellName(chunk);
     let kinds = statics.get(name);
     if (!kinds) {
-      kinds = new Map();
-      const own = new SpatialIndex(Math.max(64, size / 4));
-      for (const kind of kindsOf(rules, (band) => band.rocks)) {
-        const target = chunk.band.rocks.find((rock) => rock.kind === kind);
-        if (target?.shapes.length) {
-          kinds.set(kind, arrangeKind(chunk, kind, target, own));
+      const memo = memoOf(chunk, radii.statics);
+      if (memo?.statics) {
+        kinds = new Map(
+          [...memo.statics].map(([kind, arranged]) => [
+            kind,
+            { ...arranged, placed: arranged.placed.map((rock) => moved(chunk.origin, rock)) },
+          ]),
+        );
+      } else {
+        const planned = new Map<string, Arranged>();
+        const own = new SpatialIndex(Math.max(64, size / 4));
+        for (const kind of kindsOf(rules, (band) => band.rocks)) {
+          const target = chunk.band.rocks.find((rock) => rock.kind === kind);
+          if (target?.shapes.length) {
+            planned.set(kind, arrangeKind(chunk, kind, target, own));
+          }
         }
+        if (memo) {
+          memo.statics = new Map(
+            [...planned].map(([kind, arranged]) => [
+              kind,
+              {
+                ...arranged,
+                placed: arranged.placed.map((rock) => moved(against(chunk), rock)),
+              },
+            ]),
+          );
+        }
+        kinds = planned;
       }
       statics.set(name, kinds);
     }
@@ -1243,13 +1581,23 @@ export function planRegion(
   // that keeps its footprint plus half the gap inside the clump's share of space beside every
   // neighbouring clump's centre and clears the clump's earlier rocks, zones and enemy footprints.
   // It depends on no spill, so a neighbour's spill can place around it.
-  const ring = clumpRing(rules);
-  const clumps = new Map<string, ReturnType<typeof planClump>>();
-  const planClump = (chunk: Chunk) => {
+  // A chunk's clump centre in the region's frame, or undefined without a clump.
+  const centres = new Map<string, Vec | undefined>();
+  const centreOf = (chunk: Chunk) => {
+    const name = cellName(chunk);
+    if (!centres.has(name)) {
+      const clump = chunk.band.rocks.find((rock) => rock.clump)?.clump;
+      const offset = clump && clumpCentre(seeds.world, size, clump, chunk.key);
+      centres.set(name, offset && { x: chunk.origin.x + offset.x, y: chunk.origin.y + offset.y });
+    }
+    return centres.get(name);
+  };
+  const clumps = new Map<string, PlannedClump | undefined>();
+  const planClump = (chunk: Chunk): PlannedClump | undefined => {
     const target = chunk.band.rocks.find((rock) => rock.clump);
     const clump = target?.clump;
-    const offset = clump && clumpCentre(seeds.world, size, clump, chunk.key);
-    if (!target || !clump || !offset) {
+    const centre = centreOf(chunk);
+    if (!target || !clump || !centre) {
       return undefined;
     }
     const kind = clump.kind;
@@ -1271,7 +1619,6 @@ export function planRegion(
     if (!count) {
       return result;
     }
-    const centre = { x: chunk.origin.x + offset.x, y: chunk.origin.y + offset.y };
     const largest = Math.max(...target.shapes.map((shape) => shape.radius));
     const reach = clump.radius + 2 * largest + rules.gap;
     const rivals: Vec[] = [];
@@ -1279,10 +1626,9 @@ export function planRegion(
     for (let dx = -ring; dx <= ring; dx++) {
       for (let dy = -ring; dy <= ring; dy++) {
         const other = chunkAt({ x: chunk.cell.x + dx, y: chunk.cell.y + dy });
-        const rival = other.band.rocks.find((rock) => rock.clump)?.clump;
-        const at = rival && clumpCentre(seeds.world, size, rival, other.key);
-        if (at && other.key !== chunk.key) {
-          rivals.push({ x: other.origin.x + at.x, y: other.origin.y + at.y });
+        const rival = centreOf(other);
+        if (rival && other.key !== chunk.key) {
+          rivals.push(rival);
         }
         const gapX = Math.max(other.origin.x - centre.x, 0, centre.x - other.origin.x - size);
         const gapY = Math.max(other.origin.y - centre.y, 0, centre.y - other.origin.y - size);
@@ -1337,9 +1683,30 @@ export function planRegion(
     return result;
   };
   const clumpOf = (chunk: Chunk) => {
-    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    const name = cellName(chunk);
     if (!clumps.has(name)) {
-      clumps.set(name, planClump(chunk));
+      const memo = memoOf(chunk, radii.clump);
+      if (memo?.clump) {
+        const value = memo.clump.value;
+        clumps.set(
+          name,
+          value && {
+            ...value,
+            placed: value.placed.map((rock) => moved(chunk.origin, rock)),
+          },
+        );
+      } else {
+        const value = planClump(chunk);
+        if (memo) {
+          memo.clump = {
+            value: value && {
+              ...value,
+              placed: value.placed.map((rock) => moved(against(chunk), rock)),
+            },
+          };
+        }
+        clumps.set(name, value);
+      }
     }
     return clumps.get(name);
   };
@@ -1397,13 +1764,11 @@ export function planRegion(
     for (let dx = -ring; dx <= ring; dx++) {
       for (let dy = -ring; dy <= ring; dy++) {
         const other = chunkAt({ x: chunk.cell.x + dx, y: chunk.cell.y + dy });
-        const target = other.band.rocks.find((rock) => rock.clump);
-        const at = target && clumpCentre(seeds.world, size, target.clump!, other.key);
+        const at = centreOf(other);
         if (!at) {
           continue;
         }
-        const x = other.origin.x + at.x;
-        const y = other.origin.y + at.y;
+        const { x, y } = at;
         const gapX = Math.max(chunk.origin.x - x, 0, x - chunk.origin.x - size);
         const gapY = Math.max(chunk.origin.y - y, 0, y - chunk.origin.y - size);
         if (Math.hypot(gapX, gapY) < reach) {
@@ -1416,15 +1781,37 @@ export function planRegion(
   // A chunk's base and its own spills: the base index holds both once its own spills are placed.
   const bases = new Map<
     string,
-    { index: SpatialIndex; leftovers: SpillRock[]; placed: SpawnPlacement[]; rejected: string[] }
+    {
+      // Built when first needed: a memoized base's neighbours read its leftovers alone.
+      index?: SpatialIndex;
+      leftovers: SpillRock[];
+      placed: SpawnPlacement[];
+      rejected: string[];
+    }
   >();
   const baseOf = (chunk: Chunk) => {
-    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    const name = cellName(chunk);
     let base = bases.get(name);
     if (base) {
       return base;
     }
     const planned = clumpOf(chunk);
+    const memo = memoOf(chunk, radii.base);
+    if (memo?.base) {
+      base = {
+        leftovers: memo.base.leftovers.map(({ shape, spawn }) => ({
+          clump: planned!.clump,
+          shape,
+          source: chunk,
+          spawn,
+          tries: planned!.target.tries,
+        })),
+        placed: memo.base.placed.map((rock) => moved(chunk.origin, rock)),
+        rejected: [...memo.base.rejected],
+      };
+      bases.set(name, base);
+      return base;
+    }
     const index = staticIndex(chunk);
     base = { index, leftovers: [], placed: [], rejected: [] };
     for (const { shape, spawn } of planned?.dropped ?? []) {
@@ -1447,24 +1834,50 @@ export function planRegion(
       index.add(placement);
       base.placed.push(placement);
     }
+    if (memo) {
+      memo.base = {
+        leftovers: base.leftovers.map(({ shape, spawn }) => ({ shape, spawn })),
+        placed: base.placed.map((rock) => moved(against(chunk), rock)),
+        rejected: [...base.rejected],
+      };
+    }
     bases.set(name, base);
     return base;
+  };
+  // A chunk's base with its own spills, as an index.
+  const baseIndex = (chunk: Chunk) => {
+    const base = baseOf(chunk);
+    if (!base.index) {
+      const index = staticIndex(chunk);
+      base.placed.forEach((placement) => index.add(placement));
+      base.index = index;
+    }
+    return base.index;
   };
   // Where a leftover rock would sit among a chunk's scattered and feature rocks and every clump
   // that can reach it, from its own stream, or undefined.
   const landingIndexes = new Map<string, SpatialIndex>();
   const fits = new Map<string, Vec | undefined>();
   const fitIn = (chunk: Chunk, rock: SpillRock) => {
-    const name = `${chunk.cell.x},${chunk.cell.y}:${spillKey(rock)}`;
+    const name = `${cellName(chunk)}:${spillKey(rock)}`;
     if (!fits.has(name)) {
-      const cell = `${chunk.cell.x},${chunk.cell.y}`;
-      let index = landingIndexes.get(cell);
-      if (!index) {
-        index = staticIndex(chunk);
-        landingIndexes.set(cell, index);
+      const memo = memoOf(chunk, radii.fits);
+      const key = `${rock.source.key}:${rock.spawn}`;
+      if (memo?.fits.has(key)) {
+        const at = memo.fits.get(key);
+        fits.set(name, at && { x: at.x + chunk.origin.x, y: at.y + chunk.origin.y });
+      } else {
+        const cell = cellName(chunk);
+        let index = landingIndexes.get(cell);
+        if (!index) {
+          index = staticIndex(chunk);
+          landingIndexes.set(cell, index);
+        }
+        const placed = placeSpill(chunk, rock, "fit", [index]);
+        const at = typeof placed === "string" ? undefined : placed.at;
+        memo?.fits.set(key, at && { x: at.x - chunk.origin.x, y: at.y - chunk.origin.y });
+        fits.set(name, at);
       }
-      const placed = placeSpill(chunk, rock, "fit", [index]);
-      fits.set(name, typeof placed === "string" ? undefined : placed.at);
     }
     return fits.get(name);
   };
@@ -1472,6 +1885,20 @@ export function planRegion(
   const landings = new Map<string, { at: Vec; offset: Vec } | undefined>();
   const landingOf = (rock: SpillRock) => {
     const name = spillKey(rock);
+    const memo = memoOf(rock.source, radii.landings);
+    if (!landings.has(name) && memo?.landings.has(rock.spawn)) {
+      const known = memo.landings.get(rock.spawn);
+      const receiver =
+        known &&
+        chunkAt({ x: rock.source.cell.x + known.offset.x, y: rock.source.cell.y + known.offset.y });
+      landings.set(
+        name,
+        known && {
+          at: { x: known.at.x + receiver!.origin.x, y: known.at.y + receiver!.origin.y },
+          offset: known.offset,
+        },
+      );
+    }
     if (!landings.has(name)) {
       const order = shuffled(
         randomStream(
@@ -1490,6 +1917,21 @@ export function planRegion(
           landing = { at, offset };
           break;
         }
+      }
+      if (memo) {
+        const receiver =
+          landing &&
+          chunkAt({
+            x: rock.source.cell.x + landing.offset.x,
+            y: rock.source.cell.y + landing.offset.y,
+          });
+        memo.landings.set(
+          rock.spawn,
+          landing && {
+            at: { x: landing.at.x - receiver!.origin.x, y: landing.at.y - receiver!.origin.y },
+            offset: landing.offset,
+          },
+        );
       }
       landings.set(name, landing);
     }
@@ -1511,11 +1953,8 @@ export function planRegion(
     for (const { at, rock } of arriving) {
       let position: Vec | undefined = at;
       const footprint = { ...at, radius: rock.shape.radius };
-      if (
-        baseOf(chunk).index.overlap(rules.gap, footprint) ??
-        arrived.overlap(rules.gap, footprint)
-      ) {
-        const placed = placeSpill(chunk, rock, "again", [baseOf(chunk).index, arrived]);
+      if (baseIndex(chunk).overlap(rules.gap, footprint) ?? arrived.overlap(rules.gap, footprint)) {
+        const placed = placeSpill(chunk, rock, "again", [baseIndex(chunk), arrived]);
         position = typeof placed === "string" ? undefined : placed.at;
         if (typeof placed !== "string") {
           result.rejected.push(...placed.rejected);
@@ -1560,7 +1999,9 @@ export function planRegion(
   };
 
   const rocks = (area: readonly Chunk[]) => {
+    record();
     const commit = (
+      chunk: Chunk,
       tally: Tally,
       kind: string,
       slots: number[],
@@ -1574,7 +2015,13 @@ export function planRegion(
       tally.request(kind, requested);
       arranged.rejected.forEach((rule) => tally.reject(kind, rule));
       arranged.drops.forEach((rule) => tally.drop(kind, rule));
+      const removing = chunk.counted ? (region.reportExclusions ?? []) : [];
       for (const placement of arranged.placed) {
+        const rule = removing.length ? excludedBy(rules, removing, "rock", placement) : undefined;
+        if (rule) {
+          tally.drop(kind, rule);
+          continue;
+        }
         index.add(placement);
         slots.push(placements.length);
         placements.push(placement);
@@ -1591,14 +2038,14 @@ export function planRegion(
         const slots = rockSlots.get(chunk.key) ?? [];
         rockSlots.set(chunk.key, slots);
         const best = staticsOf(chunk).get(kind)!;
-        commit(tally, kind, slots, best.count, best);
+        commit(chunk, tally, kind, slots, best.count, best);
         const clump = target.clump;
         if (!clump) {
           continue;
         }
         const planned = clumpOf(chunk);
         if (planned) {
-          commit(tally, clump.kind, slots, planned.count, {
+          commit(chunk, tally, clump.kind, slots, planned.count, {
             drops: planned.dropped.map(({ rule }) => rule),
             placed: planned.placed,
             rejected: planned.rejected,
@@ -1607,7 +2054,7 @@ export function planRegion(
         // A chunk requests its own spilled rocks and delivers every spill that lands in it.
         const base = baseOf(chunk);
         const arrivals = clump.spillNeighbours ? arrivalsOf(chunk) : { placed: [], rejected: [] };
-        commit(tally, clump.spill, slots, planned?.dropped.length ?? 0, {
+        commit(chunk, tally, clump.spill, slots, planned?.dropped.length ?? 0, {
           drops: [],
           placed: [...base.placed, ...arrivals.placed],
           rejected: [...base.rejected, ...arrivals.rejected],

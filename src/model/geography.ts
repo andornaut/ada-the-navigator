@@ -467,7 +467,8 @@ export function worldSyncFlightRegion(
       return true;
     }
     const [kind, owner = ""] = object.id.split(":");
-    const cell = object.kind === "rock" && kind === SLOT_ROCK_CLUMPS.kind && chunkCoordinates(owner);
+    const cell =
+      object.kind === "rock" && kind === SLOT_ROCK_CLUMPS.kind && chunkCoordinates(owner);
     return Boolean(cell && recorded(cell));
   };
   // An ambient pack streams out together, once none of its members is within range.
