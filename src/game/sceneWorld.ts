@@ -457,7 +457,7 @@ export function drawJobs(scene: WorldContext): void {
         drawLandmarkMotion(scene, key, own.motion, point);
       } else {
         own.layers.forEach((layer, index) =>
-          drawLandmarkLayer(scene, `${key}#${index}`, layer.frame, point, index, {
+          drawLandmarkLayer(scene, partKey(key, String(index)), layer.frame, point, index, {
             ...(layer.keyline ? { keyline: layer.keyline } : {}),
           }),
         );
