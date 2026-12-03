@@ -389,7 +389,14 @@ part from its box, with text from its first cap top to its last baseline, and
 every Shop, Jobs and projects row's text lines against their text column. It
 saves the figures and fails if a part's centre sits more than 0.5 from its
 face's, or a line reaches past its column or overflows it without an ellipsis.
-The
+`two-button-centre` takes the Restart confirmation, Drop and a job's Quests
+detail (Track and Back), and `two-button-centre-station` Cartwheel hub's
+welcome and a Shop purchase confirmation, each at 1280x720 and with the phone
+insets at 720x360, in normal and forced colours. Each saves its footer faces in
+a fixture file and fails unless a two-action footer centres its pair, the
+primary on the right `BUTTON_GAP` from the secondary and the spare width equal
+on each side within 1 logical px, or unless the Station welcome keeps its
+services and Undock at the footer's edges. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

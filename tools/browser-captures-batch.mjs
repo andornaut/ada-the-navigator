@@ -90,6 +90,8 @@ const [
   import(new URL("../src/data/layout.ts", import.meta.url)),
 ]);
 
+const { BUTTON_GAP } = await import(new URL("../src/ui/layout/tokens.ts", import.meta.url));
+
 const ALL = [1, 2, 3, 4, 5, 6];
 const scope = "Canonical visible-art batch fixture for before/after review";
 
@@ -3393,39 +3395,47 @@ export function batchCaptures(ctx) {
     );
     return model;
   }
+  // Docked at Sunflower's nearest station holding one of its delivery jobs: Drop asks first.
+  function dropJob() {
+    const model = stationModel(1);
+    const [station, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    model.state.docked = station.id;
+    model.state.progress[1].stations = [station.id];
+    model.state.tasks = {
+      1: {
+        id: "job:capture-drop",
+        item: "a crate of seedling trays",
+        kind: "job",
+        reward: 20,
+        station: station.id,
+        target: { id: target.id, x: target.x, y: target.y },
+        type: "delivery",
+      },
+    };
+    return model;
+  }
+  async function openDrop(page) {
+    await page.locator('[data-action="open-jobs"]').click();
+    await page.locator('[data-job*="capture-drop"]').click();
+  }
+  // A job's detail from the Quests list: Track and Back.
+  async function openQuestDetail(page) {
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-quests"]').click();
+    await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
+  }
   async function modalFrame() {
     // The start screen of a saved game offers Restart beside Continue.
     await footerCard("ada-0390-modal-frame-restart", {
       open: (page) => page.locator('.ada-start [data-action="restart"]').click(),
       press: "restart-confirm",
     });
-    // Docked at Sunflower's nearest station holding one of its delivery jobs: Drop asks first.
     await footerCard("ada-0390-modal-frame-drop", {
       flight: true,
-      model: () => {
-        const model = stationModel(1);
-        const [station, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
-          (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-        );
-        model.state.docked = station.id;
-        model.state.progress[1].stations = [station.id];
-        model.state.tasks = {
-          1: {
-            id: "job:capture-drop",
-            item: "a crate of seedling trays",
-            kind: "job",
-            reward: 20,
-            station: station.id,
-            target: { id: target.id, x: target.x, y: target.y },
-            type: "delivery",
-          },
-        };
-        return model;
-      },
-      open: async (page) => {
-        await page.locator('[data-action="open-jobs"]').click();
-        await page.locator('[data-job*="capture-drop"]').click();
-      },
+      model: dropJob,
+      open: openDrop,
       press: "drop-confirm",
     });
     // The Stardust and first weapon detail cards, from their rows on the Ship card.
@@ -3472,15 +3482,10 @@ export function batchCaptures(ctx) {
       open: openFromMenu("menu-cheats"),
       press: "dismiss-cheats",
     });
-    // A job's detail from the Quests list: Track pinned left and Back right.
     await footerCard("ada-0390-modal-frame-quests", {
       flight: true,
       model: twoJobs,
-      open: async (page) => {
-        await page.locator('[data-action="pause"]').click();
-        await page.locator('[data-action="pause-quests"]').click();
-        await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
-      },
+      open: openQuestDetail,
       press: "quest-back",
     });
     // Close pinned right with the pager in the footer's middle; ada-0390-pagers pages it.
@@ -4004,6 +4009,153 @@ export function batchCaptures(ctx) {
         `${size}: every Equipment row shows whole: ${detail}`,
       );
     }
+  }
+
+  // Two-action footers (art/layout.md "Modals" footer rule): exactly two visible actions without
+  // a pager centre together as one pair, the secondary left and the primary right, BUTTON_GAP
+  // apart. The Station pages keep their services at the left edge and Undock at the right. Each
+  // footer at 1280x720 and with the phone insets at 720x360, in normal and forced colours.
+  const PAIR_VIEWS = [
+    { insets: false, viewport: { height: 720, width: 1280 } },
+    { insets: true, viewport: { height: 360, width: 720 } },
+  ];
+  /**
+   * The shown footer holding the `primary` action: its shown faces in order, each in logical px
+   * from the card's left and right edges, and the footer slot's own insets where it has one.
+   */
+  function footerFaces(page, primary) {
+    return page.locator(`[data-action="${primary}"] >> visible=true`).evaluate((button) => {
+      const app = document.querySelector("#app");
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const shown = (element) =>
+        element.getClientRects().length > 0 && !element.closest("[hidden]");
+      // A Kit card, or the Station confirmation, which carries its dialog name on the card.
+      const card = button.closest(".ui-modal-card") ?? button.closest("[data-dialog]");
+      const group = button.closest(".ui-action-group");
+      const origin = card.getBoundingClientRect();
+      const insets = (element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          left: (rect.left - origin.left) / unit,
+          right: (origin.right - rect.right) / unit,
+          width: rect.width / unit,
+        };
+      };
+      const slot = group.closest(".ui-modal-footer");
+      return {
+        card: card.dataset.dialog ?? card.closest("[data-dialog]")?.dataset.dialog,
+        faces: [...group.children]
+          .filter((face) => face.classList.contains("ui-action") && shown(face))
+          .map((face) => ({
+            action: face.querySelector("button")?.dataset.action,
+            primary: face.contains(button),
+            ...insets(face),
+          })),
+        ...(slot ? { slot: insets(slot) } : {}),
+        unit,
+      };
+    });
+  }
+  async function pairFooter(
+    figures,
+    name,
+    { edges = false, flight = false, model, open, primary },
+  ) {
+    await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
+      const shot = `${name}-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const page = await openView(shot, viewport, flight, model?.());
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      await open(page);
+      await page.locator(`[data-action="${primary}"] >> visible=true`).waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}.png`);
+      figures[shot] = { edges, ...(await footerFaces(page, primary)) };
+      await page.emulateMedia({ forcedColors: "active" });
+      await page.waitForTimeout(150);
+      await ctx.pageShot(`${shot}-forced.png`);
+      await page.emulateMedia({ forcedColors: "none" });
+    });
+  }
+  /** Saves the figures and fails unless each pair is centred, or each edges footer pinned. */
+  function assertPairs(set, figures) {
+    ctx.fixtureFile(
+      set,
+      "Footer faces in logical px from the card's edges",
+      JSON.stringify(figures),
+    );
+    const detail = JSON.stringify(figures);
+    for (const [shot, { edges, faces, slot }] of Object.entries(figures)) {
+      const last = faces.at(-1);
+      assert.ok(last?.primary, `${shot}: the primary is rightmost: ${detail}`);
+      if (edges) {
+        assert.ok(faces.length >= 2, `${shot}: the footer shows its services: ${detail}`);
+        assert.ok(
+          Math.abs(faces[0].left - slot.left) <= 1 && Math.abs(last.right - slot.right) <= 1,
+          `${shot}: the footer keeps its edges: ${detail}`,
+        );
+        continue;
+      }
+      assert.equal(faces.length, 2, `${shot}: two actions: ${detail}`);
+      const [secondary, primary] = faces;
+      const gap = primary.left - (secondary.left + secondary.width);
+      assert.ok(Math.abs(gap - BUTTON_GAP) <= 1, `${shot}: ${gap} between the pair: ${detail}`);
+      assert.ok(
+        Math.abs(secondary.left - primary.right) <= 1,
+        `${shot}: ${secondary.left} left and ${primary.right} right of the pair: ${detail}`,
+      );
+    }
+  }
+  async function twoButtonCentre() {
+    const figures = {};
+    // The start screen of a saved game: Restart asks first, as do Rewind and Exit on the same
+    // layout-tree card.
+    await pairFooter(figures, "two-button-centre-restart", {
+      open: (page) => page.locator('.ada-start [data-action="restart"]').click(),
+      primary: "restart-confirm",
+    });
+    await pairFooter(figures, "two-button-centre-drop", {
+      flight: true,
+      model: dropJob,
+      open: openDrop,
+      primary: "drop-confirm",
+    });
+    await pairFooter(figures, "two-button-centre-quest", {
+      flight: true,
+      model: twoJobs,
+      open: openQuestDetail,
+      primary: "quest-back",
+    });
+    assertPairs("two-button-centre", figures);
+  }
+  // Docked at Cartwheel's hub: the welcome's services and Undock at the edges, then the Shop's
+  // purchase confirmation, Cancel and Buy on Ada's action footer.
+  async function twoButtonCentreStation() {
+    const figures = {};
+    await pairFooter(figures, "two-button-centre-station-welcome", {
+      edges: true,
+      flight: true,
+      model: () => shopStockHub(2000),
+      open: async () => {},
+      primary: "undock",
+    });
+    await pairFooter(figures, "two-button-centre-station-confirm", {
+      flight: true,
+      model: () => shopStockHub(2000),
+      open: async (page) => {
+        await openStockedShop(page, "two-button-centre-station-confirm");
+        await page
+          .locator(".ada-shop-row:has(.ada-price):not(:disabled) >> visible=true")
+          .first()
+          .click();
+      },
+      primary: "confirm-buy",
+    });
+    assertPairs("two-button-centre-station", figures);
   }
 
   // The welcome and Talk at each galaxy's nearest seeded station and Cartwheel's hub, whose
@@ -5021,6 +5173,8 @@ export function batchCaptures(ctx) {
     "shop-row-centring": shopRowCentring,
     "story-spacing-sunflower": storySpacingSunflower,
     "station-footer-gap": stationFooterGap,
+    "two-button-centre": twoButtonCentre,
+    "two-button-centre-station": twoButtonCentreStation,
     "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
     "ui-policy": uiPolicy,
