@@ -620,8 +620,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     reducedMotion: () => reducedMotion,
     shieldLabel: options.shieldLabel,
   });
-  // After the status pill in the overlay, so Tab crosses the HUD row as it shows: pause, the
-  // pill, then the weapons.
+  // After the status pill in the overlay, so Tab crosses the HUD's top row as it shows: pause,
+  // the pill, then the weapons; the shield pill at the bottom follows them.
   const weapons = createWeaponSelector(settings.root, {
     labels: options.weaponLabels,
     onHold: (choice, origin) => {
@@ -643,6 +643,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     onSelect: (weapon) => state.accepts() && options.onWeaponSelect(weapon),
     reducedMotion: () => reducedMotion,
   });
+  settings.root.append(status.shield);
   // The chip draws under the HUD controls: it goes first among them.
   const notices = createItemNotices(settings.root, {
     labels: options.noticeLabels,

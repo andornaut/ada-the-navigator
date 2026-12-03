@@ -994,6 +994,11 @@ export function createStatusPill(
         }
       }
     },
+    /**
+     * The shield pill at the HUD's bottom centre, after the status pill in its parent; a caller
+     * moves it to keep the parent's focus order in screen order.
+     */
+    shield: shieldRoot,
     /** The pill's drawn width in logical px, 0 while hidden. */
     width(): number {
       if (root.hidden) {
