@@ -1854,7 +1854,8 @@ their support. Failed placement remains an explicit blocked planning condition,
 not a whole empty route plan or story bypass. Preserve existing caps and
 required-guard assertions. Planning must not reveal hidden targets or grant a
 marker exception. Spawn guards near their station/objective outside its exclusion
-zone and patrol there, never remotely summon them toward Ada. Existing
+zone and patrol there, never remotely summon them toward Ada. The local
+Talk-range cue above is not a remote summons. Existing
 approved marker eligibility remains separate. Factory/world reservation interfaces are present at the inspected source;
 production lifecycle checks and acceptance are not established by this rule.
 

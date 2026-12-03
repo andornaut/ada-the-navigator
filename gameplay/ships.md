@@ -257,14 +257,14 @@ in route order. Fighter hull HP also applies to escorts.
 
 Small craft:
 
-| Position | `swarm` | `fighter` | `interceptor` | `retaliator` | Group bonus | Lead | Notice |
-| -------: | ------: | --------: | ------------: | -----------: | ----------: | ---: | -----: |
-|        1 |       2 |         4 |             3 |           15 |          +1 |  20% |   +20% |
-|        2 |       2 |         4 |             3 |           15 |          +1 |  40% |   +30% |
-|        3 |       4 |         7 |             5 |           20 |          +2 |  60% |   +40% |
-|        4 |       4 |         7 |             5 |           20 |          +2 |  80% |   +45% |
-|        5 |       6 |        10 |             8 |           25 |          +3 |  90% |   +50% |
-|        6 |       6 |        10 |             8 |           25 |          +3 | 100% |   +50% |
+| Position | `swarm` | `fighter` | `interceptor` | `retaliator` | Group bonus | Lead |
+| -------: | ------: | --------: | ------------: | -----------: | ----------: | ---: |
+|        1 |       2 |         4 |             3 |           15 |          +1 |  20% |
+|        2 |       2 |         4 |             3 |           15 |          +1 |  40% |
+|        3 |       4 |         7 |             5 |           20 |          +2 |  60% |
+|        4 |       4 |         7 |             5 |           20 |          +2 |  80% |
+|        5 |       6 |        10 |             8 |           25 |          +3 |  90% |
+|        6 |       6 |        10 |             8 |           25 |          +3 | 100% |
 
 Heavies:
 
@@ -279,8 +279,8 @@ Heavies:
 
 - Small-craft columns are hull HP. Outside Sunflower's staged ambient roster,
   the group bonus adds to both ends of each `swarm` and `fighter` group range. Lead is how much of Ada's movement enemy
-  aim allows for (see [Enemy aim](#enemy-aim)). Notice and fire rates are
-  relative to the base catalog. The Fire column applies to enemy-only weapons; shared
+  aim allows for (see [Enemy aim](#enemy-aim)). Perception is 1000 at every
+  position ([Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The Fire column applies to enemy-only weapons; shared
   weapons use the equipped-level rate shares below. Enemy group densities are in [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Laser and capitals, the flagship included, carry
   two, in addition to the weapon counts above. Each fires the shared Laser at the
@@ -533,7 +533,8 @@ Required story/quest guard frigates are always present; only their support
 fighters may number zero to two. Reserve actual required sites, hulls and
 exclusion zones before optional rocks/ambient encounters, then fit support
 under existing caps. Never turn failed placement into an empty route plan,
-raise caps, remotely summon a guard toward Ada or reveal hidden targets.
+raise caps, remotely summon a guard toward Ada or reveal hidden targets. The
+local Talk-range cue in [Rules](rules.md#space-encounters-and-feedback) is not a remote summons.
 Guards patrol near their station/objective outside its exclusion zone and block
 the route until destroyed. Support is not an independent blocker.
 Persistent identities, surviving followers and casualties do not replenish or
