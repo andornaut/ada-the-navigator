@@ -3,13 +3,14 @@ import { expect, it } from "vitest";
 
 import { ANDROMEDA_PIP_USE_LINES, ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
-import { CONTENT } from "../data/content.ts";
+import { CONTENT as GAME_CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { LANDMARK_KINDS } from "../data/jobs.ts";
 import { poiAmbientLine, poiApproachPool, poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import deck from "../data/poiFlavourCopy.json";
+import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
@@ -33,6 +34,19 @@ import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { discoveryStardustId } from "./stardustPlacement.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import { flightWorldContext } from "./world/index.ts";
+
+// These fixtures place no discovery caches, so a cache's own Penny line never takes a turn under
+// test.
+const CONTENT: GameContent = {
+  ...GAME_CONTENT,
+  tuning: {
+    ...GAME_CONTENT.tuning,
+    flight: {
+      ...GAME_CONTENT.tuning.flight,
+      spawnWeights: { ...GAME_CONTENT.tuning.flight.spawnWeights, pickup: 0 },
+    },
+  },
+};
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 

@@ -1,13 +1,14 @@
 import { expect, it } from "vitest";
 
 import { CARTWHEEL_CLAIM, CARTWHEEL_CLAIM_CUES } from "../data/capitalBosses.ts";
-import { CONTENT } from "../data/content.ts";
+import { CONTENT as GAME_CONTENT } from "../data/content.ts";
 import { type ConversationLine, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
+import type { GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
@@ -28,6 +29,19 @@ import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
+
+// These fixtures place no discovery caches, so a cache's own Penny line never takes a turn under
+// test.
+const CONTENT: GameContent = {
+  ...GAME_CONTENT,
+  tuning: {
+    ...GAME_CONTENT.tuning,
+    flight: {
+      ...GAME_CONTENT.tuning.flight,
+      spawnWeights: { ...GAME_CONTENT.tuning.flight.spawnWeights, pickup: 0 },
+    },
+  },
+};
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const { id } = CARTWHEEL_CLAIM;
