@@ -21,7 +21,6 @@ const [
     activateRequiredRoute,
     activateRequiredWhirlpoolRoute,
     ensureDestination,
-    ensureDestinationAt,
     ensureStation,
     populateFlight,
     shipSpeedFraction,
@@ -51,7 +50,6 @@ const [
   { default: quantumJumpData },
   { hit },
   { worldRecordObjectRemoval },
-  { ANDROMEDA_REDACT },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -86,7 +84,6 @@ const [
   import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
   import(new URL("../src/model/geography.ts", import.meta.url)),
-  import(new URL("../src/data/capitalBosses.ts", import.meta.url)),
 ]);
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -4034,7 +4031,8 @@ export function batchCaptures(ctx) {
 
   // The map follow-ups at 800x360: a discovery cache's edge marker and map chip, sensed then seen;
   // Phantom's flagship as the story chip on its edge marker and the map, with the redrawn
-  // objective indicator; and Andromeda's hidden relay on the fog once its story line adds it.
+  // objective indicator. Andromeda's relay on the fog is a model test: its resolved encounter has
+  // no short canonical fixture.
   async function mapFollowups() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const viewport = { height: 360, width: 800 };
@@ -4083,28 +4081,6 @@ export function batchCaptures(ctx) {
     phantom.state.dialogue = null;
     phantomFlagship(phantom, { x: -620, y: -60 });
     await shots(phantom, "map-followups-3-flagship");
-
-    const andromeda = flightModel(5);
-    withoutEnemies(andromeda.state.flight);
-    andromeda.step(1 / 60, idle);
-    andromeda.state.dialogue = null;
-    const progress = andromeda.state.progress[5];
-    const relay = { x: Math.round(andromeda.state.flight.player.x + 30000), y: 4000 };
-    progress.redact = {
-      outcome: "defeated",
-      phase: "resolved",
-      relay,
-      site: { x: relay.x, y: relay.y + 800 },
-    };
-    // A resolved encounter belongs to the finished chapter, its relay placed in the flight.
-    Object.assign(progress, { questComplete: true, stage: 6 });
-    progress.known = [...progress.known, ANDROMEDA_REDACT.relayId];
-    ensureDestinationAt(CONTENT, ANDROMEDA_REDACT.relayId, relay, andromeda.state.flight);
-    await open(canonical(andromeda, "map-followups-4-relay"), { frozen: false, viewport });
-    const page = ctx.page();
-    await page.clock.resume();
-    await openMap(page);
-    await ctx.pageShot("map-followups-4-relay-map.png");
   }
 
   return {
