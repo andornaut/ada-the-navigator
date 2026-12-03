@@ -995,7 +995,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Places outside the explored area never appear, except a destination that a
   quest step or story line has revealed ([Quests](quests.md#marker-eligibility)). Placement and
   discovery generation keep every mapped place at least 1020 world units
-  apart, including outposts and the waypoint. Story destinations keep at least 1200 world units apart.
+  apart, including outposts and the waypoint. A chapter's story places, the
+  places its steps send Ada to, keep at least 6000 world units from each other,
+  and each one after the first sits at most 12000 from the previous one in step
+  order. The first place's placement is unchanged. Sites a place sets out as
+  part of its own layout, such as a gate course's flag, gates and holodisk,
+  follow that layout instead.
   Nearby place chips can overlap. Within overlapping
   press areas, the nearest chip centre wins. Press either chip's visible centre
   to select that place. Story characters
