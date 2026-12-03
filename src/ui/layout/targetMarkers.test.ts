@@ -78,7 +78,6 @@ describe("displayed marker bearing", () => {
           { ...context, blocked: [context.area], extent: () => extent, player },
           [target],
         );
-        expect(result!.at).toEqual(result!.anchor);
         bearing(result!.at, screen);
         contact(context.area, extent, result!.at);
       }
@@ -100,7 +99,6 @@ describe("displayed marker bearing", () => {
       marker("diagonal", -2724, 52),
     ]);
     expect(blocked!.at).toEqual(clear!.at);
-    expect(blocked!.at).toEqual(blocked!.anchor);
     const x = blocked!.at.x - 360,
       y = blocked!.at.y - 180;
     expect(x * -1336 - y * -2776).toBeCloseTo(0, 7);
@@ -140,7 +138,6 @@ describe("displayed marker bearing", () => {
           marker("ray", world.x * 1000, world.y * 1000),
         ]);
         bearing(result!.at, screen);
-        expect(result!.at).toEqual(result!.anchor);
       }
     },
   );
@@ -230,15 +227,25 @@ describe("tracked objective placement", () => {
     bearing(result!.at, { x: -1732, y: -1000 });
   });
 
-  it("puts the whole marker above the projected target and slides around measured HUD ink", () => {
+  it("keeps the whole marker directly above the projected target under measured HUD ink", () => {
     const target = track(marker("tracked", 80, 80), true);
     const [clear] = layoutTargetMarkers(trackedContext, [target]);
     expect(clear!.at).toEqual({ x: 360, y: 244 });
+    expect(clear!.crowded).toBe(false);
     const blocked = [{ height: 12, width: 80, x: 320, y: 237 }];
-    const [avoided] = layoutTargetMarkers({ ...trackedContext, blocked }, [target]);
-    expect(avoided!.anchor).toEqual(clear!.at);
-    expect(avoided!.at).toEqual({ x: 360, y: 221 });
-    expect(avoided!.crowded).toBe(false);
+    const [covered] = layoutTargetMarkers({ ...trackedContext, blocked }, [target]);
+    expect(covered!.at).toEqual(clear!.at);
+    expect(covered!.crowded).toBe(true);
+  });
+
+  it("keeps an ordinary on-screen marker above its target under measured HUD ink", () => {
+    const target = { ...marker("ordinary", 80, 80), onScreen: true };
+    const [clear] = layoutTargetMarkers(context, [target]);
+    expect(clear!.at).toEqual({ x: 360, y: 244 });
+    const blocked = [{ height: 12, width: 80, x: 320, y: 237 }];
+    const [covered] = layoutTargetMarkers({ ...context, blocked }, [target]);
+    expect(covered!.at).toEqual(clear!.at);
+    expect(covered!.crowded).toBe(true);
   });
 
   it("keeps all the tracked ink inside the inset near the top corner", () => {

@@ -12,8 +12,6 @@ export interface PresentedTargetMarker extends TargetMarker {
 }
 
 export interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
-  /** The preferred centre before the on-screen highlight's HUD clearance. */
-  readonly anchor: Vec;
   readonly at: Vec;
   readonly crowded: boolean;
   readonly target: T;
@@ -50,54 +48,10 @@ const bounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
 });
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-/** Translate occupied HUD ink to the range of marker centres it rules out. */
-function blockedCentres(size: TargetMarkerExtent, gap: number, blocked: readonly Rect[]): Rect[] {
-  const offset = size.offset ?? { x: 0, y: 0 };
-  return blocked.map((box) => ({
-    height: box.height + size.height + 2 * gap,
-    width: box.width + size.width + 2 * gap,
-    x: box.x - offset.x - size.width / 2 - gap,
-    y: box.y - offset.y - size.height / 2 - gap,
-  }));
-}
-
-/** Prefer directly above the target, using the nearest clear position at or above that height. */
-function clearAbove(anchor: Vec, rect: Rect, blocked: readonly Rect[]): Vec {
-  const clear = (point: Vec) =>
-    !blocked.some(
-      (box) =>
-        point.x > box.x &&
-        point.x < box.x + box.width &&
-        point.y > box.y &&
-        point.y < box.y + box.height,
-    );
-  if (clear(anchor)) {
-    return anchor;
-  }
-  const xs = [anchor.x, ...blocked.flatMap((box) => [box.x, box.x + box.width])];
-  const ys = [anchor.y, ...blocked.map((box) => box.y)];
-  let best = anchor;
-  let distance = Infinity;
-  for (const x of xs) {
-    for (const y of ys) {
-      const next = (x - anchor.x) ** 2 + (y - anchor.y) ** 2;
-      if (
-        next < distance &&
-        x >= rect.x &&
-        x <= rect.x + rect.width &&
-        y >= rect.y &&
-        y <= anchor.y &&
-        clear({ x, y })
-      ) {
-        best = { x, y };
-        distance = next;
-      }
-    }
-  }
-  return best;
-}
-
-/** Edge markers keep their bearing and overlap the HUD diagnostically; on-screen ones clear it. */
+/**
+ * Every marker keeps its place, on its bearing at the edge or directly above an on-screen target,
+ * and draws under the HUD; overlap is diagnostic only (gameplay/quests.md).
+ */
 export function layoutTargetMarkers<T extends PresentedTargetMarker>(
   context: TargetMarkerLayout<T>,
   markers: readonly T[],
@@ -136,7 +90,7 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
       };
       const destination = gameAreaPoint(context.player, target);
       const inWorld = target.identified && target.onScreen === true;
-      const anchor = inWorld
+      const at = inWorld
         ? {
             x: clamp(rect.x, rect.x + rect.width, destination.x),
             y: clamp(
@@ -146,14 +100,9 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
             ),
           }
         : edgePoint(rect, 0, centre, destination);
-      // An edge marker stays on its bearing under any HUD (gameplay/quests.md); only the on-screen
-      // highlight above its target clears measured HUD ink.
-      const at = inWorld
-        ? clearAbove(anchor, rect, blockedCentres(size, context.gap, context.blocked))
-        : anchor;
       const box = bounds(size, at);
       const crowded = [...context.blocked, ...placed].some((other) => overlaps(box, other));
       placed.push(box);
-      return { anchor, at, crowded, target };
+      return { at, crowded, target };
     });
 }

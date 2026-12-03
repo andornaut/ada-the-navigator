@@ -440,10 +440,8 @@ export function createPennyMarkerLayer(
         },
         markers,
       );
-      for (const { anchor, at, crowded, target } of placements) {
+      for (const { at, crowded, target } of placements) {
         const { element: node } = nodes.get(target.id)!;
-        node.dataset.anchorX = String(anchor.x);
-        node.dataset.anchorY = String(anchor.y);
         node.dataset.crowded = String(crowded);
         const paint = paintSizes.get(target.id)!;
         node.style.left = pixels(areaLeft + (at.x - paint.width / 2) * unit);
