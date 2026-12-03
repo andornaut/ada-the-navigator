@@ -3607,12 +3607,13 @@ try {
   towInput.state.dialogue = null;
   towInput.step(0.05, { ...still, use: true });
   assert.ok(towInput.towing, "The fixture is towing");
-  // Clear of the stranded site's hostiles, the tow line still attached. The world comes from the
-  // launch's random seed, so a drone pack can patrol near any one spot: the fixture takes the
-  // first of several spots 2500 away where the flight, resumed from the calm save, stays out of
-  // danger for 10 s in the model, which steps the same world as the browser. At each, one step
-  // generates the space around the spot, then its drones, hazards, drifting debris and shots go,
-  // and the save holds no enemies to load, as the calm launched world.
+  // Clear of the stranded site's hostiles, the tow line still attached. Ambient encounters roll
+  // from an unseeded source each time their area loads, so the spot is a quantum jump arrival:
+  // its calm radius keeps every rolled group beyond Ada's sight in the model and the browser
+  // alike. The fixture takes the first of several spots 2500 away where the flight, resumed from
+  // the calm save, stays out of danger for 10 s in the model. At each, one step generates the
+  // space around the spot, then its drones, hazards, drifting debris and shots go, and the save
+  // holds no enemies to load, as the calm launched world.
   const towBase = towInput.save();
   const calmTowAt = ([dx, dy]) => {
     const trial = relaunch(CONTENT, towBase);
@@ -3621,6 +3622,7 @@ try {
       at.x += dx;
       at.y += dy;
     }
+    flight.arrivals = [...(flight.arrivals ?? []), { ...flight.player }];
     flight.velocity = { x: 0, y: 0 };
     trial.step(0.05, still);
     flight.objects = flight.objects.filter(
@@ -3699,12 +3701,17 @@ try {
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
     .getByText(CONTENT.labels.pickUpRock, { exact: true })
     .waitFor({ state: "visible" });
+  // The save is written asynchronously after the flight ends; the assertion reports what it holds.
+  await page
+    .waitForFunction(
+      (key) => JSON.parse(localStorage.getItem(key) ?? "null")?.flight === null,
+      storageKey,
+    )
+    .catch(() => {});
   const towed = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
-  assert.ok(
-    towed.flight === null &&
-      towed.tasks["1"]?.id === rescue.id &&
-      towed.tasks["1"]?.target?.x === towTarget.x &&
-      towed.tasks["1"]?.target?.y === towTarget.y,
+  assert.deepEqual(
+    { flight: towed.flight, id: towed.tasks["1"]?.id, target: towed.tasks["1"]?.target },
+    { flight: null, id: rescue.id, target: towTarget },
     "Leaving the galaxy while towing ends the flight, the rescue held and its craft where stranded",
   );
   events.checks.push(
