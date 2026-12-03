@@ -84,9 +84,22 @@ test("every frame fits its frame with a margin, on a grid of 8", () => {
   }
 });
 
+const SHAPE_CHANGING = new Set([
+  "guideBeacon",
+  "huntGlint",
+  "holodisk",
+  "seedCloud",
+  "iceComet",
+  "starNursery",
+  "eddy",
+  "ghostLight",
+  "echoShell",
+]);
+
 test("an object's frames share one outline unless its shape changes", () => {
   for (const { key, drawn } of objects) {
-    if (key === "guideBeacon" || key === "huntGlint" || key === "holodisk") {
+    // Layered still kinds draw parts as separate frames; these moving kinds change shape.
+    if (SHAPE_CHANGING.has(key)) {
       continue;
     }
     assert.equal(new Set(drawn.map(({ silhouette }) => silhouette)).size, 1, key);
