@@ -230,7 +230,10 @@ below.
   Exactly two visible actions with no middle slot centre together as one
   pair, the secondary left and the primary right, `BUTTON_GAP` (16) apart:
   the update offer (Cancel, Update), the Station purchase confirmation
-  (Cancel, Buy) and every other two-action card. Otherwise the secondary actions run from the left edge in focus order,
+  (Cancel, Buy) and every other two-action card. Station page footers are
+  exempt: their service buttons are a navigation row, so they stay pinned to
+  the left edge and Undock to the right whatever the count, and the footer
+  never shifts between pages. Otherwise the secondary actions run from the left edge in focus order,
   `BUTTON_GAP` (16) apart, the primary sits at the right edge, and a middle
   slot (a pager) centres in the footer. When two neighbours would sit closer
   than 16 or a face would leave the footer, the footer stacks: the middle slot first, then the secondary
