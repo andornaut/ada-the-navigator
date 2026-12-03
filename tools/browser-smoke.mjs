@@ -4277,13 +4277,14 @@ try {
   });
   await page.screenshot({ path: `${output}/overnight-sleep.png` });
   // Midway through the cross-fade to morning: the incoming image is the morning room alone.
+  const morningUrl = artUrl(BACKGROUND_ART.adaRoomMorningCats);
   const fadeState = await (
     await page.waitForFunction(
-      () => {
+      (url) => {
         const incoming = document.querySelectorAll(".ada-story-art")[1];
         const opacity = incoming ? Number(getComputedStyle(incoming).opacity) : 0;
         return (
-          incoming?.style.backgroundImage.includes("ada-room-morning") &&
+          incoming?.style.backgroundImage === url &&
           opacity > 0.2 &&
           opacity < 0.8 && {
             incoming: incoming.style.backgroundImage,
@@ -4294,7 +4295,7 @@ try {
           }
         );
       },
-      null,
+      morningUrl,
       { polling: "raf" },
     )
   ).jsonValue();
@@ -4331,14 +4332,9 @@ try {
     sleptMs >= 2300 && sleptMs < 4500,
     `The sleep page must last Art's 2.5 s sequence: ${sleptMs} ms`,
   );
+  assert.equal(morning.art, morningUrl, `Morning must draw Art's room: ${morning.art}`);
   assert.ok(
-    morning.art.includes("ada-room-morning"),
-    `Morning must draw Art's room: ${morning.art}`,
-  );
-  assert.ok(
-    fadeState.incoming.includes("ada-room-morning") &&
-      fadeState.opacity > 0 &&
-      fadeState.opacity < 1,
+    fadeState.incoming === morningUrl && fadeState.opacity > 0 && fadeState.opacity < 1,
     `The capture falls inside the cross-fade to morning: ${JSON.stringify(fadeState)}`,
   );
   // The morning background is environment only: no waking sprite or figures fade in with it.
