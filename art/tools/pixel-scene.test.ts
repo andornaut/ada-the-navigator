@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { brightestWindow, GLOW, house, HOUSE_SCENES } from "./pixel-house.ts";
+import { exportScene, LOGICAL, luma, NATIVE, PixelCanvas, SCALE } from "./pixel-scene.ts";
+import { PIXEL_SCENES } from "./pixel-scenes.ts";
+
+const drawn = new Map(PIXEL_SCENES.map((scene) => [scene.id, scene.draw()]));
+
+test("every pixel scene redraws byte-identically", () => {
+  for (const scene of PIXEL_SCENES)
+    assert.deepEqual(scene.draw().data, drawn.get(scene.id)!.data, scene.id);
+});
+
+test("the export is an exact 6x nearest-neighbour copy of the native canvas", () => {
+  for (const { id, width } of PIXEL_SCENES) {
+    const canvas = drawn.get(id)!;
+    assert.deepEqual([canvas.width, canvas.height], [width, NATIVE.height], id);
+    const image = exportScene(canvas);
+    assert.deepEqual([image.width, image.height], [width * SCALE, NATIVE.height * SCALE], id);
+    for (let y = 0; y < image.height; y++)
+      for (let x = 0; x < image.width; x++) {
+        const at = (y * image.width + x) * 4;
+        const [r, g, b] = canvas.get(Math.floor(x / SCALE), Math.floor(y / SCALE));
+        if (
+          image.data[at] !== r ||
+          image.data[at + 1] !== g ||
+          image.data[at + 2] !== b ||
+          image.data[at + 3] !== 255
+        )
+          assert.fail(`${id} differs at (${x}, ${y})`);
+      }
+  }
+});
+
+test("the park keeps the 960-wide canvas and the house pans across 1440", () => {
+  const widths = Object.fromEntries(PIXEL_SCENES.map(({ id, width }) => [id, width * LOGICAL]));
+  assert.deepEqual(widths, {
+    "story-park": 960,
+    "story-ada-room": 1440,
+    "story-kitchen": 1440,
+    "story-front-door": 1440,
+  });
+});
+
+test("subject boxes lie inside their canvas and fit a 779 by 360 phone view", () => {
+  for (const { id, subject, width } of PIXEL_SCENES) {
+    const { bottom, left, right, top } = subject;
+    assert(left >= 0 && left < right && right <= width * LOGICAL, `${id} columns`);
+    assert(top >= 0 && top < bottom && bottom <= NATIVE.height * LOGICAL, `${id} rows`);
+    assert(right - left <= 779 && bottom - top <= 180, `${id} fits above the panel`);
+  }
+});
+
+test("the house rooms centre left, middle and right of the pan", () => {
+  const centre = (id: string) => {
+    const { left, right } = PIXEL_SCENES.find((scene) => scene.id === id)!.subject;
+    return (left + right) / 2;
+  };
+  assert(Math.abs(centre("story-front-door") - 390) <= 15);
+  assert(Math.abs(centre("story-ada-room") - 720) <= 15);
+  assert(Math.abs(centre("story-kitchen") - 1050) <= 15);
+});
+
+test("kitchen and front door share one drawing; Ada's room differs only by supper", () => {
+  assert.deepEqual(drawn.get("story-kitchen")!.data, drawn.get("story-front-door")!.data);
+  assert.equal(HOUSE_SCENES["story-kitchen"].base, HOUSE_SCENES["story-front-door"].base);
+  assert.notDeepEqual(drawn.get("story-ada-room")!.data, drawn.get("story-kitchen")!.data);
+});
+
+test("every window, the lit attic one included, stays dimmer than the rock's glow", () => {
+  for (const { options } of Object.values(HOUSE_SCENES)) {
+    const drawing = house(options);
+    assert(drawing.windows.length >= 7);
+    assert(brightestWindow(drawing) < luma(GLOW) - 20, `brightest ${brightestWindow(drawing)}`);
+  }
+});
+
+test("a lighting grade keeps light sources and recolours the rest", () => {
+  const canvas = new PixelCanvas(4, 1, [100, 100, 100]);
+  canvas.light(1, 0, [10, 200, 180]);
+  canvas.light(2, 0, [10, 200, 180]);
+  canvas.px(2, 0, [50, 50, 50]);
+  canvas.grade(() => [0, 0, 0]);
+  assert.deepEqual(
+    [0, 1, 2, 3].map((x) => canvas.get(x, 0)),
+    [
+      [0, 0, 0],
+      [10, 200, 180],
+      [0, 0, 0],
+      [0, 0, 0],
+    ],
+  );
+});
+
+test("polygons fill by pixel centre and dithering follows the Bayer level", () => {
+  const canvas = new PixelCanvas(8, 8, [0, 0, 0]);
+  canvas.poly(
+    [
+      [0, 0],
+      [4, 0],
+      [4, 4],
+      [0, 4],
+    ],
+    [9, 9, 9],
+  );
+  const filled = (c: PixelCanvas) =>
+    Array.from({ length: c.width * c.height }, (_, i) =>
+      c.get(i % c.width, Math.floor(i / c.width)),
+    );
+  assert.equal(filled(canvas).filter(([r]) => r === 9).length, 16);
+  const half = new PixelCanvas(4, 4, [0, 0, 0]);
+  half.dither(0, 0, 3, 3, [0, 0, 0], [1, 1, 1], 8);
+  assert.equal(filled(half).filter(([r]) => r === 1).length, 8);
+});
