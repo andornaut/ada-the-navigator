@@ -40,7 +40,7 @@ states from `art/tools/pixel-scenes.ts` and the Ada's-room variants from
 `art/sources/story/`.
 
 The Garden Party closing places the Ada-in-bed sprite at its shipped size over
-the night base and rock-glow layer at logical (543, 147), in the bed by the
+the night base and rock-glow layer at logical (543, 99), in the bed by the
 pillow. The unoccupied overnight scenes have no figure.
 
 `story-compositions.json` uses version 1 and the existing 960 by 540 logical
@@ -69,8 +69,7 @@ points its path to the physical base. It links the composition document through
 package gives it. Existing transition IDs, fade timing, overnight steps, story copy, portraits
 and the galaxy-map exception remain unchanged. Reference PNG retirement and
 offline cache closure are paired with the consumer, not performed by this
-generator. Ordinary half-art placement is owned by the shared story component;
-this package does not alter its logical canvas or the bedroom/run camera math.
+generator. The [story camera](#canvas) frames each scene by its subject box.
 
 ## Pixel scenes
 
@@ -144,7 +143,13 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
 `art/tools/pixel-house.ts` draws one section of Ada's house under a
 Cabbagetown bay-and-gable roof, over Archie's Cabbagetown sky and neighbours.
 Each storey is 30 rows: a 25-row back wall, a 5-row floor and a 4-row slab.
+The house and Archie's backdrop sit 16 rows above his layout (`LIFT`): the
+attic slab starts at row 21, the slate roof rises 24 rows per 66 across from the eave
+up to row 8, the brick gable rises to row 1 with a six-row attic window, the
+sky above the roof is plain, and the lawn and boulevard below are deeper.
 
+- Rows (native): upstairs 25..54, downstairs 59..88, foundation to 96, the
+  garden from 97, the fence at 135, the sidewalk 144..158, the boulevard from 161.
 - Upstairs, left to right: the landing with the stair head and a light-wood
   guard rail, Ada's room (bed, shelf, poster, chair, desk with the rock and the
   lamp, curtained window, bookcase), the bathroom and a linen closet.
@@ -193,6 +198,14 @@ Each storey is 30 rows: a 25-row back wall, a 5-row floor and a 4-row slab.
   `base-house` or, for the night's peak glow, the sleep overlay over
   `base-house-night`; a variant changes only pixels inside Ada's room.
 
+### Galaxy Map thumbnail
+
+The Galaxy Map's Earth thumbnail crops `story-ada-room` to its manifest row's
+`thumbnail: { x, y, width, height }`, logical px on the house canvas:
+`{ x: 520, y: 20, width: 400, height: 200 }`. The 2:1 crop is centred on Ada's
+room (`ADA_ROOM_THUMBNAIL` in `art/tools/pixel-house.ts`), so it shows her room
+under the roof with the floor slab below, at 180 by 90 in the map's card.
+
 ### School hallway
 
 `art/tools/pixel-school-hallway.ts` draws a long Toronto public-school corridor
@@ -228,7 +241,14 @@ down to the bottom edge, nearer rows larger.
 Each pixel scene's composition entry gives `subject: { top, bottom, left, right }`,
 logical px on its own canvas, edges exclusive: the box the story camera frames.
 Each box is at most 779 logical px wide and 180 tall, so it fits above the story
-panel in an 844 by 390 phone's view at 1:1. The house bases are 2880 by 1080
+panel in an 844 by 390 phone's view at 1:1. The house's rooms are 90 tall. On
+an 844 by 390 or 720 by 360 phone with insets, the tallest panel on a
+front-door, kitchen or Ada's-room page has its top 89 below the view top (the
+Whale Family run). The downstairs box's centre, row 222, is within
+180 + 89 / 2, so the camera centres it in that strip without clamping, and the
+floor line and the figures' feet show above the panel. Without a panel (the
+sleep page) Ada's room's centre, row 120, is above the view's middle, so the
+camera clamps the canvas top to the view top. The house bases are 2880 by 1080
 encoded with `displayWidth` 1440; the composition document's `canvas` stays
 960 by 540. Every Ada's-room scene shares the room's box, so its variants,
 boarding glow steps and overnight cross-fades frame identically.
@@ -236,9 +256,9 @@ boarding glow steps and overnight cross-fades frame identically.
 | Scene                                        | Canvas | Rows     | Columns   | Frames                                      |
 | -------------------------------------------- | -----: | -------- | --------- | ------------------------------------------- |
 | `story-park`                                 |    960 | 249..318 | 336..627  | The bench and the dig spot, spade and rock  |
-| `story-ada-room` and its variants            |   1440 | 123..213 | 528..912  | Ada's room                                  |
-| `story-kitchen`                              |   1440 | 225..315 | 693..1383 | The kitchen                                 |
-| `story-front-door`, `story-front-door-mom`   |   1440 | 225..315 | 111..681  | The front hall                              |
+| `story-ada-room` and its variants            |   1440 | 75..165  | 528..912  | Ada's room                                  |
+| `story-kitchen`                              |   1440 | 177..267 | 693..1383 | The kitchen                                 |
+| `story-front-door`, `story-front-door-mom`   |   1440 | 177..267 | 111..681  | The front hall                              |
 | `story-grandma-garden`                       |    960 | 210..306 | 132..795  | The cottage door, the fence and the beds    |
 | `story-grandma-garden-spilled`, `-replanted` |    960 | 228..315 | 324..795  | The potting table, tray and props, the beds |
 | `story-community-garden`                     |    960 | 147..306 | 30..684   | The shed and the three beds                 |
@@ -252,10 +272,10 @@ boarding glow steps and overnight cross-fades frame identically.
 
 | Scene ID                       | Composition                                          | Subject  |
 | ------------------------------ | ---------------------------------------------------- | -------- |
-| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    | 123..213 |
-| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 123..213 |
+| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    | 75..165  |
+| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 75..165  |
 | `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures | 224..324 |
-| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 123..213 |
+| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 75..165  |
 | `story-schoolyard-friends`     | Schoolyard with four children                        | 156..324 |
 
 The party room has its own three boarding glow steps and shares Ada's room's
@@ -270,7 +290,7 @@ The composition producer expands them by nearest neighbour to the 2x canvas
 and encodes them as lossless WebP. Figure layers draw after the environment layers.
 
 Ada stands in the bedroom doorway with her list in `story-ada-room-party-ada`,
-at (509, 150) on the house canvas, her feet on the floor. She uses
+at (509, 102) on the house canvas, her feet on the floor. She uses
 `story-party-ada`, the full-length pose the rain scene shares, because the
 waist-up `story-ada-list` pose has nothing in the cutaway to stand behind.
 The rain scene layers Grandma, Mom and Dad,
@@ -283,26 +303,28 @@ the pixel ground at their shipped size, the adults at the back and the children
 
 ## Canvas
 
-Every storybook background, like the aboard backdrop, is a 960 by 540 logical px canvas
-with `displayWidth` 960 and `displayHeight` 540 and the pivot at the centre: a
-1920 by 1080 opaque image at 2x (the house cutaway is 1440 by 540, encoded at
-2880 by 1080), or for the [aboard backdrop](aboard.md) an SVG
-of 960 by 540 user units. The canvas scales up only to cover views larger than
-its display size. Non-bedroom canvases are centred horizontally. Their base
-vertical placement uses the [run anchor](layout.md#storybook-page) to centre the
-[subject band](#subject-bands) in the strip above the run's tallest panel for
-that background. A backdrop without a panel uses the centred base placement.
+Every storybook background, like the aboard backdrop, is a canvas 540 logical
+px high whose width is its row's `displayWidth`: 960 (a 1920 by 1080 opaque
+image at 2x, or for the [aboard backdrop](aboard.md) an SVG of 960 by 540 user
+units) or 1440 for the house cutaway (encoded at 2880 by 1080). The canvas
+scales up only to cover views larger than its display size.
+
+The story camera ([run anchor](layout.md#storybook-page)) centres each scene's
+[subject box](#subject-boxes) in the visible strip above the tallest panel of
+the story run on that background, or in the whole view while no panel shows
+(the sleep page and its cross-fades), each axis clamped so the canvas keeps
+full cover. A subject without columns centres the canvas across; a backdrop
+without a subject centres both ways. Base and overlays share the placement.
 
 All Ada's-room backgrounds, aliases and glow frames share Ada's room's
-[subject box](#subject-boxes), so the story camera frames them identically
-across story runs, Previous navigation, boarding glow steps and overnight
-cross-fades, including pages without a panel. Base and overlays share the
-placement.
+[subject box](#subject-boxes) and one strip per run, so the story camera frames
+them identically across story runs, Previous navigation, boarding glow steps
+and overnight cross-fades.
 
-Scenes are composed on the 844 by 390 design frame, the 779 by 360 logical view
-of an 844 by 390 phone, which sits at the canvas centre (logical x 90.5 to
-869.5, y 90 to 450). Taller views reveal more backdrop above and floor or lot
-edge below; wider views reveal more backdrop at the sides.
+Scenes are composed for the 779 by 360 logical view of an 844 by 390 phone:
+each subject box fits above the tallest panel there at 1:1. Taller views
+reveal more of the canvas above and below the subject box; wider views reveal
+more at the sides.
 
 ## Locations
 
@@ -399,25 +421,23 @@ their scene's background (Grandma's choice uses `story-grandma-garden`).
 Each background's manifest entry carries `subject: { top, bottom }`, the canvas
 rows (logical px) its key objects span (pixel scenes add `left` and `right`; see
 [subject boxes](#subject-boxes)), written by its generator
-(`art/tools/aboard.ts`, `art/tools/pixel-scenes.ts`). For the aboard backdrops,
-the story page offsets the canvas so the band centres in the strip above the tallest panel in the
-story run ([run anchor](layout.md#storybook-page)). At a 360-high view the canvas can
-rise at most 180 (90 past centred), so a band's bottom shows only while it is
-at most the panel top + 180; at 720x405 the limit is the panel top + 135.
-The ordinary upper-half art window applies a separate vertical translation.
-It centres the base scene's subject band in the upper half, using the canvas
-centre if there is no band.
+(`art/tools/aboard.ts`, `art/tools/pixel-scenes.ts`). The
+[story camera](#canvas) centres the band in the strip above the tallest panel in
+the story run ([run anchor](layout.md#storybook-page)). At a 360-high view the
+canvas can rise at most 180 (90 past centred), so a band's bottom shows only
+while it is at most the panel top + 180; at 720x405 the limit is the panel
+top + 135.
 
 | Id                               | Band     | Key objects                                         |
 | -------------------------------- | -------- | --------------------------------------------------- |
 | `story-park`                     | 249..318 | The bench and the dig spot with its spade and rock  |
-| `story-ada-room` and variants    | 123..213 | Ada's room in the house cutaway                     |
+| `story-ada-room` and variants    | 75..165  | Ada's room in the house cutaway                     |
 | `story-grandma-garden`           | 210..306 | The cottage door and the raised beds in bloom       |
 | `story-community-garden`         | 147..306 | The sprouting bed, the empty beds, the shed         |
 | `story-schoolyard`               | 156..312 | The play structure beside the school's door         |
 | `story-school-hallway`           | 138..318 | The lockers, doors, notice board and bench          |
-| `story-kitchen`                  | 225..315 | The kitchen in the house cutaway                    |
-| `story-front-door`               | 225..315 | The front hall in the house cutaway                 |
+| `story-kitchen`                  | 177..267 | The kitchen in the house cutaway                    |
+| `story-front-door`               | 177..267 | The front hall in the house cutaway                 |
 | `aboard`                         | 172..256 | The ship's canopy and the hull round it             |
 | `aboard-emergency`               | 172..256 | The ship's canopy and the hull round it             |
 | `story-concert-hall`             | 111..288 | The stage, piano and spotlight in the proscenium    |
@@ -448,8 +468,8 @@ shorter line anchors on its own tallest page).
 | `aboard`, holodisk moment, fourth memory line        | y -125.5: 46.5..130.5, top 177 | y -125.5: 46.5..130.5, top 177 | y -101.5: 70.5..154.5, top 225 |
 | `aboard-emergency`, jump home                        | y -85.5: 86.5..170.5, top 257  | y -85.5: 86.5..170.5, top 257  | y -61.5: 110.5..194.5, top 305 |
 
-An [environment alias](#environment-aliases) carries its base's band and
-takes its base's placement. Ada's-room variants share the house drawing; the
+An [environment alias](#environment-aliases) shares its base's strip and
+frames its own subject box, or its base's without one. Ada's-room variants share the house drawing; the
 desk-prop variants add their props without shifting the room.
 
 The aboard band under Astra's three questions spans 84 rows in a 93-row strip.

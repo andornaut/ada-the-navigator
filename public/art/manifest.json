@@ -6148,8 +6148,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6167,8 +6167,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       },
@@ -6187,10 +6187,16 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
+      },
+      "thumbnail": {
+        "x": 520,
+        "y": 20,
+        "width": 400,
+        "height": 200
       }
     },
     {
@@ -6206,8 +6212,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6225,8 +6231,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6244,8 +6250,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6263,8 +6269,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6282,8 +6288,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6301,8 +6307,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6320,8 +6326,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6415,8 +6421,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 225,
-        "bottom": 315,
+        "top": 177,
+        "bottom": 267,
         "left": 693,
         "right": 1383
       }
@@ -6434,8 +6440,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 225,
-        "bottom": 315,
+        "top": 177,
+        "bottom": 267,
         "left": 111,
         "right": 681
       }
@@ -6453,8 +6459,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 225,
-        "bottom": 315,
+        "top": 177,
+        "bottom": 267,
         "left": 111,
         "right": 681
       },
@@ -6473,8 +6479,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6492,8 +6498,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       },
@@ -6512,8 +6518,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6531,8 +6537,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6550,8 +6556,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6626,8 +6632,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6645,8 +6651,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       },
@@ -6666,7 +6672,7 @@
       },
       "at": {
         "x": 657,
-        "y": 120
+        "y": 72
       }
     },
     {
@@ -6682,8 +6688,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6701,8 +6707,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       },
@@ -6740,8 +6746,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6759,8 +6765,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6778,8 +6784,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6797,8 +6803,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6816,8 +6822,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       }
@@ -6835,8 +6841,8 @@
         "y": 0.5
       },
       "subject": {
-        "top": 123,
-        "bottom": 213,
+        "top": 75,
+        "bottom": 165,
         "left": 528,
         "right": 912
       },

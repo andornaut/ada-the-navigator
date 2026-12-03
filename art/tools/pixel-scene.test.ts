@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
+  ADA_ROOM_SUBJECT,
+  ADA_ROOM_THUMBNAIL,
   brightestWindow,
   GLOW,
   house,
@@ -67,6 +70,20 @@ test("subject boxes lie inside their canvas and fit a 779 by 360 phone view", ()
     assert(top >= 0 && top < bottom && bottom <= NATIVE.height * LOGICAL, `${id} rows`);
     assert(right - left <= 779 && bottom - top <= 180, `${id} fits above the panel`);
   }
+});
+
+test("the Earth thumbnail crops Ada's room 2:1 inside the house, as the manifest row gives it", () => {
+  const { height, width, x, y } = ADA_ROOM_THUMBNAIL;
+  assert.equal(width, 2 * height);
+  assert(x >= 0 && y >= 0 && x + width <= 1440 && y + height <= NATIVE.height * LOGICAL);
+  const { bottom, left, right, top } = ADA_ROOM_SUBJECT;
+  assert(x <= left && x + width >= right && y <= top && y + height >= bottom);
+  const manifest = JSON.parse(
+    readFileSync(new URL("../../public/art/manifest.json", import.meta.url), "utf8"),
+  ) as { assets: { id: string; subject?: unknown; thumbnail?: unknown }[] };
+  const row = manifest.assets.find(({ id }) => id === "story-ada-room")!;
+  assert.deepEqual(row.thumbnail, ADA_ROOM_THUMBNAIL);
+  assert.deepEqual(row.subject, ADA_ROOM_SUBJECT);
 });
 
 test("the house rooms centre left, middle and right of the pan", () => {

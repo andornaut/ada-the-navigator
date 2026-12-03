@@ -160,7 +160,13 @@ const HX0 = 33;
 const HX1 = 464;
 const IX0 = HX0 + 4;
 const IX1 = HX1 - 4;
-const ATTIC = 37;
+/**
+ * The attic slab's first row. The house and Archie's backdrop sit LIFT rows above his layout,
+ * the sky trimmed at the top and the garden deepened below, so the downstairs floor clears the
+ * tallest story panel on a phone (art/storybook.md "Subject boxes").
+ */
+const LIFT = 16;
+const ATTIC = 37 - LIFT;
 interface Storey {
   ceil: number;
   base: number;
@@ -168,10 +174,18 @@ interface Storey {
   floor1: number;
   foot: number;
 }
-const UP: Storey = { ceil: 41, base: 65, floor0: 66, floor1: 70, foot: 67 };
-const SLAB1 = 71;
-const GR: Storey = { ceil: 75, base: 99, floor0: 100, floor1: 104, foot: 101 };
-const SLAB0 = 105;
+/** A storey from its ceiling row: a 25-row back wall, then a 5-row floor. */
+const storey = (ceil: number): Storey => ({
+  ceil,
+  base: ceil + 24,
+  floor0: ceil + 25,
+  floor1: ceil + 29,
+  foot: ceil + 26,
+});
+const UP = storey(ATTIC + 4);
+const SLAB1 = UP.floor1 + 1;
+const GR = storey(SLAB1 + 4);
+const SLAB0 = GR.floor1 + 1;
 /** First row below the foundation: the front garden, then the sidewalk. */
 const GARDEN = SLAB0 + 8;
 
@@ -283,14 +297,18 @@ const pattern = (
 
 /**
  * Archie's Cabbagetown sky, neighbours and roofline from two overlapping 240-column spans of the
- * 360-column source, joined behind the house; its lit windows dimmed like the house's. At night
+ * 360-column source, joined behind the house and raised LIFT rows with the house, so the top of
+ * his sky is trimmed; its lit windows dimmed like the house's. At night
  * and in the morning the sky is recoloured as light the grade keeps, and at night the
  * neighbours' lamplit windows stay warm.
  */
 function background(c: PixelCanvas, lighting: Lighting) {
   const source = loadSource("backdrop-cabbagetown.png");
-  c.copy(source, { left: 10, top: 0, right: 249, bottom: GARDEN - 1 }, 0, 0);
-  c.copy(source, { left: 115, top: 0, right: 354, bottom: GARDEN - 1 }, 240, 0);
+  const [top, bottom] = [LIFT, GARDEN - 1 + LIFT];
+  c.copy(source, { left: 10, top, right: 249, bottom }, 0, 0);
+  c.copy(source, { left: 115, top, right: 354, bottom }, 240, 0);
+  // Clear sky above the roof, where the trim leaves only the shaft of Archie's tower.
+  c.rect(HX0 - 8, 0, HX1 + 8, ATTIC - 1, SKY);
   c.remap({ left: 0, top: 0, right: c.width - 1, bottom: GARDEN - 1 }, [
     [ARCHIE_LIT, LIT],
     [ARCHIE_LIT_L, LIT_L],
@@ -322,7 +340,7 @@ function background(c: PixelCanvas, lighting: Lighting) {
     }
   } else {
     // The low sun over the rooftops on the right, with a dithered halo.
-    const [sx, sy] = [446, 24];
+    const [sx, sy] = [446, 10];
     for (let y = sy - 9; y <= sy + 9; y++)
       for (let x = sx - 9; x <= sx + 9; x++) {
         const d = Math.hypot(x - sx, y - sy);
@@ -445,8 +463,10 @@ function window(
 
 const roof: Draw = (c, windows, { lighting }) => {
   const eave = ATTIC - 1;
-  const ridge = 12;
-  const [lx0, lx1, rx0, rx1] = [HX0 - 8, HX0 + 58, HX1 + 8, HX1 - 58];
+  // The slate roof rises 24 rows over 66 across, from its eave to row 8.
+  const ridge = 8;
+  const run = Math.round((66 * (eave - ridge)) / 24);
+  const [lx0, lx1, rx0, rx1] = [HX0 - 8, HX0 - 8 + run, HX1 + 8, HX1 + 8 - run];
   for (let y = ridge; y <= eave; y++) {
     const t = (y - ridge) / (eave - ridge);
     const xa = Math.round(lx1 + (lx0 - lx1) * t);
@@ -463,13 +483,14 @@ const roof: Draw = (c, windows, { lighting }) => {
   c.hline(lx0, rx0, eave, SLATE_D);
   // Chimney.
   const chimney = 150;
-  c.rect(chimney, 2, chimney + 10, ridge + 4, INK);
-  c.rect(chimney + 1, 3, chimney + 9, ridge + 4, BRICK);
-  for (let y = 4; y < ridge + 4; y += 3) c.hline(chimney + 1, chimney + 9, y, BRICK_D);
-  c.rect(chimney - 1, 1, chimney + 11, 2, STONE_D);
-  // Bay-and-gable: a steep brick gable with a white bargeboard and the lit attic window.
+  c.rect(chimney, ridge - 6, chimney + 10, ridge + 4, INK);
+  c.rect(chimney + 1, ridge - 5, chimney + 9, ridge + 4, BRICK);
+  for (let y = ridge - 4; y < ridge + 4; y += 3) c.hline(chimney + 1, chimney + 9, y, BRICK_D);
+  c.rect(chimney - 1, ridge - 7, chimney + 11, ridge - 6, STONE_D);
+  // Bay-and-gable: a brick gable from row 1 with a white bargeboard and the lit attic window,
+  // whose six rows of glass end 7 rows above the eave.
   const apexX = 380;
-  const [gx0, gx1, apexY] = [apexX - 40, apexX + 40, 2];
+  const [gx0, gx1, apexY] = [apexX - 32, apexX + 32, 1];
   for (let y = apexY; y <= eave; y++) {
     const t = (y - apexY) / (eave - apexY);
     const xa = Math.round(apexX + (gx0 - apexX) * t);
@@ -484,22 +505,27 @@ const roof: Draw = (c, windows, { lighting }) => {
   }
   c.line(gx0 + 2, eave, apexX, apexY + 2, INK);
   c.line(gx1 - 2, eave, apexX, apexY + 2, INK);
-  c.rect(apexX - 7, 16, apexX + 7, 30, WIN_FRAME);
+  const [g0, g1] = [eave - 12, eave - 7];
+  c.rect(apexX - 7, g0 - 2, apexX + 7, g1 + 1, WIN_FRAME);
   // Lamplit at dusk; dark glass at night and in the morning.
   const { glass: bands } = OUTSIDE[lighting];
-  for (let y = 18; y <= 29; y++)
+  for (let y = g0; y <= g1; y++)
     for (let x = apexX - 5; x <= apexX + 5; x++)
       c.light(
         x,
         y,
-        lighting === "day" ? (y <= 21 ? LIT_L : LIT) : bands[Math.floor(((y - 18) * 5) / 12)]!,
+        lighting === "day"
+          ? y < g0 + 2
+            ? LIT_L
+            : LIT
+          : bands[Math.floor(((y - g0) * bands.length) / (g1 - g0 + 1))]!,
       );
-  c.vline(apexX, 18, 29, WIN_FRAME);
-  c.hline(apexX - 5, apexX + 5, 24, WIN_FRAME);
-  c.rect(apexX - 8, 31, apexX + 8, 32, WHITE);
-  for (const x of [apexX - 6, apexX + 6]) c.px(x, 15, WHITE);
-  c.hline(apexX - 5, apexX + 5, 14, WHITE);
-  windows.push({ left: apexX - 5, top: 18, right: apexX + 5, bottom: 29 });
+  c.vline(apexX, g0, g1, WIN_FRAME);
+  c.hline(apexX - 5, apexX + 5, g0 + 3, WIN_FRAME);
+  c.rect(apexX - 8, g1 + 2, apexX + 8, g1 + 3, WHITE);
+  for (const x of [apexX - 6, apexX + 6]) c.px(x, g0 - 3, WHITE);
+  c.hline(apexX - 5, apexX + 5, g0 - 4, WHITE);
+  windows.push({ left: apexX - 5, top: g0, right: apexX + 5, bottom: g1 });
 };
 
 const ROCK_SHAPE = ["..XXXX..", ".XLLMMX.", "XLMGBMDX", "XGMMGGDX", ".XXXXXX."];
@@ -1091,7 +1117,8 @@ const kitchen: Draw = (c, windows, { lighting, supper }) => {
 };
 
 const WALK = { left: FRONT_DOOR.left - 4, right: FRONT_DOOR.right + 4 } as const;
-const FENCE = GARDEN + 30;
+/** The front fence: the lawn is 30 rows deep plus half the rows the house was raised. */
+const FENCE = GARDEN + 30 + Math.ceil(LIFT / 2);
 const SIDEWALK = FENCE + 9;
 const CURB = SIDEWALK + 15;
 
@@ -1284,6 +1311,17 @@ export const HOUSE_SCENES = {
 
 /** The box every Ada's-room scene frames, so its variants and cross-fades share one camera. */
 export const ADA_ROOM_SUBJECT = subjectOf(ROOMS.adaRoom);
+
+/**
+ * The Galaxy Map's Earth thumbnail on `story-ada-room`, logical px: a 2:1 crop of 400 by 200
+ * centred on Ada's room, so it shows her room under the roof with the floor slab below.
+ */
+export const ADA_ROOM_THUMBNAIL = {
+  x: (ADA_ROOM_SUBJECT.left + ADA_ROOM_SUBJECT.right) / 2 - 200,
+  y: (ADA_ROOM_SUBJECT.top + ADA_ROOM_SUBJECT.bottom) / 2 - 100,
+  width: 400,
+  height: 200,
+} as const;
 
 const boarding = (id: string, options: HouseOptions) => ({
   [id]: options,
