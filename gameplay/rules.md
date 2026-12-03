@@ -1439,7 +1439,7 @@ wrapped displacement.
 | Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
 | Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
 | Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it |
-| Respawn                    |  2048 | Ada's distance from a seeded placement that respawns its ordinary enemies     |
+| Respawn                    |  2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies |
 | Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                         |
 | Guard and boss edge marker |  5000 | Off-screen markers for required route guards and bosses                       |
 | Point of interest sensing  |  5000 | Penny's sensing and off-screen markers for points of interest                 |
@@ -1584,9 +1584,14 @@ Within one flight, retain required guards, bosses, hunting packs, hostile
 stations and salvage outcomes independently of disposable chunks, including hull
 damage, mount clocks, AI state and destroyed-ship tombstones. Every other enemy
 is ordinary, ambient frigates and capitals included: it despawns like small
-craft once it is beyond the simulation radius. Its pack respawns from its seeded
-placement only when Ada returns within 2048 world units of that placement, and
-it comes back complete at full hull HP, with no casualty record.
+craft once it is beyond the simulation radius. Ambient enemies are random, not seeded. Each time Ada comes within 2048 world
+units of an encounter lattice cell's centre, on her first visit or after its
+enemies despawned, the cell rolls afresh from an unseeded draw: whether it
+holds a group, the group's kind and size, and its anchor offset. A cell can
+hold a different group or none. A new group is complete at full hull HP, with
+no casualty record. Continue restores loaded ambient enemies as saved.
+Stations, landmarks, ore fields, environmental wrecks, rocks, story places,
+required guards, bosses and hostile stations stay seeded.
 Interacted NPC state, story, quests, routes and destinations also persist
 independently of those chunks. Important guards must not reroll or disappear on
 paging or Continue to bypass a required fight. Fresh entry resets enemy retention
@@ -1861,7 +1866,7 @@ production lifecycle checks and acceptance are not established by this rule.
 
 ### Spawn targets
 
-One seeded planner places environmental wrecks, ambient enemy groups, static
+One planner places environmental wrecks, ambient enemy groups, static
 rocks and moving rocks, after the required sites and guards above. It plans wrecks
 first, then enemy groups, then static rocks (features, then slot rocks), then
 moving rocks, which it chooses only from placed slot and feature rocks.
@@ -1881,8 +1886,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   groups shrink to fit an admission budget, and a group is placed whole at its
   admitted size.
 - Ambient enemy group anchors sit on the encounter lattice, one cell per
-  [encounter spacing](ships.md#ambient-admission). Each cell rolls once to hold
-  a group at the galaxy's [cell occupancy](ships.md#ambient-admission); each
+  [encounter spacing](ships.md#ambient-admission). Each time a cell loads, it rolls an unseeded draw to hold a group at the
+  galaxy's [cell occupancy](ships.md#ambient-admission); each
   occupied cell draws its kind with weights equal to the region's table
   densities, so per-kind requests follow the table. Its anchor takes a seeded offset inside a box centred in the
   cell, as wide as the encounter spacing minus the

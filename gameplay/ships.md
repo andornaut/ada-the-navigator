@@ -680,15 +680,15 @@ skips the ammo roll and gives at least 1 ore; any further ore and
 Stardust roll as usual ([Economy](economy.md#earning-stardust)). A field holds
 only its own rocks: chunk generation keeps other asteroids out of a 600 world
 unit radius around its centre, its 450 radius plus a 150 margin. A claim-jumper
-group whose seeded anchor lies within half the
+group whose anchor lies within half the
 [encounter spacing](#ambient-admission) of an ore field gathers there half the time.
 
 The `platform` is Cartwheel's one new archetype: fixed guards need a ship that
 holds its position, and every existing archetype moves. It reuses `siege`, whose
 turrets fire while it advances, with no speed to advance.
 
-- **Placement:** one platform stands at the edge of at most half of the ore
-  fields, chosen by the seed, so unguarded ore is always available. Its hull is one drawn frame
+- **Placement:** each time an ore field loads, an unseeded draw gives it a
+  platform at its edge with a 40% chance, so unguarded ore is always nearby. Its hull is one drawn frame
   that never rotates and has no thrust jets.
 - **Hull and mounts:** two turrets and the position's platform hull HP
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
@@ -697,9 +697,9 @@ turrets fire while it advances, with no speed to advance.
   a two-shot Laser burst with 0.15 seconds between shots while Ada is within
   its 750-world-unit engagement range. Burst frequency follows
   [Enemy weapons](#enemy-weapons). It stops firing beyond 750 and never pursues.
-- **State:** a platform despawns and respawns like other ambient enemies
-  ([Ranges](rules.md#ranges)): it returns complete at full HP, even after it was
-  destroyed, and pays its reward again. Its ore-field geography stays. Ada bounces off the intact platform
+- **State:** a platform despawns with other ambient enemies
+  ([Ranges](rules.md#ranges)). When its field loads again, the field rolls its
+  platform afresh; a new platform is complete at full HP. The ore field stays. Ada bounces off the intact platform
   on contact. It uses the [platform reward](economy.md#earning-stardust).
 
 ## Phantom roster
@@ -885,8 +885,8 @@ Redact detour and Pip's disk handover retain their order.
 
 ### Cartwheel: mining approach patrol
 
-Once Ada knows the hub, choose one seeded unguarded ore field clear of the
-required hub legs and Captain Claim's site. Spend one ordinary claim-jumper
+Once Ada knows the hub, choose one seeded ore field clear of the
+required hub legs and Captain Claim's site; it never rolls a platform. Spend one ordinary claim-jumper
 fighter allocation there, up to four, with staggered positions at least
 110 units apart. Use an approach traversed by at least two already-budgeted
 moving rocks on their normal seeded paths with normal hit and cover rules.
