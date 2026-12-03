@@ -1370,6 +1370,25 @@ Station pane rules in `src/ui/layout/stationStyle.ts`.
 | Confirm well  | 56 square. Centre the glyph at 2x (40, or 48 for the composite) or a 48 px swatch                     |
 | Confirm price | 20 px Stardust icon, 6 px gap and price in `TYPE.heading`                                             |
 
+Vertical centring: every part centres on the visible face of the row's
+current frame, the face rows between the top edge line and the lip, never on
+the tile box or the CSS content box.
+
+| Frame                     | Visible face (row y) | Centre | Item well (32) | Price pill (28) |
+| ------------------------- | -------------------- | ------ | -------------- | --------------- |
+| Normal, focused, In use   | 2 to 36              | 19     | 3 to 35        | 5 to 33         |
+| Pressed (sunk 2)          | 4 to 38              | 21     | 5 to 37        | 7 to 35         |
+| Unaffordable, busy (flat) | 0 to 40              | 20     | 4 to 36        | 6 to 34         |
+
+- Text centres its ink, not its line boxes: the span from the first line's
+  cap top to the last line's baseline centres on the face, so a name over its
+  level line, a single name and Owned or In use with its check all sit on the
+  same centre. Descenders hang below that span.
+- Every state moves the well, text, check and pill together, so a press sinks
+  the whole content 2 with the face.
+- [Job board rows](#job-board-row) use the same tile and follow the same
+  rule.
+
 See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 ### Job board row
