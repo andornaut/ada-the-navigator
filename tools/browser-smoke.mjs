@@ -6581,6 +6581,49 @@ try {
     "At 2404x1080 dpr 2.5 the rings sit 80 from the screen's sides and 50 from its bottom, " +
       "the shield pill on its own line",
   );
+  // Touch through the Paused card: a tap on the Pause disc opens it, and Resume, the X and a tap
+  // outside the card each close it; Ship opens its card and its Back returns to Paused.
+  const tapCentre = async (selector) => {
+    const box = await page.locator(selector).boundingBox();
+    assert.ok(box, `${selector} has a box to tap`);
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const pausedCard = page.locator('[data-dialog="pause"]');
+  const openPausedByTouch = async () => {
+    await tapCentre('[data-action="pause"]');
+    await pausedCard.waitFor({ state: "visible" });
+  };
+  const pauseTouchClosers = [
+    ["Resume", () => tapCentre('[data-action="pause-resume"]')],
+    ["the X", () => tapCentre('[data-action="close-pause"]')],
+    [
+      "a tap outside the card",
+      async () => {
+        const card = await pausedCard.boundingBox();
+        await page.touchscreen.tap(card.x / 2, card.y + card.height / 2);
+      },
+    ],
+  ];
+  // Each closer in turn, after the one before it.
+  await pauseTouchClosers.reduce(async (earlier, [name, close]) => {
+    await earlier;
+    await openPausedByTouch();
+    await close();
+    await pausedCard
+      .waitFor({ state: "hidden", timeout: 3000 })
+      .catch(() => assert.fail(`On touch, ${name} closes the Paused card`));
+  }, Promise.resolve());
+  await openPausedByTouch();
+  await tapCentre('[data-action="pause-ship"]');
+  await page.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
+  await tapCentre('[data-action="back-ship"]');
+  await pausedCard.waitFor({ state: "visible" });
+  await tapCentre('[data-action="pause-resume"]');
+  await pausedCard.waitFor({ state: "hidden" });
+  events.checks.push(
+    "On a touch phone the Pause disc opens Paused; Resume, the X and an outside tap each close " +
+      "it, and Ship's Back returns to it",
+  );
   await phoneContext.close();
   // A crash: the kit's crash screen over the game, in the game's words, with the build label in
   // the dev details, and the last save kept through the page hiding. The thrown error is the point

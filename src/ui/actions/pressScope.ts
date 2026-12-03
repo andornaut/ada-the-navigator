@@ -3,6 +3,10 @@ import {
   type ModalInputScope,
 } from "@andornaut/game-kit/runtime/input/modalInput";
 import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress";
+import {
+  MODAL_BACKDROP_CLASS,
+  MODAL_FRAME_CLASS,
+} from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
 import { SCROLL } from "../../data/layout.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
@@ -17,8 +21,26 @@ interface View {
   readonly dialog: HTMLElement;
   readonly dismissal: ViewDismissal | undefined;
   readonly live: readonly HTMLElement[];
+  // Where an outside press lands: the dismissal backdrop, and the Kit modal frame's own backdrop
+  // over it when the dialog sits on one.
+  readonly outside: readonly HTMLElement[];
   readonly scope: ModalInputScope;
 }
+
+// The Kit modal frame (createModalFrame) lays its backdrop over the whole frame, under the card,
+// so an outside press on a Kit card lands there rather than on the dismissal backdrop beneath.
+function outsideTargets(dialog: HTMLElement, dismissal: ViewDismissal | undefined) {
+  if (!dismissal) {
+    return [];
+  }
+  const frame = dialog.closest<HTMLElement>(`.${MODAL_FRAME_CLASS}`);
+  const kit =
+    frame && dismissal.backdrop.contains(frame)
+      ? frame.querySelector<HTMLElement>(`:scope > .${MODAL_BACKDROP_CLASS}`)
+      : null;
+  return kit ? [dismissal.backdrop, kit] : [dismissal.backdrop];
+}
+
 function createState(root: HTMLElement) {
   const gate = createModalInputGate();
   const views: View[] = [];
@@ -95,14 +117,14 @@ export function currentView(root: HTMLElement): HTMLElement {
 export function inCurrentView(root: HTMLElement, element: HTMLElement): boolean {
   const view = state(owner(root)).views.at(-1);
   return view
-    ? element === view.dismissal?.backdrop ||
+    ? view.outside.includes(element) ||
         [view.dialog, ...view.live].some((part) => part.contains(element))
     : root.contains(element);
 }
 
 /** Backdrop dismissal retains primary-pointer ownership even when other controls allow touch chords. */
 export function isCurrentViewBackdrop(root: HTMLElement, element: HTMLElement): boolean {
-  return state(owner(root)).views.at(-1)?.dismissal?.backdrop === element;
+  return state(owner(root)).views.at(-1)?.outside.includes(element) ?? false;
 }
 
 /** Registers top-only dismissal metadata; the published layer retains focus and navigation. */
@@ -113,15 +135,15 @@ export function enterPressView(
   dismissal?: ViewDismissal,
 ): () => void {
   const shared = state(owner(root));
-  const view: View = { dialog, dismissal, live, scope: shared.gate.open() };
+  const outside = outsideTargets(dialog, dismissal);
+  const view: View = { dialog, dismissal, live, outside, scope: shared.gate.open() };
   shared.views.push(view);
   notify(shared);
-  if (dismissal) {
-    const backdrop = dismissal.backdrop;
-    let metadata = shared.dismissals.get(backdrop);
+  for (const target of outside) {
+    let metadata = shared.dismissals.get(target);
     if (!metadata) {
       const current = () =>
-        root.isConnected && shared.views.at(-1)?.dismissal?.backdrop === backdrop;
+        root.isConnected && (shared.views.at(-1)?.outside.includes(target) ?? false);
       const binding = bindAdaAction(
         {
           click: {
@@ -132,23 +154,23 @@ export function enterPressView(
           hitTarget: "self",
           // The root's published pointer-release dispatcher owns both tap and hold activation.
           nativeClickOwner: "factory",
-          slopPx: () => SCROLL.dragThreshold * readViewUnit(backdrop),
+          slopPx: () => SCROLL.dragThreshold * readViewUnit(target),
         },
-        backdrop,
+        target,
       );
       metadata = { dispose: binding.dispose, users: 0 };
-      shared.dismissals.set(backdrop, metadata);
+      shared.dismissals.set(target, metadata);
     }
     metadata.users++;
   }
   return () => {
     const index = shared.views.indexOf(view);
     if (index >= 0) {
-      if (dismissal) {
-        const metadata = shared.dismissals.get(dismissal.backdrop);
+      for (const target of outside) {
+        const metadata = shared.dismissals.get(target);
         if (metadata && --metadata.users === 0) {
           metadata.dispose();
-          shared.dismissals.delete(dismissal.backdrop);
+          shared.dismissals.delete(target);
         }
       }
       shared.views.splice(index, 1);

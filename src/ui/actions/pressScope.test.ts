@@ -44,12 +44,16 @@ class FixtureDocument extends EventTarget {
   }
 }
 class FixtureNode extends EventTarget {
+  readonly children: FixtureNode[] = [];
+  readonly className: string;
   readonly ownerDocument: FixtureDocument;
   readonly parentElement: FixtureNode | null;
-  constructor(parent: FixtureNode | null) {
+  constructor(parent: FixtureNode | null, className = "") {
     super();
+    this.className = className;
     this.parentElement = parent;
     this.ownerDocument = parent?.ownerDocument ?? new FixtureDocument();
+    parent?.children.push(this);
   }
   get isConnected(): boolean {
     return this.parentElement?.isConnected ?? true;
@@ -60,8 +64,17 @@ class FixtureNode extends EventTarget {
   getAttribute() {
     return null;
   }
-  closest() {
-    return null;
+  // Class selectors only, as the Kit frame lookup uses them.
+  closest(selector: string): FixtureNode | null {
+    const name = /^\.([\w-]+)$/u.exec(selector)?.[1];
+    if (!name) {
+      return null;
+    }
+    return this.className === name ? this : (this.parentElement?.closest(selector) ?? null);
+  }
+  querySelector(selector: string): FixtureNode | null {
+    const name = /^:scope > \.([\w-]+)$/u.exec(selector)?.[1];
+    return (name && this.children.find((child) => child.className === name)) || null;
   }
   matches() {
     return false;
@@ -76,8 +89,8 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
-function node(parentElement: HTMLElement | null = null): HTMLElement {
-  const element = new FixtureNode(parentElement as unknown as FixtureNode | null);
+function node(parentElement: HTMLElement | null = null, className = ""): HTMLElement {
+  const element = new FixtureNode(parentElement as unknown as FixtureNode | null, className);
   const host = element as unknown as HTMLElement;
   if (!parentElement) {
     const binding = bindAdaActionRoot(
@@ -491,4 +504,72 @@ it("does not assign synthetic keyboard clicks a backdrop dismissal while preserv
   expect(published.back).toHaveBeenCalled();
   leave();
   layer.dispose();
+});
+
+it("dismisses a Kit card from a touch on its frame's backdrop, the only outside target", () => {
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
+  // .ada-modal > .ui-modal-frame > (.ui-modal-backdrop, .ui-modal-card), as createKitCard builds it.
+  const root = node(),
+    modal = node(root),
+    frame = node(modal, "ui-modal-frame"),
+    backdrop = node(frame, "ui-modal-backdrop"),
+    card = node(frame, "ui-modal-card"),
+    label = node(card);
+  const close = vi.fn();
+  const leave = enterPressView(root, card, [], { backdrop: modal, close });
+  expect(inCurrentView(root, backdrop)).toBe(true);
+  gesture(backdrop, "pointerdown");
+  gesture(backdrop, "pointerup");
+  const click = gesture(backdrop, "click");
+  expect(close).toHaveBeenCalledOnce();
+  expect(click.defaultPrevented).toBe(true);
+  // A press on the card's own content is not outside it.
+  gesture(card, "pointerdown", 0, label);
+  gesture(card, "pointerup", 0, label);
+  gesture(card, "click", 0, label);
+  expect(close).toHaveBeenCalledOnce();
+  leave();
+  gesture(backdrop, "pointerdown");
+  gesture(backdrop, "pointerup");
+  gesture(backdrop, "click");
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it("dismisses only the top Kit card from its own backdrop when a parent card stays beneath", () => {
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
+  const root = node(),
+    parentModal = node(root),
+    parentFrame = node(parentModal, "ui-modal-frame"),
+    parentBackdrop = node(parentFrame, "ui-modal-backdrop"),
+    parentCard = node(parentFrame, "ui-modal-card"),
+    childModal = node(root),
+    childFrame = node(childModal, "ui-modal-frame"),
+    childBackdrop = node(childFrame, "ui-modal-backdrop"),
+    childCard = node(childFrame, "ui-modal-card");
+  const parentClose = vi.fn();
+  const leaveParent = enterPressView(root, parentCard, [], {
+    backdrop: parentModal,
+    close: parentClose,
+  });
+  const childClose = vi.fn(() => leaveChild());
+  const leaveChild = enterPressView(root, childCard, [], {
+    backdrop: childModal,
+    close: childClose,
+  });
+  expect(inCurrentView(root, parentBackdrop)).toBe(false);
+  gesture(parentBackdrop, "pointerdown");
+  gesture(parentBackdrop, "pointerup");
+  gesture(parentBackdrop, "click");
+  expect(parentClose).not.toHaveBeenCalled();
+  expect(childClose).not.toHaveBeenCalled();
+  gesture(childBackdrop, "pointerdown");
+  gesture(childBackdrop, "pointerup");
+  gesture(childBackdrop, "click");
+  expect(childClose).toHaveBeenCalledOnce();
+  expect(parentClose).not.toHaveBeenCalled();
+  gesture(parentBackdrop, "pointerdown");
+  gesture(parentBackdrop, "pointerup");
+  gesture(parentBackdrop, "click");
+  expect(parentClose).toHaveBeenCalledOnce();
+  leaveParent();
 });
