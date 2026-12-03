@@ -14,8 +14,8 @@ export const ENEMY_STRAFE = {
  * taken, is tried first until `sideHoldSeconds` after the ship last needed it, so a ship passing a
  * rock keeps to one side of it. Prediction integrates each course at the runtime step, at most
  * `integrationSteps` steps over its horizon, and checks clearance at `predictionSamples` poses;
- * near a berth the span between checked poses halves until it is one step or moves the hull at
- * most `sweepResolution` world units relative to the obstacles.
+ * near a berth it checks every integrated pose between them, unless they are at most
+ * `sweepResolution` world units apart relative to the obstacles.
  */
 export const ENEMY_AVOIDANCE = {
   clearance: 80,

@@ -93,10 +93,6 @@ export function steerAroundObstacles(
       });
       flown.push(flown[flown.length - 1]! + magnitude(step));
     }
-    // Whether every pose from `from` to `to` keeps the berth. A pose between two checked poses is
-    // on the path between them with one end's drawn heading, so it lies within the path's length,
-    // plus the fastest obstacle's travel, of that end. Near the berth the span halves until it
-    // is one integration step or moves at most ENEMY_AVOIDANCE.sweepResolution.
     // Clearance is monotonic, so each pose remembers the widest margin it kept and the narrowest
     // it lost, and is not queried again for an answer they already give.
     const keptAt: number[] = [];
@@ -116,17 +112,27 @@ export function steerAroundObstacles(
       }
       return result;
     };
+    // Whether every pose from `from` to `to` keeps the berth. A pose between two checked poses is
+    // on the path between them with one end's drawn heading, so it lies within the path's length,
+    // plus the fastest obstacle's travel, of that end; a span whose ends keep that much more than
+    // the berth keeps it throughout. Near the berth, every integrated pose in it is checked.
     const kept = (from: number, to: number): boolean => {
       const sweep =
         flown[to]! - flown[from]! + query.obstacleSpeed * (path[to]!.time - path[from]!.time);
-      if (to - from <= 1 || sweep <= ENEMY_AVOIDANCE.sweepResolution) {
-        return clear(to, clearance);
-      }
-      if (clear(from, clearance + sweep) && clear(to, clearance + sweep)) {
+      if (
+        to - from > 1 &&
+        sweep > ENEMY_AVOIDANCE.sweepResolution &&
+        clear(from, clearance + sweep) &&
+        clear(to, clearance + sweep)
+      ) {
         return true;
       }
-      const middle = Math.floor((from + to) / 2);
-      return kept(from, middle) && kept(middle, to);
+      for (let index = from + 1; index <= to; index++) {
+        if (!clear(index, clearance)) {
+          return false;
+        }
+      }
+      return true;
     };
     // A ship already inside the berth must leave it without contact, then keep it.
     let cleared = clear(0, clearance);
