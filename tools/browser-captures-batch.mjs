@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 
+import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { pauseClock, save, toWorld } from "./browser-support.mjs";
+import { checkFocusOrder } from "./focus-order.ts";
 
 // The visible-art batch review sets for tools/browser-captures.mjs: canonical saves of each view
 // the batch redraws (the fleet, stations, pickups, landmarks, Needle, craft and whales,
@@ -5306,8 +5308,304 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Focus order (game-policies "Controls and input"; tools/focus-order.ts): on each surface at
+  // 1280x720 and 720x360, Tab from the first control in visual order reaches every control in
+  // that order, rows left to right and top to bottom, with the close X last. Each set saves its
+  // surfaces' expected and reached orders as <set>.json and fails on any mismatch.
+  const FOCUS_VIEWS = [
+    { name: "1280x720", viewport: { height: 720, width: 1280 } },
+    { name: "720x360", viewport: { height: 360, width: 720 } },
+  ];
+  // The Map's order (art/map.md "Keyboard"): tools, places in reading order, the Place panel,
+  // Travel here, the footer, then the close X.
+  const MAP_GROUPS = [
+    { selector: ".ada-map-tools button" },
+    { order: "centres", selector: ".ada-map-places button" },
+    { selector: ".ada-map-panel" },
+    { selector: '[data-action="map-travel"]' },
+  ];
+  function focusOrderRun(name) {
+    const results = [];
+    const record = (surface, error) =>
+      results.push({ error: error.stack ?? String(error), passed: false, surface });
+    return {
+      /** Checks the surface under `scope` in each focus view, leaving the page at 1280x720. */
+      async check(page, surface, options = {}) {
+        await inTurn(FOCUS_VIEWS, async (view) => {
+          await page.setViewportSize(view.viewport);
+          await page.waitForTimeout(300);
+          try {
+            const result = await checkFocusOrder(page, surface, { scope: "body", ...options });
+            results.push({ view: view.name, ...result });
+          } catch (error) {
+            record(`${surface} (${view.name})`, error);
+          }
+        });
+        await page.setViewportSize(FOCUS_VIEWS[0].viewport);
+        await page.waitForTimeout(200);
+      },
+      /** Runs one surface's steps; a failure is recorded and the run goes on. */
+      async step(surface, run) {
+        try {
+          await run();
+        } catch (error) {
+          record(surface, error);
+        }
+      },
+      finish() {
+        save(`${name}.json`, results);
+        const failed = results.filter(({ passed }) => !passed);
+        assert.deepEqual(failed, [], `Focus order mismatches: ${JSON.stringify(failed, null, 1)}`);
+      },
+    };
+  }
+  const visibleAction = (page, action) => page.locator(`[data-action="${action}"] >> visible=true`);
+  /** Clicks `action`, then waits for `selector` to show. */
+  async function openWith(page, action, selector) {
+    await visibleAction(page, action).first().click();
+    await page.locator(`${selector} >> visible=true`).first().waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+  }
+
+  // The start screen, a first launch's storybook pages, and the Menu's cards from the start
+  // screen of a saved game: Restart, Menu, Settings, Cheats with its Rewind confirmation, and
+  // Achievements with its pager.
+  async function focusOrderHome() {
+    const run = focusOrderRun("focus-order");
+    const first = await ctx.openHome(null);
+    await run.step("start-new", async () => {
+      await first.locator('.ada-start [data-action="start"]').waitFor({ state: "visible" });
+      await run.check(first, "start-new");
+    });
+    await run.step("story", async () => {
+      await first.locator('.ada-start [data-action="start"]').click();
+      const next = '.ada-story-panel:not([hidden]) [data-action="story-next"]';
+      await first.locator(next).waitFor({ state: "visible" });
+      await first.waitForTimeout(1500);
+      await run.check(first, "story-first-page");
+      await first.locator(next).click();
+      await first.waitForTimeout(1500);
+      await run.check(first, "story-second-page");
+    });
+    const page = await ctx.openHome(canonical(flightModel(1), "focus-order-home"));
+    await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
+    await run.step("start-saved", () => run.check(page, "start-saved"));
+    await run.step("restart", async () => {
+      await openWith(page, "restart", '[data-dialog="restart"]');
+      await run.check(page, "restart", { scope: '[data-dialog="restart"]' });
+      await page.keyboard.press("Escape");
+      await page.locator('[data-dialog="restart"]').waitFor({ state: "hidden" });
+    });
+    const menu = '[data-dialog="menu"]';
+    await run.step("menu", async () => {
+      await openWith(page, "menu", menu);
+      await run.check(page, "menu", { scope: menu });
+    });
+    await run.step("settings", async () => {
+      await openWith(page, "menu-settings", '[data-dialog="settings"]');
+      // The switch rows read down each column, the left column first.
+      await run.check(page, "settings", {
+        groups: [
+          { selector: '[data-settings-column="left"] *' },
+          { selector: '[data-settings-column="right"] *' },
+        ],
+        scope: '[data-dialog="settings"]',
+      });
+      await visibleAction(page, "settings-close").click();
+      await page.locator(menu).waitFor({ state: "visible" });
+    });
+    await run.step("cheats", async () => {
+      await openWith(page, "menu-cheats", ".ada-cheats-card, [data-cheat]");
+      const cheats = page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
+      await cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
+      await run.check(page, "cheats", { scope: "[data-focus-order-scope]" });
+      await cheats.locator('[data-cheat="selectiveReset"]').click();
+      const rewind = '[data-dialog="rewind-quests"]';
+      await page.locator(rewind).waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await run.check(page, "rewind", { scope: rewind });
+      await visibleAction(page, "rewind-quests-cancel").click();
+      await page.locator(rewind).waitFor({ state: "hidden" });
+      await cheats.evaluate((node) => node.removeAttribute("data-focus-order-scope"));
+      await visibleAction(page, "dismiss-cheats").click();
+      await page.locator(menu).waitFor({ state: "visible" });
+    });
+    await run.step("achievements", async () => {
+      await openWith(page, "menu-achievements", '[data-dialog="achievements"]');
+      await run.check(page, "achievements", { scope: '[data-dialog="achievements"]' });
+      await visibleAction(page, "achievements-next").click();
+      await page.waitForTimeout(300);
+      await run.check(page, "achievements-second-page", {
+        scope: '[data-dialog="achievements"]',
+      });
+    });
+    run.finish();
+  }
+
+  // In flight with two delivery jobs and Scattershot: the HUD, Paused, the Ship card and the
+  // detail cards it opens, Quests with its pager and a job's detail, the Map and Galaxies.
+  async function focusOrderFlight() {
+    const run = focusOrderRun("focus-order-flight");
+    const model = twoJobs();
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    const flight = model.state.flight;
+    flight.objects = [];
+    flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "scattershot"])];
+    flight.ammo.scattershot = Math.max(flight.ammo.scattershot, 20);
+    await ctx.openFixture(canonical(model, "focus-order-flight"), { frozen: false });
+    const page = ctx.page();
+    await page.clock.resume();
+    await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
+    await run.step("hud", () => run.check(page, "hud"));
+    const pause = '[data-dialog="pause"]';
+    const ship = '[data-dialog="ship"]';
+    await run.step("paused", async () => {
+      await openWith(page, "pause", pause);
+      await run.check(page, "paused", { scope: pause });
+    });
+    await run.step("ship", async () => {
+      await openWith(page, "pause-ship", ship);
+      await run.check(page, "ship", { scope: ship });
+    });
+    const detail = async (surface, item, dialog, dismiss) => {
+      await run.step(surface, async () => {
+        await page.locator(`${ship} [data-item${item}]`).first().click();
+        await page.locator(`${dialog} >> visible=true`).first().waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        const scope = page.locator(`${dialog} >> visible=true`).first();
+        await scope.evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
+        await run.check(page, surface, { scope: "[data-focus-order-scope]" });
+        await scope.evaluate((node) => node.removeAttribute("data-focus-order-scope"));
+        await visibleAction(page, dismiss).click();
+        await page.locator(ship).waitFor({ state: "visible" });
+      });
+    };
+    await detail(
+      "resource",
+      '="resource:stardust"',
+      '[data-dialog="resource"]',
+      "dismiss-resource",
+    );
+    await detail(
+      "weapon-detail",
+      '^="weapon:"',
+      '[role="dialog"]:has([data-action="dismiss-weapon-detail"])',
+      "dismiss-weapon-detail",
+    );
+    await detail(
+      "ship-paint",
+      '="equipment:paint"',
+      '[data-dialog="ship-paint"]',
+      "dismiss-ship-paint",
+    );
+    await run.step("quests", async () => {
+      await visibleAction(page, "back-ship").click();
+      await page.locator(pause).waitFor({ state: "visible" });
+      await openWith(page, "pause-quests", ".ada-quests-screen");
+      await run.check(page, "quests", { scope: ".ada-quests-screen" });
+      await page
+        .locator('.ada-quests-screen [data-quest-id]:not([data-quest-id^="story"])')
+        .first()
+        .click();
+      await visibleAction(page, "quest-back").waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await run.check(page, "quest-detail", { scope: ".ada-quests-screen" });
+      await visibleAction(page, "quest-back").click();
+      await page.waitForTimeout(300);
+      await page.keyboard.press("Escape");
+      await page.locator(pause).waitFor({ state: "visible" });
+    });
+    await run.step("map", async () => {
+      await openWith(page, "pause-map", '[data-dialog="map"]');
+      await page.waitForTimeout(400);
+      await run.check(page, "map", { groups: MAP_GROUPS, scope: ".ada-map-screen" });
+    });
+    await run.step("galaxies", async () => {
+      await openWith(page, "map-galaxies", '.ada-route[data-dialog="galaxies"]');
+      await page.waitForTimeout(400);
+      await run.check(page, "galaxies", { scope: '.ada-route[data-dialog="galaxies"]' });
+    });
+    run.finish();
+  }
+
+  // Docked at Cartwheel's hub with its introduction due in Talk: the welcome page, Talk's
+  // choices, the Shop, Jobs and Exchange, and a purchase confirmation; then Drop's confirmation
+  // at Sunflower's nearest station.
+  async function focusOrderStation() {
+    const run = focusOrderRun("focus-order-station");
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    hub.state.economy.stardust = 2000;
+    hub.state.flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    await ctx.openFixture(canonical(hub, "focus-order-station"), { frozen: false });
+    const page = ctx.page();
+    await page.clock.resume();
+    const station = "[data-station]";
+    await visibleAction(page, "undock").waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await run.step("station-welcome", () => run.check(page, "station-welcome", { scope: station }));
+    await inTurn(["talk", "shop", "jobs", "exchange"], (name) =>
+      run.step(`station-${name}`, async () => {
+        await visibleAction(page, `open-${name}`).click();
+        await page.waitForTimeout(500);
+        await run.check(page, `station-${name}`, { scope: station });
+      }),
+    );
+    await run.step("purchase-confirm", async () => {
+      await visibleAction(page, "open-shop").click();
+      await page
+        .locator(".ada-shop-row:has(.ada-price):not(:disabled) >> visible=true")
+        .first()
+        .click();
+      await page.locator("[data-station-confirm]").waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await run.check(page, "purchase-confirm", { scope: "[data-station-confirm]" });
+    });
+    await run.step("drop-confirm", async () => {
+      const model = stationModel(1);
+      const [docked, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+      );
+      model.state.docked = docked.id;
+      model.state.progress[1].stations = [docked.id];
+      model.state.tasks = {
+        1: {
+          id: "job:focus-order-drop",
+          item: "a crate of seedling trays",
+          kind: "job",
+          reward: 20,
+          station: docked.id,
+          target: { id: target.id, x: target.x, y: target.y },
+          type: "delivery",
+        },
+      };
+      await ctx.openFixture(canonical(model, "focus-order-drop"), { frozen: false });
+      const dropPage = ctx.page();
+      await dropPage.clock.resume();
+      await visibleAction(dropPage, "open-jobs").click();
+      await dropPage.locator('[data-job*="focus-order-drop"]').click();
+      await visibleAction(dropPage, "drop-confirm").waitFor({ state: "visible" });
+      await dropPage.waitForTimeout(300);
+      const scope = dropPage.locator(
+        '[role="dialog"]:has([data-action="drop-confirm"]) >> visible=true',
+      );
+      await scope.first().evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
+      await run.check(dropPage, "drop-confirm", { scope: "[data-focus-order-scope]" });
+    });
+    run.finish();
+  }
+
   return {
     "ada-0388-polish": polish0388,
+    "focus-order": focusOrderHome,
+    "focus-order-flight": focusOrderFlight,
+    "focus-order-station": focusOrderStation,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,
