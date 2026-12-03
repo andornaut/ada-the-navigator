@@ -121,7 +121,9 @@ it("draws an objective's map symbol on the list row's face-colour chip, never an
   expect(chip).toContain(`width:${units(20)}`);
   expect(chip).toContain(`height:${units(20)}`);
   expect(chip).toContain(`padding:${units(2)}`);
-  expect(chip).toContain(`box-shadow:inset 0 0 0 ${units(1)} ${COLOURS.ink}`);
+  // Every quest chip, the list row's 24 disc included, draws the Map chip's 1 ink edge.
+  const edge = /\.ada-controls \.ada-quest-chip\{([^}]*)\}/u.exec(QUESTS_SCREEN_STYLE)![1]!;
+  expect(edge).toBe(`box-shadow:inset 0 0 0 ${units(1)} ${COLOURS.ink}`);
   expect(COLOURS.ink).toBe("#181425");
 });
 
@@ -725,7 +727,7 @@ it("disables pager ends in place, pages once per tap or hold and keeps focus on 
   ).toEqual(["last"]);
   const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === "last")!;
   expect(row.matches(".ui-standard-button")).toBe(true);
-  expect(row.children[0]?.className).toBe("ada-quest-icon");
+  expect(row.children[0]?.className).toBe("ada-quest-icon ada-quest-chip");
   expect(row.querySelectorAll(".ui-control-label")[0]?.textContent).toBe(entry.line.text);
   click(row);
   expect(hold(row)).toBeNull();

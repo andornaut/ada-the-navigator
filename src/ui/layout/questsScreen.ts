@@ -18,10 +18,19 @@ export const QUEST_LIST_PAGE_SIZE = 2;
 export const QUEST_ICON = 24;
 
 /**
- * An objective row's symbol chip (art/layout.md "Quest detail"): a disc as tall as the row's 20
- * line, the ink edge inside it, and the ink glyph's inset from the disc's edge.
+ * The ink edge inside every quest symbol chip, as the Map chip's (art/layout.md "Quest detail"):
+ * the Quests list row's 24 disc and an objective row's 20 disc.
  */
-export const QUEST_OBJECTIVE_CHIP = { edge: 1, glyphInset: 2, size: 20 } as const;
+export const QUEST_CHIP_EDGE = 1;
+
+/**
+ * An objective row's symbol chip: a disc as tall as the row's 20 line and the ink glyph's inset
+ * from the disc's edge.
+ */
+export const QUEST_OBJECTIVE_CHIP = { glyphInset: 2, size: 20 } as const;
+
+// The chip's ink edge, drawn inside its face-colour disc.
+const CHIP_EDGE = `box-shadow:inset 0 0 0 ${units(QUEST_CHIP_EDGE)} ${COLOURS.ink}`;
 
 const QUEST_ROUTE_TYPE = { lineHeight: 18, size: 14 } as const;
 // On smaller views, scale the endpoint with its route up to the shared 48px button minimum.
@@ -191,13 +200,14 @@ export const QUESTS_SCREEN_STYLE = `
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}
+/* Every quest symbol chip, as the Map chip: its face, the ink edge inside it and the ink glyph. */
+.ada-controls .ada-quest-chip{${CHIP_EDGE}}
 .ada-controls .ada-quest-requirement{display:flex;align-items:center;gap:${REQ.gap};margin-top:${REQ.top}}
 .ada-controls .ada-quest-requirement>.ada-quest-chip{
   box-sizing:border-box;
   width:${units(QUEST_OBJECTIVE_CHIP.size)};
   height:${units(QUEST_OBJECTIVE_CHIP.size)};
-  padding:${units(QUEST_OBJECTIVE_CHIP.glyphInset)};
-  box-shadow:inset 0 0 0 ${units(QUEST_OBJECTIVE_CHIP.edge)} ${COLOURS.ink}}
+  padding:${units(QUEST_OBJECTIVE_CHIP.glyphInset)}}
 .ada-controls .ada-quest-requirement>span:not(.ada-completion){min-width:0;overflow-wrap:anywhere}
 .ada-controls .ada-quest-requirement>strong{margin-left:auto;white-space:nowrap}
 .ada-controls .ada-quest-list h3{font:inherit;margin:0;color:${COLOURS.supporting}}

@@ -258,7 +258,8 @@ export function createQuestsScreen(
   };
   const icon = (entry: QuestEntry, symbol?: MapSymbol, category?: TaskCategory) => {
     const image = document.createElement("img");
-    image.className = "ada-quest-icon";
+    // A list row's or route endpoint's symbol, on its face-colour chip.
+    image.className = "ada-quest-icon ada-quest-chip";
     image.alt = "";
     const job = symbol === undefined && Boolean(entry.jobType);
     const taskCategory = symbol === undefined ? entry.line.kind : category;
