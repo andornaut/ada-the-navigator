@@ -331,7 +331,14 @@ import {
   type WorldChange,
   worldChanges,
 } from "./projects.ts";
-import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "./questDetails.ts";
+import {
+  leadIssuer,
+  leadQuestId,
+  questDetails,
+  type QuestEntry,
+  storyQuestId,
+  taskQuestId,
+} from "./questDetails.ts";
 import {
   type ContextQuestDetails,
   type QuestObjectLink,
@@ -1551,6 +1558,11 @@ export class GameModel {
     });
     if (tracked === null) {
       return undefined;
+    }
+    // A tracked lead marks its issuer, a station Ada has docked at.
+    const issuer = leadIssuer(f.galaxy, tracked);
+    if (issuer !== null) {
+      return { id: issuer, label: this.keeperStationName(f.galaxy, issuer) };
     }
     const held = tracked === f.trackedQuestId ? this.held : undefined;
     const activity = heldActivity(f.galaxy, this.state);
@@ -5026,6 +5038,8 @@ export class GameModel {
       ),
     );
     const task = this.state.tasks[f.galaxy];
+    // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
+    const trackedLead = this.trackedQuestId && leadIssuer(f.galaxy, this.trackedQuestId);
     return {
       ...map,
       places: map.places.map((place) => {
@@ -5050,6 +5064,7 @@ export class GameModel {
           ...(pendingJobLead
             ? { label: this.keeperStationName(f.galaxy, place.id), pendingJobLead: true as const }
             : {}),
+          ...(pendingJobLead && place.id === trackedLead ? { objective: true } : {}),
           ...(questLinks.length ? { questLinks } : {}),
           taskCategory: pendingJobLead && category === "generic" ? "job" : category,
         };
@@ -5755,6 +5770,10 @@ export class GameModel {
     if (!flight || this.state.mode !== "space" || flight.galaxy !== this.state.selectedGalaxy) {
       return false;
     }
+    const issuer = leadIssuer(flight.galaxy, id);
+    if (issuer !== null) {
+      return this.postedLeadIssuer(flight.galaxy, issuer);
+    }
     const held = heldJob(flight.galaxy, this.state);
     return held !== undefined && taskQuestId(flight.galaxy, held) === id;
   }
@@ -5833,9 +5852,12 @@ export class GameModel {
     };
   }
 
-  /** All accepted tasks and introduced, unresolved story quests, derived without switching galaxies. */
+  /**
+   * All accepted tasks and introduced, unresolved story quests, then each untaken posted lead's
+   * Station jobs row, derived without switching galaxies.
+   */
   get quests(): readonly QuestEntry[] {
-    return projectQuestEntries(
+    const entries = projectQuestEntries(
       {
         hubName: (galaxy, id) => this.cartwheelHubName(galaxy, id),
         label: (key) => this.label(key),
@@ -5845,6 +5867,29 @@ export class GameModel {
       Object.fromEntries(
         GALAXY_NUMBERS.map((galaxy) => [galaxy, this.locatedProgress(galaxy)]),
       ) as Record<GalaxyNumber, GalaxyProgress>,
+    );
+    return [...entries, ...GALAXY_NUMBERS.flatMap((galaxy) => this.leadEntries(galaxy))];
+  }
+  /** Each untaken posted lead's Quests row: "Lead posted at {station}.", tracking its issuer. */
+  private leadEntries(galaxy: GalaxyNumber): QuestEntry[] {
+    return this.postedLeadIssuers(galaxy).map((issuer) => {
+      const label = this.keeperStationName(galaxy, issuer);
+      return {
+        galaxy,
+        id: leadQuestId(galaxy, issuer),
+        line: {
+          kind: "job",
+          target: issuer,
+          text: this.label("questLeadPosted").replace("{station}", label),
+        },
+        locations: [{ id: issuer, label, symbol: "station" }],
+      };
+    });
+  }
+  /** The stations in a galaxy whose boards hold a posted lead Ada has not taken. */
+  private postedLeadIssuers(galaxy: GalaxyNumber): string[] {
+    return Object.keys(this.state.jobs.boards[galaxy] ?? {}).filter((id) =>
+      this.postedLeadIssuer(galaxy, id),
     );
   }
   get aboardQuestId(): string | null {

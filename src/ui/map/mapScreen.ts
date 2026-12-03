@@ -365,6 +365,8 @@ export function panelHeight(reason: boolean, lines = 2, hasActions = false): num
 
 /** The accessible and panel name of a place or marker not yet identified. */
 export const UNKNOWN_SIGNAL = "Unknown signal";
+/** The posted lead badge, in its own colours (art/map.md "Symbols"). */
+const MAP_LEAD_BADGE = "/art/ui/icons/map-lead-badge.svg";
 
 export const MAP_SCREEN_STYLE = `
 /* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
@@ -439,6 +441,45 @@ export const MAP_SCREEN_STYLE = `
 /* A held activity's own spot has no job type: its orange chip carries no glyph. */
 .ada-controls .ada-map-screen .ada-map-place[data-kind="job"]:not([data-job-type])::before{
   content:none
+}
+/* A posted lead's badge: above its chip and selection ring, not a press target. */
+.ada-controls .ada-map-screen .ada-map-lead{
+  position:absolute;
+  left:calc(50% + ${units(MAP_SYMBOL.lead.offset.x - MAP_SYMBOL.lead.size / 2)});
+  top:calc(50% + ${units(MAP_SYMBOL.lead.offset.y - MAP_SYMBOL.lead.size / 2)});
+  width:${units(MAP_SYMBOL.lead.size)};
+  height:${units(MAP_SYMBOL.lead.size)};
+  z-index:1;
+  background:url('${MAP_LEAD_BADGE}') center / 100% 100% no-repeat;
+  pointer-events:none
+}
+/* The place panel's chip names the place; its badge stays on the map. */
+.ada-controls .ada-map-row .ada-map-lead{
+  display:none
+}
+@media (forced-colors:active){
+  .ada-controls .ada-map-screen .ada-map-lead{
+    forced-color-adjust:none;
+    border-radius:50%;
+    background:ButtonText;
+    box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.lead.rim)} ButtonFace
+  }
+  .ada-controls .ada-map-screen .ada-map-lead::before,
+  .ada-controls .ada-map-screen .ada-map-lead::after{
+    content:"";
+    position:absolute;
+    left:${units(MAP_SYMBOL.lead.mark.left)};
+    width:${units(MAP_SYMBOL.lead.mark.width)};
+    background:ButtonFace
+  }
+  .ada-controls .ada-map-screen .ada-map-lead::before{
+    top:${units(MAP_SYMBOL.lead.mark.bar.top)};
+    height:${units(MAP_SYMBOL.lead.mark.bar.height)}
+  }
+  .ada-controls .ada-map-screen .ada-map-lead::after{
+    top:${units(MAP_SYMBOL.lead.mark.dot.top)};
+    height:${units(MAP_SYMBOL.lead.mark.dot.height)}
+  }
 }
 /* Landmarks draw under their peers. Selection raises one chip inside the places layer. */
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place{
@@ -918,6 +959,16 @@ function dressChip(chip: HTMLElement, place: MapPlace): void {
   }
   chip.toggleAttribute("data-job", place.job);
   chip.toggleAttribute("data-objective", place.objective);
+  // A posted lead's badge rides its issuer's chip while the lead is untaken.
+  const lead = chip.querySelector(".ada-map-lead");
+  if (place.pendingJobLead && !lead) {
+    const badge = chip.ownerDocument.createElement("span");
+    badge.className = "ada-map-lead";
+    badge.setAttribute("aria-hidden", "true");
+    chip.append(badge);
+  } else if (!place.pendingJobLead && lead) {
+    lead.remove();
+  }
 }
 
 /** A place's name on the map: its label, or the unknown signal's until Ada identifies it. */

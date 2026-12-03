@@ -645,6 +645,7 @@ export const CONTENT: GameContent = {
       "The growers need help repairing their equipment. Take their food to the workshop and ask for help.",
     questFrom: "From",
     questHuntDetail: "Search the marked area for the lost {item}. Penny can help you find it.",
+    questLeadPosted: "Lead posted at {station}.",
     questLocate: "Show on map",
     questMiningDetail:
       "Collect ore and deposit it at the hub. Deposit {required} ore after accepting this contract to complete it.",

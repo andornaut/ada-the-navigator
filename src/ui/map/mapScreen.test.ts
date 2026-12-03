@@ -7,7 +7,7 @@ import type { MapSymbol } from "../../data/destinations.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
-import { MAP_GLYPHS, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
+import { MAP_GLYPHS, MAP_SYMBOL, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import {
   chipFace,
   chipGlyph,
@@ -66,6 +66,21 @@ describe("explored places and posted leads on the map", () => {
     );
     expect(chipFace({ job: true, symbol: "hostileStation" })).toBe(MAP_THREAT_FACE);
     expect(MAP_SCREEN_STYLE).not.toContain("--map-glyph-size");
+  });
+
+  it("draws a posted lead's badge above its chip and ring, never pressable, in forced colours", () => {
+    expect(MAP_SYMBOL.lead).toMatchObject({ offset: { x: 9, y: -9 }, rim: 1, size: 12 });
+    // Its reach stays inside the chip's 19 keep-clear.
+    expect(Math.hypot(9, 9) + 6).toBeCloseTo(18.73, 2);
+    expect(MAP_SCREEN_STYLE).toContain("url('/art/ui/icons/map-lead-badge.svg')");
+    expect(
+      existsSync(new URL("../../../public/art/ui/icons/map-lead-badge.svg", import.meta.url)),
+    ).toBe(true);
+    const badge = /\.ada-map-screen \.ada-map-lead\{([^}]*)\}/u.exec(MAP_SCREEN_STYLE)![1]!;
+    expect(badge).toContain("pointer-events:none");
+    expect(badge).toContain("z-index:1");
+    expect(MAP_SCREEN_STYLE).toContain("background:ButtonText");
+    expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-lead::before[^}]*background:ButtonFace/u);
   });
 });
 

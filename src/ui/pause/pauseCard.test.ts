@@ -1061,6 +1061,31 @@ it.each(["open", "update"] as const)(
   },
 );
 
+it("badges a posted lead's issuer chip until the lead is taken, and names an unknown place", () => {
+  mapMeasurement();
+  const { map } = standaloneMap();
+  try {
+    map.setState(mapState([{ ...STATION, pendingJobLead: true }]));
+    map.open();
+    const chip = map.element.querySelector<HTMLElement>(".ada-map-place")!;
+    const badge = chip.querySelector(".ada-map-lead");
+    expect(badge).not.toBeNull();
+    expect(badge!.getAttribute("aria-hidden")).toBe("true");
+    map.setState(mapState([STATION]));
+    expect(chip.querySelector(".ada-map-lead")).toBeNull();
+    map.setState(mapState([{ ...STATION, identified: false, label: "", travel: false }]));
+    const unknown = map.element.querySelector<HTMLElement>(".ada-map-place")!;
+    expect(unknown.style.setProperty).toHaveBeenLastCalledWith(
+      "--glyph",
+      expect.stringContaining("map-unknown"),
+    );
+    expect(unknown.dataset.identified).toBe("false");
+    expect(unknown.getAttribute("aria-label")).toBe("Unknown signal");
+  } finally {
+    map.dispose();
+  }
+});
+
 it("audits Map chrome once and each newly attached chip without consulting action policy", () => {
   mapMeasurement();
   const bind = actionBinding.bindAdaAction;

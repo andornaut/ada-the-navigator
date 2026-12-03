@@ -407,6 +407,28 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(model.map!.places.filter((place) => place.pendingJobLead).map(({ id }) => id)).toEqual([
       issuer.id,
     ]);
+    // The Quests list's Station jobs row names the issuer and tracks it; the lead adds no edge
+    // marker until it is tracked.
+    const leadQuest = `lead:1:${issuer.id}`;
+    expect(model.quests.find((entry) => entry.id === leadQuest)).toMatchObject({
+      galaxy: 1,
+      line: {
+        kind: "job",
+        target: issuer.id,
+        text: `Lead posted at ${outcome!.leadStation}.`,
+      },
+      locations: [{ id: issuer.id, label: outcome!.leadStation, symbol: "station" }],
+    });
+    const area = { height: 360, width: 720, x: 0, y: 0 };
+    const trackedIssuer = () =>
+      model.targetMarkers(area).find((marker) => marker.id === issuer.id)?.trackedLabel;
+    expect(trackedIssuer()).toBeUndefined();
+    expect(issuerMarker(model)?.objective).toBe(false);
+    expect(model.canTrackQuest(leadQuest)).toBe(true);
+    expect(model.trackQuest(leadQuest)).toBe(true);
+    expect(model.trackedQuestId).toBe(leadQuest);
+    expect(trackedIssuer()).toBe(outcome!.leadStation);
+    expect(issuerMarker(model)?.objective).toBe(true);
     expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
     expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);
     expect(restoreSave(model.save())?.jobs.boards[1]![issuer.id]).toEqual([offer]);
@@ -438,6 +460,9 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       ).map((row) => `${row.id}:${row.state}`);
     expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map((row) => `${row.id}:offer`)]);
     expect(model.acceptJob(id)).toBe("accepted");
+    // Taking the lead removes its row and badge, and its issuer is no longer trackable.
+    expect(model.quests.some((entry) => entry.id === leadQuest)).toBe(false);
+    expect(model.canTrackQuest(leadQuest)).toBe(false);
     expect(displayed()).toEqual([`${id}:held`, ...ordinary.map((row) => `${row.id}:busy`)]);
     expect(model.acceptJob(ordinary[0]!.id)).toBe("busy");
     model.undock();

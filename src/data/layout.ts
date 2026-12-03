@@ -594,6 +594,17 @@ export const MAP_SYMBOL = {
   glyph: 20,
   /** Press area: hitAround of the chip, HIT_RULE.minTarget. */
   hit: 48,
+  /**
+   * A posted lead's badge on its issuer's chip (map-lead-badge.svg): its disc, its job-orange rim
+   * and its centre from the chip centre.
+   */
+  lead: {
+    /** The "!" in forced colours: a bar and a dot, `width` across from `left`, as the SVG draws. */
+    mark: { bar: { height: 3, top: 3 }, dot: { height: 2, top: 7 }, left: 5, width: 2 },
+    offset: { x: 9, y: -9 },
+    rim: 1,
+    size: 12,
+  },
   objective: {
     /** The indicator's drawing box around the chip centre: across, down, and its top above it. */
     box: { height: 28, top: 48, width: 16 },

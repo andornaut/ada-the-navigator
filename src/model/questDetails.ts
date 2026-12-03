@@ -20,6 +20,17 @@ export function taskQuestId(galaxy: GalaxyNumber, task: OptionalTask): string {
   return `${task.kind}:${galaxy}:${task.id}`;
 }
 
+/** A posted lead's Quests row, which tracks its issuer (gameplay/quests.md "Posted leads"). */
+export function leadQuestId(galaxy: GalaxyNumber, issuer: string): string {
+  return `lead:${galaxy}:${issuer}`;
+}
+
+/** The issuer a lead's quest id names in a galaxy, or null for any other id. */
+export function leadIssuer(galaxy: GalaxyNumber, id: string): string | null {
+  const prefix = `lead:${galaxy}:`;
+  return id.startsWith(prefix) && id.length > prefix.length ? id.slice(prefix.length) : null;
+}
+
 export interface QuestObjective {
   readonly label: string;
   readonly checked: boolean;
