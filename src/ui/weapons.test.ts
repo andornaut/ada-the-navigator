@@ -9,6 +9,7 @@ import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/css.ts";
 import {
+  EQUIPPED_WEAPON_OUTLINE_WIDTH,
   EQUIPPED_WEAPON_RING_OUTSET,
   EQUIPPED_WEAPON_RING_WIDTH,
   HUD_AMMO_COUNT,
@@ -30,12 +31,24 @@ import {
   HUD_DISC_STATES,
   hudDiscStyle,
   LEVEL_PIPS,
+  SELECTED_WEAPON_FOCUS,
+  WEAPON_DISABLED_MARK,
   WEAPON_FILLS,
   WEAPON_FOCUS_FACE,
   WEAPON_STYLE,
   weaponButtonLabel,
   weaponButtonState,
 } from "./weapons.ts";
+
+// WCAG contrast between two #rrggbb colours.
+const luminance = (hex: string) => {
+  const rgb = [1, 3, 5]
+    .map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return rgb[0]! * 0.2126 + rgb[1]! * 0.7152 + rgb[2]! * 0.0722;
+};
+const contrast = (a: string, b: string) =>
+  (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
 
 describe("HUD weapon levels", () => {
   const rule = (selector: string) =>
@@ -121,13 +134,17 @@ describe("HUD weapon buttons", () => {
     expect(text.length).toBeLessThanOrEqual(4);
   });
 
-  it("keeps a solid dark selected face under a cream glyph", () => {
+  it("keeps a solid cream selected face under a navy glyph", () => {
     expect(HUD_DISC_STATES).toEqual({
       empty: { edge: 1, face: "#262b44", glyph: "#75748c" },
       idle: { edge: 1, face: "#262b44", glyph: "#b8b3c9" },
-      selected: { edge: 4, face: "#262b44", glyph: "#ead4aa" },
+      selected: { edge: 4, face: "#ead4aa", glyph: "#262b44" },
     });
-    // The navy face inside the selected ring is 27 across, to r13.5.
+    const { face, glyph } = HUD_DISC_STATES.selected;
+    expect(contrast(glyph, face)).toBeCloseTo(9.59, 2);
+    // A disabled selected disc's glyph in Disc disabled on the cream face.
+    expect(contrast(WEAPON_DISABLED_MARK, face)).toBeCloseTo(3.13, 2);
+    // The cream face inside the selected ring is 27 across, to r13.5.
     expect(HUD_BUTTON.disc + 2 * EQUIPPED_WEAPON_RING_OUTSET - 2 * EQUIPPED_WEAPON_RING_WIDTH).toBe(
       27,
     );
@@ -185,30 +202,46 @@ describe("HUD weapon buttons", () => {
         .filter((part) => part.includes(`${selector}{`))
         .map((part) => part.slice(part.indexOf(`${selector}{`) + selector.length + 1));
 
-    it("draws one 4 wide ring from r13.5 to 17.5, a 35 disc, in place of the band and fringes", () => {
+    it("draws one 4 wide ring from r13.5 to 17.5 and a 1 ink outline to r18.5, a 37 disc", () => {
       expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(4);
       expect(EQUIPPED_WEAPON_RING_OUTSET).toBe(1);
-      const outer = HUD_BUTTON.disc / 2 + EQUIPPED_WEAPON_RING_OUTSET;
-      expect([outer - EQUIPPED_WEAPON_RING_WIDTH, outer]).toEqual([13.5, 17.5]);
-      expect(2 * outer).toBe(35);
-      // The ring spans target 6.5 to 41.5, 1 beyond the disc on every side.
-      expect(HUD_BUTTON_INSET.disc - EQUIPPED_WEAPON_RING_OUTSET).toBe(6.5);
-      expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_OUTSET).toBe(41.5);
+      expect(EQUIPPED_WEAPON_OUTLINE_WIDTH).toBe(1);
+      const ringOuter = HUD_BUTTON.disc / 2 + EQUIPPED_WEAPON_RING_OUTSET;
+      const outer = ringOuter + EQUIPPED_WEAPON_OUTLINE_WIDTH;
+      expect([ringOuter - EQUIPPED_WEAPON_RING_WIDTH, ringOuter, outer]).toEqual([
+        13.5, 17.5, 18.5,
+      ]);
+      expect(2 * outer).toBe(37);
+      // The outline spans target 5.5 to 42.5, 2 beyond the disc on every side.
+      const reach = EQUIPPED_WEAPON_RING_OUTSET + EQUIPPED_WEAPON_OUTLINE_WIDTH;
+      expect(HUD_BUTTON_INSET.disc - reach).toBe(5.5);
+      expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + reach).toBe(42.5);
       const [ring] = rules(`${selected} .ada-disc::after`);
       expect(ring).toBe(
-        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n  box-shadow:none\n`,
+        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n  box-shadow:0 0 0 ${units(1)} #181425\n`,
       );
+      // Teal reads by hue on the cream face; the ink outline separates it from the field.
+      expect(contrast("#65c9bf", "#181425")).toBeCloseTo(9.15, 2);
       // After the disabled band, so a disabled selected disc keeps its teal ring.
       expect(WEAPON_STYLE.indexOf(`${selected} .ada-disc::after{`)).toBeGreaterThan(
         WEAPON_STYLE.lastIndexOf(".ada-controls .ada-weapon:disabled .ada-disc::after{"),
       );
     });
 
-    it("adds no outer shadow or outline to any weapon disc", () => {
+    it("adds no outline, and no outer shadow but the selected ring's ink outline", () => {
       expect(WEAPON_STYLE).not.toMatch(/0 0 0 [^;]*#65c9bf/u);
       expect(WEAPON_STYLE).not.toMatch(/(?:^|[;{\s])outline(?:-[a-z]+)?:(?!none)/u);
       expect(rules(".ada-controls .ada-weapon .ada-disc").at(-1)).toContain("box-shadow:none");
       expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("#65c9bf");
+      // Besides the idle annulus's ink fringes, the selected ring is the only disc rule with an
+      // outer ink shadow; no focus, press or refusal rule draws one.
+      const selectorOf = (part: string) =>
+        part.slice(0, part.indexOf("{")).split("\n").at(-1)!.trim();
+      const outlined = blocks
+        .filter((part) => /box-shadow:0 0 0 [^,;]*#181425\s*$/u.test(part))
+        .map(selectorOf)
+        .filter((selector) => selector.includes(".ada-disc"));
+      expect(outlined).toEqual([`${selected} .ada-disc::after`]);
     });
 
     it("keeps the disabled selected ring teal and draws the glyph in Disc disabled", () => {
@@ -216,10 +249,11 @@ describe("HUD weapon buttons", () => {
       expect(rules(".ada-controls .ada-weapon:disabled")[0]).toContain("color:#75748c");
     });
 
-    it("draws the ring in Highlight in forced colours and GrayText disabled", () => {
+    it("draws the ring in Highlight in forced colours and GrayText disabled, with no outline", () => {
       const [, forced] = rules(`${selected} .ada-disc::after`);
       expect(forced).toContain("forced-color-adjust:none");
       expect(forced).toContain("border-color:Highlight");
+      expect(forced).toContain("box-shadow:none");
       expect(rules(`${selected}:disabled .ada-disc::after`)).toEqual([
         "\n    border-color:GrayText\n  ",
       ]);
@@ -285,6 +319,33 @@ describe("HUD weapon buttons", () => {
       expect(opaque).toContain("opacity:1");
     });
 
+    it("fills the focused selected disc navy under a cream glyph, under a press and refusal", () => {
+      expect(SELECTED_WEAPON_FOCUS).toEqual({ face: "#262b44", glyph: "#ead4aa" });
+      expect(contrast(SELECTED_WEAPON_FOCUS.glyph, SELECTED_WEAPON_FOCUS.face)).toBeCloseTo(
+        9.59,
+        2,
+      );
+      const focus =
+        ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:where([data-state=selected]) .ada-disc";
+      const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${focus}{`));
+      expect(rule).toContain("background:#262b44");
+      expect(rule).toContain("--disc-focus-glyph:#ead4aa");
+      // :where keeps it at the idle focus rule's specificity: after that rule, before the press
+      // and the focused refusal glyph.
+      const at = WEAPON_STYLE.indexOf(`${focus}{`);
+      expect(
+        WEAPON_STYLE.indexOf(
+          ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc{",
+        ),
+      ).toBeLessThan(at);
+      for (const later of [
+        ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc{",
+        ".ada-controls .ada-weapon-group > .ada-weapon[data-ui-refusal-red]:focus-visible .ada-disc{",
+      ]) {
+        expect(WEAPON_STYLE.indexOf(later)).toBeGreaterThan(at);
+      }
+    });
+
     it("keeps the cream focus face for Local Map tools and Weapon Details", () => {
       const shared = hudDiscStyle(".shared-button", ".disc");
       expect(shared).toContain(":focus-visible .disc{\n  background:#ead4aa");
@@ -347,11 +408,15 @@ describe("HUD weapon buttons", () => {
     const selected = ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
     // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top,
-    // and 1.5 below the selected ring's outer edge at 41.5.
+    // and 0.5 below the selected ring's ink outline at 42.5.
     expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
     expect(
-      HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + EQUIPPED_WEAPON_RING_OUTSET),
-    ).toBe(1.5);
+      HUD_AMMO_COUNT.top -
+        (HUD_BUTTON_INSET.disc +
+          HUD_BUTTON.disc +
+          EQUIPPED_WEAPON_RING_OUTSET +
+          EQUIPPED_WEAPON_OUTLINE_WIDTH),
+    ).toBe(0.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, Insets])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],
@@ -391,23 +456,14 @@ describe("HUD weapon buttons", () => {
   it.each(Object.entries(WEAPON_FILLS))(
     "keeps state glyphs and ring bands legible on %s's solid %s face",
     (_weapon, face) => {
-      const luminance = (hex: string) => {
-        const rgb = [1, 3, 5]
-          .map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
-          .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-        return rgb[0]! * 0.2126 + rgb[1]! * 0.7152 + rgb[2]! * 0.0722;
-      };
-      const contrast = (colour: string) =>
-        (Math.max(luminance(colour), luminance(face)) + 0.05) /
-        (Math.min(luminance(colour), luminance(face)) + 0.05);
+      // Unselected states draw on the weapon's face; the selected disc draws on cream.
       for (const colour of [
         HUD_DISC_STATES.idle.glyph,
         HUD_DISC_STATES.empty.glyph,
-        HUD_DISC_STATES.selected.glyph,
         LEVEL_PIPS[2],
         LEVEL_PIPS[3],
       ]) {
-        expect(contrast(colour)).toBeGreaterThanOrEqual(3);
+        expect(contrast(colour, face)).toBeGreaterThanOrEqual(3);
       }
       expect(WEAPON_STYLE).toContain(`--weapon-face:${face}`);
     },

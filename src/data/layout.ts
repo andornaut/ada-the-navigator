@@ -252,7 +252,7 @@ export const PAUSE_ART: Rect = { height: 35, width: 35, x: -1, y: -1 };
 
 // The HUD's disc buttons (the weapons, and the start screen's Settings), Chibi's SKILL_BUTTON: a
 // 48 target that is the press area, a 33 disc centred in it with a 1 ink edge (a 4 teal ring
-// reaching 1 beyond it when selected), and a 20 glyph centred on the disc. The discs are small
+// and a 1 ink outline reaching 2 beyond it when selected), and a 20 glyph centred on the disc. The discs are small
 // buttons, so neighbouring discs sit SMALL_BUTTON_GAP apart: targets gap (9) apart, a 57 pitch.
 export const HUD_DISC = 33;
 
@@ -269,8 +269,8 @@ export const HUD_BUTTON = {
 
 // The weapon count pill (art/layout.md "Weapon count pill"): an opaque navy pill under each
 // non-Laser disc, height high with radius corners and padding at each end around the count in
-// TYPE.count, centred on the disc, its top `top` below the target's top, 1.5 below the selected
-// ring's outer edge; the conversation box's top sits clearance below its bottom.
+// TYPE.count, centred on the disc, its top `top` below the target's top, 0.5 below the selected
+// ring's ink outline; the conversation box's top sits clearance below its bottom.
 export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 43 } as const;
 
 // A weapon disc's level marks: no pip at level 1, two or three at levels 2 and 3. Pip centres

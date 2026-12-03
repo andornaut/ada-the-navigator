@@ -17,6 +17,7 @@ import {
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
 import {
   COLOURS,
+  EQUIPPED_WEAPON_OUTLINE_WIDTH,
   EQUIPPED_WEAPON_RING_OUTSET,
   EQUIPPED_WEAPON_RING_WIDTH,
   EXPANDED_RAPID_DISC_INK_OFFSET,
@@ -111,7 +112,7 @@ export function ammoCount(shots: number): string {
 export const HUD_DISC_STATES = {
   empty: { edge: HUD_BUTTON.edge, face: COLOURS.navy, glyph: COLOURS.emptyGlyph },
   idle: { edge: HUD_BUTTON.edge, face: COLOURS.navy, glyph: COLOURS.supporting },
-  selected: { edge: HUD_BUTTON.annulus, face: COLOURS.navy, glyph: COLOURS.cream },
+  selected: { edge: HUD_BUTTON.annulus, face: COLOURS.cream, glyph: COLOURS.navy },
 } as const satisfies Record<WeaponButtonState, unknown>;
 
 /** Solid weapon faces use existing dark colours from Ada's fields and HUD palette. */
@@ -124,14 +125,19 @@ export const WEAPON_FILLS: Readonly<Record<Weapon, string>> = {
   scattershot: COLOURS.scattershotFace,
 };
 
-// The count follows selection: cream like the selected glyph, otherwise grey, including zero.
+// The count follows selection: cream when selected, otherwise grey, including zero.
 // Refill labels stay cream and refusal tints only the glyph.
 export const AMMO_COUNT_TEXT = { inactive: COLOURS.inactiveCount, normal: COLOURS.cream } as const;
 
 const INK = COLOURS.ink;
-// Keyboard focus in the weapon group: a grey face under an ink glyph, inside the state's ring.
-// Local Map tools and Weapon Details keep hudDiscStyle's cream focus face.
+// Keyboard focus in the weapon group: a grey face under an ink glyph, inside the state's ring;
+// the selected disc inverts its rest face to navy under a cream glyph. Local Map tools and
+// Weapon Details keep hudDiscStyle's cream focus face.
 export const WEAPON_FOCUS_FACE = COLOURS.supporting;
+export const SELECTED_WEAPON_FOCUS = {
+  face: HUD_DISC_STATES.selected.glyph,
+  glyph: HUD_DISC_STATES.selected.face,
+} as const;
 // A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
 // An enabled disc with keyboard focus or a press.
@@ -195,7 +201,7 @@ ${button}:focus-visible{
   box-shadow:none
 }
 ${button}:focus-visible ${disc}{
-  background:${HUD_DISC_STATES.selected.glyph};
+  background:${COLOURS.cream};
   --disc-focus-glyph:${INK}
 }
 ${button} ${disc}::before{
@@ -280,6 +286,11 @@ ${hudDiscStyle(".ada-controls span.ada-weapon", ".ada-disc")}
 .ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc{
   background:${WEAPON_FOCUS_FACE};
   --disc-focus-glyph:${INK}
+}
+/* At the idle focus rule's specificity, so a later press and a refusal tint still apply. */
+.ada-controls .ada-weapon-group > .ada-weapon:focus-visible:where([data-state=selected]) .ada-disc{
+  background:${SELECTED_WEAPON_FOCUS.face};
+  --disc-focus-glyph:${SELECTED_WEAPON_FOCUS.glyph}
 }
 /* Kit fades a focused standard button's hidden artwork to show its focus fill. The weapon face
    is the focus fill, so the disc, pips and count stay opaque. */
@@ -424,18 +435,20 @@ ${PRESSED_WEAPON}{
   }
 }
 /* The selected weapon's annulus becomes one solid teal ring reaching past the disc, with no
-   band, ink fringes or outer ring, and keeps it when disabled. In forced colours it draws in
-   Highlight and GrayText when disabled. Focused or pressed, the disc fills Highlight under a
-   HighlightText glyph and ring, since Highlight has no guaranteed contrast against ButtonText. */
+   band or inner fringe, and a 1 ink outline outside it, and keeps both when disabled. In forced
+   colours the ring draws in Highlight and GrayText when disabled, with no outline. Focused or
+   pressed, the disc fills Highlight under a HighlightText glyph and ring, since Highlight has no
+   guaranteed contrast against ButtonText. */
 .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
   inset:${units(-EQUIPPED_WEAPON_RING_OUTSET)};
   border:${units(EQUIPPED_WEAPON_RING_WIDTH)} solid ${TASK_COLORS.story};
-  box-shadow:none
+  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_OUTLINE_WIDTH)} ${INK}
 }
 @media (forced-colors:active){
   .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
     forced-color-adjust:none;
-    border-color:Highlight
+    border-color:Highlight;
+    box-shadow:none
   }
   .ada-controls .ada-weapon[data-state=selected]:disabled .ada-disc::after{
     border-color:GrayText
