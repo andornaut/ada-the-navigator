@@ -561,6 +561,66 @@
       }
     },
     {
+      "id": "landmark-ghost-light-a",
+      "path": "/art/phantom/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 200,
+      "height": 200,
+      "displayWidth": 87.5,
+      "displayHeight": 87.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 1100
+    },
+    {
+      "id": "landmark-ghost-light-b",
+      "path": "/art/phantom/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 200,
+      "height": 200,
+      "displayWidth": 87.5,
+      "displayHeight": 87.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 1100
+    },
+    {
+      "id": "landmark-echo-shell-a",
+      "path": "/art/phantom/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 296,
+      "height": 176,
+      "displayWidth": 129.5,
+      "displayHeight": 77,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 700
+    },
+    {
+      "id": "landmark-echo-shell-b",
+      "path": "/art/phantom/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 296,
+      "height": 176,
+      "displayWidth": 129.5,
+      "displayHeight": 77,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 700
+    },
+    {
       "id": "craft-stranded-traveler-pod-0-a",
       "path": "/art/phantom/friendly-stranded-traveler-pod-sheet.svg",
       "width": 80,

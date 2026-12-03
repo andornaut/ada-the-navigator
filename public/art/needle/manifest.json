@@ -21003,6 +21003,34 @@
       "project": "practiceBerth"
     },
     {
+      "id": "landmark-old-gate",
+      "path": "/art/needle/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 256,
+      "height": 248,
+      "displayWidth": 112,
+      "displayHeight": 108.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "landmark-spire",
+      "path": "/art/needle/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 88,
+      "height": 288,
+      "displayWidth": 38.5,
+      "displayHeight": 126,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
       "id": "enemy-needle-frigate-prow-intact-0",
       "path": "/art/needle/enemies/fleetFrigateTwin-parts-32-sheet.svg",
       "width": 32,

@@ -57,7 +57,19 @@
       "orePickup",
       "needleGate",
       "needleLamp",
-      "whale"
+      "whale",
+      "seedCloud",
+      "sunstone",
+      "iceComet",
+      "eddy",
+      "oldGate",
+      "spire",
+      "starNursery",
+      "rogueMoon",
+      "spentMine",
+      "geode",
+      "ghostLight",
+      "echoShell"
     ],
     "jetKeyline": {
       "join": true,

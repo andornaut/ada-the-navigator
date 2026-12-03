@@ -38,10 +38,12 @@ function main() {
       field,
       members: objects.filter(({ manifest }) => manifest === "core"),
     })),
-    ...(["sunflower", "cartwheel", "whirlpool", "andromeda", "needle"] as const).map((field) => ({
-      field,
-      members: objects.filter(({ manifest }) => manifest === field),
-    })),
+    ...(["sunflower", "cartwheel", "whirlpool", "andromeda", "needle", "phantom"] as const).map(
+      (field) => ({
+        field,
+        members: objects.filter(({ manifest }) => manifest === field),
+      }),
+    ),
   ];
   const parts: string[] = [];
   let y = 0;

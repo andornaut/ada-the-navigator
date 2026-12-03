@@ -742,7 +742,7 @@ function discoveryCache(band: Tones): Mesh {
 // ------------------------------------------------------------------ roster
 
 export type FriendlyManifest =
-  "core" | "sunflower" | "cartwheel" | "whirlpool" | "andromeda" | "needle";
+  "core" | "sunflower" | "cartwheel" | "whirlpool" | "andromeda" | "needle" | "phantom";
 // How an object's frame is placed about it: `ground` puts the model origin at the pivot, with
 // the frame symmetric across it; `centre` centres the drawn extents on a square frame.
 export type FriendlyObject = {

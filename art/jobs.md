@@ -13,7 +13,9 @@ the row icons in [Shop icons](shop-icons.md#job-icons) and the Map marks in
   core manifest's `jobs` link. Reruns are byte-identical.
 - `node art/tools/friendly.ts` draws the survey beacon, the wreck and the lost
   item's glint ([Friendly object redesign](friendly-redesign.md)).
-- Every galaxy has landmarks, so the art is shared and in core. The nebula's
+- Each galaxy's own two landmark kinds are in [Galaxy landmarks](landmarks.md),
+  in that galaxy's manifest, with their `landmarks` entries in `jobs.json`.
+- Every galaxy has the nebula, wreck and beacon, so their art is shared and in core. The nebula's
   masses are white and take the galaxy's tint at runtime, keyed by galaxy id
   in `jobs.json` `tints`, as the backdrop rocks take theirs.
 

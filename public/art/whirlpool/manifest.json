@@ -18174,6 +18174,80 @@
       "project": "quietCrossing"
     },
     {
+      "id": "landmark-ice-comet",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 440,
+      "height": 200,
+      "displayWidth": 192.5,
+      "displayHeight": 87.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "landmark-eddy-a",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 360,
+      "height": 224,
+      "displayWidth": 157.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 500
+    },
+    {
+      "id": "landmark-eddy-b",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 360,
+      "height": 224,
+      "displayWidth": 157.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 500
+    },
+    {
+      "id": "landmark-eddy-c",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 360,
+      "height": 224,
+      "displayWidth": 157.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 500
+    },
+    {
+      "id": "landmark-eddy-d",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 360,
+      "height": 224,
+      "displayWidth": 157.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "frameMs": 500
+    },
+    {
       "id": "brine-portrait",
       "path": "/art/whirlpool/portraits/whirlpool-full.png",
       "width": 32,

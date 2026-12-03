@@ -123,6 +123,8 @@ The pivot column is the row's `pivot.y`; `pivot.x` is 0.5 for every row.
   pickup's parts are its rest frame's, so its body holds still through its
   loop.
 - `/art/landmarks/landmarks-sheet.svg`: the survey beacon and the wreck.
+- `/art/{galaxy}/landmarks-sheet.svg` for every galaxy: its two own landmark
+  kinds ([Galaxy landmarks](landmarks.md)).
 - `/art/{galaxy}/beacons-sheet.svg` for Sunflower, Cartwheel, Whirlpool,
   Andromeda and Needle: that galaxy's beacons, buoys and lamps.
 

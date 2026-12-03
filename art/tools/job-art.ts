@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import { format, resolveConfig } from "prettier";
 
+import { galaxyLandmarks } from "./galaxy-landmarks.ts";
 import { editManifest, replaceEntries } from "./manifest.ts";
 import { SVG_DECIMALS, svgText } from "./svg-text.ts";
 import { hex, rgb } from "./oklab.ts";
@@ -212,6 +213,19 @@ const data = {
       reducedMotion: "landmark-beacon-a",
       keyline: "beacon",
     },
+    // Each galaxy's own kinds (art/landmarks.md), in the galaxy's manifest. A still kind has one
+    // layer; a moving one has frames shown in turn every frameMs, reduced motion holding the first.
+    ...Object.fromEntries(
+      galaxyLandmarks().map(({ kind, galaxy, frames, frameMs }) => {
+        const ids = frames.map(({ id }) => id);
+        return [
+          kind,
+          frameMs
+            ? { galaxy, frames: ids, frameMs, reducedMotion: ids[0], keyline: kind }
+            : { galaxy, layers: [{ id: ids[0], keyline: kind }] },
+        ];
+      }),
+    ),
   },
   tintRule: {
     dark: { toward: "pointOfInterest", ...RULE.dark },

@@ -252,6 +252,34 @@
       ]
     },
     {
+      "id": "landmark-spent-mine",
+      "path": "/art/cartwheel/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 280,
+      "height": 256,
+      "displayWidth": 122.5,
+      "displayHeight": 112,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "landmark-geode",
+      "path": "/art/cartwheel/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 280,
+      "height": 136,
+      "displayWidth": 122.5,
+      "displayHeight": 59.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
       "id": "enemy-claim-swarm-0",
       "path": "/art/cartwheel/enemies/fleetSwarm-sheet.svg",
       "width": 56,

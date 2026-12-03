@@ -248,6 +248,34 @@
       "project": "salvageBeacons"
     },
     {
+      "id": "landmark-seed-cloud",
+      "path": "/art/sunflower/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 352,
+      "height": 112,
+      "displayWidth": 154,
+      "displayHeight": 49,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "landmark-sunstone",
+      "path": "/art/sunflower/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 200,
+      "height": 200,
+      "displayWidth": 87.5,
+      "displayHeight": 87.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
       "id": "bramble-portrait",
       "path": "/art/sunflower/portraits/sunflower-full.png",
       "width": 32,

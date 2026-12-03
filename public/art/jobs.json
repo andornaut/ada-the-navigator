@@ -30,6 +30,108 @@
       "frameMs": 700,
       "reducedMotion": "landmark-beacon-a",
       "keyline": "beacon"
+    },
+    "seedCloud": {
+      "galaxy": "sunflower",
+      "layers": [
+        {
+          "id": "landmark-seed-cloud",
+          "keyline": "seedCloud"
+        }
+      ]
+    },
+    "sunstone": {
+      "galaxy": "sunflower",
+      "layers": [
+        {
+          "id": "landmark-sunstone",
+          "keyline": "sunstone"
+        }
+      ]
+    },
+    "iceComet": {
+      "galaxy": "whirlpool",
+      "layers": [
+        {
+          "id": "landmark-ice-comet",
+          "keyline": "iceComet"
+        }
+      ]
+    },
+    "eddy": {
+      "galaxy": "whirlpool",
+      "frames": ["landmark-eddy-a", "landmark-eddy-b", "landmark-eddy-c", "landmark-eddy-d"],
+      "frameMs": 500,
+      "reducedMotion": "landmark-eddy-a",
+      "keyline": "eddy"
+    },
+    "oldGate": {
+      "galaxy": "needle",
+      "layers": [
+        {
+          "id": "landmark-old-gate",
+          "keyline": "oldGate"
+        }
+      ]
+    },
+    "spire": {
+      "galaxy": "needle",
+      "layers": [
+        {
+          "id": "landmark-spire",
+          "keyline": "spire"
+        }
+      ]
+    },
+    "starNursery": {
+      "galaxy": "andromeda",
+      "layers": [
+        {
+          "id": "landmark-star-nursery",
+          "keyline": "starNursery"
+        }
+      ]
+    },
+    "rogueMoon": {
+      "galaxy": "andromeda",
+      "layers": [
+        {
+          "id": "landmark-rogue-moon",
+          "keyline": "rogueMoon"
+        }
+      ]
+    },
+    "spentMine": {
+      "galaxy": "cartwheel",
+      "layers": [
+        {
+          "id": "landmark-spent-mine",
+          "keyline": "spentMine"
+        }
+      ]
+    },
+    "geode": {
+      "galaxy": "cartwheel",
+      "layers": [
+        {
+          "id": "landmark-geode",
+          "keyline": "geode"
+        }
+      ]
+    },
+    "ghostLight": {
+      "galaxy": "phantom",
+      "frames": ["landmark-ghost-light-a", "landmark-ghost-light-b"],
+      "frameMs": 1100,
+      "reducedMotion": "landmark-ghost-light-a",
+      "keyline": "ghostLight"
+    },
+    "echoShell": {
+      "galaxy": "phantom",
+      "frames": ["landmark-echo-shell-a", "landmark-echo-shell-b"],
+      "frameMs": 700,
+      "reducedMotion": "landmark-echo-shell-a",
+      "keyline": "echoShell"
     }
   },
   "tintRule": {
