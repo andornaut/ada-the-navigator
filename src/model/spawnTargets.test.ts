@@ -51,13 +51,6 @@ import {
 const KNOWN_FAILURES: Readonly<Record<string, readonly string[]>> = {};
 const CLUMP_KIND = SLOT_ROCK_CLUMPS.kind;
 const SPILL_KIND = SLOT_ROCK_CLUMPS.spill;
-/**
- * Galaxies whose ordinary slot rocks fall short of the per-seed galaxy-wide total, as expected
- * failures. Clump rocks without room spill into their chunk's scattered layer, but a chunk that
- * holds a clump rarely has a free quadrant box for a Medium, Large or Huge spill: about 87% in
- * Cartwheel and Phantom, and 89% to 91% in Andromeda, against 90%.
- */
-const SLOT_KNOWN_FAILURES: readonly GalaxyNumber[] = [2, 5, 6];
 
 describe("spawn target catalog", () => {
   it("fills lattice cells at 0.75 times each galaxy's enemy density factor", () => {
@@ -570,10 +563,10 @@ describe(ACCEPTANCE_NAME, () => {
         });
       }
     });
-    // Clumps fill some areas and skip others, and clump rocks without room spill into the
-    // scattered layer, so ordinary slot rocks pass on each fixed seed's galaxy-wide total.
-    const slotTest = SLOT_KNOWN_FAILURES.includes(galaxy) ? it.fails : it;
-    slotTest(`${galaxy}:ordinary slot rocks over the galaxy, per seed`, () => {
+    // Clumps fill some areas and skip others, and clump rocks without room spill into their own
+    // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on each fixed seed's
+    // galaxy-wide total.
+    it(`${galaxy}:ordinary slot rocks over the galaxy, per seed`, () => {
       const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
       const total = (kind: string, seed: number, field: "delivered" | "requested") =>
         kinds.reduce((sum, band) => sum + (band[kind]?.seeds[seed]?.[field] ?? 0), 0);
@@ -591,7 +584,7 @@ describe(ACCEPTANCE_NAME, () => {
         ACCEPTANCE.areaShare * ACCEPTANCE_SEEDS.length,
       );
     });
-    // Every clump rock without room is requested again in the scattered layer.
+    // Every clump rock without room is requested again as a spill, and spills land.
     it(`${galaxy}:spilled clump rocks over the galaxy`, () => {
       const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
       const sum = (kind: string, field: "delivered" | "requested") =>

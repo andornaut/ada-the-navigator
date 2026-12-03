@@ -718,8 +718,8 @@ function actorFootprint(flight: FlightState, actor: SpaceObject): number {
 
 /**
  * The exclusion zones within `radius` of `point`: the seeded world's (station exclusion zones,
- * launch and arrival radii, landmarks, currents and ore fields), Ada's clearance for rocks,
- * the exclusion zones of placed stations and destinations, required routes and their hulls,
+ * launch and arrival radii, landmarks, currents and ore fields), the exclusion zones of placed
+ * stations and destinations, required routes and their hulls,
  * with each required hull's local admission neighbourhood for enemies, and the Needle channel.
  */
 function flightSpawnExclusions(
@@ -755,7 +755,6 @@ function flightSpawnExclusions(
       radius,
       point,
     ),
-    ...disc("player-clearance", ["rock", "moving"], flight.player, content.tuning.exclusionRadius),
     ...flight.objects.flatMap((object) => {
       if (object.id === SUNFLOWER_CAPITAL_BOSS.id && object.enemy && !object.enemy.salvaged) {
         return [
@@ -884,7 +883,11 @@ function placeRocks(
       groups.every(
         (member) =>
           worldDistance(world, member, placement) >= member.radius + placement.radius + gap,
-      )
+      ) &&
+      // Ada's clearance moves with her, so it leaves a planned rock out when its chunk loads
+      // instead of shaping the plan, which neighbouring chunks share whenever they load.
+      worldDistance(world, placement, flight.player) >=
+        content.tuning.exclusionRadius + placement.radius
     ) {
       placeRock(placement, existing, flight);
     }

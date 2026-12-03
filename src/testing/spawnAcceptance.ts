@@ -2,7 +2,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { clumpRing, planRegion } from "../model/spawn/planner/index.ts";
+import { clumpDepth, planRegion } from "../model/spawn/planner/index.ts";
 import {
   spawnGatherReach,
   spawnMargin,
@@ -102,15 +102,15 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
     // Every planned chunk lies within this distance of the sampled point.
     const reach = planned * grid.pitch;
     const seed = ACCEPTANCE_SEEDS[sample % ACCEPTANCE_SEEDS.length]!;
-    // Rock zones reach the scattered rocks of every chunk that a clump reaching the area places
-    // around; only enemy zones need the margin's reach.
+    // Rock zones reach the scattered rocks of every chunk the area's clumps and spills depend
+    // on; only enemy zones need the margin's reach.
     const exclusions = [
       ...worldSpawnExclusions(
         context,
         galaxy,
         seed,
         [{ x: 0, y: 0 }],
-        (AREA_CHUNKS + 4 * clumpRing(rules)) * grid.pitch,
+        (AREA_CHUNKS + 2 * clumpDepth(rules)) * grid.pitch,
         point,
       ).filter((zone) => !zone.applies.includes("enemy")),
       ...worldSpawnExclusions(context, galaxy, seed, [{ x: 0, y: 0 }], reach, point).filter(

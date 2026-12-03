@@ -44,7 +44,7 @@ import type { Vec } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 import { SPAWN_GAP, worldFitsEncounter } from "../encounters/index.ts";
 import {
-  clumpRing,
+  clumpDepth,
   enemyGroupReach,
   type EnemyTarget,
   type ExclusionZone,
@@ -369,11 +369,11 @@ export function worldSpawnSites(
 
 /**
  * Chunks around a planned chunk whose enemy groups are planned with it, uncounted: every group
- * whose footprint plus the gap can reach the chunk, or a chunk whose rocks a clump that reaches
- * it places around, anchors within them.
+ * whose footprint plus the gap can reach the chunk, or any chunk whose scattered and feature rocks
+ * the chunk's clump and spilled rocks depend on, anchors within them.
  */
 export function spawnMargin(rules: SpawnRules): number {
-  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + 2 * clumpRing(rules);
+  return Math.ceil((enemyGroupReach(rules) + rules.gap) / rules.chunkSize) + clumpDepth(rules);
 }
 
 /**

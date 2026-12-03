@@ -49,6 +49,11 @@ export interface ClumpTarget {
   readonly scattered: number;
   /** The report and id kind of spilled clump rocks. */
   readonly spill: string;
+  /**
+   * Neighbouring chunks a spilled rock with no room in its own chunk tries, in its own seeded
+   * order, before it is dropped.
+   */
+  readonly spillNeighbours: number;
 }
 
 /** Static rocks of one kind, as a mean count per chunk. */
@@ -368,9 +373,24 @@ interface Footprint extends Vec {
   readonly radius: number;
 }
 
-/** Placed footprints bucketed by square cells, for gap checks against nearby entries only. */
+/** Entries a spatial index scans in turn before it looks them up by bucket. */
+const LINEAR_ENTRIES = 64;
+
+/** Whether two footprints come within the gap of each other. */
+function touches(gap: number, other: Footprint, at: Footprint): boolean {
+  const reach = other.radius + at.radius + gap - EPSILON;
+  const dx = other.x - at.x;
+  const dy = other.y - at.y;
+  return Math.abs(dx) < reach && Math.abs(dy) < reach && Math.hypot(dx, dy) < reach;
+}
+
+/**
+ * Placed footprints for gap checks: scanned in insertion order while few, and bucketed by square
+ * cells once many, so a check meets nearby entries only.
+ */
 class SpatialIndex {
   private readonly buckets = new Map<number, Footprint[]>();
+  private readonly entries: Footprint[] = [];
   private largest = 0;
   private readonly size: number;
 
@@ -379,6 +399,7 @@ class SpatialIndex {
   }
 
   add(entry: Footprint): void {
+    this.entries.push(entry);
     const key = this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size));
     const bucket = this.buckets.get(key);
     if (bucket) {
@@ -404,10 +425,11 @@ class SpatialIndex {
       const bucket = this.buckets.get(
         this.key(Math.floor(entry.x / this.size), Math.floor(entry.y / this.size)),
       );
-      if (bucket?.at(-1) !== entry) {
+      if (bucket?.at(-1) !== entry || this.entries.at(-1) !== entry) {
         throw new Error("Only the latest spatial index entries can be removed");
       }
       bucket.pop();
+      this.entries.pop();
     }
   }
 
@@ -417,8 +439,8 @@ class SpatialIndex {
   }
 
   overlap(gap: number, at: Footprint): Footprint | undefined {
-    if (!this.buckets.size) {
-      return undefined;
+    if (this.entries.length <= LINEAR_ENTRIES) {
+      return this.entries.find((other) => touches(gap, other, at));
     }
     const reach = at.radius + gap + this.largest;
     const [x0, x1] = [
@@ -432,10 +454,7 @@ class SpatialIndex {
     for (let x = x0; x <= x1; x++) {
       for (let y = y0; y <= y1; y++) {
         for (const other of this.buckets.get(this.key(x, y)) ?? []) {
-          if (
-            Math.hypot(other.x - at.x, other.y - at.y) <
-            other.radius + at.radius + gap - EPSILON
-          ) {
+          if (touches(gap, other, at)) {
             return other;
           }
         }
@@ -526,6 +545,11 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
           ({ clump }) =>
             !unit(clump!.chance) ||
             !unit(clump!.scattered) ||
+            !(
+              Number.isSafeInteger(clump!.spillNeighbours) &&
+              clump!.spillNeighbours >= 0 &&
+              clump!.spillNeighbours <= 8
+            ) ||
             !(Number.isFinite(clump!.radius) && clump!.radius >= 0) ||
             !(Number.isFinite(clump!.scale) && clump!.scale >= 0),
         ),
@@ -846,6 +870,23 @@ function clumpCentre(
   return holds ? centre : undefined;
 }
 
+/**
+ * Chunks around a chunk whose scattered and feature rocks its own rocks can depend on: it
+ * receives spills from its neighbours, which test their own neighbours for room, and each of
+ * those places around the clumps that can reach it, which place around the rocks of the chunks
+ * they can reach.
+ */
+export function clumpDepth(rules: SpawnRules): number {
+  const rounds = Math.max(
+    0,
+    ...rules.bands.flatMap((band) =>
+      band.rocks.flatMap((target) => (target.clump ? [target.clump.spillNeighbours] : [])),
+    ),
+  );
+  const ring = clumpRing(rules);
+  return ring ? (rounds ? 2 : 0) + 2 * ring : 0;
+}
+
 /** The largest footprint radius any rock target places. */
 function largestRock(rules: SpawnRules): number {
   return Math.max(
@@ -908,9 +949,10 @@ function shareDepth(centre: Vec, rival: Vec, point: Vec): number {
  * clump rock keeps its footprint plus half the gap on its own side of the perpendicular
  * bisector between its clump's seeded centre and each neighbouring clump's. Clump centres follow
  * from the world seed and chunk keys alone. A clump's rocks with no room spill into its chunk's
- * lanes under the slot rules, around the chunk's rocks and every clump that can reach it; no
- * clump depends on a spill. Every chunk's rocks therefore keep the gap from each other's whatever
- * order chunks are planned in, across wrap seams too.
+ * lanes under the slot rules, then into the first of its neighbours, in each rock's seeded order,
+ * with room around that neighbour's rocks, every clump that can reach it and its own spills; no
+ * clump depends on a spill. Every chunk's rocks therefore keep
+ * the gap from each other's whatever order chunks are planned in, across wrap seams too.
  */
 export function planRegion(
   rules: SpawnRules,
@@ -938,7 +980,7 @@ export function planRegion(
     const key = `${chunk.key}:${category}`;
     let share = shares.get(key);
     if (share === undefined) {
-      share = openShare(rules, zonesNear(chunk), category, size, chunk.origin);
+      share = openShare(rules, zonesNear(chunk, "open"), category, size, chunk.origin);
       shares.set(key, share);
     }
     return share;
@@ -973,17 +1015,26 @@ export function planRegion(
     return chunk;
   };
 
-  // The zones that can touch a rock of the chunk, its clump's included, so each try checks
-  // only those. A path zone keeps only its runs of segments within that reach.
-  const zoneReach = (size * Math.SQRT2) / 2 + clumpOverhang(rules) + largestRock(rules);
+  // The zones within `reach` of a chunk's centre, so each check meets only those. A path zone
+  // keeps only its runs of segments within that reach. Open shares sample the chunk itself, slot
+  // rocks and spills reach their footprint beyond it, and clump rocks the clump's overhang.
+  const reaches = {
+    clump: (size * Math.SQRT2) / 2 + clumpOverhang(rules) + largestRock(rules),
+    open: (size * Math.SQRT2) / 2,
+    slot: (size * Math.SQRT2) / 2 + largestRock(rules),
+  } as const;
   const nearZones = new Map<string, ExclusionZone[]>();
-  const zonesNear = (chunk: Chunk) => {
-    const name = `${chunk.cell.x},${chunk.cell.y}`;
+  const zonesNear = (chunk: Chunk, use: keyof typeof reaches): readonly ExclusionZone[] => {
+    const name = `${chunk.cell.x},${chunk.cell.y}:${use}`;
     let zones = nearZones.get(name);
     if (!zones) {
+      const reach = reaches[use];
       const centre = { x: chunk.origin.x + size / 2, y: chunk.origin.y + size / 2 };
-      zones = region.exclusions.flatMap((zone) => {
-        if (!(zoneGap(rules, zoneReach, zone.shape, centre) < zoneReach)) {
+      // A narrower reach clips the clump's list, which already holds every zone in reach.
+      const from: readonly ExclusionZone[] =
+        use === "clump" ? region.exclusions : zonesNear(chunk, "clump");
+      zones = from.flatMap((zone) => {
+        if (!(zoneGap(rules, reach, zone.shape, centre) < reach)) {
           return [];
         }
         const shape = zone.shape;
@@ -999,7 +1050,7 @@ export function planRegion(
         for (let index = 1; index < shape.points.length; index++) {
           const a = shape.points[index - 1]!;
           const b = shape.points[index]!;
-          if (pointSegment(at, a, b) - shape.halfWidth < zoneReach) {
+          if (pointSegment(at, a, b) - shape.halfWidth < reach) {
             if (!run) {
               run = [a];
               runs.push(run);
@@ -1052,7 +1103,7 @@ export function planRegion(
         ({ shape }) => shape.size === "medium",
       ).length ?? 0;
     const rockBlocked = (at: Footprint) => {
-      const rule = excludedBy(rules, zonesNear(chunk), "rock", at);
+      const rule = excludedBy(rules, zonesNear(chunk, "slot"), "rock", at);
       if (rule) {
         return { rule };
       }
@@ -1253,7 +1304,7 @@ export function planRegion(
             : shareDepth(centre, rival, at) < shape.radius + rules.gap / 2 - EPSILON,
         )
           ? SPAWN_RULE.clump
-          : (excludedBy(rules, zonesNear(chunk), "rock", at) ??
+          : (excludedBy(rules, zonesNear(chunk, "clump"), "rock", at) ??
             ((own.overlap(rules.gap, at) ??
             nearby.overlap(rules.gap, at) ??
             enemyIndex.overlap(rules.gap, at))
@@ -1269,7 +1320,7 @@ export function planRegion(
         result.dropped.push({ rule: rule!, shape, spawn });
         continue;
       }
-      const placement = rockPlacement(chunk, kind, spawn, shape, placed);
+      const placement = rockPlacement(chunk, `${kind}:${chunk.key}:${spawn}`, kind, shape, placed);
       own.add(placement);
       result.placed.push(placement);
     }
@@ -1282,31 +1333,62 @@ export function planRegion(
     }
     return clumps.get(name);
   };
-  // The clump rocks that found no room, scattered in the chunk instead under the slot and
-  // quadrant rules, largest first. They keep clear of the chunk's own rocks, every clump that
-  // can reach the chunk, zones and enemy footprints.
-  const spillOf = (chunk: Chunk, planned: NonNullable<ReturnType<typeof planClump>>) => {
-    const result = {
-      drops: [] as string[],
-      placed: [] as SpawnPlacement[],
-      rejected: [] as string[],
-    };
-    if (!planned.dropped.length) {
-      return result;
-    }
-    const kind = planned.clump.spill;
-    const own = new SpatialIndex(Math.max(64, size / 4));
+  // Spilled clump rocks. A chunk first places its own clump's rocks without room in its own
+  // lanes, around its base: its scattered and feature rocks and every clump that can reach it.
+  // A rock still without room tries the chunk's 8 neighbours in its own seeded order and goes to
+  // the first whose base, with that neighbour's own spills, has room for it there. Each chunk
+  // then places the rocks that chose it, largest first, at the position found, or at a fresh
+  // one when an earlier arrival took that space. Every step is a function of nearby chunks
+  // alone, so a chunk receives the same spills whichever chunk generated first.
+  const NEIGHBOURS = [-1, 0, 1]
+    .flatMap((dx) => [-1, 0, 1].map((dy) => ({ x: dx, y: dy })))
+    .filter(({ x, y }) => x || y);
+  interface SpillRock {
+    readonly clump: ClumpTarget;
+    readonly shape: SpawnShape;
+    readonly source: Chunk;
+    readonly spawn: number;
+    readonly tries: number;
+  }
+  const spillKey = (rock: SpillRock) => `${rock.source.cell.x},${rock.source.cell.y}:${rock.spawn}`;
+  // Places one rock in a chunk's lanes around `indexes`, from its own seeded stream.
+  const placeSpill = (chunk: Chunk, rock: SpillRock, part: string, indexes: SpatialIndex[]) =>
+    placeRock(
+      rules,
+      size,
+      chunk,
+      randomStream(
+        seeds.world,
+        `spawn:${rock.clump.spill}:${chunk.key}:${rock.source.key}:${rock.spawn}:${part}`,
+      ),
+      rock.tries,
+      rock.shape,
+      randomInt(randomStream(seeds.world, `spawn:${rock.clump.spill}:${chunk.key}:layout`), 0, 20),
+      0,
+      (at) => {
+        const rule = excludedBy(rules, zonesNear(chunk, "slot"), "rock", at);
+        if (rule) {
+          return { rule };
+        }
+        let obstacle = enemyIndex.overlap(rules.gap, at);
+        for (const index of indexes) {
+          obstacle ??= index.overlap(rules.gap, at);
+        }
+        return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
+      },
+    );
+  // A chunk's scattered and feature rocks with the rocks of every clump that can reach it.
+  const staticIndex = (chunk: Chunk) => {
+    const index = new SpatialIndex(Math.max(128, size / 2));
     for (const arranged of staticsOf(chunk).values()) {
-      arranged.placed.forEach((placement) => own.add(placement));
+      arranged.placed.forEach((placement) => index.add(placement));
     }
-    // Only clumps whose seeded centre lies within a rock's reach of the chunk can touch a spill.
-    const largest = Math.max(...planned.target.shapes.map((shape) => shape.radius));
-    const reach = planned.clump.radius + 2 * largest + rules.gap;
+    const reach = clumpOverhang(rules) + largestRock(rules) + rules.gap;
     for (let dx = -ring; dx <= ring; dx++) {
       for (let dy = -ring; dy <= ring; dy++) {
         const other = chunkAt({ x: chunk.cell.x + dx, y: chunk.cell.y + dy });
-        const rival = other.band.rocks.find((rock) => rock.clump)?.clump;
-        const at = rival && clumpCentre(seeds.world, size, rival, other.key);
+        const target = other.band.rocks.find((rock) => rock.clump);
+        const at = target && clumpCentre(seeds.world, size, target.clump!, other.key);
         if (!at) {
           continue;
         }
@@ -1315,54 +1397,143 @@ export function planRegion(
         const gapX = Math.max(chunk.origin.x - x, 0, x - chunk.origin.x - size);
         const gapY = Math.max(chunk.origin.y - y, 0, y - chunk.origin.y - size);
         if (Math.hypot(gapX, gapY) < reach) {
-          clumpOf(other)?.placed.forEach((placement) => own.add(placement));
+          clumpOf(other)?.placed.forEach((placement) => index.add(placement));
         }
       }
     }
-    const next = stream(seeds.world, kind, chunk, "place");
-    const layout = randomInt(stream(seeds.world, kind, chunk, "layout"), 0, 20);
-    for (const { shape, spawn } of planned.dropped) {
-      const placed = placeRock(
-        rules,
-        size,
-        chunk,
-        next,
-        planned.target.tries,
+    return index;
+  };
+  // A chunk's base and its own spills: the base index holds both once its own spills are placed.
+  const bases = new Map<
+    string,
+    { index: SpatialIndex; leftovers: SpillRock[]; placed: SpawnPlacement[]; rejected: string[] }
+  >();
+  const baseOf = (chunk: Chunk) => {
+    const name = `${chunk.cell.x},${chunk.cell.y}`;
+    let base = bases.get(name);
+    if (base) {
+      return base;
+    }
+    const planned = clumpOf(chunk);
+    const index = staticIndex(chunk);
+    base = { index, leftovers: [], placed: [], rejected: [] };
+    for (const { shape, spawn } of planned?.dropped ?? []) {
+      const rock = {
+        clump: planned!.clump,
         shape,
-        layout,
-        0,
-        (at) => {
-          const rule = excludedBy(rules, zonesNear(chunk), "rock", at);
-          if (rule) {
-            return { rule };
-          }
-          const obstacle = enemyIndex.overlap(rules.gap, at) ?? own.overlap(rules.gap, at);
-          return obstacle ? { obstacle, rule: SPAWN_RULE.overlap } : undefined;
-        },
-      );
-      if (typeof placed === "string") {
-        result.drops.push(placed);
+        source: chunk,
+        spawn,
+        tries: planned!.target.tries,
+      };
+      const placed = placeSpill(chunk, rock, "own", [index]);
+      if (typeof placed !== "string") {
+        base.rejected.push(...placed.rejected);
+      }
+      if (typeof placed === "string" || !placed.at) {
+        base.leftovers.push(rock);
         continue;
       }
-      result.rejected.push(...placed.rejected);
-      if (!placed.at) {
-        result.drops.push(placed.rejected.at(-1)!);
-        continue;
+      const placement = spillPlacement(chunk, rock, placed.at);
+      index.add(placement);
+      base.placed.push(placement);
+    }
+    bases.set(name, base);
+    return base;
+  };
+  // Where a leftover rock would sit among a chunk's scattered and feature rocks and every clump
+  // that can reach it, from its own stream, or undefined.
+  const landingIndexes = new Map<string, SpatialIndex>();
+  const fits = new Map<string, Vec | undefined>();
+  const fitIn = (chunk: Chunk, rock: SpillRock) => {
+    const name = `${chunk.cell.x},${chunk.cell.y}:${spillKey(rock)}`;
+    if (!fits.has(name)) {
+      const cell = `${chunk.cell.x},${chunk.cell.y}`;
+      let index = landingIndexes.get(cell);
+      if (!index) {
+        index = staticIndex(chunk);
+        landingIndexes.set(cell, index);
       }
-      const placement = rockPlacement(chunk, kind, spawn, shape, placed.at);
-      own.add(placement);
-      result.placed.push(placement);
+      const placed = placeSpill(chunk, rock, "fit", [index]);
+      fits.set(name, typeof placed === "string" ? undefined : placed.at);
+    }
+    return fits.get(name);
+  };
+  // The neighbour a leftover rock goes to, as an offset from its own chunk, and where it fits.
+  const landings = new Map<string, { at: Vec; offset: Vec } | undefined>();
+  const landingOf = (rock: SpillRock) => {
+    const name = spillKey(rock);
+    if (!landings.has(name)) {
+      const order = shuffled(
+        randomStream(
+          seeds.world,
+          `spawn:${rock.clump.spill}:${rock.source.key}:${rock.spawn}:order`,
+        ),
+        NEIGHBOURS,
+      ).slice(0, rock.clump.spillNeighbours);
+      let landing: { at: Vec; offset: Vec } | undefined;
+      for (const offset of order) {
+        const at = fitIn(
+          chunkAt({ x: rock.source.cell.x + offset.x, y: rock.source.cell.y + offset.y }),
+          rock,
+        );
+        if (at) {
+          landing = { at, offset };
+          break;
+        }
+      }
+      landings.set(name, landing);
+    }
+    return landings.get(name);
+  };
+  // The neighbours' leftover rocks a chunk receives, placed largest first.
+  const arrivalsOf = (chunk: Chunk) => {
+    const arriving = NEIGHBOURS.flatMap((offset) => {
+      const source = chunkAt({ x: chunk.cell.x - offset.x, y: chunk.cell.y - offset.y });
+      return baseOf(source).leftovers.flatMap((rock) => {
+        const landing = landingOf(rock);
+        return landing && landing.offset.x === offset.x && landing.offset.y === offset.y
+          ? [{ at: landing.at, rock }]
+          : [];
+      });
+    }).sort((a, b) => b.rock.shape.radius - a.rock.shape.radius);
+    const arrived = new SpatialIndex(Math.max(128, size / 2));
+    const result = { placed: [] as SpawnPlacement[], rejected: [] as string[] };
+    for (const { at, rock } of arriving) {
+      let position: Vec | undefined = at;
+      const footprint = { ...at, radius: rock.shape.radius };
+      if (
+        baseOf(chunk).index.overlap(rules.gap, footprint) ??
+        arrived.overlap(rules.gap, footprint)
+      ) {
+        const placed = placeSpill(chunk, rock, "again", [baseOf(chunk).index, arrived]);
+        position = typeof placed === "string" ? undefined : placed.at;
+        if (typeof placed !== "string") {
+          result.rejected.push(...placed.rejected);
+        }
+      }
+      if (position) {
+        const placement = spillPlacement(chunk, rock, position);
+        arrived.add(placement);
+        result.placed.push(placement);
+      }
     }
     return result;
   };
+  const spillPlacement = (chunk: Chunk, rock: SpillRock, at: Vec) =>
+    rockPlacement(
+      chunk,
+      `${rock.clump.spill}:${chunk.key}:${rock.source.key}:${rock.spawn}`,
+      rock.clump.spill,
+      rock.shape,
+      at,
+    );
   const rockPlacement = (
     chunk: Chunk,
+    id: string,
     kind: string,
-    spawn: number,
     shape: SpawnShape,
     at: Vec,
   ): SpawnPlacement => {
-    const id = `${kind}:${chunk.key}:${spawn}`;
     const crystals = placedRockCrystals(rules.crystals, seeds.world, { id, shape: shape.id });
     return {
       category: "rock",
@@ -1411,23 +1582,26 @@ export function planRegion(
         rockSlots.set(chunk.key, slots);
         const best = staticsOf(chunk).get(kind)!;
         commit(tally, kind, slots, best.count, best);
-        const planned = target.clump && clumpOf(chunk);
+        const clump = target.clump;
+        if (!clump) {
+          continue;
+        }
+        const planned = clumpOf(chunk);
         if (planned) {
-          commit(tally, planned.clump.kind, slots, planned.count, {
+          commit(tally, clump.kind, slots, planned.count, {
             drops: planned.dropped.map(({ rule }) => rule),
             placed: planned.placed,
             rejected: planned.rejected,
           });
-          if (planned.dropped.length) {
-            commit(
-              tally,
-              planned.clump.spill,
-              slots,
-              planned.dropped.length,
-              spillOf(chunk, planned),
-            );
-          }
         }
+        // A chunk requests its own spilled rocks and delivers every spill that lands in it.
+        const base = baseOf(chunk);
+        const arrivals = clump.spillNeighbours ? arrivalsOf(chunk) : { placed: [], rejected: [] };
+        commit(tally, clump.spill, slots, planned?.dropped.length ?? 0, {
+          drops: [],
+          placed: [...base.placed, ...arrivals.placed],
+          rejected: [...base.rejected, ...arrivals.rejected],
+        });
       }
     }
   };
