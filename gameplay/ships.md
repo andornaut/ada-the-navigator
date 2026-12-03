@@ -284,7 +284,7 @@ Heavies:
   weapons use the equipped-level rate shares below. Enemy group densities are in [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Laser and capitals, the flagship included, carry
   two, in addition to the weapon counts above. Each fires the shared Laser at the
-  equipped level, at heavy shot speed and the ship's Laser rate (frigate 1,
+  equipped level, at the shared enemy shot speed and the ship's Laser rate (frigate 1,
   capital 1.5), only along the facing within the 20-degree nose arc. Art
   places these weapons on each hull's prow.
 - Heavy share multiplies the ambient roster's `frigate` weights before
