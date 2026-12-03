@@ -335,6 +335,10 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       value.foughtAt === undefined ||
       (nonnegative(value.foughtAt) && (value.foughtAt as number) <= (value.age as number))
     ) ||
+    !(
+      value.hitAt === undefined ||
+      (nonnegative(value.hitAt) && (value.hitAt as number) <= (value.age as number))
+    ) ||
     !(value.miner === undefined || minerState(value.age as number, value.miner)) ||
     !finite(value.phase) ||
     !vector(value.facing) ||

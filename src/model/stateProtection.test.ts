@@ -448,66 +448,69 @@ describe("guards fire back wherever Ada attacks from", () => {
     expect(answered!).toBeLessThanOrEqual(3);
   });
 
-  it("answers within 3.5 s, closing to its 350 range, when Ada fires on Sounder's Manta from its site", () => {
-    // A launch whose Manta stands inside the play view from the site's edge: one out of view
-    // holds its fire.
-    const model = new GameModel(content, () => 178, SAVE_RESTORE);
-    model.state.unlocked = [1, 3];
-    model.state.prologueSeen = true;
-    model.state.progress[1].holodisk = true;
-    Object.assign(model.state.progress[3], {
-      introduced: true,
-      known: ["whale", "family"],
-      opened: true,
-      questComplete: true,
-      stage: 5,
-    });
-    model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
-    model.startGalaxy(3);
-    model.state.dialogue = null;
-    const flight = model.state.flight!;
-    model.step(SIMULATION_STEP_SECONDS, idle);
-    outlastGrace(model);
-    const leader = stationPopulationObjects(flight).find(
-      ({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id,
-    )!;
-    expect(leader.enemy?.archetype).toBe("capital");
-    expect(routeBlocked("holodisk", flight)).toBe(true);
-    const site = model.state.progress[3].requiredSites!.holodisk!;
-    const out = { x: leader.x - site.x, y: leader.y - site.y };
-    const reach = Math.hypot(out.x, out.y);
-    // Approach from the edge of the protected site so the leader closes into view promptly.
-    const approach = content.tuning.exclusionRadius - 5;
-    flight.player = {
-      x: site.x + (out.x / reach) * approach,
-      y: site.y + (out.y / reach) * approach,
-    };
-    flight.velocity = { x: 0, y: 0 };
-    expect(Math.hypot(flight.player.x - site.x, flight.player.y - site.y)).toBeLessThan(
-      content.tuning.exclusionRadius,
-    );
-    const world = flightWorldContext(flight);
-    worldSyncFlightRegion(world, content, flight);
-    model.step(SIMULATION_STEP_SECONDS, idle);
-    // Only the actual leader can supply the fresh response after Ada lands a hit.
-    for (const actor of stationPopulationObjects(flight)) {
-      if (actor.kind === "enemy" && actor !== leader) {
-        worldRecordObjectRemoval(world, content, actor, flight);
+  // Launches whose holodisk sites put the Manta in every bearing from the site's edge, many of
+  // them outside the visible game area and behind rocks it cannot steer through.
+  it.each(Array.from({ length: 24 }, (_, index) => 173 + index))(
+    "answers within 3.5 s when Ada fires on Sounder's Manta from its site (launch %i)",
+    (launch) => {
+      const model = new GameModel(content, () => launch, SAVE_RESTORE);
+      model.state.unlocked = [1, 3];
+      model.state.prologueSeen = true;
+      model.state.progress[1].holodisk = true;
+      Object.assign(model.state.progress[3], {
+        introduced: true,
+        known: ["whale", "family"],
+        opened: true,
+        questComplete: true,
+        stage: 5,
+      });
+      model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
+      model.startGalaxy(3);
+      model.state.dialogue = null;
+      const flight = model.state.flight!;
+      model.step(SIMULATION_STEP_SECONDS, idle);
+      outlastGrace(model);
+      const leader = stationPopulationObjects(flight).find(
+        ({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id,
+      )!;
+      expect(leader.enemy?.archetype).toBe("capital");
+      expect(routeBlocked("holodisk", flight)).toBe(true);
+      const site = model.state.progress[3].requiredSites!.holodisk!;
+      const out = { x: leader.x - site.x, y: leader.y - site.y };
+      const reach = Math.hypot(out.x, out.y);
+      // Fire from the edge of the protected site nearest the leader.
+      const approach = content.tuning.exclusionRadius - 5;
+      flight.player = {
+        x: site.x + (out.x / reach) * approach,
+        y: site.y + (out.y / reach) * approach,
+      };
+      flight.velocity = { x: 0, y: 0 };
+      expect(Math.hypot(flight.player.x - site.x, flight.player.y - site.y)).toBeLessThan(
+        content.tuning.exclusionRadius,
+      );
+      const world = flightWorldContext(flight);
+      worldSyncFlightRegion(world, content, flight);
+      model.step(SIMULATION_STEP_SECONDS, idle);
+      // Only the actual leader can supply the fresh response after Ada lands a hit.
+      for (const actor of stationPopulationObjects(flight)) {
+        if (actor.kind === "enemy" && actor !== leader) {
+          worldRecordObjectRemoval(world, content, actor, flight);
+        }
       }
-    }
-    // Ambient movers can change the leader's approach through predicted avoidance.
-    // Keep the protected site and static scenery for this targeting check.
-    flight.objects = flight.objects.filter(
-      (actor) =>
-        (actor.kind !== "enemy" || actor === leader) && !actor.id.startsWith(MOVING_ROCK_PREFIX),
-    );
-    flight.shots = [];
-    expect(flight.objects.filter(({ kind }) => kind === "enemy")).toEqual([leader]);
-    const { answered, hit } = answerTime(model, leader, 8);
-    expect(hit).toBe(true);
-    expect(answered).not.toBeNull();
-    expect(answered!).toBeLessThanOrEqual(3.5);
-  });
+      // Ambient movers can change the leader's approach through predicted avoidance.
+      // Keep the protected site and static scenery for this targeting check.
+      flight.objects = flight.objects.filter(
+        (actor) =>
+          (actor.kind !== "enemy" || actor === leader) && !actor.id.startsWith(MOVING_ROCK_PREFIX),
+      );
+      flight.shots = [];
+      expect(flight.objects.filter(({ kind }) => kind === "enemy")).toEqual([leader]);
+      const { answered, hit } = answerTime(model, leader, 8);
+      expect(hit).toBe(true);
+      expect(answered).not.toBeNull();
+      expect(answered!).toBeLessThanOrEqual(3.5);
+    },
+  );
 
   it("answers within three seconds when Ada fires on an ambient frigate beside a station", () => {
     seedLaunches(1);

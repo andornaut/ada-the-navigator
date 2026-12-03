@@ -12,6 +12,7 @@ import {
   fireDamageRatio,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
+import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import { WEAPON_CATALOG } from "../../data/weaponCatalog.ts";
 import { fanHeading } from "../playerProjectiles.ts";
@@ -168,6 +169,46 @@ describe("enemy rules", () => {
     expect(outside.fire).toEqual([]);
     expect(outside.state.engaged).toBe(true);
     expect(outside.state.lastSeen).toEqual(inside.state.lastSeen);
+  });
+
+  it("fires back from anywhere for 10 s after a hit, each hit restarting it, knowing where Ada was", () => {
+    const definition = enemyCatalog.swarm;
+    const state = { ...spawn("swarm"), facing: { x: 1, y: 0 } };
+    // Outside the visible game area and beyond the engagement range.
+    const player = { x: definition.engagement + 150, y: 0 };
+    const away = (ship: EnemyState) => ({ ...observation(ship), inPlayView: false, player });
+    expect(stepEnemy(definition, away(state), state).fire).toEqual([]);
+    const hit = damageEnemy(definition, { amount: 0.1, from: player, hardpointId: null }, state);
+    expect(hit).toMatchObject({
+      engaged: true,
+      hitAt: state.age,
+      lastSeen: player,
+      lastSeenAge: 0,
+    });
+    expect(stepEnemy(definition, away(hit), hit).fire.length).toBeGreaterThan(0);
+    const at = (age: number) => ({ ...hit, age });
+    const late = ENEMY_RETALIATION_SECONDS + 0.1;
+    expect(stepEnemy(definition, away(at(late - 0.2)), at(late - 0.2)).fire.length).toBeGreaterThan(
+      0,
+    );
+    expect(stepEnemy(definition, away(at(late)), at(late)).fire).toEqual([]);
+    // A further hit restarts the window.
+    const again = damageEnemy(definition, { amount: 0.1, from: player, hardpointId: null }, at(9));
+    expect(again.hitAt).toBe(9);
+    const after = { ...again, age: 9 + late - 0.2 };
+    expect(stepEnemy(definition, away(after), after).fire.length).toBeGreaterThan(0);
+    // Within the window it knows where Ada is as though it sees her, even hidden or beyond its
+    // perception, but not while she is protected.
+    const hidden = {
+      ...away(hit),
+      player: { x: definition.perception + 200, y: 0 },
+      visibility: "occluded" as const,
+    };
+    const tracked = stepEnemy(definition, hidden, hit);
+    expect(tracked.state.lastSeen).toEqual(hidden.player);
+    expect(tracked.fire.length).toBeGreaterThan(0);
+    expect(stepEnemy(definition, { ...hidden, visibility: "unknown" }, at(late)).fire).toEqual([]);
+    expect(stepEnemy(definition, { ...away(hit), targetable: false }, hit).fire).toEqual([]);
   });
 
   it("flies a summoned guard to its cue point past its pursuit limits, holding fire", () => {
@@ -587,7 +628,7 @@ describe("enemy rules", () => {
     expect(result.fire).toEqual([]);
   });
 
-  it("retaliates only after a hit and never fires through unknown visibility", () => {
+  it("retaliates only after a hit and fires through unknown visibility only within 10 s of it", () => {
     const definition = enemyCatalog.retaliator;
     const state = spawn("retaliator");
     const idle = stepEnemy(definition, observation(state), state);
@@ -602,9 +643,11 @@ describe("enemy rules", () => {
     expect(
       stepEnemy(definition, observation(hit), hit).fire.map((shot) => [shot.weapon, shot.level]),
     ).toEqual([["rapidMissile", 1]]);
+    // Unknown visibility grants nothing once the 10 s after the hit have passed.
     const unknown = { ...observation(hit), visibility: "unknown" as const };
-    expect(stepEnemy(definition, unknown, hit).fire).toEqual([]);
-    expect(stepEnemy(definition, unknown, hit).state.lastSeen).toBeNull();
+    const later = { ...hit, age: hit.age + ENEMY_RETALIATION_SECONDS + 0.1 };
+    expect(stepEnemy(definition, unknown, later).fire).toEqual([]);
+    expect(stepEnemy(definition, unknown, later).state.lastSeen).toBeNull();
   });
 
   it("preserves independent mount firing phases and steering after legacy part damage", () => {

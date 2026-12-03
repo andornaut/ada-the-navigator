@@ -16,6 +16,7 @@ import { MUZZLE_ART, muzzleArtForDefinition, muzzleLayout } from "../../data/ene
 import {
   ENEMY_FORWARD_GUNS,
   ENEMY_KEEP_MOVING,
+  ENEMY_RETALIATION_SECONDS,
   ENEMY_SIGHT_LOSS,
   ENEMY_STEERING,
   ENEMY_STRAFE,
@@ -108,6 +109,8 @@ export interface EnemyState {
    * ENEMY_AVOIDANCE.sideHoldSeconds that side is tried first (steerAroundObstacles).
    */
   avoidSide?: { at: number; side: -1 | 1 };
+  /** The ship's age at its last hit; absent until one lands. */
+  hitAt?: number;
   /**
    * The circling side a ship reversed to when it lost sight of Ada while fighting her, and the age
    * it reversed at; absent, it circles on its seeded side (circlingSide).
@@ -494,12 +497,12 @@ export function createEnemy(
 }
 
 /**
- * Contacts on any part damage the hull. A hit engages the ship and wakes a returning ship
- * that is not fleeing.
+ * Contacts on any part damage the hull. A hit engages the ship, wakes a returning ship that is
+ * not fleeing, records its age and tells it where Ada was, `from`, as last seen there.
  */
 export function damageEnemy(
   definition: EnemyDefinition,
-  hit: { amount: number; hardpointId: string | null },
+  hit: { amount: number; from?: Point; hardpointId: string | null },
   state: EnemyState,
 ): EnemyState {
   if (
@@ -517,8 +520,18 @@ export function damageEnemy(
     disabled: false,
     engaged: true,
     ...(wake ? { pursuitSeconds: 0, returnSeconds: 0, returning: false } : {}),
+    ...(hit.from ? { lastSeen: { x: hit.from.x, y: hit.from.y }, lastSeenAge: 0 } : {}),
+    hitAt: state.age,
     hp: Math.max(definition.hullFloor ?? 0, state.hp - hit.amount),
   };
+}
+
+/**
+ * Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is and fires back from
+ * anywhere, beyond the visible game area and its engagement range.
+ */
+function retaliating(state: EnemyState): boolean {
+  return state.hitAt !== undefined && state.age - state.hitAt <= ENEMY_RETALIATION_SECONDS;
 }
 
 /** Push away from nearby live peers, strongest when closest. */
@@ -1256,13 +1269,15 @@ export function stepEnemy(
   }
   const effects = enemyEffects(definition, state);
   // Line of sight is capped at perception: nothing sees or tracks Ada beyond it, a summoned guard
-  // included, which flies to where it last knew her. A hidden Ada's position is never read.
+  // included, which flies to where it last knew her. A hidden Ada's position is never read,
+  // except by a ship she hit within ENEMY_RETALIATION_SECONDS, which knows it as though it saw her.
   const sightable = context.targetable && context.visibility === "visible";
   const summoned = context.summoned === true;
   const withinPerception =
     (sightable || summoned) &&
     worldDistance(context, state.position, context.player) <= definition.perception;
-  const observed = sightable && withinPerception;
+  const retaliation = context.targetable && retaliating(state);
+  const observed = (sightable && withinPerception) || retaliation;
   const tracking = observed || (summoned && withinPerception);
   const target = tracking ? context.player : (state.lastSeen ?? state.position);
   const delta = worldDelta(context, state.position, target);
@@ -1613,8 +1628,7 @@ export function stepEnemy(
     !breakingOff &&
     next.engaged &&
     observed &&
-    context.inPlayView &&
-    distance <= definition.engagement;
+    (retaliation || (context.inPlayView && distance <= definition.engagement));
   // A fixed forward weapon fires only while its aim point is inside the nose arc.
   const canFire =
     engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, pointed));

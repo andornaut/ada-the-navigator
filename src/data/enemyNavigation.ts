@@ -96,5 +96,12 @@ export const ENEMY_SIGHT_LOSS: EnemySightLoss = {
   sideSeconds: 3,
 };
 
+/**
+ * For this long after a hit a ship fires back at Ada from anywhere, beyond the visible game area
+ * and its engagement range; each further hit restarts it (gameplay/ships.md "Observation and
+ * intents").
+ */
+export const ENEMY_RETALIATION_SECONDS = 10;
+
 /** The industrial retaliator bodies that mine: the Mining Freighter traces asteroid edges. */
 export const MINING_HULLS: readonly IndustrialBodyKey[] = ["retaliatorMiningFreighter"];

@@ -33,7 +33,12 @@ export function hit(
     }
     const before = object.enemy;
     const definition = enemyEquipmentDefinition(flight.galaxy, before);
-    const after = damageEnemy(definition, { amount, hardpointId: part }, before);
+    // A hit tells the ship where Ada is.
+    const after = damageEnemy(
+      definition,
+      { amount, from: flight.player, hardpointId: part },
+      before,
+    );
     if (after === before) {
       return;
     }

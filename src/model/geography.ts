@@ -103,7 +103,8 @@ function settleAtHome(context: GeographyContext, flight: FlightState, object: Sp
       enemy.lastSeen !== null ||
       enemy.pursuitSeconds > 0 ||
       enemy.retreat !== undefined ||
-      enemy.foughtAt !== undefined
+      enemy.foughtAt !== undefined ||
+      enemy.hitAt !== undefined
     )
   ) {
     return;
@@ -117,6 +118,7 @@ function settleAtHome(context: GeographyContext, flight: FlightState, object: Sp
     enemy.returnSeconds = 0;
   }
   delete enemy.foughtAt;
+  delete enemy.hitAt;
   delete enemy.retreat;
   delete enemy.circleFlip;
   delete enemy.lineOfSight;

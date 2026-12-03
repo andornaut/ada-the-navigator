@@ -173,6 +173,7 @@ describe("streaming at the simulation radius", () => {
     Object.assign(guard.enemy!, {
       engaged: true,
       foughtAt: 3,
+      hitAt: 2.5,
       home: { x: 6000, y: 0 },
       lastSeen: { x: 100, y: 0 },
       lastSeenAge: 2,
@@ -194,6 +195,7 @@ describe("streaming at the simulation radius", () => {
       velocity: { x: 0, y: 0 },
     });
     expect(stored.enemy!.foughtAt).toBeUndefined();
+    expect(stored.enemy!.hitAt).toBeUndefined();
     expect(stored.enemy!.returnSeconds).toBe(0);
   });
 });
