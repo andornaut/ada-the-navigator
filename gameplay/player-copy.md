@@ -1277,11 +1277,12 @@ Use the Exchange line when the station has no specialty.
 | Cartwheel | Mind the dust. It gets into everything.     |
 | Phantom   | It’s quiet here. You can catch your breath. |
 
-| Service          | Line                          |
-| ---------------- | ----------------------------- |
-| Equipment        | Need anything for your ship?  |
-| Weapons and ammo | Need weapons or ammo?         |
-| Exchange         | Got ore or Stardust to trade? |
+| Service          | Line                               |
+| ---------------- | ---------------------------------- |
+| Equipment        | Need anything for your ship?       |
+| Weapons and ammo | Need weapons or ammo?              |
+| Jobs             | Looking for work? Check the board. |
+| Exchange         | Got ore or Stardust to trade?      |
 
 Later dockings cycle through one line per visit in this order, per station.
 
