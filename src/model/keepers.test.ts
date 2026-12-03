@@ -11,6 +11,7 @@ import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { greetingLines, stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
+import { stationShop } from "./stations/commerce/index.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -168,30 +169,24 @@ describe("a keeper's greeting at the station card", () => {
     model.interact();
     const services = model.stationServices!;
     expect(services.exchange).toBe(true);
-    expect([services.equipment, services.weaponsAmmo, services.jobs].filter(Boolean)).toHaveLength(
-      1,
-    );
+    expect(services.jobs).toBe(true);
+    expect(services.shop.length).toBeGreaterThanOrEqual(1);
+    expect(model.shopGroups()?.map(({ category }) => category)).toEqual(services.shop);
     const before = model.save();
-    if (!services.equipment) {
+    if (!services.shop.includes("equipment")) {
       expect(model.shopRows("ship")).toEqual([]);
       expect(model.buy({ kind: "track", track: "shield" })).toEqual({
         kind: "refused",
         reason: "notForSale",
       });
     }
-    if (!model.shopGroups()?.some(({ category }) => category === "ammo")) {
+    if (!services.shop.includes("ammo")) {
       expect(model.buy({ kind: "ammo", weapon: "rapidMissile" })).toEqual({
         kind: "refused",
         reason: "notForSale",
       });
     }
-    if (services.jobs) {
-      expect(model.shopGroups()).toBeUndefined();
-    }
-    if (!services.jobs) {
-      expect(model.jobBoard()).toEqual([]);
-      expect(model.acceptJob("unoffered")).toBe("missing");
-    }
+    expect(model.acceptJob("unoffered")).toBe("missing");
     expect(model.save()).toEqual(before);
     model.undock();
     expect(model.stationServices).toBeNull();
@@ -209,11 +204,16 @@ describe("a keeper's greeting at the station card", () => {
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe("Come on in.");
     expect(lines[1]).toBe("We hum while we work.");
-    expect([
-      "Need anything for your ship?",
-      "Need weapons or ammo?",
-      "Looking for work? Check the board.",
-    ]).toContain(lines[2]);
+    const shop = stationShop(1, station.id);
+    expect(lines[2]).toBe(
+      shop.length === 2
+        ? "Take a look around the shop."
+        : {
+            ammo: "Running low on ammo?",
+            equipment: "Need anything for your ship?",
+            weapons: "Need a new weapon?",
+          }[shop[0]],
+    );
     expect(model.stationGreeting).toEqual({
       count: 3,
       displayName: model.stationGreeting!.displayName,

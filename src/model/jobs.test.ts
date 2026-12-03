@@ -678,32 +678,20 @@ describe("jobs in play", () => {
       x: 0,
       y: 0,
     }).filter(({ id }) => id !== held.station);
-    const capabilities = new Set<boolean>();
+    expect(sites.length).toBeGreaterThan(1);
     for (const site of sites) {
       ensureStation(CONTENT, site.id, model.state.flight!);
       model.state.docked = site.id;
-      const services = model.stationServices!;
-      capabilities.add(services.jobs);
-      expect(services.heldTask).toBe(true);
+      expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
       expect(rows[0]).toMatchObject({ id: held.id, state: "held" });
-      if (services.jobs) {
-        expect(rows.length).toBeGreaterThan(1);
-        expect(rows.slice(1).every(({ state }) => state === "busy")).toBe(true);
-        expect(model.acceptJob(rows[1]!.id)).toBe("busy");
-      } else {
-        expect(rows).toHaveLength(1);
-        expect(model.acceptJob(held.id)).toBe("missing");
-      }
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows.slice(1).every(({ state }) => state === "busy")).toBe(true);
+      expect(model.acceptJob(rows[1]!.id)).toBe("busy");
       expect(model.jobObjective).toBe(model.jobText(held).title);
     }
-    expect(capabilities).toEqual(new Set([true, false]));
-    const nonJobs = sites.find(({ id }) => {
-      model.state.docked = id;
-      return !model.stationServices!.jobs;
-    })!;
-    model.state.docked = nonJobs.id;
-    // Dropping returns it to the board that offered it.
+    model.state.docked = sites.at(-1)!.id;
+    // Dropping at another station returns it to the board that offered it.
     expect(model.dropJob()).toBe(true);
     model.state.docked = held.station;
     expect(model.jobBoard().some(({ id, state }) => id === held.id && state === "offer")).toBe(

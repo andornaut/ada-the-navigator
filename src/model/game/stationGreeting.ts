@@ -9,7 +9,7 @@ import {
   stationKeeperPersonalName,
   worldStationKeeper,
 } from "../keepers.ts";
-import { stationSpecialty } from "../stations/commerce/index.ts";
+import { stationShop } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { GameState } from "../types.ts";
 
@@ -58,7 +58,7 @@ export function resolveStationGreeting(
   if (!keeper) {
     return null;
   }
-  const specialty = stationSpecialty(galaxy, id);
+  const shop = stationShop(galaxy, id);
   const station = keeperStationName(galaxy, id);
   const name = stationKeeperPersonalName(galaxy, id);
   const displayName = id === HUB_STATION ? name : `${name} of ${station}`;
@@ -71,7 +71,7 @@ export function resolveStationGreeting(
             STATION_KEEPER_COPY.intro,
             STATION_KEEPER_COPY.flavor[galaxy],
             ...charts,
-            STATION_KEEPER_COPY.services[specialty ?? "exchange"],
+            STATION_KEEPER_COPY.shop[shop.length === 1 ? shop[0] : "two"],
           ]
         : [
             STATION_KEEPER_COPY.returning[(docked - 1) % STATION_KEEPER_COPY.returning.length]!,

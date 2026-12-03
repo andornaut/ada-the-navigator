@@ -72,12 +72,11 @@ describe("job row taps", () => {
 
 describe("Jobs pane rows", () => {
   const services: StationServices = {
-    equipment: false,
     exchange: true,
     heldTask: true,
     jobs: true,
     projects: true,
-    weaponsAmmo: false,
+    shop: ["ammo"],
   };
   const offer = (id: string): JobOffer => ({
     id,
@@ -95,16 +94,16 @@ describe("Jobs pane rows", () => {
     board: readonly JobOffer[],
     {
       activity = { held: false, id: "miningContract", reward: 180 },
+      docked = true,
       heldJob = held,
-      jobs = true,
     }: {
       activity?: { held: boolean; id: string; reward: number } | null;
+      docked?: boolean;
       heldJob?: JobOffer | null;
-      jobs?: boolean;
     } = {},
   ) =>
     stationJobsRows(
-      { ...services, jobs },
+      docked ? services : null,
       dockedJobRows(
         {
           activity,
@@ -126,7 +125,7 @@ describe("Jobs pane rows", () => {
       "lead:poi:wreck:busy",
       "job:1:busy",
     ]);
-    expect(pane([...slots, lead, held], { activity: null, jobs: false })).toEqual([
+    expect(pane([...slots, lead, held], { activity: null, docked: false })).toEqual([
       "job:held:held",
     ]);
   });
@@ -297,37 +296,33 @@ describe("shop style", () => {
 });
 
 describe("canonical station service presentation", () => {
-  const exchangeOnly: StationServices = {
-    equipment: false,
+  const docked: StationServices = {
     exchange: true,
     heldTask: false,
-    jobs: false,
+    jobs: true,
     projects: false,
-    weaponsAmmo: false,
+    shop: ["weapons"],
   };
 
-  it.each([
-    ["equipment", false],
-    ["weaponsAmmo", false],
-    ["jobs", true],
-  ] as const)("shows the Jobs action only for the %s specialty with work", (service, jobs) => {
-    expect(stationJobsShown({ ...exchangeOnly, [service]: true })).toBe(jobs);
-  });
+  it.each([[["weapons"]], [["equipment"]], [["ammo"]], [["weapons", "ammo"]]] as const)(
+    "shows the Jobs action at a station selling %s",
+    (shop) => {
+      expect(stationJobsShown({ ...docked, shop })).toBe(true);
+    },
+  );
 
-  it("keeps held-task Drop and existing Projects independent of specialist offers", () => {
-    const held = { ...exchangeOnly, heldTask: true, projects: true };
-    expect(stationJobsShown(held)).toBe(true);
-    expect(stationJobsShown(exchangeOnly)).toBe(false);
+  it("shows the Jobs action with or without a held task or Projects", () => {
+    expect(stationJobsShown({ ...docked, heldTask: true, projects: true })).toBe(true);
+    expect(stationJobsShown(docked)).toBe(true);
   });
 
   it("keeps every existing hub capability and exposes nothing off dock", () => {
-    const hub = {
-      equipment: true,
-      exchange: true as const,
+    const hub: StationServices = {
+      exchange: true,
       heldTask: true,
       jobs: true,
       projects: true,
-      weaponsAmmo: true,
+      shop: ["weapons", "equipment"],
     };
     expect(stationJobsShown(hub)).toBe(true);
     expect(stationJobsShown(null)).toBe(false);
@@ -779,7 +774,7 @@ function constructedStation(
   connected = true,
   owned = true,
   permits: () => boolean = () => true,
-  projectOnly = false,
+  onePane = false,
   beforeCreate?: (parent: StationFixtureNode) => void,
   shopGroups?: () => stationSource.StationShopGroups | undefined,
   talk?: stationSource.StationOptions["talk"],
@@ -1035,18 +1030,17 @@ function constructedStation(
     services:
       services ??
       (() => ({
-        equipment: !projectOnly,
         exchange: true,
         heldTask: false,
-        jobs: !projectOnly,
-        projects: projectOnly,
-        weaponsAmmo: !projectOnly,
+        jobs: true,
+        projects: onePane,
+        shop: onePane ? ["equipment"] : ["weapons", "equipment"],
       })),
     shopGroups:
       shopGroups ??
       (() =>
-        projectOnly
-          ? undefined
+        onePane
+          ? [{ category: "equipment", label: "Equipment", offers: rows.slice(4) }]
           : [
               { category: "weapons", label: "Weapons", offers: rows.slice(0, 4) },
               { category: "equipment", label: "Equipment", offers: rows.slice(4) },
@@ -1963,12 +1957,11 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
     undefined,
     undefined,
     () => ({
-      equipment: true,
       exchange: true,
       heldTask: true,
       jobs: true,
       projects: true,
-      weaponsAmmo: true,
+      shop: ["weapons", "equipment"],
     }),
     () => board,
   );
@@ -1998,14 +1991,13 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
   expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
-it("opens Jobs and Projects and can donate at a project-only station", () => {
+it("opens Jobs and Projects and can donate at a one-pane shop station", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
-  expect(f.action("open-shop").hidden).toBe(true);
+  expect(f.action("open-shop").hidden).toBe(false);
   expect(f.action("open-jobs").hidden).toBe(false);
   f.activate(f.action("open-jobs"));
   expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobsProjects);
-  expect(f.parent.querySelectorAll("[data-job]")).toHaveLength(0);
   const projects = f.native.get("jobs-back")!.body.querySelector(".ada-station-projects")!;
   expect(projects.parentElement?.hidden).toBe(false);
   f.request.mockReturnValue({
@@ -2186,6 +2178,61 @@ it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   expect(body.querySelectorAll(".ada-station-pager")).toEqual([]);
 });
 
+it("shows a one-category shop as one pane and marks the pane count", () => {
+  const ammo = ["ammo0", "ammo1"].map((id) => stockOffer(id));
+  let groups: stationSource.StationShopGroups = [{ category: "ammo", label: "Ammo", offers: ammo }];
+  const f = stockFixture(() => groups);
+  f.station.setOpen(true);
+  f.activate(f.action("open-shop"));
+  const body = f.native.get("shop-back")!.body;
+  const panes = body.querySelector(".ada-station-panes")!;
+  expect(panes.dataset.panes).toBe("1");
+  expect(panes.children.map((section) => section.dataset.stockGroup)).toEqual(["ammo"]);
+  expect(body.querySelectorAll("button").map((node) => node.dataset.item)).toEqual([
+    "ammo0",
+    "ammo1",
+  ]);
+  groups = approvedGroups(ammo, [stockOffer("equipment0")]);
+  f.station.layers.inner.back();
+  f.activate(f.action("open-shop"));
+  expect(panes.dataset.panes).toBe("2");
+  expect(STATION_STYLE).toMatch(
+    /\[data-panes="1"\] > section:not\(\[hidden\]\)\{\s*grid-column:2/u,
+  );
+});
+
+it.each([
+  [false, "1"],
+  [true, "2"],
+])("lays out Jobs & Projects with Projects %s as %s pane", (projects, count) => {
+  const f = constructedStation("", true, true, undefined, projects);
+  f.station.setOpen(true);
+  f.activate(f.action("open-jobs"));
+  const panes = f.native.get("jobs-back")!.body.querySelector(".ada-station-panes")!;
+  expect(panes.dataset.panes).toBe(count);
+  expect(panes.children.filter((section) => !section.hidden)).toHaveLength(Number(count));
+});
+
+it.each([
+  [
+    "three groups",
+    () => [
+      ...approvedGroups([], []),
+      { category: "weapons" as const, label: "Weapons", offers: [] },
+    ],
+  ],
+  ["no groups", () => []],
+  [
+    "a repeated category",
+    () => [...approvedGroups([], [])].map((group) => ({ ...group, category: "ammo" as const })),
+  ],
+])("rejects a shop with %s", (_name, groups) => {
+  const f = stockFixture(groups);
+  expect(() => f.station.setOpen(true)).toThrow(
+    "Shop requires one or two distinct groups of up to four unique offers",
+  );
+});
+
 it("rejects an oversized fixed stock batch without silently dropping eligible rows", () => {
   const f = stockFixture(() =>
     approvedGroups(
@@ -2194,7 +2241,7 @@ it("rejects an oversized fixed stock batch without silently dropping eligible ro
     ),
   );
   expect(() => f.station.setOpen(true)).toThrow(
-    "Shop requires two distinct groups of up to four unique offers",
+    "Shop requires one or two distinct groups of up to four unique offers",
   );
   expect(f.native.get("shop-back")!.frame.hidden).toBe(true);
   expect(f.buy).not.toHaveBeenCalled();
@@ -2237,7 +2284,7 @@ it("reopens the Station welcome card after a final contribution undocks from Job
   expect(welcomeCard.getAttribute("aria-modal")).toBe("true");
   expect(jobs.hidden).toBe(true);
   expect(confirmation.getAttribute("aria-modal")).toBeNull();
-  expect(f.doc.activeElement).toBe(f.action("open-jobs"));
+  expect(f.doc.activeElement).toBe(f.action("open-shop"));
 
   f.activate(f.action("open-jobs"));
   expect(jobsCard.getAttribute("aria-modal")).toBe("true");

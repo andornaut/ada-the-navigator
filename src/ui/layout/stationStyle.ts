@@ -29,6 +29,11 @@ const FLAT_TOP = `calc(${slice(bottom)} - ${slice(top)})`;
 // A Station page's Kit content box, outranking the shared Kit card content rules (modal/style.ts).
 const PAGE_CONTENT =
   ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
+// Pane tracks round down to whole logical px.
+const WHOLE_PX = 1;
+// The pane width P, from the panes' inner width: the divider gutter is SPACING.gap, FRAME_LINE and
+// SPACING.gap.
+const PANE = `round(down,calc((100% - ${units(2 * SPACING.gap + FRAME_LINE)}) / 2),${units(WHOLE_PX)})`;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 // Each Station page's pinned Kit footer slot.
@@ -194,14 +199,27 @@ ${PAGE_CONTENT}[data-shop-stock]{
 ${PAGE_CONTENT}[data-shop-stock] h3{
   color:${TEXT_TOKENS.label}
 }
+/* Shop and Jobs & Projects panes (art/layout.md "Shop panes"): every pane is P, the floor of half
+   the inner width less the 8, 1, 8 divider gutter, in whole logical px. Two panes fill the inner
+   width, the right taking the odd px past its divider; one pane centres, the odd px on its right.
+   Each first declaration is the equal-column fallback where CSS round() is unsupported. */
 ${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;
   width:100%;
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:${PANE} minmax(0,1fr);
   grid-template-rows:minmax(0,1fr);
   align-items:stretch;
   gap:${units(SPACING.gap)}
+}
+${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-columns:round(down,calc((100% - ${PANE}) / 2),${units(WHOLE_PX)}) ${PANE};
+  gap:0
+}
+${PAGE_CONTENT} > .ada-station-panes[data-panes="1"] > section:not([hidden]){
+  grid-column:2
 }
 .ada-controls .ada-station-panes h3{
   margin:0 0 ${units(SPACING.gap)};

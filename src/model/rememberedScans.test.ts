@@ -9,7 +9,6 @@ import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { landmarkById, landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 function fixture() {
@@ -20,9 +19,7 @@ function fixture() {
   const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 20000, {
     x: 0,
     y: 0,
-  })
-    .filter(({ id }) => stationSpecialty(1, id) === "jobs")
-    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
+  }).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
   ensureStation(CONTENT, station.id, flight);
   model.state.progress[1].stations.push(station.id);
   flight.player = { x: station.x, y: station.y };

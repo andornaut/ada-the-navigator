@@ -7,7 +7,6 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GameModel } from "./game.ts";
 import { landmarkSites } from "./landmarks.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -72,7 +71,7 @@ describe("explicit landmark Scan", () => {
     const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, {
       x: 0,
       y: 0,
-    }).find(({ id }) => stationSpecialty(1, id) === "jobs")!;
+    })[0]!;
     model.state.docked = station.id;
     const offer = model.jobBoard().find(({ type }) => type === "survey")!;
     expect(offer).toBeDefined();

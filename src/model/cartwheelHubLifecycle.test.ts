@@ -71,10 +71,9 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(interactionCopy(2, intro)).toEqual(INTERACTION_COPY["2.hub"]);
   expect(resumed.dockGreeting()?.displayName).toBe("Quartz");
   expect(resumed.stationServices).toMatchObject({
-    equipment: true,
     exchange: true,
     jobs: true,
-    weaponsAmmo: true,
+    shop: [expect.any(String), expect.any(String)],
   });
   expect(resumed.shopGroups()).toBeDefined();
   expect(resumed.stationTalk?.panel).toBe(intro);

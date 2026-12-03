@@ -96,11 +96,12 @@ export interface StationShopGroup {
   readonly offers: readonly StationRow[];
 }
 
-export type StationShopGroups = readonly [StationShopGroup, StationShopGroup];
+/** One stock pane per category the shop sells: one or two. */
+export type StationShopGroups = readonly StationShopGroup[];
 
-/** Held tasks remain accessible for Drop at every station. */
+/** Every docked station shows Jobs, with any held task's Drop and its Projects. */
 export function stationJobsShown(services: StationServices | null): boolean {
-  return services !== null && (services.jobs || services.heldTask || services.projects);
+  return services !== null;
 }
 
 /** The station's cards: the station card, the shop and the job board. */
@@ -225,14 +226,14 @@ export function jobAction(state: StationJob["state"]): "accept" | "drop" {
 
 /**
  * The Jobs pane's rows: the board's first JOB_TUNING.paneRows rows in its order (quests.md "Job
- * board"), or only the held row at a station without jobs. Projects use their own pane and take
+ * board"), or only the held row while undocked. Projects use their own pane and take
  * no rows; an offer beyond the cap stays on the board.
  */
 export function stationJobsRows(
   services: StationServices | null,
   jobs: readonly StationJob[],
 ): StationJob[] {
-  const shown = services?.jobs ? jobs : jobs.filter((job) => job.state === "held");
+  const shown = services ? jobs : jobs.filter((job) => job.state === "held");
   return shown.slice(0, JOB_TUNING.paneRows);
 }
 
@@ -628,13 +629,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (groups) {
       const offers = groups.flatMap((group) => group.offers);
       if (
-        groups.length !== 2 ||
-        groups[0].category === groups[1].category ||
+        groups.length < 1 ||
+        groups.length > 2 ||
+        new Set(groups.map((group) => group.category)).size !== groups.length ||
         groups.some((group) => group.offers.length > 4) ||
         offers.some((offer) => offer.project) ||
         new Set(offers.map((offer) => offer.key)).size !== offers.length
       ) {
-        throw new Error("Shop requires two distinct groups of up to four unique offers");
+        throw new Error("Shop requires one or two distinct groups of up to four unique offers");
       }
     }
     return groups?.some((group) => group.offers.length > 0) ? groups : undefined;
@@ -837,6 +839,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         audit(section);
         return section;
       });
+      shopStock.dataset.panes = String(sections.length);
       shopStock.replaceChildren(...sections);
       audit(shopCard.frame);
     } catch (error) {
@@ -859,11 +862,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const control = createRowButton((node) => {
       const services = options.services();
       const liveJob = options.jobs().find((item) => item.id === job.id);
-      if (
-        !liveJob ||
-        !stationJobsShown(services) ||
-        (liveJob.state !== "held" && !services?.jobs)
-      ) {
+      if (!liveJob || !stationJobsShown(services)) {
         render();
         return;
       }
@@ -956,6 +955,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const services = options.services();
     const projects = services?.projects ? options.rows("projects") : [];
     projectsPane.hidden = !services?.projects;
+    jobsPanes.dataset.panes = projectsPane.hidden ? "1" : "2";
     const previousBindings = jobBindings.splice(0);
     const previousLayouts = jobLayouts.splice(0);
     try {

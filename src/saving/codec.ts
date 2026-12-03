@@ -78,8 +78,7 @@ import {
   STATION_RESTOCK_SECONDS,
   type StationOffer,
   type StationRestockState,
-  stationShopCategories,
-  stationSpecialty,
+  stationShop,
 } from "../model/stations/commerce/index.ts";
 import { HUB_STATION, namesSavedStation } from "../model/stations/index.ts";
 import { currentPage, openingScene, resolutionScene } from "../model/storybook.ts";
@@ -1207,18 +1206,7 @@ function validStationRestock(
     ) {
       return false;
     }
-    const specialty = stationSpecialty(galaxy, id);
-    const categories = stationShopCategories(
-      {
-        equipment: specialty === null || specialty === "equipment",
-        exchange: true,
-        heldTask: false,
-        jobs: false,
-        projects: false,
-        weaponsAmmo: specialty === null || specialty === "weaponsAmmo",
-      },
-      id,
-    );
+    const categories = stationShop(galaxy, id);
     const position = ROUTE_POSITION[galaxy];
     const stock = stationStock(ECONOMY, position, id);
     for (const [slot, entry] of Object.entries(slots)) {
@@ -1234,7 +1222,7 @@ function validStationRestock(
             : "weapons";
       const index = Number(slot.split(":")[1]);
       if (
-        !categories?.includes(category) ||
+        !categories.includes(category) ||
         !Number.isInteger(index) ||
         index < 0 ||
         index >= stock[category].length ||
@@ -1249,7 +1237,7 @@ function validStationRestock(
       galaxy === 2 && id === HUB_STATION && progress[galaxy].questComplete
         ? { ...stock, equipment: stock.equipment.slice(0, 3) }
         : stock;
-    for (const category of categories ?? []) {
+    for (const category of categories) {
       const rows = stationShopRows(ECONOMY, economy, visibleStock, category, visit);
       const identities = rows.map(({ item }) =>
         item.kind === "weapon" || item.kind === "weaponUpgrade"
@@ -1375,6 +1363,38 @@ function optionalTasks(value: unknown): boolean {
 }
 
 const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
+
+/**
+ * Drops each saved restock slot in a category its station's shop no longer sells, and a
+ * station's record once none remains (gameplay/economy.md "Stations"). Slots in a category the
+ * shop still sells keep their stock index, which depends only on the station's identity.
+ */
+function dropUnsoldStock(value: Record<string, unknown>): void {
+  const restock = record(value.stationRestock) ? value.stationRestock.stations : undefined;
+  if (!record(restock)) {
+    return;
+  }
+  for (const [key, slots] of Object.entries(restock)) {
+    let identity: unknown;
+    try {
+      identity = JSON.parse(key);
+    } catch {
+      continue; // A malformed key fails restock validation.
+    }
+    if (!Array.isArray(identity) || typeof identity[1] !== "string" || !record(slots)) {
+      continue;
+    }
+    const sold: readonly string[] = stationShop(Number(identity[0]), identity[1]);
+    for (const slot of Object.keys(slots)) {
+      if (!sold.includes(slot.split(":")[0]!)) {
+        delete slots[slot];
+      }
+    }
+    if (!Object.keys(slots).length) {
+      delete restock[key];
+    }
+  }
+}
 
 /**
  * Drops each saved id of the retired additional station layer, which no longer exists, with the
@@ -1512,6 +1532,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     }
     dropRetiredStations(value);
     dropRemovedLandmarks(value);
+    dropUnsoldStock(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

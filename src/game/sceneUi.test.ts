@@ -700,12 +700,11 @@ describe("network-play notice", () => {
 describe("station service caller", () => {
   it("reads canonical docked service facts live and leaves off-dock null unchanged", () => {
     const services = {
-      equipment: true,
       exchange: true as const,
       heldTask: false,
-      jobs: false,
+      jobs: true as const,
       projects: false,
-      weaponsAmmo: false,
+      shop: ["equipment"] as const,
     };
     let actual: typeof services | null = services;
     const model = {

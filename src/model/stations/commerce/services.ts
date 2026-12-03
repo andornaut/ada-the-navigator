@@ -1,13 +1,16 @@
-/** A station's specialized offers. Exchange remains available at every station. */
-export type StationService = "equipment" | "weaponsAmmo" | "jobs";
 export type StationStockCategory = "weapons" | "equipment" | "ammo";
+/** The categories a shop sells, one stock pane each, in pane order. */
+export type StationShop =
+  readonly [StationStockCategory] | readonly [StationStockCategory, StationStockCategory];
 
-/** Authoritative docked-station capabilities, including existing task access. */
+/** Pane order: Weapons, then Equipment, then Ammo. */
+const STATION_STOCK_CATEGORIES = ["weapons", "equipment", "ammo"] as const;
+
+/** Authoritative docked-station capabilities: every station offers Jobs, Exchange and a shop. */
 export interface StationServices {
   readonly exchange: true;
-  readonly equipment: boolean;
-  readonly weaponsAmmo: boolean;
-  readonly jobs: boolean;
+  readonly jobs: true;
+  readonly shop: StationShop;
   readonly projects: boolean;
   readonly heldTask: boolean;
 }
@@ -20,24 +23,27 @@ export function stationShopSeed(id: string): number {
   return seed;
 }
 
-/** Keep armories together and retain Equipment at outfitting and named stations. */
-export function stationShopCategories(
-  services: StationServices,
-  id: string,
-): readonly [StationStockCategory, StationStockCategory] | undefined {
-  if (services.equipment) {
-    return stationShopSeed(id) % 2 === 0 ? ["weapons", "equipment"] : ["equipment", "ammo"];
-  }
-  return services.weaponsAmmo ? ["weapons", "ammo"] : undefined;
-}
+const mod = (value: bigint, base: bigint) => Number(((value % base) + base) % base);
 
-/** Coordinate assignment stays stable when nearby stations are added or discovered. */
-export function stationSpecialty(galaxy: number, id: string): StationService | null {
+/**
+ * What a station's shop sells (gameplay/economy.md "Stations"). An ordinary station sells one
+ * or two categories, half each by the parity of `x + y + galaxy` of its cell; `x + 2y + galaxy`
+ * modulo three then picks the one category sold, or the one left out of two, evenly. A cell's
+ * shop stays stable when nearby stations are added or discovered. A named station sells
+ * Equipment with Weapons or with Ammo, from its id.
+ */
+export function stationShop(galaxy: number, id: string): StationShop {
   const match = /^station:(-?\d+),(-?\d+)$/.exec(id);
   if (!match) {
-    return null;
+    return stationShopSeed(id) % 2 === 0 ? ["weapons", "equipment"] : ["equipment", "ammo"];
   }
-  const value = BigInt(match[1]!) + 2n * BigInt(match[2]!) + BigInt(galaxy);
-  const index = Number(((value % 3n) + 3n) % 3n);
-  return (["equipment", "weaponsAmmo", "jobs"] as const)[index]!;
+  const x = BigInt(match[1]!);
+  const y = BigInt(match[2]!);
+  const g = BigInt(galaxy);
+  const choice = STATION_STOCK_CATEGORIES[mod(x + 2n * y + g, 3n)]!;
+  if (mod(x + y + g, 2n) === 0) {
+    return [choice];
+  }
+  const [first, second] = STATION_STOCK_CATEGORIES.filter((category) => category !== choice);
+  return [first!, second!];
 }

@@ -11,7 +11,7 @@ import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { stationStock } from "./shop.ts";
-import { type StationService, stationSpecialty } from "./stations/commerce/index.ts";
+import { stationShop, type StationStockCategory } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightInput, FlightState, GameState } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
@@ -499,18 +499,18 @@ describe("quantum jump home", () => {
 });
 
 describe("shop through the model", () => {
-  function docked(specialty: StationService = "equipment"): GameModel {
+  function docked(shop: readonly StationStockCategory[] = ["equipment"]): GameModel {
     const model = launched();
     const site = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(
-      (site) => stationSpecialty(1, site.id) === specialty,
+      (site) => stationShop(1, site.id).join() === shop.join(),
     )!;
     model.state.docked = site.id;
     return model;
   }
 
   it("adds a bought weapon to the flight's roster and keeps it on later flights", () => {
-    const model = docked("weaponsAmmo");
-    expect(model.stationServices?.weaponsAmmo).toBe(true);
+    const model = docked(["weapons", "ammo"]);
+    expect(model.stationServices?.shop).toEqual(["weapons", "ammo"]);
     model.state.economy.stardust = 400;
     expect(model.requestPurchase({ kind: "weapon", weapon: "multiLaser" })).toEqual({
       kind: "confirm",
@@ -531,9 +531,9 @@ describe("shop through the model", () => {
   });
 
   it("refuses weapon confirmation and purchase at a canonical equipment-only station", () => {
-    const model = docked("equipment");
+    const model = docked(["equipment"]);
     model.state.economy.stardust = 400;
-    expect(model.stationServices).toMatchObject({ equipment: true, weaponsAmmo: false });
+    expect(model.stationServices?.shop).toEqual(["equipment"]);
     const economy = structuredClone(model.state.economy);
     const ammo = structuredClone(model.state.flight!.ammo);
     const roster = model.weapons();
@@ -551,7 +551,14 @@ describe("shop through the model", () => {
   });
 
   it("raises the shield capacity and current charge when a shield level is bought", () => {
-    const model = docked();
+    const model = launched();
+    model.state.docked = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(
+      (site) =>
+        stationShop(1, site.id).includes("equipment") &&
+        stationStock(ECONOMY, ROUTE_POSITION[1], site.id).equipment.some(
+          (item) => item.kind === "track" && item.track === "shield",
+        ),
+    )!.id;
     model.state.economy.stardust = 450;
     model.state.flight!.shield = 5;
     model.buy({ kind: "track", track: "shield" });
@@ -568,7 +575,7 @@ describe("shop through the model", () => {
     playOpening(model);
     const site = stationsNear(ECONOMY, galaxy, 40000, model.state.flight!.player).find(
       (site) =>
-        stationSpecialty(galaxy, site.id) === "equipment" &&
+        stationShop(galaxy, site.id).includes("equipment") &&
         stationStock(ECONOMY, ROUTE_POSITION[galaxy], site.id).equipment.some(
           (item) => item.kind === "paint" && item.scheme === "iris",
         ),

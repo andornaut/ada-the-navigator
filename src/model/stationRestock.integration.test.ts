@@ -9,7 +9,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { GameModel } from "./game.ts";
 import { type ShopItem, shopRowState } from "./shop.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
+import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, type StationSite, worldStationsNear } from "./stations/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -34,7 +34,7 @@ function outfitter() {
     1,
     40_000,
     flight.player,
-  ).find(({ id }) => stationSpecialty(1, id) === "equipment")!;
+  ).find(({ id }) => stationShop(1, id).includes("equipment"))!;
   expect(site).toBeDefined();
   model.state.progress[1].stations.push(site.id);
   dock(model, site);
@@ -163,5 +163,40 @@ describe("station restock through GameModel and the save codec", () => {
     ]) {
       expect(restoreSave(withSlots(malformed))).toBeNull();
     }
+  });
+
+  it("drops only saved slots in a category the station's shop no longer sells", () => {
+    const { model, row, site } = outfitter();
+    purchase(model, row.item);
+    const document = model.saveDocument();
+    const stations = document.stationRestock!.stations;
+    const stationKey = JSON.stringify([1, site.id]);
+    const slots = stations[stationKey]!;
+    const entry = Object.values(slots)[0]!;
+    const unsold = (["weapons", "equipment", "ammo"] as const).find(
+      (category) => !stationShop(1, site.id).includes(category),
+    )!;
+    const elsewhere = worldStationsNear(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      1,
+      40_000,
+      model.state.flight!.player,
+    ).find(({ id }) => !stationShop(1, id).includes("equipment"))!;
+    // A save from a former shop: a slot here and a whole record elsewhere in unsold categories.
+    const former = {
+      ...document,
+      stationRestock: {
+        ...document.stationRestock!,
+        stations: {
+          [stationKey]: { ...slots, [`${unsold}:0`]: entry },
+          [JSON.stringify([1, elsewhere.id])]: slots,
+        },
+      },
+    };
+    const restored = restoreSave(former);
+    expect(restored).not.toBeNull();
+    expect(restored!.stationRestock).toEqual(document.stationRestock);
+    expect(restored!.economy).toEqual(model.state.economy);
   });
 });

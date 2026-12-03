@@ -22,7 +22,7 @@ import {
   revealWorldChange,
   worldChanges,
 } from "./projects.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
+import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 // Gameplay's economy doc, with its line wrapping undone.
@@ -281,35 +281,36 @@ describe("donating at a station", () => {
       30_000,
       flight.player,
     );
-    const jobs = sites.find((site) => stationSpecialty(6, site.id) === "jobs")!;
-    const equipment = sites.find((site) => stationSpecialty(6, site.id) === "equipment")!;
-    for (const site of [jobs, equipment]) {
+    const [jobs, equipment] = sites;
+    for (const site of [jobs!, equipment!]) {
       expect(ensureStation(CONTENT, site.id, flight)).not.toBeNull();
     }
 
-    model.state.docked = equipment.id;
+    model.state.docked = equipment!.id;
     expect(model.stationServices).toMatchObject({
       heldTask: false,
-      jobs: false,
+      jobs: true,
       projects: false,
     });
     expect(model.projects).toBeNull();
-    expect(model.jobBoard()).toEqual([]);
+    expect(model.jobBoard().filter(({ state }) => state === "offer")).toHaveLength(3);
 
-    model.state.docked = jobs.id;
+    model.state.docked = jobs!.id;
     expect(model.stationServices).toMatchObject({ heldTask: false, jobs: true, projects: false });
     const offer = model
       .jobBoard()
       .find(({ state, type }) => state === "offer" && type !== "survey")!;
     expect(model.acceptJob(offer.id)).toBe("accepted");
 
-    model.state.docked = equipment.id;
-    expect(model.stationServices).toMatchObject({ heldTask: true, jobs: false, projects: false });
-    expect(model.jobBoard()).toEqual([expect.objectContaining({ id: offer.id, state: "held" })]);
+    model.state.docked = equipment!.id;
+    expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true, projects: false });
+    const rows = model.jobBoard();
+    expect(rows[0]).toMatchObject({ id: offer.id, state: "held" });
+    expect(rows.slice(1).map(({ state }) => state)).toEqual(["busy", "busy", "busy"]);
     expect(model.projects).toBeNull();
   });
 
-  it("offers unlocked projects at a real station without Jobs or an active task", () => {
+  it("offers unlocked projects beside Jobs at a shop station without an active task", () => {
     const model = docked(1000);
     const flight = model.state.flight!;
     const site = worldStationsNear(
@@ -318,11 +319,11 @@ describe("donating at a station", () => {
       1,
       30_000,
       flight.player,
-    ).find(({ id }) => stationSpecialty(1, id) === "equipment")!;
+    ).find(({ id }) => stationShop(1, id).includes("equipment"))!;
     expect(ensureStation(CONTENT, site.id, flight)).not.toBeNull();
     model.state.docked = site.id;
-    expect(model.stationServices).toMatchObject({ heldTask: false, jobs: false, projects: true });
-    expect(model.jobBoard()).toEqual([]);
+    expect(model.stationServices).toMatchObject({ heldTask: false, jobs: true, projects: true });
+    expect(model.jobBoard().filter(({ state }) => state === "offer")).toHaveLength(3);
     expect(model.projects?.map(({ id }) => id)).toEqual(sunflower.map(({ id }) => id));
     expect(model.donationRequest("salvageBeacons")).toMatchObject({
       amount: cost("salvageBeacons"),

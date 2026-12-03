@@ -4,7 +4,7 @@ import { dockedStock } from "../testing/stationStock.ts";
 import { EXCHANGE_AMOUNTS, previewImmediateExchange } from "./exchange.ts";
 
 it("buys each fixed quantity at double the cost in the other resource", () => {
-  const model = dockedStock(1, "jobs"),
+  const model = dockedStock(1, ["equipment"]),
     flight = model.state.flight!;
   const progress = structuredClone(model.state.progress);
   const loadout = structuredClone({
@@ -65,7 +65,7 @@ it("refuses invalid quantities, affordability, insufficient ore and overflow wit
   expect(balances).toEqual({ ore: 0, stardust: 1 });
 });
 it("retains dock/dialogue guards and recomputes live balances on every immediate action", () => {
-  const model = dockedStock(1, "jobs"),
+  const model = dockedStock(1, ["equipment"]),
     flight = model.state.flight!;
   flight.cargo = 2;
   model.state.economy.stardust = 2;

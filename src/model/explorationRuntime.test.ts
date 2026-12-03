@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -21,8 +21,8 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { jobHostiles, rerollBoards } from "./jobs.ts";
 import { proceduralPoisNear } from "./proceduralPois.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
-import { stationSpecialty } from "./stations/commerce/index.ts";
-import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import { stationShop, type StationStockCategory } from "./stations/commerce/index.ts";
+import { flightStationContext, type StationSite, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import {
   flightWorldContext,
@@ -379,9 +379,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     const stations = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 20_000, {
       x: 0,
       y: 0,
-    })
-      .filter(({ id }) => stationSpecialty(1, id) === "jobs")
-      .slice(0, 2);
+    }).slice(0, 2);
     if (stations.length !== 2) {
       continue;
     }
@@ -537,9 +535,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   const stations = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 20_000, {
     x: 0,
     y: 0,
-  })
-    .filter(({ id }) => stationSpecialty(1, id) === "jobs")
-    .slice(0, 2);
+  }).slice(0, 2);
   const site = proceduralPoisNear(
     { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
     1,
@@ -550,7 +546,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   const [issuer, other] = stations.sort(
     (a, b) => worldDistance(world, a, site) - worldDistance(world, b, site),
   );
-  expect(issuer?.id).toBe("station:-1,1");
+  expect(issuer?.id).toBe("station:-1,0");
   expect(other).toBeDefined();
   progress.stations.push(issuer!.id, other!.id);
   const id = `lead:${site.id}`;
@@ -670,9 +666,7 @@ function admittedFarRescue() {
       1,
       60_000,
       far,
-    )
-      .filter(({ id }) => stationSpecialty(1, id) === "jobs")
-      .sort((a, b) => worldDistance(world, site, a) - worldDistance(world, site, b));
+    ).sort((a, b) => worldDistance(world, site, a) - worldDistance(world, site, b));
     if (!issuer || !closer) {
       continue;
     }
@@ -773,4 +767,63 @@ it("posts a saved rescue at its admitted site after a heavy enters clearance ran
   expect(returned.state.tasks[1]).toBeUndefined();
   returned.interact();
   expect(returned.drainScanOutcomes()).toEqual([]);
+});
+
+describe("a posted lead's issuer", () => {
+  const seed = 3;
+  const world = { worldSide: GALAXY_SIDE };
+  /** Scans an admitted rescue site with the chosen nearby stations discovered. */
+  function scanned(discover: (nearby: readonly StationSite[]) => StationSite[]) {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const progress = model.state.progress[1];
+    progress.geography = { seed, sitePolicy: "seeded", version: 1 };
+    model.startGalaxy(1);
+    const flight = model.state.flight!;
+    const site = proceduralPoisNear(
+      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
+      1,
+      seed,
+      TARGET_MARKER_RANGE,
+      { x: 0, y: 0 },
+    ).find(({ id }) => id === "poi:1:0,0:0")!;
+    const nearby = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, site).sort(
+      (a, b) => worldDistance(world, a, site) - worldDistance(world, b, site),
+    );
+    const stations = discover(nearby);
+    progress.stations.push(...stations.map(({ id }) => id));
+    progress.explorationSites = { [site.id]: { kind: "rescue", scanned: false } };
+    flight.player = { x: site.x, y: site.y };
+    expect(model.contextAction).toBe("scan");
+    model.interact();
+    expect(progress.explorationSites[site.id]).toEqual({ kind: "rescue", scanned: true });
+    return { board: model.state.jobs.boards[1] ?? {}, lead: `lead:${site.id}`, site, stations };
+  }
+  const shops: readonly (readonly StationStockCategory[])[] = [
+    ["weapons"],
+    ["equipment"],
+    ["ammo"],
+    ["weapons", "equipment"],
+    ["weapons", "ammo"],
+    ["equipment", "ammo"],
+  ];
+  const nearestOf = (nearby: readonly StationSite[], shop: readonly StationStockCategory[]) =>
+    nearby.find(({ id }) => stationShop(1, id).join() === shop.join())!;
+
+  it.each(shops)("is a discovered station selling %s when it is the only one", (...shop) => {
+    const { board, lead, stations } = scanned((nearby) => [nearestOf(nearby, shop)]);
+    const issuer = stations[0]!.id;
+    expect(Object.keys(board)).toEqual([issuer]);
+    expect(board[issuer]).toMatchObject([{ id: lead, station: issuer, type: "rescue" }]);
+  });
+
+  it("is the nearest discovered station whatever its shop sells", () => {
+    const { board, lead, site, stations } = scanned((nearby) =>
+      shops.map((shop) => nearestOf(nearby, shop)),
+    );
+    const [nearest] = [...stations].sort(
+      (a, b) => worldDistance(world, a, site) - worldDistance(world, b, site),
+    );
+    expect(Object.keys(board)).toEqual([nearest!.id]);
+    expect(board[nearest!.id]).toMatchObject([{ id: lead, station: nearest!.id }]);
+  });
 });

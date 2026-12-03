@@ -8,11 +8,7 @@ import {
   stationStock,
   stationStocks,
 } from "../shop.ts";
-import {
-  type StationServices,
-  stationShopCategories,
-  type StationStockCategory,
-} from "../stations/commerce/index.ts";
+import type { StationServices, StationStockCategory } from "../stations/commerce/index.ts";
 import { HUB_STATION } from "../stations/index.ts";
 import type { EconomyState, GameState } from "../types.ts";
 
@@ -28,7 +24,7 @@ export function dockedShopSupply(
 ) {
   const { docked: id, flight } = docked;
   const galaxy = flight?.galaxy;
-  const categories = services && id ? stationShopCategories(services, id) : undefined;
+  const categories = services?.shop;
   if (!id || !galaxy || !categories) {
     return undefined;
   }
@@ -66,7 +62,7 @@ export function dockedShopGroups(economy: EconomyState, supply: DockedShopSupply
     }
     return { category, rows };
   };
-  return [group(categories[0]), group(categories[1])] as const;
+  return categories.map(group);
 }
 
 /**

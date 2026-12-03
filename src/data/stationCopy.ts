@@ -60,10 +60,11 @@ export const STATION_KEEPER_COPY = {
   },
   intro: "Come on in.",
   returning: ["Good to see you again.", "Back to trade?", "How was the flight in?"],
-  services: {
+  /** The first welcome's specialty line, from what the shop sells. */
+  shop: {
+    ammo: "Running low on ammo?",
     equipment: "Need anything for your ship?",
-    exchange: "Got ore or Stardust to trade?",
-    jobs: "Looking for work? Check the board.",
-    weaponsAmmo: "Need weapons or ammo?",
+    two: "Take a look around the shop.",
+    weapons: "Need a new weapon?",
   },
 } as const;

@@ -535,12 +535,10 @@ describe("repeatable activities", () => {
       x: 0,
       y: 0,
     });
-    const capabilities = new Set<boolean>();
+    expect(sites.length).toBeGreaterThan(1);
     for (const site of sites) {
       model.state.docked = site.id;
-      const services = model.stationServices!;
-      capabilities.add(services.jobs);
-      expect(services.heldTask).toBe(true);
+      expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
       expect(rows[0]).toMatchObject({
         detail: "Deposit 30 ore at the hub.",
@@ -549,21 +547,11 @@ describe("repeatable activities", () => {
         state: "held",
         title: "Mining contract",
       });
-      if (services.jobs) {
-        expect(rows.length).toBeGreaterThan(1);
-        expect(rows.slice(1).every((row) => row.kind === "job" && row.state === "busy")).toBe(true);
-        expect(model.acceptJob(rows[1]!.id)).toBe("busy");
-      } else {
-        expect(rows).toHaveLength(1);
-        expect(model.acceptJob("miningContract")).toBe("missing");
-      }
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows.slice(1).every((row) => row.kind === "job" && row.state === "busy")).toBe(true);
+      expect(model.acceptJob(rows[1]!.id)).toBe("busy");
     }
-    expect(capabilities).toEqual(new Set([true, false]));
-    const nonJobs = sites.find(({ id }) => {
-      model.state.docked = id;
-      return !model.stationServices!.jobs;
-    })!;
-    model.state.docked = nonJobs.id;
+    model.state.docked = sites.at(-1)!.id;
     expect(model.dropJob()).toBe(true);
     expect(model.state.tasks[2]).toBeUndefined();
   });

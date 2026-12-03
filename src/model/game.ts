@@ -375,7 +375,7 @@ import {
   advanceStationRestock,
   newStationRestock,
   type StationServices,
-  stationSpecialty,
+  stationShop,
 } from "./stations/commerce/index.ts";
 import {
   flightStationContext,
@@ -3476,15 +3476,12 @@ export class GameModel {
     if (!flight || !id || !this.stationSite(flight, id)) {
       return null;
     }
-    const specialty = stationSpecialty(flight.galaxy, id);
-    const all = specialty === null;
     return {
-      equipment: all || specialty === "equipment",
       exchange: true,
       heldTask: Boolean(this.state.tasks[flight.galaxy]),
-      jobs: all || specialty === "jobs",
+      jobs: true,
       projects: this.projects !== null,
-      weaponsAmmo: all || specialty === "weaponsAmmo",
+      shop: stationShop(flight.galaxy, id),
     };
   }
   private shopSupply() {
@@ -6088,11 +6085,7 @@ export class GameModel {
     if (flight.galaxy === 2 && this.current.known.includes(HUB_STATION)) {
       ids.add(HUB_STATION);
     }
-    return [...ids].flatMap((id) => {
-      const specialty = stationSpecialty(flight.galaxy, id);
-      const site = specialty === null || specialty === "jobs" ? this.stationSite(flight, id) : null;
-      return site ? [site] : [];
-    });
+    return [...ids].flatMap((id) => this.stationSite(flight, id) ?? []);
   }
 
   private explorationOffer(
@@ -6219,9 +6212,7 @@ export class GameModel {
     if (!f || !site) {
       return [];
     }
-    const board = this.stationServices?.jobs
-      ? stationBoard(this.jobContext(f), this.state, site)
-      : [];
+    const board = stationBoard(this.jobContext(f), this.state, site);
     const held = this.held;
     const busy = Boolean(this.state.tasks[f.galaxy]);
     const activity = this.activity;
@@ -6248,7 +6239,7 @@ export class GameModel {
   acceptJob(id: string): "accepted" | "busy" | "missing" {
     const station = this.state.docked;
     const f = this.state.flight;
-    if (!station || !f || !this.stationServices?.jobs) {
+    if (!station || !f || !this.stationServices) {
       return "missing";
     }
     const offered = this.boardActivity(f, station);

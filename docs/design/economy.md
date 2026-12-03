@@ -38,3 +38,4 @@ prices and pacing.
 | ada-0479 | Return stations to single density                                                      | [ada-0479.md](../work/ada-0479.md) |
 | ada-0482 | Make discovery caches rare and map them once seen                                      | [ada-0482.md](../work/ada-0482.md) |
 | ada-0486 | Make half of medium-and-larger rocks crystal rocks                                     | [ada-0486.md](../work/ada-0486.md) |
+| ada-0493 | Give every station Jobs, Exchange and a Shop                                           | [ada-0493.md](../work/ada-0493.md) |

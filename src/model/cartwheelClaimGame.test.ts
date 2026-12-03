@@ -470,10 +470,9 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.state.docked).toBe("hub");
   expect(model.state.dialogue).toBeNull();
   expect(model.stationServices).toMatchObject({
-    equipment: true,
     exchange: true,
     jobs: true,
-    weaponsAmmo: true,
+    shop: [expect.any(String), expect.any(String)],
   });
   const start = model.stationTalk!.panel!;
   expect(start).toMatchObject({
