@@ -50,7 +50,7 @@ depends on how a ship mounts its weapons:
   heading starts from the hull and turns with `turnSeconds`, velocity and hull
   swing round together, so a turret ship turns around to leave. Its turrets
   track Ada independently of the hull with `aimTurnSeconds` and fire in any
-  direction, astern included. Their fixed front Lasers fire only along the
+  direction, astern included. Their fixed front guns fire only along the
   facing, while their aim point is within the 20-degree nose arc, so they never
   turn the hull toward Ada. Platforms and hostile stations never move and keep a
   fixed facing; their turrets track the same way.
@@ -162,8 +162,8 @@ diameter.
   some headings still fires and takes hits as usual.
 - **Retaliators:** each rolls the Manta gunship, Cargo Hauler or Mining Freighter
   with equal weight in every galaxy, from its ship ID. All three keep the
-  `retaliator` values and Rapid Missile from one fixed forward hull launcher; a
-  retaliator has no turret.
+  `retaliator` values, a Rapid Missile from one fixed forward hull launcher and
+  a Multi-Laser from a flush forward port; a retaliator has no turret.
 - **Small craft weapons:** the swarm, fighter and interceptor fire from flush
   hull ports along the hull's facing ([Physics](#physics)). The ports mark where
   shots leave the hull. The fighter's Multi-Laser fan leaves from one origin,
@@ -282,9 +282,9 @@ Heavies:
   aim allows for (see [Enemy aim](#enemy-aim)). Perception is 1000 at every
   position ([Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The Fire column applies to enemy-only weapons; shared
   weapons use the equipped-level rate shares below. Enemy group densities are in [Spawn targets](rules.md#spawn-targets).
-- Frigates carry one fixed front Laser and capitals, the flagship included, carry
-  two, in addition to the weapon counts above. Each fires the shared Laser at the
-  equipped level, shot speed and fire rate of other enemy mounts
+- Frigates carry one fixed front Laser, and capitals, named bosses and the
+  flagship included, carry two fixed front Multi-Lasers, in addition to the
+  weapon counts above. Each fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the 20-degree
   nose arc. Art places these weapons on each hull's prow.
 - Heavy share multiplies the ambient roster's `frigate` weights before
@@ -319,18 +319,19 @@ flagship, uses its galaxy's equipped weapon level for all six shared weapons:
 level 1 in Sunflower and Whirlpool, level 2 in Needle and Andromeda, and level 3
 in Cartwheel and Phantom. Lance, Mine and Ring remain level 1.
 
-Every shared-weapon mount on every enemy, fixed front Lasers included, fires
+Every shared-weapon mount on every enemy, fixed front guns included, fires
 at 40% of Ada's rate for the same weapon at the same level in Sunflower and
 Whirlpool, 50% in Needle and Andromeda, and 60% in Cartwheel and Phantom.
 Divide Ada's interval by that fraction to get the enemy mount's interval.
 
-Platform bursts fire two shots 0.15 seconds apart. Warning times are unchanged.
+A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
+when it is placed; every active mount uses that weapon. Warning times are unchanged.
 Enemy-only attacks use the fixed intervals below in the galaxies where they
 appear.
 
 Frigate, capital and hostile-station weapon clocks initialize on their first
 eligible firing step, in stable mount fill order excluding engine, command and
-capped mounts. This includes the flagship and the station's Ring Burst mount.
+capped mounts. This includes the flagship and the station's Ring burst mounts.
 Mount index i of N starts after (i / N) times its own final interval. Ineligible
 time pauses cooldowns and burst positions. Initialized clocks and burst state
 persist through saves. Later coincident shots are allowed. Turret platforms
@@ -343,16 +344,16 @@ flies at 0.75 times the player's speed for that weapon at the enemy's equipped
 level. Enemies
 carry no ammunition.
 
-| Archetype       | Weapon signature                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `swarm`         | Laser                                                                                             |
-| `fighter`       | Multi-Laser                                                                                       |
-| `interceptor`   | One Phaser                                                                                        |
-| `retaliator`    | Rapid Missile                                                                                     |
-| `frigate`       | One Heavy Missile on `port`; other active mounts Laser; one fixed front Laser                     |
-| `capital`       | One Charged Lance or Mine Layer, two Scattershot, remaining turrets Laser; two fixed front Lasers |
-| `platform`      | Laser on every active mount                                                                       |
-| Hostile station | Ring burst on `weapon-5`; other active mounts Rapid Missile                                       |
+| Archetype       | Weapon signature                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `swarm`         | Laser                                                                                                   |
+| `fighter`       | Multi-Laser                                                                                             |
+| `interceptor`   | One Phaser                                                                                              |
+| `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                    |
+| `frigate`       | One Heavy Missile on `port`, one Multi-Laser, other active mounts Laser; one fixed front Laser          |
+| `capital`       | One Charged Lance or Mine Layer, two Scattershot, remaining turrets Laser; two fixed front Multi-Lasers |
+| `platform`      | Multi-Laser or Rapid Missile variant, on every active mount                                             |
+| Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                          |
 
 An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4.
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
@@ -360,25 +361,30 @@ Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
 Lasers. The profile stream is keyed by route position and ship ID.
 
-Named bosses use these fixed turret loadouts in addition to two fixed front
-Lasers. The four-type limit counts the whole ship, including the front Lasers.
+Named bosses are capitals with 30% more hull HP than their galaxy's `capital`
+hull, rounded to the nearest whole number: Hammer 130, Manta Dreadnought 156,
+Crossbow 182, Broad Wing 208 and Outrigger Carrier 234. Archie's flagship keeps
+its own hull. Named bosses use these fixed turret loadouts in addition to two
+fixed front Multi-Lasers. The four-type limit counts the whole ship, including
+the front guns.
 
-| Boss                      | Turrets                                                 |
-| ------------------------- | ------------------------------------------------------- |
-| Hammer                    | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile         |
-| Manta Dreadnought         | 1 Charged Lance, 3 Rapid Missile                        |
-| Crossbow                  | 1 Phaser, 3 Heavy Missile, 2 Scattershot                |
-| Broad Wing                | 2 Phaser, 2 Multi-Laser, 2 Scattershot                  |
-| Outrigger Carrier         | 2 Mine Layer, 4 Laser, 2 Scattershot                    |
-| Admiral Archie's flagship | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Laser |
+| Boss                      | Turrets                                                       |
+| ------------------------- | ------------------------------------------------------------- |
+| Hammer                    | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile               |
+| Manta Dreadnought         | 1 Charged Lance, 3 Rapid Missile                              |
+| Crossbow                  | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
+| Broad Wing                | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
+| Outrigger Carrier         | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
+| Admiral Archie's flagship | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Multi-Laser |
 
 Turrets and front mounts use the established firing clocks and stagger order.
 A ship can have at most four active mines across all its Mine Layers.
 
 Platform active mounts are `port` and `starboard` in Cartwheel, plus `aft` in
-Phantom. Hostile stations use the first six, seven or eight mounts of the
-`weapon-0` through `weapon-7` fill order in Andromeda, Cartwheel and Phantom,
-respectively. Mount counts and capped mounts are defined by their position
+Phantom. A hostile station uses all eight mounts in every galaxy, with each
+pair on opposite mounts: Heavy Missile on `weapon-0` and `weapon-4`, Ring burst
+on `weapon-1` and `weapon-5`, Phaser on `weapon-2` and `weapon-6`, and Rapid
+Missile on `weapon-3` and `weapon-7`. Mount counts and capped mounts are defined by their position
 tiers; extra fan bolts do not add mounts.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
@@ -388,7 +394,7 @@ is centred on its facing.
 
 | Enemy weapon  | Projectile speed | Notes                                                             |
 | ------------- | ---------------: | ----------------------------------------------------------------- |
-| Laser         |  375 / 450 / 525 | By level; platform two-shot bursts 0.15 s apart                   |
+| Laser         |  375 / 450 / 525 | By level                                                          |
 | Multi-Laser   |              300 | The equipped level's fan, centred on the facing                   |
 | Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                   |
 | Heavy Missile |              300 | Frigate only; equipped-level damage; its blast damages Ada        |
@@ -675,9 +681,9 @@ turrets fire while it advances, with no speed to advance.
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
-  a two-shot Laser burst with 0.15 seconds between shots while Ada is within
-  its 350-world-unit engagement range. Burst frequency follows
-  [Enemy weapons](#enemy-weapons). It stops firing beyond 350 and never pursues.
+  its variant's weapon while Ada is within its 350-world-unit engagement range.
+  Burst frequency follows [Enemy weapons](#enemy-weapons). It stops firing
+  beyond 350 and never pursues.
 - **State:** a platform despawns with other ambient enemies
   ([Ranges](rules.md#ranges)). When its field loads again, the field rolls its
   platform afresh; a new platform is complete at full HP. The ore field stays. Ada bounces off the intact platform
