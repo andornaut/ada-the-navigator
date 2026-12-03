@@ -90,16 +90,18 @@ export interface KitCard {
 const EDGE_SLACK = 0.05;
 
 // The content rect in base px: the modal's padding box less its padding, which holds the safe
-// insets, the game area's bands and the screen margin, rounded inward to whole px.
+// insets, the game area's bands and the screen margin, each edge at its nearest whole px. Where a
+// device inset is not a whole base px, such as a 21 CSS px inset at 13/12 CSS px per base px, the
+// card reaches less than half a px into it rather than losing a whole px of the body that four
+// Shop rows fill (art/layout.md "Shop panes").
 function contentRect(modal: HTMLElement, unit: number) {
   const style = getComputedStyle(modal);
   const px = (value: string) => parseFloat(value) || 0;
-  const inFrom = (value: number) => Math.ceil(value / unit - EDGE_SLACK);
-  const inTo = (value: number) => Math.floor(value / unit + EDGE_SLACK);
-  const left = inFrom(px(style.paddingLeft));
-  const top = inFrom(px(style.paddingTop));
-  const right = inTo(modal.clientWidth - px(style.paddingRight));
-  const bottom = inTo(modal.clientHeight - px(style.paddingBottom));
+  const nearest = (value: number) => Math.round(value / unit);
+  const left = nearest(px(style.paddingLeft));
+  const top = nearest(px(style.paddingTop));
+  const right = nearest(modal.clientWidth - px(style.paddingRight));
+  const bottom = nearest(modal.clientHeight - px(style.paddingBottom));
   return { height: Math.max(0, bottom - top), width: Math.max(0, right - left), x: left, y: top };
 }
 

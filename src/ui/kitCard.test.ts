@@ -291,7 +291,7 @@ it("forwards a bottom inset that moves the footer and leaves the body that much 
   expect(f.card.bodyRoom()).toBe(plain.card.bodyRoom()! + CARD_CONTENT.padding - 9);
 });
 
-it("rounds the content rect inward past only the computed lengths' last decimal places", () => {
+it("rounds each content rect edge to its nearest whole px", () => {
   const f = setup([{ role: "primary", width: 96 }]);
   const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
   const room = (padding: string) => {
@@ -302,8 +302,9 @@ it("rounds the content rect inward past only the computed lengths' last decimal 
   // A whole edge read a little past itself stays whole: 328 high.
   expect(room("16.00006")).toBe(328);
   expect(room("15.99994")).toBe(328);
-  // A real fraction rounds inward: 16.5 in from each side leaves 326.
-  expect(room("16.5")).toBe(326);
+  // Under half a px gives way outward and over half a px inward: 328, then 326.
+  expect(room("16.4")).toBe(328);
+  expect(room("16.6")).toBe(326);
 });
 
 it("reads a title a snapped fraction over its line box at the line box's height", () => {
