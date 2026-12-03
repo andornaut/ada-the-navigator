@@ -18174,13 +18174,27 @@
       "project": "quietCrossing"
     },
     {
-      "id": "landmark-ice-comet",
+      "id": "landmark-ice-comet-tail",
       "path": "/art/whirlpool/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 440,
-      "height": 200,
-      "displayWidth": 192.5,
-      "displayHeight": 87.5,
+      "width": 456,
+      "height": 240,
+      "displayWidth": 199.5,
+      "displayHeight": 105,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed"
+    },
+    {
+      "id": "landmark-ice-comet-head",
+      "path": "/art/whirlpool/landmarks-sheet.svg",
+      "svgSheet": true,
+      "width": 456,
+      "height": 240,
+      "displayWidth": 199.5,
+      "displayHeight": 105,
       "pivot": {
         "x": 0.5,
         "y": 0.5

@@ -11,8 +11,10 @@ import { json } from "./projection.ts";
 
 // Job art in space (art/jobs.md): the nebula landmark's layers, with per-galaxy tints keyed by
 // galaxy id, and the data the scene and the Map draw every job landmark, the search area and the
-// lost item's glint from, in public/art/jobs.json, the core manifest's `jobs` link. The survey
-// beacon, the wreck and the glint are friendly objects (art/tools/friendly.ts).
+// lost item's glint from, in public/art/jobs.json, the core manifest's `jobs` link, with each
+// galaxy's own landmark kinds (art/landmarks.md) and Andromeda's star nursery layers. The survey
+// beacon, the wreck, the glint and the other galaxy landmarks are friendly objects
+// (art/tools/friendly.ts).
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
 const dir = `${art}landmarks/`;
@@ -133,6 +135,148 @@ function stars(): string {
   ].join("\n");
 }
 
+// Star nursery (art/landmarks.md), Andromeda's own landmark: the nebula's layering in Andromeda's
+// palette, lighter and brighter and not tinted. Three blurred masses step brighter inward under
+// a layer of young stars. Ellipses are [cx, cy, rx, ry, turn] from the box centre, so the outline
+// is irregular rather than one smooth mass.
+const NURSERY = { width: 152, height: 88, displayWidth: 190, displayHeight: 110 } as const;
+const NURSERY_MASSES = {
+  outer: {
+    fill: "#aab0d8",
+    blur: 5,
+    ellipses: [
+      [-4, 0, 50, 24, -8],
+      [-38, 8, 26, 15, 20],
+      [36, -6, 30, 16, -24],
+      [8, 16, 36, 12, 4],
+      [-14, -16, 28, 11, -14],
+      [52, 6, 14, 9, 30],
+      [-56, -2, 12, 9, -10],
+      [-30, -22, 14, 7, 38],
+      [24, 24, 16, 6, -18],
+      [44, -20, 10, 6, -40],
+    ],
+  },
+  middle: {
+    fill: "#cdd1ef",
+    blur: 4,
+    ellipses: [
+      [-6, 0, 34, 15, -10],
+      [-28, 8, 16, 9, 24],
+      [26, -6, 20, 10, -26],
+      [6, 10, 20, 7, 6],
+    ],
+  },
+  core: {
+    fill: "#f4f5ff",
+    blur: 3,
+    ellipses: [
+      [-8, 0, 15, 8, -12],
+      [10, -4, 9, 6, -30],
+    ],
+  },
+} as const;
+type NurseryLayer = keyof typeof NURSERY_MASSES | "stars";
+const NURSERY_LAYERS: readonly NurseryLayer[] = ["outer", "middle", "core", "stars"];
+
+function nurseryMass({
+  fill,
+  blur,
+  ellipses,
+}: (typeof NURSERY_MASSES)[keyof typeof NURSERY_MASSES]) {
+  const cx = NURSERY.width / 2;
+  const cy = NURSERY.height / 2;
+  const shapes = ellipses.map(([dx, dy, rx, ry, turn]) => {
+    const x = cx + dx;
+    const y = cy + dy;
+    return `    <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${turn} ${x} ${y})" />`;
+  });
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${NURSERY.displayWidth}" height="${NURSERY.displayHeight}" viewBox="0 0 ${NURSERY.width} ${NURSERY.height}">`,
+    `  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}" /></filter>`,
+    `  <g fill="${fill}" filter="url(#soft)">`,
+    ...shapes,
+    "  </g>",
+    "</svg>",
+    "",
+  ].join("\n");
+}
+
+// Young stars in three sizes, with plump centres so the keyline leaves their light showing: "W"
+// the star's light, "B" its centre; placed by their top-left pixel from the box centre, inside
+// and at the edges. White stars, pale-blue stars and one lavender pointOfInterest star.
+const YOUNG_SMALL = ["..W..", ".WBW.", "WBWBW", ".WBW.", "..W.."];
+const YOUNG_MID = ["...W...", "...W...", "..WBW..", "WWBWBWW", "..WBW..", "...W...", "...W..."];
+const YOUNG_BIG = [
+  "....W....",
+  "....W....",
+  "...WBW...",
+  "..WBWBW..",
+  "WWBWWWBWW",
+  "..WBWBW..",
+  "...WBW...",
+  "....W....",
+  "....W....",
+];
+const WHITE_STAR = { B: "#cfe4ff", W: WHITE } as const;
+const BLUE_STAR = { B: "#9cc4f0", W: "#d8eaff" } as const;
+const POI_STAR = { B: POI_SIDE, W: POI } as const;
+const YOUNG_STARS: readonly [
+  readonly string[],
+  Readonly<Record<string, string>>,
+  number,
+  number,
+][] = [
+  [YOUNG_BIG, WHITE_STAR, -18, -8],
+  [YOUNG_BIG, BLUE_STAR, 16, -14],
+  [YOUNG_MID, WHITE_STAR, -42, 2],
+  [YOUNG_MID, POI_STAR, 2, 6],
+  [YOUNG_MID, BLUE_STAR, 40, 0],
+  [YOUNG_SMALL, BLUE_STAR, -62, -10],
+  [YOUNG_SMALL, WHITE_STAR, 60, -16],
+  [YOUNG_SMALL, WHITE_STAR, -26, 18],
+  [YOUNG_SMALL, BLUE_STAR, 28, 16],
+  [YOUNG_SMALL, WHITE_STAR, -4, -28],
+];
+
+function youngStars(): string {
+  const cx = NURSERY.width / 2;
+  const cy = NURSERY.height / 2;
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${NURSERY.displayWidth}" height="${NURSERY.displayHeight}" viewBox="0 0 ${NURSERY.width} ${NURSERY.height}" shape-rendering="crispEdges">`,
+    ...YOUNG_STARS.flatMap(([rows, colours, dx, dy]) => pixels(rows, colours, cx + dx, cy + dy)),
+    "</svg>",
+    "",
+  ].join("\n");
+}
+
+const andromedaDir = `${art}andromeda/`;
+for (const layer of NURSERY_LAYERS) {
+  writeFileSync(
+    `${andromedaDir}star-nursery-${layer}.svg`,
+    svgText(
+      layer === "stars" ? youngStars() : nurseryMass(NURSERY_MASSES[layer]),
+      SVG_DECIMALS.landmarks,
+    ),
+  );
+}
+// Andromeda manifest entries, before the rogue moon (art/tools/friendly.ts).
+replaceEntries(
+  "andromeda",
+  (id) => id.startsWith("landmark-star-nursery"),
+  NURSERY_LAYERS.map((layer) => ({
+    id: `landmark-star-nursery-${layer}`,
+    path: `/art/andromeda/star-nursery-${layer}.svg`,
+    width: NURSERY.displayWidth,
+    height: NURSERY.displayHeight,
+    displayWidth: NURSERY.displayWidth,
+    displayHeight: NURSERY.displayHeight,
+    facing: "fixed",
+    pivot: { x: 0.5, y: 0.5 },
+  })),
+  (id) => id === "landmark-rogue-moon",
+);
+
 // The survey beacon blinks on this step (art/friendly-redesign.md draws it).
 const BLINK_MS = 700;
 
@@ -213,17 +357,33 @@ const data = {
       reducedMotion: "landmark-beacon-a",
       keyline: "beacon",
     },
-    // Each galaxy's own kinds (art/landmarks.md), in the galaxy's manifest. A still kind has one
-    // layer; a moving one has frames shown in turn every frameMs, reduced motion holding the first.
+    // Each galaxy's own kinds (art/landmarks.md), in the galaxy's manifest. A still kind has its
+    // layers, bottom first, field paint taking no keyline; a moving one has frames shown in turn
+    // every frameMs, reduced motion holding the first.
     ...Object.fromEntries(
-      galaxyLandmarks().map(({ kind, galaxy, frames, frameMs }) => {
+      galaxyLandmarks().flatMap(({ kind, galaxy, frames, frameMs, layers }) => {
         const ids = frames.map(({ id }) => id);
-        return [
-          kind,
-          frameMs
-            ? { galaxy, frames: ids, frameMs, reducedMotion: ids[0], keyline: kind }
-            : { galaxy, layers: [{ id: ids[0], keyline: kind }] },
-        ];
+        const entry = frameMs
+          ? { galaxy, frames: ids, frameMs, reducedMotion: ids[0], keyline: kind }
+          : {
+              galaxy,
+              layers: ids.map((id) =>
+                layers?.paint.includes(id) ? { id } : { id, keyline: kind },
+              ),
+            };
+        const nursery = {
+          galaxy: "andromeda",
+          layers: NURSERY_LAYERS.map((layer) => ({
+            id: `landmark-star-nursery-${layer}`,
+            ...(layer === "stars" ? { keyline: "starNursery" } : {}),
+          })),
+        };
+        return kind === "rogueMoon"
+          ? [
+              ["starNursery", nursery],
+              [kind, entry],
+            ]
+          : [[kind, entry]];
       }),
     ),
   },

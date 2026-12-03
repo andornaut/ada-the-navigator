@@ -4,21 +4,26 @@ Each galaxy has two landmark kinds of its own beside the shared nebula, wreck
 and beacon ([Job art](jobs.md#landmarks)). Gameplay's kinds and looks are in
 `gameplay/quests.md` ("Landmarks").
 
-- [galaxy-landmarks.ts](tools/galaxy-landmarks.ts) models them;
-  `node art/tools/friendly.ts` draws them with the
+- [galaxy-landmarks.ts](tools/galaxy-landmarks.ts) models every kind but the
+  star nursery; `node art/tools/friendly.ts` draws them with the
   [friendly object](friendly-redesign.md) pipeline: connected solids, flat
   tones lit from the upper left, frames in multiples of 8 frame px with a 1 px
-  margin, display size the frame times 0.4375, one decimal. Reruns are
-  byte-identical.
-- Galaxy-specific art lives in the galaxy's manifest: each galaxy's two kinds
-  are rows of `/art/{galaxy}/landmarks-sheet.svg` in
-  `/art/{galaxy}/manifest.json`, as nested roots carrying their ids.
+  margin, display size the frame times 0.4375, one decimal. A layered kind's
+  layers share one frame and pivot.
+- `node art/tools/job-art.ts` draws the star nursery as the
+  [nebula](jobs.md#nebula) is drawn: blurred masses and pixel stars, three
+  decimals, display size the view box times 1.25.
+- Galaxy-specific art lives in the galaxy's manifest: rows of
+  `/art/{galaxy}/landmarks-sheet.svg` (nested roots carrying their ids) and
+  the star nursery's `/art/andromeda/star-nursery-*.svg`, in
+  `/art/{galaxy}/manifest.json`.
 - `node art/tools/job-art.ts` adds each kind to `landmarks` in
   [jobs.json](../public/art/jobs.json), keyed by its kind with its `galaxy`: a
-  still kind as `layers` (one row), a moving one as `frames`, `frameMs` and
-  `reducedMotion`, as the survey beacon's. Each names its kind as its
-  `keyline`, and `node art/tools/galaxies.ts` lists every kind in
-  `lightField.keylined`.
+  still kind as `layers`, bottom first, a moving one as `frames`, `frameMs`
+  and `reducedMotion`, as the survey beacon's. Keylined layers and frames name
+  the kind as their `keyline`; field-paint layers name none.
+  `node art/tools/galaxies.ts` lists every kind in `lightField.keylined`.
+- Reruns are byte-identical.
 
 ## Rules
 
@@ -30,47 +35,57 @@ and beacon ([Job art](jobs.md#landmarks)). Gameplay's kinds and looks are in
   `#f0ddf8`) so it reads as findable apart from rocks, enemies and stations.
 - Keyline: the game draws the 1 px ink `#181425` keyline under each frame on
   every field, Phantom's included ([Light fields](galaxies.md#light-fields)).
-  The field-toned fills sit at 1.0 to 2.4:1 on a light field; the keyline
+  The field-toned fills sit at 1.0 to 2.9:1 on a light field; the keyline
   carries the silhouette, as for the rocks.
+- Field paint: the seed cloud's motes, the ice comet's tail and the star
+  nursery's masses take no keyline, as the nebula's masses: soft or fading
+  matter Ada flies through, drawn under the keylined layer.
 - Motion only where the look needs it, as the survey beacon's: whole frames
   in turn every `frameMs`, reduced motion holding frame A.
 
 ## Kinds
 
-Frame and display sizes are one frame; drawn is frame A's extents in display
-px.
+Frame and display sizes are one frame or layer; drawn is the extents in
+display px of frame A, or of all layers together.
 
-| Kind key      | Galaxy    | Manifest ids                   | Frame, px | Display, logical px | Drawn       | Frames, `frameMs` |
-| ------------- | --------- | ------------------------------ | --------- | ------------------- | ----------- | ----------------- |
-| `seedCloud`   | sunflower | `landmark-seed-cloud`          | 352 x 112 | 154 x 49            | 150 x 47.5  | 1                 |
-| `sunstone`    | sunflower | `landmark-sunstone`            | 200 x 200 | 87.5 x 87.5         | 83.3 x 84   | 1                 |
-| `iceComet`    | whirlpool | `landmark-ice-comet`           | 440 x 200 | 192.5 x 87.5        | 189 x 85.8  | 1                 |
-| `eddy`        | whirlpool | `landmark-eddy-a` to `-d`      | 360 x 224 | 157.5 x 98          | 140.6 x 90  | 4, 500 ms         |
-| `oldGate`     | needle    | `landmark-old-gate`            | 256 x 248 | 112 x 108.5         | 110 x 106.6 | 1                 |
-| `spire`       | needle    | `landmark-spire`               | 88 x 288  | 38.5 x 126          | 35.1 x 124  | 1                 |
-| `starNursery` | andromeda | `landmark-star-nursery`        | 416 x 216 | 182 x 94.5          | 180 x 93    | 1                 |
-| `rogueMoon`   | andromeda | `landmark-rogue-moon`          | 240 x 240 | 105 x 105           | 104 x 104   | 1                 |
-| `spentMine`   | cartwheel | `landmark-spent-mine`          | 280 x 256 | 122.5 x 112         | 120 x 110   | 1                 |
-| `geode`       | cartwheel | `landmark-geode`               | 280 x 136 | 122.5 x 59.5        | 120 x 58.6  | 1                 |
-| `ghostLight`  | phantom   | `landmark-ghost-light-a`, `-b` | 200 x 200 | 87.5 x 87.5         | 84 x 84     | 2, 1100 ms        |
-| `echoShell`   | phantom   | `landmark-echo-shell-a`, `-b`  | 296 x 176 | 129.5 x 77          | 120 x 73.4  | 2, 700 ms         |
+| Kind key      | Galaxy    | Manifest ids, bottom first                                  | Frame, px         | Display, logical px | Drawn                    | Frames, `frameMs` |
+| ------------- | --------- | ----------------------------------------------------------- | ----------------- | ------------------- | ------------------------ | ----------------- |
+| `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 400 x 144         | 175 x 63            | 173 x 61                 | 1, two layers     |
+| `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 83.3 x 84                | 1                 |
+| `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 456 x 240         | 199.5 x 105         | 197 x 101                | 1, two layers     |
+| `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
+| `oldGate`     | needle    | `landmark-old-gate`                                         | 256 x 248         | 112 x 108.5         | 110 x 106.6              | 1                 |
+| `spire`       | needle    | `landmark-spire`                                            | 88 x 288          | 38.5 x 126          | 35.1 x 124               | 1                 |
+| `starNursery` | andromeda | `landmark-star-nursery-outer`, `-middle`, `-core`, `-stars` | 152 x 88 view box | 190 x 110           | Soft edge inside the box | 1, four layers    |
+| `rogueMoon`   | andromeda | `landmark-rogue-moon`                                       | 240 x 240         | 105 x 105           | 104 x 104                | 1                 |
+| `spentMine`   | cartwheel | `landmark-spent-mine`                                       | 280 x 256         | 122.5 x 112         | 120 x 110                | 1                 |
+| `geode`       | cartwheel | `landmark-geode`                                            | 280 x 136         | 122.5 x 59.5        | 120 x 58.6               | 1                 |
+| `ghostLight`  | phantom   | `landmark-ghost-light-a`, `-b`                              | 200 x 200         | 87.5 x 87.5         | 84 x 84                  | 2, 1100 ms        |
+| `echoShell`   | phantom   | `landmark-echo-shell-a`, `-b`                               | 296 x 176         | 129.5 x 77          | 120 x 73.4               | 2, 700 ms         |
 
 For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 ### Sunflower
 
-- Seed cloud: a drift of 17 golden spores in clumps along a gentle rising
-  curve, gold `#f6c64a` (sides `#d9a12c`, `#ad7a1d`); the larger spores carry
-  a cream `#fff4d6` tuft, and three spores are lavender.
+- Seed cloud: fourteen seeds drifting screen right in a loose rising curve:
+  ten teardrop seeds, golden `#f6c64a` (sides `#d9a12c`, `#ad7a1d`) and two
+  lavender, round end leading, four of them trailing a short cream `#fff4d6`
+  wisp; and four dandelion seeds, each a golden body on an amber `#c98a2e`
+  stalk under a fan of seven cream tuft rays. The motes layer holds nine faint
+  motes `#f4e2a6` along the stream's edges.
 - Sunstone: a faceted warm boulder `#e7a35a` (`#c27a3c`, `#94592b`) split by a
   glowing seam `#fff0b0`, with three lavender crystals on its crown.
 
 ### Whirlpool
 
-- Ice comet: a pale ice nucleus `#f2f8f6` (`#c9dedb`, `#9dbcbc`) ahead of a
-  teal tail `#6fbdb6` (`#4a9a98`, `#2f7579`) that swells, then tapers up and
-  to screen right, with a lighter core stream `#b8e6dc` on the side toward the
-  viewer and lavender ice chips shed beside it.
+- Ice comet: the head layer is a compact faceted ice nucleus `#f2f8f6`
+  (`#c9dedb`, `#9dbcbc`) in a short coma of two flat discs, `#d6efea` and
+  `#eef8f6`, drawn out a little toward the tail, with two lavender ice chips.
+  The tail layer streams 14 degrees above screen right: four nested flat
+  bands, each longer and wider than the one inside it, from the teal core
+  `#3f8c8c` through `#5ea9a5` and `#84c3bc` to `#a6d6ce`, so the tail widens
+  and lightens toward the field; three thin streaks, `#84c3bc` and
+  `#a6d6ce`, run clear of it above and below.
 - Eddy: three arms of sage dust `#5f8e88` (`#4b7570`, `#385a58`) wind down a
   shallow funnel into a dark teal eye `#2a6676`, each carrying two glints and
   one lavender crystal. The four frames turn the vortex 0, 30, 60 and 90
@@ -89,9 +104,13 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 ### Andromeda
 
-- Star nursery: a bright cloud of seven billows `#e7e8f6` (shade `#c4c7e0`)
-  with five young stars, four gold `#ffd970` and one lavender glint, each two
-  crossed crystals.
+- Star nursery: a bright nebula cloud in the nebula's layering, lighter and
+  brighter and not tinted: three Gaussian-blurred masses of turned ellipses,
+  outer `#aab0d8` (deviation 5), middle `#cdd1ef` (4) and core `#f4f5ff` (3),
+  so the outline is irregular and soft. Ten young stars in three sizes (9, 7
+  and 5 view-box px), inside and at the edges: white `#ffffff` with pale-blue
+  `#cfe4ff` centres, pale blue `#d8eaff` with `#9cc4f0` centres, and one
+  lavender star.
 - Rogue moon: one moon `#c9cbd9` (shade `#9397b0`) with five rimmed craters
   `#a7aac0`; the largest holds a lavender frost crystal.
 
@@ -119,20 +138,20 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 WCAG, on each galaxy's `background`.
 
-| Kind         | Body top on field  | Lavender accent     | Ink keyline |
-| ------------ | ------------------ | ------------------- | ----------- |
-| Seed cloud   | 1.03:1             | 1.23:1              | 10.90:1     |
-| Sunstone     | 1.30:1, seam 1.44  | 1.23:1              | 10.90:1     |
-| Ice comet    | 1.54:1, tail 1.31  | Glint 1.30:1        | 10.86:1     |
-| Eddy         | 2.22:1             | 1.22:1              | 10.86:1     |
-| Old gate     | 1.26:1             | 1.07:1              | 9.49:1      |
-| Spire        | 1.69:1             | 1.07:1              | 9.49:1      |
-| Star nursery | 2.34:1, stars 2.09 | Glint 2.22:1        | 6.33:1      |
-| Rogue moon   | 1.77:1             | 1.40:1              | 6.33:1      |
-| Spent mine   | 1.45:1, beams 1.87 | Glint 1.96:1        | 7.18:1      |
-| Geode        | Rind 1.77:1        | 1.24:1              | 7.18:1      |
-| Ghost light  | 7.90:1, B 3.12     | Halo 5.35:1, B 1.88 | 2.09:1      |
-| Echo shell   | 6.97:1             | 4.25:1              | 2.09:1      |
+| Kind         | Body top on field                                    | Lavender accent     | Ink keyline                         |
+| ------------ | ---------------------------------------------------- | ------------------- | ----------------------------------- |
+| Seed cloud   | 1.03:1, tufts 1.51, motes 1.28                       | 1.23:1              | 10.90:1, motes none                 |
+| Sunstone     | 1.30:1, seam 1.44                                    | 1.23:1              | 10.90:1                             |
+| Ice comet    | Nucleus 1.54:1, coma 1.37 to 1.53, tail 2.37 to 1.04 | Glint 1.30:1        | 10.86:1, tail none                  |
+| Eddy         | 2.22:1                                               | 1.22:1              | 10.86:1                             |
+| Old gate     | 1.26:1                                               | 1.07:1              | 9.49:1                              |
+| Spire        | 1.69:1                                               | 1.07:1              | 9.49:1                              |
+| Star nursery | Masses 1.34, 1.89, 2.62:1; stars 2.32 to 2.85        | 1.40:1              | 6.33:1 round the stars, masses none |
+| Rogue moon   | 1.77:1                                               | 1.40:1              | 6.33:1                              |
+| Spent mine   | 1.45:1, beams 1.87                                   | Glint 1.96:1        | 7.18:1                              |
+| Geode        | Rind 1.77:1                                          | 1.24:1              | 7.18:1                              |
+| Ghost light  | 7.90:1, B 3.12                                       | Halo 5.35:1, B 1.88 | 2.09:1                              |
+| Echo shell   | 6.97:1                                               | 4.25:1              | 2.09:1                              |
 
 On the light fields the fills stay field paint under the keyline; on
 Phantom's dark field the pale bodies carry the read and the keyline is the
@@ -140,11 +159,15 @@ shared ink edge.
 
 ## Assets
 
-| File                                       | SHA-256                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `public/art/sunflower/landmarks-sheet.svg` | `2ccc9fde79190e14715ccbafc789fcb02388562d98a34b9ea5ba6f1b4ef6aeaa` |
-| `public/art/whirlpool/landmarks-sheet.svg` | `3da6d1729d42f01f8a3c6aa57086c3d0148413054ec3490385ed101e779a501a` |
-| `public/art/needle/landmarks-sheet.svg`    | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
-| `public/art/andromeda/landmarks-sheet.svg` | `2a2d0ea408d122c90dbc44d6a9ba3183753779a5e57caaf1cb2b6c172cc34aac` |
-| `public/art/cartwheel/landmarks-sheet.svg` | `74df95a26d8eb1285eaffb4e44eae9537e2edc1eda7fb51aece81946c62c6f1f` |
-| `public/art/phantom/landmarks-sheet.svg`   | `ce859df185bfb0e1421b1417ca3b521e2b0c33b58cd583b2b8a3e502280e2cc6` |
+| File                                           | SHA-256                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| `public/art/sunflower/landmarks-sheet.svg`     | `2b6993fe5c9f0abea21d34ddb1b7bb59e761345f37ae25b70c426a2c34e37b1b` |
+| `public/art/whirlpool/landmarks-sheet.svg`     | `320eaf1189003a16f362ddfb8f49179f8721ab4726e64e22b56fb9e808a64aa5` |
+| `public/art/needle/landmarks-sheet.svg`        | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
+| `public/art/andromeda/landmarks-sheet.svg`     | `ca02acfdb815d72dc3c4625abb085e2578291265836a1cf13f1f42024b3615c9` |
+| `public/art/andromeda/star-nursery-outer.svg`  | `f06e0cc129d4e1e4cec798ca975c55a7c11a8355b19fbd73e8c497cb387b673d` |
+| `public/art/andromeda/star-nursery-middle.svg` | `408eb4104f367f790522d075394a33788adba88c6f74708838a3b757c033b955` |
+| `public/art/andromeda/star-nursery-core.svg`   | `0f1f034e3e28c50ce058116c94ca81ca90ee995b9ea44e74375bc30e1614b160` |
+| `public/art/andromeda/star-nursery-stars.svg`  | `c1a4439cd9b27cdeb22bedbcd8e5cff38b53dde110ea60b033a154e9b9789aed` |
+| `public/art/cartwheel/landmarks-sheet.svg`     | `74df95a26d8eb1285eaffb4e44eae9537e2edc1eda7fb51aece81946c62c6f1f` |
+| `public/art/phantom/landmarks-sheet.svg`       | `ce859df185bfb0e1421b1417ca3b521e2b0c33b58cd583b2b8a3e502280e2cc6` |

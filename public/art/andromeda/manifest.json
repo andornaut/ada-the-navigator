@@ -26868,18 +26868,56 @@
       "project": "routeExchange"
     },
     {
-      "id": "landmark-star-nursery",
-      "path": "/art/andromeda/landmarks-sheet.svg",
-      "svgSheet": true,
-      "width": 416,
-      "height": 216,
-      "displayWidth": 182,
-      "displayHeight": 94.5,
+      "id": "landmark-star-nursery-outer",
+      "path": "/art/andromeda/star-nursery-outer.svg",
+      "width": 190,
+      "height": 110,
+      "displayWidth": 190,
+      "displayHeight": 110,
+      "facing": "fixed",
       "pivot": {
         "x": 0.5,
         "y": 0.5
-      },
-      "facing": "fixed"
+      }
+    },
+    {
+      "id": "landmark-star-nursery-middle",
+      "path": "/art/andromeda/star-nursery-middle.svg",
+      "width": 190,
+      "height": 110,
+      "displayWidth": 190,
+      "displayHeight": 110,
+      "facing": "fixed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "landmark-star-nursery-core",
+      "path": "/art/andromeda/star-nursery-core.svg",
+      "width": 190,
+      "height": 110,
+      "displayWidth": 190,
+      "displayHeight": 110,
+      "facing": "fixed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "id": "landmark-star-nursery-stars",
+      "path": "/art/andromeda/star-nursery-stars.svg",
+      "width": 190,
+      "height": 110,
+      "displayWidth": 190,
+      "displayHeight": 110,
+      "facing": "fixed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      }
     },
     {
       "id": "landmark-rogue-moon",

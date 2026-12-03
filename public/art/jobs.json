@@ -35,7 +35,10 @@
       "galaxy": "sunflower",
       "layers": [
         {
-          "id": "landmark-seed-cloud",
+          "id": "landmark-seed-cloud-motes"
+        },
+        {
+          "id": "landmark-seed-cloud-seeds",
           "keyline": "seedCloud"
         }
       ]
@@ -53,7 +56,10 @@
       "galaxy": "whirlpool",
       "layers": [
         {
-          "id": "landmark-ice-comet",
+          "id": "landmark-ice-comet-tail"
+        },
+        {
+          "id": "landmark-ice-comet-head",
           "keyline": "iceComet"
         }
       ]
@@ -87,7 +93,16 @@
       "galaxy": "andromeda",
       "layers": [
         {
-          "id": "landmark-star-nursery",
+          "id": "landmark-star-nursery-outer"
+        },
+        {
+          "id": "landmark-star-nursery-middle"
+        },
+        {
+          "id": "landmark-star-nursery-core"
+        },
+        {
+          "id": "landmark-star-nursery-stars",
           "keyline": "starNursery"
         }
       ]

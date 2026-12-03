@@ -8,7 +8,7 @@ import {
   type Mesh,
   meshBall,
   meshBlock,
-  meshDome,
+  meshExtrude,
   meshHoop,
   meshLoft,
   meshPlace,
@@ -42,17 +42,22 @@ const SCREEN_UP = cross(RIGHT, VIEW);
 const LAVENDER = mat("#c4afcc", "#9a86a6", "#7a6886");
 const GLINT = mat("#f0ddf8", "#c4afcc", "#8f7c9c");
 const HOLLOW = mat("#2e2533", "#241d29", "#1b1620");
+// One colour on every face, for flat bands facing the viewer.
+const flat = (colour: string): Tones => [colour, colour, colour];
 
 const SUNFLOWER = {
   spore: mat("#f6c64a", "#d9a12c", "#ad7a1d"),
+  seed: mat("#c98a2e", "#a26c22", "#7a5019"),
   tuft: mat("#fff4d6", "#e8d9b0", "#c4b48a"),
+  mote: mat("#f4e2a6", "#e9d595", "#dcc887"),
   stone: mat("#e7a35a", "#c27a3c", "#94592b"),
   glow: glow("#fff0b0"),
 };
 const WHIRLPOOL = {
   ice: mat("#f2f8f6", "#c9dedb", "#9dbcbc"),
-  tail: mat("#6fbdb6", "#4a9a98", "#2f7579"),
-  tailCore: mat("#b8e6dc", "#8fcfc6", "#64aaa6"),
+  // The tail's bands from the core out, lightening toward the field, and the coma's two discs.
+  tailBands: ["#3f8c8c", "#5ea9a5", "#84c3bc", "#a6d6ce"] as const,
+  coma: ["#d6efea", "#eef8f6"] as const,
   dust: mat("#5f8e88", "#4b7570", "#385a58"),
   eye: mat("#2a6676", "#1c4a57", "#123842"),
 };
@@ -61,8 +66,6 @@ const NEEDLE = {
   quartz: mat("#f6f1e6", "#d4cab6", "#a99d86"),
 };
 const ANDROMEDA = {
-  cloud: mat("#e7e8f6", "#c4c7e0", "#a2a6c6"),
-  star: mat("#fff3c4", "#ffd970", "#e0b24a"),
   moon: mat("#c9cbd9", "#9397b0", "#6f7390"),
   crater: mat("#a7aac0", "#8d91aa", "#757993"),
 };
@@ -169,44 +172,134 @@ function blockRing(
 
 // ------------------------------------------------------------------ Sunflower
 
-// Seed cloud: a drift of golden spores in clumps along a gentle curve, each large spore with a
-// cream tuft, and three lavender spores among them.
-function seedCloud(): Mesh {
-  const mesh: Mesh = [];
-  // [x along the drift, y across, z, radius, lavender]
-  const spores: readonly (readonly [number, number, number, number, boolean?])[] = [
-    [-62, 4, 10, 6],
-    [-52, -2, 16, 4],
-    [-44, 6, 4, 5],
-    [-30, -4, 12, 9],
-    [-22, 4, 20, 6],
-    [-18, -8, 4, 6, true],
-    [-8, 2, 10, 11],
-    [4, -6, 18, 7],
-    [8, 8, 4, 8],
-    [16, -2, 26, 5, true],
-    [22, 2, 12, 10],
-    [34, -6, 20, 6],
-    [36, 8, 6, 7],
-    [48, 0, 14, 5],
-    [58, -4, 24, 4, true],
-    [64, 6, 8, 4],
-    [74, -2, 18, 3],
+// Seed cloud: a loose curved stream of golden seeds drifting screen right and up: teardrop seeds,
+// some trailing a short wisp, dandelion seeds under cream tufts and two lavender seeds, with faint
+// motes in a layer of their own (field paint, no keyline).
+function seedCloud(): { motes: Mesh; seeds: Mesh } {
+  const [motes, seeds]: [Mesh, Mesh] = [[], []];
+  // The stream: screen x and screen up at `s` from 0 (tail) to 1 (lead).
+  const stream = (s: number): [number, number] => [
+    -80 + 160 * s,
+    -14 + 30 * Math.sin(Math.PI * s * 0.9),
   ];
-  for (const [u, v, z, r, lavender] of spores) {
-    const centre = add(add(mul(RIGHT, u), mul([1, 1, 0], v / Math.SQRT2)), [0, 0, z + u * 0.18]);
-    meshBall(mesh, centre, [r, r, r], lavender ? LAVENDER : SUNFLOWER.spore, {
-      sides: 16,
-      bands: 8,
-    });
-    if (r >= 7 && !lavender) {
-      meshDome(mesh, add(centre, [0, 0, r * 0.72]), r * 0.42, SUNFLOWER.tuft, {
-        sides: 12,
-        bands: 3,
-      });
+  // [s, offset across the stream, size, form, turn of the seed off the stream, lavender]
+  const forms: readonly (readonly [
+    number,
+    number,
+    number,
+    "drop" | "wisp" | "tuft",
+    number,
+    boolean?,
+  ])[] = [
+    [0.02, 4, 3.2, "drop", 10],
+    [0.1, -8, 4.2, "wisp", -15],
+    [0.19, 7, 5, "tuft", 0],
+    [0.27, -4, 3.6, "drop", 25, true],
+    [0.35, 10, 4.6, "wisp", -10],
+    [0.43, -10, 5.6, "tuft", 10],
+    [0.5, 3, 4.4, "drop", -20],
+    [0.58, 12, 3.8, "drop", 15],
+    [0.64, -6, 6, "tuft", -5],
+    [0.72, 6, 4.8, "wisp", 20, true],
+    [0.8, -12, 3.6, "drop", -10],
+    [0.86, 2, 5.2, "tuft", 5],
+    [0.94, 11, 3.4, "wisp", -25],
+    [1, -5, 3, "drop", 0],
+  ];
+  const at = (x: number, up: number, depth = 0) =>
+    add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
+  for (const [i, [s, across, r, form, turn, lavender]] of forms.entries()) {
+    const [x, up] = stream(s);
+    const centre = at(x, up + across, i % 3);
+    // Seeds drift with the stream's heading, rounded end leading.
+    const [dx, dup] = [
+      stream(Math.min(1, s + 0.02))[0] - stream(Math.max(0, s - 0.02))[0],
+      stream(Math.min(1, s + 0.02))[1] - stream(Math.max(0, s - 0.02))[1],
+    ];
+    const heading = Math.atan2(dup, dx) + rad(turn);
+    const lead = unit(add(mul(RIGHT, Math.cos(heading)), mul(SCREEN_UP, Math.sin(heading))));
+    if (form === "tuft") {
+      // A dandelion seed: a golden body hanging under a short stalk and a fan of cream tuft rays.
+      const upward = unit(add(SCREEN_UP, mul(lead, 0.35)));
+      const side = unit(cross(VIEW, upward));
+      const body = add(centre, mul(upward, -r * 0.9));
+      teardrop(seeds, body, mul(upward, -1), r * 0.42, SUNFLOWER.spore);
+      const top = add(centre, mul(upward, r * 0.45));
+      meshTube(seeds, add(body, mul(upward, r * 0.3)), top, r * 0.16, r * 0.12, SUNFLOWER.seed, 6);
+      for (let k = 0; k < 7; k++) {
+        const a = rad(-72 + 24 * k);
+        const ray = unit(add(mul(upward, Math.cos(a)), mul(side, Math.sin(a))));
+        const across = unit(cross(VIEW, ray));
+        const tip = add(top, mul(ray, r * 1.25));
+        meshExtrude(
+          seeds,
+          [
+            add(top, mul(across, r * 0.08)),
+            add(tip, mul(across, r * 0.14)),
+            add(tip, mul(across, -r * 0.14)),
+            add(top, mul(across, -r * 0.08)),
+          ],
+          mul(VIEW, 0.3),
+          flat(SUNFLOWER.tuft[0]),
+        );
+      }
+      continue;
+    }
+    teardrop(seeds, centre, lead, r * 0.62, lavender ? LAVENDER : SUNFLOWER.spore);
+    if (form === "wisp") {
+      // A short wisp trails from the seed's point.
+      const tip = add(centre, mul(lead, -r * 1.35));
+      meshTube(
+        seeds,
+        tip,
+        add(add(tip, mul(lead, -r * 1.6)), mul(SCREEN_UP, r * 0.35)),
+        r * 0.2,
+        r * 0.06,
+        SUNFLOWER.tuft,
+        6,
+      );
     }
   }
-  return mesh;
+  // Faint motes along the stream.
+  for (const [s, across, r] of [
+    [0.06, -14, 1.4],
+    [0.23, 15, 1.2],
+    [0.31, -16, 1.6],
+    [0.47, 16, 1.3],
+    [0.55, -15, 1.5],
+    [0.69, 18, 1.2],
+    [0.77, -18, 1.4],
+    [0.9, -14, 1.2],
+    [0.98, 15, 1.5],
+  ] as const) {
+    const [x, up] = stream(s);
+    meshBall(motes, at(x, up + across), [r, r, r], SUNFLOWER.mote, { sides: 10, bands: 5 });
+  }
+  return { motes, seeds };
+}
+
+// A teardrop seed about `lead`: a round end leading and a point trailing, `r` its widest radius.
+function teardrop(mesh: Mesh, centre: Point, lead: Point, r: number, tones: Tones): void {
+  const a = unit(lead);
+  const e1 = unit(cross(a, Math.abs(a[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]));
+  const e2 = cross(a, e1);
+  meshLoft(
+    mesh,
+    [
+      [0.95, 0.3],
+      [0.7, 0.75],
+      [0.2, 1],
+      [-0.5, 0.78],
+      [-1.2, 0.42],
+      [-1.9, 0.06],
+    ].map(([k, w]) =>
+      Array.from({ length: 10 }, (_, i): Point => {
+        const [c, s] = polar(w! * r, (360 * i) / 10);
+        return add(add(centre, mul(a, k! * r)), add(mul(e1, c), mul(e2, s)));
+      }),
+    ),
+    tones,
+  );
 }
 
 // Sunstone: a faceted warm boulder split by a glowing seam, with lavender crystals at its foot.
@@ -239,85 +332,87 @@ function sunstone(): Mesh {
 
 // ------------------------------------------------------------------ Whirlpool
 
-// Ice comet: a pale ice nucleus tumbling ahead of a long teal tail, with a lighter core stream
-// and lavender ice chips shed along it.
-function iceComet(): Mesh {
-  const mesh: Mesh = [];
-  // The tail streams away up and to screen right of the nucleus.
-  const back = unit(add(mul(RIGHT, 1), mul(SCREEN_UP, 0.32)));
-  const head: Point = [0, 0, 0];
-  // The tail swells behind the nucleus and tapers away; its lighter core stream lies on the
-  // side toward the viewer.
-  const e1 = unit(cross(VIEW, back));
-  const e2 = unit(cross(back, e1));
-  const plume = (
-    rows: readonly (readonly [along: number, width: number, depth: number, lift: number])[],
-    shift: Point,
-    tones: Tones,
-  ) =>
-    meshLoft(
-      mesh,
-      rows.map(([k, r, d, lift]) =>
-        Array.from({ length: 14 }, (_, i): Point => {
-          const [c, s] = polar(1, (360 * i) / 14);
-          return add(
-            add(add(head, shift), mul(back, k)),
-            add(mul(e1, r * c + lift), mul(e2, d * s)),
-          );
-        }),
-      ),
-      tones,
+// Ice comet: a compact ice nucleus in a short pale coma, and a long tail streaming away up and to
+// screen right in a layer of its own (field paint, no keyline): nested flat bands that widen and
+// lighten toward the field from a teal core, with three separated streaks beside them.
+function iceComet(): { tail: Mesh; head: Mesh } {
+  const [tail, head]: [Mesh, Mesh] = [[], []];
+  // Screen x and screen up of a point `d` along the tail and `s` across it.
+  const turn = rad(14);
+  const along = (d: number, s: number): [number, number] => [
+    d * Math.cos(turn) - s * Math.sin(turn),
+    d * Math.sin(turn) + s * Math.cos(turn),
+  ];
+  const at = ([x, up]: readonly [number, number], depth: number) =>
+    add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
+  // A flat band facing the viewer, from `d0` to `length` along the tail: `width(t)` is its half
+  // width above the axis at share `t` of its length, `under` the share of it below, `lift` moves
+  // it across.
+  const band = (
+    d0: number,
+    length: number,
+    width: (t: number) => number,
+    under: number,
+    lift: number,
+    depth: number,
+    colour: string,
+  ) => {
+    const steps = 16;
+    const ts = Array.from({ length: steps + 1 }, (_, i) => i / steps);
+    const edge = (t: number, side: number) =>
+      at(along(d0 + (length - d0) * t, lift + side * width(t) * (side > 0 ? 1 : under)), depth);
+    meshExtrude(
+      tail,
+      [...ts.map((t) => edge(t, 1)), ...ts.toReversed().map((t) => edge(t, -1))],
+      mul(VIEW, 0.4),
+      flat(colour),
     );
-  plume(
-    [
-      [2, 12, 8, 0],
-      [30, 21, 7, 2],
-      [80, 27, 6, 7],
-      [130, 21, 5, 13],
-      [176, 2, 1, 20],
-    ],
-    [0, 0, 0],
-    WHIRLPOOL.tail,
-  );
-  plume(
-    [
-      [4, 7, 4, 0],
-      [40, 10, 3, 2],
-      [90, 8, 2, 6],
-      [134, 0.6, 0.6, 10],
-    ],
-    mul(e2, 7),
-    WHIRLPOOL.tailCore,
-  );
+  };
+  // Widens from the head, then rounds off at its end.
+  const swell = (w0: number, w1: number) => (t: number) =>
+    (w0 + (w1 - w0) * Math.sqrt(t)) * Math.sqrt(Math.max(0, 1 - t ** 3));
+  band(0, 196, swell(13, 31), 0.85, 0, 0, WHIRLPOOL.tailBands[3]);
+  band(0, 150, swell(11, 21), 0.8, -1, 1, WHIRLPOOL.tailBands[2]);
+  band(0, 104, swell(9, 12), 0.75, -1.5, 2, WHIRLPOOL.tailBands[1]);
+  band(0, 62, swell(7, 6), 0.7, -1.5, 3, WHIRLPOOL.tailBands[0]);
+  // Streaks: thin wedges clear of the main tail, lightening outward.
+  const wedge = (w: number) => (t: number) => w * (1 - t) + 0.4;
+  band(44, 188, wedge(2.6), 1, 31, 0, WHIRLPOOL.tailBands[2]);
+  band(60, 214, wedge(2.2), 1, 40, 0, WHIRLPOOL.tailBands[3]);
+  band(52, 178, wedge(2.4), 1, -30, 0, WHIRLPOOL.tailBands[3]);
+  // The coma: two pale discs round the nucleus, drawn out a little toward the tail.
+  const disc = (radius: number, stretch: number, depth: number, colour: string) =>
+    meshExtrude(
+      head,
+      Array.from({ length: 28 }, (_, i) => {
+        const [c, s] = polar(radius, (360 * i) / 28);
+        return at(along(c > 0 ? c * stretch : c, s), depth);
+      }),
+      mul(VIEW, 0.4),
+      flat(colour),
+    );
+  disc(19, 1.5, 4, WHIRLPOOL.coma[0]);
+  disc(13.5, 1.3, 5, WHIRLPOOL.coma[1]);
   rock(
-    mesh,
+    head,
     [
-      [-17, 10, 9, 4, 4, 0],
-      [-9, 18, 16, 5, 4, 20],
-      [3, 20, 18, 4, 5, 40],
-      [13, 16, 14, 3, 4, 10],
-      [20, 7, 7, 3, 5, 30],
-    ],
+      [-8, 5, 4.5, 0, 0, 0],
+      [-4, 9, 8, 0.5, 0, 20],
+      [2, 10, 9, 0, 0.5, 40],
+      [7, 8, 7, -0.5, 0, 10],
+      [10, 3.5, 3.5, -0.5, 0.5, 30],
+    ].map(([z, rx, ry, dx, dy, t]) => [z!, rx!, ry!, dx!, dy!, t!] as const),
     WHIRLPOOL.ice,
     8,
   );
-  for (const [k, lift, r] of [
-    [52, -26, 4],
-    [100, 32, 3.4],
-    [150, -22, 3],
+  // Lavender ice chips shed beside the coma.
+  for (const [d, s, r] of [
+    [10, -21, 3.2],
+    [26, 21, 2.6],
   ] as const) {
-    crystal(
-      mesh,
-      add(add(head, mul(back, k)), mul(SCREEN_UP, lift)),
-      VIEW,
-      r,
-      r * 1.8,
-      r * 1.8,
-      GLINT,
-      15,
-    );
+    crystal(head, at(along(d, s), 6), VIEW, r, r * 1.8, r * 1.8, GLINT, 15);
   }
-  return mesh;
+  return { tail, head };
 }
 
 // Eddy: three arms of glittering dust wind into a dark eye on a shallow funnel. `turn` turns the
@@ -421,38 +516,6 @@ function spire(): Mesh {
 }
 
 // ------------------------------------------------------------------ Andromeda
-
-// Star nursery: a bright cloud of overlapping billows with young stars in it: gold ones and one
-// lavender.
-function starNursery(): Mesh {
-  const mesh: Mesh = [];
-  // [screen x, screen up, depth, radius]
-  const billows: readonly (readonly [number, number, number, number])[] = [
-    [-54, -4, 0, 18],
-    [-32, 8, 4, 26],
-    [-4, 14, -2, 30],
-    [26, 6, 2, 26],
-    [50, -6, -2, 18],
-    [-14, -12, 10, 20],
-    [16, -14, 8, 18],
-  ];
-  const at = (x: number, up: number, depth: number) =>
-    add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
-  for (const [x, up, depth, r] of billows) {
-    meshBall(mesh, at(x, up, depth), [r, r, r * 0.8], ANDROMEDA.cloud, { sides: 20, bands: 10 });
-  }
-  for (const [x, up, r, tones] of [
-    [-30, 26, 4.2, ANDROMEDA.star],
-    [6, 34, 5.2, GLINT],
-    [34, 22, 3.6, ANDROMEDA.star],
-    [-6, 2, 3.4, ANDROMEDA.star],
-    [44, 4, 3, ANDROMEDA.star],
-  ] as const) {
-    crystal(mesh, at(x, up, 30), [0, 0, 1], r, r * 2, r * 2, tones, 0);
-    crystal(mesh, at(x, up, 30), RIGHT, r * 0.7, r * 1.5, r * 1.5, tones, 45);
-  }
-  return mesh;
-}
 
 // Rogue moon: one cratered moon, its largest crater holding a lavender frost crystal.
 function rogueMoon(): Mesh {
@@ -672,6 +735,10 @@ const blink = (id: string, name: string, model: (lit: boolean) => Mesh) => [
 // manifest ids, display box and motion.
 export type GalaxyLandmark = FriendlyObject & {
   kind: string;
+  // With `layers`, the frames are layers drawn together at one position, bottom first, rather
+  // than frames shown in turn; the `paint` layers are field paint and take no keyline, as the
+  // nebula's masses.
+  layers?: { paint: readonly string[] };
   galaxy: "sunflower" | "whirlpool" | "needle" | "andromeda" | "cartwheel" | "phantom";
   frameMs?: number;
 };
@@ -700,14 +767,22 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
     row: frameMs ? { ...fixed, frameMs } : fixed,
     ...(frameMs ? { frameMs } : {}),
   });
+  const cloud = seedCloud();
+  const comet = iceComet();
   return [
-    landmark(
-      "seedCloud",
-      "sunflower",
-      "Seed cloud",
-      [150, 90],
-      one("landmark-seed-cloud", "Seed cloud", seedCloud()),
-    ),
+    {
+      ...landmark(
+        "seedCloud",
+        "sunflower",
+        "Seed cloud",
+        [160, 64],
+        [
+          { id: "landmark-seed-cloud-motes", title: "Seed cloud motes", mesh: cloud.motes },
+          { id: "landmark-seed-cloud-seeds", title: "Seed cloud seeds", mesh: cloud.seeds },
+        ],
+      ),
+      layers: { paint: ["landmark-seed-cloud-motes"] },
+    },
     landmark(
       "sunstone",
       "sunflower",
@@ -715,13 +790,19 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
       [96, 84],
       one("landmark-sunstone", "Sunstone", sunstone()),
     ),
-    landmark(
-      "iceComet",
-      "whirlpool",
-      "Ice comet",
-      [189, 100],
-      one("landmark-ice-comet", "Ice comet", iceComet()),
-    ),
+    {
+      ...landmark(
+        "iceComet",
+        "whirlpool",
+        "Ice comet",
+        [196, 100],
+        [
+          { id: "landmark-ice-comet-tail", title: "Ice comet tail", mesh: comet.tail },
+          { id: "landmark-ice-comet-head", title: "Ice comet head", mesh: comet.head },
+        ],
+      ),
+      layers: { paint: ["landmark-ice-comet-tail"] },
+    },
     landmark(
       "eddy",
       "whirlpool",
@@ -742,13 +823,6 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
       one("landmark-old-gate", "Old gate", oldGate()),
     ),
     landmark("spire", "needle", "Spire", [56, 124], one("landmark-spire", "Spire", spire())),
-    landmark(
-      "starNursery",
-      "andromeda",
-      "Star nursery",
-      [180, 110],
-      one("landmark-star-nursery", "Star nursery", starNursery()),
-    ),
     landmark(
       "rogueMoon",
       "andromeda",
