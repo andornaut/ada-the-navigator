@@ -319,16 +319,10 @@ flagship, uses its galaxy's equipped weapon level for all six shared weapons:
 level 1 in Sunflower and Whirlpool, level 2 in Needle and Andromeda, and level 3
 in Cartwheel and Phantom. Lance, Mine and Ring remain level 1.
 
-Each shared-weapon mount fires at the listed fraction of Ada's rate for the
-same weapon at the same level. Divide Ada's interval by the listed fraction
-to get the enemy mount's interval. Fixed front Lasers on frigates, capitals and
-the flagship always use 25%, 35% and 45% by route pair. Other shared weapons on
-capitals and the flagship use the higher band.
-
-| Enemy weapon or mount                                                                                | Sunflower / Whirlpool | Needle / Andromeda | Cartwheel / Phantom |
-| ---------------------------------------------------------------------------------------------------- | --------------------: | -----------------: | ------------------: |
-| Fighter Multi-Laser, Swarm Laser, Interceptor Phaser, Frigate Laser, Hostile Station Rapid Missile   |                   25% |                35% |                 45% |
-| Retaliator Rapid Missile, frigate Heavy Missile, capital and flagship shared weapons, platform Laser |                   40% |                50% |                 60% |
+Every shared-weapon mount on every enemy, fixed front Lasers included, fires
+at 40% of Ada's rate for the same weapon at the same level in Sunflower and
+Whirlpool, 50% in Needle and Andromeda, and 60% in Cartwheel and Phantom.
+Divide Ada's interval by that fraction to get the enemy mount's interval.
 
 Platform bursts fire two shots 0.15 seconds apart. Warning times are unchanged.
 Enemy-only attacks use the fixed intervals below in the galaxies where they
@@ -344,10 +338,9 @@ use continuous clocks.
 
 Shared weapon damage is 100% of the player's damage at the equipped level.
 Blast, spread and reach use that level's canonical weapon definition; more fan
-bolts do not add physical mounts. Projectiles from forward-gun ships (swarm,
-fighter, interceptor, retaliator) fly at 0.6 times the player's level-1 speed
-for that weapon; projectiles from heavies (frigates, capitals, the flagship,
-platforms and hostile stations) fly at 0.8 times, with no level speed scaling. Enemies
+bolts do not add physical mounts. Every enemy projectile from a shared weapon
+flies at 0.75 times the player's speed for that weapon at the enemy's equipped
+level. Enemies
 carry no ammunition.
 
 | Archetype       | Weapon signature                                                                                  |
@@ -395,11 +388,11 @@ is centred on its facing.
 
 | Enemy weapon  | Projectile speed | Notes                                                             |
 | ------------- | ---------------: | ----------------------------------------------------------------- |
-| Laser         |        300 / 400 | Swarm 300; heavies 400; platform two-shot bursts 0.15 s apart     |
-| Multi-Laser   |              240 | The equipped level's fan, centred on the facing                   |
-| Rapid Missile |        300 / 400 | Retaliator 300; hostile station 400; its blast damages Ada        |
-| Heavy Missile |              320 | Frigate only; equipped-level damage; its blast damages Ada        |
-| Scattershot   |              480 | Capital only; equipped-level pellet count, damage, range and fade |
+| Laser         |  375 / 450 / 525 | By level; platform two-shot bursts 0.15 s apart                   |
+| Multi-Laser   |              300 | The equipped level's fan, centred on the facing                   |
+| Rapid Missile |  375 / 450 / 525 | By level; its blast damages Ada                                   |
+| Heavy Missile |              300 | Frigate only; equipped-level damage; its blast damages Ada        |
+| Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade |
 | Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing               |
 
 Projectile speeds are world units per second. The three enemy-only weapons:

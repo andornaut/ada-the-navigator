@@ -1176,9 +1176,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Laser shot deals 1 damage. Enemies fire the same six weapons at their
   equipped weapon level, with that level's damage, blast, spread and reach,
   plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
-  and projectile speeds are in [Ships](ships.md#enemy-weapons); enemy
-  projectiles fly at 0.6 times Ada's level 1 speed for the weapon from forward-gun
-  ships and 0.8 times from heavies. An enemy
+  and projectile speeds are in [Ships](ships.md#enemy-weapons); every enemy projectile flies at 0.75 times Ada's speed for that weapon at
+  the enemy's equipped level. An enemy
   fires only while it is inside the visible game area, except that for 10
   seconds after Ada hits it, it may fire back from anywhere; each further hit
   restarts the 10 seconds ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
