@@ -24,8 +24,8 @@ The salvage fleets carry shared weapon signals and insignia:
 - Lighter salvage plates `#e6a890`; the retaliator turret top is `#c27a62`.
 - Amber `#f0bd68` guns with `#b98a40` sides, matching the palette weapon signal.
 - Dark visor `#2a2433` with `#1e1a26` sides.
-- The interceptor's deep hull `#a8654f`, darker tail block and fins `#7f4b3d`
-  and light tip caps `#e6a890`, each with a turned top one soft step darker
+- The interceptor's deep hull `#a8654f`, darker tail block `#7f4b3d`, and
+  light tip caps and fins `#e6a890`, each with a turned top one soft step darker
   (`#955a48`, `#714338`, `#cc9581`); its canopy is the dark visor glass with a
   violet-grey `#6c6383` glint.
 - Combat hulls use forward pincers or tines. Industrial hulls carry role-specific paint

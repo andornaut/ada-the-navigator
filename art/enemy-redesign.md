@@ -138,7 +138,7 @@ its destruction timings.
 - Canopy: a dark glass bubble (radii 7, 5 and 3.9) on the ridge at station
   15, about 60% of Ada's, with the violet-grey `saddle` glint on its lit cap.
 - Tail: a boom 17.4 long, one swept fin per side canted 45 degrees up in the
-  tail tone (root chord 11, tip chord 4.6, sweep 7, span 12, thickness 2 to 1,
+  tip caps' plate tone (root chord 11, tip chord 4.6, sweep 7, span 12, thickness 2 to 1,
   root leading edge 15.5 ahead of the boom's end), and one drive cone on the
   centreline at the boom's end with the amber glow, its aft disc the one mouth.
 - The Phaser fires from the nose tip (`muzzle`). Shard cuts are -90, -15, 75,

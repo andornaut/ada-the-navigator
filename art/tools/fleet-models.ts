@@ -678,7 +678,7 @@ function spear(p: Paint): FleetCraft {
             [side * Math.cos(cant), Math.sin(cant)],
             f.span,
             f.thick,
-            p.tail,
+            p.cap,
           );
         }
       }),
