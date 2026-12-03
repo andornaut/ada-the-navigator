@@ -10,6 +10,7 @@ import {
 } from "./controls.ts";
 import { font, slice, units } from "./css.ts";
 import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
+import { STATION_FOOTER } from "./stationCard.ts";
 import { BUTTON_FACE, BUTTON_GAP, SPACING, TEXT_TOKENS, TYPE } from "./tokens.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
@@ -108,14 +109,14 @@ ${TALK_ACTIONS} .ui-control-label{
 .ada-controls .ada-station-balances [data-balance=ore]::before{
   background-image:url('${uiIconUrl("icon-ore-20")}')
 }
-/* The separator across the pinned Kit footer's top, at the body's bottom edge, SPACING.gap above
-   the services from the left edge and primary Undock at the right edge. */
+/* The separator across the pinned Kit footer's top, at the body's bottom edge, STATION_FOOTER.gap
+   above the services from the left edge and primary Undock at the right edge. */
 ${PAGE_FOOTER}::before{
   content:"";
   position:absolute;
   left:0;
   right:0;
-  top:calc(-1 * ${units(SPACING.gap)});
+  top:calc(-1 * ${units(STATION_FOOTER.gap)});
   border-top:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
   pointer-events:none
 }

@@ -29,10 +29,11 @@ import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/contentCard.ts";
+import { FRAME_LINE } from "../layout/controls.ts";
 import { units } from "../layout/css.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
+import { STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
-import { SPACING } from "../layout/tokens.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -1021,6 +1022,7 @@ function constructedStation(
     HTMLElement: Node,
     SCROLL,
     SPRITES: "/art/",
+    STATION_FOOTER,
     TASK_COLORS,
     assertAdaActionBindings,
     assertAdaActionMetadata,
@@ -2230,14 +2232,15 @@ it("pins the station footer's services left and Undock right in each page's Kit 
     STATION_STYLE,
     ".ada-controls [data-station] .ada-station-page > .ui-modal-footer::before",
   );
-  expect(separator).toContain(`top:calc(-1 * ${units(SPACING.gap)})`);
-  expect(separator).toContain("border-top:");
+  expect(separator).toContain(`top:calc(-1 * ${units(STATION_FOOTER.gap)})`);
+  expect(separator).toContain(`border-top:${units(FRAME_LINE)} solid`);
   expect(STATION_STYLE).not.toContain("[data-action=undock]{");
   expect(footerRule(STATION_STYLE, ".ada-controls .ada-station-footer")).toBe("");
   const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
   expect(source).toContain(
     '.map(([key, button]) => ({ button, role: key === "undock" ? "primary" : "secondary" }))',
   );
+  expect(source).toContain("insets: { bottom: STATION_FOOTER.bottom },");
 });
 
 it("arranges Cancel and Buy on the Kit action footer under the purchase confirmation", () => {

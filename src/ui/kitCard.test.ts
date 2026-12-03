@@ -143,7 +143,11 @@ afterEach(() => {
 function setup(
   buttons: readonly { role: "primary" | "secondary"; width: number }[],
   middle?: () => { readonly height: number; readonly width: number } | undefined,
-  extra: { readonly fill?: boolean; readonly start?: boolean } = {},
+  extra: {
+    readonly fill?: boolean;
+    readonly insets?: { readonly bottom: number };
+    readonly start?: boolean;
+  } = {},
 ) {
   const document = {
     createElement: (tag: string) => new Node(document, tag.toUpperCase()),
@@ -165,6 +169,7 @@ function setup(
     close as unknown as HTMLButtonElement,
     {
       ...(extra.fill ? { fill: true } : {}),
+      ...(extra.insets === undefined ? {} : { insets: extra.insets }),
       ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
       size: "small",
@@ -254,6 +259,22 @@ it("centres the small card in the modal's content rect with the Kit header and p
   // The close control is the card's last child, at its corner rect.
   expect((card as unknown as Node).lastElementChild).toBe(f.close);
   expect(f.close.className).toContain("ui-modal-close");
+});
+
+it("forwards a bottom inset that moves the footer and leaves the body that much more room", () => {
+  const plain = setup([{ role: "primary", width: 96 }], undefined, { fill: true });
+  plain.card.fit();
+  const f = setup([{ role: "primary", width: 96 }], undefined, {
+    fill: true,
+    insets: { bottom: 9 },
+  });
+  f.card.fit();
+  const card = f.card.card;
+  // The footer sits the inset above the card's bottom; the sides keep the padding.
+  expect(Number(f.prop(card, "--ui-modal-card-height"))).toBe(328);
+  expect(Number(f.prop(card, "--ui-modal-footer-y")) + 48 + 9).toBe(328);
+  expect(f.prop(card, "--ui-modal-footer-width")).toBe(String(400 - 2 * CARD_CONTENT.padding));
+  expect(f.card.bodyRoom()).toBe(plain.card.bodyRoom()! + CARD_CONTENT.padding - 9);
 });
 
 it("rounds the content rect inward past only the computed lengths' last decimal places", () => {

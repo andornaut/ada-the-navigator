@@ -1,5 +1,5 @@
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
-import type { ModalClose } from "@andornaut/game-kit/runtime/ui/modalFrame";
+import type { ModalClose, ModalFrameInsets } from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
 import type { FooterAction } from "./actionFooter.ts";
@@ -29,6 +29,11 @@ export interface KitCardOptions {
   readonly fill?: boolean;
   /** The title's font role (data-font-role), where it differs from the heading's. */
   readonly fontRole?: string;
+  /**
+   * The Kit frame's insets from the card's edges: `bottom` between the card's bottom and the
+   * footer, `side` beside the body and footer. Each defaults to CARD_CONTENT.padding.
+   */
+  readonly insets?: ModalFrameInsets;
   /** The card's element id; unique in the document. */
   readonly id: string;
   /**
@@ -144,6 +149,7 @@ export function createKitCard(
       families: CARD_WIDTH_CAPS,
       family: size,
       gap: CARD_CONTENT.gap,
+      ...(options.insets === undefined ? {} : { insets: options.insets }),
       // The modal's padding already holds the screen margin.
       margin: 0,
       padding: CARD_CONTENT.padding,

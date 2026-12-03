@@ -6,11 +6,18 @@ import { CAST, castSheet } from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
 import { GALAXY_ID } from "../../data/galaxies.ts";
 import { KEEPERS } from "../../data/keepers.ts";
+import { CARD_CONTENT, FRAME_LINE, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
 import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./playView.ts";
-import { KEEPER_BLOCK, keeperPips, stationCardHeight, stationCardRect } from "./stationCard.ts";
+import {
+  KEEPER_BLOCK,
+  keeperPips,
+  STATION_FOOTER,
+  stationCardHeight,
+  stationCardRect,
+} from "./stationCard.ts";
 import { TYPE } from "./tokens.ts";
 
 // art/layout.md "Station card" and art/station.md "Keepers", value for value.
@@ -70,6 +77,32 @@ describe("station card", () => {
   it("fills the safe page rect at every view", () => {
     for (const { insets, name, view } of VIEWS) {
       expect(stationCardRect(insets, view), name).toEqual(safeRect(insets, SAFE_MARGIN.page, view));
+    }
+  });
+});
+
+describe("station footer", () => {
+  it("shows 7 of card face above the faces, below the separator, and 7 below, above the frame", () => {
+    expect(STATION_FOOTER.gap).toBe(CARD_CONTENT.gap);
+    expect(STATION_FOOTER.gap - FRAME_LINE).toBe(7);
+    expect(STATION_FOOTER.bottom - CARD_CONTENT.frameBorder).toBe(7);
+  });
+
+  it("leaves each page's body room for a pane of four Shop rows at every view", () => {
+    // The Kit header: the title's 28 line box with the padding above and below it.
+    const header = TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding;
+    // A pane: its heading a gap above four rows, each a gap shorter than the action height.
+    const pane =
+      TYPE.label.lineHeight +
+      SPACING.gap +
+      4 * (SHOP_ROW.height - SPACING.gap) +
+      3 * SPACING.rowGap;
+    expect(pane).toBe(200);
+    for (const { insets, name, view } of VIEWS) {
+      const { height } = stationCardRect(insets, view);
+      const body =
+        height - header - STATION_FOOTER.gap - TEXT_BUTTON.height - STATION_FOOTER.bottom;
+      expect(body, name).toBeGreaterThanOrEqual(pane);
     }
   });
 });

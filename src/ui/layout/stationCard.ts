@@ -4,6 +4,7 @@ import {
   BALANCE,
   CARD_CONTENT,
   CONVERSATION_BOX,
+  FRAME_LINE,
   KEEPER_PIP,
   KEEPER_PIPS_WIDTH,
   SAFE_MARGIN,
@@ -33,6 +34,18 @@ export const KEEPER_BLOCK = {
   // The text column while the pips show: the pips and their offset come out of it.
   textWithPips: TEXT.width - SPACING.gap - KEEPER_PIPS_WIDTH,
   width: CONVERSATION_BOX.maxWidth,
+} as const;
+
+/**
+ * A Station page's pinned footer (art/layout.md "Station pages"): the Kit frame's gap from the
+ * body, whose bottom edge holds the FRAME_LINE separator, and its bottom inset from the card's
+ * edge, whose frame is drawn inside it. The footer's faces show as much card face above them,
+ * below the separator, as below them, above the frame; the inset leaves the body room for the
+ * Shop's four rows in each pane at 2:1 with the phone insets.
+ */
+export const STATION_FOOTER = {
+  bottom: CARD_CONTENT.gap - FRAME_LINE + CARD_CONTENT.frameBorder,
+  gap: CARD_CONTENT.gap,
 } as const;
 
 /** Where the pips' first disc starts in the panel, and its top for a text of lineCount lines. */

@@ -31,7 +31,7 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { CONFIRM_ITEM, SCROLL } from "../layout/index.ts";
+import { CONFIRM_ITEM, SCROLL, STATION_FOOTER } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -390,7 +390,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const page: KitCard = createKitCard(
       document,
       close,
-      { fill: true, id, size: "large", start: () => balances, title },
+      {
+        fill: true,
+        id,
+        insets: { bottom: STATION_FOOTER.bottom },
+        size: "large",
+        start: () => balances,
+        title,
+      },
       (): readonly FooterAction[] =>
         [...menuButtons]
           .filter(([, button]) => button.parentElement?.parentElement === page.footer)
