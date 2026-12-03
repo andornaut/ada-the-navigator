@@ -820,7 +820,7 @@ it("carries the chip badges in their fixed corners, under the pointer outside th
   }
   const pointer = /\.ada-penny-pointer\{([^}]*)\}/u.exec(PENNY_MARKERS_STYLE)![1]!;
   expect(pointer).toContain("z-index:2");
-  expect(pointer).toContain(`transparent ${units(14)},#000 ${units(14)}`);
+  expect(pointer).toContain(`transparent ${units(14)},${MAP_COLORS.ink} ${units(14)}`);
   expect(PENNY_MARKERS_STYLE).toMatch(/\.ada-penny-repeat::before\{[^}]*background:ButtonFace/u);
 });
 

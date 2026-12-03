@@ -62,8 +62,8 @@ ${chipBadgeStyle({
 })}
 /* The pointer outside the disc's rim draws again over the chip badges, so it stays whole. */
 .ada-penny-pointer{z-index:2;
--webkit-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},#000 ${units(RADIUS)});
-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},#000 ${units(RADIUS)})}
+-webkit-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)});
+mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)})}
 .ada-penny-edge{fill:${MAP_COLORS.ink}}
 .ada-penny-face{fill:var(--marker-face)}
 button.ada-penny-marker:focus-visible .ada-penny-face{
