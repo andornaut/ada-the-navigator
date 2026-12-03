@@ -8,10 +8,10 @@ import {
   GALAXY_LANDMARK_KINDS,
   LANDMARK_KINDS,
   LANDMARK_TUNING,
+  LANDMARK_WORDS,
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
-import { STATION_NAME_WORDS } from "../data/stationCopy.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -52,13 +52,7 @@ describe("expanded landmark placement", () => {
       if (index < 12) {
         continue;
       }
-      expect(site.nameWords).toBeDefined();
-      const digits = site
-        .nameWords!.split(" ")
-        .map((word) => STATION_NAME_WORDS.findIndex((entry) => entry === word).toString(16))
-        .join("");
-      expect(Number.parseInt(digits, 16)).toBe(6 * index + galaxy - 1);
-      expect(site.nameWords!.split(" ").length).toBeLessThanOrEqual(3);
+      expect(LANDMARK_WORDS).toContain(site.nameWords);
       if (galaxy === 5) {
         expect(settlementsNear(ECONOMY, 1500, site)).toEqual([]);
       }

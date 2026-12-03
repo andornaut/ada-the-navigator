@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { LANDMARK_GALAXIES } from "../data/jobs.ts";
-import { landmarkById, landmarkLabel, landmarkSites } from "./landmarks.ts";
+import { LANDMARK_GALAXIES, LANDMARK_WORDS } from "../data/jobs.ts";
+import { landmarkById, landmarkLabel, landmarkSites, landmarkWord } from "./landmarks.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { identityWords, stationWords } from "./stations/index.ts";
 
@@ -19,27 +19,45 @@ describe("landmark identity labels", () => {
     }
   });
 
-  it("names every generated site by its base name and words, with no authored override", () => {
-    const wreck = {
-      id: "landmark:3:79",
-      kind: "wreck",
-      name: "landmark3Wreck1",
-      nameWords: identityWords(BigInt(6 * 79 + 2)),
-      x: 0,
-      y: 0,
-    } as const;
+  it("names every generated site by its base name and one word, with no authored override", () => {
+    const wreck = landmarkSites(3).find(({ id }) => id === "landmark:3:79")!;
+    expect(wreck.nameWords).toBeDefined();
     expect(landmarkLabel(label, wreck)).toBe(`${label(wreck.name)} ${wreck.nameWords}`);
     // The permanent indices end at 79.
     expect(landmarkById(3, "landmark:3:116")).toBeUndefined();
-    const retained = retainedLandmarkSites(3).find(({ name }) => name === wreck.name)!;
+    const retained = retainedLandmarkSites(3).find(({ name }) => name === "landmark3Wreck1")!;
     expect(landmarkLabel(label, retained)).toBe("Sunken Skimmer");
   });
 
-  it("uses the approved short word qualifier without changing the base name", () => {
-    const site = landmarkSites(1)[0]!;
-    expect(landmarkLabel(label, { ...site, nameWords: identityWords(72n) })).toBe(
-      `${label(site.name)} Ember Iris`,
-    );
+  it.each(LANDMARK_GALAXIES)(
+    "gives galaxy %i's new landmarks the nth word among those sharing a base name",
+    (galaxy) => {
+      const added = landmarkSites(galaxy).slice(12);
+      const seen = new Map<string, number>();
+      for (const site of added) {
+        const rank = seen.get(site.name) ?? 0;
+        seen.set(site.name, rank + 1);
+        expect(site.nameWords).toBe(LANDMARK_WORDS[rank]);
+      }
+      const labels = landmarkSites(galaxy).map((site) => landmarkLabel(label, site));
+      expect(new Set(labels).size).toBe(labels.length);
+      // Every group stays within the list, so no label needs the fallback.
+      expect(Math.max(...seen.values())).toBeLessThanOrEqual(LANDMARK_WORDS.length);
+    },
+  );
+
+  it("names a 51st landmark sharing a base name with a leading word for each pass", () => {
+    expect(landmarkWord(0)).toBe("Acorn");
+    expect(landmarkWord(49)).toBe("Zephyr");
+    expect(landmarkWord(50)).toBe("Acorn Acorn");
+    expect(landmarkWord(51)).toBe("Acorn Alder");
+    expect(landmarkWord(100)).toBe("Alder Acorn");
+    // The list and one leading word per pass keep 50 + 50 * 50 ranks distinct.
+    const words = Array.from({ length: 2550 }, (_, rank) => landmarkWord(rank));
+    expect(new Set(words).size).toBe(words.length);
+  });
+
+  it("keeps the station word code for stations", () => {
     expect(identityWords(1199n)).toBe("Ember Kite Pebble");
     expect(identityWords(0n)).toBe("Amber");
     expect(() => identityWords(-1n)).toThrow();

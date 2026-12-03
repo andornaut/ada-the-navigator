@@ -197,7 +197,63 @@ export function landmarkNameKey(galaxy: LandmarkGalaxy, kind: LandmarkKind, nth:
   return `landmark${galaxy}${kind[0]!.toUpperCase()}${kind.slice(1)}${nth}`;
 }
 
-export const LANDMARK_NAME_FORMAT = "{baseName} {landmarkWords}";
+export const LANDMARK_NAME_FORMAT = "{baseName} {landmarkWord}";
+/**
+ * The ordered qualifier words for generated landmarks (gameplay/quests.md "Landmarks"): the nth
+ * landmark sharing a base name takes the nth word.
+ */
+export const LANDMARK_WORDS = [
+  "Acorn",
+  "Alder",
+  "Aspen",
+  "Birch",
+  "Bluebell",
+  "Bracken",
+  "Cedar",
+  "Dapple",
+  "Dove",
+  "Dune",
+  "Elm",
+  "Finch",
+  "Flicker",
+  "Gale",
+  "Gorse",
+  "Hazel",
+  "Heather",
+  "Heron",
+  "Indigo",
+  "Ivy",
+  "Jay",
+  "Kestrel",
+  "Larch",
+  "Lark",
+  "Linnet",
+  "Lupin",
+  "Maple",
+  "Marigold",
+  "Myrtle",
+  "Nettle",
+  "Nimbus",
+  "Oak",
+  "Osprey",
+  "Plume",
+  "Poppy",
+  "Primrose",
+  "Quill",
+  "Robin",
+  "Rowan",
+  "Russet",
+  "Sorrel",
+  "Tansy",
+  "Teasel",
+  "Thistle",
+  "Umber",
+  "Vale",
+  "Velvet",
+  "Wren",
+  "Yarrow",
+  "Zephyr",
+] as const;
 const RETAINED_LANDMARKS = { count: 12, radius: 25000 } as const;
 
 /** Landmark placement and charting (quests.md "Landmarks"), in world units. */

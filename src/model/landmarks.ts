@@ -3,6 +3,7 @@ import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import {
   LANDMARK_NAME_FORMAT,
   LANDMARK_TUNING,
+  LANDMARK_WORDS,
   type LandmarkGalaxy,
   landmarkKinds,
   landmarkNameKey,
@@ -12,7 +13,7 @@ import { flightDestinationSites } from "./destinationContext.ts";
 import { dropRandom } from "./drops.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
 import { LANDMARK_SEEDS, type LandmarkSite, retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { identityWords, settlementsNear, stationsNear } from "./stations/index.ts";
+import { settlementsNear, stationsNear } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress, Vec } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
@@ -66,11 +67,32 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
       id: `landmark:${galaxy}:${index}`,
       kind,
       name: landmarkNameKey(galaxy, kind, (index % 4) + 1),
-      nameWords: identityWords(BigInt(6 * index + galaxy - 1)),
     });
   }
-  sites.set(galaxy, placed);
-  return placed;
+  // The nth new landmark sharing a base name, by index over the full placement, takes the nth word.
+  const ranks = new Map<string, number>();
+  const named = placed.map((site, index) => {
+    if (index < retained.length) {
+      return site;
+    }
+    const rank = ranks.get(site.name) ?? 0;
+    ranks.set(site.name, rank + 1);
+    return { ...site, nameWords: landmarkWord(rank) };
+  });
+  sites.set(galaxy, named);
+  return named;
+}
+
+/**
+ * The qualifier for the `rank`th new landmark sharing a base name, counting from 0. Past the list,
+ * which no galaxy's placement reaches, the word repeats after a leading word for each pass, which
+ * keeps the first 2,550 ranks distinct.
+ */
+export function landmarkWord(rank: number): string {
+  const words = LANDMARK_WORDS;
+  const word = words[rank % words.length]!;
+  const pass = Math.floor(rank / words.length);
+  return pass === 0 ? word : `${words[(pass - 1) % words.length]!} ${word}`;
 }
 
 /** Legacy landmarks remain available; only additions yield to retained story destinations. */
@@ -88,12 +110,12 @@ export function flightLandmarkSites(flight: FlightState): readonly LandmarkSite[
   );
 }
 
-/** Resolves authored names and the stable word qualifiers of generated landmarks. */
+/** Resolves authored names and the stable word qualifier of generated landmarks. */
 export function landmarkLabel(label: (key: string) => string, site: LandmarkSite): string {
   const base = label(site.name);
   return site.nameWords === undefined
     ? base
-    : LANDMARK_NAME_FORMAT.replace("{baseName}", base).replace("{landmarkWords}", site.nameWords);
+    : LANDMARK_NAME_FORMAT.replace("{baseName}", base).replace("{landmarkWord}", site.nameWords);
 }
 
 /** A landmark by id in its galaxy, or undefined. */
