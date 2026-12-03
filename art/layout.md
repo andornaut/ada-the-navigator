@@ -801,7 +801,9 @@ weapon's count pill using the short cadence in
 eligibility, range, lifetime and identification. Its
 [placement rule](../gameplay/marker-design.md#state-and-presentation) keeps
 each marker on the projected Ada-to-target bearing. HUD and dialogue overlap
-is diagnostic and does not shift or discard the marker.
+is diagnostic and does not shift or discard the marker. A tracked marker sits
+at the same edge intersection as every other marker and draws under the HUD;
+its label and badge follow it.
 
 The shared DOM layer measures visible glyph extents, including applicable
 light-field outlines, in `src/ui/pennyMarkers.ts`.
