@@ -3716,6 +3716,10 @@ function enemies(
   let industrialAsteroids: ReturnType<typeof retaliatorAsteroidQuery> | undefined;
   const dormantPackMembers = worldRetainedPackMembers(flightWorldContext(flight), content, flight);
   const spotters: SpaceObject[] = [];
+  // Navigation steers only around live rocks and debris, gathered once for every ship's query.
+  const scenery = flight.objects.filter(
+    (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
+  );
   for (const object of objects) {
     const far =
       worldDistance(flightWorldContext(flight), object, flight.player) > OFFSCREEN_STEP_DISTANCE &&
@@ -3769,7 +3773,7 @@ function enemies(
           ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
           : {}),
       },
-      flight.objects,
+      scenery,
       definition,
       ROUTE_POSITION[flight.galaxy],
       { ...state, position: before, radius: object.radius },

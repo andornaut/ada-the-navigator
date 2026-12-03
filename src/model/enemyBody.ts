@@ -345,14 +345,37 @@ export function enemyHull(
   return enemyHullByFacing(enemy, position)(enemy.facing);
 }
 
+/** Each ship's drawn hulls by facing, so its geometry resolves once while it flies. */
+const SHIP_HULLS = new Map<string, (facing: Vec) => Parts | null>();
+/** Ships whose hulls stay resolved before the oldest are dropped. */
+const SHIP_HULL_LIMIT = 1024;
+
 /**
- * An enemy's hull as drawn (enemyHull) for any facing, resolving its geometry once, for the many
- * poses of one enemy that a navigation prediction checks. A mount without an aim faces with the
- * hull.
+ * An enemy's hull as drawn (enemyHull) for any facing, resolving its geometry once per ship, route
+ * position and turret aim, for the many poses one ship's navigation checks. A mount without an aim
+ * faces with the hull.
  */
 export function enemyHullByFacing(
   enemy: Pick<EnemyState, "archetype"> & Partial<Pick<EnemyState, "id" | "aim" | "hullProfile">>,
   position?: RoutePosition,
+): (facing: Vec) => Parts | null {
+  const aim = enemy.aim ? index16(enemy.aim) : undefined;
+  const ship = `${position}|${enemy.archetype}|${enemy.id}|${enemy.hullProfile}|${aim}`;
+  let hullAt = SHIP_HULLS.get(ship);
+  if (!hullAt) {
+    if (SHIP_HULLS.size >= SHIP_HULL_LIMIT) {
+      SHIP_HULLS.delete(SHIP_HULLS.keys().next().value!);
+    }
+    hullAt = shipHulls(enemy, position, aim);
+    SHIP_HULLS.set(ship, hullAt);
+  }
+  return hullAt;
+}
+
+function shipHulls(
+  enemy: Pick<EnemyState, "archetype"> & Partial<Pick<EnemyState, "id" | "hullProfile">>,
+  position: RoutePosition | undefined,
+  aim: number | undefined,
 ): (facing: Vec) => Parts | null {
   const key = enemyGeometryKey(enemy, position);
   const outline = OUTLINES[key];
@@ -360,7 +383,6 @@ export function enemyHullByFacing(
     return () => null;
   }
   const mounts = [...outline.hardpoints].filter(([, part]) => !part.damageable);
-  const aim = enemy.aim ? index16(enemy.aim) : undefined;
   const hulls: (Parts | undefined)[] = [];
   return (facing) => {
     const heading = index16(facing);

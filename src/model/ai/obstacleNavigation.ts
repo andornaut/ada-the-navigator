@@ -51,37 +51,66 @@ export function steerAroundObstacles(
     }
   }
   const desired = direction(request);
-  // The prediction integrates the course at the runtime step, as the ship will fly it, up to
+  // The prediction integrates each course at the runtime step, as the ship will fly it, in at most
   // ENEMY_AVOIDANCE.integrationSteps steps; it checks the exact next runtime step first.
   const firstStep = Math.min(horizon, stepSeconds);
-  const rest = horizon - firstStep;
-  const integrationStep = Math.max(firstStep, rest / ENEMY_AVOIDANCE.integrationSteps);
+  const integrationStep = Math.max(
+    firstStep,
+    (horizon - firstStep) / ENEMY_AVOIDANCE.integrationSteps,
+  );
+  const times = [0];
+  for (
+    let time = firstStep;
+    time > times.at(-1)!;
+    time = Math.min(horizon, time + integrationStep)
+  ) {
+    times.push(time);
+  }
+  const last = times.length - 1;
   const samples = ENEMY_AVOIDANCE.predictionSamples;
-  const safe = (course: Point, clearance: number): boolean => {
-    const path: Sample[] = [
-      {
-        facing: { ...state.facing },
-        motion: { heading: state.heading, velocity: { ...state.velocity } },
-        position: { ...state.position },
-        time: 0,
-      },
-    ];
-    // Distance flown to each pose, for the sweep bound between checked poses.
-    const flown = [0];
-    for (let time = 0; time < horizon;) {
-      const dt = time ? Math.min(integrationStep, horizon - time) : firstStep;
-      if (dt <= 0) {
-        break;
-      }
-      const from = path[path.length - 1]!;
+  const checkpoints = [Math.min(1, last)];
+  for (let sample = 1; sample < samples; sample++) {
+    const index = Math.max(1, Math.round((last * sample) / (samples - 1)));
+    if (index > checkpoints.at(-1)!) {
+      checkpoints.push(index);
+    }
+  }
+  /** A course's poses, integrated as far as a check has needed, and what each pose kept. */
+  interface Course {
+    readonly direction: Point;
+    readonly flown: number[];
+    readonly keptAt: number[];
+    readonly lostAt: number[];
+    readonly path: Sample[];
+  }
+  const start: Sample = {
+    facing: { ...state.facing },
+    motion: { heading: state.heading, velocity: { ...state.velocity } },
+    position: { ...state.position },
+    time: 0,
+  };
+  // Each course is integrated once for both berths.
+  const integrated = new Map<number, Course>();
+  const courseOf = (key: number, heading: Point): Course => {
+    let course = integrated.get(key);
+    if (!course) {
+      course = { direction: heading, flown: [0], keptAt: [], lostAt: [], path: [start] };
+      integrated.set(key, course);
+    }
+    return course;
+  };
+  const poseOf = (course: Course, index: number): Sample => {
+    const { flown, path } = course;
+    while (path.length <= index) {
+      const from = path.at(-1)!;
+      const dt = times[path.length]! - from.time;
       const motion = stepShipMotion(
         physics,
         dt,
         { maxSpeed: physics.maxSpeed, restHeading: from.facing },
-        { direction: course, speed: speed * share },
+        { direction: course.direction, speed: speed * share },
         from.motion,
       );
-      time += dt;
       const step = { x: motion.velocity.x * dt, y: motion.velocity.y * dt };
       path.push({
         facing: magnitude(motion.velocity)
@@ -89,76 +118,97 @@ export function steerAroundObstacles(
           : from.facing,
         motion,
         position: { x: from.position.x + step.x, y: from.position.y + step.y },
-        time,
+        time: times[path.length]!,
       });
-      flown.push(flown[flown.length - 1]! + magnitude(step));
+      flown.push(flown.at(-1)! + magnitude(step));
     }
-    // Clearance is monotonic, so each pose remembers the widest margin it kept and the narrowest
-    // it lost, and is not queried again for an answer they already give.
-    const keptAt: number[] = [];
-    const lostAt: number[] = [];
-    const clear = (index: number, margin: number): boolean => {
-      if (margin <= (keptAt[index] ?? -1)) {
-        return true;
-      }
-      if (margin >= (lostAt[index] ?? Infinity)) {
-        return false;
-      }
-      const result = query.clear(path[index]!, margin);
-      if (result) {
-        keptAt[index] = margin;
-      } else {
-        lostAt[index] = margin;
-      }
-      return result;
+    return path[index]!;
+  };
+  // Clearance is monotonic, so each pose remembers the widest margin it kept and the narrowest
+  // it lost, and is not queried again for an answer they already give. Each pose meets moving
+  // obstacles at the same elapsed time, so relative motion counts.
+  const clear = (course: Course, index: number, margin: number): boolean => {
+    if (margin <= (course.keptAt[index] ?? -1)) {
+      return true;
+    }
+    if (margin >= (course.lostAt[index] ?? Infinity)) {
+      return false;
+    }
+    const result = query.clear(poseOf(course, index), margin);
+    if (result) {
+      course.keptAt[index] = margin;
+    } else {
+      course.lostAt[index] = margin;
+    }
+    return result;
+  };
+  const points = [0, ...checkpoints];
+  const safe = (course: Course, clearance: number): boolean => {
+    // How far the hull can move relative to the obstacles between poses `from` and `to`. A pose
+    // between two checked poses is on the path between them with one end's drawn heading, so it
+    // lies within that distance of that end.
+    const sweep = (from: number, to: number): number => {
+      poseOf(course, to);
+      return (
+        course.flown[to]! -
+        course.flown[from]! +
+        query.obstacleSpeed * (course.path[to]!.time - course.path[from]!.time)
+      );
     };
-    // Whether every pose from `from` to `to` keeps the berth. A pose between two checked poses is
-    // on the path between them with one end's drawn heading, so it lies within the path's length,
-    // plus the fastest obstacle's travel, of that end; a span whose ends keep that much more than
-    // the berth keeps it throughout. Near the berth, every integrated pose in it is checked.
-    const kept = (from: number, to: number): boolean => {
-      const sweep =
-        flown[to]! - flown[from]! + query.obstacleSpeed * (path[to]!.time - path[from]!.time);
-      if (
-        to - from > 1 &&
-        sweep > ENEMY_AVOIDANCE.sweepResolution &&
-        clear(from, clearance + sweep) &&
-        clear(to, clearance + sweep)
-      ) {
-        return true;
+    // A span longer than one step and the sweep resolution needs its ends to keep the sweep too.
+    const wide = (from: number, to: number): number => {
+      if (to - from <= 1) {
+        return 0;
       }
-      for (let index = from + 1; index <= to; index++) {
-        if (!clear(index, clearance)) {
+      const distance = sweep(from, to);
+      return distance > ENEMY_AVOIDANCE.sweepResolution ? distance : 0;
+    };
+    // A ship already inside the berth must leave it without contact, then keep it. Each checkpoint
+    // is checked once at the berth plus the wider sweep of its two spans; only one that loses that
+    // margin is checked at the berth alone, so a course that loses the berth fails at its first
+    // lost checkpoint.
+    let keptFrom = clear(course, 0, clearance) ? 0 : undefined;
+    for (let index = 1; index < points.length; index++) {
+      const at = points[index]!;
+      if (keptFrom === undefined) {
+        if (!clear(course, at, 0)) {
           return false;
         }
-      }
-      return true;
-    };
-    // A ship already inside the berth must leave it without contact, then keep it.
-    let cleared = clear(0, clearance);
-    const last = path.length - 1;
-    const checkpoints = [0, Math.min(1, last)];
-    for (let sample = 1; sample < samples; sample++) {
-      checkpoints.push(Math.max(1, Math.round((last * sample) / (samples - 1))));
-    }
-    for (let index = 1; index < checkpoints.length; index++) {
-      const [from, to] = [checkpoints[index - 1]!, checkpoints[index]!];
-      if (to <= from) {
+        if (clear(course, at, clearance)) {
+          keptFrom = at;
+        }
         continue;
       }
-      if (cleared) {
-        if (!kept(from, to)) {
-          return false;
-        }
-      } else {
-        // Each pose meets moving obstacles at the same elapsed time, so relative motion counts.
-        if (!clear(to, 0)) {
-          return false;
-        }
-        cleared = clear(to, clearance);
+      const next = points[index + 1];
+      const margin = Math.max(
+        wide(points[index - 1]!, at),
+        next === undefined ? 0 : wide(at, next),
+      );
+      if (!(margin && clear(course, at, clearance + margin)) && !clear(course, at, clearance)) {
+        return false;
       }
     }
-    return cleared;
+    if (keptFrom === undefined) {
+      return false;
+    }
+    // A span keeps the berth throughout when both its ends keep it plus its sweep; near the berth,
+    // every integrated pose in it is checked.
+    for (let index = 1; index < points.length; index++) {
+      const [from, to] = [points[index - 1]!, points[index]!];
+      const margin = from < keptFrom ? 0 : wide(from, to);
+      if (
+        !margin ||
+        (clear(course, from, clearance + margin) && clear(course, to, clearance + margin))
+      ) {
+        continue;
+      }
+      for (let pose = from + 1; pose < to; pose++) {
+        if (!clear(course, pose, clearance)) {
+          return false;
+        }
+      }
+    }
+    return true;
   };
   const held =
     state.avoidSide && state.age - state.avoidSide.at <= ENEMY_AVOIDANCE.sideHoldSeconds
@@ -185,11 +235,14 @@ export function steerAroundObstacles(
       ]
     : berths.flatMap((clearance) => [straight(clearance), ...turns([side, other], clearance)]);
   for (const { clearance, sign, step } of courses) {
-    const course = sign
-      ? rotate(desired, ((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign)
-      : desired;
+    const course = courseOf(
+      sign ? sign * step : 0,
+      sign
+        ? rotate(desired, ((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign)
+        : desired,
+    );
     if (safe(course, clearance)) {
-      const steered = { x: course.x * share, y: course.y * share };
+      const steered = { x: course.direction.x * share, y: course.direction.y * share };
       return sign
         ? { blocked: false, request: steered, side: sign }
         : { blocked: false, request: steered };

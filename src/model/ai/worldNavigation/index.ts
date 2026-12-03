@@ -95,7 +95,9 @@ export function worldNavigationQuery(
   const lookAhead = navigationLookAhead(definition);
   // Broad-phase reach: the farthest the enemy can travel over the look-ahead.
   const reach = definition.physics.maxSpeed * lookAhead;
-  const hullAt = enemyHullByFacing(enemy, position);
+  // Its mounts face with the hull, so each ship has one outline per heading and the grown
+  // obstacle pairs stay few.
+  const hullAt = enemyHullByFacing({ ...enemy, aim: null }, position);
   const initialHull = hullAt(enemy.facing);
   const hullRadius = initialHull ? partsReach(worldParts(initialHull)) : enemy.radius;
   const pathDistance = (object: SpaceObject): number => {
@@ -195,7 +197,9 @@ export function worldNavigationQuery(
             return false;
           }
           const nearest = closestOnSegment(center, edge.a, edge.b);
-          return Math.hypot(center.x - nearest.x, center.y - nearest.y) < margin;
+          const dx = center.x - nearest.x;
+          const dy = center.y - nearest.y;
+          return dx * dx + dy * dy < margin * margin;
         })
       );
     });
