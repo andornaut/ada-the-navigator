@@ -728,8 +728,8 @@ Keeper dialogue uses local references such as here unless the station name
 helps identify a destination.
 
 On the first ordinary docking, the Station welcome joins the common intro,
-the galaxy’s flavor and one service line in a single paragraph. Use the
-station’s specialty or, where there is none, Exchange. Later dockings cycle
+the galaxy’s flavor and one specialty line, chosen from what the station's shop
+sells, in a single paragraph. Later dockings cycle
 through the three shared return lines in order, tracked per station. The
 approved copy is in [Greeters](player-copy.md#greeters).
 

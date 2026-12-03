@@ -1265,8 +1265,8 @@ services available at that station. See [Stations](economy.md#stations).
 ### Ordinary station welcome
 
 The approved successor copy uses one paragraph on first docking. Start with
-"Come on in.", then add the galaxy’s flavor and the station’s specialty line.
-Use the Exchange line when the station has no specialty.
+"Come on in.", then add the galaxy’s flavor and the station’s specialty line,
+chosen from what its shop sells.
 
 | Galaxy    | Flavor                                      |
 | --------- | ------------------------------------------- |
@@ -1277,12 +1277,12 @@ Use the Exchange line when the station has no specialty.
 | Cartwheel | Mind the dust. It gets into everything.     |
 | Phantom   | It’s quiet here. You can catch your breath. |
 
-| Service          | Line                               |
-| ---------------- | ---------------------------------- |
-| Equipment        | Need anything for your ship?       |
-| Weapons and ammo | Need weapons or ammo?              |
-| Jobs             | Looking for work? Check the board. |
-| Exchange         | Got ore or Stardust to trade?      |
+| Shop sells              | Line                         |
+| ----------------------- | ---------------------------- |
+| Weapons only            | Need a new weapon?           |
+| Equipment only          | Need anything for your ship? |
+| Ammo only               | Running low on ammo?         |
+| Two or three categories | Take a look around the shop. |
 
 Later dockings cycle through one line per visit in this order, per station.
 

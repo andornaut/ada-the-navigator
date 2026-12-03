@@ -263,11 +263,13 @@ nothing. Undocking leaves Ada at rest where she docked, so
 Use offers Dock again at once, and starts the 3-second arrival grace. A normal docking opens the Station welcome with
 the keeper's paragraph and the available service actions (see
 [Species and greeters](rules.md#species-and-greeters)). Every station offers Jobs
-and Exchange. Each ordinary station also has one specialty, chosen from its
-stable identity, about a third each: Equipment, Weapons and ammo, or Jobs. A
-Jobs-specialty station has no shop. Named story stations offer every service. A
-shop has two distinct stock panes selected from Weapons, Equipment and Ammo. Equipment includes ship upgrades
-and paint. Reachable shops in a galaxy collectively offer all three categories.
+(with its Projects pane once unlocked), Exchange and a Shop. An ordinary
+station's shop sells one, two or three of the categories Weapons, Equipment and
+Ammo: the count is one, two or three a third each, then the categories are
+chosen evenly, both from the station's stable identity. Named story stations
+sell all three. Each category the shop sells is one stock pane; Tech and Art
+lay out one to three panes without tabs, scrolling or pagination. Equipment
+includes ship upgrades and paint. Reachable shops in a galaxy collectively offer all three categories.
 Select initial offer identities from stable station identity and the galaxy
 catalogue, independently of balance, ownership and ammunition counts. Each
 pane shows two to four distinct eligible offers, or all eligible offers if
@@ -287,10 +289,9 @@ Pause, Settings and the Map keep their layout.
 ### Weapon unlocks
 
 Weapons unlock along the route, one per galaxy. The galaxy Ada is in sets what
-its shops sell and what its upgrade drops give: the weapons unlocked there,
-their levels and their ammunition at stations with the weapons-and-ammunition
-specialty. Laser and its levels are available through that specialty in every
-galaxy. Back in an earlier galaxy, only that galaxy's weapons,
+its shops sell and what its upgrade drops give: the weapons unlocked there and
+their levels in shops that sell Weapons, and their ammunition in shops that sell
+Ammo. Laser and its levels are in every galaxy's Weapons stock. Back in an earlier galaxy, only that galaxy's weapons,
 levels and ammunition are sold, and only its weapons and levels drop. Ammo packs
 are the exception: they drop for every weapon Ada owns, in any galaxy (see
 [Ammunition](#ammunition)).
