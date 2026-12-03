@@ -28,6 +28,7 @@ import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
 import { playLayout } from "./layout/viewScale.ts";
 import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
 import {
+  clearTrackedLabel,
   createPennyMarkerLayer,
   PENNY_MARKERS_STYLE,
   pennyFace,
@@ -161,6 +162,26 @@ describe("Penny's existing marker art", () => {
     expect(trackedLabelPosition({ x: 360, y: 340 }, centre, size, 18)).toEqual({
       x: 320,
       y: 298,
+    });
+  });
+  it("stacks a second track's label clear of the first, toward Ada", () => {
+    const size = { height: 24, width: 80 };
+    const centre = { x: 360, y: 180 };
+    const first = { height: 24, width: 80, x: 320, y: 38 };
+    // Two labels below neighbouring top-edge markers: the second steps one label and gap down.
+    expect(clearTrackedLabel([first], centre, 8, { x: 340, y: 38 }, size)).toEqual({
+      x: 340,
+      y: 70,
+    });
+    // From the bottom edge it steps up; a clear label stays where it is.
+    const low = { height: 24, width: 80, x: 320, y: 298 };
+    expect(clearTrackedLabel([low], centre, 8, { x: 340, y: 298 }, size)).toEqual({
+      x: 340,
+      y: 266,
+    });
+    expect(clearTrackedLabel([first], centre, 8, { x: 500, y: 38 }, size)).toEqual({
+      x: 500,
+      y: 38,
     });
   });
   it.each([

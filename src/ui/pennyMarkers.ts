@@ -242,6 +242,34 @@ export function trackedLabelPosition(
   };
 }
 
+/**
+ * A tracked label at `at` of `size`, moved clear of the labels already `placed`: each overlap
+ * steps it one label height and `gap` further toward `centre`'s side, so two tracks' labels on
+ * neighbouring markers stack rather than cover each other.
+ */
+export function clearTrackedLabel(
+  placed: readonly (Vec & { readonly height: number; readonly width: number })[],
+  centre: Vec,
+  gap: number,
+  at: Vec,
+  size: { readonly height: number; readonly width: number },
+): Vec {
+  const step = (centre.y >= at.y + size.height / 2 ? 1 : -1) * (size.height + gap);
+  const overlaps = (y: number) =>
+    placed.some(
+      (other) =>
+        at.x < other.x + other.width &&
+        other.x < at.x + size.width &&
+        y < other.y + other.height &&
+        other.y < y + size.height,
+    );
+  let y = at.y;
+  for (let turn = 0; turn < placed.length && overlaps(y); turn++) {
+    y += step;
+  }
+  return { x: at.x, y };
+}
+
 /** The map's glyphs and faces on every badge; the threat discs keep their own art. */
 export function createPennyMarkerLayer(
   doc: Pick<Document, "createElement" | "createElementNS">,
@@ -495,6 +523,7 @@ export function createPennyMarkerLayer(
       // Each tracked marker's quest badge and short target label sit beside its chip, on the
       // side toward Ada, and follow it (gameplay/quests.md "Tracked quest objective").
       const labelled = new Set<string>();
+      const placedLabels: (Vec & { height: number; width: number })[] = [];
       for (const entry of tracked) {
         const trackedAt = placements.find(({ target }) => target.id === entry.id);
         if (!trackedAt || trackedAt.target.onScreen) {
@@ -522,12 +551,15 @@ export function createPennyMarkerLayer(
         }
         const box = frameRect(turn, layer.getBoundingClientRect(), pill.getBoundingClientRect());
         const size = { height: box.height / unit, width: box.width / unit };
-        const placed = trackedLabelPosition(
-          trackedAt.at,
-          gameAreaPoint(player, player),
+        const centre = gameAreaPoint(player, player);
+        const placed = clearTrackedLabel(
+          placedLabels,
+          centre,
+          TRACKED.gap,
+          trackedLabelPosition(trackedAt.at, centre, size, RADIUS + TRACKED.gap),
           size,
-          RADIUS + TRACKED.gap,
         );
+        placedLabels.push({ ...placed, ...size });
         pill.style.left = pixels(areaLeft + placed.x * unit);
         pill.style.top = pixels(areaTop + placed.y * unit);
       }
