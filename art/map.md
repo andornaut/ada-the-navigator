@@ -272,8 +272,7 @@ that same column.
 Every place carries a symbol key (`MapPlace.symbol`, the table below), the
 holodisk waypoint included; `src/model/map.test.ts` covers every key and its
 type line. Each place is a round chip: a `chip` disc in the symbol's face
-colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. The objective carries the flight's direction
-indicator.
+colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. The objective carries the objective indicator.
 
 Edge markers and Map chips share this one glyph set: a target's
 [edge marker](space-palette.md#target-badges) is its Map chip, with the same
@@ -300,8 +299,10 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 | `MAP_SYMBOL.ring.band`        | 2     | Active mint `#65C9BF` band width                                |
 | `MAP_SYMBOL.ring.fringe`      | 1     | Ink `#181425` fringe per side, giving a 19 px outer radius      |
 | `MAP_SYMBOL.objective.tip`    | 23    | Indicator tip above the chip centre                             |
-| `MAP_SYMBOL.objective.stroke` | 2     | Lavender `#C4AFCC` (`pointOfInterest`) stroke, opaque           |
-| `MAP_SYMBOL.objective.ink`    | 4     | Ink stroke under it on the same path, round joins               |
+| `MAP_SYMBOL.objective.length` | 18    | Tip to base, so the base sits 41 above the chip centre          |
+| `MAP_SYMBOL.objective.half`   | 6     | Half the base width (12)                                        |
+| `MAP_SYMBOL.objective.stroke` | 2     | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque       |
+| `MAP_SYMBOL.objective.ink`    | 4     | Ink stroke under it on the same path, round joins; ink fill     |
 | `MAP_SYMBOL.ada.size`         | 28    | Arrow box, centred on Ada's position                            |
 | `MAP_SYMBOL.ada.keyline`      | 1.5   | Ink keyline outside the hull (a 3 ink stroke under the fill)    |
 | `MAP_SYMBOL.hit`              | 48    | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`       |
@@ -353,11 +354,18 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
   also selected. In forced colors use `ButtonFace` and `ButtonText` for the
   resting face and glyph, and `Highlight` and `HighlightText` for the focused
   pair. Use system colors that keep the selection ring distinct in both states.
-- Objective indicator: the flight's arrow and circle
-  (`src/game/scene.ts` `drawIndicators`, with `u` pointing down), above the
-  chip at `(x, y)`: tip `(x, y - 23)` (`objective.tip`), base corners
-  `(x ± 5, y - 36)`, circle radius 3 at `(x, y - 44)`. The lavender stroke
-  draws over the ink stroke on every field.
+- Objective indicator: one ink-filled triangle pointing down at the chip,
+  with a lavender rim and no circle. Above the chip at `(x, y)`: tip
+  `(x, y - 23)` (`objective.tip`), base corners `(x ± 6, y - 41)`
+  (`objective.half`, `objective.length`). Bottom to top on that path: the
+  4 px ink stroke, the 2 px lavender stroke, both with round joins, then the
+  ink fill. The fill covers the stroke's inner half, so the triangle shows an
+  ink face, a 1 px lavender rim and a 1 px ink edge on every field.
+- The ink face is 10.89:1 on Sunflower and 7.17:1 on Cartwheel, and the
+  lavender rim carries it on Phantom (4.25:1); see
+  [Contrast per field](#contrast-per-field). The ink edge's round tip
+  reaches `y - 21`, 2 clear of the selected ring's 19 outer radius and 9
+  clear of the lead badge.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
   existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
   on her map position at the frame's centre pivot, independent of map zoom.
@@ -473,21 +481,21 @@ WCAG ratios of each mark against each galaxy's `background`
 ([Galaxies](galaxies.md)), truncated to two decimals. Sunflower, Cartwheel and
 Whirlpool are light fields (`tint.light`); Phantom is dark.
 
-| Mark                      | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
-| ------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Project tint face         | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
-| Story tint face           | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Generic tint face         | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
-| Job tint face             | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face               | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
-| Search area dash          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge rim            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge disc           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Ada hull                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
-| Objective stroke          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Selection band            | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Ink edge, keyline, fringe | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Tool disc face            | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
+| Mark                                      | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
+| ----------------------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
+| Project tint face                         | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
+| Story tint face                           | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
+| Generic tint face                         | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
+| Job tint face                             | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Threat face                               | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
+| Search area dash                          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge rim                            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge disc                           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Ada hull                                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
+| Objective stroke                          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
+| Selection band                            | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
+| Ink edge, keyline, fringe, objective face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Tool disc face                            | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
 
 - Light-field keyline rule: on a light field (`tint.light`) every face and the
   stroke and selection band fall below 2:1, and Ada's hull is 2.51:1 or less, so the
