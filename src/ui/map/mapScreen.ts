@@ -2047,6 +2047,19 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     },
     { passive: false },
   );
+  // Keyboard order follows screen order, the close X last (art/map.md "Keyboard"): the tools left
+  // to right, the places in reading order, the Place panel while it scrolls, Travel here, the
+  // footer left to right, then the X. Tab and the arrow keys both step through it.
+  const focusOrder = () => [
+    ...tools.querySelectorAll<HTMLButtonElement>("button"),
+    ...placesLayer.querySelectorAll<HTMLButtonElement>("button"),
+    ...(panel.tabIndex === 0 ? [panel] : []),
+    travel,
+    questsButton,
+    galaxies,
+    closeButton,
+    closeX,
+  ];
   const leaveForeground = registerForegroundSurface({
     dismiss: () => ({
       activate: options.onClose,
@@ -2054,16 +2067,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       element: screen,
     }),
     root: screen,
-    tabTargets: () => [
-      ...tools.querySelectorAll<HTMLButtonElement>("button"),
-      closeX,
-      ...placesLayer.querySelectorAll<HTMLButtonElement>("button"),
-      ...(panel.tabIndex === 0 ? [panel] : []),
-      travel,
-      questsButton,
-      galaxies,
-      closeButton,
-    ],
+    tabTargets: focusOrder,
+    targets: focusOrder,
   });
   const refit = () => {
     cancelFieldAction();

@@ -1288,18 +1288,25 @@ describe("Paused card", () => {
     expect(pause.mapOpen()).toBe(true);
     const close = button(root, "map-close");
     close.focus();
-    const order = ["map-zoomOut", "map-zoomIn", "map-recentre", "map-close-x"];
+    // The footer's Close, then the close X last, then round to the tools left to right.
+    const order = ["map-close-x", "map-zoomOut", "map-zoomIn", "map-recentre"];
     const tabbed = order.map(() => {
       expect(dispatchKey("Tab").defaultPrevented).toBe(true);
       return focused()?.dataset.action;
     });
     expect(tabbed).toEqual(order);
-    for (const action of ["map-recentre", "map-zoomIn", "map-zoomOut"]) {
+    for (const action of ["map-zoomIn", "map-zoomOut", "map-close-x"]) {
       dispatchKey("Tab", true);
       expect(focused()?.dataset.action).toBe(action);
     }
     dispatchKey("Tab", true);
     expect(focused()).toBe(close);
+    // The arrow keys step through the same order.
+    const arrowed = order.map(() => {
+      expect(dispatchKey("ArrowRight").defaultPrevented).toBe(true);
+      return focused()?.dataset.action;
+    });
+    expect(arrowed).toEqual(order);
     leaveApp?.();
     pause.dispose();
   });

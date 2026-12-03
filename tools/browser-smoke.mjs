@@ -2838,8 +2838,9 @@ try {
   // footer.
   await proofsAt("map-local", checkMapHeader);
   // Tab order: the tools, the places in reading order, Travel here where offered, Quests,
-  // Galaxies, then Close, wrapping at either end; from Close, Tab starts over at the tools.
-  await mapScreen.locator('[data-action="map-close"]').focus();
+  // Galaxies, Close, then the close X, wrapping at either end; from the X, Tab starts over at
+  // the tools.
+  await mapScreen.locator('[data-action="map-close-x"]').focus();
   // Each press in turn, then what it focused.
   const tabThrough = async (presses, seen = []) => {
     if (presses === 0) {
@@ -2861,18 +2862,18 @@ try {
     "zoomOut",
     "zoomIn",
     "recentre",
-    "map-close-x",
     ...shownPlaces,
     ...(travelShown ? ["map-travel"] : []),
     "map-quests",
     "map-galaxies",
     "map-close",
+    "map-close-x",
   ];
   const tabbed = await tabThrough(tabOrder.length);
   assert.deepEqual(
     tabbed,
     tabOrder,
-    `Tab moves through the tools, the places, Quests, Galaxies and back to Close: ${tabbed}`,
+    `Tab moves through the tools, the places, Quests, Galaxies, Close and back to the X: ${tabbed}`,
   );
   // Quests: the shared Quests list over the map (src/ui/quests/questsScreen.ts). Opened from the map, its
   // footer's primary is Back to the map and takes focus; Escape returns to the map as Back does.
