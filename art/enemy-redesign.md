@@ -31,7 +31,7 @@ Spans are Ada widths from `src/data/enemyDimensions.ts`.
 | `interceptor` | Spear                                  |    1 | Phaser, flush emitter nose cap. One drive cone            |     1 |
 | `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths   |     2 |
 | `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles  |     2 |
-| `frigate`     | Shoulder frigate, Twin hull            |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others |     3 |
+| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others |     3 |
 | `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere        |     4 |
 | Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states         |     5 |
 |               | `spread`, `lance`, `hopper`, `dome`    |      |                                                           |       |
@@ -193,27 +193,39 @@ state and the `pod` top, named `turret` in its rows and file:
 
 | Craft            | Key                | Frame | Display | Hull length | Hull width | Radius | Engine frame | Mount frame | `gun` frame | `rail` frame |
 | ---------------- | ------------------ | ----: | ------: | ----------: | ---------: | -----: | -----------: | ----------: | ----------: | -----------: |
-| Shoulder frigate | `fleetFrigate`     |   344 |   150.5 |         272 |      214.4 |    136 |          128 |          32 |          40 |           48 |
+| Shoulder frigate | `fleetFrigate`     |   344 |   150.5 |      272.02 |     186.53 | 136.01 |          128 |          32 |          40 |           48 |
 | Twin hull        | `fleetFrigateTwin` |   400 |     175 |      246.86 |      214.4 | 123.43 |          256 |          32 |          40 |           48 |
 
 | Hardpoint   | Shoulder frigate offset | Twin hull offset   | States                    |
 | ----------- | ----------------------- | ------------------ | ------------------------- |
-| `engine`    | `[0, 96]`               | `[0, 109.71]`      | intact, destroyed         |
-| `port`      | `[-75.2, 45.71]`        | `[-87.77, -22.86]` | intact, destroyed         |
-| `starboard` | `[75.2, 45.71]`         | `[87.77, -22.86]`  | intact, destroyed         |
-| `spine`     | `[0, 75.43]`            | `[0, 20.57]`       | intact, destroyed, capped |
-| `bow`       | `[0, -98.29]`           | `[0, -18.29]`      | intact, destroyed, capped |
+| `engine`    | `[0, 96.01]`            | `[0, 109.71]`      | intact, destroyed         |
+| `port`      | `[-61.72, 18.29]`       | `[-87.77, -22.86]` | intact, destroyed         |
+| `starboard` | `[61.72, 18.29]`        | `[87.77, -22.86]`  | intact, destroyed         |
+| `spine`     | `[0, 68.58]`            | `[0, 20.57]`       | intact, destroyed, capped |
+| `bow`       | `[0, -86.86]`           | `[0, -18.29]`      | intact, destroyed, capped |
 
 Offsets are frame px from the hull pivot, x to starboard and y aft, as in the
 shipped layout: `port` is the mount to port on screen. The reference sheets
 draw the Heavy Missile on the other wing, because their model axes mirror on
 screen.
 
-The Shoulder frigate (key `fleetFrigate`) is one broad low hull with a blunt
-stepped bow block, a short thick weapon shoulder against each flank at the
-stern, a raised citadel aft and a stern engine block with twin mouths. It is
-119 by 93.8 display px, and its `port` and `starboard` mounts stand on the
-shoulders.
+The Shoulder frigate (key `fleetFrigate`) is one long low hull with a pointed
+bow and decks that step up aft: the main deck, a mid deck with the one band in
+the family's hull colour on its forward face, then a citadel with a dark
+window. One forward-canted angular wing per side, a thick wedge tapering from
+the root to a clipped tip, carries the `port` and `starboard` mounts; `spine`
+stands on the citadel and `bow` on the bow deck. A stern engine block holds
+the twin drive cones. Its span is 4.35 Ada widths (`span` on the craft), 13
+percent narrower than the frigate class's 5; it is 119 by 81.6 display px. The
+Twin hull spans 5 Ada widths (its own `span`).
+
+- Armour: the hull, decks and wings in the cold `armour`, the keel in `under`,
+  the tops and collars in the family's `turret` and `collar`. Model: the main hull 14 half-breadth
+  from station 48 aft, the mid deck from 26, the citadel from -8 to -40 at
+  height 23, the wing plan (-38, 13), (-8, 13), (10, 40.8), (1, 40.8) with its
+  top falling from 11 at the root to 5.5 at the tip, and the mounts on the
+  wings at (-8, ±27).
+- The prow is `hidden` at headings 8 to 12, where the raised decks cover it.
 
 - The hull sheet has no hardpoints. Each hardpoint base is its own layer per
   state, centred on its anchor and cut by the hull at each heading: the engine

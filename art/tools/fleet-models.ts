@@ -1277,85 +1277,92 @@ function prowPorts(p: Paint, { aft, depth, fore, hw, l, w }: ProwPort): FleetLas
   });
 }
 
-// The single-hull frigate, the Shoulder frigate: one broad low hull with a blunt stepped bow block,
-// a short thick weapon shoulder close against each flank, a raised citadel aft and twin drive
-// cones in one stern block. `port` and `starboard` stand on the shoulders, `spine` on the main
-// hull aft of the citadel and `bow` on the bow block.
+// The single-hull frigate, the Shoulder frigate: one long low hull with a pointed bow, decks
+// stepping up aft (a mid deck with the band on its forward face, then a citadel with a dark
+// window), one forward-canted angular wing per side and twin drive cones in one stern block.
+// `port` and `starboard` stand on the wings, `spine` on the citadel and `bow` on the bow deck.
+// Its span is 4.35 Ada widths, below the frigate class's 5.
+const SHOULDER = {
+  span: 4.35,
+  // The wing plan from its trailing root forward to its tip, its root and tip top heights, and
+  // the wing mounts' station and breadth.
+  wing: [
+    [-38, 13],
+    [-8, 13],
+    [10, 40.8],
+    [1, 40.8],
+  ],
+  rootTop: 11,
+  tipTop: 5.5,
+  mount: { l: -8, w: 27 },
+} as const;
+
 function slimDelta(p: Paint): FleetCraft {
-  const deck = 16.5;
-  const shoulder = { l: -20, w: 32.9, hw: 14, z: 9.5 };
+  const s = SHOULDER;
+  let wingTop = (w: number) => w;
   const body = solid("body", (m) => {
     hull(
       m,
       [
-        [42, 6, -3, 3],
-        [30, 11, -5, 3],
-        [-40, 11, -5, 3],
+        [50, 5, -3, 3],
+        [30, 9, -5, 3],
+        [-42, 9, -5, 3],
       ],
       p.under,
     );
-    // The bow block: a blunt chamfered face, a step below the main deck.
     hull(
       m,
       [
-        [60, 11, 3, 10, 2, 2],
-        [52, 15, 0, 12.5, 3, 2],
-        [30, 15, 0, 12.5, 3, 2],
+        [60, 4, 3, 8, 1.5, 1.2],
+        [48, 14, 0, 12, 4.5, 4],
+        [-44, 14, 0, 12, 4.5, 4],
+      ],
+      p.armour,
+    );
+    // The mid deck, one step up, with the one band in the family's hull colour on its forward
+    // face.
+    hull(
+      m,
+      [
+        [26, 9.5, 10, 17, 3, 3],
+        [-44, 11, 10, 17, 3, 3],
       ],
       p.armour,
     );
     hull(
       m,
       [
-        [34, 19, 0, deck, 3.5, 3],
-        [-40, 19, 0, deck, 3.5, 3],
-      ],
-      p.armour,
-    );
-    // The one band in the family's hull colour.
-    hull(
-      m,
-      [
-        [28, 19.3, -0.1, deck + 0.3, 3.6, 3.1],
-        [23, 19.3, -0.1, deck + 0.3, 3.6, 3.1],
+        [26.3, 9.6, 9.9, 17.2, 3.1, 3.1],
+        [21, 9.8, 9.9, 17.2, 3.1, 3.1],
       ],
       p.hull,
     );
+    // The citadel, the second step, with its window.
     hull(
       m,
       [
-        [4, 9, deck, deck + 4.5, 2, 2],
-        [-17, 10, deck, deck + 6, 2, 2],
+        [-8, 6, 16, 23, 2.5, 2],
+        [-40, 7, 16, 23, 2.5, 2],
       ],
       p.armour,
     );
-    bx(m, 4, 4.8, -5.8, 5.8, deck + 1.2, deck + 3, p.dark);
-    for (const side of [1, -1]) {
-      hull(
-        m,
-        [
-          [-1, 11.5, 2, 7, 1.5, 1.5],
-          [-6, shoulder.hw, 0, shoulder.z, 2.5, 2],
-          [-34, shoulder.hw, 0, shoulder.z, 2.5, 2],
-          [-38, 12.5, 2, 7.5, 1.5, 1.5],
-        ],
-        p.armour,
-        side * shoulder.w,
-      );
-    }
+    bx(m, -8.6, -7.8, -3.6, 3.6, 19.5, 21.5, p.dark);
+    wingTop = wedge(m, s.wing, 2, s.rootTop, s.tipTop, p.armour);
   });
   const engine = (wrecked: boolean): Mesh => {
     const m: Mesh = [];
-    bx(m, -48, -36, -14, 14, 1, 14.6, p.dark);
+    bx(m, -48, -36, -12, 12, 1, 14.6, p.dark);
     driveCone(m, p, 6.6, 7.8, -59, -46, wrecked ? "ember" : "intact");
     driveCone(m, p, -6.6, 7.8, -59, -46, wrecked ? "destroyed" : "intact");
     return m;
   };
+  const wing = { ...s.mount, z: wingTop(s.mount.w) };
   return {
     archetype: "frigate",
     stem: "frigate",
     key: "fleetFrigate",
     design: "Shoulder frigate",
+    span: s.span,
     families: ["coral", "claim"],
     parts: [body],
     mouths: [6.6, -6.6].map((w) => ({ at: [-59, w, 7.8] as Point, radius: 6.6 })),
@@ -1370,12 +1377,12 @@ function slimDelta(p: Paint): FleetCraft {
         },
       ],
       mounts: [
-        { id: "port", at: [shoulder.l, -shoulder.w, shoulder.z], capped: false },
-        { id: "starboard", at: [shoulder.l, shoulder.w, shoulder.z], capped: false },
-        { id: "spine", at: [-33, 0, deck], capped: true },
-        { id: "bow", at: [43, 0, 12.5], capped: true },
+        { id: "port", at: [wing.l, -wing.w, wing.z], capped: false },
+        { id: "starboard", at: [wing.l, wing.w, wing.z], capped: false },
+        { id: "spine", at: [-30, 0, 23], capped: true },
+        { id: "bow", at: [38, 0, 12], capped: true },
       ],
-      lasers: prowPorts(p, { l: 60, w: 0, hw: 3, depth: 6, fore: 10, aft: 11.875 }),
+      lasers: prowPorts(p, { l: 60, w: 0, hw: 2.6, depth: 6, fore: 8, aft: 9.6 }),
     },
     fleck: p.armour,
     cuts: [],
@@ -1442,6 +1449,8 @@ function twinHull(p: Paint): FleetCraft {
     stem: "frigateTwin",
     key: "fleetFrigateTwin",
     design: "Twin hull",
+    // The Twin hull spans 5 Ada widths, wider than the Shoulder frigate.
+    span: 5,
     families: ["coral", "garnet", "needle"],
     // Whirlpool alone flies the coral Twin hull, so its rows are Whirlpool's; Andromeda and Needle
     // fly it as their family's frigate.

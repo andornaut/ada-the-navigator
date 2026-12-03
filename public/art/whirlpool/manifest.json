@@ -3715,7 +3715,7 @@
     },
     {
       "id": "enemy-frigateTwin-gun-top-0",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3728,12 +3728,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-0"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-1",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3746,12 +3745,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-1"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-2",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3764,12 +3762,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-2"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-3",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3782,12 +3779,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-3"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-4",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3800,12 +3796,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-4"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-5",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3818,12 +3813,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-5"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-6",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3836,12 +3830,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-6"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-7",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3854,12 +3847,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-7"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-8",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3872,12 +3864,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-8"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-9",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3890,12 +3881,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-9"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-10",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3908,12 +3898,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-10"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-11",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3926,12 +3915,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-11"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-12",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3944,12 +3932,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-12"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-13",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3962,12 +3949,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-13"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-14",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3980,12 +3966,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-14"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-gun-top-15",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -3998,12 +3983,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-gun-top-15"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-0",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4016,12 +4000,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-0"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-1",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4034,12 +4017,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-1"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-2",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4052,12 +4034,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-2"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-3",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4070,12 +4051,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-3"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-4",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4088,12 +4068,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-4"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-5",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4106,12 +4085,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-5"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-6",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4124,12 +4102,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-6"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-7",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4142,12 +4119,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-7"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-8",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4160,12 +4136,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-8"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-9",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4178,12 +4153,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-9"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-10",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4196,12 +4170,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-10"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-11",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4214,12 +4187,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-11"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-12",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4232,12 +4204,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-12"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-13",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4250,12 +4221,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-13"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-14",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4268,12 +4238,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-14"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-triple-top-15",
-      "path": "/art/enemies/fleetFrigate-parts-40-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-40-sheet.svg",
       "svgSheet": true,
       "width": 40,
       "height": 40,
@@ -4286,12 +4255,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-triple-top-15"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-0",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4304,12 +4272,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-0"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-1",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4322,12 +4289,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-1"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-2",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4340,12 +4306,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-2"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-3",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4358,12 +4323,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-3"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-4",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4376,12 +4340,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-4"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-5",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4394,12 +4357,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-5"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-6",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4412,12 +4374,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-6"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-7",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4430,12 +4391,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-7"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-8",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4448,12 +4408,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-8"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-9",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4466,12 +4425,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-9"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-10",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4484,12 +4442,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-10"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-11",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4502,12 +4459,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-11"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-12",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4520,12 +4476,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-12"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-13",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4538,12 +4493,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-13"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-14",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4556,12 +4510,11 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-14"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-frigateTwin-rail-top-15",
-      "path": "/art/enemies/fleetFrigate-parts-48-sheet.svg",
+      "path": "/art/whirlpool/enemies/fleetFrigateTwin-parts-48-sheet.svg",
       "svgSheet": true,
       "width": 48,
       "height": 48,
@@ -4574,8 +4527,7 @@
         "x": 0.5,
         "y": 0.5
       },
-      "archetype": "frigate",
-      "svgSheetMember": "enemy-frigate-rail-top-15"
+      "archetype": "frigate"
     },
     {
       "id": "enemy-capitalManta-0",
