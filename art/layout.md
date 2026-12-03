@@ -1457,9 +1457,9 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 ### Job board row
 
-Jobs & Projects uses the two-pane [Shop panes](#shop-panes) geometry and
-compact tile geometry. Jobs
-occupy the left pane and Community projects the right where offered.
+Jobs & Projects uses the [Shop panes](#shop-panes) geometry and compact tile
+geometry: Jobs in the left pane and Community projects in the right where
+offered, and Jobs alone as one centred pane where no projects are offered.
 Each tile keeps the glyph and text beside a trailing reward, contribution or
 status. Decisions use a separate detail dialog. The board has no pager or
 scrolling list. See [Jobs & Projects](shop.md#job-board) and
