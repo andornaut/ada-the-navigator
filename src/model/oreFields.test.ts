@@ -190,6 +190,27 @@ describe("ore fields", () => {
     expect(flight.objects.some((object) => object.id === `platform:${field.id}`)).toBe(true);
   });
 
+  it("picks the platform's weapon variant from the same draw that places it", () => {
+    const field = fields.find(
+      (entry) =>
+        Math.hypot(entry.x, entry.y) > 6000 &&
+        stationsNear(ECONOMY, 2, ORE_FIELDS.clearance + ORE_FIELDS.diameter, entry).length === 0,
+    )!;
+    const variant = (draw: number) => {
+      const flight = createFlight(CONTENT, 2, 7, { known: [] });
+      useEncounterRandom(flight, () => draw);
+      flight.player = { x: field.x + 700, y: field.y };
+      stepFlight(CONTENT, 0.001, idle, flight);
+      const platform = flight.objects.find((object) => object.id === `platform:${field.id}`);
+      return platform?.enemy?.platformWeapon;
+    };
+    // Below the 40% chance the draw scales back to [0, 1): its lower half is the Multi-Laser.
+    expect(variant(0)).toBe("multiLaser");
+    expect(variant(0.19)).toBe("multiLaser");
+    expect(variant(0.21)).toBe("rapidMissile");
+    expect(variant(0.39)).toBe("rapidMissile");
+  });
+
   it("keeps every ordinary asteroid 600 from each field's centre, over several seeds", () => {
     expect(ORE_FIELD_CLEAR_RADIUS).toBe(ORE_FIELDS.diameter / 2 + ORE_FIELDS.asteroidMargin);
     expect(ORE_FIELD_CLEAR_RADIUS).toBe(600);

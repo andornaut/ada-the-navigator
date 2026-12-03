@@ -1598,13 +1598,16 @@ function placeOreField(
   // and Captain Claim's never roll one.
   const id = `platform:${field.id}`;
   if (
-    flight.cartwheelMiningPatrol?.plan.fieldId !== field.id &&
-    !platformFreeFields.get(flight)?.has(field.id) &&
-    !existing.has(id) &&
-    !Object.hasOwn(flight.world.notables, id) &&
-    encounterRandom(flight)() < ORE_FIELDS.platformChance
+    flight.cartwheelMiningPatrol?.plan.fieldId === field.id ||
+    platformFreeFields.get(flight)?.has(field.id) ||
+    existing.has(id) ||
+    Object.hasOwn(flight.world.notables, id)
   ) {
-    // The same unseeded draw source picks the platform's weapon variant.
+    return;
+  }
+  const draw = encounterRandom(flight)();
+  if (draw < ORE_FIELDS.platformChance) {
+    // Below the chance the draw is uniform again, so the same draw picks the weapon variant.
     const platform = spawnEnemy(
       content,
       flight,
@@ -1615,7 +1618,7 @@ function placeOreField(
       0,
       null,
       undefined,
-      drawPlatformWeapon(encounterRandom(flight)),
+      drawPlatformWeapon(() => draw / ORE_FIELDS.platformChance),
     );
     platform.enemy!.facing = { ...PLATFORM_FACING };
     platform.persistent = false;
