@@ -113,9 +113,9 @@ a brief boarding line, then chooses a galaxy.
 On Earth and in space, Next advances a linear page with a single forward choice.
 Show Previous only when a preceding page exists, including at topic lists and
 internal forks reached from that page. Previous retraces the actual path and
-leaves applied outcomes intact. Center the navigation row at the bottom. Next
-is primary and Previous is secondary. When both appear, place Previous on the
-left with a 16 px gap. Center a lone navigation button in the same row.
+leaves applied outcomes intact. The navigation row sits at the bottom. Next is
+primary and Previous is secondary. Previous sits at the row's left edge and Next
+at its right edge, alone or together.
 
 Show Skip separately at the top right only when both the current page and its
 immediate next page show Next. Skip can pass optional dialogue and stops at an
