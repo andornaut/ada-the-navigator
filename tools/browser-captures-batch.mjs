@@ -26,7 +26,7 @@ const [
     shipSpeedFraction,
     spawnChapterEnemy,
   },
-  { stationsNear },
+  { flightStationContext, stationsNear, worldStationsNear },
   { settlementsNear },
   { landmarkSites },
   { guideBeaconSlots },
@@ -42,7 +42,7 @@ const [
   { ORE_FIELD_ROLE, oreFieldInCell },
   { backdropFixture },
   { uiIconUrl },
-  { flightEncounterSeed, flightWorldContext },
+  { flightEncounterSeed, flightWorldContext, periodicWorldGrid, worldCellAt, worldCellKey },
   { GAME_AREA },
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
   { visitCartwheelHubFixture },
@@ -4323,9 +4323,10 @@ export function batchCaptures(ctx) {
   }
 
   // Points of interest at a mid exploration level (ada-0479, ada-0481, ada-0482): the wide loop
-  // of map-explored, piloted with the site counter held full so every newly entered chunk
-  // searches for an exploration site, then the map at 800x360 and the counts of stations in the
-  // charting circle, mapped places by kind and admitted sites by kind.
+  // of map-explored, piloted through fresh chunks with the site counter held full and its pending
+  // region alternating, so each step can search for an exploration site in either region. Then
+  // the map at 800x360 and the counts of stations in the charting circle, mapped places by kind
+  // and admitted sites by kind.
   function mapPoi(galaxy) {
     return async () => {
       const model = flightModel(galaxy);
@@ -4345,12 +4346,24 @@ export function batchCaptures(ctx) {
               y: from.y + ((to.y - from.y) * step) / steps,
             };
             flight.velocity = { x: 0, y: 0 };
+            const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
+            flight.freshChunk = worldCellKey(grid, worldCellAt(grid, flight.player));
             const pacing = flight.exploration?.pacing;
             if (pacing) {
-              flight.exploration.pacing = { ...pacing, freshSeconds: ROUTE_OPPORTUNITY_SECONDS };
+              const held = pacing.pending?.cell === "capture";
+              const region = held
+                ? pacing.pending.region === "near"
+                  ? "far"
+                  : "near"
+                : (pacing.pending?.region ?? "near");
+              flight.exploration.pacing = {
+                ...pacing,
+                freshSeconds: ROUTE_OPPORTUNITY_SECONDS,
+                pending: { cell: "capture", region },
+              };
             }
             model.state.dialogue = null;
-            model.step(1 / 60, { aim: { x: 0, y: 0 }, move, use: false });
+            model.step(1 / 60, { aim: { x: 0, y: 0 }, move, throttle: 1, use: false });
             withoutEnemies(flight);
             flight.shots = [];
           }
@@ -4377,7 +4390,13 @@ export function batchCaptures(ctx) {
       save(`${name}-counts.json`, {
         mapPlaces: count(places, "kind"),
         sites: { total: sites.length, ...count(sites, "kind") },
-        stationsInChartingCircle: stationsNear(ECONOMY, galaxy, 25000, { x: 0, y: 0 }).length,
+        stationsInChartingCircle: worldStationsNear(
+          flightStationContext(flight),
+          ECONOMY,
+          galaxy,
+          25000,
+          { x: 0, y: 0 },
+        ).length,
       });
       await open(canonical(model, name), { frozen: false, viewport: { height: 360, width: 800 } });
       const page = ctx.page();
