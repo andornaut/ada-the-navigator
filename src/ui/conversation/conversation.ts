@@ -12,6 +12,7 @@ import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
+import { activityOfferName } from "../../model/activities.ts";
 import {
   type InteractionContext,
   InteractionConversation,
@@ -62,6 +63,7 @@ import { readViewUnit } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { CONVERSATION_SLOT, FLIGHT_PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
+import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 
 // The in-flight conversation box (layout/conversationBox.ts): one line at a time with the
@@ -490,6 +492,21 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
   };
 }
 
+/**
+ * The page's heading: an activity's Talk offer names the activity, the Repeatable mark after it
+ * (gameplay/quests.md "Repeatable activities"); every other page has none.
+ */
+function showActivityHeading(name: string | null, title: HTMLElement): void {
+  title.replaceChildren();
+  title.hidden = name === null;
+  title.classList.toggle("ada-activity-heading", name !== null);
+  if (name !== null) {
+    const text = title.ownerDocument.createElement("span");
+    text.textContent = name;
+    title.append(text, createRepeatableMark(title.ownerDocument, CONTENT.labels.repeatable ?? ""));
+  }
+}
+
 /** A Use dialogue in the established story panel. The caller owns pausing and every outcome. */
 export function createInteractionCard(
   parent: HTMLElement,
@@ -768,7 +785,10 @@ export function createInteractionCard(
       const next = JSON.stringify(panel);
       if (signature !== next) {
         signature = next;
-        card.title.textContent = "";
+        showActivityHeading(
+          activityOfferName(typeof context === "number" ? context : context.galaxy, panel.context),
+          card.title,
+        );
         card.frame.setAttribute("aria-label", state.party);
         draw(true);
       } else {

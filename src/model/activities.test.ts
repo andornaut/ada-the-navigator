@@ -15,12 +15,15 @@ import { questReward } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   acceptActivity,
   activityOffer,
+  activityOfferName,
   completeActivity,
   heldActivity,
+  repeatablePlaces,
   resetCourier,
   stepCourier,
   validActivity,
@@ -181,6 +184,56 @@ describe("repeatable activities", () => {
     target: { id: "settlement", x: 5000, y: 0 },
   });
 
+  it("marks an offering place repeatable while its activity is offered or active", () => {
+    const done = { holodisk: true, questComplete: true };
+    const book = (tasks: GameState["tasks"]) => ({ tasks });
+    // Before the chapter is complete, nothing is offered.
+    expect([...repeatablePlaces(1, { ...done, holodisk: false }, book({}))]).toEqual([]);
+    // Offered: every offering place while the slot is empty; Phantom has no activity.
+    expect([...repeatablePlaces(1, done, book({}))].sort()).toEqual(
+      ["growers", "salvagers", "workshop"].sort(),
+    );
+    expect([...repeatablePlaces(2, done, book({}))]).toEqual(["hub"]);
+    expect([...repeatablePlaces(6, done, book({}))]).toEqual([]);
+    // Active: only the place that offered it.
+    const supply: HeldActivity = {
+      id: "supplyRun",
+      kind: "activity",
+      place: "workshop",
+      reward: 1,
+    };
+    expect([...repeatablePlaces(1, done, book({ 1: supply }))]).toEqual(["workshop"]);
+    // A held station job leaves no activity offered.
+    const job = {
+      id: "job",
+      item: "",
+      kind: "job",
+      reward: 1,
+      station: "station:0,0",
+      target: { id: "", x: 0, y: 0 },
+      type: "rescue",
+    } as const;
+    expect([...repeatablePlaces(1, done, book({ 1: job }))]).toEqual([]);
+  });
+
+  it("heads each activity's Talk offer with its name and no other page", () => {
+    expect(activityOfferName(1, "activity:growers")).toBe("Supply run");
+    expect(activityOfferName(3, "activity:family")).toBe("Guide a calf");
+    expect(activityOfferName(4, "activity:elderLoom")).toBe("Thread the needle");
+    expect(activityOfferName(5, "activity:courier")).toBe("Courier run");
+    expect(activityOfferName(2, "activity:hub")).toBe("Mining contract");
+    expect(ACTIVITIES[2]!.name).toBe("Mining contract");
+    for (const [galaxy, context] of [
+      [1, "activityActive:growers"],
+      [1, "activity:courier"],
+      [1, "activity:family"],
+      [3, "approach"],
+      [6, "activity:courier"],
+    ] as const) {
+      expect(activityOfferName(galaxy, context), context).toBeNull();
+    }
+  });
+
   it("waits beyond 600, resumes at the boundary and clamps arrival at the settlement", () => {
     const held = courier();
     expect(stepCourier({ baseSpeed: 100, dt: 1, player: { x: 601, y: 0 } }, held)).toBe(false);
@@ -329,6 +382,41 @@ describe("repeatable activities", () => {
       });
     },
   );
+
+  it("badges the offering place's map chip and edge marker while offered or active", () => {
+    const model = atPlace(1, "growers");
+    exploreAround(model.state.progress[1], [
+      ensureDestination(CONTENT, "growers", model.state.flight!),
+    ]);
+    const chip = () => model.map!.places.find(({ id }) => id === "growers");
+    expect(chip()).toMatchObject({ repeatable: true });
+    // The offer page heads the dialogue with the activity's name.
+    model.interact();
+    expect(activityOfferName(1, model.state.dialogue!.context)).toBe("Supply run");
+    model.choose("take");
+    expect(chip()).toMatchObject({ repeatable: true });
+    // Ada away from the outpost: its edge marker carries the repeat badge too.
+    const flight = model.state.flight!;
+    flight.player = { x: flight.player.x + 1200, y: flight.player.y };
+    const area = { height: 360, width: 720, x: 0, y: 0 };
+    const marker = model.pennyMarkers(area).find(({ id }) => id === "growers");
+    expect(marker).toMatchObject({ repeat: true });
+    expect(marker).not.toHaveProperty("lead");
+    // Dropped and a station job held instead: no repeat badge.
+    model.state.tasks[1] = {
+      id: "job",
+      item: "",
+      kind: "job",
+      reward: 1,
+      station: model.state.progress[1].stations[0]!,
+      target: { id: "", x: 0, y: 0 },
+      type: "rescue",
+    };
+    expect(chip()).not.toHaveProperty("repeatable");
+    expect(model.pennyMarkers(area).find(({ id }) => id === "growers")).not.toHaveProperty(
+      "repeat",
+    );
+  });
 
   it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {
     const early = atPlace(1, "growers", false);

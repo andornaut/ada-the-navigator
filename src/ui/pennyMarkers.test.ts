@@ -22,7 +22,7 @@ import {
 } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
 import { units } from "./layout/css.ts";
-import { badgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
+import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { safeGameArea } from "./layout/playView.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
 import { playLayout } from "./layout/viewScale.ts";
@@ -412,8 +412,8 @@ it("activates the latest marker once and gates hidden, unavailable, and removed 
     ui.place({ x: 0, y: 0 }, { height: 360, width: 720, x: 0, y: 0 }, undefined, markers);
   place([marker]);
   const button = layer.children[0]!;
-  // The pointer's SVG, then the glyph.
-  expect(button.children).toHaveLength(2);
+  // The pointer's SVG, the glyph, the two chip badges, then the pointer over them.
+  expect(button.children).toHaveLength(5);
   expect(button.children[1]!.className).toBe("ada-penny-glyph");
   const held = resolveAdaHoldAction(root as unknown as HTMLElement, button);
   expect(held?.rule.holdMs).toBe(500);
@@ -500,7 +500,7 @@ it("keeps the same marker node while identifying it and clearing its identity ag
   expect(PENNY_MARKER.size).toBe(28);
   expect(PENNY_MARKERS_STYLE).toContain("border-radius:50%");
   expect(PENNY_MARKERS_STYLE).not.toContain("ada-penny-direction");
-  expect(chip.children).toHaveLength(2);
+  expect(chip.children).toHaveLength(5);
   expect(chip.children[1]!.className).toBe("ada-penny-glyph");
   expect(chip.children[1]!.children).toHaveLength(0);
   ui.place({ x: 0, y: 0 }, area, undefined, [target]);
@@ -778,6 +778,85 @@ it("places a badge from its geometry, on the device grid, reading no glyph alpha
   ui.destroy();
 });
 
+it("carries the chip badges in their fixed corners, under the pointer outside the rim", () => {
+  const root = new ElementFixture();
+  const doc = {
+    createElement: () => new ElementFixture(),
+    createElementNS: () => new ElementFixture(),
+  } as unknown as Document;
+  const ui = createPennyMarkerLayer(doc, root as unknown as HTMLElement);
+  const area = { height: 360, width: 720, x: 0, y: 0 };
+  const target: PennyMarker = { ...marker, id: "growers", identified: true, symbol: "growers" };
+  const shown = (badges: Partial<PennyMarker>) => {
+    ui.place({ x: 0, y: 0 }, area, undefined, [{ ...target, ...badges }]);
+    const chip = root.children[0]!.children[0]!;
+    const [, glyph, repeat, lead, pointer] = chip.children;
+    expect(glyph!.className).toBe("ada-penny-glyph");
+    expect([repeat!.className, lead!.className]).toEqual(["ada-penny-repeat", "ada-penny-lead"]);
+    // The pointer's overlay draws last, over the badges.
+    expect(pointer!.attributes.get("class")).toBe("ada-penny-shape ada-penny-pointer");
+    return { lead: !lead!.hidden, repeat: !repeat!.hidden };
+  };
+  expect(shown({})).toEqual({ lead: false, repeat: false });
+  expect(shown({ repeat: true })).toEqual({ lead: false, repeat: true });
+  expect(shown({ lead: true, repeat: true })).toEqual({ lead: true, repeat: true });
+  expect(shown({ lead: true })).toEqual({ lead: true, repeat: false });
+  // A threat disc carries none.
+  expect(shown({ repeat: true, symbol: "enemy" })).toEqual({ lead: false, repeat: false });
+  ui.destroy();
+  // Each badge keeps its Map chip corner and image; the pointer outside the 14 rim stays whole.
+  for (const [kind, x] of [
+    ["lead", 9],
+    ["repeat", -9],
+  ] as const) {
+    const rule = new RegExp(`\\.ada-penny-marker>\\.ada-penny-${kind}\\{([^}]*)\\}`, "u").exec(
+      PENNY_MARKERS_STYLE,
+    )![1]!;
+    expect(rule).toContain(`left:calc(50% + ${units(x - 6)})`);
+    expect(rule).toContain(`top:calc(50% + ${units(-15)})`);
+    expect(rule).toContain(`url('/art/ui/icons/map-${kind}-badge.svg')`);
+    expect(rule).toContain("z-index:1");
+    expect(rule).toContain("pointer-events:none");
+  }
+  const pointer = /\.ada-penny-pointer\{([^}]*)\}/u.exec(PENNY_MARKERS_STYLE)![1]!;
+  expect(pointer).toContain("z-index:2");
+  expect(pointer).toContain(`transparent ${units(14)},#000 ${units(14)}`);
+  expect(PENNY_MARKERS_STYLE).toMatch(/\.ada-penny-repeat::before\{[^}]*background:ButtonFace/u);
+});
+
+it("widens a badged marker's extent to 15 on its badges' sides, never moving the badges", () => {
+  for (const bearing of [0, Math.PI / 2, Math.PI, -Math.PI / 2, 0.7, 2.4]) {
+    const base = badgeExtent(bearing);
+    const sides = (extent: ReturnType<typeof badgeExtent>) => ({
+      bottom: extent.offset.y + extent.height / 2,
+      left: extent.offset.x - extent.width / 2,
+      right: extent.offset.x + extent.width / 2,
+      top: extent.offset.y - extent.height / 2,
+    });
+    const plain = sides(base);
+    expect(chipBadgeExtent({}, bearing)).toEqual(base);
+    const repeat = sides(chipBadgeExtent({ repeat: true }, bearing));
+    expect(repeat.left).toBeCloseTo(Math.min(plain.left, -15));
+    expect(repeat.top).toBeCloseTo(Math.min(plain.top, -15));
+    expect(repeat.right).toBeCloseTo(plain.right);
+    expect(repeat.bottom).toBeCloseTo(plain.bottom);
+    const both = sides(chipBadgeExtent({ lead: true, repeat: true }, bearing));
+    expect(both.right).toBeCloseTo(Math.max(plain.right, 15));
+    expect(both.left).toBeCloseTo(repeat.left);
+    expect(pennyMarkerInkExtent({ ...marker, lead: true, repeat: true }, false, bearing)).toEqual(
+      chipBadgeExtent({ lead: true, repeat: true }, bearing),
+    );
+  }
+  // Pointing down, a repeat badge holds the left edge 15 + 1 from the marker's centre.
+  const area = { height: 360, width: 720, x: 0, y: 0 };
+  const extent = chipBadgeExtent({ repeat: true }, Math.PI / 2);
+  const [placement] = layoutTargetMarkers(
+    { area, blocked: [], extent: () => extent, gap: 4, player: { x: 0, y: 0 } },
+    [{ ...marker, x: -4000, y: 4000 }],
+  );
+  expect(placement!.at.x).toBeCloseTo(15 + EDGE_MARKERS.gap);
+});
+
 it("keeps one registry node across the tracked edge, world and label transitions", () => {
   const root = new ElementFixture();
   const doc = {
@@ -798,7 +877,7 @@ it("keeps one registry node across the tracked edge, world and label transitions
   ui.place(player, area, undefined, [target]);
   const layer = root.children[0]!;
   const node = layer.children[0]!;
-  expect(node.children).toHaveLength(2);
+  expect(node.children).toHaveLength(5);
   expect(node.dataset.tracked).toBe("true");
   expect(node.properties.get("--glyph")).toContain(uiIconUrl("map-station"));
   const edge = node.style.left;
@@ -820,12 +899,12 @@ it("keeps one registry node across the tracked edge, world and label transitions
   ui.place(player, area, undefined, [onScreen]);
   // On screen the marker highlights its target with no label.
   expect(layer.children).toEqual([node]);
-  expect(node.children).toHaveLength(2);
+  expect(node.children).toHaveLength(5);
   expect(node.style.left).not.toBe(edge);
   expect(node.pulses).toBe(1);
 
   ui.place(player, area, undefined, [{ ...onScreen, trackedLabel: "Ring 2" }]);
-  expect(node.children).toHaveLength(2);
+  expect(node.children).toHaveLength(5);
   expect(node.pulses).toBe(2);
   ui.place(player, area, { color: "black", light: true, reducedMotion: true }, [
     { ...onScreen, trackedLabel: "Ring 3" },
@@ -834,7 +913,7 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(node.cancelledPulses).toBe(2);
 
   ui.place(player, area, undefined, [{ ...onScreen, identified: false }]);
-  expect(node.children).toHaveLength(2);
+  expect(node.children).toHaveLength(5);
   expect(node.dataset).not.toHaveProperty("tracked");
   expect(node.dataset).not.toHaveProperty("target");
 });

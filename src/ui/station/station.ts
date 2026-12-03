@@ -37,6 +37,7 @@ import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
+import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
 import { mountStationDropDetails } from "./stationDropDetails.ts";
@@ -76,6 +77,8 @@ export interface StationLabels {
   readonly owned: string;
   readonly projectFunded: string;
   readonly questReward: string;
+  /** The Repeatable mark's word on an activity's row. */
+  readonly repeatable: string;
   readonly shipPaint: string;
   readonly shop: string;
   readonly shopShip: string;
@@ -897,7 +900,18 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                 title.textContent = initial.title;
                 const detail = document.createElement("span");
                 detail.className = "ada-shop-level";
-                detail.textContent = initial.detail;
+                if (initial.repeatable) {
+                  // The Repeatable mark leads the detail line; the goal truncates after it.
+                  const mark = createRepeatableMark(document, initial.repeatable);
+                  mark.setAttribute("aria-hidden", "true");
+                  const goal = document.createElement("span");
+                  goal.className = "ada-job-goal";
+                  goal.textContent = initial.detail;
+                  detail.classList.add("ada-job-detail");
+                  detail.append(mark, goal);
+                } else {
+                  detail.textContent = initial.detail;
+                }
                 name.append(title, detail);
                 return { dispose() {}, element: name, slots: {}, update() {} };
               },

@@ -50,3 +50,41 @@ export function badgeExtent(bearing: number): {
     width: right - left,
   };
 }
+
+/** The chip badges a target badge carries (art/space-palette.md "Chip badges on edge markers"). */
+export interface ChipBadges {
+  readonly lead?: boolean;
+  readonly repeat?: boolean;
+}
+
+/**
+ * A badge's drawn extent with its chip badges: each badge keeps its Map chip corner, the repeat
+ * badge upper left and the lead badge upper right, and widens the extent on that corner's two
+ * sides to its reach, 9 plus its 6 radius (art/layout.md "Edge markers").
+ */
+export function chipBadgeExtent(
+  badges: ChipBadges,
+  bearing: number,
+): ReturnType<typeof badgeExtent> {
+  const base = badgeExtent(bearing);
+  let left = base.offset.x - base.width / 2;
+  let right = base.offset.x + base.width / 2;
+  let top = base.offset.y - base.height / 2;
+  let bottom = base.offset.y + base.height / 2;
+  for (const [used, { offset, size }] of [
+    [badges.repeat, MAP_SYMBOL.repeat],
+    [badges.lead, MAP_SYMBOL.lead],
+  ] as const) {
+    if (used) {
+      left = Math.min(left, offset.x - size / 2);
+      right = Math.max(right, offset.x + size / 2);
+      top = Math.min(top, offset.y - size / 2);
+      bottom = Math.max(bottom, offset.y + size / 2);
+    }
+  }
+  return {
+    height: bottom - top,
+    offset: { x: (left + right) / 2, y: (top + bottom) / 2 },
+    width: right - left,
+  };
+}

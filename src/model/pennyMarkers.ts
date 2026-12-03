@@ -17,6 +17,10 @@ export interface PennyPoint extends Vec {
 }
 export interface PennyMarker extends PennyPoint {
   readonly identified: boolean;
+  /** Its target is a posted lead's issuer: the lead badge, upper right, as on its Map chip. */
+  readonly lead?: true;
+  /** Its target's activity is offered or active: the repeat badge, upper left. */
+  readonly repeat?: true;
   readonly onScreen?: boolean;
   readonly taskCategory?: TaskCategory;
   readonly trackedLabel?: string;

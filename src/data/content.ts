@@ -744,6 +744,7 @@ export const CONTENT: GameContent = {
     questsJobsHeading: "Station jobs",
     questsStoryHeading: "Story quests",
     reducedMotion: "Reduced motion",
+    repeatable: "Repeatable",
     replayChapter: "Replay chapter",
     requiresWeapon: "Requires {weapon}",
     rescueAbout: "Its engine stopped. Towing makes you slow.",

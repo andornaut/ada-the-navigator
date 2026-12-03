@@ -624,6 +624,17 @@ export const MAP_SYMBOL = {
     /** Indicator tip above the chip centre. */
     tip: 23,
   },
+  /**
+   * An offered or active activity's badge on its offering place's chip (map-repeat-badge.svg),
+   * always upper left: the lead badge's disc and rim, mirrored to the other corner.
+   */
+  repeat: {
+    /** The forced-colours arrow: icon-repeat-12's 20 grid at the badge's 0.34. */
+    arrow: 6.8,
+    offset: { x: -9, y: -9 },
+    rim: 1,
+    size: 12,
+  },
   ring: {
     band: 2,
     fringe: 1,

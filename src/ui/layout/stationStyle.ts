@@ -620,6 +620,29 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
 .ada-controls [data-state=unaffordable] .ada-shop-level{
   color:${TEXT_TOKENS.rowDisabled}
 }
+/* An activity's detail line: the Repeatable mark, its cream icon beside the row's supporting
+   word, then SPACING.gap to the goal, which truncates (art/shop.md "Repeatable mark"). */
+.ada-controls .ada-shop-level.ada-job-detail{
+  display:flex;
+  align-items:center;
+  gap:${units(SPACING.gap)};
+  min-width:0
+}
+.ada-controls .ada-job-detail>.ada-repeatable{
+  flex:none;
+  line-height:inherit;
+  --ada-repeat-icon:${TEXT_TOKENS.label}
+}
+.ada-controls .ada-job-goal{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.ada-controls [data-state=unaffordable] .ada-job-detail>.ada-repeatable,
+${TILE_FACE} .ada-job-detail>.ada-repeatable{
+  --ada-repeat-icon:currentColor
+}
 
 .ada-controls .ada-shop-slot{
   flex:none;

@@ -85,6 +85,7 @@ import {
   dropActivity,
   heldActivity,
   placeActivity,
+  repeatablePlaces,
   resetCourier,
   supplyTerms,
 } from "./activities.ts";
@@ -1877,6 +1878,7 @@ export class GameModel {
   ) {
     const progress = this.state.progress[f.galaxy];
     const store = this.markerStore(f);
+    const repeatable = repeatablePlaces(f.galaxy, progress, this.state);
     // Every target, or only those that can change between frames (markerSensing).
     const { departed, examined, sensing } = readOnly
       ? { departed: new Set<string>(), examined: null, sensing: undefined }
@@ -2106,7 +2108,21 @@ export class GameModel {
       )
       .flatMap((marker) => {
         const point = points.get(marker.id);
-        return point ? [{ ...point, ...marker }] : [];
+        if (!point) {
+          return [];
+        }
+        // An edge marker carries its Map chip's badges (art/space-palette.md "Chip badges on
+        // edge markers"): the lead badge on an identified issuer, the repeat badge on an offering
+        // place whose activity is offered or active.
+        const lead = marker.identified && this.postedLeadIssuer(f.galaxy, marker.id);
+        return [
+          {
+            ...point,
+            ...marker,
+            ...(lead ? { lead: true as const } : {}),
+            ...(repeatable.has(marker.id) ? { repeat: true as const } : {}),
+          },
+        ];
       });
     // An examined id the registry passed over is no target: only a write, a load or a
     // contribution makes it one again, and each of those has it read.
@@ -5521,6 +5537,7 @@ export class GameModel {
     // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
     const trackedJob = this.trackedQuestIds.find((id) => leadIssuer(f.galaxy, id) !== null);
     const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
+    const repeatable = repeatablePlaces(f.galaxy, this.current, this.state);
     return {
       ...map,
       places: map.places.map((place) => {
@@ -5547,6 +5564,7 @@ export class GameModel {
             : {}),
           ...(pendingJobLead && place.id === trackedLead ? { objective: true } : {}),
           ...(questLinks.length ? { questLinks } : {}),
+          ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
           taskCategory: storyBoss(f.galaxy, place.id)
             ? "story"
             : pendingJobLead && category === "generic"

@@ -195,6 +195,14 @@ export const QUESTS_SCREEN_STYLE = `
   text-align:inherit;
   overflow-wrap:inherit
 }
+/* An activity's row: the Repeatable mark on its own line, SPACING.rowGap under the title, in the
+   row's label colour (art/map.md "Shared Quests"). */
+.ada-controls .ada-quest-list [data-quest-id][data-repeatable]>.ui-control-label{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  row-gap:${units(SPACING.rowGap)}
+}
 .ada-controls .ada-quests-screen .ada-quest-list .ada-button[data-quest-id]{
   padding-inline:calc(${units(inset)} - ${slice(BUTTON_SLICE.left)})}
 /* The disc fits the chip slot and contributes one label line to the row height. */

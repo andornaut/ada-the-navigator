@@ -1085,6 +1085,25 @@ it("badges a posted lead's issuer chip until the lead is taken, and names an unk
   }
 });
 
+it("badges an offering place's chip upper left beside any lead badge while it is repeatable", () => {
+  mapMeasurement();
+  const { map } = standaloneMap();
+  try {
+    map.setState(mapState([{ ...STATION, repeatable: true }]));
+    map.open();
+    const chip = map.element.querySelector<HTMLElement>(".ada-map-place")!;
+    expect(chip.querySelector(".ada-map-repeat")!.getAttribute("aria-hidden")).toBe("true");
+    expect(chip.querySelector(".ada-map-lead")).toBeNull();
+    map.setState(mapState([{ ...STATION, pendingJobLead: true, repeatable: true }]));
+    expect(chip.querySelector(".ada-map-repeat")).not.toBeNull();
+    expect(chip.querySelector(".ada-map-lead")).not.toBeNull();
+    map.setState(mapState([STATION]));
+    expect(chip.querySelector(".ada-map-repeat")).toBeNull();
+  } finally {
+    map.dispose();
+  }
+});
+
 it("audits Map chrome once and each newly attached chip without consulting action policy", () => {
   mapMeasurement();
   const bind = actionBinding.bindAdaAction;

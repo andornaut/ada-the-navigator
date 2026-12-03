@@ -1026,6 +1026,32 @@ it("shows an unavailable endpoint in Disabled label and underlines it on focus, 
   expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
 });
 
+it("marks only an activity's Quests row Repeatable, on its own line under the title", () => {
+  const { root, screen } = screenFixture();
+  const activity: QuestEntry = {
+    ...entry,
+    id: "activity:1:supplyRun",
+    line: { kind: "job", target: null, text: "Carry fresh food to Station Amber." },
+  };
+  const job: QuestEntry = { ...activity, id: "job:1:job" };
+  screen.setState([activity, job], [], 1);
+  screen.open();
+  const row = (id: string) =>
+    root.querySelectorAll("button").find(({ dataset }) => dataset.questId === id)!;
+  const label = row(activity.id).querySelector(".ui-control-label")!;
+  const mark = label.querySelector(".ada-repeatable")!;
+  expect(mark.textContent).toBe("Repeatable");
+  expect(mark.getAttribute("aria-hidden")).toBe("true");
+  expect(row(activity.id).dataset.repeatable).toBe("");
+  expect(row(job.id).querySelector(".ada-repeatable")).toBeNull();
+  const column = QUESTS_SCREEN_STYLE.match(
+    /\[data-quest-id\]\[data-repeatable\]>\.ui-control-label\{([^}]+)\}/u,
+  )![1]!;
+  expect(column).toContain("flex-direction:column");
+  expect(column).toContain(`row-gap:${units(4)}`);
+  screen.dispose();
+});
+
 it("left-aligns a quest line button's chip and label from the button's inset", () => {
   // art/map.md "Quests modal": content left-aligned, not the base button's centred content.
   const rule = QUESTS_SCREEN_STYLE.match(

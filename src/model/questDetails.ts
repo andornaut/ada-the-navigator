@@ -20,6 +20,11 @@ export function taskQuestId(galaxy: GalaxyNumber, task: OptionalTask): string {
   return `${task.kind}:${galaxy}:${task.id}`;
 }
 
+/** Whether a Quests row is a held activity's, which carries the Repeatable mark. */
+export function activityQuestId(id: string): boolean {
+  return id.startsWith("activity:");
+}
+
 /** A posted lead's Quests row, which tracks its issuer (gameplay/quests.md "Posted leads"). */
 export function leadQuestId(galaxy: GalaxyNumber, issuer: string): string {
   return `lead:${galaxy}:${issuer}`;

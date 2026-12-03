@@ -11,7 +11,9 @@ import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
+import { units } from "../layout/css.ts";
 import * as refusal from "../refusal.ts";
+import { REPEATABLE_MARK_STYLE } from "../repeatableMark.ts";
 import {
   STORY_PORTRAITS,
   storyPortrait,
@@ -614,6 +616,53 @@ describe("shared Earth and space dialogue presentation", () => {
     ]);
     expect(skip.hidden).toBe(true);
     interaction.dispose();
+  });
+  it("heads an activity's Talk offer with its name and the Repeatable mark, and no other page", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose: vi.fn(),
+      close: vi.fn(),
+      reducedMotion: () => false,
+      skip: vi.fn(),
+    });
+    const heading = () => parent.all().find((node) => node.tag === "h2")!;
+    interaction.show(1, {
+      choices: [
+        { id: "take", label: "Accept" },
+        { id: "skip", label: "Not now" },
+      ],
+      context: "activity:growers",
+      text: "Fresh food for the station traders. Would you carry it?",
+      title: "Grower",
+    });
+    expect(heading().hidden).toBe(false);
+    expect(heading().className.split(" ")).toContain("ada-activity-heading");
+    const [name, mark] = heading().children;
+    expect(name!.textContent).toBe("Supply run");
+    expect(mark!.className).toBe("ada-repeatable");
+    expect(mark!.textContent).toBe("Repeatable");
+    interaction.show(1, {
+      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      context: "deliveryComplete",
+      text: "",
+      title: "Rivet",
+    });
+    expect(heading().hidden).toBe(true);
+    expect(heading().children).toEqual([]);
+    expect(heading().className.split(" ")).not.toContain("ada-activity-heading");
+    interaction.dispose();
+    // The mark sits SPACING.gap after the name, centred on its line, or wraps SPACING.rowGap under.
+    const rule = /\.ada-story-heading\.ada-activity-heading:not\(\[hidden\]\)\{([^}]+)\}/u.exec(
+      DIALOGUE_PANEL_STYLE,
+    )![1]!;
+    expect(rule).toContain("flex-wrap:wrap");
+    expect(rule).toContain("align-items:center");
+    expect(rule).toContain(`column-gap:${units(8)}`);
+    expect(rule).toContain(`row-gap:${units(4)}`);
+    expect(REPEATABLE_MARK_STYLE).toContain(`gap:${units(6)}`);
+    expect(REPEATABLE_MARK_STYLE).toContain("icon-repeat-12");
   });
   it("uses Next to enter Loom's topics and Previous to restore the greeting without an outcome", () => {
     setup();

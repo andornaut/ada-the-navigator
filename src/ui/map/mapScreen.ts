@@ -158,6 +158,8 @@ export interface MapScreenLabels {
   readonly questObjective?: string;
   readonly questNextAction?: string;
   readonly questStoryProgress?: string;
+  /** The Repeatable mark's word on an activity's Quests row. */
+  readonly repeatable?: string;
 
   readonly questsEmpty: string;
   readonly towTravel: string;
@@ -193,6 +195,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
       "questTo",
       "questsJobsHeading",
       "questsStoryHeading",
+      "repeatable",
     ]
       .filter((key) => Boolean(strings[key]))
       .map((key) => [key, strings[key]]),
@@ -378,8 +381,74 @@ export function panelHeight(reason: boolean, lines = 2, hasActions = false): num
 
 /** The accessible and panel name of a place or marker not yet identified. */
 export const UNKNOWN_SIGNAL = "Unknown signal";
-/** The posted lead badge, in its own colours (art/map.md "Symbols"). */
-const MAP_LEAD_BADGE = "/art/ui/icons/map-lead-badge.svg";
+/**
+ * The chip badges, each in its own colours (art/map.md "Symbols"): a posted lead's upper right
+ * and an offered or active activity's repeat badge upper left.
+ */
+const CHIP_BADGE_ART = {
+  lead: "/art/ui/icons/map-lead-badge.svg",
+  repeat: "/art/ui/icons/map-repeat-badge.svg",
+} as const;
+
+/**
+ * The lead and repeat badges' rules for their element selectors, each inside a 28 chip box: the
+ * badge in its fixed corner, above the chip and its selection ring and never a press target. In
+ * forced colours each draws a ButtonText disc with a ButtonFace rim and mark, the "!" or the
+ * repeat arrow, in every chip state.
+ */
+export function chipBadgeStyle(selectors: { readonly lead: string; readonly repeat: string }) {
+  const { lead, repeat } = MAP_SYMBOL;
+  const placed = (key: keyof typeof selectors) => {
+    const { offset, size } = MAP_SYMBOL[key];
+    return `
+${selectors[key]}{
+  position:absolute;
+  left:calc(50% + ${units(offset.x - size / 2)});
+  top:calc(50% + ${units(offset.y - size / 2)});
+  width:${units(size)};
+  height:${units(size)};
+  z-index:1;
+  background:url('${CHIP_BADGE_ART[key]}') center / 100% 100% no-repeat;
+  pointer-events:none
+}`;
+  };
+  return `${placed("lead")}${placed("repeat")}
+@media (forced-colors:active){
+  ${selectors.lead},${selectors.repeat}{
+    forced-color-adjust:none;
+    border-radius:50%;
+    background:ButtonText;
+    box-shadow:inset 0 0 0 ${units(lead.rim)} ButtonFace
+  }
+  ${selectors.lead}::before,
+  ${selectors.lead}::after{
+    content:"";
+    position:absolute;
+    left:${units(lead.mark.left)};
+    width:${units(lead.mark.width)};
+    background:ButtonFace
+  }
+  ${selectors.lead}::before{
+    top:${units(lead.mark.bar.top)};
+    height:${units(lead.mark.bar.height)}
+  }
+  ${selectors.lead}::after{
+    top:${units(lead.mark.dot.top)};
+    height:${units(lead.mark.dot.height)}
+  }
+  ${selectors.repeat}::before{
+    content:"";
+    position:absolute;
+    left:${units((repeat.size - repeat.arrow) / 2)};
+    top:${units((repeat.size - repeat.arrow) / 2)};
+    width:${units(repeat.arrow)};
+    height:${units(repeat.arrow)};
+    background:ButtonFace;
+    -webkit-mask:url('${uiIconUrl("icon-repeat-12")}') center / 100% 100% no-repeat;
+    mask:url('${uiIconUrl("icon-repeat-12")}') center / 100% 100% no-repeat
+  }
+}`;
+}
 
 export const MAP_SCREEN_STYLE = `
 /* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
@@ -455,44 +524,13 @@ export const MAP_SCREEN_STYLE = `
 .ada-controls .ada-map-screen .ada-map-place[data-kind="job"]:not([data-job-type])::before{
   content:none
 }
-/* A posted lead's badge: above its chip and selection ring, not a press target. */
-.ada-controls .ada-map-screen .ada-map-lead{
-  position:absolute;
-  left:calc(50% + ${units(MAP_SYMBOL.lead.offset.x - MAP_SYMBOL.lead.size / 2)});
-  top:calc(50% + ${units(MAP_SYMBOL.lead.offset.y - MAP_SYMBOL.lead.size / 2)});
-  width:${units(MAP_SYMBOL.lead.size)};
-  height:${units(MAP_SYMBOL.lead.size)};
-  z-index:1;
-  background:url('${MAP_LEAD_BADGE}') center / 100% 100% no-repeat;
-  pointer-events:none
-}
-/* The place panel's chip names the place; its badge stays on the map. */
-.ada-controls .ada-map-row .ada-map-lead{
+${chipBadgeStyle({
+  lead: ".ada-controls .ada-map-screen .ada-map-lead",
+  repeat: ".ada-controls .ada-map-screen .ada-map-repeat",
+})}
+/* The place panel's chip names the place; its badges stay on the map. */
+.ada-controls .ada-map-row :is(.ada-map-lead,.ada-map-repeat){
   display:none
-}
-@media (forced-colors:active){
-  .ada-controls .ada-map-screen .ada-map-lead{
-    forced-color-adjust:none;
-    border-radius:50%;
-    background:ButtonText;
-    box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.lead.rim)} ButtonFace
-  }
-  .ada-controls .ada-map-screen .ada-map-lead::before,
-  .ada-controls .ada-map-screen .ada-map-lead::after{
-    content:"";
-    position:absolute;
-    left:${units(MAP_SYMBOL.lead.mark.left)};
-    width:${units(MAP_SYMBOL.lead.mark.width)};
-    background:ButtonFace
-  }
-  .ada-controls .ada-map-screen .ada-map-lead::before{
-    top:${units(MAP_SYMBOL.lead.mark.bar.top)};
-    height:${units(MAP_SYMBOL.lead.mark.bar.height)}
-  }
-  .ada-controls .ada-map-screen .ada-map-lead::after{
-    top:${units(MAP_SYMBOL.lead.mark.dot.top)};
-    height:${units(MAP_SYMBOL.lead.mark.dot.height)}
-  }
 }
 /* Landmarks draw under their peers. Selection raises one chip inside the places layer. */
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place{
@@ -983,15 +1021,22 @@ function dressChip(chip: HTMLElement, place: MapPlace): void {
   }
   chip.toggleAttribute("data-job", place.job);
   chip.toggleAttribute("data-objective", place.objective);
-  // A posted lead's badge rides its issuer's chip while the lead is untaken.
-  const lead = chip.querySelector(".ada-map-lead");
-  if (place.pendingJobLead && !lead) {
-    const badge = chip.ownerDocument.createElement("span");
-    badge.className = "ada-map-lead";
-    badge.setAttribute("aria-hidden", "true");
-    chip.append(badge);
-  } else if (!place.pendingJobLead && lead) {
-    lead.remove();
+  // A posted lead's badge rides its issuer's chip while the lead is untaken, and the repeat badge
+  // an offering place's chip while its activity is offered or active, each in its own corner.
+  dressChipBadge("ada-map-repeat", place.repeatable === true, chip);
+  dressChipBadge("ada-map-lead", place.pendingJobLead === true, chip);
+}
+
+/** Adds or removes a chip's badge of `className`, a decorative span, as `shown` says. */
+function dressChipBadge(className: string, shown: boolean, chip: HTMLElement): void {
+  const badge = chip.querySelector(`.${className}`);
+  if (shown && !badge) {
+    const added = chip.ownerDocument.createElement("span");
+    added.className = className;
+    added.setAttribute("aria-hidden", "true");
+    chip.append(added);
+  } else if (!shown && badge) {
+    badge.remove();
   }
 }
 

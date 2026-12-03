@@ -9,7 +9,7 @@ import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
-import type { QuestEntry, QuestObjective } from "../../model/questDetails.ts";
+import { activityQuestId, type QuestEntry, type QuestObjective } from "../../model/questDetails.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
@@ -32,6 +32,7 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { type AdaPager, createAdaPager } from "../pager.ts";
 import { refuse } from "../refusal.ts";
+import { createRepeatableMark } from "../repeatableMark.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
@@ -547,6 +548,14 @@ export function createQuestsScreen(
               const face = trackedFace(item);
               if (face) {
                 button.append(createTrackedBadge(document, face));
+              }
+              // An activity's row adds the Repeatable mark on its own line under the title.
+              const text = button.querySelector(".ui-control-label");
+              if (activityQuestId(item.id) && labels.repeatable && text) {
+                const mark = createRepeatableMark(document, labels.repeatable);
+                mark.setAttribute("aria-hidden", "true");
+                button.dataset.repeatable = "";
+                text.append(mark);
               }
               return { dispose: action.dispose, element: button, slots: {}, update() {} };
             },

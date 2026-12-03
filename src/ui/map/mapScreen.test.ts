@@ -8,6 +8,7 @@ import { GALAXY_LANDMARK_KINDS } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
+import { units } from "../layout/css.ts";
 import { MAP_COLORS, MAP_GLYPHS, MAP_SYMBOL, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import {
   chipFace,
@@ -83,6 +84,29 @@ describe("explored places and posted leads on the map", () => {
     expect(badge).toContain("z-index:1");
     expect(MAP_SCREEN_STYLE).toContain("background:ButtonText");
     expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-lead::before[^}]*background:ButtonFace/u);
+  });
+
+  it("draws the repeat badge upper left, the lead badge's mirror, in its own colours", () => {
+    expect(MAP_SYMBOL.repeat).toMatchObject({ offset: { x: -9, y: -9 }, rim: 1, size: 12 });
+    expect(
+      existsSync(new URL("../../../public/art/ui/icons/map-repeat-badge.svg", import.meta.url)),
+    ).toBe(true);
+    const rule = (kind: string) =>
+      new RegExp(`\\.ada-map-screen \\.ada-map-${kind}\\{([^}]*)\\}`, "u").exec(
+        MAP_SCREEN_STYLE,
+      )![1]!;
+    const repeat = rule("repeat");
+    expect(repeat).toContain(`left:calc(50% + ${units(-15)})`);
+    expect(repeat).toContain(`top:calc(50% + ${units(-15)})`);
+    expect(rule("lead")).toContain(`left:calc(50% + ${units(3)})`);
+    expect(repeat).toContain("url('/art/ui/icons/map-repeat-badge.svg')");
+    expect(repeat).toContain("z-index:1");
+    expect(repeat).toContain("pointer-events:none");
+    // Forced colours: a ButtonText disc, ButtonFace rim and arrow, in every chip state.
+    expect(MAP_SCREEN_STYLE).toMatch(
+      /\.ada-map-repeat::before\{[^}]*background:ButtonFace;[^}]*icon-repeat-12/u,
+    );
+    expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-row :is\(\.ada-map-lead,\.ada-map-repeat\)/u);
   });
 });
 

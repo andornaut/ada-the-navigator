@@ -10,7 +10,10 @@ export type StationJobRowSchema = {
     };
     slots: never;
   };
-  name: { props: { readonly detail: string; readonly title: string }; slots: never };
+  name: {
+    props: { readonly detail: string; readonly repeatable?: string; readonly title: string };
+    slots: never;
+  };
   row: {
     props: { readonly ariaLabel: string; readonly id: string; readonly state: string };
     slots: "parts";
@@ -20,7 +23,7 @@ export type StationJobRowSchema = {
 
 /** Native row presentation only; the caller retains the live job/service/action checks. */
 export function stationJobRowTree(
-  labels: Pick<StationLabels, "jobActive">,
+  labels: Pick<StationLabels, "jobActive" | "repeatable">,
   job: StationJob,
 ): Extract<ComponentNode<StationJobRowSchema>, { component: "row" }> {
   const held = job.state === "held";
@@ -45,7 +48,12 @@ export function stationJobRowTree(
           component: "name",
           key: "name",
           kind: "component",
-          props: { detail: job.detail, title: job.title },
+          props: {
+            detail: job.detail,
+            // Every activity row leads its detail line with the Repeatable mark (art/shop.md).
+            ...(job.kind === "activity" ? { repeatable: labels.repeatable } : {}),
+            title: job.title,
+          },
         },
         {
           component: "mark",

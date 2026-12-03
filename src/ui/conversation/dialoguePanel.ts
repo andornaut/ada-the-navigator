@@ -8,6 +8,7 @@ import {
 } from "../dialoguePanelTree.ts";
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
 import { BUTTON_GAP, font, SPACING, STORY_PANEL, TYPE, units } from "../layout/index.ts";
+import { TEXT_TOKENS } from "../layout/tokens.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import {
   STORY_PORTRAITS,
@@ -60,6 +61,20 @@ export const DIALOGUE_PANEL_STYLE = `
 }
 .ada-controls .ada-dialogue-panel .ada-balance{
   font:${font(TYPE.label)}
+}
+/* An activity's Talk offer: its name as the heading, the Repeatable mark SPACING.gap after it,
+   centred on the heading's line, or on its own line SPACING.rowGap under the name when the two
+   do not fit the column (art/layout.md "Conversation card"). */
+.ada-controls .ada-dialogue-panel .ada-story-heading.ada-activity-heading:not([hidden]){
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  column-gap:${units(SPACING.gap)};
+  row-gap:${units(SPACING.rowGap)}
+}
+.ada-controls .ada-activity-heading>.ada-repeatable{
+  color:${TEXT_TOKENS.supporting};
+  --ada-repeat-icon:${TEXT_TOKENS.label}
 }
 `;
 

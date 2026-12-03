@@ -1007,6 +1007,7 @@ export function buildScene(scene: UiContext): void {
       owned: label("owned"),
       projectFunded: label("projectFunded"),
       questReward: label("questReward"),
+      repeatable: label("repeatable"),
       shipPaint: label("shipPaint"),
       shop: label("shop"),
       shopShip: label("shopShip"),

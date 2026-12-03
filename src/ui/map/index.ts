@@ -1,4 +1,5 @@
 export {
+  chipBadgeStyle,
   chipFace,
   chipGlyph,
   createMapScreen,

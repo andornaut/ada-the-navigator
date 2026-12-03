@@ -71,6 +71,43 @@ export function activityOffer(
   return book.tasks[galaxy] ? undefined : placeActivity(galaxy, progress, place);
 }
 
+/**
+ * The places whose activity is offered or active, whose map chips and edge markers carry the
+ * repeat badge (gameplay/quests.md "Repeatable activities"): with the galaxy's slot empty, every
+ * place offering its activity; while the activity is held, the place that offered it. A held job
+ * leaves none.
+ */
+export function repeatablePlaces(
+  galaxy: GalaxyNumber,
+  progress: ChapterProgress,
+  book: Tasks,
+): ReadonlySet<string> {
+  const activity = ACTIVITIES[galaxy];
+  if (!activity || !chapterComplete(progress)) {
+    return new Set();
+  }
+  const task = book.tasks[galaxy];
+  if (!task) {
+    return new Set(Object.keys(activity.places));
+  }
+  return new Set(task.kind === "activity" && task.id === activity.id ? [task.place] : []);
+}
+
+/**
+ * The Talk offer page's heading for a dialogue `context` (gameplay/quests.md "Repeatable
+ * activities"): the activity's name on its offer, with Accept and Not now or Pip's route choice;
+ * null on every other page.
+ */
+export function activityOfferName(galaxy: number, context: string): string | null {
+  const activity = ACTIVITIES[galaxy as GalaxyNumber];
+  const place = /^activity:(.+)$/u.exec(context)?.[1];
+  return activity &&
+    place &&
+    (place === "courier" ? activity.id === "courierRun" : Object.hasOwn(activity.places, place))
+    ? activity.name
+    : null;
+}
+
 /** What one run of an activity is fixed with when accepted: its reward and targets. */
 export interface ActivityTerms {
   readonly reward: number;
