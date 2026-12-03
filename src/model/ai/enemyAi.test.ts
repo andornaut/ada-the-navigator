@@ -55,10 +55,10 @@ function mixedMechanismDefinition(): EnemyDefinition {
           return part;
         }
         const weapon = weapons[index++ % weapons.length]!;
-        const fire = enemyFire("capital", { level: 1, weapon });
+        const fire = enemyFire({ level: 1, weapon });
         return {
           ...part,
-          fire: { ...fire, interval: enemyFireInterval(5, "capital", fire) },
+          fire: { ...fire, interval: enemyFireInterval(5, fire) },
         };
       }),
   };
@@ -730,10 +730,10 @@ describe("enemy rules", () => {
     };
     const second = stepEnemy(definition, observation(ready), ready);
     expect(second.fire.map((shot) => shot.hardpointId)).toEqual([mountOf("laser")]);
-    // A heavy's projectiles fly 0.8 of Ada's level 1 speed for the weapon: Laser 400, Heavy 320.
+    // Enemy projectiles fly 0.75 of Ada's speed at their level: level 1 Laser 375, Heavy 300.
     const speedOf = (weapon: string) => first.fire.find((shot) => shot.weapon === weapon)!.speed;
-    expect(speedOf("laser")).toBeCloseTo(400, 9);
-    expect(speedOf("heavyMissile")).toBeCloseTo(320, 9);
+    expect(speedOf("laser")).toBeCloseTo(375, 9);
+    expect(speedOf("heavyMissile")).toBeCloseTo(300, 9);
   });
 
   it("withholds a whole attack fan while keeping its next scheduled opportunity", () => {
@@ -1284,6 +1284,18 @@ describe("enemy ship physics and hull rotation", () => {
 
 describe("enemy aim", () => {
   const angleOf = (vector: { x: number; y: number }) => Math.atan2(vector.y, vector.x);
+  /** Platform turrets firing single Laser bolts in two-shot bursts 0.15 s apart. */
+  const platform: EnemyDefinition = {
+    ...enemyCatalog.platform,
+    hardpoints: enemyCatalog.platform.hardpoints.map((part) =>
+      part.kind === "weapon"
+        ? {
+            ...part,
+            fire: { ...enemyFire({ level: 1, weapon: "laser" }), burst: { count: 2, gap: 0.15 } },
+          }
+        : part,
+    ),
+  };
   /**
    * A platform's shots after the first second while Ada circles it 300 units out at 100 units
    * per second. Each sample retains its actual muzzle's intercept geometry, aim angle, angle
@@ -1299,7 +1311,7 @@ describe("enemy aim", () => {
     part: string;
     time: number;
   }[] {
-    let state = { ...spawn("platform"), engaged: true, id: "platform:aim" };
+    let state = { ...spawn("platform", platform), engaged: true, id: "platform:aim" };
     const radius = 300;
     const rate = 100 / radius;
     const shots: {
@@ -1316,18 +1328,16 @@ describe("enemy aim", () => {
       const player = { x: Math.cos(bearing) * radius, y: Math.sin(bearing) * radius };
       const playerVelocity = { x: -Math.sin(bearing) * 100, y: Math.cos(bearing) * 100 };
       const result = stepEnemy(
-        enemyCatalog.platform,
+        platform,
         { ...observation(state), dt, lead, player, playerVelocity },
         state,
       );
       for (const shot of result.fire) {
         const angle = angleOf(shot.aim);
         const line = angleOf({ x: player.x - shot.origin.x, y: player.y - shot.origin.y });
-        const modelPart = enemyCatalog.platform.hardpoints.find(
-          (part) => part.id === shot.hardpointId,
-        )!;
+        const modelPart = platform.hardpoints.find((part) => part.id === shot.hardpointId)!;
         const offset = hardpointOffset(
-          enemyCatalog.platform,
+          platform,
           observation(state).adaWidth,
           state.facing,
           modelPart,
@@ -1347,7 +1357,7 @@ describe("enemy aim", () => {
         const previousAngle = previous ? angleOf(previous) : wanted;
         const turn = Math.atan2(Math.sin(wanted - previousAngle), Math.cos(wanted - previousAngle));
         const expectedAngle =
-          previousAngle + turn * (1 - Math.exp(-dt / enemyCatalog.platform.physics.aimTurnSeconds));
+          previousAngle + turn * (1 - Math.exp(-dt / platform.physics.aimTurnSeconds));
         const error = angle - expectedAngle;
         shots.push({
           ahead: angle - line,

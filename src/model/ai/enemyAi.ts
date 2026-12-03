@@ -23,6 +23,7 @@ import {
   type ForwardGuns,
   MINING_HULLS,
 } from "../../data/enemyNavigation.ts";
+import type { PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../data/galaxies.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
@@ -160,6 +161,8 @@ export interface EnemyState {
    */
   patrolFlip?: { at: number; side: -1 | 1 };
   phase: number;
+  /** A turret platform's weapon variant, drawn when it is placed. */
+  readonly platformWeapon?: PlatformWeapon;
   position: Point;
   primaryCooldown: number;
   /**
@@ -174,6 +177,8 @@ export interface EnemyState {
   retreat?: RetreatState;
   /** A disabled heavy Ada salvaged: powered down, passable and drawn dimmed. */
   salvaged: boolean;
+  /** The second forward weapon's cooldown (EnemyDefinition.secondFire); absent means ready. */
+  secondCooldown?: number;
   /** The active Phantom flagship has irreversibly surrendered. */
   surrendered?: true;
   tactic: TacticState;
@@ -401,7 +406,7 @@ export function enemyFireLine(
   }
   const art = muzzleArtForDefinition(definition) ?? MUZZLE_ART[state.archetype];
   const layout = muzzleLayout(definition, art);
-  // A fixed front Laser fires from its drawn shot origin; a turret from its barrel tip.
+  // A fixed front gun fires from its drawn shot origin; a turret from its barrel tip.
   const tip =
     (part === null ? primaryPortOffset(definition, state) : undefined) ??
     (part?.kind === "weapon" && part.fixed
@@ -461,6 +466,7 @@ export function createEnemy(
     id: string;
     packId: string | null;
     phase: number;
+    platformWeapon?: PlatformWeapon;
     weaponLevel?: WeaponLevel;
   },
   position: Point,
@@ -1637,7 +1643,7 @@ export function stepEnemy(
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed = state.hardpoints.some((part) => part.cooldown > 0 || (part.burst ?? 0) > 0);
     if (!resumed) {
-      // Front Lasers take their phases after the mounts.
+      // Front guns take their phases after the mounts.
       const fill = definition.mounts
         ? [
             ...definition.mounts.fill,
@@ -1769,10 +1775,21 @@ export function stepEnemy(
     ? 0
     : cycle(canFire, definition.fire, state.position, hullAim, null, state.primaryCooldown)
         .cooldown;
+  // A second forward weapon fires from the same port along the facing on its own clock.
+  if (definition.secondFire && !definition.hardpoints.length) {
+    next.secondCooldown = cycle(
+      canFire,
+      definition.secondFire,
+      state.position,
+      hullAim,
+      null,
+      state.secondCooldown ?? 0,
+    ).cooldown;
+  }
   for (const part of definition.hardpoints) {
     const value = next.hardpoints.find((entry) => entry.id === part.id);
     if (part.kind === "weapon" && value) {
-      // Muzzles sit on the hull as it faced at the start of the step; a fixed front Laser fires
+      // Muzzles sit on the hull as it faced at the start of the step; a fixed front gun fires
       // from its drawn shot origin.
       const offset =
         (part.fixed ? fixedMuzzleOffset(art, part.id, state.facing) : undefined) ??

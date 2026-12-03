@@ -28,7 +28,9 @@ import {
   retaliatorVariant,
 } from "../../data/enemyIdentity.ts";
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
+import { drawPlatformWeapon, type PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
+import { enemyWeaponLevel } from "../../data/enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION } from "../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
@@ -93,7 +95,7 @@ import {
   earlyEncounterCueDue,
   earlyEncounterKind,
 } from "../earlyEncounterRuntime.ts";
-import { enemyEquipmentDefinition, rollEnemyWeaponLevel } from "../enemyEquipment.ts";
+import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import {
   type ProceduralPoi,
   type ProceduralPoiOpportunityEligibility,
@@ -1602,7 +1604,19 @@ function placeOreField(
     !Object.hasOwn(flight.world.notables, id) &&
     encounterRandom(flight)() < ORE_FIELDS.platformChance
   ) {
-    const platform = spawnEnemy(content, flight, "platform", id, field.platformSite);
+    // The same unseeded draw source picks the platform's weapon variant.
+    const platform = spawnEnemy(
+      content,
+      flight,
+      "platform",
+      id,
+      field.platformSite,
+      null,
+      0,
+      null,
+      undefined,
+      drawPlatformWeapon(encounterRandom(flight)),
+    );
     platform.enemy!.facing = { ...PLATFORM_FACING };
     platform.persistent = false;
     flight.objects.push(platform);
@@ -1639,7 +1653,12 @@ export function openCartwheelClaimField(
     ({ id }) => id === claim.fieldId,
   );
   if (field) {
-    placeOreField(content, field, new Set(flight.objects.map(({ id }) => id)), flight);
+    placeOreField(
+      content,
+      field,
+      new Set(flight.objects.map(({ id }) => id)),
+      flight,
+    );
   }
 }
 
@@ -2036,12 +2055,17 @@ function spawnEnemy(
   phase = 0,
   escortOf: string | null = null,
   hullProfile?: HeavyHullProfile,
+  platformWeapon?: PlatformWeapon,
 ): SpaceObject {
-  const weaponLevel = rollEnemyWeaponLevel(
-    { encounterSeed: flightEncounterSeed(flight), galaxy: flight.galaxy },
+  const weaponLevel = enemyWeaponLevel(flight.galaxy);
+  const definition = enemyActorDefinition(
+    flight.galaxy,
+    archetype,
     id,
+    weaponLevel,
+    hullProfile,
+    platformWeapon,
   );
-  const definition = enemyActorDefinition(flight.galaxy, archetype, id, weaponLevel, hullProfile);
   const enemy = createEnemy(
     definition,
     {
@@ -2051,6 +2075,7 @@ function spawnEnemy(
       id,
       packId,
       phase,
+      ...(platformWeapon === undefined ? {} : { platformWeapon }),
       weaponLevel,
     },
     point,
@@ -2102,7 +2127,6 @@ function questFrigateFormation(
   leader.persistent = true;
   const followers = createFrigateEscorts(
     {
-      encounterSeed: flightEncounterSeed(flight),
       galaxy: flight.galaxy,
       id: (index) => requiredFrigateEscortId(id, index),
       packId: escortPackId(id),
@@ -2486,7 +2510,6 @@ function installFrigateEscorts(
   const packId = escortPackId(leader.enemy.packId ?? leader.id);
   const followers = createFrigateEscorts(
     {
-      encounterSeed: flightEncounterSeed(flight),
       galaxy: flight.galaxy,
       id: (index) => requiredFrigateEscortId(leader.id, index),
       packId,

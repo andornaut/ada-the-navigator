@@ -223,7 +223,7 @@ describe("Phantom chapter", () => {
       expect(damaged.hardpoints).toEqual(enemy.hardpoints);
     }
     const ordinary = enemyDefinition(6, "capital", "ordinary");
-    expect(ordinary.hp).toBe(180);
+    expect(ordinary.hp).toBe(200);
     expect(ordinary.hullFloor).toBeUndefined();
     expect(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID)).toBe(definition);
   });

@@ -82,9 +82,11 @@ it("uses each industrial primary turret while emitting one canonical Rapid shot"
     );
     expect(definition.assetKey).toBe(key);
     expect(state.hardpoints).toEqual([]);
-    expect(result.fire).toHaveLength(1);
-    const shot = result.fire[0]!;
-    expect(shot.weapon).toBe("rapidMissile");
+    // One Rapid Missile and the forward Multi-Laser's fan, all from the same port.
+    const rapid = result.fire.filter(({ weapon }) => weapon === "rapidMissile");
+    expect(rapid).toHaveLength(1);
+    expect(result.fire.length - rapid.length).toBe(definition.secondFire!.angles.length);
+    const shot = rapid[0]!;
     const layout = muzzleLayout(definition, muzzleArtForDefinition(definition))!;
     expect(layout.primary!.tips.every((tips) => tips.length === 2)).toBe(true);
     const offset = muzzleOffset(layout, null, state.facing, result.state.aim!, 0)!;

@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import * as profiles from "../data/enemyActorDefinition.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { SWARM_GROUP_MINIMUM } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -150,7 +151,7 @@ it("keeps defender casualty tombstones and role denominators through paging and 
   expect(worldRetainedPackMembers({}, CONTENT, continued)[defenders] ?? 0).toBe(0);
 });
 
-it("restores an absent legacy station level as L1 without inserting it or rerolling state", () => {
+it("restores an absent legacy station level at the galaxy's without inserting it or rerolling state", () => {
   const { saved, station } = fixture();
   delete station.enemy!.weaponLevel;
   const resolve = vi.spyOn(profiles, "enemyActorDefinition");
@@ -159,7 +160,14 @@ it("restores an absent legacy station level as L1 without inserting it or reroll
   try {
     const restored = restoreSave(saved)!;
     expect(restored).toEqual(saved);
-    expect(resolve).toHaveBeenCalledWith(2, "hostileStation", station.id, 1, undefined);
+    expect(resolve).toHaveBeenCalledWith(
+      2,
+      "hostileStation",
+      station.id,
+      enemyWeaponLevel(2),
+      undefined,
+      undefined,
+    );
     expect(Object.hasOwn(restored.flight!.objects[0]!.enemy!, "weaponLevel")).toBe(false);
     expect(random).not.toHaveBeenCalled();
   } finally {

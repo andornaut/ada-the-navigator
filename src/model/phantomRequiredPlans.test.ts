@@ -95,7 +95,6 @@ function fixture(kind: PendingPhantomEncounter["kind"]) {
         actors.push(
           ...createFrigateEscorts(
             {
-              encounterSeed: 197,
               galaxy: 6,
               id: (index) => requiredFrigateEscortId(primary.id, index),
               packId: escortPackId(pack),

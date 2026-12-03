@@ -549,7 +549,7 @@ describe("integrated combat", () => {
   });
 
   it("fires an enemy Phaser along its fixed aim line 0.4 s after it appears", () => {
-    // Phantom: the actual interceptor signature carries its solo canonical Phaser.
+    // Phantom: the actual interceptor signature carries its solo Phaser at Phantom's level 3.
     const fixture = () => {
       const flight = createFlight(CONTENT, 6, 173, progress);
       flight.objects = [];
@@ -577,7 +577,7 @@ describe("integrated combat", () => {
     stepFlight(CONTENT, 0.15, idle, flight);
     expect(beam).toMatchObject({ fired: true, stopped: false });
     expect(flight.shield).toBeCloseTo(
-      shield - weaponAt("phaser", 1).damageRatio * CONTENT.tuning.flight.playerShotDamage,
+      shield - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
       9,
     );
     // The beam shows for its flash and spark, then goes.
@@ -763,14 +763,14 @@ describe("integrated combat", () => {
     const id = "mechanism:ring-not-roster";
     const base = enemyDefinition(6, "capital", id);
     const mount = base.hardpoints.find((part) => part.kind === "weapon")!.id;
-    const fire = enemyFire("capital", { level: 1, weapon: "ringBurst" });
+    const fire = enemyFire({ level: 1, weapon: "ringBurst" });
     const definition: EnemyDefinition = {
       ...base,
       hardpoints: base.hardpoints.map((part) =>
         part.kind === "weapon" && part.id === mount
           ? {
               ...part,
-              fire: { ...fire, interval: enemyFireInterval(6, "capital", fire) },
+              fire: { ...fire, interval: enemyFireInterval(6, fire) },
             }
           : part,
       ),

@@ -5,9 +5,9 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "./capitalBosses.ts";
-import type { EnemyActorKind } from "./enemyActors.ts";
 import { PHANTOM_FLAGSHIP_ID } from "./enemyIdentity.ts";
 import { enemyRandom } from "./enemyRandom.ts";
+import { type GalaxyPair, galaxyPair } from "./enemyWeaponLevels.ts";
 import type { RoutePosition } from "./galaxies.ts";
 import type { EnemyWeapon, Weapon } from "./types.ts";
 
@@ -18,6 +18,11 @@ export const SMALL_CRAFT_SIGNATURES = {
   swarm: "laser",
 } as const satisfies Record<string, Weapon>;
 
+/** A second forward weapon a small craft fires along its facing beside its signature weapon. */
+export const SMALL_CRAFT_SECOND_WEAPONS = {
+  retaliator: "multiLaser",
+} as const satisfies Partial<Record<keyof typeof SMALL_CRAFT_SIGNATURES, Weapon>>;
+
 export const HEAVY_SIGNATURES = {
   capital: {
     lance: { mount: "weapon-left", weapon: "chargedLance" },
@@ -26,6 +31,8 @@ export const HEAVY_SIGNATURES = {
     remaining: "laser",
   },
   frigate: { mount: "port", remaining: "laser", weapon: "heavyMissile" },
+  /** Every frigate's and capital's fixed front guns, named bosses and the flagship included. */
+  frontGun: "multiLaser",
 } as const;
 
 const POINT_DEFENSE_MOUNTS = {
@@ -66,38 +73,37 @@ const BOSS_TURRETS: Readonly<Record<string, Readonly<Partial<Record<string, Enem
     "stern-right": "mineLayer",
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
+    "claw-left": "multiLaser",
     "claw-right": "chargedLance",
     "stern-left": "mineLayer",
     "stern-right": "mineLayer",
     "weapon-left": "chargedLance",
     "weapon-rear-left": "heavyMissile",
     "weapon-rear-right": "heavyMissile",
+    "weapon-right": "multiLaser",
   },
 };
 
-const SHARED_MOUNT_RATES = {
-  1: [0.25, 0.4],
-  2: [0.25, 0.4],
-  3: [0.35, 0.5],
-  4: [0.35, 0.5],
-  5: [0.45, 0.6],
-  6: [0.45, 0.6],
-} as const satisfies Record<RoutePosition, readonly [number, number]>;
+/** Named capitals carry this multiple of their galaxy's `capital` hull; the flagship keeps its own. */
+export const NAMED_BOSS_HULL_SHARE = 1.5;
 
-/** Absolute fractions of Ada's same-level rate. Fixed front Lasers use the standard band. */
-export function enemySharedMountRate(
-  position: RoutePosition,
-  archetype: EnemyActorKind,
-  weapon: Weapon,
-  fixed: boolean,
-): number {
-  const [standard, heavy] = SHARED_MOUNT_RATES[position];
-  const usesHeavyBand =
-    (archetype === "capital" && !(fixed && weapon === "laser")) ||
-    (archetype === "frigate" && weapon === "heavyMissile") ||
-    (archetype === "platform" && weapon === "laser") ||
-    (archetype === "retaliator" && weapon === "rapidMissile");
-  return usesHeavyBand ? heavy : standard;
+/** Whether ship `shipId` at a route position is a named capital boss other than the flagship. */
+export function namedCapitalBoss(position: RoutePosition, shipId: string): boolean {
+  return shipId !== PHANTOM_FLAGSHIP_ID && Object.hasOwn(BOSS_TURRETS, `${position}:${shipId}`);
+}
+
+/**
+ * Every enemy shared-weapon mount, fixed front guns included, fires at this fraction of Ada's
+ * rate for the same weapon at the same level, by galaxy pair.
+ */
+export const SHARED_MOUNT_RATES = { 1: 0.4, 2: 0.5, 3: 0.6 } as const satisfies Record<
+  GalaxyPair,
+  number
+>;
+
+/** The fraction of Ada's same-level rate every enemy shared-weapon mount fires at. */
+export function enemySharedMountRate(position: RoutePosition): number {
+  return SHARED_MOUNT_RATES[galaxyPair(position)];
 }
 
 export const CAPITAL_PROFILE_SELECTION = {
@@ -106,15 +112,41 @@ export const CAPITAL_PROFILE_SELECTION = {
   mineWeight: 1,
 } as const;
 
+/**
+ * A turret platform's active mounts by route position. Each platform is one weapon variant,
+ * drawn with equal weight when it is placed; every active mount carries that weapon.
+ */
 export const PLATFORM_SIGNATURE = {
   fill: ["port", "starboard", "aft"],
   tiers: [
     { count: 2, position: 5 },
     { count: 3, position: 6 },
   ],
-  weapon: "laser",
+  variants: ["multiLaser", "rapidMissile"],
 } as const;
 
+/** A turret platform's weapon variant. */
+export type PlatformWeapon = (typeof PLATFORM_SIGNATURE.variants)[number];
+
+/** Whether a saved value is a platform weapon variant. */
+export function isPlatformWeapon(value: unknown): value is PlatformWeapon {
+  return PLATFORM_SIGNATURE.variants.some((variant) => variant === value);
+}
+
+/** Draws a platform's variant with equal weight from the placement's uniform draw source. */
+export function drawPlatformWeapon(random: () => number): PlatformWeapon {
+  const { variants } = PLATFORM_SIGNATURE;
+  const roll = random();
+  if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
+    throw new RangeError("Platform variant draw must be in [0, 1)");
+  }
+  return variants[Math.floor(roll * variants.length)]!;
+}
+
+/**
+ * Hostile stations arm all eight mounts in every galaxy. `pairs` lists the weapons on
+ * `weapon-0` to `weapon-3`; each repeats on the opposite mount, four further on.
+ */
 export const HOSTILE_STATION_SIGNATURE = {
   fill: [
     "weapon-0",
@@ -126,14 +158,27 @@ export const HOSTILE_STATION_SIGNATURE = {
     "weapon-6",
     "weapon-7",
   ],
-  remaining: "rapidMissile",
-  special: { mount: "weapon-5", weapon: "ringBurst" },
+  pairs: ["heavyMissile", "ringBurst", "phaser", "rapidMissile"],
   tiers: [
-    { count: 6, hullHp: 175, position: 4 },
-    { count: 7, hullHp: 200, position: 5 },
-    { count: 8, hullHp: 225, position: 6 },
+    { hullHp: 200, position: 4 },
+    { hullHp: 225, position: 5 },
+    { hullHp: 250, position: 6 },
   ],
-} as const;
+} as const satisfies {
+  fill: readonly string[];
+  pairs: readonly EnemyWeapon[];
+  tiers: readonly { hullHp: number; position: RoutePosition }[];
+};
+
+/** The weapon on a hostile station mount, the same as on its opposite mount. */
+export function hostileStationWeapon(mount: string): EnemyWeapon {
+  const { fill, pairs } = HOSTILE_STATION_SIGNATURE;
+  const index = fill.findIndex((id) => id === mount);
+  if (index < 0) {
+    throw new RangeError(`Unknown hostile station mount ${mount}`);
+  }
+  return pairs[index % pairs.length]!;
+}
 
 export function capitalProfile(position: RoutePosition, shipId: string): "lance" | "mine" {
   const { lanceWeight, mineFromPosition, mineWeight } = CAPITAL_PROFILE_SELECTION;
@@ -195,8 +240,9 @@ export function platformSignatureTiers(): readonly SignatureTier[] {
 }
 
 export function hostileStationSignatureTiers(): readonly SignatureTier[] {
-  return HOSTILE_STATION_SIGNATURE.tiers.map(({ count, position }) =>
-    weaponTier(HOSTILE_STATION_SIGNATURE.fill, position, count),
+  const { fill } = HOSTILE_STATION_SIGNATURE;
+  return HOSTILE_STATION_SIGNATURE.tiers.map(({ position }) =>
+    weaponTier(fill, position, fill.length),
   );
 }
 

@@ -1,13 +1,13 @@
 import { ECONOMY } from "../../../data/economy.ts";
 import { enemyActorDefinition } from "../../../data/enemyActorDefinition.ts";
 import { classSpacingRadius, spacingRadius } from "../../../data/enemySpacing.ts";
+import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { createEnemy } from "../../ai/index.ts";
 import { ASTEROID_SHAPES, placementRadius, silhouetteWorldReach } from "../../asteroids.ts";
 import { closestOnSegment } from "../../convex.ts";
-import { rollEnemyWeaponLevel } from "../../enemyEquipment.ts";
 import { persistentObject, recordUnloadedPackMember } from "../../geography.ts";
 import { stationPopulationObjects } from "../../hostileStations/index.ts";
 import { hostileStationContext } from "../../hostileStations/placement/index.ts";
@@ -22,7 +22,6 @@ import { flightStationContext, settlementById, worldStationById } from "../../st
 import type { FlightState, GalaxyProgress, SpaceObject } from "../../types.ts";
 import { visitedChunk } from "../../visited.ts";
 import {
-  flightEncounterSeed,
   flightWorldContext,
   periodicWorldGrid,
   worldCell,
@@ -210,17 +209,14 @@ export type CourierAmbushAllocation =
     };
 
 function makePair(
-  { content, flight }: StationPlacementContext,
+  { content }: StationPlacementContext,
   members: CourierAmbushPair["members"],
   pair: 0 | 1,
 ): [SpaceObject, SpaceObject] {
   const make = (index: 0 | 1): SpaceObject => {
     const point = members[index];
     const id = FIGHTERS[pair][index];
-    const weaponLevel = rollEnemyWeaponLevel(
-      { encounterSeed: flightEncounterSeed(flight), galaxy: GALAXY },
-      id,
-    );
+    const weaponLevel = enemyWeaponLevel(GALAXY);
     const definition = enemyActorDefinition(GALAXY, "fighter", id, weaponLevel);
     return {
       ...point,

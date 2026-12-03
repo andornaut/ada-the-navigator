@@ -7,11 +7,13 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
+import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
+import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { createFlight, PLATFORM_FACING, stepFlight, useEncounterRandom } from "./flight/index.ts";
 import {
   ORE_FIELD_CLEAR_RADIUS,
@@ -254,6 +256,14 @@ describe("ore fields", () => {
     expect(shipDirection(16, PLATFORM_FACING)).toBe(0);
     expect(platform.enemy?.hardpoints.map((part) => part.hp)).toEqual([14, 14]);
     expect(platform.radius).toBe(CONTENT.tuning.flight.shipRadius * ENEMY_SIZE_RATIOS.platform);
+    // Placement records its drawn variant, which arms every active mount.
+    const variant = platform.enemy!.platformWeapon!;
+    expect(PLATFORM_SIGNATURE.variants).toContain(variant);
+    expect(
+      enemyEquipmentDefinition(2, platform.enemy!).hardpoints.map(
+        (part) => part.kind === "weapon" && part.fire.weapon,
+      ),
+    ).toEqual([variant, variant]);
   });
 });
 
@@ -300,7 +310,7 @@ describe("platform", () => {
     expect(state.position).toEqual({ x: 0, y: 0 });
   });
 
-  it("fires two-bolt bursts 0.15 s apart at each live turret's canonical interval", () => {
+  it("fires one volley, without bursts, at each live turret's canonical interval", () => {
     const first = definition.hardpoints.find((part) => part.kind === "weapon");
     if (first?.kind !== "weapon") {
       throw new Error("Expected a platform weapon");
@@ -311,14 +321,13 @@ describe("platform", () => {
       if (part?.kind !== "weapon") {
         throw new Error("Expected the equipped platform turret");
       }
-      expect(part.fire.burst).toEqual({ count: 2, gap: 0.15 });
-      const times = shots.filter((shot) => shot.hardpoint === turret).map((shot) => shot.at);
-      expect(times).toHaveLength(8);
-      for (let index = 0; index < times.length; index += 2) {
-        expect(times[index + 1]! - times[index]!).toBeCloseTo(0.15, 9);
-        if (index >= 2) {
-          expect(times[index]! - times[index - 2]!).toBeCloseTo(part.fire.interval, 9);
-        }
+      expect(part.fire.burst).toBeUndefined();
+      const times = [
+        ...new Set(shots.filter((shot) => shot.hardpoint === turret).map((shot) => shot.at)),
+      ];
+      expect(times).toHaveLength(4);
+      for (let index = 1; index < times.length; index++) {
+        expect(times[index]! - times[index - 1]!).toBeCloseTo(part.fire.interval, 9);
       }
     }
   });

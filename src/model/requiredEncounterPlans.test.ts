@@ -56,7 +56,6 @@ function fixture(supportCount = 0) {
   leader.enemy!.hardpoints[0]!.cooldown = 1.25;
   const support = createFrigateEscorts(
     {
-      encounterSeed: flightEncounterSeed(flight),
       galaxy: 1,
       id: (index) => requiredFrigateEscortId(leader.id, index),
       packId: escortPackId(leader.id),

@@ -4,49 +4,51 @@ import { enemyActorDefinition } from "./enemyActorDefinition.ts";
 import { enemyCatalog, enemyDefinition, enemyFire } from "./enemyCatalog.ts";
 import { ROUTE } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
+import { weaponAt } from "./weaponCatalog.ts";
 
-it("keeps approved station hulls and all-weapon prefixes with one Ring and all other Rapid", () => {
-  for (const [galaxy, count, hp, partHp] of [
-    [5, 6, 175, 12],
-    [2, 7, 200, 14],
-    [6, 8, 225, 14],
+const STATION_WEAPONS = ["heavyMissile", "ringBurst", "phaser", "rapidMissile"] as const;
+
+it("arms all eight station mounts in every galaxy, each weapon on opposite mounts", () => {
+  for (const [galaxy, hp, partHp, level] of [
+    [5, 200, 12, 2],
+    [2, 225, 14, 3],
+    [6, 250, 14, 3],
   ] as const) {
-    const definition = enemyActorDefinition(galaxy, "hostileStation", "station", 3);
+    const definition = enemyActorDefinition(galaxy, "hostileStation", "station");
     expect(definition.hp).toBe(hp);
     expect(definition.hullFloor).toBeUndefined();
     expect(definition.sizeRatio).toBe(7);
-    expect(definition.hardpoints.map(({ id }) => id)).toEqual(
-      Array.from({ length: count }, (_, index) => `weapon-${index}`),
-    );
     expect(
-      definition.hardpoints.every((part) => part.kind === "weapon" && part.hp === partHp),
-    ).toBe(true);
-    for (const part of definition.hardpoints) {
-      if (part.kind !== "weapon") {
-        throw Error("expected station weapon");
-      }
-      expect([part.fire.weapon, part.fire.level]).toEqual(
-        part.id === "weapon-5" ? ["ringBurst", 1] : ["rapidMissile", 3],
-      );
-    }
+      definition.hardpoints.map((part) =>
+        part.kind === "weapon" ? [part.id, part.fire.weapon, part.fire.level, part.hp] : part.id,
+      ),
+    ).toEqual(
+      Array.from({ length: 8 }, (_, index) => {
+        const weapon = STATION_WEAPONS[index % STATION_WEAPONS.length]!;
+        return [`weapon-${index}`, weapon, weapon === "ringBurst" ? 1 : level, partHp];
+      }),
+    );
     expect(definition.physics).toBe(enemyCatalog.platform.physics);
     expect(definition.physics.maxSpeed).toBe(0);
     expect(definition.navigation).toBeNull();
   }
 });
 
-it("uses the standard Rapid Missile fraction and the fixed Ring Burst interval", () => {
-  const station = enemyActorDefinition(5, "hostileStation", "station", 3);
-  const weapon = (id: string) => {
+it("fires the shared station weapons at the pair's rate and the Ring burst at its own", () => {
+  const station = enemyActorDefinition(5, "hostileStation", "station");
+  const interval = (id: string) => {
     const part = station.hardpoints.find((part) => part.id === id)!;
     if (part.kind !== "weapon") {
       throw Error("expected station weapon");
     }
-    return part.fire;
+    return part.fire.interval;
   };
-  expect(weapon("weapon-0").interval).toBeCloseTo(0.3 / 0.35, 12);
-  expect(weapon("weapon-5").interval).toBe(3);
-  expect(station).toBe(enemyActorDefinition(5, "hostileStation", "another", 3));
+  // Andromeda equips level 2 and fires at 50% of Ada's rate.
+  expect(interval("weapon-0")).toBeCloseTo(weaponAt("heavyMissile", 2).intervalSeconds / 0.5, 12);
+  expect(interval("weapon-2")).toBeCloseTo(weaponAt("phaser", 2).intervalSeconds / 0.5, 12);
+  expect(interval("weapon-3")).toBeCloseTo(weaponAt("rapidMissile", 2).intervalSeconds / 0.5, 12);
+  expect(interval("weapon-1")).toBe(3);
+  expect(station).toBe(enemyActorDefinition(5, "hostileStation", "another"));
   expect(station).not.toBe(enemyActorDefinition(5, "hostileStation", "station", 1));
 });
 
@@ -64,13 +66,14 @@ it("uses phased station clocks even when the supplied platform base is continuou
   const definition = hostileStationDefinition(
     {
       base: enemyCatalog.platform,
-      fire: (weapon) => enemyFire("platform", { level: 2, weapon }),
+      fire: (weapon) => enemyFire({ level: 1, weapon }),
       hullScale: 1,
       partHp: 7,
     },
-    { galaxy: 5, weaponLevel: 2 },
+    // A galaxy and level no other test materializes, so the profile cache holds this one.
+    { galaxy: 2, weaponLevel: 1 },
   );
   expect(definition.fireClockPolicy).toBe("staggered-and-paused");
-  expect(definition.hp).toBe(175);
+  expect(definition.hp).toBe(225);
   expect(definition.hardpoints.every(({ hp }) => hp === 7)).toBe(true);
 });

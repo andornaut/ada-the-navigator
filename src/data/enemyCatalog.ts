@@ -6,18 +6,27 @@ import {
   type HeavyHullProfile,
   PHANTOM_FLAGSHIP_ID,
 } from "./enemyIdentity.ts";
-import { ART_FRONT_LASER_MOUNTS } from "./enemyMuzzles.ts";
+import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
 import {
   enemySharedMountRate,
   HEAVY_SIGNATURES,
   HOSTILE_STATION_SIGNATURE,
+  hostileStationWeapon,
+  NAMED_BOSS_HULL_SHARE,
+  namedCapitalBoss,
   PLATFORM_SIGNATURE,
   platformSignatureTiers,
+  type PlatformWeapon,
   signatureLoadout,
+  SMALL_CRAFT_SECOND_WEAPONS,
   SMALL_CRAFT_SIGNATURES,
 } from "./enemySignatures.ts";
-import { ENEMY_SHARED_WEAPON_TUNING, equippedEnemyWeaponLevel } from "./enemyWeaponLevels.ts";
+import {
+  ENEMY_SHARED_WEAPON_TUNING,
+  enemyWeaponLevel,
+  equippedEnemyWeaponLevel,
+} from "./enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
 import { ENEMY_ENGAGEMENT, ENEMY_HOME_RADIUS, ENEMY_PERCEPTION } from "./ranges.ts";
@@ -145,7 +154,7 @@ export const ENEMY_NAVIGATION: EnemyNavigation = {
  * How a ship's hull weapon is mounted, which also sets how its hull faces. `turrets`: every
  * turret tracks Ada and the hull faces its travel. `forward`: fixed forward guns (ForwardGuns);
  * the hull keeps its nose on Ada and strafes while fighting her. Hardpoint weapons are turrets,
- * except a heavy's `fixed` front Lasers.
+ * except a heavy's `fixed` front guns.
  */
 export type EnemyGuns = { kind: "turrets" } | ({ kind: "forward" } & ForwardGuns);
 const FORWARD_GUNS: EnemyGuns = { kind: "forward", ...ENEMY_FORWARD_GUNS };
@@ -178,6 +187,11 @@ export interface EnemyDefinition {
    */
   pursuit: { homeRadius: number; maxSeconds: number; rearmSeconds: number; unseenSeconds: number };
   retreats: { hitAndRun: RetreatPolicy; morale: RetreatPolicy };
+  /**
+   * A forward-gun ship's second forward weapon, fired along the facing from its port on its own
+   * clock beside `fire`: the retaliator's Multi-Laser.
+   */
+  secondFire?: FireProfile;
   sizeRatio: number;
   /** A small craft's standoff band from Ada, in world units; heavies have none. */
   standoff?: { far: number; near: number };
@@ -198,19 +212,17 @@ export const ENEMY_FIRE: Readonly<Record<EnemyOnlyWeapon, Cadence>> = {
   ringBurst: { interval: 3 },
 };
 /**
- * An enemy projectile flies this share of Ada's level 1 speed for the same weapon: `forward` from
- * the forward-gun small craft, `heavy` from heavies and hostile stations (gameplay/ships.md
- * "Enemy weapons").
+ * Every enemy shared-weapon projectile flies this share of Ada's speed for the same weapon at the
+ * enemy's level (gameplay/ships.md "Enemy weapons").
  */
-export const ENEMY_SPEED_SHARE = { forward: 0.6, heavy: 0.8 } as const;
+export const ENEMY_SHOT_SPEED_SHARE = 0.75;
+/**
+ * World units an enemy shot reaches whatever its level: every enemy missile, Rapid or Heavy, and
+ * each Ring burst bolt. Ada's missiles keep their own reach.
+ */
+export const ENEMY_REACH = { missile: 350, ringBurst: 350 } as const;
 /** Frigates, capitals and platforms: hull HP and hardpoints, disabled and salvaged. */
 export const HEAVIES: readonly EnemyArchetype[] = ["frigate", "capital", "platform"];
-/** The share of Ada's level 1 speed an archetype's shared-weapon projectiles fly at. */
-export function enemySpeedShare(archetype: string): number {
-  return archetype === "hostileStation" || HEAVIES.some((heavy) => heavy === archetype)
-    ? ENEMY_SPEED_SHARE.heavy
-    : ENEMY_SPEED_SHARE.forward;
-}
 /** World units per second the enemy-only weapons' projectiles fly: the ring burst's bolts. */
 const ENEMY_ONLY_SPEED: Readonly<Record<EnemyOnlyWeapon, number>> = {
   chargedLance: 0,
@@ -225,12 +237,6 @@ export const LANCE_TELL = { lockSeconds: 0.3, trackSeconds: 0.7 } as const;
 export const RING_BOLTS = 8;
 /** Mines one ship keeps out at once, and the seconds each lasts. */
 export const MINE_LAYER = { count: 4, lifeSeconds: 20 } as const;
-/** Platform Laser bursts retain their internal timing at every equipped level. */
-const ENEMY_BURSTS: Readonly<
-  Partial<Record<string, Partial<Record<EnemyWeapon, FireProfile["burst"]>>>>
-> = {
-  platform: { laser: { count: 2, gap: 0.15 } },
-};
 const ENEMY_ONLY_PROJECTILE: Readonly<Record<EnemyOnlyWeapon, FireProfile["projectile"]>> = {
   chargedLance: "beam",
   mineLayer: "mine",
@@ -243,28 +249,26 @@ export function enemyOnly(weapon: EnemyWeapon): weapon is EnemyOnlyWeapon {
 }
 
 /**
- * An archetype's fire profile for a weapon at a level: the weapon's fan and projectile at that
- * level, the same whoever fires it, at the enemy's own cadence, its projectiles at the
- * archetype's ENEMY_SPEED_SHARE of Ada's level 1 speed for the weapon.
+ * The fire profile for a weapon at a level, the same on every enemy: the weapon's fan and
+ * projectile at that level, its projectiles at ENEMY_SHOT_SPEED_SHARE of Ada's speed for the
+ * weapon at that level. enemyFireInterval sets the galaxy's cadence.
  */
-export function enemyFire(archetype: string, mounted: MountedWeapon): FireProfile {
+export function enemyFire(mounted: MountedWeapon): FireProfile {
   const { weapon } = mounted;
   const level = equippedEnemyWeaponLevel(mounted.level, weapon);
   const shared = enemyOnly(weapon) ? null : weaponAt(weapon, level);
   const cadence = shared
     ? { interval: shared.intervalSeconds }
     : ENEMY_FIRE[weapon as EnemyOnlyWeapon];
-  const burst = ENEMY_BURSTS[archetype]?.[weapon];
   return {
     ...cadence,
-    ...(burst ? { burst } : {}),
     angles: shared?.anglesDegrees ?? [0],
     ...(shared?.pelletDelays ? { pelletDelays: shared.pelletDelays } : {}),
     level,
     projectile: shared?.projectileKind ?? ENEMY_ONLY_PROJECTILE[weapon as EnemyOnlyWeapon],
     projectileSpeed: enemyOnly(weapon)
       ? ENEMY_ONLY_SPEED[weapon]
-      : enemySpeedShare(archetype) * weaponSpeed(weapon, 1),
+      : ENEMY_SHOT_SPEED_SHARE * weaponSpeed(weapon, level),
     weapon,
   };
 }
@@ -385,8 +389,13 @@ const capitalMounts = {
   ],
 } as const satisfies WeaponMounts;
 /**
- * Cartwheel's fixed ore-field guard: two turrets at Art's offsets (art/heavies.md "Turret
- * platform"), as in tools/enemy-hardpoints.json, each firing two-shot Laser bursts.
+ * The variant an unplaced platform definition carries, such as the catalog entry and Art's
+ * hardpoint export; a placed platform records its drawn variant.
+ */
+export const CATALOG_PLATFORM_WEAPON: PlatformWeapon = PLATFORM_SIGNATURE.variants[0];
+/**
+ * Cartwheel's fixed ore-field guard: turrets at Art's offsets (art/heavies.md "Turret
+ * platform"), as in tools/enemy-hardpoints.json, each firing the platform's variant.
  */
 const PLATFORM_MOUNT_OFFSET = 0.2899999999999999;
 const platformMounts = {
@@ -400,7 +409,7 @@ const platformMounts = {
     mounts: Object.fromEntries(
       Object.entries(tier.mounts).map(([id, state]) => [
         id,
-        state ? armed(PLATFORM_SIGNATURE.weapon) : null,
+        state ? armed(CATALOG_PLATFORM_WEAPON) : null,
       ]),
     ),
     positions: tier.positions,
@@ -421,7 +430,6 @@ export function mountTier(mounts: WeaponMounts, position: RoutePosition): MountT
  * the ship's loadout weapon on it where it has one.
  */
 function mountedHardpoints(
-  archetype: string,
   mounts: WeaponMounts,
   tier: MountTier,
   hp: number,
@@ -434,7 +442,7 @@ function mountedHardpoints(
     return mounted
       ? [
           {
-            fire: enemyFire(archetype, { ...mounted, level: weaponLevel }),
+            fire: enemyFire({ ...mounted, level: weaponLevel }),
             hp,
             id,
             kind: "weapon",
@@ -445,32 +453,26 @@ function mountedHardpoints(
   });
 }
 
-/** A heavy's stable signature on its existing active mounts. */
+/**
+ * A heavy's stable signature on its existing active mounts. A platform arms every active mount
+ * with its variant, CATALOG_PLATFORM_WEAPON when none is given.
+ */
 export function heavyLoadout(
   archetype: EnemyActorKind,
   position: RoutePosition,
   shipId: string,
+  platformWeapon: PlatformWeapon = CATALOG_PLATFORM_WEAPON,
 ): ReadonlyMap<string, EnemyWeapon> | null {
   if (archetype === "hostileStation") {
     const signature = HOSTILE_STATION_SIGNATURE;
-    const tier = signature.tiers.find((tier) => tier.position === position);
-    return tier
-      ? new Map(
-          signature.fill
-            .slice(0, tier.count)
-            .map((id) => [
-              id,
-              id === signature.special.mount ? signature.special.weapon : signature.remaining,
-            ]),
-        )
+    return signature.tiers.some((tier) => tier.position === position)
+      ? new Map(signature.fill.map((id) => [id, hostileStationWeapon(id)]))
       : null;
   }
   const mounts = enemyCatalog[archetype].mounts;
   if (archetype === "platform" && mounts) {
     const tier = mountTier(mounts, position);
-    return new Map(
-      mounts.fill.filter((id) => tier.mounts[id]).map((id) => [id, PLATFORM_SIGNATURE.weapon]),
-    );
+    return new Map(mounts.fill.filter((id) => tier.mounts[id]).map((id) => [id, platformWeapon]));
   }
   if (!(archetype === "capital" || archetype === "frigate") || !mounts) {
     return null;
@@ -485,7 +487,7 @@ export function heavyLoadout(
 }
 
 /**
- * Each small craft carries its signature weapon at level 1 at every route position.
+ * Each small craft carries its signature weapon; the galaxy sets its level.
  */
 export const SMALL_CRAFT_WEAPONS = {
   fighter: armed(SMALL_CRAFT_SIGNATURES.fighter),
@@ -495,48 +497,46 @@ export const SMALL_CRAFT_WEAPONS = {
 };
 
 /**
- * Fixed front Lasers each moving heavy carries in addition to its mounts (gameplay/ships.md
- * "Difficulty"): a frigate one and a capital, the flagship included, two. Platforms and hostile
- * stations carry none.
+ * Fixed front guns each moving heavy carries in addition to its mounts (gameplay/ships.md
+ * "Difficulty"): a frigate one and a capital, named bosses and the flagship included, two.
+ * Platforms and hostile stations carry none. Each fires HEAVY_SIGNATURES.frontGun.
  */
-export const FRONT_LASER_COUNT = { capital: 2, frigate: 1 } as const;
-/** One fixed front Laser's mount on a hull design: Art's prow position. */
-export interface FrontLaserMount {
+export const FRONT_GUN_COUNT = { capital: 2, frigate: 1 } as const;
+/** One fixed front gun's mount on a hull design: Art's prow position. */
+export interface FrontGunMount {
   id: string;
   /** Fraction of hull width in the hull's local frame: `-y` forward, `+x` starboard. */
   offset: Point;
 }
-/** Front Laser mounts by hull design; each design lists exactly its class's FRONT_LASER_COUNT. */
-export type FrontLaserMounts = Readonly<
-  Partial<Record<EnemyGeometryKey, readonly FrontLaserMount[]>>
->;
+/** Front gun mounts by hull design; each design lists exactly its class's FRONT_GUN_COUNT. */
+export type FrontGunMounts = Readonly<Partial<Record<EnemyGeometryKey, readonly FrontGunMount[]>>>;
 /**
  * Art's prow mounts for the Shoulder and Twin hull frigates, the six capital designs and the
  * flagship, read from their hardpoints files.
  */
-export const FRONT_LASER_MOUNTS: FrontLaserMounts = ART_FRONT_LASER_MOUNTS;
+export const FRONT_GUN_MOUNTS: FrontGunMounts = ART_FRONT_GUN_MOUNTS;
 
 /**
- * A moving heavy's fixed front Laser hardpoints on its hull design's mounts, each firing the
- * shared Laser at `weaponLevel` with `hp`, before the galaxy's fire rate and part HP apply; none
+ * A moving heavy's fixed front gun hardpoints on its hull design's mounts, each firing the front
+ * gun weapon at `weaponLevel` with `hp`, before the galaxy's fire rate and part HP apply; none
  * for a design without mounts or a ship that carries none.
  */
-export function frontLaserHardpoints(
-  frontMounts: FrontLaserMounts,
+export function frontGunHardpoints(
+  frontMounts: FrontGunMounts,
   weaponLevel: WeaponLevel,
   hp: number,
   archetype: string,
   assetKey: EnemyGeometryKey,
 ): HardpointDefinition[] {
-  const count = Object.hasOwn(FRONT_LASER_COUNT, archetype)
-    ? FRONT_LASER_COUNT[archetype as keyof typeof FRONT_LASER_COUNT]
+  const count = Object.hasOwn(FRONT_GUN_COUNT, archetype)
+    ? FRONT_GUN_COUNT[archetype as keyof typeof FRONT_GUN_COUNT]
     : 0;
   const mounts = count ? (frontMounts[assetKey] ?? []) : [];
   if (mounts.length && mounts.length !== count) {
-    throw new RangeError(`${assetKey} needs ${count} front Laser mounts, not ${mounts.length}`);
+    throw new RangeError(`${assetKey} needs ${count} front gun mounts, not ${mounts.length}`);
   }
   return mounts.map(({ id, offset }) => ({
-    fire: enemyFire(archetype, { level: weaponLevel, weapon: "laser" }),
+    fire: enemyFire({ level: weaponLevel, weapon: HEAVY_SIGNATURES.frontGun }),
     fixed: true,
     hp,
     id,
@@ -551,7 +551,7 @@ const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   behaviour: { kind: "chase" },
   engagement: ENEMY_ENGAGEMENT,
   escortFallback: { burstVolleys: 3, kind: "hitAndRun" },
-  fire: enemyFire("fighter", SMALL_CRAFT_WEAPONS.fighter),
+  fire: enemyFire(SMALL_CRAFT_WEAPONS.fighter),
   fireClockPolicy: "continuous",
   hardpoints: [],
   hp: 4,
@@ -582,8 +582,8 @@ export const enemyCatalog = {
       command,
       engine("engine-left", -0.24814814814814815, 0.3970370370370371),
       engine("engine-right", 0.24814814814814815, 0.3970370370370371),
-      ...mountedHardpoints("capital", capitalMounts, capitalMounts.tiers[0], 3),
-      ...frontLaserHardpoints(FRONT_LASER_MOUNTS, 1, 3, "capital", "capital"),
+      ...mountedHardpoints(capitalMounts, capitalMounts.tiers[0], 3),
+      ...frontGunHardpoints(FRONT_GUN_MOUNTS, 1, 3, "capital", "capital"),
     ],
     hp: 18,
     morale: { individualHpRatio: 0, packLossRatio: 1 },
@@ -605,8 +605,8 @@ export const enemyCatalog = {
     guns: TURRETS,
     hardpoints: [
       engine("engine", 0, 0.3675428571428571),
-      ...mountedHardpoints("frigate", frigateMounts, frigateMounts.tiers[0], 3),
-      ...frontLaserHardpoints(FRONT_LASER_MOUNTS, 1, 3, "frigate", "frigate"),
+      ...mountedHardpoints(frigateMounts, frigateMounts.tiers[0], 3),
+      ...frontGunHardpoints(FRONT_GUN_MOUNTS, 1, 3, "frigate", "frigate"),
     ],
     hp: 10,
     // A heavy never flees on hull damage.
@@ -618,7 +618,7 @@ export const enemyCatalog = {
   interceptor: {
     ...base,
     behaviour: { kind: "strafe", loopDistance: 420, passDistance: 150 },
-    fire: enemyFire("interceptor", SMALL_CRAFT_WEAPONS.interceptor),
+    fire: enemyFire(SMALL_CRAFT_WEAPONS.interceptor),
     guns: FORWARD_GUNS,
     hp: 3,
     physics: SHIP_PHYSICS.interceptor,
@@ -630,7 +630,7 @@ export const enemyCatalog = {
     ...base,
     behaviour: { kind: "siege", speedFraction: 0 },
     guns: TURRETS,
-    hardpoints: mountedHardpoints("platform", platformMounts, platformMounts.tiers[0]!, 6),
+    hardpoints: mountedHardpoints(platformMounts, platformMounts.tiers[0]!, 6),
     hp: 12,
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: platformMounts,
@@ -641,7 +641,7 @@ export const enemyCatalog = {
   retaliator: {
     ...base,
     aggression: "retaliate",
-    fire: enemyFire("retaliator", SMALL_CRAFT_WEAPONS.retaliator),
+    fire: enemyFire(SMALL_CRAFT_WEAPONS.retaliator),
     guns: FORWARD_GUNS,
     hp: 8,
     physics: SHIP_PHYSICS.retaliator,
@@ -651,7 +651,7 @@ export const enemyCatalog = {
   swarm: {
     ...base,
     behaviour: { kind: "swarm" },
-    fire: enemyFire("swarm", SMALL_CRAFT_WEAPONS.swarm),
+    fire: enemyFire(SMALL_CRAFT_WEAPONS.swarm),
     guns: FORWARD_GUNS,
     hp: 2,
     morale: { individualHpRatio: 0.5, packLossRatio: 0.4 },
@@ -803,7 +803,7 @@ export interface PositionDifficulty {
 export const DIFFICULTY_SCALE = 1;
 
 const position = (
-  hp: [swarm: number, fighter: number, interceptor: number, retaliator: number],
+  hp: [swarm: number, fighter: number, retaliator: number],
   groupBonus: number,
   encounters: number,
   hardpointHp: number,
@@ -813,19 +813,20 @@ const position = (
   groupBonus,
   hardpointHp,
   heavyShare,
-  hp: { fighter: hp[1], interceptor: hp[2], retaliator: hp[3], swarm: hp[0] },
+  // The interceptor's hull equals the fighter's.
+  hp: { fighter: hp[1], interceptor: hp[1], retaliator: hp[2], swarm: hp[0] },
   hulls: { capital: hulls[1], frigate: hulls[0], platform: hulls[2] },
   rates: { encounters },
 });
 
 /** Difficulty by route position (gameplay/ships.md "Difficulty"). */
 export const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
-  1: position([2, 4, 3, 15], 1, 1.725, 10, [40, 80, 60], 1),
-  2: position([2, 4, 3, 15], 1, 1.8975, 10, [45, 100, 65], 1),
-  3: position([4, 7, 5, 20], 2, 2.07, 12, [50, 120, 70], 1.2),
-  4: position([4, 7, 5, 20], 2, 2.2425, 12, [55, 140, 75], 1.3),
-  5: position([6, 10, 8, 25], 3, 2.415, 14, [60, 160, 80], 1.4),
-  6: position([6, 10, 8, 25], 3, 2.5875, 14, [65, 180, 85], 1.5),
+  1: position([2, 4, 20], 1, 1.725, 10, [60, 100, 100], 1),
+  2: position([2, 4, 20], 1, 1.8975, 10, [65, 120, 100], 1),
+  3: position([4, 7, 25], 2, 2.07, 12, [70, 140, 120], 1.2),
+  4: position([4, 7, 25], 2, 2.2425, 12, [75, 160, 120], 1.3),
+  5: position([6, 10, 30], 3, 2.415, 14, [80, 180, 140], 1.4),
+  6: position([6, 10, 30], 3, 2.5875, 14, [85, 200, 140], 1.5),
 };
 
 /** A galaxy's difficulty, by its route position. */
@@ -956,16 +957,17 @@ export function encounterQuiet(galaxy: GalaxyNumber): { distance: number; second
 }
 
 export { PHANTOM_FLAGSHIP_ID };
-/** Archie's flagship: its hull HP and every part's, its front Lasers included. */
+/** Archie's flagship: its hull HP and every part's, its front guns included. */
 export const FLAGSHIP_HULL_HP = 320;
 export const FLAGSHIP_PART_HP = 18;
 
-/** Seconds between attack starts, including any warning already inside the weapon cycle. */
+/**
+ * Seconds between attack starts, including any warning already inside the weapon cycle. A
+ * shared weapon fires at the galaxy pair's share of Ada's rate at its level on every mount.
+ */
 export function enemyFireInterval(
   galaxy: GalaxyNumber,
-  archetype: EnemyActorKind,
   fire: Pick<FireProfile, "weapon" | "level">,
-  fixed = false,
 ): number {
   const position = ROUTE_POSITION[galaxy];
   const { level, weapon } = fire;
@@ -978,56 +980,58 @@ export function enemyFireInterval(
   if (weapon === "mineLayer") {
     return ENEMY_FIRE.mineLayer.interval;
   }
-  return (
-    weaponAt(weapon, level).intervalSeconds /
-    enemySharedMountRate(position, archetype, weapon, fixed)
-  );
+  return weaponAt(weapon, level).intervalSeconds / enemySharedMountRate(position);
 }
 
-const scaled = new WeakMap<FrontLaserMounts, Map<string, EnemyDefinition>>();
+/** A named capital's hull: NAMED_BOSS_HULL_SHARE of its galaxy's `capital` hull. */
+export function namedBossHullHp(galaxy: GalaxyNumber): number {
+  return Math.round(NAMED_BOSS_HULL_SHARE * unscaledHullHp(galaxy, "capital"));
+}
+
+const scaled = new WeakMap<FrontGunMounts, Map<string, EnemyDefinition>>();
 /**
  * The catalog definition at a galaxy's route position: its roster behaviour, its position's
  * weapons, hull and hardpoint HP, perception and fire rate, with
  * difficultyScale on HP. A heavy's weapon hardpoints are its tier's armed mounts,
- * armed with the loadout ship `shipId` draws (heavyLoadout), then its front Lasers on Art's prow
- * mounts (FRONT_LASER_MOUNTS).
+ * armed with the loadout ship `shipId` draws (heavyLoadout), then its front guns on Art's prow
+ * mounts (FRONT_GUN_MOUNTS). A platform arms its mounts with `platformWeapon`.
  */
 export function enemyDefinition(
   galaxy: GalaxyNumber,
   archetype: EnemyActorKind,
   shipId = "",
-  weaponLevel: WeaponLevel = 1,
+  weaponLevel: WeaponLevel = enemyWeaponLevel(galaxy),
   hullProfile?: HeavyHullProfile,
+  platformWeapon?: PlatformWeapon,
 ): EnemyDefinition {
   return mountedEnemyDefinition(
-    FRONT_LASER_MOUNTS,
+    FRONT_GUN_MOUNTS,
     galaxy,
     archetype,
     shipId,
     weaponLevel,
     hullProfile,
+    platformWeapon,
   );
 }
 
-/** enemyDefinition with its front Lasers on `frontMounts` in place of FRONT_LASER_MOUNTS. */
+/** enemyDefinition with its front guns on `frontMounts` in place of FRONT_GUN_MOUNTS. */
 export function mountedEnemyDefinition(
-  frontMounts: FrontLaserMounts,
+  frontMounts: FrontGunMounts,
   galaxy: GalaxyNumber,
   archetype: EnemyActorKind,
   shipId = "",
-  weaponLevel: WeaponLevel = 1,
+  weaponLevel: WeaponLevel = enemyWeaponLevel(galaxy),
   hullProfile?: HeavyHullProfile,
+  platformWeapon?: PlatformWeapon,
 ): EnemyDefinition {
   if (archetype === "hostileStation") {
     return hostileStationDefinition(
       {
         base: enemyCatalog.platform,
         fire: (weapon) => {
-          const profile = enemyFire("hostileStation", { level: weaponLevel, weapon });
-          return {
-            ...profile,
-            interval: enemyFireInterval(galaxy, "hostileStation", profile),
-          };
+          const profile = enemyFire({ level: weaponLevel, weapon });
+          return { ...profile, interval: enemyFireInterval(galaxy, profile) };
         },
         hullScale: DIFFICULTY_SCALE,
         partHp: difficultyOf(galaxy).hardpointHp * DIFFICULTY_SCALE,
@@ -1041,10 +1045,12 @@ export function mountedEnemyDefinition(
     { archetype, ...(hullProfile === undefined ? {} : { hullProfile }), id: shipId },
     route,
   );
-  const loadout = heavyLoadout(archetype, route, shipId);
+  const loadout = heavyLoadout(archetype, route, shipId, platformWeapon);
   const flagship = galaxy === 6 && archetype === "capital" && shipId === PHANTOM_FLAGSHIP_ID;
+  const boss = archetype === "capital" && namedCapitalBoss(route, shipId);
   const weapons = loadout ? [...loadout.values()].join(",") : "";
-  const key = `${assetKey}:${flagship ? "flagship:" : ""}${galaxy}:${archetype}:${weaponLevel}:${weapons}`;
+  const role = flagship ? "flagship:" : boss ? "boss:" : "";
+  const key = `${assetKey}:${role}${galaxy}:${archetype}:${weaponLevel}:${weapons}`;
   const cache = scaled.get(frontMounts) ?? new Map<string, EnemyDefinition>();
   scaled.set(frontMounts, cache);
   let definition = cache.get(key);
@@ -1054,31 +1060,30 @@ export function mountedEnemyDefinition(
     const small = Object.hasOwn(SMALL_CRAFT_WEAPONS, archetype)
       ? SMALL_CRAFT_WEAPONS[archetype as SmallCraft]
       : null;
+    const second = Object.hasOwn(SMALL_CRAFT_SECOND_WEAPONS, archetype)
+      ? SMALL_CRAFT_SECOND_WEAPONS[archetype as keyof typeof SMALL_CRAFT_SECOND_WEAPONS]
+      : null;
     const catalog: EnemyDefinition = {
       ...entry,
       ...byPosition(galaxyArchetypes, galaxy)[archetype],
-      fire: enemyFire(archetype, {
-        level: weaponLevel,
-        weapon: small?.weapon ?? entry.fire.weapon,
-      }),
+      fire: enemyFire({ level: weaponLevel, weapon: small?.weapon ?? entry.fire.weapon }),
       hardpoints: entry.mounts
         ? [
             ...entry.hardpoints.filter((part) => part.kind !== "weapon"),
             ...mountedHardpoints(
-              archetype,
               entry.mounts,
               mountTier(entry.mounts, route),
               0,
               loadout,
               weaponLevel,
             ),
-            ...frontLaserHardpoints(frontMounts, weaponLevel, 0, archetype, assetKey),
+            ...frontGunHardpoints(frontMounts, weaponLevel, 0, archetype, assetKey),
           ]
         : entry.hardpoints,
     };
-    const withCadence = (fire: FireProfile, fixed = false): FireProfile => ({
+    const withCadence = (fire: FireProfile): FireProfile => ({
       ...fire,
-      interval: enemyFireInterval(galaxy, archetype, fire, fixed),
+      interval: enemyFireInterval(galaxy, fire),
     });
     const hardpointHp = difficulty.hardpointHp * DIFFICULTY_SCALE;
     definition = {
@@ -1089,11 +1094,14 @@ export function mountedEnemyDefinition(
       fire: withCadence(catalog.fire),
       hardpoints: catalog.hardpoints.map((part) =>
         part.kind === "weapon"
-          ? { ...part, fire: withCadence(part.fire, part.fixed), hp: hardpointHp }
+          ? { ...part, fire: withCadence(part.fire), hp: hardpointHp }
           : { ...part, hp: hardpointHp },
       ),
-      hp: unscaledHullHp(galaxy, archetype) * DIFFICULTY_SCALE,
+      hp: (boss ? namedBossHullHp(galaxy) : unscaledHullHp(galaxy, archetype)) * DIFFICULTY_SCALE,
       perception: catalog.perception,
+      ...(second
+        ? { secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second })) }
+        : {}),
     };
     if (flagship) {
       definition = {

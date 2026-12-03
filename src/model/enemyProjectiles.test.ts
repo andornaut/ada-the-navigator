@@ -26,7 +26,7 @@ describe("enemy projectile launch", () => {
     { x: 0, y: 57 },
     { x: 0, y: 0 },
   ])("adds the actual shooter velocity once without changing lifetime: %j", (velocity) => {
-    const profile = enemyFire("fighter", { level: 2, weapon: "rapidMissile" });
+    const profile = enemyFire({ level: 2, weapon: "rapidMissile" });
     const fire = { ...ray({ x: 1, y: 0 }), speed: profile.projectileSpeed };
     const definition = weaponAt("rapidMissile", 2);
     const moving = planEnemyProjectile(
@@ -59,7 +59,7 @@ describe("enemy projectile launch", () => {
       ]) {
         const fire = {
           ...ray(heading),
-          speed: enemyFire("fighter", { level: 3, weapon }).projectileSpeed,
+          speed: enemyFire({ level: 3, weapon }).projectileSpeed,
         };
         const definition = weaponAt(weapon, 3);
         const enemy = planEnemyProjectile(
@@ -103,7 +103,7 @@ describe("enemy projectile launch", () => {
       enemyBeamReach({ ...coverage, viewportWidth: coverage.viewportWidth / 2 }, fire),
     ).toBeCloseTo((PLAYER_WEAPON_COVERAGE.halfWidth / 2 - 30) / Math.SQRT2, 10);
     const definition = weaponAt("laser", 1);
-    const speed = enemyFire("fighter", { level: 1, weapon: "laser" }).projectileSpeed;
+    const speed = enemyFire({ level: 1, weapon: "laser" }).projectileSpeed;
     const shot = planEnemyProjectile(
       { baseLifetime: 4, coverage, definition, inheritedVelocity: { x: 20, y: -7 } },
       { ...fire, speed },
@@ -112,11 +112,11 @@ describe("enemy projectile launch", () => {
   });
 
   it.each(["rapidMissile", "heavyMissile", "scattershot"] as const)(
-    "retains canonical range/blast/fade and speed policy for %s",
+    "retains canonical blast/fade and the enemy reach for %s",
     (weapon) => {
       for (const level of [1, 2, 3] as const) {
         const definition = WEAPON_CATALOG[weapon][level - 1]!;
-        const profile = enemyFire("fighter", { level, weapon });
+        const profile = enemyFire({ level, weapon });
         const fire = { ...ray({ x: 0, y: 1 }), speed: profile.projectileSpeed };
         const context = {
           baseLifetime: 4,
@@ -125,7 +125,10 @@ describe("enemy projectile launch", () => {
           inheritedVelocity: { x: -91, y: 27 },
         };
         const shot = planEnemyProjectile(context, fire);
-        expect(shot.life * fire.speed).toBeCloseTo(definition.rangeWorld!, 12);
+        // Every enemy missile reaches 350 at every level; Ada's reach 220.
+        const reach = definition.projectileKind === "missile" ? 350 : definition.rangeWorld!;
+        expect(shot.life * fire.speed).toBeCloseTo(reach, 12);
+        expect(definition.projectileKind !== "missile" || definition.rangeWorld === 220).toBe(true);
         expect(shot.blast ?? null).toBe(definition.blastRadius);
         if (definition.fadeStartFraction !== null) {
           expect(shot.fade?.fadeStartFraction).toBe(definition.fadeStartFraction);
@@ -143,13 +146,14 @@ describe("enemy projectile launch", () => {
     },
   );
 
-  it("retains enemy-only lifetime and velocity for an excluded ring shot", () => {
-    const fire = { ...ray({ x: -1, y: 0 }), speed: 157 };
+  it("flies a Ring burst bolt a fixed 350 without inherited velocity", () => {
+    const speed = enemyFire({ level: 1, weapon: "ringBurst" }).projectileSpeed;
+    const fire = { ...ray({ x: -1, y: 0 }), speed };
     const shot = planEnemyProjectile(
       { baseLifetime: 3.7, coverage, definition: null, inheritedVelocity: { x: 41, y: -23 } },
       fire,
     );
-    expect(shot.life).toBe(3.7);
+    expect(shot.life * speed).toBeCloseTo(350, 12);
     expect(shot.velocity).toEqual({
       x: fire.aim.x * fire.speed,
       y: fire.aim.y * fire.speed,

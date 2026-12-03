@@ -11,14 +11,14 @@ import frigateFile from "../../public/art/enemies/fleetFrigate-hardpoints.json" 
 import frigateTwin from "../../public/art/enemies/fleetFrigateTwin-hardpoints.json" with { type: "json" };
 import {
   ENEMY_AIM,
-  ENEMY_SPEED_SHARE,
+  ENEMY_SHOT_SPEED_SHARE,
   type EnemyDefinition,
   enemyDefinition,
   FLAGSHIP_PART_HP,
-  FRONT_LASER_COUNT,
-  FRONT_LASER_MOUNTS,
-  frontLaserHardpoints,
-  type FrontLaserMounts,
+  FRONT_GUN_COUNT,
+  FRONT_GUN_MOUNTS,
+  frontGunHardpoints,
+  type FrontGunMounts,
   mountedEnemyDefinition,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
@@ -43,7 +43,7 @@ const TEST_PROW_PAIR = [
   { id: "test-prow-left", offset: { x: -0.05, y: -0.46 } },
   { id: "test-prow-right", offset: { x: 0.05, y: -0.46 } },
 ];
-const TEST_MOUNTS: FrontLaserMounts = {
+const TEST_MOUNTS: FrontGunMounts = {
   archie: TEST_PROW_PAIR,
   capital: TEST_PROW_PAIR,
   ...Object.fromEntries(
@@ -136,15 +136,15 @@ const frontShots = (steps: Step[]) =>
       .map((shot) => ({ before, facing: intent.state.facing, shot })),
   );
 
-describe("heavy front Lasers", () => {
+describe("heavy front guns", () => {
   it("adds one to a frigate and two to a capital and the flagship, none to fixed heavies", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const share = (archetype: "capital" | "frigate") =>
         frontParts(mountedEnemyDefinition(TEST_MOUNTS, galaxy, archetype, "ship", 2));
-      expect(share("frigate")).toHaveLength(FRONT_LASER_COUNT.frigate);
-      expect(share("capital")).toHaveLength(FRONT_LASER_COUNT.capital);
+      expect(share("frigate")).toHaveLength(FRONT_GUN_COUNT.frigate);
+      expect(share("capital")).toHaveLength(FRONT_GUN_COUNT.capital);
     }
-    expect(FRONT_LASER_COUNT).toEqual({ capital: 2, frigate: 1 });
+    expect(FRONT_GUN_COUNT).toEqual({ capital: 2, frigate: 1 });
     const flagship = mountedEnemyDefinition(TEST_MOUNTS, 6, "capital", PHANTOM_FLAGSHIP_ID);
     expect(frontParts(flagship).map((part) => [part.id, part.hp])).toEqual([
       ["test-prow-left", FLAGSHIP_PART_HP],
@@ -162,29 +162,32 @@ describe("heavy front Lasers", () => {
     expect(turrets(frigate())).toBe(turrets(enemyDefinition(1, "frigate", "test-frigate")));
   });
 
-  it("fires the shared Laser at the equipped level, heavy shot speed, the ship's Laser rate and part HP", () => {
+  it("fires a Multi-Laser at the equipped level, enemy shot speed, the galaxy's rate and part HP", () => {
     for (const galaxy of [1, 6] as const) {
-      const share = galaxy === 1 ? 0.25 : 0.45;
+      const share = galaxy === 1 ? 0.4 : 0.6;
       for (const archetype of ["frigate", "capital"] as const) {
         const definition = mountedEnemyDefinition(TEST_MOUNTS, galaxy, archetype, "ship", 3);
         const turret = definition.hardpoints.find((part) => part.kind === "weapon")!;
         for (const part of frontParts(definition)) {
           if (part.kind !== "weapon") {
-            throw Error("expected a front Laser");
+            throw Error("expected a front gun");
           }
           expect(part.hp).toBe(turret.hp);
           expect(part.hp).toBe([10, 10, 12, 12, 14, 14][ROUTE_POSITION[galaxy] - 1]);
           expect([part.fire.weapon, part.fire.level, part.fire.angles]).toEqual([
-            "laser",
+            "multiLaser",
             3,
-            weaponAt("laser", 3).anglesDegrees,
+            weaponAt("multiLaser", 3).anglesDegrees,
           ]);
           expect(part.fire.projectileSpeed).toBeCloseTo(
-            ENEMY_SPEED_SHARE.heavy * weaponSpeed("laser", 1),
+            ENEMY_SHOT_SPEED_SHARE * weaponSpeed("multiLaser", 3),
             9,
           );
-          expect(part.fire.projectileSpeed).toBeCloseTo(400, 9);
-          expect(part.fire.interval).toBeCloseTo(weaponAt("laser", 3).intervalSeconds / share, 12);
+          expect(part.fire.projectileSpeed).toBeCloseTo(300, 9);
+          expect(part.fire.interval).toBeCloseTo(
+            weaponAt("multiLaser", 3).intervalSeconds / share,
+            12,
+          );
         }
       }
     }
@@ -202,7 +205,7 @@ describe("heavy front Lasers", () => {
       frigate: frigateFile,
       frigateTwin,
     };
-    expect(Object.keys(FRONT_LASER_MOUNTS).sort()).toEqual(Object.keys(files).sort());
+    expect(Object.keys(FRONT_GUN_MOUNTS).sort()).toEqual(Object.keys(files).sort());
     for (const [key, file] of Object.entries(files)) {
       // Each offset is Art's frame px from the hull pivot over the hull width.
       const lasers = file.hardpoints.flatMap((part) =>
@@ -218,7 +221,7 @@ describe("heavy front Lasers", () => {
             ]
           : [],
       );
-      expect(FRONT_LASER_MOUNTS[key as keyof typeof files]).toEqual(lasers);
+      expect(FRONT_GUN_MOUNTS[key as keyof typeof files]).toEqual(lasers);
       expect(lasers.map(({ id }) => id)).toEqual(
         hullDesignClass(key) === "frigate" || key === "frigate"
           ? ["prow"]
@@ -227,7 +230,7 @@ describe("heavy front Lasers", () => {
     }
     // Archie's flagship reads its Lasers like the fleet: Art's offset over its hull width.
     const archieWidth = archieFile.hull.width;
-    expect(FRONT_LASER_MOUNTS.archie).toEqual(
+    expect(FRONT_GUN_MOUNTS.archie).toEqual(
       archieFile.hardpoints
         .filter((part) => "aim" in part && part.aim === "facing")
         .map(({ id, offset }) => ({
@@ -235,13 +238,13 @@ describe("heavy front Lasers", () => {
           offset: { x: offset[0]! / archieWidth, y: offset[1]! / archieWidth },
         })),
     );
-    expect(FRONT_LASER_MOUNTS.archie!.map(({ id }) => id)).toEqual(["prow-left", "prow-right"]);
-    for (const [key, mounts] of Object.entries(FRONT_LASER_MOUNTS)) {
+    expect(FRONT_GUN_MOUNTS.archie!.map(({ id }) => id)).toEqual(["prow-left", "prow-right"]);
+    for (const [key, mounts] of Object.entries(FRONT_GUN_MOUNTS)) {
       const archetype = key === "archie" ? "capital" : (hullDesignClass(key) ?? key);
-      expect(mounts).toHaveLength(FRONT_LASER_COUNT[archetype as "capital" | "frigate"]);
+      expect(mounts).toHaveLength(FRONT_GUN_COUNT[archetype as "capital" | "frigate"]);
     }
     expect(() =>
-      frontLaserHardpoints({ frigate: TEST_MOUNTS.capital! }, 1, 10, "frigate", "frigate"),
+      frontGunHardpoints({ frigate: TEST_MOUNTS.capital! }, 1, 10, "frigate", "frigate"),
     ).toThrow(RangeError);
     // Every shipped heavy that moves carries them, the flagship's at 18 HP.
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
@@ -280,11 +283,16 @@ describe("heavy front Lasers", () => {
         y: state.position.y + screen.y - screen.x / 2,
       };
       const step = stepEnemy(definition, context(state), state);
-      const shot = step.fire.find(({ hardpointId }) => hardpointId === "prow")!;
-      expect(shot.origin.x).toBeCloseTo(expected.x, 9);
-      expect(shot.origin.y).toBeCloseTo(expected.y, 9);
-      expect(shot.aim.x).toBeCloseTo(step.state.facing.x, 12);
-      expect(shot.aim.y).toBeCloseTo(step.state.facing.y, 12);
+      // The Multi-Laser fan leaves from one origin, centred on the facing.
+      const fan = step.fire.filter(({ hardpointId }) => hardpointId === "prow");
+      expect(fan).toHaveLength(weaponAt("multiLaser", 1).anglesDegrees.length);
+      for (const shot of fan) {
+        expect(shot.origin.x).toBeCloseTo(expected.x, 9);
+        expect(shot.origin.y).toBeCloseTo(expected.y, 9);
+      }
+      const centre = fan[(fan.length - 1) / 2]!;
+      expect(centre.aim.x).toBeCloseTo(step.state.facing.x, 12);
+      expect(centre.aim.y).toBeCloseTo(step.state.facing.y, 12);
       expect(drawnIndex(step.state.facing)).toBe(heading);
     }
   });
@@ -292,14 +300,18 @@ describe("heavy front Lasers", () => {
   it("fires only along the facing while the aim point is inside the nose arc", () => {
     const definition = frigate();
     const reach = arcDegrees + driftDegrees + 1e-6;
-    // Ada dead ahead: the front Laser fires along the facing.
+    // Ada dead ahead: the front Multi-Laser fires its fan centred on the facing.
     const ahead = engaged(definition, { x: 1, y: 0 }, { x: -300, y: 0 });
     const aheadShots = frontShots(fly(definition, 2, ahead));
     expect(aheadShots.length).toBeGreaterThan(0);
+    const bolts = weaponAt("multiLaser", 1).anglesDegrees.length;
+    const centred = aheadShots.filter(
+      ({ facing, shot }) => degreesBetween(facing, shot.aim) < 1e-6,
+    );
+    expect(centred).toHaveLength(aheadShots.length / bolts);
     for (const { facing, shot } of aheadShots) {
-      expect(shot.aim.x).toBeCloseTo(facing.x, 9);
-      expect(shot.aim.y).toBeCloseTo(facing.y, 9);
-      expect(shot.speed).toBeCloseTo(400, 9);
+      expect(degreesBetween(facing, shot.aim)).toBeLessThan(arcDegrees);
+      expect(shot.speed).toBeCloseTo(300, 9);
       expect(degreesBetween(facing, toward(shot.origin, ada))).toBeLessThan(reach);
     }
     // Ada abeam: the turrets fire and the front Laser holds.

@@ -22,6 +22,8 @@ import {
   wreckEnemyId,
 } from "../data/enemyIdentity.ts";
 import { ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
+import { isPlatformWeapon, type PlatformWeapon } from "../data/enemySignatures.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_TYPES } from "../data/jobs.ts";
@@ -299,6 +301,9 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       value.weaponLevel !== 1 &&
       value.weaponLevel !== 2 &&
       value.weaponLevel !== 3) ||
+    (value.platformWeapon !== undefined &&
+      !(value.archetype === "platform" && isPlatformWeapon(value.platformWeapon))) ||
+    !(value.secondCooldown === undefined || nonnegative(value.secondCooldown)) ||
     !(value.packId === null || typeof value.packId === "string") ||
     !["disabled", "engaged", "fleeing", "returning", "salvaged"].every(
       (key) => typeof value[key] === "boolean",
@@ -354,8 +359,9 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     galaxy,
     value.archetype,
     value.id as string,
-    (value.weaponLevel ?? 1) as WeaponLevel,
+    (value.weaponLevel ?? enemyWeaponLevel(galaxy)) as WeaponLevel,
     value.hullProfile as HeavyHullProfile | undefined,
+    value.platformWeapon as PlatformWeapon | undefined,
   );
   const hardpoints: unknown[] = value.hardpoints;
   return (

@@ -20,14 +20,14 @@ const output = (definition: WeaponDefinition) =>
 
 describe("weapon levels", () => {
   it.each([
-    ["laser", [500, 600, 700], 300],
-    ["multiLaser", [400, 400, 400], 240],
-    ["rapidMissile", [500, 600, 700], 300],
-    ["heavyMissile", [400, 400, 400], 240],
-    ["scattershot", [600, 600, 600], 360],
+    ["laser", [500, 600, 700], [375, 450, 525]],
+    ["multiLaser", [400, 400, 400], [300, 300, 300]],
+    ["rapidMissile", [500, 600, 700], [375, 450, 525]],
+    ["heavyMissile", [400, 400, 400], [300, 300, 300]],
+    ["scattershot", [600, 600, 600], [450, 450, 450]],
   ] as const)(
     "preserves %s player volley and enemy profile world speeds",
-    (weapon, playerSpeeds, enemySpeed) => {
+    (weapon, playerSpeeds, enemySpeeds) => {
       expect(CONTENT.tuning.flight.projectileSpeed).toBe(600);
       for (const level of [1, 2, 3] as const) {
         const volley = planPlayerVolley(weaponAt(weapon, level), {
@@ -45,8 +45,11 @@ describe("weapon levels", () => {
             9,
           );
         }
-        // Enemy projectile speeds always use the weapon's level 1 speed.
-        expect(enemyFire("fighter", { level, weapon }).projectileSpeed).toBeCloseTo(enemySpeed, 9);
+        // Enemy projectiles fly 0.75 of the player speed at the same level.
+        expect(enemyFire({ level, weapon }).projectileSpeed).toBeCloseTo(
+          enemySpeeds[level - 1]!,
+          9,
+        );
       }
     },
   );

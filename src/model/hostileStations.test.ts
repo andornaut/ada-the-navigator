@@ -16,7 +16,12 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
-import { ENEMY_DISPLAY_SCALE, MUZZLE_ART } from "../data/enemyMuzzles.ts";
+import {
+  drawnTierPosition,
+  ENEMY_DISPLAY_SCALE,
+  MUZZLE_ART,
+  weaponTop,
+} from "../data/enemyMuzzles.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -84,12 +89,12 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
   expect([result.station.kind, result.station.enemy?.archetype, result.station.hp]).toEqual([
     "enemy",
     "hostileStation",
-    175,
+    200,
   ]);
   const outline = enemyPhysicalBody(ROUTE_POSITION[f.galaxy], result.station.enemy!)!;
   expect(result.station.radius).toBe(partsReach(worldParts(outline)));
   expect(result.station.radius).toBeGreaterThan(7 * CONTENT.tuning.flight.shipRadius);
-  expect(result.station.enemy?.hardpoints).toHaveLength(6);
+  expect(result.station.enemy?.hardpoints).toHaveLength(8);
   expect(result.defenders.map(({ id }) => id)).toEqual(plan.defenders.map(({ id }) => id));
   expect(
     result.defenders.every(
@@ -249,7 +254,7 @@ it("pages damaged state once and retains casualties and removal without rewards"
   expect(f.objects.some(({ kind }) => kind === "pickup" || kind === "wreck")).toBe(false);
 });
 
-it("keeps wrapped placement physical and fresh encounter rolls separate from the unchanged world seed", () => {
+it("keeps wrapped placement physical and fresh entries at the galaxy's level and unchanged world seed", () => {
   const wrapped = flight(6);
   wrapped.topology = { kind: "torus", side: GALAXY_SIDE, version: 1 };
   const x = GALAXY_SIDE / 2 - 100;
@@ -272,10 +277,12 @@ it("keeps wrapped placement physical and fresh encounter rolls separate from the
   expect(a.objects.map(({ id, x, y }) => ({ id, x, y }))).toEqual(
     b.objects.map(({ id, x, y }) => ({ id, x, y })),
   );
-  // This fixed seed pair witnesses a new roll; fresh entries can also roll the same level.
-  expect(a.objects.map((object) => object.enemy!.weaponLevel)).not.toEqual(
-    b.objects.map((object) => object.enemy!.weaponLevel),
-  );
+  // Every fresh entry equips Phantom's level 3, with no roll.
+  for (const entry of [a, b]) {
+    expect(entry.objects.map((object) => object.enemy!.weaponLevel)).toEqual(
+      entry.objects.map(() => 3),
+    );
+  }
 });
 
 it("rejects unsupported galaxies and invalid plans before mutation, and never reconstructs unresolved bodies", () => {
@@ -306,12 +313,12 @@ it("rejects unsupported galaxies and invalid plans before mutation, and never re
 });
 
 it.each([
-  [2, "hostileStation", 7, claimManifest, claimStation, "enemy-claim-"],
-  [5, "hostileStationAndromeda", 6, garnetManifest, ring, "enemy-garnet-"],
-  [6, "hostileStationPhantom", 8, coralManifest, coralStation, "enemy-"],
+  [2, "hostileStation", claimManifest, claimStation, "enemy-claim-"],
+  [5, "hostileStationAndromeda", garnetManifest, ring, "enemy-garnet-"],
+  [6, "hostileStationPhantom", coralManifest, coralStation, "enemy-"],
 ] as const)(
   "uses the selected galaxy %i family for every firing mount",
-  (galaxy, key, count, manifest, sidecar, prefix) => {
+  (galaxy, key, manifest, sidecar, prefix) => {
     const definition = enemyActorDefinition(galaxy, "hostileStation", plan.id, 1);
     expect(definition.assetKey).toBe(key);
     const enemy = createEnemy(
@@ -359,7 +366,7 @@ it.each([
       {
         aim: (id) => intent.state.hardpoints.find((part) => part.id === id)?.aim ?? enemy.facing,
         intact: () => true,
-        position: ROUTE_POSITION[galaxy],
+        position: drawnTierPosition("hostileStation", ROUTE_POSITION[galaxy]),
         weapon: (id) => {
           const part = definition.hardpoints.find((part) => part.id === id);
           return part?.kind === "weapon" ? part.fire.weapon : undefined;
@@ -369,27 +376,42 @@ it.each([
     );
     // A mount the hull hides at this heading draws no top and still fires.
     const firing = new Set(intent.fire.map(({ hardpointId }) => hardpointId));
-    expect(firing.size).toBe(count);
+    expect(firing.size).toBe(8);
     const placed = renderer.parts!.layout.headings[frame.directionIndex!]!.parts;
+    const weaponOf = (id: string) => {
+      const part = definition.hardpoints.find((part) => part.id === id);
+      return part?.kind === "weapon" ? part.fire.weapon : "";
+    };
+    // A mount draws its weapon's top, or its stand-in's; the station Phaser has neither yet.
+    const topped = [...firing].filter(
+      (id) => !placed.get(id!)!.hidden && weaponTop(art.weaponTops, weaponOf(id!)),
+    );
     expect(
       sprites.filter(({ layer }) => layer === "top").map(({ hardpoint }) => hardpoint),
-    ).toEqual(expect.arrayContaining([...firing].filter((id) => !placed.get(id!)!.hidden)));
-    expect(sprites.filter(({ layer }) => layer === "top")).toHaveLength(
-      [...firing].filter((id) => !placed.get(id!)!.hidden).length,
-    );
+    ).toEqual(expect.arrayContaining(topped));
+    expect(sprites.filter(({ layer }) => layer === "top")).toHaveLength(topped.length);
     const ringShots = intent.fire.filter((shot) => shot.weapon === "ringBurst");
-    expect(ringShots).toHaveLength(8);
+    // Each of the two Ring mounts fires at least one eight-bolt burst over the longest interval.
+    for (const mount of ["weapon-1", "weapon-5"]) {
+      const bolts = ringShots.filter(({ hardpointId }) => hardpointId === mount).length;
+      expect(bolts).toBeGreaterThanOrEqual(8);
+      expect(bolts % 8).toBe(0);
+    }
     for (const shot of ringShots) {
       const radius = CONTENT.tuning.flight.shipRadius * definition.sizeRatio;
-      expect(shot.hardpointId).toBe("weapon-5");
+      expect(["weapon-1", "weapon-5"]).toContain(shot.hardpointId);
       expect(shot.origin).toEqual({
         x: plan.point.x + shot.aim.x * radius,
         y: plan.point.y + shot.aim.y * radius,
       });
     }
-    for (const shot of intent.fire.filter(({ weapon }) => weapon !== "ringBurst")) {
+    const drawnShots = intent.fire.filter(
+      ({ weapon }) => weapon !== "ringBurst" && weaponTop(art.weaponTops, weapon),
+    );
+    expect(drawnShots.length).toBeGreaterThan(0);
+    for (const shot of drawnShots) {
       const id = shot.hardpointId!;
-      const mount = art.weaponTops.get(shot.weapon)!;
+      const mount = weaponTop(art.weaponTops, shot.weapon)!;
       const heading = drawnIndex(enemy.facing);
       const aim = drawnIndex(intent.state.hardpoints.find((part) => part.id === id)!.aim!);
       const pivot = art.pivots.get(id)![heading]!;

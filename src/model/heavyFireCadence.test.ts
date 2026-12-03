@@ -6,6 +6,8 @@ import {
   enemyDefinition,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
+import { hostileStationWeapon } from "../data/enemySignatures.ts";
+import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -96,12 +98,13 @@ describe("heavy fire clocks", () => {
   );
 
   it.each([
-    [5, 6, 0.35, 3],
-    [2, 7, 0.45, 2],
-    [6, 8, 0.45, 2],
+    [5, 0.5, 3],
+    [2, 0.6, 2],
+    [6, 0.6, 2],
   ] as const)(
-    "phases and pauses the actual station tier in galaxy %i",
-    (galaxy, count, share, ringInterval) => {
+    "phases and pauses all eight station mounts in galaxy %i",
+    (galaxy, share, ringInterval) => {
+      const count = 8;
       const definition = enemyDefinition(galaxy, "hostileStation", "phased-station", 3);
       const state = createEnemy(
         definition,
@@ -125,8 +128,11 @@ describe("heavy fire clocks", () => {
       expect(first.state.hardpoints).toHaveLength(count);
       for (const [index, mount] of first.state.hardpoints.entries()) {
         expect(mount.id).toBe(`weapon-${index}`);
+        const weapon = hostileStationWeapon(mount.id);
         const interval =
-          index === 5 ? ringInterval : weaponAt("rapidMissile", 3).intervalSeconds / share;
+          weapon === "ringBurst"
+            ? ringInterval
+            : weaponAt(weapon as Weapon, 3).intervalSeconds / share;
         expect(mount.cooldown).toBeCloseTo((index ? index / count : 1) * interval - 0.01, 9);
       }
       first.state.hardpoints[0]!.hp = 0;
@@ -141,7 +147,7 @@ describe("heavy fire clocks", () => {
       );
       const ringWait = paused.state.hardpoints[5]!.cooldown;
       const resumed = stepEnemy(definition, context(paused.state, ringWait + 0.001), paused.state);
-      const ring = resumed.fire.filter(({ weapon }) => weapon === "ringBurst");
+      const ring = resumed.fire.filter(({ hardpointId }) => hardpointId === "weapon-5");
       expect(ring).toHaveLength(8);
       expect(ring.map(({ delay, hardpointId }) => ({ delay, hardpointId }))).toEqual(
         Array.from({ length: 8 }, () => ({ delay: ringWait, hardpointId: "weapon-5" })),

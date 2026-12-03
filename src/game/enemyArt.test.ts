@@ -46,7 +46,9 @@ import {
   spriteOwner,
   turretMuzzles,
 } from "../art/index.ts";
+import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { drawnTierPosition } from "../data/enemyMuzzles.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
 import { ART_MANIFEST as manifest, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
@@ -928,6 +930,37 @@ describe("claim jumper art", () => {
       if (shown !== "capped" && shown.top) {
         expect(turretMuzzles(station, pose, hull, id).length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it("draws stand-in tops and all eight station mounts until Art supplies them", () => {
+    const station = galaxy("hostileStation").parts!.layout;
+    const loadout = enemyActorLoadout("hostileStation", 5, "station")!;
+    expect(loadout.size).toBe(8);
+    // Art caps weapon-7 at Cartwheel; a station draws Art's last tier, which arms all eight.
+    expect(mountedTop(station, 5, "weapon-7", "rapidMissile")).toBe("capped");
+    const drawn = drawnTierPosition("hostileStation", 5);
+    expect(drawnTierPosition("frigate", 5)).toBe(5);
+    const tops = Object.fromEntries(
+      [...loadout].map(([id, weapon]) => [id, mountedTop(station, drawn, id, weapon)]),
+    );
+    const top = (weapon: string) => station.weaponTops.get(weapon)!.top;
+    expect(Object.values(tops)).not.toContain("capped");
+    for (const id of ["weapon-0", "weapon-4"]) {
+      expect(tops[id]).toEqual({ aft: false, top: top("rapidMissile") });
+    }
+    for (const id of ["weapon-1", "weapon-5"]) {
+      expect(tops[id]).toEqual({ aft: false, top: top("ringBurst") });
+    }
+    for (const id of ["weapon-2", "weapon-6"]) {
+      expect(tops[id]).toEqual({ aft: false, top: null });
+    }
+    const platform = claim.get("platform")!.parts!.layout;
+    for (const variant of ["multiLaser", "rapidMissile"]) {
+      expect(mountedTop(platform, 5, "port", variant)).toEqual({
+        aft: false,
+        top: platform.weaponTops.get("laser")!.top,
+      });
     }
   });
 

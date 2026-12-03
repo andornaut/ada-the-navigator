@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import * as enemyActorModule from "../data/enemyActorDefinition.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import type { WeaponLevel } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -62,7 +64,14 @@ describe("saved equipped enemy levels", () => {
           expect(restored).toEqual(saved);
           expect(restored!.version).toBe(SAVE_VERSION);
           expect(random).not.toHaveBeenCalled();
-          expect(definition).toHaveBeenCalledWith(1, "capital", "guard", level ?? 1, undefined);
+          expect(definition).toHaveBeenCalledWith(
+            1,
+            "capital",
+            "guard",
+            level ?? enemyWeaponLevel(1),
+            undefined,
+            undefined,
+          );
           expect(restored!.flight).not.toBe(saved.flight);
         } finally {
           definition.mockRestore();
@@ -71,6 +80,35 @@ describe("saved equipped enemy levels", () => {
       }
     },
   );
+
+  it("retains a platform's weapon variant and rejects one elsewhere", () => {
+    for (const platformWeapon of PLATFORM_SIGNATURE.variants) {
+      const { saved } = snapshot();
+      const definition = enemyDefinition(1, "platform", "guard", 1, undefined, platformWeapon);
+      const enemy = createEnemy(
+        definition,
+        { archetype: "platform", id: "guard", packId: null, phase: 0, platformWeapon },
+        { x: 20, y: 30 },
+      );
+      saved.flight!.objects = [
+        { enemy, hp: definition.hp, id: "guard", kind: "enemy", radius: 30, x: 20, y: 30 },
+      ];
+      expect(restoreSave(saved)).toEqual(saved);
+      Object.assign(enemy, { platformWeapon: "laser" });
+      expect(restoreSave(saved)).toBeNull();
+    }
+    const { enemy, saved } = snapshot();
+    Object.assign(enemy, { platformWeapon: "multiLaser" });
+    expect(restoreSave(saved)).toBeNull();
+  });
+
+  it("retains a second forward weapon's cooldown and rejects a negative one", () => {
+    const { enemy, saved } = snapshot();
+    Object.assign(enemy, { secondCooldown: 0.25 });
+    expect(restoreSave(saved)).toEqual(saved);
+    Object.assign(enemy, { secondCooldown: -1 });
+    expect(restoreSave(saved)).toBeNull();
+  });
 
   it.each([false, true])("rejects invalid equipped levels in retained=%s enemies", (retained) => {
     const { enemy, saved } = snapshot(retained);

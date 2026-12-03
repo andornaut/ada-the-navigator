@@ -7,11 +7,12 @@ import {
   enemyOnly,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
+import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { PHANTOM_TUNING } from "../data/phantom.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import * as enemyAi from "./ai/index.ts";
-import { enemyEquipmentDefinition, rollEnemyWeaponLevel } from "./enemyEquipment.ts";
+import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { createFlight, spawnChapterEnemy, stepFlight, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game.ts";
 import { newProgress } from "./progress.ts";
@@ -19,7 +20,7 @@ import { newProgress } from "./progress.ts";
 const enter = (encounterSeed: number) =>
   createFlight(CONTENT, 6, 77, newProgress(), undefined, encounterSeed);
 
-it("resolves one equipped roll through real enemy and mandatory escort producers", () => {
+it("equips the galaxy's level through real enemy and mandatory escort producers", () => {
   const flight = enter(71);
   for (const [index, kind] of (Object.keys(enemyCatalog) as EnemyArchetype[]).entries()) {
     const id = kind === "capital" ? PHANTOM_FLAGSHIP_ID : `equipment:${kind}`;
@@ -31,16 +32,14 @@ it("resolves one equipped roll through real enemy and mandatory escort producers
       flight,
     )!;
     expect(spawnChapterEnemy(CONTENT, kind, id, actor, flight)).toBe(actor);
-    expect(actor.enemy!.weaponLevel).toBe(
-      rollEnemyWeaponLevel({ encounterSeed: 71, galaxy: 6 }, id),
-    );
+    expect(actor.enemy!.weaponLevel).toBe(enemyWeaponLevel(6));
   }
   const frigate = flight.objects.find((object) => object.id === "equipment:frigate")!;
   const escorts = flight.objects.filter((object) => object.enemy?.escortOf === frigate.id);
   expect(escorts).toHaveLength(2);
   for (const object of flight.objects.filter((object) => object.enemy)) {
     const enemy = object.enemy!;
-    expect([2, 3]).toContain(enemy.weaponLevel);
+    expect(enemy.weaponLevel).toBe(3);
     const definition = enemyEquipmentDefinition(flight.galaxy, enemy);
     expect(definition.fire.level).toBe(enemyOnly(definition.fire.weapon) ? 1 : enemy.weaponLevel);
     for (const part of definition.hardpoints) {
@@ -51,24 +50,15 @@ it("resolves one equipped roll through real enemy and mandatory escort producers
   }
 });
 
-it("rerolls fresh-entry equipment independently of unchanged geography", () => {
+it("keeps the galaxy's level across fresh entries, with no per-ship roll", () => {
   const first = enter(71);
   const next = enter(72);
-  const sites = (flight: typeof first) =>
-    flight.objects
-      .filter((object) => object.kind !== "enemy")
-      .map(({ id, x, y }) => ({ id, x, y }));
-  expect(first.seed).toBe(next.seed);
-  expect(sites(first)).toEqual(sites(next));
-  const id = Array.from({ length: 16 }, (_, index) => `equipment:${index}`).find(
-    (id) =>
-      rollEnemyWeaponLevel({ encounterSeed: 71, galaxy: 6 }, id) !==
-      rollEnemyWeaponLevel({ encounterSeed: 72, galaxy: 6 }, id),
-  )!;
-  expect(id).toBeDefined();
-  const a = spawnChapterEnemy(CONTENT, "fighter", id, { x: 6000, y: 1200 }, first)!;
-  const b = spawnChapterEnemy(CONTENT, "fighter", id, { x: 6000, y: 1200 }, next)!;
-  expect(a.enemy!.weaponLevel).not.toBe(b.enemy!.weaponLevel);
+  for (const index of [0, 1, 2, 3]) {
+    const id = `equipment:${index}`;
+    const a = spawnChapterEnemy(CONTENT, "fighter", id, { x: 6000, y: 1200 }, first)!;
+    const b = spawnChapterEnemy(CONTENT, "fighter", id, { x: 6000, y: 1200 }, next)!;
+    expect([a.enemy!.weaponLevel, b.enemy!.weaponLevel]).toEqual([3, 3]);
+  }
 });
 
 it("preserves spawned equipment and exact combat clocks through save and actual Continue", () => {
@@ -91,7 +81,6 @@ it("preserves spawned equipment and exact combat clocks through save and actual 
   actor.enemy!.primaryCooldown = 0.37;
   const pending = actor.enemy!.hardpoints.find((part) => part.id === "port")!;
   pending.cooldown = 0.061;
-  pending.burst = 1;
   const saved = model.save();
   const expected = restoreSave(saved)!.flight!;
   const random = vi.spyOn(crypto, "getRandomValues");

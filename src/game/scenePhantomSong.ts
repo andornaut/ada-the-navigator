@@ -28,7 +28,7 @@ const reaches = new Map<string, number>();
 function drawnReach(actor: SpaceObject): number {
   const enemy = actor.enemy!;
   const position = ROUTE_POSITION[6];
-  const weapons = enemyActorLoadout(enemy.archetype, position, enemy.id);
+  const weapons = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon);
   const key = JSON.stringify([
     enemyAssetKey(enemy),
     [...(weapons?.values() ?? [])],

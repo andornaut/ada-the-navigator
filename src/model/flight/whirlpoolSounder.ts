@@ -19,12 +19,7 @@ import type {
   SpaceObject,
   Vec,
 } from "../types.ts";
-import {
-  flightEncounterSeed,
-  flightWorldContext,
-  worldDelta,
-  worldDistance,
-} from "../world/index.ts";
+import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import { wreckId } from "./destruction.ts";
 import { guardPack } from "./routeGuards.ts";
 
@@ -86,7 +81,6 @@ export function planSounderFormation(
     leader.persistent = true;
     const escorts = createFrigateEscorts(
       {
-        encounterSeed: flightEncounterSeed(projection),
         galaxy: projection.galaxy,
         id: (index) => requiredFrigateEscortId(id, index),
         packId: escortPackId(id),

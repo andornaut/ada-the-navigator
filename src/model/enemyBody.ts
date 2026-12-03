@@ -21,7 +21,7 @@ import swarm from "../../public/art/enemies/fleetSwarm-jets.json" with { type: "
 import phantomStation from "../../public/art/enemies/hostileStationCoral-hardpoints.json" with { type: "json" };
 import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { type EnemyGeometryKey, enemyGeometryKey } from "../data/enemyIdentity.ts";
-import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
+import { drawnTierPosition, ENEMY_DISPLAY_SCALE, weaponTop } from "../data/enemyMuzzles.ts";
 import type { RoutePosition } from "../data/galaxies.ts";
 import type { EnemyState } from "./ai/index.ts";
 import type { Parts } from "./convex.ts";
@@ -270,7 +270,7 @@ function carriedTop(
   if (!tier.mounts.get(id)) {
     return "capped";
   }
-  return (weapon && outline.weaponTops.get(weapon)) || null;
+  return (weapon && weaponTop(outline.weaponTops, weapon)) || null;
 }
 
 const OUTLINES: Partial<Record<EnemyGeometryKey, EnemyOutline>> = {};
@@ -376,7 +376,10 @@ const PART_OUTLINES = new Map<string, Parts>();
  */
 export function enemyPartOutline(
   position: RoutePosition,
-  enemy: Pick<EnemyState, "aim" | "archetype" | "facing" | "hardpoints" | "hullProfile" | "id">,
+  enemy: Pick<
+    EnemyState,
+    "aim" | "archetype" | "facing" | "hardpoints" | "hullProfile" | "id" | "platformWeapon"
+  >,
   id: string,
 ): Parts | null {
   const key = enemyGeometryKey(enemy, position);
@@ -386,8 +389,11 @@ export function enemyPartOutline(
     return null;
   }
   const heading = index16(enemy.facing);
-  const weapon = enemyActorLoadout(enemy.archetype, position, enemy.id)?.get(id);
-  const carried = carriedTop(outline, position, id, hardpoint.top, weapon);
+  const weapon = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon)?.get(
+    id,
+  );
+  const drawn = drawnTierPosition(enemy.archetype, position);
+  const carried = carriedTop(outline, drawn, id, hardpoint.top, weapon);
   if (carried === "capped") {
     return hardpoint.bases[heading]!.capped!;
   }

@@ -204,8 +204,11 @@ it("retains each retaliator hull's variant/cache identity and one canonical Rapi
       },
       enemy,
     );
-    expect(intent.fire).toHaveLength(1);
-    expect(intent.fire[0]!.weapon).toBe("rapidMissile");
+    // One Rapid Missile beside the forward Multi-Laser's fan.
+    expect(intent.fire.filter(({ weapon }) => weapon === "rapidMissile")).toHaveLength(1);
+    expect(intent.fire.filter(({ weapon }) => weapon === "multiLaser")).toHaveLength(
+      canonical.secondFire!.angles.length,
+    );
   }
 });
 

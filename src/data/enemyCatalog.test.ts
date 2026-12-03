@@ -1,18 +1,30 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ANDROMEDA_REDACT,
+  CARTWHEEL_CLAIM,
+  NEEDLE_CADENCE,
+  SUNFLOWER_CAPITAL_BOSS,
+  WHIRLPOOL_CAPITAL_BOSS,
+} from "./capitalBosses.ts";
+import {
   ENEMY_FIRE,
-  ENEMY_SPEED_SHARE,
+  ENEMY_REACH,
+  ENEMY_SHOT_SPEED_SHARE,
   type EnemyArchetype,
   enemyCatalog,
   enemyDefinition,
   enemyFire,
+  enemyOnly,
   fireDamageRatio,
   type FireProfile,
   heavyLoadout,
+  namedBossHullHp,
   PHANTOM_FLAGSHIP_ID,
   type WeaponMounts,
 } from "./enemyCatalog.ts";
+import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enemySignatures.ts";
+import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, Weapon } from "./types.ts";
 import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
@@ -169,24 +181,17 @@ describe("enemy fire profiles", () => {
     expect(heavyLoadout("fighter", 3, "ship:0")).toBeNull();
   });
 
-  it("arms a heavy's definition with the ship's loadout, every weapon at level 1", () => {
+  it("arms a heavy's definition with the ship's loadout at the galaxy's level", () => {
     const loadout = heavyLoadout("capital", 6, "ship:7")!;
     const armed = enemyDefinition(6, "capital", "ship:7").hardpoints.flatMap((part) =>
       part.kind === "weapon" ? [[part.id, part.fire.weapon, part.fire.level]] : [],
     );
-    // The front Lasers follow the mounts.
+    // The front Multi-Lasers follow the mounts; Lance and Mine stay level 1.
     expect(armed).toEqual([
-      ...[...loadout].map(([id, weapon]) => [id, weapon, 1]),
-      ["prow-left", "laser", 1],
-      ["prow-right", "laser", 1],
+      ...[...loadout].map(([id, weapon]) => [id, weapon, enemyOnly(weapon) ? 1 : 3]),
+      ["prow-left", "multiLaser", 3],
+      ["prow-right", "multiLaser", 3],
     ]);
-    for (const galaxy of [1, 5, 6] as const) {
-      expect(
-        enemyDefinition(galaxy, "platform").hardpoints.map((part) =>
-          part.kind === "weapon" ? `${part.id} ${part.fire.weapon} ${part.fire.level}` : part.id,
-        ),
-      ).toEqual(["port laser 1", "starboard laser 1", ...(galaxy === 6 ? ["aft laser 1"] : [])]);
-    }
     // Engines and command stay; every hardpoint takes the position's HP.
     const capital = enemyDefinition(6, "capital").hardpoints;
     expect(capital.filter((part) => part.kind !== "weapon").map((part) => part.id)).toEqual([
@@ -197,88 +202,166 @@ describe("enemy fire profiles", () => {
     expect(new Set(capital.map((part) => part.hp))).toEqual(new Set([14]));
   });
 
-  it("arms small craft by position with the shared player cadence and unchanged projectile speeds", () => {
-    const fire = (galaxy: GalaxyNumber, archetype: EnemyArchetype) => {
-      const profile = enemyDefinition(galaxy, archetype).fire;
-      return [profile.weapon, profile.level, profile.interval, profile.projectileSpeed];
-    };
-    // Sunflower and Whirlpool share 25%, Needle 35%, and Phantom 45% of the player rate.
-    expect(fire(1, "swarm")).toEqual(["laser", 1, 0.3 / 0.25, 300]);
-    expect(fire(1, "fighter")).toEqual(["multiLaser", 1, 0.4 / 0.25, 240]);
-    expect(fire(1, "interceptor")).toEqual(["phaser", 1, 2 / 0.25, 0]);
-    expect(fire(1, "retaliator")).toEqual(["rapidMissile", 1, 0.5 / 0.4, 300]);
-    expect(fire(4, "swarm")).toEqual(["laser", 1, 0.3 / 0.35, 300]);
-    expect(fire(4, "fighter")).toEqual(["multiLaser", 1, 0.4 / 0.35, 240]);
-    expect(fire(4, "interceptor")).toEqual(["phaser", 1, 2 / 0.35, 0]);
-    expect(fire(4, "retaliator")).toEqual(["rapidMissile", 1, 0.5 / 0.5, 300]);
-    expect(fire(6, "fighter")).toEqual(["multiLaser", 1, 0.4 / 0.45, 240]);
-    expect(fire(6, "interceptor")).toEqual(["phaser", 1, 2 / 0.45, 0]);
-    expect(enemyFire("frigate", { level: 1, weapon: "heavyMissile" }).interval).toBe(
-      weaponAt("heavyMissile", 1).intervalSeconds,
-    );
-    // A heavy's projectiles fly 0.8 of Ada's level 1 speed for the weapon, the ring burst a
-    // fixed 320; the Phaser and the lance are hitscan and mines lie still.
-    const speed = (weapon: EnemyWeapon, archetype = "frigate") =>
-      enemyFire(archetype, { level: 1, weapon }).projectileSpeed;
-    expect(
-      (
-        [
-          "laser",
-          "multiLaser",
-          "rapidMissile",
-          "heavyMissile",
-          "scattershot",
-          "phaser",
-          "ringBurst",
-          "chargedLance",
-          "mineLayer",
-        ] as const
-      ).map((weapon) => Math.round(speed(weapon) * 1e9) / 1e9),
-    ).toEqual([400, 320, 400, 320, 480, 0, 320, 0, 0]);
-    expect(speed("laser")).toBeCloseTo(ENEMY_SPEED_SHARE.heavy * weaponSpeed("laser", 1), 9);
-    // Every heavy class shares the heavy speed; forward-gun small craft keep 0.6.
-    for (const heavy of ["capital", "frigate", "platform", "hostileStation"]) {
-      expect([speed("laser", heavy), speed("rapidMissile", heavy)]).toEqual([400, 400]);
-    }
-    for (const craft of ["swarm", "fighter", "interceptor", "retaliator"]) {
-      expect([speed("laser", craft), speed("rapidMissile", craft)]).toEqual([300, 300]);
-    }
-    expect(speed("laser", "swarm")).toBeCloseTo(
-      ENEMY_SPEED_SHARE.forward * weaponSpeed("laser", 1),
-      9,
-    );
-    // Each heavy's own shipped weapons, at every route position, fly at the heavy speed.
+  it("gives frigates one and capitals two fixed front Multi-Lasers", () => {
     for (const galaxy of GALAXY_NUMBERS) {
-      for (const archetype of ["capital", "frigate", "platform", "hostileStation"] as const) {
-        if (archetype === "hostileStation" && ROUTE_POSITION[galaxy] < 4) {
-          continue;
+      for (const [archetype, count] of [
+        ["frigate", 1],
+        ["capital", 2],
+      ] as const) {
+        const front = enemyDefinition(galaxy, archetype).hardpoints.filter(
+          (part) => part.kind === "weapon" && part.fixed,
+        );
+        expect(front, `${archetype} ${galaxy}`).toHaveLength(count);
+        for (const part of front) {
+          expect(part.kind === "weapon" && part.fire.weapon).toBe(HEAVY_SIGNATURES.frontGun);
         }
-        for (const part of enemyDefinition(galaxy, archetype).hardpoints) {
-          if (part.kind === "weapon" && part.fire.projectileSpeed > 0) {
-            expect(part.fire.projectileSpeed).toBeCloseTo(
-              part.fire.weapon === "ringBurst"
-                ? 320
-                : ENEMY_SPEED_SHARE.heavy * weaponSpeed(part.fire.weapon as Weapon, 1),
-              9,
-            );
+      }
+      // The frigate's turrets stay a port Heavy Missile and Lasers.
+      const turrets = enemyDefinition(galaxy, "frigate").hardpoints.flatMap((part) =>
+        part.kind === "weapon" && !part.fixed ? [part.fire.weapon] : [],
+      );
+      expect(turrets[0]).toBe("heavyMissile");
+      expect(new Set(turrets.slice(1))).toEqual(new Set(["laser"]));
+    }
+  });
+
+  it("arms the retaliator with a forward Multi-Laser beside its Rapid Missile", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const definition = enemyDefinition(galaxy, "retaliator");
+      const level = enemyWeaponLevel(galaxy);
+      expect([definition.fire.weapon, definition.fire.level]).toEqual(["rapidMissile", level]);
+      expect([definition.secondFire?.weapon, definition.secondFire?.level]).toEqual([
+        "multiLaser",
+        level,
+      ]);
+      expect(definition.hardpoints).toEqual([]);
+    }
+    for (const craft of ["swarm", "fighter", "interceptor"] as const) {
+      expect(enemyDefinition(1, craft).secondFire).toBeUndefined();
+    }
+  });
+
+  it("arms every active platform mount with its variant, without bursts", () => {
+    for (const galaxy of [1, 2, 6] as const) {
+      for (const variant of PLATFORM_SIGNATURE.variants) {
+        const mounts =
+          ROUTE_POSITION[galaxy] === 6 ? ["port", "starboard", "aft"] : ["port", "starboard"];
+        const parts = enemyDefinition(
+          galaxy,
+          "platform",
+          "platform:field",
+          undefined,
+          undefined,
+          variant,
+        ).hardpoints;
+        expect(
+          parts.map((part) => (part.kind === "weapon" ? [part.id, part.fire.weapon] : part.id)),
+        ).toEqual(mounts.map((id) => [id, variant]));
+        for (const part of parts) {
+          expect(part.kind === "weapon" && part.fire.burst).toBeUndefined();
+        }
+      }
+    }
+  });
+});
+
+describe("enemy shot speed, fire rate and reach", () => {
+  it("flies every shared weapon at 0.75 of Ada's speed at the enemy's level", () => {
+    const levels = [1, 2, 3] as const;
+    const speeds = (weapon: EnemyWeapon) =>
+      levels.map((level) => Math.round(enemyFire({ level, weapon }).projectileSpeed * 1e9) / 1e9);
+    expect(speeds("laser")).toEqual([375, 450, 525]);
+    expect(speeds("rapidMissile")).toEqual([375, 450, 525]);
+    expect(speeds("multiLaser")).toEqual([300, 300, 300]);
+    expect(speeds("heavyMissile")).toEqual([300, 300, 300]);
+    expect(speeds("scattershot")).toEqual([450, 450, 450]);
+    expect(speeds("phaser")).toEqual([0, 0, 0]);
+    // Enemy-only weapons keep their own speeds: the ring's bolts fly 320, the rest do not fly.
+    expect(speeds("ringBurst")).toEqual([320, 320, 320]);
+    expect(speeds("chargedLance")).toEqual([0, 0, 0]);
+    expect(speeds("mineLayer")).toEqual([0, 0, 0]);
+    for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {
+      for (const level of levels) {
+        expect(enemyFire({ level, weapon }).projectileSpeed).toBeCloseTo(
+          ENEMY_SHOT_SPEED_SHARE * weaponSpeed(weapon, level),
+          9,
+        );
+      }
+    }
+  });
+
+  it("fires every shared-weapon mount at 40, 50 or 60% of Ada's rate by galaxy pair", () => {
+    const share = { 1: 0.4, 2: 0.4, 3: 0.5, 4: 0.5, 5: 0.6, 6: 0.6 } as const;
+    expect(SHARED_MOUNT_RATES).toEqual({ 1: 0.4, 2: 0.5, 3: 0.6 });
+    for (const galaxy of GALAXY_NUMBERS) {
+      const position = ROUTE_POSITION[galaxy];
+      const level = enemyWeaponLevel(galaxy);
+      const kinds = [
+        ...(Object.keys(enemyCatalog) as EnemyArchetype[]),
+        ...(position >= 4 ? (["hostileStation"] as const) : []),
+      ];
+      for (const archetype of kinds) {
+        const definition = enemyDefinition(galaxy, archetype);
+        const profiles = [
+          definition.fire,
+          ...(definition.secondFire ? [definition.secondFire] : []),
+          ...definition.hardpoints.flatMap((part) => (part.kind === "weapon" ? [part.fire] : [])),
+        ];
+        for (const profile of profiles) {
+          const label = `${archetype} ${galaxy} ${profile.weapon}`;
+          if (enemyOnly(profile.weapon)) {
+            expect(profile.level, label).toBe(1);
+            const interval =
+              profile.weapon === "chargedLance"
+                ? 4 - Math.floor((position - 1) / 2)
+                : profile.weapon === "ringBurst"
+                  ? position >= 5
+                    ? 2
+                    : 3
+                  : 2;
+            expect(profile.interval, label).toBe(interval);
+            continue;
           }
+          expect(profile.level, label).toBe(level);
+          expect(profile.interval, label).toBeCloseTo(
+            weaponAt(profile.weapon, level).intervalSeconds / share[position],
+            9,
+          );
         }
       }
     }
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
-    // The platform's Laser fires two-shot bursts 0.15 s apart.
-    const turret = enemyDefinition(2, "platform").hardpoints[0]!;
-    expect(turret.kind === "weapon" && turret.fire.burst).toEqual({ count: 2, gap: 0.15 });
+  });
+
+  it("reaches 350 with every enemy missile and Ring burst bolt", () => {
+    expect(ENEMY_REACH).toEqual({ missile: 350, ringBurst: 350 });
   });
 });
 
-describe("approved heavy health and independent rewards", () => {
+describe("approved enemy health and independent rewards", () => {
+  it("sets small-craft hulls with the interceptor equal to the fighter", () => {
+    const hulls = {
+      fighter: [4, 4, 7, 7, 10, 10],
+      interceptor: [4, 4, 7, 7, 10, 10],
+      retaliator: [20, 20, 25, 25, 30, 30],
+      swarm: [2, 2, 4, 4, 6, 6],
+    };
+    for (const galaxy of GALAXY_NUMBERS) {
+      const index = ROUTE_POSITION[galaxy] - 1;
+      for (const archetype of ["fighter", "interceptor", "retaliator", "swarm"] as const) {
+        expect(enemyDefinition(galaxy, archetype).hp, `${archetype} ${galaxy}`).toBe(
+          hulls[archetype][index],
+        );
+      }
+    }
+  });
+
   it("applies route part HP alongside the approved hull HP", () => {
     const partHp = [10, 10, 12, 12, 14, 14];
     const hulls = {
-      capital: [80, 100, 120, 140, 160, 180],
-      frigate: [40, 45, 50, 55, 60, 65],
-      platform: [60, 65, 70, 75, 80, 85],
+      capital: [100, 120, 140, 160, 180, 200],
+      frigate: [60, 65, 70, 75, 80, 85],
+      platform: [100, 100, 120, 120, 140, 140],
     };
     for (const galaxy of GALAXY_NUMBERS) {
       const index = ROUTE_POSITION[galaxy] - 1;
@@ -288,6 +371,22 @@ describe("approved heavy health and independent rewards", () => {
         expect(definition.hardpoints.every((part) => part.hp === partHp[index])).toBe(true);
         expect(definition.hp).toBe(hulls[archetype][index]);
       }
+    }
+  });
+
+  it("gives each named boss 1.5 times its galaxy's capital hull", () => {
+    const bosses = [
+      [1, SUNFLOWER_CAPITAL_BOSS.id, 150],
+      [3, WHIRLPOOL_CAPITAL_BOSS.id, 180],
+      [4, NEEDLE_CADENCE.id, 210],
+      [5, ANDROMEDA_REDACT.id, 240],
+      [2, CARTWHEEL_CLAIM.id, 270],
+    ] as const;
+    for (const [galaxy, id, hp] of bosses) {
+      expect(namedBossHullHp(galaxy)).toBe(hp);
+      expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
+      // The ordinary capital in the same galaxy keeps the capital hull.
+      expect(enemyDefinition(galaxy, "capital", "ship:0").hp).toBe(hp / 1.5);
     }
   });
 

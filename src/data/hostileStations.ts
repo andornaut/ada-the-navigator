@@ -7,6 +7,7 @@ import {
   HOSTILE_STATION_SIGNATURE,
   hostileStationHullHp,
   hostileStationSignatureTiers,
+  hostileStationWeapon,
 } from "./enemySignatures.ts";
 import { ROUTE_POSITION } from "./galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
@@ -57,8 +58,7 @@ export function hostileStationDefinition(
       ];
     }),
   );
-  const weapon = (id: string) =>
-    id === signature.special.mount ? signature.special.weapon : signature.remaining;
+  const weapon = hostileStationWeapon;
   const mounts: WeaponMounts = {
     fill: signature.fill,
     offsets,

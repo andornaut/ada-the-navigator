@@ -14,8 +14,39 @@ import retaliator from "../../public/art/enemies/fleetRetaliator-hardpoints.json
 import cargo from "../../public/art/enemies/fleetRetaliatorCargoHauler-hardpoints.json" with { type: "json" };
 import mining from "../../public/art/enemies/fleetRetaliatorMiningFreighter-hardpoints.json" with { type: "json" };
 import phantomStation from "../../public/art/enemies/hostileStationCoral-hardpoints.json" with { type: "json" };
-import type { EnemyDefinition, FrontLaserMount, Point } from "./enemyCatalog.ts";
+import type { EnemyDefinition, FrontGunMount, Point } from "./enemyCatalog.ts";
 import type { EnemyGeometryKey } from "./enemyIdentity.ts";
+import { HOSTILE_STATION_SIGNATURE } from "./enemySignatures.ts";
+import type { RoutePosition } from "./galaxies.ts";
+
+/**
+ * CLEANUP (added 2026-12-03): remove once Art draws a Multi-Laser top for the flagship and the
+ * platform, a Rapid Missile platform top and station Heavy Missile and Phaser tops. Until then a
+ * weapon without its own top on a hull draws the listed stand-in's top. A station Phaser has no
+ * stand-in and draws no top.
+ */
+const STAND_IN_TOPS: Readonly<Record<string, string>> = {
+  heavyMissile: "rapidMissile",
+  multiLaser: "laser",
+  rapidMissile: "laser",
+};
+
+/** The top Art draws for `weapon` on a hull, or its stand-in's while Art draws none. */
+export function weaponTop<T>(weaponTops: ReadonlyMap<string, T>, weapon: string): T | undefined {
+  const standIn = Object.hasOwn(STAND_IN_TOPS, weapon) ? STAND_IN_TOPS[weapon] : undefined;
+  return weaponTops.get(weapon) ?? (standIn === undefined ? undefined : weaponTops.get(standIn));
+}
+
+/**
+ * The route position whose Art tier draws an actor's mounts. CLEANUP (added 2026-12-03): remove
+ * once Art's station tiers arm all eight mounts in every galaxy. Until then a hostile station
+ * draws Art's last tier, the one that arms all eight.
+ */
+export function drawnTierPosition(archetype: string, position: RoutePosition): RoutePosition {
+  return archetype === "hostileStation"
+    ? HOSTILE_STATION_SIGNATURE.tiers.at(-1)!.position
+    : position;
+}
 
 /** One turret's drawn pivot per hull heading and its top design's barrel tips. */
 export interface MuzzleTurret {
@@ -47,7 +78,7 @@ interface CarriedTop {
 export interface MuzzleArt {
   anchors: ReadonlyMap<string, readonly Point[]>;
   /**
-   * Each fixed front Laser's shot origin per hull heading, hull frame px about the hull's centre;
+   * Each fixed front gun's shot origin per hull heading, hull frame px about the hull's centre;
    * it fires along the facing.
    */
   fixed: ReadonlyMap<string, readonly Point[]>;
@@ -68,7 +99,7 @@ interface HardpointsFile {
     hardpoints: { anchor?: number[]; id: string; muzzles?: number[][]; pivot?: number[] }[];
     index: number;
   }[];
-  /** A `facing` hardpoint is a fixed front Laser; `offset` is frame px from the hull pivot. */
+  /** A `facing` hardpoint is a fixed front gun; `offset` is frame px from the hull pivot. */
   hardpoints: { aim?: string; id: string; offset?: number[]; top: string | null }[];
   /** The hull's size in frame px, by which `offset` becomes a fraction of hull width. */
   hull?: { width: number };
@@ -140,36 +171,36 @@ export function readMuzzleArt(file: HardpointsFile): MuzzleArt {
 }
 
 /**
- * A hull design's fixed front Lasers from Art's hardpoints file: each `facing` hardpoint's id and
- * its offset as a fraction of the hull width. Empty for a file without front Lasers.
+ * A hull design's fixed front guns from Art's hardpoints file: each `facing` hardpoint's id and
+ * its offset as a fraction of the hull width. Empty for a file without front guns.
  */
-export function readFrontLaserMounts(file: HardpointsFile): FrontLaserMount[] {
+export function readFrontGunMounts(file: HardpointsFile): FrontGunMount[] {
   const width = file.hull?.width;
   return file.hardpoints.flatMap(({ aim, id, offset }) => {
     if (aim !== "facing") {
       return [];
     }
     if (!offset || !width) {
-      throw new RangeError(`Front Laser ${id} needs an offset and the hull width`);
+      throw new RangeError(`Front gun ${id} needs an offset and the hull width`);
     }
     return [{ id, offset: { x: offset[0]! / width, y: offset[1]! / width } }];
   });
 }
 
 /**
- * Art's front Laser mounts on the Shoulder and Twin hull frigates, the six capital designs and
+ * Art's front gun mounts on the Shoulder and Twin hull frigates, the six capital designs and
  * Archie's flagship, read from their hardpoints files.
  */
-export const ART_FRONT_LASER_MOUNTS: Partial<Record<EnemyGeometryKey, FrontLaserMount[]>> = {
-  archie: readFrontLaserMounts(archie),
-  capital: readFrontLaserMounts(capital),
-  capitalBroad: readFrontLaserMounts(capitalBroad),
-  capitalCrossbow: readFrontLaserMounts(capitalCrossbow),
-  capitalForked: readFrontLaserMounts(capitalForked),
-  capitalManta: readFrontLaserMounts(capitalManta),
-  capitalOutrigger: readFrontLaserMounts(capitalOutrigger),
-  frigate: readFrontLaserMounts(frigate),
-  frigateTwin: readFrontLaserMounts(frigateTwin),
+export const ART_FRONT_GUN_MOUNTS: Partial<Record<EnemyGeometryKey, FrontGunMount[]>> = {
+  archie: readFrontGunMounts(archie),
+  capital: readFrontGunMounts(capital),
+  capitalBroad: readFrontGunMounts(capitalBroad),
+  capitalCrossbow: readFrontGunMounts(capitalCrossbow),
+  capitalForked: readFrontGunMounts(capitalForked),
+  capitalManta: readFrontGunMounts(capitalManta),
+  capitalOutrigger: readFrontGunMounts(capitalOutrigger),
+  frigate: readFrontGunMounts(frigate),
+  frigateTwin: readFrontGunMounts(frigateTwin),
 };
 
 /** Art's drawn mounts for every archetype with a hardpoints file, Archie's capital included. */
@@ -219,8 +250,9 @@ export function muzzleLayout(
   for (const part of definition.hardpoints) {
     // A fixed front weapon carries no turret top: only a top Art draws for that hardpoint.
     const carried =
-      (part.kind === "weapon" && !part.fixed ? art.weaponTops.get(part.fire.weapon) : undefined) ??
-      art.own.get(part.id);
+      (part.kind === "weapon" && !part.fixed
+        ? weaponTop(art.weaponTops, part.fire.weapon)
+        : undefined) ?? art.own.get(part.id);
     const tips = carried && art.tops.get(carried.top);
     const pivots = art.pivots.get(part.id);
     if (carried && tips && pivots) {

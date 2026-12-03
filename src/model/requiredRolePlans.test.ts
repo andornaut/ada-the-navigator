@@ -79,7 +79,6 @@ function fixture(id: "whale" | "family" | "holodisk" | "hub") {
     actors.push(
       ...createFrigateEscorts(
         {
-          encounterSeed: flightEncounterSeed(flight),
           galaxy: 3,
           id: (index) => requiredFrigateEscortId(leaderId, index),
           packId: escortPackId(leaderId),

@@ -6,11 +6,13 @@ import {
   enemyFire,
   enemyOnly,
   fireDamageRatio,
+  type FireProfile,
 } from "../data/enemyCatalog.ts";
-import { equippedEnemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
-import type { EnemyWeapon } from "../data/types.ts";
-import { WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
-import { enemyEquipmentDefinition, rollEnemyWeaponLevel } from "./enemyEquipment.ts";
+import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import type { EnemyWeapon, Weapon } from "../data/types.ts";
+import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "../data/weaponCatalog.ts";
+import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 
 it("equips all six shared weapons while keeping the three enemy-only weapons at level one", () => {
   for (const weapon of [
@@ -19,7 +21,7 @@ it("equips all six shared weapons while keeping the three enemy-only weapons at 
     "mineLayer",
     "ringBurst",
   ] as EnemyWeapon[]) {
-    const profile = enemyFire("capital", { level: 3, weapon });
+    const profile = enemyFire({ level: 3, weapon });
     expect(profile.level).toBe(enemyOnly(weapon) ? 1 : 3);
     expect(equippedEnemyWeaponLevel(3, weapon)).toBe(profile.level);
     if (!enemyOnly(weapon)) {
@@ -29,19 +31,17 @@ it("equips all six shared weapons while keeping the three enemy-only weapons at 
   }
 });
 
-it("uses one stable per-enemy result within an encounter and a fresh encounter seed can reroll it", () => {
-  const context = { encounterSeed: 71, galaxy: 6 } as const;
-  const ids = Array.from({ length: 16 }, (_, index) => `equipment:${index}`);
-  const first = ids.map((id) => rollEnemyWeaponLevel(context, id));
-  expect(ids.map((id) => rollEnemyWeaponLevel(context, id))).toEqual(first);
-  expect(new Set(first)).toEqual(new Set([2, 3]));
-  expect(ids.map((id) => rollEnemyWeaponLevel({ ...context, encounterSeed: 72 }, id))).not.toEqual(
-    first,
-  );
-  expect(context).toEqual({ encounterSeed: 71, galaxy: 6 });
+it("uses the galaxy's level for an enemy saved without one", () => {
+  for (const galaxy of GALAXY_NUMBERS) {
+    const identity = { archetype: "fighter", id: "equipment:legacy" } as const;
+    expect(enemyEquipmentDefinition(galaxy, identity)).toBe(
+      enemyDefinition(galaxy, "fighter", identity.id, enemyWeaponLevel(galaxy)),
+    );
+    expect(enemyEquipmentDefinition(galaxy, identity).fire.level).toBe(enemyWeaponLevel(galaxy));
+  }
 });
 
-it("isolates equipped levels while preserving active mounts, hulls and projectile speeds", () => {
+it("isolates equipped levels while preserving active mounts and hulls", () => {
   for (const archetype of [
     "capital",
     "frigate",
@@ -52,35 +52,38 @@ it("isolates equipped levels while preserving active mounts, hulls and projectil
     "swarm",
   ] as const) {
     const identity = { archetype, id: `equipment:${archetype}` };
-    const legacy = enemyEquipmentDefinition(6, identity);
+    const base = enemyEquipmentDefinition(6, { ...identity, weaponLevel: 1 });
     const upgraded = enemyEquipmentDefinition(6, { ...identity, weaponLevel: 3 });
-    expect(legacy).toBe(enemyDefinition(6, archetype, identity.id, 1));
-    expect(upgraded).toBe(enemyEquipmentDefinition(6, { ...identity, weaponLevel: 3 }));
-    expect(upgraded).not.toBe(legacy);
-    expect(upgraded.hp).toBe(legacy.hp);
+    expect(base).toBe(enemyDefinition(6, archetype, identity.id, 1));
+    expect(upgraded).toBe(enemyEquipmentDefinition(6, identity));
+    expect(upgraded).not.toBe(base);
+    expect(upgraded.hp).toBe(base.hp);
     expect(upgraded.physics).toEqual(enemyCatalog[archetype].physics);
-    const primaryRatio = enemyOnly(upgraded.fire.weapon)
-      ? 1
-      : weaponAt(upgraded.fire.weapon, 3).intervalSeconds /
-        weaponAt(upgraded.fire.weapon, 1).intervalSeconds;
-    expect(upgraded.fire.interval).toBeCloseTo(legacy.fire.interval * primaryRatio, 12);
-    expect(upgraded.fire.projectileSpeed).toBe(legacy.fire.projectileSpeed);
+    const scaled = (fire: FireProfile, original: FireProfile) => {
+      const ratio = (value: (level: 1 | 3) => number) =>
+        enemyOnly(fire.weapon) ? 1 : value(3) / value(1);
+      const weapon = fire.weapon as Weapon;
+      expect(fire.interval).toBeCloseTo(
+        original.interval * ratio((level) => weaponAt(weapon, level).intervalSeconds),
+        12,
+      );
+      expect(fire.projectileSpeed).toBeCloseTo(
+        original.projectileSpeed * ratio((level) => weaponSpeed(weapon, level) || 1),
+        9,
+      );
+    };
+    scaled(upgraded.fire, base.fire);
     expect(upgraded.hardpoints.map((part) => [part.id, part.kind, part.hp])).toEqual(
-      legacy.hardpoints.map((part) => [part.id, part.kind, part.hp]),
+      base.hardpoints.map((part) => [part.id, part.kind, part.hp]),
     );
     for (const part of upgraded.hardpoints) {
       if (part.kind === "weapon") {
         expect(part.fire.level).toBe(enemyOnly(part.fire.weapon) ? 1 : 3);
-        const original = legacy.hardpoints.find((entry) => entry.id === part.id)!;
+        const original = base.hardpoints.find((entry) => entry.id === part.id)!;
         if (original.kind !== "weapon") {
           throw Error("expected weapon mount");
         }
-        const ratio = enemyOnly(part.fire.weapon)
-          ? 1
-          : weaponAt(part.fire.weapon, 3).intervalSeconds /
-            weaponAt(part.fire.weapon, 1).intervalSeconds;
-        expect(part.fire.interval).toBeCloseTo(original.fire.interval * ratio, 12);
-        expect(part.fire.projectileSpeed).toBe(original.fire.projectileSpeed);
+        scaled(part.fire, original.fire);
       }
     }
   }
