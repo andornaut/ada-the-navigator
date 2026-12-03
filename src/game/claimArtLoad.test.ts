@@ -23,11 +23,11 @@ const cartwheel = GALAXY_MANIFESTS.get(2)!.assets as unknown as (EnemyFrame & {
 })[];
 const claim = cartwheel.filter((asset) => asset.family === "claim");
 const parts = claim.filter(enemyPartFrame);
-// Art's fleet tops by the craft and top that carry them, `{archetype} {top}`: "platform turret"
-// is `gun`, "hostileStation pod" is `pod`.
+// Art's fleet tops by each craft and top that carries them, `{archetype} {top}`: "platform pod"
+// and "hostileStation pod" are both `pod`.
 const FLEET_TOP_BY_CARRIER = new Map(
   Object.entries(FLEET_TOPS.tops).flatMap(([name, top]) =>
-    "carrier" in top ? [[top.carrier, name] as const] : [],
+    "carriers" in top ? top.carriers.map((carrier) => [carrier, name] as const) : [],
   ),
 );
 const present = (path: string) => existsSync(new URL(`../../public${path}`, import.meta.url));
@@ -54,12 +54,12 @@ describe("claim jumper art loading", () => {
   it("resolves every composed claim body's exact parts once Cartwheel's manifest is known", () => {
     const expectedCounts = {
       capital: 544,
-      frigate: 256,
-      hostileStation: 416,
-      platform: 160,
-      retaliator: 32,
-      retaliatorCargoHauler: 32,
-      retaliatorMiningFreighter: 32,
+      frigate: 272,
+      hostileStation: 320,
+      platform: 144,
+      retaliator: 48,
+      retaliatorCargoHauler: 48,
+      retaliatorMiningFreighter: 48,
     };
     expect([...composedArchetypes(claim)].sort()).toEqual(Object.keys(expectedCounts).sort());
     const allDue: string[] = [];

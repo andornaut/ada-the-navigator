@@ -1,5 +1,4 @@
 import { HULL_DESIGN_KEYS, hullDesignClass, INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
-import { weaponTop } from "../data/enemyMuzzles.ts";
 import type { Vec } from "../model/types.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { shipDirection } from "./shipArt.ts";
@@ -574,7 +573,7 @@ export function mountedTop(
     if (!tier.mounts.get(hardpoint)) {
       return "capped";
     }
-    const drawn = weapon === undefined ? undefined : weaponTop(layout.weaponTops, weapon);
+    const drawn = weapon === undefined ? undefined : layout.weaponTops.get(weapon);
     return { aft: drawn?.aim === "aft", top: drawn?.top ?? null };
   }
   return { aft: false, top: layout.hardpoints.find((part) => part.id === hardpoint)?.top ?? null };

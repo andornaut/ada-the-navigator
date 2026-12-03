@@ -1679,8 +1679,16 @@ export function stepEnemy(
   // the continuous aim. Spear has a flush port on its drawn hull instead.
   const art = muzzleArtForDefinition(definition) ?? MUZZLE_ART[state.archetype];
   const layout = muzzleLayout(definition, art);
-  const spawn = (origin: Point, turret: string | null, muzzleAim: Point, volley: number) => {
+  // A hull weapon with a `port` fires from that flush port's drawn muzzle.
+  const spawn = (
+    origin: Point,
+    turret: string | null,
+    muzzleAim: Point,
+    volley: number,
+    port?: string,
+  ) => {
     const offset =
+      (port === undefined ? undefined : fixedMuzzleOffset(art, port, state.facing)) ??
       (turret === null ? primaryPortOffset(definition, state) : undefined) ??
       muzzleOffset(layout, turret, state.facing, muzzleAim, volley);
     return offset ? { x: state.position.x + offset.x, y: state.position.y + offset.y } : origin;
@@ -1698,6 +1706,7 @@ export function stepEnemy(
     hardpointId: string | null,
     cooldown: number,
     burst = 0,
+    port?: string,
   ): { burst: number; cooldown: number } => {
     const interval = firingInterval(profile);
     const count = Math.max(1, profile.burst?.count ?? 1);
@@ -1711,7 +1720,7 @@ export function stepEnemy(
     let bolt = Math.min(burst, count - 1);
     while (delay < context.dt) {
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;
-      const from = spawn(origin, hardpointId, muzzleAim, volley);
+      const from = spawn(origin, hardpointId, muzzleAim, volley, port);
       const allowed =
         context.allowAttack?.({
           aim: muzzleAim,
@@ -1775,7 +1784,7 @@ export function stepEnemy(
     ? 0
     : cycle(canFire, definition.fire, state.position, hullAim, null, state.primaryCooldown)
         .cooldown;
-  // A second forward weapon fires from the same port along the facing on its own clock.
+  // A second forward weapon fires from its own port along the facing on its own clock.
   if (definition.secondFire && !definition.hardpoints.length) {
     next.secondCooldown = cycle(
       canFire,
@@ -1784,6 +1793,8 @@ export function stepEnemy(
       hullAim,
       null,
       state.secondCooldown ?? 0,
+      0,
+      definition.secondPort,
     ).cooldown;
   }
   for (const part of definition.hardpoints) {

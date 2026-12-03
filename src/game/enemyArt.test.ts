@@ -48,7 +48,6 @@ import {
 } from "../art/index.ts";
 import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
-import { drawnTierPosition } from "../data/enemyMuzzles.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
 import { ART_MANIFEST as manifest, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
@@ -453,7 +452,7 @@ describe("enemy art fallback", () => {
       "bow",
     ]);
     expect(Object.keys(layout.headings[5]!).sort()).toEqual(["order", "parts"]);
-    expect([...layout.tops.keys()].sort()).toEqual(["gun", "rail"]);
+    expect([...layout.tops.keys()].sort()).toEqual(["gun", "rail", "triple"]);
     // A banner value, well formed or not, leaves the layout as read without it.
     const copy = () => JSON.parse(JSON.stringify(frigateHardpoints)) as typeof frigateHardpoints;
     const pointed = copy();
@@ -540,14 +539,14 @@ const LOADOUT: Readonly<Record<string, string>> = {
   "weapon-right": "scattershot",
 };
 const FLAGSHIP_LOADOUT = {
-  "claw-left": "laser",
+  "claw-left": "multiLaser",
   "claw-right": "chargedLance",
   "stern-left": "mineLayer",
   "stern-right": "mineLayer",
   "weapon-left": "chargedLance",
   "weapon-rear-left": "heavyMissile",
   "weapon-rear-right": "heavyMissile",
-  "weapon-right": "laser",
+  "weapon-right": "multiLaser",
 };
 const pose = (
   destroyed: readonly string[] = [],
@@ -657,14 +656,14 @@ describe("composed heavies", () => {
       const top = (id: string) =>
         sprites.find((part) => part.hardpoint === id && part.layer === "top")?.frame.id;
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
-        "claw-left": "enemy-archie-gun-top-9",
+        "claw-left": "enemy-archie-triple-top-9",
         "claw-right": "enemy-archie-lance-top-9",
         "stern-left": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
         "stern-right": `enemy-archie-hopper-top-${(heading + 8) % 16}`,
         "weapon-left": "enemy-archie-lance-top-9",
         "weapon-rear-left": "enemy-archie-rail-top-9",
         "weapon-rear-right": "enemy-archie-rail-top-9",
-        "weapon-right": "enemy-archie-gun-top-9",
+        "weapon-right": "enemy-archie-triple-top-9",
       });
     }
     // A capped plate never draws a top, whatever its hardpoint state.
@@ -874,7 +873,7 @@ describe("claim jumper art", () => {
       aim: () => ({ x: 0, y: 1 }),
       intact: () => true,
       position: 5,
-      weapon: () => "laser",
+      weapon: () => "multiLaser",
     };
     for (const degrees of [0, 90, 202.5, 315]) {
       const hull = selectEnemyFrame(platform, at(degrees));
@@ -888,8 +887,8 @@ describe("claim jumper art", () => {
           `enemy-claim-platform-aft-capped-${heading}`,
           `enemy-claim-platform-port-intact-${heading}`,
           `enemy-claim-platform-starboard-intact-${heading}`,
-          `enemy-claim-platform-turret-top-${aimIndex({ x: 0, y: 1 })}`,
-          `enemy-claim-platform-turret-top-${aimIndex({ x: 0, y: 1 })}`,
+          `enemy-claim-platform-triple-top-${aimIndex({ x: 0, y: 1 })}`,
+          `enemy-claim-platform-triple-top-${aimIndex({ x: 0, y: 1 })}`,
         ].sort(),
       );
       expect(turretMuzzles(platform, pose, hull, "port").length).toBeGreaterThan(0);
@@ -899,7 +898,7 @@ describe("claim jumper art", () => {
       aim: (id) => (id === "port" ? { x: -1, y: 0 } : { x: 1, y: 0 }),
       intact: () => true,
       position: 5,
-      weapon: () => "laser",
+      weapon: () => "multiLaser",
     };
     const tops = composeEnemy(platform, split, platform.frames[0]!)
       .filter((sprite) => sprite.layer === "top")
@@ -933,35 +932,30 @@ describe("claim jumper art", () => {
     }
   });
 
-  it("draws stand-in tops and all eight station mounts until Art supplies them", () => {
+  it("draws each station and platform weapon's own top on every armed mount", () => {
     const station = galaxy("hostileStation").parts!.layout;
-    const loadout = enemyActorLoadout("hostileStation", 5, "station")!;
-    expect(loadout.size).toBe(8);
-    // Art caps weapon-7 at Cartwheel; a station draws Art's last tier, which arms all eight.
-    expect(mountedTop(station, 5, "weapon-7", "rapidMissile")).toBe("capped");
-    const drawn = drawnTierPosition("hostileStation", 5);
-    expect(drawnTierPosition("frigate", 5)).toBe(5);
-    const tops = Object.fromEntries(
-      [...loadout].map(([id, weapon]) => [id, mountedTop(station, drawn, id, weapon)]),
-    );
-    const top = (weapon: string) => station.weaponTops.get(weapon)!.top;
-    expect(Object.values(tops)).not.toContain("capped");
-    for (const id of ["weapon-0", "weapon-4"]) {
-      expect(tops[id]).toEqual({ aft: false, top: top("rapidMissile") });
-    }
-    for (const id of ["weapon-1", "weapon-5"]) {
-      expect(tops[id]).toEqual({ aft: false, top: top("ringBurst") });
-    }
-    for (const id of ["weapon-2", "weapon-6"]) {
-      expect(tops[id]).toEqual({ aft: false, top: null });
-    }
-    const platform = claim.get("platform")!.parts!.layout;
-    for (const variant of ["multiLaser", "rapidMissile"]) {
-      expect(mountedTop(platform, 5, "port", variant)).toEqual({
-        aft: false,
-        top: platform.weaponTops.get("laser")!.top,
+    for (const position of [4, 5, 6] as const) {
+      const loadout = enemyActorLoadout("hostileStation", position, "station")!;
+      expect(loadout.size).toBe(8);
+      expect(
+        Object.fromEntries(
+          [...loadout].map(([id, weapon]) => [id, mountedTop(station, position, id, weapon)]),
+        ),
+      ).toEqual({
+        "weapon-0": { aft: false, top: "rail" },
+        "weapon-1": { aft: false, top: "dome" },
+        "weapon-2": { aft: false, top: "dish" },
+        "weapon-3": { aft: false, top: "pod" },
+        "weapon-4": { aft: false, top: "rail" },
+        "weapon-5": { aft: false, top: "dome" },
+        "weapon-6": { aft: false, top: "dish" },
+        "weapon-7": { aft: false, top: "pod" },
       });
     }
+    const platform = claim.get("platform")!.parts!.layout;
+    expect(mountedTop(platform, 5, "port", "multiLaser")).toEqual({ aft: false, top: "triple" });
+    expect(mountedTop(platform, 5, "port", "rapidMissile")).toEqual({ aft: false, top: "pod" });
+    expect(mountedTop(platform, 5, "aft", undefined)).toBe("capped");
   });
 
   it("composes the claim frigate and capital, drawing a destroyed hardpoint's destroyed base", () => {

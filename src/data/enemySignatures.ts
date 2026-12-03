@@ -18,10 +18,15 @@ export const SMALL_CRAFT_SIGNATURES = {
   swarm: "laser",
 } as const satisfies Record<string, Weapon>;
 
-/** A second forward weapon a small craft fires along its facing beside its signature weapon. */
+/**
+ * A second forward weapon a small craft fires along its facing beside its signature weapon, from
+ * Art's flush `port` (a `facing` hardpoint): the retaliator's Multi-Laser leaves its prow.
+ */
 export const SMALL_CRAFT_SECOND_WEAPONS = {
-  retaliator: "multiLaser",
-} as const satisfies Partial<Record<keyof typeof SMALL_CRAFT_SIGNATURES, Weapon>>;
+  retaliator: { port: "prow", weapon: "multiLaser" },
+} as const satisfies Partial<
+  Record<keyof typeof SMALL_CRAFT_SIGNATURES, { port: string; weapon: Weapon }>
+>;
 
 export const HEAVY_SIGNATURES = {
   capital: {

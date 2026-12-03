@@ -114,8 +114,8 @@ describe("hardpoint export for Art", () => {
     expect(archie.weaponTops).toEqual({
       chargedLance: { aim: "target", top: "lance" },
       heavyMissile: { aim: "target", top: "rail" },
-      laser: { aim: "target", top: "gun" },
       mineLayer: { aim: "aft", top: "hopper" },
+      multiLaser: { aim: "target", top: "triple" },
     });
   });
 });

@@ -16,12 +16,7 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
-import {
-  drawnTierPosition,
-  ENEMY_DISPLAY_SCALE,
-  MUZZLE_ART,
-  weaponTop,
-} from "../data/enemyMuzzles.ts";
+import { ENEMY_DISPLAY_SCALE, MUZZLE_ART } from "../data/enemyMuzzles.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -366,7 +361,7 @@ it.each([
       {
         aim: (id) => intent.state.hardpoints.find((part) => part.id === id)?.aim ?? enemy.facing,
         intact: () => true,
-        position: drawnTierPosition("hostileStation", ROUTE_POSITION[galaxy]),
+        position: ROUTE_POSITION[galaxy],
         weapon: (id) => {
           const part = definition.hardpoints.find((part) => part.id === id);
           return part?.kind === "weapon" ? part.fire.weapon : undefined;
@@ -378,14 +373,8 @@ it.each([
     const firing = new Set(intent.fire.map(({ hardpointId }) => hardpointId));
     expect(firing.size).toBe(8);
     const placed = renderer.parts!.layout.headings[frame.directionIndex!]!.parts;
-    const weaponOf = (id: string) => {
-      const part = definition.hardpoints.find((part) => part.id === id);
-      return part?.kind === "weapon" ? part.fire.weapon : "";
-    };
-    // A mount draws its weapon's top, or its stand-in's; the station Phaser has neither yet.
-    const topped = [...firing].filter(
-      (id) => !placed.get(id!)!.hidden && weaponTop(art.weaponTops, weaponOf(id!)),
-    );
+    // Every armed mount draws its weapon's top unless the hull hides it at this heading.
+    const topped = [...firing].filter((id) => !placed.get(id!)!.hidden);
     expect(
       sprites.filter(({ layer }) => layer === "top").map(({ hardpoint }) => hardpoint),
     ).toEqual(expect.arrayContaining(topped));
@@ -405,13 +394,9 @@ it.each([
         y: plan.point.y + shot.aim.y * radius,
       });
     }
-    const drawnShots = intent.fire.filter(
-      ({ weapon }) => weapon !== "ringBurst" && weaponTop(art.weaponTops, weapon),
-    );
-    expect(drawnShots.length).toBeGreaterThan(0);
-    for (const shot of drawnShots) {
+    for (const shot of intent.fire.filter(({ weapon }) => weapon !== "ringBurst")) {
       const id = shot.hardpointId!;
-      const mount = weaponTop(art.weaponTops, shot.weapon)!;
+      const mount = art.weaponTops.get(shot.weapon)!;
       const heading = drawnIndex(enemy.facing);
       const aim = drawnIndex(intent.state.hardpoints.find((part) => part.id === id)!.aim!);
       const pivot = art.pivots.get(id)![heading]!;

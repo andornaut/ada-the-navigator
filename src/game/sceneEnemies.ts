@@ -32,7 +32,6 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { MINE_LAYER } from "../data/enemyCatalog.ts";
-import { drawnTierPosition } from "../data/enemyMuzzles.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
@@ -309,7 +308,7 @@ export function drawEnemySprite(
   const pose: PartPose = {
     aim: (hardpoint) => state(hardpoint)?.aim ?? enemy.aim ?? enemy.facing,
     intact: (hardpoint) => (state(hardpoint)?.hp ?? 1) > 0,
-    position: drawnTierPosition(enemy.archetype, position),
+    position,
     weapon: (hardpoint) => loadout?.get(hardpoint),
   };
   const sprites = composeEnemy(art, pose, frame);

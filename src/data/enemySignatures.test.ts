@@ -33,7 +33,9 @@ it("states the approved small-craft weapons", () => {
     retaliator: "rapidMissile",
     swarm: "laser",
   });
-  expect(SMALL_CRAFT_SECOND_WEAPONS).toEqual({ retaliator: "multiLaser" });
+  expect(SMALL_CRAFT_SECOND_WEAPONS).toEqual({
+    retaliator: { port: "prow", weapon: "multiLaser" },
+  });
 });
 
 it("keeps early capitals lance-only and late capital profiles exclusive with aft mines", () => {

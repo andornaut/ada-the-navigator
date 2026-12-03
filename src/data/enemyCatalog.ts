@@ -188,10 +188,12 @@ export interface EnemyDefinition {
   pursuit: { homeRadius: number; maxSeconds: number; rearmSeconds: number; unseenSeconds: number };
   retreats: { hitAndRun: RetreatPolicy; morale: RetreatPolicy };
   /**
-   * A forward-gun ship's second forward weapon, fired along the facing from its port on its own
-   * clock beside `fire`: the retaliator's Multi-Laser.
+   * A forward-gun ship's second forward weapon, fired along the facing from `secondPort` on its
+   * own clock beside `fire`: the retaliator's Multi-Laser.
    */
   secondFire?: FireProfile;
+  /** The Art `facing` hardpoint `secondFire` leaves from: the retaliator's prow port. */
+  secondPort?: string;
   sizeRatio: number;
   /** A small craft's standoff band from Ada, in world units; heavies have none. */
   standoff?: { far: number; near: number };
@@ -1100,7 +1102,10 @@ export function mountedEnemyDefinition(
       hp: (boss ? namedBossHullHp(galaxy) : unscaledHullHp(galaxy, archetype)) * DIFFICULTY_SCALE,
       perception: catalog.perception,
       ...(second
-        ? { secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second })) }
+        ? {
+            secondFire: withCadence(enemyFire({ level: weaponLevel, weapon: second.weapon })),
+            secondPort: second.port,
+          }
         : {}),
     };
     if (flagship) {
