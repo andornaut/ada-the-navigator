@@ -233,6 +233,10 @@ const CONTROL_KEYS = new Set([
   "Space",
 ]);
 
+// The controls Tab can reach, as the foreground router reads them.
+const FOCUSABLE =
+  'a[href], button, input, select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+
 function requireCanvasParent(canvas: HTMLCanvasElement): HTMLElement {
   const parent = canvas.parentElement;
   if (!parent) {
@@ -356,15 +360,38 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   // registers before the views inside it (the local map) and they outrank it while shown.
   const foregroundRoot = settings.root;
   const foregroundGuard = foregroundPressGuard(foregroundRoot);
+  const appRoot = foregroundRoot.closest<HTMLElement>("#app") ?? foregroundRoot;
+  // The app's focus order is its DOM order, except that the HUD reads as it shows: the top row
+  // (pause, the status pill and the weapons), the conversation box below it, the shield pill at
+  // the bottom, then the edge markers. The conversation box and the markers mount outside the
+  // overlay, so their DOM places differ. Tab and the arrow keys both step through it.
+  const hudRank = (element: HTMLElement) =>
+    element.closest(".ada-conversation")
+      ? 1
+      : status.shield.contains(element)
+        ? 2
+        : element.closest(".ada-penny-markers")
+          ? 3
+          : 0;
+  const appFocusOrder = () =>
+    [...appRoot.querySelectorAll<HTMLElement>(FOCUSABLE)]
+      .map((element, index) => ({ element, index, rank: hudRank(element) }))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map(({ element }) => element);
   const leaveForeground = registerForegroundSurface({
     escape: "pass-through",
     ...(foregroundGuard === undefined ? {} : { guard: foregroundGuard }),
+    // Tab always steps the app's focus order, which includes the conversation box outside the
+    // overlay; other keys stay with play while it accepts input outside the overlay.
     preserveKey: (event) =>
       state.accepts() &&
       event.key !== "Escape" &&
+      event.key !== "Tab" &&
       !(event.target instanceof Node && foregroundRoot.contains(event.target)),
     ready: requiredReady,
-    root: foregroundRoot.closest<HTMLElement>("#app") ?? foregroundRoot,
+    root: appRoot,
+    tabTargets: appFocusOrder,
+    targets: appFocusOrder,
   });
   const cheats = createCheats(settings.root, {
     ...options.cheats,

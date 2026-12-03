@@ -1261,19 +1261,28 @@ describe("Paused card", () => {
     let leaveApp: (() => void) | undefined;
     const registerApp = (root: FakeElement) => {
       const code = [
-        ...["foregroundRoot", "foregroundGuard", "leaveForeground"].map(controls.text),
+        ...[
+          "foregroundRoot",
+          "foregroundGuard",
+          "appRoot",
+          "hudRank",
+          "appFocusOrder",
+          "leaveForeground",
+        ].map(controls.text),
         "leaveForeground;",
       ].join("\n");
       leaveApp = runInContext(
         ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } })
           .outputText,
         createContext({
+          FOCUSABLE: "button, [tabindex]",
           Node: FakeElement,
           foregroundPressGuard,
           registerForegroundSurface,
           requiredReady: () => true,
           settings: { root },
           state: { accepts: () => false },
+          status: { shield: { contains: () => false } },
         }),
       ) as () => void;
     };
@@ -1310,6 +1319,44 @@ describe("Paused card", () => {
     leaveApp?.();
     pause.dispose();
   });
+});
+
+it("orders the app's HUD as it shows: the top row, the conversation box, the shield pill, the edge markers", () => {
+  const controls = createControlsStatements();
+  const node = (name: string, within?: string) => ({
+    closest: (selector: string) => (selector === within ? {} : null),
+    name,
+  });
+  const shield = node("shield");
+  // DOM order: the overlay's pause disc, shield pill and weapons, then the markers and the
+  // conversation box mounted after it in the view host.
+  const nodes = [
+    node("pause"),
+    node("stardust"),
+    shield,
+    node("laser"),
+    node("marker", ".ada-penny-markers"),
+    node("conversation", ".ada-conversation"),
+  ];
+  const appFocusOrder = runInContext(
+    ts.transpileModule(
+      [controls.text("hudRank"), controls.text("appFocusOrder"), "appFocusOrder;"].join("\n"),
+      { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
+    ).outputText,
+    createContext({
+      FOCUSABLE: "button",
+      appRoot: { querySelectorAll: () => nodes },
+      status: { shield: { contains: (target: unknown) => target === shield } },
+    }),
+  ) as () => { name: string }[];
+  expect(appFocusOrder().map(({ name }) => name)).toEqual([
+    "pause",
+    "stardust",
+    "laser",
+    "conversation",
+    "shield",
+    "marker",
+  ]);
 });
 
 // createControls' own statements, found by the name each declares.

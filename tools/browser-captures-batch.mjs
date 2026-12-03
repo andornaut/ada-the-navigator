@@ -5465,10 +5465,25 @@ export function batchCaptures(ctx) {
     const page = ctx.page();
     await page.clock.resume();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
-    // The HUD's top row: pause, the status pill, then the weapons.
-    await run.step("hud", () =>
-      run.check(page, "hud", { scope: '[data-action="pause"], .ada-status, .ada-weapon-group' }),
-    );
+    // The HUD's order: the top row (pause, the status pill, then the weapons), the conversation
+    // box, the shield pill, then the edge markers, with the opening line in the box and a job's
+    // marker at the edge, held on a paused clock.
+    await run.step("hud", async () => {
+      await page.locator(".ada-conversation:not([hidden])").waitFor({ state: "visible" });
+      await page.locator(".ada-penny-marker >> visible=true").first().waitFor();
+      await pauseClock(page);
+      await run.check(page, "hud", {
+        groups: [
+          { selector: '[data-action="pause"], .ada-status *, .ada-weapon-group *' },
+          { selector: ".ada-conversation, .ada-conversation *" },
+          { selector: ".ada-shield, .ada-shield *" },
+          { selector: ".ada-penny-markers *" },
+        ],
+        scope:
+          '[data-action="pause"], .ada-status, .ada-weapon-group, .ada-conversation, .ada-shield, .ada-penny-markers',
+      });
+      await page.clock.resume();
+    });
     const pause = '[data-dialog="pause"]';
     const ship = '[data-dialog="ship"]';
     await run.step("paused", async () => {
