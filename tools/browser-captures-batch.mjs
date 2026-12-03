@@ -3043,12 +3043,18 @@ export function batchCaptures(ctx) {
               column <= Math.min(width - 1, end + reach);
               column++
             ) {
+              const rows = [];
               for (let row = base + 1; row < Math.min(height, base + 40 * scale); row++) {
-                if (!near(rgb(shot, column, row), rgb(bare, column, row), 24)) {
-                  first = Math.min(first, row);
-                  break;
-                }
+                rows.push(row);
               }
+              // Only a column a heavy crosses: a rock's light can shift slightly between loads.
+              if (rows.every((row) => near(rgb(shot, column, row), rgb(bare, column, row), 96))) {
+                continue;
+              }
+              const top = rows.find(
+                (row) => !near(rgb(shot, column, row), rgb(bare, column, row), 24),
+              );
+              first = Math.min(first, top);
             }
             gaps.push(Math.round(((first - base - 1) / scale) * 100) / 100);
           }
