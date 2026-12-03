@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   ACTIVITIES,
@@ -23,7 +23,6 @@ import {
   activityOfferName,
   completeActivity,
   heldActivity,
-  repeatablePlaces,
   resetCourier,
   stepCourier,
   validActivity,
@@ -182,38 +181,6 @@ describe("repeatable activities", () => {
     reward: 165,
     start: { x: 0, y: 0 },
     target: { id: "settlement", x: 5000, y: 0 },
-  });
-
-  it("marks an offering place repeatable while its activity is offered or active", () => {
-    const done = { holodisk: true, questComplete: true };
-    const book = (tasks: GameState["tasks"]) => ({ tasks });
-    // Before the chapter is complete, nothing is offered.
-    expect([...repeatablePlaces(1, { ...done, holodisk: false }, book({}))]).toEqual([]);
-    // Offered: every offering place while the slot is empty; Phantom has no activity.
-    expect([...repeatablePlaces(1, done, book({}))].sort()).toEqual(
-      ["growers", "salvagers", "workshop"].sort(),
-    );
-    expect([...repeatablePlaces(2, done, book({}))]).toEqual(["hub"]);
-    expect([...repeatablePlaces(6, done, book({}))]).toEqual([]);
-    // Active: only the place that offered it.
-    const supply: HeldActivity = {
-      id: "supplyRun",
-      kind: "activity",
-      place: "workshop",
-      reward: 1,
-    };
-    expect([...repeatablePlaces(1, done, book({ 1: supply }))]).toEqual(["workshop"]);
-    // A held station job leaves no activity offered.
-    const job = {
-      id: "job",
-      item: "",
-      kind: "job",
-      reward: 1,
-      station: "station:0,0",
-      target: { id: "", x: 0, y: 0 },
-      type: "rescue",
-    } as const;
-    expect([...repeatablePlaces(1, done, book({ 1: job }))]).toEqual([]);
   });
 
   it("heads each activity's Talk offer with its name and no other page", () => {
@@ -383,6 +350,78 @@ describe("repeatable activities", () => {
     },
   );
 
+  describe("repeat badge offers, worked out at their triggers", () => {
+    /** The outpost's Map chip badge, with the outpost inside the explored area. */
+    const badged = (model: GameModel, place = "growers") => {
+      exploreAround(model.state.progress[1], [
+        ensureDestination(CONTENT, place, model.state.flight!),
+      ]);
+      return model.map!.places.find(({ id }) => id === place)?.repeatable === true;
+    };
+    const terms = () =>
+      vi.spyOn(
+        GameModel.prototype as unknown as Record<"activityTerms", () => unknown>,
+        "activityTerms",
+      );
+
+    it("badges every outpost whose Talk would offer now, and none without terms", () => {
+      const model = atPlace(1, "growers");
+      expect(badged(model)).toBe(true);
+      const none = atPlace(1, "growers");
+      none.state.progress[1].stations = [];
+      expect(badged(none)).toBe(false);
+    });
+
+    it("works the offers out again when the chapter completes", () => {
+      const model = atPlace(1, "growers", false);
+      model.state.progress[1].holodisk = false;
+      expect(badged(model)).toBe(false);
+      model.state.progress[1].holodisk = true;
+      expect(badged(model)).toBe(true);
+    });
+
+    it("works the offers out again when Ada learns of a station", () => {
+      const model = atPlace(1, "growers");
+      const known = model.state.progress[1].stations;
+      model.state.progress[1].stations = [];
+      expect(badged(model)).toBe(false);
+      model.state.progress[1].stations = known;
+      expect(badged(model)).toBe(true);
+    });
+
+    it("works the offers out again when the task slot changes, keeping the active place", () => {
+      const model = atPlace(1, "growers");
+      model.state.progress[1].stations = [];
+      expect(badged(model)).toBe(false);
+      model.state.tasks[1] = { id: "supplyRun", kind: "activity", place: "growers", reward: 1 };
+      expect(badged(model)).toBe(true);
+      delete model.state.tasks[1];
+      expect(badged(model)).toBe(false);
+    });
+
+    it("works the offers out once per flight start and trigger, not every frame", () => {
+      const model = atPlace(1, "growers");
+      const spy = terms();
+      try {
+        expect(badged(model)).toBe(true);
+        const first = spy.mock.calls.length;
+        expect(first).toBeGreaterThan(0);
+        const area = { height: 360, width: 720, x: 0, y: 0 };
+        for (let frame = 0; frame < 5; frame++) {
+          model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+          model.pennyMarkers(area);
+          badged(model);
+        }
+        expect(spy.mock.calls.length).toBe(first);
+        const resumed = relaunch(CONTENT, model.save());
+        expect(badged(resumed)).toBe(true);
+        expect(spy.mock.calls.length).toBeGreaterThan(first);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+
   it("badges the offering place's map chip and edge marker while offered or active", () => {
     const model = atPlace(1, "growers");
     exploreAround(model.state.progress[1], [
@@ -402,7 +441,8 @@ describe("repeatable activities", () => {
     const marker = model.pennyMarkers(area).find(({ id }) => id === "growers");
     expect(marker).toMatchObject({ repeat: true });
     expect(marker).not.toHaveProperty("lead");
-    // Dropped and a station job held instead: no repeat badge.
+    // A station job in the slot instead: Talk still shows the offer card with Accept refused, so
+    // the badge stays.
     model.state.tasks[1] = {
       id: "job",
       item: "",
@@ -412,10 +452,16 @@ describe("repeatable activities", () => {
       target: { id: "", x: 0, y: 0 },
       type: "rescue",
     };
-    expect(chip()).not.toHaveProperty("repeatable");
-    expect(model.pennyMarkers(area).find(({ id }) => id === "growers")).not.toHaveProperty(
-      "repeat",
-    );
+    expect(chip()).toMatchObject({ repeatable: true });
+    expect(model.pennyMarkers(area).find(({ id }) => id === "growers")).toMatchObject({
+      repeat: true,
+    });
+    flight.player = { x: flight.player.x - 1200, y: flight.player.y };
+    model.interact();
+    expect(model.state.dialogue).toMatchObject({
+      choices: [{ id: "take", refused: true }, { id: "skip" }],
+      context: "activity:growers",
+    });
   });
 
   it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {

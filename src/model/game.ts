@@ -85,7 +85,6 @@ import {
   dropActivity,
   heldActivity,
   placeActivity,
-  repeatablePlaces,
   resetCourier,
   supplyTerms,
 } from "./activities.ts";
@@ -681,6 +680,11 @@ export class GameModel {
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
   private readonly bossPlacementCells = new WeakMap<FlightState, string>();
+  /** Each flight's offering places and the trigger state they were worked out for. */
+  private readonly offeredPlaces = new WeakMap<
+    FlightState,
+    { readonly key: string; readonly places: ReadonlySet<string> }
+  >();
   private readonly content: GameContent;
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
@@ -1878,7 +1882,7 @@ export class GameModel {
   ) {
     const progress = this.state.progress[f.galaxy];
     const store = this.markerStore(f);
-    const repeatable = repeatablePlaces(f.galaxy, progress, this.state);
+    const repeatable = this.repeatablePlaces(f);
     // Every target, or only those that can change between frames (markerSensing).
     const { departed, examined, sensing } = readOnly
       ? { departed: new Set<string>(), examined: null, sensing: undefined }
@@ -4069,9 +4073,42 @@ export class GameModel {
    * next guide's calf start from the family where it is this flight, a supply run's destination
    * and pay from the known stations, or the activity's own reward.
    */
+  /**
+   * The places whose activity is offered or active, whose Map chips and edge markers carry the
+   * repeat badge (gameplay/quests.md "Repeatable activities"): where Talk would show the offer
+   * card now, and the place whose own activity is active. Worked out when a flight starts and
+   * again when the galaxy's chapter completes, its task slot changes or Ada learns of a station,
+   * never every frame.
+   */
+  private repeatablePlaces(f: FlightState): ReadonlySet<string> {
+    const progress = this.state.progress[f.galaxy];
+    const task = this.state.tasks[f.galaxy];
+    const key = JSON.stringify([
+      chapterComplete(progress),
+      task ? [task.kind, task.id, task.kind === "activity" ? task.place : task.station] : null,
+      progress.stations.length,
+    ]);
+    const cached = this.offeredPlaces.get(f);
+    if (cached?.key === key) {
+      return cached.places;
+    }
+    const activity = chapterComplete(progress) ? ACTIVITIES[f.galaxy] : undefined;
+    const held = heldActivity(f.galaxy, this.state);
+    const places = new Set(
+      Object.keys(activity?.places ?? {}).filter(
+        (place) => held?.place === place || this.activityTerms(f, place) !== null,
+      ),
+    );
+    this.offeredPlaces.set(f, { key, places });
+    return places;
+  }
   private activityTerms(f: FlightState, place: string): ActivityTerms | null {
-    const activity = placeActivity(f.galaxy, this.current, place);
-    const at = f.objects.find((o) => o.kind === "destination" && o.id === place);
+    const activity = placeActivity(f.galaxy, this.state.progress[f.galaxy], place);
+    // A place away from Ada is still worked out, from its retained object or planned site.
+    const at =
+      [...f.objects, ...Object.values(f.world.notables)].find((o) => o?.id === place) ??
+      this.state.progress[f.galaxy].requiredSites?.[place] ??
+      this.stationSite(f, place);
     if (!activity || !at) {
       return null;
     }
@@ -4079,11 +4116,13 @@ export class GameModel {
       return courierTerms(this.content, f, at, activity.reward!);
     }
     if (activity.id === "supplyRun") {
-      const stations = this.current.stations.flatMap((id) => this.stationSite(f, id) ?? []);
+      const stations = this.state.progress[f.galaxy].stations.flatMap(
+        (id) => this.stationSite(f, id) ?? [],
+      );
       return supplyTerms(f.galaxy, stations, at);
     }
     if (activity.id === "guideCalf") {
-      const start = calfStart(f.galaxy, at, this.current.guides ?? 0);
+      const start = calfStart(f.galaxy, at, this.state.progress[f.galaxy].guides ?? 0);
       return start ? { reward: activity.reward!, start } : null;
     }
     return { reward: activity.reward! };
@@ -5537,7 +5576,7 @@ export class GameModel {
     // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
     const trackedJob = this.trackedQuestIds.find((id) => leadIssuer(f.galaxy, id) !== null);
     const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
-    const repeatable = repeatablePlaces(f.galaxy, this.current, this.state);
+    const repeatable = this.repeatablePlaces(f);
     return {
       ...map,
       places: map.places.map((place) => {
