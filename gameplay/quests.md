@@ -451,7 +451,7 @@ conversation ([In-flight conversations](player-copy.md#in-flight-conversations))
 
 The original 12 landmarks retain their four names per kind exactly. New
 landmarks use stable ids `landmark:{galaxy}:{index}`, with permanent indices
-12 through 199; these are identity indices, never discovery order. Select the
+12 through 79; these are identity indices, never discovery order. Select the
 base name from the existing four canonical names of the actual kind using
 `index % 4`. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWords}".
 
@@ -462,7 +462,7 @@ Amber, Beacon, Comet, Dawn, Ember, Fern, Glimmer, Haven, Iris, Juniper, Kite,
 Lantern, Meadow, Nova, Orbit, Pebble. Zero is Amber; nonzero encodings have no
 leading zero digit. This is injective across galaxies and permanent indices,
 without raw numeric UI, full UTF-8 id encoding or collision-prone hashes.
-The finite 200-per-galaxy identity domain needs at most three qualifier words.
+The finite 80-per-galaxy identity domain needs at most three qualifier words.
 Do not add a redundant galaxy name, new stories or assets. Tech must report an
 actual longest-label example for UI wrapping rather than invent an abbreviation.
 
@@ -481,6 +481,23 @@ display name “Sunken Kite”.
 | Andromeda | Bright Veil, Neighbor Nebula, Pearl Cloud, Dawn Haze    | Old Mail Ship, Lost Courier Pod, Rusted Lamp Barge, Sleepy Ferry     | Guide Light, Harbor Beacon, Truth Lamp, Courier Marker |
 | Cartwheel | Ember Cloud, Rust Haze, Spark Nebula, Furnace Glow      | Cracked Drill Ship, Lost Ore Hauler, Bent Crane Barge, Quiet Smelter | Ring Light, Miner's Lamp, Spoke Beacon, Hub Marker     |
 | Phantom   | Shadow Cloud, Inkwell Nebula, Dim Veil, Smoke Haze      | Broken Drone, Silent Hull, Cold Freighter, Old Patrol Ship           | Red Lamp, Watch Light, Lost Signal, Far Marker         |
+
+Each galaxy's own landmark kinds use these four canonical names, in order:
+
+| Galaxy    | Kind         | Names                                                              |
+| --------- | ------------ | ------------------------------------------------------------------ |
+| Sunflower | Seed cloud   | Sunseed Drift, Golden Spore Cloud, Petal Seed Trail, Thistle Puff  |
+| Sunflower | Sunstone     | Warm Stone, Amber Sunstone, Hearth Rock, Glowpebble                |
+| Whirlpool | Ice comet    | Frost Tail, Teal Comet, Snowball Comet, Glacier Wanderer           |
+| Whirlpool | Eddy         | Little Eddy, Spinning Eddy, Glitter Swirl, Slow Spiral             |
+| Needle    | Old gate     | Carved Gate, Thimble Arch, Weaver's Gate, Old Eye Gate             |
+| Needle    | Spire        | Crystal Spire, Needle Spire, Thin Spire, Pinpoint Spire            |
+| Andromeda | Star nursery | Cradle Cloud, Little Star Nursery, Sparkle Nest, Young Light Cloud |
+| Andromeda | Rogue moon   | Wandering Moon, Lonely Moon, Pocked Moon, Drifter Moon             |
+| Cartwheel | Spent mine   | Empty Mine, Old Dig Site, Hollow Shaft, Scaffold Rock              |
+| Cartwheel | Geode        | Split Geode, Crystal Heart, Glitter Geode, Ember Geode             |
+| Phantom   | Ghost light  | Pale Wisp, Fading Light, Cold Gleam, Wandering Glow                |
+| Phantom   | Echo shell   | Humming Shell, Hollow Echo, Whisper Shell, Ringing Husk            |
 
 ## Unified target markers
 
