@@ -134,7 +134,7 @@ export function validExplorationState(
 }
 
 /** Boolean entries are saved sites from before opportunity kinds were recorded. */
-export type ExplorationSiteKind = "resources" | "salvage" | "rescue" | "hunt";
+export type ExplorationSiteKind = "salvage" | "rescue" | "hunt";
 export type ExplorationSite =
   boolean | { readonly kind: ExplorationSiteKind; readonly scanned: boolean };
 export type ExplorationSites = Readonly<Record<string, ExplorationSite>>;
@@ -167,15 +167,38 @@ export function admittedExplorationSites(
   const sites = Object.entries(record).flatMap(([id, entry]) => {
     const kind = typeof entry === "boolean" ? undefined : entry.kind;
     // Regenerate the original placement and visual name, but use the admitted opportunity kind.
+    // A boolean entry redraws its kind, and one that draws None no longer exists.
     const opportunityEligibility =
       kind === "rescue" || kind === "hunt"
-        ? { jobTemplates: [kind], resources: false, salvage: false }
-        : { ...noOffers, resources: kind !== "salvage", salvage: kind !== "resources" };
+        ? { jobTemplates: [kind], none: false, salvage: false }
+        : { ...noOffers, none: kind === undefined };
     const site = proceduralPoiById({ opportunityEligibility, worldSide }, galaxy, seed, id);
-    return site ? [site] : [];
+    return site && site.opportunity.kind !== "none" ? [site] : [];
   });
   siteCache.set(record, { galaxy, seed, sites, worldSide });
   return sites;
+}
+
+/**
+ * Drops saved sites of the retired Resources kind, including boolean entries that now draw None
+ * (gameplay/quests.md "Site kinds"). Other entries are left for validation.
+ */
+export function dropRetiredExplorationSites(
+  worldSide: number,
+  galaxy: GalaxyNumber,
+  seed: number,
+  value: Record<string, unknown>,
+): void {
+  for (const [id, entry] of Object.entries(value)) {
+    const retired =
+      typeof entry === "boolean"
+        ? proceduralPoiById({ opportunityEligibility: noOffers, worldSide }, galaxy, seed, id)
+            ?.opportunity.kind === "none"
+        : record(entry) && entry.kind === "resources";
+    if (retired) {
+      delete value[id];
+    }
+  }
 }
 
 export function validExplorationSites(
@@ -192,8 +215,7 @@ export function validExplorationSites(
         (record(entry) &&
           exact(entry, ["kind", "scanned"]) &&
           typeof entry.scanned === "boolean" &&
-          (entry.kind === "resources" ||
-            entry.kind === "salvage" ||
+          (entry.kind === "salvage" ||
             entry.kind === "rescue" ||
             (entry.kind === "hunt" && galaxy !== 6))),
     )

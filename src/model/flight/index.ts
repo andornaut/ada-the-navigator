@@ -1322,6 +1322,10 @@ function combat(flight: FlightState) {
   return (flight.combat ??= { initialPackSizes: {}, routeEncounters: [] });
 }
 
+/**
+ * The nearest free seeded site near Ada, a wreck placed with its frigate; a candidate that draws
+ * None is returned too, so the caller resets the site counter without recording a site.
+ */
 export function placeExplorationSite(
   content: GameContent,
   flight: FlightState,

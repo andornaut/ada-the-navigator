@@ -1,5 +1,4 @@
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { JOB_TYPES, type JobType, type LandmarkKind } from "../data/jobs.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -29,13 +28,13 @@ export interface ProceduralPoiContext {
 }
 export interface ProceduralPoiOpportunityEligibility {
   readonly region?: "near" | "far";
-  readonly resources?: boolean;
+  readonly none?: boolean;
   readonly salvage?: boolean;
   /** Existing templates with an eligible offer, supplied by the canonical job owner. */
   readonly jobTemplates?: readonly JobType[];
 }
 export type ProceduralPoiOpportunity =
-  | { readonly kind: "resources"; readonly profile: "ordinaryRock" | "oreField" }
+  | { readonly kind: "none" }
   | { readonly kind: "salvage"; readonly profile: "disabledFrigate" }
   | {
       readonly kind: "job";
@@ -76,11 +75,8 @@ function opportunity(
     roll -= entry.weight;
   }
   switch (selected?.kind) {
-    case "resources":
-      return {
-        kind: "resources",
-        profile: ORE_FIELDS.galaxies.includes(galaxy) ? "oreField" : "ordinaryRock",
-      };
+    case "none":
+      return { kind: "none" };
     case "salvage":
       return { kind: "salvage", profile: "disabledFrigate" };
     case "job":

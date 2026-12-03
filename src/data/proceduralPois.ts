@@ -8,8 +8,9 @@ export const PROCEDURAL_POIS = {
   kinds: LANDMARK_KINDS,
   /** A local query budget, not a boundary of the galaxy or a survey denominator. */
   maxQueryRadius: LANDMARK_TUNING.retained.radius,
+  // A None draw places no site and still resets the site counter (gameplay/quests.md "Site kinds").
   opportunities: [
-    { kind: "resources", weight: 0.5 },
+    { kind: "none", weight: 0.5 },
     { kind: "salvage", weight: 0.35 },
     { kind: "job", weight: 0.15 },
   ],

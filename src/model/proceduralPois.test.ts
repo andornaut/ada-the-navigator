@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { type JobType, LANDMARK_KINDS, LANDMARK_TUNING } from "../data/jobs.ts";
 import { PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -218,21 +217,37 @@ const geometry = (sites: ReturnType<typeof proceduralPoisNear>) =>
   sites.map(({ id, kind, name, x, y }) => ({ id, kind, name, x, y }));
 
 describe("useful procedural POI opportunities", () => {
-  it("uses ordinary rocks everywhere without unlocking richer field composition", () => {
-    const resources = { ...context, opportunityEligibility: { resources: true, salvage: false } };
+  it("draws None at half the near-route weight and never outside the envelope", () => {
+    const none = { ...context, opportunityEligibility: { salvage: false } };
+    const near = { ...context, opportunityEligibility: { jobTemplates: [] } };
+    const outside = {
+      ...context,
+      opportunityEligibility: { jobTemplates: [], region: "far" as const },
+    };
+    let drawn = 0;
+    let total = 0;
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const sites = proceduralPoisNear(resources, galaxy, 42, 25000, far);
+      const sites = proceduralPoisNear(none, galaxy, 42, 25000, far);
       expect(sites.length).toBeGreaterThan(0);
       for (const site of sites) {
-        expect(site.opportunity).toEqual({
-          kind: "resources",
-          profile: ORE_FIELDS.galaxies.includes(galaxy) ? "oreField" : "ordinaryRock",
-        });
+        expect(site.opportunity).toEqual({ kind: "none" });
       }
+      for (let seed = 0; seed < 40; seed++) {
+        const drawnNear = proceduralPoisNear(near, galaxy, seed, 25000, far);
+        drawn += drawnNear.filter((site) => site.opportunity.kind === "none").length;
+        total += drawnNear.length;
+      }
+      expect(
+        proceduralPoisNear(outside, galaxy, 42, 25000, far).every(
+          (site) => site.opportunity.kind === "salvage",
+        ),
+      ).toBe(true);
     }
+    // Without a job lead, None and Wreck share the near-route draw 0.50 to 0.35.
+    expect(drawn / total).toBeCloseTo(0.5 / 0.85, 1);
   });
   it("references the canonical disabled-frigate mechanic without allocating rewards or outcome counters", () => {
-    const salvage = { ...context, opportunityEligibility: { resources: false, salvage: true } };
+    const salvage = { ...context, opportunityEligibility: { none: false, salvage: true } };
     const sites = proceduralPoisNear(salvage, 1, 42, 25000, far);
     expect(sites.length).toBeGreaterThan(0);
     for (const site of sites) {
@@ -244,7 +259,7 @@ describe("useful procedural POI opportunities", () => {
     const templates: JobType[] = ["rescue", "survey", "rescue"];
     const jobs = {
       ...context,
-      opportunityEligibility: { jobTemplates: templates, resources: false, salvage: false },
+      opportunityEligibility: { jobTemplates: templates, none: false, salvage: false },
     };
     const sites = proceduralPoisNear(jobs, 6, 42, 25000, far);
     expect(sites.length).toBeGreaterThan(0);
@@ -287,23 +302,21 @@ describe("useful procedural POI opportunities", () => {
   it("does not emit an unusable marker when every mechanic profile is unavailable", () => {
     const unavailable = {
       ...context,
-      opportunityEligibility: { jobTemplates: [], resources: false, salvage: false },
+      opportunityEligibility: { jobTemplates: [], none: false, salvage: false },
     };
     const known = proceduralPoisNear(context, 1, 42, 25000, far)[0]!;
     expect(proceduralPoisNear(unavailable, 1, 42, 25000, far)).toEqual([]);
     expect(proceduralPoiById(unavailable, 1, 42, known.id)).toBeUndefined();
   });
   it("keeps visual kinds and canonical geometry separate from opportunity eligibility and seam images", () => {
-    const resources = { ...context, opportunityEligibility: { salvage: false } };
-    const salvage = { ...context, opportunityEligibility: { resources: false } };
+    const none = { ...context, opportunityEligibility: { salvage: false } };
+    const salvage = { ...context, opportunityEligibility: { none: false } };
     const all = {
       ...context,
       opportunityEligibility: { jobTemplates: ["survey", "rescue"] as readonly JobType[] },
     };
     const baseline = proceduralPoisNear(context, 6, 42, 25000, corner);
-    expect(geometry(proceduralPoisNear(resources, 6, 42, 25000, corner))).toEqual(
-      geometry(baseline),
-    );
+    expect(geometry(proceduralPoisNear(none, 6, 42, 25000, corner))).toEqual(geometry(baseline));
     expect(geometry(proceduralPoisNear(salvage, 6, 42, 25000, corner))).toEqual(geometry(baseline));
     const sites = proceduralPoisNear(all, 6, 42, 25000, corner);
     expect(geometry(sites)).toEqual(geometry(baseline));

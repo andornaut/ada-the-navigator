@@ -5717,8 +5717,11 @@ export class GameModel {
       protectedSites: Object.values(this.current.requiredSites ?? {}),
     });
     if (site) {
-      const kind = site.opportunity.kind === "job" ? kinds.get(site.id)! : site.opportunity.kind;
-      this.current.explorationSites = { ...admitted, [site.id]: { kind, scanned: false } };
+      // A None draw places nothing but resets the counter, as a placed site does.
+      if (site.opportunity.kind !== "none") {
+        const kind = site.opportunity.kind === "job" ? kinds.get(site.id)! : site.opportunity.kind;
+        this.current.explorationSites = { ...admitted, [site.id]: { kind, scanned: false } };
+      }
       exploration.pacing = commitExplorationOpportunity(pacing, ordinal);
     }
   }

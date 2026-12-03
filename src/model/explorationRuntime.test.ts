@@ -35,8 +35,8 @@ import {
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const pilot = { ...idle, move: { x: 1, y: 0 }, throttle: 0.25 };
 
-function fixture(kind: "resources" | "salvage") {
-  const admitted = approach(kind, kind === "resources" ? 13 : 31)!;
+function fixture(kind: "salvage") {
+  const admitted = approach(kind, 31)!;
   expect(admitted).toBeDefined();
   expect(admitted.progress.explorationSites?.[admitted.candidate.id]).toEqual({
     kind,
@@ -49,9 +49,9 @@ function fixture(kind: "resources" | "salvage") {
  * Pilots fresh flight toward the nearest site of a kind in a seeded galaxy, or returns undefined
  * when none lies near the galaxy's dark beacon route.
  */
-function approach(kind: "resources" | "salvage", seed: number) {
+function approach(kind: "none" | "salvage", seed: number) {
   const world = { worldSide: GALAXY_SIDE };
-  const galaxy = kind === "resources" ? 1 : 5;
+  const galaxy = kind === "none" ? 1 : 5;
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const progress = model.state.progress[galaxy];
   progress.geography = { seed, sitePolicy: "seeded", version: 1 };
@@ -101,8 +101,16 @@ function approach(kind: "resources" | "salvage", seed: number) {
   return { candidate, flight, model, progress };
 }
 
+it("places no site on a None draw and resets the site counter", () => {
+  const { candidate, flight, model, progress } = approach("none", 13)!;
+  expect(candidate.opportunity).toEqual({ kind: "none" });
+  expect(flight.exploration?.pacing).toEqual({ freshSeconds: 0, nextOpportunity: 1 });
+  expect(progress.explorationSites).toBeUndefined();
+  expect(model.map!.places.some(({ id }) => id === candidate.id)).toBe(false);
+});
+
 it("admits an optional Scan from fresh piloting and retains its exact map identity without survey credit", () => {
-  const { candidate, flight, model, progress } = fixture("resources");
+  const { candidate, flight, model, progress } = fixture("salvage");
   expect(flight.exploration?.pacing).toEqual({ freshSeconds: 0, nextOpportunity: 1 });
   // Inside the explored area before Scan, the site shows as an unknown place with no Travel.
   expect(model.map!.places.find(({ id }) => id === candidate.id)).toMatchObject({
@@ -130,7 +138,7 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
   expect(model.drainScanOutcomes()).toMatchObject([{ completions: [], targetId: candidate.id }]);
   model.interact();
   expect(model.drainScanOutcomes()).toEqual([]);
-  expect(progress.explorationSites?.[candidate.id]).toEqual({ kind: "resources", scanned: true });
+  expect(progress.explorationSites?.[candidate.id]).toEqual({ kind: "salvage", scanned: true });
   expect(progress).toMatchObject(before);
   expect(model.map!.mapped).toBe(counter);
   expect(model.state.jobs).toEqual(jobs);
@@ -141,7 +149,7 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
     y: candidate.y,
   });
   const saved = model.saveDocument();
-  expect(restoreSave(saved)?.progress[1].explorationSites).toEqual(progress.explorationSites);
+  expect(restoreSave(saved)?.progress[5].explorationSites).toEqual(progress.explorationSites);
   const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
   resumed.continueGame();
   expect(resumed.state.flight?.exploration).toEqual(flight.exploration);
@@ -162,11 +170,42 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
   expect(progress).toMatchObject(before);
 });
 
+it("drops saved sites of the retired Resources kind on restore", () => {
+  const { model, progress } = fixture("salvage");
+  const sites = proceduralPoisNear(
+    { opportunityEligibility: { jobTemplates: [] }, worldSide: GALAXY_SIDE },
+    5,
+    31,
+    25000,
+    { x: 0, y: 0 },
+  );
+  const none = sites.filter(({ opportunity }) => opportunity.kind === "none");
+  const wreck = sites.find(
+    ({ id, opportunity }) => opportunity.kind === "salvage" && !progress.explorationSites?.[id],
+  )!;
+  expect(none.length).toBeGreaterThan(1);
+  const saved = JSON.parse(model.save());
+  saved.progress[5].explorationSites = {
+    ...saved.progress[5].explorationSites,
+    [none[0]!.id]: { kind: "resources", scanned: true },
+    [none[1]!.id]: true,
+    [wreck.id]: true,
+  };
+  const restored = restoreSave(JSON.stringify(saved))!;
+  expect(restored).not.toBeNull();
+  expect(restored.progress[5].explorationSites).toEqual({
+    ...progress.explorationSites,
+    [wreck.id]: true,
+  });
+});
+
 it("points a scan to a known live patrol and retires its cue when it leaves", () => {
-  const { candidate, flight, model } = fixture("resources");
+  const { candidate, flight, model } = fixture("salvage");
+  // Without its frigate the wreck site recovers nothing, so the patrol cue applies.
+  flight.objects = flight.objects.filter(({ id }) => id !== `${candidate.id}:salvage`);
   const id = "scan-known-patrol";
   const at = { x: candidate.x + 900, y: candidate.y };
-  const definition = enemyDefinition(1, "fighter", id);
+  const definition = enemyDefinition(5, "fighter", id);
   const patrol: SpaceObject = {
     ...at,
     enemy: createEnemy(definition, { archetype: "fighter", id, packId: "pack:scan", phase: 0 }, at),

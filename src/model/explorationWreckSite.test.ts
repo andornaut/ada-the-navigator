@@ -10,7 +10,7 @@ import { proceduralPoisNear } from "./proceduralPois.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 /** Sunflower's flight for `seed` with its nearest site of opportunity `kind` admitted beside Ada. */
-function admittedSite(seed: number, kind: "resources" | "salvage") {
+function admittedSite(seed: number, kind: "rescue" | "salvage") {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
   model.state.unlocked = [1];
@@ -20,19 +20,19 @@ function admittedSite(seed: number, kind: "resources" | "salvage") {
   playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
-  const opportunityEligibility = { jobTemplates: [] };
+  const opportunityEligibility = { jobTemplates: kind === "rescue" ? (["rescue"] as const) : [] };
   const candidates = proceduralPoisNear(
     { opportunityEligibility, worldSide: flightWorldContext(flight).worldSide! },
     1,
     seed,
     20000,
     flight.player,
-  ).filter((site) => site.opportunity.kind === kind);
+  ).filter((site) => site.opportunity.kind === (kind === "rescue" ? "job" : kind));
   for (const candidate of candidates) {
     flight.player = { x: candidate.x, y: candidate.y + 120 };
     const site = placeExplorationSite(CONTENT, flight, {
       admitted: {},
-      canPostLead: () => false,
+      canPostLead: () => true,
       inRegion: (point) => Math.hypot(point.x - candidate.x, point.y - candidate.y) < 1,
       opportunityEligibility,
       protectedSites: Object.values(progress.requiredSites ?? {}),
@@ -53,10 +53,10 @@ describe("exploration wreck sites", () => {
     const wreck = admittedSite(2, "salvage")!;
     const entry = wreck.model.jobScenery.landmarks.find(({ id }) => id === wreck.site.id);
     expect(entry).toMatchObject({ kind: wreck.site.kind, wreck: true, x: wreck.site.x });
-    const resources = SEEDS.map((seed) => admittedSite(seed, "resources")).find(Boolean)!;
-    expect(
-      resources.model.jobScenery.landmarks.find(({ id }) => id === resources.site.id),
-    ).toMatchObject({ wreck: false });
+    const lead = SEEDS.map((seed) => admittedSite(seed, "rescue")).find(Boolean)!;
+    expect(lead.model.jobScenery.landmarks.find(({ id }) => id === lead.site.id)).toMatchObject({
+      wreck: false,
+    });
     expect(
       wreck.model.jobScenery.landmarks
         .filter(({ id }) => id !== wreck.site.id)

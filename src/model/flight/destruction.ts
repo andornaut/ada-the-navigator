@@ -227,7 +227,7 @@ export function isExplorationWreck(flight: FlightState, wreck: SpaceObject): boo
   }
   const world = flightWorldContext(flight);
   const site = proceduralPoiById(
-    { ...world, opportunityEligibility: { resources: false } },
+    { ...world, opportunityEligibility: { none: false } },
     flight.galaxy,
     flight.seed,
     wreck.id.slice(0, -EXPLORATION_WRECK_SUFFIX.length),

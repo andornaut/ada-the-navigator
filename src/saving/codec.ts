@@ -41,7 +41,11 @@ import { ASTEROID_SHAPES } from "../model/asteroids.ts";
 import { holodisksHeld } from "../model/conversations.ts";
 import { EARLY_LANCE_SECONDS, earlyEncounterKind } from "../model/earlyEncounterRuntime.ts";
 import { BEAM_TIMING } from "../model/enemyBeamState.ts";
-import { validExplorationSites, validExplorationState } from "../model/explorationState.ts";
+import {
+  dropRetiredExplorationSites,
+  validExplorationSites,
+  validExplorationState,
+} from "../model/explorationState.ts";
 import { validExploredRecord } from "../model/explored.ts";
 import { validGalaxyGeography } from "../model/galaxyGeography.ts";
 import {
@@ -1476,6 +1480,15 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         if (p.needle.eyeLit === 8) {
           p.needle.eyeLit = NEEDLE.eyeGates;
         }
+      }
+      if (
+        record(p) &&
+        record(p.explorationSites) &&
+        validGalaxyGeography(p.geography) &&
+        typeof p.geography.seed === "number" &&
+        p.geography.seed <= 0xffffffff
+      ) {
+        dropRetiredExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites);
       }
       if (
         !record(p) ||
