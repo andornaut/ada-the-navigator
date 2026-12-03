@@ -482,9 +482,9 @@ describe("Achievements page actions", () => {
     expect(pager.parent).toBe(footer);
     expect(body.contains(footer)).toBe(false);
     expect(pager.hidden).toBe(false);
-    // Close is the footer's sole action: at its left edge beside the pager centred on the full
-    // row, and centred alone with one page (art/layout.md "Modals" footer rule).
-    expect(kit.actions!()).toEqual([{ button: dismiss, role: "secondary" }]);
+    // Close is the footer's sole action: the primary at its right edge beside the pager centred
+    // on the full row, and centred alone with one page.
+    expect(kit.actions!()).toEqual([{ button: dismiss, role: "primary" }]);
     card.setEntries(entries(1));
     expect(pager.hidden).toBe(true);
     expect(kit.options!.middle!()).toBeUndefined();

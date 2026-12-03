@@ -401,7 +401,8 @@ greeting's lone Next at the right edge. `two-button-centre-paging` takes a
 first launch's storybook on its first page and the page after it, at the same
 views, and fails unless Previous keeps its row's left edge and a linear Next its
 right edge; then the paged Achievements and Quests list, and fails unless each
-pager centres on the full footer with Close at its left edge. The
+pager centres on the full footer with the primary Close at its right edge and
+any other action at its left. The
 nose sets
 (`nose-laser`, `nose-scattershot`, `nose-multi-laser`, `nose-rapid-missile`,
 `nose-heavy-missile` and `nose-phaser`) fire one weapon into open space at

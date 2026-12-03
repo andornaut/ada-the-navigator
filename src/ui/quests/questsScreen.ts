@@ -190,10 +190,7 @@ export function createQuestsScreen(
         .filter((face) => face !== renderedPager?.element)
         .map((face) => {
           const button = face.querySelector<HTMLButtonElement>("button")!;
-          // A counted pager centres on the full row and the row's other actions, Close
-          // included, run from its left edge (art/layout.md "Modals" footer rule).
-          const primary =
-            renderedPager === undefined && button.getAttribute("data-ui-button-role") === "primary";
+          const primary = button.getAttribute("data-ui-button-role") === "primary";
           return { button, role: primary ? ("primary" as const) : ("secondary" as const) };
         }),
   );

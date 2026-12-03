@@ -424,10 +424,10 @@ it("centres a middle slot, such as a pager, between the footer's pinned actions"
   expect(f.prop(f.pager, "--ui-action-width")).toBe("200");
 });
 
-it("centres a counted pager on the full footer with a secondary Close at the left edge", () => {
+it("centres a counted pager on the full footer with a secondary action at the left edge", () => {
   const f = setup([{ role: "secondary", width: 64 }], () => ({ height: 48, width: 200 }));
   f.card.fit();
-  // The small card's 368 footer: Close at the left edge, the pager centred on the whole row.
+  // The small card's 368 footer: the secondary at the left edge, the pager centred on the row.
   expect(f.prop(f.nodes[0]!.parentElement, "--ui-action-x")).toBe("0");
   expect(f.prop(f.pager, "--ui-action-x")).toBe(String((368 - 200) / 2));
 });

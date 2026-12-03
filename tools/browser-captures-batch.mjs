@@ -4103,16 +4103,21 @@ export function batchCaptures(ctx) {
       // pixel, 1 / unit logical px.
       const slack = 1 + 1 / unit;
       if (counted) {
-        // A counted pager centres on the full row; the row's other action keeps its left edge.
+        // A counted pager centres on the full row; the primary keeps the right edge and any
+        // other action the left.
         assert.ok(middle, `${shot}: the pager shows: ${detail}`);
         assert.ok(
           Math.abs(middle.left - middle.right) <= slack,
           `${shot}: ${middle.left} left and ${middle.right} right of the pager: ${detail}`,
         );
-        assert.ok(
-          Math.abs(faces[0].left - slot.left) <= slack,
-          `${shot}: ${faces[0].action} keeps the left edge: ${detail}`,
-        );
+        for (const face of faces) {
+          assert.ok(
+            face.primary
+              ? Math.abs(face.right - slot.right) <= slack
+              : face.left >= slot.left - slack && face.left < middle.left,
+            `${shot}: ${face.action} keeps its edge: ${detail}`,
+          );
+        }
         continue;
       }
       const last = faces.at(-1);
@@ -4280,8 +4285,8 @@ export function batchCaptures(ctx) {
       "Paging buttons in logical px from their row's edges",
       JSON.stringify(figures),
     );
-    // The counted pagers: Previous, the count and Next centred on the full footer, Close at its
-    // left edge.
+    // The counted pagers: Previous, the count and Next centred on the full footer, the primary
+    // Close at its right edge.
     const pagers = {};
     await pairFooter(pagers, "two-button-centre-pager-achievements", {
       counted: true,

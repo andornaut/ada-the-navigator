@@ -981,7 +981,8 @@ it("starts a quest line's label on the 42 text column, its disc centred in the 2
 
 it("leaves the Quests footer's placement to the Kit card, the pager in its middle slot", () => {
   // The Kit places the actions: a pair centred, a counted pager centred on the full row with the
-  // others from the left edge, the standard gap apart; no Quests rule moves a footer face.
+  // secondary actions from the left edge and the primary at the right; no Quests rule moves a
+  // footer face.
   const uncommented = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
   expect(uncommented).not.toMatch(/\.ada-(?:quest|flight-log)-footer/u);
   const { screen } = screenFixture();
@@ -990,8 +991,8 @@ it("leaves the Quests footer's placement to the Kit card, the pager in its middl
   const { footer } = producer.card!;
   const [pager, close] = footer.children;
   expect(pager!.className).toContain("ui-pager");
-  // The actions leave out the pager, which centres on the full row; beside it Close runs from the
-  // left edge.
-  expect(producer.actions!()).toEqual([{ button: close!.children[0], role: "secondary" }]);
+  // The actions leave out the pager, which centres on the full row; the primary Close keeps the
+  // right edge.
+  expect(producer.actions!()).toEqual([{ button: close!.children[0], role: "primary" }]);
   screen.dispose();
 });
