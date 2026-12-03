@@ -1538,11 +1538,21 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       setBackground(shownKey, rendered !== null);
     }
   });
+  // Focus follows the page as it shows (art/layout.md "Storybook page"): the text column while
+  // it scrolls, the choices, Previous and the primary, then the HUD row left to right: the
+  // room's Menu disc at the pause place, then Skip. Tab and the arrow keys both step through it.
+  const focusOrder = () => [
+    ...panel.querySelectorAll<HTMLElement>("button, [tabindex]"),
+    ...root.querySelectorAll<HTMLElement>(":scope > .ada-pause"),
+    skip,
+  ];
   const leaveForeground = registerForegroundSurface({
     active: () => layer.isConnected && !layer.hidden && !panel.hidden,
     escape: "pass-through",
     root,
     skip: () => resolveAdaForegroundAction(root, skip),
+    tabTargets: focusOrder,
+    targets: focusOrder,
   });
   return {
     dispose(): void {
