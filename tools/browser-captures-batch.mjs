@@ -3103,6 +3103,22 @@ export function batchCaptures(ctx) {
           firing(flight, enemy, closing);
         }
       }
+      if (placed.some(({ hold }) => hold)) {
+        // A rock a heavy brushes would draw differently in its bare field, so held heavies have
+        // none within 600 world units.
+        const near = flight.objects.filter(
+          (object) =>
+            (object.kind === "rock" || object.kind === "debris") &&
+            placed.some(
+              ({ enemy }) =>
+                Math.hypot(object.x - enemy.position.x, object.y - enemy.position.y) < 600,
+            ),
+        );
+        for (const rock of near) {
+          worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, rock, flight);
+        }
+        flight.objects = flight.objects.filter((object) => !near.includes(object));
+      }
       const fixture = `enemy-weapons-${name}`;
       await open(canonical(model, fixture));
       await ctx.release();
