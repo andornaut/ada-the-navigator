@@ -505,11 +505,9 @@ Phantom has none. The table lists the total cost of each individual project.
 | Hub repairs        | Cartwheel |   450 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                    | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
 Unlocked projects appear in the right Community projects pane of
-Jobs & Projects, with Jobs on the left. The page opens at every eligible
-station, including those with projects and no ordinary jobs. The project pane
-lists only this galaxy's projects in table order. It shows the effect until
-Ada contributes, then `{paid} of {price}` and the remaining cost. Completed
-projects show Funded.
+Jobs & Projects, with Jobs on the left. The project pane lists only this
+galaxy's projects in table order. It shows the effect until Ada contributes,
+then `{paid} of {price}` and the remaining cost. Completed projects show Funded.
 
 Activating a row opens a donation confirmation with the project's description
 and the contribution amount. The donation pays
