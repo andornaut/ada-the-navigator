@@ -1,7 +1,7 @@
 // Drawing enemies, salvaged hulks and enemy weapons.
 // Functions over the scene's EnemiesContext.
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
-import { Math as PhaserMath, type Scene, TintModes } from "phaser";
+import { Math as PhaserMath, type Scene, type Textures, TintModes } from "phaser";
 
 import {
   composeEnemy,
@@ -319,8 +319,7 @@ export function drawEnemySprite(
     return;
   }
   const depth = playDepth(point.y);
-  // The topmost drawn pixel (alpha 0.5 or more) over the hull and its parts, in screen px.
-  let drawnTop = Infinity;
+  const drawn: { displayHeight: number; frame: Textures.Frame; originY: number; y: number }[] = [];
   sprites.forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
     const sprite = objectSprite(scene, key, part.frame.id)
@@ -331,10 +330,7 @@ export function drawEnemySprite(
       .setDepth(depth + index * 1e-7);
     // Every part's keyline shares one slot beneath the whole craft, so they join as one shape.
     keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6);
-    drawnTop = Math.min(
-      drawnTop,
-      sprite.y + (frameTop(scene, sprite.frame) - sprite.originY) * sprite.displayHeight,
-    );
+    drawn.push(sprite);
     const hp = part.hardpoint === null ? undefined : state(part.hardpoint)?.hp;
     if (hp !== undefined && scene.hitFlashes.observe(key, hp, scene.time.now)) {
       sprite.setTint(0xffffff).setTintMode(TintModes.FILL);
@@ -350,6 +346,13 @@ export function drawEnemySprite(
     const bounds = outline
       ? drawnHullBounds(point, outline)
       : { bottom: top + frame.displayHeight!, left, right: left + frame.displayWidth!, top };
+    // The topmost pixel at alpha 0.5 or more over the hull and its parts.
+    const drawnTop = Math.min(
+      ...drawn.map(
+        (sprite) =>
+          sprite.y + (frameTop(scene, sprite.frame) - sprite.originY) * sprite.displayHeight,
+      ),
+    );
     drawCompactHullHud(
       scene.indicatorInk,
       { ...bounds, top: Math.min(bounds.top, drawnTop) },
