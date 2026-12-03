@@ -374,14 +374,14 @@ galaxy's own palette. Every galaxy has nebulae, wrecks and beacons plus two
 kinds of its own, and new placements draw evenly among its five kinds. Wrecks
 are old hulls with no one aboard.
 
-| Galaxy    | Own landmark kinds       | Look                                                                         |
-| --------- | ------------------------ | ---------------------------------------------------------------------------- |
-| Sunflower | Seed cloud, Sunstone     | A drift of golden spores; a warm glowing boulder                             |
-| Whirlpool | Ice comet, Eddy          | A tumbling comet with a teal tail; a slow vortex of glittering dust          |
-| Needle    | Old gate, Spire          | A ring of ancient carved stone; a tall thin crystal                          |
-| Andromeda | Star nursery, Rogue moon | A bright cloud with young stars; a lone cratered moon                        |
-| Cartwheel | Spent mine, Geode        | A hollowed asteroid with old scaffolds; a split rock lined with crystal      |
-| Phantom   | Ghost light, Echo shell  | A pale light that drifts and fades; a hollow shell that hums when Ada passes |
+| Galaxy    | Own landmark kinds       | Keys                       | Look                                                                    |
+| --------- | ------------------------ | -------------------------- | ----------------------------------------------------------------------- |
+| Sunflower | Seed cloud, Sunstone     | `seedCloud`, `sunstone`    | A drift of golden spores; a warm glowing boulder                        |
+| Whirlpool | Ice comet, Eddy          | `iceComet`, `eddy`         | A tumbling comet with a teal tail; a slow vortex of glittering dust     |
+| Needle    | Old gate, Spire          | `oldGate`, `spire`         | A ring of ancient carved stone; a tall thin crystal                     |
+| Andromeda | Star nursery, Rogue moon | `starNursery`, `rogueMoon` | A bright cloud with young stars; a lone cratered moon                   |
+| Cartwheel | Spent mine, Geode        | `spentMine`, `geode`       | A hollowed asteroid with old scaffolds; a split rock lined with crystal |
+| Phantom   | Ghost light, Echo shell  | `ghostLight`, `echoShell`  | A pale light that drifts and fades; a hollow shell that hums            |
 
 Seeded placements extend to a maximum radius of 80000 world units
 from the galaxy's origin, retaining 3000-world-unit landmark spacing and
@@ -776,11 +776,15 @@ the final delivery rewards. Stored base rewards use the same one-time
   with "Finish or drop your current job first."
 - The Quests list shows an active activity under "Station jobs".
 - Every activity is marked repeatable with the shared repeat-arrow icon and the
-  text "Repeatable", together: on its Talk offer card beside the title, on its
+  text "Repeatable", together: on its Talk offer card after the heading, on its
   board row and on its Quests row. While an activity is offered or active, its
   offering place's map chip and edge marker carry a repeat badge, placed as the
-  lead badge is; the chip's own glyph, state and tint are unchanged. Station
-  jobs and posted leads carry no repeat mark.
+  lead badge is; the chip's own glyph, state and tint are unchanged. A lead
+  badge sits upper right; with both, the repeat badge takes upper left. On an
+  edge marker, badges fill upper right, upper left, lower left, then lower
+  right, skipping the quadrant the pointer occupies. The Talk offer page's
+  heading is the activity's name from the table below, with the Repeatable mark
+  after it. Station jobs and posted leads carry no repeat mark.
 - On a board, the Active activity row shows the shared activity icon, a circular
   repeat arrow, in place of a job type's icon; its title is the activity's name.
   Its detail line is its goal: "Carry
