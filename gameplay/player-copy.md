@@ -1083,6 +1083,25 @@ runs. Preserve factual quest hints, Scan receipts and progress. Penny's
 unknown-target cue reveals no identity, and remembered survey credit does
 not replay discovery lore. Keep the generic mapped lines as fallbacks.
 
+Each galaxy's own landmark kinds add one Astra line to their pool:
+
+- Seed cloud: "Sunflower seeds, drifting between the stars. They bloom wherever
+  they settle."
+- Sunstone: "A sunstone. It soaks up light all day and glows for years."
+- Ice comet: "An ice comet. The whales follow their tails to find fresh water."
+- Eddy: "An eddy. Dust spins here for centuries before it settles."
+- Old gate: "An old gate. Someone carved it long before anyone flew the
+  channels."
+- Spire: "A crystal spire. Pilots here steer by them when the way narrows."
+- Star nursery: "A star nursery. Every one of those sparks is a new star."
+- Rogue moon: "A rogue moon, with no planet at all. It wandered here alone."
+- Spent mine: "An old mine, picked clean. The miners left their scaffolds
+  behind."
+- Geode: "A geode. Split open, it's all crystal inside."
+- Ghost light: "A ghost light. It fades when you get close. Keep your eyes on
+  it."
+- Echo shell: "An echo shell. It hums back at whatever passes by."
+
 New destination mapped:
 
 - Astra: "New place mapped." Ada: "Our map is growing!" (happy)
@@ -1510,11 +1529,14 @@ or replay rewards.
 - Local map: Map; {percent}% mapped; Travel here; Galaxies; Quests.
 - Quests list: Quests; Story quests; Station jobs; and, when there is nothing to
   list, Explore to find something to do.
+- Repeatable: the label on every activity's offer card, board row and Quests
+  row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.
 - Map tools, accessible labels: Center on Ada; Zoom in; Zoom out.
 - Map place panel: under the place's name, a line naming its kind: Station,
   Outpost, Story place (other story destinations, such as the whale and its family;
-  the mining hub is a Station), Holodisk, Nebula, Wreck, Beacon or Cache, then " · " and the distance from Ada. When the place is the held
+  the mining hub is a Station), Holodisk, Nebula, Wreck, Beacon, the galaxy's own landmark kinds
+  ([Landmarks](quests.md#landmarks)) or Cache, then " · " and the distance from Ada. When the place is the held
   job's target, the job's "Job: {objective}" line follows. The holodisk
   waypoint's name is Lost holodisk. A discovery cache's name is Stardust cache. A job's own spot, such as a search area,
   shows the job title as its name and no type or "Job:" line. A sensed place

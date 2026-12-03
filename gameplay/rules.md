@@ -961,8 +961,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   station, destination and landmark inside the explored area shows, scanned or
   not, and no place outside it shows. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
-  charts a landmark. A discovery cache inside the explored area shows with the
-  Stardust glyph until collected. The one exception is a destination a quest
+  charts a landmark. A discovery cache shows with the Stardust glyph once Ada has
+  seen it on screen, until collected. The one exception is a destination a quest
   step or story line has revealed, such as Andromeda's Hidden relay: its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle,
@@ -972,7 +972,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   stays centered on the galaxy origin and follows map projection, pan and zoom;
   it is not a gameplay boundary. Exploration beyond the circle reveals the map
   and its places the same way but does not count toward the percentage.
-  Landmarks extend independently to 80000 world units, targeting roughly 200
+  Landmarks extend independently to 80000 world units, targeting roughly 80
   safely placed sites per galaxy while preserving the original 12 identities and
   positions. Distant landmarks remain visible, scannable, chartable and mapped;
   the galactic-center mapping-progress and survey-area denominator stays 25000.
@@ -1692,8 +1692,8 @@ Stardust as four ordinary pickups worth 1 each, arranged in a diamond. Each uses
 normal contact collection and the tractor beam, with no aggregate collider or
 hidden bonus. Weapons come only from shops and rare enemy drops. Stations are rare
 points of interest with Exchange everywhere and seeded equipment,
-weapons-and-ammunition or jobs specialties, at twice the station density in every
-galaxy (see [Economy](economy.md#stations)).
+weapons-and-ammunition or jobs specialties, at the density in
+[Economy](economy.md#stations).
 
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
 deposits. Sound effects remain restrained. Reduced motion skips screen shakes and the hit flash.

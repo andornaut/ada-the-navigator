@@ -74,7 +74,8 @@ ordinary heavy roll. Existing environmental wrecks yield their site's existing
 loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
 pays 4 Stardust.
 
-Discovery caches are rare. Resource-yield asteroids first roll a total using
+Discovery caches are rare: a chunk holds one with a chance of about 0.7%,
+about 50 inside the charting circle and 2 within 5,000 world units of Ada. Resource-yield asteroids first roll a total using
 these relative weights. Each array follows the listed total-unit range in
 ascending order and sums to 100. The maximum chances in this table describe
 only that initial roll, before ore quantity reduction.
@@ -239,15 +240,15 @@ donations or nonquest achievement bonuses. See [Quests](quests.md#rewards).
 The stock and service decisions are recorded in
 [Station, Shop and Exchange](../docs/work/ada-0339.md).
 
-Station density is doubled in every galaxy. Station placement remains seeded
-and stable across flights; existing known station ids and positions must survive
-adoption. The minimum station spacing is 8000 / sqrt(2), approximately
+Stations average one per 12,000 by 12,000 world units, about 13 inside a
+galaxy's 25000 charting circle. Station placement remains seeded and stable
+across flights; a saved station id that no longer exists is dropped. The minimum station spacing is 8000 / sqrt(2), approximately
 5656.854249 world units. Andromeda's existing settlements stay at their legacy
 station positions plus (6000, 6000), with 1200 world units of station clearance.
 New candidates avoid existing destinations; validation must not apply the denser
 placement rules retroactively to remove or move legacy sites. Tech owns the
 placement algorithm and must measure accepted station density after candidate
-rejections against the approximately doubled target, rather than counting layers. A discovered
+rejections against that target, rather than counting layers. A discovered
 station becomes a travel destination like other destinations. An undiscovered station
 within 5000 world units of Ada is marked by the direction indicator, so stations
 remain findable. A station protects Ada only while she is docked; near it,

@@ -256,12 +256,12 @@ The wreck recovery and receipt are approved and pending at combat revision
 
 ### Site kinds
 
-| Region               | Resources | Wreck | Job lead |
-| -------------------- | --------: | ----: | -------: |
-| Near-route envelope  |      0.50 |  0.35 |     0.15 |
-| Outside the envelope |         – |  0.70 |     0.30 |
+| Region               | None | Wreck | Job lead |
+| -------------------- | ---: | ----: | -------: |
+| Near-route envelope  | 0.50 |  0.35 |     0.15 |
+| Outside the envelope |    – |  0.70 |     0.30 |
 
-- A resources site is a scannable place with no added objects.
+- None places no site and resets the counter, as a placed site does.
 - A wreck site holds one environmental frigate wreck from the galaxy. Its
   existing loot uses Scan and takes no job or task slot.
 - A job lead is a rescue or a lost-item hunt from the galaxy's job pool. Near
@@ -370,9 +370,21 @@ Resolution and the [ordinary heavy reward](economy.md#earning-stardust) occur on
 
 ## Landmarks
 
-Each galaxy targets roughly 200 landmarks for surveys to chart: nebulae, wrecks
-and beacons, drawn in the galaxy's own palette. Wrecks are old hulls with no one
-aboard. Seeded placements extend to a maximum radius of 80000 world units
+Each galaxy targets roughly 80 landmarks for surveys to chart, drawn in the
+galaxy's own palette. Every galaxy has nebulae, wrecks and beacons plus two
+kinds of its own, and new placements draw evenly among its five kinds. Wrecks
+are old hulls with no one aboard.
+
+| Galaxy    | Own landmark kinds       | Look                                                                         |
+| --------- | ------------------------ | ---------------------------------------------------------------------------- |
+| Sunflower | Seed cloud, Sunstone     | A drift of golden spores; a warm glowing boulder                             |
+| Whirlpool | Ice comet, Eddy          | A tumbling comet with a teal tail; a slow vortex of glittering dust          |
+| Needle    | Old gate, Spire          | A ring of ancient carved stone; a tall thin crystal                          |
+| Andromeda | Star nursery, Rogue moon | A bright cloud with young stars; a lone cratered moon                        |
+| Cartwheel | Spent mine, Geode        | A hollowed asteroid with old scaffolds; a split rock lined with crystal      |
+| Phantom   | Ghost light, Echo shell  | A pale light that drifts and fades; a hollow shell that hums when Ada passes |
+
+Seeded placements extend to a maximum radius of 80000 world units
 from the galaxy's origin, retaining 3000-world-unit landmark spacing and
 1500-world-unit clearance from stations and story destinations. Measure accepted
 safe placements after rejection; the target is not an unverified accepted count.
@@ -506,7 +518,7 @@ Target knowledge persists independently.
 
 Pickups, discovery caches, Hunt glints and navigation-only waypoints keep their
 existing cues and actions. A discovery cache also gets a map chip with the
-Stardust glyph. The arrival line requires a live, identified or known
+Stardust glyph once Ada has seen it on screen. The arrival line requires a live, identified or known
 place with applicable copy. See [in-flight narration](rules.md#astra-and-penny-in-flight).
 
 Evaluate eligibility, icon, lifetime and rendering through one shared pipeline.
@@ -703,6 +715,12 @@ the final delivery rewards. Stored base rewards use the same one-time
 - While a job holds the slot, Talk plays the activity line, and Accept refuses
   with "Finish or drop your current job first."
 - The Quests list shows an active activity under "Station jobs".
+- Every activity is marked repeatable with the shared repeat-arrow icon and the
+  text "Repeatable", together: on its Talk offer card beside the title, on its
+  board row and on its Quests row. While an activity is offered or active, its
+  offering place's map chip and edge marker carry a repeat badge, placed as the
+  lead badge is; the chip's own glyph, state and tint are unchanged. Station
+  jobs and posted leads carry no repeat mark.
 - On a board, the Active activity row shows the shared activity icon, a circular
   repeat arrow, in place of a job type's icon; its title is the activity's name.
   Its detail line is its goal: "Carry
