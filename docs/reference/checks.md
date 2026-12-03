@@ -307,7 +307,12 @@ with Ada, a fighter, a frigate, a plain and a crystal rock, the pickups and the
 edge markers at once, each in its ink edge. `heavy-front-lasers`
 releases Sunflower's frigate and capital and Phantom's flagship cruising nose on
 to Ada at two headings with only their front Lasers armed, then each with one
-port destroyed, four frames 150 ms apart. `crystal-rocks`
+port destroyed, four frames 150 ms apart. `enemy-weapons` releases a Cartwheel
+retaliator, Phantom's frigate, capital and flagship, both Phantom platform
+variants and Andromeda's hostile station nose on to Ada with every weapon
+firing at its galaxy's level, each 450 ms in, whole and close up.
+`enemy-weapons-battle` takes Sunflower's and Phantom's engaged frigate and
+capital with their hull bars, then a busy Phantom battle. `crystal-rocks`
 lays plain rocks beside small-crystal variants of the same shapes at game scale
 in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and

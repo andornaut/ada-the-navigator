@@ -54,6 +54,7 @@ const [
   { worldRecordObjectRemoval },
   { ROUTE_OPPORTUNITY_SECONDS },
   { UI_FONT_FACE },
+  { PLATFORM_SIGNATURE },
 ] = await Promise.all([
   import(new URL("../src/model/game.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -90,6 +91,7 @@ const [
   import(new URL("../src/model/geography.ts", import.meta.url)),
   import(new URL("../src/model/explorationPacing.ts", import.meta.url)),
   import(new URL("../src/data/layout.ts", import.meta.url)),
+  import(new URL("../src/data/enemySignatures.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/tokens.ts", import.meta.url));
@@ -256,16 +258,30 @@ function fund(model, galaxy, ids) {
  */
 function addEnemy(
   model,
-  { archetype, destroyed = false, fire = [], id, screen, setup, weaponLevel = 1 },
+  { archetype, destroyed = false, fire = [], id, platformWeapon, screen, setup, weaponLevel = 1 },
 ) {
   const flight = model.state.flight;
   const galaxy = flight.galaxy;
   const actorId = id ?? `browser-art:${archetype}:${screen.x}:${screen.y}`;
-  const definition = enemyActorDefinition(galaxy, archetype, actorId, weaponLevel);
+  const definition = enemyActorDefinition(
+    galaxy,
+    archetype,
+    actorId,
+    weaponLevel,
+    undefined,
+    platformWeapon,
+  );
   const position = at(flight, screen);
   const enemy = createEnemy(
     definition,
-    { archetype, id: actorId, packId: null, phase: 0, weaponLevel },
+    {
+      archetype,
+      id: actorId,
+      packId: null,
+      phase: 0,
+      ...(platformWeapon === undefined ? {} : { platformWeapon }),
+      weaponLevel,
+    },
     position,
   );
   enemy.engaged = true;
@@ -346,7 +362,9 @@ export function assertWeaponsDestroyed(serialized, ids) {
       flight.galaxy,
       enemy.archetype,
       enemy.id,
-      enemy.weaponLevel ?? 1,
+      enemy.weaponLevel,
+      enemy.hullProfile,
+      enemy.platformWeapon,
     );
     assert.ok(
       enemyEffects(definition, enemy).disabled &&
@@ -2840,6 +2858,129 @@ export function batchCaptures(ctx) {
     await open(canonical(model, "markers-phantom-field"));
     await ctx.pageShot("markers-phantom-field.png");
   }
+
+  // Enemy weapons by galaxy pair (gameplay/ships.md "Enemy weapons"): each changed ship firing
+  // every mount at its galaxy's level, nose on to Ada, then the heavies' hull bars on a light and
+  // a dark field and a busy Phantom battle. Each case is released from its saved start and taken
+  // 450 ms of clock time in, whole and in a close-up of its ship.
+  const pairLevel = (galaxy) => Math.ceil(ROUTE_POSITION[galaxy] / 2);
+  const variants = PLATFORM_SIGNATURE.variants ?? [];
+  const platform = (weapon) => ({
+    archetype: "platform",
+    ...(variants.includes(weapon) ? { platformWeapon: weapon } : {}),
+  });
+  const ENEMY_WEAPON_CASES = {
+    "enemy-weapons": [
+      ["retaliator", 2, [{ archetype: "retaliator", screen: { x: -200, y: -20 } }]],
+      ["frigate", 6, [{ archetype: "frigate", screen: { x: -190, y: -30 } }]],
+      ["capital", 6, [{ archetype: "capital", screen: { x: -200, y: -30 } }]],
+      ["flagship", 6, "flagship"],
+      ["platform-multi-laser", 6, [{ ...platform("multiLaser"), screen: { x: -170, y: -20 } }]],
+      ["platform-rapid-missile", 6, [{ ...platform("rapidMissile"), screen: { x: -170, y: -20 } }]],
+      ["station-andromeda", 5, [{ archetype: "hostileStation", screen: { x: -150, y: -20 } }]],
+    ],
+    "enemy-weapons-battle": [
+      [
+        "hull-bar-sunflower",
+        1,
+        [
+          { archetype: "frigate", hold: true, screen: { x: -200, y: -40 } },
+          { archetype: "capital", hold: true, screen: { x: 190, y: -30 } },
+        ],
+      ],
+      [
+        "hull-bar-phantom",
+        6,
+        [
+          { archetype: "frigate", hold: true, screen: { x: -200, y: -40 } },
+          { archetype: "capital", hold: true, screen: { x: 190, y: -30 } },
+        ],
+      ],
+      [
+        "battle",
+        6,
+        [
+          { archetype: "frigate", screen: { x: -230, y: -90 } },
+          { archetype: "capital", screen: { x: 220, y: -70 } },
+          { ...platform("rapidMissile"), screen: { x: 40, y: 140 } },
+          { archetype: "retaliator", screen: { x: -150, y: 110 } },
+          { archetype: "fighter", screen: { x: 120, y: 60 } },
+          { archetype: "fighter", screen: { x: -80, y: -130 } },
+          { archetype: "swarm", screen: { x: 260, y: 120 } },
+          { archetype: "swarm", screen: { x: -280, y: 60 } },
+          { archetype: "interceptor", screen: { x: 60, y: -150 } },
+        ],
+      ],
+    ],
+  };
+  /** Points `enemy` at Ada and sets every clock it carries to fire within the first frames. */
+  function firing(flight, enemy) {
+    const size = Math.hypot(flight.player.x - enemy.position.x, flight.player.y - enemy.position.y);
+    const nose = {
+      x: (flight.player.x - enemy.position.x) / size,
+      y: (flight.player.y - enemy.position.y) / size,
+    };
+    enemy.engaged = true;
+    enemy.aim = nose;
+    enemy.facing = nose;
+    enemy.heading = nose;
+    enemy.firePhasesInitialized = true;
+    enemy.primaryCooldown = 0.05;
+    const definition = enemyActorDefinition(
+      flight.galaxy,
+      enemy.archetype,
+      enemy.id,
+      enemy.weaponLevel,
+      undefined,
+      enemy.platformWeapon,
+    );
+    if (definition.secondFire) {
+      enemy.secondCooldown = 0.2;
+    }
+    enemy.hardpoints.forEach((part, index) => {
+      part.cooldown = 0.05 + 0.04 * index;
+      part.aim = nose;
+    });
+  }
+  const enemyWeaponSet = (set) => async () => {
+    await inTurn(ENEMY_WEAPON_CASES[set], async ([name, galaxy, ships]) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      const weaponLevel = pairLevel(galaxy);
+      const placed =
+        ships === "flagship"
+          ? [{ enemy: phantomFlagship(model, { x: -220, y: -30 }), screen: { x: -220, y: -30 } }]
+          : ships.map(({ hold, screen, ...ship }, index) => ({
+              enemy: addEnemy(model, {
+                ...ship,
+                id: `browser-art:enemy-weapons-${name}-${index}`,
+                screen,
+                setup: (enemy) => {
+                  if (hold) {
+                    // A hull bar shows the hull part spent.
+                    enemy.hp = Math.round(enemy.hp * 0.6);
+                  }
+                },
+                weaponLevel,
+              }),
+              hold,
+              screen,
+            }));
+      for (const { enemy, hold } of placed) {
+        if (!hold) {
+          firing(flight, enemy);
+        }
+      }
+      const fixture = `enemy-weapons-${name}`;
+      await open(canonical(model, fixture));
+      await ctx.release();
+      await ctx.frames(fixture, { after: 450 });
+      if (placed.length === 1) {
+        await ctx.closeUp(`art-${fixture}-close.png`, { screen: placed[0].screen, side: 480 });
+      }
+    });
+  };
 
   // Fixed front Lasers (gameplay/ships.md "Difficulty"): Sunflower's frigate and capital and
   // Phantom's flagship cruising nose on to Ada at two headings with only their front Lasers
@@ -5895,6 +6036,8 @@ export function batchCaptures(ctx) {
     "enemy-missiles": enemyMissiles,
     "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,
+    "enemy-weapons": enemyWeaponSet("enemy-weapons"),
+    "enemy-weapons-battle": enemyWeaponSet("enemy-weapons-battle"),
     fleet,
     "fleet-craft": fleetCraft,
     "fleet-tops": fleetTops,
