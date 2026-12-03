@@ -711,11 +711,12 @@ and take presses first; a chip under them takes no press there.
   recentre pans to Ada at the current scale.
 - Every zoom clamps to `minScale`..`maxScale`; every pan clamps to the pan
   limit.
-- Current keyboard order: Tab moves through the tools (zoom out, zoom in,
-  recentre), the Close X, the places in reading order (drawn centre top to
-  bottom, then left to right), the Place panel if it scrolls, Travel here
-  when shown, then the footer (Quests, Galaxies, Close), and
-  wraps at either end. Enter or Space on a place selects it; focusing a place
+- Keyboard order follows screen order, with the Close X last: Tab moves
+  through the tools left to right (zoom out, zoom in, recentre), the places
+  in reading order (drawn centre top to bottom, then left to right), the
+  Place panel if it scrolls, Travel here when shown, the footer left to
+  right (Quests, Galaxies, Close), then the Close X, and wraps at either
+  end. Enter or Space on a place selects it; focusing a place
   pans it clear by the keep-clear rule. Focus starts on Close.
 - Travel here: Gameplay's teleport. While Ada is in danger or towing it is
   unavailable, with the reason line; activation plays the refusal cue.
