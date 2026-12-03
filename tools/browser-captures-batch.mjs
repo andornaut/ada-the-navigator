@@ -3374,7 +3374,7 @@ export function batchCaptures(ctx) {
   }
 
   // Each galaxy's open field at the asteroid-density point, then a close-up with the largest
-  // clump generated there drawn just above Ada. `points` fixes the close-up points instead,
+  // clump generated there drawn just above Ada, where no rock overlaps her. `points` fixes the close-up points instead,
   // so another revision can be captured at the same places.
   async function asteroidClumps(points = {}) {
     const point = { x: 6000, y: 3500 };
@@ -3405,7 +3405,26 @@ export function batchCaptures(ctx) {
           y: largest.reduce((sum, rock) => sum + rock.y, 0) / largest.length,
         };
       }
-      beside(flight, centre, { x: 0, y: -120 });
+      // Ada sits below the clump, at the nearest spot where no rock overlaps her.
+      const room = CONTENT.tuning.flight.shipRadius + 20;
+      const spot = [120, 160, 200, 240, 280, 320]
+        .flatMap((distance) =>
+          [0, 0.4, -0.4, 0.8, -0.8].map((turn) => ({
+            x: distance * Math.sin(turn),
+            y: -distance * Math.cos(turn),
+          })),
+        )
+        .find((screen) => {
+          const offset = toWorld(screen);
+          const at = { x: centre.x - offset.x, y: centre.y - offset.y };
+          return flight.objects.every(
+            (object) =>
+              (object.kind !== "rock" && object.kind !== "debris") ||
+              Math.hypot(object.x - at.x, object.y - at.y) >= object.radius + room,
+          );
+        });
+      assert.ok(spot, `Galaxy ${galaxy} leaves room for Ada below its largest clump`);
+      beside(flight, centre, spot);
       await still(`${name}-close`, model);
     });
   }
