@@ -875,8 +875,8 @@ however often Restart lets Ada repeat it:
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
-footer's full row; any other action in that row sits at its left edge.
-Achievements is not on the pause card.
+footer's full row; a primary action in that row sits at its right edge and any
+other action at its left edge. Achievements is not on the pause card.
 
 | Key                   | Text                |
 | --------------------- | ------------------- |
