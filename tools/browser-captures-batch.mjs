@@ -3829,6 +3829,171 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The local map as Ada explores (ada-0477) at 800x360: at the start, along a route and after a
+  // wide loop, each with the flight and its edge markers first. After the route, one place Ada has
+  // seen draws its icon among the places only sensed.
+  function mapExplored(galaxy) {
+    return async () => {
+      const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      // Ada flies each leg in 400-unit steps, as the model records a flown path.
+      const fly = (path) => {
+        for (let leg = 1; leg < path.length; leg++) {
+          const from = path[leg - 1];
+          const to = path[leg];
+          const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 400));
+          for (let step = 1; step <= steps; step++) {
+            flight.player = {
+              x: from.x + ((to.x - from.x) * step) / steps,
+              y: from.y + ((to.y - from.y) * step) / steps,
+            };
+            flight.velocity = { x: 0, y: 0 };
+            model.state.dialogue = null;
+            model.step(1 / 60, idle);
+            withoutEnemies(flight);
+            flight.shots = [];
+          }
+        }
+        model.state.dialogue = null;
+      };
+      const name = `map-explored-${GALAXY_ID[galaxy]}`;
+      const shots = async (level) => {
+        await open(canonical(model, `${name}-${level}`), {
+          frozen: false,
+          viewport: { height: 360, width: 800 },
+        });
+        const page = ctx.page();
+        await page.clock.resume();
+        await page.waitForTimeout(400);
+        await ctx.pageShot(`${name}-${level}-flight.png`);
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-map"]').click();
+        await page.locator('[data-dialog="map"]').waitFor();
+        await page.waitForTimeout(400);
+        await ctx.pageShot(`${name}-${level}-map.png`);
+      };
+      fly([flight.player, flight.player]);
+      await shots("1-start");
+      fly([{ ...flight.player }, { x: 9000, y: -3000 }, { x: 14000, y: 6000 }]);
+      // One place Ada has seen on screen; the rest only sensed.
+      const unknown = (model.map?.places ?? []).find((place) => place.identified === false);
+      if (unknown) {
+        model.markerTargetDisplayed(unknown.id);
+      }
+      await shots("2-route");
+      const loop = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) => ({
+        x: 17000 * Math.cos((index * Math.PI) / 4),
+        y: 17000 * Math.sin((index * Math.PI) / 4),
+      }));
+      fly([{ ...flight.player }, ...loop]);
+      await shots("3-wide");
+    };
+  }
+
+  // A posted lead (ada-0475) at 800x360: its issuer's chip badged on the map, then selected, the
+  // Quests list's Station jobs row, then the lead tracked: the issuer's edge marker with its quest
+  // badge and short label. Then the flight and the map in forced colours.
+  async function mapLeads() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const model = flightModel(1);
+    const flight = model.state.flight;
+    withoutEnemies(flight);
+    const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    assert.ok(site, "Sunflower has a seeded station");
+    const station = ensureStation(CONTENT, site.id, flight);
+    model.state.progress[1].stations.push(site.id);
+    // The issuer off the view's left edge.
+    beside(flight, station, { x: -560, y: 80 });
+    model.step(1 / 60, idle);
+    model.state.dialogue = null;
+    withoutEnemies(flight);
+    flight.shots = [];
+    const spot = { x: Math.round(station.x + 3000), y: Math.round(station.y) };
+    const boards = (model.state.jobs.boards[1] ??= {});
+    boards[site.id] = [
+      ...(boards[site.id] ?? []),
+      {
+        id: `lead:poi:1:${spot.x},${spot.y}:0`,
+        item: JOB_POOL[1].craft[0],
+        reward: 60,
+        station: site.id,
+        target: { id: "", ...spot },
+        type: "rescue",
+      },
+    ];
+    await open(canonical(model, "map-leads"), {
+      frozen: false,
+      viewport: { height: 360, width: 800 },
+    });
+    const page = ctx.page();
+    await page.clock.resume();
+    const map = page.locator('[data-dialog="map"]');
+    const tap = async (locator) => {
+      const box = await locator.boundingBox();
+      assert.ok(box, "The tapped control is laid out");
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    const openMap = async () => {
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await map.waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+    };
+    await openMap();
+    await ctx.pageShot("map-leads-1-map.png");
+    const issuer = map.locator(`button[data-place="${site.id}"]`);
+    if (await issuer.count()) {
+      await tap(issuer);
+      await page.waitForTimeout(300);
+      await ctx.pageShot("map-leads-2-selected.png");
+    }
+    await page.locator('[data-action="map-quests"]').click();
+    const quests = page.locator('[data-dialog="quests"]');
+    await quests.waitFor({ state: "visible" });
+    await page.waitForTimeout(300);
+    await ctx.pageShot("map-leads-3-quests.png");
+    const row = quests.locator(`[data-quest-id="lead:1:${site.id}"]`);
+    if (await row.count()) {
+      await row.first().click();
+      const track = page.locator('[data-action="quest-track"]');
+      await track.waitFor({ state: "visible" });
+      await ctx.pageShot("map-leads-4-quest.png");
+      await track.click();
+      await page.waitForTimeout(300);
+    }
+    // Back out of Quests and the map to flight.
+    const leaveQuests = async (turns) => {
+      if (turns === 0 || !(await quests.isVisible())) {
+        return;
+      }
+      await page
+        .locator('[data-action="quest-back"]:visible, [data-action="quest-close"]:visible')
+        .first()
+        .click();
+      await page.waitForTimeout(250);
+      await leaveQuests(turns - 1);
+    };
+    await leaveQuests(4);
+    if (await map.isVisible()) {
+      await page.locator('[data-action="map-close"]').click();
+    }
+    const resume = page.locator('[data-action="pause-resume"]');
+    if (await resume.isVisible()) {
+      await resume.click();
+    }
+    await page.waitForTimeout(600);
+    await ctx.pageShot("map-leads-5-tracked.png");
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.waitForTimeout(300);
+    await ctx.pageShot("map-leads-6-forced-flight.png");
+    await openMap();
+    await ctx.pageShot("map-leads-7-forced-map.png");
+  }
+
   return {
     "ada-0388-polish": polish0388,
     "ada-0390-achievements-insets": achievementsInsets,
@@ -3873,6 +4038,9 @@ export function batchCaptures(ctx) {
     "keep-moving": keepMoving,
     landmarks,
     "map-bounds": mapBounds,
+    "map-explored-phantom": mapExplored(6),
+    "map-explored-sunflower": mapExplored(1),
+    "map-leads": mapLeads,
     markers,
     needle,
     "nose-heavy-missile": noseSet("heavyMissile", 1),
