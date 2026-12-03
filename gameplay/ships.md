@@ -1207,8 +1207,8 @@ resumes tracing once it reaches home.
 
 ### Obstacle clearance
 
-The optional read-only navigation query steers around authored scenery using the
-actual moving hull and drawn obstacle outlines. `ENEMY_AVOIDANCE` in
+The optional read-only navigation query steers around authored scenery using
+each ship's drawn hull in its galaxy and drawn obstacle outlines. `ENEMY_AVOIDANCE` in
 `src/data/enemyNavigation.ts` supplies the preferred 80-world-unit berth,
 40-unit constrained-passage berth and a 1.25 look-ahead multiplier for time
 and query reach. Before scaling, look-ahead is the greater of the turn and
@@ -1217,16 +1217,20 @@ At each clearance, avoidance checks up to five courses: straight and 30 or 60
 degrees to either side. Once a ship detours to one side, it tries that side
 first, at both berths, until 1 second after it last needed a detour; otherwise
 each berth takes the smallest detour, its seeded side first. Quest guard home
-placement uses a separate 16-direction
-grid. Prediction takes 12 samples, starting at the actual first physics step and
-spacing the rest evenly across the remaining horizon.
-Moving rocks are obstacles at their predicted position at each sample. A moving
+placement uses a separate 16-direction grid. Prediction integrates each course
+at the game's own physics step, at most 64 steps over its horizon, and checks
+clearance at 12 evenly spaced poses; near a berth it checks every integrated
+pose between them, unless they are at most 2 world units apart relative to the
+obstacles. Moving rocks are obstacles at their predicted position at each
+checked pose. A moving
 rock is a candidate when its straight path over the look-ahead comes within the
 query reach. Each moving rock is predicted along a straight line from its
 current velocity, including debris-river rocks, whose curved path this
 approximates over the horizon.
 These steering clearances do not inflate physical collision geometry or introduce
-cover behavior. They do not guarantee the preferred berth in every passage.
+cover behavior. They do not guarantee the preferred berth in every passage: Cartwheel's
+Outrigger carrier capital, slow and wide, can fall back to the 40-unit passage
+berth while detouring near rock.
 Without relevant obstacle candidates, the existing steering path remains active.
 Combat speed, pursuit limits, weapon intent and damage remain unchanged.
 
