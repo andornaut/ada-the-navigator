@@ -1277,12 +1277,12 @@ chosen from what its shop sells.
 | Cartwheel | Mind the dust. It gets into everything.     |
 | Phantom   | It’s quiet here. You can catch your breath. |
 
-| Shop sells              | Line                         |
-| ----------------------- | ---------------------------- |
-| Weapons only            | Need a new weapon?           |
-| Equipment only          | Need anything for your ship? |
-| Ammo only               | Running low on ammo?         |
-| Two or three categories | Take a look around the shop. |
+| Shop sells     | Line                         |
+| -------------- | ---------------------------- |
+| Weapons only   | Need a new weapon?           |
+| Equipment only | Need anything for your ship? |
+| Ammo only      | Running low on ammo?         |
+| Two categories | Take a look around the shop. |
 
 Later dockings cycle through one line per visit in this order, per station.
 
