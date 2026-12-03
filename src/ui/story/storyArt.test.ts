@@ -104,7 +104,6 @@ describe("storybook art", () => {
       adaRoomSleep: "adaRoomNight",
       adaRoomUnpolishedCats: "adaRoomUnpolished",
       frontDoorMom: "frontDoor",
-      schoolyardFriends: "schoolyard",
     });
     // An alias draws its base's image on its base's canvas; it may frame its own subject box.
     const canvases = storyCanvases(assets);

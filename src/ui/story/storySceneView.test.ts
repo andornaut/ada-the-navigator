@@ -21,9 +21,9 @@ function fixture() {
 
 const rock: StoryOverlay = {
   box: { height: 10, left: 40, top: 50, width: 20 },
-  id: "polished-rock",
+  id: "unpolished-rock",
   source: { height: 200, rect: { height: 100, width: 100, x: 100, y: 0 }, width: 200 },
-  url: "/art/story-composed/prop-polished-rock.webp",
+  url: "/art/story-composed/prop-unpolished-rock.webp",
 };
 
 it("retains ordered canonical room layers and encoded sheet crops in the thumbnail", () => {
@@ -34,13 +34,13 @@ it("retains ordered canonical room layers and encoded sheet crops in the thumbna
     url: "/art/story-composed/prop-recorder.webp",
   };
   setStoryScenePreview(
-    { overlays: [rock, recorder], url: "/art/story-composed/base-ada-room-unpolished.webp" },
+    { overlays: [rock, recorder], url: "/art/story-composed/base-house.webp" },
     "/obsolete-room.png",
     target,
   );
-  expect(target.style.backgroundImage).toContain("base-ada-room-unpolished.webp");
+  expect(target.style.backgroundImage).toContain("base-house.webp");
   const layers = [...target.children] as HTMLElement[];
-  expect(layers.map((node) => node.dataset.overlay)).toEqual(["polished-rock", "recorder"]);
+  expect(layers.map((node) => node.dataset.overlay)).toEqual(["unpolished-rock", "recorder"]);
   expect(layers[0]!.style.backgroundPosition).toBe("100% 0%");
   expect(layers[0]!.style.backgroundSize).toBe("200% 200%");
   expect(layers[0]!.style.top).toBe("50%");

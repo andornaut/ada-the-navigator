@@ -59,7 +59,7 @@ describe("route map art", () => {
 
 it("supplies the resolved canonical room layers and sheet crop rather than a remapped bare base", () => {
   const assets = readStoryCompositionAssets(
-    [{ id: "story-ada-room", path: "/art/story-composed/base-ada-room-unpolished.webp" }],
+    [{ id: "story-ada-room", path: "/art/story-composed/base-house.webp" }],
     {
       assets: [
         {
@@ -67,7 +67,7 @@ it("supplies the resolved canonical room layers and sheet crop rather than a rem
           displayWidth: 960,
           height: 1080,
           id: "room-base",
-          path: "/art/story-composed/base-ada-room-unpolished.webp",
+          path: "/art/story-composed/base-house.webp",
           pixelRatio: 2,
           width: 1920,
         },
@@ -111,7 +111,7 @@ it("supplies the resolved canonical room layers and sheet crop rather than a rem
   const home = { backgrounds: storyBackgrounds(assets!), composites: storyComposites(assets!) };
   const art = readRouteArt(CORE_MANIFEST.assets, markers, () => [], home);
   expect(art?.homePreview).toBeUndefined();
-  expect(art?.homeScene?.url).toBe("/art/story-composed/base-ada-room-unpolished.webp");
+  expect(art?.homeScene?.url).toBe("/art/story-composed/base-house.webp");
   expect(art?.homeScene?.overlays).toBe(home.composites.adaRoom);
   expect(art?.homeScene?.overlays).toHaveLength(2);
   expect(art?.homeScene?.overlays.map((layer) => layer.source?.rect.x)).toEqual([0, 80]);

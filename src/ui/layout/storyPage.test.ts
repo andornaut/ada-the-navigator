@@ -331,7 +331,6 @@ describe("story environment aliases", () => {
       adaRoomSleep: "adaRoomNight",
       adaRoomUnpolishedCats: "adaRoomUnpolished",
       frontDoorMom: "frontDoor",
-      schoolyardFriends: "schoolyard",
     });
     for (const [alias, base] of Object.entries(BASES)) {
       const key = alias as Background;
