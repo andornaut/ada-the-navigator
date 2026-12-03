@@ -233,7 +233,9 @@ below.
   (Cancel, Buy) and every other two-action card. Station page footers are
   exempt: their service buttons are a navigation row, so they stay pinned to
   the left edge and Undock to the right whatever the count, and the footer
-  never shifts between pages. Otherwise the secondary actions run from the left edge in focus order,
+  never shifts between pages. Paging buttons are also exempt: Previous pins
+  to the left edge and Next to the right edge, whether one or both show, so
+  neither moves when the other appears or hides. Otherwise the secondary actions run from the left edge in focus order,
   `BUTTON_GAP` (16) apart, the primary sits at the right edge, and a middle
   slot (a pager) centres in the footer. When two neighbours would sit closer
   than 16 or a face would leave the footer, the footer stacks: the middle slot first, then the secondary
