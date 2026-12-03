@@ -19,7 +19,13 @@ function atHub(resolved = false): GameModel {
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
   const progress = model.state.progress[2];
   if (resolved) {
-    Object.assign(progress, { introduced: true, questComplete: true, resolved: true, stage: 5 });
+    Object.assign(progress, {
+      holodisk: true,
+      introduced: true,
+      questComplete: true,
+      resolved: true,
+      stage: 5,
+    });
   }
   model.startGalaxy(2);
   playOpening(model);

@@ -78,6 +78,7 @@ import {
 import {
   acceptActivity,
   type ActivityTerms,
+  chapterComplete,
   completeActivity,
   contractDeposit,
   dropActivity,
@@ -3366,7 +3367,7 @@ export class GameModel {
    */
   private storyCardDue(place: string): boolean {
     const p = this.current;
-    if (p.questComplete && p.holodisk) {
+    if (chapterComplete(p)) {
       return false;
     }
     if (this.state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
@@ -5521,7 +5522,7 @@ export class GameModel {
   }
   /**
    * The galaxy's activity a docked station offers on its board, with its reward: the hub's
-   * mining contract once the chapter is resolved. Null at any other station.
+   * mining contract once the chapter is complete. Null at any other station.
    */
   private boardActivity(f: FlightState, station: string): { id: string; reward: number } | null {
     const activity = placeActivity(f.galaxy, this.current, station);

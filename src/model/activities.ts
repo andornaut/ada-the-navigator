@@ -35,14 +35,25 @@ export function heldActivity(galaxy: GalaxyNumber, book: Tasks): HeldActivity | 
   return task?.kind === "activity" ? task : undefined;
 }
 
+/**
+ * Whether a galaxy's chapter is complete: its quest done and its holodisk recovered, whether or
+ * not Ada has gone home since (gameplay/rules.md).
+ */
+export function chapterComplete(progress: ChapterProgress): boolean {
+  return progress.questComplete && progress.holodisk;
+}
+
+/** The progress that tells a chapter complete. */
+type ChapterProgress = Pick<GalaxyProgress, "holodisk" | "questComplete">;
+
 /** The activity a story place gives once its galaxy's chapter is complete, if any. */
 export function placeActivity(
   galaxy: GalaxyNumber,
-  progress: Pick<GalaxyProgress, "resolved">,
+  progress: ChapterProgress,
   place: string,
 ): ActivityDefinition | undefined {
   const activity = ACTIVITIES[galaxy];
-  return activity && progress.resolved && Object.hasOwn(activity.places, place)
+  return activity && chapterComplete(progress) && Object.hasOwn(activity.places, place)
     ? activity
     : undefined;
 }
@@ -53,7 +64,7 @@ export function placeActivity(
  */
 export function activityOffer(
   galaxy: GalaxyNumber,
-  progress: Pick<GalaxyProgress, "resolved">,
+  progress: ChapterProgress,
   book: Tasks,
   place: string,
 ): ActivityDefinition | undefined {
@@ -95,7 +106,7 @@ export function supplyTerms(
 /** Accepts the place's activity into the empty slot on its terms; false when it is not on offer. */
 export function acceptActivity(
   galaxy: GalaxyNumber,
-  progress: Pick<GalaxyProgress, "resolved">,
+  progress: ChapterProgress,
   book: Tasks,
   place: string,
   terms: ActivityTerms,

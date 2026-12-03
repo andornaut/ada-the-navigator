@@ -426,49 +426,54 @@ describe("mounted Andromeda chapter", () => {
     expect(relaunch(CONTENT, resumed.save()).stationTalk).toEqual(resumed.stationTalk);
   });
 
-  it.each([0, 3, 4, 5, 6])(
-    "answers Use at Pip without advancing an unavailable stage %s",
-    (stage) => {
-      const model = launch();
-      const progress = model.state.progress[5];
-      Object.assign(progress, {
-        holodisk: stage === 6,
-        introduced: stage > 0,
-        questComplete: stage === 6,
-        stage,
-      });
-      visit(model, "pip");
-      expect(progress.known).toContain("pip");
-      expect(model.state.notice).not.toBe("Ask at a settlers’ station about the guide beacons.");
-      expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
-      expect(model.contextAction).toBe("use");
-      expect(model.useTarget).toEqual({ action: "use", id: "pip" });
-      const before = structuredClone(progress);
-      const economy = structuredClone(model.state.economy);
-      const pipLine =
-        stage === 3 || stage === 4 || stage === 5 ? ANDROMEDA_PIP_USE_LINES[stage] : undefined;
-      for (let press = 0; press < 2; press += 1) {
-        model.step(0.001, { ...idle, use: true });
-        // Pip answers in his own voice on the follow legs; Astra guides at the other stages.
-        if (pipLine) {
-          expect(model.conversation).toMatchObject({ speaker: "pip", text: pipLine.text });
-          model.dismissConversation();
-        } else {
-          expect(model.state.notice).toBe(
-            stage === 0
-              ? "Ask at a settlers’ station about the guide beacons."
-              : "Go home to Earth when ready.",
-          );
-        }
-        expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
-        expect(model.state.dialogue).toBeNull();
-        expect(progress).toEqual(before);
-        expect(model.state.economy).toEqual(economy);
-        expect(model.state.tasks[5]).toBeUndefined();
-        model.state.notice = "";
+  it("offers Pip's courier run through Talk once the holodisk is handed over", () => {
+    const model = launch();
+    const progress = model.state.progress[5];
+    Object.assign(progress, { holodisk: true, introduced: true, questComplete: true, stage: 6 });
+    visit(model, "pip");
+    expect(model.contextAction).toBe("talk");
+    model.step(0.001, { ...idle, use: true });
+    // With no route ready here, Pip's run answers that it has none, in place of Astra's guidance.
+    expect(model.state.dialogue).toMatchObject({
+      context: "courierUnavailable",
+      text: CONTENT.labels.activityPipUnavailable,
+    });
+  });
+
+  it.each([0, 3, 4, 5])("answers Use at Pip without advancing an unavailable stage %s", (stage) => {
+    const model = launch();
+    const progress = model.state.progress[5];
+    Object.assign(progress, {
+      introduced: stage > 0,
+      stage,
+    });
+    visit(model, "pip");
+    expect(progress.known).toContain("pip");
+    expect(model.state.notice).not.toBe("Ask at a settlers’ station about the guide beacons.");
+    expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
+    expect(model.contextAction).toBe("use");
+    expect(model.useTarget).toEqual({ action: "use", id: "pip" });
+    const before = structuredClone(progress);
+    const economy = structuredClone(model.state.economy);
+    const pipLine =
+      stage === 3 || stage === 4 || stage === 5 ? ANDROMEDA_PIP_USE_LINES[stage] : undefined;
+    for (let press = 0; press < 2; press += 1) {
+      model.step(0.001, { ...idle, use: true });
+      // Pip answers in his own voice on the follow legs; Astra guides at the other stages.
+      if (pipLine) {
+        expect(model.conversation).toMatchObject({ speaker: "pip", text: pipLine.text });
+        model.dismissConversation();
+      } else {
+        expect(model.state.notice).toBe("Ask at a settlers’ station about the guide beacons.");
       }
-    },
-  );
+      expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
+      expect(model.state.dialogue).toBeNull();
+      expect(progress).toEqual(before);
+      expect(model.state.economy).toEqual(economy);
+      expect(model.state.tasks[5]).toBeUndefined();
+      model.state.notice = "";
+    }
+  });
 
   it("answers at a real settlement before the parts are due without creating a quest", () => {
     const model = launch();

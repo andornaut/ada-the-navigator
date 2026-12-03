@@ -64,6 +64,8 @@ function expectJobIndicatorRange(model: GameModel, target: Vec & { id: string })
 }
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+/** A chapter complete: its quest done and its holodisk recovered. */
+const complete = { holodisk: true, questComplete: true };
 
 // A flight in a galaxy whose chapter is complete, with Ada at one of its story places.
 /** Docks at the hub and takes the mining contract from the head of its board, then undocks. */
@@ -74,7 +76,8 @@ function takeContract(model: GameModel): void {
   model.undock();
 }
 
-function atPlace(galaxy: GalaxyNumber, place: string, resolved = true) {
+/** Ada at a story place, its chapter complete and resolved, else with its holodisk to recover. */
+function atPlace(galaxy: GalaxyNumber, place: string, chapterDone = true) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3];
   if (galaxy === 1) {
@@ -83,10 +86,10 @@ function atPlace(galaxy: GalaxyNumber, place: string, resolved = true) {
   }
   const progress = model.state.progress[galaxy];
   Object.assign(progress, {
-    holodisk: true,
+    holodisk: chapterDone,
     introduced: true,
     questComplete: true,
-    resolved,
+    resolved: chapterDone,
     stage: galaxy === 1 ? 4 : 5,
   });
   progress.known = [...new Set([...progress.known, place])];
@@ -204,18 +207,18 @@ describe("repeatable activities", () => {
 
   it("initializes a courier run once and refuses incomplete terms or an occupied slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
-    expect(acceptActivity(5, { resolved: true }, book, "pip", { reward: 165 })).toBe(false);
+    expect(acceptActivity(5, complete, book, "pip", { reward: 165 })).toBe(false);
     const terms = {
       reward: 165,
       start: { x: 0, y: 0 },
       target: { id: "settlement", x: 5000, y: 0 },
     };
-    expect(acceptActivity(5, { resolved: true }, book, "pip", terms)).toBe(true);
+    expect(acceptActivity(5, complete, book, "pip", terms)).toBe(true);
     expect(heldActivity(5, book)?.courier).toEqual({
       patrolSpawned: false,
       position: { x: 0, y: 0 },
     });
-    expect(acceptActivity(5, { resolved: true }, book, "pip", terms)).toBe(false);
+    expect(acceptActivity(5, complete, book, "pip", terms)).toBe(false);
   });
 
   it("rejects incomplete courier saves and courier state attached to another activity", () => {
@@ -244,7 +247,7 @@ describe("repeatable activities", () => {
 
   it("keeps repeatable Needle gates separate from chapter progress and releases its task slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
-    const chapter = { resolved: true };
+    const chapter = complete;
     expect(acceptActivity(4, chapter, book, "elderLoom", { reward: 50 })).toBe(true);
     expect(book.tasks[4]).toEqual({
       cleanRun: true,
@@ -327,11 +330,10 @@ describe("repeatable activities", () => {
     },
   );
 
-  it("offers nothing before the home resolution, and Not now leaves the slot empty", () => {
+  it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {
     const early = atPlace(1, "growers", false);
-    expect(early.contextAction).not.toBe("talk");
     early.interact();
-    expect(String(early.state.dialogue?.context)).not.toMatch(/^(activity|grower)/);
+    expect(early.state.dialogue?.context).toBe("holodiskHandover");
     const model = atPlace(1, "growers");
     model.interact();
     expect(model.state.dialogue).not.toBeNull();
@@ -388,7 +390,7 @@ describe("repeatable activities", () => {
     expect(model.acceptJob(offer.id)).toBe("busy");
     // The slot is per galaxy.
     expect(activityOffer(1, model.state.progress[1], model.state, "growers")).toBeUndefined();
-    model.state.progress[1].resolved = true;
+    Object.assign(model.state.progress[1], complete);
     expect(activityOffer(1, model.state.progress[1], model.state, "growers")).toBe(ACTIVITIES[1]);
   });
 
@@ -569,6 +571,14 @@ describe("repeatable activities", () => {
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.state.economy.stardust).toBe(before + questReward(reward));
     expect(model.state.notice).toBe(`Job complete: +${questReward(reward)} Stardust`);
+  });
+
+  it("offers the supply run once the holodisk is in, before Ada goes home", () => {
+    const model = atPlace(1, "workshop");
+    model.state.progress[1].resolved = false;
+    expect(model.contextAction).toBe("talk");
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("activity:workshop");
   });
 
   it("makes no supply run offer without a known station 3000 from the outpost", () => {
