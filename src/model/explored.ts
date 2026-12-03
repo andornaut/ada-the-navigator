@@ -87,6 +87,8 @@ export interface ExploredArea {
   readonly encoded: string;
   /** One byte per cell: 1 where Ada's path crossed it. */
   readonly flown: Uint8Array;
+  /** The flown cells' indices, ascending: the record's runs without a scan of every cell. */
+  readonly indices: readonly number[];
   /** One byte per cell: 1 where the cell's sample lies inside the explored area. */
   readonly covered: Uint8Array;
   /** Covered cells inside the charting circle. */
@@ -107,33 +109,29 @@ function cover(area: { covered: Uint8Array; charted: number }, index: number): n
   return charted;
 }
 
-function encode(flown: Uint8Array): string {
+/** The record of the flown cells `indices`, ascending: alternate unflown and flown run lengths. */
+function encode(indices: readonly number[]): string {
   const runs: string[] = [];
-  let value = 0;
-  let run = 0;
-  for (let index = 0; index < CELLS; index++) {
-    if (flown[index] === value) {
-      run++;
-      continue;
+  let at = 0;
+  for (let index = 0; index < indices.length;) {
+    const start = indices[index]!;
+    let end = start + 1;
+    while (indices[++index] === end) {
+      end++;
     }
-    runs.push(run.toString(36));
-    value = flown[index]!;
-    run = 1;
-  }
-  if (value === 1) {
-    runs.push(run.toString(36));
+    runs.push((start - at).toString(36), (end - start).toString(36));
+    at = end;
   }
   return runs.join(".");
 }
 
-/** Decode an encoded record, or null when it is malformed. */
-function decode(encoded: string): Uint8Array | null {
-  const flown = new Uint8Array(CELLS);
+/** An encoded record's runs, alternately unflown and flown, or null when it is malformed. */
+function runsOf(encoded: string): number[] | null {
   if (encoded === NO_EXPLORED) {
-    return flown;
+    return [];
   }
+  const runs: number[] = [];
   let at = 0;
-  let value = 0;
   for (const token of encoded.split(".")) {
     if (!/^[0-9a-z]{1,6}$/.test(token)) {
       return null;
@@ -143,14 +141,31 @@ function decode(encoded: string): Uint8Array | null {
     if ((run === 0 && at > 0) || at + run > CELLS) {
       return null;
     }
-    if (value === 1) {
-      flown.fill(1, at, at + run);
-    }
+    runs.push(run);
     at += run;
-    value = 1 - value;
   }
   // A record ends on a flown run: trailing unflown cells are implicit.
-  return value === 0 ? flown : null;
+  return runs.length % 2 === 0 ? runs : null;
+}
+
+/** Decode an encoded record's flown cells, or null when it is malformed. */
+function decode(encoded: string): { flown: Uint8Array; indices: number[] } | null {
+  const runs = runsOf(encoded);
+  if (!runs) {
+    return null;
+  }
+  const flown = new Uint8Array(CELLS);
+  const indices: number[] = [];
+  let at = 0;
+  for (let index = 0; index < runs.length; index += 2) {
+    at += runs[index]!;
+    const end = at + runs[index + 1]!;
+    flown.fill(1, at, end);
+    for (; at < end; at++) {
+      indices.push(at);
+    }
+  }
+  return { flown, indices };
 }
 
 const cache = new Map<string, ExploredArea>();
@@ -166,7 +181,7 @@ function remember(area: ExploredArea): ExploredArea {
 
 /** Whether a saved explored record is well formed. */
 export function validExploredRecord(value: unknown): value is string {
-  return typeof value === "string" && (cache.has(value) || decode(value) !== null);
+  return typeof value === "string" && (cache.has(value) || runsOf(value) !== null);
 }
 
 /** The decoded area of a record; a malformed record reads as empty. */
@@ -175,12 +190,10 @@ export function exploredArea(encoded: string): ExploredArea {
   if (known) {
     return remember(known);
   }
-  const flown = decode(encoded) ?? new Uint8Array(CELLS);
-  const area = { charted: 0, covered: new Uint8Array(CELLS), encoded, flown };
-  for (let index = 0; index < CELLS; index++) {
-    if (flown[index]) {
-      area.charted = cover(area, index);
-    }
+  const { flown, indices } = decode(encoded) ?? { flown: new Uint8Array(CELLS), indices: [] };
+  const area = { charted: 0, covered: new Uint8Array(CELLS), encoded, flown, indices };
+  for (const index of indices) {
+    area.charted = cover(area, index);
   }
   return remember(area);
 }
@@ -209,13 +222,28 @@ export function recordFlownPath(encoded: string, from: Vec, to: Vec): string {
     covered: area.covered.slice(),
     encoded: "",
     flown: area.flown.slice(),
+    indices: mergeAscending(
+      area.indices,
+      cells.sort((a, b) => a - b),
+    ),
   };
   for (const cell of cells) {
     next.flown[cell] = 1;
     next.charted = cover(next, cell);
   }
-  next.encoded = encode(next.flown);
+  next.encoded = encode(next.indices);
   return remember(next).encoded;
+}
+
+/** Two ascending index lists with no index in common, merged in ascending order. */
+function mergeAscending(a: readonly number[], b: readonly number[]): number[] {
+  const merged = new Array<number>(a.length + b.length);
+  let i = 0;
+  let j = 0;
+  for (let at = 0; at < merged.length; at++) {
+    merged[at] = j >= b.length || (i < a.length && a[i]! < b[j]!) ? a[i++]! : b[j++]!;
+  }
+  return merged;
 }
 
 /** The explored share of the charting circle, in whole percent rounded down. */
@@ -223,9 +251,29 @@ export function exploredPercent(encoded: string): number {
   return Math.floor((100 * exploredArea(encoded).charted) / CIRCLE_CELLS);
 }
 
+// Each area's answers by point: the Map asks again for the same places every frame it shows.
+const insideAnswers = new WeakMap<ExploredArea, Map<string, boolean>>();
+/** Points remembered per area before its answers start afresh. */
+const INSIDE_ANSWERS = 4096;
+
 /** Whether a world point lies inside the explored area: within the reveal radius of a flown cell. */
 export function insideExplored(encoded: string, point: Vec): boolean {
   const area = exploredArea(encoded);
+  let answers = insideAnswers.get(area);
+  if (!answers || answers.size >= INSIDE_ANSWERS) {
+    answers = new Map();
+    insideAnswers.set(area, answers);
+  }
+  const key = `${point.x},${point.y}`;
+  let inside = answers.get(key);
+  if (inside === undefined) {
+    inside = insideArea(area, point);
+    answers.set(key, inside);
+  }
+  return inside;
+}
+
+function insideArea(area: ExploredArea, point: Vec): boolean {
   const x = wrapCoordinate(GALAXY_SIDE, point.x);
   const y = wrapCoordinate(GALAXY_SIDE, point.y);
   const cx = axisCell(x);
@@ -256,12 +304,7 @@ export function exploredFlownCells(encoded: string): readonly Vec[] {
   if (known) {
     return known;
   }
-  const list: Vec[] = [];
-  for (let index = 0; index < CELLS; index++) {
-    if (area.flown[index]) {
-      list.push(centreOf(index));
-    }
-  }
+  const list = area.indices.map((index) => centreOf(index));
   flownCentres.set(area, list);
   return list;
 }

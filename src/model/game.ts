@@ -416,10 +416,13 @@ import {
 } from "./storyScenes.ts";
 import { isCartwheelDockingTalkPage } from "./storyShips.ts";
 import {
+  loadedObjectsById,
+  resolveIndexedTarget,
   resolveTargetObject,
   type TargetContribution,
   type TargetKnowledgeStore,
   TargetMarkerRegistry,
+  type TargetObjectResolution,
   type TargetResolution,
   type TrackedTarget,
 } from "./targetMarkers.ts";
@@ -618,6 +621,17 @@ export type Entropy = () => number;
 
 export class GameModel {
   private readonly markerRegistry = new TargetMarkerRegistry();
+  /**
+   * What one marker or Map projection reads for each of its targets, derived once: the flight's
+   * scannable sites, its loaded objects by id and its station context. Null outside one, where
+   * each read derives them afresh.
+   */
+  private projection: {
+    readonly flight: FlightState;
+    objects?: ReadonlyMap<string, SpaceObject>;
+    sites?: readonly (LandmarkSite | ProceduralPoi)[];
+    stations?: ReturnType<typeof flightStationContext>;
+  } | null = null;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
   private readonly scanLeads = new WeakMap<FlightState, ScanActionLead & { origin: Vec }>();
   private readonly markerViews = new WeakMap<
@@ -1292,7 +1306,7 @@ export class GameModel {
       if (markerActorTracked(f, id)) {
         return false;
       }
-      const resolved = resolveTargetObject(f, id);
+      const resolved = this.targetObject(f, id);
       if (
         resolved.state === "present" &&
         (resolved.object.kind === "destination" || resolved.object.kind === "station")
@@ -1300,7 +1314,7 @@ export class GameModel {
         return true;
       }
       return (
-        Boolean(worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id)) ||
+        Boolean(worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id)) ||
         this.scannableSites(f).some((site) => site.id === id)
       );
     });
@@ -1312,7 +1326,7 @@ export class GameModel {
     litCaches?: ReadonlySet<string>,
   ): PennyPoint | null {
     const progress = this.state.progress[f.galaxy];
-    const resolved = resolveTargetObject(f, id);
+    const resolved = this.targetObject(f, id);
     if (resolved.state === "removed") {
       return null;
     }
@@ -1320,7 +1334,7 @@ export class GameModel {
     const landmark = object ? undefined : this.scannableSites(f).find((site) => site.id === id);
     const station = object
       ? undefined
-      : worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
+      : worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
     const held = this.held;
     const hunt = held?.type === "hunt" && `job:${held.id}` === id ? held.spot : null;
     const point =
@@ -1454,7 +1468,7 @@ export class GameModel {
     if (id === "holodisk" || stationForMapDestination(f.galaxy, id) !== null) {
       return null;
     }
-    const resolved = resolveTargetObject(f, id);
+    const resolved = this.targetObject(f, id);
     const object = resolved.state === "present" ? resolved.object : undefined;
     const planned = Object.hasOwn(DESTINATIONS, id)
       ? this.state.progress[f.galaxy].requiredSites?.[id]
@@ -1468,7 +1482,7 @@ export class GameModel {
     if (object) {
       return null;
     }
-    const station = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
+    const station = worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
     if (station) {
       const { x, y } = station;
       return { id, kind: "station", label: this.label("station"), symbol: "station", x, y };
@@ -1710,6 +1724,49 @@ export class GameModel {
     litCaches: ReadonlySet<string> | undefined,
     readOnly = false,
   ) {
+    return this.inProjection(f, () => this.projectTargetMarkersOnce(f, area, litCaches, readOnly));
+  }
+
+  /**
+   * Runs `read` as one projection (`projection`): it reads the same sites, objects and stations
+   * for each target and moves none of them while it runs.
+   */
+  private inProjection<T>(flight: FlightState, read: () => T): T {
+    if (this.projection) {
+      return read();
+    }
+    this.projection = { flight };
+    try {
+      return read();
+    } finally {
+      this.projection = null;
+    }
+  }
+
+  /** resolveTargetObject, by the projection's index of loaded objects inside one. */
+  private targetObject(f: FlightState, id: string): TargetObjectResolution {
+    const scope = this.projection;
+    if (scope?.flight !== f) {
+      return resolveTargetObject(f, id);
+    }
+    scope.objects ??= loadedObjectsById(f);
+    return resolveIndexedTarget(scope.objects, f, id);
+  }
+
+  /** flightStationContext, derived once inside a projection. */
+  private stationContext(f: FlightState): ReturnType<typeof flightStationContext> {
+    const scope = this.projection;
+    return scope?.flight === f
+      ? (scope.stations ??= flightStationContext(f))
+      : flightStationContext(f);
+  }
+
+  private projectTargetMarkersOnce(
+    f: FlightState,
+    area: Rect,
+    litCaches: ReadonlySet<string> | undefined,
+    readOnly: boolean,
+  ) {
     const progress = this.state.progress[f.galaxy];
     const store = this.markerStore(f);
     const known = [
@@ -1755,7 +1812,7 @@ export class GameModel {
         .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
     ];
     const lead = this.scanLeads.get(f);
-    const leadTarget = lead && resolveTargetObject(f, lead.targetId);
+    const leadTarget = lead && this.targetObject(f, lead.targetId);
     const activeLead =
       lead &&
       leadTarget?.state === "present" &&
@@ -1793,7 +1850,7 @@ export class GameModel {
         contributions.push({ id, source: "quest" });
       }
       if (encounterIds.includes(id)) {
-        const resolved = resolveTargetObject(f, id);
+        const resolved = this.targetObject(f, id);
         if (
           resolved.state === "present" &&
           resolved.object.enemy &&
@@ -1809,7 +1866,7 @@ export class GameModel {
     }
     const points = new Map<string, PennyPoint>();
     const resolve = (id: string): TargetResolution => {
-      const resolved = resolveTargetObject(f, id);
+      const resolved = this.targetObject(f, id);
       if (resolved.state === "removed") {
         return { state: "removed" };
       }
@@ -2242,6 +2299,14 @@ export class GameModel {
   }
 
   private scannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
+    const scope = this.projection;
+    if (scope?.flight === flight) {
+      return (scope.sites ??= this.flightScannableSites(flight));
+    }
+    return this.flightScannableSites(flight);
+  }
+
+  private flightScannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
     const landmarks = flightLandmarkSites(flight);
     const sites = this.explorationSites(flight);
     return sites.length ? [...landmarks, ...sites] : landmarks;
@@ -4938,6 +5003,10 @@ export class GameModel {
     if (!f || this.state.mode !== "space") {
       return null;
     }
+    return this.inProjection(f, () => this.flightMap(f));
+  }
+
+  private flightMap(f: FlightState): LocalMap {
     const landmarks = landmarkSites(f.galaxy);
     const revealed = this.revealedPlaces(f);
     const labels = new Map(this.destinations().map(({ id, label }) => [id, label]));

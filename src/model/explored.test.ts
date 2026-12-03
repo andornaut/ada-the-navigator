@@ -186,4 +186,28 @@ describe("explored area", () => {
     // Flying the same cells again leaves the record as it was.
     expect(recordFlownPath(explored, { x: 0, y: 0 }, { x: 100, y: 100 })).toBe(explored);
   });
+
+  it("decodes a record again to the cells and reveal it was recorded with", () => {
+    const path = [
+      { x: -GALAXY_SIDE / 2 + 100, y: -GALAXY_SIDE / 2 + 100 },
+      { x: -GALAXY_SIDE / 2 + 3000, y: -GALAXY_SIDE / 2 + 2000 },
+      { x: 9000, y: -4000 },
+      { x: GALAXY_SIDE / 2 - 100, y: GALAXY_SIDE / 2 - 100 },
+    ];
+    const explored = fly(path, 200);
+    const recorded = exploredArea(explored);
+    const flown = recorded.flown.slice();
+    const covered = recorded.covered.slice();
+    // Recording other flights retires this record's decoded area, so it decodes afresh.
+    for (let index = 0; index < 12; index++) {
+      const point = { x: index * 3000, y: 50000 };
+      recordFlownPath(NO_EXPLORED, point, point);
+    }
+    const decoded = exploredArea(explored);
+    expect(decoded).not.toBe(recorded);
+    expect(decoded.flown).toEqual(flown);
+    expect(decoded.covered).toEqual(covered);
+    expect(decoded.charted).toBe(recorded.charted);
+    expect(decoded.indices).toEqual([...flown.keys()].filter((index) => flown[index] === 1));
+  });
 });

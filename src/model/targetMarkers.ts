@@ -39,7 +39,40 @@ export function resolveTargetObject(
   flight: Pick<FlightState, "objects" | "world">,
   id: string,
 ): TargetObjectResolution {
-  const loaded = flight.objects.find((object) => object.id === id);
+  return resolveLoadedTarget(
+    flight.objects.find((object) => object.id === id),
+    flight,
+    id,
+  );
+}
+
+/** The flight's loaded objects by id, each id's first, as resolveTargetObject finds them. */
+export function loadedObjectsById(
+  flight: Pick<FlightState, "objects">,
+): ReadonlyMap<string, SpaceObject> {
+  const byId = new Map<string, SpaceObject>();
+  for (const object of flight.objects) {
+    if (!byId.has(object.id)) {
+      byId.set(object.id, object);
+    }
+  }
+  return byId;
+}
+
+/** resolveTargetObject with the loaded objects looked up in `loaded`, from loadedObjectsById. */
+export function resolveIndexedTarget(
+  loaded: ReadonlyMap<string, SpaceObject>,
+  flight: Pick<FlightState, "world">,
+  id: string,
+): TargetObjectResolution {
+  return resolveLoadedTarget(loaded.get(id), flight, id);
+}
+
+function resolveLoadedTarget(
+  loaded: SpaceObject | undefined,
+  flight: Pick<FlightState, "world">,
+  id: string,
+): TargetObjectResolution {
   if (loaded) {
     return loaded.hp > 0 ? { object: loaded, state: "present" } : { state: "removed" };
   }
