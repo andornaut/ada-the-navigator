@@ -251,9 +251,9 @@
       "id": "landmark-seed-cloud-motes",
       "path": "/art/sunflower/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 400,
+      "width": 336,
       "height": 144,
-      "displayWidth": 175,
+      "displayWidth": 147,
       "displayHeight": 63,
       "pivot": {
         "x": 0.5,
@@ -265,9 +265,9 @@
       "id": "landmark-seed-cloud-seeds",
       "path": "/art/sunflower/landmarks-sheet.svg",
       "svgSheet": true,
-      "width": 400,
+      "width": 336,
       "height": 144,
-      "displayWidth": 175,
+      "displayWidth": 147,
       "displayHeight": 63,
       "pivot": {
         "x": 0.5,

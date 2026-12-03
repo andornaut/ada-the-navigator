@@ -50,7 +50,7 @@ display px of frame A, or of all layers together.
 
 | Kind key      | Galaxy    | Manifest ids, bottom first                                  | Frame, px         | Display, logical px | Drawn                    | Frames, `frameMs` |
 | ------------- | --------- | ----------------------------------------------------------- | ----------------- | ------------------- | ------------------------ | ----------------- |
-| `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 400 x 144         | 175 x 63            | 173 x 61                 | 1, two layers     |
+| `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 336 x 144         | 147 x 63            | 145 x 60                 | 1, two layers     |
 | `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 83.3 x 84                | 1                 |
 | `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 456 x 240         | 199.5 x 105         | 197 x 101                | 1, two layers     |
 | `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
@@ -67,12 +67,12 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 ### Sunflower
 
-- Seed cloud: fourteen seeds drifting screen right in a loose rising curve:
-  ten teardrop seeds, golden `#f6c64a` (sides `#d9a12c`, `#ad7a1d`) and two
-  lavender, round end leading, four of them trailing a short cream `#fff4d6`
-  wisp; and four dandelion seeds, each a golden body on an amber `#c98a2e`
-  stalk under a fan of seven cream tuft rays. The motes layer holds nine faint
-  motes `#f4e2a6` along the stream's edges.
+- Seed cloud: eight large teardrop seeds in a dense, gently rising stream
+  drifting screen right, round end leading: six golden `#f6c64a` (sides
+  `#d9a12c`, `#ad7a1d`) and two lavender. Four trail a short cream `#fff4d6`
+  wisp behind them, all on the trailing side, so the drift reads. The seeds
+  draw about 15 to 23 px long at 1x. The motes layer holds four faint motes
+  `#f4e2a6` beside the stream.
 - Sunstone: a faceted warm boulder `#e7a35a` (`#c27a3c`, `#94592b`) split by a
   glowing seam `#fff0b0`, with three lavender crystals on its crown.
 
@@ -140,7 +140,7 @@ WCAG, on each galaxy's `background`.
 
 | Kind         | Body top on field                                    | Lavender accent     | Ink keyline                         |
 | ------------ | ---------------------------------------------------- | ------------------- | ----------------------------------- |
-| Seed cloud   | 1.03:1, tufts 1.51, motes 1.28                       | 1.23:1              | 10.90:1, motes none                 |
+| Seed cloud   | 1.03:1, wisps 1.51, motes 1.28                       | 1.23:1              | 10.90:1, motes none                 |
 | Sunstone     | 1.30:1, seam 1.44                                    | 1.23:1              | 10.90:1                             |
 | Ice comet    | Nucleus 1.54:1, coma 1.37 to 1.53, tail 2.37 to 1.04 | Glint 1.30:1        | 10.86:1, tail none                  |
 | Eddy         | 2.22:1                                               | 1.22:1              | 10.86:1                             |
@@ -161,7 +161,7 @@ shared ink edge.
 
 | File                                           | SHA-256                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `public/art/sunflower/landmarks-sheet.svg`     | `2b6993fe5c9f0abea21d34ddb1b7bb59e761345f37ae25b70c426a2c34e37b1b` |
+| `public/art/sunflower/landmarks-sheet.svg`     | `cd7eeb50772d3a02775005aed7327cdf44683649bea36f3ec312ee3f3f602fd8` |
 | `public/art/whirlpool/landmarks-sheet.svg`     | `320eaf1189003a16f362ddfb8f49179f8721ab4726e64e22b56fb9e808a64aa5` |
 | `public/art/needle/landmarks-sheet.svg`        | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
 | `public/art/andromeda/landmarks-sheet.svg`     | `ca02acfdb815d72dc3c4625abb085e2578291265836a1cf13f1f42024b3615c9` |

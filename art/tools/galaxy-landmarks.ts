@@ -47,7 +47,6 @@ const flat = (colour: string): Tones => [colour, colour, colour];
 
 const SUNFLOWER = {
   spore: mat("#f6c64a", "#d9a12c", "#ad7a1d"),
-  seed: mat("#c98a2e", "#a26c22", "#7a5019"),
   tuft: mat("#fff4d6", "#e8d9b0", "#c4b48a"),
   mote: mat("#f4e2a6", "#e9d595", "#dcc887"),
   stone: mat("#e7a35a", "#c27a3c", "#94592b"),
@@ -172,105 +171,57 @@ function blockRing(
 
 // ------------------------------------------------------------------ Sunflower
 
-// Seed cloud: a loose curved stream of golden seeds drifting screen right and up: teardrop seeds,
-// some trailing a short wisp, dandelion seeds under cream tufts and two lavender seeds, with faint
-// motes in a layer of their own (field paint, no keyline).
+// Seed cloud: a dense curved stream of eight large teardrop seeds drifting screen right and up,
+// round end leading: six golden and two lavender, four trailing a short cream wisp behind them so
+// the drift reads, with a few faint motes in a layer of their own (field paint, no keyline).
 function seedCloud(): { motes: Mesh; seeds: Mesh } {
   const [motes, seeds]: [Mesh, Mesh] = [[], []];
   // The stream: screen x and screen up at `s` from 0 (tail) to 1 (lead).
   const stream = (s: number): [number, number] => [
-    -80 + 160 * s,
-    -14 + 30 * Math.sin(Math.PI * s * 0.9),
+    -45 + 90 * s,
+    -4 + 9 * Math.sin(Math.PI * s * 0.9),
   ];
-  // [s, offset across the stream, size, form, turn of the seed off the stream, lavender]
-  const forms: readonly (readonly [
-    number,
-    number,
-    number,
-    "drop" | "wisp" | "tuft",
-    number,
-    boolean?,
-  ])[] = [
-    [0.02, 4, 3.2, "drop", 10],
-    [0.1, -8, 4.2, "wisp", -15],
-    [0.19, 7, 5, "tuft", 0],
-    [0.27, -4, 3.6, "drop", 25, true],
-    [0.35, 10, 4.6, "wisp", -10],
-    [0.43, -10, 5.6, "tuft", 10],
-    [0.5, 3, 4.4, "drop", -20],
-    [0.58, 12, 3.8, "drop", 15],
-    [0.64, -6, 6, "tuft", -5],
-    [0.72, 6, 4.8, "wisp", 20, true],
-    [0.8, -12, 3.6, "drop", -10],
-    [0.86, 2, 5.2, "tuft", 5],
-    [0.94, 11, 3.4, "wisp", -25],
-    [1, -5, 3, "drop", 0],
+  // [s, offset across the stream, size, wisp, turn of the seed off the stream, lavender]
+  const forms: readonly (readonly [number, number, number, boolean, number, boolean?])[] = [
+    [0, 3, 7.5, true, 5],
+    [0.14, -9, 8.5, true, -8],
+    [0.28, 7, 9.5, false, 6],
+    [0.42, -6, 8, false, -4, true],
+    [0.55, 9, 10, true, 8],
+    [0.68, -8, 9, true, -6],
+    [0.82, 4, 8, false, 4],
+    [0.96, -5, 6.5, false, 0, true],
   ];
   const at = (x: number, up: number, depth = 0) =>
     add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
-  for (const [i, [s, across, r, form, turn, lavender]] of forms.entries()) {
+  for (const [i, [s, across, r, wisp, turn, lavender]] of forms.entries()) {
     const [x, up] = stream(s);
-    const centre = at(x, up + across, i % 3);
-    // Seeds drift with the stream's heading, rounded end leading.
-    const [dx, dup] = [
-      stream(Math.min(1, s + 0.02))[0] - stream(Math.max(0, s - 0.02))[0],
-      stream(Math.min(1, s + 0.02))[1] - stream(Math.max(0, s - 0.02))[1],
-    ];
-    const heading = Math.atan2(dup, dx) + rad(turn);
+    const centre = at(x, up + across, i % 2 ? 4 : 0);
+    // Seeds drift with the stream's heading.
+    const [ahead, behind] = [stream(Math.min(1, s + 0.02)), stream(Math.max(0, s - 0.02))];
+    const heading = Math.atan2(ahead[1] - behind[1], ahead[0] - behind[0]) + rad(turn);
     const lead = unit(add(mul(RIGHT, Math.cos(heading)), mul(SCREEN_UP, Math.sin(heading))));
-    if (form === "tuft") {
-      // A dandelion seed: a golden body hanging under a short stalk and a fan of cream tuft rays.
-      const upward = unit(add(SCREEN_UP, mul(lead, 0.35)));
-      const side = unit(cross(VIEW, upward));
-      const body = add(centre, mul(upward, -r * 0.9));
-      teardrop(seeds, body, mul(upward, -1), r * 0.42, SUNFLOWER.spore);
-      const top = add(centre, mul(upward, r * 0.45));
-      meshTube(seeds, add(body, mul(upward, r * 0.3)), top, r * 0.16, r * 0.12, SUNFLOWER.seed, 6);
-      for (let k = 0; k < 7; k++) {
-        const a = rad(-72 + 24 * k);
-        const ray = unit(add(mul(upward, Math.cos(a)), mul(side, Math.sin(a))));
-        const across = unit(cross(VIEW, ray));
-        const tip = add(top, mul(ray, r * 1.25));
-        meshExtrude(
-          seeds,
-          [
-            add(top, mul(across, r * 0.08)),
-            add(tip, mul(across, r * 0.14)),
-            add(tip, mul(across, -r * 0.14)),
-            add(top, mul(across, -r * 0.08)),
-          ],
-          mul(VIEW, 0.3),
-          flat(SUNFLOWER.tuft[0]),
-        );
-      }
-      continue;
-    }
     teardrop(seeds, centre, lead, r * 0.62, lavender ? LAVENDER : SUNFLOWER.spore);
-    if (form === "wisp") {
-      // A short wisp trails from the seed's point.
-      const tip = add(centre, mul(lead, -r * 1.35));
+    if (wisp) {
+      // The wisp trails from the seed's point, bending down behind it.
+      const tip = add(centre, mul(lead, -r * 1.12));
       meshTube(
         seeds,
         tip,
-        add(add(tip, mul(lead, -r * 1.6)), mul(SCREEN_UP, r * 0.35)),
-        r * 0.2,
-        r * 0.06,
+        add(add(tip, mul(lead, -r * 0.62)), mul(SCREEN_UP, -r * 0.18)),
+        r * 0.24,
+        r * 0.08,
         SUNFLOWER.tuft,
-        6,
+        8,
       );
     }
   }
-  // Faint motes along the stream.
+  // A few faint motes beside the stream.
   for (const [s, across, r] of [
-    [0.06, -14, 1.4],
-    [0.23, 15, 1.2],
-    [0.31, -16, 1.6],
-    [0.47, 16, 1.3],
-    [0.55, -15, 1.5],
-    [0.69, 18, 1.2],
-    [0.77, -18, 1.4],
-    [0.9, -14, 1.2],
-    [0.98, 15, 1.5],
+    [0.08, -17, 1.6],
+    [0.36, 17, 1.8],
+    [0.62, -17, 1.5],
+    [0.9, 15, 1.7],
   ] as const) {
     const [x, up] = stream(s);
     meshBall(motes, at(x, up + across), [r, r, r], SUNFLOWER.mote, { sides: 10, bands: 5 });
@@ -775,7 +726,7 @@ export function galaxyLandmarks(): GalaxyLandmark[] {
         "seedCloud",
         "sunflower",
         "Seed cloud",
-        [160, 64],
+        [108, 72],
         [
           { id: "landmark-seed-cloud-motes", title: "Seed cloud motes", mesh: cloud.motes },
           { id: "landmark-seed-cloud-seeds", title: "Seed cloud seeds", mesh: cloud.seeds },
