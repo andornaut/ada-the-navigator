@@ -12,15 +12,25 @@ import { strictlyConvex } from "./silhouette.ts";
 
 type Parts = [number, number][][];
 type File = Omit<Parameters<typeof readMuzzleArt>[0], "hardpoints"> & {
-  hardpoints: { id: string; role: string; top: string | null }[];
+  hardpoints: {
+    id: string;
+    role: string;
+    top: string | null;
+    aim?: string;
+    states: string[];
+    capped?: boolean;
+    offset?: number[];
+  }[];
   tiers?: { positions: number[]; mounts: Record<string, { armed: true } | null> }[];
   version: number;
   archetype: string;
   headings: {
     index: number;
+    order?: string[];
     hardpoints: {
       id: string;
       hidden?: true;
+      muzzles?: number[][];
       pivot?: number[];
       collision: Record<string, Parts>;
     }[];
@@ -97,22 +107,43 @@ test("installed v1 metadata keeps every physical state and independently aimed t
   }
 });
 
-test("installed retaliator bodies keep one turret with a shot origin per pod cell in the muzzle reader", () => {
+test("installed retaliator bodies keep one pod turret and a flush Multi-Laser prow port with a shot origin at every heading", () => {
   for (const { file, path } of files.filter(({ stem }) =>
     ["retaliator", ...Object.values(INDUSTRIAL_STEMS)].some((name) => name === stem),
   )) {
     assert.equal(file.archetype, "retaliator", path);
     assert.deepEqual(
-      file.hardpoints.map(({ id }) => id),
-      ["turret"],
+      file.hardpoints.map(({ id, role, top, aim, states }) => ({ id, role, top, aim, states })),
+      [
+        { id: "turret", role: "turret", top: "turret", aim: undefined, states: ["intact"] },
+        { id: "prow", role: "turret", top: null, aim: "facing", states: ["intact"] },
+      ],
       path,
     );
+    // The prow stands ahead of the launcher (offset y is aft).
+    const [turret, prow] = file.hardpoints;
+    assert.ok(prow!.offset![1]! < turret!.offset![1]!, path);
+    for (const heading of file.headings) {
+      // The hull draws first, then the two bases far to near.
+      const [hull, ...bases] = heading.order!;
+      assert.equal(hull, "hull", path);
+      assert.deepEqual(bases.sort(), ["prow", "turret"], path);
+      const port = heading.hardpoints.find(({ id }) => id === "prow")!;
+      assert.equal(port.muzzles?.length, 1, `${path} heading ${heading.index}`);
+      assert.deepEqual(Object.keys(port.collision), ["intact"], path);
+    }
     const art = readMuzzleArt(file);
     assert.equal(art.pivots.get("turret")!.length, 16, path);
     assert.ok(
       art.tops.get("turret")!.every((tips) => tips.length === 2),
       path,
     );
+    // The runtime fires the retaliator's Multi-Laser from the prow's drawn shot origin.
+    assert.deepEqual([...art.fixed.keys()], ["prow"], path);
+    const origins = art.fixed.get("prow")!;
+    assert.equal(origins.length, 16, path);
+    for (let k = 0; k < 16; k += 1) assert.ok(origins[k], `${path} prow heading ${k}`);
+    assert.ok(!art.own.has("prow"), path);
   }
 });
 
@@ -153,41 +184,63 @@ test("every fleet craft ships its producer's jets file, with each mouth's anchor
   }
 });
 
-test("installed station families retain the approved tier prefixes and exact Rapid/Ring muzzle contracts", () => {
+// Each opposite pair weapon-i and weapon-(i+4) carries one weapon's fleet top.
+const STATION_PAIRS = [
+  ["heavyMissile", "rail", 1],
+  ["ringBurst", "dome", 8],
+  ["phaser", "dish", 1],
+  ["rapidMissile", "pod", 2],
+] as const;
+
+test("installed station families arm all eight paired mounts at every tier with rail, dome, dish and pod tops", () => {
   const stations = files.filter(({ stem }) => stem === "hostileStation");
   assert.equal(stations.length, 3);
+  const ids = Array.from({ length: 8 }, (_, i) => `weapon-${i}`);
   for (const { file, path } of stations) {
     assert.equal(file.archetype, "hostileStation", path);
-    assert.equal(file.hardpoints.length, 8, path);
-    assert.ok(
-      file.hardpoints.every(({ role }) => role === "turret"),
+    assert.deepEqual(
+      file.hardpoints.map(({ id, role, top, states, capped }) => ({
+        id,
+        role,
+        top,
+        states,
+        capped,
+      })),
+      ids.map((id, i) => ({
+        id,
+        role: "turret",
+        top: STATION_PAIRS[i % 4]![1],
+        states: ["intact", "destroyed"],
+        capped: false,
+      })),
       path,
     );
+    assert.deepEqual(file.fill, ids, path);
     assert.deepEqual(
       file.tiers!.map(({ positions, mounts }) => ({
         positions,
-        armed: Object.values(mounts).filter(Boolean).length,
+        armed: Object.entries(mounts)
+          .filter(([, mount]) => mount?.armed)
+          .map(([id]) => id),
       })),
-      [
-        { positions: [4, 4], armed: 6 },
-        { positions: [5, 5], armed: 7 },
-        { positions: [6, 6], armed: 8 },
-      ],
+      [4, 5, 6].map((position) => ({ positions: [position, position], armed: ids })),
       path,
     );
-    assert.deepEqual(Object.keys(file.weaponTops!).sort(), ["rapidMissile", "ringBurst"], path);
-    for (const part of file.hardpoints)
-      assert.equal(part.top, part.id === "weapon-5" ? "dome" : "pod", path);
-    // The pod is the enemy fleet's top (art/fleet-tops.json), with its muzzles.
+    assert.deepEqual(
+      file.weaponTops,
+      Object.fromEntries(STATION_PAIRS.map(([weapon, top]) => [weapon, { top, aim: "target" }])),
+      path,
+    );
+    // The tops are the enemy fleet's (art/fleet-tops.json), with its muzzles.
     const art = readMuzzleArt(file);
-    const pod = FLEET_TOPS.tops.pod.aims[0]!.muzzles.length;
-    assert.ok(
-      art.tops.get("pod")!.every((tips) => tips.length === pod),
-      path,
-    );
-    assert.ok(
-      art.tops.get("dome")!.every((tips) => tips.length === 8),
-      path,
-    );
+    assert.deepEqual([...art.tops.keys()].sort(), ["dish", "dome", "pod", "rail"], path);
+    for (const [, top, tips] of STATION_PAIRS) {
+      assert.equal(FLEET_TOPS.tops[top].aims[0]!.muzzles.length, tips, top);
+      assert.equal(art.tops.get(top)!.length, 16, `${path} ${top}`);
+      assert.ok(
+        art.tops.get(top)!.every((aim) => aim.length === tips),
+        `${path} ${top}`,
+      );
+    }
   }
 });
