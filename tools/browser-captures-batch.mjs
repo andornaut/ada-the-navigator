@@ -2526,6 +2526,55 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Six rolled ambient packs of three fighters in view at the same phone view, and the wall time
+  // the page takes to run 60 frames of its clock, five times after a warm-up: the frame cost of
+  // drawing eighteen pack ships. The figures go in a fixture file for a before and after.
+  async function enemyRenderCost() {
+    const model = flightModel(1);
+    model.state.flight.objects = [];
+    const { combat } = model.state.flight;
+    const centres = [
+      { x: -260, y: -90 },
+      { x: -60, y: -110 },
+      { x: 160, y: -90 },
+      { x: -260, y: 80 },
+      { x: -40, y: 100 },
+      { x: 180, y: 80 },
+    ];
+    for (const [roll, centre] of centres.entries()) {
+      const pack = `pack:${roll},9#${roll}`;
+      combat.initialPackSizes = { ...combat.initialPackSizes, [pack]: 3 };
+      for (const [index, offset] of [-30, 0, 30].entries()) {
+        addEnemy(model, {
+          archetype: "fighter",
+          id: `${pack}:${index}`,
+          screen: { x: centre.x + offset, y: centre.y + (index === 1 ? 20 : 0) },
+          setup: (enemy) => {
+            enemy.packId = pack;
+          },
+        });
+      }
+    }
+    await still("enemy-render-cost", model, {
+      deviceScaleFactor: 2,
+      viewport: { height: 390, width: 844 },
+    });
+    const page = ctx.page();
+    await page.clock.runFor(500);
+    const rounds = [];
+    await inTurn([1, 2, 3, 4, 5], async () => {
+      const start = performance.now();
+      await page.clock.runFor(1000);
+      rounds.push(Math.round(performance.now() - start));
+    });
+    const sorted = [...rounds].sort((a, b) => a - b);
+    ctx.fixtureFile(
+      "enemy-render-cost",
+      "Wall ms to run 60 clock frames with eighteen rolled pack fighters in view",
+      JSON.stringify({ median: sorted[2], rounds, ships: 18 }),
+    );
+  }
+
   // An engaged swarm craft at a rock's shadow edge in Sunflower (gameplay/ships.md "Keep moving"):
   // it starts hidden behind a large rock in a roomy field, clears its line of fire, keeps its nose
   // on Ada through a brief loss of sight and fires, released from its saved start and stepped
@@ -5710,6 +5759,7 @@ export function batchCaptures(ctx) {
     effects,
     "enemy-facing": enemyFacing,
     "enemy-missiles": enemyMissiles,
+    "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,
     fleet,
     "fleet-craft": fleetCraft,
