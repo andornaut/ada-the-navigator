@@ -589,9 +589,9 @@ export function batchCaptures(ctx) {
     const model = hubModel([]);
     const issuer = stationsNear(ECONOMY, 2, 40000, { x: 0, y: 0 }).find(({ id }) => {
       model.state.docked = id;
-      return id !== "hub" && model.stationServices?.jobs;
+      return id !== "hub" && model.stationServices !== null;
     });
-    assert.ok(issuer, "Cartwheel has a seeded station with jobs");
+    assert.ok(issuer, "Cartwheel's flight places a seeded station");
     const [taken] = model.jobBoard();
     assert.equal(model.acceptJob(taken.id), "accepted", "Ada takes a job from another station");
     model.state.docked = "hub";
@@ -4846,11 +4846,14 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // The panes' inner width at each ada-0493 capture view (art/layout.md "Shop panes").
+  const SHOP_PANE_INNER = { "1280x720": 656, "1920x1080": 656, "720x360-insets": 602 };
   // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
   // docked for its first welcome at `viewport`, with the phone insets when `insets`: the welcome,
   // the Shop and Jobs & Projects where the footer offers them. The set saves, in logical px, each
   // station's footer actions and each pane page's inner width and panes (box, content width,
-  // rows and cut names), with every box that scrolls (art/layout.md "Shop panes").
+  // rows and cut names), with every box that scrolls (art/layout.md "Shop panes"). It fails if a
+  // station lacks Shop or Jobs & Projects, a pane page scrolls, or a pane leaves the pane rule.
   async function stationShops(name, viewport, insets) {
     const figures = {};
     const dockAt = (galaxy, station, model) => {
@@ -4960,6 +4963,41 @@ export function batchCaptures(ctx) {
       "Each station's footer actions and pane geometry in logical px, with boxes that scroll",
       JSON.stringify(figures),
     );
+    // Every station offers its Shop and Jobs & Projects, and each pane page follows the pane rule.
+    // Layout snaps to 1/64 CSS px and each figure is rounded to 0.01 logical px, so a sum of two
+    // may read a few hundredths off.
+    const near = (actual, expected, label) =>
+      assert.ok(Math.abs(actual - expected) < 0.05, `${label}: ${actual} is not ${expected}`);
+    for (const [station, { actions, ...pages }] of Object.entries(figures)) {
+      assert.ok(actions.includes("open-shop"), `${name} ${station} offers the Shop`);
+      assert.ok(actions.includes("open-jobs"), `${name} ${station} offers Jobs & Projects`);
+      for (const view of ["shop", "jobs"]) {
+        const label = `${name} ${station} ${view}`;
+        const { overflow, panes } = pages[view];
+        const { inner } = panes;
+        const P = Math.floor((inner - 17) / 2);
+        if (SHOP_PANE_INNER[name] !== undefined) {
+          near(inner, SHOP_PANE_INNER[name], `${label} inner width`);
+        }
+        assert.deepEqual(overflow, [], `${label}: nothing scrolls`);
+        if (panes.panes.length === 2) {
+          const [left, right] = panes.panes;
+          near(left.left, 0, `${label} left pane x`);
+          near(left.width, P, `${label} left pane width`);
+          near(right.left, P + 8, `${label} divider x`);
+          near(right.left + right.width, inner, `${label} right pane edge`);
+          // The 1 logical px divider is a border, which the browser draws in whole CSS px.
+          assert.ok(right.divider > 0 && right.divider <= 1, `${label} divider width`);
+          near(right.content + right.divider, inner - P - 16, `${label} right pane width`);
+        } else {
+          assert.equal(panes.panes.length, 1, `${label} has one or two panes`);
+          const [pane] = panes.panes;
+          near(pane.left, Math.floor((inner - P) / 2), `${label} pane x`);
+          near(pane.width, P, `${label} pane width`);
+          near(pane.divider, 0, `${label} has no divider`);
+        }
+      }
+    }
     return figures;
   }
 

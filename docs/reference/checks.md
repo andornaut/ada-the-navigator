@@ -387,7 +387,9 @@ purchase confirmation.
 nearest stations and Cartwheel's hub for the first welcome, take the welcome,
 the Shop and Jobs & Projects where the footer offers them, and save each
 station's footer actions and each pane page's inner width and panes in logical
-px, with every box that scrolls, in a fixture file.
+px, with every box that scrolls, in a fixture file. They fail if a station
+lacks Shop or Jobs & Projects, a pane page scrolls, or a pane departs from
+art/layout.md "Shop panes", with the inner width checked against its table.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
 insets at 720x360, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels
