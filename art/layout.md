@@ -769,8 +769,8 @@ Holds at the 720 base, with the pause button showing:
 Weapon level dots use `HUD_WEAPON_LEVEL.below`, derived from the containing
 ring's stroke centre: 14.5 below the disc centre. Level 1 shows no dot; levels
 2 and 3 show two or three, horizontally centred. Their ink ends at target
-41.5, 1.5 above the ammo pill's top at 43. The selected weapon's 4 px teal
-ring and 1 px ink outline (r13.5 to 18.5, 37 across) reach target 42.5, 0.5
+41.5, 1.5 above the ammo pill's top at 43. The selected weapon's inner ink
+ring, 4 px teal ring and 1 px ink outline (r12.5 to 18.5, 37 across) reach target 42.5, 0.5
 above the pill.
 The idle annulus dimensions and press targets stay unchanged. Selected weapon
 faces are opaque cream with a navy glyph; inactive faces keep their distinct

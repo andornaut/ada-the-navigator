@@ -720,26 +720,28 @@ automatic fallback to Laser.
 | Scattershot   | Dark teal `#132d33`  |
 | Phaser        | Ink `#181425`        |
 
-| Weapon state | Ring                                                                                              | Glyph, all fields                                 | Minimum glyph contrast on its face |
-| ------------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| Idle         | Annulus r12.5 to 16.5: ink 1, muted lavender or the level's tier 2, ink 1                         | `#b8b3c9`, full opacity                           | 6.83:1                             |
-| Selected     | Solid teal `#65c9bf`, r13.5 to 17.5 (4 px), then a 1 px ink outline to r18.5; cream face to r13.5 | Navy `#262b44`, full opacity                      | 9.59:1                             |
-| Refused      | The current state's ring                                                                          | `#e4574e`, full opacity during cue                | 3.82:1                             |
-| Empty        | The idle annulus                                                                                  | `#75748c`, full opacity                           | 3.07:1                             |
-| Disabled     | The idle annulus with a `#75748c` band; a selected disc keeps its teal ring                       | `#75748c`, full opacity                           | 3.07:1                             |
-| Focused      | The current state's ring, on a grey `#b8b3c9` face; a selected disc on a navy `#262b44` face      | Ink `#181425`; cream `#ead4aa` on a selected disc | 8.86:1; 9.59:1                     |
+| Weapon state | Ring                                                                                                                  | Glyph, all fields                                 | Minimum glyph contrast on its face |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
+| Idle         | Annulus r12.5 to 16.5: ink 1, muted lavender or the level's tier 2, ink 1                                             | `#b8b3c9`, full opacity                           | 6.83:1                             |
+| Selected     | Cream face to r12.5, a 1 px ink ring to r13.5, solid teal `#65c9bf` to r17.5 (4 px), then a 1 px ink outline to r18.5 | Navy `#262b44`, full opacity                      | 9.59:1                             |
+| Refused      | The current state's ring                                                                                              | `#e4574e`, full opacity during cue                | 3.82:1                             |
+| Empty        | The idle annulus                                                                                                      | `#75748c`, full opacity                           | 3.07:1                             |
+| Disabled     | The idle annulus with a `#75748c` band; a selected disc keeps its teal ring                                           | `#75748c`, full opacity                           | 3.07:1                             |
+| Focused      | The current state's ring, on a grey `#b8b3c9` face; a selected disc on a navy `#262b44` face                          | Ink `#181425`; cream `#ead4aa` on a selected disc | 8.86:1; 9.59:1                     |
 
 - An idle, empty or disabled disc is 33 logical px across, including ink: a
   4 px annulus from r12.5 to 16.5 (an outer 1 px ink fringe, a 2 px coloured
   band and an inner 1 px ink fringe) around the weapon's solid face.
 - A selected disc is 37 logical px across, 4 px wider than idle: the cream
-  `#ead4aa` face to r13.5, one solid 4 px teal `#65c9bf` ring from r13.5 to
-  17.5 and a 1 px ink `#181425` outline from r17.5 to 18.5, with no cream
-  band and no inner ink fringe. The glyph keeps its 20 px size. The outline's
+  `#ead4aa` face to r12.5, a 1 px ink `#181425` ring from r12.5 to 13.5, one
+  solid 4 px teal `#65c9bf` ring from r13.5 to 17.5 and a 1 px ink outline
+  from r17.5 to 18.5, with no cream band. The ink ring matches the selected
+  Map chip's ink edge under its teal band. The glyph keeps its 20 px size,
+  2.5 inside the inner ink ring. The outline's
   bottom reaches target y 42.5, 0.5 above the ammo pill; pills, level pips and the conversation box keep their
   geometry.
-- The navy glyph is 9.59:1 on the cream face. Teal is 1.36:1 against the
-  cream face, so the ring reads by hue, and 9.15:1 against its ink outline.
+- The navy glyph is 9.59:1 on the cream face. Teal is 9.15:1 against the
+  ink on both sides, and the inner ink ring is 12.44:1 against the cream face.
   Against the field teal is 1.19:1, 1.02:1 and 1.16:1 on Sunflower and
   4.38:1, 3.42:1 and 2.68:1 on Phantom (field background, environment and
   environment detail): the ink outline carries the disc's edge there, 10.90:1
@@ -842,15 +844,15 @@ on the disc's lower edge; Laser shows none. Geometry is `HUD_AMMO_COUNT` in
 Draw the chrome in CSS at logical units so it stays sharp at any scale
 (`u` is `var(--ada-unit)`):
 
-| Part        | CSS                                                                                                                                                                                                                                                                                                                                                                           |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline in any state                                                                                                                                                                                                                              |
-| Weapon ring | Idle: a pseudo-element inset `calc(u * 1)`, a 2 px coloured border, a 1 px outer ink shadow and a 1 px inset ink shadow. Selected: the pseudo-element at `inset: calc(u * -1)` with `border: calc(u * 4) solid #65c9bf` and `box-shadow: 0 0 0 calc(u * 1) #181425` (37 across, ring r13.5 to 17.5, outline to r18.5); `Highlight` in forced colors, `GrayText` when disabled |
-| Level band  | On an idle disc, levels 2 and 3 set the contained border colour to the tier; no exterior halo or outline                                                                                                                                                                                                                                                                      |
-| Focus       | `.ada-weapon-group > .ada-weapon:focus-visible`: disc `background` grey `#b8b3c9`, glyph ink `#181425`; on the selected disc `background` navy `#262b44`, glyph cream `#ead4aa`; the ring is unchanged                                                                                                                                                                        |
-| Pips        | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                            |
-| Glyph       | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                   |
-| Count pill  | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                       |
+| Part        | CSS                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disc        | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline in any state                                                                                                                                                                                                                                                                                        |
+| Weapon ring | Idle: a pseudo-element inset `calc(u * 1)`, a 2 px coloured border, a 1 px outer ink shadow and a 1 px inset ink shadow. Selected: the pseudo-element at `inset: calc(u * -1)` with `border: calc(u * 4) solid #65c9bf` and `box-shadow: 0 0 0 calc(u * 1) #181425, inset 0 0 0 calc(u * 1) #181425` (37 across, inner ink r12.5 to 13.5, ring r13.5 to 17.5, outline to r18.5); `Highlight` in forced colors, `GrayText` when disabled |
+| Level band  | On an idle disc, levels 2 and 3 set the contained border colour to the tier; no exterior halo or outline                                                                                                                                                                                                                                                                                                                                |
+| Focus       | `.ada-weapon-group > .ada-weapon:focus-visible`: disc `background` grey `#b8b3c9`, glyph ink `#181425`; on the selected disc `background` navy `#262b44`, glyph cream `#ead4aa`; the ring is unchanged                                                                                                                                                                                                                                  |
+| Pips        | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                                                                                      |
+| Glyph       | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                                                                             |
+| Count pill  | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                                                                                 |
 
 Weapon glyphs and the Settings gear are single-colour SVGs
 (`weapon-<id>.svg`, `settings.svg`), so the mask takes each state's colour and
