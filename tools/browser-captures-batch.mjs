@@ -5822,6 +5822,47 @@ export function batchCaptures(ctx) {
     );
   }
 
+  async function jobsActivePadding() {
+    const padding = ({ face, text }) => {
+      assert.ok(text, "Each Jobs row has rendered text");
+      return { above: text.top - face.top, below: face.bottom - text.bottom };
+    };
+    await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
+      const name = `jobs-active-padding-${viewport.width}x${viewport.height}`;
+      const page = await openView(name, viewport, true, dropJob());
+      const jobs = page.locator('[data-station] [data-action="open-jobs"] >> visible=true');
+      await jobs.click();
+      await page.mouse.move(0, 0);
+      const list = page.locator(".ada-job-list >> visible=true");
+      const active = list.locator('.ada-job-row[data-state="inUse"]');
+      const busy = list
+        .locator('.ada-job-row[data-state="unaffordable"]')
+        .filter({ has: page.locator(".ada-shop-level:not(.ada-job-detail)") })
+        .first();
+      await active.waitFor();
+      await busy.waitFor();
+      await ctx.pageShot(`${name}.png`);
+      const activeRow = await controlCentres(page, active, `${name}-active`);
+      const busyRow = await controlCentres(page, busy, `${name}-busy`);
+      const actual = padding(activeRow);
+      const expected = padding(busyRow);
+      ctx.fixtureFile(
+        name,
+        "Rendered Jobs text clearance in logical pixels",
+        JSON.stringify({
+          active: actual,
+          busy: expected,
+        }),
+      );
+      for (const edge of ["above", "below"]) {
+        assert.ok(
+          Math.abs(actual[edge] - expected[edge]) < 1,
+          `${name}: text clearance ${edge}, active ${actual[edge]}, busy ${expected[edge]}`,
+        );
+      }
+    });
+  }
+
   // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub at 720x360 with the phone
   // insets, at 2 device px per CSS px. Each control is cropped and read (controlCentres): the
   // Equipment rows Owned, with a price, held pressed, with keyboard focus, In use and, at 300
@@ -7895,6 +7936,7 @@ export function batchCaptures(ctx) {
     "ada-0493-station-shops-1920": () =>
       stationShops("1920x1080", { height: 1080, width: 1920 }, false),
     "ada-0494-projects-intro": projectsIntro,
+    "jobs-active-padding": jobsActivePadding,
     "jobs-full-width": jobsFullWidth,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),

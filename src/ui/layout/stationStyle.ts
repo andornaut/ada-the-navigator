@@ -501,6 +501,13 @@ ${TILE_FACE}{
   background-clip:padding-box;
   border-image-slice:${TILE_SLICE}
 }
+/* Held jobs match the flat busy rows' visible face and text insets. */
+${TILE_FACE}.ada-job-row[data-state=inUse]{
+  padding:${FLAT_TOP} ${ROW_SIDE} 0;
+  background-clip:border-box;
+  border-color:transparent;
+  border-image:none
+}
 ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
   color:var(--ada-tile-state-ink)
 }
