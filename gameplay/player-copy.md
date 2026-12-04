@@ -1,10 +1,20 @@
 # Dialogue and objectives
 
 Working player text for six designed chapters. Opening, resolution and closing
-pages keep their chapter panel title. A story page's text is at most 220
-characters and a page offers at most three choices. On a page with three choices
-every label fits one line of the choice column; a label that wraps to two
-lines appears only on pages with two choices or fewer.
+pages keep their chapter panel title. Story pages follow the limits in the
+table below. On a page with three choices every label fits one line of the
+choice column; a label that wraps appears only on pages with two choices or
+fewer.
+
+| Limit                                       | Value              |
+| ------------------------------------------- | ------------------ |
+| Story page text                             | 220 characters max |
+| Choices per page                            | 3 max              |
+| Label lines, page with three choices        | 1                  |
+| Label lines, page with two choices or fewer | 2 max              |
+| Essential lines per quest step              | 4 to 8             |
+| Optional topics per quest step              | 2 or 3             |
+
 Choices converge. The choice column scrolls if needed. Top-right Skip appears
 only when both the current page and its immediate next page show Next. Skip
 follows the whole continuation across scene boundaries and stops for an
@@ -21,12 +31,13 @@ In-flight chatter and drone/Admiral broadcasts remain in the small conversation
 box with touch dismissal. Automatic gate and battle reactions below stay chatter;
 their presence in a chapter does not turn them into Use interactions.
 
-Each quest step gets roughly four to eight essential lines plus two or three
-optional topics. Runtime keys use galaxy IDs, not chapter
-order: Sunflower 1, Cartwheel 2, Whirlpool 3, Needle 4, Andromeda 5 and Phantom 6.
-Chapter headings below identify the authored exchanges. Outcome chains keep
+Each quest step gets roughly the essential lines plus the optional topics
+given in the limits table. Runtime keys use galaxy IDs, not chapter
+order: Sunflower 1, Cartwheel 2, Whirlpool 3, Needle 4, Andromeda 5 and
+Phantom 6. Chapter headings below identify the authored exchanges. Outcome chains keep
 their existing keys and order. Repeated mechanical actions use the short Astra
-briefs below instead of expanding to four to eight lines. These briefs explain
+briefs below instead of expanding to the essential line count in the limits table. These
+briefs explain
 the existing action and preserve its outcome.
 
 ## Design status
@@ -915,8 +926,12 @@ On surrender, play these lines in order in the in-flight overlay.
 1. Ada: "Archie, stand down. This is over."
 2. Admiral Archie: "All right. Take the disk."
 
-Award the last holodisk and exactly 50 Stardust once. Keep the existing
+Award the last holodisk and the Stardust in the table once. Keep the existing
 holodisk outcome and sixth memory line, then play the map-and-docks exchange.
+
+| Surrender award | Value             |
+| --------------- | ----------------- |
+| Stardust        | 50 (exactly once) |
 
 ### Phantom copy anchor: map and docks: PARTY Admiral Archie
 
@@ -1005,8 +1020,9 @@ Ada's and Penny's lines show the portrait mood in brackets after the line; an
 unmarked line is neutral. Ada has happy and neutral; Penny has happy, neutral and
 upset.
 
-Each speaker line wraps to at most two lines. First flight lessons play once each
-and are skipped if already done. On touch, each named stick's icon follows its name.
+Each speaker line wraps to at most the line count in the in-flight values
+table below. First flight lessons play once each and are skipped if already
+done. On touch, each named stick's icon follows its name.
 
 - Astra: "Fly with the left stick." (desktop: "Move with WASD or the arrow keys.")
 - Astra: "Aim and fire with the right stick." (desktop: "Left-click to aim and fire.
@@ -1045,13 +1061,19 @@ Capital ship sighted:
 - Ada: "Look at the size of that!" Astra: "Stay clear of its fire."
 - Astra: "A capital ship. Its hull can take a lot of damage." Ada: "Then I’ll keep moving."
 
+| In-flight value           | Value            |
+| ------------------------- | ---------------- |
+| Speaker line wrap         | 2 lines max      |
+| Sensing range             | 3000 world units |
+| Ordinary sensing cooldown | 60 seconds       |
+
 Penny senses a point of interest (Penny's line is always the same, so players
 learn it). The displayed notice identifies the exact target for the direction
 marker: a question mark until actual on-screen identification, then that
 target's matching real map, location or item glyph. Sensing alone grants no
-discovery or quest progress. Ordinary and hunt sensing both use 3000 world
-units. Ordinary sensing keeps its 60-second cooldown; hunt sensing keeps its
-existing once-per-target and cooldown rules.
+discovery or quest progress. Ordinary and hunt sensing both use the sensing
+range in the in-flight values table. Ordinary sensing keeps its cooldown from
+the table; hunt sensing keeps its existing once-per-target and cooldown rules.
 Marker retention, wrapped direction and HUD clearance follow
 [Rules](rules.md#astra-and-penny-in-flight):
 
@@ -1307,7 +1329,8 @@ community projects are posted beside the job board."
 On the first flight in that galaxy after they unlock, Astra speaks the whole
 relay: "Message from {name}.", then the character's lines below as consecutive
 Astra lines, then Ada: "Count me in!" (happy). Each line fits the conversation
-box's two lines.
+box's line limit (see the in-flight values table under
+[In-flight conversations](#in-flight-conversations)).
 
 | Galaxy    | Name        | First line                                                       | Second line                                                                          |
 | --------- | ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -1475,8 +1498,9 @@ or replay rewards.
 - Project donation details at a balance of 0 Stardust: the contribution shows
   0, followed by the status note "You have 0 Stardust. Any amount helps when you
   return." Accept then refuses with the shared refusal feedback.
-- Exchange: Buy ore and Sell ore offer immediate amounts 1, 10 and 100.
-  No amount input or confirmation. Rates remain buy 2 and sell 1 Stardust per ore.
+- Exchange: Buy ore and Sell ore offer the immediate amounts in the exact
+  values table below. No amount input or confirmation. Rates remain as in that
+  table.
 - Scan outcome copy follows [Scan feedback](#canonical-astra-outcome-copy).
 - Active finale flagship's large hull HUD on surrender: Surrendered.
 - Status labels: Shield, Cargo, Stardust, Ore.
@@ -1492,7 +1516,8 @@ or replay rewards.
   {delay} seconds without damage. Ore fuels recharge above {freePercent}%. If
   depleted, Astra jumps you home and you lose all carried ore." Derive `{delay}`
   from the current ship's `shieldRechargeDelay` and `{freePercent}` from
-  `ECONOMY.shieldRecharge.freeCapacity` times 100 (currently 30 and 10). The sole
+  `ECONOMY.shieldRecharge.freeCapacity` times 100 (current values in the exact
+  values table below). The sole
   primary button is "Close", centered; dismissal returns to the same origin
   with the usual detail-card pause and resume lifecycle.
 - Resource detail titles: "Ore" and "Stardust", text only. Below the description,
@@ -1575,8 +1600,9 @@ or replay rewards.
   Ada has not seen is named Unknown signal, on its chip and panel title, and its
   second line shows only the distance.
 - Tracked edge label: the target's map name ("Comet Nova Station").
-- Map distance: world units divided by 1000, in light-years: one decimal below
-  10 ("0.4 light-years"), whole numbers from 10 ("12 light-years"), en-US
+- Map distance: world units divided by the divisor in the exact values table
+  below, in light-years: one decimal below the decimal threshold
+  ("0.4 light-years"), whole numbers from it ("12 light-years"), en-US
   grouping, and "1 light-year" when it rounds to 1.
 - Unavailable in danger: Unavailable while you are in danger.
 - Shield depletion: Astra jumped you back to Earth to recharge. Your story progress is
@@ -1603,6 +1629,18 @@ or replay rewards.
     download for offline play.
 - Completed story, the notice when a chapter completes: Chapter complete. You
   can keep exploring.
+
+Exact values for the list above:
+
+| Item                                         | Value              |
+| -------------------------------------------- | ------------------ |
+| Exchange immediate amounts (ore)             | 1, 10 and 100      |
+| Exchange buy rate                            | 2 Stardust per ore |
+| Exchange sell rate                           | 1 Stardust per ore |
+| Shield `{delay}` (seconds)                   | 30                 |
+| Shield `{freePercent}` (percent)             | 10                 |
+| Map distance divisor (world units)           | 1000               |
+| Map distance decimal threshold (light-years) | 10                 |
 
 ### Carried item names
 
