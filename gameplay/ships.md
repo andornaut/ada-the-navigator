@@ -16,22 +16,30 @@ same fields and the same movement model. All values are provisional tuning.
 Movement is the same for every ship. The requested direction (Ada's stick, or an
 enemy's steering result) sets a target heading. While moving, the heading turns
 toward it along the shorter arc with `turnSeconds`. From rest, Ada's heading
-starts on the target directly, as does a forward-gun ship's while its nose is on Ada;
-any other enemy's heading starts from its hull facing, so it turns into motion
-instead of sliding sideways. Velocity approaches `heading * speed` with `accelerationSeconds`,
-or approaches zero with `brakingSeconds` when there is no target. A ship with no
-target comes to rest once it is below 1% of its maximum speed. The aim direction
-turns toward its target with `aimTurnSeconds`, and shots leave along the current
-aim direction at the weapon's normal cadence. Thrust jets scale with current speed
-as a fraction of the ship's maximum speed.
+starts on the target directly, as does a forward-gun ship's while its nose is on
+Ada; any other enemy's heading starts from its hull facing, so it turns into
+motion instead of sliding sideways. Velocity approaches `heading * speed` with
+`accelerationSeconds`, or approaches zero with `brakingSeconds` when there is no
+target. A ship with no target comes to rest once it is below the rest threshold
+in the table below. The aim direction turns toward its target with
+`aimTurnSeconds`, and shots leave along the current aim direction at the
+weapon's normal cadence. Thrust jets scale with current speed as a fraction of
+the ship's maximum speed.
+
+| Value                          | Setting                              |
+| ------------------------------ | ------------------------------------ |
+| Rest threshold                 | 1% of maximum speed                  |
+| Turret ship `hullTurnSeconds`  | 0.08, shared by every turret ship    |
+| Turret ship front-gun nose arc | 20 degrees either side of the facing |
 
 Ada's ship faces its aim while aiming and its movement otherwise. Enemy facing
 depends on how a ship mounts its weapons:
 
 - **Forward-gun ships:** the swarm, fighter, interceptor and retaliator carry
   fixed forward hull weapons and no turrets, and fire only from the nose, like
-  Ada. While engaged and seeing Ada within its fighting range, or within 1.5
-  seconds of last doing so, a forward-gun ship keeps its nose on her: its hull turns toward its aim point
+  Ada. While engaged and seeing Ada within its fighting range, or within the
+  sight-loss grace ([Keep moving](#keep-moving)) of last doing so, a forward-gun
+  ship keeps its nose on her: its hull turns toward its aim point
   ([Enemy aim](#enemy-aim)) with its class's `aimTurnSeconds`, and it strafes,
   sliding sideways or backing off. Its movement heading still turns toward the
   steering request with `turnSeconds`, and its requested speed is capped by
@@ -45,24 +53,25 @@ depends on how a ship mounts its weapons:
   home and an interceptor's `strafe` pass after closest approach, and travels
   when closing from beyond its fighting range, investigating or patrolling.
 - **Turret ships:** frigates and capitals always face their velocity direction,
-  turning toward it with the shared `hullTurnSeconds` of 0.08 so collision
+  turning toward it with the shared `hullTurnSeconds` (table above) so collision
   slides do not snap, and keep their last facing when stopped. Because the
   heading starts from the hull and turns with `turnSeconds`, velocity and hull
   swing round together, so a turret ship turns around to leave. Its turrets
   track Ada independently of the hull with `aimTurnSeconds` and fire in any
   direction, astern included. Their fixed front guns fire only along the
-  facing, while their aim point is within the 20-degree nose arc, so they never
-  turn the hull toward Ada. Platforms and hostile stations never move and keep a
-  fixed facing; their turrets track the same way.
+  facing, while their aim point is within the front-gun nose arc (table above),
+  so they never turn the hull toward Ada. Platforms and hostile stations never
+  move and keep a fixed facing; their turrets track the same way.
 
 Most mobile enemies patrol when unengaged, investigate a fixed last-seen position
-after losing actual line of sight, and resume patrol there. Returning craft investigate home and
-patrol instead of stopping within five world units. Patrol and investigation use
-smooth seeded routes, with tuning relative to each ship's existing combat speed
-([Enemy navigation](#patrol-and-investigation)). Platforms remain
-stationary. The surrendered flagship stops navigating. Each turret's aim starts
-on its first target and then turns with `aimTurnSeconds`. Mount bases and fire
-origins rotate with the hull. An enemy's facing is saved with its other state.
+after losing actual line of sight, and resume patrol there. Returning craft
+investigate home and patrol instead of stopping within the return arrival radius
+([Finite pursuit](#finite-pursuit)). Patrol and investigation use smooth seeded
+routes, with tuning relative to each ship's existing combat speed
+([Enemy navigation](#patrol-and-investigation)). Platforms remain stationary.
+The surrendered flagship stops navigating. Each turret's aim starts on its first
+target and then turns with `aimTurnSeconds`. Mount bases and fire origins rotate
+with the hull. An enemy's facing is saved with its other state.
 
 ## Values
 
@@ -77,27 +86,44 @@ origins rotate with the hull. An enemy's facing is saved with its other state.
 | `capital`     |                 6 |         80 |                   2.5 |              3.0 |           2.0 |             0.50 |
 | `platform`    |                 4 |          0 |                     – |                – |             – |             0.30 |
 
-Ada's top speeds are 175, 200 and 225 world units per second. From rest with
-full throttle in a straight line, she reaches 90% speed in 0.95, 0.80 and
-0.65 seconds. Releasing movement from full speed coasts about 120 world units
-at every level in clear space, taking about 3.19, 2.79 or 2.48 seconds to
-reach the existing 1% rest threshold. The time constants derive from
-`timeTo90 / ln(10)` for acceleration and `120 / (0.99 * topSpeed)` for braking.
-Her aim turns with `aimTurnSeconds` 0.08, 0.07 and 0.06 at engine levels 1, 2
-and 3, and her movement heading turns twice as slowly, with `turnSeconds` 0.16,
-0.14 and 0.12.
-A forward-gun ship's `aimTurnSeconds` turns its hull while its nose is on Ada; a
+Ada's values by engine level:
+
+| Engine level | Top speed | Time to 90% speed (s) | Coast distance (about) | Time to rest (s, about) | `aimTurnSeconds` | `turnSeconds` |
+| ------------ | --------- | --------------------- | ---------------------- | ----------------------- | ---------------- | ------------- |
+| 1            | 175       | 0.95                  | 120                    | 3.19                    | 0.08             | 0.16          |
+| 2            | 200       | 0.80                  | 120                    | 2.79                    | 0.07             | 0.14          |
+| 3            | 225       | 0.65                  | 120                    | 2.48                    | 0.06             | 0.12          |
+
+Top speed is in world units per second. Time to 90% speed is from rest with full
+throttle in a straight line. Releasing movement from full speed coasts the
+listed distance at every level in clear space, taking the listed time to reach
+the existing rest threshold ([Physics](#physics)). The time constants derive
+from `timeTo90 / ln(10)` for acceleration and `coastDistance / (0.99 * topSpeed)`
+for braking. Her movement heading turns twice as slowly as her aim. A
+forward-gun ship's `aimTurnSeconds` turns its hull while its nose is on Ada; a
 turret ship's turns its turrets.
-The table lists enemy engine level 1, used in Sunflower and Whirlpool. From
-Needle on, every mobile enemy has engine level 2, scaled as Ada's engine tuning
-scales her: `maxSpeed` times 200 / 175, `accelerationSeconds` times 0.80 / 0.95,
-and `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` times 0.875. Enemies
-have no higher engine level. A swarm matches Ada's top speed at the same engine
-level. The interceptor's top speed exceeds Ada's at the same engine level. The finale flagship shares Phantom's capital top speed, 80 at engine level 1
-and about 91 at level 2, and moves at
-its existing siege fraction. Ada swings wide on sharp turns. Small enemies are
-nimble, interceptors carry momentum through passes, and larger ships are
-progressively heavier.
+
+The Values table above lists enemy engine level 1, used in Sunflower and
+Whirlpool. From Needle on, every mobile enemy has engine level 2, scaled as
+Ada's engine tuning scales her:
+
+| Field                                                | Engine level 2 multiplier |
+| ---------------------------------------------------- | ------------------------- |
+| `maxSpeed`                                           | 200 / 175                 |
+| `accelerationSeconds`                                | 0.80 / 0.95               |
+| `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` | 0.875                     |
+
+Enemies have no higher engine level. A swarm matches Ada's top speed at the same
+engine level. The interceptor's top speed exceeds Ada's at the same engine
+level. The finale flagship shares Phantom's capital top speed, and moves at its
+existing siege fraction:
+
+| Finale flagship | Engine level 1 | Engine level 2 |
+| --------------- | -------------- | -------------- |
+| `maxSpeed`      | 80             | about 91       |
+
+Ada swings wide on sharp turns. Small enemies are nimble, interceptors carry
+momentum through passes, and larger ships are progressively heavier.
 The `platform` is fixed in place and only turns its turrets.
 
 ### Nose fire
@@ -124,10 +150,15 @@ and `f` is 1 ahead and the backing-off limit behind.
 The span column in [Values](#values) is each class's drawn width, set by
 `src/data/enemyDimensions.ts`. Every hull keeps its class width except the
 retaliator bodies, which have per-hull spans: the Manta gunship and Mining
-Freighter keep the class's 3 Ada widths, and the Cargo Hauler spans 2.5. Each
-hull's drawn length follows its design. Sizes are display px at 1x. World units
-are display px times 20 / 18.76, since Ada's 18.76 px span is her 20-unit
-diameter.
+Freighter keep the class span, and the Cargo Hauler has its own span in
+[Values](#values). Each hull's drawn length follows its design. Sizes are
+display px at 1x, converted to world units with the scale below.
+
+| Value                      | Setting          |
+| -------------------------- | ---------------- |
+| Ada's drawn span           | 18.76 display px |
+| Ada's diameter             | 20 world units   |
+| World units per display px | 20 / 18.76       |
 
 | Class         | Hull                          | Length x width | Spacing radius (world units) |
 | ------------- | ----------------------------- | -------------: | ---------------------------: |
@@ -185,8 +216,9 @@ keeps its nose on Ada, strafing sideways and firing, and backs off when she
 comes inside its preferred minimum. They never press in to ram.
 
 A ship's fighting range is the reach of its longest-reaching weapon with a
-fixed reach ([Flight and combat](rules.md#flight-and-combat)), 350 for every
-current enemy. Ada is in a ship's fight while she is within it. Each weapon
+fixed reach ([Flight and combat](rules.md#flight-and-combat)), the same for
+every current enemy (see the behaviour parameters below). Ada is in a ship's
+fight while she is within it. Each weapon
 fires once its own reach covers Ada; the Charged Lance and Mine Layer, which
 have no fixed reach, fire while Ada is within the fighting range.
 
@@ -234,18 +266,27 @@ its return home, and travels while patrolling unprovoked under `retaliate`,
 investigating, or closing from beyond its fighting range. `siege` heavies and
 platforms follow the turret-ship rule in every behaviour.
 
-Provisional parameters: `hitAndRun` retreats after 3 volleys or a hit, using
-its independent bounded retreat policy. Morale and `hitAndRun` share initial
-limits of 1.6 seconds or 200 world units of displacement, up to 0.5 radians of
-seeded curvature and a six-second cooldown, with per-policy overrides. These are
+Provisional parameters:
+
+| Parameter                   | Setting                                           |
+| --------------------------- | ------------------------------------------------- |
+| Fighting range              | 350 world units                                   |
+| `hitAndRun` retreat trigger | 3 volleys or a hit                                |
+| `siege` advance speed       | Half of top speed                                 |
+| `escort` station ring       | 60 world units beyond the leader's spacing radius |
+| `escort` intercept distance | 600 world units from Ada                          |
+
+`hitAndRun` retreats at its trigger above, using its independent bounded retreat
+policy. Morale and `hitAndRun` share the initial retreat limits and per-policy
+overrides in [Bounded retreat follow-up](#bounded-retreat-follow-up); these are
 the shared retreat defaults in source.
 Recovery requires actual line of sight, perception, engagement admission and the
 home leash; otherwise fixed last-seen investigation gives way to home patrol
 ([Retreat policy](#bounded-retreat-follow-up)). `strafe` passes no closer
 than the preferred minimum and loop back within the preferred maximum; `siege`
-advances at half top speed; `escort` circles its leader on a station ring 60
-beyond the leader's spacing radius ([Hulls](#hulls), [Keep moving](#keep-moving)),
-intercepts Ada within 600 and falls back to `hitAndRun` without its leader.
+advances at its listed speed; `escort` circles its leader on its station ring
+([Hulls](#hulls), [Keep moving](#keep-moving)), intercepts Ada within its
+intercept distance and falls back to `hitAndRun` without its leader.
 Hull impacts with Ada follow [Flight and combat](rules.md#flight-and-combat).
 Finite pursuit and return home still apply.
 When a retained encounter pages back into the same flight, its survivors are
@@ -265,11 +306,15 @@ pace by buying shield, weapon and engine upgrades, and by flying better. The
 target is that a fully upgraded Ada at position 6 meets about the same pressure as
 a new Ada at position 1.
 
-One tuning value, `difficultyScale` (1), multiplies every enemy hit point and the
+One tuning value, `difficultyScale`, multiplies every enemy hit point and the
 encounter rate at every position. Weapon cadence uses the explicit intervals
 and shares in [Enemy weapons](#enemy-weapons). Enemy Stardust payouts follow
 [Economy](economy.md#earning-stardust), independently of hull HP and mount
 counts. There is one forgiving difficulty with no player setting.
+
+| Value             | Setting |
+| ----------------- | ------- |
+| `difficultyScale` | 1       |
 
 Damage and hit points share one unit: 1 damage removes 1 HP. A level 1 Laser shot
 deals 1 damage.
@@ -300,15 +345,19 @@ Heavies:
 |        6 |             85 |               4 |            200 |               8 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Outside Sunflower's staged ambient roster,
-  the group bonus adds to both ends of each `swarm` and `fighter` group range. Lead is how much of Ada's movement enemy
-  aim allows for (see [Enemy aim](#enemy-aim)). Perception is 1000 at every
-  position ([Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The Fire column applies to enemy-only weapons; shared
-  weapons use the equipped-level rate shares below. Enemy group densities are in [Spawn targets](rules.md#spawn-targets).
+  the group bonus adds to both ends of each `swarm` and `fighter` group range.
+  Lead is how much of Ada's movement enemy aim allows for (see
+  [Enemy aim](#enemy-aim)). Perception is the same at every position
+  ([Observation and intents](#observation-and-intents),
+  [Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The
+  Fire column applies to enemy-only weapons; shared weapons use the
+  equipped-level rate shares below. Enemy group densities are in
+  [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
-  the flagship included, carry two, in addition to the
-  weapon counts above. Each fires at the equipped level, shot speed and fire rate of other enemy mounts
-  ([Enemy weapons](#enemy-weapons)), only along the facing within the 20-degree
-  nose arc. Art places these weapons on each hull's prow.
+  the flagship included, carry two, in addition to the weapon counts above. Each
+  fires at the equipped level, shot speed and fire rate of other enemy mounts
+  ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
+  nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
 - Roster weights are the weights each roll uses. Placed platforms have no
   weight.
 
@@ -318,15 +367,15 @@ Enemy aim is natural rather than perfect. Every turret and every forward-gun
 ship's nose follow it:
 
 - **Lead skill:** each enemy keeps one lead skill for its life: its position's
-  Lead, varied by about 10% either way per ship.
+  Lead, varied per ship by the amount in the table below.
 - **Prediction:** it aims at where Ada will be when the shot arrives, from her
-  velocity averaged over about the last 0.3 seconds, scaled by its lead skill;
-  50% aims halfway between where she is and where she will be. A sudden jink
-  makes its shots trail briefly before they catch up.
-- **Drift:** a slow sideways drift, up to about 4 degrees either side of the line
-  of fire, changing smoothly over a second or two, never random per shot.
-- **Limits:** a shot never aims behind Ada's current position, and the lead never
-  exceeds about 1 second of her movement.
+  velocity averaged over the window below, scaled by its lead skill; 50% aims
+  halfway between where she is and where she will be. A sudden jink makes its
+  shots trail briefly before they catch up.
+- **Drift:** a slow sideways drift, up to the limit below either side of the
+  line of fire, changing smoothly over the time below, never random per shot.
+- **Limits:** a shot never aims behind Ada's current position, and the lead
+  never exceeds the lead limit below.
 - **Direct aim:** hitscan beams and the lance's tracking line aim at Ada directly,
   so an interceptor's nose points at Ada herself.
 - **Forward-gun ships:** the resulting aim point is where a forward-gun ship
@@ -334,17 +383,30 @@ ship's nose follow it:
   facing, and it fires only while the aim point is inside its
   [nose arc](#nose-fire).
 
+| Value                     | Setting                                         |
+| ------------------------- | ----------------------------------------------- |
+| Lead skill variation      | About 10% either way per ship                   |
+| Velocity averaging window | About the last 0.3 seconds                      |
+| Drift limit               | About 4 degrees either side of the line of fire |
+| Drift change time         | About a second or two                           |
+| Lead limit                | About 1 second of Ada's movement                |
+
 ### Enemy weapons
 
 Every enemy, including swarms, escorts, heavies, hostile stations and the
-flagship, uses its galaxy's equipped weapon level for all six shared weapons:
-level 1 in Sunflower and Whirlpool, level 2 in Needle and Andromeda, and level 3
-in Cartwheel and Phantom. Lance, Mine and Ring remain level 1.
+flagship, uses its galaxy's equipped weapon level for all six shared weapons
+(table below). Lance, Mine and Ring remain level 1.
 
-Every shared-weapon mount on every enemy, fixed front guns included, fires
-at 40% of Ada's rate for the same weapon at the same level in Sunflower and
-Whirlpool, 50% in Needle and Andromeda, and 60% in Cartwheel and Phantom.
-Divide Ada's interval by that fraction to get the enemy mount's interval.
+Every shared-weapon mount on every enemy, fixed front guns included, fires at
+its galaxy's enemy fire rate share (table below) of Ada's rate for the same
+weapon at the same level. Divide Ada's interval by that fraction to get the
+enemy mount's interval.
+
+| Galaxies             | Equipped weapon level | Enemy fire rate share |
+| -------------------- | --------------------- | --------------------- |
+| Sunflower, Whirlpool | 1                     | 40%                   |
+| Needle, Andromeda    | 2                     | 50%                   |
+| Cartwheel, Phantom   | 3                     | 60%                   |
 
 A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
 when it is placed; every active mount uses that weapon. Warning times are unchanged.
@@ -359,13 +421,18 @@ time pauses cooldowns and burst positions. Initialized clocks and burst state
 persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
-Shared weapon damage is 100% of the player's damage at the equipped level.
-Blast and spread use that level's canonical weapon definition, and reach is
-the enemy reach in [Flight and combat](rules.md#flight-and-combat); more fan
-bolts do not add physical mounts. Every enemy projectile from a shared weapon
-flies at 0.75 times the player's speed for that weapon at the enemy's equipped
-level. Enemies
-carry no ammunition.
+Shared weapons scale from the player's weapon at the enemy's equipped level
+(table below). Blast and spread use that level's canonical weapon definition,
+and reach is the enemy reach in
+[Flight and combat](rules.md#flight-and-combat); more fan bolts do not add
+physical mounts. Enemies carry no ammunition.
+
+| Value            | Setting                                                                     |
+| ---------------- | --------------------------------------------------------------------------- |
+| Damage           | 100% of the player's damage at the equipped level                           |
+| Projectile speed | 0.75 times the player's speed for that weapon at the enemy's equipped level |
+
+Weapon signature by archetype:
 
 | Archetype       | Weapon signature                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------------- |
@@ -388,24 +455,23 @@ front-most free turret mounts, so they cover Ada when she closes head-on.
 Between equally forward mounts, a Scattershot takes the side opposite the other
 Scattershot.
 
-Named bosses are capitals with 50% more hull HP than their galaxy's `capital`
-hull: Hammer 150, Manta Dreadnought 180, Crossbow 210, Broad Wing 240 and
-Outrigger Carrier 270. Archie's flagship keeps
-its own hull. Named bosses use these fixed turret loadouts in addition to two
-fixed front Multi-Lasers. The four-type limit counts the whole ship, including
-the front guns.
+Named bosses are capitals with extra hull HP over their galaxy's `capital` hull
+(hull HP column below). Archie's flagship keeps its own hull. Named bosses use
+these fixed turret loadouts in addition to two fixed front Multi-Lasers. The
+four-type limit counts the whole ship, including the front guns.
 
-| Boss                      | Turrets                                                       |
-| ------------------------- | ------------------------------------------------------------- |
-| Hammer                    | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile               |
-| Manta Dreadnought         | 1 Charged Lance, 3 Rapid Missile                              |
-| Crossbow                  | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
-| Broad Wing                | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
-| Outrigger Carrier         | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
-| Admiral Archie's flagship | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Multi-Laser |
+| Boss                      | Hull HP (capital hull times 1.5)                  | Turrets                                                       |
+| ------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
+| Hammer                    | 150                                               | 1 Charged Lance, 2 Scattershot, 1 Rapid Missile               |
+| Manta Dreadnought         | 180                                               | 1 Charged Lance, 3 Rapid Missile                              |
+| Crossbow                  | 210                                               | 1 Phaser, 3 Heavy Missile, 2 Scattershot                      |
+| Broad Wing                | 240                                               | 2 Phaser, 2 Multi-Laser, 2 Scattershot                        |
+| Outrigger Carrier         | 270                                               | 2 Mine Layer, 4 Laser, 2 Scattershot                          |
+| Admiral Archie's flagship | Own hull ([Archie's flagship](#archies-flagship)) | 2 Mine Layer, 2 Heavy Missile, 2 Charged Lance, 2 Multi-Laser |
 
 Turrets and front mounts use the established firing clocks and stagger order.
-A ship can have at most four active mines across all its Mine Layers.
+A ship's active mines across all its Mine Layers never exceed the mine limit in
+the enemy-only weapon table below.
 
 Platform active mounts are `port` and `starboard` in Needle and Cartwheel, plus `aft` in
 Phantom. A hostile station uses all eight mounts in every galaxy, with each
@@ -415,9 +481,9 @@ Missile on `weapon-3` and `weapon-7`. Mount counts and capped mounts are defined
 tiers; extra fan bolts do not add mounts.
 
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
-line along its facing for 0.4 seconds before the beam fires along it. The aim
-line stays where it started, so Ada can move off it. The fighter's Multi-Laser fan
-is centred on its facing.
+line along its facing, for the aim line time in the table below, before the beam
+fires along it. The aim line stays where it started, so Ada can move off it. The
+fighter's Multi-Laser fan is centred on its facing.
 
 | Enemy weapon  | Projectile speed | Notes                                                             |
 | ------------- | ---------------: | ----------------------------------------------------------------- |
@@ -428,21 +494,33 @@ is centred on its facing.
 | Scattershot   |              450 | Capital only; equipped-level pellet count, damage, range and fade |
 | Phaser        |          Hitscan | 0.4 s fixed aim line along the facing before firing               |
 
-Projectile speeds are world units per second. The three enemy-only weapons:
+Projectile speeds are world units per second. The three enemy-only weapons use
+these values:
 
-- **Ring burst:** 8 bolts outward in a ring at 320 world units per second,
-  1.5 damage each, each reaching a fixed 200 from the hull edge, where the
-  bolts start. Hostile stations fire every 3 seconds in Andromeda and
-  every 2 seconds in Cartwheel and Phantom.
-- **Mine layer:** drops a stationary mine behind the ship every 2 seconds in
-  Cartwheel and Phantom, at most 4 at a time. A mine deals 3 damage when Ada's drawn ship touches its drawn
-  silhouette, then is gone; Ada's shots
-  destroy mines (1 HP), and mines vanish after 20 seconds.
-- **Charged lance:** a beam as long as the game area is wide. Each attack cycle
-  lasts 4 seconds in Sunflower and Whirlpool, 3 seconds in Needle and Andromeda,
-  and 2 seconds in Cartwheel and Phantom. The warning is part of that interval.
-  A thin line tracks Ada for 0.7 seconds, then holds still for 0.3 seconds. The
-  beam fires along it for 6 damage per hit and stops at the first obstacle.
+| Enemy-only weapon | Value         | Setting                                                                                                     |
+| ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| Ring burst        | Bolts         | 8, outward in a ring                                                                                        |
+| Ring burst        | Bolt speed    | 320 world units per second                                                                                  |
+| Ring burst        | Damage        | 1.5 each                                                                                                    |
+| Ring burst        | Reach         | Fixed 200 world units from the hull edge, where the bolts start                                             |
+| Ring burst        | Fire interval | Hostile stations: 3 seconds in Andromeda, 2 seconds in Cartwheel and Phantom                                |
+| Mine layer        | Drop interval | 2 seconds in Cartwheel and Phantom                                                                          |
+| Mine layer        | Active mines  | At most 4 at a time                                                                                         |
+| Mine layer        | Mine damage   | 3                                                                                                           |
+| Mine layer        | Mine HP       | 1                                                                                                           |
+| Mine layer        | Mine lifetime | 20 seconds                                                                                                  |
+| Charged lance     | Attack cycle  | 4 seconds in Sunflower and Whirlpool, 3 seconds in Needle and Andromeda, 2 seconds in Cartwheel and Phantom |
+| Charged lance     | Tracking line | 0.7 seconds                                                                                                 |
+| Charged lance     | Fixed hold    | 0.3 seconds                                                                                                 |
+| Charged lance     | Damage        | 6 per hit                                                                                                   |
+
+- **Ring burst:** the bolts start at the hull edge and fly outward in a ring.
+- **Mine layer:** drops a stationary mine behind the ship. A mine deals its
+  damage when Ada's drawn ship touches its drawn silhouette, then is gone; Ada's
+  shots destroy mines, and mines vanish after their lifetime.
+- **Charged lance:** a beam as long as the game area is wide. The warning is
+  part of the attack cycle. A thin line tracks Ada, then holds still. The beam
+  fires along it and stops at the first obstacle.
 
 The Charged Lance tell and beam stop at the first obstacle. The enemy
 Phaser's fixed aim line and beam extend through objects to full range. Its
@@ -478,22 +556,29 @@ Friendly stations retain one HP.
 
 Each galaxy has one hostile station design: two six-sided decks in Andromeda, an
 eight-sided wheel over a deck in Cartwheel and four arms over four in Phantom.
-Each design has eight mount bases at its own positions. The armed counts (6, 7
-and 8) and the `weapon-0` through `weapon-7` fill order are unchanged.
+Each design has eight mount bases at its own positions. The armed counts (table
+below) and the `weapon-0` through `weapon-7` fill order are unchanged.
+
+| Value       | Setting                                      |
+| ----------- | -------------------------------------------- |
+| Size ratio  | 7                                            |
+| Armed count | 6 in Andromeda, 7 in Cartwheel, 8 in Phantom |
 
 ## Hostile station defenders and encounter lifetime
 
 The approved hostile station formation is one body and two `swarm` defenders.
 All three actors count toward existing population, archetype and footprint caps,
-using only the existing single nonstacking +2 allowance. Admit the complete
-formation atomically or defer it; never trim defenders or raise a cap.
+using only the existing single nonstacking local allowance
+([Ambient admission](#ambient-admission)). Admit the complete formation
+atomically or defer it; never trim defenders or raise a cap.
 
 Do not replenish defenders within a flight. Continue retains existing actors,
 HP, weapon rolls, clocks and defender casualties. Fresh galaxy entry resets
 combat actors and casualties while preserving seeded site geography and known
 sites. Site identity and knowledge are separate from encounter-epoch actor state.
 
-Keep the existing size ratio 7, active weapon parts 6/7/8, weapon mix and rates.
+Keep the existing size ratio, active weapon parts, weapon mix and rates
+([Hostile station hull](#hostile-station-hull)).
 See [Rules](rules.md#hostile-station-sites-and-map-knowledge) for geography and
 map knowledge, and [Economy](economy.md#earning-stardust) for the station payout.
 These policies are approved and their policy primitives are present in the
@@ -522,16 +607,24 @@ capitals in the outer region of every galaxy from Needle on.
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
 whole group, including every escort and hull, must fit the local budget and
-archetype limit. Fighter groups target four and use the largest size that fits the
-budget. Swarms target their configured maximum and fit the budget down to two,
-never a singleton. Escorts consume budget slots.
+archetype limit. Fighter groups target the fighter group target in the table
+below and use the largest size that fits the budget. Swarms target their
+configured maximum and fit the budget down to the swarm group minimum, never a
+singleton. Escorts consume budget slots.
 
-First-sight admission uses a 900-world-unit local radius. It conservatively counts
-live neighbouring hulls whose footprints could share that neighbourhood, including
-required guards, old packs and pursuing ships. One nonstacking local allowance
-adds two slots near a capital ship or a hostile station. Multiple qualifying
-ships and stations never add more than two slots, and friendly stations do not
-qualify.
+First-sight admission uses the local radius in the table below. It
+conservatively counts live neighbouring hulls whose footprints could share that
+neighbourhood, including required guards, old packs and pursuing ships. One
+nonstacking local allowance adds the slots listed below near a capital ship or a
+hostile station. Multiple qualifying ships and stations never add more than
+that, and friendly stations do not qualify.
+
+| Value                    | Setting                                                       |
+| ------------------------ | ------------------------------------------------------------- |
+| Fighter group target     | 4                                                             |
+| Swarm group minimum      | 2                                                             |
+| First-sight local radius | 900 world units                                               |
+| Local allowance          | 2 slots near a capital ship or a hostile station, nonstacking |
 
 Environmental wrecks are placed outside the combat budget, archetype limits
 and capital count. Their exclusion zones keep ambient groups out of their
@@ -542,23 +635,28 @@ excluded rather than trimmed, and admission never raises the cap.
 
 ### Required guard frigates and support fighters
 
-Every heavy has one escort type: an ambient frigate brings two `fighter`
-escorts, an ambient capital three `interceptor` escorts, a hostile station two
-`swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime))
-and a platform one `retaliator` worker, or two `swarm` drones in Phantom
-([Platforms](#platforms)). One ambient
-frigate formation counts as three hulls and a frigate pair as six; an ambient
-capital formation counts as four. An ambient capital uses `siege` behaviour and is drawn with a boss hull from an earlier galaxy so it never
-looks like a boss Ada has not yet met. A stable per-ship draw picks one with
-equal weight: Hammer or Manta dreadnought in Needle, adding Crossbow in
-Andromeda and Broad wing in Cartwheel; Phantom's adds the Outrigger carrier and
-its own Forked fortress. It takes the `capital` hull HP and capital weapon
-count of the galaxy its hull comes from, so an older class is weaker: a
-Hammer has 100 HP and 4 turrets, a Broad wing 160 and 6. Its weapons fire at
-the current galaxy's equipped level and fire rate. Ambient capitals appear only in the outer region. Admit the complete
-formation within existing population, archetype and footprint caps or wait.
-Required story/quest guard frigates are always present; only their support
-fighters may number zero to two. Reserve actual required sites, hulls and
+Every heavy has one escort type:
+
+| Heavy                  | Escorts                                                                                                | Hulls counted                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Ambient frigate        | Two `fighter` escorts                                                                                  | 3 per formation, 6 per frigate pair |
+| Ambient capital        | Three `interceptor` escorts                                                                            | 4 per formation                     |
+| Hostile station        | Two `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime)) | –                                   |
+| Platform               | One `retaliator` worker, or two `swarm` drones in Phantom ([Platforms](#platforms))                    | –                                   |
+| Required guard frigate | Support fighters, zero to two                                                                          | –                                   |
+
+An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
+earlier galaxy so it never looks like a boss Ada has not yet met. A stable
+per-ship draw picks one with equal weight: Hammer or Manta dreadnought in
+Needle, adding Crossbow in Andromeda and Broad wing in Cartwheel; Phantom's adds
+the Outrigger carrier and its own Forked fortress. It takes the `capital` hull
+HP and capital weapon count of the galaxy its hull comes from, so an older class
+is weaker: a Hammer takes position 1's values and a Broad wing position 4's
+([Difficulty](#difficulty)). Its weapons fire at the current galaxy's equipped
+level and fire rate. Ambient capitals appear only in the outer region. Admit the
+complete formation within existing population, archetype and footprint caps or
+wait. Required story/quest guard frigates are always present; only their support
+fighters may number as listed above. Reserve actual required sites, hulls and
 exclusion zones before optional rocks/ambient encounters, then fit support
 under existing caps. Never turn failed placement into an empty route plan,
 raise caps, remotely summon a guard toward Ada or reveal hidden targets. The
@@ -572,25 +670,38 @@ unchanged. Existing required-guard assertions remain required.
 
 Ambient enemy group densities by galaxy and region are in
 [Spawn targets](rules.md#spawn-targets). Each galaxy's encounter rate below sets
-its encounter spacing (the lattice pitch): the quiet distance of 1800 world units,
-rounded up to whole 512-unit chunks (at least three), divided by the square root
-of the rate. The minimum group distance is the quiet distance divided by the
-square root of the rate, and the anchor box width is the encounter spacing minus
-the minimum group distance. The cell occupancy, the share of lattice cells that
-hold a group, is 0.75 times the galaxy's density factor. The factor scales enemy
-densities only; the encounter rate, spacing and minimum group distance do not
-change with it.
+its encounter spacing (the lattice pitch): the quiet distance, rounded up to
+whole chunks (at least the minimum chunk count in the table below), divided by
+the square root of the rate. The minimum group distance is the quiet distance
+divided by the square root of the rate, and the anchor box width is the
+encounter spacing minus the minimum group distance. The cell occupancy, the
+share of lattice cells that hold a group, is the occupancy factor times the
+galaxy's density factor. The factor scales enemy densities only; the encounter
+rate, spacing and minimum group distance do not change with it.
 
 Every galaxy uses three geographic regions measured from the galactic center at
-the encounter location: inner below 10000 world units, middle from 10000 to below
-25000, and outer from 25000 onward. Periodic worlds use the shortest wrapped
-center distance. Exploration history, quest intro distance and map progress do
-not choose difficulty, and existing enemies keep their composition when crossing.
+the encounter location, with the boundaries below. Periodic worlds use the
+shortest wrapped center distance. Exploration history, quest intro distance and
+map progress do not choose difficulty, and existing enemies keep their
+composition when crossing.
 
-Composition weights blend linearly across 2000-world-unit bands centered on each
-boundary (9000–11000 and 24000–26000). Numeric budgets and archetype limits switch
-discretely at 10000 and 25000; they do not interpolate. The fresh-chunk ledger
-continues to exclude standing, teleports and revisits for quest pacing.
+Composition weights blend linearly across the band below, centered on each
+boundary. Numeric budgets and archetype limits switch discretely at the
+boundaries; they do not interpolate. The fresh-chunk ledger continues to exclude
+standing, teleports and revisits for quest pacing.
+
+| Value                  | Setting                                                                 |
+| ---------------------- | ----------------------------------------------------------------------- |
+| Quiet distance         | 1800 world units                                                        |
+| Chunk size             | 512 world units                                                         |
+| Minimum chunk count    | 3                                                                       |
+| Occupancy factor       | 0.75                                                                    |
+| Inner region           | Below 10000 world units from the galactic center                        |
+| Middle region          | 10000 to below 25000 world units                                        |
+| Outer region           | 25000 world units onward                                                |
+| Composition blend band | 2000 world units centered on each boundary (9000–11000 and 24000–26000) |
+
+Encounter values by galaxy:
 
 | Position | Galaxy    | Encounter rate | Encounter spacing (world units) | Minimum group distance | Anchor box width | Density factor | Cell occupancy | Inner / middle / outer budget | Archetype limit |
 | -------: | --------- | -------------: | ------------------------------: | ---------------------: | ---------------: | -------------: | -------------: | ----------------------------- | --------------- |
@@ -603,8 +714,9 @@ continues to exclude standing, teleports and revisits for quest pacing.
 
 Sunflower retains its stage-specific roster and type gates below. Later
 galaxies retain their other encounter groups, heavy weights and archetype limits.
-Swarm maxima retain their route-position bonus; their ambient minimum stays two.
-Ambient fighters target four without a route bonus and downscale to the local budget.
+Swarm maxima retain their route-position bonus; their ambient minimum stays at
+the swarm group minimum. Ambient fighters target the fighter group target
+without a route bonus and downscale to the local budget.
 Spawn target densities do not change with admission; admission applies to the
 planner's output.
 These budgets are not strict physical population caps: subsequent movement can
@@ -673,8 +785,8 @@ Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 No encounter is placed
 inside a gate run's channel; a pack waits at the Eye's exit. Drones strip
 Needle's environmental wrecks: each time a wreck loads, an unseeded draw gives
-it a [platform](#platforms) at its edge with a 40% chance, with a Cargo Hauler
-worker patrolling the wreck.
+it a [platform](#platforms) at its edge with the platform draw chance, with a
+Cargo Hauler worker patrolling the wreck.
 
 ## Andromeda roster
 
@@ -707,16 +819,27 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | `capital`     | Solo            |     1 |  0.044 | `siege`; outer region only; three interceptors                |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
-An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units
-across, placed like stations: at least 3000 world units apart and 1500 from the
-hub, stations and quantum jump arrivals. Its rocks are ordinary medium and large
-asteroids with ordinary asteroid HP, 5 for medium and 10 for large. Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll and gives at least 1 ore; any further ore and
-Stardust roll as usual ([Economy](economy.md#earning-stardust)). A field holds
-only its own rocks: chunk generation keeps other asteroids out of a 600 world
-unit radius around its centre, its 450 radius plus a 150 margin. A claim-jumper
-group whose anchor lies within half the
-[encounter spacing](#ambient-admission) of an ore field gathers there half the time.
+An ore field is a seeded cluster of ordinary rocks placed like stations, with
+the values below. Its rocks are ordinary medium and large asteroids with
+ordinary asteroid HP. Every ore-field rock is a crystal rock: when destroyed it
+skips the ammo roll and gives at least the minimum ore below; any further ore
+and Stardust roll as usual ([Economy](economy.md#earning-stardust)). A field
+holds only its own rocks: chunk generation keeps other asteroids out of the
+exclusion radius below. A claim-jumper group whose anchor lies within the
+gathering distance of an ore field gathers there for the gathering share of the
+time.
+
+| Value                                                     | Setting                                                    |
+| --------------------------------------------------------- | ---------------------------------------------------------- |
+| Rocks per field                                           | 6 to 10                                                    |
+| Field extent                                              | About 900 world units across                               |
+| Distance between fields                                   | At least 3000 world units                                  |
+| Distance from the hub, stations and quantum jump arrivals | At least 1500 world units                                  |
+| Asteroid HP                                               | 5 for medium, 10 for large                                 |
+| Minimum ore per rock                                      | 1                                                          |
+| Exclusion radius for other asteroids                      | 600 world units (the field's 450 radius plus a 150 margin) |
+| Gathering distance                                        | Half the [encounter spacing](#ambient-admission)           |
+| Gathering share                                           | Half the time                                              |
 
 ### Platforms
 
@@ -725,9 +848,9 @@ Needle or an ore field in Cartwheel, and in Phantom for a wreck, as part of
 Archie's defence grid. It uses `stationary`, like a hostile station.
 
 - **Placement:** each time a guarded site loads, an unseeded draw gives it a
-  platform at its edge with a 40% chance, so an unguarded site is always
-  nearby. The platform sits 160 world units beyond both its own and the site's
-  footprint.
+  platform at its edge with the draw chance below, so an unguarded site is
+  always nearby. The platform sits the listed distance beyond both its own and
+  the site's footprint.
 - **Escort:** in Needle and Cartwheel, each platform has one `retaliator`
   worker of the site's body: a Mining Freighter tracing the ore field's rocks,
   or a Cargo Hauler patrolling the wreck. The worker ignores Ada until she hits
@@ -736,18 +859,25 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
   and a destroyed escort is not replaced within a flight, even when the site
   loads again.
 - **Hull and mounts:** one drawn frame that never rotates and has no thrust
-  jets; two turrets, three in Phantom, and the position's platform hull HP
+  jets; the turret count below, and the position's platform hull HP
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
-  its variant's weapon while Ada is within that weapon's reach, 350
-  ([Flight and combat](rules.md#flight-and-combat)). Burst frequency follows
-  [Enemy weapons](#enemy-weapons). It stops firing beyond its reach and never
-  pursues.
+  its variant's weapon while Ada is within that weapon's reach, the fire reach
+  below ([Flight and combat](rules.md#flight-and-combat)). Burst frequency
+  follows [Enemy weapons](#enemy-weapons). It stops firing beyond its reach and
+  never pursues.
 - **State:** a platform despawns with other ambient enemies
   ([Ranges](rules.md#ranges)). When its site loads again, the site rolls its
   platform afresh; a new platform is complete at full HP. The site stays. Ada bounces off the intact platform
   on contact. It uses the [platform reward](economy.md#earning-stardust).
+
+| Value                  | Setting                                                      |
+| ---------------------- | ------------------------------------------------------------ |
+| Draw chance            | 40% each time a guarded site loads                           |
+| Distance from the site | 160 world units beyond both its own and the site's footprint |
+| Turrets                | 2, or 3 in Phantom                                           |
+| Fire reach             | 350 world units                                              |
 
 ## Phantom roster
 
@@ -764,7 +894,7 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its
-edge with a 40% chance, with three turrets and two `swarm` drones.
+edge with the platform draw chance, with three turrets and two `swarm` drones.
 
 Blockades and the finale's waves draw from this roster (see
 [the version one rules](rules.md#galaxy-six-phantom-the-finale)). Once the
@@ -776,19 +906,30 @@ included.
 Admiral Archie's flagship is a `capital` in his own design, the only crewed ship in
 his fleet.
 
-- **Hull and mounts:** 320 hull HP, command, two engines, 8 weapon mounts and
-  two fixed front Lasers. Keep its [position 6 loadout](#enemy-weapons).
+- **Hull and mounts:** command, two engines, two fixed front Lasers, and the
+  hull HP and weapon mounts in the table below. Keep its
+  [position 6 loadout](#enemy-weapons).
 - **Surrender:** after the existing story gates and three waves, any damage
-  that would leave the active flagship at or below 16 HP (5%), including a
-  closing ram, pins it at 16. It stops firing, becomes noncombat and remains
-  damage-immune.
-- **Movement:** `siege` at a quarter of its top speed, staying within 1000 world
-  units of the waypoint.
-- **Escorts:** 8 `escort` fighters, which hold back with it until the third wave
-  is gone.
+  that would leave the active flagship at or below its surrender threshold,
+  including a closing ram, pins it at that threshold. It stops firing, becomes
+  noncombat and remains damage-immune.
+- **Movement:** `siege` at its siege speed, staying within the waypoint leash
+  of the waypoint.
+- **Escorts:** the listed number of `escort` fighters, which hold back with it
+  until the third wave is gone.
 - **Handover:** surrender triggers the [finale sequence](rules.md#galaxy-six-phantom-the-finale)
-  and awards the last holodisk and exactly 50 Stardust once. The flagship never
-  regenerates.
+  and awards the last holodisk and the handover Stardust exactly once. The
+  flagship never regenerates.
+
+| Value                | Setting                    |
+| -------------------- | -------------------------- |
+| Hull HP              | 320                        |
+| Weapon mounts        | 8                          |
+| Surrender threshold  | 16 HP (5% of hull HP)      |
+| Siege speed          | A quarter of its top speed |
+| Waypoint leash       | 1000 world units           |
+| `escort` fighters    | 8                          |
+| Stardust on handover | 50                         |
 
 ## Finale allies
 
@@ -809,33 +950,46 @@ completing a galaxy's repeatable activity at least once makes its quest ally:
   ring slots, including chasers. Incoming whales start at their follow positions.
   These positions apply to the first arrival and each rotation, in normal and
   reduced motion. Allies jump out when the flagship surrenders or the flight
-  ends. At most 8 allies are on screen at once. The rest rotate in: at the
-  start of each later wave and of the flagship fight, allies that have not yet
-  flown jump in and replace ones that have, so every ally takes part. Those that
-  have flown longest leave first; Marlo never rotates out, so the song never
-  stops.
+  ends. At most the ally cap below are on screen at once. The rest rotate in: at
+  the start of each later wave and of the flagship fight, allies that have not
+  yet flown jump in and replace ones that have, so every ally takes part. Those
+  that have flown longest leave first; Marlo never rotates out, so the song
+  never stops.
 - **Look:** allies show thrust jets like every ship and get no edge markers,
   like other friendly objects Ada flies through.
-- **Safety:** drones never target allies, allies take no damage, and Ada and shots
-  pass through them, with Ada drawn in front.
-- **Fire:** an ally that fires uses level 2 Laser every 1.4 seconds at the drone
-  its behaviour picks.
-- **`escort`:** escorts share a ring around Ada, their slot centres at least 60
-  world units beyond her drawn ship and wider as more escorts join, so neighbouring escorts' drawn
-  ships stay at least 16 world units apart. Their slots sit at equal angles
-  starting behind her and turn with her heading. Each escort leaves its slot to
-  intercept a drone within 600 of her and returns to it.
+- **Safety:** drones never target allies, allies take no damage, and Ada and
+  shots pass through them, with Ada drawn in front.
+- **Fire:** an ally that fires uses the ally fire below at the drone its
+  behaviour picks.
+- **`escort`:** escorts share a ring around Ada, their slot centres at least the
+  ring margin below beyond her drawn ship and wider as more escorts join, so
+  neighbouring escorts' drawn ships stay at least the escort gap below apart.
+  Their slots sit at equal angles starting behind her and turn with her heading.
+  Each escort leaves its slot to intercept a drone within the intercept distance
+  below of her and returns to it.
 - **`chase` against turrets:** chases the nearest heavy and aims at its weapon
   mounts, with hits damaging the hull. With no heavy present, it takes an
   escort slot and fights as an escort.
-- **Whale:** a whale never fires and follows 150 world units behind Ada, moving
-  like the calf. Two whales fly side by side, their drawn whales at least 16
-  world units apart.
-- **Song:** drones within 300 world units of Marlo move at three quarters of
-  their top speed; while the nursery whale flies, the reach is half again as
-  far, 450. A faint rim marks the song's reach, and a slowed drone shows a ring
-  beneath it, sized to the drone's drawn reach plus 4; both hold steady under
-  reduced motion.
+- **Whale:** a whale never fires and follows the whale follow distance behind
+  Ada, moving like the calf. Two whales fly side by side, their drawn whales at
+  least the whale gap apart.
+- **Song:** drones within the song reach of Marlo move at the song slow; while
+  the nursery whale flies, the reach is half again as far. A faint rim marks the
+  song's reach, and a slowed drone shows a ring beneath it, sized as listed
+  below; both hold steady under reduced motion.
+
+| Value                     | Setting                                                                |
+| ------------------------- | ---------------------------------------------------------------------- |
+| Ally cap                  | 8 on screen at once                                                    |
+| Ally fire                 | Level 2 Laser every 1.4 seconds                                        |
+| Escort ring margin        | At least 60 world units beyond Ada's drawn ship                        |
+| Escort gap                | At least 16 world units between neighbouring escorts' drawn ships      |
+| Escort intercept distance | 600 world units from Ada                                               |
+| Whale follow distance     | 150 world units behind Ada                                             |
+| Whale gap                 | At least 16 world units between drawn whales                           |
+| Song reach                | 300 world units; 450 (half again as far) while the nursery whale flies |
+| Song slow                 | Three quarters of the drone's top speed                                |
+| Slowed-drone ring         | Sized to the drone's drawn reach plus 4                                |
 
 ## Presentation
 
@@ -851,19 +1005,28 @@ outpost is drawn as the leaf-petal station hull, with no new destination or
 mechanic. The current
 trading station and discovery cache art is tuned for Cartwheel; Sunflower draws
 its stations and caches with pastel-tuned versions that read on its yellow
-field, reusing the shared Cartwheel-tuned assets until those exist. Asteroid sprites
-match the collision radii: small 12 to 18, medium 24 to 34, large 52 to 70 and huge
-84 to 104 world units; large and huge rocks keep their silhouette radius plus 160 clear
-of stations, destinations and launch points. Shapes stay simple and
-readable at display size, with distinct silhouettes by role: a small darting
-swarm craft, a baseline fighter, a long narrow interceptor and a broad heavy
-retaliator. Enemy ships read as hostile and stay distinct from Ada's white and
-blue ship. Enemy craft are drawn with 16 heading frames: the model facing
-stays continuous and the nearest frame is drawn. A ship drawn with frames and
-mounts uses the drawn frame's facing for its contact geometry and muzzles.
-Hits test the drawn convex outline at the current heading, so they match what is
-drawn; the spacing radius ([Hulls](#hulls)) serves only spacing and placement.
-Sprites keep their drawn sizes.
+field, reusing the shared Cartwheel-tuned assets until those exist. Asteroid
+sprites match the collision radii in the table below; large and huge rocks keep
+their silhouette radius plus the clearance margin below clear of stations,
+destinations and launch points. Shapes stay simple and readable at display size,
+with distinct silhouettes by role: a small darting swarm craft, a baseline
+fighter, a long narrow interceptor and a broad heavy retaliator. Enemy ships
+read as hostile and stay distinct from Ada's white and blue ship. Enemy craft
+are drawn with the heading frame count below: the model facing stays continuous
+and the nearest frame is drawn. A ship drawn with frames and mounts uses the
+drawn frame's facing for its contact geometry and muzzles. Hits test the drawn
+convex outline at the current heading, so they match what is drawn; the spacing
+radius ([Hulls](#hulls)) serves only spacing and placement. Sprites keep their
+drawn sizes.
+
+| Value                           | Setting                                      |
+| ------------------------------- | -------------------------------------------- |
+| Small asteroid sprite radius    | 12 to 18 world units                         |
+| Medium asteroid sprite radius   | 24 to 34 world units                         |
+| Large asteroid sprite radius    | 52 to 70 world units                         |
+| Huge asteroid sprite radius     | 84 to 104 world units                        |
+| Large and huge clearance margin | 160 world units beyond the silhouette radius |
+| Enemy heading frames            | 16                                           |
 
 ## Authored encounter difficulty
 
@@ -882,7 +1045,8 @@ Astra cue and its trigger are in
 
 Hammer remains optional and off the outpost circuit. On its first eligible
 engagement, lead with the ordinary charged-lance tell from weapon-left.
-Keep its existing 0.7-second tracking line and 0.3-second fixed warning.
+Keep its existing tracking line and fixed warning
+([Enemy weapons](#enemy-weapons)).
 Once that tell starts, hold its other mounts until the tell fires or is
 cancelled. Give Astra's cue once at the start of the tell and emphasize the
 existing weapon-left mount outline during it. An unavailable lance never holds
@@ -895,23 +1059,30 @@ Use Sounder's two existing fighter escorts. Assign the stable first escort to
 the first pass and the other to the second. Use opposite sides of the capital,
 in the encounter's fixed approach frame. Bias the crossing direction with the
 existing current where it intersects a clear approach. Use the same pass roles
-in calm space. The ready escort moves in a readable crossing approach for
-one second without firing, then can fire under its usual cadence on a
-two-second pass. The other escort repositions on its side without firing.
-Both reposition for 1.5 seconds between passes and two seconds after the
-second pass. Repeat with surviving escorts and keep an empty pass's opening
+in calm space. The ready escort moves in a readable crossing approach without
+firing, then can fire under its usual cadence on a firing pass. The other escort
+repositions on its side without firing. Both reposition between passes and
+after the second pass, for the times in the table below. Repeat with surviving
+escorts and keep an empty pass's opening
 when its escort is gone. Existing currents still carry small craft and Ada.
 Manta and its swarm keep their usual attacks. The openings are gaps in escort
 fire. The reunion, disk marker, release and pickup rules stay in force.
+
+| Value                            | Setting                  |
+| -------------------------------- | ------------------------ |
+| Crossing approach                | 1 second, without firing |
+| Firing pass                      | 2 seconds                |
+| Reposition between passes        | 1.5 seconds              |
+| Reposition after the second pass | 2 seconds                |
 
 ### Needle: Crossbow
 
 Keep Cadence's optional site outside the Eye and the disk route. Fix a central
 approach bearing from the capital's home to the Eye exit. Mark the clear lane
-within 20 degrees on each side of that bearing. Alternate the two firing
-sectors, 20 to 110 degrees to either side of the approach bearing. Each sector
-has a one-second readable warning, three seconds in which existing weapons
-can start attacks, and one second to switch sides. Preserve the lance's
+around that bearing. Alternate the two firing sectors, to either side of the
+approach bearing. Each sector has a readable warning, a window in which
+existing weapons can start attacks, and a switch to the other side, with the
+angles and times in the table below. Preserve the lance's
 normal tracking and lock tell within its sector. Withhold any attack whose
 beam width or full pellet spread would leave the marked sector or enter the
 clear lane. Allow a shot
@@ -919,36 +1090,51 @@ to start only when its tell and firing fit in its active window. The lane
 shows a gap in Crossbow's fire. The Eye and the disk route remain playable
 independently of it.
 
+| Value                    | Setting                                                  |
+| ------------------------ | -------------------------------------------------------- |
+| Clear lane               | Within 20 degrees on each side of the approach bearing   |
+| Firing sectors           | 20 to 110 degrees to either side of the approach bearing |
+| Warning per sector       | 1 second                                                 |
+| Attack window per sector | 3 seconds                                                |
+| Switch time              | 1 second                                                 |
+
 ### Andromeda: Pip's courier route
 
 Use the story leg from the settlers' station to the parts settlement after
 Pip owns up. Place one encounter for that leg, separate from the repeatable
 courier run. Use one fighter allocation of four fighters in two pairs. Require
-room and budget for both pairs. Place their centres 60 world
-units forward of the leg midpoint and 260 units to either side, with members
-110 units apart along the leg or farther if hull clearance requires it.
-Keep a 200-unit-wide path through the formation and to a marked exit 450
-units past the midpoint. Start the warning on Ada's first inbound crossing
-525 units before the midpoint, within 180 units of the leg. Show both approach directions and the route ahead. Release one pair
-three seconds after the warning and the other after 4.2 seconds. The pairs
-stop pursuing when Ada reaches the exit or 12 seconds after the first release.
+room and budget for both pairs. Place the pair centres, space the members, keep
+the clear path and marked exit, start the warning and release the pairs as
+listed in the table below. Show both approach directions and the route ahead.
+The pairs stop pursuing at the pursuit stop below.
 If the formation or clear escape path cannot fit, leave the leg open.
 Neither combat nor escaping the ambush is a delivery gate. The beacon repair,
 Redact detour and Pip's disk handover retain their order.
+
+| Value            | Setting                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Pair centres     | 60 world units forward of the leg midpoint and 260 units to either side                 |
+| Member spacing   | 110 units apart along the leg, or farther if hull clearance requires it                 |
+| Clear path width | 200 units, through the formation and to the marked exit                                 |
+| Marked exit      | 450 units past the midpoint                                                             |
+| Warning start    | Ada's first inbound crossing 525 units before the midpoint, within 180 units of the leg |
+| Pair release     | First pair 3 seconds after the warning, the other 4.2 seconds after the warning         |
+| Pursuit stop     | When Ada reaches the exit, or 12 seconds after the first release                        |
 
 ### Cartwheel: mining approach patrol
 
 Once Ada knows the hub, choose one seeded ore field clear of the
 required hub legs and Captain Claim's site; it never rolls a platform. Spend one ordinary claim-jumper
-fighter allocation there, up to four, with staggered positions at least
-110 units apart. Use an approach traversed by at least two already-budgeted
-moving rocks on their normal seeded paths with normal hit and cover rules.
-Warn on first approach within 800 units of the patrol anchor. The patrol
-can engage after 2.5 seconds. Mark a 220-unit-wide bypass on the opposite
-side, at least 950 units from the field centre, beyond the patrol's pursuit
-and weapon reach. Check the bypass against currently represented rock paths
-and separately generated fixed ore rocks, using a 30-second path look-ahead
-to choose the covered approach and a clear bypass. When a chunk first
+fighter allocation there, up to four, with staggered positions at the member
+spacing below. Use an approach traversed by the listed number of
+already-budgeted moving rocks on their normal seeded paths with normal hit and
+cover rules. Warn on first approach within the warning range of the patrol
+anchor. The patrol can engage after the engage delay. Mark a bypass on the
+opposite side, of the listed width and distance from the field centre, beyond
+the patrol's pursuit and weapon reach. Check the bypass against currently
+represented rock paths and separately generated fixed ore rocks, using the path
+look-ahead below to choose the covered approach and a clear bypass. When a chunk
+first
 generates, ordinary static rocks and new moving rocks start outside the
 reserved bypass; a moving rock may cross it.
 Forecast future ambient rock starting positions around the actors' homes
@@ -957,22 +1143,39 @@ the fight. If no field can fit both approaches within the existing placement
 budgets, leave mining as usual. This does not advance or block deposits,
 the docking story or the disk purchase.
 
+| Value           | Setting                                              |
+| --------------- | ---------------------------------------------------- |
+| Member spacing  | At least 110 units apart                             |
+| Approach rocks  | At least 2 already-budgeted moving rocks             |
+| Warning range   | First approach within 800 units of the patrol anchor |
+| Engage delay    | 2.5 seconds                                          |
+| Bypass width    | 220 units                                            |
+| Bypass distance | At least 950 units from the field centre             |
+| Path look-ahead | 30 seconds                                           |
+
 ### Phantom: settlement blockade phases
 
 Split each settlement's existing blocker groups. On the inbound approach
-within 1000 units, show a 2.5-second warning before the two fighter groups
+within the warning range below, show the warning before the two fighter groups
 engage from separate flanks. Keep the frigate and its escorts in reserve.
 When the existing resolution check clears both fighter groups, cue the
 withdrawal lane. The frigate and its existing escorts can engage on the
-next inbound crossing of 500 units after a minimum four-second break.
+next inbound crossing of the engage line after the minimum break.
 Ada may wait outside indefinitely to recover under normal shield rules.
-If she is already inside the 500-unit line, she can pull out along the
+If she is already inside the engage line, she can pull out along the
 withdrawal lane and re-approach. Keep that lane clear of the reserve's
 fire and pursuit during the break. Fighters counted as fled end their
 blockade pursuit. Use the existing required-group
 placement and settlement gate. A settlement opens only when both phases
 resolve under the existing blocker rules. Keep liberation order and the
 separate three-wave finale, flagship surrender and emergency reset.
+
+| Value         | Setting                            |
+| ------------- | ---------------------------------- |
+| Warning range | Inbound approach within 1000 units |
+| Warning time  | 2.5 seconds                        |
+| Engage line   | Next inbound crossing of 500 units |
+| Minimum break | 4 seconds                          |
 
 ### Encounter verification
 
@@ -1000,10 +1203,11 @@ perception radius, preferred ranges, behaviours and their parameters, wobble,
 separation, firing patterns,
 morale, hardpoints and pursuit leashes. [Ships](#physics) lists sizes, physics and
 each galaxy's archetypes, and its [Difficulty](#difficulty) section
-sets hit points, weapon mounts and enemy weapons by route position. Frigates have
-one engine and two to four weapons. Canonical assembled-body size ratios are 5
-for frigates and 6 for capitals, relative to Ada's source-model lateral hull
-span. Drawn heading metadata supplies their geometry. Capital command parts
+sets hit points, weapon mounts and enemy weapons by route position. Frigates
+have one engine and the frigate weapon counts in [Difficulty](#difficulty).
+Canonical assembled-body size ratios are the span column in [Values](#values),
+relative to Ada's source-model lateral hull span. Drawn heading metadata
+supplies their geometry. Capital command parts
 never fire. Each weapon carries its own typed fire profile, interval, spread and
 projectile speed. Missile profiles travel straight; there is no homing rule.
 
@@ -1023,8 +1227,9 @@ and save/load. No functions, maps, clocks or runtime objects belong in saved sta
 `damageEnemy(definition, hit, state)` applies finite positive damage to the hull
 regardless of the contact's mount ID. Every enemy follows one hit rule: a valid
 hit tells the ship where Ada is and engages it, even when it cannot see her. For
-10 seconds after the hit it knows her position as though it sees her; each
-further hit restarts the 10 seconds. Like every engaged enemy, it fires on or
+the hit awareness time (see [Observation and intents](#observation-and-intents))
+after the hit it knows her position as though it sees her; each further hit
+restarts that time. Like every engaged enemy, it fires on or
 off screen; only the nose arc and each weapon's reach gate that fire
 ([Rules](rules.md#flight-and-combat)). Individual hull damage
 can trigger a bounded morale retreat without killing a craft. Pack losses can
@@ -1035,14 +1240,15 @@ recovery can resume aggression under the observation and admission rules below.
 `enemyEffects(definition, state)` reports defeat and treats the surrendered
 flagship and legacy salvaged hulls as inactive. Damage to the hull leaves mount
 fire eligibility and thrust intact. The adapter latches the active flagship's
-surrender at 16 HP and excludes it from active peers.
+surrender at its surrender threshold ([Archie's flagship](#archies-flagship))
+and excludes it from active peers.
 
 ### Observation and intents
 
-Call `stepEnemy(definition, context, state)` on a fixed simulation slice, preferably
-1/60 second, using one immutable pre-movement peer snapshot for the entire slice.
-Loaded enemies off screen step at a reduced rate; Tech chooses that rate and
-reports it. Each enemy checks line of sight at 10 Hz.
+Call `stepEnemy(definition, context, state)` on a fixed simulation slice (see the
+observation values below), using one immutable pre-movement peer snapshot for
+the entire slice. Loaded enemies off screen step at a reduced rate; Tech chooses
+that rate and reports it. Each enemy checks line of sight at the rate below.
 Context supplies Ada's maximum speed and width, player position, targeting permission,
 explicit visibility and initial pack sizes. Inputs must be finite;
 use positive dimensions, nonnegative speeds and stable unique entity/part IDs.
@@ -1075,18 +1281,28 @@ rotate to face their movement; a forward-gun ship with its nose on Ada turns its
 hull toward its aim point ([Physics](#physics)). Collision and muzzle positions
 follow the drawn hull and turret headings.
 
-Sight aggression latches on visible perception. Perception is 1000 world units
-for every enemy, and line of sight is capped at it: no enemy sees or tracks Ada
-beyond 1000. An engaged enemy fights within its fighting range and holds its
-preferred range ([Behaviours](#behaviours)). When one pack member spots Ada, every live member
-within 600 world units of it wakes with it. Retaliators patrol without
-attacking until hit.
+Sight aggression latches on visible perception. Perception is the same for every
+enemy, and line of sight is capped at it: no enemy sees or tracks Ada beyond the
+perception radius below. An engaged enemy fights within its fighting range and
+holds its preferred range ([Behaviours](#behaviours)). When one pack member
+spots Ada, every live member within the pack wake radius of it wakes with it.
+Retaliators patrol without attacking until hit.
 Engaged craft move by their behaviours ([Ships](#behaviours)) and separate from
 peers. Smooth seeded variation gives each mobile ship a stable patrol shape
 without erratic jitter or query-dependent RNG.
 Flee direction is away from the observed or last-seen player position. Movement
 into a station's or destination's exclusion zone or the Needle channel is still
 rejected. There is no pathfinder or reachability oracle.
+
+Observation values:
+
+| Value                    | Setting                                   |
+| ------------------------ | ----------------------------------------- |
+| Simulation slice         | Preferably 1/60 second                    |
+| Line-of-sight check rate | 10 Hz                                     |
+| Perception radius        | 1000 world units, for every enemy         |
+| Pack wake radius         | 600 world units                           |
+| Hit awareness time       | 10 seconds, restarted by each further hit |
 
 Fire intents contain world-space origin, normalized aim, projectile speed, weapon
 ID, equipped level, damage ratio, projectile kind and delay within the slice.
@@ -1101,9 +1317,9 @@ Initialized phases, cooldowns and burst positions survive Continue.
 Catch-up shots have explicit delays; advance each new projectile for only
 `dt - delay`, or schedule it at that offset. Fixed small slices bound work and
 integration error. There is no spawn warning; Astra's drone-arrival line is the
-arrival cue. Weapon-specific tells are separate: Phaser uses a fixed 0.4-second
-aim line along the interceptor's facing; charged lance tracks for 0.7 seconds
-and locks for 0.3 seconds before firing. Only the lance's tell and beam stop
+arrival cue. Weapon-specific tells are separate ([Enemy weapons](#enemy-weapons)):
+Phaser uses a fixed aim line along the interceptor's facing; charged lance
+tracks and then locks before firing. Only the lance's tell and beam stop
 at obstacles. Each fired beam damages Ada at most once. Destruction or
 surrender ends the ship's firing. The flagship's active beam ends on surrender,
 and already emitted projectiles keep their normal lifetimes.
@@ -1119,19 +1335,24 @@ position when unengaged. Investigation uses the same smooth route through the
 fixed last-seen position, or home during return. Ship identity and saved phase
 set the route variation; frames and observation queries do not reroll it.
 
-`ENEMY_NAVIGATION` sets patrol speed to 0.5 of each ship's existing combat
-movement speed. Investigation uses 0.7 far from the ellipse and smoothly blends
-down to 0.5 near ellipse arrival over an approach radius of 180 world units.
-For `siege`, both ratios apply to its existing combat speed, which already
-includes its behaviour speed fraction. Navigation uses
-`max(existing turnSeconds, 0.8)` seconds for smooth turns. These ratios do not
-change archetype maximum speeds.
+`ENEMY_NAVIGATION` sets the patrol, investigation and turn values in the table
+below. For `siege`, both ratios apply to its existing combat speed, which
+already includes its behaviour speed fraction. These ratios do not change
+archetype maximum speeds.
 
-Unengaged retaliators keep their body's idle patrol within 2000 world units of
-home. The Manta gunship flies the standard patrol. The Cargo Hauler patrols
-around home with its patrol radii widened by the 180 approach radius. The Mining
-Freighter traces the edges of nearby asteroids ([Miners](#miners)) and patrols
-home when no asteroid qualifies.
+| Value                  | Setting                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| Patrol speed           | 0.5 of each ship's existing combat movement speed                            |
+| Investigation speed    | 0.7 far from the ellipse, blending smoothly down to 0.5 near ellipse arrival |
+| Approach radius        | 180 world units                                                              |
+| Smooth turn time       | `max(existing turnSeconds, 0.8)` seconds                                     |
+| Retaliator home radius | 2000 world units, for the idle patrol                                        |
+
+Unengaged retaliators keep their body's idle patrol within the retaliator home
+radius of home. The Manta gunship flies the standard patrol. The Cargo Hauler
+patrols around home with its patrol radii widened by the approach radius. The
+Mining Freighter traces the edges of nearby asteroids ([Miners](#miners)) and
+patrols home when no asteroid qualifies.
 
 Platforms have no navigation and remain stationary. The surrendered flagship
 and legacy salvaged hulls do not patrol or investigate. Active mobile ships
@@ -1147,42 +1368,45 @@ the surrendered flagship, legacy salvaged hulls, fixed platforms and hostile
 stations are outside this movement rule. Story ships, allies and whales are not
 enemies and keep their own waiting behaviour.
 
-- **Minimum speed:** a ship's requested speed never falls below 0.25 of its
-  current top speed: its class `maxSpeed`, slowed by Marlo's song where that applies. The floor lies below every directional cap,
-  including the forward-gun sideways (0.8) and backing-off (0.6) strafe limits,
-  so a request is clamped between the floor and its cap. Patrol and
-  investigation paces already exceed the floor, except a `siege` patrol at
-  0.5 x 0.5 = 0.25, which meets it, and the flagship's at 0.5 x 0.25 = 0.125,
-  which rises to 0.25. The floor applies to the requested speed: actual speed
+- **Minimum speed:** a ship's requested speed never falls below the minimum speed
+  in the table below, a fraction of its current top speed: its class `maxSpeed`,
+  slowed by Marlo's song where that applies. The floor lies below every
+  directional cap, including the forward-gun sideways and backing-off strafe
+  limits ([Nose fire](#nose-fire)), so a request is clamped between the floor
+  and its cap. Patrol and investigation paces already exceed the floor, except a
+  `siege` patrol, which meets it, and the flagship's patrol, which rises to it
+  (both in the table). The floor applies to the requested speed: actual speed
   can dip below it briefly in a sharp turn, a collision bounce or a contact
   slide, and the ship regains it with `accelerationSeconds`.
 - **Idle patrol:** the existing seeded offset ellipse through home
-  ([Patrol and investigation](#patrol-and-investigation)), radius 80 to 150 and
-  ratio 0.7 to 1, at 0.5 of combat speed. It reaches at most 300 world units
-  from home, inside every home leash and the 2000 industrial leash. Station
-  guards keep their station-centred circle and the Cargo Hauler its widened
-  patrol.
+  ([Patrol and investigation](#patrol-and-investigation)), with the idle patrol
+  radius, ratio and pace in the table below. It reaches at most the idle patrol
+  reach from home, inside every home leash and the industrial leash (the miner
+  leash below). Station guards keep their station-centred circle and the Cargo
+  Hauler its widened patrol.
 - **Returning:** a returning ship that reaches home joins its idle patrol, or
   for the Mining Freighter its edge tracing, without stopping. No return sets a
   ship's velocity to zero.
 - **Lost line of sight:** an engaged ship that fought Ada, seeing her within its
-  fighting range, in the last 1.5 seconds keeps that fight while she is hidden
-  or just beyond that range. It holds its preferred range or tactic against her last-seen
-  position, a forward-gun ship with its nose on it, and fires only while it
-  sees her within range or within 10 seconds of a hit. Breaking off, fleeing or returning ends that fight.
+  fighting range, within the sight-loss grace keeps that fight while she is
+  hidden or just beyond that range. It holds its preferred range or tactic
+  against her last-seen position, a forward-gun ship with its nose on it, and
+  fires only while it sees her within range or within the hit awareness time
+  ([Observation and intents](#observation-and-intents)) of a hit. Breaking off,
+  fleeing or returning ends that fight.
   After it, an engaged ship that cannot see Ada keeps flying: it investigates
   her fixed last-seen position and patrols around it until it sees her again or
   its chase ends. It never waits in place for line of sight.
 - **Shadow edge:** a ship that loses sight of Ada while it fights her reverses
-  its circling side, at most once every 3 seconds, so its strafe carries it
-  back out of the shadow.
+  its circling side, at most once per the circling reversal interval below, so
+  its strafe carries it back out of the shadow.
 - **Range holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
   holding its preferred range keeps its nose on Ada and strafes on its circling
   side, at least at the minimum speed, moving in or out only to regain the
   range. When peer separation would cancel its request below the
   floor, it strafes on its circling side at the floor.
 - **Escort stations:** an escort with a live leader circles it on its station
-  ring, 60 beyond the leader's spacing radius, whether engaged or idle. The
+  ring ([Behaviours](#behaviours)), whether engaged or idle. The
   stations of one leader's escorts turn together on the leader's seeded side, so
   the escorts keep their equal angles. The ring's rate moves each escort along
   it at the minimum speed plus its leader's current top pace (its patrol speed,
@@ -1213,26 +1437,34 @@ enemies and keep their own waiting behaviour.
   solo ship whose obstacle steering finds no clear course reverses its course,
   and a solo patroller flips its patrol direction, instead of stopping; pack
   members keep their pack's seeded direction. A position limit,
-  such as a Phantom blockade's 600 reach, never holds a ship still: at the limit
-  it turns along it. A ship that scenery pushes just inside a station or
+  such as a Phantom blockade's reach limit, never holds a ship still: at the
+  limit it turns along it. A ship that scenery pushes just inside a station or
   destination exclusion zone may still move on any axis that takes it no
   deeper, so it keeps the minimum speed.
 - **Stand-down:** when Phantom's drones stand down after the flagship is
   surrendered, they stop firing and patrol home.
 
-| Value              | Setting                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Minimum speed      | 0.25 of current top speed                                                                                  |
-| Siege circling     | Mid-range around Ada, inside its preferred range                                                           |
-| Pack pair spacing  | Larger of the galaxy's member spacing and rA + rB + 20 (each r the larger of spacing and collision radius) |
-| Miner edge offset  | r + 20 from the drawn outline to the miner's centre                                                        |
-| Miner tracing pace | The minimum speed                                                                                          |
-| Miner dwell        | Seeded 6 to 12 seconds per rock, from arrival                                                              |
-| Miner recent picks | The last 3 rocks are excluded from the next pick                                                           |
-| Miner leash        | The existing 2000 industrial home radius                                                                   |
-| Sight-loss grace   | 1.5 seconds                                                                                                |
-| Circling reversal  | At most once every 3 seconds                                                                               |
-| Detour-side hold   | 1 second                                                                                                   |
+| Value                        | Setting                                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Minimum speed                | 0.25 of current top speed                                                                                  |
+| Siege patrol pace            | 0.25 of top speed (0.5 x 0.5), which meets the minimum speed                                               |
+| Flagship patrol pace         | 0.125 of top speed (0.5 x 0.25), raised to the minimum speed                                               |
+| Idle patrol radius           | 80 to 150                                                                                                  |
+| Idle patrol ratio            | 0.7 to 1                                                                                                   |
+| Idle patrol pace             | 0.5 of combat speed                                                                                        |
+| Idle patrol reach            | At most 300 world units from home                                                                          |
+| Siege circling               | Mid-range around Ada, inside its preferred range                                                           |
+| Pack pair spacing            | Larger of the galaxy's member spacing and rA + rB + 20 (each r the larger of spacing and collision radius) |
+| Miner edge offset            | r + 20 from the drawn outline to the miner's centre, where r is the Freighter's spacing radius (30)        |
+| Miner tracing pace           | The minimum speed (30 world units per second at the Mining Freighter's class top speed of 120)             |
+| Miner clearance cap          | Half the 20-unit edge gap (10 world units)                                                                 |
+| Miner dwell                  | Seeded 6 to 12 seconds per rock, from arrival                                                              |
+| Miner recent picks           | The last 3 rocks are excluded from the next pick                                                           |
+| Miner leash                  | The existing 2000 industrial home radius                                                                   |
+| Sight-loss grace             | 1.5 seconds                                                                                                |
+| Circling reversal            | At most once every 3 seconds                                                                               |
+| Detour-side hold             | 1 second                                                                                                   |
+| Phantom blockade reach limit | 600 world units                                                                                            |
 
 These values are authored data.
 
@@ -1244,27 +1476,25 @@ Mica's mining ship is a finale ally and Cartwheel's story miner is a story ship,
 neither an enemy. Unengaged and not returning, the Mining Freighter traces
 asteroid edges:
 
-- **Edge:** it traces the rock's drawn outline on its seeded side at 0.25 of
-  its current top speed (30 world units per second at its class top speed of
-  120). The target distance from the outline to the Freighter's centre is
-  r + 20 world units, where r is the Freighter's spacing radius (30). The route
-  aims to keep its hull clear of the rock. Obstacle steering caps clearance for
-  the selected rock at half the 20-unit edge gap (10 world units) and uses the
-  usual avoidance berths for other obstacles.
-- **Dwell:** counting from its arrival at the rock, it follows the edge for a
-  seeded 6 to 12 seconds, seeded from its ship ID and pick count, then picks the
-  next rock. It picks at once when the traced rock is destroyed or starts
-  moving.
+- **Edge:** it traces the rock's drawn outline on its seeded side at the miner
+  tracing pace. The target distance from the outline to the Freighter's centre
+  is the miner edge offset, where r is the Freighter's spacing radius
+  ([Hulls](#hulls)). The route aims to keep its hull clear of the rock. Obstacle
+  steering caps clearance for the selected rock at the miner clearance cap and
+  uses the usual avoidance berths for other obstacles.
+- **Dwell:** counting from its arrival at the rock, it follows the edge for the
+  miner dwell, seeded from its ship ID and pick count, then picks the next rock.
+  It picks at once when the traced rock is destroyed or starts moving.
 - **Next rock:** the nearest qualifying rock to its current position that is not
-  among its last 3 picks. A rock qualifies when it is live and at rest, its
-  traced loop lies within 2000 world units of home and outside station and
+  among its recent picks. A rock qualifies when it is live and at rest, its
+  traced loop lies within the miner leash of home and outside station and
   destination exclusion zones and the Needle channel, and the straight course to
-  its loop clears other scenery at the passage berth. The Freighter travels at its
-  patrol pace to the nearest point of that loop, then traces it.
+  its loop clears other scenery at the passage berth. The Freighter travels at
+  its patrol pace to the nearest point of that loop, then traces it.
 - **No rock:** with no qualifying rock it patrols home on the standard ellipse
-  and checks again after each seeded 6 to 12 second dwell.
-- **State:** the traced rock's ID, the arrival time, the pick count and the last
-  3 picks are saved with the ship's other enemy state and survive Continue.
+  and checks again after each seeded dwell.
+- **State:** the traced rock's ID, the arrival time, the pick count and the
+  recent picks are saved with the ship's other enemy state and survive Continue.
 
 Engagement, retreat and return are unchanged; a returning Mining Freighter
 resumes tracing once it reaches home.
@@ -1274,19 +1504,16 @@ resumes tracing once it reaches home.
 The optional read-only navigation query steers around authored scenery using
 each ship's drawn hull in its galaxy, its mounts facing with the hull, and
 drawn obstacle outlines. `ENEMY_AVOIDANCE` in `src/data/enemyNavigation.ts`
-supplies the preferred 80-world-unit berth,
-40-unit constrained-passage berth and a 1.25 look-ahead multiplier for time
-and query reach. Before scaling, look-ahead is the greater of the turn and
-acceleration times plus the braking time. The steering grid has 12 directions.
-At each clearance, avoidance checks up to five courses: straight and 30 or 60
-degrees to either side. Once a ship detours to one side, it tries that side
-first, at both berths, until 1 second after it last needed a detour; otherwise
-each berth takes the smallest detour, its seeded side first. Quest guard home
-placement uses a separate 16-direction grid. Prediction integrates each course
-at the game's own physics step, at most 32 steps over its horizon, and checks
-clearance at 12 poses: the first physics step, then 11 evenly spaced to the end
-of the horizon. Near a berth it checks every integrated pose between them,
-unless they are at most 2 world units apart relative to the obstacles. Moving
+supplies the values in the table below. Before scaling, look-ahead is the
+greater of the turn and acceleration times plus the braking time. At each
+clearance, avoidance checks up to the listed courses. Once a ship detours to one
+side, it tries that side first, at both berths, until the detour-side hold
+([Keep moving](#keep-moving)) after it last needed a detour; otherwise each
+berth takes the smallest detour, its seeded side first. Prediction integrates
+each course at the game's own physics step, up to the step limit over its
+horizon, and checks clearance at the listed poses. Near a berth it checks every
+integrated pose between them, unless they are at most the dense-check spacing
+apart relative to the obstacles. Moving
 rocks are obstacles at their predicted position at each checked pose. A moving
 rock is a candidate when its straight path over the look-ahead comes within the
 query reach. Each moving rock is predicted along a straight line from its
@@ -1294,21 +1521,42 @@ current velocity, including debris-river rocks, whose curved path this
 approximates over the horizon.
 These steering clearances do not inflate physical collision geometry or introduce
 cover behavior. They do not guarantee the preferred berth in every passage: Cartwheel's
-Outrigger carrier capital, slow and wide, can fall back to the 40-unit passage
-berth while detouring near rock.
+Outrigger carrier capital, slow and wide, can fall back to the
+constrained-passage berth while detouring near rock.
 Without relevant obstacle candidates, the existing steering path remains active.
 Combat speed, pursuit limits, weapon intent and damage remain unchanged.
 
+| Value                     | Setting                                                                     |
+| ------------------------- | --------------------------------------------------------------------------- |
+| Preferred berth           | 80 world units                                                              |
+| Constrained-passage berth | 40 world units                                                              |
+| Look-ahead multiplier     | 1.25, for time and query reach                                              |
+| Steering grid             | 12 directions                                                               |
+| Courses checked           | Up to 5: straight, and 30 or 60 degrees to either side                      |
+| Quest guard home grid     | 16 directions                                                               |
+| Prediction step limit     | At most 32 steps over the horizon                                           |
+| Clearance poses           | 12: the first physics step, then 11 evenly spaced to the end of the horizon |
+| Dense-check spacing       | 2 world units, relative to the obstacles                                    |
+
 ### Finite pursuit
 
-The home radius is 2500 units for every mobile enemy, retained ships and the
-finale flagship included ([Ranges](rules.md#ranges)). Escorts keep their
+The home radius (table below) applies to every mobile enemy, retained ships and
+the finale flagship included ([Ranges](rules.md#ranges)). Escorts keep their
 leader-relative behavior.
 Keep authored guard patrols, blockade limits and industrial noncombat navigation.
 Use the ship's established home and retain existing authored home handling.
 
-The pursuit clock, sight-loss cutoff and rearm delay are 30, 8 and 2 seconds,
-respectively. During an active chase, an interceptor steers directly toward
+| Value                               | Setting       |
+| ----------------------------------- | ------------- |
+| Home radius                         | 2500 units    |
+| `maxSeconds` (pursuit clock)        | 30 seconds    |
+| `unseenSeconds` (sight-loss cutoff) | 8 seconds     |
+| `rearmSeconds` (rearm delay)        | 2 seconds     |
+| Return arrival radius               | 5 world units |
+
+The pursuit clock, sight-loss cutoff and rearm delay are the `maxSeconds`,
+`unseenSeconds` and `rearmSeconds` values in the table above. During an active
+chase, an interceptor steers directly toward
 Ada when she is visible and targetable, outside its fighting range, and the
 gap is widening. When that condition ends it uses its normal steering again,
 including its usual attack passes in range. Existing retreat, navigation and
@@ -1326,7 +1574,8 @@ Existing projectiles and incoming damage remain active. No grace or invulnerabil
 briefly before turning; the adapter's fixed slice bounds distance overshoot.
 
 Returning mobile craft investigate home and resume patrol instead of stopping
-within five world units. A returning ship re-engages when it visibly observes Ada within its perception once
+within the return arrival radius. A returning ship re-engages when it visibly
+observes Ada within its perception once
 `rearmSeconds` have passed since the return began, or at once when it is hit;
 either clears the return latch and resets its pursuit clock. Unknown
 observation never re-engages it. After a retreat, sight recovery also requires
@@ -1340,13 +1589,20 @@ hidden target coordinates.
 
 ### Bounded retreat follow-up
 
-This policy describes the approved retreat source. Morale and `hitAndRun` use independent policies in
-`retreats.morale` and `retreats.hitAndRun`. Both inherit `ENEMY_RETREAT`: at most
-1.6 seconds or 200 world units of displacement from the retreat origin,
-whichever limit is reached first, with a gentle seeded curve of up to 0.5 radians.
-The six-second cooldown after completion prevents another retreat, not sight
+This policy describes the approved retreat source. Morale and `hitAndRun` use
+independent policies in `retreats.morale` and `retreats.hitAndRun`. Both inherit
+`ENEMY_RETREAT`, with the limits in the table below; a retreat ends at whichever
+of its duration and displacement limits is reached first, with a gentle seeded
+curve. The cooldown after completion prevents another retreat, not sight
 recovery. Each definition can override either policy independently; route
 position no longer supplies a `retreatSeconds` timer.
+
+| Value                     | Setting                                 |
+| ------------------------- | --------------------------------------- |
+| Maximum duration          | 1.6 seconds                             |
+| Maximum displacement      | 200 world units from the retreat origin |
+| Seeded curve              | Up to 0.5 radians                       |
+| Cooldown after completion | 6 seconds                               |
 
 Swarm, fighter, interceptor and retaliator morale retreats are temporary, not
 permanent flight. Recovery requires actual line of sight, targeting permission,
@@ -1386,8 +1642,8 @@ Use the drawn contact geometry and route each accepted hit to hull HP. Track
 projectile hits by entity and apply one normal hull hit per enemy per area event.
 Recalculate effects immediately. Report ordinary destruction once at 0 HP.
 Report `enemySurrendered` once when the active finale flagship reaches its
-16 HP threshold. Later contacts leave its hull and outcome unchanged. Preserve
-Ada's shield damage and collision motion on a closing ram.
+surrender threshold. Later contacts leave its hull and outcome unchanged.
+Preserve Ada's shield damage and collision motion on a closing ram.
 
 ### Integrated verification required
 
@@ -1419,8 +1675,8 @@ actual intents and adapter commands in the following scenarios:
   legacy mount damage. Defeat and its exclusive reward resolve once for an
   ordinary heavy at 0 hull HP.
 - Any damage path, including an actual ram, can trigger the active finale
-  flagship's surrender. It stays at 16 HP, stops firing and ignores further
-  hits in the same step and after Continue.
+  flagship's surrender. It stays at its surrender threshold, stops firing and
+  ignores further hits in the same step and after Continue.
 - Each archetype's actual velocity stays within its maximum speed, including
   saved momentum.
 - An interceptor on a crossing pass keeps its nose on Ada and fires only while
