@@ -232,7 +232,7 @@ import {
   selectMapTravelTarget,
   stationForMapDestination,
 } from "../map.ts";
-import { markerKnowledgeStore, takeKnowledgeChanges } from "../markerBindings.ts";
+import { markerKnowledgeStore } from "../markerBindings.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
 import {
   ensureNeedleActivityPatrols,
@@ -353,9 +353,7 @@ import {
 } from "../targetMarkers.ts";
 import {
   firstIndex,
-  newTargetSensing,
   placeTarget,
-  sameEpoch,
   type SiteIndex,
   siteIndex,
   siteIndexesNear,
@@ -436,6 +434,7 @@ import {
 import { projectJobText, projectPlaceLabel } from "./jobText.ts";
 import { type LocalMapContext, markerTaskContext, projectLocalMap } from "./localMapProjection.ts";
 import { projectMarkerDetails } from "./markerDetails.ts";
+import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
 import {
   type ContextQuestLookup,
   projectContextQuestDetails,
@@ -641,6 +640,7 @@ export class GameModel {
   private readonly bossPlacement: CapitalBossPlacement;
   private readonly localMap: LocalMapContext;
   private readonly trackedTargets: TrackedTargetContext;
+  private readonly markerSensingContext: MarkerSensingContext;
   /** The open or suspended Whirlpool dialogue's context (prepareWhirlpoolDisk). */
   private readonly whirlpoolPendingPanel = () =>
     this.state.dialogue?.context ??
@@ -712,6 +712,13 @@ export class GameModel {
   constructor(content: GameContent, entropy: Entropy, saveRestore: SaveRestore, saved?: unknown) {
     this.content = content;
     this.bossPlacement = { cells: new WeakMap(), content };
+    this.markerSensingContext = {
+      current: () => this.current,
+      scannedSite: (id) => this.scannedSite(id),
+      sensings: this.targetSensing,
+      siteIndexOf: (flight) => this.siteIndexOf(flight),
+      state: () => this.state,
+    };
     this.trackedTargets = {
       chapterContext: () => this.chapterContext(),
       current: () => this.current,
@@ -1607,7 +1614,7 @@ export class GameModel {
     // Every target, or only those that can change between frames (markerSensing).
     const { departed, examined, sensing } = readOnly
       ? { departed: new Set<string>(), examined: null, sensing: undefined }
-      : this.markerSensing(f, store);
+      : markerSensing(this.markerSensingContext, store, f);
     // Each examined target's place in the store, and in the known list as a full read builds it.
     const ranks = new Map<string, number | undefined>();
     const rank = (id: string) => {
@@ -1619,7 +1626,7 @@ export class GameModel {
     const places = new Map<string, readonly [number, number] | null>();
     const knownPlace = (id: string) => {
       if (!places.has(id)) {
-        places.set(id, this.knownTargetPlace(f, store, rank(id), id));
+        places.set(id, knownTargetPlace(this.markerSensingContext, f, store, rank(id), id));
       }
       return places.get(id)!;
     };
@@ -1870,93 +1877,6 @@ export class GameModel {
         tracked.flatMap(({ questId, waypoint }) => (waypoint ? [[waypoint.id, questId]] : [])),
       ),
     };
-  }
-
-  /**
-   * The targets a projection must evaluate (null for every one) and what the flight keeps between
-   * projections. Between frames a target's knowledge or marker can change only if it lies within
-   * the marker range, moves, is or was just loaded, had its knowledge written or just became
-   * known; any other change (the epoch) evaluates every target, as each frame once did.
-   */
-  private markerSensing(
-    f: FlightState,
-    store: TargetKnowledgeStore,
-  ): { departed: ReadonlySet<string>; examined: Set<string> | null; sensing: TargetSensing } {
-    const progress = this.state.progress[f.galaxy];
-    const lists = [progress.known, progress.stations, progress.charted];
-    const world = flightWorldContext(f);
-    const epoch = [
-      progress,
-      this.current,
-      this.current.charted,
-      this.current.explorationSites,
-      store.scope,
-      progress.markerKnowledge,
-      f.markerActors,
-      flightEncounterSeed(f),
-      world.worldSide,
-      this.siteIndexOf(f),
-      ...lists,
-    ];
-    const changed = takeKnowledgeChanges(store.scope);
-    const loaded = new Set(f.objects.map(({ id }) => id));
-    const previous = this.targetSensing.get(f);
-    const departed = new Set([...(previous?.loaded ?? [])].filter((id) => !loaded.has(id)));
-    if (
-      !previous ||
-      !sameEpoch(previous.epoch, epoch) ||
-      lists.some((list, index) => list.length < previous.lengths[index]!)
-    ) {
-      const sensing = newTargetSensing(
-        world,
-        epoch,
-        lists.map(({ length }) => length),
-      );
-      sensing.loaded = loaded;
-      this.targetSensing.set(f, sensing);
-      return { departed, examined: null, sensing };
-    }
-    const examined = new Set([
-      ...changed,
-      ...previous.grid.near(TARGET_MARKER_RANGE, f.player),
-      ...previous.moving,
-      ...previous.loaded,
-      ...loaded,
-    ]);
-    lists.forEach((list, index) => {
-      for (let at = previous.lengths[index]!; at < list.length; at++) {
-        examined.add(list[at]!);
-      }
-      previous.lengths[index] = list.length;
-    });
-    previous.loaded = loaded;
-    return { departed, examined, sensing: previous };
-  }
-
-  /**
-   * A known target's place in a full projection's known list, as its part (progress.known,
-   * stations, charted, scanned sites, identified knowledge) and its index there; null for a
-   * target Ada does not know. `rank` is its place in the store, if it is stored.
-   */
-  private knownTargetPlace(
-    f: FlightState,
-    store: TargetKnowledgeStore,
-    rank: number | undefined,
-    id: string,
-  ): readonly [number, number] | null {
-    const progress = this.state.progress[f.galaxy];
-    const lists = [progress.known, progress.stations, progress.charted];
-    for (let part = 0; part < lists.length; part++) {
-      const index = firstIndex(lists[part]!, id);
-      if (index !== undefined) {
-        return [part, index];
-      }
-    }
-    const site = this.siteIndexOf(f).siteOrder.get(id);
-    if (site !== undefined && this.scannedSite(id)) {
-      return [3, site];
-    }
-    return rank !== undefined && store.get(id) === "identified" ? [4, rank] : null;
   }
 
   /** Resolve a displayed flight marker against current world and quest state without updating it. */
