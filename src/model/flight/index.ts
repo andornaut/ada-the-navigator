@@ -38,7 +38,6 @@ import { HOLODISKS } from "../../data/holodisks.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
 import {
-  ENEMY_PERCEPTION,
   PACK_ALERT_RADIUS,
   RESPAWN_RADIUS,
   SIGHT_CHECK_SECONDS,
@@ -60,7 +59,6 @@ import {
   type EnemyAttackOpportunity,
   enemyDefeated,
   enemyIntegrity,
-  type EnemyState,
   type StationGuardAnchor,
   stepEnemy,
   viewExtent,
@@ -70,8 +68,6 @@ import {
   ASTEROID_SHAPES,
   bounce,
   placementRadius,
-  scenerySilhouette,
-  type Silhouette,
   worldSceneryBodyContact,
   worldSceneryContact,
 } from "../asteroids.ts";
@@ -142,7 +138,6 @@ import {
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import type { NeedleCadencePlacement } from "../needle/routePlan/index.ts";
 import { activePhantomSong, phantomSongSpeed, stepPhantomAllies } from "../phantom/allies/index.ts";
-import { readPendingPhantomEncounter } from "../phantom/pending/index.ts";
 import {
   nextPhantomBatchReserved,
   phantomFutureFlagshipGeometry,
@@ -168,10 +163,8 @@ import {
   type OptionalWorldFootprint,
   type RequiredWorldOccupants,
   requiredWorldOccupantsPlacementClear,
-  requiredWorldOccupantsPopulation,
   requiredWorldPlacementClear,
   requiredWorldPopulation,
-  type RequiredWorldReservation,
 } from "../requiredWorldReservations.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { rockPassing, updateRockPassage } from "../rockPassage.ts";
@@ -224,7 +217,7 @@ import {
   stepEnemyBeams,
 } from "./enemyBeams.ts";
 import { movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
-import { createHitResolution, hit } from "./hitResolution.ts";
+import { hit } from "./hitResolution.ts";
 import {
   ensureHuntingPacks as ensureFlightHuntingPacks,
   placeHuntingPack as placeFlightHuntingPack,
@@ -242,7 +235,6 @@ import { layMine, stepMines } from "./mines.ts";
 import { stepPickup } from "./pickups.ts";
 import { flightChunkKey, type FreshTravel, movePilot } from "./pilotMovement.ts";
 import { fireBeam } from "./playerBeam.ts";
-import { createProjectileStep } from "./projectileStep.ts";
 import { recordRingEmission, stepRingEmissions } from "./ringEmissions.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import {
@@ -252,13 +244,7 @@ import {
   routeGuardPlanResult,
 } from "./routeGuards.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
-import {
-  adaContact,
-  adaSceneryContact,
-  bounceShips as bounceAdaShips,
-  bumpAda,
-  settleAda,
-} from "./shipContact.ts";
+import { adaContact, adaSceneryContact, bumpAda, settleAda } from "./shipContact.ts";
 import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "./weaponRelease.ts";
 import {
   planSounderFormation,
@@ -269,7 +255,6 @@ import {
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
 import { partsReach, worldParts } from "../convex.ts";
-import { debrisSilhouette } from "../debrisBody.ts";
 import { enemyHull, enemyPhysicalBody } from "../enemyBody.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { landmarkSites } from "../landmarks.ts";
@@ -286,7 +271,6 @@ import {
   worldOreFieldsNear,
 } from "../oreFields.ts";
 import { stardustPickupReach } from "../pickupBody.ts";
-import { SceneryFrames } from "../sceneryFrames.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { direction, turnToward } from "../shipPhysics.ts";
 import {
@@ -322,6 +306,34 @@ import type {
 } from "../types.ts";
 import { leveledValue, shipTuning } from "../upgrades.ts";
 import { markVisited, visitedChunk } from "../visited.ts";
+import {
+  arrivalPoints,
+  bounceShips,
+  combat,
+  damage,
+  drawnOf,
+  enemyRadiusForFlight,
+  FLIGHT_START,
+  frameOf,
+  length,
+  OFFSCREEN_STEP_DISTANCE,
+  OFFSCREEN_STEP_SECONDS,
+  pendingRequiredRoutes,
+  projectileScenery,
+  questGuardPlacementContext,
+  reducedMotions,
+  requiredPopulation,
+  SCENERY,
+  sceneryResolution,
+  shots,
+  strike,
+} from "./flightShared.ts";
+export {
+  bounceShips,
+  OFFSCREEN_STEP_DISTANCE,
+  OFFSCREEN_STEP_SECONDS,
+  questGuardPlacementContext,
+} from "./flightShared.ts";
 
 export { wreckId };
 export type { EnemyBeam } from "../enemyBeamState.ts";
@@ -355,7 +367,6 @@ export {
   type ProjectileImpact,
 } from "./impactFeedback.ts";
 
-const length = (v: Vec) => Math.hypot(v.x, v.y);
 /**
  * Ada's velocity averaged for enemy aim per flight (ENEMY_AIM.velocitySeconds). It is transient
  * like the movement heading: a restored or new flight starts it at her current velocity.
@@ -367,40 +378,7 @@ function averageAimVelocity(dt: number, flight: FlightState): Vec {
   aimVelocities.set(flight, next);
   return next;
 }
-// Whether the current step runs under reduced motion, which holds every rock on frame 0.
-const reducedMotions = new WeakMap<FlightState, boolean>();
-/**
- * The silhouette a scenery object is drawn with in this flight: traveling debris's piece in its
- * galaxy, else a rock's; null for a circle obstacle.
- */
-function drawnOf(flight: FlightState, object: SpaceObject): Silhouette | null {
-  return debrisSilhouette(flight.galaxy, object) ?? scenerySilhouette(object);
-}
-/**
- * The frame a scenery object shows and collides with now: traveling debris's tumble frame, a
- * rock's spin frame, or 0 when it is still.
- */
-const sceneryFrames = new SceneryFrames();
-function frameOf(flight: FlightState, object: SpaceObject): number {
-  return sceneryFrames.frame(flight, reducedMotions.get(flight) ?? false, object);
-}
-const projectileScenery = { drawnOf, frameOf };
 const debrisMotion = { ...projectileScenery, bumpAda };
-
-/** Whether a point lies inside an existing friendly protected place. */
-function pendingRequiredRoutes(flight: FlightState): readonly RequiredWorldReservation[] {
-  return Object.values(flight.requiredPlans ?? {}).flatMap((plan) =>
-    requiredPlanActors(plan).map((guard) => ({ guard, site: plan.site })),
-  );
-}
-
-/** Optional capacity counts canonical pending hulls once without treating home proxies as actors. */
-function requiredPopulation(flight: FlightState): readonly SpaceObject[] {
-  return requiredWorldOccupantsPopulation(flight, [
-    ...pendingRequiredRoutes(flight).map(({ guard }) => guard),
-    ...(readPendingPhantomEncounter(flight)?.actors ?? []),
-  ]);
-}
 
 /**
  * Authored story actors and sites and Phantom's pending and future geometry, which optional
@@ -504,10 +482,6 @@ function clearOfLandmarks(object: SpaceObject, flight: FlightState): boolean {
     clearOf(flight, LANDMARK_TUNING.chart, site, object),
   );
 }
-const SCENERY = ["rock", "debris"];
-const sceneryResolution = { ...projectileScenery, kinds: SCENERY };
-export const bounceShips = bounceAdaShips.bind(undefined, sceneryResolution);
-const { blast, strike } = createHitResolution(sceneryResolution);
 const weaponReleaseContact = {
   fireBeam: fireBeam.bind(undefined, { hit, scenery: sceneryResolution }),
   strike,
@@ -1659,10 +1633,6 @@ export function openCartwheelClaimField(
   }
 }
 
-function combat(flight: FlightState) {
-  return (flight.combat ??= { initialPackSizes: {}, routeEncounters: [] });
-}
-
 /**
  * The nearest free seeded site near Ada, a wreck placed with its frigate; a candidate that draws
  * None is returned too, so the caller resets the site counter without recording a site.
@@ -2088,25 +2058,6 @@ function spawnEnemy(
       enemy,
       content.tuning.flight.shipRadius * definition.sizeRatio,
     ),
-  };
-}
-
-function enemyRadiusForFlight(flight: FlightState, enemy: EnemyState, radius: number): number {
-  if (enemy.archetype !== "hostileStation" || flight.galaxy === 2) {
-    return radius;
-  }
-  const body = enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], enemy);
-  return body ? Math.max(radius, partsReach(worldParts(body))) : radius;
-}
-
-/** Canonical scenery and arrivals for read-only guard planning and explicit formation admission. */
-export function questGuardPlacementContext(content: GameContent, flight: FlightState) {
-  return {
-    arrivals: arrivalPoints(flight),
-    content,
-    drawnOf: (object: SpaceObject) => drawnOf(flight, object),
-    flight,
-    frameOf: (object: SpaceObject) => frameOf(flight, object),
   };
 }
 
@@ -2595,12 +2546,6 @@ export function spawnChapterEnemy(
 
 /** Ships too heavy to drift with a current, and the fixed platform. */
 const DRIFT_PROOF: readonly EnemyActorKind[] = ["frigate", "capital", "platform", "hostileStation"];
-
-/** Flight starts and Travel arrivals, which encounters keep clear of. */
-function arrivalPoints(flight: FlightState): Vec[] {
-  return [FLIGHT_START, ...(flight.arrivals ?? [])];
-}
-const FLIGHT_START: Vec = { x: 0, y: 0 };
 
 /** Layout clearance changes the roster without recording a combat casualty. */
 function clearLayoutObjects(keep: (object: SpaceObject) => boolean, flight: FlightState): void {
@@ -3532,14 +3477,6 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
   return true;
 }
 
-/** Removes `amount` HP from Ada's shield unless she is protected (adaProtected). */
-function damage(amount: number, flight: FlightState): void {
-  if (adaProtected(flight)) {
-    return;
-  }
-  flight.shield = Math.max(0, flight.shield - amount);
-  flight.sinceDamage = 0;
-}
 /**
  * Whether an enemy presses Ada: engaged, neither returning nor fleeing, within its perception,
  * with targetable saying Ada is not protected (adaProtected).
@@ -3590,16 +3527,6 @@ function enemySees(flight: FlightState, perception: number, object: SpaceObject)
   return clear;
 }
 
-/**
- * Loaded enemies not engaged with Ada and beyond every enemy's perception, outside the view and
- * out of reach of Ada's weapons, step at 10 Hz: once per OFFSCREEN_STEP_SECONDS of flight time, at a phase their id
- * staggers, each step covering that interval. They cannot see Ada, so they fire nothing, and
- * their motion still moves in collision substeps of at most 4 world units, so nothing tunnels.
- * Within this distance every enemy steps each slice. The schedule reads only flight time, so a
- * saved flight continues exactly.
- */
-export const OFFSCREEN_STEP_DISTANCE = ENEMY_PERCEPTION;
-export const OFFSCREEN_STEP_SECONDS = 0.1;
 function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boolean {
   let hash = 2166136261;
   for (let index = 0; index < id.length; index++) {
@@ -4197,8 +4124,6 @@ function alertPacks(
     }
   }
 }
-
-const shots = createProjectileStep({ blast, damage, scenery: sceneryResolution, strike });
 
 const offeredEarlyEncounterCue = new WeakSet<FlightState>();
 
