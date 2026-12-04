@@ -51,14 +51,19 @@ Runtime effects are drawn by Tech's renderer from Art's data and
 specifications. Their rendered evidence is the in-game capture sets named in
 [Evidence](#evidence).
 
-| Group                                                    | Files                                                                                           | Verdict                                                         | Rule broken | Evidence |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------- | -------- |
-| Quantum jump                                             | `quantum-jump-tunnel.webp`, `-field.webp`, `-glow.png`, `-star.png`, `quantum-jump.json` `iris` | Polished, 1f5021d8b, 65a056fb8                                  | None        | B7, C1   |
-| Missile and mine frames                                  | `weapons/*-sheet.svg`                                                                           | Polished, 179278b7c, 28bd8852a, 8e445d3d7                       | None        | E13, B8  |
-| Bolt, pellet, fan, blasts, beams, sparks and ring burst  | [Weapons](weapons.md), `enemy-weapons.json`                                                     | Polished, dc932e57e, 9e08b182e, 9edfb7914, 8365a30b3, 26d41d0f3 | None        | C2       |
-| Destruction shards and flash                             | `enemies/destruction.json`, `enemies/destruction-flash.svg`                                     | Polished, 3526067a8                                             | None        | E14, C3  |
-| Current streaks, edge stitch, Eye debris and Needle band | `whirlpool/currents.json`, `needle/channels.json`, `needle/eye.json`, `needle/band.json`        | Polished, 2d7469bd8, 85d0e5eba, 6ebb1d20c, b0f676148            | None        | C4       |
-| Tow line and lost item ping                              | `cartwheel/friendly-tow.json` `line`, `jobs.json` `glint.ping`                                  | Polished, 2095b9c55, e93c63333                                  | None        | C4       |
+| Group                                                    | Files                                                                                           | Verdict                                                         | Rule broken | Evidence    |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------- | ----------- |
+| Quantum jump                                             | `quantum-jump-tunnel.webp`, `-field.webp`, `-glow.png`, `-star.png`, `quantum-jump.json` `iris` | Polished, 1f5021d8b, 65a056fb8                                  | None        | B7, C1      |
+| Missile and mine frames                                  | `weapons/*-sheet.svg`                                                                           | Polished, 179278b7c, 28bd8852a, 8e445d3d7                       | None        | E13, B8     |
+| Bolt, pellet, fan, blasts, beams, sparks and ring burst  | [Weapons](weapons.md), `enemy-weapons.json`                                                     | Polished, dc932e57e, 9e08b182e, 9edfb7914, 8365a30b3, 26d41d0f3 | None        | C2, C5, B10 |
+| Destruction shards and flash                             | `enemies/destruction.json`, `enemies/destruction-flash.svg`                                     | Polished, 3526067a8                                             | None        | E14, C3     |
+| Current streaks, edge stitch, Eye debris and Needle band | `whirlpool/currents.json`, `needle/channels.json`, `needle/eye.json`, `needle/band.json`        | Polished, 2d7469bd8, 85d0e5eba, 6ebb1d20c, b0f676148            | None        | C4          |
+| Tow line and lost item ping                              | `cartwheel/friendly-tow.json` `line`, `jobs.json` `glint.ping`                                  | Polished, 2095b9c55, e93c63333                                  | None        | C4          |
+
+The Phaser beam, tow line and edge stitch are lines and the current darts repeat
+in rows by design: each marks a beam, a tether, a channel edge or a flow, not a
+form, so the solid-form rules do not apply to them. Every effect draws in flat
+tones with stepped alpha.
 
 ## Cast
 
@@ -108,30 +113,37 @@ A single file renders with
 In-game captures (`node tools/browser-check.mjs start --captures .check-results/ada-check-UUID <set>`,
 [checks](../docs/reference/checks.md#art-review-captures)):
 
-| Key | Sets                                     |
-| --- | ---------------------------------------- |
-| C1  | `ada-0388-polish` (warp iris), `effects` |
-| C2  | `weapons-flat`, `enemy-weapons`          |
-| C3  | `effects`                                |
-| C4  | `effects`, `needle`                      |
+Runs on 8b5dfd500 from gate `ada-check-644593fd`:
+
+| Key | Sets                                                         | Runs                                             |
+| --- | ------------------------------------------------------------ | ------------------------------------------------ |
+| C1  | `ada-0388-polish` (warp iris)                                | `ada-captures-7afea0cd`                          |
+| C2  | `weapons-flat`, `enemy-weapons`, `heavies`                   | `ada-captures-ffd3d489`, `ada-captures-39be74e6` |
+| C3  | `effects` (`effects-shards`)                                 | `ada-captures-00ab6d17`                          |
+| C4  | `effects` (current, tow, ping), `needle` (band, stitch, Eye) | `ada-captures-00ab6d17`, `ada-captures-7afea0cd` |
+| C5  | The browser smoke (`volley-*`, `blast-*`, `phaser-follow-*`) | `ada-browser-a61dc320`                           |
 
 ## Before and after
 
-Each polished static group rendered at its parent commit and on main, at game
-scale and enlarged.
+Each polished group rendered at its parent commit and on main, at game scale and
+enlarged.
 
-| Key | Group                                          | Before                                        | After                                          | Scales                                                                         | Command                                                                                                                                         |
-| --- | ---------------------------------------------- | --------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | Weapon and map glyphs                          | 4a448ff5e^                                    | 4a448ff5e                                      | 1x, 6x                                                                         | The `weapon-*` views of `ui/icons/icons-20x20.svg` and `map-hostile-station` of `icons-24x24.svg`                                               |
-| B2  | Disabled frames                                | c9c025f3f^: the enabled frame at half opacity | c9c025f3f, 1fb63d935                           | 1x, 4x                                                                         | E5, beside the enabled frames at opacity 0.5                                                                                                    |
-| B3  | Galaxy preview cards                           | 1e80b5433^: captured `previews/galaxy-*.png`  | ac7ba0056: `previews/card-*.png`               | 1x, 3x                                                                         | The PNGs at each commit                                                                                                                         |
-| B4  | Motif field                                    | 2fdb12eba^                                    | 2fdb12eba, 4eb03b0eb                           | 720 by 360 camera, at 1/2                                                      | `node art/tools/backdrop.ts --preview <dir>` at each commit                                                                                     |
-| B5  | Giant decorations                              | 4a25bef6a^                                    | 4a25bef6a, da0c4898b, dfc95be34, 73ae2b834     | 1/4 of the frame, then E7                                                      | The frames of each galaxy's decoration sheet                                                                                                    |
-| B6  | Traveling debris                               | c095026b3^                                    | c095026b3, da0c4898b, dfc95be34                | 1x, 3x                                                                         | The frames of the five debris sheets                                                                                                            |
-| B7  | Quantum jump                                   | 1f5021d8b^                                    | 1f5021d8b                                      | Tunnel and field at 0.42, star 1x and 6x                                       | The four rasters at each commit                                                                                                                 |
-| B8  | Missile and mine frames                        | 179278b7c, then 28bd8852a                     | abde73bc1 (main), 8e445d3d7 for enemy missiles | Game scale, 4x                                                                 | Headings 0 to 28 by 4 of each `weapons/*-sheet.svg`; before 179278b7c the renderer drew missiles in code                                        |
-| B9  | Needle decorations and Sunflower planet frames | 1f6634cab^                                    | 1f6634cab                                      | Game scale (recipe width at size 1) beside Ada at 42 px, then 1/2 of the frame | The frames of `needle/decoration-sheet.svg` and `sunflower/decoration-planet-sheet.svg` on the galaxy field, sized from `backdrop-lattice.json` |
+| Key | Group                                          | Before                                                                               | After                                                                              | Scales                                                                         | Command                                                                                                                                         |
+| --- | ---------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Weapon and map glyphs                          | 4a448ff5e^                                                                           | 4a448ff5e                                                                          | 1x, 6x                                                                         | The `weapon-*` views of `ui/icons/icons-20x20.svg` and `map-hostile-station` of `icons-24x24.svg`                                               |
+| B2  | Disabled frames                                | c9c025f3f^: the enabled frame at half opacity                                        | c9c025f3f, 1fb63d935                                                               | 1x, 4x                                                                         | E5, beside the enabled frames at opacity 0.5                                                                                                    |
+| B3  | Galaxy preview cards                           | 1e80b5433^: captured `previews/galaxy-*.png`                                         | ac7ba0056: `previews/card-*.png`                                                   | 1x, 3x                                                                         | The PNGs at each commit                                                                                                                         |
+| B4  | Motif field                                    | 2fdb12eba^                                                                           | 2fdb12eba, 4eb03b0eb                                                               | 720 by 360 camera, at 1/2                                                      | `node art/tools/backdrop.ts --preview <dir>` at each commit                                                                                     |
+| B5  | Giant decorations                              | 4a25bef6a^                                                                           | 4a25bef6a, da0c4898b, dfc95be34, 73ae2b834                                         | 1/4 of the frame, then E7                                                      | The frames of each galaxy's decoration sheet                                                                                                    |
+| B6  | Traveling debris                               | c095026b3^                                                                           | c095026b3, da0c4898b, dfc95be34                                                    | 1x, 3x                                                                         | The frames of the five debris sheets                                                                                                            |
+| B7  | Quantum jump                                   | 1f5021d8b^                                                                           | 1f5021d8b                                                                          | Tunnel and field at 0.42, star 1x and 6x                                       | The four rasters at each commit                                                                                                                 |
+| B8  | Missile and mine frames                        | 179278b7c, then 28bd8852a                                                            | abde73bc1 (main), 8e445d3d7 for enemy missiles                                     | Game scale, 4x                                                                 | Headings 0 to 28 by 4 of each `weapons/*-sheet.svg`; before 179278b7c the renderer drew missiles in code                                        |
+| B9  | Needle decorations and Sunflower planet frames | 1f6634cab^                                                                           | 1f6634cab                                                                          | Game scale (recipe width at size 1) beside Ada at 42 px, then 1/2 of the frame | The frames of `needle/decoration-sheet.svg` and `sunflower/decoration-planet-sheet.svg` on the galaxy field, sized from `backdrop-lattice.json` |
+| B10 | Enemy shots                                    | 95977ae05: gate `ada-check-91baa76d`, captures `ada-captures-51512832` (default set) | 8b5dfd500: gate `ada-check-644593fd`, captures `ada-captures-39be74e6` (`heavies`) | 1/2 of 1280 by 720, then 2x round Ada                                          | `art-weapons-3`, `-6` and `-reduced-3` of the heavies fixture                                                                                   |
 
-The runtime effects (C2 to C4) and the destruction shard timing change only
-data and renderer code; their before and after are in-game captures of the
-parent and polish commits.
+95977ae05 is the last CI-green commit before the runtime polish. Its captures
+ran with the preview-origin launch flag of f30508497 applied uncommitted, since
+its own browser launch cannot load the build. Its heavies section completed and
+its later sections failed on today's preview paths, as did its smoke, so Ada's
+weapons, the shards, currents, stitch, Eye, band, tow line and ping have no
+before capture; their after captures are C2 to C5.
