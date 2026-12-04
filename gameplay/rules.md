@@ -1743,10 +1743,11 @@ The local map is the only galaxy map; there is no minimap. Discovery caches
 light within 160 world units; the holodisk collects on contact like other pickups.
 These are approved design rules; source presence does not establish rendered
 acceptance or delivery.
-Discovery rewards use cargo and Stardust pickups; a discovery cache holds 4
-Stardust as four ordinary pickups worth 1 each, arranged in a diamond. Each uses
-normal contact collection and the tractor beam, with no aggregate collider or
-hidden bonus. Weapons come only from shops and rare enemy drops. Stations are rare
+Discovery rewards use cargo and Stardust pickups. A discovery cache is one
+pickup drawn with the lit discovery cache art, so it never looks like an
+ordinary Stardust bundle, and pays 4 Stardust. It uses normal contact
+collection and the tractor beam. Penny senses it like any point of interest,
+and its off-screen marker is her `?` until Ada sees it. Weapons come only from shops and rare enemy drops. Stations are rare
 points of interest with Exchange everywhere and seeded equipment,
 weapons-and-ammunition or jobs specialties, at the density in
 [Economy](economy.md#stations).
