@@ -443,7 +443,9 @@ the charts sell; with no discovered station, tracking reveals the nearest
 station as a quest-revealed destination, shown on the map's fog with its edge
 marker. Charting a landmark that makes the galaxy's first unsold chart tracks
 the row when no job is tracked and the job track is not stopped, as accepting a
-job does. Any station there still buys: docking at any station sells the charts
+job does; a held activity's default guidance does not count as tracked. The
+tracked station keeps its station icon, and the row links no place in Quest
+Details. A survey payout that removes the last unsold chart ends the track. Any station there still buys: docking at any station sells the charts
 and ends the track.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."
@@ -640,7 +642,8 @@ When both tracks target one place, it draws one highlight, in the story tint,
 as for any shared target.
 
 A tracked, explicitly revealed destination remains marked at any distance in
-the current galaxy. For a search step, guide to its known search area when
+the current galaxy, and gets its tracked highlight whether or not it is already
+loaded near Ada. For a search step, guide to its known search area when
 available. Hidden items remain undisclosed. The tracked highlight uses the
 same registry entry, real location icon and wrapped bearing as ordinary
 guidance. Add a quest badge and a short target label at the edge while it is
