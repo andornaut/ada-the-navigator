@@ -26,6 +26,7 @@ import { STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const TIER_PIP = HUD_WEAPON_LEVEL.pip;
+const CONFIRM_DISABLED = ".ada-controls [data-station-confirm] .ada-button[aria-disabled=true]";
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
 const ROW_SIDE = `calc(${units(SHOP_ROW.inset)} - ${slice(left)})`;
@@ -429,6 +430,19 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 .ada-controls .ada-card .ada-confirm-about.ada-confirm-reason{
   color:${COLOURS.unavailableReason}
 }
+/* Keep the label gray between refusal flashes and mark keyboard focus on the label. */
+${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
+  color:${TEXT_TOKENS.disabledLabel}
+}
+${CONFIRM_DISABLED}:focus-visible .ui-control-label{
+  text-decoration:underline
+}
+@media (forced-colors:active){
+  ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
+    color:GrayText;
+    forced-color-adjust:none
+  }
+}
 
 /* An item row: a ui-button-tile at the action height; the whole row is one control. */
 .ada-controls .ada-shop-row{
@@ -589,7 +603,7 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   background:var(--shop-tier-colour);
   box-shadow:0 0 0 ${units(TIER_PIP.outline)} ${COLOURS.ink}
 }
-.ada-controls .ada-shop-row[data-state=unaffordable] .ada-shop-tier-pips > span{
+.ada-controls [data-state=unaffordable] .ada-shop-tier-pips > span{
   background:currentColor
 }
 @media (forced-colors:active){
@@ -598,7 +612,7 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
     background:ButtonText;
     box-shadow:0 0 0 ${units(TIER_PIP.outline)} ButtonFace
   }
-  .ada-controls .ada-shop-row[data-state=unaffordable] .ada-shop-tier-pips > span{
+  .ada-controls [data-state=unaffordable] .ada-shop-tier-pips > span{
     background:GrayText
   }
 }
@@ -620,6 +634,10 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   background:var(--icon) 0 0 / 100% 100% no-repeat;
   image-rendering:auto
 }
+.ada-controls [data-station-confirm] [data-state=unaffordable] .ada-glyph-vector{
+  background:currentColor;
+  mask:var(--icon) center / 100% 100% no-repeat
+}
 .ada-controls .ada-glyph-mask{
   background:currentColor;
   mask:var(--icon) center / 100% 100% no-repeat
@@ -629,8 +647,10 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
     background:ButtonText;
     forced-color-adjust:none
   }
-  .ada-controls [data-state=unaffordable] .ada-glyph-mask{
-    background:GrayText
+  .ada-controls [data-state=unaffordable] .ada-glyph-mask,
+  .ada-controls [data-station-confirm] [data-state=unaffordable] .ada-glyph-vector{
+    background:GrayText;
+    forced-color-adjust:none
   }
 }
 .ada-controls .ada-glyph-upgrade{

@@ -1276,6 +1276,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   const confirmation = f.native.get("confirm-cancel-x")!;
   expect(confirmation.title.textContent).toBe("Shield [3]");
   expect(confirmation.title.children).toHaveLength(2);
+  expect(confirmation.title.querySelector(".ada-shop-tier-pips")?.children).toHaveLength(3);
   expect(f.doc.activeElement).toBe(f.action("confirm-buy"));
   const detail = confirmation.body;
   expect(detail.querySelector(".ada-prose")?.textContent).toBe("Absorbs damage.");

@@ -5913,9 +5913,26 @@ export function batchCaptures(ctx) {
       await button.evaluate((node) => getComputedStyle(node).backgroundColor),
       `rgb(${disabledFace.join(", ")})`,
     );
+    const label = button.locator(".ui-control-label");
+    const labelColour = () => label.evaluate((node) => getComputedStyle(node).color);
+    const rgb = (hex) =>
+      `rgb(${hex
+        .match(/[\da-f]{2}/gu)
+        .map((c) => parseInt(c, 16))
+        .join(", ")})`;
+    await page.keyboard.press("Tab");
+    await button.focus();
+    assert.equal(await button.evaluate((node) => node.matches(":focus-visible")), true);
+    assert.equal(await labelColour(), rgb(COLOURS.disabledLabel));
     const bounds = await button.boundingBox();
     assert.ok(bounds);
+    await pauseClock(page);
     await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    assert.notEqual(await button.getAttribute("data-ui-refusal-shake"), null);
+    assert.equal(await labelColour(), rgb(COLOURS.refusalRed));
+    await page.clock.runFor(400);
+    await page.clock.resume();
+    assert.equal(await labelColour(), rgb(COLOURS.disabledLabel));
     assert.ok(await dialog.isVisible(), "Pressing the unavailable action keeps details open");
     assert.equal(await dialog.getByRole("status").textContent(), expectedReason);
   }
@@ -6252,8 +6269,8 @@ export function batchCaptures(ctx) {
   // leaves the upgrade and the paint unaffordable; 2000 affords both. Each balance at 1280x720
   // and with the phone insets at 720x360, in normal and forced colours. A pane that scrolls also
   // shows its end. The set saves each row's state and spoken label.
-  async function assertShopPipColours(page, forced) {
-    const colours = await page.locator("[data-shop-stock] .ada-shop-tier-pips > span").evaluateAll(
+  async function assertShopPipColours(page, forced, scope = "[data-shop-stock]") {
+    const colours = await page.locator(`${scope} .ada-shop-tier-pips > span`).evaluateAll(
       (pips, { disabledLabel, forced }) => {
         const probe = document.createElement("span");
         probe.style.forcedColorAdjust = "none";
@@ -6361,11 +6378,25 @@ export function batchCaptures(ctx) {
           }
         });
         await page.emulateMedia({ forcedColors: "none" });
-        if (balance === "low") {
-          await page.locator(`[data-shop-stock] [data-item='${shield.item}']`).click();
+        await page.locator(`[data-shop-stock] [data-item='${shield.item}']`).click();
+        const detail = "[data-station-confirm]:visible";
+        const header = page.locator(`${detail} .ada-detail-header`);
+        assert.equal(await header.locator(".ada-shop-tier-pips > span").count(), shieldLevel);
+        await assertShopPipColours(page, false, detail);
+        const disabled = balance === "low";
+        const icon = header.locator(".ada-glyph-state-vector");
+        const iconPaint = await icon.evaluate((node) => getComputedStyle(node).backgroundImage);
+        assert.ok(
+          iconPaint.includes(
+            uiIconUrl(disabled ? "icon-shop-shield-disabled" : "icon-shop-shield"),
+          ),
+        );
+        if (disabled) {
           await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
           await ctx.pageShot(`${shot}-blocked.png`);
-          await page.locator('[data-action="confirm-cancel"]:visible').click();
+        }
+        await page.locator('[data-action="confirm-cancel"]:visible').click();
+        if (disabled) {
           await inTurn(
             [
               [{ kind: "track", track: "engine" }, CONTENT.labels.shopAlreadyOwned],

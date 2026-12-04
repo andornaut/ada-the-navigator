@@ -238,13 +238,24 @@ export function stationJobsRows(
   return shown.slice(0, JOB_TUNING.paneRows);
 }
 
-function well(glyph: ItemGlyph, large = false): HTMLElement {
+function well(glyph: ItemGlyph, { large = false, tier = 1 } = {}): HTMLElement {
   const node = document.createElement("span");
   node.className = large ? "ada-well ada-large" : "ada-well";
   if (large) {
     node.style.setProperty("--glyph-scale", String(CONFIRM_ITEM.glyphScale));
   }
   node.append(createStationItemIcon(glyph));
+  const colour = tierColour(tier);
+  if (colour !== null) {
+    const pips = document.createElement("span");
+    pips.className = "ada-shop-tier-pips";
+    pips.setAttribute("aria-hidden", "true");
+    pips.style.setProperty("--shop-tier-colour", colour);
+    for (let index = 0; index < tier; index += 1) {
+      pips.append(document.createElement("span"));
+    }
+    node.append(pips);
+  }
   return node;
 }
 
@@ -822,19 +833,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           },
           well: {
             create(initial) {
-              const element = well(initial.glyph);
-              const tier = initial.tier ?? 1;
-              const colour = tierColour(tier);
-              if (colour !== null) {
-                const pips = document.createElement("span");
-                pips.className = "ada-shop-tier-pips";
-                pips.setAttribute("aria-hidden", "true");
-                pips.style.setProperty("--shop-tier-colour", colour);
-                for (let index = 0; index < tier; index += 1) {
-                  pips.append(document.createElement("span"));
-                }
-                element.append(pips);
-              }
+              const element = well(initial.glyph, { tier: initial.tier });
               return { dispose() {}, element, slots: {}, update() {} };
             },
             slots: [],
@@ -1076,6 +1075,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     confirmationRefusal = reason;
     confirmCard.frame.hidden = false;
     dropHost.hidden = true;
+    if (item && reason !== undefined) {
+      confirmCard.title.dataset.state = "unaffordable";
+    } else {
+      delete confirmCard.title.dataset.state;
+    }
     if (item) {
       renderItemDetailHeader(confirmCard.title, item.name, item.icon);
     } else {
@@ -1140,7 +1144,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         parts.push(itemDetailProse(detail.description));
       }
     } else {
-      const item = well(row.glyph, true);
+      const item = well(row.glyph, { large: true });
       item.dataset.inkTop = "0";
       parts.push(item);
       if (request.about) {
@@ -1160,7 +1164,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     showConfirmation(request.title, parts, request.action, {
       ...(detail
-        ? { item: { icon: createStationItemIcon(row.glyph), name: itemDetailName(detail) } }
+        ? {
+            item: {
+              icon: well(row.glyph, { tier: row.tier ?? detail.level }),
+              name: itemDetailName(detail),
+            },
+          }
         : {}),
       ...(request.kind === "inspect" ? { reason: request.reason } : {}),
     });
@@ -1193,7 +1202,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     confirm = { catalog: "projects", key: row.key, origin };
     const noStardust = options.balance().stardust === 0;
     const parts = [
-      well(row.glyph, true),
+      well(row.glyph, { large: true }),
       prose("ada-confirm-about", row.projectDetails ?? row.level),
       contributionLine(noStardust ? 0 : (row.price ?? 0)),
     ];
