@@ -12,11 +12,12 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
-import { ensureDestination } from "../model/flight/index.ts";
+import { ensureDestination, ensureStation } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "../model/itemGains.ts";
 import { weaponName } from "../model/shop.ts";
+import { flightStationContext, worldStationsNear } from "../model/stations/index.ts";
 import type { GameSave } from "../model/types.ts";
 import { UPGRADE_WEAPONS } from "../model/weapons.ts";
 import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
@@ -185,8 +186,11 @@ function navigation(model: GameModel) {
 it("passes the live balance to Map and charges Travel here only at the quantum switch", () => {
   const model = flight();
   const live = model.state.flight!;
-  const target = ensureDestination(CONTENT, "growers", live);
-  model.state.progress[1].known.push(target.id);
+  const growers = ensureDestination(CONTENT, "growers", live);
+  model.state.progress[1].known.push(growers.id);
+  const target = worldStationsNear(flightStationContext(live), ECONOMY, 1, 40000, live.player)[0]!;
+  ensureStation(CONTENT, target.id, live);
+  model.state.progress[1].stations.push(target.id);
   exploreAround(model.state.progress[1], [target]);
   const jumpThen = vi.fn<(action: () => void, prepare: () => void) => void>();
   const preloadTravelArt = vi.fn();
@@ -205,6 +209,8 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
 
   model.state.economy.stardust = 50;
   expect(pauseView(model).stardust).toBe(50);
+  onTravel(growers.id);
+  expect(jumpThen).not.toHaveBeenCalled();
   onTravel(target.id);
   expect(jumpThen).toHaveBeenCalledOnce();
   jumpThen.mock.calls[0]![1]();
