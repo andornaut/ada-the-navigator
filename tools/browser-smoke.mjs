@@ -2021,8 +2021,11 @@ try {
         // The dialog is the Kit card; its body is the scroll viewport.
         const body = dialog.querySelector(":scope > .ui-modal-body");
         const card = dialog.getBoundingClientRect();
-        const list = dialog.querySelector(".ada-cheat-items");
-        const columns = [...list.querySelectorAll(".ada-cheat-column")];
+        // The Kit's equal columns in the body, each a Kit stack of rows.
+        const list = dialog.querySelector(
+          ":scope > .ui-modal-body > .ui-modal-content > .ui-layout-columns",
+        );
+        const columns = [...list.querySelectorAll(":scope > .ui-layout-stack")];
         const box = (element) => element.getBoundingClientRect().toJSON();
         const close = dialog.querySelector('[data-action="dismiss-cheats"]');
         return {
@@ -2034,9 +2037,9 @@ try {
           columns: columns.map((column) => ({
             box: box(column),
             ids: [...column.querySelectorAll("[data-cheat]")].map((node) => node.dataset.cheat),
-            rows: [...column.querySelectorAll(".ada-cheat-rows > *")].map(box),
+            rows: [...column.querySelectorAll(":scope > *")].map(box),
           })),
-          grants: [...list.querySelectorAll(".ada-cheat-rows > .ui-layout-columns > button")].map(
+          grants: [...list.querySelectorAll(":scope > * > .ui-layout-columns > button")].map(
             (node) => ({
               box: box(node),
               label: node.getAttribute("aria-label"),

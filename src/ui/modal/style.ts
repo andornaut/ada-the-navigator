@@ -48,6 +48,8 @@ const buttonY = (offset: number, edge: number) =>
   `calc(var(--ada-button-inset-y) + ${units(offset)} - ${slice(edge)})`;
 const NORMAL_PADDING = `${buttonY(topEdge, top)} ${BUTTON_SIDE} ${buttonY(lipHeight, bottom)}`;
 const SUNK_TOP = buttonY(topEdge + pressedSink, top);
+// The Cheats card's two columns, the Kit columns node in its body.
+const CHEAT_COLUMNS = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
 const SUNK_PADDING = `${SUNK_TOP} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
 
 // A focusable reading region's authored focus treatment (art/controls.md "Buttons"): a cream band
@@ -702,24 +704,18 @@ ${UI_SCOPE} .ada-steps{
   margin:0
 }
 
-/* Cheats keeps the two approved columns across the Kit card's body. */
-${UI_SCOPE} .ada-cheat-items{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:${units(SPACING.columnGap * 2)};
-  align-self:stretch
+/* Cheats keeps the two approved columns across the Kit card's body: Kit equal columns of stacks,
+   both as tall as the taller, each row at least a text button high with its buttons the column
+   wide. */
+${CHEAT_COLUMNS}{
+  align-items:stretch
 }
-${UI_SCOPE} .ada-cheat-column{
-  display:grid;
-  min-width:0
-}
-${UI_SCOPE} .ada-cheat-rows{
-  display:grid;
+${CHEAT_COLUMNS} > .ui-layout-stack{
+  grid-template-columns:minmax(0,1fr);
   grid-auto-rows:minmax(${units(TEXT_BUTTON.height)},auto);
-  gap:${units(SPACING.rowGap)}
+  align-items:stretch
 }
-${UI_SCOPE} .ada-cheat-rows .ada-button,
-${UI_SCOPE} .ada-cheat-rows > .ada-row{
+${CHEAT_COLUMNS} .ada-button{
   width:100%
 }
 ${UI_SCOPE} .ada-cheat-resource-icon{

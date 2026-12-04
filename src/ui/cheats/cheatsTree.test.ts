@@ -1,9 +1,10 @@
 import { validateLayoutTree } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { expect, it } from "vitest";
 
+import { SPACING } from "../layout/index.ts";
 import { cheatsTree } from "./cheatsTree.ts";
 
-it("builds the grant pair as equal columns and keeps the footer in its own slot", () => {
+it("builds equal columns of stacks with the grant pair's columns, the footer in its own slot", () => {
   const tree = cheatsTree("Back", [
     { id: "selectiveReset", label: "Selective" },
     { id: "maxWeaponLevels", label: "Maximize weapon levels" },
@@ -16,7 +17,6 @@ it("builds the grant pair as equal columns and keeps the footer in its own slot"
   validateLayoutTree(
     {
       action: [],
-      column: ["rows"],
       footer: [],
       layout: ["columns", "footer"],
     },
@@ -27,33 +27,42 @@ it("builds the grant pair as equal columns and keeps the footer in its own slot"
     slots: {
       columns: [
         {
-          component: "column",
-          key: "progression",
-          slots: {
-            rows: [
-              { key: "unlockAllEquipment" },
-              { key: "unlockAllGalaxies" },
-              { key: "unlockAllWeapons" },
-            ],
-          },
-        },
-        {
-          component: "column",
-          key: "tools",
-          slots: {
-            rows: [
-              {
-                children: [{ key: "addStardust" }, { key: "addOre" }],
-                gap: 8,
-                key: "grants",
-                kind: "columns",
-                padding: 0,
-                sizing: { mode: "equal" },
-              },
-              { component: "action", key: "maxWeaponLevels" },
-              { component: "action", key: "selectiveReset" },
-            ],
-          },
+          children: [
+            {
+              children: [
+                { key: "unlockAllEquipment" },
+                { key: "unlockAllGalaxies" },
+                { key: "unlockAllWeapons" },
+              ],
+              gap: SPACING.rowGap,
+              key: "progression",
+              kind: "stack",
+              padding: 0,
+            },
+            {
+              children: [
+                {
+                  children: [{ key: "addStardust" }, { key: "addOre" }],
+                  gap: 8,
+                  key: "grants",
+                  kind: "columns",
+                  padding: 0,
+                  sizing: { mode: "equal" },
+                },
+                { component: "action", key: "maxWeaponLevels" },
+                { component: "action", key: "selectiveReset" },
+              ],
+              gap: SPACING.rowGap,
+              key: "tools",
+              kind: "stack",
+              padding: 0,
+            },
+          ],
+          gap: SPACING.columnGap * 2,
+          key: "columns",
+          kind: "columns",
+          padding: 0,
+          sizing: { mode: "equal" },
         },
       ],
       footer: [{ component: "footer", key: "dismiss", props: { label: "Back" } }],

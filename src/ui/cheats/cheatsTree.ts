@@ -7,7 +7,6 @@ export type CheatRowData = { readonly id: string; readonly label: string };
 
 export type CheatsSchema = {
   layout: { props: Record<string, never>; slots: "columns" | "footer" };
-  column: { props: Record<string, never>; slots: "rows" };
   footer: { props: { readonly label: string }; slots: never };
   action: { props: { readonly id: string; readonly label: string }; slots: never };
 };
@@ -15,7 +14,10 @@ export type CheatsSchema = {
 const progressionIds = ["unlockAllEquipment", "unlockAllGalaxies", "unlockAllWeapons"] as const;
 const grantIds = ["addStardust", "addOre"] as const;
 
-/** Columns follow DOM order. The resource pair shares a row inside the second column. */
+/**
+ * Two equal columns, each a stack of rows SPACING.rowGap apart, in DOM order. The resource pair
+ * shares a row inside the second column.
+ */
 export function cheatsTree(
   backLabel: string,
   rows: readonly CheatRowData[],
@@ -28,6 +30,16 @@ export function cheatsTree(
       : [];
   };
   const buttons = grantIds.flatMap(row);
+  const column = (
+    key: string,
+    rows: readonly LayoutNode<CheatsSchema>[],
+  ): LayoutNode<CheatsSchema> => ({
+    children: rows,
+    gap: SPACING.rowGap,
+    key,
+    kind: "stack",
+    padding: 0,
+  });
   // A lone grant still occupies the leading half of the row.
   if (buttons.length === 1) {
     buttons.push({ children: [], gap: 0, key: "empty", kind: "stack", padding: 0 });
@@ -40,19 +52,9 @@ export function cheatsTree(
     slots: {
       columns: [
         {
-          component: "column",
-          key: "progression",
-          kind: "component",
-          props: {},
-          slots: { rows: progressionIds.flatMap(row) },
-        },
-        {
-          component: "column",
-          key: "tools",
-          kind: "component",
-          props: {},
-          slots: {
-            rows: [
+          children: [
+            column("progression", progressionIds.flatMap(row)),
+            column("tools", [
               ...(buttons.length
                 ? [
                     {
@@ -67,8 +69,13 @@ export function cheatsTree(
                 : []),
               ...row("maxWeaponLevels"),
               ...row("selectiveReset"),
-            ],
-          },
+            ]),
+          ],
+          gap: SPACING.columnGap * 2,
+          key: "columns",
+          kind: "columns",
+          padding: 0,
+          sizing: { mode: "equal" },
         },
       ],
       footer: [

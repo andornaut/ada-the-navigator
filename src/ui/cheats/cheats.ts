@@ -71,8 +71,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   const closeBindings = [closeBinding, dismissButton];
   const rows = new Map(options.rows.map((row) => [row.id, row]));
   const actions = new Set<ReturnType<typeof createStandardTextAction>>();
-  const items = document.createElement("div");
-  items.className = "ada-cheat-items";
   const mounted = mountLayout<CheatsSchema>(
     {
       components: {
@@ -151,17 +149,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
           },
           slots: [],
         },
-        column: {
-          create() {
-            const element = document.createElement("div");
-            element.className = "ada-cheat-column";
-            const rows = document.createElement("div");
-            rows.className = "ada-cheat-rows";
-            element.append(rows);
-            return { dispose() {}, element, slots: { rows }, update() {} };
-          },
-          slots: ["rows"],
-        },
         footer: {
           create(data) {
             const update = (next: CheatsSchema["footer"]["props"]) => {
@@ -176,11 +163,10 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
         layout: {
           create() {
             // The columns flow in the Kit card's body; Back is the pinned footer's sole action.
-            body.append(items);
             return {
               dispose() {},
               element: card,
-              slots: { columns: items, footer },
+              slots: { columns: body, footer },
               update() {},
             };
           },

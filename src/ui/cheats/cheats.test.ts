@@ -366,11 +366,12 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     { ...selective, label: CHEAT_COPY.selectiveReset },
   ]);
   const nodes = descendants(f.root);
-  const list = nodes.find((node) => node.className === "ada-cheat-items")!;
+  // The Kit's equal columns, each a Kit stack of the rows themselves.
+  const list = nodes.find((node) => node.className === "ui-layout-columns")!;
   expect(list.dataset.scroll).toBeUndefined();
+  expect(list.getAttribute("data-ui-layout-sizing")).toBe("equal");
   const [left, right] = list.children;
-  expect(left!.children.map((node) => node.className)).toEqual(["ada-cheat-rows"]);
-  expect(right!.children.map((node) => node.className)).toEqual(["ada-cheat-rows"]);
+  expect([left!.className, right!.className]).toEqual(["ui-layout-stack", "ui-layout-stack"]);
   expect(descendants(left!).flatMap((node) => node.dataset.cheat ?? [])).toEqual([
     "unlockAllEquipment",
     "unlockAllGalaxies",
@@ -382,12 +383,12 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     "maxWeaponLevels",
     "selectiveReset",
   ]);
-  const [grants, maximizeButton, selectiveButton] = right!.children[0]!.children;
+  const [grants, maximizeButton, selectiveButton] = right!.children;
   expect(grants!.matches(".ui-layout-columns")).toBe(true);
   expect(grants!.getAttribute("data-ui-layout-sizing")).toBe("equal");
   expect(grants!.properties.get("--ui-layout-columns")).toBe("2");
   const [dustButton, addButton] = grants!.children;
-  const unlockButton = left!.children[0]!.children[0]!;
+  const unlockButton = left!.children[0]!;
   for (const [button, resource, label] of [
     [dustButton!, "stardust", dust.label],
     [addButton!, "ore", ore.label],
@@ -441,7 +442,10 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
 
 it("keeps a lone grant in the leading track and omits the row when there are no grants", () => {
   const single = setup([action("addOre")]);
-  const row = descendants(single.root).find((node) => node.matches(".ui-layout-columns"))!;
+  // The grant row is the columns node inside the second column; the first is the card's columns.
+  const row = descendants(single.root)
+    .filter((node) => node.matches(".ui-layout-columns"))
+    .at(-1)!;
   const [ore, empty] = row.children;
   expect(row.properties.get("--ui-layout-columns")).toBe("2");
   expect(ore!.dataset.cheat).toBe("addOre");
@@ -450,7 +454,9 @@ it("keeps a lone grant in the leading track and omits the row when there are no 
   single.cheats.dispose();
 
   const none = setup([action("selectiveReset")]);
-  expect(descendants(none.root).some((node) => node.matches(".ui-layout-columns"))).toBe(false);
+  expect(descendants(none.root).filter((node) => node.matches(".ui-layout-columns"))).toHaveLength(
+    1,
+  );
   none.cheats.dispose();
 });
 
