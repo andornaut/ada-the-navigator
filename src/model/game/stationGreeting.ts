@@ -22,7 +22,7 @@ export interface StationGreetingVisit {
 type KeeperContext = Readonly<Pick<GameState, "flight" | "progress">>;
 type DockedContext = Readonly<Pick<GameState, "docked" | "flight">>;
 
-function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string) {
+export function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string) {
   const { flight } = state;
   const progress = state.progress[galaxy];
   return worldStationKeeper(

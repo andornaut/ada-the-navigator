@@ -1,6 +1,6 @@
 import { LIGHT_FIELD } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import { lineDuration, type Speaker, SPEAKERS } from "../data/conversations.ts";
+import { lineDuration, SPEAKERS } from "../data/conversations.ts";
 import type { Vec } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { RescueHandoff } from "../model/game/index.ts";
@@ -32,13 +32,12 @@ export function rescueHandoffSeconds(reducedMotion: boolean): number {
 export function rescueHandoffLine(
   display: RescueHandoffDisplay,
   reducedMotion: boolean,
-  contact: { readonly name: string; readonly speaker: Speaker },
 ): ConversationLineView | null {
   const { flight, handoff, started } = display;
   if (display.dismissed || flight.time - started < rescueHandoffSeconds(reducedMotion)) {
     return null;
   }
-  const { name, speaker } = contact;
+  const { name, speaker } = handoff.contact;
   const { quest, reward } = handoff;
   const key =
     speaker === "astra"
@@ -46,7 +45,7 @@ export function rescueHandoffLine(
       : handoff.galaxy === 1 && quest.itemText === "the seed pod"
         ? "rescueSeedPodThanks"
         : "rescueThanks";
-  const text = fill(CONTENT.labels[key], { craft: quest.itemText });
+  const text = fill(CONTENT.labels[key] ?? "", { craft: quest.itemText });
   display.receiptAt ??= flight.time;
   const elapsed = flight.time - display.receiptAt;
   if (elapsed >= lineDuration(text)) {
@@ -64,7 +63,7 @@ export function rescueHandoffLine(
         ? {
             reward: {
               icon: uiIconUrl("icon-stardust-20"),
-              label: fill(CONTENT.labels.stardustAmount, { amount: `+${reward.amount}` }),
+              label: fill(CONTENT.labels.stardustAmount ?? "", { amount: `+${reward.amount}` }),
             },
           }
         : {}),

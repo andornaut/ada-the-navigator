@@ -448,7 +448,7 @@ export class GameScene extends Scene {
     return this.holdSource;
   }
   private displayedFlight: FlightState | null = null;
-  private rescueHandoff: RescueHandoffDisplay | undefined;
+  rescueHandoff: RescueHandoffDisplay | undefined;
   private readonly drawGuideLights = createGuideLights();
   private needleFlight: FlightState | undefined;
   private needleRenderer: ReturnType<typeof createNeedleRenderer> | undefined;

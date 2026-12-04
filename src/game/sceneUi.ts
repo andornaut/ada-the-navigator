@@ -154,6 +154,7 @@ import {
   readGalaxyArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene } from "./sceneJump.ts";
+import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
 
 const scanViews = new WeakMap<
@@ -261,6 +262,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "quantum"
     | "rasters"
     | "reducedMotion"
+    | "rescueHandoff"
     | "restartCard"
     | "rockQueued"
     | "rockRequests"
@@ -977,7 +979,12 @@ export function buildScene(scene: UiContext): void {
     if (scene.emergencyReturn.active) {
       return;
     }
-    scene.model.dismissConversation();
+    const handoff = scene.rescueHandoff;
+    if (handoff?.receiptAt !== undefined && visibleRescueHandoff(scene)) {
+      handoff.dismissed = true;
+    } else {
+      scene.model.dismissConversation();
+    }
     renderConversation(scene);
   });
   partial.push(() => scene.conversationBox.dispose());
@@ -1520,6 +1527,19 @@ export function showNetworkPlay(
   return wanted;
 }
 
+function visibleRescueHandoff(scene: UiContext) {
+  const display = scene.rescueHandoff;
+  const { dialogue, docked, flight } = scene.model.state;
+  return display &&
+    display.flight === flight &&
+    !dialogue &&
+    !docked &&
+    !scene.settingsOpen &&
+    !scene.model.warningShowing
+    ? rescueHandoffLine(display, scene.reducedMotion)
+    : null;
+}
+
 /** The conversation box, in the desktop wording without a coarse pointer. */
 export function renderConversation(scene: UiContext): void {
   const emergency = scene.emergencyReturn.line;
@@ -1537,7 +1557,7 @@ export function renderConversation(scene: UiContext): void {
       scene.model.state.flight ?? scene.model.state,
       scene.settingsOpen,
       !sceneCovered && !emergency,
-      () => [scene.model.conversation],
+      () => [(scene.rescueHandoff && visibleRescueHandoff(scene)) ?? scene.model.conversation],
     )[0] ??
     null;
   scene.conversationBox.render(line, !coarsePointer(window), scene.reducedMotion);

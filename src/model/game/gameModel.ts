@@ -189,7 +189,7 @@ import {
   rerollBoards,
   stationBoard,
 } from "../jobs.ts";
-import type { StationGreeting } from "../keepers.ts";
+import { type StationGreeting, stationKeeperPersonalName } from "../keepers.ts";
 import {
   flightLandmarkSites,
   landmarkById,
@@ -445,6 +445,7 @@ import {
   keeperStationName,
   projectStationGreeting,
   projectStationWelcome,
+  keeperAt,
   resolveStationGreeting,
   type StationGreetingVisit,
 } from "./stationGreeting.ts";
@@ -595,6 +596,7 @@ export interface ConversationView {
   readonly speaker: keyof typeof SPEAKERS;
   readonly text: string;
   readonly desktop?: string;
+  readonly quest?: { readonly icon?: string };
 }
 
 export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
@@ -603,6 +605,7 @@ export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
 export interface RescueHandoff {
   readonly galaxy: GalaxyNumber;
   readonly recipient: Readonly<JobTarget>;
+  readonly contact: { readonly name: string; readonly speaker: keyof typeof SPEAKERS };
   readonly craft: Readonly<JobTarget> & { readonly item: string };
   readonly quest: {
     readonly id: string;
@@ -994,6 +997,12 @@ export class GameModel {
     const { desktop, mood = "neutral", speaker, text } = showing.line;
     const name = speakerName(this.state.progress, speaker);
     const { discoveryFadeEnd } = showing;
+    const trigger = showing.conversation.trigger.kind;
+    const quest =
+      trigger === "job" ||
+      trigger === "jobLore" ||
+      trigger === "funded" ||
+      (trigger === "chapter" && showing.instance.startsWith("chapter:cue:"));
     return {
       ...(discoveryFadeEnd === undefined ? {} : { discoveryFadeEnd }),
       ...(desktop === undefined ? {} : { desktop }),
@@ -1002,6 +1011,7 @@ export class GameModel {
       mood,
       name,
       named: speaker === "archie" && name === ARCHIE_NAMED.name,
+      ...(quest ? { quest: {} } : {}),
       side: SPEAKERS[speaker].side,
       speaker,
       text,
@@ -5308,6 +5318,25 @@ export class GameModel {
     return nearestWorldSafePlace(world, recipients, f.player);
   }
 
+  private rescueContact(galaxy: GalaxyNumber, id: string): RescueHandoff["contact"] {
+    const keeper = keeperAt(this.state, galaxy, id);
+    if (keeper?.key === "archie") {
+      return { name: speakerName(this.state.progress, "archie"), speaker: "archie" };
+    }
+    if (keeper) {
+      return { name: stationKeeperPersonalName(galaxy, id), speaker: "station" };
+    }
+    const authored = this.chapterFor(galaxy).dialogue[dialogueKeys[id] ?? id]?.speaker;
+    if (!authored) {
+      return { name: SPEAKERS.astra.name, speaker: "astra" };
+    }
+    const speaker =
+      (Object.keys(SPEAKERS) as (keyof typeof SPEAKERS)[]).find(
+        (key) => SPEAKERS[key].name === authored,
+      ) ?? "station";
+    return { name: authored, speaker };
+  }
+
   private deliverRescue(flight: FlightState, recipient: JobTarget): void {
     const held = this.held;
     const tow = flight.tow;
@@ -5325,10 +5354,12 @@ export class GameModel {
       itemText: held.item.replace(/^(?:an?) /u, "the "),
       name: this.jobTextIn(flight.galaxy, held).title,
     });
+    const contact = Object.freeze(this.rescueContact(flight.galaxy, recipient.id));
     const amount = this.finishJob(flight);
     if (amount !== undefined) {
       this.rescueHandoffs.push(
         Object.freeze({
+          contact,
           craft,
           galaxy: flight.galaxy,
           quest,
