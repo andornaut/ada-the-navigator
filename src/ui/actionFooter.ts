@@ -9,6 +9,7 @@ import {
   createActionGroup,
 } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 
+import { units } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import type { ButtonRole } from "./modal.ts";
 
@@ -111,7 +112,7 @@ export function createActionFooter(
     const face = button.parentElement!;
     const unit = readViewUnit(element);
     element.setAttribute(ACTION_MEASURING_ATTRIBUTE, "");
-    face.style.width = `${width * unit}px`;
+    face.style.width = units(width);
     try {
       const style = document.defaultView!.getComputedStyle(button);
       const length = (value: string) => parseFloat(value) || 0;

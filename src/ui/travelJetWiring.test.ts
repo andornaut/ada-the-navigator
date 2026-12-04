@@ -225,6 +225,10 @@ function dom(hasActionRoot = true) {
         ...child.querySelectorAll(selector),
       ]);
     }
+    // Nothing here is laid out, so a layout measure finds no boxes.
+    getClientRects() {
+      return [];
+    }
     getContext() {
       return context;
     }
@@ -262,7 +266,11 @@ function dom(hasActionRoot = true) {
     HTMLElement: ElementFake,
     Node: ElementFake,
     devicePixelRatio: 2,
-    getComputedStyle: () => ({ display: "block", visibility: "visible" }),
+    getComputedStyle: () => ({
+      display: "block",
+      getPropertyValue: () => "",
+      visibility: "visible",
+    }),
   });
   const document = Object.assign(new EventTarget(), {
     activeElement: null as ElementFake | null,
