@@ -508,7 +508,7 @@ named bosses.
 ## Ambient admission
 
 The ambient roster uses frigates and smaller ships in every galaxy, and
-capitals in Phantom's outer region.
+capitals in the outer region of every galaxy after Sunflower.
 
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
@@ -538,8 +538,11 @@ escorts, an ambient capital two `interceptor` escorts, a hostile station two
 `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime))
 and a platform one `retaliator` worker ([Platforms](#platforms)). One ambient
 frigate or capital formation counts as three hulls; a frigate pair counts as
-six. An ambient capital uses its galaxy's `capital` hull, weapons and
-`siege` behaviour, not a named boss. Admit the complete
+six. An ambient capital uses its galaxy's `capital` hull HP, weapons and
+`siege` behaviour, drawn with the previous galaxy's boss hull so it never
+looks like a boss Ada has not yet met: Hammer in Whirlpool, Manta dreadnought
+in Needle, Crossbow in Andromeda and Broad wing in Cartwheel. Phantom's uses the
+Forked fortress. Ambient capitals appear only in the outer region. Admit the complete
 formation within existing population, archetype and footprint caps or wait.
 Required story/quest guard frigates are always present; only their support
 fighters may number zero to two. Reserve actual required sites, hulls and
@@ -631,6 +634,7 @@ holodisk drifted. They chase rather than hit and run.
 | `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                     |
 | `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
 | `frigate`     | Solo         |     1 |   0.15 | `siege`; size 5 Ada widths                   |
+| `capital`     | Solo         |     1 |  0.019 | `siege`; outer region only; two interceptors |
 
 See [Captain Sounder](quests.md#captain-sounder) for the authored guards and the
 holodisk encounter. Hunting packs appear near whale destinations and along the
@@ -651,6 +655,7 @@ Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 | `interceptor` | Pair        |     2 |   0.25 | `strafe`                                                  |
 | `retaliator`  | Solo        |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
 | `frigate`     | Solo        |     1 |   0.18 | `siege`; size 5 Ada widths                                |
+| `capital`     | Solo        |     1 |   0.03 | `siege`; outer region only; two interceptors              |
 | `platform`    | Wreck guard |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
 
 No encounter is placed
@@ -670,6 +675,7 @@ Andromeda's drones hunt in the open, in larger patrols with more frigates.
 | `interceptor` | Pair         |     2 |   0.15 | `strafe`                                     |
 | `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
 | `frigate`     | Solo or pair |   1–2 |   0.23 | `siege`; size 5 Ada widths                   |
+| `capital`     | Solo         |     1 |   0.03 | `siege`; outer region only; two interceptors |
 
 Drones never target
 the courier Pip or the settlers' ships.
@@ -686,6 +692,7 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                      |
 | `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
 | `frigate`     | Solo or pair    |   1–2 |   0.37 | `siege`; size 5 Ada widths                                    |
+| `capital`     | Solo            |     1 |  0.052 | `siege`; outer region only; two interceptors                  |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
 An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units

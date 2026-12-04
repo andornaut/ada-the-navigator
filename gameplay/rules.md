@@ -1993,7 +1993,8 @@ covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
 are not exclusion zones and do not count as covered. Enemy columns count
 groups. Frigate and capital groups include their escorts. Ambient capitals
-appear only in Phantom's outer region; other capitals are authored placements.
+appear only in the outer region of every galaxy after Sunflower; other
+capitals are authored placements.
 
 The table sets the feature and per-kind enemy requests. Lattice spacing and
 occupancy remain set by [ambient admission](ships.md#ambient-admission), with
@@ -2015,16 +2016,16 @@ radii.
 |           | outer  |     2.25 |   0.178 |     0.155 |         0.044 |        0.067 |         0 |         0 |
 | Whirlpool | inner  |     1.95 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
 |           | middle |     1.80 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
-|           | outer  |     1.65 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
+|           | outer  |     1.65 |   0.103 |     0.123 |         0.062 |        0.041 |     0.062 |     0.008 |
 | Needle    | inner  |     1.95 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
 |           | middle |     2.10 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
-|           | outer  |     2.10 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
+|           | outer  |     2.10 |   0.081 |     0.102 |         0.102 |        0.032 |     0.073 |     0.012 |
 | Andromeda | inner  |     2.10 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
 |           | middle |     2.25 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
-|           | outer  |     2.10 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
+|           | outer  |     2.10 |   0.089 |     0.133 |         0.067 |        0.045 |     0.104 |     0.014 |
 | Cartwheel | inner  |     2.10 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
 |           | middle |     2.10 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
-|           | outer  |     1.95 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
+|           | outer  |     1.95 |   0.102 |     0.163 |         0.049 |        0.041 |     0.152 |     0.021 |
 | Phantom   | inner  |     2.10 |   0.138 |     0.192 |         0.115 |            0 |     0.288 |         0 |
 |           | middle |     2.10 |   0.138 |     0.192 |         0.115 |            0 |     0.288 |         0 |
 |           | outer  |     1.95 |   0.131 |     0.182 |         0.109 |            0 |     0.274 |     0.036 |
