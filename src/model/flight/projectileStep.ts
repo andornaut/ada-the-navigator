@@ -3,7 +3,7 @@ import { magnitude } from "../../lib/index.ts";
 import { outlineContact, type Parts } from "../convex.ts";
 import { worldRecordObjectRemoval } from "../geography.ts";
 import { impactSurface } from "../projectileImpact.ts";
-import { rockPassing } from "../rockPassage.ts";
+import { coveredContact, rockPassing } from "../rockPassage.ts";
 import { shipBody } from "../shipBody.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { canonicalPosition, flightWorldContext } from "../world/index.ts";
@@ -102,8 +102,14 @@ export function createProjectileStep({
             (object) =>
               SCENERY.includes(object.kind) &&
               object.hp > 0 &&
-              !rockPassing(object) &&
-              projectileSceneryContact(projectileScenery, flight, object, shot, radius),
+              projectileSceneryContact(projectileScenery, flight, object, shot, radius) &&
+              !(
+                rockPassing(object) &&
+                coveredContact(
+                  projectileContact(projectileScenery, flight, object, shot, radius, from),
+                  object,
+                )
+              ),
           );
           if (!struck && !blocked) {
             continue;

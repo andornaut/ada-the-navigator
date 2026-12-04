@@ -9,7 +9,7 @@ import {
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { hashUnit, modulo, toScreen } from "../lib/index.ts";
+import { add, dot, fromScreen, hashUnit, modulo, scale, subtract, toScreen } from "../lib/index.ts";
 import {
   closestOnSegment,
   type Contact,
@@ -25,6 +25,32 @@ import type { SpaceObject } from "./types.ts";
 import { type WorldContext, worldPoint } from "./world/index.ts";
 
 export type { Contact } from "./convex.ts";
+
+/**
+ * A scenery contact with its world `point`: the point of the body or circle deepest inside the
+ * obstacle, where the two overlap.
+ */
+export interface SceneryContact extends Contact {
+  readonly point: Vec;
+}
+
+/** A screen contact in world units, its point at screen offset `at` from `object`. */
+function screenSceneryContact(object: Vec, at: Vec, screen: Contact): SceneryContact {
+  return { ...worldContact(screen), point: add(object, fromScreen(at)) };
+}
+
+/** The body's vertex farthest along `direction`. */
+function supportPoint(direction: Vec, body: Parts): Vec {
+  let best = body[0]![0]!;
+  for (const part of body) {
+    for (const vertex of part) {
+      if (dot(vertex, direction) > dot(best, direction)) {
+        best = vertex;
+      }
+    }
+  }
+  return best;
+}
 
 /**
  * A rock as drawn: one silhouette per frame, convex parts in screen px from the object's
@@ -243,7 +269,7 @@ export function sceneryContact(
   radius: number,
   frame = 0,
   drawn = scenerySilhouette(object),
-): Contact | null {
+): SceneryContact | null {
   const dx = center.x - object.x;
   const dy = center.y - object.y;
   if (!drawn) {
@@ -251,16 +277,23 @@ export function sceneryContact(
     if (gap >= object.radius + radius) {
       return null;
     }
-    return gap > 1e-9
-      ? { depth: object.radius + radius - gap, normal: { x: dx / gap, y: dy / gap } }
-      : { depth: object.radius + radius, normal: { x: 1, y: 0 } };
+    const normal = gap > 1e-9 ? { x: dx / gap, y: dy / gap } : { x: 1, y: 0 };
+    return {
+      depth: object.radius + radius - (gap > 1e-9 ? gap : 0),
+      normal,
+      point: subtract(center, scale(radius, normal)),
+    };
   }
   const screen = toScreen({ x: dx, y: dy });
   if (Math.hypot(screen.x, screen.y) >= drawn.reach + radius) {
     return null;
   }
   const contact = unionContact(drawn.frames[frame] ?? drawn.frames[0]!, screen, radius);
-  return contact && worldContact(contact);
+  // The circle's point deepest inside the outline, against the normal from its centre.
+  return (
+    contact &&
+    screenSceneryContact(object, subtract(screen, scale(radius, contact.normal)), contact)
+  );
 }
 
 /**
@@ -277,16 +310,25 @@ export function sceneryBodyContact(
   frame = 0,
   margin = 0,
   drawn = scenerySilhouette(object),
-): Contact | null {
+): SceneryContact | null {
   if (!drawn) {
+    const reach = object.radius + margin;
     const contact = unionContact(
       worldParts(body),
       { x: object.x - center.x, y: object.y - center.y },
-      object.radius + margin,
+      reach,
     );
-    return (
-      contact && { depth: contact.depth, normal: { x: -contact.normal.x, y: -contact.normal.y } }
-    );
+    if (!contact) {
+      return null;
+    }
+    // The normal runs from the body toward the circle's centre, whose nearest body point lies
+    // `reach - depth` from it.
+    const { depth, normal } = contact;
+    return {
+      depth,
+      normal: { x: -normal.x, y: -normal.y },
+      point: subtract(object, scale(reach - depth, normal)),
+    };
   }
   const screen = toScreen({ x: center.x - object.x, y: center.y - object.y });
   if (Math.hypot(screen.x, screen.y) >= drawn.reach + partsReach(body) + margin) {
@@ -297,7 +339,12 @@ export function sceneryBodyContact(
     screen,
     margin,
   );
-  return contact && worldContact(contact);
+  if (!contact) {
+    return null;
+  }
+  // The body's vertex deepest into the outline, against the escape normal.
+  const deepest = supportPoint(scale(-1, contact.normal), body);
+  return screenSceneryContact(object, add(screen, deepest), contact);
 }
 
 /**
@@ -359,7 +406,7 @@ export function worldSceneryContact(
   radius: number,
   frame = 0,
   drawn = scenerySilhouette(object),
-): Contact | null {
+): SceneryContact | null {
   return sceneryContact(sceneryImage(context, center, object), center, radius, frame, drawn);
 }
 
@@ -371,7 +418,7 @@ export function worldSceneryBodyContact(
   frame = 0,
   margin = 0,
   drawn = scenerySilhouette(object),
-): Contact | null {
+): SceneryContact | null {
   return sceneryBodyContact(
     sceneryImage(context, center, object),
     center,

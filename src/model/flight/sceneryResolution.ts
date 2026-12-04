@@ -1,9 +1,9 @@
 import type { Vec } from "../../data/types.ts";
 import { type Silhouette, worldSceneryBlocksSegment } from "../asteroids.ts";
-import type { Contact } from "../convex.ts";
-import { rockPassing } from "../rockPassage.ts";
+import { closestOnSegment, type Contact } from "../convex.ts";
+import { coveredContact, rockPassing } from "../rockPassage.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import type { WorldContext } from "../world/index.ts";
+import { type WorldContext, worldPoint } from "../world/index.ts";
 
 export interface SceneryResolution {
   readonly kinds: readonly string[];
@@ -11,7 +11,11 @@ export interface SceneryResolution {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
-/** Checks the live scenery against a segment in the caller's local chart. */
+/**
+ * Checks the live scenery against a segment in the caller's local chart. A rock passing beneath a
+ * point of interest blocks it unless the segment's nearest approach to the rock lies inside the
+ * point of interest's footprint.
+ */
 export function sceneryBlocksFlightSegment(
   scenery: SceneryResolution,
   world: WorldContext,
@@ -27,8 +31,14 @@ export function sceneryBlocksFlightSegment(
     (object) =>
       scenery.kinds.includes(object.kind) &&
       object.hp > 0 &&
-      !rockPassing(object) &&
       object.id !== segment.excludedId &&
+      !(
+        rockPassing(object) &&
+        coveredContact(
+          closestOnSegment(worldPoint(world, segment.from, object), segment.from, segment.to),
+          object,
+        )
+      ) &&
       worldSceneryBlocksSegment(
         world,
         object,
@@ -41,13 +51,16 @@ export function sceneryBlocksFlightSegment(
   );
 }
 
-/** A body's overlap with a scenery object from `position`, at the object's current frame. */
+/**
+ * A body's overlap with a scenery object from `position`, at the object's current frame, with
+ * the world point where they meet when the contact finds one.
+ */
 export type SceneryContactOf = (
   object: SpaceObject,
   position: Vec,
   frame: number,
   drawn: Silhouette | null,
-) => Contact | null;
+) => (Contact & { readonly point?: Vec }) | null;
 
 const SCENERY_PASSES = 16;
 // The least share of a contact's normal a combined push may carry: below it the push would run
@@ -62,7 +75,8 @@ const SCENERY_COMBINED_MIN = 0.02;
  * normalized sum of the two instead. A body still overlapping after SCENERY_PASSES has `undo`
  * return it to where its move began (its position, or the heading it turned from), and
  * onContact reflects it off the combined normal, so it bounces rather than freezing. Without an
- * undo it stays where the passes left it.
+ * undo it stays where the passes left it. A contact inside the footprint of a point of interest
+ * a rock passes beneath counts for nothing.
  */
 export function resolveScenery(
   scenery: SceneryResolution,
@@ -78,7 +92,7 @@ export function resolveScenery(
   const deepestAt = () => {
     let deepest: { contact: Contact; object: SpaceObject } | null = null;
     for (const object of [...flight.objects, ...additional]) {
-      if (!scenery.kinds.includes(object.kind) || object.hp <= 0 || rockPassing(object)) {
+      if (!scenery.kinds.includes(object.kind) || object.hp <= 0) {
         continue;
       }
       const contact = contactOf(
@@ -87,7 +101,11 @@ export function resolveScenery(
         scenery.frameOf(flight, object),
         scenery.drawnOf(flight, object),
       );
-      if (contact && (!deepest || contact.depth > deepest.contact.depth)) {
+      if (
+        contact &&
+        !coveredContact(contact.point ?? position, object) &&
+        (!deepest || contact.depth > deepest.contact.depth)
+      ) {
         deepest = { contact, object };
       }
     }

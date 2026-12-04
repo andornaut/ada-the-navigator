@@ -7,7 +7,7 @@ import { hull, outlineContact, type Parts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { explorationWreckSite } from "./explorationWrecks.ts";
 import type { FlightState, PassageSite, SpaceObject } from "./types.ts";
-import { flightWorldContext, worldDistance, worldPoint } from "./world/index.ts";
+import { flightWorldContext, type WorldContext, worldDistance, worldPoint } from "./world/index.ts";
 
 export type { PassageSite } from "./types.ts";
 
@@ -92,13 +92,21 @@ export function passableRock(object: SpaceObject): boolean {
   );
 }
 
-const PASSING = new WeakSet<object>();
+/** The points of interest a rock passes beneath, and the margin about each footprint. */
+interface Passage {
+  readonly gap: number;
+  readonly over: readonly PointOfInterest[];
+  readonly world: WorldContext;
+}
+
+const PASSING = new WeakMap<object, Passage>();
 
 /**
- * Marks each rock whose footprint, with `gap`, overlaps a point of interest's drawn outline
- * (gameplay/rules.md "Spawn targets"): it collides with nothing until it no longer overlaps.
- * Call once per simulation step, before contacts; points of interest farther than `range` from
- * Ada, beyond the loaded rocks, are skipped.
+ * Records each rock whose footprint, with `gap`, overlaps a point of interest's drawn outline
+ * (gameplay/rules.md "Spawn targets"), with the points of interest it overlaps: it draws
+ * beneath them, and its contacts inside their footprints count for nothing until it no longer
+ * overlaps. Call once per simulation step, before contacts; points of interest farther than
+ * `range` from Ada, beyond the loaded rocks, are skipped.
  */
 export function updateRockPassage(
   gap: number,
@@ -117,18 +125,34 @@ export function updateRockPassage(
       continue;
     }
     const radius = placementRadius(object) + gap;
-    const over = points.some(({ at, outline }) =>
+    const over = points.filter(({ at, outline }) =>
       outlineContact(outline, worldPoint(world, object, at), object, radius),
     );
-    if (over) {
-      PASSING.add(object);
+    if (over.length) {
+      PASSING.set(object, { gap, over, world });
     } else {
       PASSING.delete(object);
     }
   }
 }
 
-/** Whether a rock passes beneath a point of interest now, so nothing collides with it. */
+/** Whether a rock passes beneath a point of interest now, so it draws beneath it. */
 export function rockPassing(object: object): boolean {
   return PASSING.has(object);
+}
+
+/**
+ * Whether a contact or hit at world `point` on `object` lies inside the footprint (drawn outline
+ * plus the placement gap) of a point of interest the rock passes beneath, so it counts for
+ * nothing: no collision, damage or ricochet. False for every object that is not passing.
+ */
+export function coveredContact(point: Vec, object: object): boolean {
+  const passage = PASSING.get(object);
+  return (
+    passage !== undefined &&
+    passage.over.some(
+      ({ at, outline }) =>
+        outlineContact(outline, worldPoint(passage.world, point, at), point, passage.gap) !== null,
+    )
+  );
 }

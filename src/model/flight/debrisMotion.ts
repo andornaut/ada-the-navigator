@@ -10,7 +10,7 @@ import {
 import { pointOnCurrent, worldCurrentInCell, worldCurrentsNear } from "../currents.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
-import { passableRock, rockPassing } from "../rockPassage.ts";
+import { coveredContact, passableRock } from "../rockPassage.ts";
 import { ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
@@ -132,7 +132,8 @@ function placeRiverRock(flight: FlightState, object: SpaceObject): void {
 
 /**
  * Whether traveling debris moving from `from` to `to` meets Ada's drawn ship: its drawn piece
- * outline against hers, sampled every 2 units along the move; its circle without debris art.
+ * outline against hers, sampled every 2 units along the move; its circle without debris art. A
+ * contact inside the footprint of a point of interest the rock passes beneath counts for nothing.
  */
 function debrisTouchesAda(
   scenery: Pick<DebrisMotion, "drawnOf" | "frameOf">,
@@ -142,14 +143,14 @@ function debrisTouchesAda(
   to: Vec,
   object: SpaceObject,
 ): boolean {
-  if (rockPassing(object)) {
-    return false;
-  }
   const end = worldPoint(world, from, to);
   const player = worldPoint(world, from, flight.player);
   const drawn = scenery.drawnOf(flight, object);
   if (!drawn) {
-    return shipNearSegment(flight.facing, player, from, end, object.radius);
+    return (
+      shipNearSegment(flight.facing, player, from, end, object.radius) &&
+      !coveredContact(player, object)
+    );
   }
   if (segmentDistance(player, from, end) > silhouetteWorldReach(drawn) + SHIP_REACH) {
     return false;
@@ -160,7 +161,8 @@ function debrisTouchesAda(
   for (let step = 0; step <= steps; step++) {
     const t = step / steps;
     const at = { ...object, x: from.x + (end.x - from.x) * t, y: from.y + (end.y - from.y) * t };
-    if (worldSceneryBodyContact(world, at, flight.player, body, frame, 0, drawn)) {
+    const contact = worldSceneryBodyContact(world, at, flight.player, body, frame, 0, drawn);
+    if (contact && !coveredContact(contact.point, object)) {
       return true;
     }
   }

@@ -3,18 +3,21 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import { POI_ART } from "../data/poiArt.ts";
 import type { Vec } from "../data/types.ts";
+import { add, fromScreen } from "../lib/index.ts";
 import { createEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
 import { explorationWreckId } from "./explorationWrecks.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { rockPassing, updateRockPassage } from "./rockPassage.ts";
+import { coveredContact, rockPassing, updateRockPassage } from "./rockPassage.ts";
 import { MOVING_ROCK_PREFIX, ricochetRocks } from "./rockRicochet.ts";
 import type {
   FlightInput,
   FlightState,
   GalaxyProgress,
   PassageSite,
+  Shot,
   SpaceObject,
 } from "./types.ts";
 
@@ -203,7 +206,7 @@ describe("rocks under points of interest", () => {
     expect(flight.objects).toContain(mover);
   });
 
-  it("suppresses rock-rock contact while either rock passes", () => {
+  it("ignores rock-rock contact inside the footprint either rock passes beneath", () => {
     const flight = empty();
     const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
     const still = rock("still", smallest, { ...at });
@@ -226,5 +229,122 @@ describe("rocks under points of interest", () => {
     updateRockPassage(GAP, RANGE, [], flight);
     ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
     expect(still.velocity).toBeDefined();
+  });
+
+  it.each([
+    ["a debris-river rock", { river: { arc: 0, current: "current:0,0" } }],
+    ["whale quest debris", { id: "whale-debris:0" }],
+  ])("keeps %s solid on a station", (_, fields) => {
+    const flight = empty();
+    const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
+    const solid: SpaceObject = { ...rock("solid", smallest, { ...at }), ...fields };
+    flight.objects = [station, solid];
+    updateRockPassage(GAP, RANGE, [], flight);
+    expect(rockPassing(solid)).toBe(false);
+    expect(coveredContact(at, solid)).toBe(false);
+  });
+});
+
+describe("a rock partly beneath a point of interest", () => {
+  const outline = huge.silhouette.frames[0]!.flat();
+  /** The outline's vertex farthest along screen x times `side`. */
+  const extreme = (side: number) =>
+    outline.reduce((best, vertex) => (vertex.x * side > best.x * side ? vertex : best));
+
+  /**
+   * Sunflower's station at `at` and a huge rock pivoted on its drawn left edge, its rightmost
+   * vertex level with the art's middle: the rock's left reaches out past the footprint and its
+   * right lies beneath the station's art. `screen` places a screen offset from the rock's pivot
+   * in the world.
+   */
+  function straddling() {
+    const flight = empty();
+    flight.player = { x: at.x + 600, y: at.y + 600 };
+    flight.velocity = { x: 0, y: 0 };
+    // The region's own rocks generate on the first step; only the station and boulder remain.
+    stepFlight(CONTENT, 0.001, idle, flight);
+    const art = POI_ART.stations[flight.galaxy];
+    const exposed = extreme(-1);
+    const covered = extreme(1);
+    const pivot = { x: art.left, y: (art.top + art.bottom) / 2 - covered.y };
+    const station: SpaceObject = { ...at, hp: 1, id: "s", kind: "station", radius: 60 };
+    const boulder = rock("boulder", huge, add(at, fromScreen(pivot)));
+    flight.objects = [station, boulder];
+    flight.shots = [];
+    updateRockPassage(GAP, RANGE, [], flight);
+    const screen = (vertex: Vec) => add(boulder, fromScreen(vertex));
+    // The leftmost vertex lies well outside the footprint, the rightmost well inside the art.
+    expect(huge.silhouette.frames).toHaveLength(1);
+    expect(rockPassing(boulder)).toBe(true);
+    expect(coveredContact(screen({ x: exposed.x + 30, y: exposed.y }), boulder)).toBe(false);
+    expect(pivot.x + covered.x).toBeGreaterThan(art.left + 40);
+    expect(pivot.x + covered.x).toBeLessThan(art.right - 40);
+    return { boulder, covered, exposed, flight, screen };
+  }
+
+  /** Ada's shot from `from`, flying at 600 screen px a second along screen x times `side`. */
+  function shot(from: Vec, side: number): Shot {
+    return {
+      damage: 1,
+      enemy: false,
+      hitIds: [],
+      id: "shot",
+      life: 1,
+      piercing: false,
+      velocity: fromScreen({ x: 600 * side, y: 0 }),
+      ...from,
+    };
+  }
+
+  it("damages the rock with a shot on its part outside the footprint", () => {
+    const { boulder, exposed, flight, screen } = straddling();
+    flight.shots.push(shot(screen({ x: exposed.x - 40, y: exposed.y }), 1));
+    stepFlight(CONTENT, 0.15, idle, flight);
+    expect(boulder.hp).toBe(4);
+  });
+
+  it("lets a shot through where it meets the rock inside the footprint", () => {
+    const { boulder, covered, flight, screen } = straddling();
+    const through = shot(screen({ x: covered.x + 40, y: covered.y }), -1);
+    flight.shots.push(through);
+    stepFlight(CONTENT, 0.1, idle, flight);
+    expect(boulder.hp).toBe(5);
+    expect(through.hitIds).not.toContain("boulder");
+    expect(through.life).toBeGreaterThan(0);
+  });
+
+  it("bumps Ada off the part outside the footprint", () => {
+    const { exposed, flight, screen } = straddling();
+    const start = screen(exposed);
+    flight.player = { ...start };
+    stepFlight(CONTENT, 0.05, idle, flight);
+    expect(flight.player).not.toEqual(start);
+    expect(flight.lastBump).toBeDefined();
+  });
+
+  it("lets Ada through the part inside the footprint", () => {
+    const { covered, flight, screen } = straddling();
+    const start = screen(covered);
+    flight.player = { ...start };
+    const shield = flight.shield;
+    stepFlight(CONTENT, 0.05, idle, flight);
+    expect(flight.player).toEqual(start);
+    expect(flight.lastBump).toBeUndefined();
+    expect(flight.shield).toBe(shield);
+  });
+
+  it("ricochets another rock off the part outside the footprint", () => {
+    const { boulder, exposed, flight, screen } = straddling();
+    const moving = rock(
+      `${MOVING_ROCK_PREFIX}m`,
+      smallest,
+      screen(exposed),
+      fromScreen({ x: 40, y: 0 }),
+    );
+    flight.objects.push(moving);
+    updateRockPassage(GAP, RANGE, [], flight);
+    const context = { chunkSize: CONTENT.tuning.chunkSize, frameOf: () => 0, world: {} };
+    ricochetRocks(context, CONTENT.tuning.flight.rockRicochet, flight.objects);
+    expect(boulder.velocity).toBeDefined();
   });
 });

@@ -5,7 +5,7 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import { damageEnemy, enemyDefeated } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
-import { rockPassing } from "../rockPassage.ts";
+import { coveredContact } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
@@ -125,7 +125,6 @@ export function createHitResolution(
       if (
         !["enemy", ...SCENERY].includes(object.kind) ||
         object.hp <= 0 ||
-        rockPassing(object) ||
         object.enemy?.salvaged ||
         shot.hitIds.includes(object.id) ||
         (object.kind === "enemy"
@@ -134,7 +133,6 @@ export function createHitResolution(
       ) {
         continue;
       }
-      shot.hitIds.push(object.id);
       const part = hitPart(content, flight, partReach(content), shotRadius(shot), shot, object);
       const at = projectileContact(
         projectileScenery,
@@ -145,6 +143,11 @@ export function createHitResolution(
         from,
         part,
       );
+      // A hit inside a footprint the rock passes beneath counts for nothing; the shot flies on.
+      if (coveredContact(at, object)) {
+        continue;
+      }
+      shot.hitIds.push(object.id);
       recordProjectileImpact(flight, {
         ...at,
         age: 0,
@@ -170,7 +173,7 @@ export function createHitResolution(
   /**
    * A missile's blast is a circle on screen of radius `radius` about the impact (gameplay/rules.md
    * "Missiles"): it deals full damage to every other live enemy or rock whose drawn shape
-   * overlaps it. Armed mines
+   * overlaps it, except a rock whose point of interest's footprint holds the impact. Armed mines
    * whose centre it covers pop. The blast shows one flash, which stands in for
    * the destruction flash of every enemy the impact destroys, the struck one included. `struck`,
    * damaged directly by its hit, is null for a missile that exploded at the end of its reach.
@@ -197,7 +200,7 @@ export function createHitResolution(
       if (object.kind !== "enemy") {
         if (
           (object.kind === "rock" || (object.kind === "debris" && object.asteroid)) &&
-          !rockPassing(object) &&
+          !coveredContact(at, object) &&
           blastCoversRock(frameOf, flight, radius, at, object)
         ) {
           hit(content, amount, null, object, flight, events);

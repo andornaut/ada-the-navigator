@@ -3,6 +3,7 @@ import { BEAM } from "../../data/weaponCatalog.ts";
 import { sceneryBound, type Silhouette, worldSceneryContact } from "../asteroids.ts";
 import { outlineContact, type Parts, partsReach, rayCircle, worldParts } from "../convex.ts";
 import { impactSurface } from "../projectileImpact.ts";
+import { coveredContact } from "../rockPassage.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
@@ -30,7 +31,8 @@ export function sampleBeam<T>(
 
 /**
  * Where a beam first meets a scenery object where it is drawn (its silhouette, else its circle),
- * within the beam half-width: the bounding circle's entry, refined in 2-unit steps.
+ * within the beam half-width: the bounding circle's entry, refined in 2-unit steps. Samples inside
+ * the footprint of a point of interest the rock passes beneath count for nothing.
  */
 export function sceneryEntry(
   flight: FlightState,
@@ -48,21 +50,25 @@ export function sceneryEntry(
   const bound = sceneryBound(imageObject, halfWidth, drawn);
   const entry = rayCircle(origin, direction, range, imageObject, bound);
   if (entry === null || !drawn) {
-    return entry;
+    return entry !== null && coveredContact(beamPoint(origin, direction, entry), object)
+      ? null
+      : entry;
   }
   const exit = Math.min(range, entry + 2 * bound);
   return (
     sampleBeam(origin, direction, entry, exit, (point) =>
-      halfWidth === BEAM.halfWidth
-        ? outlineContact(drawn.frames[frame] ?? drawn.frames[0]!, imageObject, point, halfWidth)
-        : worldSceneryContact(
-            flightWorldContext(flight),
-            imageObject,
-            point,
-            halfWidth,
-            frame,
-            drawn,
-          ),
+      coveredContact(point, object)
+        ? null
+        : halfWidth === BEAM.halfWidth
+          ? outlineContact(drawn.frames[frame] ?? drawn.frames[0]!, imageObject, point, halfWidth)
+          : worldSceneryContact(
+              flightWorldContext(flight),
+              imageObject,
+              point,
+              halfWidth,
+              frame,
+              drawn,
+            ),
     )?.at ?? null
   );
 }

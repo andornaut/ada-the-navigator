@@ -38,7 +38,7 @@ import {
 import { stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
-import { rockPassing, updateRockPassage } from "../rockPassage.ts";
+import { updateRockPassage } from "../rockPassage.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import { impactFamily } from "../weaponImpacts.ts";
 import {
@@ -801,7 +801,7 @@ function obstacleStop(
 ): number {
   let stop = range;
   for (const object of flight.objects) {
-    if (SCENERY.includes(object.kind) && object.hp > 0 && !rockPassing(object)) {
+    if (SCENERY.includes(object.kind) && object.hp > 0) {
       const entry = sceneryEntry(
         flight,
         origin,
@@ -851,7 +851,8 @@ export function stepFlight(
     flight.time += slice;
     flight.sinceDamage += slice;
     generate(content, flight.player, input.cartwheelHubKnown === true, flight);
-    // A rock over a point of interest collides with nothing this slice (gameplay/rules.md).
+    // A rock over a point of interest collides with nothing inside its footprint this slice
+    // (gameplay/rules.md).
     updateRockPassage(
       flightSpawnRules(flight).gap,
       content.tuning.chunkSize * 2,

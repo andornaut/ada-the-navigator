@@ -5,7 +5,6 @@ import { magnitude } from "../../lib/index.ts";
 import { type Parts, rayCircle } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { MINE_PARTS } from "../mineShape.ts";
-import { rockPassing } from "../rockPassage.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
@@ -67,9 +66,6 @@ export function fireBeam(
       continue;
     }
     if (SCENERY.includes(object.kind)) {
-      if (rockPassing(object)) {
-        continue;
-      }
       const at = sceneryEntry(
         flight,
         origin,

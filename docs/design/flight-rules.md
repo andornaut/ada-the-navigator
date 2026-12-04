@@ -77,3 +77,4 @@ and scan feedback.
 | ada-0471 | Show Use only within interaction range                                                                     | [ada-0471.md](../work/ada-0471.md) |
 | ada-0473 | Draw points of interest above rocks and let overlapping rocks pass through                                 | [ada-0473.md](../work/ada-0473.md) |
 | ada-0478 | Clump rocks, set flat mover share and size-based mover speeds                                              | [ada-0478.md](../work/ada-0478.md) |
+| ada-0500 | Collide with the part of a rock outside a point of interest                                                | [ada-0500.md](../work/ada-0500.md) |

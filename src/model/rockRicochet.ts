@@ -1,13 +1,14 @@
 import type { RockRicochet, Vec } from "../data/types.ts";
 import {
   cappedAsteroidVelocity,
+  type SceneryContact,
   sceneryShape,
   silhouetteArea,
   silhouetteWorldReach,
   worldSceneryBodyContact,
 } from "./asteroids.ts";
 import type { Contact } from "./convex.ts";
-import { rockPassing } from "./rockPassage.ts";
+import { coveredContact } from "./rockPassage.ts";
 import type { SpaceObject } from "./types.ts";
 import {
   periodicWorldGrid,
@@ -44,7 +45,6 @@ export function ricochetRock(object: SpaceObject): boolean {
     object.hp > 0 &&
     !object.river &&
     !object.orbit &&
-    !rockPassing(object) &&
     (object.kind === "rock" || object.id.startsWith(MOVING_ROCK_PREFIX)) &&
     sceneryShape(object) !== null
   );
@@ -78,7 +78,7 @@ export function rocksContact(
   context: RicochetContext,
   a: SpaceObject,
   b: SpaceObject,
-): Contact | null {
+): SceneryContact | null {
   return rockContact(context, a, b, reachOf(a) + reachOf(b));
 }
 
@@ -87,7 +87,7 @@ function rockContact(
   a: SpaceObject,
   b: SpaceObject,
   reach: number,
-): Contact | null {
+): SceneryContact | null {
   if (worldDistance(context.world, a, b) >= reach) {
     return null;
   }
@@ -215,7 +215,8 @@ export function ricochetRocks(
             continue;
           }
           const contact = rockContact(context, a, b, combinedReach);
-          if (contact) {
+          // A contact inside a footprint either rock passes beneath counts for nothing.
+          if (contact && !coveredContact(contact.point, a) && !coveredContact(contact.point, b)) {
             ricochet(context, tuning, contact, a, b);
             touched = true;
           }
