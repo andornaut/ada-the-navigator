@@ -973,6 +973,28 @@ try {
   save("desktop-frame.json", await frameProof());
   events.checks.push("Desktop canvas backs its CSS size at min(devicePixelRatio, 2), pixelated");
 
+  // Every art sheet fits a 2048 px edge (art/tools/sheet-grid.ts), so the browser's WebGL must
+  // accept a texture that size. Read from the game's own context, else a fresh one of each kind.
+  const webgl = await page.locator("#game-canvas > canvas").evaluate((canvas) => {
+    const context = (target) =>
+      target.getContext("webgl2") ?? target.getContext("webgl") ?? undefined;
+    const gl = context(canvas) ?? context(document.createElement("canvas"));
+    return gl
+      ? {
+          context: gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl",
+          maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+          renderer: gl.getParameter(gl.RENDERER),
+        }
+      : null;
+  });
+  save("webgl-limits.json", webgl);
+  assert.ok(webgl, "The browser offers a WebGL context");
+  assert.ok(
+    webgl.maxTextureSize >= 2048,
+    `WebGL MAX_TEXTURE_SIZE ${webgl.maxTextureSize} must be at least the 2048 sheet edge`,
+  );
+  events.checks.push(`WebGL MAX_TEXTURE_SIZE is ${webgl.maxTextureSize}, at least 2048`);
+
   const [
     { GameModel, galaxyRoute },
     { CONTENT },

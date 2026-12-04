@@ -250,6 +250,8 @@ Collection saves browser and preview
 logs, browser evidence and `verification.json` in `.check-results/<browser-name>/`
 before removing the browser and preview containers and their internal network.
 Evidence includes `desktop.png`, `phone.png`, `events.json` and `result.json`.
+`webgl-limits.json` records the browser's WebGL `MAX_TEXTURE_SIZE`, and the
+smoke fails below 2048, the edge every art sheet fits.
 Both the source fingerprint and built-artifact hash must remain unchanged.
 
 The harness uses a local static preview and Playwright in isolated containers,
