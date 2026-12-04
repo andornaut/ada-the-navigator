@@ -160,9 +160,8 @@ space nor a gap.
   and height, so paging never resizes the card.
 
 In `src/ui/modal/style.ts`, ordinary `.ada-actions` rows use
-`minmax(0,max-content)` tracks and `.ada-wrap > .ada-button` uses
-`flex: 0 1 auto` so buttons can shrink without growing to share spare
-width. Vertical stacks stretch. A selector for one visible direct button
+`minmax(0,max-content)` tracks so buttons can shrink without growing to share
+spare width. Vertical stacks stretch. A selector for one visible direct button
 or button presentation centres matching rows and footers.
 
 `actionsWidth` in `src/ui/layout/contentCard.ts` is used by tests and
