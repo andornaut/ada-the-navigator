@@ -1,4 +1,5 @@
 import ORE_FIELD from "../../public/art/cartwheel/ore-field.json" with { type: "json" };
+import { fields, finite } from "../lib/index.ts";
 import { ASTEROID_ART } from "./asteroidCatalog.ts";
 
 /** One rock of an ore field layout: Art's rock, its rest position and its start spin frame. */
@@ -23,11 +24,6 @@ export interface OreFieldLayouts {
   readonly variants: readonly OreFieldVariant[];
 }
 
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 /** The plain rocks an ore field places: Art's medium and large asteroids. */
 const shapes = new Map(
   ASTEROID_ART.asteroids

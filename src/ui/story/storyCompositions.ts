@@ -1,3 +1,4 @@
+import { fields, finite, positive } from "../../lib/index.ts";
 import { STORY_BACKGROUND } from "../layout/index.ts";
 import type { ArtAsset, StoryOverlay, StorySourceRect } from "./storyArt.ts";
 
@@ -8,15 +9,6 @@ interface CompositionAsset extends ArtAsset {
   readonly pixelRatio: 2;
   readonly width: number;
 }
-
-const fields = (value: unknown): Record<string, unknown> | undefined =>
-  value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 // A scene canvas: Art's story height, and at least its width; the house cutaway is wider.
 const wideCanvas = (width: unknown, height: unknown): boolean =>

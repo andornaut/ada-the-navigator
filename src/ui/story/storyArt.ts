@@ -8,6 +8,7 @@ import {
   vectorSheetSource,
 } from "../../art/index.ts";
 import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
+import { nonnegative } from "../../lib/index.ts";
 import { type Size, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
 import { readStoryCompositionAssets, validStorySourceRect } from "./storyCompositions.ts";
 
@@ -438,9 +439,6 @@ export function storyComposites(
     }),
   ) as Partial<Record<Background, readonly StoryOverlay[]>>;
 }
-
-const nonnegative = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value >= 0;
 
 function readOvernightSteps(
   assets: readonly ArtAsset[],

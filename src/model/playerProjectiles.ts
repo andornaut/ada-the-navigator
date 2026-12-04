@@ -1,4 +1,5 @@
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
+import { positive } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 export interface VolleyContext {
@@ -36,10 +37,6 @@ export interface PlayerProjectile extends Vec {
 export interface PlayerVolley {
   readonly interval: number;
   readonly projectiles: readonly PlayerProjectile[];
-}
-
-function positive(value: number): boolean {
-  return Number.isFinite(value) && value > 0;
 }
 
 /**

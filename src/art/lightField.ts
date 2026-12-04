@@ -1,6 +1,7 @@
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { fields, hexColour, positive } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { type JetLayer, readJetLayers } from "./shipJets.ts";
 import type { EffectShape } from "./weaponEffects.ts";
@@ -32,18 +33,10 @@ export interface LightField {
   readonly shotEdge: number;
 }
 
-type Fields = Record<string, unknown>;
-
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
 const names = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === "string");
 const colour = (value: unknown): number | undefined =>
-  typeof value === "string" && /^#[0-9a-f]{6}$/iu.test(value)
-    ? Number.parseInt(value.slice(1), 16)
-    : undefined;
+  hexColour(value) ? Number.parseInt(value.slice(1), 16) : undefined;
 
 /** Validates galaxies.json's `lightField`; undefined if any part is missing or malformed. */
 export function readLightField(value: unknown): LightField | undefined {

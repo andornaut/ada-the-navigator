@@ -6,6 +6,7 @@ import {
 import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
+import { isRecord } from "../../lib/index.ts";
 import { enemyStardust } from "../drops.ts";
 import { escortPackId } from "../geography.ts";
 import type {
@@ -25,9 +26,6 @@ export interface HostileStationSite {
   readonly point: Vec;
 }
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
 export function isHostileStationSiteId(value: unknown): value is string {
   return typeof value === "string" && /^hostile-station:[A-Za-z0-9_,:-]+$/.test(value);
 }
@@ -45,7 +43,7 @@ export function hostileStationEncounterIds(
 
 function validPoint(value: unknown): value is Vec {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     Object.keys(value).length !== 2 ||
     typeof value.x !== "number" ||
     !Number.isFinite(value.x) ||
@@ -70,13 +68,13 @@ function validPoint(value: unknown): value is Vec {
 export function validHostileStationSites(galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     value === undefined ||
-    (record(value) &&
+    (isRecord(value) &&
       Object.entries(value).every(
         ([id, site]) =>
           hasHostileStationSites(galaxy) &&
           enemyActorAvailable(galaxy, "hostileStation") &&
           isHostileStationSiteId(id) &&
-          record(site) &&
+          isRecord(site) &&
           Object.keys(site).length === 2 &&
           typeof site.identified === "boolean" &&
           validPoint(site.point),
@@ -135,7 +133,7 @@ export function validHostileStationEncounters(
   if (value === undefined) {
     return true;
   }
-  if (!record(value)) {
+  if (!isRecord(value)) {
     return false;
   }
   const ids = new Set<string>();
@@ -144,7 +142,7 @@ export function validHostileStationEncounters(
       !hasHostileStationSites(flight.galaxy) ||
       !progress.hostileSites?.[siteId] ||
       !isHostileStationSiteId(siteId) ||
-      !record(encounter) ||
+      !isRecord(encounter) ||
       Object.keys(encounter).length !== 3 ||
       typeof encounter.rewarded !== "boolean" ||
       !Array.isArray(encounter.defenderIds) ||

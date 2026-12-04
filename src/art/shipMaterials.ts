@@ -1,5 +1,6 @@
 import { SVG_DECIMALS, svgText } from "../../art/tools/svg-text.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { fields } from "../lib/index.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 
 /** Art's material slots in `ship-materials.json` order; each paint scheme colours every slot. */
@@ -40,10 +41,6 @@ export interface MaterialSvg {
   readonly url: string;
 }
 
-const fields = (value: unknown): Record<string, unknown> | undefined =>
-  value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 const slot = (value: unknown): value is MaterialSlot =>
   SHIP_MATERIAL_SLOTS.some((name) => name === value);
 const pivot = (value: unknown): boolean =>

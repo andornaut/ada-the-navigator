@@ -4,6 +4,7 @@ import {
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../../data/phantom.ts";
+import { isRecord } from "../../../lib/index.ts";
 import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "../../frigateEscorts.ts";
 import { escortPackId } from "../../geography.ts";
 import { requiredPlanObjects } from "../../requiredEncounterPlans.ts";
@@ -21,15 +22,13 @@ export type PendingPhantomEncounter =
   | { kind: "wave"; wave: number; enemyIds: readonly string[]; actors: readonly SpaceObject[] }
   | { kind: "flagship"; enemyIds: readonly string[]; actors: readonly SpaceObject[] };
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
 const ids = (value: unknown): value is string[] =>
   Array.isArray(value) &&
   value.every((id) => typeof id === "string") &&
   new Set(value).size === value.length;
 
 function livePending(value: unknown): value is SpaceObject {
-  if (!record(value) || !record(value.enemy)) {
+  if (!isRecord(value) || !isRecord(value.enemy)) {
     return false;
   }
   return (
@@ -52,8 +51,8 @@ export function validPendingPhantomEncounter(
   value: unknown,
 ): value is PendingPhantomEncounter {
   if (
-    !record(state.blockades) ||
-    !record(value) ||
+    !isRecord(state.blockades) ||
+    !isRecord(value) ||
     !Array.isArray(value.actors) ||
     !value.actors.length ||
     !value.actors.every(livePending) ||
@@ -105,7 +104,7 @@ export function validPendingPhantomEncounter(
       state.wave !== 0 ||
       !["blockades", "approach"].includes(state.phase) ||
       Object.keys(state.blockades).length ||
-      !record(value.blockades) ||
+      !isRecord(value.blockades) ||
       !Object.keys(value.blockades).length ||
       Object.keys(value.blockades).some((id) => !PHANTOM_DESTINATIONS.some((known) => known === id))
     ) {

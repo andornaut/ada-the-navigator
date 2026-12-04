@@ -1,3 +1,4 @@
+import { fields, finite } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
 
@@ -66,13 +67,6 @@ export interface OutpostPart<T extends StationFrame = StationFrame> {
   /** Negative draws behind the outpost, 0 is the outpost and positive draws in front. */
   readonly order: number;
 }
-
-type Fields = Record<string, unknown>;
-
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 function framePair<T extends { readonly id: string; readonly displayWidth?: number }>(
   assets: readonly T[],

@@ -4,7 +4,7 @@ import {
   hullDesignHome,
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
-import { headingIndex } from "../lib/index.ts";
+import { fields, headingIndex, readPoint } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { type JetTriangle, jetTriangles, type ShipJets } from "./shipJets.ts";
@@ -320,9 +320,6 @@ export function composedArchetypes(assets: readonly EnemyFrame[]): Set<string> {
 
 type Fields = Record<string, unknown>;
 
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-
 /** A craft's data files: its jets, its hardpoint layout and its destruction shards. */
 export const SIDECAR_KINDS = ["jets", "hardpoints", "shards"] as const;
 export type SidecarKind = (typeof SIDECAR_KINDS)[number];
@@ -381,14 +378,6 @@ export function enemyHardpointsPath(sidecars: Sidecars, craft: string): string |
 /** The craft's destruction shards file from its manifest's sidecars map. */
 export function enemyShardsPath(sidecars: Sidecars, craft: string): string | undefined {
   return sidecars.get(craft)?.shards;
-}
-
-function readVec(value: unknown): Vec | undefined {
-  return Array.isArray(value) &&
-    value.length === 2 &&
-    value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
-    ? { x: value[0] as number, y: value[1] as number }
-    : undefined;
 }
 
 /** Entries indexed 0..15 by their `index` field, each read by `read`, or undefined. */
@@ -475,8 +464,8 @@ export function readHardpointLayout(
     for (const entry of heading.hardpoints as unknown[]) {
       const placed = fields(entry);
       const definition = hardpoints.find((part) => part.id === placed?.id);
-      const anchor = readVec(placed?.anchor);
-      const pivot = readVec(placed?.pivot);
+      const anchor = readPoint(placed?.anchor);
+      const pivot = readPoint(placed?.pivot);
       if (
         !definition ||
         !anchor ||
@@ -502,7 +491,7 @@ export function readHardpointLayout(
   ];
   for (const design of new Set(designs)) {
     const aims = readIndexed(topsRoot?.[design], (aim) => {
-      const muzzles = Array.isArray(aim.muzzles) ? aim.muzzles.map(readVec) : [];
+      const muzzles = Array.isArray(aim.muzzles) ? aim.muzzles.map(readPoint) : [];
       return muzzles.length > 0 && muzzles.every(Boolean) ? (muzzles as Vec[]) : undefined;
     });
     if (!aims) {

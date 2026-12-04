@@ -1,4 +1,4 @@
-import { modulo } from "../../lib/index.ts";
+import { finite, modulo } from "../../lib/index.ts";
 import type { Vec } from "../../model/index.ts";
 
 /** The core manifest's upgrade chevron strip (art/friendly-redesign.md "Pickup animations"). */
@@ -16,8 +16,6 @@ export interface UpgradePickupArt {
 
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 /**
  * The chevron row's display size, pivot and climb from the core manifest's assets, or undefined.

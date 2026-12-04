@@ -1,4 +1,5 @@
 import { SCREEN } from "../../data/screen.ts";
+import { finitePair, positive } from "../../lib/index.ts";
 import { unit } from "../asteroidArt.ts";
 import { chunkItems, layerOrigin, viewRect, type Xy } from "./backdropField.ts";
 export interface DecorationPolygon {
@@ -31,12 +32,6 @@ export interface DecorationView extends DecorationSprite {
   readonly y: number;
   readonly rotation: number;
 }
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-const pair = (value: unknown): value is [number, number] =>
-  Array.isArray(value) &&
-  value.length === 2 &&
-  value.every((item) => typeof item === "number" && Number.isFinite(item));
 const object = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === "object" ? (value as Record<string, unknown>) : {};
 
@@ -44,7 +39,7 @@ function readRing(value: unknown): Xy[] | undefined {
   if (
     !Array.isArray(value) ||
     value.length < 3 ||
-    !value.every((point) => pair(point) && point.every((n) => n >= 0 && n <= 1))
+    !value.every((point) => finitePair(point) && point.every((n) => n >= 0 && n <= 1))
   ) {
     return undefined;
   }
@@ -99,7 +94,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
     !Number.isFinite(chance) ||
     chance < 0 ||
     chance > 1 ||
-    !pair(chunk) ||
+    !finitePair(chunk) ||
     !chunk.every(positive) ||
     typeof parallax !== "number" ||
     !Number.isFinite(parallax) ||
@@ -107,10 +102,10 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
     parallax > 1 ||
     typeof salt !== "string" ||
     !salt.length ||
-    !pair(scale) ||
+    !finitePair(scale) ||
     !scale.every(positive) ||
     scale[0] > scale[1] ||
-    !pair(rotation) ||
+    !finitePair(rotation) ||
     rotation[0] > rotation[1] ||
     !Array.isArray(sprites) ||
     !sprites.length

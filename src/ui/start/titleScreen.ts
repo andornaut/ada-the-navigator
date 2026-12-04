@@ -7,6 +7,7 @@ import {
   readJetMouths,
   type ShipJets,
 } from "../../art/index.ts";
+import { fields, finite, positive } from "../../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../../model/index.ts";
 import { START_SCREEN } from "../layout/index.ts";
 
@@ -50,13 +51,6 @@ export interface TitleScreenArt {
   readonly ships: ReadonlyMap<string | null, string>;
   readonly wordmark: { readonly height: number; readonly url: string; readonly width: number };
 }
-
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
 
 /**
  * The title screen's art, or null if any part is missing: title-screen.json's field, ship frame

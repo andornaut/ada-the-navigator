@@ -1,3 +1,4 @@
+import { fields, positive } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 
 // Art's Whirlpool lantern whales (art/friendly-redesign.md "Whale motion and placement"): four kinds
@@ -39,11 +40,6 @@ export interface WhaleArt<T extends WhaleFrame = WhaleFrame> {
 const KINDS: readonly WhaleKind[] = ["whale", "adult", "calf", "youngCalf"];
 const HEADINGS = 16;
 
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
 const isKind = (value: unknown): value is WhaleKind => KINDS.includes(value as WhaleKind);
 
 /**

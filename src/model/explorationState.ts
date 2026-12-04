@@ -1,4 +1,5 @@
 import type { GalaxyNumber } from "../data/types.ts";
+import { nonnegative } from "../lib/index.ts";
 import { type ExplorationPacing, ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import type { ExplorationRenewal } from "./explorationRenewal.ts";
 import { type ProceduralPoi, proceduralPoiById } from "./proceduralPois.ts";
@@ -33,10 +34,6 @@ function record(value: unknown): value is Record<string, unknown> {
 function exact(value: Record<string, unknown>, keys: readonly string[]): boolean {
   const found = Reflect.ownKeys(value);
   return found.length === keys.length && keys.every((key) => Object.hasOwn(value, key));
-}
-
-function nonnegative(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 function validPacing(period: number, value: unknown): value is ExplorationPacing {

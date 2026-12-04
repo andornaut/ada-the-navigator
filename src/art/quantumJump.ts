@@ -1,4 +1,4 @@
-import { modulo } from "../lib/index.ts";
+import { fields, finite, fraction, hexColour, modulo, nonEmptyText } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
@@ -87,15 +87,6 @@ export interface QuantumJump {
   readonly warp: Warp;
 }
 
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const colour = (value: unknown): value is string =>
-  typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
-const name = (value: unknown): value is string => typeof value === "string" && value.length > 0;
-const share = (value: unknown): value is number => finite(value) && value >= 0 && value <= 1;
 const SCENES: readonly ReducedScene[] = ["source", "still", "destination"];
 
 // Undefined when absent, null when malformed.
@@ -117,11 +108,11 @@ function readShip(value: unknown): WarpShip | null | undefined {
   const ship = fields(value);
   if (
     !ship ||
-    !name(ship.pose) ||
+    !nonEmptyText(ship.pose) ||
     !finite(ship.scale) ||
     ship.scale <= 0 ||
-    (ship.turn !== undefined && !share(ship.turn)) ||
-    (ship.white !== undefined && !share(ship.white))
+    (ship.turn !== undefined && !fraction(ship.turn)) ||
+    (ship.white !== undefined && !fraction(ship.white))
   ) {
     return null;
   }
@@ -143,20 +134,20 @@ function readStep(value: unknown): JumpStep | undefined {
   if (
     iris === null ||
     ship === null ||
-    (step.glow !== undefined && !name(step.glow)) ||
-    (step.tunnel !== undefined && !name(step.tunnel)) ||
+    (step.glow !== undefined && !nonEmptyText(step.glow)) ||
+    (step.tunnel !== undefined && !nonEmptyText(step.tunnel)) ||
     (step.streak !== undefined && !finite(step.streak))
   ) {
     return undefined;
   }
   return {
-    ...(name(step.glow) ? { glow: step.glow } : {}),
+    ...(nonEmptyText(step.glow) ? { glow: step.glow } : {}),
     ...(iris ? { iris } : {}),
     ms: step.ms,
     ...(ship ? { ship } : {}),
     ...(step.star === true ? { star: true } : {}),
     ...(finite(step.streak) ? { streak: step.streak } : {}),
-    ...(name(step.tunnel) ? { tunnel: step.tunnel } : {}),
+    ...(nonEmptyText(step.tunnel) ? { tunnel: step.tunnel } : {}),
   };
 }
 
@@ -166,7 +157,7 @@ function readFrame(value: unknown): JumpFrame | undefined {
   const frame = fields(value);
   if (
     !frame ||
-    !name(frame.name) ||
+    !nonEmptyText(frame.name) ||
     !finite(frame.startMs) ||
     !finite(frame.ms) ||
     frame.ms <= 0 ||
@@ -202,7 +193,7 @@ function readWarp(value: unknown): Warp | undefined {
     (warp.heading as number) >= SHIP_HEADINGS ||
     !finite(warp.frame) ||
     !finite(warp.displayScale) ||
-    !name(warp.tunnel) ||
+    !nonEmptyText(warp.tunnel) ||
     !Array.isArray(warp.poses) ||
     warp.poses.length === 0
   ) {
@@ -213,7 +204,7 @@ function readWarp(value: unknown): Warp | undefined {
   for (const entry of warp.poses as unknown[]) {
     const pose = fields(entry);
     const paths = fields(pose?.paths);
-    if (!pose || !name(pose.id) || !paths || !Object.values(paths).every(name)) {
+    if (!pose || !nonEmptyText(pose.id) || !paths || !Object.values(paths).every(nonEmptyText)) {
       return undefined;
     }
     const keys = Object.keys(paths).sort().join(",");
@@ -280,26 +271,26 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
     !Array.isArray(root.frames) ||
     !warp ||
     !rim ||
-    !colour(rim.colour) ||
+    !hexColour(rim.colour) ||
     !finite(rim.from) ||
     !finite(rim.to) ||
     !line ||
-    !colour(line.colour) ||
+    !hexColour(line.colour) ||
     !finite(line.at) ||
     !finite(line.width) ||
     !streak ||
-    !colour(streak.colour) ||
+    !hexColour(streak.colour) ||
     !finite(streak.length) ||
     !finite(streak.width) ||
     !charge ||
-    !name(charge.glow) ||
+    !nonEmptyText(charge.glow) ||
     !wash ||
-    !colour(wash.colour) ||
+    !hexColour(wash.colour) ||
     !finite(wash.alpha) ||
-    !name(emergency?.still) ||
+    !nonEmptyText(emergency?.still) ||
     !reduced ||
     !finite(reduced.durationMs) ||
-    !name(reduced.still) ||
+    !nonEmptyText(reduced.still) ||
     !Array.isArray(reduced.steps) ||
     !reducedShip ||
     !finite(reducedShip.holdToMs) ||

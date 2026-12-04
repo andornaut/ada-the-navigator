@@ -1,3 +1,4 @@
+import { fields, finite, positive } from "../lib/index.ts";
 import { debrisFrameIndex, debrisPieceIndex, type Vec } from "../model/index.ts";
 
 // Art's traveling debris (art/cartwheel-props.md, art/whirlpool.md "River debris"): one
@@ -27,13 +28,6 @@ export interface DebrisArt {
   readonly pieces: readonly DebrisPiece[];
   readonly tumble: { readonly degPerSecond: readonly [number, number] };
 }
-
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
 
 function readPiece(value: unknown): DebrisPiece | undefined {
   const entry = fields(value);

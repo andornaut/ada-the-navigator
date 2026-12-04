@@ -1,4 +1,5 @@
 import STARDUST from "../../public/art/stardust.json" with { type: "json" };
+import { fields, finitePair } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { loopFrame, loopPhase } from "./worldArt.ts";
 
@@ -90,12 +91,6 @@ export interface PullStreak {
 }
 
 type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const point = (value: unknown): value is [number, number] =>
-  Array.isArray(value) &&
-  value.length === 2 &&
-  value.every((entry) => typeof entry === "number" && Number.isFinite(entry));
 
 /** Art's pull streak (`stardust.json` `pullStreak`), or undefined to draw none. */
 export function readPullStreak(value: unknown): PullStreak | undefined {
@@ -113,7 +108,7 @@ export function readPullStreak(value: unknown): PullStreak | undefined {
         (entry.keyline === undefined || typeof entry.keyline === "boolean") &&
         Array.isArray(entry.points) &&
         entry.points.length >= 3 &&
-        entry.points.every(point)
+        entry.points.every(finitePair)
       );
     })
   ) {

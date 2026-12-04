@@ -1,5 +1,5 @@
 import type { GalaxyNumber } from "../data/types.ts";
-import { headingIndex } from "../lib/index.ts";
+import { fields, finite, headingIndex, positive } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 import type { StationFrame } from "./stationArt.ts";
@@ -65,13 +65,6 @@ export interface TowArt<T extends TowFrame = TowFrame> {
   readonly craft: ReadonlyMap<string, StrandedCraftArt<T>>;
   readonly line: TowLine;
 }
-
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
 
 /** The tow line from `tow.json` (version 1), or undefined to keep the placeholder line. */
 export function readTowLine(value: unknown): TowLine | undefined {

@@ -1,3 +1,5 @@
+import { positive } from "../../lib/index.ts";
+
 // A galaxy's backdrop haze (art/galaxies.md "Backdrop haze"): soft field-coloured shapes fixed to
 // the screen, drawn over the field fill and under the dust specks, backdrop rocks and every play
 // object, centred on the play view at its display size with linear filtering.
@@ -16,9 +18,6 @@ interface HazeAsset {
   readonly id: string;
   readonly path: string;
 }
-
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
 
 /**
  * A version 1 haze.json with the one placement Art specifies (layer `backdrop`, anchor `view`,

@@ -1,7 +1,7 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
-import { headingIndex } from "../lib/index.ts";
+import { finite, headingIndex } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 /**
@@ -15,9 +15,6 @@ export interface ShipNose {
   readonly noses: readonly Vec[];
   readonly collision: readonly (readonly (readonly Vec[])[])[];
 }
-
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 function readPoint(frame: number, value: unknown): Vec | undefined {
   if (!Array.isArray(value) || value.length !== 2) {

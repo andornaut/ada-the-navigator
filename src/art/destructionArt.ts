@@ -2,6 +2,7 @@
 // shrink, cool toward their family's own tone and fade in held steps behind a brief flash;
 // under reduced motion the idle frame tints, shrinks and fades instead.
 
+import { isRecord } from "../lib/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 
 export interface DestructionTiming {
@@ -63,27 +64,23 @@ export interface ShardPolygon {
   readonly points: readonly number[];
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 const FAMILIES: readonly ShardFamily[] = ["claim", "coral", "garnet", "needle"];
 
 function shardLook(value: unknown): boolean {
-  if (!record(value) || !record(value.cool) || !record(value.fade)) {
+  if (!isRecord(value) || !isRecord(value.cool) || !isRecord(value.fade)) {
     return false;
   }
   const { families } = value.cool;
   const { steps } = value.fade;
   return (
     typeof value.cool.amount === "number" &&
-    record(families) &&
+    isRecord(families) &&
     FAMILIES.every((family) => typeof families[family] === "string") &&
     Array.isArray(steps) &&
     steps.length > 0 &&
     steps.every(
       (step, index) =>
-        record(step) &&
+        isRecord(step) &&
         typeof step.alpha === "number" &&
         typeof step.from === "number" &&
         (index === 0 ? step.from === 0 : step.from > (steps[index - 1] as { from: number }).from),
@@ -93,12 +90,12 @@ function shardLook(value: unknown): boolean {
 
 /** Art's destruction.json, version 1, or undefined to keep the placeholder. */
 export function readDestruction(value: unknown): DestructionData | undefined {
-  return record(value) &&
+  return isRecord(value) &&
     value.version === 1 &&
-    record(value.archetypes) &&
+    isRecord(value.archetypes) &&
     shardLook(value.shards) &&
-    record(value.flash) &&
-    record(value.reduced)
+    isRecord(value.flash) &&
+    isRecord(value.reduced)
     ? (value as unknown as DestructionData)
     : undefined;
 }
@@ -124,7 +121,7 @@ export function shardAlpha(data: DestructionData, u: number): number {
 
 /** An enemy archetype's shard file, version 1, with all sixteen enemy headings. */
 export function readShards(value: unknown): ShardData | undefined {
-  return record(value) &&
+  return isRecord(value) &&
     value.version === 1 &&
     Array.isArray(value.headings) &&
     value.headings.length === ENEMY_HEADINGS &&

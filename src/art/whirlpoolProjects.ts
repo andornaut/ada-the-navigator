@@ -1,6 +1,6 @@
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { modulo } from "../lib/index.ts";
+import { fields, finite, modulo, positive, readPoint } from "../lib/index.ts";
 import {
   type Current,
   currentsNear,
@@ -58,20 +58,6 @@ export interface WhirlpoolProjects<T extends ProjectFrame = ProjectFrame> {
   readonly reducedFrame: 0 | 1;
 }
 
-type Fields = Record<string, unknown>;
-
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
-
-function pair(value: unknown): Vec | undefined {
-  return Array.isArray(value) && value.length === 2 && value.every(finite)
-    ? { x: value[0] as number, y: value[1] as number }
-    : undefined;
-}
-
 function framePair<T extends ProjectFrame>(
   assets: readonly T[],
   ids: unknown,
@@ -90,8 +76,8 @@ function readBeacon<T extends ProjectFrame>(
   const entry = fields(value);
   const pool = fields(entry?.pool);
   const frames = framePair(assets, entry?.frames);
-  const offset = pair(entry?.offset);
-  const centre = pair(pool?.centre);
+  const offset = readPoint(entry?.offset);
+  const centre = readPoint(pool?.centre);
   const alpha = pool?.alpha;
   const radii = pool?.radii;
   if (

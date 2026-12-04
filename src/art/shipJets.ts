@@ -1,3 +1,4 @@
+import { fields, finite, readPoint } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
 import {
   AUTHORED_JET_LENGTH,
@@ -82,20 +83,6 @@ export interface JetTriangle {
   /** Authored nearer surfaces in the same pivot-relative display coordinates as the triangle. */
   occluders?: readonly (readonly Vec[])[];
   points: readonly [Vec, Vec, Vec];
-}
-
-type Fields = Record<string, unknown>;
-
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
-function readVec(value: unknown): Vec | undefined {
-  return Array.isArray(value) && value.length === 2 && finite(value[0]) && finite(value[1])
-    ? { x: value[0], y: value[1] }
-    : undefined;
 }
 
 function readColor(value: unknown): number | undefined {
@@ -232,7 +219,7 @@ function readOccluders(value: unknown): Vec[][] | undefined {
     if (!Array.isArray(polygon) || polygon.length < 3) {
       return undefined;
     }
-    const points = (polygon as unknown[]).map(readVec);
+    const points = (polygon as unknown[]).map(readPoint);
     if (points.some((point) => point === undefined)) {
       return undefined;
     }
@@ -249,9 +236,9 @@ export function readJetMouths(value: unknown): JetMouth[] | undefined {
   const mouths: JetMouth[] = [];
   for (const entry of value as unknown[]) {
     const mouth = fields(entry);
-    const anchor = readVec(mouth?.anchor);
-    const axis = readVec(mouth?.axis);
-    const half = readVec(mouth?.half);
+    const anchor = readPoint(mouth?.anchor);
+    const axis = readPoint(mouth?.axis);
+    const half = readPoint(mouth?.half);
     const occluders = mouth?.occluders === undefined ? undefined : readOccluders(mouth.occluders);
     if (
       !anchor ||

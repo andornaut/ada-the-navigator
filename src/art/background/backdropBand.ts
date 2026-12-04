@@ -1,4 +1,5 @@
 import { SCREEN } from "../../data/screen.ts";
+import { finite, fraction, positive } from "../../lib/index.ts";
 
 // Needle's edge-on band (art/needle.md "Flat band"): one thin line across the sky at a fixed
 // angle through a fixed point of the play view, drawn from data rather than a texture: two flat
@@ -37,10 +38,6 @@ export interface BackdropBand {
 }
 
 const HEX = /^#[0-9a-f]{6}$/iu;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
-const unit = (value: unknown): value is number => finite(value) && value >= 0 && value <= 1;
 const fields = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" ? (value as Record<string, unknown>) : {};
 
@@ -58,7 +55,7 @@ function readStars(value: unknown, color: string): BandStars | undefined {
     offsets.length === 0 ||
     !offsets.every(finite) ||
     !positive(data.size) ||
-    !unit(alpha) ||
+    !fraction(alpha) ||
     typeof starColor !== "string" ||
     !HEX.test(starColor)
   ) {
@@ -92,14 +89,14 @@ export function readBackdropBand(value: unknown): BackdropBand | undefined {
     !finite(data.angle) ||
     !Array.isArray(through) ||
     through.length !== 2 ||
-    !through.every(unit) ||
+    !through.every(fraction) ||
     !Array.isArray(profile) ||
     profile.length === 0
   ) {
     return undefined;
   }
   const strips = profile.map((strip) => fields(strip));
-  if (!strips.every((strip) => unit(strip.alpha) && positive(strip.halfWidth))) {
+  if (!strips.every((strip) => fraction(strip.alpha) && positive(strip.halfWidth))) {
     return undefined;
   }
   const specks = readStars(data.specks, data.color);

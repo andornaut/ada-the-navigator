@@ -1,5 +1,6 @@
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
+import { isRecord } from "../../../lib/index.ts";
 import { namesSavedStation, settlementById } from "../../stations/index.ts";
 
 export const PATH_HALF_WIDTH = 100;
@@ -60,13 +61,9 @@ export function validAndromedaProgress(value: unknown): value is AndromedaProgre
   );
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function point(value: unknown): value is Vec {
   return (
-    record(value) &&
+    isRecord(value) &&
     [value.x, value.y].every(
       (axis) => typeof axis === "number" && Math.abs(axis) <= Number.MAX_SAFE_INTEGER / 2,
     )
@@ -76,12 +73,12 @@ function point(value: unknown): value is Vec {
 /** Store validation keeps malformed phase, timer or marker geometry from acting on Continue. */
 export function validCourierAmbushAttempt(value: unknown): value is CourierAmbushAttempt {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     typeof value.station !== "string" ||
     !value.station ||
     typeof value.settlement !== "string" ||
     !value.settlement ||
-    !record(value.state)
+    !isRecord(value.state)
   ) {
     return false;
   }
@@ -101,11 +98,11 @@ export function validCourierAmbushAttempt(value: unknown): value is CourierAmbus
     return false;
   }
   return (
-    record(plan) &&
+    isRecord(plan) &&
     point(plan.forward) &&
     Math.abs(Math.hypot(plan.forward.x, plan.forward.y) - 1) < 1e-8 &&
     point(plan.warning) &&
-    record(plan.escape) &&
+    isRecord(plan.escape) &&
     point(plan.escape.from) &&
     point(plan.escape.to) &&
     plan.escape.halfWidth === PATH_HALF_WIDTH &&
@@ -113,7 +110,7 @@ export function validCourierAmbushAttempt(value: unknown): value is CourierAmbus
     plan.pairs.length === 2 &&
     plan.pairs.every(
       (pair: unknown) =>
-        record(pair) &&
+        isRecord(pair) &&
         point(pair.centre) &&
         Array.isArray(pair.members) &&
         pair.members.length === 2 &&

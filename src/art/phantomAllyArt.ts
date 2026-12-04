@@ -1,9 +1,9 @@
 import { GALAXY_ID } from "../data/galaxies.ts";
+import { fields, fraction, positive } from "../lib/index.ts";
 import type { PhantomAllySpec } from "../model/phantom/allies/index.ts";
 
 export const PHANTOM_ALLIES_ART = "phantom-allies";
 
-type Fields = Record<string, unknown>;
 interface Stroke {
   readonly alpha: number;
   readonly width: number;
@@ -37,18 +37,9 @@ export interface PhantomAllyArt {
   readonly jump?: AllyJump;
 }
 
-const fields = (value: unknown): Fields | undefined =>
-  value !== null && typeof value === "object" && !Array.isArray(value)
-    ? (value as Fields)
-    : undefined;
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-const share = (value: unknown): value is number =>
-  typeof value === "number" && value >= 0 && value <= 1;
-
 function stroke(value: unknown): Stroke | undefined {
   const data = fields(value);
-  return share(data?.alpha) && positive(data?.width)
+  return fraction(data?.alpha) && positive(data?.width)
     ? { alpha: data.alpha, width: data.width }
     : undefined;
 }
@@ -65,7 +56,7 @@ function readSong(value: unknown): Song | undefined {
     typeof data?.color !== "string" ||
     !/^#[a-f0-9]{6}$/iu.test(data.color) ||
     (data.quest !== undefined && data.quest !== "whirlpool") ||
-    !share(field?.alpha) ||
+    !fraction(field?.alpha) ||
     !rim ||
     !droneRing ||
     !positive(ring?.margin) ||
@@ -102,7 +93,7 @@ function readJumpSteps(value: unknown): AllyJumpStep[] | undefined {
       (scale !== undefined && !positive(scale)) ||
       (star !== undefined && typeof star !== "boolean") ||
       (stretch !== undefined && !positive(stretch)) ||
-      (white !== undefined && !share(white))
+      (white !== undefined && !fraction(white))
     ) {
       return undefined;
     }

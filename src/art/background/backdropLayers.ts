@@ -1,4 +1,5 @@
 import { SCREEN } from "../../data/screen.ts";
+import { finite, fraction, hexColour, positive } from "../../lib/index.ts";
 import { type BackdropRockRule, unit } from "../asteroidArt.ts";
 import {
   checkerItems,
@@ -153,15 +154,9 @@ export interface GalaxyBackdrop {
   readonly streaks: { readonly alpha: number; readonly angle: number; readonly color: string };
 }
 
-const HEX = /^#[0-9a-f]{6}$/iu;
 type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : {};
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
-const fraction = (value: unknown): value is number => finite(value) && value >= 0 && value <= 1;
-const hex = (value: unknown): value is string => typeof value === "string" && HEX.test(value);
 const pair = (value: unknown, each = finite): value is Xy =>
   Array.isArray(value) && value.length === 2 && value.every((entry) => each(entry));
 
@@ -327,9 +322,9 @@ function readPlanet(value: unknown): PlanetRecipe {
   const colors = fields(data.colors);
   return {
     colors: {
-      lit: must(hex, colors.lit),
-      night: must(hex, colors.night),
-      ring: must(hex, colors.ring),
+      lit: must(hexColour, colors.lit),
+      night: must(hexColour, colors.night),
+      ring: must(hexColour, colors.ring),
     },
     look: must((look): look is PlanetLook => LOOKS.includes(look as PlanetLook), data.look),
     size: must(positive, data.size),
@@ -354,7 +349,7 @@ function readFar(value: unknown): FarRecipe {
   must((look) => look === "cluster", data.look);
   return {
     alpha: must(fraction, data.alpha),
-    colors: { glow: must(hex, colors.glow), star: must(hex, colors.star) },
+    colors: { glow: must(hexColour, colors.glow), star: must(hexColour, colors.star) },
     look: "cluster",
   };
 }
@@ -368,7 +363,7 @@ function readStep(value: unknown): PlateStep {
   if (step < 0) {
     return { multiply: must(fraction, data.multiply), step };
   }
-  return { screen: must(hex, data.screen), step };
+  return { screen: must(hexColour, data.screen), step };
 }
 
 /** A closed ring of at least three layer px points. */
@@ -390,7 +385,7 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
     const list = (entry: unknown): entry is unknown[] => Array.isArray(entry);
     const decorations = readDecorations(data.decorations);
     return {
-      background: must(hex, data.background),
+      background: must(hexColour, data.background),
       ...(decorations ? { decorations } : {}),
       far: must(list, data.far).map(readFar),
       fixed: must(list, data.fixed).map((link) =>
@@ -415,9 +410,9 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
       seed: must(finite, data.seed),
       sky: {
         flip: must(flag, sky.flip),
-        from: must(hex, sky.from),
+        from: must(hexColour, sky.from),
         offset: must(finite, sky.offset),
-        to: must(hex, sky.to),
+        to: must(hexColour, sky.to),
         weights: must(pair, sky.weights),
       },
       stars: {
@@ -425,12 +420,12 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
           far: must(fraction, fields(stars.alpha).far),
           near: must(fraction, fields(stars.alpha).near),
         },
-        color: must(hex, stars.color),
+        color: must(hexColour, stars.color),
       },
       streaks: {
         alpha: must(fraction, streaks.alpha),
         angle: must(finite, streaks.angle),
-        color: must(hex, streaks.color),
+        color: must(hexColour, streaks.color),
       },
     };
   } catch (error) {

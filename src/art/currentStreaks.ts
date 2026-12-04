@@ -1,4 +1,4 @@
-import { modulo } from "../lib/index.ts";
+import { fields, finite, finitePair, modulo } from "../lib/index.ts";
 import { type Current, streakFrame, type Vec } from "../model/index.ts";
 
 // Art's Whirlpool current streaks (art/whirlpool.md "Current streaks", "Ordered darts"): filled
@@ -35,12 +35,6 @@ export interface StreakSpec {
 }
 
 type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const linear = (value: unknown): value is Linear =>
-  Array.isArray(value) && value.length === 2 && value.every(finite);
 const all = (entry: Fields | undefined, keys: readonly string[]): entry is Fields =>
   entry !== undefined && keys.every((key) => finite(entry[key]));
 
@@ -58,7 +52,7 @@ export function readStreakSpec(value: unknown): StreakSpec | undefined {
     !streaks ||
     typeof streaks.color !== "string" ||
     !finite(streaks.minFlow) ||
-    !linear(streaks.alpha) ||
+    !finitePair(streaks.alpha) ||
     !Array.isArray(steps) ||
     steps.length === 0 ||
     !steps.every(
@@ -73,7 +67,7 @@ export function readStreakSpec(value: unknown): StreakSpec | undefined {
     !all(rows, ["spacing", "stagger", "phase", "phaseStep"]) ||
     !((rows.spacing as number) > 0) ||
     !dart ||
-    !linear(dart.arm) ||
+    !finitePair(dart.arm) ||
     !all(dart, ["tip", "back", "notch"]) ||
     !all(reduced, ["time"])
   ) {

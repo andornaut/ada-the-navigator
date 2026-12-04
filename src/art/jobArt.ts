@@ -1,7 +1,7 @@
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { modulo } from "../lib/index.ts";
+import { fields, finite, hexColour, modulo, positive } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
@@ -94,13 +94,6 @@ export interface MapArea {
 
 type Fields = Record<string, unknown>;
 
-const fields = (value: unknown): Fields | undefined =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : undefined;
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-const positive = (value: unknown): value is number => finite(value) && value > 0;
-const hex = (value: unknown): value is string =>
-  typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 const dashPair = (value: unknown): value is [number, number] =>
   Array.isArray(value) && value.length === 2 && value.every(positive);
 
@@ -244,7 +237,7 @@ function readGlint<T extends JobFrame>(assets: readonly T[], value: unknown): Jo
 export function readMapArea(value: unknown): MapArea | undefined {
   const area = fields(fields(value)?.mapArea);
   return area &&
-    hex(area.colour) &&
+    hexColour(area.colour) &&
     positive(area.width) &&
     positive(area.ink) &&
     dashPair(area.dash) &&
@@ -276,7 +269,7 @@ export function readJobArt<T extends JobFrame>(
   const tints: Record<string, { nebulaCore: number; nebulaOuter: number }> = {};
   for (const [galaxy, entry] of Object.entries(tintTable)) {
     const tint = fields(entry);
-    if (hex(tint?.nebulaCore) && hex(tint?.nebulaOuter)) {
+    if (hexColour(tint?.nebulaCore) && hexColour(tint?.nebulaOuter)) {
       tints[galaxy] = {
         nebulaCore: Number.parseInt(tint.nebulaCore.slice(1), 16),
         nebulaOuter: Number.parseInt(tint.nebulaOuter.slice(1), 16),

@@ -35,6 +35,7 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, Weapon, WeaponLevel } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
+import { finite, isRecord, nonnegative } from "../lib/index.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
@@ -116,7 +117,7 @@ function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: un
   if (value === undefined) {
     return true;
   }
-  if (!record(value) || !content.chapters[galaxy]) {
+  if (!isRecord(value) || !content.chapters[galaxy]) {
     return false;
   }
   return Reflect.ownKeys(value).every((key) => {
@@ -135,15 +136,9 @@ function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: un
   });
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-function finite(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
 function vector(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     finite(value.x) &&
     finite(value.y) &&
     Math.abs(value.x) <= Number.MAX_SAFE_INTEGER / 2 &&
@@ -152,7 +147,7 @@ function vector(value: unknown): boolean {
 }
 function pendingEnemyBeam(value: unknown): boolean {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     (value.kind !== "phaser" && value.kind !== "lance") ||
     !finite(value.age) ||
     value.age >= BEAM_TIMING[value.kind].fires ||
@@ -197,7 +192,7 @@ const destinationIds: Record<number, readonly string[]> = {
 /** Saved achievements: id and count lists, non-negative counts and a blockade flag. */
 function achievementState(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     ["unlocked", "allies", "projects", "paints", "sensed", "found"].every((key) =>
       strings(value[key]),
     ) &&
@@ -205,16 +200,13 @@ function achievementState(value: unknown): boolean {
       (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
     ) &&
     typeof value.blockade === "boolean" &&
-    record(value.charted) &&
+    isRecord(value.charted) &&
     Object.values(value.charted).every(strings)
   );
 }
 
-function nonnegative(value: unknown): boolean {
-  return finite(value) && value >= 0;
-}
 function validCartwheelPatrol(value: unknown, time: unknown): boolean {
-  if (!record(value) || !record(value.plan) || !Array.isArray(value.actors)) {
+  if (!isRecord(value) || !isRecord(value.plan) || !Array.isArray(value.actors)) {
     return false;
   }
   const { actors, plan, warnedAt } = value;
@@ -245,14 +237,14 @@ function validCartwheelPatrol(value: unknown, time: unknown): boolean {
 
 function pendingEarlyLance(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     finite(value.age) &&
     value.age >= 0 &&
     value.age < EARLY_LANCE_SECONDS &&
     nonnegative(value.damage) &&
     Number.isSafeInteger(value.volley) &&
     nonnegative(value.volley) &&
-    record(value.direction) &&
+    isRecord(value.direction) &&
     finite(value.direction.x) &&
     finite(value.direction.y) &&
     Math.abs(Math.hypot(value.direction.x, value.direction.y) - 1) < 1e-6 &&
@@ -264,7 +256,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
   if (value === undefined) {
     return true;
   }
-  if (!record(value) || value.kind !== earlyEncounterKind(galaxy, id)) {
+  if (!isRecord(value) || value.kind !== earlyEncounterKind(galaxy, id)) {
     return false;
   }
   switch (value.kind) {
@@ -279,7 +271,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
         value.courses.length === 2 &&
         Array.from(value.courses).every(
           (course) =>
-            record(course) && ["entry", "exit", "station"].every((key) => vector(course[key])),
+            isRecord(course) && ["entry", "exit", "station"].every((key) => vector(course[key])),
         )
       );
     case "crossbow":
@@ -293,7 +285,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
 }
 function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     !isEnemyActorKind(value.archetype) ||
     !enemyActorAvailable(galaxy, value.archetype) ||
     typeof value.id !== "string" ||
@@ -319,7 +311,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     !(value.returnSeconds === undefined || nonnegative(value.returnSeconds)) ||
     !(
       value.lineOfSight === undefined ||
-      (record(value.lineOfSight) &&
+      (isRecord(value.lineOfSight) &&
         Object.keys(value.lineOfSight).length === 2 &&
         nonnegative(value.lineOfSight.age) &&
         (value.lineOfSight.age as number) <= (value.age as number) &&
@@ -370,11 +362,11 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
   return (
     hardpoints.length === definition.hardpoints.length &&
     definition.hardpoints.every(
-      (part) => hardpoints.filter((entry) => record(entry) && entry.id === part.id).length === 1,
+      (part) => hardpoints.filter((entry) => isRecord(entry) && entry.id === part.id).length === 1,
     ) &&
     hardpoints.every(
       (part) =>
-        record(part) &&
+        isRecord(part) &&
         nonnegative(part.hp) &&
         nonnegative(part.cooldown) &&
         (part.burst === undefined ||
@@ -389,7 +381,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
  */
 function patrolFlip(age: number, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     (value.side === 1 || value.side === -1) &&
     nonnegative(value.at) &&
     (value.at as number) <= age
@@ -398,7 +390,7 @@ function patrolFlip(age: number, value: unknown): boolean {
 /** A miner's tracing: its rock or none, its arrival time, pick count and up to its recent picks. */
 function minerState(age: number, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     (value.rock === null || typeof value.rock === "string") &&
     nonnegative(value.arrived) &&
     (value.arrived as number) <= age &&
@@ -410,10 +402,10 @@ function minerState(age: number, value: unknown): boolean {
 }
 function retreatState(age: number, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     ["morale", "hitAndRun"].includes(String(value.kind)) &&
     vector(value.origin) &&
-    record(value.away) &&
+    isRecord(value.away) &&
     vector(value.away) &&
     finite(value.away.x) &&
     finite(value.away.y) &&
@@ -427,7 +419,7 @@ function retreatState(age: number, value: unknown): boolean {
 }
 function tacticState(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     ["attack", "retreat", "pass", "loop"].includes(String(value.phase)) &&
     ["integrity", "seconds", "volleys"].every((key) => nonnegative(value[key]))
   );
@@ -442,7 +434,7 @@ function validProfiledPacks(
   sizes: Record<string, unknown>,
   value: unknown,
 ): boolean {
-  if (!record(value)) {
+  if (!isRecord(value)) {
     return false;
   }
   const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
@@ -471,8 +463,8 @@ function combatState(
   value: unknown,
 ): value is NonNullable<FlightState["combat"]> {
   return (
-    record(value) &&
-    record(value.initialPackSizes) &&
+    isRecord(value) &&
+    isRecord(value.initialPackSizes) &&
     Object.entries(value.initialPackSizes).every(
       ([id, size]) =>
         id.length > 0 &&
@@ -483,7 +475,7 @@ function combatState(
     (value.profiledPacks === undefined ||
       validProfiledPacks(flight, content, value.initialPackSizes, value.profiledPacks)) &&
     (value.unloadedPackMembers === undefined ||
-      (record(value.unloadedPackMembers) &&
+      (isRecord(value.unloadedPackMembers) &&
         Object.entries(value.unloadedPackMembers).every(
           ([id, count]) =>
             id.length > 0 &&
@@ -502,7 +494,7 @@ function combatState(
 }
 function wreckState(id: string, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     isEnemyActorKind(value.archetype) &&
     Object.hasOwn(enemyCatalog, value.archetype) &&
     (value.hullProfile === undefined ||
@@ -532,7 +524,7 @@ function spaceObject(
   value: unknown,
 ): value is SpaceObject {
   return (
-    record(value) &&
+    isRecord(value) &&
     vector(value) &&
     typeof value.id === "string" &&
     value.id.length > 0 &&
@@ -543,7 +535,7 @@ function spaceObject(
     (value.kind === "wreck" ? wreckState(value.id, value.wreck) : value.wreck === undefined) &&
     (value.release === undefined ||
       (value.kind === "pickup" &&
-        record(value.release) &&
+        isRecord(value.release) &&
         nonnegative(value.release.at) &&
         (value.release.from === undefined || vector(value.release.from)))) &&
     (value.amount === undefined ||
@@ -567,7 +559,7 @@ function spaceObject(
         CRYSTAL_FLAGS.includes(value.crystals as CrystalFlag))) &&
     (value.orbit === undefined ||
       (value.kind === "rock" &&
-        record(value.orbit) &&
+        isRecord(value.orbit) &&
         vector(value.orbit) &&
         nonnegative(value.orbit.radius) &&
         finite(value.orbit.rate) &&
@@ -579,13 +571,13 @@ function spaceObject(
         (value.spinStart as number) < (ASTEROID_SHAPES.get(value.asteroid)?.frames.length ?? 0))) &&
     (value.river === undefined ||
       (value.kind === "debris" &&
-        record(value.river) &&
+        isRecord(value.river) &&
         typeof value.river.current === "string" &&
         finite(value.river.arc))) &&
     (value.enemy === undefined ||
       (value.kind === "enemy" &&
         enemyState(galaxy, value.enemy) &&
-        record(value.enemy) &&
+        isRecord(value.enemy) &&
         (value.routeId === undefined || value.enemy.hullProfile === undefined) &&
         value.enemy.id === value.id)) &&
     nonnegative(value.radius) &&
@@ -625,7 +617,7 @@ function validBossProgress(galaxy: GalaxyNumber, progress: Record<string, unknow
   if (boss === undefined) {
     return true;
   }
-  if ((galaxy !== 1 && galaxy !== 4) || !record(boss) || !vector(boss.site)) {
+  if ((galaxy !== 1 && galaxy !== 4) || !isRecord(boss) || !vector(boss.site)) {
     return false;
   }
   if (
@@ -712,7 +704,7 @@ function validClaimProgress(galaxy: GalaxyNumber, progress: Record<string, unkno
     Number(progress.stage) < 3 ||
     !Array.isArray(progress.known) ||
     !progress.known.includes(CARTWHEEL_STORY_SHIPS.station) ||
-    !record(claim) ||
+    !isRecord(claim) ||
     !vector(claim.site) ||
     !vector(claim.fieldSite) ||
     (claim.firstHardpointLost !== undefined && claim.firstHardpointLost !== true)
@@ -778,7 +770,7 @@ function validRedactProgress(galaxy: GalaxyNumber, progress: Record<string, unkn
     galaxy !== 5 ||
     progress.stage !== 6 ||
     progress.questComplete !== true ||
-    !record(boss) ||
+    !isRecord(boss) ||
     !vector(boss.relay) ||
     !vector(boss.site) ||
     (boss.firstHardpointLost !== undefined && boss.firstHardpointLost !== true)
@@ -852,14 +844,14 @@ function validSounderProgress(galaxy: GalaxyNumber, progress: Record<string, unk
   if (boss === undefined) {
     return true;
   }
-  if (galaxy !== 3 || !record(boss) || progress.questComplete !== true || progress.stage !== 5) {
+  if (galaxy !== 3 || !isRecord(boss) || progress.questComplete !== true || progress.stage !== 5) {
     return false;
   }
   if (boss.phase === "resolved") {
     return (
       Object.keys(boss).length === 2 &&
       (boss.outcome === "defeated" || boss.outcome === "disabled") &&
-      record(progress.requiredSites) &&
+      isRecord(progress.requiredSites) &&
       vector(progress.requiredSites.holodisk)
     );
   }
@@ -876,7 +868,7 @@ function validSounderProgress(galaxy: GalaxyNumber, progress: Record<string, unk
       ) &&
       new Set(boss.actors.map((actor) => actor.id)).size === boss.actors.length &&
       boss.actors.some((actor) => actor.id === WHIRLPOOL_CAPITAL_BOSS.id) &&
-      record(progress.requiredSites) &&
+      isRecord(progress.requiredSites) &&
       vector(progress.requiredSites.holodisk)
     );
   }
@@ -923,9 +915,9 @@ function persistentWorld(
   value: unknown,
 ): value is PersistentWorldState {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     value.version !== 1 ||
-    !record(value.notables) ||
+    !isRecord(value.notables) ||
     Object.keys(value).some((key) => !["version", "notables"].includes(key))
   ) {
     return false;
@@ -1009,7 +1001,7 @@ function boundedLevel(value: unknown, prices: number): boolean {
 /** Every upgrade weapon's shots left, each a whole number, none negative. */
 function ammoCounts(value: unknown): value is AmmoCounts {
   return (
-    record(value) &&
+    isRecord(value) &&
     Object.keys(value).length === UPGRADE_WEAPONS.length &&
     UPGRADE_WEAPONS.every(
       (weapon) => Number.isSafeInteger(value[weapon]) && nonnegative(value[weapon]),
@@ -1018,8 +1010,8 @@ function ammoCounts(value: unknown): value is AmmoCounts {
 }
 function upgradeLevels(value: unknown): value is UpgradeLevels {
   return (
-    record(value) &&
-    record(value.weapons) &&
+    isRecord(value) &&
+    isRecord(value.weapons) &&
     Object.keys(value.weapons).length === Object.keys(WEAPON_CATALOG).length &&
     Object.keys(WEAPON_CATALOG).every((weapon) =>
       boundedLevel(
@@ -1046,7 +1038,7 @@ function rechargeState(value: Record<string, unknown>): boolean {
 
 function economyState(value: unknown): value is EconomyState {
   return (
-    record(value) &&
+    isRecord(value) &&
     rechargeState(value) &&
     Number.isSafeInteger(value.stardust) &&
     nonnegative(value.stardust) &&
@@ -1067,7 +1059,7 @@ function economyState(value: unknown): value is EconomyState {
 /** Each greeted place is one of the galaxy's stations, greeted a whole number of times. */
 function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     Object.entries(value).every(
       ([id, docked]) =>
         namesSavedStation(ECONOMY, galaxy, id) &&
@@ -1078,7 +1070,7 @@ function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
 }
 function donations(galaxy: GalaxyNumber, value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     Object.entries(value).every(([id, paid]) => {
       const project = galaxyProjects(galaxy).find((entry) => entry.id === id);
       return (
@@ -1092,7 +1084,7 @@ function donations(galaxy: GalaxyNumber, value: unknown): boolean {
 }
 /** Each revealed project appears once and is one of the galaxy's projects, fully paid. */
 function revealedProjects(galaxy: GalaxyNumber, donated: unknown, value: unknown): boolean {
-  const paid = record(donated) ? donated : {};
+  const paid = isRecord(donated) ? donated : {};
   return (
     strings(value) &&
     Array.isArray(value) &&
@@ -1113,7 +1105,7 @@ function stationIds(galaxy: GalaxyNumber, value: unknown): boolean {
 }
 
 function stationOffer(value: unknown): value is StationOffer {
-  if (!record(value) || Object.keys(value).length !== 2) {
+  if (!isRecord(value) || Object.keys(value).length !== 2) {
     return false;
   }
   switch (value.kind) {
@@ -1145,7 +1137,7 @@ function purchasedStock(
     return true;
   }
   if (
-    !record(value) ||
+    !isRecord(value) ||
     Object.keys(value).length !== 2 ||
     !finite(value.availableAfter) ||
     value.availableAfter < STATION_RESTOCK_SECONDS ||
@@ -1165,7 +1157,7 @@ function purchasedStock(
       : [ECONOMY.weaponUpgradePrices[item.weapon], economy.levels.weapons[item.weapon]];
   const level = value.level;
   return (
-    record(level) &&
+    isRecord(level) &&
     Object.keys(level).length === 2 &&
     level.max === prices.length + 1 &&
     finite(level.current) &&
@@ -1185,11 +1177,11 @@ function validStationRestock(
     return true;
   }
   if (
-    !record(value) ||
+    !isRecord(value) ||
     !finite(value.flightSeconds) ||
     value.flightSeconds < 0 ||
     value.flightSeconds > Number.MAX_SAFE_INTEGER - STATION_RESTOCK_SECONDS ||
-    !record(value.stations)
+    !isRecord(value.stations)
   ) {
     return false;
   }
@@ -1205,7 +1197,7 @@ function validStationRestock(
       typeof id !== "string" ||
       key !== JSON.stringify([galaxy, id]) ||
       !namesSavedStation(ECONOMY, galaxy, id) ||
-      !record(slots)
+      !isRecord(slots)
     ) {
       return false;
     }
@@ -1213,7 +1205,7 @@ function validStationRestock(
     const position = ROUTE_POSITION[galaxy];
     const stock = stationStock(ECONOMY, position, id);
     for (const [slot, entry] of Object.entries(slots)) {
-      if (!record(entry) || !stationOffer(entry.item) || !onSale(position, entry.item)) {
+      if (!isRecord(entry) || !stationOffer(entry.item) || !onSale(position, entry.item)) {
         return false;
       }
       const { item } = entry;
@@ -1283,14 +1275,14 @@ function unsoldCharts(charted: readonly string[], value: unknown): boolean {
  */
 function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     typeof value.id !== "string" ||
     !JOB_TYPES.includes(value.type as (typeof JOB_TYPES)[number]) ||
     typeof value.station !== "string" ||
     !namesSavedStation(ECONOMY, galaxy, value.station) ||
     !nonnegative(value.reward) ||
     typeof value.item !== "string" ||
-    !record(value.target) ||
+    !isRecord(value.target) ||
     !vector(value.target) ||
     typeof value.target.id !== "string" ||
     (value.spot !== undefined && !vector(value.spot))
@@ -1323,8 +1315,8 @@ const GALAXY_KEYS = GALAXY_NUMBERS.map(String);
 /** Saved job boards. */
 function jobsState(value: unknown): boolean {
   if (
-    !record(value) ||
-    !record(value.boards) ||
+    !isRecord(value) ||
+    !isRecord(value.boards) ||
     !Number.isSafeInteger(value.made) ||
     !nonnegative(value.made)
   ) {
@@ -1334,7 +1326,7 @@ function jobsState(value: unknown): boolean {
   return Object.entries(value.boards).every(
     ([galaxy, stations]) =>
       galaxies.includes(galaxy) &&
-      record(stations) &&
+      isRecord(stations) &&
       Object.entries(stations).every(
         ([station, offers]) =>
           namesSavedStation(ECONOMY, Number(galaxy) as GalaxyNumber, station) &&
@@ -1342,7 +1334,7 @@ function jobsState(value: unknown): boolean {
           offers.every(
             (offer) =>
               jobOffer(Number(galaxy) as GalaxyNumber, offer) &&
-              record(offer) &&
+              isRecord(offer) &&
               offer.station === station,
           ),
       ),
@@ -1351,11 +1343,11 @@ function jobsState(value: unknown): boolean {
 /** Saved optional task slots, one per galaxy: each a held job or an activity with its progress. */
 function optionalTasks(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     Object.entries(value).every(
       ([galaxy, task]) =>
         GALAXY_KEYS.includes(galaxy) &&
-        record(task) &&
+        isRecord(task) &&
         ((task.kind === "job" &&
           jobOffer(Number(galaxy) as GalaxyNumber, task) &&
           (task.carrying === undefined || typeof task.carrying === "boolean") &&
@@ -1373,8 +1365,8 @@ const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;
  * shop still sells keep their stock index, which depends only on the station's identity.
  */
 function dropUnsoldStock(value: Record<string, unknown>): void {
-  const restock = record(value.stationRestock) ? value.stationRestock.stations : undefined;
-  if (!record(restock)) {
+  const restock = isRecord(value.stationRestock) ? value.stationRestock.stations : undefined;
+  if (!isRecord(restock)) {
     return;
   }
   for (const [key, slots] of Object.entries(restock)) {
@@ -1384,7 +1376,7 @@ function dropUnsoldStock(value: Record<string, unknown>): void {
     } catch {
       continue; // A malformed key fails restock validation.
     }
-    if (!Array.isArray(identity) || typeof identity[1] !== "string" || !record(slots)) {
+    if (!Array.isArray(identity) || typeof identity[1] !== "string" || !isRecord(slots)) {
       continue;
     }
     const sold: readonly string[] = stationShop(Number(identity[0]), identity[1]);
@@ -1409,44 +1401,45 @@ function dropRetiredStations(value: Record<string, unknown>): void {
   const progress = value.progress as Record<string, unknown>;
   for (const galaxy of GALAXY_NUMBERS) {
     const p = progress[galaxy];
-    if (!record(p)) {
+    if (!isRecord(p)) {
       continue;
     }
     if (Array.isArray(p.stations)) {
       p.stations = p.stations.filter((id) => !retired(id));
     }
-    if (record(p.greetings)) {
+    if (isRecord(p.greetings)) {
       for (const id of Object.keys(p.greetings).filter((key) => retired(key))) {
         delete p.greetings[id];
       }
     }
-    if (record(p.andromeda) && retired(p.andromeda.station)) {
+    if (isRecord(p.andromeda) && retired(p.andromeda.station)) {
       delete p.andromeda.station;
       delete p.andromeda.courierAmbush;
     }
-    const boards = record(value.jobs) && record(value.jobs.boards) ? value.jobs.boards : undefined;
+    const boards =
+      isRecord(value.jobs) && isRecord(value.jobs.boards) ? value.jobs.boards : undefined;
     const board = boards?.[galaxy];
-    if (record(board)) {
+    if (isRecord(board)) {
       for (const [station, offers] of Object.entries(board)) {
         if (retired(station)) {
           delete board[station];
         } else if (Array.isArray(offers)) {
           board[station] = offers.filter(
-            (offer) => !(record(offer) && record(offer.target) && retired(offer.target.id)),
+            (offer) => !(isRecord(offer) && isRecord(offer.target) && retired(offer.target.id)),
           );
         }
       }
     }
-    const task = record(value.tasks) ? value.tasks[galaxy] : undefined;
+    const task = isRecord(value.tasks) ? value.tasks[galaxy] : undefined;
     if (
-      record(task) &&
-      (retired(task.station) || (record(task.target) && retired(task.target.id)))
+      isRecord(task) &&
+      (retired(task.station) || (isRecord(task.target) && retired(task.target.id)))
     ) {
       delete (value.tasks as Record<string, unknown>)[galaxy];
     }
   }
-  const restock = record(value.stationRestock) ? value.stationRestock.stations : undefined;
-  if (record(restock)) {
+  const restock = isRecord(value.stationRestock) ? value.stationRestock.stations : undefined;
+  if (isRecord(restock)) {
     for (const key of Object.keys(restock)) {
       try {
         const identity: unknown = JSON.parse(key);
@@ -1462,14 +1455,14 @@ function dropRetiredStations(value: Record<string, unknown>): void {
     value.docked = null;
   }
   const flight = value.flight;
-  if (record(flight)) {
+  if (isRecord(flight)) {
     if (Array.isArray(flight.objects)) {
       flight.objects = flight.objects.filter(
-        (object) => !(record(object) && object.kind === "station" && retired(object.id)),
+        (object) => !(isRecord(object) && object.kind === "station" && retired(object.id)),
       );
     }
     const notables =
-      record(flight.world) && record(flight.world.notables) ? flight.world.notables : undefined;
+      isRecord(flight.world) && isRecord(flight.world.notables) ? flight.world.notables : undefined;
     for (const id of Object.keys(notables ?? {}).filter((key) => retired(key))) {
       delete notables![id];
     }
@@ -1489,17 +1482,20 @@ function dropRemovedLandmarks(value: Record<string, unknown>): void {
     return index !== undefined && Number(index) >= LANDMARK_TUNING.count;
   };
   const surveys = (offer: unknown) =>
-    record(offer) && offer.type === "survey" && record(offer.target) && removed(offer.target.id);
+    isRecord(offer) &&
+    offer.type === "survey" &&
+    isRecord(offer.target) &&
+    removed(offer.target.id);
   const progress = value.progress as Record<string, unknown>;
-  const boards = record(value.jobs) && record(value.jobs.boards) ? value.jobs.boards : {};
-  const tasks = record(value.tasks) ? value.tasks : {};
+  const boards = isRecord(value.jobs) && isRecord(value.jobs.boards) ? value.jobs.boards : {};
+  const tasks = isRecord(value.tasks) ? value.tasks : {};
   for (const galaxy of GALAXY_NUMBERS) {
     const p = progress[galaxy];
-    if (record(p) && Array.isArray(p.charted)) {
+    if (isRecord(p) && Array.isArray(p.charted)) {
       p.charted = p.charted.filter((id) => !removed(id));
     }
     const board = boards[galaxy];
-    if (record(board)) {
+    if (isRecord(board)) {
       for (const [station, offers] of Object.entries(board)) {
         if (Array.isArray(offers)) {
           board[station] = offers.filter((offer) => !surveys(offer));
@@ -1525,11 +1521,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
   try {
     const value: unknown = typeof saved === "string" ? JSON.parse(saved) : structuredClone(saved);
     if (
-      !record(value) ||
+      !isRecord(value) ||
       value.version !== SAVE_VERSION ||
       !["home", "space"].includes(String(value.mode)) ||
       !GALAXY_NUMBERS.includes(value.selectedGalaxy as GalaxyNumber) ||
-      !record(value.progress)
+      !isRecord(value.progress)
     ) {
       return null;
     }
@@ -1558,8 +1554,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       const p = value.progress[id];
       if (
         id === 4 &&
-        record(p) &&
-        record(p.needle) &&
+        isRecord(p) &&
+        isRecord(p.needle) &&
         p.needle.practiceLit === 3 &&
         Number.isInteger(p.needle.eyeLit) &&
         Number(p.needle.eyeLit) >= 0 &&
@@ -1573,8 +1569,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         }
       }
       if (
-        record(p) &&
-        record(p.explorationSites) &&
+        isRecord(p) &&
+        isRecord(p.explorationSites) &&
         validGalaxyGeography(p.geography) &&
         typeof p.geography.seed === "number" &&
         p.geography.seed <= 0xffffffff
@@ -1582,27 +1578,29 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         dropRetiredExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites);
       }
       if (
-        !record(p) ||
+        !isRecord(p) ||
         !validBossProgress(id, p) ||
         !validRedactProgress(id, p) ||
         !validClaimProgress(id, p) ||
         !validSounderProgress(id, p) ||
         (p.geography !== undefined && !validGalaxyGeography(p.geography)) ||
         (p.explorationSites !== undefined &&
-          (!record(p.geography) ||
+          (!isRecord(p.geography) ||
             typeof p.geography.seed !== "number" ||
             !validExplorationSites(GALAXY_SIDE, id, p.geography.seed, p.explorationSites))) ||
         (p.requiredSites !== undefined &&
           !(
-            record(p.requiredSites) &&
+            isRecord(p.requiredSites) &&
             Object.entries(p.requiredSites).every(
               ([siteId, point]) => destinationIds[id]?.includes(siteId) && vector(point),
             )
           )) ||
         !validHostileStationSites(id, p.hostileSites) ||
-        (record(p.hostileSites) &&
+        (isRecord(p.hostileSites) &&
           Object.keys(p.hostileSites).length > 0 &&
-          (!record(p.geography) || p.geography.seed === null || p.geography.seed === undefined)) ||
+          (!isRecord(p.geography) ||
+            p.geography.seed === null ||
+            p.geography.seed === undefined)) ||
         !validEarthChoices(content, id, p.earthChoices) ||
         (p.markerKnowledge !== undefined && !validTargetKnowledge(p.markerKnowledge)) ||
         (p.andromeda !== undefined && (id !== 5 || !validAndromedaProgress(p.andromeda))) ||
@@ -1656,7 +1654,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         return null;
       }
     }
-    if (record(value.tasks) && record(value.tasks[4])) {
+    if (isRecord(value.tasks) && isRecord(value.tasks[4])) {
       const task = value.tasks[4];
       if (task.kind === "activity" && task.id === "threadNeedle" && task.reward === 150) {
         task.reward = ACTIVITIES[4]!.reward;
@@ -1673,11 +1671,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     if (value.dialogue !== null) {
       const d = value.dialogue;
       if (
-        !record(d) ||
+        !isRecord(d) ||
         !["title", "text", "context"].every((k) => typeof d[k] === "string") ||
         !Array.isArray(d.choices) ||
         !d.choices.every(
-          (c) => record(c) && typeof c.id === "string" && typeof c.label === "string",
+          (c) => isRecord(c) && typeof c.id === "string" && typeof c.label === "string",
         )
       ) {
         return null;
@@ -1710,7 +1708,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     if (value.flight !== null) {
       const f = value.flight;
       if (
-        !record(f) ||
+        !isRecord(f) ||
         !validFlightTopology(f.topology) ||
         (f.exploration !== undefined &&
           !validExplorationState(
@@ -1749,7 +1747,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         (f.tow !== undefined && !vector(f.tow)) ||
         (f.calf !== undefined &&
           !(
-            record(f.calf) &&
+            isRecord(f.calf) &&
             vector(f.calf) &&
             vector(f.calf.velocity) &&
             typeof f.calf.following === "boolean"
@@ -1807,7 +1805,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       if (
         f.storyScene !== undefined &&
         !(
-          record(f.storyScene) &&
+          isRecord(f.storyScene) &&
           nonnegative(f.storyScene.at) &&
           typeof f.storyScene.lineDue === "boolean" &&
           typeof f.storyScene.id === "string" &&
@@ -1836,7 +1834,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         (f.summonedGuards !== undefined && !strings(f.summonedGuards)) ||
         (f.guardSummons !== undefined &&
           !(
-            record(f.guardSummons) &&
+            isRecord(f.guardSummons) &&
             Object.entries(f.guardSummons).every(
               ([id, at]) =>
                 Array.isArray(f.guardCues) &&
@@ -1846,7 +1844,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           )) ||
         (f.encounterCells !== undefined &&
           !(
-            record(f.encounterCells) &&
+            isRecord(f.encounterCells) &&
             Object.entries(f.encounterCells).every(
               ([cell, pack]) =>
                 /^-?\d+,-?\d+$/.test(cell) && (pack === null || typeof pack === "string"),
@@ -1894,12 +1892,12 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         return null;
       }
       if (f.requiredPlans !== undefined) {
-        if (!record(f.requiredPlans)) {
+        if (!isRecord(f.requiredPlans)) {
           return null;
         }
         const progress = value.progress[value.selectedGalaxy as GalaxyNumber];
         const sites =
-          record(progress) && record(progress.requiredSites) ? progress.requiredSites : {};
+          isRecord(progress) && isRecord(progress.requiredSites) ? progress.requiredSites : {};
         const owned = new Set([
           ...f.objects.map((object) => object.id),
           ...Object.keys((f.world as PersistentWorldState).notables),
@@ -1907,7 +1905,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         for (const [id, rawPlan] of Object.entries(f.requiredPlans)) {
           if (
             !routes.includes(id) ||
-            !record(rawPlan) ||
+            !isRecord(rawPlan) ||
             Object.keys(rawPlan).length !== 3 ||
             !spaceObject(value.selectedGalaxy as GalaxyNumber, routes, rawPlan.site)
           ) {
@@ -1947,10 +1945,10 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           const point = sites[id];
           if (
             plan.site.id !== id ||
-            (record(f.combat) &&
+            (isRecord(f.combat) &&
               Array.isArray(f.combat.routeEncounters) &&
               f.combat.routeEncounters.includes(id)) ||
-            !record(point) ||
+            !isRecord(point) ||
             plan.site.x !== point.x ||
             plan.site.y !== point.y
           ) {
@@ -1962,8 +1960,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             }
             owned.add(actor.id);
             if (
-              record(f.markerActors) &&
-              record(f.markerActors.knowledge) &&
+              isRecord(f.markerActors) &&
+              isRecord(f.markerActors.knowledge) &&
               Object.hasOwn(f.markerActors.knowledge, actor.id)
             ) {
               return null;
@@ -2000,7 +1998,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !Array.isArray(f.mines) ||
         !Array.from(f.mines).every(
           (mine) =>
-            record(mine) &&
+            isRecord(mine) &&
             vector(mine) &&
             typeof mine.id === "string" &&
             typeof mine.ownerId === "string" &&
@@ -2008,7 +2006,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             finite(mine.damage) &&
             mine.damage > 0 &&
             (mine.end === undefined ||
-              (record(mine.end) &&
+              (isRecord(mine.end) &&
                 nonnegative(mine.end.age) &&
                 ["fizzle", "pop"].includes(String(mine.end.kind)))),
         )
@@ -2027,10 +2025,10 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         (!Array.isArray(pendingPellets) ||
           !Array.from(pendingPellets).every(
             (entry) =>
-              record(entry) &&
+              isRecord(entry) &&
               finite(entry.delay) &&
               entry.delay > 0 &&
-              record(entry.shot) &&
+              isRecord(entry.shot) &&
               entry.shot.projectile === "dot" &&
               finite(entry.shot.life) &&
               entry.shot.life > 0 &&
@@ -2043,7 +2041,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !Array.isArray(f.shots) ||
         ![...f.shots, ...(pendingPellets ?? []).map(({ shot }) => shot)].every(
           (s) =>
-            record(s) &&
+            isRecord(s) &&
             vector(s) &&
             vector(s.velocity) &&
             typeof s.id === "string" &&
@@ -2059,13 +2057,13 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
               (s.enemy && s.enemyWeapon === "ringBurst" && s.projectile === "bolt")) &&
             (s.fan === undefined ||
               (s.projectile === "bolt" &&
-                record(s.fan) &&
+                isRecord(s.fan) &&
                 Number.isInteger(s.fan.count) &&
                 Number(s.fan.count) > 1 &&
                 vector(s.fan.origin))) &&
             (s.fade === undefined ||
               (s.projectile === "dot" &&
-                record(s.fade) &&
+                isRecord(s.fade) &&
                 finite(s.fade.initialLife) &&
                 s.fade.initialLife > 0 &&
                 finite(s.fade.projectedRange) &&
@@ -2088,7 +2086,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     if (value.pendingStory !== undefined) {
       const pending = value.pendingStory;
       if (
-        !record(pending) ||
+        !isRecord(pending) ||
         Reflect.ownKeys(pending).length !== 2 ||
         !Object.hasOwn(pending, "cursor") ||
         !Object.hasOwn(pending, "slept") ||

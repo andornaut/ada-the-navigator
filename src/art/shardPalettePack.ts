@@ -1,3 +1,4 @@
+import { finite, finitePair, hexColour, isRecord } from "../lib/index.ts";
 import { readShards, type ShardData } from "./destructionArt.ts";
 
 const RECOLORS = ["garnet", "claim", "needle"] as const;
@@ -8,20 +9,8 @@ interface ShardPalettePack {
   readonly forFamily: (family: "coral" | Recolor) => ShardData;
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function list(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
-}
-
-function finite(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value);
-}
-
-function pair(value: unknown): boolean {
-  return list(value) && value.length === 2 && finite(value[0]) && finite(value[1]);
 }
 
 function validPoints(value: unknown): boolean {
@@ -36,13 +25,9 @@ function validPoints(value: unknown): boolean {
   return true;
 }
 
-function color(value: unknown): value is string {
-  return typeof value === "string" && /^#[0-9a-f]{6}$/iu.test(value);
-}
-
 function validShard(value: unknown): boolean {
   return (
-    record(value) &&
+    isRecord(value) &&
     (value.kind === "fleck" || value.kind === "hull" || value.kind === "part") &&
     [value.spin, value.jitter, value.distance, value.lift].every(finite)
   );
@@ -54,18 +39,18 @@ function readPolygonColors(
 ): Set<string> | undefined {
   const colors = new Set<string>();
   for (const [index, heading] of headings.entries()) {
-    if (!record(heading) || heading.index !== index || !list(heading.shards)) {
+    if (!isRecord(heading) || heading.index !== index || !list(heading.shards)) {
       return undefined;
     }
     for (const entry of heading.shards) {
       if (
-        !record(entry) ||
+        !isRecord(entry) ||
         typeof entry.shard !== "number" ||
         !Number.isInteger(entry.shard) ||
         entry.shard < 0 ||
         entry.shard >= shardCount ||
-        !pair(entry.centroid) ||
-        !pair(entry.drift) ||
+        !finitePair(entry.centroid) ||
+        !finitePair(entry.drift) ||
         !finite(entry.nearness) ||
         !finite(entry.nearnessDrift) ||
         !list(entry.polygons)
@@ -73,7 +58,7 @@ function readPolygonColors(
         return undefined;
       }
       for (const polygon of entry.polygons) {
-        if (!record(polygon) || !color(polygon.color) || !validPoints(polygon.points)) {
+        if (!isRecord(polygon) || !hexColour(polygon.color) || !validPoints(polygon.points)) {
           return undefined;
         }
         colors.add(polygon.color);
@@ -84,13 +69,13 @@ function readPolygonColors(
 }
 
 function readPalette(value: unknown, colors: ReadonlySet<string>): Map<string, string> | undefined {
-  if (!record(value) || Object.keys(value).length !== colors.size) {
+  if (!isRecord(value) || Object.keys(value).length !== colors.size) {
     return undefined;
   }
   const palette = new Map<string, string>();
   for (const source of colors) {
     const target = value[source];
-    if (!Object.hasOwn(value, source) || !color(target)) {
+    if (!Object.hasOwn(value, source) || !hexColour(target)) {
       return undefined;
     }
     palette.set(source, target);
@@ -120,13 +105,13 @@ export function readShardPalettePack(
   archetype: string,
 ): ShardPalettePack | undefined {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     value.version !== 2 ||
-    !record(value.core) ||
+    !isRecord(value.core) ||
     value.core.archetype !== archetype ||
     !finite(value.core.frame) ||
     !finite(value.core.halfSpan) ||
-    !record(value.palettes) ||
+    !isRecord(value.palettes) ||
     Object.keys(value.palettes).length !== RECOLORS.length
   ) {
     return undefined;
