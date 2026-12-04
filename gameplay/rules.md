@@ -686,17 +686,17 @@ identities; portrait reuse does not turn them into a new keeper. Tech owns the
 representation and deterministic collision handling; stability does
 not require a new save field.
 
-Generic station labels use "{word} {word} Station", two words from this
-ordered alphabet:
+Generic station labels use "{column word} {row word} Station": the words for
+the column and row of the station's cell in the galaxy's 15 by 15 station grid
+([Stations](economy.md#stations)), from this ordered alphabet of cell words:
 
-Amber, Beacon, Comet, Dawn, Ember, Fern, Glimmer, Haven, Iris, Juniper, Kite,
-Lantern, Meadow, Nova, Orbit, Pebble.
+Amber, Beacon, Comet, Dawn, Ember, Fern, Haven, Iris, Juniper, Kite, Lantern,
+Meadow, Nova, Orbit, Pebble.
 
-Each galaxy keeps the ordered word pairs (256) whose label fits one row of the
-station card title at its minimum size on the phone layout, and maps each
-stable station identity, including placement layer and cell, to a fixed index
-in that list. A label is unique within its galaxy and may recur in another
-galaxy. Never derive labels from
+Every such label fits one row of the station card title at its minimum size on
+the phone layout. Glimmer is reserved for named stations, such as Cartwheel's
+Glimmer Amber Station. A cell holds at most one station, so a label is unique
+within its galaxy and may recur in another galaxy. Never derive labels from
 discovery order, a station index or a collision-prone hash, and never show raw
 coordinates or numeric ids. These words are a label code, not new NPC stories.
 Named story destinations and Quartz's mining hub retain their existing labels.
