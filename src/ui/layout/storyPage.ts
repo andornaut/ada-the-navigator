@@ -1,8 +1,8 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { SAFE_MARGIN, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
+import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { type Insets, playView, safeRect, type Size } from "./core/index.ts";
+import { hudRect, type Insets, playView, type Size, STORY_SKIP } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 
 export const STORY_CHOICE_GAP = 16;
@@ -51,22 +51,45 @@ export function storyChoiceWidth(inner: number): number {
   );
 }
 
-/** The panel and its columns for a logical view and its logical safe insets. */
+/**
+ * The bottom spread's panel and its columns for a logical view and its logical safe insets, as the
+ * storybook draws it (art/layout.md "Storybook page"): each side at the greater of its centred
+ * gutter round the 720 game width and its safe inset, the bottom on the bottom inset. The copy
+ * starts the padding inside the game area's left edge; the choice column ends at Skip's right
+ * edge, on the HUD rect's right edge (a story page shows the Menu disc, not Settings), or at the
+ * panel's frame where that is further in.
+ */
 export function storyPanelLayout(insets: Insets, view: Size): StoryPanelLayout {
-  const available = safeRect(insets, SAFE_MARGIN.page, view);
-  const width = Math.min(available.width, SCREEN.width);
-  const x = available.x + (available.width - width) / 2;
   const { columnGap, padding, rule } = STORY_PANEL;
-  const inner = width - 2 * padding;
+  const gutter = (view.width - SCREEN.width) / 2;
+  const left = Math.max(gutter, insets.left);
+  const right = Math.max(gutter, insets.right);
+  const hud = hudRect(insets, view);
+  const action = Math.max(
+    view.width - hud.x - hud.width + STORY_SKIP.right.corner,
+    right + CARD_SLICE,
+  );
+  const x = left + padding + playView(view).x - gutter;
+  const inner = view.width - action - x;
   const choiceWidth = storyChoiceWidth(inner);
-  const text = { width: inner - columnGap - choiceWidth, x: x + padding };
+  const text = { width: inner - columnGap - choiceWidth, x };
   return {
-    bottom: available.y + available.height,
+    bottom: view.height - insets.bottom,
     choice: { width: choiceWidth, x: text.x + text.width + columnGap },
-    panel: { width, x },
+    panel: { width: view.width - left - right, x: left },
     rule: text.x + text.width + (columnGap - rule.width) / 2,
     text,
   };
+}
+
+/**
+ * The panel's top for its content height: at least half the view tall, growing upward to the top
+ * cap, `top` below the HUD rect's top (STORY_PANEL_TOP, or STORY_ROOM_PANEL_TOP on Ada's room page).
+ */
+export function storyPanelTop(insets: Insets, view: Size, height: number, top: number): number {
+  const bottom = view.height - insets.bottom;
+  const cap = Math.max(hudRect(insets, view).y + top, insets.top);
+  return Math.max(cap, bottom - Math.max(height, Math.min(view.height / 2, bottom - cap)));
 }
 
 /** A canvas's cover scale: never below 1, and enough to cover the view. */

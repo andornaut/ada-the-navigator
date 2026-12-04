@@ -26,7 +26,7 @@ import {
   storySubjects,
 } from "../story/storyArt.ts";
 import { readStoryCompositionAssets } from "../story/storyCompositions.ts";
-import { STORY_BUTTON } from "./core/controls.ts";
+import { TEXT_BUTTON } from "./core/controls.ts";
 import {
   hudRect,
   type Insets,
@@ -45,6 +45,7 @@ import {
   storyCamera,
   storyChoiceWidth,
   storyPanelLayout,
+  storyPanelTop,
 } from "./storyPage.ts";
 
 const PORTRAITS = new Set(["Ada", "Astra", "Penny", "Unknown voice", "Admiral Archie"]);
@@ -72,10 +73,10 @@ function textHeight(page: StoryPage, width: number): number {
   return portrait ? Math.max(height, FLOAT_BOTTOM) : height;
 }
 
-/** A story button's height for a label in a face width: 36, growing a label line per line. */
-function buttonHeight(label: string, width: number, inset: number = STORY_BUTTON.inset): number {
-  const lines = lineCount(label, TYPE.label.size, "bold", () => width - 2 * inset);
-  return STORY_BUTTON.height + (lines - 1) * TYPE.label.lineHeight;
+/** A story button's height for a label in a face width: 48, growing a label line per line. */
+function buttonHeight(label: string, width: number, inset: number = TEXT_BUTTON.inset): number {
+  const lines = lineCount(label, TEXT_BUTTON.label.size, "bold", () => width - 2 * inset);
+  return TEXT_BUTTON.height + (lines - 1) * TEXT_BUTTON.label.lineHeight;
 }
 
 /** The choice column's height: choices, a full-row named action, then the page controls. */
@@ -97,11 +98,11 @@ function choiceHeight(page: StoryPage, width: number): number {
   }
   if (
     page.action &&
-    measure(page.action, TYPE.label.size, "bold") + 2 * STORY_BUTTON.inset > half
+    measure(page.action, TEXT_BUTTON.label.size, "bold") + 2 * TEXT_BUTTON.inset > half
   ) {
     parts.push(buttonHeight(page.action, width));
   }
-  parts.push(STORY_BUTTON.height);
+  parts.push(TEXT_BUTTON.height);
   return parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * STORY_CHOICE_GAP;
 }
 
@@ -120,16 +121,22 @@ const SCREENS: readonly Screen[] = [
   { insets: NONE, name: "1280x720", view: { height: 405, width: 720 } },
 ];
 
-/** The panel's height and top for a page on a screen, and its top cap there. */
+/**
+ * A page's panel on a screen: its content height with the padding, the top that height alone
+ * reaches, its top cap, and its drawn top, at least half the view tall and within the cap.
+ */
 function panelFor(page: StoryPage, screen: Screen) {
   const layout = storyPanelLayout(screen.insets, screen.view);
   const height =
     2 * STORY_PANEL.padding +
     Math.max(textHeight(page, layout.text.width), choiceHeight(page, layout.choice.width));
-  const cap =
-    hudRect(screen.insets, screen.view).y +
-    (page.id === "room" ? STORY_ROOM_PANEL_TOP : STORY_PANEL_TOP);
-  return { cap, height, top: layout.bottom - height };
+  const capTop = page.id === "room" ? STORY_ROOM_PANEL_TOP : STORY_PANEL_TOP;
+  return {
+    cap: hudRect(screen.insets, screen.view).y + capTop,
+    height,
+    reach: layout.bottom - height,
+    top: storyPanelTop(screen.insets, screen.view, height, capTop),
+  };
 }
 
 const labels = {
@@ -161,16 +168,19 @@ const PAGES: readonly StoryPage[] = [
 ];
 
 describe("story panel layout", () => {
-  it("places the panel and its columns as Art's storybook rects", () => {
+  it("places the bottom spread's panel and its columns as the storybook draws them", () => {
     const rows = SCREENS.map((screen) => {
       const { bottom, choice, panel, rule, text } = storyPanelLayout(screen.insets, screen.view);
       return [panel.x, panel.width, bottom, text.x, text.width, rule, choice.x, choice.width];
     });
+    // The panel's sides on the gutter or the inset, the copy 16 inside the game area, and the
+    // choice column ending on Skip's right edge at the HUD rect's (the smoke's 1280x720 story
+    // shows the rule at 441.5).
     const expected = [
-      [43, 634, 341, 59, 345, 416, 429, 232],
-      [43, 693.08, 341, 59, 394.37, 465.37, 478.37, 241.71],
-      [29.54, 720, 344, 45.54, 411.06, 468.6, 481.6, 251.94],
-      [16, 688, 389, 32, 391.22, 435.22, 448.22, 239.78],
+      [43, 634, 341, 59, 359, 430, 443, 232],
+      [43, 693.08, 341, 58.46, 403.38, 473.84, 486.84, 247.23],
+      [29.54, 720, 360, 45, 413.54, 470.54, 483.54, 253.46],
+      [0, 720, 405, 16, 413.54, 441.54, 454.54, 253.46],
     ];
     rows.forEach((row, index) => {
       row.forEach((value, column) => {
@@ -223,13 +233,13 @@ describe("story text fit", () => {
   it("fits every page under the top cap at every screen, so none scrolls", () => {
     for (const screen of SCREENS) {
       for (const page of PAGES) {
-        const { cap, top } = panelFor(page, screen);
-        expect(top, `${screen.name}: ${page.text}`).toBeGreaterThanOrEqual(cap);
+        const { cap, reach } = panelFor(page, screen);
+        expect(reach, `${screen.name}: ${page.text}`).toBeGreaterThanOrEqual(cap);
       }
     }
   });
 
-  it("sizes the pages of Art's card table", () => {
+  it("sizes the garden opening and Astra's questions as the browser draws them", () => {
     const opening = PAGES.find(
       ({ id, text }) => id === "opening" && text === CONTENT.chapters[1]!.opening,
     )!;
@@ -238,10 +248,10 @@ describe("story text fit", () => {
     expect(longest.text.length).toBeLessThanOrEqual(220);
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
-    expect(heights(opening)).toEqual([212, 212, 198, 212]);
-
-    expect(heights(questions)).toEqual([200, 200, 200, 200]);
-    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([141, 141, 144, 189]);
+    expect(heights(opening)).toEqual([252, 252, 252, 252]);
+    // Astra's questions: the tops the browser measures aboard on the phone and at 1280x720.
+    expect(heights(questions)).toEqual([248, 248, 248, 248]);
+    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([93, 93, 112, 157]);
   });
 });
 
@@ -252,22 +262,24 @@ describe("Gameplay's limits", () => {
     expect(three.length).toBeGreaterThan(0);
     for (const page of three) {
       for (const { label } of page.choices ?? page.questions ?? []) {
-        expect(buttonHeight(label, narrowest), label).toBe(STORY_BUTTON.height);
+        expect(buttonHeight(label, narrowest), label).toBe(TEXT_BUTTON.height);
       }
     }
   });
 
-  it("fit a page at the three-choice limit: 220 characters, the heading and three 23s", () => {
+  it("fit a page at the three-choice limit: 220 characters, the heading and three one-line labels", () => {
     const words = "Ada and Penny take the long way home past the garden gate".split(" ");
     let text = "";
     for (let index = 0; text.length < 220; index++) {
       text = `${text} ${words[index % words.length]}`.trim();
     }
+    // Each label within 23 characters and on one line at the narrowest choice column.
     const page: StoryPage = {
       background: "grandmaGarden",
-      choices: ["Ask what each one needs", "Help Grandma plant seed", "Meet the new organizer"].map(
+      choices: ["Ask what each needs", "Help plant the seeds", "Meet the organizer"].map(
         (label) => {
           expect(label.length).toBeLessThanOrEqual(23);
+          expect(buttonHeight(label, STORY_PANEL.choiceColumn.min), label).toBe(TEXT_BUTTON.height);
           return { label, next: "x" };
         },
       ),
@@ -276,8 +288,8 @@ describe("Gameplay's limits", () => {
       text: text.slice(0, 220),
     };
     for (const screen of SCREENS) {
-      const { cap, top } = panelFor(page, screen);
-      expect(top, screen.name).toBeGreaterThanOrEqual(cap);
+      const { cap, reach } = panelFor(page, screen);
+      expect(reach, screen.name).toBeGreaterThanOrEqual(cap);
     }
   });
 
@@ -298,8 +310,8 @@ describe("Gameplay's limits", () => {
       text: text.slice(0, 220),
     };
     for (const screen of SCREENS) {
-      const { cap, top } = panelFor(page, screen);
-      expect(top, screen.name).toBeGreaterThanOrEqual(cap);
+      const { cap, reach } = panelFor(page, screen);
+      expect(reach, screen.name).toBeGreaterThanOrEqual(cap);
     }
   });
 });
@@ -420,18 +432,22 @@ describe("story background placement", () => {
       }
       return Object.fromEntries(highest);
     };
-    // Run tops at the two viewport sizes after applying the stacked spacing.
+    // The panel is at least half the view tall: a run's shorter pages hold that floor.
+    const floor = (screen: Screen) =>
+      storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
+    // The browser's measured run tops (the smoke's story-strips-proof.json): Astra's questions
+    // and Grandma's garden pages grow past the floor; the park and Ada's room hold it.
     expect(tops(SCREENS[0]!)).toEqual({
-      aboard: 141,
-      adaRoom: 221,
-      grandmaGarden: 129,
-      park: 229,
+      aboard: 93,
+      adaRoom: floor(SCREENS[0]!),
+      grandmaGarden: 89,
+      park: floor(SCREENS[0]!),
     });
     expect(tops(SCREENS[3]!)).toEqual({
-      aboard: 189,
-      adaRoom: 269,
-      grandmaGarden: 177,
-      park: 285,
+      aboard: 157,
+      adaRoom: floor(SCREENS[3]!),
+      grandmaGarden: 153,
+      park: floor(SCREENS[3]!),
     });
   });
 });
