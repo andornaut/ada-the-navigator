@@ -3,7 +3,12 @@ import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
 import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
 import { PREMISE } from "./premiseCopy.ts";
-import { DESTINATION_EXCLUSION_RADIUS, TALK_RANGE } from "./ranges.ts";
+import {
+  APPROACH_RADIUS,
+  CALM_RADIUS,
+  DESTINATION_EXCLUSION_RADIUS,
+  TALK_RANGE,
+} from "./ranges.ts";
 import { SHIP_PHYSICS } from "./shipPhysics.ts";
 import { MOVING_ROCK_TOP_SPEED } from "./spawnTargets.ts";
 import type { GameContent } from "./types.ts";
@@ -811,14 +816,14 @@ export const CONTENT: GameContent = {
   premise: PREMISE,
   // Provisional starting values for playtesting, not fixed balance requirements.
   tuning: {
-    approachRadius: 160,
+    approachRadius: APPROACH_RADIUS,
     // The battle square reaches 424 from Ada on the 720-wide view.
     battleMargin: 64,
     chunkSize: 512,
     encounterFreshDistance: 600,
     exclusionRadius: DESTINATION_EXCLUSION_RADIUS,
     flight: {
-      arrivalCalm: 2000,
+      arrivalCalm: CALM_RADIUS,
       arrivalGrace: 3,
       damageInterval: 1,
       enemyFireInterval: 2.5,

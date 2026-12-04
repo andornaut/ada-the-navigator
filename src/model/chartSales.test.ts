@@ -10,6 +10,7 @@ import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsQuestId } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -121,9 +122,19 @@ function listen(model: GameModel, seconds: number, terminal: string): string[] {
 describe("chart sales", () => {
   it("prices a chart by its galaxy's route position, as quests.md has it", () => {
     expect(CHART_PRICES).toEqual({ 1: 50, 2: 65, 3: 85, 4: 85, 5: 85, 6: 85 });
-    expect(QUESTS).toContain(
-      "50 Stardust at position 1, 65 at position 2 and 85 at positions 3 to 6",
+    // Each row's route position, or range "3 to 6", and its price.
+    const documented = Object.fromEntries(
+      markdownTable(QUESTS, "Route position", "Chart price (Stardust)").rows.flatMap(
+        ([positions, price]) => {
+          const [first, last = first] = positions!.split(" to ").map(Number);
+          return Array.from({ length: last! - first! + 1 }, (_, index) => [
+            first! + index,
+            Number(price),
+          ]);
+        },
+      ),
     );
+    expect(documented).toEqual(CHART_PRICES);
     for (const galaxy of GALAXY_NUMBERS) {
       expect(chartPrice(galaxy)).toBe(CHART_PRICES[ROUTE_POSITION[galaxy]]);
     }

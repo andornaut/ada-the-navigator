@@ -7,6 +7,15 @@ export const TALK_RANGE = 150;
 export const DESTINATION_EXCLUSION_RADIUS = 150;
 /** Placement and enemy movement keep out of this radius round a station. */
 export const STATION_EXCLUSION_RADIUS = 320;
+/** Ada within this of a station discovers it. */
+export const STATION_DISCOVERY_RADIUS = 320;
+/** No encounter is placed within this of a flight's start or any jump arrival. */
+export const CALM_RADIUS = 2000;
+/**
+ * Ada within this of a place has approached it: a discovery cache lights, the hub replays a cut
+ * scene.
+ */
+export const APPROACH_RADIUS = 160;
 /** Every enemy's sight: no enemy sees or tracks Ada beyond it. */
 export const ENEMY_PERCEPTION = 1000;
 /** Pack members within this distance of the member that spots Ada wake with it. */
@@ -30,7 +39,11 @@ export const TARGET_MARKER_RANGE = 3000;
 
 /** Each range by its row in gameplay/rules.md "Ranges", for the table check. */
 export const RANGE_TABLE: Readonly<Record<string, number>> = {
+  // Rocks keep the destination exclusion radius clear of each launch and arrival point.
+  "Arrival clearance": DESTINATION_EXCLUSION_RADIUS,
+  "Calm radius": CALM_RADIUS,
   "Destination exclusion zone": DESTINATION_EXCLUSION_RADIUS,
+  "Discovery cache light": APPROACH_RADIUS,
   "Enemy edge marker": ENEMY_MARKER_RANGE,
   "Guard and boss edge marker": TARGET_MARKER_RANGE,
   "Home radius": ENEMY_HOME_RADIUS,
@@ -39,6 +52,7 @@ export const RANGE_TABLE: Readonly<Record<string, number>> = {
   "Point of interest sensing": TARGET_MARKER_RANGE,
   Respawn: RESPAWN_RADIUS,
   "Simulation radius": SIMULATION_RADIUS,
+  "Station discovery": STATION_DISCOVERY_RADIUS,
   "Station exclusion zone": STATION_EXCLUSION_RADIUS,
   "Summons release": SUMMONS_RELEASE_DISTANCE,
   "Talk range": TALK_RANGE,

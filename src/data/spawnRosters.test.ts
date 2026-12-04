@@ -1,7 +1,11 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
+import {
+  gameplayDoc as doc,
+  markdownSection,
+  markdownTable,
+  markdownTables,
+} from "../testing/markdownTable.ts";
 import { CAPITAL_ESCORT_COUNT, encounterTable, enemyDefinition } from "./enemyCatalog.ts";
 import {
   AMBIENT_PACK_PREFIX,
@@ -24,23 +28,11 @@ import { SPAWNER_POLICIES } from "./spawnerCatalog.ts";
 import { SPAWN_TARGETS } from "./spawnTargets.ts";
 import type { GalaxyNumber } from "./types.ts";
 
-const doc = (name: string) =>
-  readFileSync(new URL(`../../gameplay/${name}`, import.meta.url), "utf8");
 const name = (galaxy: GalaxyNumber) =>
   GALAXY_ID[galaxy][0]!.toUpperCase() + GALAXY_ID[galaxy].slice(1);
 /** The body rows of the first table under the heading line `heading`, as trimmed cells. */
-function table(markdown: string, heading: string): string[][] {
-  const lines = markdown.split(`\n${heading}\n`)[1]!.split("\n");
-  const start = lines.findIndex((line) => line.startsWith("|"));
-  const end = lines.findIndex((line, index) => index > start && !line.startsWith("|"));
-  // The header row and its separator come first.
-  return lines.slice(start + 2, end).map((line) =>
-    line
-      .split("|")
-      .slice(1, -1)
-      .map((cell) => cell.trim()),
-  );
-}
+const table = (markdown: string, heading: string) =>
+  markdownTables(markdownSection(markdown, heading))[0]!.rows;
 
 describe("ambient rosters (gameplay/ships.md rosters)", () => {
   const later = ROUTE.slice(1);
@@ -186,7 +178,12 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
 
 describe("spawn targets (gameplay/rules.md)", () => {
   it("match every row of the Spawn targets table", () => {
-    const rows = table(doc("rules.md"), "### Spawn targets");
+    const rows = markdownTable(
+      markdownSection(doc("rules.md"), "### Spawn targets"),
+      "Galaxy",
+      "Region",
+      "Features",
+    ).rows;
     const columns = ["swarm", "fighter", "interceptor", "retaliator", "frigate", "capital"];
     let galaxy: GalaxyNumber | undefined;
     const regions = ["inner", "middle", "outer"];

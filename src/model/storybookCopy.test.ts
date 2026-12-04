@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { STORY_PANEL, TEXT_BUTTON } from "../data/layout.ts";
+import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { lineCount } from "../testing/textMetrics.ts";
 import {
   boardingScene,
@@ -166,10 +167,22 @@ describe("storybook text", () => {
   });
   it("keeps every page within Gameplay's limits: 220 characters and three choices", () => {
     expect(COPY).toContain(
-      "A story page's text is at most 220 characters and a page offers at most three choices. " +
+      "Story pages follow the limits in the table below. " +
         "On a page with three choices every label fits one line of the choice column; a label " +
-        "that wraps to two lines appears only on pages with two choices or fewer.",
+        "that wraps appears only on pages with two choices or fewer.",
     );
+    // Each limit's number from player-copy.md's limits table.
+    const markdown = gameplayDoc("player-copy.md");
+    const limit = (name: string, unit: string) => {
+      const match = new RegExp(`^(\\d+)${unit} max$`, "u").exec(namedRow(markdown, name).Value!);
+      expect(match, name).not.toBeNull();
+      return Number(match![1]);
+    };
+    const textLimit = limit("Story page text", " characters");
+    const choiceLimit = limit("Choices per page", "");
+    const wrappedLines = limit("Label lines, page with two choices or fewer", "");
+    const fullPageLines = Number(namedRow(markdown, "Label lines, page with three choices").Value);
+    expect([textLimit, choiceLimit, fullPageLines, wrappedLines]).toEqual([220, 3, 1, 2]);
     // A label's lines in the narrowest choice column, inside the text button's side insets.
     const labelLines = (label: string) =>
       lineCount(
@@ -181,10 +194,10 @@ describe("storybook text", () => {
     for (const { pages } of scenes) {
       for (const { choices, questions, text } of pages) {
         const offered = choices ?? questions ?? [];
-        expect(text.length, text).toBeLessThanOrEqual(220);
-        expect(offered.length, text).toBeLessThanOrEqual(3);
+        expect(text.length, text).toBeLessThanOrEqual(textLimit);
+        expect(offered.length, text).toBeLessThanOrEqual(choiceLimit);
         // Three choices keep one line each; two or fewer may wrap to two.
-        const most = offered.length === 3 ? 1 : 2;
+        const most = offered.length === choiceLimit ? fullPageLines : wrappedLines;
         for (const { label } of offered) {
           expect(labelLines(label), label).toBeLessThanOrEqual(most);
         }

@@ -1,9 +1,13 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { EXPLORED_RADIUS } from "../model/explored.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../model/geography.ts";
+import {
+  gameplayDoc as doc,
+  markdownSection,
+  markdownTable,
+  namedRow,
+} from "../testing/markdownTable.ts";
 import { CONTENT } from "./content.ts";
 import { CONVERSATION_TUNING } from "./conversations.ts";
 import { ECONOMY } from "./economy.ts";
@@ -12,54 +16,34 @@ import { enemyCatalog, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatal
 import { GALAXY_NUMBERS, ROUTE } from "./galaxies.ts";
 import { JOB_TUNING } from "./jobs.ts";
 import {
+  APPROACH_RADIUS,
+  CALM_RADIUS,
   DESTINATION_EXCLUSION_RADIUS,
   ENEMY_HOME_RADIUS,
   ENEMY_PERCEPTION,
   PREFERRED_RANGES,
   RANGE_TABLE,
   SIMULATION_RADIUS,
+  STATION_DISCOVERY_RADIUS,
   STATION_EXCLUSION_RADIUS,
   TALK_RANGE,
   TARGET_MARKER_RANGE,
 } from "./ranges.ts";
 import { WEAPON_REACH } from "./weaponCatalog.ts";
 
-const doc = (name: string) =>
-  readFileSync(new URL(`../../gameplay/${name}`, import.meta.url), "utf8");
-
 /** The rows of gameplay/rules.md "Ranges": each range's name and value. */
 function rangesTable(): Map<string, number> {
-  const section = doc("rules.md")
-    .split(/^## Ranges$/m)[1]!
-    .split(/^## /m)[0]!;
-  const rows = new Map<string, number>();
-  for (const line of section.split("\n")) {
-    const cells = line.split("|").map((cell) => cell.trim());
-    if (cells.length > 3 && /^\d+$/.test(cells[2]!)) {
-      rows.set(cells[1]!, Number(cells[2]));
-    }
-  }
-  return rows;
+  const { rows } = markdownTable(markdownSection(doc("rules.md"), "## Ranges"), "Range", "Value");
+  return new Map(
+    rows.map(([range, value]) => {
+      expect(value, range).toMatch(/^\d+$/);
+      return [range!, Number(value)];
+    }),
+  );
 }
 
-/** A Markdown table's body rows after the header row that starts with `header`, as cells. */
-function tableRows(text: string, header: string): string[][] {
-  const lines = text.split("\n").map((line) => line.trim());
-  const start = lines.findIndex((line) => line.startsWith(header));
-  const rows: string[][] = [];
-  for (const line of lines.slice(start + 2)) {
-    if (!line.startsWith("|")) {
-      break;
-    }
-    rows.push(
-      line
-        .split("|")
-        .slice(1, -1)
-        .map((cell) => cell.trim()),
-    );
-  }
-  return rows;
-}
+/** The body rows of the one table in `text` whose header starts with `columns`, as cells. */
+const tableRows = (text: string, ...columns: string[]) => markdownTable(text, ...columns).rows;
 
 describe("shared ranges", () => {
   it("match every row of the rules' Ranges table, and only those rows", () => {
@@ -69,19 +53,26 @@ describe("shared ranges", () => {
   });
 
   it("match the ships rules for perception, the fighting range and the home radius", () => {
-    const ships = doc("ships.md").replace(/\s+/g, " ");
-    expect(ships).toContain(`Perception is ${ENEMY_PERCEPTION} world units for every enemy`);
-    expect(ships).toContain(`no enemy sees or tracks Ada beyond ${ENEMY_PERCEPTION}`);
+    const markdown = doc("ships.md");
+    const ships = markdown.replace(/\s+/g, " ");
+    expect(ships).toContain("Perception is the same for every enemy");
+    expect(ships).toContain("no enemy sees or tracks Ada beyond the perception radius below");
+    expect(namedRow(markdown, "Perception radius").Setting).toBe(
+      `${ENEMY_PERCEPTION} world units, for every enemy`,
+    );
     expect(ships).toContain(
       "A ship's fighting range is the reach of its longest-reaching weapon with a fixed reach " +
-        "([Flight and combat](rules.md#flight-and-combat)), " +
-        `${WEAPON_REACH.enemy.laser} for every current enemy.`,
+        "([Flight and combat](rules.md#flight-and-combat)), the same for every current enemy",
     );
-    expect(ships).toContain(`The home radius is ${ENEMY_HOME_RADIUS} units for every mobile enemy`);
+    expect(namedRow(markdown, "Fighting range").Setting).toBe(
+      `${WEAPON_REACH.enemy.laser} world units`,
+    );
+    expect(ships).toContain("The home radius (table below) applies to every mobile enemy");
+    expect(namedRow(markdown, "Home radius").Setting).toBe(`${ENEMY_HOME_RADIUS} units`);
   });
 
   it("match every row of the ships rules' preferred range table", () => {
-    const rows = tableRows(doc("ships.md"), "| Archetype                   | Preferred range");
+    const rows = tableRows(doc("ships.md"), "Archetype", "Preferred range");
     const ranges = Object.fromEntries(
       rows.flatMap(([archetype, cell]) => {
         const match = /^(\d+)–(\d+)/.exec(cell!);
@@ -94,7 +85,7 @@ describe("shared ranges", () => {
   });
 
   it("match every row of the rules' weapon reach table", () => {
-    const rows = tableRows(doc("rules.md"), "| Weapon        | Ada | Enemy");
+    const rows = tableRows(doc("rules.md"), "Weapon", "Ada", "Enemy");
     const names: Record<string, keyof typeof WEAPON_REACH.enemy> = {
       "Heavy Missile": "heavyMissile",
       Laser: "laser",
@@ -129,6 +120,9 @@ describe("shared ranges", () => {
     expect(JOB_TUNING.tow.attach).toBe(TALK_RANGE);
     expect(CONTENT.tuning.exclusionRadius).toBe(DESTINATION_EXCLUSION_RADIUS);
     expect(ECONOMY.station.exclusionRadius).toBe(STATION_EXCLUSION_RADIUS);
+    expect(ECONOMY.station.discoveryRadius).toBe(STATION_DISCOVERY_RADIUS);
+    expect(CONTENT.tuning.flight.arrivalCalm).toBe(CALM_RADIUS);
+    expect(CONTENT.tuning.approachRadius).toBe(APPROACH_RADIUS);
     expect(EDGE_MARKERS.range).toBe(TARGET_MARKER_RANGE);
     // One shared range: sensing, the map's reveal, markers and the station indicator.
     expect(CONVERSATION_TUNING.pennyRange).toBe(TARGET_MARKER_RANGE);
