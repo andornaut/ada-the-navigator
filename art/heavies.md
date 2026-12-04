@@ -323,7 +323,7 @@ returning, salvaged or at 0 hull.
 | Size     | 64 x 8 logical px, the same for every heavy                                                                      |
 | Track    | Ink `#181425` over the whole bar                                                                                 |
 | Fill     | Refusal red `#e4574e`, 1 px inside the track (62 x 6 at full hull), its width hull / max                         |
-| Position | Centred on the hull's drawn bounds, its bottom 3 above the hull's top                                            |
+| Position | Centred on the hull's drawn bounds, its bottom 5 above the hull's top                                            |
 | Edge     | The hull's top is its topmost visible pixel (alpha above 0) including antialiased fringe, as drawn at game scale |
 | Viewport | Clamped inside the flight view: left 0 to view width - 64, top at least 0                                        |
 
