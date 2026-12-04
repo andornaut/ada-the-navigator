@@ -2,15 +2,16 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
-import { enemyCatalog } from "../../data/enemyCatalog.ts";
+import { enemyCatalog, type EnemyDefinition } from "../../data/enemyCatalog.ts";
+import { enemyEnginePhysics } from "../../data/enemyEngineLevels.ts";
 import {
   type EnemyGeometryKey,
   enemyGeometryKey,
   PHANTOM_FLAGSHIP_ID,
 } from "../../data/enemyIdentity.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
-import type { RoutePosition } from "../../data/galaxies.ts";
-import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
+import { ROUTE_POSITION, type RoutePosition } from "../../data/galaxies.ts";
+import { SHARED_SHIP_PHYSICS, type ShipPhysics } from "../../data/shipPhysics.ts";
 import { actualGap } from "../../testing/aiGeometry.ts";
 import { ASTEROID_SHAPES, scenerySilhouette, worldSceneryBodyContact } from "../asteroids.ts";
 import { enemyHull } from "../enemyBody.ts";
@@ -75,17 +76,10 @@ it("finds an identity drawing every navigating hull", () => {
 });
 
 /**
- * Cartwheel's capital design, slow and wide, commits to a detour whose request turns toward the
- * rock as it passes; no course then keeps the preferred berth, and it keeps the passage berth
- * (Obstacle clearance in the ships rules).
- */
-const PASSAGE_BERTH_HULLS: readonly EnemyGeometryKey[] = ["capitalOutrigger"];
-
-/**
  * The closest the hull as drawn comes to a large authored asteroid while it steers from 800 units
- * west of it to 800 east, and the hull's final x.
+ * west of it to 800 east, and the hull's final x. `physics` replaces the archetype's own.
  */
-function passRock(key: EnemyGeometryKey): { closest: number; x: number } {
+function passRock(key: EnemyGeometryKey, physics?: ShipPhysics): { closest: number; x: number } {
   {
     const { archetype, id, position } = HULL_IDENTITIES.get(key)!;
     const shape = [...ASTEROID_SHAPES.values()].find((s) => s.size === "large")!;
@@ -98,7 +92,10 @@ function passRock(key: EnemyGeometryKey): { closest: number; x: number } {
       x: 0,
       y: 0,
     };
-    const definition = enemyCatalog[archetype];
+    const definition: EnemyDefinition = {
+      ...enemyCatalog[archetype],
+      physics: physics ?? enemyCatalog[archetype].physics,
+    };
     const radius = CONTENT.tuning.flight.shipRadius * definition.sizeRatio;
     let state = createEnemy(
       definition,
@@ -163,7 +160,7 @@ function passRock(key: EnemyGeometryKey): { closest: number; x: number } {
   }
 }
 
-it.each(NAVIGATING_HULLS.filter((key) => !PASSAGE_BERTH_HULLS.includes(key)))(
+it.each(NAVIGATING_HULLS)(
   "keeps the %s hull as drawn outside its berth while it steers past an authored asteroid",
   (key) => {
     const { closest, x } = passRock(key);
@@ -172,15 +169,27 @@ it.each(NAVIGATING_HULLS.filter((key) => !PASSAGE_BERTH_HULLS.includes(key)))(
   },
 );
 
-it.each(PASSAGE_BERTH_HULLS)(
-  "keeps the %s hull as drawn outside the passage berth while it steers past an authored asteroid",
-  (key) => {
-    const { closest, x } = passRock(key);
-    expect(x).toBeGreaterThan(500);
-    expect(closest).toBeLessThan(ENEMY_AVOIDANCE.clearance);
-    expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
-  },
-);
+it("keeps Cartwheel's Outrigger capital outside its berth at its galaxy's engine level", () => {
+  const { closest, x } = passRock(
+    "capitalOutrigger",
+    enemyEnginePhysics(ROUTE_POSITION[2], enemyCatalog.capital.physics),
+  );
+  expect(x).toBeGreaterThan(500);
+  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);
+});
+
+it("falls back to the passage berth for a slow, wide hull that commits to its detour", () => {
+  // At 50 units a second the Outrigger's detour request turns toward the rock as it passes; no
+  // course then keeps the preferred berth, and it keeps the passage berth (Obstacle clearance in
+  // the ships rules).
+  const { closest, x } = passRock("capitalOutrigger", {
+    ...enemyCatalog.capital.physics,
+    maxSpeed: 50,
+  });
+  expect(x).toBeGreaterThan(500);
+  expect(closest).toBeLessThan(ENEMY_AVOIDANCE.clearance);
+  expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.passageClearance);
+});
 
 it("keeps navigation absent when no obstacle reaches the canonical prediction range", () => {
   const definition = enemyCatalog.frigate;

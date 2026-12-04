@@ -33,7 +33,7 @@ import type { PreferredRange } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { WeaponLevel } from "../../data/types.ts";
-import { magnitude, rotate, scale, toScreen } from "../../lib/index.ts";
+import { add, magnitude, rotate, scale, subtract, toScreen } from "../../lib/index.ts";
 import type { EarlyEncounterState } from "../earlyEncounterRuntime.ts";
 import {
   fixedMuzzleOffset,
@@ -582,17 +582,18 @@ function arrive(
 const LOOP_INWARD = 3;
 
 /**
- * A unit course circling `point` at `radius` on `side`: sideways on the circle, bending outward
- * inside it and inward beyond it, at most LOOP_INWARD to one.
+ * A unit course circling `point` at `radius` on `side` from `from`: sideways on the circle,
+ * bending outward inside it and inward beyond it, at most LOOP_INWARD to one.
  */
 function circling(
   context: WorldContext,
   point: Point,
   radius: number,
   side: number,
+  from: Point,
   state: EnemyState,
 ): Point {
-  const offset = worldDelta(context, point, state.position);
+  const offset = worldDelta(context, point, from);
   const distance = magnitude(offset);
   const outward = distance
     ? scale(1 / distance, offset)
@@ -606,7 +607,8 @@ function circling(
 
 /**
  * A request that follows a moving `target` with `velocity`: its velocity as a share of `speed`
- * plus a closing term that reaches full speed `brakingSeconds` of travel out, capped at 1.
+ * plus a closing term on the offset one velocity response time ahead, which reaches full speed
+ * `brakingSeconds` of travel out, capped at 1.
  */
 function follow(
   definition: EnemyDefinition,
@@ -617,7 +619,13 @@ function follow(
   state: EnemyState,
 ): Point {
   const reach = Math.max(0.001, speed * definition.physics.brakingSeconds);
-  const offset = worldDelta(context, state.position, target);
+  // The offset is taken where the ship and its target will be after the velocity response time,
+  // so the ship's momentum does not carry it back and forth across the target.
+  const response = definition.physics.accelerationSeconds;
+  const offset = add(
+    worldDelta(context, state.position, target),
+    scale(response, subtract(velocity, state.velocity)),
+  );
   const request = {
     x: velocity.x / Math.max(0.001, speed) + offset.x / reach,
     y: velocity.y / Math.max(0.001, speed) + offset.y / reach,
@@ -770,12 +778,12 @@ function escortRing(
   const side = seeded(leader.id, 14) < 0.5 ? -1 : 1;
   const rate =
     (ENEMY_KEEP_MOVING.minimumShare * speed + leaderPace(context.routePosition, leader)) / gap;
-  const angle = state.phase + side * rate * leader.age;
+  // It follows the station where the ring and its leader will be one velocity response time
+  // ahead, so its lagging turn does not carry it wide of the ring.
+  const lead = definition.physics.accelerationSeconds;
+  const angle = state.phase + side * rate * (leader.age + lead);
   const radial = { x: Math.cos(angle), y: Math.sin(angle) };
-  const station = {
-    x: leader.position.x + radial.x * gap,
-    y: leader.position.y + radial.y * gap,
-  };
+  const station = add(add(leader.position, scale(lead, leader.velocity)), scale(gap, radial));
   const turning = scale(rate * gap, { x: -radial.y * side, y: radial.x * side });
   return follow(
     definition,
@@ -1307,11 +1315,14 @@ function steering(
       break;
   }
   // Siege advances slowly to its preferred range while the turrets fire, then circles Ada inside
-  // it, around the middle of the range, instead of pressing straight in.
+  // it, around the middle of the range, instead of pressing straight in. It steers from where its
+  // momentum carries it over the velocity response time, as a hold does, so the lagging turn of a
+  // fast heavy does not swing it wide of the circle.
   const point = { x: state.position.x + aim.x * distance, y: state.position.y + aim.y * distance };
+  const ahead = add(state.position, scale(definition.physics.accelerationSeconds, state.velocity));
   const circle =
     range && distance <= range.max
-      ? circling(context, point, (range.min + range.max) / 2, side, state)
+      ? circling(context, point, (range.min + range.max) / 2, side, ahead, state)
       : null;
   const advance = circle ? unit({ x: circle.x + push.x, y: circle.y + push.y }) : toward(1);
   return scale(behaviour.speedFraction, magnitude(advance) ? advance : along);

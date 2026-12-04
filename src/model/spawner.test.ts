@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { encounterTable, enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
+import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import {
   FIGHTER_GROUP_TARGET,
@@ -82,7 +83,10 @@ describe("spawner admission", () => {
     expect(spawnerStage(1, approved[2] + 1).localCap).toBe(policy.stages.at(-1)!.localCap);
     for (const galaxy of GALAXY_NUMBERS) {
       for (const archetype of ["swarm", "fighter", "interceptor", "capital"] as const) {
-        expect(enemyDefinition(galaxy, archetype).physics).toBe(enemyCatalog[archetype].physics);
+        // Only the galaxy's engine level sets physics, never the region.
+        expect(enemyDefinition(galaxy, archetype).physics).toEqual(
+          enemyEnginePhysics(ROUTE_POSITION[galaxy], enemyCatalog[archetype].physics),
+        );
       }
     }
   });

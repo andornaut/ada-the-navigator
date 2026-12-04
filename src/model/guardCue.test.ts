@@ -207,7 +207,10 @@ describe("a blocking guard's cue", () => {
 });
 
 describe("a remote summons", () => {
-  /** A capital route guard 2000 from its destination, summoned as Ada reaches Talk range. */
+  /**
+   * A capital route guard 3500 from its destination, summoned as Ada reaches Talk range: too far
+   * to reach the play view at its top speed before the summons is released.
+   */
   function summoned() {
     const flight = createFlight(CONTENT, 1, 7, newProgress());
     flight.objects = [];
@@ -216,7 +219,7 @@ describe("a remote summons", () => {
     // No ambient group or platform rolls into the scene.
     useEncounterRandom(flight, () => 0.9999);
     ensureDestinationAt(CONTENT, "quest", { x: 0, y: 0 }, flight);
-    const guard = spawnChapterEnemy(CONTENT, "capital", "cued", { x: 2000, y: 0 }, flight, {
+    const guard = spawnChapterEnemy(CONTENT, "capital", "cued", { x: 3500, y: 0 }, flight, {
       routeId: "quest",
     })!;
     protectAda(flight);

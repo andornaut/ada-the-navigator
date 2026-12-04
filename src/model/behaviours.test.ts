@@ -292,7 +292,6 @@ describe("escort", () => {
   const hull = SPACING_RADII.capital;
   const station = hull + escortTuning.stationGap;
   function battle(): EnemyState[] {
-    // The capital's engine is out, so only the escort moves.
     const capital = damageEnemy(
       enemyCatalog.capital,
       { amount: 4, hardpointId: "engine-left" },
@@ -309,17 +308,28 @@ describe("escort", () => {
     return [capital, escort];
   }
 
-  it("circles its station ring around the capital while Ada stays clear of it", () => {
-    const ships = battle();
-    const far = { x: station + 590, y: 0 };
-    expect(far.x).toBeGreaterThan(escortTuning.interceptRadius + hull);
-    run(ships, 180, { context: (peers) => context(peers, far) });
-    const escort = ships[1]!;
-    expect(escort.engaged).toBe(true);
-    // The ring turns (gameplay/ships.md "Keep moving"), so the escort keeps its radius, not its point.
-    expect(Math.abs(Math.hypot(escort.position.x, escort.position.y) - station)).toBeLessThan(15);
-    expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
-  });
+  it.each(FLEETS)(
+    "circles its station ring around the capital at engine level %i while Ada stays clear of it",
+    (_, fleet) => {
+      const ships = battle();
+      const far = { x: station + 590, y: 0 };
+      expect(far.x).toBeGreaterThan(escortTuning.interceptRadius + hull);
+      run(ships, 180, { context: (peers) => context(peers, far), fleet });
+      const [capital, escort] = ships as [EnemyState, EnemyState];
+      expect(escort.engaged).toBe(true);
+      // The ring turns (gameplay/ships.md "Keep moving") around the sieging capital, so the escort
+      // keeps its radius from the capital, not its point.
+      expect(
+        Math.abs(
+          Math.hypot(
+            escort.position.x - capital.position.x,
+            escort.position.y - capital.position.y,
+          ) - station,
+        ),
+      ).toBeLessThan(15);
+      expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
+    },
+  );
 
   it("intercepts Ada when she comes close to its capital, holding its range from her", () => {
     const ships = battle();
