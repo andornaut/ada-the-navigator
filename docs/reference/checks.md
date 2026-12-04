@@ -396,6 +396,13 @@ a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation.
+`ada-0390-screens-station` and `ada-0390-screens-map` take each screen whose
+action rows use the shared action footer at 1280x720, 720x360 and 844x390 with
+the phone insets, idle and with keyboard focus on a button: Cartwheel hub's
+welcome greeting and Talk's first two pages, then Sunflower's Local Map, a
+selected place and the galaxy map. Each saves every shown action row's buttons
+in focus order, with their faces, in a fixture file for a paired comparison
+before and after a migration.
 `ada-0493-station-shops` (720x360 with the phone insets) and its
 `-720`, `-844-insets` (a phone's 47, 47 and 21 CSS px safe-area insets),
 `-1280` and `-1920` variants dock at Sunflower's four nearest stations and

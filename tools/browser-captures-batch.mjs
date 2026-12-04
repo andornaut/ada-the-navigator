@@ -4222,6 +4222,152 @@ export function batchCaptures(ctx) {
     await shot("forced");
     await page.emulateMedia({ forcedColors: "none" });
   }
+  // Ada-0390 screen migrations: each screen whose action rows move onto the shared action footer,
+  // at 1280x720, 720x360 and 844x390 with the phone insets, idle and with keyboard focus on a
+  // button. Each step saves every shown action row's buttons in focus order, with their faces in
+  // logical px from the view's corner, for a paired comparison before and after a migration.
+  const SCREEN_VIEWS = [
+    { insets: false, viewport: { height: 720, width: 1280 } },
+    { insets: false, viewport: { height: 360, width: 720 } },
+    { insets: true, viewport: { height: 390, width: 844 } },
+  ];
+  const SCREEN_ROWS = [
+    ".ada-dialogue-controls",
+    ".ada-map-navigation",
+    ".ada-map-place-actions",
+    ".ada-route-flight-actions",
+  ];
+  function screenRows(page) {
+    return page.evaluate((selectors) => {
+      const app = document.querySelector("#app");
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const shown = (node) => !node.closest("[hidden]") && node.getClientRects().length > 0;
+      return Object.fromEntries(
+        selectors.flatMap((selector) => {
+          const row = [...document.querySelectorAll(selector)].find(shown);
+          if (!row) {
+            return [];
+          }
+          const buttons = [...row.querySelectorAll("button")].filter(shown).map((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              action: button.dataset.action ?? button.textContent.trim(),
+              height: rect.height / unit,
+              left: rect.left / unit,
+              top: rect.top / unit,
+              width: rect.width / unit,
+            };
+          });
+          return [[selector, buttons]];
+        }),
+      );
+    }, SCREEN_ROWS);
+  }
+  async function screenViews(set, steps) {
+    const figures = {};
+    await inTurn(SCREEN_VIEWS, async ({ insets, viewport }) => {
+      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const { model, steps: list } = steps();
+      const page = await openView(`${set}-${size}`, viewport, true, model);
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      await inTurn(list, async ({ focus, name, open }) => {
+        await open(page);
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(400);
+        const shot = `${set}-${name}-${size}`;
+        await ctx.pageShot(`${shot}.png`);
+        figures[shot] = await screenRows(page);
+        if (focus) {
+          await page.keyboard.press("Shift");
+          await page.locator(`${focus} >> visible=true`).first().focus();
+          await page.waitForTimeout(200);
+          await ctx.pageShot(`${shot}-focus.png`);
+          await page.mouse.move(0, 0);
+        }
+      });
+    });
+    ctx.fixtureFile(
+      set,
+      "Shown action rows' buttons in focus order, in logical px from the view's corner",
+      JSON.stringify(figures),
+    );
+  }
+  // Docked at Cartwheel's hub with its introduction due in Talk: the welcome's greeting with its
+  // lone Next, then Talk's first page and the page after it, Previous and Next.
+  const screensStation = () =>
+    screenViews("ada-0390-screens-station", () => {
+      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+      hub.state.progress[2].opened = true;
+      hub.startGalaxy(2);
+      visitCartwheelHubFixture(CONTENT, hub);
+      hub.state.economy.stardust = 2000;
+      hub.state.flight.dangerFor = 0;
+      hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+      const next = "[data-station] .ada-dialogue-panel button.ada-primary";
+      return {
+        model: hub,
+        steps: [
+          {
+            focus: next,
+            name: "welcome",
+            open: (page) =>
+              page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor(),
+          },
+          {
+            focus: next,
+            name: "talk",
+            open: (page) =>
+              page.locator('[data-station] [data-action="open-talk"] >> visible=true').click(),
+          },
+          {
+            focus: "[data-station] .ada-dialogue-controls button:not(.ada-primary)",
+            name: "talk-second",
+            open: (page) => page.locator(`${next} >> visible=true`).first().click(),
+          },
+        ],
+      };
+    });
+  // In a Sunflower flight: the Local Map, a selected place's Travel here, and the galaxy map.
+  const screensMap = () =>
+    screenViews("ada-0390-screens-map", () => ({
+      model: flightModel(1),
+      steps: [
+        {
+          focus: '[data-action="map-close"]',
+          name: "map",
+          open: async (page) => {
+            await page.locator('[data-action="pause"]').click();
+            await page.locator('[data-action="pause-map"]').click();
+            await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+          },
+        },
+        {
+          focus: '[data-action="map-travel"]',
+          name: "map-place",
+          open: async (page) => {
+            const chip = page.locator('[data-dialog="map"] button[data-place] >> visible=true');
+            const box = await chip.first().boundingBox();
+            assert.ok(box, "The map shows a place");
+            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+            await page.locator('[data-action="map-travel"] >> visible=true').waitFor();
+          },
+        },
+        {
+          focus: '[data-action="galaxy-jump"]',
+          name: "galaxies",
+          open: async (page) => {
+            await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+            await page.locator('[data-action="galaxy-jump"] >> visible=true').waitFor();
+          },
+        },
+      ],
+    }));
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
   // views. The welcome with Undock held down, then Talk, Shop, Jobs & Projects and Exchange, each
   // with the pinned footer, and a purchase confirmation's Cancel and Buy.
@@ -7336,6 +7482,8 @@ export function batchCaptures(ctx) {
     "switch-disabled": switchDisabled,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
+    "ada-0390-screens-map": screensMap,
+    "ada-0390-screens-station": screensStation,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
     "ada-0493-station-shops": () =>
