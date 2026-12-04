@@ -43,14 +43,22 @@ brown-skinned 12-year-old girl. Use Chibi as the settings dialog, positioning,
 fonts, joystick and general UI reference. These explicit reuse permissions apply to
 the game; do not modify the source games.
 
-All UI fits the 720 by 360 logical pixel game area, centred on both axes so any
-bands split evenly. Backgrounds may bleed
+All UI fits the game area in the layout table below, centred on both axes so
+any bands split evenly. Backgrounds may bleed
 across the phone display. Intersect the actual game area with device-safe insets
 for the common UI rectangle. Modal windows use the shared width families with
-a 16 logical pixel screen margin: Large 688, Medium 500 and Small 400; height
+the table's screen margin; height
 follows content and fonts stay full size. Shop and Jobs are Large cards;
 confirms and details are Small cards. The local and galaxy maps are full-screen
 space views. Earth uses its own storybook page. Preserve existing padding and reflow. Do not mask or clip text or buttons to conceal overflow.
+
+| Value      | Setting                             | Used by                    |
+| ---------- | ----------------------------------- | -------------------------- |
+| 720 by 360 | Logical pixel game area             | All UI                     |
+| 16         | Modal screen margin, logical pixels | Modal windows              |
+| 688        | Large modal width                   | Shop and Jobs              |
+| 500        | Medium modal width                  | Shared Medium width family |
+| 400        | Small modal width                   | Confirms and details       |
 
 ## Start, Home and Space
 
@@ -208,12 +216,13 @@ flight with: jumps from the galaxy map (Jump to a galaxy, and Jump to Earth in f
 emergency jump. Boarding from her room is the rock's glow, not a jump; Astra's emergency jump when the shield fails tints it red. Jumping
 home, the emergency jump included, arrives in Ada's room. Before a real shield-failure
 return warps, the existing ship damage effect plays and Astra's portrait and name
-show "Shields are down. We need to jump to safety!" for three visible seconds.
+show "Shields are down. We need to jump to safety!" for the warning time in the
+table after this section's map rules.
 Combat, input and damage stay frozen until the jump finishes. Hidden-tab time
 does not consume the warning, and reduced motion keeps the same reading time.
 The return outcome is committed once before this presentation: reload resumes
 home without another cargo penalty or replaying the warning. An emergency jump
-lands at night: its jump-home page shows, then a 2 to 3 second sleep scene (Ada
+lands at night: its jump-home page shows, then a sleep scene of the table's length (Ada
 asleep with Penny curled up, the rock glowing softly) that a tap skips after a
 moment, then morning, when any waiting home scene plays as on any arrival home. A
 voluntary Jump to Earth from the galaxy map has no sleep scene. The holodisk
@@ -225,7 +234,7 @@ saved flight opens her room page first. The app itself always opens on the start
 maps: the local map (the pause card's Map) charts the current galaxy, and the
 galaxy map moves Ada between galaxies; neither name appears in the interface. The galaxy map is a route map, like Chibi's zone map,
 drawn over a night sky full of stars, galaxies and nebulae above an evening
-grass strip about 50 pixels tall along the bottom, where Ada and Penny stand
+grass strip along the bottom, of the height in the table, where Ada and Penny stand
 seen from behind, looking up. The panel sits above the grass, with the
 destination action over it. All six galaxies sit
 in route order from left to right along one arc, with names under the markers, each a marker in its galaxy's own main hue, as
@@ -259,7 +268,7 @@ and the next built galaxy together. Saves keep every unlock. The first boarding 
 unlock shows the ship flying along the route to the farthest newly unlocked
 galaxy. When one unlock opens several galaxies, their markers open together and the
 ship flies once along the route to the farthest, passing the markers between,
-in at most 2.4 seconds in all, then waits for the player's choice. The galaxy map is the only galaxy
+within the flight time in the table, then waits for the player's choice. The galaxy map is the only galaxy
 selection; there is no separate selection card. It opens at every boarding and,
 in flight, from the local map's Galaxies button. Opened in flight, the ship
 starts on the galaxy Ada is flying in, and while it sits there the action
@@ -273,6 +282,13 @@ X, back and Escape return one layer and restore focus: to the local map in
 flight, or to the “Welcome back, Navigator.” page at boarding. Cancellation
 never selects a destination or advances a choice. Keep the existing
 mandatory holodisk guard. Stay on Earth returns to Ada's room at boarding.
+
+| Value               | Setting                                                           | Used by                                             |
+| ------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
+| 3 seconds           | Visible shield-failure warning before the return warp             | Emergency jump; hidden-tab time does not consume it |
+| 2 to 3 seconds      | Sleep scene after an emergency jump                               | A tap skips it after a moment                       |
+| about 50 pixels     | Grass strip height along the galaxy map's bottom                  | Galaxy map                                          |
+| at most 2.4 seconds | Ship flight along the route to the farthest newly unlocked galaxy | First boarding after an unlock                      |
 
 Galaxies are named after real galaxies' nicknames, in the route order above.
 Every unlocked galaxy stays replayable in any order. Its resolved story stays
@@ -338,9 +354,9 @@ is running, the outposts give Ada the galaxy's holodisk as thanks.
 Ada loves her dog but resents walking it and overlooks its dependence on her for
 movement and exploration. Her space experience changes her understanding of care.
 
-Ada encounters an intelligent space whale trapped by debris: 3 medium stone
-rocks of 3 HP, evenly spaced on a ring 92 world units from the whale's centre,
-clear of its drawn outline. She shoots the
+Ada encounters an intelligent space whale trapped by debris: medium stone
+rocks, evenly spaced on a ring around the whale's centre, clear of its drawn
+outline (values in the whale debris table below). She shoots the
 obstructions clear without harming the whale, learns about its needs and culture,
 explores until she finds its family, then returns and relays their coordinates.
 A short departure scene confirms reunion. The whale's family gives Ada a waypoint
@@ -352,27 +368,33 @@ recovered. No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
 
+| Value | Setting                                          | Used by       |
+| ----: | ------------------------------------------------ | ------------- |
+|     3 | Medium stone rocks around the whale              | Trapped whale |
+|     3 | HP of each of those rocks                        | Trapped whale |
+|    92 | Ring radius from the whale's centre, world units | Trapped whale |
+
 Whirlpool's space is teal and full of swirling debris. Archie's hunter drones
 chase the whale family; the roster is in [Ships](ships.md#whirlpool-roster).
 Its signature mechanic is space currents, flow fields that push every ship in
 them. All values are provisional tuning:
 
-- A current is an open curved path 3000 to 8000 world units long and 300 to 500
-  wide. Its flow is strongest at the centre line, a peak of 105 world units per
-  second, falls to zero at its edges and fades
-  out over the last 600 world units at each end.
+- A current is an open curved path with the length and width in the current
+  table below. Its flow is strongest at the centre line, at the peak flow, falls
+  to zero at its edges and fades out over the end fade length at each end.
 - Currents and their debris rivers are placed by the galaxy's fixed seed, so they
   stay in the same places on every flight, like stations (see
-  [Persistence and regeneration](#persistence-and-regeneration)). They cover about a tenth of
-  open space, never overlap or close into loops, and keep 800 world units clear
-  of stations, story destinations, landmarks and quantum jump arrivals. Asteroids
+  [Persistence and regeneration](#persistence-and-regeneration)). They cover the share of
+  open space in the table, never overlap or close into loops, and keep the table's
+  clearance from stations, story destinations, landmarks and quantum jump
+  arrivals. Asteroids
   are not placed in currents, and chunk generation keeps them clear.
 - The flow adds to a ship's own velocity as drift, outside its physics and
-  maximum speed: riding a current gives Ada at her base engine up to 245 world
-  units per second, and pushing against its centre still makes 105. Ada steers, docks and fights normally in a
+  maximum speed: riding a current gives Ada at her base engine up to the riding speed in the
+  table, and pushing against its centre still makes the peak flow. Ada steers, docks and fights normally in a
   current.
 - Currents never trap Ada. The peak flow stays well below her slowest top speed,
-  towing included (about 114), every current ends in open space, and she can always
+  towing included (the table's reference speed), every current ends in open space, and she can always
   leave across it.
 - Small enemy craft drift fully. Frigates, capitals, platforms, stations and
   whales do not drift. Inactive retained ships do not drift.
@@ -383,10 +405,24 @@ them. All values are provisional tuning:
   pulls them as usual.
 - A debris river is traveling debris that follows its current's centre line at
   the peak flow speed, entering at one end and leaving at the other. Its path is
-  fixed, like every moving obstacle's, and never steers toward Ada. About a
-  third of currents carry one.
+  fixed, like every moving obstacle's, and never steers toward Ada. The share of
+  currents in the table carry one.
 - Currents show as flowing teal streaks whose direction reads at a glance,
   drawn as a placeholder until Art's streak art lands.
+
+All values are provisional tuning:
+
+| Value         | Setting                                                                                       | Used by                     |
+| ------------- | --------------------------------------------------------------------------------------------- | --------------------------- |
+| 3000 to 8000  | Current length, world units                                                                   | Current path                |
+| 300 to 500    | Current width, world units                                                                    | Current path                |
+| 105           | Peak flow at the centre line, world units per second                                          | Flow; pushing against it    |
+| 600           | End fade length at each end, world units                                                      | Flow                        |
+| about a tenth | Share of open space covered by currents                                                       | Placement                   |
+| 800           | Clearance from stations, story destinations, landmarks and quantum jump arrivals, world units | Placement                   |
+| 245           | Top drift speed riding a current at the base engine, world units per second                   | Ada                         |
+| about 114     | Slowest top speed, towing included, world units per second                                    | Reference for the peak flow |
+| about a third | Share of currents that carry a debris river                                                   | Debris rivers               |
 
 ### Galaxy three, Needle: threading the needle
 
@@ -407,10 +443,10 @@ tunic and pilot goggles, and has no pronoun: player text and these documents
 always use the name.
 
 A gate run is a chain of ring gates along a narrow channel. Ada clears the gates
-in order by crossing their openings below 50% of her current engine's top
-speed. For the next uncleared gate on screen, the rim immediately shows red at
-75% or faster, yellow from 50% to below 75%, and green below 50%. These colors
-reflect current speed. Ada can stop in front of the ring or glide through while
+in order by crossing their openings below the clearing speed in the gate run
+table, a share of her current engine's top speed. For the next uncleared gate on
+screen, the rim immediately shows red, yellow or green by the table's speed
+bands. These colors reflect current speed. Ada can stop in front of the ring or glide through while
 it is green. A gate passed too fast stays uncleared. Guide Ada back to that
 ring and keep all earlier cleared rings.
 
@@ -426,9 +462,9 @@ Returning to it preserves cleared rings and can repeat the instruction on a
 new approach. See [Needle dialogue](player-copy.md#needle-copy-anchor-course-start-party-elder-loom).
 
 Debris in the channel drifts slowly and deals bump damage. The practice run
-has four gates at the original practice spacing. The Eye has ten gates spaced
-30% farther apart than in its previous layout, with the holodisk beyond the
-last. No enemies
+has the table's gate count at the original practice spacing. The Eye has its
+own gate count, spaced the table's share farther apart than in its previous
+layout, with the holodisk beyond the last. No enemies
 enter a gate run. Archie's drones wait outside the Eye's exit, so Ada leaves
 with the holodisk and fights her way clear.
 
@@ -440,13 +476,27 @@ its collection is locked, give the standard refusal cue and show the current
 authored objective once per press. Eligible holodisk collection keeps its
 usual interaction and quest requirements.
 
-Channels are 210 world units wide, 150 in the Eye, and each ring gate's opening
-is 66. A gate counts as passed when Ada's centre crosses it inside the opening;
-its rim bumps the ship aside like scenery but deals no damage. Every gate stands at least 30 degrees
-off screen horizontal, so the upright hoop never reads edge-on. The Eye is an
-almond of drifting debris around its channel, with the ten gates along it and the
+Channels and ring gate openings have the widths in the gate run table. A gate
+counts as passed when Ada's centre crosses it inside the opening;
+its rim bumps the ship aside like scenery but deals no damage. Every gate stands at least the minimum angle in the
+table off screen horizontal, so the upright hoop never reads edge-on. The Eye is
+an almond of drifting debris around its channel, with its gates along it and the
 holodisk past the last. The drone pack waits beyond the exit, outside the
 channel.
+
+| Value            | Setting                                           | Used by       |
+| ---------------- | ------------------------------------------------- | ------------- |
+| below 50%        | Share of current engine top speed to clear a gate | Gate clearing |
+| 75% or faster    | Speed at which the next gate's rim shows red      | Gate rim      |
+| 50% to below 75% | Speed at which the next gate's rim shows yellow   | Gate rim      |
+| below 50%        | Speed at which the next gate's rim shows green    | Gate rim      |
+| 4                | Gates in the practice run                         | Practice run  |
+| 10               | Gates in the Eye                                  | The Eye       |
+| 30% farther      | Eye gate spacing relative to its previous layout  | The Eye       |
+| 210              | Channel width, world units                        | Channels      |
+| 150              | Eye channel width, world units                    | The Eye       |
+| 66               | Ring gate opening, world units                    | Gates         |
+| 30 degrees       | Minimum gate angle off screen horizontal          | Gates         |
 
 ### Galaxy four, Andromeda: the dark beacon
 
@@ -486,9 +536,13 @@ and tows can end at one. Their sentence names are "the settlers' station" and
 "the settlement". The guide beacons are story objects, separate from the
 galaxy's beacon landmarks: the dark beacon is a story place, and the
 rest of the chain is scenery, not Map places. The chain links neighbouring
-settlements: a lit guide beacon stands every 2000 world units along the
+settlements: a lit guide beacon stands at the beacon spacing in the table below along the
 straight line between two settlements, alternating its two looks, and the dark
 beacon is one of them, dented until Ada and Pip relight it.
+
+| Value | Setting                                          | Used by                               |
+| ----: | ------------------------------------------------ | ------------------------------------- |
+|  2000 | Guide beacon spacing, world units along the line | Lit guide beacons between settlements |
 
 After the Dark Beacon is relit, a noncombat courier flies its repaired lane
 between the beacon and the settlers' station. The traffic uses the existing
@@ -526,8 +580,8 @@ support and refusal to normalize bullying. Do not resolve this by a duel.
 
 The space station is a busy mining collection hub with adequate docking capacity.
 Ada shoots asteroids for ore, collects pieces on contact into the cargo hold,
-returns and deposits them. Three story milestones fall at cumulative
-deposits of 10, 20 and 30 ore (provisional); partial loads count.
+returns and deposits them. Three story milestones fall at the cumulative
+deposits in the Cartwheel table below (provisional); partial loads count.
 
 During returns, Ada observes a pilot deliberately blocking another miner's docking
 approach. She speaks with that miner and other regular visitors, establishes that
@@ -535,7 +589,7 @@ company would be welcome, and helps arrange an approach together. Others make
 space and reject the intimidation. The targeted miner docks; they do not need
 better piloting skills. No instant apology or friendship is required. Subsequent
 visits preserve the changed relationships. The hub sells the galaxy's holodisk for
-a provisional 500 Stardust, in its shop. Once discovered, the hub is one of the
+the provisional price in the Cartwheel table, in its shop. Once discovered, the hub is one of the
 galaxy's discovered stations like any other.
 
 After Ada clears the Hub's required approach guard, the first welcome opens
@@ -551,9 +605,9 @@ Cartwheel's story ships are the miner, two regular visitors and the blocking
 pilot: non-hostile small craft drawn with 16 headings and thrust jets, which
 shots pass through and which never fight. Each scene is a short scripted path
 near the hub that plays without Ada steering it. At the first deposit milestone
-(10 ore) the blocking pilot cuts across the miner's approach and the miner turns
-away. After the second (20 ore) the miner talks with Ada. At the final milestone
-(30 ore) the miner and the visitors fly in together and the
+the blocking pilot cuts across the miner's approach and the miner turns
+away. After the second the miner talks with Ada. At the final milestone
+the miner and the visitors fly in together and the
 blocking pilot flies off. The hub has two berths: the miner docks at the left
 and the first visitor at the right, while the second visitor holds at its
 holding point beside the hub. Once the Second docking bay project is funded,
@@ -573,12 +627,19 @@ replays when Ada next reaches the hub. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
+| Value        | Setting                                         | Used by                |
+| ------------ | ----------------------------------------------- | ---------------------- |
+| 10, 20, 30   | Cumulative ore deposit milestones (provisional) | The three story scenes |
+| 500 Stardust | Holodisk price at the hub's shop (provisional)  | Hub shop               |
+
 Player text calls the pieces "ore". Every static rock is an ordinary asteroid,
 and its contents are decided when it is destroyed by the size-based asteroid
-yields, 75% initial ore split, 25% expected ore quantity reduction and 0.8
-rock ore and Stardust scaling in [Economy](economy.md#earning-stardust), including the exclusive ammo outcome.
+yields, initial ore split, expected ore quantity reduction and rock ore and
+Stardust scaling in [Economy](economy.md#earning-stardust), including the
+exclusive ammo outcome; the values are in the rock tables under
+[Space encounters and feedback](#space-encounters-and-feedback).
 Cartwheel's ore fields are clusters of ordinary medium and large rocks with
-ordinary asteroid HP: 5 for medium and 10 for large. Every ore-field rock is a crystal rock: when destroyed it
+ordinary asteroid HP (see the ore field table in the same section). Every ore-field rock is a crystal rock: when destroyed it
 skips the ammo roll and gives at least 1 ore; any further ore and Stardust roll
 as usual.
 Cartwheel has no damaging hazards.
@@ -772,13 +833,13 @@ space story runs in three acts:
 
 1. **Blockades.** Three Blurb settlements, story destinations placed like
    Sunflower's outposts, each sit inside a blockade: a `frigate` and two `fighter`
-   groups from Phantom's roster, holding within 600 world units of the
+   groups from Phantom's roster, holding within the blockade radius in the Phantom table below of the
    settlement. A blockade breaks when all its ships have been destroyed or
    have fled. The direction indicator marks the nearest unbroken blockade. A freed
    settlement's Blurb thanks Ada through Talk; the third, Dollop, tells her where
    the flagship waits and sends word to her friends. The flagship's position then
-   shows as a waypoint, marked like the holodisk waypoint, at least 6000 world
-   units from every settlement.
+   shows as a waypoint, marked like the holodisk waypoint, at least the waypoint clearance in the table from
+   every settlement.
    The authored first, second and third settlement exchanges must follow actual
    liberation order, not the settlement's fixed destination number. The first two
    use Blurbs; only the third uses Dollop's flagship lead and message to friends.
@@ -786,8 +847,8 @@ space story runs in three acts:
    freed-settlement order and reuse each settlement's assigned exchange on revisit
    and reload; revisiting must not reorder it. A settlement reached early must
    never expose Dollop's third-liberation lead.
-2. **Fleet battle.** When Ada comes within 1500 world units of the waypoint, the
-   battle begins: her allies jump in beside her (see
+2. **Fleet battle.** When Ada comes within the battle trigger distance in the table of the
+   waypoint, the battle begins: her allies jump in beside her (see
    [Ships](ships.md#finale-allies)), and three waves of drones come, each two
    encounters drawn from the ambient roster. The next wave arrives when all
    ships in the previous wave have been destroyed or have fled. The flagship
@@ -796,14 +857,24 @@ space story runs in three acts:
    then attacks. While engaged, the boss hull meter carries the "Admiral Archie"
    badge. It clears on disengagement and returns with the current hull on
    re-entry. Any damage, including a closing ram, that would leave the active
-   flagship at or below 16 of its 320 hull HP pins it at 16. It surrenders,
+   flagship at or below the surrender threshold in the table pins it at that
+   threshold. It surrenders,
    stops firing and stays damage-immune and noncombat. The large HUD reads
    "Surrendered". The [surrender exchange](player-copy.md#chapter-six-the-garden-party)
    plays in order in the nonblocking flight overlay. Surrender awards the last
-   holodisk and exactly 50 Stardust once, without a Use action or pickup modal.
+   holodisk and exactly the table's Stardust reward once, without a Use action or pickup modal.
    At Ada's request, the restored Astra shows him her whole map, with galaxies
    past galaxies, without end. He relents and stays in Phantom to help the Blurbs
    mend the docks his blockades broke.
+
+| Value       | Setting                                                        | Used by            |
+| ----------- | -------------------------------------------------------------- | ------------------ |
+| 600         | Blockade hold radius around a settlement, world units          | Act 1 blockades    |
+| 6000        | Minimum waypoint distance from every settlement, world units   | Flagship waypoint  |
+| 1500        | Distance from the waypoint that starts the battle, world units | Act 2 fleet battle |
+| 16          | Hull HP at which the active flagship is pinned and surrenders  | Act 3 flagship     |
+| 320         | Flagship full hull HP                                          | Act 3 flagship     |
+| 50 Stardust | Surrender reward, awarded once with the last holodisk          | Act 3 flagship     |
 
 If the shield fails during the fleet battle or the flagship fight, the emergency
 jump works as usual: broken blockades and freed settlements stay, and the battle
@@ -826,30 +897,52 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   are defined per ship type in data; see [Ships](ships.md). Ada's ship has
   noticeable momentum and swings wide on sharp turns.
 - Left joystick moves with analog speed and a short noticeable drag to reach full
-  speed. Provisional movement reach is 40 logical pixels with a 2.4 logical pixel
-  deadzone, scaling with the view like every layout value; the long reach gives
+  speed. Provisional movement reach and deadzone are in the control table below,
+  scaling with the view like every layout value; the long reach gives
   finer low-speed control, and from the ring's default position it fits inside
   the game area. The drawn knob stays inside the ring, as in
   Chibi. Each joystick draws a line from its origin to the thumb's actual position,
   extending past the ring however far the thumb travels, so the line shows the
   drag. Stick placement ignores the device-safe insets: each joystick's drawn
-  ring sits 80 logical pixels from the screen's outer side edge and 50 above the
-  screen's bottom, mirrored as in Chibi. A ring moves inward only as far as
-  needed to stay at least 8 logical pixels inside the game area's edge, so it
-  never appears to touch the side bars; the 8 applies only when needed. Use is
+  ring sits at the side and bottom offsets in the control table, mirrored as in
+  Chibi. A ring moves inward only as far as
+  needed to stay at least the minimum inset inside the game area's edge, so it
+  never appears to touch the side bars; the inset applies only when needed. Use is
   Chibi's touch disc, placed beside the aim stick as in Chibi, and keeps its
-  offset from the aim stick. The shield pill's drawn bottom sits 12 logical
-  pixels above the game area's bottom, as the pause button sits 12 below its top,
-  not shared with the sticks. The move ring lights its left or right marker only when the
-  move direction is within 67.5 degrees of that side.
+  offset from the aim stick. The shield pill's drawn bottom sits the HUD offset
+  above the game area's bottom, as the pause button sits the same offset below
+  its top, not shared with the sticks. The move ring lights its left or right marker only when the
+  move direction is within the marker angle of that side.
+
+  | Value        | Setting (logical pixels unless noted)                                       | Used by                                  |
+  | ------------ | --------------------------------------------------------------------------- | ---------------------------------------- |
+  | 40           | Joystick movement reach (provisional)                                       | Move stick                               |
+  | 2.4          | Joystick deadzone                                                           | Move stick                               |
+  | 80           | Ring distance from the screen's outer side edge                             | Each joystick                            |
+  | 50           | Ring distance above the screen's bottom                                     | Each joystick                            |
+  | 8            | Minimum ring inset inside the game area's edge, only when needed            | Each joystick                            |
+  | 12           | Shield pill bottom above the game area's bottom; pause button below its top | Shield pill, pause button                |
+  | 67.5 degrees | Move direction within which the ring lights a side marker                   | Move ring                                |
+  | 16           | Control icon size in player text                                            | Move stick, aim stick and Use disc icons |
+
 - Speed rises steeply with stick deflection so the difference is clearly
   noticeable: small deflections give slow, controlled maneuvering and full
   deflection gives maximum speed. With deflection `m` from 0 just past the deadzone
   to 1 at full reach, target speed is
   `maxSpeed * (minSpeedFraction + (1 - minSpeedFraction) * m ^ speedCurveExponent)`.
-  Provisional values are `minSpeedFraction` 0.04 and `speedCurveExponent` 2.5:
-  at the base engine's 175, about 7 world units per second just past the
-  deadzone, 12 at a quarter, 37 at half, 89 at three quarters and 175 at full.
+  Provisional values for `minSpeedFraction` and `speedCurveExponent`, and the
+  resulting speeds at the base engine, are in the speed table below.
+
+  | Value   | Setting                                                          | Used by       |
+  | ------- | ---------------------------------------------------------------- | ------------- |
+  | 0.04    | `minSpeedFraction`                                               | Target speed  |
+  | 2.5     | `speedCurveExponent`                                             | Target speed  |
+  | about 7 | World units per second just past the deadzone, base engine       | Example speed |
+  | 12      | World units per second at a quarter deflection, base engine      | Example speed |
+  | 37      | World units per second at half deflection, base engine           | Example speed |
+  | 89      | World units per second at three quarters deflection, base engine | Example speed |
+  | 175     | World units per second at full deflection, base engine           | Example speed |
+
 - The ship's thrust jets scale with current speed as a fraction of maximum speed,
   not with stick deflection. Their colour follows engine tuning: pale blue at
   base, orange at Engine level 2 and purple at level 3, on every paint scheme.
@@ -863,33 +956,47 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Left-click to turn the nose toward the cursor at the usual turn speed and
   request one shot. Hold the left button to track the cursor and fire at the
   normal cadence. Space fires along the nose. Right-click, E, F and Enter invoke Use.
-- Ada's maximum movement speed is provisionally 175 world units per second,
-  200 and 225 at engine levels 2 and 3.
+- Ada's maximum movement speed is provisional and rises with engine level (see
+  the table below).
+
+  | Engine level | Maximum speed, world units per second |
+  | -----------: | ------------------------------------: |
+  |            1 |                                   175 |
+  |            2 |                                   200 |
+  |            3 |                                   225 |
+
 - The space screen shows only essentials: the joysticks, weapon icons, the
   status pill (Stardust and what Ada carries), the shield bar and a pause
   button. There is no travel or destinations panel and
   no settings gear in space.
 - Destinations Ada visits (stations, the mining hub, outposts, settlements and
-  quest points of interest) are drawn at 1.5 times their earlier size, the mining
-  hub at 1.25 times, with a 2 pixel ink outline on light fields so they stand out
-  from the background. While Ada is within Talk range of one, a small callout
+  quest points of interest) are drawn at the destination scale in the table below, the mining
+  hub at its own scale, with the ink outline width in the table on light fields
+  so they stand out from the background. While Ada is within Talk range of one, a small callout
   above it shows its Use action's symbol; it is hidden otherwise. At a station
   or the mining hub, an action due there comes before Dock, and Dock shows once
   it is done: Deliver for a carried item bound there, Deposit while Ada carries
   ore, or a story Talk while a story line there is unheard. With nothing due,
   Use offers Dock. While a Cartwheel story scene plays near the hub, Dock waits
   until the scene and its line have ended.
+
+  | Value      | Setting                                 | Used by                                                      |
+  | ---------- | --------------------------------------- | ------------------------------------------------------------ |
+  | 1.5 times  | Drawn size relative to the earlier size | Stations, outposts, settlements and quest points of interest |
+  | 1.25 times | Drawn size relative to the earlier size | Mining hub                                                   |
+  | 2 pixels   | Ink outline on light fields             | Visited destinations                                         |
+
 - Space shows no in-world name labels. Each named destination has a distinct
   look by role, the current objective's destination is marked by the direction
   indicator, and the Use disc's action symbol and the conversation name tab identify
   speakers up close.
-- Talk range is 150 world units ([Ranges](#ranges)), centre to centre: from
+- Talk range ([Ranges](#ranges)) is measured centre to centre: from
   Ada's position to the object's, with no hull or drawn-size radius. It is the
   one interaction range for Talk, Use, Dock, Deliver, Scan, Astra's hint and
   Tow attach, at a settlement, outpost, station, the hub, a point of interest
   or a stranded craft. When several are in range, the nearest wins, and a
-  destination on a blocked route is excluded. Station discovery is its own
-  value, 320.
+  destination on a blocked route is excluded. Station discovery has its
+  own row in [Ranges](#ranges).
 - An explicit Use within Talk range of a point of interest always answers. It
   takes the available action; otherwise it gives the applicable refusal or
   [quest details](quests.md#quest-details-through-contextual-use); otherwise
@@ -960,8 +1067,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map shows the current galaxy: Ada's position, the explored area,
   every place inside it, a known holodisk waypoint until its holodisk is
   recovered, and how much of the galaxy is mapped. The explored area is every point within the reveal radius
-  of where Ada has flown. The reveal radius is 3,000 world units, the shared
-  range at which points of interest are sensed and edge-marked. The map's light reveal draws exactly the
+  of where Ada has flown. The reveal radius is the point of interest sensing range in
+  [Ranges](#ranges), the shared range at which points of interest are sensed and
+  edge-marked. The map's light reveal draws exactly the
   explored area, around Ada's flown path only. Fog and places match: every
   station, destination and landmark inside the explored area shows, scanned or
   not, and no place outside it shows. A place Ada has seen on screen uses its
@@ -969,18 +1077,17 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
   step or story line has revealed, such as Andromeda's Hidden relay: its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
-  flies. The mapped percentage is the share of the galaxy's charting circle,
-  25000 world units around its origin, that the explored area covers, rounded
-  down. The landmark pips count charted landmarks separately. An outline-only
+  flies. The mapped percentage is the share of the galaxy's charting circle
+  (see the map table below) that the explored area covers, rounded down. The landmark pips count charted landmarks separately. An outline-only
   dashed circle marks this central progress area on the full-screen local map. It
   stays centered on the galaxy origin and follows map projection, pan and zoom;
   it is not a gameplay boundary. Exploration beyond the circle reveals the map
   and its places the same way but does not count toward the percentage.
-  Landmarks extend independently to 80000 world units, targeting roughly 80
-  safely placed sites per galaxy while preserving the original 12 identities and
-  positions. Distant landmarks remain visible, scannable, chartable and mapped;
-  the galactic-center mapping-progress and survey-area denominator stays 25000.
-- Each galaxy wraps on both axes across a square 180000 world units on a side.
+  Landmarks extend independently to the landmark extent in the map table,
+  targeting the table's site count per galaxy while preserving the original
+  identities and positions. Distant landmarks remain visible, scannable, chartable and mapped;
+  the galactic-center mapping-progress and survey-area denominator stays the charting circle.
+- Each galaxy wraps on both axes across a square whose side is the wrap size in the map table.
   Flight crosses to the opposite edge with its direction and speed intact.
   Flight, placement and distance queries use the same wrap geometry, so
   distances run the short way across the seam. The local map shows one wrap
@@ -989,18 +1096,19 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   step beyond the survey-oval fit, capped at the closer of that view and one
   step in from the playable-world fit. At that limit, pan and zoom keep part of
   the survey oval visible. Before v1, loading a version-14 save with an
-  in-progress flight on the former 200000-unit chart triggers the existing save
-  repair. It backs up the original save and starts a new game on the
-  180000-unit chart. This size check applies to the saved flight's topology.
+  in-progress flight on the former chart size in the map table triggers the existing save
+  repair. It backs up the original save and starts a new game on the current
+  chart size. This size check applies to the saved flight's topology.
   Valid saves retain their discoveries and story progress across later flights.
   Landmark labels use the stable shared [Quests](quests.md#landmarks) contract.
   Places outside the explored area never appear, except a destination that a
   quest step or story line has revealed ([Quests](quests.md#marker-eligibility)). Placement and
-  discovery generation keep every mapped place at least 1020 world units
+  discovery generation keep every mapped place at least the table's minimum distance
   apart, including outposts and the waypoint. A chapter's story places, the
-  places its steps send Ada to, keep at least 6000 world units from each other.
-  Every leg a step makes Ada fly between two of them, including a return to an
-  earlier place, is at most 12000 long. The first place's placement is
+  places its steps send Ada to, keep at least the table's story place distance
+  from each other. Every leg a step makes Ada fly between two of them,
+  including a return to an earlier place, is at most the table's maximum leg
+  length. The first place's placement is
   unchanged. Sites a place sets out as part of its own layout, such as a gate
   course's flag, gates and holodisk, follow that layout instead. Needle's
   practice run stays beside Elder Loom. Andromeda's steps that end at the
@@ -1012,14 +1120,14 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   waiting at a station, such as Cartwheel's miner and visitors, are not map
   places; the station stands for them. The explored record covers the whole
   galaxy; only its area inside the charting circle counts. Its stored resolution must keep the drawn
-  reveal and the percentage within one percentage point of the exact area. The
+  reveal and the percentage within the table's accuracy of the exact area. The
   explored area persists per galaxy (see
   [What each event keeps](#what-each-event-keeps)). Choosing
   any visible named map marker, including a charted point of interest, offers
   "Travel here". Travel moves Ada to the marker’s visible coordinate. It leaves
   quest and interaction gates in force and grants no loot. The button shows
-  the Stardust icon and the price, 50. If Ada has less than 50 Stardust, the
-  button stays visible and is disabled. Deduct 50 Stardust once after a
+  the Stardust icon and the price in the table. If Ada has less than the price,
+  the button stays visible and is disabled. Deduct the price once after a
   successful local map jump. A refused jump leaves Ada and her balance where
   they were.
   Travel here is unavailable while Ada tows a craft or carries a job or activity
@@ -1052,10 +1160,26 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   retained under Menu. Closing nested Settings or Achievements restores the same
   Menu and parent context without advancing story or changing choices. The start
   card retains Start, or Continue and Restart. No mute toggle is added to Ada.
+
+  | Value              | Setting                                                        | Used by                                                   |
+  | ------------------ | -------------------------------------------------------------- | --------------------------------------------------------- |
+  | 25000              | Charting circle: world units around the galaxy origin          | Mapped percentage, survey-area denominator, dashed circle |
+  | 80000              | Landmark extent, world units                                   | Landmark placement                                        |
+  | about 80           | Safely placed landmark sites per galaxy (target)               | Landmark placement                                        |
+  | 12                 | Original landmark identities preserved                         | Landmark placement                                        |
+  | 180000             | Galaxy wrap size: side of the square, world units              | Flight, placement, distance queries, map                  |
+  | 200000             | Former chart size of a version-14 saved flight                 | Save repair before version 1                              |
+  | 1020               | Minimum distance between mapped places, world units            | Placement and discovery generation                        |
+  | 6000               | Minimum distance between a chapter's story places, world units | Story place placement                                     |
+  | 12000              | Maximum length of a leg between story places, world units      | Story place placement                                     |
+  | 1 percentage point | Maximum error of the stored explored resolution                | Drawn reveal and percentage                               |
+  | 50 Stardust        | Travel here price                                              | Local map jump                                            |
+
 - Weapon and pause controls use icons inspired by Chibi, with accessible labels.
 - As in Chibi, wherever player text names an on-screen control (the left stick,
   the right stick, Use), that control's icon follows its name inline at text
-  height. The control icons are 16 pixel simplified drawings of the move stick,
+  height. The control icons are simplified drawings, at the icon size in the control
+  table, of the move stick,
   the aim stick and the Use disc; the move stick's side chevrons tell it from
   the aim stick. The icon is decorative; the name stays for screen readers. This
   covers the first-flight lessons and the landing page's mobile line. Keyboard
@@ -1127,45 +1251,53 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.
-- Every weapon and the shield have three levels. The shield's capacity is 10,
-  15 and 20. Weapons grow only along these dimensions:
-  - Laser: damage, fire rate and bolt speed: every 0.30, 0.25, 0.20 s, dealing 1,
-    1.25 and 1.5 times Laser damage.
-  - Multi-Laser: a fan of bolts evenly spaced across a fixed 16 degrees, 3 at
-    level 1 (-8, 0 and 8 degrees), then 4, then 5, every 0.40 s. Each bolt deals
-    0.7 times base Laser damage. The wider coverage makes small targets easier
+- Every weapon and the shield have three levels. The shield's capacity is in
+  the shield table below. Weapons grow only along these dimensions, with values
+  in the weapon table below:
+  - Laser: damage, fire rate and bolt speed.
+  - Multi-Laser: a fan of bolts evenly spaced across a fixed angle, with more
+    bolts at each level. The wider coverage makes small targets easier
     to hit, so the volleys fire less often than Laser shots. Its bolts are
     slower than Laser's at the same level.
-  - Rapid Missile: quick straight missiles with a small blast (radius 30) and
-    2 damage at every level. Levels increase its fire rate (every 0.50, 0.40,
-    0.30 s) and missile speed.
-  - Heavy Missile: one slow straight missile with a large blast (radius 60),
-    every 2.0 s at every level. Damage is 5, 7 and 9 at levels 1, 2 and 3.
-    Rapid Missile remains faster at every level.
-  - Scattershot: the close-range weapon, a shotgun of visual dots across -30 to
-    30 degrees, 7 at level 1, then 9, then 11, one volley every 1.0 s. Its range
-    is a fixed 125 world units on every device, and levels add dots. Up
+  - Rapid Missile: quick straight missiles with a small blast and fixed damage
+    at every level. Levels increase its fire rate and missile speed.
+  - Heavy Missile: one slow straight missile with a large blast, at one fire
+    interval at every level. Damage rises with level. Rapid Missile remains
+    faster at every level.
+  - Scattershot: the close-range weapon, a shotgun of visual dots across a fixed arc, one
+    volley per fire interval. Its range is fixed on every device, and levels add
+    dots. Up
     close every dot hits; toward its range the spread covers more area but fewer
-    dots hit. Each pellet deals 0.8, 1 and 1.2 times Laser damage at levels 1,
-    2 and 3. Dots do not apply damage over time.
+    dots hit. Each pellet's damage rises with level. Dots do not apply
+    damage over time.
   - Phaser: a long-range hitscan beam that reaches its full weapon reach
     through ships, obstacles and mines. Each eligible
     object it intersects takes one hit at full damage, with its own fixed
     contact effect. Each enemy takes one hull hit at its first eligible contact.
     An armed mine in the beam pops.
-    The beam fires once every 2.0 s and deals 4, 6 or 8 damage at levels 1, 2
-    and 3. Normal target eligibility and protection still apply.
-- Rapid and Heavy Missiles have a full collision width of 12 world units
-  (radius 6). Phaser also has a full hit width of 12 world units (radius 6),
-  with its visible beam scaled from that same canonical width.
+    The beam fires once per fire interval and its damage rises with level.
+    Normal target eligibility and protection still apply.
+
+  | Weapon        | Fire interval, levels 1 to 3 (s) | Damage, levels 1 to 3                     | Projectile speed, levels 1 to 3 | Shape and size                                                          |
+  | ------------- | -------------------------------- | ----------------------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
+  | Laser         | 0.30, 0.25, 0.20                 | 1, 1.25, 1.5 times Laser damage           | 500, 600, 700                   | Single bolt                                                             |
+  | Multi-Laser   | 0.40 at every level              | 0.7 times base Laser damage per bolt      | 400 at every level              | 3, 4, 5 bolts evenly across a fixed 16 degrees (-8, 0 and 8 at level 1) |
+  | Rapid Missile | 0.50, 0.40, 0.30                 | 2 at every level                          | 500, 600, 700                   | Blast radius 30; full collision width 12 (radius 6)                     |
+  | Heavy Missile | 2.0 at every level               | 5, 7, 9                                   | 400 at every level              | Blast radius 60; full collision width 12 (radius 6)                     |
+  | Scattershot   | 1.0 at every level               | 0.8, 1, 1.2 times Laser damage per pellet | 600 at every level              | 7, 9, 11 dots across -30 to 30 degrees; range 125                       |
+  | Phaser        | 2.0 at every level               | 4, 6, 8                                   | Hitscan                         | Full hit width 12 (radius 6)                                            |
+
+- Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
+  also has the hit width there, with its visible beam scaled from that same
+  canonical width.
 - A missile, Ada's or an enemy's, explodes once when it touches a ship it can hit,
   a rock, debris or an armed mine, or at the end of its reach.
   Stations and landmarks do not consume projectiles. The primary target takes
   direct damage once; the blast does not apply the same damage to it again.
 - Projectile impact feedback and missile blast origins use the drawn contact
   edge on the facing side of the target. Whole-object destruction bursts remain
-  at the object's pivot. A blast is a circle on screen, radius 30 for Rapid
-  Missile and 60 for Heavy Missile in the same units as the drawn ships. Every
+  at the object's pivot. A blast is a circle on screen, with the blast radius in the weapon table in
+  the same units as the drawn ships. Every
   eligible target whose drawn shape overlaps the circle, including at the edge,
   takes the missile's full damage once. For friendly blasts this includes
   destructible asteroids, even when the missile misses the rock itself.
@@ -1176,16 +1308,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Laser shot deals 1 damage. Enemies fire the same six weapons at their
   equipped weapon level, with that level's damage, blast and spread and the
   enemy reach below, plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
-  and projectile speeds are in [Ships](ships.md#enemy-weapons); every enemy projectile flies at 0.75 times Ada's speed for that weapon at
-  the enemy's equipped level. An engaged enemy fires each weapon whose reach
+  and projectile speeds are in [Ships](ships.md#enemy-weapons); every enemy projectile flies at the enemy projectile speed in the combat table
+  below, relative to Ada's speed for that weapon at the enemy's equipped level. An engaged enemy fires each weapon whose reach
   covers Ada, inside or outside the visible game area
   ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
-  hit removes 5, 7 or 9 HP at levels 1, 2 and 3.
-- Laser bolts travel at 500, 600 and 700 world units per second at weapon
-  levels 1, 2 and 3; Multi-Laser bolts at 400 at every level. Bolt lifetime
-  follows weapon speed. Rapid Missile flies at 500, 600 and 700, and Heavy
-  Missile at a fixed 400. Scattershot dots fly at 600. None depends on her
-  engine level.
+  hit removes the weapon table's Heavy Missile damage for its level, in HP.
+- Projectile speeds, in world units per second, are in the weapon table. Bolt
+  lifetime follows weapon speed. None depends on her engine level.
 - Weapon reach is a fixed distance in world units, the same in every direction
   and at every level, measured from the true muzzle. Finale allies use Ada's
   reach. A missile that hits
@@ -1224,16 +1353,28 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   charged lance do not inherit launch velocity.
 - Fan angles are measured in the projected aim plane. Rotate there before
   unprojecting each shot direction; preserve weapon speed before adding launch velocity.
-- Scattershot fires one volley per second with three rows, 60 ms apart. The
-  rows fire 7 / 3 / 1 pellets at level 1, 9 / 4 / 1 at level 2 and 11 / 5 / 2 at
-  level 3. The first row spreads ±30° and the second spreads ±15°. The third
-  fires along the aim line at levels 1 and 2 and at ±4° at level 3. One shell
+- Scattershot fires one volley per fire interval with three rows, at the row
+  gap in the table below. The rows fire the pellet counts by level in that
+  table. The first row spreads and the second spreads as listed. The third
+  fires along the aim line at levels 1 and 2 and at the listed angle at level 3. One shell
   pays for all three rows. A volley already fired completes if the player
   switches weapons or spends the last shell and automatically equips Laser.
   Ada and enemy capitals share the row pattern and per-pellet damage under
-  existing enemy modifiers. Each pellet deals 0.8 / 1 / 1.2 damage by level,
-  travels 100 weapon-relative world units along its own heading, fades after
-  65% of that range and vanishes at the limit.
+  existing enemy modifiers. Each pellet deals the per-level damage in the weapon table,
+  travels the pellet travel distance along its own heading, fades after the
+  fade share of that range and vanishes at the limit.
+
+  | Value         | Setting                                        | Used by     |
+  | ------------- | ---------------------------------------------- | ----------- |
+  | 60 ms         | Gap between the three rows of a volley         | Scattershot |
+  | 7 / 3 / 1     | Pellets in rows one to three at level 1        | Scattershot |
+  | 9 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
+  | 11 / 5 / 2    | Pellets in rows one to three at level 3        | Scattershot |
+  | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
+  | ±4°           | Spread of the third row at level 3             | Scattershot |
+  | 100           | Pellet travel, weapon-relative world units     | Scattershot |
+  | 65%           | Share of that range after which a pellet fades | Scattershot |
+
 - Weapon intervals, speeds, damage, angles, reach and fade are provisional
   catalog tuning; damage is in multiples of a level 1 Laser shot. No homing, piercing or reloading is added.
 - Top-right weapon icons select Laser fire or an owned weapon, in the order Laser,
@@ -1258,23 +1399,24 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   galaxy, searching for the same holodisks.
 - Ordinary enemy ships are destroyed at 0 hull HP. Loot follows
   [Economy](economy.md#earning-stardust). The active finale flagship surrenders
-  at 16 HP.
-- One rechargeable shield of 10 HP, 15 and 20 at shield levels 2 and 3. No hull
-  resource.
-- At every shield level, recharge starts 20 seconds after Ada last took damage
-  and restores 5% of maximum shield capacity per second. With enough ore, a
-  full refill takes about 20 seconds once recharge begins. Only damage restarts the
-  delay.
-- Each Ore funds 2% of maximum shield capacity. Five Ore funds 10% and 50 Ore
-  funds a full bar. With no ore
-  aboard, the shield recharges free only up to 10% of capacity; above that it
+  at the surrender threshold in the
+  [Phantom table](#galaxy-six-phantom-the-finale).
+- One rechargeable shield, with the capacity for its level in the shield table
+  below. No hull resource.
+- At every shield level, recharge starts after the recharge delay in the shield
+  table following Ada's last damage and restores the table's share of maximum
+  shield capacity per second. With enough ore, a full refill takes about the
+  table's refill time once recharge begins. Only damage restarts the delay.
+- Each Ore funds the share of maximum shield capacity in the shield table (see
+  its Ore rows for five Ore and a full bar). With no ore
+  aboard, the shield recharges free only up to the table's free capacity; above that it
   stops until Ada has ore. Asteroids yield ore in every galaxy, and Cartwheel's
   ore fields make it richest,
   and Cartwheel's hub deposits remain for the story and the Mining contract.
   Stardust is never at risk. See [Economy](economy.md#earning-stardust).
 - Ada is in battle while an enemy that is chasing or attacking her is inside the
-  battle square: centred on Ada, reaching half the game area's width plus 64
-  world units along each axis (424 on the 720-wide view). Idle enemies,
+  battle square: centred on Ada, reaching the battle square half-extent in the combat table along each
+  axis. Idle enemies,
   retaliators not yet hit, fleeing or returning enemies and the surrendered
   flagship do not count. Ada is in danger while she is in battle or while an
   enemy shot is in flight inside the battle square.
@@ -1288,11 +1430,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   flight generates a new layout. See [Economy](economy.md) and
   [What each event keeps](#what-each-event-keeps).
 - The shield is a bar at the bottom centre of the game area, between the sticks, with a shield
-  icon, in a pill whose visible gaps are equal as drawn: 8 logical pixels from
-  the pill's edge to the drawn icon, 6 from the icon to the bar and 8 from the
-  bar to the pill's edge. Its length follows shield capacity: 120 logical pixels at base, 180 at
-  Shield level 2 and 240 at level 3, so each upgrade visibly lengthens it. The bar is blue, turning red when the shield is low (below
-  25%) or empty, and shows hits, the recharge delay and regeneration. Low shield
+  icon, in a pill whose visible gaps are equal as drawn, at the gap sizes in the table:
+  pill edge to the drawn icon, icon to the bar and bar to the pill's edge. Its
+  length follows shield capacity, per the table, so each upgrade visibly
+  lengthens it. The bar is blue, turning red when the shield is low (below the
+  table's low threshold) or empty, and shows hits, the recharge delay and regeneration. Low shield
   never relies on color alone: the bar also pulses, held steady under reduced
   motion, and Astra says "Shield low!". Nothing pulses or circles around Ada's
   ship while the shield recharges; the bar is the only recharge cue.
@@ -1302,16 +1444,32 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   current and maximum shield HP and the recharge/depletion copy in
   [Player copy](player-copy.md). The delay comes from the current ship's
   `shieldRechargeDelay`; the free percentage comes from
-  `ECONOMY.shieldRecharge.freeCapacity` times 100 (currently 20 seconds and 10%).
+  `ECONOMY.shieldRecharge.freeCapacity` times 100 (the values in the shield table).
   Preserve existing HP presentation and rounding. The sole primary Close button
   is centered. Close, the close X, Escape and other supported dismissals return
   to the same game or originating view, following other details' pause and
   resume lifecycle. Opening details does not change recharge or depletion rules.
-- While the recharge delay runs, a thin strip, about 2 logical pixels, along the
+- While the recharge delay runs, a thin strip, of the table's thickness, along the
   inside of the bar's bottom edge fills left to right across the bar's full
   length, reaching full when recharge starts. Damage empties it and starts it
   again. It is hidden while the shield is full or regenerating, is a steady
   fill that reduced motion keeps, and sits inside the light-field outline.
+
+  | Value                  | Setting                                                             | Used by                               |
+  | ---------------------- | ------------------------------------------------------------------- | ------------------------------------- |
+  | 10, 15, 20             | Shield capacity (HP) at levels 1, 2 and 3                           | Shield                                |
+  | 120, 180, 240          | Shield bar length (logical pixels) at levels 1, 2 and 3             | Shield bar                            |
+  | 20 seconds             | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
+  | 5%                     | Maximum shield capacity restored per second once recharge begins    | Every level                           |
+  | about 20 seconds       | Full refill time with enough ore                                    | Every level                           |
+  | 2%                     | Maximum shield capacity funded by each Ore                          | Recharge with ore                     |
+  | 10% of capacity        | Funded by five Ore                                                  | Recharge with ore                     |
+  | 50 Ore                 | Ore that funds a full bar                                           | Recharge with ore                     |
+  | 10%                    | Capacity that recharges free with no ore aboard                     | `ECONOMY.shieldRecharge.freeCapacity` |
+  | below 25%              | Low-shield threshold                                                | Red bar, pulse, "Shield low!"         |
+  | 8, 6, 8                | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge | Shield pill                           |
+  | about 2 logical pixels | Thickness of the recharge delay strip                               | Shield bar                            |
+
 - The status pill at the top left, beside the pause button, shows the Stardust
   count. While Ada carries ore, a divider and an ore icon with its count follow;
   while she carries a job or story item or tows a craft, a divider and its icon
@@ -1333,10 +1491,16 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Weapon equip notice: when Ada's equipped weapon changes in flight, show its
   name in the [scan notice style](quests.md#completion-presentation). Center it
   below the top HUD icon row, clear of any visible boss bar. When it overlaps
-  in-flight dialogue, draw the dialogue on top. Hold for two seconds and fade
-  over 500 ms. A newer equip replaces the previous weapon name. Automatic
+  in-flight dialogue, draw the dialogue on top. Hold for the table's hold time and fade
+  over its fade time. A newer equip replaces the previous weapon name. Automatic
   fallback to Laser counts as an equip. Re-selecting the current weapon,
   refused selections, detail cards and loading a save show no equip notice.
+
+  | Value     | Setting   | Used by             |
+  | --------- | --------- | ------------------- |
+  | 2 seconds | Hold time | Weapon equip notice |
+  | 500 ms    | Fade time | Weapon equip notice |
+
 - Item notices: when Ada gains anything other than Stardust or ore (a holodisk,
   a story item, a lost item, a job item, anything from an upgrade drop, or a
   towed craft), a small notice shows just below the status
@@ -1374,24 +1538,36 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   on every frame; margins and centre-to-centre spacings stay as stated. Pickups
   are deliberately forgiving: every pickup (Stardust, ore nugget, discovery
   cache, weapon, ammo pack, a holodisk floating in space and a hunt job's lost item)
-  follows one rule: it collects within 20 world units of Ada's drawn ship, about
-  half the ship's length, measured to its own drawn outline, and zips into the
-  ship over 0.15 seconds as it collects. The tractor beam pulls every pickup the
+  follows one rule: it collects within the pickup distance in the combat table of Ada's drawn
+  ship, about half the ship's length, measured to its own drawn outline, and
+  zips into the ship over the table's zip time as it collects. The tractor beam pulls every pickup the
   same way (see [Economy](economy.md#earning-stardust)).
 - Ada's ship bounces off asteroids and other ordinary scenery with a little recoil
   and keeps moving; it never sticks. Every bump against scenery (asteroids,
-  debris and traveling debris) deals 1 damage, at most once per 0.5 seconds,
-  and restarts the shield's recharge delay. A gate rim in
+  debris and traveling debris) deals the scenery bump damage in the combat table, at most once per the
+  bump interval, and restarts the shield's recharge delay. A gate rim in
   Needle is the one bump without damage. Attacks and marked hazards also damage
   the shield.
-- A closing hull impact between Ada and an enemy deals 1 damage to Ada's
-  shield and 1 damage to the enemy hull, at most once per 0.5 seconds on one
+- A closing hull impact between Ada and an enemy deals the closing impact damage in the combat table to Ada's
+  shield and to the enemy hull, at most once per the impact interval on one
   clock shared by all enemies and separate from scenery bumps. Arrival protection still protects Ada,
   and a closing ram can trigger the active finale flagship's surrender.
   Separating or placement contacts
   only push ships apart. Enemy-to-enemy avoidance and separation deal no damage.
-- No encounter is placed within 2000 world units of a flight's start or any
-  quantum jump arrival, Travel included, so every launch begins calm.
+
+  | Value                                                         | Setting                                                                                | Used by              |
+  | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------- |
+  | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                   | Scenery bumps        |
+  | 0.5 seconds                                                   | Minimum time between scenery bumps                                                     | Scenery bumps        |
+  | 1 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                        | Closing hull impacts |
+  | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                        | Closing hull impacts |
+  | 0.75 times                                                    | Enemy projectile speed relative to Ada's for that weapon at the enemy's equipped level | Enemy projectiles    |
+  | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                 | Battle and danger    |
+  | 20                                                            | Pickup collection distance from Ada's drawn ship, world units                          | Every pickup         |
+  | 0.15 seconds                                                  | Time a collected pickup takes to zip into the ship                                     | Every pickup         |
+
+- No encounter is placed within the calm radius ([Ranges](#ranges)) of a flight's
+  start or any quantum jump arrival, Travel included, so every launch begins calm.
 - Ambient enemy group densities follow [Spawn targets](#spawn-targets), and the
   three capped fresh-exploration budget stages in every galaxy follow
   [Ships](ships.md#ambient-admission). Fresh flights reset the stage; roster and
@@ -1407,15 +1583,15 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   opened from it) and in a conversation card (Talk, Deliver, Tow and
   Deposit), play is paused, so nothing moves, fires or deals damage. The
   in-flight speech box and notices never pause play and give no protection.
-- Arrival grace: for 3 seconds after a flight's start (launch), a quantum jump
-  arrival in a galaxy, a Travel here teleport and undocking, Ada is protected
+- Arrival grace: for the grace time in the table below after a flight's start
+  (launch), a quantum jump arrival in a galaxy, a Travel here teleport and undocking, Ada is protected
   while play runs. The grace counts flight time only, so paused time does not
   use it up. Enemy shots frozen near the station while she was docked cannot
   damage her during the undocking grace. Closing a conversation card gives no
   grace.
 - Resuming a flight with Continue is not a launch and gives no
   grace, and a running grace is not saved.
-- The grace always runs its full 3 seconds. Ada's own fire, a hit
+- The grace always runs its full time. Ada's own fire, a hit
   she lands and any other action leave it unchanged. An enemy she hits during
   the grace still engages and attacks once the grace ends.
 - An enemy shot that reaches Ada during the grace is spent on
@@ -1433,12 +1609,16 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   fight under normal combat
   ([Ships](ships.md#hostile-station-defenders-and-encounter-lifetime)).
 - Exclusion zones remain placement and movement rules and grant no protection.
-  A station's exclusion zone reaches 320 world units from its centre and a
-  friendly destination's 150 ([Ranges](#ranges)). No rock or enemy group is
+  A station's and a friendly destination's exclusion zones reach the distances in
+  [Ranges](#ranges) from their centres. No rock or enemy group is
   placed in either, and enemy ships steer and move outside them. The
-  150-world-unit arrival clearance keeps rocks off each launch and arrival
-  point, and the 2000-world-unit calm radius above keeps encounters off it.
+  arrival clearance in [Ranges](#ranges) keeps rocks off each launch and arrival
+  point, and the calm radius above keeps encounters off it.
   Environmental wrecks keep their own exclusion zone ([Spawn targets](#spawn-targets)).
+
+| Value     | Setting                                    | Used by                                                             |
+| --------- | ------------------------------------------ | ------------------------------------------------------------------- |
+| 3 seconds | Arrival grace, counted in flight time only | Flight start, quantum jump arrival, Travel here teleport, undocking |
 
 ## Ranges
 
@@ -1450,7 +1630,11 @@ wrapped displacement.
 | -------------------------- | ----: | ----------------------------------------------------------------------------- |
 | Talk range                 |   150 | Talk, Use, Dock, Deliver, Scan, Astra's hint and Tow attach                   |
 | Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
+| Arrival clearance          |   150 | Keeps rocks off each launch and arrival point                                 |
+| Calm radius                |  2000 | No encounter is placed within it of a flight's start or any jump arrival      |
+| Discovery cache light      |   160 | A discovery cache lights within it                                            |
 | Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
+| Station discovery          |   320 | Discovering a station                                                         |
 | Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
 | Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
 | Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
@@ -1477,8 +1661,8 @@ conversation box, the box takes the press. Resources collect on contact. Mining 
 
 Functional landmarks remain recognizable foreground objects even though Ada
 can fly through them. Pure background decoration is muted and has no quest,
-reward or collision role. Within the existing station Talk range (150 world
-units), an uncharted landmark offers Use (Scan) and the same nearby Use callout
+reward or collision role. Within the existing station Talk range ([Ranges](#ranges)), an
+uncharted landmark offers Use (Scan) and the same nearby Use callout
 pattern as stations. Astra's instruction is "Fly closer, then press {useIcon} to
 scan it." Render `{useIcon}` as the actual inline Use control glyph, never as
 literal placeholder text or an emoji. First actual on-screen identification of
@@ -1586,8 +1770,16 @@ Deposited ore and Stardust persist.
 Preauthored chunk shapes, contents and points of interest assemble near Ada.
 They provide the existing galaxy variety of open areas, asteroid clusters and
 narrow passages without adding stories or indoor transitions. Active space is
-the simulation radius, a 2560-world-unit circle (5 chunks of 512) around Ada
-([Ranges](#ranges)). Nearby generation reaches two chunks, provisional tuning.
+the simulation radius around Ada ([Ranges](#ranges)), a number of chunks of the
+size in the chunk table below. Nearby generation reaches the table's chunk
+count, provisional tuning.
+
+| Value | Setting                                           | Used by                  |
+| ----: | ------------------------------------------------- | ------------------------ |
+|   512 | Chunk size, world units                           | Generation and retention |
+|     5 | Chunks across the simulation radius (2560)        | Active space             |
+|     2 | Chunks reached by nearby generation (provisional) | Nearby generation        |
+
 Retention depends on distance, not elapsed time.
 
 Ordinary scenery and trash may be discarded beyond the retention distance and
@@ -1601,8 +1793,8 @@ Within one flight, retain required guards, bosses, hunting packs, hostile
 stations and salvage outcomes independently of disposable chunks, including hull
 damage, mount clocks, AI state and destroyed-ship tombstones. Every other enemy
 is ordinary, ambient frigates and capitals included: it despawns like small
-craft once it is beyond the simulation radius. Ambient enemies are random, not seeded. Each time Ada comes within 2048 world
-units of an encounter lattice cell's centre, on her first visit or after its
+craft once it is beyond the simulation radius. Ambient enemies are random, not seeded. Each time Ada comes within the respawn distance
+([Ranges](#ranges)) of an encounter lattice cell's centre, on her first visit or after its
 enemies despawned, the cell rolls afresh from an unseeded draw: whether it
 holds a group, the group's kind and size, and its anchor offset. A cell can
 hold a different group or none. A new group is complete at full hull HP, with
@@ -1639,20 +1831,29 @@ defines achievements and [repeatable activities](quests.md#repeatable-activities
 
 In flight, Ada, Astra and Penny talk in short conversations, as Chibi's bosses
 do. A conversation shows in a compact box shared with Chibi, below the HUD row,
-leaving at least 24 logical pixels clear above Ada's ship. The speaker's name sits
+leaving at least the clearance in the speech box table below above Ada's
+ship. The speaker's name sits
 in a tab above the box, with one portrait per line for its speaker: Ada's on the
-left, Astra's, Penny's and the Admiral's on the right. Each line wraps to at most
-two lines. This speech box and notices never pause play, and the pause button
+left, Astra's, Penny's and the Admiral's on the right. Each line wraps to at most the table's line limit. This speech box and notices never pause play, and the pause button
 and weapon icons stay live while it shows; Talk conversations and cards do
-pause play. The shared in-flight speech and notice panel uses ink #181425 at
-0.55 alpha. Text, tabs and portraits stay opaque. Each speech line shows for
-3 seconds plus 30 ms per character of the line, or
+pause play. The shared in-flight speech and notice panel uses the ink and alpha in the
+table. Text, tabs and portraits stay opaque. Each speech line shows for
+the display time in the table, or
 until the box (tab included) is tapped. Tapping the box dismisses the whole
 conversation and skips its remaining lines, for every in-flight line: Ada's,
 Astra's and Penny's lines, drone warnings and the Admiral's broadcasts. The box
 takes the press even where it overlaps the Use disc. First-flight lessons follow
-the same timing. Tapping a notice dismisses it. A conversation has one to three lines, and only one shows at
+the same timing. Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
 a time, with a cooldown between ordinary conversations. Hints are always on.
+
+| Value                              | Setting                                           | Used by                            |
+| ---------------------------------- | ------------------------------------------------- | ---------------------------------- |
+| 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position                |
+| #181425 at 0.55 alpha              | Panel ink and alpha                               | Speech and notice panel            |
+| 3 seconds plus 30 ms per character | Display time of each speech line, or until tapped | Speech lines, first-flight lessons |
+| 2                                  | Maximum wrapped lines per speech line             | Speech lines                       |
+| 1 to 3                             | Lines per conversation                            | Conversations                      |
+| 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration    |
 
 Conversations come from data, each with a trigger and a priority: warnings
 (including the Admiral's broadcasts), then notices, then first-flight lessons, then
@@ -1696,10 +1897,10 @@ theme and draws them in a shuffled order, never the same variant twice in a row,
 starting a new shuffle once all have played.
 
 Penny rides in the second seat and never barks aloud. Sensing uses the approved
-shared 3,000-world-unit range. Her conversation is narration only: it does not
+shared point of interest sensing range ([Ranges](#ranges)). Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
-60-second ordinary narration interval; hunt narration retains its own exception.
+ordinary narration interval in the speech box table; hunt narration retains its own exception.
 Target knowledge, real icons versus
 `?`, persistence and placement follow [Unified target markers](quests.md#unified-target-markers).
 Exact narration lines are in
@@ -1740,12 +1941,13 @@ defines eligibility, persistence and bearing-first placement. Map and Quests
 retain long-range guidance.
 Known enemies, heavies, guards and stations retain their distinct marker art.
 The local map is the only galaxy map; there is no minimap. Discovery caches
-light within 160 world units; the holodisk collects on contact like other pickups.
+light within the discovery cache light range ([Ranges](#ranges)); the holodisk collects on contact like other pickups.
 These are approved design rules; source presence does not establish rendered
 acceptance or delivery.
 Discovery rewards use cargo and Stardust pickups. A discovery cache is one
 pickup drawn with the lit discovery cache art, so it never looks like an
-ordinary Stardust bundle, and pays 4 Stardust. It uses normal contact
+ordinary Stardust bundle, and pays the cache payout in the feedback table
+below. It uses normal contact
 collection and the tractor beam. It is not special: Penny does not sense it,
 and it has no edge marker or map chip. Like other ordinary chunk contents, a
 collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Stations are rare
@@ -1759,22 +1961,29 @@ deposits. Sound effects remain restrained. Reduced motion skips screen shakes an
 Hit feedback: every time Ada's shield takes damage, from any source including
 scenery bumps, the view gives a small shake and one flash of a thin red line
 around the game area's perimeter. Starting
-values: a 3 logical pixel red border shown once for about 200 ms, and a shake of
-about 2 logical pixels for about 100 ms; Art and Tech pin the final values.
+values are in the table below; Art and Tech pin the final values.
 Reduced motion disables both the shake and the red line.
+
+| Value                  | Setting                         | Used by         |
+| ---------------------- | ------------------------------- | --------------- |
+| 3 logical pixels       | Red border width                | Hit feedback    |
+| about 200 ms           | Red border duration, shown once | Hit feedback    |
+| about 2 logical pixels | Shake amplitude                 | Hit feedback    |
+| about 100 ms           | Shake duration                  | Hit feedback    |
+| 4 Stardust             | Discovery cache payout          | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in
 [Spawn targets](#spawn-targets). Rocks keep their size-based HP and loot.
 Caches and other points of interest are independent of the rock targets,
 and the rock targets do not change cache placement.
-Authored `ORE_FIELDS` retain their 6-to-10-rock counts and associated points of
+Authored `ORE_FIELDS` retain their rock counts and associated points of
 interest, guards and platforms. Their rocks are ordinary medium and large
-asteroids with ordinary asteroid HP, 5 for medium and 10 for large. Every ore-field rock is a crystal rock: when destroyed it
+asteroids with ordinary asteroid HP (see the ore field table below). Every ore-field rock is a crystal rock: when destroyed it
 skips the ammo roll and gives at least 1 ore; any further ore and
 Stardust roll as usual. Their approved variety catalog has eight total
-pattern families, each with realizations for counts 6 through 10: 40 count-specific
-records, not 40 distinct patterns. The families are loose cluster, crescent, two
+pattern families, each with realizations for every ore-field rock count: the count-specific
+records in the table, not distinct patterns. The families are loose cluster, crescent, two
 pockets, broken ring, scattered trail, three pockets, forked trail and open spiral.
 The loose-cluster family preserves the five existing layouts exactly.
 The version 2 catalog supplies these families to `oreFieldLayout(variantId, count)`.
@@ -1782,30 +1991,41 @@ An independent seeded selection chooses uniformly among the eight families,
 without changing existing placement, count or rotation seeds. The selected
 variant id is transient; saved field and rock identities remain unchanged.
 
-The catalog keeps a 450-world-unit radius and 55-world-unit footprint gap. Each
+The catalog keeps the catalog radius and footprint gap in the table. Each
 count realization preserves the existing rock-id order, start frames and large
-rock count (2, 2, 3, 3 and 3 for counts 6 through 10); new variety changes only
+rock count (per rock count, in the table); new variety changes only
 positions, preserving comparable resource totals and clear ship routes. Art owns
 the layout geometry and Tech its catalog consumer. Preserve the existing seeded
 rigid rotation where geometry permits and the authored seeded rock choices; the
 consumer does not reroll rock ids or start frames. Guards keep their
-independent placement angle and 610-world-unit distance; platforms retain their
+independent placement angle and guard distance in the table; platforms retain their
 fixed positive-X facing and do not rotate with the rocks. Field frequency, loot,
 guard counts, points of interest and saved field identities do not change.
+
+| Value         | Setting                                              | Used by               |
+| ------------- | ---------------------------------------------------- | --------------------- |
+| 6 to 10       | Rocks per ore field                                  | Authored `ORE_FIELDS` |
+| 5             | HP of a medium ore-field rock (ordinary asteroid HP) | Ore-field rocks       |
+| 10            | HP of a large ore-field rock (ordinary asteroid HP)  | Ore-field rocks       |
+| 40            | Count-specific catalog records                       | Variety catalog       |
+| 450           | Catalog radius, world units                          | Variety catalog       |
+| 55            | Footprint gap, world units                           | Variety catalog       |
+| 610           | Guard distance from the field, world units           | Field guards          |
+| 2, 2, 3, 3, 3 | Large rocks at rock counts 6, 7, 8, 9 and 10         | Variety catalog       |
 
 Spawn targets do not apply to authored ore fields; their counts and guard
 coupling stay as above.
 Static asteroids have stationary centres and may rotate slowly. Legacy
 orbiting rocks settle at their current positions without a position jump, with
 HP and drops unchanged.
-Asteroid resource-yield caps are 4, 6, 8 and 10 units for small, medium, large and
-huge rocks. Small rocks may yield zero; all larger sizes guarantee at least one
+Asteroid resource-yield caps by size are in the rock size table below. Small rocks may yield zero; all larger sizes guarantee at least one
 reward, including an ammo-only outcome. An asteroid that drops ammo drops nothing
-else. Initial resource units split 75% ore and 25% Stardust. Expected ore quantity
-is then reduced by 25% for every size, and rock ore and Stardust are each scaled
-by 0.8, with non-small rocks still giving at least one resource
+else. Initial resource units split by the ore and Stardust shares in the rock value
+table below. Expected ore quantity
+is then reduced by the table's share for every size, and rock ore and Stardust
+are each scaled by the table's factor, with non-small rocks still giving at least one resource
 ([Economy](economy.md#earning-stardust)). Resulting ore groups into
-five-unit chunks and remainder singles within the size cap, with no forced bundle
+chunks of the table's size and remainder singles within the size cap, with no forced bundle
 selection or bonus.
 Chunks use normal contact and tractor collection and count as ordinary fungible
 ore. Larger rocks are more likely to yield larger totals and five-ore chunks,
@@ -1816,26 +2036,46 @@ stay muted but carry a light tint of color; asteroids are play objects, not
 background.
 Moving rocks are chosen from placed slot and feature rocks outside moving-rock
 exclusion zones at the densities in [Spawn targets](#spawn-targets). They keep
-their size and shape. A chosen rock has a seeded 50% chance to lead a small
-cluster. It rolls 1, 2 or 3 with equal weight and pulls up to that many of the
-nearest eligible, unassigned slot or feature rocks in its own chunk within 300
-world units, limited by the remaining moving-rock request. Each member counts
+their size and shape. A chosen rock has a seeded chance, in the rock value table below, to lead a
+small cluster. It rolls its follower count with equal weight across the table's
+range and pulls up to that many of the nearest eligible, unassigned slot or
+feature rocks in its own chunk within the cluster pull radius, limited by the remaining moving-rock request. Each member counts
 toward the target. A destroyed moving rock drops loot like a static rock of
 its size.
 At launch, a solo rock or cluster rolls one seeded heading and one
 uniform speed fraction from 0 to 1. Each rock's speed is that fraction across
-its size's range, the same in every galaxy: Small 50 to 150, Medium 40 to
-120, Large 30 to 90 and Huge 20 to 60 world units per second. Cluster members share
+its size's range in the rock size table, the same in every galaxy. Cluster
+members share
 the heading and the fraction. A moving rock travels in a straight line at
 constant velocity until a collision and may rotate.
 Authored current debris follows its current.
 
 A moving rock that touches another asteroid ricochets off it, and both rocks
 respond. Each rock's mass is its drawn area, so a small rock deflects more than
-a large one. The pair keeps 0.3 of its closing speed along the contact normal
+a large one. The pair keeps the table's share of its closing speed along the contact normal
 before applying each rock's size cap. A moving rock keeps its own new velocity.
-A struck static rock drifts, slows to rest within about 3 seconds and stays
+A struck static rock drifts, slows to rest within the table's rest time and stays
 where it settles.
+
+| Value           | Setting                                                    | Used by        |
+| --------------- | ---------------------------------------------------------- | -------------- |
+| 75%             | Share of initial resource units that is ore                | Asteroid yield |
+| 25%             | Share of initial resource units that is Stardust           | Asteroid yield |
+| 25%             | Expected ore quantity reduction, every size                | Asteroid yield |
+| 0.8             | Scaling for rock ore and Stardust, each                    | Asteroid yield |
+| 5               | Units per ore chunk                                        | Asteroid yield |
+| 50%             | Seeded chance a moving rock leads a cluster                | Moving rocks   |
+| 1 to 3          | Followers a cluster leader pulls, equal weight             | Moving rocks   |
+| 300             | Cluster pull radius within the leader's chunk, world units | Moving rocks   |
+| 0.3             | Share of closing speed kept along the contact normal       | Ricochet       |
+| about 3 seconds | Time for a struck static rock to slow to rest              | Ricochet       |
+
+| Size   | Resource-yield cap | Slot request weight | Moving speed, world units per second |
+| ------ | -----------------: | ------------------: | ------------------------------------ |
+| Small  |                  4 |                 40% | 50 to 150                            |
+| Medium |                  6 |                 35% | 40 to 120                            |
+| Large  |                  8 |                 20% | 30 to 90                             |
+| Huge   |                 10 |                  5% | 20 to 60                             |
 
 Small enemy ships move and fire on their own, with solo, erratic circling,
 swarming and pack behaviors. Ships with fixed forward guns (swarm, fighter,
@@ -1868,10 +2108,14 @@ block required quest routes in the first five galaxies. A required story or ques
 guard frigate must always be present and blocks its route until destroyed.
 Only its support fighters may number zero to two, within existing
 caps. When Ada comes within Talk range of a blocked destination, its guard is
-cued and flies toward her. The summons is released after 30 seconds or once Ada
-is 2500 world units from the cue point; the guard then returns home and can be
+cued and flies toward her. The summons is released after the summons duration in the table below or once
+Ada is the summons release distance ([Ranges](#ranges)) from the cue point; the guard then returns home and can be
 cued again. General ambient frigates retain two mandatory escorts; see
 [Ships](ships.md#required-guard-frigates-and-support-fighters).
+
+| Value      | Setting                         | Used by              |
+| ---------- | ------------------------------- | -------------------- |
+| 30 seconds | Summons duration before release | Cued required guards |
 
 Plan actual required sites, guard hulls and exclusion zones before optional
 rocks or ambient encounters. Reserve required guard frigates before allocating
@@ -1894,14 +2138,17 @@ All placements share one spatial index. The planner reads its targets from one
 catalog. The ambient admission budgets, archetype limits and capital allowance
 in [Ships](ships.md#ambient-admission) apply to the planner's output.
 
-- A spawn is accepted only when its footprint is at least 20 world units (Ada's
-  diameter) from every placed footprint. Required hulls and environmental wrecks are
-  placed footprints of their spacing radius r, so rocks keep r + 20 from their
-  centres. Hostile stations are footprints of their r too. A slot or feature rock gets 48 seeded positions; a rock
+- A spawn is accepted only when its footprint is at least the placement gap in the table
+  below (Ada's diameter) from every placed footprint. Required hulls and
+  environmental wrecks are placed footprints of their spacing radius r, so rocks
+  keep r plus the placement gap from their centres. Hostile stations are
+  footprints of their r too. A slot or feature rock gets the table's seeded
+  position count; a rock
   with no clear position is dropped.
 - An enemy group, with all its members and escorts, is placed whole or not at
   all. A blocked group retries only inside its own lattice cell, redrawing its
-  offset within the cell's anchor box, up to 24 anchors, then is dropped. Group
+  offset within the cell's anchor box, up to the table's anchor count, then is
+  dropped. Group
   sizes follow each galaxy's roster in [Ships](ships.md); only fighter and swarm
   groups shrink to fit an admission budget, and a group is placed whole at its
   admitted size.
@@ -1915,11 +2162,11 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   that distance. Budgets and densities do not change with it.
 - An enemy's footprint is a circle of its spacing radius r
   ([Ships](ships.md#hulls)). Adjacent group members are spaced, centre to
-  centre, by the larger of the galaxy's member spacing and 2r + 20: a Twin hull
+  centre, by the larger of the galaxy's member spacing and 2r plus the placement gap: a Twin hull
   pair in Andromeda sits about 135 world units apart and a Shoulder frigate pair in
-  Phantom about 147. Escorts sit on a ring the largest of the leader's r + 60
-  (the escort station), the leader's r + the escort's r + 20, and the radius
-  that keeps neighbouring escorts 20 apart.
+  Phantom about 147. Escorts sit on a ring the largest of the leader's r plus the escort station
+  offset in the table, the leader's r + the escort's r plus the placement gap,
+  and the radius that keeps neighbouring escorts the placement gap apart.
 - Stations and points of interest other than wreck sites never block a
   spawn. The existing exclusion zones still apply, including the arrival calm
   radius, station and destination exclusion zones, the Needle channel, currents
@@ -1927,35 +2174,36 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
 - Ada recovers an environmental wreck's existing loot through
   [Scan](quests.md#actionable-scan-results). Enemy groups avoid its exclusion
   zone as they avoid a required hull: a circle around the wreck reaching twice the
-  900-world-unit local admission radius beyond the wreck's footprint. Rocks
-  keep the usual 20-world-unit gap from the wreck's footprint. Local admission
+  local admission radius in the table beyond the wreck's footprint. Rocks
+  keep the usual placement gap from the wreck's footprint. Local admission
   (budget, archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
 - Half of each chunk's ordinary slot-rock request is scattered and half is
   clumped. The scattered half follows the slot and quadrant rules below. For the
-  clumped half, each chunk rolls a seeded 1-in-3 chance to hold a clump: a clump
-  holds 1.5 times the chunk's full request, rounded down, so clumped rocks
-  average half of all ordinary rocks. Clump rocks are placed within 300 world
-  units of a seeded centre in the chunk, with the usual 20-world-unit gap and
-  the same size weights, and are exempt from the quadrant rule. A clump rock
-  with no clear position within 48 attempts spills into the chunk's scattered
+  clumped half, each chunk rolls a seeded chance, in the table, to hold a clump: a clump
+  holds the table's multiple of the chunk's full request, rounded down, so
+  clumped rocks average half of all ordinary rocks. Clump rocks are placed
+  within the clump radius of a seeded centre in the chunk, with the usual
+  placement gap and the same size weights, and are exempt from the quadrant
+  rule. A clump rock with no clear position within the table's attempt count
+  spills into the chunk's scattered
   layer and is placed by the slot and quadrant rules. A spilled rock with no
   room there goes to a neighbouring chunk's scattered layer by the same rules,
   trying the eight neighbours in a seeded order, at full art. Placement must not
   depend on the order chunks are generated in. Each galaxy reaches its full
   density and clumps stay as full as space allows.
-- Slot rock requests use weights of 40% Small, 35% Medium, 20% Large and 5% Huge
-  in every galaxy. Each chunk orders seeded draws by footprint, largest first.
+- Slot rock requests use the size weights in the rock size table in every
+  galaxy. Each chunk orders seeded draws by footprint, largest first.
   When that order drops a rock, the chunk replans from the same seeded stream in
-  five other size orders and keeps the order that admits the most rocks, largest
+  the table's number of other size orders and keeps the order that admits the most rocks, largest
   first on a tie. When the galaxy's ordinary rocks per chunk (its request over
-  nine chunks) is at least seven, every chunk uses the smallest footprint
-  variant of each drawn size. At the current densities (at most about 6.7)
-  every galaxy uses full silhouettes. Within the 48-attempt budget,
+  nine chunks) is at least the table's threshold, every chunk uses the smallest footprint
+  variant of each drawn size. At the current densities (at most the table's current maximum)
+  every galaxy uses full silhouettes. Within the attempt budget,
   slots try seeded corners and midpoints, then tangent points derived from
   overlaps at those positions, then uniform draws with any attempts left.
   Feature shapes remain Large only.
-- An ambient rock starts within one quadrant, with its footprint 20 world units
+- An ambient rock starts within one quadrant, with its footprint the placement gap
   clear of the quadrant boundaries. A Huge footprint too wide for a quadrant
   may cross the interior lanes while keeping the same clearance from the
   chunk's outside boundaries. It must still clear protected zones and other
@@ -1977,18 +2225,41 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   contact point lies inside the point of interest's footprint is ignored: no
   collision, damage or ricochet. Contacts and hits elsewhere on the rock count
   as normal. The point of interest's footprint is its drawn art plus the
-  20-world-unit placement gap, which is the margin. This applies to every rock
+  placement gap, which is the margin. This applies to every rock
   except debris-river rocks and whale quest debris, which stay solid.
 - Zones gate placement and launch only. A moving rock that later enters a
   station, destination, flight start or Travel arrival zone keeps moving and is
   never removed; arrival grace covers Ada at a launch or arrival point.
 
-Ordinary slot-rock requests per open 3×3-chunk area are 40 in Sunflower,
-44 in Whirlpool, 48 in Needle, 52 in Andromeda, 56 in Cartwheel and 60 in Phantom.
+Ordinary slot-rock requests per open 3×3-chunk area are in the table below.
 Within each galaxy, the mean target is uniform; clumps make it uneven locally.
-Moving-rock requests are 30% of the ordinary slot rocks actually placed, in
-every galaxy.
+Moving-rock requests are the table's share of the ordinary slot rocks actually
+placed, in every galaxy.
 Count individual rocks in a moving cluster toward that request.
+
+| Galaxy    | Ordinary slot-rock requests per open 3×3-chunk area |
+| --------- | --------------------------------------------------: |
+| Sunflower |                                                  40 |
+| Whirlpool |                                                  44 |
+| Needle    |                                                  48 |
+| Andromeda |                                                  52 |
+| Cartwheel |                                                  56 |
+| Phantom   |                                                  60 |
+
+| Value     | Setting                                                                   | Used by                    |
+| --------- | ------------------------------------------------------------------------- | -------------------------- |
+| 30%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
+| 20        | Placement gap from every placed footprint (Ada's diameter), world units   | All spawns                 |
+| 48        | Seeded positions or attempts per slot, feature or clump rock              | Rocks                      |
+| 24        | Anchors a blocked enemy group retries within its cell                     | Enemy groups               |
+| 60        | Escort station offset added to the leader's r, world units                | Escorts                    |
+| 900       | Local admission radius, world units ([Ships](ships.md#ambient-admission)) | Wreck exclusion zone       |
+| 1 in 3    | Seeded chance a chunk holds a clump                                       | Clumped rocks              |
+| 1.5 times | Clump size as a multiple of the chunk's full request                      | Clumped rocks              |
+| 300       | Clump radius around a seeded centre, world units                          | Clumped rocks              |
+| 5         | Other size orders replanned when an order drops a rock                    | Slot rocks                 |
+| 7         | Ordinary rocks per chunk at which every chunk uses the smallest variants  | Slot rocks                 |
+| about 6.7 | Current maximum ordinary rocks per chunk                                  | Slot rocks                 |
 
 Slot-rock, feature and enemy densities are mean counts per open 3x3-chunk area,
 one ninth per chunk. Each of these requests shrinks in a chunk by the share
@@ -2003,12 +2274,19 @@ The table sets the feature and per-kind enemy requests. Lattice spacing and
 occupancy remain set by [ambient admission](ships.md#ambient-admission), with
 roster weights described in [Ships](ships.md#ambient-admission).
 Regions are the [geographic regions](ships.md#ambient-admission) by distance from the galactic
-center: inner below 10000 world units, middle from 10000 to below 25000 and
-outer from 25000 (planner bands 0, 1 and 2). Feature and enemy densities blend
-linearly between the two regions' values across 9000–11000 and 24000–26000,
+center, in world units, as in the region table below (planner bands 0, 1 and 2).
+Feature and enemy densities blend
+linearly between the two regions' values across the blend zones in the table,
 and acceptance areas there are judged against the blended request.
-Group sizes switch at 10000 and 25000, as budgets and archetype limits do in
-[Ships](ships.md#ambient-admission).
+Group sizes switch at the region boundaries, as budgets and archetype limits do
+in [Ships](ships.md#ambient-admission).
+
+| Region | Planner band | Distance from the galactic center | Blend zone                  |
+| ------ | -----------: | --------------------------------- | --------------------------- |
+| inner  |            0 | below 10000                       | To middle across 9000–11000 |
+| middle |            1 | 10000 to below 25000              | To outer across 24000–26000 |
+| outer  |            2 | from 25000                        |                             |
+
 Enemy group targets are interim until they are re-measured with the spacing
 radii.
 
@@ -2033,25 +2311,35 @@ radii.
 |           | middle |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |         0 |
 |           | outer  |     1.95 |   0.079 |     0.109 |         0.065 |            0 |     0.063 |     0.017 |
 
-A target passes when at least 90% of sampled 3x3-chunk areas, over fixed seeds
-in every galaxy and region, deliver at least 90% of their requested count.
-Ordinary slot rocks are judged galaxy-wide instead: in at least 90% of the fixed
-seeds, each galaxy's sampled total delivers at least 90% of its total request. A
-delivered spawn is placed and admitted. The check runs in the default test
-suite.
+A target passes when at least the pass share of sampled 3x3-chunk areas, over
+fixed seeds in every galaxy and region, deliver at least the delivery share of
+their requested count. Ordinary slot rocks are judged galaxy-wide instead: in at
+least the pass share of the fixed seeds, each galaxy's sampled total delivers at
+least the delivery share of its total request. A delivered spawn is placed and
+admitted. The check runs in the default test suite.
+
+| Value | Setting                                              | Used by            |
+| ----: | ---------------------------------------------------- | ------------------ |
+|   90% | Pass share: sampled areas, or fixed seeds, that pass | Spawn target check |
+|   90% | Delivery share of the requested count                | Spawn target check |
 
 ### Hostile station sites and map knowledge
 
 Approved implementation policy. Policy configuration and runtime/map entry
 points are present in the inspected source; production lifecycle checks, delivery
 and acceptance remain unverified here. Andromeda, Cartwheel and Phantom have seeded stable
-hostile station geographic sites, 10,000 to 100,000 world units from the galaxy
-center by shortest wrapped distance. Density is an expected one site per
-625,000,000 world units of area (25,000 by 25,000), not a fixed site count.
+hostile station geographic sites, at the distance from the galaxy
+center in the table below by shortest wrapped distance. Density is an expected
+one site per the table's area, not a fixed site count.
 Required sites/routes and their exclusion zones take precedence over placement.
 Do not convert friendly stations, remove required guards or create cap exceptions.
 Engineering owns the candidate algorithm while preserving existing random
 streams, geography and required routes.
+
+| Value             | Setting                                                  | Used by        |
+| ----------------- | -------------------------------------------------------- | -------------- |
+| 10,000 to 100,000 | Distance of a site from the galaxy center, world units   | Site placement |
+| 625,000,000       | World units of area per expected site (25,000 by 25,000) | Site density   |
 
 Only actual on-screen identification adds a site to persistent map knowledge;
 sensing or explored chunks alone do not identify it. Label the known site
