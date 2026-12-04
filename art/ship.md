@@ -42,7 +42,7 @@ A model or paint change regenerates all of these, in this order:
 | Reverse plumes                           | `node art/tools/ship-retro-jets.ts` | `ship-retro-jets.json`                                                                           |
 | Flight forward plume placement           | `node art/tools/ship.ts`            | `ship-forward-flight.json` ([Flight forward plumes](#flight-forward-plumes))                     |
 | App icon                                 | `node art/tools/app-icon.ts`        | `app-icon/` ([app icon](app-icon.md))                                                            |
-| Aboard scenes                            | `node art/tools/aboard.ts`          | `aboard.svg`, `aboard-emergency.svg`, `aboard-holodisk-{0..3}.svg` ([aboard](aboard.md))         |
+| Aboard scenes                            | `node art/tools/aboard.ts`          | `aboard-holodisk-sheet.svg`, `aboard.json` ([aboard](aboard.md))                                 |
 | Jump pose plumes                         | `node art/tools/quantum-jump.ts`    | `quantum-jump.json` `warp.poses[].jets` ([quantum jump](quantum-jump.md#warp-ship))              |
 | Galaxy preview cards                     | `node art/tools/galaxy-previews.ts` | `previews/card-{galaxy}.png` and `-locked` ([preview cards](galaxies.md#preview-cards))          |
 | Title screen ship                        | `node art/tools/title-screen.ts`    | `title-screen.json` `ship.jetLengthScale` and `ship.jetMouths` ([title screen](title-screen.md)) |

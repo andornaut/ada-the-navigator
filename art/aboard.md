@@ -1,134 +1,114 @@
-# Aboard backdrop
+# Aboard pages
 
-- Rebuild with `node art/tools/aboard.ts` (about 15 s). It writes
-  `public/art/aboard.svg`, `aboard-emergency.svg`, the holodisk overlays
-  `aboard-holodisk-0.svg` to `-3.svg` and
-  [aboard-holodisk.json](../public/art/aboard-holodisk.json), places their
-  `aboard` entries in the root [manifest](../public/art/manifest.json) and
-  links the sequence as `aboardHolodisk`. Reruns are byte-identical.
-- Minified SVG, one user unit per logical px, coordinates to one decimal and
-  opacities and gradient offsets to three. About 80 KB at gzip level 9 for the
-  set.
+- Rebuild with `node art/tools/aboard.ts`. It writes the holodisk frames
+  `aboard-holodisk-sheet.svg` and [aboard.json](../public/art/aboard.json),
+  places the frames' `aboard-holodisk-0` to `-3` entries in the root
+  [manifest](../public/art/manifest.json) and links aboard.json as `aboard`.
+  Reruns are byte-identical.
+- No backdrop image: the field is the galaxy's own backdrop, drawn live.
 
-Every page aboard shows Ada's ship from outside over the in-between field; no
-page shows the cockpit's interior. The text carries where Ada and Penny are,
-standing or seated, so both share one image. Pages: the prologue's aboard pages
-(the arrival through Astra's introduction, the optional questions, then seated
-from the buckle-in line), Astra's boarding line, the holodisk moment and the
+Every page aboard shows Ada's ship from outside over the current galaxy's play
+field, zoomed out. Ordinary pages, the holodisk moment and the jump-home page
+share one look; no page shows the cockpit's interior. The text carries where
+Ada and Penny are, standing or seated. Pages: the prologue's aboard pages (the
+arrival through Astra's introduction, the optional questions, then seated from
+the buckle-in line), Astra's boarding line, the holodisk moment and the
 jump-home page.
+
+## Field
+
+- The last played galaxy's [backdrop layers](backdrop.md#layers), L0 to L4,
+  drawn live at 0.35 of play scale (`aboard.json` `field.zoom`): every layer,
+  fixed layers included, draws for a view of the play view's size divided by
+  0.35 (2057 by 1029 logical px for the 720 by 360 view) about the play view's
+  centre, then scales by 0.35 into it. Parallax, seeds and each element's own
+  size before the scale are unchanged, so the galaxy's large shapes (Phantom's
+  structures, Sunflower's ringed planets, the motif plates) show whole.
+- The camera is Ada's flight position, or the world origin with no flight.
+- No play objects, effects, markers, HUD or touch controls, and no blur, haze
+  or desaturation.
+- The galaxy is the flight's, else the selected one (the last played). Its
+  backdrop data must be loaded on every aboard page, the jump home and a page
+  continued from the start screen included.
 
 ## Ship
 
-- The shared ship model in [ship-model.ts](tools/ship-model.ts) (`drawn`, the
-  Classic paint), the same faces as the `ship-50` sprite frame: heading 50 of
-  64, up and to the right, the engine mouths toward the viewer.
-- 5.85 logical px per frame px, the frame centre on canvas (476, 257), so the
-  canopy spans canvas rows 168 to 254.
-- The ship is one path per paint colour (the shared opaque paint regions, as
-  the sprite frames use).
-- A soft engine glow from each mouth centre (the `ship-jets.json` anchors at
-  heading 50): `#64caff`, 34 by 24 px, peak alpha 170, blurred 6 px, drawn under the
-  hull.
-- Each glow is a radial gradient fitted to its blurred profile: alpha
-  `peak (1 - d)^2` over the ellipse, convolved with its blur, its stops
-  within 0.3 of a level, ending where alpha falls below half a level. A glow
-  blurred wider than 12 px (the emergency glow) is a small RGBA PNG at an eighth
-  of a px per logical px, embedded in the SVG.
-- The canopy stays opaque, as in the game; no interior or figures show.
+The title ship ([title screen](title-screen.md#ship)): the selected paint's
+`ship-52` frame (`aboard.json` `frame`, checked against
+`title-screen.json` `ship.frame`), its jets at `f = 0.8` with the title's
+mouths and 1.3 length scale, and the ink keyline round hull and jets as one
+shape, scaled with the ship. Held still.
 
-## Field and muting
+- Placement: on the aboard canvas (`aboard.json` `canvas`, 960 by 540 logical
+  px), the 96 px frame drawn 237 by 237 about canvas (498, 211.31) (`ship`).
+  The keyline is 0.25 \* 237 / 42 = 1.41 px.
+- Across, the frame keeps the title ship's offset from the play view's centre
+  (+18). Its size is the largest whole size whose subject band fits the
+  tightest aboard run strip with 2 px spare (see below).
+- Ordinary and holodisk pages: Engine 1 jets, outer `#2585d0`, core
+  `#64caff`.
+- Jump home: Engine 2 jets (`emergency.engineLevel` 2), outer `#da4531`, core
+  `#fcbd9f` at `f = 0.8`.
 
-The in-between field is the shimmer of [shimmer.ts](tools/shimmer.ts) at phase
-0, as on every in-between view. Treatment d keeps the background behind the
-UI:
+## Canvas and subject band
 
-1. Gaussian blur of 1.2 design px.
-2. 25% desaturation toward ITU-R 601 luma.
-3. A haze of the space background `#292734` from 22% opacity at the design
-   frame's top to 72% at its bottom, easing in (`0.22 + 0.5 t^2`), held at
-   those values above and below the frame.
+The aboard canvas is transparent and is placed as every story background is
+([storybook](storybook.md#canvas)): centred across, offset down by the
+[run anchor](layout.md#storybook-page) so its subject band centres in the strip
+above the run's tallest panel.
 
-In the SVG:
+- `subject` 172..261 (`aboard.json`) spans everything aboard pages draw over
+  the field: the ship's ink (hull, jets and keyline, canvas rows 173 to 261)
+  and every holodisk frame (Astra's light reaches row 172).
+- The band is 89 rows. The tightest aboard strip is the first launch's: the
+  questions page's panel top is 93 at a 360-high view (720x360 and 844x390
+  with the phone insets), which leaves 2 px above and below the band. Every
+  other aboard strip is taller: in play-view px the first launch's panel top
+  is 135 at 1280x720 and 1920x1080, and the boarding, holodisk and jump-home
+  runs' are 161 at the phone sizes and 180.5 at 1280x720 and 1920x1080.
 
-- The field's bands are an embedded opaque PNG at a quarter px per logical px,
-  desaturated (and reddened for `aboard-emergency`), scaled smoothly to the
-  canvas.
-- The sparkles are circles with radial gradients of the blurred disc, their
-  edges darkening toward the sparkle layer's colour under them (clear black,
-  or a glow disc's colour), as the layer's blur does.
-- Desaturation is applied to every fill colour; it is linear, so this equals
-  desaturating the composite.
-- The 1.2 design px blur is one `feGaussianBlur` (`stdDeviation` 1.1, sRGB)
-  over a group of the engine glows, the hull and the holodisk's drive, pulse
-  and ring, bounded to that group. Other glows and the sparkles include it in
-  their gradients.
-- The haze is a linear gradient of nine stops over the whole canvas, drawn
-  last.
+## Jump-home tint
 
-## Canvas and anchor
-
-| Asset              | SVG size   | Display (logical px) | Subject band | `focus`        |
-| ------------------ | ---------- | -------------------- | ------------ | -------------- |
-| `aboard`           | 960 by 540 | 960 by 540           | 172..256     | (493.9, 213.2) |
-| `aboard-emergency` | 960 by 540 | 960 by 540           | 172..256     | (493.9, 213.2) |
-
-- Drawn as every story background ([storybook](storybook.md#canvas)): centred
-  across, offset down by the [run anchor](layout.md#storybook-page) so the
-  band sits in the strip above the run's tallest panel.
-- `focus` is the canopy's centre in canvas logical px: where a quantum jump
-  from an aboard page centres.
-- Placements are in [subject bands](storybook.md#subject-bands).
+`aboard.json` `emergency.multiply` `#ff9e94`: the drawn field multiplied by
+that colour (red 1, green 0.62, blue 0.58), the ship and panel untinted. It
+keeps the field's own contrast, so Sunflower's light field still shows its
+shapes; Phantom's dark field turns maroon.
 
 ## Astra speaking
 
 Astra speaks with her dialogue portrait in the story panel, like every other
-speaker; the background stays still.
+speaker; the ship stays still.
 
 ## Holodisk moment
 
-Inserting a holodisk plays on the ship from outside, on the narration page
-"Ada slides the holodisk into Astra's drive.": Astra's drive is a point on the
-hull just ahead of the canopy, toward the nose (canvas (594.1, 243.3)).
+Inserting a holodisk plays on the ship, on the narration page "Ada slides the
+holodisk into Astra's drive.". Astra's drive is a point on the hull just ahead
+of the canopy, toward the nose: frame px (68.9, 45.9), from the canopy roof's
+bounds (39.4, 33.1 to 63.4, 48.2) at the title frame.
 
-| Overlay             | Shows                                                                                      | Hold   |
-| ------------------- | ------------------------------------------------------------------------------------------ | ------ |
-| `aboard-holodisk-0` | Hold: the disk's magenta dot at the drive, a plum rim                                      | 400 ms |
-| `aboard-holodisk-1` | Read: a pink `#ffb3ec` pulse round the drive                                               | 250 ms |
-| `aboard-holodisk-2` | Link: a ring of 16 magenta `#e868c8` dots and Astra's teal light (`#8fe0f2`) in the canopy | 400 ms |
-| `aboard-holodisk-3` | Restored: the ring wider and Astra's light brighter                                        | 600 ms |
+The frames are flat shapes in frame px, drawn over the ship in its frame box
+at the frame's scale (237 / 96): no glow, gradient or blur. Ink rims are
+`#181425`.
 
-- Astra's light is a 115.6 by 80.9 px glow about the canopy's centre, peak
-  alpha 110 on Link and 150 on Restored.
-- Each overlay is that frame's full scene framed to one box (canvas (379,
-  133), 285 by 186 logical px) round every holodisk addition, so each alone
-  shows its frame over `aboard`. It is clear for 2 logical px in from its edge
-  and fades in to opaque at 6 px, so `aboard` shows at the edge: a renderer
-  may blur only what lies inside an image, which leaves the softened hull at
-  the box edge unlike the backdrop's. The producer checks that the dots and ring
-  lie inside the opaque part and that a glow's tail at its edge is under four
-  levels at full contrast. Entries: `pivot` (0, 0) and `at`, their top-left
-  corner on the canvas, as the
-  [sleep overlays](storybook.md#sleep-scene-overlays).
-- `aboard-holodisk.json` key `holodisk`, in the
-  [overnight sequence](storybook.md#sequence)'s step schema: `background`
-  (`aboard`), `overlays` (each id's `at`), `steps` (each fades its overlay in
+| Overlay             | Shows                                                                                                                                                                                                                                                        | Hold   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| `aboard-holodisk-0` | Hold: the disk at the drive, magenta `#e868c8` r 0.8 in a plum `#a83a96` rim to r 1.1, in ink to r 1.45                                                                                                                                                      | 400 ms |
+| `aboard-holodisk-1` | Read: a pink `#ffb3ec` ring r 3.95 round the drive, 0.75 wide at 0.9 alpha                                                                                                                                                                                   | 250 ms |
+| `aboard-holodisk-2` | Link: the ring r 5.45, 0.5 wide at 0.7; 16 magenta dots r 0.6 in ink to r 0.95 on an ellipse 5.81 by 3.49 round the drive; Astra's light `#8fe0f2` in the canopy, two flat ellipses about its centre, 12.25 by 8.57 at alpha 0.216 and 6.74 by 4.71 at 0.431 | 400 ms |
+| `aboard-holodisk-3` | Restored: the ring r 6.96, the dots on 9.91 by 5.95, the light at 0.294 and 0.588                                                                                                                                                                            | 600 ms |
+
+- Each frame lists everything shown at that step (each overlay alone shows
+  its step over the ship). They share one box: `at` (38, 31) in frame px, 43
+  by 24 frame px, the sheet's `svgSheet` roots with that viewBox.
+- `aboard.json` `holodisk`, in the [overnight sequence](storybook.md#sequence)'s
+  step schema: `overlays` (each id's `at`), `steps` (each shows its overlay
   over the last, `fadeMs` 0, then holds), `durationMs` 1650, `reducedMotion`
   (frame 0, then a 300 ms cross-fade to frame 3) and `reducedMotionMs` 300.
 - The sequence starts when the narration page shows; frame 3 holds until the
   next page, Astra's "Memory restored.", then fades out over `exitFadeMs` 200.
-- The overlays are canvas rows 136 to 319; on the narration page (panel top
-  273 at 720 by 360) the drive, the ring and Astra's light stay above it.
-
-## Emergency jump home
-
-`aboard-emergency` is the jump-home page's background ("Astra jumped you back
-to Earth to recharge."): the same ship in the emergency jump's red. The field
-keeps its lightness on a red ramp (`#e05a5a` light to `#300c14` deep, 65% over
-the field), the engines glow `#ff8a7a` and a soft `#ff6a6a` glow (300 by 180
-px, peak 90, blurred 24 px, the embedded raster) lies over the canopy. The sleep scene follows in
-Ada's room.
 
 ## Rock glow
 
-Boarding from Ada's room is the rock's glow, then a cut to `aboard`
-([rock glow transition](storybook.md#rock-glow-transition)).
+Boarding from Ada's room is the rock's glow, then a cut to the aboard page
+([rock glow transition](storybook.md#rock-glow-transition)): the transition's
+last step, `aboard`, is this page's field and ship.

@@ -394,11 +394,11 @@ and inside its scene's subject box:
 
 ## Canvas
 
-Every storybook background, like the aboard backdrop, is a canvas 540 logical
-px high whose width is its row's `displayWidth`: 960 (a 1920 by 1080 opaque
-image at 2x, or for the [aboard backdrop](aboard.md) an SVG of 960 by 540 user
-units) or 1440 for the house cutaway (encoded at 2880 by 1080). The canvas
-scales up only to cover views larger than its display size.
+Every storybook background is a canvas 540 logical px high whose width is its
+row's `displayWidth`: 960 (a 1920 by 1080 opaque image at 2x) or 1440 for the
+house cutaway (encoded at 2880 by 1080). The [aboard](aboard.md) canvas is 960
+by 540 and transparent: it carries the ship over the galaxy's live field. The
+canvas scales up only to cover views larger than its display size.
 
 The story camera ([run anchor](layout.md#storybook-page)) centres each scene's
 [subject box](#subject-boxes) in the visible strip above the tallest panel of
@@ -464,35 +464,36 @@ schoolyard rows are [outdoor pixel scenes](#outdoor-scenes), and
 The game names each page's location by a background key
 (`Background` in `src/data/storybook.ts`):
 
-| Key                      | Asset id                                              |
-| ------------------------ | ----------------------------------------------------- |
-| `grandmaGarden`          | `story-grandma-garden`                                |
-| `gardenLot`              | `story-community-garden`                              |
-| `schoolHallway`          | `story-school-hallway`                                |
-| `kitchen`                | `story-kitchen` (key to add)                          |
-| `schoolyard`             | `story-schoolyard`                                    |
-| `frontDoor`              | `story-front-door`                                    |
-| `park`                   | `story-park`                                          |
-| `adaRoom`                | `story-ada-room`                                      |
-| `adaRoomUnpolished`      | `story-ada-room-unpolished` (the rock as dug up)      |
-| `adaRoomNight`           | `story-ada-room-night`                                |
-| `adaRoomSleep`           | `story-ada-room-sleep` (the unoccupied night room)    |
-| `adaRoomMorning`         | `story-ada-room-morning`                              |
-| `adaRoomRecorder`        | `story-ada-room-recorder` (key to add)                |
-| `concertHall`            | `story-concert-hall` (key to add)                     |
-| `grandmaGardenSpilled`   | `story-grandma-garden-spilled` (key to add)           |
-| `grandmaGardenReplanted` | `story-grandma-garden-replanted` (key to add)         |
-| `frontDoorMom`           | `story-front-door-mom` (key to add)                   |
-| `adaRoomRecorderDad`     | `story-ada-room-recorder-dad` (key to add)            |
-| `adaRoomUnpolishedCats`  | `story-ada-room-unpolished-cats` (key to add)         |
-| `adaRoomMorningCats`     | `story-ada-room-morning-cats` (key to add)            |
-| `aboard`                 | `aboard` ([aboard](aboard.md)) (key to add)           |
-| `aboardEmergency`        | `aboard-emergency` ([aboard](aboard.md)) (key to add) |
+| Key                      | Asset id                                            |
+| ------------------------ | --------------------------------------------------- |
+| `grandmaGarden`          | `story-grandma-garden`                              |
+| `gardenLot`              | `story-community-garden`                            |
+| `schoolHallway`          | `story-school-hallway`                              |
+| `kitchen`                | `story-kitchen` (key to add)                        |
+| `schoolyard`             | `story-schoolyard`                                  |
+| `frontDoor`              | `story-front-door`                                  |
+| `park`                   | `story-park`                                        |
+| `adaRoom`                | `story-ada-room`                                    |
+| `adaRoomUnpolished`      | `story-ada-room-unpolished` (the rock as dug up)    |
+| `adaRoomNight`           | `story-ada-room-night`                              |
+| `adaRoomSleep`           | `story-ada-room-sleep` (the unoccupied night room)  |
+| `adaRoomMorning`         | `story-ada-room-morning`                            |
+| `adaRoomRecorder`        | `story-ada-room-recorder` (key to add)              |
+| `concertHall`            | `story-concert-hall` (key to add)                   |
+| `grandmaGardenSpilled`   | `story-grandma-garden-spilled` (key to add)         |
+| `grandmaGardenReplanted` | `story-grandma-garden-replanted` (key to add)       |
+| `frontDoorMom`           | `story-front-door-mom` (key to add)                 |
+| `adaRoomRecorderDad`     | `story-ada-room-recorder-dad` (key to add)          |
+| `adaRoomUnpolishedCats`  | `story-ada-room-unpolished-cats` (key to add)       |
+| `adaRoomMorningCats`     | `story-ada-room-morning-cats` (key to add)          |
+| `aboard`                 | None: the live field and ship ([aboard](aboard.md)) |
+| `aboardEmergency`        | None: the live field and ship ([aboard](aboard.md)) |
 
-`aboard` is Ada's ship from outside, behind every page aboard: the prologue's
-aboard pages, standing and seated alike, Astra's boarding line and the
-holodisk moment. The text carries where Ada and Penny are. `aboardEmergency`
-is the jump-home page before the sleep scene. The galaxy selector draws over
+`aboard` is Ada's ship from outside over the current galaxy's field, behind
+every page aboard: the prologue's aboard pages, standing and seated alike,
+Astra's boarding line and the holodisk moment. The text carries where Ada and
+Penny are. `aboardEmergency` is the jump-home page before the sleep scene, the
+same page in the jump's red. The galaxy selector draws over
 its own [route sky](route-sky.md). Gameplay owns the page marks.
 
 On an aboard page whose speaker is Astra, she speaks with her dialogue
@@ -513,7 +514,8 @@ their scene's background (Grandma's choice uses `story-grandma-garden`).
 Each background's manifest entry carries `subject: { top, bottom }`, the canvas
 rows (logical px) its key objects span (pixel scenes add `left` and `right`; see
 [subject boxes](#subject-boxes)), written by its generator
-(`art/tools/aboard.ts`, `art/tools/pixel-scenes.ts`). The
+(`art/tools/pixel-scenes.ts`); the aboard canvas's is `aboard.json` `subject`
+(`art/tools/aboard.ts`). The
 [story camera](#canvas) centres the band in the strip above the tallest panel in
 the story run ([run anchor](layout.md#storybook-page)). At a 360-high view the
 canvas can rise at most 180 (90 past centred), so a band's bottom shows only
@@ -530,41 +532,20 @@ top + 135.
 | `story-school-hallway`           | 180..285 | The lockers, doors, notice board and bench          |
 | `story-kitchen`                  | 180..264 | The kitchen in the house cutaway                    |
 | `story-front-door`               | 180..264 | The front hall in the house cutaway                 |
-| `aboard`                         | 172..256 | The ship's canopy and the hull round it             |
-| `aboard-emergency`               | 172..256 | The ship's canopy and the hull round it             |
+| `aboard` canvas (`aboard.json`)  | 172..261 | The ship, its jets and every holodisk frame         |
 | `story-concert-hall`             | 132..267 | The stage, piano and spotlight in the proscenium    |
 | `story-grandma-garden-spilled`   | 183..267 | The seedling tray on the potting table and the beds |
 | `story-grandma-garden-replanted` | 183..267 | The seedling tray on the potting table and the beds |
 
-The table below covers the aboard backdrops under the current runtime anchors;
-the pixel scenes centre their subject box in the strip above the panel with the
-paired story camera and are not listed. The viewport columns are CSS sizes;
-coordinates are logical px. Their
-logical views are 720x360, 779.08x360 and 720x405. Rows list the per-run
-canvas top `y`, subject band view rows and tallest panel top, with insets
-43/43/0/19 at the two phone sizes. A star marks a clamped placement. Runs: the
-first launch (chapter one's opening, then the prologue),
-a visit (a waiting chapter scene, Ada's room, boarding), the empty visit, the
-jump home (the jump-home page, night, morning, then the visit) and the holodisk
-moment (its narration, Astra's "Memory restored." and her memory line). Aboard
-runs follow Gameplay's aboard page list; boarding anchors on Astra's line, the
-longer "Welcome back, Navigator. A new galaxy is ready." after an unlock, and
-the holodisk moment on its longest memory line, the fourth (a run with a
-shorter line anchors on its own tallest page).
-
-| Background, runs                                     | 720x360, insets                | 844x390, insets                | 1280x720                       |
-| ---------------------------------------------------- | ------------------------------ | ------------------------------ | ------------------------------ |
-| `aboard`, first launch (standing, questions, seated) | y -167.5: 4.5..88.5, top 93    | y -167.5: 4.5..88.5, top 93    | y -135*: 37..121, top 141      |
-| `aboard`, boarding                                   | y -95.5: 76.5..160.5, top 237  | y -95.5: 76.5..160.5, top 237  | y -71.5: 100.5..184.5, top 285 |
-| `aboard`, boarding after an unlock                   | y -99.5: 72.5..156.5, top 229  | y -99.5: 72.5..156.5, top 229  | y -75.5: 96.5..180.5, top 277  |
-| `aboard`, holodisk moment, fourth memory line        | y -125.5: 46.5..130.5, top 177 | y -125.5: 46.5..130.5, top 177 | y -101.5: 70.5..154.5, top 225 |
-| `aboard-emergency`, jump home                        | y -85.5: 86.5..170.5, top 257  | y -85.5: 86.5..170.5, top 257  | y -61.5: 110.5..194.5, top 305 |
+The pixel scenes centre their subject box in the strip above the panel with
+the paired story camera. The aboard band's fit in every aboard run's strip is
+in [aboard](aboard.md#canvas-and-subject-band).
 
 An [environment alias](#environment-aliases) shares its base's strip and
 frames its own subject box, or its base's without one. Ada's-room variants share the house drawing; the
 desk-prop variants add their props without shifting the room.
 
-The aboard band under Astra's three questions spans 84 rows in a 93-row strip.
+The aboard band under Astra's three questions spans 89 rows in a 93-row strip.
 
 ## Environment aliases
 

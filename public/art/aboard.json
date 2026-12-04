@@ -1,30 +1,56 @@
 {
   "version": 1,
+  "shipHeadings": {
+    "count": 64,
+    "version": 2
+  },
+  "frame": 52,
+  "field": {
+    "zoom": 0.35
+  },
+  "canvas": {
+    "width": 960,
+    "height": 540
+  },
+  "ship": {
+    "centre": {
+      "x": 498,
+      "y": 211.31
+    },
+    "size": 237
+  },
+  "subject": {
+    "top": 172,
+    "bottom": 261
+  },
+  "emergency": {
+    "engineLevel": 2,
+    "multiply": "#ff9e94"
+  },
   "holodisk": {
-    "background": "aboard",
     "overlays": {
       "aboard-holodisk-0": {
         "at": {
-          "x": 379,
-          "y": 133
+          "x": 38,
+          "y": 31
         }
       },
       "aboard-holodisk-1": {
         "at": {
-          "x": 379,
-          "y": 133
+          "x": 38,
+          "y": 31
         }
       },
       "aboard-holodisk-2": {
         "at": {
-          "x": 379,
-          "y": 133
+          "x": 38,
+          "y": 31
         }
       },
       "aboard-holodisk-3": {
         "at": {
-          "x": 379,
-          "y": 133
+          "x": 38,
+          "y": 31
         }
       }
     },

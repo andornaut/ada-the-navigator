@@ -6932,116 +6932,74 @@
       }
     },
     {
-      "id": "aboard",
-      "path": "/art/aboard.svg",
-      "width": 960,
-      "height": 540,
-      "displayWidth": 960,
-      "displayHeight": 540,
-      "facing": "front",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "subject": {
-        "top": 172,
-        "bottom": 256
-      },
-      "focus": {
-        "x": 493.9,
-        "y": 210.6
-      }
-    },
-    {
-      "id": "aboard-emergency",
-      "path": "/art/aboard-emergency.svg",
-      "width": 960,
-      "height": 540,
-      "displayWidth": 960,
-      "displayHeight": 540,
-      "facing": "front",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "subject": {
-        "top": 172,
-        "bottom": 256
-      },
-      "focus": {
-        "x": 493.9,
-        "y": 210.6
-      }
-    },
-    {
       "id": "aboard-holodisk-0",
       "path": "/art/aboard-holodisk-sheet.svg",
-      "width": 285,
-      "height": 186,
-      "displayWidth": 285,
-      "displayHeight": 186,
+      "width": 43,
+      "height": 24,
+      "displayWidth": 43,
+      "displayHeight": 24,
       "facing": "front",
       "pivot": {
         "x": 0,
         "y": 0
       },
       "at": {
-        "x": 379,
-        "y": 133
+        "x": 38,
+        "y": 31
       },
       "svgSheet": true
     },
     {
       "id": "aboard-holodisk-1",
       "path": "/art/aboard-holodisk-sheet.svg",
-      "width": 285,
-      "height": 186,
-      "displayWidth": 285,
-      "displayHeight": 186,
+      "width": 43,
+      "height": 24,
+      "displayWidth": 43,
+      "displayHeight": 24,
       "facing": "front",
       "pivot": {
         "x": 0,
         "y": 0
       },
       "at": {
-        "x": 379,
-        "y": 133
+        "x": 38,
+        "y": 31
       },
       "svgSheet": true
     },
     {
       "id": "aboard-holodisk-2",
       "path": "/art/aboard-holodisk-sheet.svg",
-      "width": 285,
-      "height": 186,
-      "displayWidth": 285,
-      "displayHeight": 186,
+      "width": 43,
+      "height": 24,
+      "displayWidth": 43,
+      "displayHeight": 24,
       "facing": "front",
       "pivot": {
         "x": 0,
         "y": 0
       },
       "at": {
-        "x": 379,
-        "y": 133
+        "x": 38,
+        "y": 31
       },
       "svgSheet": true
     },
     {
       "id": "aboard-holodisk-3",
       "path": "/art/aboard-holodisk-sheet.svg",
-      "width": 285,
-      "height": 186,
-      "displayWidth": 285,
-      "displayHeight": 186,
+      "width": 43,
+      "height": 24,
+      "displayWidth": 43,
+      "displayHeight": 24,
       "facing": "front",
       "pivot": {
         "x": 0,
         "y": 0
       },
       "at": {
-        "x": 379,
-        "y": 133
+        "x": 38,
+        "y": 31
       },
       "svgSheet": true
     },
@@ -50133,7 +50091,6 @@
   "jobs": "/art/jobs.json",
   "backdropLayers": "/art/backdrop-lattice.json",
   "enemyWeapons": "/art/enemy-weapons.json",
-  "aboardHolodisk": "/art/aboard-holodisk.json",
   "shipHeadings": {
     "count": 64,
     "version": 2
@@ -50191,5 +50148,6 @@
     }
   },
   "pickups": "/art/pickups/pickups.json",
-  "shipForwardFlight": "/art/ship-forward-flight.json"
+  "shipForwardFlight": "/art/ship-forward-flight.json",
+  "aboard": "/art/aboard.json"
 }
