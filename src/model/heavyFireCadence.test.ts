@@ -89,7 +89,7 @@ describe("heavy fire clocks", () => {
       );
       ordered.forEach((part, index) => {
         const remaining = first.state.hardpoints.find((value) => value.id === part.id)!.cooldown;
-        // A capital's rear Scattershots, whose 125 reach does not cover Ada at 300, hold.
+        // A capital's Scattershots, whose 125 reach does not cover Ada at 300, hold.
         const held = part.fire.weapon === "scattershot";
         expect(remaining).toBeCloseTo(
           (index ? index / ordered.length : 1) * part.fire.interval - (held ? 0 : 0.01),

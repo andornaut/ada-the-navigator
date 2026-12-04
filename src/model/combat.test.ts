@@ -329,7 +329,7 @@ describe("integrated combat", () => {
     }
     stepFlight(CONTENT, 0.01, wide, flight);
     expect({ x: target.x, y: target.y }).not.toEqual(before);
-    // The rear Scattershots' 125 reach does not cover Ada at 250.
+    // The Scattershots' 125 reach does not cover Ada at 250.
     const standing = definition.hardpoints.flatMap((part) => {
       if (part.kind !== "weapon" || part.fixed || part.fire.weapon === "scattershot") {
         return [];

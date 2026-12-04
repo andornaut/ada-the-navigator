@@ -865,10 +865,10 @@ describe("enemy rules", () => {
       disabled: true,
       hardpoints: original.hardpoints.map((part) => ({ ...part, hp: 0 })),
     };
-    // Behind the hull, within the rear Scattershots' 125 reach.
-    const behind = (ship: EnemyState) => ({ ...observation(ship), player: { x: 0, y: 90 } });
-    const healthy = stepEnemy(definition, behind(original), original);
-    const result = stepEnemy(definition, behind(state), state);
+    // Ahead of the hull, within the front-most Scattershots' 125 reach and every other turret's.
+    const ahead = (ship: EnemyState) => ({ ...observation(ship), player: { x: 0, y: -90 } });
+    const healthy = stepEnemy(definition, ahead(original), original);
+    const result = stepEnemy(definition, ahead(state), state);
     const volleys = definition.hardpoints.flatMap((part) =>
       part.kind === "weapon" && !part.fixed ? part.fire.angles : [],
     );
