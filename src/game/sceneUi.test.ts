@@ -507,6 +507,7 @@ describe("conversation exposure under covering cards", () => {
     });
     const update = runInContext(callback("renderConversation"), context) as (
       value: typeof scene,
+      refreshTracking?: boolean,
     ) => void;
     return {
       acknowledge,
@@ -523,7 +524,7 @@ describe("conversation exposure under covering cards", () => {
       render,
       returning,
       scene,
-      update: () => update(scene),
+      update: (refreshTracking?: boolean) => update(scene, refreshTracking),
     };
   }
 
@@ -617,6 +618,23 @@ describe("conversation exposure under covering cards", () => {
     ui.scene.useCallout.alpha = 0;
     ui.update();
     expect(ui.scene.useCallout.getBounds).not.toHaveBeenCalled();
+  });
+
+  it("refreshes quest markers under their modal only on an explicit tracking change", () => {
+    const ui = covered("settings", false);
+    ui.scene.settingsOpen = false;
+    ui.update();
+    ui.scene.settingsOpen = true;
+    ui.markers.mockReturnValue([]);
+    ui.update();
+    expect(ui.place.mock.lastCall?.at(-1)).toEqual([ui.marker]);
+    ui.update(true);
+    expect(ui.markers.mock.lastCall?.[1]).toEqual({ readOnly: true });
+    expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
+    expect(ui.place.mock.lastCall?.[2]).not.toHaveProperty("markerShown");
+    ui.update();
+    expect(ui.markers).toHaveBeenCalledTimes(2);
+    expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
   });
 
   it("retains already painted chatter and markers under UI without advancing knowledge", () => {

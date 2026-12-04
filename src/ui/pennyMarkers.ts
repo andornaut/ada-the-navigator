@@ -50,7 +50,7 @@ export const PENNY_MARKERS_STYLE = `
 .ada-penny-marker{position:absolute;box-sizing:border-box;width:${units(SIZE)};
 height:${units(SIZE)};border:0;border-radius:50%;display:grid;place-items:center;
 color:${MAP_COLORS.ink};background:none;forced-color-adjust:none}
-button.ada-penny-marker{appearance:none;padding:0;pointer-events:auto;cursor:pointer}
+button.ada-penny-marker{appearance:none;padding:0;overflow:visible;pointer-events:auto;cursor:pointer}
 button.ada-penny-marker:focus-visible{outline:none}
 .ada-penny-shape{position:absolute;left:${units(RADIUS - PENNY_MARKER.pointer.apex)};
 top:${units(RADIUS - PENNY_MARKER.pointer.apex)};width:${units(2 * PENNY_MARKER.pointer.apex)};
@@ -90,6 +90,7 @@ height:${units(TRACKED_BADGE.size + 2 * TRACKED.padding)};border-radius:${units(
 background:color-mix(in srgb,${MAP_COLORS.ink} 65%,transparent);color:${COLOURS.cream};
 font:${font(TYPE.label)};
 white-space:nowrap;pointer-events:none}
+button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
@@ -428,8 +429,7 @@ export function createPennyMarkerLayer(
           nodes.set(marker.id, entry);
         }
         if (actions) {
-          const label =
-            marker.identified && marker.trackedLabel ? "Tracked quest marker" : markerName(marker);
+          const label = (marker.identified ? marker.trackedLabel : undefined) ?? markerName(marker);
           if (entry.element.getAttribute("aria-label") !== label) {
             entry.element.setAttribute("aria-label", label);
           }
@@ -576,7 +576,7 @@ export function createPennyMarkerLayer(
         }
         let parts = trackedLabels.get(entry.id);
         if (!parts) {
-          const pill = doc.createElement("div");
+          const pill = doc.createElement("span");
           pill.className = "ada-penny-tracked";
           pill.setAttribute("aria-hidden", "true");
           const badge = createTrackedBadge(doc, entry.face, false);
@@ -587,8 +587,8 @@ export function createPennyMarkerLayer(
         }
         const { badge, pill, text } = parts;
         labelled.add(entry.id);
-        if (pill.parentElement !== layer) {
-          layer.append(pill);
+        if (pill.parentElement !== entry.node) {
+          entry.node.append(pill);
         }
         badge.style.setProperty("--tracked-face", entry.face);
         if (text.textContent !== entry.label) {
@@ -605,8 +605,9 @@ export function createPennyMarkerLayer(
           size,
         );
         placedLabels.push({ ...placed, ...size });
-        pill.style.left = pixels(areaLeft + placed.x * unit);
-        pill.style.top = pixels(areaTop + placed.y * unit);
+        const markerSize = paintSizes.get(entry.id)!;
+        pill.style.left = pixels((placed.x - trackedAt.at.x + markerSize.width / 2) * unit);
+        pill.style.top = pixels((placed.y - trackedAt.at.y + markerSize.height / 2) * unit);
       }
       for (const [id, { pill }] of trackedLabels) {
         if (!labelled.has(id)) {

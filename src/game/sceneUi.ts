@@ -869,6 +869,7 @@ export function buildScene(scene: UiContext): void {
             return false;
           }
           flushScene(scene);
+          renderConversation(scene, true);
           return true;
         },
         track: (id) => {
@@ -876,6 +877,7 @@ export function buildScene(scene: UiContext): void {
             return false;
           }
           flushScene(scene);
+          renderConversation(scene, true);
           return true;
         },
       },
@@ -1555,7 +1557,7 @@ function visibleRescueHandoff(scene: UiContext) {
 }
 
 /** The conversation box, in the desktop wording without a coarse pointer. */
-export function renderConversation(scene: UiContext): void {
+export function renderConversation(scene: UiContext, refreshTracking = false): void {
   const emergency = scene.emergencyReturn.line;
   const { dialogue, docked, notice } = scene.model.state;
   const covered = !emergency && (scene.settingsOpen || Boolean(dialogue) || Boolean(docked));
@@ -1642,8 +1644,15 @@ export function renderConversation(scene: UiContext): void {
   if (!penny) {
     return;
   }
-  const markers = paint.markers(flight, scene.settingsOpen, !sceneCovered && !emergency, () =>
-    scene.model.targetMarkers(area),
+  const markers = paint.markers(
+    flight,
+    scene.settingsOpen,
+    !sceneCovered && !emergency,
+    () =>
+      refreshTracking
+        ? scene.model.targetMarkers(area, { readOnly: true })
+        : scene.model.targetMarkers(area),
+    refreshTracking,
   );
   // Measure HUD ink only for markers to place. In-world markers also clear the ship and
   // the Use callout, which are already drawn in the same logical game coordinates.
@@ -1666,6 +1675,7 @@ export function renderConversation(scene: UiContext): void {
       color: `#${scene.palette.pointOfInterest.toString(16).padStart(6, "0")}`,
       light: scene.light,
       ...(!covered &&
+      !refreshTracking &&
       !emergency &&
       scene.enabled &&
       !scene.startShown &&

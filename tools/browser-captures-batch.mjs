@@ -6931,6 +6931,69 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("quest-tracking-6-flight.png");
   }
 
+  async function questTrackingLabel() {
+    const viewport = { height: 360, width: 800 };
+    const model = flightModel(1);
+    const { flight } = model.state;
+    const [issuer] = stationsNear(ECONOMY, 1, 40000, flight.player);
+    assert.ok(issuer, "A Sunflower station issues the tracked hunt");
+    // Use the right edge outside the shield and the flight stick.
+    const target = at(flight, { x: 2400, y: 180 });
+    model.state.tasks[1] = {
+      id: "capture-search",
+      item: "a watering can",
+      kind: "job",
+      reward: 200,
+      spot: { x: target.x + 100, y: target.y + 100 },
+      station: issuer.id,
+      target: { ...target, id: "" },
+      type: "hunt",
+    };
+    assert.equal(model.trackQuest("job:1:capture-search"), true);
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    await open(canonical(model, "quest-tracking-label"), { frozen: false, viewport });
+    const page = ctx.page();
+    await page.clock.resume();
+    const marker = page.locator('[data-target="job:capture-search:search"]');
+    const label = marker.locator(".ada-penny-tracked");
+    const quests = page.locator('[data-dialog="quests"]');
+    const detail = quests.locator(".ada-quest-content");
+    const stop = quests.locator('[data-action="quest-untrack"]:visible');
+    const track = quests.locator('[data-action="quest-track"]:visible');
+    const close = quests.locator('[data-action="quest-close"]:visible');
+
+    await label.waitFor();
+    assert.match(await label.textContent(), /Search area/u);
+    await marker.click({ timeout: 5000 });
+    await stop.waitFor();
+    const fromChip = await detail.textContent();
+    await close.click();
+    await quests.waitFor({ state: "hidden" });
+    const box = await label.boundingBox();
+    assert.ok(box, "The Search area label is on screen");
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await stop.waitFor();
+    assert.equal(await detail.textContent(), fromChip, "The chip and label open the same quest");
+    await ctx.pageShot("quest-tracking-label-tracked.png");
+
+    await stop.click();
+    await track.waitFor();
+    await label.waitFor({ state: "hidden" });
+    assert.ok(await detail.isVisible(), "Stopping tracking keeps details open");
+    await ctx.pageShot("quest-tracking-label-stopped.png");
+    await track.click();
+    await stop.waitFor();
+    await label.waitFor();
+    assert.ok(await detail.isVisible(), "Resuming tracking keeps details open");
+    await stop.click();
+    await track.waitFor();
+    await label.waitFor({ state: "hidden" });
+    await close.click();
+    await quests.waitFor({ state: "hidden" });
+    assert.equal(await marker.count(), 0, "The stopped search marker stays gone in flight");
+  }
+
   // Chart sales (gameplay/quests.md "Chart sales") at 720x360, Ada beside Sunflower's nearest
   // station with two charted landmarks: "before" has both sold, as every chart was before chart
   // sales; "after" has both unsold. Each shows the Quests list, its chart row's details, the
@@ -8255,6 +8318,7 @@ export function batchCaptures(ctx) {
     "chart-sales": chartSales,
     "chart-track": chartTrack,
     "quest-tracking": questTracking,
+    "quest-tracking-label": questTrackingLabel,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
     "rescue-delivery": rescueDelivery,

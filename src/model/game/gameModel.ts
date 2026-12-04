@@ -1594,12 +1594,12 @@ export class GameModel {
   }
 
   /** One merged registry for ordinary, sensed, quest and active encounter targets. */
-  targetMarkers(area: Rect): PennyMarker[] {
+  targetMarkers(area: Rect, options: { readonly readOnly?: boolean } = {}): PennyMarker[] {
     const f = this.state.flight;
     if (!f || this.screen !== "space") {
       return [];
     }
-    const { markers, waypoints } = this.projectTargetMarkers(f, area);
+    const { markers, waypoints } = this.projectTargetMarkers(f, area, options.readOnly);
     const view = { area: { ...area }, flight: f, waypoints };
     for (const marker of markers) {
       this.markerViews.set(marker, view);

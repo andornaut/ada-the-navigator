@@ -5,28 +5,28 @@ repeatable activities, achievements, markers and scan feedback.
 
 ## Work items
 
-| ID       | Title                                                                             | Link                               |
-| -------- | --------------------------------------------------------------------------------- | ---------------------------------- |
-| ada-0230 | Define station job boards and survey landmarks                                    | [ada-0230.md](../work/ada-0230.md) |
-| ada-0231 | Define achievements and the Achievements card                                     | [ada-0231.md](../work/ada-0231.md) |
-| ada-0232 | Define repeatable activities, rosters and the mining hub                          | [ada-0232.md](../work/ada-0232.md) |
-| ada-0247 | Triple job and activity rewards                                                   | [ada-0247.md](../work/ada-0247.md) |
-| ada-0259 | Chart landmarks with an explicit Use Scan                                         | [ada-0259.md](../work/ada-0259.md) |
-| ada-0295 | Name delivery and supply run places by their sentence names in quest details      | [ada-0295.md](../work/ada-0295.md) |
-| ada-0364 | Keep quest route text clear of Back                                               | [ada-0364.md](../work/ada-0364.md) |
-| ada-0369 | Add optional exploration leads along flight routes                                | [ada-0369.md](../work/ada-0369.md) |
-| ada-0433 | Highlight one tracked quest objective during flight                               | [ada-0433.md](../work/ada-0433.md) |
-| ada-0435 | Clarify quest handoffs across all six galaxies                                    | [ada-0435.md](../work/ada-0435.md) |
-| ada-0468 | Fit the station Jobs board to four rows                                           | [ada-0468.md](../work/ada-0468.md) |
-| ada-0472 | Draw recovered wrecks opaque and wreck sites as the wreck alone                   | [ada-0472.md](../work/ada-0472.md) |
-| ada-0474 | Reveal a quest step's destination when the step becomes current                   | [ada-0474.md](../work/ada-0474.md) |
-| ada-0475 | Badge posted leads on the local map and list them in Quests                       | [ada-0475.md](../work/ada-0475.md) |
-| ada-0480 | Give each galaxy two landmark kinds of its own                                    | [ada-0480.md](../work/ada-0480.md) |
-| ada-0481 | Retire the Resources exploration site                                             | [ada-0481.md](../work/ada-0481.md) |
-| ada-0487 | Space each chapter's story places 6000 to 12000 apart                             | [ada-0487.md](../work/ada-0487.md) |
-| ada-0490 | Sell Scan-charted landmarks at any station                                        | [ada-0490.md](../work/ada-0490.md) |
-| ada-0491 | Track a story and a job quest at once                                             | [ada-0491.md](../work/ada-0491.md) |
-| ada-0499 | Track chart sales to a station                                                    | [ada-0499.md](../work/ada-0499.md) |
-| ada-0504 | Keep Quest Details open when tracking changes                                     | [ada-0504.md](../work/ada-0504.md) |
-| ada-0509 | Hand off rescue tows explicitly and show quest feedback                           | [ada-0509.md](../work/ada-0509.md) |
-| ada-0514 | Open tracked quest details from the flight label and refresh tracking immediately | [ada-0514.md](../work/ada-0514.md) |
+| ID       | Title                                                                        | Link                               |
+| -------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| ada-0230 | Define station job boards and survey landmarks                               | [ada-0230.md](../work/ada-0230.md) |
+| ada-0231 | Define achievements and the Achievements card                                | [ada-0231.md](../work/ada-0231.md) |
+| ada-0232 | Define repeatable activities, rosters and the mining hub                     | [ada-0232.md](../work/ada-0232.md) |
+| ada-0247 | Triple job and activity rewards                                              | [ada-0247.md](../work/ada-0247.md) |
+| ada-0259 | Chart landmarks with an explicit Use Scan                                    | [ada-0259.md](../work/ada-0259.md) |
+| ada-0295 | Name delivery and supply run places by their sentence names in quest details | [ada-0295.md](../work/ada-0295.md) |
+| ada-0364 | Keep quest route text clear of Back                                          | [ada-0364.md](../work/ada-0364.md) |
+| ada-0369 | Add optional exploration leads along flight routes                           | [ada-0369.md](../work/ada-0369.md) |
+| ada-0433 | Highlight one tracked quest objective during flight                          | [ada-0433.md](../work/ada-0433.md) |
+| ada-0435 | Clarify quest handoffs across all six galaxies                               | [ada-0435.md](../work/ada-0435.md) |
+| ada-0468 | Fit the station Jobs board to four rows                                      | [ada-0468.md](../work/ada-0468.md) |
+| ada-0472 | Draw recovered wrecks opaque and wreck sites as the wreck alone              | [ada-0472.md](../work/ada-0472.md) |
+| ada-0474 | Reveal a quest step's destination when the step becomes current              | [ada-0474.md](../work/ada-0474.md) |
+| ada-0475 | Badge posted leads on the local map and list them in Quests                  | [ada-0475.md](../work/ada-0475.md) |
+| ada-0480 | Give each galaxy two landmark kinds of its own                               | [ada-0480.md](../work/ada-0480.md) |
+| ada-0481 | Retire the Resources exploration site                                        | [ada-0481.md](../work/ada-0481.md) |
+| ada-0487 | Space each chapter's story places 6000 to 12000 apart                        | [ada-0487.md](../work/ada-0487.md) |
+| ada-0490 | Sell Scan-charted landmarks at any station                                   | [ada-0490.md](../work/ada-0490.md) |
+| ada-0491 | Track a story and a job quest at once                                        | [ada-0491.md](../work/ada-0491.md) |
+| ada-0499 | Track chart sales to a station                                               | [ada-0499.md](../work/ada-0499.md) |
+| ada-0504 | Keep Quest Details open when tracking changes                                | [ada-0504.md](../work/ada-0504.md) |
+| ada-0509 | Hand off rescue tows explicitly and show quest feedback                      | [ada-0509.md](../work/ada-0509.md) |
+| ada-0514 | Open and update quest tracking from flight labels                            | [ada-0514.md](../work/ada-0514.md) |

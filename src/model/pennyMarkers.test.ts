@@ -309,6 +309,16 @@ describe("production unified marker facade", () => {
     expect(store.get("job:hunt")).toBeUndefined();
     expect(store.get("job:hunt:search")).toBeUndefined();
     expect(progress).toEqual(before);
+    expect(model.stopTrackingQuest("job:1:hunt")).toBe(true);
+    expect(model.targetMarkers(GAME_AREA, { readOnly: true }).map(({ id }) => id)).not.toContain(
+      "job:hunt:search",
+    );
+    expect(model.trackQuest("job:1:hunt")).toBe(true);
+    expect(model.targetMarkers(GAME_AREA, { readOnly: true })).toMatchObject([
+      { id: "job:hunt:search", trackedLabel: "Search area" },
+    ]);
+    expect(store.get("job:hunt:search")).toBeUndefined();
+    expect(progress).toEqual(before);
     flight.player = { x: 8200, y: 0 };
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       { id: "job:hunt:search", onScreen: true, x: 8200 },
