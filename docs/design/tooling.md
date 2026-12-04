@@ -59,3 +59,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0426 | Fix flight hitches after resume and around Whirlpool currents             | [ada-0426.md](../work/ada-0426.md) |
 | ada-0438 | Prepare visible destinations during flight transitions                    | [ada-0438.md](../work/ada-0438.md) |
 | ada-0439 | Shrink the playable galaxy chart to 180,000 units                         | [ada-0439.md](../work/ada-0439.md) |
+| ada-0498 | Share duplicated helpers and finish the remaining layer moves             | [ada-0498.md](../work/ada-0498.md) |
