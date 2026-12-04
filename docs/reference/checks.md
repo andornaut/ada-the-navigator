@@ -474,6 +474,11 @@ disabled row shows its switch's disabled frame and its icon as a `#9a96ad`
 mask, focused Sound shows the row's focus face without a ring, and each
 enabled row keeps its own frame and icon.
 
+`map-ring` selects a charted landmark on the Local Map in Sunflower and
+Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
+720x360, and saves each page, a close-up of the selected chip and the ring's
+styled box in `map-ring.json` for Art's pixel check.
+
 The ship-fix sets run at 2 device px per CSS px, each view with a close-up of
 Ada's canopy, tail and plume roots. `ship-fixes` takes the start screen and the
 warp's settle-24, settle-16 and settle-10 poses. `ship-fixes-l`, `ship-fixes-m`

@@ -6839,6 +6839,77 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The Local Map's selection ring for Art's pixel check (art/map.md): a charted landmark beside
+  // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px,
+  // at 844x390 with the phone insets and at 720x360. Each view saves the page and a close-up of
+  // the selected chip, and map-ring.json records the ring's box and shadows as the page styles
+  // them; Art reads the pixels.
+  async function mapRing() {
+    const views = [
+      { insets: true, viewport: { height: 390, width: 844 } },
+      { insets: false, viewport: { height: 360, width: 720 } },
+    ];
+    // Sunflower's seed cloud and Phantom's ghost light.
+    const sites = GALAXY_KIND_SITES.filter(([, , id]) =>
+      ["landmark:1:30", "landmark:6:30"].includes(id),
+    );
+    const results = [];
+    await inTurn(sites, ([galaxy, , id]) =>
+      inTurn(views, async ({ insets, viewport }) => {
+        const model = flightModel(galaxy);
+        const flight = model.state.flight;
+        const site = kindSite(galaxy, id);
+        // Far enough that Ada's map ship clears the chip and its ring.
+        beside(flight, site, { x: -2400, y: -20 });
+        withoutEnemies(flight);
+        const progress = model.state.progress[galaxy];
+        progress.charted = [...new Set([...progress.charted, site.id])];
+        exploreAround(progress, [site, flight.player]);
+        const name = `map-ring-${GALAXY_ID[galaxy]}-${viewport.width}x${viewport.height}`;
+        await open(canonical(model, name), { deviceScaleFactor: 2, frozen: false, viewport });
+        const page = ctx.page();
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await page.clock.resume();
+        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-action="pause-map"]').click();
+        const map = page.locator('[data-dialog="map"]');
+        await map.waitFor({ state: "visible" });
+        const chip = map.locator(`button[data-place="${site.id}"]`);
+        await chip.waitFor({ state: "visible" });
+        const tap = await chip.boundingBox();
+        assert.ok(tap, `${name}: the landmark's chip is laid out`);
+        await page.touchscreen.tap(tap.x + tap.width / 2, tap.y + tap.height / 2);
+        await page.waitForFunction(
+          (place) =>
+            document
+              .querySelector(`button[data-place="${place}"]`)
+              ?.getAttribute("aria-pressed") === "true",
+          site.id,
+        );
+        await page.waitForTimeout(500);
+        await ctx.pageShot(`${name}.png`);
+        const box = await chip.boundingBox();
+        const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        await ctx.pageShot(`${name}-chip.png`, {
+          height: 60,
+          width: 60,
+          x: centre.x - 30,
+          y: centre.y - 30,
+        });
+        results.push({
+          name,
+          ring: await chip.evaluate((node) => {
+            const ring = getComputedStyle(node, "::after");
+            return { boxShadow: ring.boxShadow, height: ring.height, width: ring.width };
+          }),
+        });
+      }),
+    );
+    save("map-ring.json", results);
+  }
+
   /** Sunflower with its chapter complete, Ada `screen` from the growers' outpost. */
   function supplyModel(screen) {
     const model = flightModel(1);
@@ -7047,6 +7118,7 @@ export function batchCaptures(ctx) {
     "map-explored-sunflower": mapExplored(1),
     "map-followups": mapFollowups,
     "map-landmark-kinds": mapLandmarkKinds,
+    "map-ring": mapRing,
     "map-leads": mapLeads,
     "map-poi-phantom": mapPoi(6),
     "map-poi-sunflower": mapPoi(1),
