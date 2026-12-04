@@ -1148,8 +1148,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     close every dot hits; toward its range the spread covers more area but fewer
     dots hit. Each pellet deals 0.8, 1 and 1.2 times Laser damage at levels 1,
     2 and 3. Dots do not apply damage over time.
-  - Phaser: a long-range hitscan beam that reaches the fire-time rounded
-    coverage boundary through ships, obstacles and mines. Each eligible
+  - Phaser: a long-range hitscan beam that reaches its full weapon reach
+    through ships, obstacles and mines. Each eligible
     object it intersects takes one hit at full damage, with its own fixed
     contact effect. Each enemy takes one hull hit at its first eligible contact.
     An armed mine in the beam pops.
@@ -1174,25 +1174,34 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Enemy missile blasts damage Ada and spare other enemies.
 - Damage and hit points share one unit: 1 damage removes 1 HP, and a level 1
   Laser shot deals 1 damage. Enemies fire the same six weapons at their
-  equipped weapon level, with that level's damage, blast, spread and reach,
-  plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
+  equipped weapon level, with that level's damage, blast and spread and the
+  enemy reach below, plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
   and projectile speeds are in [Ships](ships.md#enemy-weapons); every enemy projectile flies at 0.75 times Ada's speed for that weapon at
-  the enemy's equipped level. An enemy
-  fires only while it is inside the visible game area, except that for 10
-  seconds after Ada hits it, it may fire back from anywhere; each further hit
-  restarts the 10 seconds ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
+  the enemy's equipped level. An engaged enemy fires each weapon whose reach
+  covers Ada, inside or outside the visible game area
+  ([Ships](ships.md#observation-and-intents)). An enemy Heavy Missile
   hit removes 5, 7 or 9 HP at levels 1, 2 and 3.
 - Laser bolts travel at 500, 600 and 700 world units per second at weapon
-  levels 1, 2 and 3; Multi-Laser bolts at 400 at every level. Laser and Multi-Laser bolts and Phaser
-  beams, Ada's and enemies' alike, use the same fire-time rounded coverage
-  envelope centred on the firing ship, half-width 380 and half-height 260 at the
-  720 x 360 base view, measured from the true muzzle. The canonical shape scales
-  with the game area; its centre and heading range are captured once when
-  firing. Bolt lifetime follows weapon speed. Rapid Missile flies at 500, 600 and
-  700, and Heavy Missile at a fixed 400; Ada's missiles reach a fixed 220 at every
-  level, so a missile that hits nothing explodes on screen. Every enemy missile, Rapid or
-  Heavy, reaches a fixed 350 at every level. Scattershot dots fly at 600.
-  None depends on her engine level.
+  levels 1, 2 and 3; Multi-Laser bolts at 400 at every level. Bolt lifetime
+  follows weapon speed. Rapid Missile flies at 500, 600 and 700, and Heavy
+  Missile at a fixed 400. Scattershot dots fly at 600. None depends on her
+  engine level.
+- Weapon reach is a fixed distance in world units, the same in every direction
+  and at every level, measured from the true muzzle. A missile that hits
+  nothing explodes at the end of its reach.
+
+  | Weapon        | Ada | Enemy                     |
+  | ------------- | --: | ------------------------- |
+  | Laser         | 300 | 350                       |
+  | Multi-Laser   | 300 | 350                       |
+  | Phaser        | 300 | 350                       |
+  | Rapid Missile | 220 | 350                       |
+  | Heavy Missile | 220 | 350                       |
+  | Scattershot   | 100 | 100                       |
+  | Ring burst    |   – | 200                       |
+  | Charged Lance |   – | The game area's width     |
+  | Mine layer    |   – | Contact with a laid mine  |
+
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. Throughout Ada's Phaser flash, draw the beam from her
   ship's current nose to the original hit or miss endpoint, including across the
@@ -1209,8 +1218,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   ship's current flight velocity. This velocity is captured once per shot,
   including delayed volley shots: later ship turns, acceleration and drag do not
   affect the released projectile. Lifetime and range fade use weapon speed
-  alone, excluding inherited velocity. The rounded coverage boundary is captured
-  at fire time without changing its dimensions. Instant Phaser beams have no
+  alone, excluding inherited velocity. Instant Phaser beams have no
   traveling velocity. Allied fire and the enemy-only ring burst, mine layer and
   charged lance do not inherit launch velocity.
 - Fan angles are measured in the projected aim plane. Rotate there before
@@ -1442,8 +1450,6 @@ wrapped displacement.
 | Destination exclusion zone |   150 | Placement and enemy movement around a friendly destination                    |
 | Station exclusion zone     |   320 | Placement and enemy movement around a station                                 |
 | Perception                 |  1000 | Every enemy's sight; no enemy sees or tracks Ada beyond it                    |
-| Engagement                 |   350 | Every enemy's fighting range except hostile stations                          |
-| Hostile station engagement |   450 | A hostile station's fighting range                                            |
 | Pack alert                 |   600 | Pack members that wake together when one member spots Ada                     |
 | Home radius                |  2500 | Every mobile enemy's pursuit leash from home                                  |
 | Summons release            |  2500 | A cued guard's release distance from Ada to the cue point                     |
@@ -1846,7 +1852,7 @@ Missile launchers fire straight-flying missiles, visually distinct from ordinary
 shots. No missile homes.
 
 Every enemy ship that can move keeps moving at all times, at least at a quarter
-of its top speed: on a patrol, holding its band, circling its station or, for the
+of its top speed: on a patrol, holding its preferred range, circling its station or, for the
 Mining Freighter, tracing the edges of nearby asteroids. Arriving home, losing
 sight of Ada and blocking a peer never stop it. Destroyed ships, the surrendered
 flagship, fixed platforms and hostile stations are outside this movement rule

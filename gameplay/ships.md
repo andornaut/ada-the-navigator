@@ -30,7 +30,7 @@ depends on how a ship mounts its weapons:
 
 - **Forward-gun ships:** the swarm, fighter, interceptor and retaliator carry
   fixed forward hull weapons and no turrets, and fire only from the nose, like
-  Ada. While engaged and seeing Ada within its engagement range, or within 1.5
+  Ada. While engaged and seeing Ada within its fighting range, or within 1.5
   seconds of last doing so, a forward-gun ship keeps its nose on her: its hull turns toward its aim point
   ([Enemy aim](#enemy-aim)) with its class's `aimTurnSeconds`, and it strafes,
   sliding sideways or backing off. Its movement heading still turns toward the
@@ -43,7 +43,7 @@ depends on how a ship mounts its weapons:
   Ada faces its velocity like a turret ship and holds fire until it faces Ada
   again. It breaks off in a `hitAndRun` pull-out, a morale retreat, a return
   home and an interceptor's `strafe` pass after closest approach, and travels
-  when closing from beyond its engagement range, investigating or patrolling.
+  when closing from beyond its fighting range, investigating or patrolling.
 - **Turret ships:** frigates and capitals always face their velocity direction,
   turning toward it with the shared `hullTurnSeconds` of 0.08 so collision
   slides do not snap, and keep their last facing when stopped. Because the
@@ -173,31 +173,46 @@ diameter.
 ## Behaviours
 
 Enemy movement comes from a data-driven behaviour library, so each archetype
-mixes and matches behaviours and their parameters. Forward-gun ships fight with
-their weapons, not their hulls: in range, each keeps its nose on Ada and holds a
-standoff band from her, strafing sideways and firing, and backs off when she
-comes inside it. They never press in to ram.
+mixes and matches behaviours and their parameters. An engaged mobile enemy
+closes on Ada until she is within its preferred range, then holds there.
+Forward-gun ships fight with their weapons, not their hulls: in range, each
+keeps its nose on Ada, strafing sideways and firing, and backs off when she
+comes inside its preferred minimum. They never press in to ram.
 
-| Archetype     | Standoff band (world units)                                                             |
-| ------------- | --------------------------------------------------------------------------------------- |
-| `swarm`       | 200–300                                                                                 |
-| `fighter`     | 250–350                                                                                 |
-| `retaliator`  | 250–350                                                                                 |
-| `interceptor` | 150–250 with `chase` or `hitAndRun`; with `strafe`, firing passes never closer than 150 |
+A ship's fighting range is the reach of its longest-reaching weapon
+([Flight and combat](rules.md#flight-and-combat)), 350 for every current
+enemy. Ada is in a ship's fight while she is within it. Each weapon fires once
+its own reach covers Ada.
+
+Preferred ranges are centre to centre in world units. Each step, the maximum
+is capped by the on-screen distance: the distance from Ada to the visible game
+area's edge along the line toward the ship, so the ship's centre stays on
+screen. Every minimum lies within reach of all of Ada's weapons and below the
+smallest on-screen distance.
+
+| Archetype                     | Preferred range                                                      |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `swarm`                       | 80–150                                                               |
+| `fighter`                     | 100–250                                                              |
+| `interceptor`                 | 80–300; `strafe` passes cross Ada at the minimum and loop to the maximum |
+| `retaliator`                  | 100–300                                                              |
+| `frigate`                     | 100–350                                                              |
+| `capital`, bosses, flagship   | 50–350                                                               |
+| `platform`, hostile station   | Stationary                                                           |
 
 | Behaviour   | Movement                                                                                     |
 | ----------- | -------------------------------------------------------------------------------------------- |
-| `chase`     | Closes to its standoff band, then holds there, strafing sideways and firing.                 |
-| `hitAndRun` | Rushes to the near edge of its band, fires a burst, pulls out past the far edge, comes back. |
+| `chase`     | Closes to its preferred range, then holds there, strafing sideways and firing.                 |
+| `hitAndRun` | Rushes to the near edge of its range, fires a burst, pulls out past the far edge, comes back. |
 | `strafe`    | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.       |
-| `swarm`     | Holds its band with erratic wobble and peer separation, so a pack rings Ada at range.        |
+| `swarm`     | Holds its range with erratic wobble and peer separation, so a pack rings Ada at range.        |
 | `flee`      | Bounded morale retreat after low hull or pack losses, followed by gated recovery.            |
 | `retaliate` | Patrols without attacking Ada until hit, then switches to its attack behaviour.              |
 | `escort`    | Stays near its leader and intercepts Ada when she comes close to it.                         |
-| `siege`     | Advances slowly on Ada while its hardpoint turrets fire; used by frigates and capitals.      |
+| `siege`     | Advances slowly to its preferred range while its turrets fire; used by frigates and capitals. |
 
 Every engaged behaviour of a forward-gun ship keeps its nose on Ada while she is
-visible within its engagement range, and its movement is strafing under the
+visible within its fighting range, and its movement is strafing under the
 [Nose fire](#nose-fire) limits: the `chase` and `swarm` holds, including the
 swarm's wobble and circling, the `hitAndRun` attack, the `strafe` approach up
 to closest approach, and an `escort`'s station and intercept. A `hitAndRun`
@@ -206,10 +221,10 @@ breaking off: the ship turns to its travel direction and holds fire until it
 faces Ada again. After closest approach, an interceptor keeps its speed, without
 the strafe limits, through its loop until its next approach begins.
 
-A retaliator keeps its nose on Ada in `chase`, closing to its band and holding it,
-once Ada is within its engagement range. It breaks off in a morale retreat and on
+A retaliator keeps its nose on Ada in `chase`, closing to its preferred range and holding it,
+once Ada is within its fighting range. It breaks off in a morale retreat and on
 its return home, and travels while patrolling unprovoked under `retaliate`,
-investigating, or closing from beyond its engagement range. `siege` heavies and
+investigating, or closing from beyond its fighting range. `siege` heavies and
 platforms follow the turret-ship rule in every behaviour.
 
 Provisional parameters: `hitAndRun` retreats after 3 volleys or a hit, using
@@ -220,7 +235,7 @@ the shared retreat defaults in source.
 Recovery requires actual line of sight, perception, engagement admission and the
 home leash; otherwise fixed last-seen investigation gives way to home patrol
 ([Retreat policy](#bounded-retreat-follow-up)). `strafe` passes no closer
-than 150 world units and loops back beyond 420; `siege`
+than the preferred minimum and loop back to the preferred maximum; `siege`
 advances at half top speed; `escort` circles its leader on a station ring 60
 beyond the leader's spacing radius ([Hulls](#hulls), [Keep moving](#keep-moving)),
 intercepts Ada within 600 and falls back to `hitAndRun` without its leader.
@@ -338,7 +353,8 @@ persist through saves. Later coincident shots are allowed. Turret platforms
 use continuous clocks.
 
 Shared weapon damage is 100% of the player's damage at the equipped level.
-Blast, spread and reach use that level's canonical weapon definition; more fan
+Blast and spread use that level's canonical weapon definition, and reach is
+the enemy reach in [Flight and combat](rules.md#flight-and-combat); more fan
 bolts do not add physical mounts. Every enemy projectile from a shared weapon
 flies at 0.75 times the player's speed for that weapon at the enemy's equipped
 level. Enemies
@@ -404,7 +420,7 @@ is centred on its facing.
 Projectile speeds are world units per second. The three enemy-only weapons:
 
 - **Ring burst:** 8 bolts outward in a ring at 320 world units per second,
-  1.5 damage each, each reaching a fixed 350. Hostile stations fire every 3 seconds in Andromeda and
+  1.5 damage each, each reaching a fixed 200. Hostile stations fire every 3 seconds in Andromeda and
   every 2 seconds in Cartwheel and Phantom.
 - **Mine layer:** drops a stationary mine behind the ship every 2 seconds in
   Cartwheel and Phantom, at most 4 at a time. A mine deals 3 damage when Ada's drawn ship touches its drawn
@@ -681,9 +697,10 @@ turrets fire while it advances, with no speed to advance.
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
-  its variant's weapon while Ada is within its 350-world-unit engagement range.
-  Burst frequency follows [Enemy weapons](#enemy-weapons). It stops firing
-  beyond 350 and never pursues.
+  its variant's weapon while Ada is within that weapon's reach, 350
+  ([Flight and combat](rules.md#flight-and-combat)). Burst frequency follows
+  [Enemy weapons](#enemy-weapons). It stops firing beyond its reach and never
+  pursues.
 - **State:** a platform despawns with other ambient enemies
   ([Ranges](rules.md#ranges)). When its field loads again, the field rolls its
   platform afresh; a new platform is complete at full HP. The ore field stays. Ada bounces off the intact platform
@@ -930,7 +947,7 @@ the overall placement contract remains in the version one rules.
 ### Data and state
 
 The catalog interface defines typed aggression, size, physics ([Ships](#physics)),
-perception and engagement radii, behaviours and their parameters, wobble,
+perception radius, preferred ranges, behaviours and their parameters, wobble,
 separation, firing patterns,
 morale, hardpoints and pursuit leashes. [Ships](#physics) lists sizes, physics and
 each galaxy's archetypes, and its [Difficulty](#difficulty) section
@@ -957,11 +974,10 @@ and save/load. No functions, maps, clocks or runtime objects belong in saved sta
 `damageEnemy(definition, hit, state)` applies finite positive damage to the hull
 regardless of the contact's mount ID. Every enemy follows one hit rule: a valid
 hit tells the ship where Ada is and engages it, even when it cannot see her. For
-10 seconds after the hit it knows her position as though it sees her and may
-fire back from anywhere, without the visible-game-area limit
-([Rules](rules.md#flight-and-combat)); each further hit restarts the 10 seconds. The
-engagement range does not gate that fire; only the nose arc and the weapon's own
-reach apply. Individual hull damage
+10 seconds after the hit it knows her position as though it sees her; each
+further hit restarts the 10 seconds. Like every engaged enemy, it fires on or
+off screen; only the nose arc and each weapon's reach gate that fire
+([Rules](rules.md#flight-and-combat)). Individual hull damage
 can trigger a bounded morale retreat without killing a craft. Pack losses can
 trigger the same retreat for survivors. Active morale retreat suppresses fire, and
 a forward-gun ship in either retreat also turns to its travel direction;
@@ -1012,8 +1028,8 @@ follow the drawn hull and turret headings.
 
 Sight aggression latches on visible perception. Perception is 1000 world units
 for every enemy, and line of sight is capped at it: no enemy sees or tracks Ada
-beyond 1000. Engagement range is 350 for every enemy except a hostile station,
-which fights from 450 ([Ranges](rules.md#ranges)). When one pack member spots Ada, every live member
+beyond 1000. An engaged enemy fights within its fighting range and holds its
+preferred range ([Behaviours](#behaviours)). When one pack member spots Ada, every live member
 within 600 world units of it wakes with it. Retaliators patrol without
 attacking until hit.
 Engaged craft move by their behaviours ([Ships](#behaviours)) and separate from
@@ -1077,7 +1093,7 @@ targeting permission.
 ### Keep moving
 
 Every enemy ship that can move keeps moving at all times: patrolling, holding a
-band, circling a station, tracing asteroid edges or travelling. Destroyed ships,
+preferred range, circling a station, tracing asteroid edges or travelling. Destroyed ships,
 the surrendered flagship, legacy salvaged hulls, fixed platforms and hostile
 stations are outside this movement rule. Story ships, allies and whales are not
 enemies and keep their own waiting behaviour.
@@ -1101,8 +1117,8 @@ enemies and keep their own waiting behaviour.
   for the Mining Freighter its edge tracing, without stopping. No return sets a
   ship's velocity to zero.
 - **Lost line of sight:** an engaged ship that fought Ada, seeing her within its
-  engagement range, in the last 1.5 seconds keeps that fight while she is hidden
-  or just beyond that range. It holds its band or tactic against her last-seen
+  fighting range, in the last 1.5 seconds keeps that fight while she is hidden
+  or just beyond that range. It holds its preferred range or tactic against her last-seen
   position, a forward-gun ship with its nose on it, and fires only while it
   sees her within range or within 10 seconds of a hit. Breaking off, fleeing or returning ends that fight.
   After it, an engaged ship that cannot see Ada keeps flying: it investigates
@@ -1111,10 +1127,10 @@ enemies and keep their own waiting behaviour.
 - **Shadow edge:** a ship that loses sight of Ada while it fights her reverses
   its circling side, at most once every 3 seconds, so its strafe carries it
   back out of the shadow.
-- **Band holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
-  holding its standoff band keeps its nose on Ada and strafes along the band on
-  its circling side, at least at the minimum speed, moving in or out only to
-  regain the band. When peer separation would cancel its request below the
+- **Range holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
+  holding its preferred range keeps its nose on Ada and strafes on its circling
+  side, at least at the minimum speed, moving in or out only to regain the
+  range. When peer separation would cancel its request below the
   floor, it strafes on its circling side at the floor.
 - **Escort stations:** an escort with a live leader circles it on its station
   ring, 60 beyond the leader's spacing radius, whether engaged or idle. The
@@ -1129,8 +1145,8 @@ enemies and keep their own waiting behaviour.
   it at least at the minimum speed, its centre on a circle of radius 2r around
   the point on its seeded side, r being its spacing radius ([Hulls](#hulls)): 126
   world units for a Shoulder frigate, 170 for a Hammer capital. Its turrets track
-  Ada as usual. A `siege` heavy within 4r of Ada circles her at 2r instead of
-  pressing straight in. Station guards keep their station-centred circle.
+  Ada as usual. A `siege` heavy within its preferred range circles Ada inside
+  that range instead of pressing straight in. Station guards keep their station-centred circle.
 - **Packs:** the members of one pack, two or more live ships sharing a pack ID,
   patrol one shared route instead of their own: the standard seeded ellipse,
   seeded from the pack ID, through the pack anchor, the mean of the live members'
@@ -1161,7 +1177,7 @@ enemies and keep their own waiting behaviour.
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Minimum speed      | 0.25 of current top speed                                                                                  |
 | Turret hold circle | Radius 2r around the held point                                                                            |
-| Siege circling     | Radius 2r around Ada once within 4r                                                                        |
+| Siege circling     | Inside its preferred range around Ada                                                                      |
 | Pack pair spacing  | Larger of the galaxy's member spacing and rA + rB + 20 (each r the larger of spacing and collision radius) |
 | Miner edge offset  | r + 20 from the drawn outline to the miner's centre                                                        |
 | Miner tracing pace | The minimum speed                                                                                          |
@@ -1247,13 +1263,13 @@ Use the ship's established home and retain existing authored home handling.
 
 The pursuit clock, sight-loss cutoff and rearm delay are 30, 8 and 2 seconds,
 respectively. During an active chase, an interceptor steers directly toward
-Ada when she is visible and targetable, outside its engagement range, and the
+Ada when she is visible and targetable, outside its fighting range, and the
 gap is widening. When that condition ends it uses its normal steering again,
 including its usual attack passes in range. Existing retreat, navigation and
 return-to-home guards still apply.
 
 The pursuit clock counts only time while Ada is unseen or outside the ship's
-engagement range, and resets to zero while the ship is fighting her. While Ada is
+fighting range, and resets to zero while the ship is fighting her. While Ada is
 unseen after actual line-of-sight loss, an engaged mobile ship investigates her
 fixed last-seen position at a slower pace, then patrols around it. It does not
 follow her hidden position. A chase ends when the pursuit clock reaches `maxSeconds`, the enemy reaches its
@@ -1338,9 +1354,8 @@ actual intents and adapter commands in the following scenarios:
   observation query order consumes no RNG and cannot change subsequent spawn streams.
 - Ballistic debris has identical velocity through repeated steps and no fire intent.
 - A visible sight fighter chases and fires; an untouched retaliator does neither.
-  Damage engages any enemy and, for 10 seconds per hit, lets it fire back
-  from outside the visible game area. Unknown visibility never grants
-  permission outside that window.
+  Damage engages any enemy. An engaged enemy fires on Ada within each
+  weapon's reach, on or off screen.
 - Independent cooldowns survive JSON round trips. Long elapsed fire slices preserve
   scheduled offsets; projectile integration uses each offset exactly once.
 - Pursuit ends on distance, time spent unseen or out of firing range, or lost
@@ -1350,7 +1365,7 @@ actual intents and adapter commands in the following scenarios:
 - A pack losing its configured fraction flees; damage can make one member flee
   before the group. Initial counts persist and unloading is not a casualty.
 - Every former resting state keeps a moving ship at or above its minimum speed:
-  arriving home, lost line of sight, a band hold, an escort station, a turret
+  arriving home, lost line of sight, a range hold, an escort station, a turret
   hold, an idle pack, peer contact, an obstacle with no clear course and a
   position limit. A Mining Freighter traces one rock's edge for its dwell, then
   moves to another. Fixed platforms and hostile stations remain stationary.
@@ -1367,7 +1382,7 @@ actual intents and adapter commands in the following scenarios:
   closest approach it turns to its travel, keeps its speed and holds fire.
 - A forward-gun ship breaking off in a retreat turns to its travel direction and
   fires nothing until it faces Ada again.
-- A forward-gun ship strafing in its band, a retaliator included, keeps its nose
+- A forward-gun ship strafing in its preferred range, a retaliator included, keeps its nose
   on Ada and its requested speed within its sideways and backing-off limits.
 - A turret ship's turret fires at Ada astern while its hull faces its travel.
 - Quiet encounter placement, exclusion zones, state protection, collision
