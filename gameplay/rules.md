@@ -677,28 +677,26 @@ the station-specific qualifier "of {station}". Generic keeper full names use
 "{givenName} {familyName} of {station}", with the canonical station display name.
 A station display name, including its "Station" word, is at most 4 words, and
 3 where 4 cannot fit one row of the station card title at its minimum size, so
-the title is always one row.
-Station display names and keeper full names must be unique and stable across
-saves and revisits; nine given/family combinations are not a limit on station
+the title is always one row; generic labels are 3 words.
+Station display names and keeper full names must be unique within a galaxy and
+stable across saves and revisits; nine given/family combinations are not a limit on station
 count or permission to reuse a full name. Do not expose raw coordinates or an
 unreviewed numeric NPC id as the qualifier. Existing named characters keep their
 identities; portrait reuse does not turn them into a new keeper. Tech owns the
 representation and deterministic collision handling; stability does
 not require a new save field.
 
-Generic station labels use "{galaxyName} {stationWords} Station". Encode the full
-stable station identity, including placement layer and signed cell coordinates,
-bijectively as a nonnegative integer using a compact structured layer tag,
-zigzag-encoded coordinates and Cantor pairing. The mapping must be injective
-over the full identity; do not encode the raw UTF-8 full station id.
-Render the integer's minimal base-16 digits using this ordered word alphabet,
-separated by spaces:
+Generic station labels use "{word} {word} Station", two words from this
+ordered alphabet:
 
 Amber, Beacon, Comet, Dawn, Ember, Fern, Glimmer, Haven, Iris, Juniper, Kite,
 Lantern, Meadow, Nova, Orbit, Pebble.
 
-Zero is Amber. Other encodings have no leading zero digit, so labels are
-unambiguous. The galaxy name distinguishes galaxies. Never derive labels from
+Each galaxy keeps the ordered word pairs (256) whose label fits one row of the
+station card title at its minimum size on the phone layout, and maps each
+stable station identity, including placement layer and cell, to a fixed index
+in that list. A label is unique within its galaxy and may recur in another
+galaxy. Never derive labels from
 discovery order, a station index or a collision-prone hash, and never show raw
 coordinates or numeric ids. These words are a label code, not new NPC stories.
 Named story destinations and Quartz's mining hub retain their existing labels.
