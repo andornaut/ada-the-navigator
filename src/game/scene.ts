@@ -209,6 +209,7 @@ import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import { drawPhantomAllies, drawPhantomFlagship, drawPhantomSettlement } from "./scenePhantom.ts";
 import { clearPhantomJump } from "./scenePhantomJump.ts";
 import { clearPhantomSong } from "./scenePhantomSong.ts";
+import { drawRescueHandoff, type RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,
   type Asset,
@@ -447,6 +448,7 @@ export class GameScene extends Scene {
     return this.holdSource;
   }
   private displayedFlight: FlightState | null = null;
+  private rescueHandoff: RescueHandoffDisplay | undefined;
   private readonly drawGuideLights = createGuideLights();
   private needleFlight: FlightState | undefined;
   private needleRenderer: ReturnType<typeof createNeedleRenderer> | undefined;
@@ -848,6 +850,10 @@ export class GameScene extends Scene {
         this.model.step(Math.min(milliseconds / 1000, 0.05), input, (details) =>
           this.controls.openContextQuests(details),
         );
+        const [handoff] = this.model.drainRescueHandoffs();
+        if (handoff) {
+          this.rescueHandoff = { flight, handoff, started: flight.time };
+        }
         observeWeaponEquip(this, flight, previousWeapon);
       }
       observeFeedback(this);
@@ -1113,6 +1119,7 @@ export class GameScene extends Scene {
 
   /** Drops display instances for the old flight. Their shared textures stay registered. */
   private releaseFlightDisplay(): void {
+    this.rescueHandoff = undefined;
     for (const objects of [
       this.buoySprites,
       this.craftJets,
@@ -1258,6 +1265,9 @@ export class GameScene extends Scene {
     drawWhirlpoolProjects(this, flight);
     const guideLights = this.drawGuideLights(this, flight);
     drawJobs(this);
+    if (this.rescueHandoff) {
+      drawRescueHandoff(this, this.rescueHandoff);
+    }
     for (const [key, sprite] of this.landmarkSprites) {
       if (!this.landmarksDrawn.has(key)) {
         sprite.destroy();

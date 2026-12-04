@@ -500,7 +500,10 @@ export function drawFeedback(scene: HudContext): void {
   const grow = scene.light ? LIGHT_FIELD.keyline : 0;
   for (const edge of grow ? [true, false] : [false]) {
     for (const pulse of scene.feedback.pulses) {
-      drawPulse(scene, edge ? grow : 0, pulse);
+      // Player travel uses the quantum jump. Local quest handoffs may still draw the pulse.
+      if (pulse.kind !== "teleport" || !scene.quantum) {
+        drawPulse(scene, edge ? grow : 0, pulse);
+      }
     }
   }
 }
@@ -522,10 +525,6 @@ export function drawCompromisedShield(scene: HudContext, elapsed: number): void 
 
 /** One feedback pulse, or with `grow` its ink edge: the same strokes `2 grow` wider in ink. */
 export function drawPulse(scene: HudContext, grow: number, pulse: FeedbackPulse): void {
-  // Travel plays the quantum jump; the old teleport ring is retired with it.
-  if (pulse.kind === "teleport" && scene.quantum) {
-    return;
-  }
   const at = scene.project(pulse);
   const radius = 12 + pulse.age * (pulse.kind === "teleport" ? 140 : 55);
   scene.overlay.lineStyle(

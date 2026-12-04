@@ -698,6 +698,7 @@ export function drawTow(
   scene: WorldContext,
   craft: Vec & { readonly item: string },
   towing: boolean,
+  alpha = 1,
 ): void {
   const flight = scene.model.state.flight!;
   const point = scene.project(craft);
@@ -724,14 +725,15 @@ export function drawTow(
       .setOrigin(frame.pivot.x, frame.pivot.y)
       .setPosition(point.x, point.y)
       .setDepth(playDepth(point.y))
+      .setAlpha(alpha)
       .setVisible(true);
     scene.passes(scene.towSprite);
     keylineSprite(scene, "strandedCraft", "tow-craft", scene.towSprite);
     return;
   }
-  scene.ink.fillStyle(scene.palette.environmentDetail, 1);
+  scene.ink.fillStyle(scene.palette.environmentDetail, alpha);
   scene.ink.fillEllipse(point.x, point.y, 22, 12);
-  scene.ink.lineStyle(1, scene.palette.active, 0.9);
+  scene.ink.lineStyle(1, scene.palette.active, alpha * 0.9);
   scene.ink.strokeEllipse(point.x, point.y, 22, 12);
 }
 
