@@ -172,7 +172,7 @@ export {
   restoreWhirlpoolSounder,
   spawnQuestFrigateAt,
 } from "./requiredRoutes.ts";
-export { platformEscortIds, PLATFORM_FACING, sitePlatformId } from "./worldGeneration.ts";
+export { PLATFORM_FACING, platformEscortIds, sitePlatformId } from "./worldGeneration.ts";
 
 export { wreckId };
 export type { EnemyBeam } from "../enemyBeamState.ts";
