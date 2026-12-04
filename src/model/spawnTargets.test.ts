@@ -54,7 +54,7 @@ const SPILL_KIND = SLOT_ROCK_CLUMPS.spill;
 
 describe("spawn target catalog", () => {
   it("fills lattice cells at 0.75 times each galaxy's enemy density factor", () => {
-    const occupancy = { 1: 0.4575, 2: 0.405, 3: 0.375, 4: 0.375, 5: 0.39, 6: 0.5775 } as const;
+    const occupancy = { 1: 0.15, 2: 0.225, 3: 0.15, 4: 0.1875, 5: 0.1875, 6: 0.2625 } as const;
     for (const galaxy of GALAXY_NUMBERS) {
       expect(spawnRules(galaxy).lattice!.occupancy).toBeCloseTo(occupancy[galaxy], 12);
     }
