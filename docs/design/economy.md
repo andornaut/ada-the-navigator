@@ -37,6 +37,7 @@ prices and pacing.
 | ada-0476 | Keep ammunition buyable, show the offered upgrade level and grey unavailable shop rows | [ada-0476.md](../work/ada-0476.md) |
 | ada-0507 | Show short upgrade levels and tier pips in Shop                                        | [ada-0507.md](../work/ada-0507.md) |
 | ada-0510 | Gray out Shop upgrade pips on unaffordable offers                                      | [ada-0510.md](../work/ada-0510.md) |
+| ada-0511 | Show disabled Accept on blocked station confirmations                                  | [ada-0511.md](../work/ada-0511.md) |
 | ada-0479 | Return stations to single density                                                      | [ada-0479.md](../work/ada-0479.md) |
 | ada-0482 | Make discovery caches rare and map them once seen                                      | [ada-0482.md](../work/ada-0482.md) |
 | ada-0486 | Make half of medium-and-larger rocks crystal rocks                                     | [ada-0486.md](../work/ada-0486.md) |
