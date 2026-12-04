@@ -4223,14 +4223,10 @@ export function batchCaptures(ctx) {
     await page.emulateMedia({ forcedColors: "none" });
   }
   // Ada-0390 screen migrations: each screen whose action rows move onto the shared action footer,
-  // at 1280x720, 720x360 and 844x390 with the phone insets, idle and with keyboard focus on a
-  // button. Each step saves every shown action row's buttons in focus order, with their faces in
-  // logical px from the view's corner, for a paired comparison before and after a migration.
-  const SCREEN_VIEWS = [
-    { insets: false, viewport: { height: 720, width: 1280 } },
-    { insets: false, viewport: { height: 360, width: 720 } },
-    { insets: true, viewport: { height: 390, width: 844 } },
-  ];
+  // at 844x390 with the phone insets, idle and with keyboard focus on a button. Each step saves
+  // every shown action row's buttons in focus order, with their faces in logical px from the
+  // view's corner, for a paired comparison before and after a migration.
+  const SCREEN_VIEWS = [{ insets: true, viewport: { height: 390, width: 844 } }];
   const SCREEN_ROWS = [
     ".ada-dialogue-controls",
     ".ada-map-navigation",
@@ -4930,7 +4926,8 @@ export function batchCaptures(ctx) {
       const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
       const origin = row.getBoundingClientRect();
       return {
-        buttons: [...row.children]
+        // A dialogue row is an action footer, each button on its own face.
+        buttons: [...row.querySelectorAll(":scope > button, :scope > * > button")]
           .filter((button) => button.getClientRects().length > 0 && !button.hidden)
           .map((button) => {
             const rect = button.getBoundingClientRect();

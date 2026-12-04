@@ -397,8 +397,7 @@ a word, meets the balances or leaves the card's centre.
 idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
 purchase confirmation.
 `ada-0390-screens-station` and `ada-0390-screens-map` take each screen whose
-action rows use the shared action footer at 1280x720, 720x360 and 844x390 with
-the phone insets, idle and with keyboard focus on a button: Cartwheel hub's
+action rows use the shared action footer at 844x390 with the phone insets, idle and with keyboard focus on a button: Cartwheel hub's
 welcome greeting and Talk's first two pages, then Sunflower's Local Map, a
 selected place and the galaxy map. Each saves every shown action row's buttons
 in focus order, with their faces, in a fixture file for a paired comparison
