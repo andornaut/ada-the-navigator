@@ -131,21 +131,20 @@ describe("map screen tokens", () => {
       glyph: 20,
       hit: 48,
       objective: { half: 6, ink: 4, length: 18, stroke: 2, tip: 23 },
-      ring: { band: 2, fringe: 1, radius: 15, reserve: 19 },
+      ring: { band: 3, fringe: 1, radius: 15.5, reserve: 20 },
     });
   });
 
   it("seat the selection ring on the chip's ink edge with its fringe outside only", () => {
     const { band, fringe, radius, reserve } = MAP_SYMBOL.ring;
-    // Face to 13, the chip's ink edge to 14, the band to 16, the fringe to 17: no field between.
+    // Face to 13, the chip's ink edge to 14, the band to 17, the fringe to 18.
     expect(MAP_SYMBOL.chip / 2 - MAP_SYMBOL.edge).toBe(13);
     expect(radius - band / 2).toBe(MAP_SYMBOL.chip / 2);
-    expect(radius + band / 2 + fringe).toBe(17);
-    // The keep-clear reservation stays 19, leaving the objective's round ink tip at 21 four clear.
-    expect(reserve).toBe(19);
+    expect(radius + band / 2 + fringe).toBe(18);
+    expect(reserve - (radius + band / 2 + fringe)).toBe(2);
     expect(
       MAP_SYMBOL.objective.tip - MAP_SYMBOL.objective.ink / 2 - (radius + band / 2 + fringe),
-    ).toBe(4);
+    ).toBe(3);
   });
 
   it("use Art's map glyphs without the replaced close X, each a shipped map-*.svg", () => {
@@ -370,8 +369,8 @@ describe("close places", () => {
 
   it("caps a selected panel below the fit top, ring diameter and gap", () => {
     const { fit } = regionsAt({ height: 720, width: 1280 });
-    expect(selectedPanelMaxHeight(fit, 389)).toBe(255);
-    expect(selectedPanelMaxHeight(fit, 369)).toBe(235);
+    expect(selectedPanelMaxHeight(fit, 389)).toBe(253);
+    expect(selectedPanelMaxHeight(fit, 369)).toBe(233);
     expect(selectedPanelMaxHeight(fit, fit.y)).toBe(0);
   });
 
@@ -383,7 +382,7 @@ describe("close places", () => {
     const low = { x: 4300, y: 4300 };
     const cleared = keepClear(fit, inner, field, panelTop, low, view);
     const at = toScreen(inner, cleared, low);
-    expect(at.y + 19).toBeLessThanOrEqual(panelTop - 8 + 1e-6);
+    expect(at.y + MAP_SYMBOL.ring.reserve).toBeLessThanOrEqual(panelTop - 8 + 1e-6);
     expect(keepClear(fit, inner, field, null, { x: 0, y: 0 }, view)).toEqual(view);
     expect(
       readingOrder([

@@ -441,8 +441,8 @@ ${PRESSED_WEAPON}{
     border-color:GrayText
   }
 }
-/* The selected weapon's annulus becomes one solid teal ring reaching past the disc, with no
-   band, a 1 ink ring inside it on the face and a 1 ink outline outside it, and keeps them when
+/* The selected weapon's annulus becomes one solid teal band with
+   a 1 ink ring inside it on the face and a 1 ink outline outside it, and keeps them when
    disabled. In forced colours the ring draws in Highlight and GrayText when disabled, with no
    ink ring or outline. Focused or pressed, the disc fills Highlight under a HighlightText glyph
    and ring, since Highlight has no guaranteed contrast against ButtonText. */

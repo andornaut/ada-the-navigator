@@ -272,7 +272,7 @@ export const HUD_BUTTON = {
 
 // The weapon count pill (art/layout.md "Weapon count pill"): an opaque navy pill under each
 // non-Laser disc, height high with radius corners and padding at each end around the count in
-// TYPE.count, centred on the disc, its top `top` below the target's top, 0.5 below the selected
+// TYPE.count, centred on the disc, its top `top` below the target's top, 1.5 below the selected
 // ring's ink outline; the conversation box's top sits clearance below its bottom.
 export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 43 } as const;
 
@@ -636,16 +636,16 @@ export const MAP_SYMBOL = {
     size: 12,
   },
   /**
-   * The selection ring hugs the chip (art/map.md): the band runs 14 to 16 on the chip's 13 to 14
+   * The selection ring hugs the chip: the band runs 14 to 17 on the chip's 13 to 14
    * ink edge, which is the only ink between band and face; the ink fringe lies outside it alone.
    */
   ring: {
-    band: 2,
+    band: 3,
     fringe: 1,
     /** Band centre radius. */
-    radius: 15,
-    /** The keep-clear reservation round a selected chip, beyond the ring's 17 outer radius. */
-    reserve: 19,
+    radius: 15.5,
+    /** Keep two px clear beyond the ring's outer ink at radius 18. */
+    reserve: 20,
   },
 } as const;
 

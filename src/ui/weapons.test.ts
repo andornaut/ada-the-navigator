@@ -207,25 +207,25 @@ describe("HUD weapon buttons", () => {
         .filter((part) => part.includes(`${selector}{`))
         .map((part) => part.slice(part.indexOf(`${selector}{`) + selector.length + 1));
 
-    it("draws ink from r12.5, a 4 wide ring from r13.5 to 17.5 and ink to r18.5, a 37 disc", () => {
-      expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(4);
-      expect(EQUIPPED_WEAPON_RING_OUTSET).toBe(1);
+    it("draws ink from r12.5, a 3 wide ring from r13.5 to 16.5 and ink to r17.5", () => {
+      expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(3);
+      expect(EQUIPPED_WEAPON_RING_OUTSET).toBe(0);
       expect(EQUIPPED_WEAPON_INNER_INK_WIDTH).toBe(1);
       expect(EQUIPPED_WEAPON_OUTLINE_WIDTH).toBe(1);
       const ringOuter = HUD_BUTTON.disc / 2 + EQUIPPED_WEAPON_RING_OUTSET;
       const ringInner = ringOuter - EQUIPPED_WEAPON_RING_WIDTH;
       const outer = ringOuter + EQUIPPED_WEAPON_OUTLINE_WIDTH;
       expect([ringInner - EQUIPPED_WEAPON_INNER_INK_WIDTH, ringInner, ringOuter, outer]).toEqual([
-        12.5, 13.5, 17.5, 18.5,
+        12.5, 13.5, 16.5, 17.5,
       ]);
-      expect(2 * outer).toBe(37);
-      // The outline spans target 5.5 to 42.5, 2 beyond the disc on every side.
+      expect(2 * outer).toBe(35);
+      // The outline spans target 6.5 to 41.5, 1 beyond the disc on every side.
       const reach = EQUIPPED_WEAPON_RING_OUTSET + EQUIPPED_WEAPON_OUTLINE_WIDTH;
-      expect(HUD_BUTTON_INSET.disc - reach).toBe(5.5);
-      expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + reach).toBe(42.5);
+      expect(HUD_BUTTON_INSET.disc - reach).toBe(6.5);
+      expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + reach).toBe(41.5);
       const [ring] = rules(`${selected} .ada-disc::after`);
       expect(ring).toBe(
-        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n` +
+        `\n  inset:${units(0)};\n  border:${units(3)} solid #65c9bf;\n` +
           `  box-shadow:0 0 0 ${units(1)} #181425,\n    inset 0 0 0 ${units(1)} #181425\n`,
       );
       // Ink on both sides of the teal: the inner ring against the cream face, the outline against
@@ -408,7 +408,7 @@ describe("HUD weapon buttons", () => {
   });
 
   it("offsets the count pill and its gain below the disc by translation, keeping a half px", () => {
-    // A laid-out top at a half px paints at a whole px; the translation keeps the pill 0.5 below
+    // A laid-out top at a half px paints at a whole px; the translation keeps the pill 1.5 below
     // the selected ring's outline at every scale.
     const rule = (selector: string) =>
       WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`))!;
@@ -435,7 +435,7 @@ describe("HUD weapon buttons", () => {
     const selected = ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
     // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top,
-    // and 0.5 below the selected ring's ink outline at 42.5.
+    // and 1.5 below the selected ring's ink outline at 41.5.
     expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
     expect(
       HUD_AMMO_COUNT.top -
@@ -443,7 +443,7 @@ describe("HUD weapon buttons", () => {
           HUD_BUTTON.disc +
           EQUIPPED_WEAPON_RING_OUTSET +
           EQUIPPED_WEAPON_OUTLINE_WIDTH),
-    ).toBe(0.5);
+    ).toBe(1.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, Insets])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],

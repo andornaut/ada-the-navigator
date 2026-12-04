@@ -268,7 +268,7 @@ describe("HUD anchors", () => {
     });
   }
 
-  it("span the rightmost disc 675 to 708, 12 to 45 at the 720 base, a selected outline 673 to 710, 10 to 47", () => {
+  it("spans the rightmost disc 675 to 708, 12 to 45 at the 720 base, with a one-pixel outer outline", () => {
     const view = logicalView({ height: 360, width: 720 });
     const hud = hudRect(NO_INSETS, view);
     const target = hudButtonTarget(0);
@@ -277,7 +277,7 @@ describe("HUD anchors", () => {
     expect([x, x + HUD_BUTTON.disc, y, y + HUD_BUTTON.disc]).toEqual([675, 708, 12, 45]);
     const ring = EQUIPPED_WEAPON_RING_OUTSET;
     expect([x - ring, x + HUD_BUTTON.disc + ring, y - ring, y + HUD_BUTTON.disc + ring]).toEqual([
-      674, 709, 11, 46,
+      675, 708, 12, 45,
     ]);
     const outline = ring + EQUIPPED_WEAPON_OUTLINE_WIDTH;
     expect([
@@ -285,7 +285,7 @@ describe("HUD anchors", () => {
       x + HUD_BUTTON.disc + outline,
       y - outline,
       y + HUD_BUTTON.disc + outline,
-    ]).toEqual([673, 710, 10, 47]);
+    ]).toEqual([674, 709, 11, 46]);
     // The outline stays inside the play view.
     expect(x + HUD_BUTTON.disc + outline).toBeLessThanOrEqual(playView(view).width);
   });

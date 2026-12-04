@@ -1869,7 +1869,7 @@ export function batchCaptures(ctx) {
   // the disc's centre column: each row is ink or field by the nearer of the pill's ink and the
   // field beside the disc on that row, 20 right of the centre. Up from inside the count pill, its
   // ink rim, the field rows, then the ring's ink outline, whose first row from the top gives the
-  // ring's drawn height (37 across). The figures also hold the disc's and pill's laid-out and
+  // ring's drawn height (35 across). The figures also hold the disc's and pill's laid-out and
   // drawn tops from the disc's top. Each drawn edge rounds to its nearest device row.
   async function ringToPill(page, button) {
     const geometry = await button.evaluate((node) => {
@@ -2009,7 +2009,7 @@ export function batchCaptures(ctx) {
   // Missile pressed and every disc disabled, on Sunflower and Phantom at 2 device px per CSS px,
   // each in normal and forced colours. `weapon-selected` takes 1280x720, `weapon-selected-720`
   // 720x360, so each set stays within the run's limit. Each set saves the drawn gap from the
-  // selected ring's ink outline to its count pill (ringToPill) and fails unless it is 0.5.
+  // selected ring's ink outline to its count pill (ringToPill) and fails unless it is 1.5.
   async function weaponSelected(viewport) {
     const gaps = {};
     await inTurn([1, 6], async (galaxy) => {
@@ -2075,12 +2075,12 @@ export function batchCaptures(ctx) {
       "Drawn rows from the selected ring's ink outline to the count pill, in logical px",
       JSON.stringify(gaps),
     );
-    // art/layout.md "Weapons": the outline reaches target 42.5, 0.5 above the pill's top at 43,
+    // The outline reaches target 41.5, 1.5 above the pill's top at 43,
     // within the edges' rounding to device rows.
     for (const [name, { gap, tolerance }] of Object.entries(gaps)) {
       assert.ok(
-        Math.abs(gap - 0.5) <= tolerance,
-        `${name}: the pill sits ${gap} below the selected ring, not 0.5: ${JSON.stringify(gaps)}`,
+        Math.abs(gap - 1.5) <= tolerance,
+        `${name}: the pill sits ${gap} below the selected ring, expected 1.5: ${JSON.stringify(gaps)}`,
       );
     }
   }
@@ -2130,13 +2130,13 @@ export function batchCaptures(ctx) {
             x: centre.x - 30,
             y: centre.y - 30,
           });
-          // Out past the outline's 18.5.
+          // Out past the outline's radius of 17.5.
           results.push({ name: shot, rays: await ringRays(page, centre, 21) });
         });
       }),
     );
     save("weapon-ring.json", results);
-    assertRingRays(results);
+    assertRingRays(results, { inner: 13.5, outer: 16.5 });
   }
 
   // The enemy Rapid and Heavy Missiles' frames over their coral flames, each at two headings,
@@ -7673,7 +7673,7 @@ export function batchCaptures(ctx) {
       });
       results.push({
         name,
-        // Out past the ring's 17 outer radius.
+        // Out past the ring's outer ink radius of 18.
         rays: await ringRays(page, centre, 20),
         ring: await chip.evaluate((node) => {
           const ring = getComputedStyle(node, "::after");
@@ -7682,17 +7682,27 @@ export function batchCaptures(ctx) {
       });
     });
     save("map-ring.json", results);
-    assertRingRays(results);
+    assertRingRays(results, { inner: 14, outer: 17 });
   }
 
   // Each selected ring's four rays (ringRays) show its band, and the ink inside the band with no
   // other colour between them.
-  function assertRingRays(results) {
+  function assertRingRays(results, expected) {
     for (const { name, rays } of results) {
-      for (const [direction, { band, gap, ink }] of Object.entries(rays)) {
+      for (const [direction, { band, gap, ink, pixelsPerUnit }] of Object.entries(rays)) {
         assert.ok(band.outer >= 0, `${name}: the ring's band draws ${direction} of the centre`);
         assert.deepEqual(gap, [], `${name}: a colour shows between ink and band, ${direction}`);
         assert.ok(ink >= 0, `${name}: the ink meets the band's inner edge ${direction}`);
+        for (const [edge, pixel] of [
+          ["inner", band.inner],
+          ["outer", band.outer + 1],
+        ]) {
+          const radius = pixel / pixelsPerUnit;
+          assert.ok(
+            Math.abs(radius - expected[edge]) <= 1.25 / pixelsPerUnit,
+            `${name}: ${direction} band ${edge} radius ${radius}, expected ${expected[edge]}`,
+          );
+        }
       }
     }
   }
@@ -7791,7 +7801,10 @@ export function batchCaptures(ctx) {
                 gap.push({ at: k, colour: hex(ray[k]) });
               }
             }
-            return [direction, { band: { inner, outer }, gap, ink: inkAt, runs }];
+            return [
+              direction,
+              { band: { inner, outer }, gap, ink: inkAt, pixelsPerUnit: scale * unit, runs },
+            ];
           }),
         );
       },
