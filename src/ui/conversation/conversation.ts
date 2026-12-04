@@ -13,7 +13,7 @@ import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
-import { COLOURS } from "../../data/uiColours.ts";
+import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import {
   activityOfferName,
   type DialogueState,
@@ -251,7 +251,7 @@ export const CONVERSATION_STYLE = `
 }
 
 .ada-conversation[data-quest]{
-  background:${COLOURS.panelFace};
+  background:${UNLISTED_COLOURS.panelFace};
   outline:${units(1)} solid ${TASK_COLORS.story};
   outline-offset:${units(-1)}
 }

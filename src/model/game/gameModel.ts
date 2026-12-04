@@ -2451,14 +2451,14 @@ export class GameModel {
     if (offer.action === undefined) {
       return undefined;
     }
-    const { action, id } = offer;
+    const { action } = offer;
     const use = { action, label: this.useLabel(action) };
     const held = this.held;
     if (
       held &&
       (offer.kind === "job" ||
         offer.kind === "rescueDelivery" ||
-        (offer.kind === "scan" && held.type === "survey" && held.target.id === id))
+        (offer.kind === "scan" && held.type === "survey" && held.target.id === offer.id))
     ) {
       return { ...use, quest: { symbol: "job", jobType: held.type } };
     }
@@ -2466,6 +2466,7 @@ export class GameModel {
     if (!flight || offer.kind !== "place" || action === "dock") {
       return use;
     }
+    const { id } = offer;
     const story = this.current;
     const storyTarget =
       story.introduced &&
