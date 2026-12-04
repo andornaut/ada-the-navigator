@@ -492,7 +492,7 @@ test("icon-holodisk-24 is the black 24 px disc with the pink rim, as shipped", (
   for (let y = 0; y < HOLODISK_ICON; y++) {
     for (let x = 0; x < HOLODISK_ICON; x++) {
       const at = (y * HOLODISK_ICON + x) * 4;
-      const colour = frame[y]![x];
+      const colour = frame[y]![x]!;
       const pixel = [...image.data.subarray(at, at + 4)];
       assert.deepEqual(
         pixel,

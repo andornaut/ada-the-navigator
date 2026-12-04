@@ -11,7 +11,7 @@ import { anchor, ENEMY_HEADINGS } from "./projection.ts";
 import { strictlyConvex } from "./silhouette.ts";
 
 type Parts = [number, number][][];
-type File = Omit<Parameters<typeof readMuzzleArt>[0], "hardpoints"> & {
+type File = Omit<Parameters<typeof readMuzzleArt>[0], "hardpoints" | "headings"> & {
   hardpoints: {
     id: string;
     role: string;

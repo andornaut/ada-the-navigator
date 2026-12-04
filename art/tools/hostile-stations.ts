@@ -556,7 +556,13 @@ function main() {
     writeIfChanged(`${ART}${files.bases.slice(1)}`, text);
     writeIfChanged(`${ART}${files.hardpoints.slice(1)}`, hardpoints(drawn));
     // A row of the hull's or a base's frame at heading `yaw`; the coral family names none.
-    const row = (id: string, path: string, size: number, yaw: number, mount?: Row) => ({
+    const row = (
+      id: string,
+      path: string,
+      size: number,
+      yaw: number,
+      mount?: Readonly<Record<string, unknown>>,
+    ) => ({
       id,
       path,
       width: size,

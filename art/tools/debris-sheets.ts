@@ -29,7 +29,9 @@ function planSheets(
     if (packed !== ids.length) throw new Error(`Unexpected selection for ${id}`);
     const sheet = `${stem}-sheet.svg`;
     const path = directory + sheet;
-    const { width, height } = input.get(ids[0]!) ?? {};
+    const raw = input.get(ids[0]!);
+    const width = raw?.width;
+    const height = raw?.height;
     if (
       typeof width !== "number" ||
       !Number.isInteger(width) ||

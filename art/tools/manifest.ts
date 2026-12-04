@@ -98,10 +98,10 @@ const GROUPS = [
   "whirlpool-",
 ] as const;
 
-export function placeEntries(
+export function placeEntries<Entry extends { id: string }>(
   file: ManifestFile,
   group: (typeof GROUPS)[number],
-  entries: readonly { id: string }[],
+  entries: readonly Entry[],
 ) {
   editManifest(file, (manifest) => {
     const first = manifest.assets.findIndex(({ id }) => id.startsWith(group));
@@ -116,10 +116,10 @@ export function placeEntries(
 // Replaces the entries `owns` selects at the position of the first of them. Without any, they
 // go before the first other entry `placeBefore` selects, or last. Generators sharing a group
 // (`enemy-`, `craft-`) keep their own entries in place.
-export function replaceEntries(
+export function replaceEntries<Entry extends { id: string }>(
   file: ManifestFile,
   owns: (id: string) => boolean,
-  entries: readonly { id: string }[],
+  entries: readonly Entry[],
   placeBefore: (id: string) => boolean = () => false,
 ) {
   editManifest(file, (manifest) => {
@@ -136,10 +136,10 @@ export function replaceEntries(
 // generators whose entries interleave with another's (the enemy families) rerun byte-identically.
 // Owned entries it no longer writes are dropped; a new entry goes after the one written before
 // it, else where replaceEntries would put the group. Every written id must be owned.
-export function mergeEntries(
+export function mergeEntries<Entry extends { id: string }>(
   file: ManifestFile,
   owns: (id: string) => boolean,
-  entries: readonly { id: string }[],
+  entries: readonly Entry[],
   placeBefore: (id: string) => boolean = () => false,
 ) {
   const unowned = entries.filter(({ id }) => !owns(id)).map(({ id }) => id);

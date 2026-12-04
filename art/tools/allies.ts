@@ -97,11 +97,12 @@ writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG
 linkData("phantom", { allies: `${PUBLIC}allies.json`, whales: `/art/${WHALE_DATA_FILE}` });
 console.log(`song colour ${glow} ${ratio(glow, FIELD).toFixed(2)}:1 on ${FIELD}`);
 // Each song layer as drawn: the glow at its alpha over the tinted field, against that tint.
+const channels = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const over = (base: string, alpha: number) => {
-  const [f, g] = [base, glow].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-  return `#${f
+  const g = channels(glow);
+  return `#${channels(base)
     .map((v, i) =>
-      Math.round(v + (g![i]! - v) * alpha)
+      Math.round(v + (g[i]! - v) * alpha)
         .toString(16)
         .padStart(2, "0"),
     )

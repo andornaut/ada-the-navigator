@@ -2,6 +2,8 @@
 // centre of each engine mouth. Widths are half widths in ship units and lengths are multiples of
 // the jet length; both are the same at every Engine level, on every paint. The plumes take the
 // hull's keyline with it, round the hull and plumes as one shape.
+import type { PlumeLayer } from "./ship-plume.ts";
+
 export const JET_LENGTH = { base: 6, scale: 24, exponent: 2 };
 // The plume outline as [fraction of the layer's length, fraction of its half width].
 export const JET_PROFILE = [
@@ -40,7 +42,10 @@ type Pair = readonly [string, string];
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 /** The plume layers in draw order, their widths scaled for reverse exhaust. */
-export function jetLayers({ core, outer }: { core: Pair; outer: Pair }, width = 1) {
+export function jetLayers(
+  { core, outer }: { core: Pair; outer: Pair },
+  width = 1,
+): (PlumeLayer & { name: string })[] {
   return [
     {
       name: "outer",

@@ -83,7 +83,15 @@ function countOf(seed: number): number {
   return COUNT[0] + new Random(seed).below(COUNT[1] - COUNT[0] + 1);
 }
 
-const layouts = [];
+interface Layout {
+  count: number;
+  large: number;
+  seed: number;
+  reach: number;
+  rocks: { id: string; position: number[]; frame: number }[];
+}
+
+const layouts: Layout[] = [];
 for (let count = COUNT[0]; count <= COUNT[1]; count++) {
   let seed = FIRST_SEED;
   while (countOf(seed) !== count) seed++;
@@ -111,7 +119,6 @@ for (let count = COUNT[0]; count <= COUNT[1]; count++) {
 }
 
 type Position = readonly [number, number];
-type Layout = (typeof layouts)[number];
 const FAMILIES = [
   "loose-cluster",
   "crescent",

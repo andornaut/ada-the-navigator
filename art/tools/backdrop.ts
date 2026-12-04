@@ -768,7 +768,7 @@ const hazeTexture: Texture = (() => {
 function sample(t: Texture, x: number, y: number): [number, number, number, number] {
   const [x0, y0] = [Math.floor(x), Math.floor(y)];
   const [fx, fy] = [x - x0, y - y0];
-  const out = [0, 0, 0, 0];
+  const out: [number, number, number, number] = [0, 0, 0, 0];
   for (const [dx, dy, w] of [
     [0, 0, (1 - fx) * (1 - fy)],
     [1, 0, fx * (1 - fy)],
@@ -786,14 +786,14 @@ function sample(t: Texture, x: number, y: number): [number, number, number, numb
     out[2] += t.data[i + 2]! * a * w;
     out[3] += a * w;
   }
-  const a = out[3]!;
-  return a > 1e-6 ? [out[0]! / a, out[1]! / a, out[2]! / a, a] : [0, 0, 0, 0];
+  const a = out[3];
+  return a > 1e-6 ? [out[0] / a, out[1] / a, out[2] / a, a] : [0, 0, 0, 0];
 }
 
 /** One nebula bank: two soft field-tone veils in an elliptical envelope. */
 function nebulaTexture(seed: number, variant: number, colors: Record<string, string>): Texture {
   const { display, scale } = RULES.phenomena.nebula;
-  const [w, h] = [display[0] / scale, display[1] / scale];
+  const [w, h] = [display[0]! / scale, display[1]! / scale];
   const salt = `nebula-${variant}`;
   const noise = (x: number, y: number, s: number, tag: string) =>
     0.65 * vn(seed, x, y, s, `${salt}-${tag}-1`) +
@@ -896,8 +896,8 @@ function planetsInView(data: GalaxyBackdrop, camera: Xy) {
       const planet =
         data.planets[Math.floor(unit(data.seed, item.id, "planet-look") * data.planets.length)]!;
       const r =
-        (rule.radius[0] +
-          (rule.radius[1] - rule.radius[0]) * unit(data.seed, item.id, "planet-r")) *
+        (rule.radius[0]! +
+          (rule.radius[1]! - rule.radius[0]!) * unit(data.seed, item.id, "planet-r")) *
         planet.size;
       return { planet, r, x: item.x - origin[0] + W / 2, y: item.y - origin[1] + H / 2 };
     });
@@ -1028,7 +1028,7 @@ function renderArea(
   }
   // L2 planets.
   const rule = RULES.phenomena.planets;
-  const [lx, ly] = rule.light;
+  const [lx, ly] = [rule.light[0]!, rule.light[1]!];
   for (const { planet, r, x: cx, y: cy } of planetsInView(data, camera)) {
     const c = Object.fromEntries(Object.entries(planet.colors).map(([k, v]) => [k, float(v)]));
     const push = rule.lit.push[planet.look === "crescent" ? "crescent" : "gibbous"];

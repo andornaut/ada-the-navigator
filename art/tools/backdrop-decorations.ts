@@ -425,10 +425,10 @@ function decorationDrawing(
 
 /** One live frame of a galaxy's set, by sprite index. */
 export function decorationSvg(c: Colours, galaxy: GalaxyId, index: number): string {
-  return draw(c, galaxy, drawings(galaxy, false)[index]!).svg;
+  return draw(c, galaxy, drawings(galaxy)[index]!).svg;
 }
 
 /** Every frame of a galaxy's set after the switch, in sprite order. */
 export function decorationSet(c: Colours, galaxy: GalaxyId): string[] {
-  return drawings(galaxy, true).map((drawing) => draw(c, galaxy, drawing).svg);
+  return drawings(galaxy).map((drawing) => draw(c, galaxy, drawing).svg);
 }

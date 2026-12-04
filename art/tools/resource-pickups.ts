@@ -18,13 +18,13 @@ const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
 // Brighten the resting star without changing its silhouette.
 const { W, L, M, D } = STARDUST_PALETTE;
 const GLINT = {
-  glint1: new Map([
+  glint1: new Map<string, string>([
     [W, W],
     [L, L],
     [M, L],
     [D, M],
   ]),
-  glint2: new Map([
+  glint2: new Map<string, string>([
     [W, W],
     [L, W],
     [M, L],

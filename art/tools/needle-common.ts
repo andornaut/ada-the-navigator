@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
-import { fillPolygon, rgba } from "./paint.ts";
+import { fillPolygon, type RgbaImage, rgba } from "./paint.ts";
 import { floorColour } from "./palette.ts";
 import { type Point, projectAt, round } from "./projection.ts";
 import { DISPLAY_SCALE, type Face } from "./solid.ts";
@@ -175,13 +175,14 @@ export function edgeContrast(
 ): { median: number; share: number } {
   const scale = DISPLAY_SCALE * SUPERSAMPLE;
   const [W, H] = [Math.ceil(width * scale), Math.ceil(height * scale)];
-  const image = { width: W, height: H, data: new Uint8ClampedArray(W * H * 4) };
+  // Every fill writes whole 0 to 255 channel values, so the bytes need no clamping.
+  const image: RgbaImage = { width: W, height: H, data: new Uint8Array(W * H * 4) };
   for (const { color, opacity, points } of polygons) {
     if (opacity !== undefined && opacity < 1) {
       continue;
     }
     fillPolygon(
-      image as Parameters<typeof fillPolygon>[0],
+      image,
       points.map(([x, y]) => [x * scale, y * scale] as const),
       rgba(color),
     );

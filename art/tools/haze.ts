@@ -69,7 +69,10 @@ const hazes: Haze[] = [
 // Texel centres in logical px.
 const tw = WIDTH / SCALE;
 const th = HEIGHT / SCALE;
-const centreOf = (i: number) => [((i % tw) + 0.5) * SCALE, (Math.floor(i / tw) + 0.5) * SCALE];
+const centreOf = (i: number): [number, number] => [
+  ((i % tw) + 0.5) * SCALE,
+  (Math.floor(i / tw) + 0.5) * SCALE,
+];
 
 function segmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
   const [ex, ey] = [bx - ax, by - ay];

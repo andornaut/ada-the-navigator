@@ -527,9 +527,15 @@ export function routeGround(): RgbaImage {
   const edge = (x: number) => GROUND.grass + 3 * Math.sin(x / 47) + 2 * Math.sin(x / 13 + 1.3);
   const tuft = (x: number) =>
     tufts.reduce((top, t) => Math.max(top, t.height * (1 - Math.abs(x - t.x) / 1.6)), 0);
-  const [glow, far, near, tip, rim] = [AFTERGLOW, GRASS.far, GRASS.near, GRASS.tip, RIM].map(
-    (c) => rgb(c).map((v) => v / 255) as unknown as Rgb,
-  );
+  const unit = (c: string): Rgb => {
+    const [r, g, b] = rgb(c);
+    return [r / 255, g / 255, b / 255];
+  };
+  const glow = unit(AFTERGLOW);
+  const far = unit(GRASS.far);
+  const near = unit(GRASS.near);
+  const tip = unit(GRASS.tip);
+  const rim = unit(RIM);
   const N = 4;
   for (let px = 0; px < w; px++) {
     // 4 by 4 samples per pixel for the grass line's coverage.

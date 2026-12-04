@@ -1564,8 +1564,7 @@ function engines(
 // between two stations.
 const band = (m: Mesh, p: Paint, fore: Station, aft: Station) => hull(m, [fore, aft], p.hull);
 
-type CapitalSpec = Pick<FleetCraft, "stem" | "key" | "design" | "families"> & {
-  rows?: FleetCraft["rows"];
+type CapitalSpec = Pick<FleetCraft, "stem" | "key" | "design" | "families" | "rows"> & {
   body: (m: Mesh) => void;
   command: FleetBlock;
   drive: { blocks: FleetBlock[]; mouths: FleetMouth[] };

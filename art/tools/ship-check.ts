@@ -46,13 +46,7 @@ import {
 } from "./ship-model.ts";
 import { svgPaths } from "./ship-paths.ts";
 import { WARP_FRAME, WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
-import {
-  jetLength,
-  layersAt,
-  plumePolygon,
-  type PlumeLayer,
-  type PlumeMouth,
-} from "./ship-plume.ts";
+import { jetLength, layersAt, plumePolygon, type PlumeLayer } from "./ship-plume.ts";
 import { paintShip } from "./ship-raster.ts";
 
 const assets = new URL("../../public/art/", import.meta.url);
@@ -81,11 +75,11 @@ test("exported paints match the schemes: authored Classic tones and derived step
     metadata.schemes.map(({ id }) => id),
     ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"],
   );
+  assert(metadata.schemes.every((scheme) => scheme.price === undefined));
   assert.deepEqual(
     metadata.schemes,
     SCHEMES.map(({ canopySides, id, name, paint }) => ({ id, name, ...paint, canopySides })),
   );
-  assert(metadata.schemes.every((scheme) => scheme.price === undefined));
   assert.deepEqual(
     PAINT_SLOTS.map((slot) => classic.paint[slot]),
     [
@@ -374,9 +368,17 @@ test("engine openings keep Classic's luminous brightness and paint-derived hues"
   );
 });
 
-type Mouth = { anchor: number[]; axis: number[]; half: number[]; occluders?: number[][][] };
+type Mouth = {
+  anchor: [number, number];
+  axis: [number, number];
+  half: [number, number];
+  occluders?: number[][][];
+};
 type Jets = {
-  engineLevels: { level: number; layers: { name: string; width: number; length: number }[] }[];
+  engineLevels: {
+    level: number;
+    layers: { name: string; colors: [string, string]; width: number; length: number }[];
+  }[];
   frame: number;
   headings: { index: number; mouths: Mouth[] }[];
   length: { base: number; exponent: number; scale: number };
@@ -470,7 +472,10 @@ test("every plume layer draws at every display size", () => {
 });
 
 // Whether a point lies in a simple polygon, by crossings to its right.
-function inside([x, y]: readonly number[], polygon: readonly (readonly number[])[]): boolean {
+function inside(
+  [x, y]: readonly [number, number],
+  polygon: readonly (readonly number[])[],
+): boolean {
   let crossings = 0;
   for (const [i, a] of polygon.entries()) {
     const b = polygon[(i + 1) % polygon.length]!;
@@ -489,7 +494,7 @@ test("the start screen's lower plume draws over the tail and the upper one under
   const length = jetLength(jets.length, title.ship.jetSpeed);
   const mouths = jets.headings[title.ship.frame]!.mouths;
   const covered = (mouth: Mouth) =>
-    plumePolygon(JET_PROFILE, mouth as PlumeMouth, { length: 1.1, width: 5.8 }, length)
+    plumePolygon(JET_PROFILE, mouth, { length: 1.1, width: 5.8 }, length)
       .slice(2, 2 * JET_PROFILE.length - 3)
       .filter((point) => mouth.occluders!.some((polygon) => inside(point, polygon))).length;
   const lower = mouths.reduce((a, b) => (a.anchor[1]! > b.anchor[1]! ? a : b));
