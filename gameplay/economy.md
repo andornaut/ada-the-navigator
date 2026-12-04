@@ -245,8 +245,8 @@ The stock and service decisions are recorded in
 
 Stations are common near the galactic center and rare beyond it. Inside a
 galaxy's 25000 charting circle they average one per 12,000 by 12,000 world
-units, about 13. Outside it they average one per 40,000 by 40,000, about 19
-across the rest of the 180000-unit galaxy, so a galaxy holds about 33. Named
+units, about 14. Outside it they average one per 32,000 by 32,000, about 30
+across the rest of the 180000-unit galaxy, so a galaxy holds about 44. Named
 story stations, Andromeda's settlements and Cartwheel's mining hub are placed
 first and count toward their area's average. Station placement remains seeded
 and stable across flights; a saved station id that no longer exists is
