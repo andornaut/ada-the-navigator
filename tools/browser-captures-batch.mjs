@@ -3547,8 +3547,13 @@ export function batchCaptures(ctx) {
       for (const marker of model.targetMarkers(GAME_AREA)) {
         model.flightMarkerShown(marker);
       }
+      // The scene acknowledges the drawn destinations, stations and enemies.
       for (const object of flight.objects) {
-        if (object.hp > 0 && inView(object) && object.kind !== "pickup") {
+        if (
+          object.hp > 0 &&
+          inView(object) &&
+          ["destination", "enemy", "station"].includes(object.kind)
+        ) {
           model.markerTargetDisplayed(object.id);
         }
       }
@@ -3571,8 +3576,14 @@ export function batchCaptures(ctx) {
       }
       await ctx.pageShot(`sense-range-flight-${name}.png`);
       const page = ctx.page();
+      // A held flight reports the page hidden, which shows the Menu disc in Pause's place
+      // (src/ui/navigationEntry.ts); released, the flight is pausable again.
+      await ctx.release();
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').click();
+      const pause = page.locator('[data-action="pause"]');
+      await pause.waitFor({ state: "visible" });
+      await pause.click();
+      await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
       await page.waitForTimeout(400);
