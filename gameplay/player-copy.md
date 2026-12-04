@@ -3,8 +3,8 @@
 Working player text for six designed chapters. Opening, resolution and closing
 pages keep their chapter panel title. A story page's text is at most 220
 characters and a page offers at most three choices. On a page with three choices
-every label fits one line, at most 23 characters; labels up to 36 characters,
-which wrap to two lines, appear only on pages with two choices or fewer.
+every label fits one line of the choice column; a label that wraps to two
+lines appears only on pages with two choices or fewer.
 Choices converge. The choice column scrolls if needed. Top-right Skip appears
 only when both the current page and its immediate next page show Next. Skip
 follows the whole continuation across scene boundaries and stops for an
