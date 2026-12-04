@@ -178,7 +178,7 @@ describe("projects introduction", () => {
     "has Astra relay galaxy %i's message on its first flight after unlock, once a save",
     (galaxy) => {
       const before = flying(galaxy);
-      expect(relayed(listen(before, 40), galaxy)).toEqual([]);
+      expect(relayed(listen(before, 25), galaxy)).toEqual([]);
       resolve(before, galaxy);
       const first = resumed(before);
       const { lines, name } = PROJECT_INTRODUCTIONS[galaxy]!;
@@ -192,9 +192,11 @@ describe("projects introduction", () => {
         { mood: "happy", speaker: "ada", text: "Count me in!" },
       ]);
       expect(first.state.seenConversations).toContain(`projects:relay:${galaxy}`);
-      expect(relayed(listen(resumed(first), 40), galaxy)).toEqual([]);
+      expect(relayed(listen(resumed(first), 25), galaxy)).toEqual([]);
     },
-    30_000,
+    // Up to 170 simulated seconds across three saves, each quiet window past the 20 s conversation
+    // cooldown; the hosted runner is about 1.6 times slower than a local container.
+    60_000,
   );
 
   it("relays no projects message in Phantom, which has none", () => {
