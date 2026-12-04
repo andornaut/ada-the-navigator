@@ -196,14 +196,19 @@ function listen(
 }
 
 describe("landmarks", () => {
-  it("places the target per galaxy within its extent, 3000 apart and 1500 from stations", () => {
+  it("places the target per galaxy within its extent, 3000 apart and added ones 1500 from stations", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const sites = landmarkSites(galaxy);
       expect(sites).toHaveLength(LANDMARK_TUNING.count);
       expect(new Set(sites.map(({ kind }) => kind))).toEqual(new Set(landmarkKinds(galaxy)));
-      for (const site of sites) {
+      for (const [index, site] of sites.entries()) {
         expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(LANDMARK_TUNING.radius);
-        expect(stationsNear(ECONOMY, galaxy, 1500, site)).toEqual([]);
+        // Added landmarks clear a flight's stations; the retained 12 keep their positions.
+        if (index >= LANDMARK_TUNING.retained.count) {
+          expect(
+            worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, 1500, site),
+          ).toEqual([]);
+        }
         for (const other of sites.filter((entry) => entry !== site)) {
           expect(distance(site, other)).toBeGreaterThanOrEqual(3000);
         }

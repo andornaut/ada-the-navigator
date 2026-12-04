@@ -9,11 +9,12 @@ import {
   landmarkNameKey,
 } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
 import { dropRandom } from "./drops.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
 import { LANDMARK_SEEDS, type LandmarkSite, retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { settlementsNear, stationsNear } from "./stations/index.ts";
+import { settlementsNear, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress, Vec } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
@@ -51,7 +52,8 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
     if (placed.some((site) => Math.hypot(site.x - at.x, site.y - at.y) < spacing)) {
       continue;
     }
-    if (stationsNear(ECONOMY, galaxy, placeClearance, at).length > 0) {
+    // The flight's wrapped station layout, so a landmark keeps its clearance from every station.
+    if (worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, placeClearance, at).length) {
       continue;
     }
     if (galaxy === 5 && settlementsNear(ECONOMY, placeClearance, at).length > 0) {

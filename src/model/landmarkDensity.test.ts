@@ -28,10 +28,11 @@ import {
 } from "./landmarks.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { settlementsNear, stationById, stationsNear } from "./stations/index.ts";
+import { settlementsNear, stationById, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 
 const label = (key: string) => CONTENT.labels[key] ?? "";
+const WORLD = { worldSide: GALAXY_SIDE };
 
 describe("expanded landmark placement", () => {
   it.each([1, 2, 3, 4, 5, 6] as const)("accepts the target safely in galaxy %i", (galaxy) => {
@@ -45,13 +46,14 @@ describe("expanded landmark placement", () => {
     for (const [index, site] of sites.entries()) {
       expect(site.id).toBe(`landmark:${galaxy}:${index}`);
       expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(80000);
-      expect(stationsNear(ECONOMY, galaxy, 1500, site)).toEqual([]);
       for (const other of sites.slice(index + 1)) {
         expect(Math.hypot(site.x - other.x, site.y - other.y)).toBeGreaterThanOrEqual(3000);
       }
       if (index < 12) {
         continue;
       }
+      // Added landmarks clear a flight's stations; the retained 12 keep their positions.
+      expect(worldStationsNear(WORLD, ECONOMY, galaxy, 1500, site)).toEqual([]);
       expect(LANDMARK_WORDS).toContain(site.nameWords);
       if (galaxy === 5) {
         expect(settlementsNear(ECONOMY, 1500, site)).toEqual([]);

@@ -42,6 +42,7 @@ import {
   worldStationsNear,
 } from "./stations/index.ts";
 import type { GameState, Vec } from "./types.ts";
+import { wrappedDistance } from "./world/index.ts";
 
 // A first flight in galaxy one with nothing discovered.
 function flying() {
@@ -721,6 +722,22 @@ describe("galaxy map", () => {
     }
   });
 
+  it("keeps every landmark 1020 from a flight's stations in every galaxy", () => {
+    const close = ([1, 2, 3, 4, 5, 6] as const).flatMap((galaxy) => {
+      const stations = worldStationsNear(WORLD, ECONOMY, galaxy, GALAXY_SIDE, { x: 0, y: 0 });
+      return landmarkSites(galaxy).flatMap((landmark) =>
+        stations
+          .filter((station) => wrappedDistance(GALAXY_SIDE, station, landmark) < SPACING)
+          .map(
+            (station) =>
+              `${station.id} ${landmark.id} ${Math.round(wrappedDistance(GALAXY_SIDE, station, landmark))}`,
+          ),
+      );
+    });
+    // Retained landmarks keep their positions, so Andromeda's landmark 5 stays 998 from a station.
+    expect(close).toEqual(["station:-1,0 landmark:5:5 998"]);
+  });
+
   it("spaces a launch's mapped places 1020 apart and its story destinations 1200 apart", () => {
     for (const galaxy of [1, 2, 3] as const) {
       const story = launched(galaxy).filter(({ id }) => !waiting(galaxy, id));
@@ -811,10 +828,10 @@ function tooClose(
 // Cartwheel's miner and visitors wait beside the hub and are not map places.
 const waiting = (galaxy: GalaxyNumber, id: string) =>
   galaxy === CARTWHEEL_STORY_SHIPS.galaxy && Object.hasOwn(CARTWHEEL_STORY_SHIPS.destinations, id);
-// A galaxy's seeded places: its stations in the charting disc and its landmarks.
+// A galaxy's seeded places: a flight's stations in the charting disc and its landmarks.
 function seeded(galaxy: GalaxyNumber) {
   return [
-    ...stationsNear(ECONOMY, galaxy, CHARTING_RADIUS, { x: 0, y: 0 }),
+    ...worldStationsNear(WORLD, ECONOMY, galaxy, CHARTING_RADIUS, { x: 0, y: 0 }),
     ...landmarkSites(galaxy),
   ];
 }
