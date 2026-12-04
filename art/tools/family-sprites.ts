@@ -911,7 +911,7 @@ export function pennySitting(): Sprite {
       put(g, x, y, Math.abs(x - cx) > 3 ? "H" : k);
   // Her head over the neck, the muzzle lifted above the crown, ears hanging at its sides with
   // their outer top corners rounded.
-  part(g, union(disc(cx, 9.5, 7, 5.5), disc(cx, 4.5, 3.6, 2)), coat);
+  part(g, union(disc(cx, 9.5, 7, 5.5), disc(cx, 4.75, 3, 2)), coat);
   const ear = (side: number) =>
     union(disc(cx + side * 6.5, 11.5, 2.3, 3.5), disc(cx + side * 5.8, 8.6, 1.7, 1.8));
   part(g, union(ear(-1), ear(1)), "d");
