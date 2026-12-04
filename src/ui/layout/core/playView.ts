@@ -43,10 +43,12 @@ export {
 export const EXPANDED_RAPID_DISC_INK_OFFSET = 0.75;
 export const HUD_DISC_ICON_CENTER_OFFSET = 0.5;
 // The selected weapon's solid ring (art/controls.md "Top-right HUD icon buttons"): 4 wide,
-// reaching 1 beyond the 33 disc, so it spans r13.5 to 17.5, then a 1 ink outline to r18.5, so
+// reaching 1 beyond the 33 disc, so it spans r13.5 to 17.5, with a 1 ink ring inside it from
+// r12.5, as the selected Map chip's ink edge under its band, and a 1 ink outline to r18.5, so
 // the disc shows 37 across.
 export const EQUIPPED_WEAPON_RING_WIDTH = 4;
 export const EQUIPPED_WEAPON_RING_OUTSET = 1;
+export const EQUIPPED_WEAPON_INNER_INK_WIDTH = 1;
 export const EQUIPPED_WEAPON_OUTLINE_WIDTH = 1;
 
 export interface Size {

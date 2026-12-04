@@ -17,6 +17,7 @@ import {
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
 import {
   COLOURS,
+  EQUIPPED_WEAPON_INNER_INK_WIDTH,
   EQUIPPED_WEAPON_OUTLINE_WIDTH,
   EQUIPPED_WEAPON_RING_OUTSET,
   EQUIPPED_WEAPON_RING_WIDTH,
@@ -441,14 +442,15 @@ ${PRESSED_WEAPON}{
   }
 }
 /* The selected weapon's annulus becomes one solid teal ring reaching past the disc, with no
-   band or inner fringe, and a 1 ink outline outside it, and keeps both when disabled. In forced
-   colours the ring draws in Highlight and GrayText when disabled, with no outline. Focused or
-   pressed, the disc fills Highlight under a HighlightText glyph and ring, since Highlight has no
-   guaranteed contrast against ButtonText. */
+   band, a 1 ink ring inside it on the face and a 1 ink outline outside it, and keeps them when
+   disabled. In forced colours the ring draws in Highlight and GrayText when disabled, with no
+   ink ring or outline. Focused or pressed, the disc fills Highlight under a HighlightText glyph
+   and ring, since Highlight has no guaranteed contrast against ButtonText. */
 .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
   inset:${units(-EQUIPPED_WEAPON_RING_OUTSET)};
   border:${units(EQUIPPED_WEAPON_RING_WIDTH)} solid ${TASK_COLORS.story};
-  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_OUTLINE_WIDTH)} ${INK}
+  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_OUTLINE_WIDTH)} ${INK},
+    inset 0 0 0 ${units(EQUIPPED_WEAPON_INNER_INK_WIDTH)} ${INK}
 }
 @media (forced-colors:active){
   .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{

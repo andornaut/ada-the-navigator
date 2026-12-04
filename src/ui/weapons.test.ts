@@ -9,6 +9,7 @@ import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/core/css.ts";
 import {
+  EQUIPPED_WEAPON_INNER_INK_WIDTH,
   EQUIPPED_WEAPON_OUTLINE_WIDTH,
   EQUIPPED_WEAPON_RING_OUTSET,
   EQUIPPED_WEAPON_RING_WIDTH,
@@ -145,10 +146,13 @@ describe("HUD weapon buttons", () => {
     expect(contrast(glyph, face)).toBeCloseTo(9.59, 2);
     // A disabled selected disc's glyph in Disc disabled on the cream face.
     expect(contrast(WEAPON_DISABLED_MARK, face)).toBeCloseTo(3.13, 2);
-    // The cream face inside the selected ring is 27 across, to r13.5.
-    expect(HUD_BUTTON.disc + 2 * EQUIPPED_WEAPON_RING_OUTSET - 2 * EQUIPPED_WEAPON_RING_WIDTH).toBe(
-      27,
-    );
+    // The cream face inside the selected ring's inner ink is 25 across, to r12.5.
+    expect(
+      HUD_BUTTON.disc +
+        2 * EQUIPPED_WEAPON_RING_OUTSET -
+        2 * EQUIPPED_WEAPON_RING_WIDTH -
+        2 * EQUIPPED_WEAPON_INNER_INK_WIDTH,
+    ).toBe(25);
     // Active counts and refill labels use cream; inactive counts use grey.
     expect(WEAPON_STYLE).not.toMatch(/#f0bd68|pixelated/u);
     for (const selector of [
@@ -203,14 +207,16 @@ describe("HUD weapon buttons", () => {
         .filter((part) => part.includes(`${selector}{`))
         .map((part) => part.slice(part.indexOf(`${selector}{`) + selector.length + 1));
 
-    it("draws one 4 wide ring from r13.5 to 17.5 and a 1 ink outline to r18.5, a 37 disc", () => {
+    it("draws ink from r12.5, a 4 wide ring from r13.5 to 17.5 and ink to r18.5, a 37 disc", () => {
       expect(EQUIPPED_WEAPON_RING_WIDTH).toBe(4);
       expect(EQUIPPED_WEAPON_RING_OUTSET).toBe(1);
+      expect(EQUIPPED_WEAPON_INNER_INK_WIDTH).toBe(1);
       expect(EQUIPPED_WEAPON_OUTLINE_WIDTH).toBe(1);
       const ringOuter = HUD_BUTTON.disc / 2 + EQUIPPED_WEAPON_RING_OUTSET;
+      const ringInner = ringOuter - EQUIPPED_WEAPON_RING_WIDTH;
       const outer = ringOuter + EQUIPPED_WEAPON_OUTLINE_WIDTH;
-      expect([ringOuter - EQUIPPED_WEAPON_RING_WIDTH, ringOuter, outer]).toEqual([
-        13.5, 17.5, 18.5,
+      expect([ringInner - EQUIPPED_WEAPON_INNER_INK_WIDTH, ringInner, ringOuter, outer]).toEqual([
+        12.5, 13.5, 17.5, 18.5,
       ]);
       expect(2 * outer).toBe(37);
       // The outline spans target 5.5 to 42.5, 2 beyond the disc on every side.
@@ -219,10 +225,13 @@ describe("HUD weapon buttons", () => {
       expect(HUD_BUTTON_INSET.disc + HUD_BUTTON.disc + reach).toBe(42.5);
       const [ring] = rules(`${selected} .ada-disc::after`);
       expect(ring).toBe(
-        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n  box-shadow:0 0 0 ${units(1)} #181425\n`,
+        `\n  inset:${units(-1)};\n  border:${units(4)} solid #65c9bf;\n` +
+          `  box-shadow:0 0 0 ${units(1)} #181425,\n    inset 0 0 0 ${units(1)} #181425\n`,
       );
-      // Teal reads by hue on the cream face; the ink outline separates it from the field.
+      // Ink on both sides of the teal: the inner ring against the cream face, the outline against
+      // the field.
       expect(contrast("#65c9bf", "#181425")).toBeCloseTo(9.15, 2);
+      expect(contrast("#181425", HUD_DISC_STATES.selected.face)).toBeCloseTo(12.44, 2);
       // After the disabled band, so a disabled selected disc keeps its teal ring.
       expect(WEAPON_STYLE.indexOf(`${selected} .ada-disc::after{`)).toBeGreaterThan(
         WEAPON_STYLE.lastIndexOf(".ada-controls .ada-weapon:disabled .ada-disc::after{"),
@@ -239,7 +248,7 @@ describe("HUD weapon buttons", () => {
       const selectorOf = (part: string) =>
         part.slice(0, part.indexOf("{")).split("\n").at(-1)!.trim();
       const outlined = blocks
-        .filter((part) => /box-shadow:0 0 0 [^,;]*#181425\s*$/u.test(part))
+        .filter((part) => /box-shadow:0 0 0 [^,;]*#181425(?:,\s*inset [^,;]*)?\s*$/u.test(part))
         .map(selectorOf)
         .filter((selector) => selector.includes(".ada-disc"));
       expect(outlined).toEqual([`${selected} .ada-disc::after`]);
