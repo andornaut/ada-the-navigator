@@ -92,6 +92,7 @@ it.each(["defeated", "salvaged"] as const)(
             x,
             y,
           })),
+        canTravelToStation: () => false,
         // Ada fought at the site, 800 from the relay, so the relay lies inside the explored area.
         explored: recordFlownPath(NO_EXPLORED, site, site),
         flight,

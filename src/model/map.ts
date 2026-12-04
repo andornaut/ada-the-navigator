@@ -90,7 +90,7 @@ export function placeType(place: Pick<MapPlace, "symbol">): MapPlaceType | null 
 
 export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unresolved";
 
-/** A place the map shows. Named places offer Travel here. */
+/** A place the map shows. Discovered friendly stations offer Travel here. */
 export interface MapPlace {
   readonly hostileStationStatus?: HostileStationMapStatus;
   readonly id: string;
@@ -208,6 +208,7 @@ export interface RevealedMapPlace extends Vec {
 }
 
 export interface MapContext extends StationPlacementContext {
+  readonly canTravelToStation: (id: string) => boolean;
   readonly knownHostileStationPlaces?: readonly KnownHostileStationMapPlace[];
   /** Taken from the active flight topology, never inferred from the current build. */
   readonly worldSide?: number;
@@ -277,28 +278,6 @@ export function stationForMapDestination(galaxy: GalaxyNumber, id: string): stri
     Object.hasOwn(CARTWHEEL_STORY_SHIPS.destinations, id)
     ? CARTWHEEL_STORY_SHIPS.station
     : null;
-}
-
-/** Select a rehydratable destination or a travelable map place without paging either one. */
-export function selectMapTravelTarget(
-  context: {
-    readonly galaxy: GalaxyNumber;
-    readonly hasStationSite: (id: string) => boolean;
-    readonly map: () => LocalMap | null;
-    readonly progress: MapContext["progress"];
-  },
-  id: string,
-): { readonly station: boolean; readonly place: MapPlace | undefined } | null {
-  const { galaxy, progress } = context;
-  const station = progress.stations.includes(id) && context.hasStationSite(id);
-  // Needle's disk is a waypoint here. Travel must not materialize it as an ordinary destination.
-  const destination =
-    progress.known.includes(id) &&
-    stationForMapDestination(galaxy, id) === null &&
-    !(galaxy === 4 && id === "holodisk");
-  const place =
-    station || destination ? undefined : context.map()?.places.find((p) => p.id === id && p.travel);
-  return station || destination || place ? { place, station } : null;
 }
 
 export const withinChartingRadius = (point: Vec) =>
@@ -414,7 +393,7 @@ export function localMap(context: MapContext): LocalMap {
       : [];
   const shown = [...marked, ...spot].map((place) => ({
     ...place,
-    travel: place.label.trim().length > 0,
+    travel: context.canTravelToStation(place.id),
   }));
   const target = (tied: (place: MapPlace) => boolean) => shown.find(tied)?.id ?? null;
   const { quests } = context;

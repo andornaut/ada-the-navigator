@@ -38,6 +38,7 @@ import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { chartTrackStation } from "./chartTrack.ts";
+import { canTravelToStation } from "./stationVisits.ts";
 
 /** What a marker's task colouring reads from GameModel. */
 export interface MarkerTaskContext {
@@ -264,6 +265,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
         ? { chapterWaypoint: optionalBossWaypoint }
         : {}),
     areaPlaces: mapAreaPlaces(context, f, labels, objective),
+    canTravelToStation: (id) => canTravelToStation(f, context.state().progress[f.galaxy], id),
     explored: context.current().explored,
     flight: f,
     holodisk: context.whirlpoolDiskWaypoint(f),

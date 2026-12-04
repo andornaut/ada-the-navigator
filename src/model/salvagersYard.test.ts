@@ -80,7 +80,7 @@ function expectFindable(model: GameModel): void {
   expect(model.map?.places.find(({ id }) => id === "salvagers")).toMatchObject({
     objective: true,
     symbol: "salvagers",
-    travel: true,
+    travel: false,
     x: site.x,
     y: site.y,
   });

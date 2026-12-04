@@ -266,7 +266,7 @@ describe("map place type lines", () => {
 });
 
 describe("map screen place panel", () => {
-  it("offers Travel here only for destinations and stations, refused in danger, towing, then carrying", () => {
+  it("offers Travel here when the map grants it, with danger, towing, then carrying taking precedence", () => {
     expect(travelState(false, false, false, null)).toEqual({ offered: false, reason: null });
     expect(travelState(false, false, false, { travel: true })).toEqual({
       offered: true,

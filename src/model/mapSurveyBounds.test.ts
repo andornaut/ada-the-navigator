@@ -16,6 +16,7 @@ function context(charted: readonly (typeof near)[]): MapContext {
       x,
       y,
     })),
+    canTravelToStation: () => false,
     explored: charted.reduce(
       (explored, site) => recordFlownPath(explored, site, site),
       NO_EXPLORED,

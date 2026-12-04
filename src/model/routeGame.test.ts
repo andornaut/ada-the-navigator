@@ -8,7 +8,7 @@ import {
   completeCartwheelHubIntroductionFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
-import { ensureDestination } from "./flight/index.ts";
+import { ensureDestination, teleport as teleportFlight } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -137,8 +137,7 @@ describe("required route approach encounters", () => {
     model.state.flight!.dangerFor = 0;
     model.returnHome();
     model.startGalaxy(1);
-    model.state.economy.stardust = 50;
-    expect(model.teleport(target.id)).toBe(true);
+    expect(teleportFlight(CONTENT, target.id, model.state.flight!)).toBe(true);
     model.step(1 / 60, idle);
     const flight = model.state.flight!;
     const friendly = flight.objects.find((object) => object.id === target.id)!;

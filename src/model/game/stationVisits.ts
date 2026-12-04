@@ -116,3 +116,15 @@ export function stationSite(f: FlightState, id: string): StationSite | null {
   const hub = f.objects.find((object) => object.kind === "destination" && object.id === id);
   return hub ? { id, x: hub.x, y: hub.y } : null;
 }
+
+/** Local Map travel requires a discovered friendly station with a site in the active galaxy. */
+export function canTravelToStation(
+  flight: FlightState,
+  progress: { readonly known: readonly string[]; readonly stations: readonly string[] },
+  id: string,
+): boolean {
+  const discovered =
+    progress.stations.includes(id) ||
+    (flight.galaxy === 2 && id === HUB_STATION && progress.known.includes(id));
+  return discovered && stationSite(flight, id) !== null;
+}

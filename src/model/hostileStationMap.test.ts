@@ -51,7 +51,7 @@ function fixture() {
   return { body: created.station, flight, model, progress, site };
 }
 
-it("maps only identified sites and permits travel without altering chart totals", () => {
+it("maps only identified sites without granting travel or altering chart totals", () => {
   const { body, flight, model, progress, site } = fixture();
   const mapped = model.map!.mapped;
   progress.markerKnowledge = { [site.id]: "sensed" };
@@ -73,13 +73,18 @@ it("maps only identified sites and permits travel without altering chart totals"
     objective: false,
     symbol: "hostileStation",
     taskCategory: "generic",
-    travel: true,
+    travel: false,
     x: site.x,
     y: site.y,
   });
   expect(map.mapped).toBe(mapped);
   expect(progress.stations).not.toContain(site.id);
   expect(model.state).toEqual(before);
+  model.state.economy.stardust = 50;
+  expect(model.canTeleport(site.id)).toBe(false);
+  expect(model.teleport(site.id)).toBe(false);
+  expect(flight.player).toEqual(before.flight!.player);
+  expect(model.state.economy.stardust).toBe(50);
 });
 
 it("reads live, legacy paid, and removed bodies without map side effects", () => {
@@ -143,6 +148,6 @@ it("keeps an identified geographic point on a new encounter without carrying old
   const place = model.map!.places.find(({ id }) => id === site.id)!;
   expect(place.hostileStationStatus).toBe("unresolved");
   expect({ x: place.x, y: place.y }).toEqual({ x: site.x, y: site.y });
-  expect(place.travel).toBe(true);
+  expect(place.travel).toBe(false);
   expect(model.state).toEqual(before);
 });

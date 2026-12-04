@@ -98,7 +98,7 @@ function beginClaim(): GameModel {
     label: "Outrigger Carrier",
     objective: false,
     optionalEncounter: true,
-    travel: true,
+    travel: false,
   });
   return model;
 }
@@ -279,7 +279,7 @@ it.each(["defeated", "salvaged"] as const)(
       ...claim.fieldSite,
       label: CARTWHEEL_CLAIM.fieldLabel,
       objective: false,
-      travel: true,
+      travel: false,
     });
     expect(model.state.progress[2].holodisk).toBe(false);
     flyTo(model, { x: field.x, y: field.y });

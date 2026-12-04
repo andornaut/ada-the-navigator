@@ -136,7 +136,7 @@ function completeEye(seed: number): GameModel {
     label: "Crossbow",
     objective: false,
     optionalEncounter: true,
-    travel: true,
+    travel: false,
   });
   endArrivalGrace(flight);
   return model;
@@ -810,22 +810,24 @@ describe("mounted Needle interactions", () => {
     expect(relaunch(CONTENT, loaded.save()).state.progress[4].needle?.approach).toBe("show");
   });
 
-  it("allows travel to the discovered disk but commits Collect only after all ten Eye gates", () => {
+  it("keeps the discovered disk navigation-only and gates Collect on all ten Eye gates", () => {
     const model = launch();
     learn(model);
     model.choose("independent");
     visit(model, "holodisk");
     expect(model.state.progress[4].known).toContain("holodisk");
     const marker = model.map!.places.find(({ id }) => id === "holodisk")!;
-    expect(marker.travel).toBe(true);
+    expect(marker.travel).toBe(false);
     model.interact();
     expect(model.state.progress[4].holodisk).toBe(false);
     model.state.flight!.player = { x: marker.x + CONTENT.tuning.talkRange * 2, y: marker.y };
     model.state.economy.stardust = 50;
-    expect(model.canTeleport("holodisk")).toBe(true);
-    expect(model.teleport("holodisk")).toBe(true);
-    expect(model.state.flight!.player).toEqual({ x: marker.x, y: marker.y });
-    expect(model.state.economy.stardust).toBe(0);
+    const departure = { ...model.state.flight!.player };
+    expect(model.canTeleport("holodisk")).toBe(false);
+    expect(model.teleport("holodisk")).toBe(false);
+    expect(model.state.flight!.player).toEqual(departure);
+    expect(model.state.economy.stardust).toBe(50);
+    visit(model, "holodisk");
     expect(model.state.progress[4]).toMatchObject({ holodisk: false, questComplete: false });
     expect(model.state.dialogue).toBeNull();
     model.interact();

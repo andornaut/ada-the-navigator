@@ -22,6 +22,7 @@ import {
 } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
+import { canTravelToStation } from "./game/stationVisits.ts";
 import { landmarkSites } from "./landmarks.ts";
 import {
   type AreaMapPlace,
@@ -68,95 +69,85 @@ const flightBeyond = beyondOf(
 );
 
 describe("priced local Map teleport", () => {
-  it.each(["destination", "station"] as const)(
-    "charges once after a successful %s arrival and saves both",
-    (kind) => {
-      const model = flying();
-      const flight = model.state.flight!;
-      const progress = model.state.progress[1];
-      const target =
-        kind === "destination"
-          ? ensureDestination(CONTENT, "growers", flight)
-          : worldStationById(flightStationContext(flight), ECONOMY, 1, flightBeyond.id)!;
-      if (kind === "destination") {
-        progress.known.push(target.id);
-      } else {
-        progress.stations.push(target.id);
-      }
-      exploreAround(progress, [target]);
-      model.state.economy.stardust = 49;
-      expect(model.map?.places.find(({ id }) => id === target.id)?.travel).toBe(true);
-      const start = { ...flight.player };
-      expect(model.canTeleport(target.id)).toBe(false);
-      expect(model.teleport(target.id)).toBe(false);
-      expect(flight.player).toEqual(start);
-      expect(model.state.economy.stardust).toBe(49);
-
-      model.state.economy.stardust = 50;
-      expect(model.canTeleport(target.id)).toBe(true);
-      expect(model.teleport(target.id)).toBe(true);
-      const arrival = { x: target.x, y: target.y };
-      expect(flight.player).toEqual(arrival);
-      expect(model.state.economy.stardust).toBe(0);
-      const loaded = relaunch(CONTENT, model.save());
-      expect(loaded.state.flight?.player).toEqual(arrival);
-      expect(loaded.state.economy.stardust).toBe(0);
-      expect(loaded.teleport(target.id)).toBe(false);
-      expect(loaded.state.flight?.player).toEqual(arrival);
-      expect(loaded.state.economy.stardust).toBe(0);
-    },
-  );
-
-  it("rehydrates a known absent authored destination before charging for arrival", () => {
+  it("pages a discovered station, charges once, and saves the arrival and balance", () => {
     const model = flying();
     const flight = model.state.flight!;
-    const { id } = ensureDestination(CONTENT, "growers", flight);
     const progress = model.state.progress[1];
-    progress.known.push(id);
-    // Simulate a known destination whose object is absent without changing discovery.
-    flight.objects = flight.objects.filter((object) => object.id !== id);
-    expect(model.map?.places.some((place) => place.id === id)).toBe(false);
-    const start = { ...flight.player };
+    const target = worldStationById(flightStationContext(flight), ECONOMY, 1, flightBeyond.id)!;
+    expect(flight.objects.some(({ id }) => id === target.id)).toBe(false);
+    progress.stations.push(target.id);
+    exploreAround(progress, [target]);
     model.state.economy.stardust = 49;
-    expect(model.canTeleport(id)).toBe(false);
-    expect(model.teleport(id)).toBe(false);
-    expect(flight.objects.some((object) => object.id === id)).toBe(false);
+    expect(model.map?.places.find(({ id }) => id === target.id)?.travel).toBe(true);
+    const start = { ...flight.player };
+    expect(model.canTeleport(target.id)).toBe(false);
+    expect(model.teleport(target.id)).toBe(false);
+    expect(flight.objects.some(({ id }) => id === target.id)).toBe(false);
     expect(flight.player).toEqual(start);
     expect(model.state.economy.stardust).toBe(49);
-    model.state.economy.stardust = 75;
-    expect(model.canTeleport(id)).toBe(true);
-    expect(flight.objects.some((object) => object.id === id)).toBe(false);
-    expect(model.teleport(id)).toBe(true);
-    const restored = flight.objects.filter((object) => object.id === id);
-    expect(restored).toHaveLength(1);
-    const arrival = { x: restored[0]!.x, y: restored[0]!.y };
+
+    model.state.economy.stardust = 50;
+    expect(model.canTeleport(target.id)).toBe(true);
+    expect(model.teleport(target.id)).toBe(true);
+    const arrival = { x: target.x, y: target.y };
     expect(flight.player).toEqual(arrival);
-    expect(arrival).not.toEqual(start);
-    expect(model.state.economy.stardust).toBe(25);
-    expect(model.teleport(id)).toBe(false);
-    expect(flight.player).toEqual(arrival);
-    expect(model.state.economy.stardust).toBe(25);
+    expect(model.state.economy.stardust).toBe(0);
+    const loaded = relaunch(CONTENT, model.save());
+    expect(loaded.state.flight?.player).toEqual(arrival);
+    expect(loaded.state.economy.stardust).toBe(0);
+    expect(loaded.teleport(target.id)).toBe(false);
+    expect(loaded.state.flight?.player).toEqual(arrival);
+    expect(loaded.state.economy.stardust).toBe(0);
   });
 
-  it("keeps position and balance when the target is undiscovered, invalid or unsafe", () => {
+  it("keeps a known story destination on the map and rejects direct or stale Travel calls", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    const target = ensureDestination(CONTENT, "growers", flight);
+    const progress = model.state.progress[1];
+    progress.known.push(target.id);
+    exploreAround(progress, [target]);
+    model.state.economy.stardust = 75;
+    expect(model.map?.places.find(({ id }) => id === target.id)).toMatchObject({
+      identified: true,
+      travel: false,
+    });
+    const start = { ...flight.player };
+    expect(model.canTeleport(target.id)).toBe(false);
+    expect(model.teleport(target.id)).toBe(false);
+
+    flight.objects = flight.objects.filter(({ id }) => id !== target.id);
+    expect(model.teleport(target.id)).toBe(false);
+    expect(flight.objects.some(({ id }) => id === target.id)).toBe(false);
+    expect(flight.player).toEqual(start);
+    expect(model.state.economy.stardust).toBe(75);
+  });
+
+  it("rechecks discovery, current-galaxy station validity and danger before charging", () => {
     const model = flying();
     const flight = model.state.flight!;
     const progress = model.state.progress[1];
-    const target = ensureDestination(CONTENT, "growers", flight);
+    const placement = flightStationContext(flight);
+    const target = worldStationById(placement, ECONOMY, 1, flightBeyond.id)!;
+    const elsewhere = worldStationsNear(placement, ECONOMY, 2, CHARTING_RADIUS, {
+      x: 0,
+      y: 0,
+    }).find(({ id }) => !worldStationById(placement, ECONOMY, 1, id))!;
     model.state.economy.stardust = 75;
     const start = { ...flight.player };
     expect(model.canTeleport(target.id)).toBe(false);
     expect(model.teleport(target.id)).toBe(false);
-    progress.known.push(target.id);
+    progress.stations.push(target.id, elsewhere.id, "not-a-station");
+    expect(model.canTeleport(target.id)).toBe(true);
     flight.dangerFor = 1;
     expect(model.canTeleport(target.id)).toBe(false);
     expect(model.teleport(target.id)).toBe(false);
     expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
     flight.dangerFor = 0;
-    expect(model.canTeleport(target.id)).toBe(true);
-    const invalidStation = "not-a-station";
-    progress.stations.push(invalidStation);
-    expect(model.teleport(invalidStation)).toBe(false);
+    expect(model.teleport(elsewhere.id)).toBe(false);
+    expect(model.teleport("not-a-station")).toBe(false);
+    progress.stations.splice(progress.stations.indexOf(target.id), 1);
+    expect(model.teleport(target.id)).toBe(false);
     expect(flight.player).toEqual(start);
     expect(model.state.economy.stardust).toBe(75);
   });
@@ -234,6 +225,7 @@ function context(
   const areaPlaces = identifiedPlaces({}, model.state.flight!, progress, landmarks, label);
   return {
     areaPlaces,
+    canTravelToStation: (id) => canTravelToStation(model.state.flight!, progress, id),
     explored: exploredAround(areaPlaces),
     flight: model.state.flight!,
     holodisk: null,
@@ -279,7 +271,7 @@ describe("galaxy map", () => {
         label: "destination:growers",
         objective: true,
         symbol: "growers",
-        travel: true,
+        travel: false,
         x: growers.x,
         y: growers.y,
       },
@@ -341,7 +333,7 @@ describe("galaxy map", () => {
         label: "Comet",
         objective: false,
         symbol: "nebula",
-        travel: true,
+        travel: false,
         x: 1000,
         y: 2000,
       },
@@ -388,7 +380,7 @@ describe("galaxy map", () => {
       label: "Find a lost toolbox",
       objective: false,
       symbol: "job",
-      travel: true,
+      travel: false,
       x: 5000,
       y: 0,
     });
@@ -510,7 +502,7 @@ describe("galaxy map", () => {
     expect(model.map).toBeNull();
   });
 
-  it("shows an explored landmark as unknown, and names, counts and offers Travel on Scan", () => {
+  it("names and counts an explored landmark on Scan while keeping it navigation-only", () => {
     const model = flying();
     const flight = model.state.flight!;
     model.state.dialogue = null;
@@ -541,7 +533,7 @@ describe("galaxy map", () => {
       objective: false,
       symbol: landmark.kind,
       taskCategory: "generic",
-      travel: true,
+      travel: false,
       x: landmark.x,
       y: landmark.y,
     });
@@ -550,9 +542,11 @@ describe("galaxy map", () => {
     expect(model.map?.surveyed).toBeCloseTo(surveyed + 1 / survey);
     expect(model.map?.mapped).toBe(exploredPercent(model.state.progress[1].explored));
     model.state.economy.stardust = 50;
-    expect(model.teleport(landmark.id)).toBe(true);
-    expect(flight.player).toEqual({ x: landmark.x, y: landmark.y });
-    expect(model.state.economy.stardust).toBe(0);
+    const departure = { ...flight.player };
+    expect(model.canTeleport(landmark.id)).toBe(false);
+    expect(model.teleport(landmark.id)).toBe(false);
+    expect(flight.player).toEqual(departure);
+    expect(model.state.economy.stardust).toBe(50);
   });
 
   it("keeps the 25k survey circle separate from the expanded landmark extent", () => {
@@ -603,7 +597,7 @@ describe("galaxy map", () => {
       questLinks: [{ id: "story:3:5", label: model.objective }],
       symbol: "holodisk",
       taskCategory: "story",
-      travel: true,
+      travel: false,
       x: site.x,
       y: site.y,
     });
@@ -761,6 +755,7 @@ describe("galaxy map", () => {
     const label = (id: string) => id;
     const context = {
       areaPlaces: identifiedPlaces({}, flight, progress, NO_LANDMARKS, label),
+      canTravelToStation: (id: string) => canTravelToStation(flight, progress, id),
       explored: exploredAround(identifiedPlaces({}, flight, progress, NO_LANDMARKS, label)),
       flight,
       holodisk: null,
@@ -797,6 +792,14 @@ describe("galaxy map", () => {
       symbol: DESTINATIONS.hub?.mapKind,
       travel: true,
     });
+    const flight = model.state.flight!;
+    const hub = flight.objects.find(({ id }) => id === "hub")!;
+    model.state.economy.stardust = 50;
+    flight.dangerFor = 0;
+    expect(model.canTeleport("hub")).toBe(true);
+    expect(model.teleport("hub")).toBe(true);
+    expect(flight.player).toEqual({ x: hub.x, y: hub.y });
+    expect(model.state.economy.stardust).toBe(0);
   });
 
   it("has stations outside the charting disc in every galaxy", () => {
@@ -878,7 +881,7 @@ describe("periodic map metadata and separate procedural places", () => {
     expect(periodic.places.filter(({ id }) => id === site.id)).toHaveLength(1);
     expect(periodic.places.find(({ id }) => id === site.id)).toMatchObject({
       kind: "landmark",
-      travel: true,
+      travel: false,
     });
     expect(periodic.mapped).toBe(original.mapped);
     expect(localMap({ ...base, worldSide: 1_152_000 }).places).not.toContainEqual(
@@ -887,7 +890,7 @@ describe("periodic map metadata and separate procedural places", () => {
   });
 });
 
-it("offers Travel to an exposed holodisk marker in every galaxy", () => {
+it("keeps an exposed holodisk as a navigation marker in every galaxy", () => {
   const model = flying();
   const base = context(model, { known: ["holodisk"], stations: [] });
   for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
@@ -911,7 +914,7 @@ it("offers Travel to an exposed holodisk marker in every galaxy", () => {
         objects: [{ hp: 1, id: "holodisk", kind: "destination", radius: 10, x: 20, y: 30 }],
       },
     });
-    expect(mapped.places.find(({ id }) => id === "holodisk")?.travel).toBe(true);
+    expect(mapped.places.find(({ id }) => id === "holodisk")?.travel).toBe(false);
   }
 });
 
@@ -929,6 +932,9 @@ it("resolves discovered periodic stations by canonical ID without exposing other
       NO_LANDMARKS,
       base.label,
     ),
+    canTravelToStation: (id: string) =>
+      base.progress.stations.includes(id) &&
+      worldStationById({ worldSide }, ECONOMY, 1, id) !== null,
     worldSide,
   };
   expect(localMap(from).places.filter(({ kind }) => kind === "station")).toEqual([

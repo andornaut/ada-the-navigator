@@ -923,7 +923,15 @@ describe("Guide a calf", () => {
     flight.dangerFor = 0;
     model.state.dialogue = null;
     model.state.economy.stardust = 50;
-    expect(model.teleport("family")).toBe(true);
+    const station = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      3,
+      20000,
+      flight.player,
+    )[0]!;
+    model.state.progress[3].stations.push(station.id);
+    expect(model.teleport(station.id)).toBe(true);
     expect(flight.calf).toMatchObject({ following: false, x: at.x, y: at.y });
   });
 

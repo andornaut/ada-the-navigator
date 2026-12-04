@@ -999,7 +999,7 @@ try {
     { GameModel, galaxyRoute },
     { CONTENT },
     { MAP_JUMP_COST },
-    { ensureDestination, populateFlight, routeBlocked },
+    { ensureDestination, populateFlight, routeBlocked, teleport: teleportFlight },
     { playOpening, relaunch, supportEntropy },
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
@@ -1962,8 +1962,11 @@ try {
   });
   assert.ok(safeInput.state.flight, "Safe input fixture requires a real flight");
   const friendly = ensureDestination(CONTENT, "growers", safeInput.state.flight);
-  safeInput.state.economy.stardust = MAP_JUMP_COST;
-  assert.equal(safeInput.teleport("growers"), true, "Safe input fixture must reach Growers");
+  assert.equal(
+    teleportFlight(CONTENT, "growers", safeInput.state.flight),
+    true,
+    "Safe input fixture must reach Growers",
+  );
   assert.deepEqual(safeInput.state.flight.player, { x: friendly.x, y: friendly.y });
   // Chapter one's stage places a quest guard on the Growers route; salvaged, it is powered down and
   // no longer blocks the way in (routeBlocked via src/model/flight/routeGuards.ts), so Talk is

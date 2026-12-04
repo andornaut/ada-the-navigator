@@ -14,6 +14,7 @@ import {
   ensureDestination,
   routeBlocked,
   routeGuardPlanResult,
+  teleport as teleportFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
@@ -455,12 +456,15 @@ describe("galaxy three's holodisk", () => {
     );
     expect(routeBlocked("holodisk", f)).toBe(true);
     expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-    // Travelling to the visible waypoint leaves the disk and its guarded encounter gated.
+    // The waypoint guides flight to the encounter while collection remains gated.
     expect(model.destinations().map(({ id }) => id)).not.toContain("holodisk");
     model.state.economy.stardust = 50;
-    expect(model.teleport("holodisk")).toBe(true);
-    expect(f.player).toEqual(site);
-    expect(model.state.economy.stardust).toBe(0);
+    const departure = { ...f.player };
+    expect(model.canTeleport("holodisk")).toBe(false);
+    expect(model.teleport("holodisk")).toBe(false);
+    expect(f.player).toEqual(departure);
+    expect(model.state.economy.stardust).toBe(50);
+    expect(teleportFlight(CONTENT, site, f)).toBe(true);
     expect(f.objects).toContain(leader);
     expect(pack.every((member) => f.objects.includes(member))).toBe(true);
     model.step(0.01, idle);

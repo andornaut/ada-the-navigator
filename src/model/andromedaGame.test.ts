@@ -592,7 +592,7 @@ describe("mounted Andromeda chapter", () => {
     expect(resumed).toMatchObject({ phase: "active", site: redact?.site });
   });
 
-  it("reveals one relay on hull defeat and retains chart travel for a legacy salvage outcome", () => {
+  it("reveals one relay on hull defeat and retains its marker for a legacy salvage outcome", () => {
     let model = repairBeacon(launch(173));
     let flight = model.state.flight!;
     const { id, relayId, relayLabel } = ANDROMEDA_REDACT;
@@ -605,7 +605,7 @@ describe("mounted Andromeda chapter", () => {
       label: "Broad Wing",
       objective: false,
       optionalEncounter: true,
-      travel: true,
+      travel: false,
     });
     expect(flight.objects.some((object) => object.id === relayId)).toBe(false);
     expect(model.flightLog).toEqual([]);
@@ -674,7 +674,7 @@ describe("mounted Andromeda chapter", () => {
     const entry = { id: relayId, text: relayLabel, waypoint };
     expect(model.flightLog).toEqual([entry]);
     expect(model.map?.places.filter((place) => place.id === relayId)).toEqual([
-      expect.objectContaining({ ...waypoint, label: relayLabel, objective: false, travel: true }),
+      expect.objectContaining({ ...waypoint, label: relayLabel, objective: false, travel: false }),
     ]);
     expect(model.map?.places.some((place) => place.id === id)).toBe(false);
 
@@ -742,8 +742,12 @@ describe("mounted Andromeda chapter", () => {
     expect(model.state.progress[5].discoveries).toBe(discoveries + 1);
     flight.dangerFor = 0;
     model.state.economy.stardust = 50;
-    expect(model.teleport(relayId)).toBe(true);
-    expect(flight.player).toMatchObject(active.relay);
+    const beforeTravel = { ...flight.player };
+    expect(model.canTeleport(relayId)).toBe(false);
+    expect(model.teleport(relayId)).toBe(false);
+    expect(flight.player).toEqual(beforeTravel);
+    expect(model.state.economy.stardust).toBe(50);
+    flight.player = { ...active.relay };
     model.step(0.01, idle);
     expect(model.flightEvents).not.toContainEqual({ id: relayId, type: "discovered" });
     expect(model.state.progress[5].discoveries).toBe(discoveries + 1);

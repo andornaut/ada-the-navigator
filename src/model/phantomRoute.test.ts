@@ -133,12 +133,14 @@ describe("Phantom full route under test-only chapter admission, not production r
         model = reload(model);
       }
       const flagshipMarker = model.map!.places.find(({ id }) => id === PHANTOM_FLAGSHIP)!;
-      expect(flagshipMarker.travel).toBe(true);
+      expect(flagshipMarker.travel).toBe(false);
       model.state.flight!.dangerFor = 0;
       model.state.economy.stardust = 50;
-      expect(model.teleport(PHANTOM_FLAGSHIP)).toBe(true);
-      expect(model.state.flight!.player).toEqual({ x: flagshipMarker.x, y: flagshipMarker.y });
-      expect(model.state.economy.stardust).toBe(0);
+      const departure = { ...model.state.flight!.player };
+      expect(model.teleport(PHANTOM_FLAGSHIP)).toBe(false);
+      expect(model.state.flight!.player).toEqual(departure);
+      expect(model.state.economy.stardust).toBe(50);
+      placePlayer(model, flagshipMarker);
       expect(model.state.progress[6].holodisk).toBe(false);
       expect(model.state.dialogue).toBeNull();
       model.step(0.000001, idle);

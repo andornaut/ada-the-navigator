@@ -145,7 +145,7 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
   expect(model.state.jobs).toEqual(jobs);
   expect(model.state.tasks).toEqual(tasks);
   expect(model.map!.places.find(({ id }) => id === candidate.id)).toMatchObject({
-    travel: true,
+    travel: false,
     x: candidate.x,
     y: candidate.y,
   });
@@ -164,10 +164,11 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
   expect(flight.player).toEqual(departure);
   expect(model.state.economy.stardust).toBe(50);
   flight.dangerFor = 0;
-  expect(model.canTeleport(candidate.id)).toBe(true);
-  expect(model.teleport(candidate.id)).toBe(true);
-  expect(flight.player).toEqual({ x: candidate.x, y: candidate.y });
-  expect(model.state.economy.stardust).toBe(0);
+  expect(resumed.canTeleport(candidate.id)).toBe(false);
+  expect(model.canTeleport(candidate.id)).toBe(false);
+  expect(model.teleport(candidate.id)).toBe(false);
+  expect(flight.player).toEqual(departure);
+  expect(model.state.economy.stardust).toBe(50);
   expect(progress).toMatchObject(before);
 });
 

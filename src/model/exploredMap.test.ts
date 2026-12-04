@@ -107,7 +107,7 @@ describe("the explored area on the local map", () => {
     expect(model.map!.places.find(({ id }) => id === "growers")).toMatchObject({
       identified: true,
       symbol: "growers",
-      travel: true,
+      travel: false,
     });
     expect(model.map!.places.find(({ id }) => id === "growers")!.label).not.toBe("");
   });
@@ -177,7 +177,7 @@ describe("the explored area on the local map", () => {
     expect(model.map!.places.find(({ id }) => id === ANDROMEDA_REDACT.relayId)).toMatchObject({
       identified: true,
       label: ANDROMEDA_REDACT.relayLabel,
-      travel: true,
+      travel: false,
       ...relay,
     });
   });

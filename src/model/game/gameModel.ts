@@ -203,7 +203,6 @@ import {
   type LocalMap,
   type MapContext,
   type RevealedMapPlace,
-  selectMapTravelTarget,
   stationForMapDestination,
 } from "../map.ts";
 import { markerKnowledgeStore } from "../markerBindings.ts";
@@ -451,6 +450,7 @@ import {
 } from "./stationGreeting.ts";
 import {
   activityTerms,
+  canTravelToStation,
   hubIntroductionDue,
   hubSceneDue,
   readyHubDockingScene,
@@ -3654,20 +3654,11 @@ export class GameModel {
     if (!flight || this.state.mode !== "space" || this.state.dialogue || this.state.docked) {
       return null;
     }
-    const target = selectMapTravelTarget(
-      {
-        galaxy: flight.galaxy,
-        hasStationSite: (id) => stationSite(flight, id) !== null,
-        map: () => this.map,
-        progress: this.current,
-      },
-      id,
-    );
-    if (!target) {
+    if (!canTravelToStation(flight, this.state.progress[flight.galaxy], id)) {
       return null;
     }
     const { reason } = travelState(this.inDanger, this.towing, this.carrying, { travel: true });
-    return { flight, ...target, reason };
+    return { flight, reason };
   }
   canTeleport(id: string): boolean {
     const travel = this.mapTravel(id);
@@ -3683,7 +3674,7 @@ export class GameModel {
     if (!travel) {
       return false;
     }
-    const { flight, place, reason, station } = travel;
+    const { flight, reason } = travel;
     if (reason !== null) {
       this.refuse(
         this.label(
@@ -3696,12 +3687,8 @@ export class GameModel {
     if (!canAffordMapJump(economy.stardust)) {
       return false;
     }
-    if (station) {
-      ensureStation(this.content, id, flight);
-    } else if (!place) {
-      ensureDestination(this.content, id, flight);
-    }
-    if (!teleportFlight(this.content, place ?? id, flight)) {
+    ensureStation(this.content, id, flight);
+    if (!teleportFlight(this.content, id, flight)) {
       return false;
     }
     economy.stardust -= MAP_JUMP_COST;

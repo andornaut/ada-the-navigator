@@ -111,7 +111,7 @@ function revealSounder() {
     context: "holodiskLeadSong",
     title: "Whale family",
   });
-  expect(waypoint(model)).toMatchObject({ ...diskSite, travel: true });
+  expect(waypoint(model)).toMatchObject({ ...diskSite, travel: false });
   expect(progressOf(model).sounder).toEqual({ phase: "active" });
   model.choose("continue");
   expect(waypoint(model)).toMatchObject({
@@ -282,7 +282,7 @@ it("keeps the family's disk blocked by Sounder and collectible once after resolu
   model.startGalaxy(3);
   expect(flightOf(model)).toMatchObject({ encounterSeed: 503, seed: 173 });
   expect(progressOf(model).sounder).toEqual({ outcome: "defeated", phase: "resolved" });
-  expect(waypoint(model)).toMatchObject({ ...diskSite, travel: true });
+  expect(waypoint(model)).toMatchObject({ ...diskSite, travel: false });
   expect(stationPopulationObjects(flightOf(model)).some(({ id }) => id === boss.id)).toBe(false);
 
   flyTo(model, waypoint(model)!);

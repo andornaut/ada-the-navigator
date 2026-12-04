@@ -15,6 +15,7 @@ import {
   ensureDestination,
   ensureStation,
   syncFlightRegion,
+  teleport as teleportFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { taskQuestId } from "./questDetails.ts";
@@ -86,7 +87,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       kind: "destination",
       objective: true,
       symbol: "workshop",
-      travel: true,
+      travel: false,
     });
     expect(place(model, "salvagers")).toBeUndefined();
 
@@ -103,7 +104,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       label: "Salvager",
       objective: true,
       symbol: "salvagers",
-      travel: true,
+      travel: false,
     });
     expect(yard).toMatchObject(progress.requiredSites!.salvagers!);
     expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
@@ -153,8 +154,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     });
     const flight = model.state.flight!;
     ensureDestination(CONTENT, "growers", flight);
-    model.state.economy.stardust = 50;
-    expect(model.teleport("growers")).toBe(true);
+    expect(teleportFlight(CONTENT, "growers", flight)).toBe(true);
     for (const guard of flight.objects) {
       if (guard.kind === "enemy" && guard.routeId === "growers") {
         guard.enemy!.salvaged = true;
@@ -219,7 +219,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       job: true,
       kind: "station",
       symbol: "station",
-      travel: true,
+      travel: false,
     });
     expect(model.trackQuest(taskQuestId(1, job))).toBe(true);
     flight.player = { x: target!.x + 30000, y: target!.y };
