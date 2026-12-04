@@ -3524,12 +3524,10 @@ export function batchCaptures(ctx) {
 
   // The shared sensing range in a fresh game: Sunflower flown east for 60 seconds of ordinary
   // flight, Ada protected and the scene's identifications applied, then the flight view and the
-  // Local Map at 844x390 with a phone's insets and at 1280x720.
+  // Local Map at 844x390 with a phone's insets and at 1280x720, the map also at its largest and
+  // smallest scale for the reveal's fog feather on a light field.
   async function senseRange() {
     const { protectAda } = await import(new URL("../src/testing/arrivalGrace.ts", import.meta.url));
-    const { discoveryCacheGroup } = await import(
-      new URL("../src/model/stardustPlacement.ts", import.meta.url)
-    );
     const { gameAreaPoint, inGameArea } = await import(
       new URL("../src/model/edgeMarkers.ts", import.meta.url)
     );
@@ -3550,10 +3548,7 @@ export function batchCaptures(ctx) {
         model.flightMarkerShown(marker);
       }
       for (const object of flight.objects) {
-        const group = object.hp > 0 && inView(object) && discoveryCacheGroup(ECONOMY, object);
-        if (group) {
-          model.discoveryCacheDisplayed(group);
-        } else if (object.hp > 0 && inView(object) && object.kind !== "pickup") {
+        if (object.hp > 0 && inView(object) && object.kind !== "pickup") {
           model.markerTargetDisplayed(object.id);
         }
       }
@@ -3582,6 +3577,25 @@ export function batchCaptures(ctx) {
       await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
       await page.waitForTimeout(400);
       await ctx.pageShot(`sense-range-map-${name}.png`);
+      // Each zoom tool pressed until it stops, at most twelve times.
+      const zoomed = async (tool, presses) => {
+        const button = page.locator(`.ada-map-tool[data-tool="${tool}"]`);
+        const stopped = await button.evaluate(
+          (node) => node.disabled || node.getAttribute("aria-disabled") === "true",
+        );
+        if (presses === 0 || stopped) {
+          return;
+        }
+        await button.click();
+        await page.waitForTimeout(150);
+        await zoomed(tool, presses - 1);
+      };
+      await zoomed("zoomIn", 12);
+      await page.waitForTimeout(250);
+      await ctx.pageShot(`sense-range-map-max-scale-${name}.png`);
+      await zoomed("zoomOut", 12);
+      await page.waitForTimeout(250);
+      await ctx.pageShot(`sense-range-map-min-scale-${name}.png`);
     });
   }
 
@@ -6259,10 +6273,9 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("map-leads-7-forced-map.png");
   }
 
-  // The map follow-ups at 800x360: a discovery cache's edge marker and map chip, sensed then seen;
-  // Phantom's flagship as the story chip on its edge marker and the map, with the redrawn
-  // objective indicator. Andromeda's relay on the fog is a model test: its resolved encounter has
-  // no short canonical fixture.
+  // The map follow-ups at 800x360: Phantom's flagship as the story chip on its edge marker and the
+  // map, with the redrawn objective indicator. Andromeda's relay on the fog is a model test: its
+  // resolved encounter has no short canonical fixture.
   async function mapFollowups() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const viewport = { height: 360, width: 800 };
@@ -6281,36 +6294,12 @@ export function batchCaptures(ctx) {
       await openMap(page);
       await ctx.pageShot(`${name}-map.png`);
     };
-    // A cache off the view's right edge, within range.
-    const sunflower = flightModel(1);
-    const flight = sunflower.state.flight;
-    withoutEnemies(flight);
-    sunflower.step(1 / 60, idle);
-    sunflower.state.dialogue = null;
-    const cache = {
-      amount: ECONOMY.discoveryStardust,
-      hp: 1,
-      id: "browser-cache:followup",
-      kind: "pickup",
-      radius: 10,
-      role: "discovery",
-      ...at(flight, { x: 560, y: -40 }),
-    };
-    flight.objects.push(cache);
-    sunflower.step(1 / 60, idle);
-    sunflower.state.dialogue = null;
-    withoutEnemies(flight);
-    flight.shots = [];
-    await shots(sunflower, "map-followups-1-cache-sensed");
-    sunflower.markerTargetDisplayed(cache.id, new Set([cache.id]));
-    await shots(sunflower, "map-followups-2-cache-seen");
-
     const phantom = flightModel(6);
     withoutEnemies(phantom.state.flight);
     phantom.step(1 / 60, idle);
     phantom.state.dialogue = null;
     phantomFlagship(phantom, { x: -620, y: -60 });
-    await shots(phantom, "map-followups-3-flagship");
+    await shots(phantom, "map-followups-flagship");
   }
 
   // Quest tracking (gameplay/quests.md "Tracked quest objective") at 800x360: Sunflower's story
