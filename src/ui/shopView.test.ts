@@ -112,7 +112,7 @@ describe("shop rows on the station view", () => {
       level: 3,
       name: "Shield",
     });
-    expect(stationRow(ECONOMY, labels, 900, shield).level).toBe("Level 3 of 3");
+    expect(stationRow(ECONOMY, labels, 900, shield)).toMatchObject({ level: "Level 3", tier: 3 });
 
     const ammo = {
       ...shield,
@@ -120,23 +120,24 @@ describe("shop rows on the station view", () => {
       level: null,
     } as const;
     expect(shopItemDetail(ECONOMY, labels, ammo)).toMatchObject({ description: "×75" });
+    expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
   });
 
   it("names the level each upgrade purchase gives, and a maxed row's own level", () => {
     const labels = CONTENT.labels;
     const economy = { ...newEconomy(ECONOMY), stardust: 0 };
-    const level = (item: Parameters<typeof shopRow>[2]) =>
-      stationRow(ECONOMY, labels, economy.stardust, shopRow(ECONOMY, economy, item)).level;
+    const view = (item: Parameters<typeof shopRow>[2]) =>
+      stationRow(ECONOMY, labels, economy.stardust, shopRow(ECONOMY, economy, item));
     const shield = { kind: "track", track: "shield" } as const;
     const laser = { kind: "weaponUpgrade", weapon: "laser" } as const;
-    expect(level(shield)).toBe("Level 2 of 3");
-    expect(level(laser)).toBe("Level 2 of 3");
+    expect(view(shield)).toMatchObject({ level: "Level 2", state: "unaffordable", tier: 2 });
+    expect(view(laser)).toMatchObject({ level: "Level 2", state: "unaffordable", tier: 2 });
     economy.levels.shield = 2;
     economy.levels.weapons.laser = 2;
-    expect(level(shield)).toBe("Level 3 of 3");
-    expect(level(laser)).toBe("Level 3 of 3");
+    expect(view(shield)).toMatchObject({ level: "Level 3", tier: 3 });
+    expect(view(laser)).toMatchObject({ level: "Level 3", tier: 3 });
     economy.levels.shield = 3;
-    expect(level(shield)).toBe("Level 3 of 3");
+    expect(view(shield)).toMatchObject({ level: "Level 3", state: "owned", tier: 3 });
     expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, laser)).level).toBe(3);
   });
 
@@ -206,7 +207,7 @@ describe("shop rows on the station view", () => {
     expect(rows[0]).toMatchObject({
       glyph: { key: "icon-shop-shield", kind: "stateVector" },
       group: "items",
-      level: "Level 2 of 3",
+      level: "Level 2",
       name: "Shield",
       price: 450,
       state: "unaffordable",

@@ -778,6 +778,7 @@ export const CONTENT: GameContent = {
     shipTowing: "Towing: {craft}",
     shipTowingTitle: "Towing",
     shop: "Shop",
+    shopLevel: "Level {level}",
     shopShip: "Ship",
     shopWeapons: "Weapons",
     skip: "Skip",

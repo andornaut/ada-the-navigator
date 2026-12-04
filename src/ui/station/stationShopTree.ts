@@ -18,7 +18,7 @@ export type StationShopRowSchema = {
     };
     slots: "parts";
   };
-  well: { props: { readonly glyph: StationRow["glyph"] }; slots: never };
+  well: { props: { readonly glyph: StationRow["glyph"]; readonly tier?: number }; slots: never };
   name: {
     props: { readonly title: string; readonly level: string; readonly reason?: string };
     slots: never;
@@ -54,7 +54,15 @@ export function stationShopRowTree(
     },
     slots: {
       parts: [
-        { component: "well", key: "well", kind: "component", props: { glyph: row.glyph } },
+        {
+          component: "well",
+          key: "well",
+          kind: "component",
+          props: {
+            glyph: row.glyph,
+            ...(row.tier === undefined ? {} : { tier: row.tier }),
+          },
+        },
         {
           component: "name",
           key: "name",

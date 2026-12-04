@@ -1,3 +1,4 @@
+import { HUD_WEAPON_LEVEL } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
@@ -24,6 +25,7 @@ import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
 import { STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
+const TIER_PIP = HUD_WEAPON_LEVEL.pip;
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
 const ROW_SIDE = `calc(${units(SHOP_ROW.inset)} - ${slice(left)})`;
@@ -564,6 +566,32 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
 .ada-controls .ada-well.ada-large{
   width:${units(CONFIRM_ITEM.well)};
   height:${units(CONFIRM_ITEM.well)}
+}
+.ada-controls .ada-well:has(> .ada-shop-tier-pips){
+  position:relative
+}
+.ada-controls .ada-shop-tier-pips{
+  position:absolute;
+  inset-inline:0;
+  bottom:${units(TIER_PIP.outline)};
+  display:flex;
+  justify-content:center;
+  gap:${units(TIER_PIP.pitch - TIER_PIP.size)};
+  pointer-events:none
+}
+.ada-controls .ada-shop-tier-pips > span{
+  width:${units(TIER_PIP.size)};
+  height:${units(TIER_PIP.size)};
+  border-radius:50%;
+  background:var(--shop-tier-colour);
+  box-shadow:0 0 0 ${units(TIER_PIP.outline)} ${COLOURS.ink}
+}
+@media (forced-colors:active){
+  .ada-controls .ada-shop-tier-pips > span{
+    forced-color-adjust:none;
+    background:ButtonText;
+    box-shadow:0 0 0 ${units(TIER_PIP.outline)} ButtonFace
+  }
 }
 
 /* Row glyphs share their authored display slot. */

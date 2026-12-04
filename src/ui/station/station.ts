@@ -9,6 +9,7 @@ import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { tierColour } from "../../data/upgradeTiers.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
@@ -144,6 +145,7 @@ export interface StationRow {
   readonly requiresWeapon?: UpgradeWeapon;
   readonly reason?: string;
   readonly state: StationRowState;
+  readonly tier?: number;
 }
 
 export type StationRequest =
@@ -813,7 +815,20 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           },
           well: {
             create(initial) {
-              return { dispose() {}, element: well(initial.glyph), slots: {}, update() {} };
+              const element = well(initial.glyph);
+              const tier = initial.tier ?? 1;
+              const colour = tierColour(tier);
+              if (colour !== null) {
+                const pips = document.createElement("span");
+                pips.className = "ada-shop-tier-pips";
+                pips.setAttribute("aria-hidden", "true");
+                pips.style.setProperty("--shop-tier-colour", colour);
+                for (let index = 0; index < tier; index += 1) {
+                  pips.append(document.createElement("span"));
+                }
+                element.append(pips);
+              }
+              return { dispose() {}, element, slots: {}, update() {} };
             },
             slots: [],
           },

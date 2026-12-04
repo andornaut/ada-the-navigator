@@ -90,22 +90,22 @@ export function stationRow(
   requirementText?: (weapon: NonNullable<ShopRow["requiresWeapon"]>) => string,
   paintSwatch?: (scheme: string) => string | undefined,
 ): StationRow {
+  const level = offeredLevel(row) ?? row.level?.current;
+  const leveledUpgrade = row.item.kind === "weaponUpgrade" || row.item.kind === "track";
   return {
     glyph: itemGlyph(catalog, row.item, paintSwatch),
     group: row.item.kind === "paint" ? "paint" : row.item.kind === "ammo" ? "ammo" : "items",
     key: JSON.stringify(row.item),
     // A leveled row names the level its purchase gives, or its own once owned. An ammunition
     // row's pack size takes the level line's place.
-    level: row.level
-      ? fill(labels.level ?? "", {
-          level: offeredLevel(row) ?? row.level.current,
-          max: row.level.max,
-        })
-      : row.item.kind === "ammo"
-        ? packCount(catalog, labels, row.item.weapon)
-        : row.item.kind === "holodisk"
-          ? (labels.holodiskAbout ?? "")
-          : "",
+    level:
+      level !== undefined
+        ? fill(labels.shopLevel ?? "", { level })
+        : row.item.kind === "ammo"
+          ? packCount(catalog, labels, row.item.weapon)
+          : row.item.kind === "holodisk"
+            ? (labels.holodiskAbout ?? "")
+            : "",
     name: itemName(catalog, labels, row.item),
     price: row.price,
     ...(row.requiresWeapon === undefined
@@ -115,5 +115,6 @@ export function stationRow(
           ...(requirementText ? { reason: requirementText(row.requiresWeapon) } : {}),
         }),
     state: shopRowState(stardust, row),
+    ...(leveledUpgrade && level !== undefined ? { tier: level } : {}),
   };
 }

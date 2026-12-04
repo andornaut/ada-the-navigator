@@ -6163,6 +6163,15 @@ export function batchCaptures(ctx) {
     await inTurn(views, ({ insets, viewport }) =>
       inTurn(balances, async ([balance, stardust]) => {
         const hub = shopStockHub(stardust);
+        const { economy, flight, stationRestock } = hub.state;
+        const shieldLevel = balance === "low" ? 3 : 2;
+        economy.levels.shield = shieldLevel - 1;
+        flight.levels.shield = shieldLevel - 1;
+        economy.levels.weapons.rapidMissile = 2;
+        flight.levels.weapons.rapidMissile = 2;
+        const stock = stationRestock.stations[JSON.stringify([2, "hub"])];
+        stock["weapons:0"] = { item: { kind: "weaponUpgrade", weapon: "laser" } };
+        stock["weapons:1"] = { item: { kind: "weapon", weapon: "rapidMissile" } };
         const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
         const page = await openView(shot, viewport, true, hub);
         if (insets) {
@@ -6179,8 +6188,29 @@ export function batchCaptures(ctx) {
             disabled: row.disabled,
             item: row.dataset.item,
             label: row.getAttribute("aria-label"),
+            level: row.querySelector(".ada-shop-level")?.textContent,
+            pips: row.querySelectorAll(".ada-shop-tier-pips > span").length,
             state: row.dataset.state,
           })),
+        );
+        for (const [item, level] of [
+          [{ kind: "track", track: "shield" }, shieldLevel],
+          [{ kind: "weaponUpgrade", weapon: "laser" }, 2],
+          [{ kind: "weaponUpgrade", weapon: "rapidMissile" }, 3],
+        ]) {
+          const row = rows.find((entry) => entry.item === JSON.stringify(item));
+          assert.ok(row, `${shot}: ${JSON.stringify(item)} is in stock`);
+          assert.equal(row.level, `Level ${level}`);
+          assert.equal(row.pips, level);
+          if (balance === "low" && level === 3) {
+            assert.equal(row.state, "unaffordable");
+          }
+        }
+        assert.ok(
+          rows
+            .filter((row) => ["ammo", "paint"].includes(JSON.parse(row.item).kind))
+            .every((row) => row.pips === 0),
+          `${shot}: ammo and paint have no upgrade pips`,
         );
         ctx.fixtureFile(`${shot}-rows`, "Shop row states and spoken labels", JSON.stringify(rows));
         // Scrolls every scrolling list in the Shop panes to its end (true) or start (false), and
