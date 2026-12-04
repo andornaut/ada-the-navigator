@@ -1538,8 +1538,12 @@ export class GameModel {
       const { x, y } = destination;
       return { id, kind: "destination", label: this.destinationLabel(id), symbol, x, y };
     }
-    // A loaded station stays revealed, so its tracked highlight shows wherever it is loaded.
-    if (object && object.kind !== "station") {
+    // A loaded undiscovered station stays revealed, so its tracked highlight shows wherever it is
+    // loaded; a discovered one keeps its own named place.
+    if (
+      object &&
+      (object.kind !== "station" || this.state.progress[f.galaxy].stations.includes(id))
+    ) {
       return null;
     }
     const station = worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
