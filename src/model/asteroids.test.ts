@@ -5,6 +5,7 @@ import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, seedLaunches, supportEntropy } from "../testing/launch.ts";
@@ -31,8 +32,8 @@ import {
 import { GameModel } from "./game/gameModel.ts";
 import { SHIP_HEADINGS } from "./nose.ts";
 import { shipBody } from "./shipBody.ts";
-import { stationsNear } from "./stations/index.ts";
-import type { GalaxyProgress, SpaceObject, Vec } from "./types.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
 
 const progress: GalaxyProgress = {
   charted: [],
@@ -55,6 +56,12 @@ const progress: GalaxyProgress = {
 };
 
 const shapes = [...ASTEROID_SHAPES.values()];
+/** A station far from the start, which a new flight has not placed yet. */
+const farStation = (flight: FlightState) =>
+  worldStationsNear(flightStationContext(flight), ECONOMY, 1, GALAXY_SIDE / 2, {
+    x: 0,
+    y: 0,
+  }).find((site) => Math.hypot(site.x, site.y) > 40000)!;
 const tuning = CONTENT.tuning.flight;
 const rock = (id: string, extra: Partial<SpaceObject> = {}): SpaceObject => ({
   hp: 99,
@@ -676,7 +683,17 @@ describe("asteroids in flight", () => {
       check();
     }
     // Fly past a station so its own chunks generate around it.
-    const site = stationsNear(ECONOMY, 1, ECONOMY.station.cellSize, flight.player)[0]!;
+    const site = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      GALAXY_SIDE / 2,
+      flight.player,
+    ).sort(
+      (a, b) =>
+        Math.hypot(a.x - flight.player.x, a.y - flight.player.y) -
+        Math.hypot(b.x - flight.player.x, b.y - flight.player.y),
+    )[0]!;
     for (let step = -4; step <= 4; step++) {
       flight.player = { x: site.x + step * 300, y: site.y + 500 };
       model.step(1 / 60, idle);
@@ -715,7 +732,7 @@ describe("asteroids in flight", () => {
 
   it("clears a huge rock whose drawn silhouette, not its footprint, reaches a new station's exclusion zone", () => {
     const flight = createFlight(CONTENT, 1, 173, progress);
-    const site = stationsNear(ECONOMY, 1, ECONOMY.station.cellSize, { x: 60000, y: 0 })[0]!;
+    const site = farStation(flight);
     const safe = ECONOMY.station.exclusionRadius;
     const shape = ASTEROID_SHAPES.get("asteroid-h2")!;
     const silhouette = placementRadius({ asteroid: shape.id, kind: "rock", radius: shape.radius });
@@ -733,7 +750,7 @@ describe("asteroids in flight", () => {
 
   it("clears a drift path that would reach a newly placed station's exclusion zone", () => {
     const flight = createFlight(CONTENT, 1, 173, progress);
-    const site = stationsNear(ECONOMY, 1, ECONOMY.station.cellSize, { x: 60000, y: 0 })[0]!;
+    const site = farStation(flight);
     expect(flight.objects.some((o) => o.id === site.id)).toBe(false);
     const safe = ECONOMY.station.exclusionRadius;
     const reaching = drifter("reaching", site, safe + 20 + 10);

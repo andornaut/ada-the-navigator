@@ -21,7 +21,10 @@ import {
   worldCellsNear,
 } from "./world/index.ts";
 
-vi.mock("../data/world.ts", () => ({ GALAXY_SIDE: 240_000 }));
+vi.mock("../data/world.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../data/world.ts")>()),
+  GALAXY_SIDE: 240_000,
+}));
 
 const half = GALAXY_SIDE / 2;
 const context = { worldSide: GALAXY_SIDE };

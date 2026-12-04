@@ -6,6 +6,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
@@ -35,10 +36,10 @@ import {
 } from "./map.ts";
 import {
   flightStationContext,
-  stationInCell,
+  type StationSite,
   stationsNear,
   worldStationById,
-  worldStationInCell,
+  worldStationsNear,
 } from "./stations/index.ts";
 import type { GameState, Vec } from "./types.ts";
 
@@ -50,12 +51,20 @@ function flying() {
   return model;
 }
 
+const WORLD = { worldSide: GALAXY_SIDE };
+// The nearest station at least two cells past the charted area.
+const beyondOf = (sites: readonly StationSite[]) =>
+  sites
+    .filter((site) => Math.hypot(site.x, site.y) > CHARTING_RADIUS + 2 * ECONOMY.station.cellSize)
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
+// The unbounded layout, which the map context below reads.
 const inside = stationsNear(ECONOMY, 1, CHARTING_RADIUS, { x: 0, y: 0 });
-// A station beyond the charted area, three cells past its radius.
-const beyond = stationInCell(ECONOMY, 1, {
-  x: Math.ceil(CHARTING_RADIUS / ECONOMY.station.cellSize) + 3,
-  y: 0,
-})!;
+const beyond = beyondOf(stationsNear(ECONOMY, 1, GALAXY_SIDE / 2, { x: 0, y: 0 }));
+// A flight's periodic layout.
+const flightInside = worldStationsNear(WORLD, ECONOMY, 1, CHARTING_RADIUS, { x: 0, y: 0 });
+const flightBeyond = beyondOf(
+  worldStationsNear(WORLD, ECONOMY, 1, GALAXY_SIDE / 2, { x: 0, y: 0 }),
+);
 
 describe("priced local Map teleport", () => {
   it.each(["destination", "station"] as const)(
@@ -67,7 +76,7 @@ describe("priced local Map teleport", () => {
       const target =
         kind === "destination"
           ? ensureDestination(CONTENT, "growers", flight)
-          : worldStationById(flightStationContext(flight), ECONOMY, 1, beyond.id)!;
+          : worldStationById(flightStationContext(flight), ECONOMY, 1, flightBeyond.id)!;
       if (kind === "destination") {
         progress.known.push(target.id);
       } else {
@@ -489,9 +498,9 @@ describe("galaxy map", () => {
     const model = flying();
     expect(model.map?.places).toEqual([]);
     expect(model.map?.mapped).toBe(0);
-    model.state.progress[1].stations = [inside[0]!.id];
+    model.state.progress[1].stations = [flightInside[0]!.id];
     exploreAround(model.state.progress[1], [
-      worldStationById(flightStationContext(model.state.flight!), ECONOMY, 1, inside[0]!.id)!,
+      worldStationById(flightStationContext(model.state.flight!), ECONOMY, 1, flightInside[0]!.id)!,
     ]);
     expect(
       model.map?.places.filter(({ identified }) => identified).map(({ label }) => label),
@@ -774,13 +783,12 @@ describe("galaxy map", () => {
     });
   });
 
-  it("has stations outside the charting disc in every galaxy: the catalog fills every cell", () => {
-    for (const galaxy of [1, 2, 3] as const) {
-      const far = stationInCell(ECONOMY, galaxy, {
-        x: Math.ceil(CHARTING_RADIUS / ECONOMY.station.cellSize) + 3,
-        y: 0,
-      });
-      expect(far && Math.hypot(far.x, far.y), `galaxy ${galaxy}`).toBeGreaterThan(CHARTING_RADIUS);
+  it("has stations outside the charting disc in every galaxy", () => {
+    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
+      const far = worldStationsNear(WORLD, ECONOMY, galaxy, GALAXY_SIDE / 2, { x: 0, y: 0 }).filter(
+        (site) => Math.hypot(site.x, site.y) > CHARTING_RADIUS,
+      );
+      expect(far.length, `galaxy ${galaxy}`).toBeGreaterThan(10);
     }
   });
 });
@@ -894,7 +902,7 @@ it("offers Travel to an exposed holodisk marker in every galaxy", () => {
 it("resolves discovered periodic stations by canonical ID without exposing other stations", () => {
   const model = flying();
   const worldSide = 1_152_000;
-  const site = worldStationInCell({ worldSide }, ECONOMY, 1, { x: -48, y: -48 })!;
+  const site = worldStationsNear({ worldSide }, ECONOMY, 1, CHARTING_RADIUS, { x: 0, y: 0 })[0]!;
   const base = context(model, { known: [], stations: [site.id] });
   const from = {
     ...base,

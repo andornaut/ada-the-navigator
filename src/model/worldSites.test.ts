@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
+import { FULL_STATION_LAYOUT } from "../testing/stationLayout.ts";
 import {
   oreFieldInCell,
   oreFieldsNear,
@@ -21,33 +22,39 @@ import { wrappedDistance } from "./world/index.ts";
 const context = { worldSide: 1152000 };
 describe("explicit periodic station and ore placement", () => {
   it("canonicalizes station cell aliases without accepting alias IDs", () => {
-    const site = worldStationInCell(context, ECONOMY, 1, { x: -48, y: -48 })!;
+    const site = worldStationInCell(context, FULL_STATION_LAYOUT, 1, { x: -48, y: -48 })!;
     expect(site).not.toBeNull();
-    expect(worldStationInCell(context, ECONOMY, 1, { x: 48, y: 48 })).toEqual(site);
-    expect(worldStationInCell(context, ECONOMY, 1, { x: -144, y: -144 })).toEqual(site);
-    expect(worldStationById(context, ECONOMY, 1, site.id)).toEqual(site);
-    expect(worldStationById(context, ECONOMY, 1, "station:48,48")).toBeNull();
-    expect(worldStationById(context, ECONOMY, 1, "station:-0,0")).toBeNull();
+    expect(worldStationInCell(context, FULL_STATION_LAYOUT, 1, { x: 48, y: 48 })).toEqual(site);
+    expect(worldStationInCell(context, FULL_STATION_LAYOUT, 1, { x: -144, y: -144 })).toEqual(site);
+    expect(worldStationById(context, FULL_STATION_LAYOUT, 1, site.id)).toEqual(site);
+    expect(worldStationById(context, FULL_STATION_LAYOUT, 1, "station:48,48")).toBeNull();
+    expect(worldStationById(context, FULL_STATION_LAYOUT, 1, "station:-0,0")).toBeNull();
   });
   it("finds each corner site once through either image and respects discovered IDs", () => {
     const point = { x: 576000, y: 576000 };
-    const sites = worldStationsNear(context, ECONOMY, 1, 20000, point);
+    const sites = worldStationsNear(context, FULL_STATION_LAYOUT, 1, 20000, point);
     expect(sites.length).toBeGreaterThan(0);
     expect(new Set(sites.map((site) => site.id)).size).toBe(sites.length);
-    expect(worldStationsNear(context, ECONOMY, 1, 20000, { x: -576000, y: -576000 })).toEqual(
-      sites,
-    );
     expect(
-      worldStationsNear(context, ECONOMY, 1, 20000, {
+      worldStationsNear(context, FULL_STATION_LAYOUT, 1, 20000, { x: -576000, y: -576000 }),
+    ).toEqual(sites);
+    expect(
+      worldStationsNear(context, FULL_STATION_LAYOUT, 1, 20000, {
         x: point.x + context.worldSide,
         y: point.y - context.worldSide,
       }),
     ).toEqual(sites);
     const indicatorPoint = { x: sites[0]!.x + context.worldSide, y: sites[0]!.y };
-    const target = worldStationIndicatorTarget(context, ECONOMY, 1, [], indicatorPoint)!;
+    const target = worldStationIndicatorTarget(
+      context,
+      FULL_STATION_LAYOUT,
+      1,
+      [],
+      indicatorPoint,
+    )!;
     expect(target).not.toBeNull();
     expect(
-      worldStationIndicatorTarget(context, ECONOMY, 1, [target.id], indicatorPoint)?.id,
+      worldStationIndicatorTarget(context, FULL_STATION_LAYOUT, 1, [target.id], indicatorPoint)?.id,
     ).not.toBe(target.id);
     for (const first of sites) {
       for (const second of sites) {
@@ -64,16 +71,18 @@ describe("explicit periodic station and ore placement", () => {
       { x: -48, y: 5 },
       { x: 1300, y: -2048 },
     ]) {
-      expect(worldStationInCell({}, ECONOMY, 1, cell)).toEqual(stationInCell(ECONOMY, 1, cell));
+      expect(worldStationInCell({}, FULL_STATION_LAYOUT, 1, cell)).toEqual(
+        stationInCell(FULL_STATION_LAYOUT, 1, cell),
+      );
       expect(worldOreFieldInCell({}, 2, cell)).toEqual(oreFieldInCell(2, cell));
     }
     const point = { x: 9000000, y: -8000000 };
-    expect(worldStationsNear({}, ECONOMY, 1, 25000, point)).toEqual(
-      stationsNear(ECONOMY, 1, 25000, point),
+    expect(worldStationsNear({}, FULL_STATION_LAYOUT, 1, 25000, point)).toEqual(
+      stationsNear(FULL_STATION_LAYOUT, 1, 25000, point),
     );
     expect(worldOreFieldsNear({}, 2, 25000, point)).toEqual(oreFieldsNear(2, 25000, point));
-    expect(worldStationById({}, ECONOMY, 1, "station:1300,-2048")).toEqual(
-      stationInCell(ECONOMY, 1, { x: 1300, y: -2048 }),
+    expect(worldStationById({}, FULL_STATION_LAYOUT, 1, "station:1300,-2048")).toEqual(
+      stationInCell(FULL_STATION_LAYOUT, 1, { x: 1300, y: -2048 }),
     );
   });
   it("keeps ore identity and its entire local rock layout across seam aliases", () => {

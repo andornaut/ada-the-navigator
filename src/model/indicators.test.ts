@@ -13,8 +13,9 @@ import {
   objectiveDestination,
   questItemDestination,
 } from "./indicators.ts";
-import { stationIndicatorTarget, stationsNear, worldStationInCell } from "./stations/index.ts";
+import { stationIndicatorTarget, stationsNear, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
+import { periodicWorldGrid, worldCellAt, worldCellKey } from "./world/index.ts";
 
 const object = (id: string, kind: SpaceObject["kind"], x: number, extra = {}): SpaceObject => ({
   hp: 1,
@@ -292,7 +293,10 @@ it("uses the shortest seam image only with explicit torus context, without discl
 
 it("uses the periodic station query's canonical identity and suppresses already discovered stations", () => {
   const worldSide = 1_152_000;
-  const site = worldStationInCell({ worldSide }, ECONOMY, 1, { x: -48, y: -48 })!;
+  // The nearest station west of the start, whose seam image lies a world away.
+  const site = worldStationsNear({ worldSide }, ECONOMY, 1, 30_000, ORIGIN)
+    .filter(({ x }) => x < 0)
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))[0]!;
   const from = context({
     flight: { objects: [], player: { x: site.x + worldSide, y: site.y } },
     objective: null,
@@ -305,5 +309,6 @@ it("uses the periodic station query's canonical identity and suppresses already 
   expect(
     indicatorTargets(INDICATOR_SOURCES, { ...from, progress: { known: [], stations: [site.id] } }),
   ).toEqual([]);
-  expect(site.id).toBe("station:-48,-48");
+  const grid = periodicWorldGrid({ worldSide }, ECONOMY.station.cellSize);
+  expect(site.id).toBe(`station:${worldCellKey(grid, worldCellAt(grid, site))}`);
 });

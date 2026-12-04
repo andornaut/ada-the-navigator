@@ -19,6 +19,7 @@ import {
   stationsNear,
   worldStationById,
 } from "./stations/index.ts";
+import { GALAXY_SEEDS, seededStationInCell } from "./stations/primary/index.ts";
 import type { FlightInput, FlightState, Vec } from "./types.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -78,11 +79,13 @@ describe("station placement", () => {
   });
 
   it.each([1, 2, 3] as const)(
-    "keeps galaxy %i stations one per 12000 cell, 8000 apart and off the start",
+    "keeps galaxy %i stations at most one per 12000 cell, 8000 apart and off the start",
     (galaxy) => {
       const found = sites(galaxy);
-      // Every one of the 961 cells holds a station clear of the start.
-      expect(found).toHaveLength(961);
+      // The density leaves most of the 961 cells empty, and a cell holds at most one station.
+      expect(found.length).toBeGreaterThan(20);
+      expect(found.length).toBeLessThan(961);
+      expect(new Set(found.map(({ id }) => id)).size).toBe(found.length);
       let minimum = Infinity;
       let closestPair: string | undefined;
       let nonfinitePair: string | undefined;
@@ -112,32 +115,31 @@ describe("station placement", () => {
     expect(stationsNear(ECONOMY, 1, 10, { x: site.x + 20, y: site.y })).toEqual([]);
   });
 
-  it("fills every cell at least 8000 apart on the existing grid", () => {
+  it("keeps stations in cells at least 8000 apart on the existing grid", () => {
     const { cellSize, jitter } = ECONOMY.station;
     expect(cellSize - jitter).toBeGreaterThanOrEqual(8000);
-    expect(ECONOMY.station).toMatchObject({ cellSize: 12000, chance: 1, jitter: 4000 });
+    expect(ECONOMY.station).toMatchObject({ cellSize: 12000, jitter: 4000 });
   });
 
-  it("keeps every station from the half-occupied grid in place, so saves keep their stations", () => {
-    const half = { ...ECONOMY, station: { ...ECONOMY.station, chance: 0.5 } };
+  it("keeps every station at its full-layout position, so saves keep their stations", () => {
     for (const galaxy of [1, 2, 3] as const) {
       let kept = 0;
-      let added = 0;
+      let empty = 0;
       for (let x = -15; x <= 15; x++) {
         for (let y = -15; y <= 15; y++) {
-          const before = stationInCell(half, galaxy, { x, y });
+          const full = seededStationInCell({}, ECONOMY, GALAXY_SEEDS[galaxy]!, { x, y });
           const now = stationInCell(ECONOMY, galaxy, { x, y });
-          if (before) {
-            expect(now).toEqual(before);
-            expect(stationById(ECONOMY, galaxy, before.id)).toEqual(before);
+          if (now) {
+            expect(now).toEqual(full);
+            expect(stationById(ECONOMY, galaxy, now.id)).toEqual(now);
             kept++;
-          } else if (now) {
-            added++;
+          } else if (full) {
+            empty++;
           }
         }
       }
-      expect(kept).toBeGreaterThan(300);
-      expect(added).toBeGreaterThan(300);
+      expect(kept).toBeGreaterThan(20);
+      expect(empty).toBeGreaterThan(800);
     }
   });
 
@@ -145,7 +147,7 @@ describe("station placement", () => {
     for (const galaxy of [1, 2, 3] as const) {
       for (const seed of [1, 7, 99, 4242]) {
         const flight = createFlight(CONTENT, galaxy, seed, { known: [] });
-        const expected = stationInCell(ECONOMY, galaxy, { x: 2, y: 1 })!;
+        const expected = sites(galaxy, 3)[0]!;
         flight.player = { x: expected.x + 600, y: expected.y };
         stepFlight(CONTENT, 1 / 60, idle, flight);
         const placed = flight.objects.filter((object) => object.kind === "station");

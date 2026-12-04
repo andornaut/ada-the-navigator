@@ -3,7 +3,8 @@ import type { EnemyArchetype } from "./enemyCatalog.ts";
 import type { RoutePosition } from "./galaxies.ts";
 import { STATION_EXCLUSION_RADIUS, TARGET_MARKER_RANGE } from "./ranges.ts";
 import type { ShipPhysics } from "./shipPhysics.ts";
-import type { Weapon } from "./types.ts";
+import type { GalaxyNumber, Weapon } from "./types.ts";
+import { CHARTING_RADIUS } from "./world.ts";
 
 const STATION_CELL_SIZE = 12000;
 const STATION_JITTER = 4000;
@@ -34,6 +35,32 @@ export interface DestructionTiming {
 export interface Destruction extends DestructionTiming {
   /** Under reduced motion: no burst, the drops appear already spread at the reduced release. */
   reduced: DestructionTiming;
+}
+
+/**
+ * Station occupancy of the station grid (gameplay/economy.md "Stations"). A cell's distance r is
+ * the shortest wrapped distance from the galactic center to its centre.
+ */
+export interface StationDensity {
+  /**
+   * Outer bounds of the areas that fixed stations count toward, by r: the first is the charting
+   * circle, and a last area runs past the final bound to the galaxy's edge.
+   */
+  areas: readonly number[];
+  /** Beyond the charting circle a cell's chance is `innerChance * (areas[0] / r) ** falloff`. */
+  falloff: number;
+  /**
+   * Each galaxy's stations that stand apart from the grid, by area. They count toward their
+   * area's average, so that area's cells hold a station less often.
+   */
+  fixed: Readonly<Partial<Record<GalaxyNumber, readonly number[]>>>;
+  /** A cell's chance inside the charting circle: one station per 14,000 by 14,000 square. */
+  innerChance: number;
+  /**
+   * The flight start's nearest Weapons station and nearest Equipment station within this
+   * distance always stand, whatever their cells' chance.
+   */
+  nearStartShops: number;
 }
 
 export interface EconomyCatalog {
@@ -116,8 +143,8 @@ export interface EconomyCatalog {
     jitter: number;
     /** Minimum separation between stations (gameplay/economy.md "Stations"). */
     minimumSpacing: number;
-    /** Chance that a grid cell holds a station. */
-    chance: number;
+    /** How many cells hold a station, by distance from the galactic center. */
+    density: StationDensity;
     /** Minimum distance from the flight start. */
     originClearance: number;
     /** Minimum distance between a station and a story destination. */
@@ -298,8 +325,15 @@ export const ECONOMY: EconomyCatalog = {
   stardustPickupRadius: 5,
   station: {
     cellSize: STATION_CELL_SIZE,
-    // Every cell holds a station; occupancy only gates a cell, so seeded positions never move.
-    chance: 1,
+    // Occupancy only gates a cell, so seeded positions never move.
+    density: {
+      areas: [CHARTING_RADIUS, 50000, 75000],
+      falloff: 1.9,
+      // Cartwheel's mining hub stands inside the charting circle.
+      fixed: { 2: [1] },
+      innerChance: (STATION_CELL_SIZE / 14000) ** 2,
+      nearStartShops: 1.5 * STATION_CELL_SIZE,
+    },
     destinationClearance: 1200,
     discoveryRadius: 320,
     exclusionRadius: STATION_EXCLUSION_RADIUS,

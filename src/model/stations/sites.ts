@@ -3,8 +3,10 @@ import type { GalaxyNumber } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { FlightState, Vec } from "../types.ts";
 import { flightWorldContext, type WorldCellContext } from "../world/index.ts";
+import { densityStationContext } from "./density.ts";
 import { retainedSettlementWithin } from "./legacySettlements.ts";
 import {
+  GALAXY_SEEDS,
   HUB_STATION,
   type PrimaryStationContext,
   stationDistance as distance,
@@ -15,27 +17,38 @@ import {
 } from "./primary/index.ts";
 export { HUB_STATION, type StationSite } from "./primary/index.ts";
 
-/** Station placement reads only the world's topology: one seeded station per grid cell. */
+/**
+ * Station placement reads only the world's topology: at most one seeded station per grid cell,
+ * with the galaxy's density deciding which cells hold one.
+ */
 export type StationPlacementContext = WorldCellContext;
 
 export function flightStationContext(flight: FlightState): StationPlacementContext {
   return flightWorldContext(flight);
 }
 
-// Legacy settlement generation reads the original station grid without this flight constraint.
+// Legacy settlement generation reads the full station layout without this flight constraint or
+// the density.
 function primaryStationContext(
   context: StationPlacementContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
 ): PrimaryStationContext {
-  if (galaxy !== 5 || context.worldSide === undefined) {
-    return context;
-  }
-  return {
-    primaryStationClear: (point) =>
-      !retainedSettlementWithin(context, catalog, catalog.station.destinationClearance, point),
-    worldSide: context.worldSide,
-  };
+  const seed = GALAXY_SEEDS[galaxy];
+  const full: PrimaryStationContext =
+    galaxy !== 5 || context.worldSide === undefined
+      ? context
+      : {
+          primaryStationClear: (point) =>
+            !retainedSettlementWithin(
+              context,
+              catalog,
+              catalog.station.destinationClearance,
+              point,
+            ),
+          worldSide: context.worldSide,
+        };
+  return seed === undefined ? full : densityStationContext(full, catalog, galaxy, seed);
 }
 
 export function worldStationInCell(

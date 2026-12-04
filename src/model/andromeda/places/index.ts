@@ -15,7 +15,7 @@ function nearest(
   sites: (radius: number, point: Vec) => readonly StationSite[],
   point: Vec,
 ): StationSite {
-  if (catalog.station.cellSize <= 0 || catalog.station.chance <= 0) {
+  if (catalog.station.cellSize <= 0 || catalog.station.density.innerChance <= 0) {
     throw new RangeError("The habitat catalog must generate places");
   }
   for (let radius = catalog.station.cellSize; ; radius += catalog.station.cellSize) {

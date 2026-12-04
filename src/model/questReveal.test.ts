@@ -12,7 +12,7 @@ import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { taskQuestId } from "./questDetails.ts";
-import { stationsNear } from "./stations/index.ts";
+import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { HeldActivity, HeldJob } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -190,9 +190,13 @@ describe("a quest step reveals its destination when it becomes current", () => {
   it("reveals a station job's and a supply run's undiscovered station, not the hunt's item", () => {
     const model = flying();
     const flight = model.state.flight!;
-    const [issuer, target] = stationsNear(ECONOMY, 1, 40000, flight.player).sort(
-      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
-    );
+    const [issuer, target] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      40000,
+      flight.player,
+    ).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
     const job: HeldJob = {
       carrying: true,
       id: "reveal-delivery",

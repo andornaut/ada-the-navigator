@@ -11,6 +11,7 @@ import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
+import { periodicWorldGrid, worldCellsNear } from "./world/index.ts";
 
 /** Every ordinary shop: Weapons or Equipment, then Ammo. */
 const SHOPS: readonly StationShop[] = [
@@ -81,20 +82,24 @@ describe("station services in every galaxy", () => {
     },
   );
 
-  it("sells Weapons or Equipment beside Ammo, half each, in every galaxy", () => {
+  it("sells Weapons or Equipment beside Ammo, half each over the grid, in every galaxy", () => {
+    const world = { worldSide: GALAXY_SIDE };
+    const grid = periodicWorldGrid(world, ECONOMY.station.cellSize);
     for (const galaxy of galaxies) {
-      const ids = [
-        ...new Set(
-          worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, GALAXY_SIDE, {
-            x: 0,
-            y: 0,
-          }).map(({ id }) => id),
-        ),
-      ];
-      const weapons = ids.filter((id) => stationShop(galaxy, id)[0] === "weapons").length;
-      expect(ids.length, `galaxy ${galaxy}`).toBeGreaterThan(200);
-      expect(ids.every((id) => stationShop(galaxy, id)[1] === "ammo")).toBe(true);
-      expect(Math.abs(2 * weapons - ids.length), `galaxy ${galaxy}`).toBeLessThanOrEqual(2);
+      // The checkerboard splits the full layout's cells evenly; the density only gates cells.
+      const cells = [...worldCellsNear(grid, GALAXY_SIDE / 2, { x: 0, y: 0 })].map((cell) =>
+        stationShop(galaxy, `station:${cell.x},${cell.y}`),
+      );
+      const even = cells.filter(([outfit]) => outfit === "weapons").length;
+      expect(cells, `galaxy ${galaxy}`).toHaveLength(225);
+      expect(Math.abs(2 * even - cells.length), `galaxy ${galaxy}`).toBeLessThanOrEqual(1);
+      const shops = worldStationsNear(world, ECONOMY, galaxy, GALAXY_SIDE, { x: 0, y: 0 }).map(
+        ({ id }) => stationShop(galaxy, id),
+      );
+      expect(shops.every(([, ammo]) => ammo === "ammo")).toBe(true);
+      expect(new Set(shops.map(([outfit]) => outfit)), `galaxy ${galaxy}`).toEqual(
+        new Set(["weapons", "equipment"]),
+      );
     }
   });
 
@@ -108,7 +113,7 @@ describe("station services in every galaxy", () => {
         flightStationContext(flight),
         ECONOMY,
         galaxy,
-        ECONOMY.station.cellSize * 1.5,
+        ECONOMY.station.density.nearStartShops,
         flight.player,
       ).map(({ id }) => stationShop(galaxy, id)[0]);
       expect(near, `galaxy ${galaxy}`).toContain("weapons");

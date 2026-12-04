@@ -184,7 +184,7 @@ export interface EconomyOverrides {
   ammoPackPrice?: number;
   upgradeDropChance?: Partial<EconomyCatalog["upgradeDropChance"]>;
   station?: Partial<
-    Pick<EconomyCatalog["station"], "cellSize" | "chance" | "indicatorRange" | "jitter">
+    Pick<EconomyCatalog["station"], "cellSize" | "density" | "indicatorRange" | "jitter">
   >;
 }
 

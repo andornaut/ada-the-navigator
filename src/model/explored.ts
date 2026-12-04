@@ -1,5 +1,5 @@
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
-import { GALAXY_SIDE } from "../data/world.ts";
+import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
 import type { Vec } from "./types.ts";
 import { wrapCoordinate } from "./world/index.ts";
 
@@ -20,11 +20,8 @@ export const EXPLORED_RADIUS = TARGET_MARKER_RANGE;
 const AXIS = GALAXY_SIDE / EXPLORED_CELL;
 const CELLS = AXIS * AXIS;
 const HALF = GALAXY_SIDE / 2;
-/**
- * The charting circle: this many world units round the galaxy's origin, holding its destinations
- * and surveyed landmarks. The mapped percentage is the share of it explored.
- */
-export const CHARTING_RADIUS = 25000;
+/** The charting circle; the mapped percentage is the share of it explored. */
+export { CHARTING_RADIUS };
 
 /** An empty record: no cell flown. */
 export const NO_EXPLORED = "";

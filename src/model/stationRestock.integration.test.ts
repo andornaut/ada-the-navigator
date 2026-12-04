@@ -22,25 +22,29 @@ function dock(model: GameModel, site: StationSite) {
   expect(model.state.docked).toBe(site.id);
 }
 
+/** Docked at the nearest Equipment station whose stock includes an upgrade track. */
 function outfitter() {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  model.state.unlocked = [1, 2];
-  model.state.economy.stardust = 100_000;
-  model.startGalaxy(1);
-  const flight = model.state.flight!;
-  const site = worldStationsNear(
-    flightStationContext(flight),
-    ECONOMY,
-    1,
-    40_000,
-    flight.player,
-  ).find(({ id }) => stationShop(1, id).includes("equipment"))!;
-  expect(site).toBeDefined();
-  model.state.progress[1].stations.push(site.id);
-  dock(model, site);
-  const row = model.shopRows("ship").find(({ item }) => item.kind === "track")!;
-  expect(row).toBeDefined();
-  return { model, row, site };
+  const launch = () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.unlocked = [1, 2];
+    model.state.economy.stardust = 100_000;
+    model.startGalaxy(1);
+    return model;
+  };
+  const flight = launch().state.flight!;
+  const sites = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 60_000, flight.player)
+    .filter(({ id }) => stationShop(1, id).includes("equipment"))
+    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  for (const site of sites) {
+    const model = launch();
+    model.state.progress[1].stations.push(site.id);
+    dock(model, site);
+    const row = model.shopRows("ship").find(({ item }) => item.kind === "track");
+    if (row) {
+      return { model, row, site };
+    }
+  }
+  throw new Error("No Equipment station near the start stocks an upgrade track");
 }
 
 function purchase(model: GameModel, item: ShopItem) {

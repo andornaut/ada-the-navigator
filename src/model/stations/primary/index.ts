@@ -18,6 +18,11 @@ export const stationDistance = (context: WorldCellContext, a: Vec, b: Vec): numb
 
 export interface PrimaryStationContext extends WorldCellContext {
   readonly primaryStationClear?: (point: Vec) => boolean;
+  /**
+   * The chance that a canonical cell holds a station. Without it every cell does: the full
+   * layout that Andromeda's settlements derive from.
+   */
+  readonly stationCellChance?: (cell: Vec) => number;
 }
 
 export interface StationSite extends Vec {
@@ -67,13 +72,26 @@ export function worldStationInCell(
   galaxy: GalaxyNumber,
   rawCell: Vec,
 ): StationSite | null {
-  const { cellSize, chance, jitter, originClearance } = catalog.station;
+  const seed = GALAXY_SEEDS[galaxy];
+  return seed === undefined ? null : seededStationInCell(context, catalog, seed, rawCell);
+}
+
+/**
+ * The station in one placement cell from a galaxy seed. The occupancy roll only gates the cell;
+ * the position never depends on the cell's chance.
+ */
+export function seededStationInCell(
+  context: PrimaryStationContext,
+  catalog: EconomyCatalog,
+  seed: number,
+  rawCell: Vec,
+): StationSite | null {
+  const { cellSize, jitter, originClearance } = catalog.station;
   const grid = periodicWorldGrid(context, cellSize);
   const cell = worldCell(grid, rawCell);
   const origin = worldCellOrigin(grid, cell);
-  const seed = GALAXY_SEEDS[galaxy];
-  // The station catalog specifies occupancy per cell and already fills every production cell.
-  if (seed === undefined || unit(mix(seed, cell.x, cell.y)) >= chance) {
+  const chance = context.stationCellChance?.(cell) ?? 1;
+  if (unit(mix(seed, cell.x, cell.y)) >= chance) {
     return null;
   }
   const margin = (grid.pitch - jitter) / 2;
