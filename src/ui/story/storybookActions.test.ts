@@ -171,6 +171,14 @@ class Element extends EventTarget {
   getBoundingClientRect() {
     return { bottom: 360, height: 360, left: 0, top: 0, width: 720 };
   }
+  get childNodes(): Element[] {
+    return this.children;
+  }
+  /** The laid-out size Kit's action group measures, in CSS px; 0 is not laid out. */
+  size = { height: 0, width: 0 };
+  getClientRects() {
+    return this.size.width > 0 && !this.hidden ? [this.size] : [];
+  }
   focus() {
     Object.assign(document, { activeElement: this });
   }
@@ -190,6 +198,12 @@ function setup(beforeMount?: (host: Element) => void) {
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+    getComputedStyle: (node: Element) => ({
+      boxSizing: "border-box",
+      getPropertyValue: () => "1",
+      height: `${node.size.height}px`,
+      width: `${node.size.width}px`,
+    }),
     performance: { now: () => Date.now() },
     setTimeout: (callback: () => void, delay: number) => setTimeout(callback, delay),
   });
@@ -856,5 +870,46 @@ it("preserves a moving primary joystick while the canonical Controls root handle
     f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
+  }
+});
+
+it("keeps the page controls on the shared footer in focus order, Previous then Next", () => {
+  const f = setup();
+  try {
+    const previous = f.button("story-previous");
+    const next = f.button("story-next");
+    previous.size = { height: 40, width: 100 };
+    next.size = { height: 40, width: 67 };
+    previous.focus();
+    window.dispatchEvent(new Event("resize"));
+    const footer = previous.parentElement!.parentElement!;
+    expect(footer.className.split(" ")).toEqual(
+      expect.arrayContaining(["ada-action-footer", "ada-story-controls", "ada-story-linear"]),
+    );
+    expect(footer.children).toEqual([previous.parentElement, next.parentElement]);
+    // Plain paging pins Previous to the column's left edge and Next to its right.
+    const box = (button: Element) =>
+      ["x", "y", "width", "height"].map((field) =>
+        button.parentElement!.style.getPropertyValue(`--ui-action-${field}`),
+      );
+    expect(box(previous)).toEqual(["0", "0", "100", "40"]);
+    expect(box(next)).toEqual(["653", "0", "67", "40"]);
+    // The panel's keyboard order reads the DOM: Previous, then Next, focus kept on Previous.
+    const panel = f.host.all().find((node) => node.className.includes("ada-story-panel"))!;
+    expect(
+      panel.querySelectorAll("button").filter((button) => button.dataset.action !== undefined),
+    ).toEqual([previous, next]);
+    expect(document.activeElement).toBe(previous);
+    // A named action too wide to sit beside Previous fills the column below it, still after it.
+    f.story.show({ ...page, action: "Continue the long walk home" });
+    next.size = { height: 40, width: 700 };
+    window.dispatchEvent(new Event("resize"));
+    expect(footer.className).toContain("ada-story-wide");
+    expect(footer.children).toEqual([previous.parentElement, next.parentElement]);
+    expect(box(previous)).toEqual(["0", "0", "720", "40"]);
+    expect(box(next)).toEqual(["0", "56", "720", "40"]);
+  } finally {
+    f.story.dispose();
+    f.unregister();
   }
 });

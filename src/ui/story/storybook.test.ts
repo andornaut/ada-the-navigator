@@ -18,13 +18,19 @@ import {
   STORY_SKIP,
 } from "../layout/core/playView.ts";
 import { SMALL_BUTTON_GAP, SPACING, TYPE } from "../layout/core/tokens.ts";
-import { STORY_CHOICE_GAP, STORY_PANEL } from "../layout/storyPage.ts";
+import {
+  STORY_CHOICE_GAP,
+  STORY_PANEL,
+  STORY_TOPIC_PREVIOUS_MIN,
+  STORY_TOPIC_PREVIOUS_SHARE,
+} from "../layout/storyPage.ts";
 import { MODAL_STYLE } from "../modal.ts";
 import {
   preloadStoryImages,
   STORY_PORTRAITS,
   STORY_TAB_COLOURS,
   STORYBOOK_STYLE,
+  storyControls,
   storyControlsLayout,
   storyPageView,
   storyPortrait,
@@ -133,10 +139,23 @@ describe("storybook page", () => {
     });
   });
 
-  it("uses a single occupied navigation slot when Previous is unavailable", () => {
-    const single = rule(".ada-controls .ada-story-controls.ada-story-no-previous");
-    expect(single).toContain('grid-template-areas:"next"');
-    expect(single).toContain("grid-template-columns:minmax(0,1fr)");
+  it("keeps a lone action's measured face when Previous is unavailable", () => {
+    const heightAt = () => 99;
+    const lone = storyControls(
+      { linear: false, topic: false },
+      232,
+      [
+        { height: 40, width: 100 },
+        { height: 40, width: 152 },
+      ],
+      [false, true],
+      heightAt,
+    );
+    expect(lone.axis).toBeUndefined();
+    expect(lone.sizes).toEqual([
+      { height: 40, width: 100 },
+      { height: 40, width: 152 },
+    ]);
   });
 
   it("sets the story text 18 on 26 and the heading as the card title", () => {
@@ -161,6 +180,7 @@ describe("storybook page", () => {
     expect(choices).toContain(`padding-right:${units(14)}`);
     // The choices keep their faces; the page controls never shrink or scroll.
     expect(rule(".ada-controls .ada-story-choices > .ada-button")).toContain("flex:none");
+    expect(STORYBOOK_STYLE).not.toContain("grid-template-areas");
     const controls = rule(".ada-controls .ada-story-controls");
     expect(controls).toContain("flex:none");
     expect(controls).not.toContain("overflow");
@@ -191,27 +211,47 @@ describe("storybook page", () => {
     for (const selector of [
       ".ada-controls .ada-story-choice-column",
       ".ada-controls .ada-story-choices",
-      ".ada-controls .ada-story-controls",
     ]) {
       expect(rule(selector), selector).toContain(`gap:${units(SMALL_BUTTON_GAP)}`);
     }
     expect(STORY_CHOICE_GAP).toBe(16);
     expect(
-      rule(
-        ".ada-controls .ada-story :is(.ada-story-choice-column,.ada-story-choices,.ada-story-controls.ada-story-wide)",
-      ),
+      rule(".ada-controls .ada-story :is(.ada-story-choice-column,.ada-story-choices)"),
     ).toContain(`row-gap:${units(STORY_CHOICE_GAP)}`);
-    expect(rule(".ada-controls .ada-story-controls")).toContain(
-      "grid-template-columns:minmax(0, 1fr) minmax(0, 1fr)",
+    const heights: [number, number][] = [];
+    const heightAt = (index: number, width: number) => {
+      heights.push([index, width]);
+      return 66;
+    };
+    const page = { linear: false, topic: false };
+    const previous = { height: 40, width: 100 };
+    // Halves and beside are one row, the faces at their edges and the row's height shared.
+    for (const [primary, layout] of [
+      [{ height: 42, width: 67 }, "halves"],
+      [{ height: 40, width: 106 }, "beside"],
+    ] as const) {
+      const row = storyControls(page, 232, [previous, primary], [true, true], heightAt);
+      expect(row.layout).toBe(layout);
+      expect(row.axis).toBeUndefined();
+      const height = Math.max(previous.height, primary.height);
+      expect(row.sizes).toEqual([
+        { height, width: previous.width },
+        { height, width: primary.width },
+      ]);
+      expect(row.gap).toMatchObject({ row: 0, stack: STORY_CHOICE_GAP });
+    }
+    // A named action too wide to sit beside Previous stacks below it, STORY_CHOICE_GAP apart.
+    const below = storyControls(
+      page,
+      232,
+      [previous, { height: 40, width: 152 }],
+      [true, true],
+      heightAt,
     );
-    // A named action too wide for its half sits beside Previous at an uneven split while both fit,
-    // else fills the row below Previous, at the bottom right.
-    expect(rule(".ada-controls .ada-story-controls.ada-story-beside")).toContain(
-      "grid-template-columns:max-content minmax(0, 1fr)",
-    );
-    expect(rule(".ada-controls .ada-story-controls.ada-story-wide")).toContain(
-      'grid-template-areas:"previous" "next"',
-    );
+    expect(below).toMatchObject({ axis: "stack", layout: "below" });
+    expect(below.gap?.stack).toBe(STORY_CHOICE_GAP);
+    expect(below.sizes).toBeUndefined();
+    expect(heights).toEqual([]);
   });
 
   it("uses ordinary-sized story buttons with the approved enlarged press area", () => {
@@ -437,23 +477,67 @@ it("keeps Previous in the bottom row and linear page controls at the edges", () 
   expect(view.choices?.[1]?.label).toBe("I'd like to meet the organizer.");
   expect(view).toMatchObject({ canGoBack: true, canSkip: false, next: false });
   // art/layout.md "Modals" footer rule: Previous at the left and Next at the right, whether one
-  // or both show.
-  const linear = rule(".ada-controls .ada-story-controls.ada-story-linear");
-  expect(linear).toContain("justify-content:space-between");
-  expect(linear).toContain(`gap:${units(STORY_CHOICE_GAP)}`);
-  expect(STORY_CHOICE_GAP).toBe(16);
-  expect(
-    rule('.ada-controls .ada-story-controls.ada-story-linear > [data-action="story-next"]'),
-  ).toContain("margin-left:auto");
-  expect(rule(".ada-controls .ada-story-controls.ada-story-no-next > .ada-button")).toContain(
-    "justify-self:start",
+  // or both show (the footer's pinned edges), STORY_CHOICE_GAP apart at least, at one height.
+  const linear = storyControls(
+    { linear: true, topic: false },
+    232,
+    [
+      { height: 40, width: 100 },
+      { height: 41, width: 67 },
+    ],
+    [true, true],
+    () => 0,
   );
-  // A lone named action is not a paging button: it centres.
+  expect(linear.gap).toMatchObject({ row: STORY_CHOICE_GAP, stack: STORY_CHOICE_GAP });
+  expect(linear.sizes).toEqual([
+    { height: 41, width: 100 },
+    { height: 41, width: 67 },
+  ]);
+  expect(STORY_CHOICE_GAP).toBe(16);
+});
+
+it("fills a topic list's tracks: Previous its share, the named action the rest past the gap", () => {
+  const measuredAt: [number, number][] = [];
+  const heightAt = (index: number, width: number) => {
+    measuredAt.push([index, width]);
+    return index === 0 ? 40 : 66;
+  };
+  const sizes = [
+    { height: 40, width: 100 },
+    { height: 40, width: 90 },
+  ] as const;
+  for (const room of [232, 300]) {
+    measuredAt.length = 0;
+    const left = Math.round(Math.max(STORY_TOPIC_PREVIOUS_MIN, STORY_TOPIC_PREVIOUS_SHARE * room));
+    const topic = storyControls(
+      { linear: false, topic: true },
+      room,
+      sizes,
+      [true, true],
+      heightAt,
+    );
+    expect(topic.gap).toMatchObject({ row: SPACING.gap });
+    expect(topic.sizes).toEqual([
+      { height: 66, width: left },
+      { height: 66, width: room - left - SPACING.gap },
+    ]);
+    expect(measuredAt).toEqual([
+      [0, left],
+      [1, room - left - SPACING.gap],
+    ]);
+  }
+  expect(Math.round(Math.max(STORY_TOPIC_PREVIOUS_MIN, STORY_TOPIC_PREVIOUS_SHARE * 232))).toBe(96);
+  // A lone named action fills the column.
+  const lone = storyControls({ linear: false, topic: true }, 232, sizes, [false, true], heightAt);
+  expect(lone.sizes).toEqual([sizes[0], { height: 66, width: 232 }]);
   expect(
     rule(
-      ".ada-controls .ada-story-controls.ada-story-no-previous:not(.ada-story-linear) > .ada-button",
+      [
+        ".ada-controls .ada-story-panel[data-topic-page] .ada-story-choices > .ada-button",
+        ".ada-controls .ada-story-panel[data-topic-page] .ada-story-controls > .ada-footer-face > .ada-button",
+      ].join(",\n"),
     ),
-  ).toContain("justify-self:center");
+  ).toContain(`padding-inline:${units(SPACING.rowGap)}`);
 });
 
 it.each([true, false])(
