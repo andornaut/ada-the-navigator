@@ -65,7 +65,7 @@ test("household sitting sprites retain the approved pixel drawings and compatibi
   );
   assert.equal(
     hash(file("../../public/art/characters/kiwi-sitting.png")),
-    "a7f88e9e1a0820b33799f0f85417a6e8b6e60aaa70d2473cee54a2e4fd1491e5",
+    "956a6260c2dfdfea17d3106eae3f241be478927680196e7cd2d2f8269852d738",
   );
   assert.deepEqual(catSitting("archie"), catSitting("gadget"));
 });

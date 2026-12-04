@@ -4,7 +4,8 @@
 // (art/sources/face-walker-trista.png, face-walker-mr-b.png), as Ada's is hers, on an adult build
 // (Mom about 3 heads, Dad about 3.4) in the walker sprite's outfit colours, with ink edges and
 // flat shading. The walkers have no door gesture, thumbs-up or seated pose; those are drawn here.
-// Story backgrounds stay environment-only; character sprites are separate assets.
+// Character sprites are separate assets; the composition producer layers story figures over
+// their scenes.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -446,7 +447,7 @@ export function dadAtDinner(): { figure: Sprite; arms: RgbaImage } {
   };
 }
 
-/* Household Gadget, a black cat, and Kiwi, a grey mixed tabby. */
+/* Household Gadget, a black cat, and Kiwi, a black and grey tabby. */
 
 export type Cat = "gadget" | "archie" | "kiwi";
 
@@ -459,30 +460,69 @@ const BLACK_CAT = {
   n: "#f6757a",
   p: "#ffffff",
 };
+/**
+ * Kiwi's coat, every colour in one place so a reference can retune it: Archie's dark-slate ramp
+ * with black and grey stripes. `o` coat, `d` coat in shade, `r` black stripe, `g` grey stripe,
+ * `c` chest and muzzle, `e` eyes.
+ */
+export const KIWI = {
+  o: "#5a6988",
+  d: "#3a4466",
+  r: "#262b44",
+  g: "#8b9bb4",
+  c: "#8b9bb4",
+  e: "#fee761",
+  n: "#f6757a",
+  p: "#ffffff",
+};
 // `archie` remains a source compatibility alias for the household cat, Gadget.
 const CATS: Readonly<Record<Cat, Readonly<Record<string, string>>>> = {
   gadget: BLACK_CAT,
   archie: BLACK_CAT,
-  kiwi: {
-    o: "#8798aa",
-    r: "#536274",
-    d: "#657487",
-    c: "#7b8c9d",
-    e: "#fee761",
-    n: "#f6757a",
-    p: "#ffffff",
-  },
+  kiwi: KIWI,
 };
 
-// Tabby coat: stripes every third column on the upper half, the right side in shade.
+// Gadget's coat: stripes every third column on the upper half, the right side in shade; her
+// stripe and shade colours are one black.
 const coat =
   (cx: number, cy: number): Fill =>
   (x, y) =>
     (x - cx + 40) % 3 === 0 && y < cy + 2 ? "r" : x > cx + 3 ? "d" : "o";
 
-const tail = (path: readonly Xy[]): [Mask, Fill] => [
+/**
+ * Kiwi's tabby coat, its stripes alternating black and grey over the coat and its shade on the
+ * right. `body` bands run two rows apart, curving down from the spine (`cx`) to her sides;
+ * `back` bands, on her curled back, slant down across it three columns apart; `head` has four
+ * forehead lines above the eyes (`cy`) and a black and a grey stripe on each cheek.
+ */
+const tabby =
+  (area: "body" | "back" | "head", cx: number, cy: number): Fill =>
+  (x, y) => {
+    const base = x > cx + 3 ? "d" : "o";
+    const stripe = (band: number) => ((band & 2) === 0 ? "r" : "g");
+    if (area === "body") {
+      const band = y - Math.floor(Math.abs(x - cx) / 2);
+      return (band & 1) === 0 ? stripe(band) : base;
+    }
+    if (area === "back") {
+      const band = x + Math.floor(y / 2);
+      return band % 3 === 0 ? stripe(band / 3) : base;
+    }
+    const dx = Math.abs(x - cx);
+    if (y < cy - 2 && (dx === 0.5 || dx === 2.5)) return "r";
+    if (dx >= 3.5 && (y === Math.round(cy) || y === Math.round(cy) + 2))
+      return y === Math.round(cy) ? "r" : "g";
+    return base;
+  };
+
+const fur = (cat: Cat, area: "body" | "back" | "head", cx: number, cy: number) =>
+  cat === "kiwi" ? tabby(area, cx, cy) : coat(cx, cy);
+
+const tail = (cat: Cat, path: readonly Xy[]): [Mask, Fill] => [
   limb(path, 1),
-  (x, y) => ((x + y) % 3 === 0 ? "r" : "o"),
+  cat === "kiwi"
+    ? (x, y) => ((x + y) % 4 === 0 ? "r" : (x + y) % 4 === 2 ? "g" : "o")
+    : (x, y) => ((x + y) % 3 === 0 ? "r" : "o"),
 ];
 
 /** Sitting up on the bed, watching, the tail tip raised behind. Paws on the bottom row. */
@@ -493,13 +533,13 @@ export function catSitting(cat: Cat): Sprite {
   part(
     g,
     ...(round
-      ? tail([
+      ? tail(cat, [
           [15, 19],
           [18, 17],
           [19, 13],
           [18, 10],
         ])
-      : tail([
+      : tail(cat, [
           [14, 20],
           [18, 19],
           [20, 15],
@@ -510,14 +550,14 @@ export function catSitting(cat: Cat): Sprite {
   const body = round
     ? union(disc(cx, 13.5, 4.6, 4), disc(cx, 17, 6.6, 3.6))
     : union(disc(cx, 13.5, 3.7, 4.2), disc(cx, 17.4, 5.0, 3.2));
-  part(g, body, coat(cx, 15));
+  part(g, body, fur(cat, "body", cx, 15));
   for (const p of disc(cx, round ? 14.5 : 14, round ? 2.4 : 2, 2.6)) put(g, ...xy(p), "c");
   for (const px of [cx - 2.2, cx + 2.2]) part(g, disc(px, 20, 1.6, 1.2), "c");
   const head = round ? disc(cx, 7.5, 6.2, 5) : disc(cx, 7.5, 5.2, 4.6);
   const ears = round
     ? union(tri([4.5, 5], [5.2, 0.5], [9, 3]), tri([16.5, 5], [15.8, 0.5], [12, 3]))
     : union(tri([5.3, 5], [5.5, -1], [9, 3]), tri([15.7, 5], [15.5, -1], [12, 3]));
-  part(g, union(head, ears), coat(cx, 7.5));
+  part(g, union(head, ears), fur(cat, "head", cx, 7.5));
   for (const [x, y] of round
     ? [
         [6, 3],
@@ -551,139 +591,19 @@ export function catSitting(cat: Cat): Sprite {
   put(g, 11, 8, "n");
   put(g, 10, 9, "H");
   put(g, 11, 9, "H");
-  const result = sprite(g, CATS[cat], cx);
-  if (cat === "kiwi") kiwiFur(result);
-  return result;
-}
-
-function kiwiFur(result: Sprite): void {
-  const kiwi = result.image;
-  const fur = new Set(["8798aa", "536274", "657487", "7b8c9d"]);
-  const cx = Math.round(result.centre),
-    offset = Math.round(10.5 - result.centre);
-
-  const inkAt = (x: number, y: number, hex: string) => {
-    if (x >= 0 && x < kiwi.width && y >= 0 && y < kiwi.height)
-      kiwi.data.set([...rgb(`#${hex}`), 255], (y * kiwi.width + x) * 4);
-  };
-  const furAt = (x: number, y: number, hex: string) => {
-    const i = (y * kiwi.width + x) * 4,
-      current = [...kiwi.data.subarray(i, i + 3)]
-        .map((c) => c.toString(16).padStart(2, "0"))
-        .join("");
-    if (fur.has(current)) inkAt(x, y, hex);
-  };
-  // Narrow soft-grey forehead markings avoid a pinched dark eyebrow.
-  for (const [x, y] of [
-    [cx - 3, 3],
-    [cx - 3, 4],
-    [cx, 3],
-    [cx, 4],
-    [cx + 3, 3],
-    [cx + 3, 4],
-  ] as const)
-    furAt(x, y, "697d91");
-  for (const [x, y] of [
-    [cx - 4, 8],
-    [cx - 4, 9],
-    [cx + 4, 8],
-    [cx + 4, 9],
-    [cx - 3, 13],
-    [cx - 3, 14],
-    [cx + 3, 13],
-    [cx + 3, 14],
-    [cx - 4, 16],
-    [cx - 4, 17],
-    [cx + 4, 16],
-    [cx + 4, 17],
-  ] as const)
-    furAt(x, y, "52677c");
-  for (const [x, y] of [
-    [cx - 2, 2],
-    [cx + 2, 2],
-    [cx - 5, 8],
-    [cx + 5, 8],
-    [cx - 2, 15],
-    [cx - 2, 16],
-    [cx + 2, 15],
-    [cx + 2, 16],
-    [cx - 3, 18],
-    [cx + 3, 18],
-  ] as const)
-    furAt(x, y, "a0adbc");
-  for (let y = 10; y < 19; y++)
-    for (let x = cx + 6; x < kiwi.width; x++) furAt(x, y, y % 3 === 0 ? "a0adbc" : "52677c");
-  // A small upward-cornered mouth replaces the flat dark bar beneath the nose.
-  inkAt(10 - offset, 9, "7b8c9d");
-  inkAt(11 - offset, 9, "7b8c9d");
-  inkAt(9 - offset, 9, "344254");
-  inkAt(12 - offset, 9, "344254");
-  inkAt(10 - offset, 10, "344254");
-  inkAt(11 - offset, 10, "344254");
-  const furColors = new Set([...fur, "697d91", "52677c", "a0adbc"]);
-  const lineAt = (x: number, y: number, hex: string) => {
-    if (x < 0 || x >= kiwi.width || y < 0 || y >= kiwi.height) return;
-    const i = (y * kiwi.width + x) * 4,
-      h = [...kiwi.data.subarray(i, i + 3)].map((c) => c.toString(16).padStart(2, "0")).join("");
-    if (furColors.has(h)) inkAt(x, y, hex);
-  };
-  // Uneven short marks suggest individual fur tufts, not horizontal belly bands.
-  for (const [dx, y] of [
-    [-1, 12],
-    [-1, 13],
-    [1, 14],
-    [-2, 15],
-    [2, 17],
-    [0, 18],
-    [-1, 19],
-  ] as const)
-    lineAt(cx + dx, y, "64788c");
-  for (const [dx, y] of [
-    [1, 12],
-    [0, 15],
-    [-2, 17],
-    [1, 19],
-  ] as const)
-    lineAt(cx + dx, y, "96a6b7");
-  for (const [dx, y] of [
-    [-5, 4],
-    [-5, 5],
-    [5, 4],
-    [5, 5],
-    [-4, 9],
-    [-3, 10],
-    [3, 10],
-    [4, 9],
-    [-1, 2],
-    [1, 2],
-    [-1, 4],
-    [1, 4],
-  ] as const)
-    lineAt(cx + dx, y, "a0adbc");
-  for (const [dx, y] of [
-    [-5, 7],
-    [5, 7],
-    [-5, 10],
-    [5, 10],
-    [-4, 13],
-    [4, 13],
-    [-4, 16],
-    [4, 16],
-  ] as const)
-    lineAt(cx + dx, y, "5d7083");
-  for (let y = 10; y < 19; y += 2) for (let x = cx + 6; x < kiwi.width; x++) lineAt(x, y, "a0adbc");
+  return sprite(g, CATS[cat], cx);
 }
 
 /** Curled asleep in a loaf, head on the left, tail wrapped along the front. Bottom row down. */
 export function catCurled(cat: Cat): Sprite {
   const round = true;
   const g = grid(26, 15);
-  part(g, round ? disc(14, 8.5, 9.5, 5.4) : disc(14, 9, 9, 4.6), coat(15, 8));
+  part(g, round ? disc(14, 8.5, 9.5, 5.4) : disc(14, 9, 9, 4.6), fur(cat, "back", 15, 8));
   const head = round ? disc(7.5, 7.5, 5.4, 4.6) : disc(7.5, 8, 4.8, 4.2);
   const ears = round
     ? union(tri([3, 5], [3.4, 1], [6.5, 3.4]), tri([12, 5], [11.4, 1], [8.6, 3.4]))
     : union(tri([3.4, 6], [3.4, 0.6], [6.5, 4]), tri([11.6, 6], [11.6, 0.6], [8.5, 4]));
-  part(g, union(head, ears), coat(7.5, 8));
+  part(g, union(head, ears), fur(cat, "head", 7.5, 8));
   put(g, 4, 3, "n");
   put(g, 11, 3, "n");
   for (const [x, y] of [
@@ -706,41 +626,14 @@ export function catCurled(cat: Cat): Sprite {
   put(g, 8, 9, "n");
   part(
     g,
-    ...tail([
+    ...tail(cat, [
       [23, 10],
       [21, 13],
       [14, 13],
       [10, 12.5],
     ]),
   );
-  if (cat === "kiwi") {
-    for (const [x, y] of [
-      [13, 5],
-      [15, 6],
-      [18, 5],
-      [20, 7],
-      [16, 9],
-      [19, 10],
-      [12, 11],
-      [22, 11],
-      [5, 5],
-      [9, 4],
-    ] as const) {
-      if (g[y]?.[x] && g[y]![x] !== "H" && g[y]![x] !== ".") put(g, x, y, "f");
-    }
-    for (const [x, y] of [
-      [14, 6],
-      [17, 5],
-      [21, 8],
-      [18, 11],
-      [13, 9],
-      [6, 4],
-      [10, 5],
-    ] as const) {
-      if (g[y]?.[x] && g[y]![x] !== "H" && g[y]![x] !== ".") put(g, x, y, "l");
-    }
-  }
-  return sprite(g, { ...CATS[cat], f: "#64788c", l: "#a0adbc" }, 13);
+  return sprite(g, CATS[cat], 13);
 }
 
 /* Ada and Penny watching the sky: the route map's ground layer */
@@ -957,4 +850,113 @@ export function pennySitting(): Sprite {
   part(g, union(disc(cx, 9.5, 7, 5.5), disc(cx, 4.5, 3.6, 2)), coat);
   part(g, union(disc(cx - 6.5, 11, 2.3, 4), disc(cx + 6.5, 11, 2.3, 4)), "d");
   return { ...sprite(g, PENNY, cx), image: eveningLight(sprite(g, PENNY, cx).image) };
+}
+
+/* Penny waiting by the front door */
+
+// Her coat, collar and tag in Archie's dog-penny colours; `t`, `T` and `x` are the Garden Party
+// head's tongue, its shade and one pink pixel at its tip, `E` the ears' inlay.
+const PENNY_DOOR: Readonly<Record<string, string>> = {
+  ...PENNY,
+  E: "#733e39",
+  t: "#f6757a",
+  T: "#a22633",
+  x: "#b55088",
+  w: "#ffffff",
+  n: "#3a4466",
+  g: "#c0cbdc", // tag
+  G: "#8b9bb4", // tag shade
+};
+const PENNY_HEAD_KEYS: Readonly<Record<string, string>> = {
+  "#181425": "H",
+  "#feae34": "o",
+  "#f77622": "d",
+  "#fee761": "l",
+  "#733e39": "E",
+  "#f6757a": "t",
+  "#a22633": "T",
+  "#b55088": "x",
+  "#ffffff": "w",
+  "#3a4466": "n",
+};
+const pattern = (g: Grid, x0: number, y0: number, rows: readonly string[]) =>
+  rows.forEach((row, y) => [...row].forEach((k, x) => k !== "." && put(g, x0 + x, y0 + y, k)));
+
+/** The Garden Party Penny's head, rows 1 to 23 and columns 10 to 36 of its source, as keys. */
+const PENNY_HEAD = { x: 10, y: 1, width: 27, height: 23 } as const;
+
+function pennyHead(): Grid {
+  const image = decodePng(readFileSync(`${sources}story/party-penny.png`));
+  return Array.from({ length: PENNY_HEAD.height }, (_, y) =>
+    Array.from({ length: PENNY_HEAD.width }, (_, x) => {
+      const i = ((PENNY_HEAD.y + y) * image.width + PENNY_HEAD.x + x) * 4;
+      if (image.data[i + 3] === 0) return ".";
+      const hex = `#${[0, 1, 2].map((c) => image.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
+      // The rain scene's drops are not part of her head.
+      return PENNY_HEAD_KEYS[hex] ?? ".";
+    }),
+  );
+}
+
+/**
+ * Penny sitting side-on by the front door, facing it on the viewer's left, her head turned to
+ * the viewer: the Garden Party Penny's head over a sitting body drawn here, chest forward, front
+ * legs straight, haunch tucked with the hind paw forward and her otter tail along the floor
+ * behind. Archie's dog-penny colours, her blue collar with its round tag under her chin. Paws on
+ * the bottom row; scale 1.
+ */
+export function pennyAtDoor(): Sprite {
+  const g = grid(50, 48);
+  const floor = 46;
+  // The otter tail along the floor behind her, thick at the root.
+  part(
+    g,
+    union(
+      limb(
+        [
+          [34, floor - 4],
+          [40, floor - 2],
+          [47, floor - 2],
+        ],
+        2,
+      ),
+      disc(36, floor - 4, 3, 2.5),
+    ),
+    (x) => (x > 41 ? "l" : "o"),
+  );
+  // Chest, back and haunch as one body, the far side in shade.
+  const body = union(
+    disc(13, 30, 8, 9),
+    disc(29, 37, 9, 9),
+    tri([13, 21], [30, 28], [13, 38]),
+    spans(run(30, floor, 12, 30)),
+  );
+  part(g, body, (x, y) => (x < 11 && y < 36 ? "l" : y > floor - 3 ? "d" : "o"));
+  // The thigh: a rounded haunch with its contour inked.
+  part(g, disc(28, 38, 7, 7.5), (x, y) => (x > 31 || y > 42 ? "d" : "o"));
+  // The hind paw forward of the thigh, then the front legs: the far one in shade behind.
+  part(g, disc(22, floor - 1.5, 4.5, 2), (x) => (x > 23 ? "d" : "o"));
+  part(g, spans(run(32, floor, 11, 15)), "d");
+  part(g, spans(run(31, floor, 6, 11)), (x) => (x === 7 ? "l" : "o"));
+  for (const [x, y] of [
+    [8, floor - 1],
+    [13, floor - 1],
+    [20, floor - 1],
+  ] as const)
+    put(g, x, y, "H");
+  // The head, turned to the viewer, over the neck.
+  const head = pennyHead();
+  head.forEach((row, y) =>
+    row.forEach((k, x) => {
+      if (k !== ".") put(g, x, y, k);
+    }),
+  );
+  // Her collar under the chin, then its round tag.
+  for (let x = 3; x <= 22; x++) {
+    if (g[23]![x] === ".") continue;
+    put(g, x, 23, x === 3 || x === 22 ? "H" : "b");
+    put(g, x, 24, x === 3 || x === 22 ? "H" : "B");
+  }
+  pattern(g, 11, 25, [".HHH.", "HgggH", "HgwGH", ".HHH."]);
+  return sprite(g, PENNY_DOOR, 13);
 }

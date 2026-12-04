@@ -1316,6 +1316,14 @@ export const ROOM_FIGURES = {
   list: { x: (ROOMS.adaRoom.left - 2) * LOGICAL - 13, y: (UP.foot + 1) * LOGICAL - 54 },
   /** Ada in bed (48 by 42), her blanket's hem on the bed rail, her head by the pillow. */
   night: { x: (ROOMS.adaRoom.left + 5) * LOGICAL, y: (UP.foot - 4) * LOGICAL - 42 },
+  /** Gadget and Kiwi sitting (17 by 20) side by side on the blanket, paws on its top row. */
+  gadget: { x: (ROOMS.adaRoom.left + 13) * LOGICAL, y: (UP.foot - 8) * LOGICAL + 2 - 20 },
+  kiwi: { x: (ROOMS.adaRoom.left + 21) * LOGICAL, y: (UP.foot - 8) * LOGICAL + 2 - 20 },
+} as const;
+
+/** Logical top-left of Penny sitting (48 by 47) on the hall floor at the front door's right edge. */
+export const HALL_FIGURES = {
+  penny: { x: (FRONT_DOOR.left + 6) * LOGICAL, y: (GR.foot + 1) * LOGICAL - 47 },
 } as const;
 
 /**

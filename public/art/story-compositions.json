@@ -314,6 +314,42 @@
       "displayWidth": 30,
       "displayHeight": 54,
       "pixelRatio": 2
+    },
+    {
+      "id": "story-bed-gadget",
+      "path": "/art/story-composed/story-bed-gadget.webp",
+      "width": 34,
+      "height": 40,
+      "displayWidth": 17,
+      "displayHeight": 20,
+      "pixelRatio": 2
+    },
+    {
+      "id": "story-bed-kiwi",
+      "path": "/art/story-composed/story-bed-kiwi.webp",
+      "width": 34,
+      "height": 40,
+      "displayWidth": 17,
+      "displayHeight": 20,
+      "pixelRatio": 2
+    },
+    {
+      "id": "story-door-penny",
+      "path": "/art/story-composed/story-door-penny.webp",
+      "width": 96,
+      "height": 94,
+      "displayWidth": 48,
+      "displayHeight": 47,
+      "pixelRatio": 2
+    },
+    {
+      "id": "story-stage-ada",
+      "path": "/art/story-composed/story-stage-ada.webp",
+      "width": 88,
+      "height": 110,
+      "displayWidth": 44,
+      "displayHeight": 55,
+      "pixelRatio": 2
     }
   ],
   "scenes": {
@@ -549,7 +585,17 @@
     },
     "story-concert-hall": {
       "base": "base-concert-hall",
-      "layers": [],
+      "layers": [
+        {
+          "asset": "story-stage-ada",
+          "atLogical": {
+            "x": 495,
+            "y": 197
+          },
+          "displayWidth": 44,
+          "displayHeight": 55
+        }
+      ],
       "subject": {
         "top": 132,
         "bottom": 267,
@@ -1145,6 +1191,24 @@
           },
           "displayWidth": 54,
           "displayHeight": 33
+        },
+        {
+          "asset": "story-bed-gadget",
+          "atLogical": {
+            "x": 567,
+            "y": 111
+          },
+          "displayWidth": 17,
+          "displayHeight": 20
+        },
+        {
+          "asset": "story-bed-kiwi",
+          "atLogical": {
+            "x": 591,
+            "y": 111
+          },
+          "displayWidth": 17,
+          "displayHeight": 20
         }
       ],
       "subject": {
@@ -1156,7 +1220,17 @@
     },
     "story-front-door-mom": {
       "base": "base-house-supper",
-      "layers": [],
+      "layers": [
+        {
+          "asset": "story-door-penny",
+          "atLogical": {
+            "x": 186,
+            "y": 211
+          },
+          "displayWidth": 48,
+          "displayHeight": 47
+        }
+      ],
       "subject": {
         "top": 180,
         "bottom": 264,

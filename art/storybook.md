@@ -11,8 +11,9 @@
   container, writes each [pixel scene](#pixel-scenes)'s native PNG and its 6x
   base for inspection.
 - Story backgrounds are environment plates. The
-  [Garden Party figure layers](#garden-party-figure-layers) are explicit scene
-  compositions. The galaxy map retains Ada and Penny on the route ground
+  [Garden Party figure layers](#garden-party-figure-layers) and the
+  [story figures](#story-figures) are explicit scene compositions. The galaxy
+  map retains Ada and Penny on the route ground
   at their established placement and scale. Established
   portraits appear in the story panel for the existing speakers; narration
   has no added portrait. Story copy, speaker identities and props remain
@@ -29,7 +30,7 @@ Ada's-room patches, sheets and sleep overlay and the figures are lossless. It
 does not activate the root manifest. The package contains
 the full bases, an unpolished-rock patch, recorder, invitation and party-card
 four-state sheets, three shared glow patches, two garden-state patches and the
-sleep-glow overlay, with lossless Garden Party figures, and reuses the two
+sleep-glow overlay, with lossless figures, and reuses the two
 galaxy-map character images; `story-compositions-report.json` counts them.
 
 `art/sources/story-reference.json` lists the story scene IDs independently of
@@ -37,7 +38,8 @@ the activated runtime manifest; IDs that share a path are aliases of one scene.
 The producer draws every scene: the [pixel scenes](#pixel-scenes) and their
 states from `art/tools/pixel-scenes.ts` and the Ada's-room variants from
 `art/tools/pixel-house.ts`. It reads the Garden Party figure PNGs from
-`art/sources/story/`.
+`art/sources/story/` and draws the [story figures](#story-figures) with their
+sprite generators.
 
 The Garden Party closing places the Ada-in-bed sprite at its shipped size over
 the night base and rock-glow layer at logical (543, 99), in the bed by the
@@ -242,7 +244,8 @@ px per metre on the proscenium plane, then projects the furniture onto it. A
 gilt proscenium 9 m wide and 3.3 m high frames the stage: the red main curtain drawn open
 into two tied-back legs under a scalloped valance, a darker backdrop, a grand
 piano with its bench on the left, and a spotlight from the lighting batten
-whose beam lands in a pool on the empty stage right of centre. The proscenium
+whose beam lands in a pool on the stage right of centre, where the scene's
+[figure layer](#story-figures) stands Ada. The proscenium
 wall has a backstage door with an exit sign on each side; each side wall has
 wood wainscot, two wall lights and an exit door under its sign. Rows of blue
 chairs, seen from behind, fill the floor either side of a carpeted centre aisle
@@ -340,6 +343,36 @@ keeps its figure IDs; `RAIN_FIGURES` and `SCHOOLYARD_FIGURES` stand them on
 the pixel ground at their shipped size, the adults at the back and the children
 14 logical px nearer. Ada has a separate pose at the schoolyard.
 
+## Story figures
+
+Three scenes stand the figures their copy names, as lossless figure layers
+over their base like the Garden Party figures, each at its sprite's shipped
+size and inside its scene's subject box:
+
+| Scene ID                         | Figures                                      | Logical top-left       | Sprite                                       |
+| -------------------------------- | -------------------------------------------- | ---------------------- | -------------------------------------------- |
+| `story-ada-room-unpolished-cats` | Gadget and Kiwi sitting on the bed, watching | (567, 111), (591, 111) | `catSitting` (17 by 20)                      |
+| `story-front-door-mom`           | Penny sitting by the front door              | (186, 211)             | `pennyAtDoor` (48 by 47)                     |
+| `story-concert-hall`             | Ada playing her recorder in the spotlight    | (495, 197)             | Ada's `playing` (44 by 55), feet in the pool |
+
+- The cats are the [household sitting sprites](#household-cat-sprites), side by
+  side on the blanket, their paws on its top row (`ROOM_FIGURES` in
+  `art/tools/pixel-house.ts`). The scene keeps the dug-up rock's patch; the
+  figure layers draw after it.
+- Penny sits side-on on the hall floor at the door's right edge, facing the
+  door, her head turned to the viewer (`HALL_FIGURES`). `pennyAtDoor` in
+  `art/tools/family-sprites.ts` sets the Garden Party Penny's head (rows 1 to
+  23, columns 10 to 36 of `art/sources/story/party-penny.png`, without the
+  rain's drops) over a sitting body drawn there: chest forward, front legs
+  straight, haunch tucked with the hind paw forward and her otter tail along the
+  floor, in Archie's dog-penny coat colours with her blue collar and round tag.
+  Her paws stand on the floor's figure row, as Ada's feet do in her doorway.
+- Ada's [playing pose](#adas-sprites) stands with her feet on the centre of the
+  spotlight's pool (`STAGE_FIGURE` in `art/tools/pixel-concert-hall.ts`). Her
+  recorder takes the desk recorder's colours, with its ivory beak at her lips.
+- Mom speaks on `story-front-door-mom` through her panel portrait; the scene
+  does not draw her, as narration and speakers add no figures.
+
 ## Canvas
 
 Every storybook background, like the aboard backdrop, is a canvas 540 logical
@@ -393,8 +426,8 @@ schoolyard rows are [outdoor pixel scenes](#outdoor-scenes), and
 - Needle opens and resolves in `story-ada-room-recorder`: the recorder lies on
   its song sheet at the desk's free left end, left of the rock, so the rock
   stays the brightest point. It closes in `story-concert-hall`, the stage seen
-  from the hall, with the spotlight on the empty stage. The recorder room shares
-  the ordinary room's drawing and subject box.
+  from the hall, with Ada playing her recorder in the spotlight. The recorder
+  room shares the ordinary room's drawing and subject box.
 - Andromeda opens, resolves and closes in Grandma's garden with a potting table
   on the lawn by the house and a green tray of eight terracotta pots on it.
   `story-grandma-garden-spilled` (the opening, its branch pages and the
@@ -520,13 +553,15 @@ These existing asset IDs preserve the page keys and run anchors. Each entry
 shares its base's PNG, subject band and `base`, with no figure overlays.
 Character names in the IDs are compatibility keys, not rendered contents.
 
-| Alias                            | Environment base            |
-| -------------------------------- | --------------------------- |
-| `story-front-door-mom`           | `story-front-door`          |
-| `story-ada-room-recorder-dad`    | `story-ada-room-recorder`   |
-| `story-ada-room-unpolished-cats` | `story-ada-room-unpolished` |
-| `story-ada-room-morning-cats`    | `story-ada-room-morning`    |
-| `story-ada-room-sleep`           | `story-ada-room-night`      |
+| Alias                         | Environment base          |
+| ----------------------------- | ------------------------- |
+| `story-ada-room-recorder-dad` | `story-ada-room-recorder` |
+| `story-ada-room-morning-cats` | `story-ada-room-morning`  |
+| `story-ada-room-sleep`        | `story-ada-room-night`    |
+
+`story-front-door-mom` and `story-ada-room-unpolished-cats` share the drawing,
+layers and subject box of `story-front-door` and `story-ada-room-unpolished` and
+add their [story figures](#story-figures).
 
 Only the galaxy map emits character sprites: `story-ada-skywatch` and
 `story-penny-sitting`, drawn over `route-ground` at their established
@@ -643,7 +678,9 @@ breath only the glow patch changes, once per 1.5 s.
 `art/tools/storybook.ts` draws the galaxy map's `story-ada-skywatch` and
 `story-penny-sitting` from the pixel sprite parts in `art/tools/ada-sprites.ts`,
 whose head is the neutral frame of Ada's portrait. They stand on the route
-ground at their established placement and scale.
+ground at their established placement and scale. Its `playing` pose, Ada
+holding her recorder to her lips with her elbows out, is the concert hall's
+[story figure](#story-figures).
 
 ## Household cat sprites
 
@@ -651,11 +688,15 @@ ground at their established placement and scale.
 `public/art/characters/{gadget,kiwi}-{sitting,curled}.png`. Their manifest ids
 are `household-{gadget,kiwi}-{sitting,curled}`, with a bottom-centre pivot
 following the sprite's centre line. Gadget is black with green eyes. Kiwi
-has a rounded feline silhouette, grey tabby fur, yellow eyes and irregular
-broken grey fur marks, including her grey belly. White is limited to eye
-catchlights. `art/tools/family-sprites.ts` retains `archie` only as a source
-alias for the black household cat Gadget.
+is a black and grey tabby with yellow eyes: a dark slate coat with stripes
+alternating black and grey, bands curving down her sides as she sits and
+slanting across her back as she curls, four black forehead lines and a black
+and a grey stripe on each cheek, and a grey chest. Her colours are Archie's
+chase-cat dark-slate ramp, all in `KIWI` in `art/tools/family-sprites.ts`.
+White is limited to eye catchlights. `art/tools/family-sprites.ts` retains
+`archie` only as a source alias for the black household cat Gadget.
 
-These standalone assets do not add figures to story backgrounds, composite
-aliases or overnight overlays. The galaxy map's Ada and Penny exception
+The sitting sprites are the bed cats of `story-ada-room-unpolished-cats`
+([story figures](#story-figures)); the curled sprites add no figures to story
+backgrounds or overnight overlays. The galaxy map's Ada and Penny exception
 remains unchanged.

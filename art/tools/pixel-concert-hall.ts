@@ -6,8 +6,10 @@
 // Scale: Ada's shipped story sprite is 18 native rows, 1.25 m, so the proscenium plane is 14.4
 // native px per metre, seen from 16 m away with the eye 3 m above the floor. The room's shell is
 // ray-cast per pixel; furniture and trim are projected onto it.
+import { PLAYING_FEET } from "./ada-sprites.ts";
 import {
   hex,
+  LOGICAL,
   mix,
   NATIVE,
   type PixelCanvas,
@@ -485,6 +487,15 @@ export const CONCERT_SUBJECT = {
   right: px(OPENING.half) + 7,
   bottom: row(STAGE_H) + 2,
 };
+
+/** Logical top-left of Ada playing her recorder (44 by 55) with her feet in the spotlight's pool. */
+export const STAGE_FIGURE = (() => {
+  const [x, y] = project(SPOT.lat, STAGE_H, SPOT.d);
+  return {
+    x: Math.round(x * LOGICAL - PLAYING_FEET.x),
+    y: Math.round(y * LOGICAL) - PLAYING_FEET.y,
+  };
+})();
 
 export const CONCERT_HALL: PixelScene = {
   id: "story-concert-hall",

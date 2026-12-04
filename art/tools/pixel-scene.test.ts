@@ -2,14 +2,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { playing } from "./ada-sprites.ts";
+import { catSitting, pennyAtDoor } from "./family-sprites.ts";
+import { CONCERT_HALL, STAGE_FIGURE } from "./pixel-concert-hall.ts";
 import {
   ADA_ROOM_SUBJECT,
+  HALL_FIGURES,
   ADA_ROOM_THUMBNAIL,
   brightestWindow,
   GLOW,
   house,
   HOUSE_SCENES,
   type HouseOptions,
+  ROOM_FIGURES,
   ROOM_VARIANTS,
   ROOMS,
 } from "./pixel-house.ts";
@@ -70,6 +75,23 @@ test("subject boxes lie inside their canvas and fit a 720 by 405 desktop view", 
     assert(top >= 0 && top < bottom && bottom <= NATIVE.height * LOGICAL, `${id} rows`);
     assert(right - left <= 716 && bottom - top <= 157, `${id} fits above the panel`);
   }
+});
+
+test("the bed cats, Penny at the door and Ada on stage stand inside their scenes' subject boxes", () => {
+  const hall = PIXEL_SCENES.find(({ id }) => id === "story-front-door")!.subject;
+  for (const [subject, { x, y }, { height, width }] of [
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.gadget, catSitting("gadget").image],
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.kiwi, catSitting("kiwi").image],
+    [hall, HALL_FIGURES.penny, pennyAtDoor().image],
+    [CONCERT_HALL.subject, STAGE_FIGURE, playing()],
+  ] as const) {
+    assert(Number.isInteger(x) && Number.isInteger(y));
+    assert(x >= subject.left! && x + width <= subject.right!, `${x} + ${width}`);
+    assert(y >= subject.top && y + height <= subject.bottom, `${y} + ${height}`);
+  }
+  // Penny's paws rest on the hall floor's figure row, as Ada's feet do in her doorway.
+  assert.equal(HALL_FIGURES.penny.y + pennyAtDoor().image.height, hall.bottom - 2 * LOGICAL);
+  assert.equal(ROOM_FIGURES.list.y + 54, ADA_ROOM_SUBJECT.bottom - 2 * LOGICAL);
 });
 
 test("the Earth thumbnail crops Ada's room 2:1 inside the house, as the manifest row gives it", () => {

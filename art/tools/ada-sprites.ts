@@ -33,9 +33,9 @@ export const PALETTE: Readonly<Record<string, string>> = {
   W: "#ffffff", // shoe
   c: "#c0cbdc", // shoe shade
   q: "#f6757a", // sole
-  r: "#7a4a32", // recorder
-  e: "#5a3424", // recorder shade
-  R: "#efe4c8", // recorder ring
+  r: "#69473a", // recorder, the desk recorder's body
+  e: "#4a2c20", // recorder shade, the desk's wood ink
+  R: "#efe4c8", // recorder beak and rings
 };
 // The sprite canvas: 44 px wide, the head's centre line at x 21.5.
 export const SPRITE_WIDTH = 44;
@@ -160,8 +160,8 @@ const PLAYING = [
   "............................................",
   ".........H........................H.........",
   "............................................",
-  "........H............re............H........",
-  "........Hs...........re...........sH........",
+  "........H............RR............H........",
+  "........Hs...........RR...........sH........",
   "........Hs..........re..H.........sH........",
   "........H...........HHHHwHH........H........",
   "........HssssHPPPPPHwwwHwwwHHHsssssH........",
@@ -274,15 +274,9 @@ function paint(image: RgbaImage, grid: Grid, dx: number, dy: number, colours = P
 
 const INK = rgb(PALETTE.H!);
 
-/** Ada playing the recorder, feet on the canvas row under her shoes; a soft ink shadow under them. */
+/** Ada playing the recorder, its ivory beak at her lips, soles on the bottom row; binary alpha. */
 export function playing(): RgbaImage {
-  const image = blankImage(SPRITE_WIDTH, PLAYING.length + 1);
-  // The shadow: ink at alpha 60, a 22 by 3 lozenge under the shoes; the sprite draws over it.
-  for (let y = 0; y < 3; y++) {
-    for (let x = y === 1 ? 0 : 2; x <= (y === 1 ? 21 : 19); x++) {
-      image.data.set([...INK, 60], ((53 + y) * image.width + 9 + x) * 4);
-    }
-  }
+  const image = blankImage(SPRITE_WIDTH, PLAYING.length);
   paint(image, compose("open", PLAYING), 0, 0);
   return image;
 }

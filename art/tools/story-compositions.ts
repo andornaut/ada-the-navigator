@@ -8,8 +8,17 @@ import { composite, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
+import { playing } from "./ada-sprites.ts";
+import { catSitting, pennyAtDoor } from "./family-sprites.ts";
 import { RAIN_FIGURES } from "./pixel-community-garden.ts";
-import { ADA_ROOM_SUBJECT, house, ROOM_FIGURES, ROOM_VARIANTS } from "./pixel-house.ts";
+import { STAGE_FIGURE } from "./pixel-concert-hall.ts";
+import {
+  ADA_ROOM_SUBJECT,
+  HALL_FIGURES,
+  house,
+  ROOM_FIGURES,
+  ROOM_VARIANTS,
+} from "./pixel-house.ts";
 import { exportScene, type Subject } from "./pixel-scene.ts";
 import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 import { SCHOOLYARD_FIGURES } from "./pixel-schoolyard.ts";
@@ -59,7 +68,23 @@ const figureScenes = {
   [rainScene]: RAIN_FIGURES,
   [peakNightScene]: [["story-ada-night", ROOM_FIGURES.night.x, ROOM_FIGURES.night.y, 1]],
   [lunchScene]: SCHOOLYARD_FIGURES,
+  // Gadget and Kiwi watch from the bed.
+  "story-ada-room-unpolished-cats": [
+    ["story-bed-gadget", ROOM_FIGURES.gadget.x, ROOM_FIGURES.gadget.y, 1],
+    ["story-bed-kiwi", ROOM_FIGURES.kiwi.x, ROOM_FIGURES.kiwi.y, 1],
+  ],
+  // Penny waits by the front door.
+  "story-front-door-mom": [["story-door-penny", HALL_FIGURES.penny.x, HALL_FIGURES.penny.y, 1]],
+  // Ada plays her recorder in the spotlight.
+  "story-concert-hall": [["story-stage-ada", STAGE_FIGURE.x, STAGE_FIGURE.y, 1]],
 } as const;
+/** Figures drawn by the sprite generators rather than read from art/sources/story/. */
+const generatedFigures = new Map<string, () => RgbaImage>([
+  ["story-bed-gadget", () => catSitting("gadget").image],
+  ["story-bed-kiwi", () => catSitting("kiwi").image],
+  ["story-door-penny", () => pennyAtDoor().image],
+  ["story-stage-ada", playing],
+]);
 const sharedFigurePaths = new Map([
   ["story-schoolyard-casey", "story-party-casey"],
   ["story-schoolyard-sam", "story-party-sam"],
@@ -317,7 +342,7 @@ export async function buildStoryCompositions(output: string) {
       addScene(
         asset.id,
         scenes[canonical.id]!.base,
-        scenes[canonical.id]!.layers,
+        [...scenes[canonical.id]!.layers],
         pixelSubjects.get(canonical.id),
       );
   }
@@ -326,7 +351,9 @@ export async function buildStoryCompositions(output: string) {
     const plate = original(id);
     const authored = { ...plate, data: new Uint8Array(plate.data) };
     for (const [name, x, y, scale] of figures) {
-      const sprite = decodePng(readFileSync(`${references}${name.slice(6)}.png`));
+      const sprite =
+        generatedFigures.get(name)?.() ??
+        decodePng(readFileSync(`${references}${name.slice(6)}.png`));
       const displayWidth = sprite.width * scale;
       const displayHeight = sprite.height * scale;
       const image = resizeNearest(displayWidth * 2, displayHeight * 2, sprite);

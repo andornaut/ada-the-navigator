@@ -1,4 +1,4 @@
-// Standalone household character sprites. Story backgrounds remain environment-only.
+// Standalone household character sprites. The sitting pair also sit on Ada's bed as story figures.
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
