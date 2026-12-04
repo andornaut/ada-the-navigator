@@ -1144,7 +1144,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     Rapid Missile remains faster at every level.
   - Scattershot: the close-range weapon, a shotgun of visual dots across -30 to
     30 degrees, 7 at level 1, then 9, then 11, one volley every 1.0 s. Its range
-    is a fixed 100 world units on every device, and levels add dots. Up
+    is a fixed 125 world units on every device, and levels add dots. Up
     close every dot hits; toward its range the spread covers more area but fewer
     dots hit. Each pellet deals 0.8, 1 and 1.2 times Laser damage at levels 1,
     2 and 3. Dots do not apply damage over time.
@@ -1197,7 +1197,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Phaser        | 300 | 350                      |
   | Rapid Missile | 220 | 350                      |
   | Heavy Missile | 220 | 350                      |
-  | Scattershot   | 100 | 100                      |
+  | Scattershot   | 125 | 125                      |
   | Ring burst    |   – | 200                      |
   | Charged Lance |   – | The game area's width    |
   | Mine layer    |   – | Contact with a laid mine |
