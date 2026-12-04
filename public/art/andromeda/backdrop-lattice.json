@@ -884,21 +884,21 @@
     "cameras": 8,
     "today": "#6A6E86",
     "todayContrast": 1.763,
-    "extreme": "#727994",
-    "extremeContrast": 1.516,
+    "extreme": "#737994",
+    "extremeContrast": 1.507,
     "signals": {
       "ink": {
         "color": "#181425",
         "today": 3.592,
-        "after": 4.178,
+        "after": 4.202,
         "location": {
           "camera": 5,
-          "x": 521,
-          "y": 132,
-          "luminance": 0.1934902005851578,
-          "sourceColor": "#727994",
-          "sourceX": 525,
-          "sourceY": 132
+          "x": 465,
+          "y": 166,
+          "luminance": 0.1948848077354219,
+          "sourceColor": "#737994",
+          "sourceX": 439,
+          "sourceY": 157
         }
       }
     },
@@ -918,15 +918,15 @@
       },
       "hullDark": {
         "color": "#445A76",
-        "minimum": 1.64,
+        "minimum": 1.649,
         "location": {
           "camera": 5,
-          "x": 521,
-          "y": 132,
-          "luminance": 0.1934902005851578,
-          "sourceColor": "#727994",
-          "sourceX": 525,
-          "sourceY": 132
+          "x": 465,
+          "y": 166,
+          "luminance": 0.1948848077354219,
+          "sourceColor": "#737994",
+          "sourceX": 439,
+          "sourceY": 157
         }
       }
     }

@@ -198,8 +198,22 @@ const RULES = {
       lit: { radius: 1.04, push: { crescent: 0.55, gibbous: 0.9 } },
       ring: { radii: [2, 0.42], tilt: -14, band: { from: 0.78, to: 0.98 } },
     },
-    // `alpha`: the veil's and the core's peak alpha, baked into the textures.
-    nebula: { display: [768, 320], scale: 4, filter: "linear", alpha: { veil: 0.4125, core: 0.6 } },
+    // Flat steps baked into the textures, back to front: each covers where the nebula's density,
+    // value noise at `noise` px scales, passes `above`, inside the step before it, and draws its
+    // `tone` at `alpha`; a `lit` step sits that many px toward the light. Islands under `minArea`
+    // texels are dropped.
+    nebula: {
+      display: [768, 320],
+      scale: 4,
+      filter: "linear",
+      noise: [150, 60],
+      steps: [
+        { tone: "veil", above: 0.12, alpha: 0.2 },
+        { tone: "veil", above: 0.3, alpha: 0.4125, lit: 14 },
+        { tone: "core", above: 0.4, alpha: 0.45, lit: 20 },
+      ] as { tone: "veil" | "core"; above: number; alpha: number; lit?: number }[],
+      minArea: 40,
+    },
     cluster: {
       glow: { sigma: [64, 42], alpha: 0.5 },
       stars: { count: 90, spread: [47.6, 34], radius: [0.5, 0.8], largeShare: 0.2 },
@@ -790,36 +804,70 @@ function sample(t: Texture, x: number, y: number): [number, number, number, numb
   return a > 1e-6 ? [out[0] / a, out[1] / a, out[2] / a, a] : [0, 0, 0, 0];
 }
 
-/** One nebula bank: two soft field-tone veils in an elliptical envelope. */
-function nebulaTexture(seed: number, variant: number, colors: Record<string, string>): Texture {
-  const { display, scale } = RULES.phenomena.nebula;
+/**
+ * One nebula bank: flat steps of the veil and core tones under one light, no blur. Each step is
+ * the crisp region where one smooth density (an elliptical envelope times seeded value noise)
+ * passes its threshold, inside the step before it; a `lit` step must also pass it `lit` px
+ * further from the light, so it sits on the lit side of the mass. Edges carry 4 by 4
+ * supersampled coverage and islands under `minArea` texels are dropped, so every shape stays
+ * large. A core tone equal to the field background draws no core. The texture is clear at its
+ * edge.
+ */
+function nebulaTexture(
+  seed: number,
+  variant: number,
+  colors: Record<string, string>,
+  background: string,
+): Texture {
+  const rule = RULES.phenomena.nebula;
+  const { display, scale } = rule;
   const [w, h] = [display[0]! / scale, display[1]! / scale];
   const salt = `nebula-${variant}`;
-  const noise = (x: number, y: number, s: number, tag: string) =>
-    0.65 * vn(seed, x, y, s, `${salt}-${tag}-1`) +
-    0.35 * vn(seed, x, y, s / 2.3, `${salt}-${tag}-2`);
-  const clamp = (v: number) => Math.max(0, Math.min(1, v));
-  const [cores, veils]: [number[], number[]] = [[], []];
-  for (let j = 0; j < h; j++) {
-    for (let i = 0; i < w; i++) {
-      const [x, y] = [(i + 0.5) * scale - display[0]! / 2, (j + 0.5) * scale - display[1]! / 2];
-      const envelope = Math.exp(-((x / 280) ** 2 + (y / 105) ** 2) * 1.6);
-      // A window that reaches zero at the texture edge, so no seam shows.
-      const edge = (1 - ((2 * x) / display[0]!) ** 8) * (1 - ((2 * y) / display[1]!) ** 8);
-      const core = envelope * ((noise(x, y * 1.6, 160, "core") * 0.5 + 0.5) * 1.6 - 0.3);
-      const veil = envelope * (noise(x, y, 90, "veil") * 0.5 + 0.2);
-      cores.push(clamp(core) * edge);
-      veils.push(clamp(veil) * edge);
+  const density = (x: number, y: number) => {
+    if (Math.abs(x) >= display[0]! / 2 || Math.abs(y) >= display[1]! / 2) {
+      return 0;
     }
+    const envelope = Math.exp(-((x / 280) ** 2 + (y / 105) ** 2) * 1.6);
+    // A window that reaches zero at the texture edge, so no step meets it.
+    const edge = (1 - ((2 * x) / display[0]!) ** 8) * (1 - ((2 * y) / display[1]!) ** 8);
+    const n =
+      0.75 * vn(seed, x, y * 1.4, rule.noise[0]!, `${salt}-1`) +
+      0.25 * vn(seed, x, y, rule.noise[1]!, `${salt}-2`);
+    return envelope * (0.5 + 0.5 * n) * edge;
+  };
+  const [lx, ly] = RULES.phenomena.planets.light;
+  const steps = rule.steps.filter(({ tone }) => tone === "veil" || colors.core !== background);
+  const alpha = { veil: new Float64Array(w * h), core: new Float64Array(w * h) };
+  const previous = { veil: 0, core: 0 };
+  let inside = new Float64Array(w * h).fill(1);
+  for (const { tone, above, alpha: a, lit = 0 } of steps) {
+    const c = new Float64Array(w * h);
+    for (let j = 0; j < h; j++) {
+      for (let i = 0; i < w; i++) {
+        let hits = 0;
+        for (let s = 0; s < 16; s++) {
+          const x = (i + ((s % 4) + 0.5) / 4) * scale - display[0]! / 2;
+          const y = (j + (Math.floor(s / 4) + 0.5) / 4) * scale - display[1]! / 2;
+          if (density(x, y) > above && density(x - lx! * lit, y - ly! * lit) > above) {
+            hits++;
+          }
+        }
+        c[j * w + i] = hits / 16;
+      }
+    }
+    withoutIslands(c, w, h, rule.minArea);
+    for (let p = 0; p < w * h; p++) {
+      c[p] = Math.min(c[p]!, inside[p]!);
+      alpha[tone][p] = alpha[tone][p]! + c[p]! * (a - previous[tone]);
+    }
+    previous[tone] = a;
+    inside = c;
   }
-  const core = blur1(cores, w, h, 6 / scale);
-  const veil = blur1(veils, w, h, 10 / scale);
   const data = new Float32Array(w * h * 4);
   const [veilC, coreC] = [float(colors.veil!), float(colors.core!)];
   for (let p = 0; p < w * h; p++) {
-    // The veil at its alpha, then the core over it at its own, as one straight-alpha texel.
-    const av = veil[p]! * RULES.phenomena.nebula.alpha.veil;
-    const ac = core[p]! * RULES.phenomena.nebula.alpha.core;
+    // The veil at its step's alpha, then the core over it at its own, as one straight-alpha texel.
+    const [av, ac] = [alpha.veil[p]!, alpha.core[p]!];
     const a = ac + av * (1 - ac);
     const c = [0, 1, 2].map((k) =>
       a > 1e-6 ? (coreC[k]! * ac + veilC[k]! * av * (1 - ac)) / a : 0,
@@ -827,6 +875,40 @@ function nebulaTexture(seed: number, variant: number, colors: Record<string, str
     data.set([c[0]!, c[1]!, c[2]!, a], p * 4);
   }
   return { width: w, height: h, data };
+}
+
+/** `coverage` with every 8-connected island whose summed coverage is under `minArea` cleared. */
+function withoutIslands(coverage: Float64Array, w: number, h: number, minArea: number) {
+  const seen = new Uint8Array(w * h);
+  for (let start = 0; start < w * h; start++) {
+    if (seen[start] || coverage[start]! === 0) {
+      continue;
+    }
+    const island = [start];
+    seen[start] = 1;
+    let area = 0;
+    for (let k = 0; k < island.length; k++) {
+      const p = island[k]!;
+      area += coverage[p]!;
+      const [x, y] = [p % w, Math.floor(p / w)];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const [nx, ny] = [x + dx, y + dy];
+          const q = ny * w + nx;
+          if (nx >= 0 && ny >= 0 && nx < w && ny < h && !seen[q] && coverage[q]! > 0) {
+            seen[q] = 1;
+            island.push(q);
+          }
+        }
+      }
+    }
+    if (area < minArea) {
+      for (const p of island) {
+        coverage[p] = 0;
+      }
+    }
+  }
+  return coverage;
 }
 
 const vn = (seed: number, x: number, y: number, scale: number, salt: string) => {
@@ -841,31 +923,6 @@ const vn = (seed: number, x: number, y: number, scale: number, salt: string) => 
     1
   );
 };
-
-function blur1(values: number[], w: number, h: number, sigma: number): number[] {
-  const reach = Math.ceil(sigma * 3);
-  const kernel = Array.from({ length: 2 * reach + 1 }, (_, k) =>
-    Math.exp(-((k - reach) ** 2) / (2 * sigma * sigma)),
-  );
-  const sum = kernel.reduce((a, b) => a + b, 0);
-  const pass = (src: number[], horizontal: boolean) => {
-    const out = new Array<number>(w * h).fill(0);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        let v = 0;
-        for (let k = -reach; k <= reach; k++) {
-          const [sx, sy] = horizontal ? [x + k, y] : [x, y + k];
-          if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
-            v += src[sy * w + sx]! * kernel[k + reach]!;
-          }
-        }
-        out[y * w + x] = v / sum;
-      }
-    }
-    return out;
-  };
-  return pass(pass(values, true), false);
-}
 
 function writeTexture(path: string, t: Texture) {
   const image = blankImage(t.width, t.height);
@@ -1292,7 +1349,12 @@ for (const galaxy of GALAXIES) {
     }
     const assets = recipe.assets as string[];
     const entries = assets.map((id, k) => {
-      const texture = nebulaTexture(data.seed, k + 1, recipe.colors as Record<string, string>);
+      const texture = nebulaTexture(
+        data.seed,
+        k + 1,
+        recipe.colors as Record<string, string>,
+        data.background,
+      );
       nebulae.push(texture);
       writes.push(() => writeTexture(`${art}${galaxy}/nebula-${k + 1}.png`, texture));
       const { display } = RULES.phenomena.nebula;

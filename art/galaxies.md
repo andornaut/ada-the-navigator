@@ -220,11 +220,11 @@ repaired hub.
 
 ## Backdrop haze
 
-A galaxy may add a backdrop haze: soft field-coloured shapes fixed to the
+A galaxy may add a backdrop haze: flat field-coloured shapes fixed to the
 screen, like a distant sky. Rebuild with `node art/tools/haze.ts`. A galaxy
 with a haze links `backdropHaze` from its manifest to its `haze.json`; a
 galaxy without the link draws none. Andromeda's is two spiral arms round a
-pale core ([Andromeda](andromeda.md)).
+core ([Andromeda](andromeda.md)).
 
 `haze.json`, version 1:
 
@@ -234,17 +234,24 @@ pale core ([Andromeda](andromeda.md)).
 | `layer`    | `backdrop`      | The fixed part of [L2](backdrop.md#layers): over the sky gradient, under the far items, planets and plates, the stars, the debris, current streaks and every play object                |
 | `anchor`   | `view`          | The texture's centre on the play view's centre at its display size, fixed to the screen: it never scrolls, turns or scales with the camera. The 720 by 360 view sits inside its margins |
 | `parallax` | 0               | No movement with the camera; the [backdrop layers](backdrop.md) in front of it carry motion                                                                                             |
-| `filter`   | `linear`        | Draw the texture with linear filtering at its display size; every edge is blurred, so the half-resolution texels never show                                                             |
+| `filter`   | `linear`        | Draw the texture with linear filtering at its display size; every edge carries supersampled coverage, so the half-resolution texels never show                                          |
 
-- Straight alpha over the field: each texel's colour is the field colours the
-  generator painted, blurred with a Gaussian of sigma 20 logical px.
-- Andromeda's arms are logarithmic spirals `r = 36 e^(0.42 t)` for `t` from 0
-  to 4.2 radians, squashed to 0.55 vertically, two arms half a turn apart: an
-  `environment` stroke 92 px wide at alpha 0.9 and an `environmentDetail`
-  stroke 28 px wide at alpha 0.55, a quarter radian ahead. The core is two
-  ellipses at (660, 186) of the texture, which lands at (540, 126) of the play
-  view: the `environment` colour 92 by 52 px at alpha 0.55 and
-  `environmentDetail` 40 by 22 px at alpha 0.45.
+- Straight alpha over the field, in three flat steps with no blur, each its
+  colour at its alpha over the steps before it. A step covers two arms and a
+  core ellipse at (660, 186) of the texture, which lands at (540, 126) of the
+  play view. The arms follow logarithmic spirals `r = 36 e^(0.42 t)`,
+  squashed to 0.55 vertically, half a turn apart, each tapering to 0.45 of
+  its width at t = 4.2; the arm width is at the core end:
+
+  | Step | Colour              | Alpha | Arm width | Arms to t | Arm phase | Core radii |
+  | ---- | ------------------- | ----: | --------: | --------: | --------: | ---------- |
+  | 1    | `environment`       |   0.4 |    150 px |       4.2 |         0 | 150 by 86  |
+  | 2    | `environment`       |   0.8 |     80 px |       3.6 |         0 | 92 by 52   |
+  | 3    | `environmentDetail` |   0.4 |     44 px |       2.5 |      0.25 | 40 by 22   |
+
+- Edges carry 4 by 4 supersampled coverage and move by up to 8% of their
+  distance with seeded value noise at 36 and 16 px, so each step's outline is crisp
+  and slightly uneven.
 - Arms and core derive from the same field roles. The
   [backdrop caps](backdrop.md#contrast-caps) validate their composed field
   tones; Andromeda's plates only darken.

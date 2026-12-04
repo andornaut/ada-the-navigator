@@ -187,12 +187,21 @@ sky when its id changes.
   chunk comes into view.
 - **Far items.** The look is `far[floor(unit("far-look") n)]`. A `nebula`
   draws one of its two `assets`, `floor(unit("far-variant") 2)`, centred on
-  the item at 768 by 320 logical px with linear filtering; the textures are
-  192 by 80 texels, straight alpha, the veil at peak alpha 0.4125 and the
-  core over it at 0.6 (`nebula.alpha`). Its `core` and `veil` take the galaxy's
-  nebula hue offset and chroma scale: Whirlpool's core +40 at 1.7 and veil -10
-  at 1.5; Phantom's core -18 at 1.6 and veil +8 at 1.3, so its smoke stays
-  violet. A `cluster` is a Gaussian glow in `glow`
+  the item at 768 by 320 logical px with linear filtering. Its `core` and
+  `veil` take the galaxy's nebula hue offset and chroma scale: Whirlpool's
+  core +40 at 1.7 and veil -10 at 1.5; Phantom's core -18 at 1.6 and veil +8
+  at 1.3, so its smoke stays violet. The textures are 192 by 80 texels,
+  straight alpha, in flat steps with no blur (`nebula.steps`). One density, an
+  elliptical envelope (280 by 105 px) times seeded value noise at 150 px
+  (1.4 times finer vertically) and 60 px (`nebula.noise`), sets every step, each inside the one before it: the
+  outer veil where it passes 0.12, at alpha 0.2; the inner veil past 0.3, at
+  0.4125; the core past 0.4, at 0.45 over the veil. The inner veil and the
+  core are lit steps: they must also pass their threshold 14 and 20 px
+  further from the light, so they sit on the mass's upper-left side. Edges
+  carry 4 by 4 supersampled coverage, islands under 40 texels are dropped
+  (`nebula.minArea`) and the texture is clear at its edge. A core tone equal
+  to the field background draws no core, so Whirlpool's light field shows
+  its two veil steps only. A `cluster` is a Gaussian glow in `glow`
   (sigma 64 by 42 px, alpha 0.5) with 90 stars in `star` at up to `alpha`,
   normally spread 47.6 by 34 px (Box-Muller on salts `cluster-{k}-r` and
   `cluster-{k}-a` of the item's cell), radius 0.5 px, or 0.8 px when
@@ -237,7 +246,7 @@ sky when its id changes.
 | Sunflower | `petal`: a diamond 236 by 71                 | `#DFCA99`  | `#D2C490` |  1.12:1 |
 | Cartwheel | `rim`: a ring 224 by 112, opening 165 by 83  | `#BCA190`  | `#B7988C` |  1.18:1 |
 | Whirlpool | `arm`: 250 degrees of a tapering spiral      | `#BDD0C4`  | `#B3C8BF` |  1.17:1 |
-| Andromeda | `disc`: an ellipse 224 by 112                | `#898EA9`  | `#8E94B0` |  1.52:1 |
+| Andromeda | `disc`: an ellipse 224 by 112                | `#898EA9`  | `#8E94B0` |  1.51:1 |
 | Needle    | `lens`: 401 by 24 along the band, -6 degrees | `#C6BFA9`  | `#C0B6A1` |  1.11:1 |
 | Phantom   | `slab`: three arms 118 long and 47 wide      | `#544D5A`  | `#4E4652` |  1.32:1 |
 
@@ -259,7 +268,7 @@ data holds the drawn values:
 | Stars                | Alpha times 0.75                                                   |
 | Cluster stars        | `alpha` times 0.8                                                  |
 | Streaks              | Alpha times 0.8                                                    |
-| Nebula, cluster glow | Shared rules: `nebula.alpha` and `cluster.glow.alpha` above        |
+| Nebula, cluster glow | Shared rules: `nebula.steps` and `cluster.glow.alpha` above        |
 | Rocks, far rocks     | At runtime, by `value` ([Rocks](#generation))                      |
 
 L2 tones are capped under the full-strength brightest plate, and the rare
@@ -272,7 +281,7 @@ layer `parallax` with its chunk sizes, chances, salts, sizes and geometry
 (`phenomena.planets` with `checker`, `lit` and `ring`, `phenomena.nebula`,
 `phenomena.cluster`, `plates` with `lattice`, `empty` and `size`, `stars`,
 `debris`); `plates.blend` (`darker` `multiply`, `lighter` `screen`);
-`phenomena.nebula.alpha`, baked into the textures; `stars.twinkle`;
+`phenomena.nebula.steps`, baked into the textures; `stars.twinkle`;
 `debris.specks` (`cell`, `alpha`), `debris.rocks` and `debris.farRocks`
 (`salt`, `cell`, `chance`, `scale`, `value`, `checker`) and `debris.streaks`
 (`cell`, `length`, `width`); `caps`; and `check` (the sampled
@@ -343,7 +352,7 @@ Measured over the sampled cameras, from each galaxy's `check`:
 | Sunflower |       8 | 6.083 / 9.761                            | 1.515 / 3.831                                         |
 | Whirlpool |       9 | 6.078 / 9.264                            | 1.559 / 3.636                                         |
 | Needle    |       7 | 5.282 / 8.542                            | 1.785 / 3.353                                         |
-| Andromeda |       8 | 3.592 / 4.178                            | 2.675 / 1.640                                         |
+| Andromeda |       8 | 3.592 / 4.202                            | 2.675 / 1.649                                         |
 | Cartwheel |       9 | 4.036 / 6.078                            | 2.362 / 2.385                                         |
 | Phantom   |       8 | None: the same ink, no floor             | 6.550 / 1.027                                         |
 
