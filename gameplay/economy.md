@@ -243,10 +243,12 @@ donations or nonquest achievement bonuses. See [Quests](quests.md#rewards).
 The stock and service decisions are recorded in
 [Station, Shop and Exchange](../docs/work/ada-0339.md).
 
-Stations are common near the galactic center and rare beyond it. Inside a
-galaxy's 25000 charting circle they average one per 12,000 by 12,000 world
-units, about 14. Outside it they average one per 32,000 by 32,000, about 30
-across the rest of the 180000-unit galaxy, so a galaxy holds about 44. Named
+Stations are common near the galactic center and grow much sparser outward.
+Inside a galaxy's 25000 charting circle they average one per 12,000 by 12,000
+world units, about 14. Beyond it, the chance at distance r from the galactic
+center is (25000 / r)^2.5 times the inner chance: about 16 stations from 25000
+to 50000, 7 from 50000 to 75000 and 4 beyond, about 27 outside the circle and
+41 per galaxy. Distances are shortest wrapped distances. Named
 story stations, Andromeda's settlements and Cartwheel's mining hub are placed
 first and count toward their area's average. Station placement remains seeded
 and stable across flights; a saved station id that no longer exists is
