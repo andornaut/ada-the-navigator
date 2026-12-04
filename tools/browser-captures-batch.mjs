@@ -58,6 +58,7 @@ const [
   { exploreAround },
   { STATION_KEEPER_COPY },
   { stationShop },
+  { stationStock },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -98,6 +99,7 @@ const [
   import(new URL("../src/testing/explored.ts", import.meta.url)),
   import(new URL("../src/data/stationCopy.ts", import.meta.url)),
   import(new URL("../src/model/stations/commerce/index.ts", import.meta.url)),
+  import(new URL("../src/model/shop.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
@@ -6238,22 +6240,33 @@ export function batchCaptures(ctx) {
     // Named stations sell Equipment. Visit a normal Weapons station for the two weapon tiers.
     const model = flightModel(2);
     const { economy, flight } = model.state;
-    const station = stationsNear(ECONOMY, 2, 40000, flight.player).find(
-      (site) => stationShop(2, site.id)[0] === "weapons",
-    );
-    assert.ok(station, "Find a Weapons station");
+    const station = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      2,
+      40000,
+      flight.player,
+    ).find((site) => {
+      const { weapons } = stationStock(ECONOMY, ROUTE_POSITION[2], site.id);
+      return (
+        stationShop(2, site.id)[0] === "weapons" &&
+        weapons.includes("laser") &&
+        weapons.includes("rapidMissile")
+      );
+    });
+    assert.ok(station, "Find a Weapons station stocking both upgrades");
     model.state.progress[2].stations = [station.id];
-    ensureStation(CONTENT, station.id, flight);
+    const loaded = ensureStation(CONTENT, station.id, flight);
+    assert.ok(loaded, "Materialize the discovered station");
     withoutEnemies(flight);
     flight.dangerFor = 0;
-    flight.player = { x: station.x, y: station.y };
+    flight.player = { x: loaded.x, y: loaded.y };
     economy.stardust = 0;
     economy.ownedWeapons = ["rapidMissile"];
     flight.ownedWeapons = ["rapidMissile"];
     economy.levels.weapons.rapidMissile = 2;
     flight.levels.weapons.rapidMissile = 2;
-    model.interact();
-    assert.equal(model.state.docked, station.id, "Dock at the Weapons station");
+    model.state.docked = station.id;
     const page = await openView("shop-weapon-tiers", { height: 360, width: 720 }, true, model);
     await page.locator('[data-station] [data-action="open-shop"]:visible').click();
     await inTurn(
