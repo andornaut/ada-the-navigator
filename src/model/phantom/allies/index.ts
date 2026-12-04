@@ -3,6 +3,7 @@ import { CALF } from "../../../data/activities.ts";
 import { enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
 import type { GalaxyNumber } from "../../../data/types.ts";
+import { distance } from "../../../lib/index.ts";
 import { hardpointOffset } from "../../ai/index.ts";
 import type { FlightState, SpaceObject, Vec } from "../../types.ts";
 export interface PhantomAllySpec {
@@ -34,7 +35,6 @@ export interface AllyEligibility {
     ally: "chase" | "current" | "escort";
   }[];
 }
-const gap = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 const quests: Partial<Record<GalaxyNumber, Pick<PhantomAllySpec, "id" | "behavior" | "song">>> = {
   1: { behavior: "escort", id: "clover" },
   2: { behavior: "chase", id: "mica" },
@@ -157,9 +157,11 @@ function liveEnemy(object: SpaceObject): boolean {
   );
 }
 function targetFor(ally: PhantomAlly, flight: FlightState): Vec | undefined {
-  const enemies = flight.objects.filter(liveEnemy).sort((a, b) => gap(a, ally) - gap(b, ally));
+  const enemies = flight.objects
+    .filter(liveEnemy)
+    .sort((a, b) => distance(a, ally) - distance(b, ally));
   if (ally.behavior === "escort") {
-    return enemies.find((enemy) => gap(enemy, flight.player) <= T.allyIntercept);
+    return enemies.find((enemy) => distance(enemy, flight.player) <= T.allyIntercept);
   }
   for (const object of enemies) {
     const state = object.enemy!;
@@ -179,7 +181,7 @@ function targetFor(ally: PhantomAlly, flight: FlightState): Vec | undefined {
         );
         return { x: object.x + offset.x, y: object.y + offset.y };
       })
-      .sort((a, b) => gap(a, ally) - gap(b, ally));
+      .sort((a, b) => distance(a, ally) - distance(b, ally));
     if (points.length) {
       return points[0];
     }
@@ -203,13 +205,13 @@ export function stepPhantomAllies(
     ally.fireIn = Math.max(0, ally.fireIn - dt);
     const target = ally.behavior === "whale" ? undefined : targetFor(ally, flight);
     const destination = target ?? restingSlot(ally);
-    const distance = gap(ally, destination);
+    const separation = distance(ally, destination);
     const cap = ship.maxSpeed * (ally.behavior === "whale" ? CALF.speedFraction : 1);
-    const speed = Math.min(cap, distance);
-    const desired = distance
+    const speed = Math.min(cap, separation);
+    const desired = separation
       ? {
-          x: ((destination.x - ally.x) * speed) / distance,
-          y: ((destination.y - ally.y) * speed) / distance,
+          x: ((destination.x - ally.x) * speed) / separation,
+          y: ((destination.y - ally.y) * speed) / separation,
         }
       : { x: 0, y: 0 };
     const change = { x: desired.x - ally.velocity.x, y: desired.y - ally.velocity.y };
@@ -257,5 +259,5 @@ export function activePhantomSong(allies: readonly PhantomAlly[]): PhantomSong |
 
 /** Multiplies this frame's physics input without changing a catalog or a saved archetype. */
 export function phantomSongSpeed(song: PhantomSong | undefined, point: Vec): number {
-  return song && gap(song.center, point) <= song.radius ? T.songSpeed : 1;
+  return song && distance(song.center, point) <= song.radius ? T.songSpeed : 1;
 }

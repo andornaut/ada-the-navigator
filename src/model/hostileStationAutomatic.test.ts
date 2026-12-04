@@ -4,10 +4,10 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { fromScreen } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
-import { fromScreen } from "./convex.ts";
 import { enemyStardust } from "./drops.ts";
 import { enemyHull } from "./enemyBody.ts";
 import {

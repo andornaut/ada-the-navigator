@@ -1,5 +1,6 @@
+import { toScreen } from "../../lib/index.ts";
 import { scenerySilhouette } from "../asteroids.ts";
-import { inside, toScreen } from "../convex.ts";
+import { inside } from "../convex.ts";
 import type { FlightState, SpaceObject, Vec } from "../types.ts";
 import { flightWorldContext, segmentDistance, worldDelta } from "../world/index.ts";
 

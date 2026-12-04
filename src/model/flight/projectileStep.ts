@@ -1,4 +1,5 @@
 import type { GameContent } from "../../data/types.ts";
+import { magnitude } from "../../lib/index.ts";
 import { outlineContact, type Parts } from "../convex.ts";
 import { worldRecordObjectRemoval } from "../geography.ts";
 import { impactSurface } from "../projectileImpact.ts";
@@ -24,8 +25,6 @@ interface ProjectileStepContext {
     from: Vec,
   ) => void;
 }
-
-const length = (v: Vec) => Math.hypot(v.x, v.y);
 
 /** A shot's strike against a mine's drawn silhouette: a 6 px square about the shot. */
 const SHOT_PARTS: Parts = [
@@ -82,7 +81,7 @@ export function createProjectileStep({
         continue;
       }
       const travelTime = Math.min(elapsed, Math.max(0, shot.life));
-      const steps = Math.max(1, Math.ceil((length(shot.velocity) * travelTime) / 5));
+      const steps = Math.max(1, Math.ceil((magnitude(shot.velocity) * travelTime) / 5));
       for (let i = 0; i < steps && shot.life > 0; i++) {
         const from = { x: shot.x, y: shot.y };
         const radius = shotRadius(shot);

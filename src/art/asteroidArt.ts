@@ -9,6 +9,7 @@ import {
 } from "../data/asteroidCatalog.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { toScreen } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 
 /**
@@ -49,12 +50,9 @@ function onEdge(part: readonly Vec[], point: Vec): boolean {
   });
 }
 
-/** The view's projection of a world offset to display px: `(x - y, (x + y) / 2)`. */
-const project = (at: Vec): Vec => ({ x: at.x - at.y, y: (at.x + at.y) / 2 });
-
 /** The outline of world-unit footprint parts, projected to display px. */
 export function asteroidOutline(footprint: readonly (readonly Vec[])[]): AsteroidOutline {
-  const parts = footprint.map((part) => part.map(project));
+  const parts = footprint.map((part) => part.map(toScreen));
   const edges: [Vec, Vec][] = [];
   const PIECES = 12;
   parts.forEach((part, index) => {

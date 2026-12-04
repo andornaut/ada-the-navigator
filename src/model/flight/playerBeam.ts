@@ -1,6 +1,7 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { GameContent } from "../../data/types.ts";
 import { BEAM, type WeaponDefinition } from "../../data/weaponCatalog.ts";
+import { magnitude } from "../../lib/index.ts";
 import { type Parts, rayCircle } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { MINE_PARTS } from "../mineShape.ts";
@@ -27,8 +28,6 @@ interface PlayerBeamContact {
   readonly scenery: SceneryResolution;
 }
 
-const length = (v: Vec) => Math.hypot(v.x, v.y);
-
 export function fireBeam(
   { hit, scenery: projectileScenery }: PlayerBeamContact,
   content: GameContent,
@@ -39,7 +38,7 @@ export function fireBeam(
   events: FlightEvent[],
 ): void {
   const { drawnOf, frameOf, kinds: SCENERY } = projectileScenery;
-  const span = length(aim);
+  const span = magnitude(aim);
   // The beam reaches the Phaser's fixed reach from Ada's nose.
   const range = definition.beamRange ?? 0;
   if (!span || range <= 0) {
@@ -60,7 +59,7 @@ export function fireBeam(
     }
     const point = beamPoint(origin, heading, at);
     const normal = { x: point.x - image.x, y: point.y - image.y };
-    return { at, point: beamPoint(image, length(normal) ? direction(normal) : heading, radius) };
+    return { at, point: beamPoint(image, magnitude(normal) ? direction(normal) : heading, radius) };
   };
   const strikes: (Contact & { object: SpaceObject })[] = [];
   for (const object of flight.objects) {

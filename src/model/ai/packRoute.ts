@@ -1,7 +1,7 @@
 import type { EnemyNavigation, Point } from "../../data/enemyCatalog.ts";
-import { modulo } from "../../lib/index.ts";
+import { modulo, rotate } from "../../lib/index.ts";
 import { type WorldContext, worldDelta } from "../world/index.ts";
-import { rotate, seeded } from "./course.ts";
+import { seeded } from "./course.ts";
 
 /** Samples along the shared ellipse for its arc length. */
 const SAMPLES = 64;
@@ -109,11 +109,11 @@ export function packSlot(
     x: (a.x + (b.x - a.x) * share) * radius,
     y: (a.y + (b.y - a.y) * share) * radius,
   };
-  const offset = rotate(local, heading);
+  const offset = rotate(heading, local);
   const step = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-  const tangent = rotate(
-    { x: ((b.x - a.x) / step) * side, y: ((b.y - a.y) / step) * side },
-    heading,
-  );
+  const tangent = rotate(heading, {
+    x: ((b.x - a.x) / step) * side,
+    y: ((b.y - a.y) / step) * side,
+  });
   return { point: { x: anchor.x + offset.x, y: anchor.y + offset.y }, tangent };
 }

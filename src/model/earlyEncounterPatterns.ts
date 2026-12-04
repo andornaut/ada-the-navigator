@@ -1,6 +1,6 @@
 import { LANCE_TELL } from "../data/enemyCatalog.ts";
 import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
-import { toScreen } from "./convex.ts";
+import { toScreen } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 import { type WorldContext, worldDelta } from "./world/index.ts";
 

@@ -21,8 +21,9 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
+import { fromScreen } from "../lib/index.ts";
 import { createEnemy, damageEnemy, stepEnemy } from "./ai/index.ts";
-import { fromScreen, partsReach, worldParts } from "./convex.ts";
+import { partsReach, worldParts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { createFlight, spawnPlannedHostileStation } from "./flight/index.ts";
 import {

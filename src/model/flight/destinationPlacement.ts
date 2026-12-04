@@ -3,6 +3,7 @@ import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent } from "../../data/types.ts";
+import { magnitude } from "../../lib/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { CHARTING_RADIUS } from "../explored.ts";
 import { landmarkSites } from "../landmarks.ts";
@@ -43,8 +44,6 @@ interface DestinationPlacementContext {
   ) => number;
 }
 
-const length = (v: Vec) => Math.hypot(v.x, v.y);
-
 export function ensureDestination(
   context: DestinationPlacementContext,
   content: GameContent,
@@ -72,9 +71,9 @@ export function ensureDestination(
     return held;
   }
   const heading = direction(
-    length(flight.velocity)
+    magnitude(flight.velocity)
       ? flight.velocity
-      : length(flight.facing)
+      : magnitude(flight.facing)
         ? flight.facing
         : { x: 0, y: -1 },
   );

@@ -3,8 +3,8 @@ import { expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { toScreen } from "../lib/index.ts";
 import * as ai from "./ai/index.ts";
-import { toScreen } from "./convex.ts";
 import { activeEnemyBeams, createUnpopulatedFlight, stepFlight } from "./flight/index.ts";
 import type { FlightInput, SpaceObject, Vec } from "./types.ts";
 

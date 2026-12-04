@@ -11,6 +11,7 @@ import {
 } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { distance } from "../lib/index.ts";
 import { dropRandom } from "./drops.ts";
 import { type LandmarkSite, landmarkSites } from "./landmarks.ts";
 import { stationById, type StationSite } from "./stations/index.ts";
@@ -50,8 +51,6 @@ export interface BoardContext {
   readonly hostiles: readonly Vec[];
   readonly stationSite?: (id: string) => StationSite | null;
 }
-
-const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** The held job in a galaxy's optional task slot, if the slot holds a job. */
 export function heldJob(galaxy: GalaxyNumber, book: Pick<GameState, "tasks">): HeldJob | undefined {

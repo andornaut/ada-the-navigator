@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import type { Weapon } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
-import { fromScreen } from "./convex.ts";
+import { fromScreen } from "../lib/index.ts";
 import { activeBeamFlashes, createFlight, stepFlight } from "./flight/index.ts";
 import { nosePoint } from "./nose.ts";
 import { planPlayerVolley } from "./playerProjectiles.ts";

@@ -32,7 +32,7 @@ import type { PreferredRange } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { WeaponLevel } from "../../data/types.ts";
-import { toScreen } from "../convex.ts";
+import { magnitude, rotate, scale, toScreen } from "../../lib/index.ts";
 import type { EarlyEncounterState } from "../earlyEncounterRuntime.ts";
 import {
   fixedMuzzleOffset,
@@ -289,14 +289,8 @@ export interface EnemyIntent {
   velocity: Point;
 }
 
-const magnitude = (point: Point): number => Math.hypot(point.x, point.y);
 const unit = direction;
 const UP: Point = { x: 0, y: -1 };
-
-const rotate = (vector: Point, angle: number): Point => ({
-  x: vector.x * Math.cos(angle) - vector.y * Math.sin(angle),
-  y: vector.x * Math.sin(angle) + vector.y * Math.cos(angle),
-});
 
 /**
  * Ada's averaged velocity for aim after `dt` more seconds at `current`: an exponential average
@@ -583,8 +577,6 @@ function arrive(
   return { x: (offset.x / distance) * arrival, y: (offset.y / distance) * arrival };
 }
 
-const scaled = (vector: Point, size: number): Point => ({ x: vector.x * size, y: vector.y * size });
-
 /** How far inward a circling course turns from afar, relative to its sideways share. */
 const LOOP_INWARD = 3;
 
@@ -602,8 +594,8 @@ function circling(
   const offset = worldDelta(context, point, state.position);
   const distance = magnitude(offset);
   const outward = distance
-    ? scaled(offset, 1 / distance)
-    : rotate(UP, seeded(state.id, 15) * Math.PI * 2);
+    ? scale(1 / distance, offset)
+    : rotate(seeded(state.id, 15) * Math.PI * 2, UP);
   const correction = Math.max(-LOOP_INWARD, Math.min(1, 1 - distance / radius));
   return unit({
     x: outward.x * correction - side * outward.y,
@@ -630,7 +622,7 @@ function follow(
     y: velocity.y / Math.max(0.001, speed) + offset.y / reach,
   };
   const size = magnitude(request);
-  return size > 1 ? scaled(request, 1 / size) : request;
+  return size > 1 ? scale(1 / size, request) : request;
 }
 
 /** A noncombat course with the existing peer separation, at the same pace. */
@@ -646,7 +638,7 @@ function separated(
     return course;
   }
   const steered = unit({ x: course.x / pace + push.x, y: course.y / pace + push.y });
-  return magnitude(steered) ? scaled(steered, pace) : course;
+  return magnitude(steered) ? scale(pace, steered) : course;
 }
 
 /** A movable ship's request raised to ENEMY_KEEP_MOVING.minimumShare, along its facing at rest. */
@@ -656,8 +648,8 @@ function keepMoving(state: EnemyState, request: Point): Point {
   if (share >= floor) {
     return request;
   }
-  const course = share ? scaled(request, 1 / share) : unit(state.facing);
-  return scaled(magnitude(course) ? course : UP, floor);
+  const course = share ? scale(1 / share, request) : unit(state.facing);
+  return scale(floor, magnitude(course) ? course : UP);
 }
 
 /** Whether a ship flies a mining hull, which traces asteroid edges while idle. */
@@ -738,7 +730,7 @@ function packCourse(
     state.id,
   );
   return slot
-    ? follow(definition, context, speed, slot.point, scaled(slot.tangent, pace), state)
+    ? follow(definition, context, speed, slot.point, scale(pace, slot.tangent), state)
     : null;
 }
 
@@ -779,7 +771,7 @@ function escortRing(
     x: leader.position.x + radial.x * gap,
     y: leader.position.y + radial.y * gap,
   };
-  const turning = scaled({ x: -radial.y * side, y: radial.x * side }, rate * gap);
+  const turning = scale(rate * gap, { x: -radial.y * side, y: radial.x * side });
   return follow(
     definition,
     context,
@@ -838,19 +830,19 @@ function navigate(
     seeded(state.id, 12) * (tuning.ellipseRatio[1] - tuning.ellipseRatio[0]);
   const heading = state.phase + seeded(state.id, 13) * Math.PI * 2;
   const side = patrolSide(state);
-  const offset = rotate({ x: radius, y: 0 }, heading);
+  const offset = rotate(heading, { x: radius, y: 0 });
   const relative = worldDelta(context, anchor, state.position);
-  const local = rotate({ x: relative.x - offset.x, y: relative.y - offset.y }, -heading);
+  const local = rotate(-heading, { x: relative.x - offset.x, y: relative.y - offset.y });
   const x = local.x / radius;
   const y = local.y / (radius * ellipse);
   const radial = Math.hypot(x, y);
   const correction = Math.max(-1, Math.min(1, 1 - radial));
   const orbit = rotate(
+    heading,
     unit({
       x: x * correction - side * y,
       y: (y * correction + side * x) * ellipse,
     }),
-    heading,
   );
   const fraction = Math.max(0, Math.min(1, ((radial - 1) * radius) / tuning.approachRadius));
   const approach = fraction * fraction * (3 - 2 * fraction);
@@ -867,7 +859,7 @@ function navigate(
       ? tuning.patrolShare + (tuning.searchShare - tuning.patrolShare) * approach
       : tuning.patrolShare);
   // At the ellipse centre its tangent is undefined; the fixed route heading exits it smoothly.
-  const nonzero = magnitude(course) ? course : rotate({ x: 0, y: side }, heading);
+  const nonzero = magnitude(course) ? course : rotate(heading, { x: 0, y: side });
   return { x: nonzero.x * pace, y: nonzero.y * pace };
 }
 
@@ -1000,7 +992,7 @@ function retreatCourse(policy: RetreatPolicy, state: EnemyState): Point {
   const retreat = state.retreat!;
   const fraction = Math.max(0, Math.min(1, (state.age - retreat.startedAt) / policy.seconds));
   const curve = fraction * fraction * (3 - 2 * fraction) * policy.curveRadians;
-  return rotate(retreat.away, (seeded(state.id, 21) < 0.5 ? -1 : 1) * curve);
+  return rotate((seeded(state.id, 21) < 0.5 ? -1 : 1) * curve, retreat.away);
 }
 
 /**
@@ -1132,7 +1124,7 @@ function steering(
         edge,
         edgeCourse(offset, patrolSide(state), edge),
       );
-      return separated(definition, context, scaled(course, pace), state);
+      return separated(definition, context, scale(pace, course), state);
     }
     // An idle escort with a live leader keeps its station ring.
     if (leader && !investigate && definition.navigation) {
@@ -1317,7 +1309,7 @@ function steering(
       ? circling(context, point, (range.min + range.max) / 2, side, state)
       : null;
   const advance = circle ? unit({ x: circle.x + push.x, y: circle.y + push.y }) : toward(1);
-  return scaled(magnitude(advance) ? advance : along, behaviour.speedFraction);
+  return scale(behaviour.speedFraction, magnitude(advance) ? advance : along);
 }
 
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
@@ -1595,7 +1587,7 @@ export function stepEnemy(
     if (!magnitude(line)) {
       return null;
     }
-    return direct ? line : rotate(line, drift);
+    return direct ? line : rotate(drift, line);
   };
   const guns = definition.guns;
   /** A fixed forward hull weapon, which fires along the facing within its arc. */

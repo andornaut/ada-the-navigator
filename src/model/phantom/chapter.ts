@@ -10,6 +10,7 @@ import {
   PHANTOM_TUNING as T,
 } from "../../data/phantom.ts";
 import { STORY_SPACING } from "../../data/storyPlaces.ts";
+import { distance } from "../../lib/index.ts";
 import { encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { rayCircle } from "../convex.ts";
@@ -83,7 +84,6 @@ type ChapterFlight = FlightState & {
 type ChapterProgress = GalaxyProgress & {
   phantom?: PhantomProgress;
 };
-const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 const progressOf = (context: ChapterContext): PhantomProgress =>
   ((context.progress as ChapterProgress).phantom ??= {
     broken: [],

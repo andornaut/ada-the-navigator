@@ -1,11 +1,6 @@
 import type { GameContent } from "../../../data/types.ts";
-import {
-  closestOnSegment,
-  type Contact,
-  outlinesContact,
-  type Parts,
-  toScreen,
-} from "../../convex.ts";
+import { toScreen } from "../../../lib/index.ts";
+import { closestOnSegment, type Contact, outlinesContact, type Parts } from "../../convex.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../../geography.ts";
 import type { FlightState, SpaceObject, Vec } from "../../types.ts";
 import { flightWorldContext, type WorldContext, worldPoint, wrapPoint } from "../../world/index.ts";

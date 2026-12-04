@@ -1,7 +1,8 @@
 import { CONTENT } from "../../data/content.ts";
 import { NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
-import { closestOnSegment, type Contact, partContact, toScreen } from "../convex.ts";
+import { add, dot, scale, subtract, toScreen } from "../../lib/index.ts";
+import { closestOnSegment, type Contact, partContact } from "../convex.ts";
 import { dropRandom } from "../drops.ts";
 import type { Vec } from "../types.ts";
 import type { NeedleProgress } from "./state/index.ts";
@@ -21,15 +22,11 @@ export interface NeedleCourse {
   readonly pack: Vec;
 }
 const point = (xy: readonly number[]): Vec => ({ x: xy[0]!, y: xy[1]! });
-const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
-const subtract = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y });
-const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 const normal = (v: Vec): Vec => ({ x: -v.y, y: v.x });
 const unit = (v: Vec): Vec => {
   const length = Math.hypot(v.x, v.y);
   return { x: v.x / length, y: v.y / length };
 };
-const scale = (v: Vec, factor: number): Vec => ({ x: v.x * factor, y: v.y * factor });
 
 /** Add two trailing rings, then carry the authored exit through the same widened interval. */
 function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
@@ -38,10 +35,10 @@ function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
   const lastPoint = point(last.point);
   const delta = subtract(lastPoint, point(authored.at(-2)!.point));
   const tangent = unit(point(last.tangent));
-  const interval = scale(tangent, Math.hypot(delta.x, delta.y));
-  const extension = [add(lastPoint, interval), add(lastPoint, scale(interval, 2))];
-  const shift = scale(interval, 2);
-  const at = (p: Vec) => add(offset, scale(p, NEEDLE.longSpacing));
+  const interval = scale(Math.hypot(delta.x, delta.y), tangent);
+  const extension = [add(lastPoint, interval), add(lastPoint, scale(2, interval))];
+  const shift = scale(2, interval);
+  const at = (p: Vec) => add(offset, scale(NEEDLE.longSpacing, p));
   const path = NEEDLE.eye.path;
   const end = point(path.at(-1)!);
   const beyondExit = (p: readonly number[]) => add(at(add(end, shift)), subtract(point(p), end));

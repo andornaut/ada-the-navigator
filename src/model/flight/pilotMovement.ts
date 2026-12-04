@@ -1,5 +1,6 @@
 import { ECONOMY } from "../../data/economy.ts";
 import type { GameContent } from "../../data/types.ts";
+import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
 import { worldFlowAt } from "../currents.ts";
 import { needleRims } from "../needle/contact/index.ts";
@@ -18,7 +19,6 @@ import {
 import { movementSpeedFraction, towing } from "./handling.ts";
 import { resolveScenery, type SceneryContactOf } from "./sceneryResolution.ts";
 
-const length = (v: Vec) => Math.hypot(v.x, v.y);
 /**
  * Smoothed requested movement direction per flight. It is transient so saves gain
  * no field; a restored or newly pressed stick starts from the velocity heading.
@@ -70,12 +70,12 @@ export function movePilot(
   flight: FlightState,
   freshTravel?: FreshTravel,
 ): Vec {
-  const magnitude = Math.min(1, length(input.move));
+  const stick = Math.min(1, magnitude(input.move));
   const physics = towing(flight, shipTuning(ECONOMY, content, flight.levels).physics);
   const top = physics.maxSpeed;
   const speedFraction =
     input.throttle === undefined
-      ? movementSpeedFraction(content.tuning, magnitude)
+      ? movementSpeedFraction(content.tuning, stick)
       : Math.min(1, Math.max(0, input.throttle));
   const motion = stepShipMotion(
     physics,
@@ -109,7 +109,7 @@ export function movePilot(
   // A current's flow adds drift outside Ada's physics and speed cap.
   const drift = worldFlowAt(flightWorldContext(flight), flight.galaxy, flight.player);
   const travel = { x: flight.velocity.x + drift.x, y: flight.velocity.y + drift.y };
-  const steps = Math.max(1, Math.ceil((length(travel) * dt) / 4));
+  const steps = Math.max(1, Math.ceil((magnitude(travel) * dt) / 4));
   for (let i = 0; i < steps; i++) {
     const before = { ...flight.player };
     const key = flightChunkKey(content, flight, before);
@@ -133,7 +133,7 @@ export function movePilot(
       const distance = worldDistance(flightWorldContext(flight), before, flight.player);
       const previous = flight.freshDistance;
       flight.freshDistance += distance;
-      if (freshTravel && magnitude > 0 && speedFraction > 0 && flight.freshDistance > previous) {
+      if (freshTravel && stick > 0 && speedFraction > 0 && flight.freshDistance > previous) {
         freshTravel(flight.freshDistance - previous, dt / steps, flight.player);
       }
     }
@@ -144,9 +144,9 @@ export function movePilot(
   }
   if (
     input.turn === undefined &&
-    length(input.aim) <= 0.01 &&
+    magnitude(input.aim) <= 0.01 &&
     worldDistance(flightWorldContext(flight), start, flight.player) > 0.001 &&
-    length(flight.velocity)
+    magnitude(flight.velocity)
   ) {
     const turnedFrom = flight.facing;
     const settled = returnTo(flight.player);

@@ -1,6 +1,7 @@
 import { LIGHT_FIELD, type SpacePalette } from "../art/index.ts";
 import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { add, toScreen } from "../lib/index.ts";
 import { andromedaCourierMarkers } from "../model/andromeda/index.ts";
 import { CARTWHEEL_MINING_PATROL } from "../model/cartwheel/patrol/index.ts";
 import { activeCrossbowSector, activeEnemyBeams } from "../model/flight/index.ts";
@@ -9,7 +10,6 @@ import {
   type FlightState,
   mantaEscortPhase,
   requiredFrigateEscortId,
-  toScreen,
   type Vec,
 } from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
@@ -28,8 +28,6 @@ interface EarlyEncounterScene {
   readonly palette: SpacePalette;
   project(point: Vec): Vec;
 }
-
-const plus = (point: Vec, offset: Vec): Vec => ({ x: point.x + offset.x, y: point.y + offset.y });
 
 function stroke(
   scene: EarlyEncounterScene,
@@ -76,7 +74,7 @@ function dashes(from: Vec, direction: Vec, visible: readonly [number, number] | 
   }
   const [start, end] = visible;
   const pointAt = (distance: number) =>
-    plus(from, {
+    add(from, {
       x: direction.x * distance,
       y: direction.y * distance,
     });
@@ -115,8 +113,8 @@ function drawHammer(scene: EarlyEncounterScene, flight: FlightState): void {
       0.95,
       parts.flatMap((part) =>
         part.map((from, index) => ({
-          from: plus(origin, from),
-          to: plus(origin, part[(index + 1) % part.length]!),
+          from: add(origin, from),
+          to: add(origin, part[(index + 1) % part.length]!),
         })),
       ),
     );
@@ -140,8 +138,8 @@ function drawManta(scene: EarlyEncounterScene, flight: FlightState): void {
   }
   const course = state.courses[phase.escort];
   const origin = scene.project(leader);
-  const from = plus(origin, toScreen(course.entry));
-  const to = plus(origin, toScreen(course.exit));
+  const from = add(origin, toScreen(course.entry));
+  const to = add(origin, toScreen(course.exit));
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const span = Math.hypot(dx, dy);
@@ -183,7 +181,7 @@ function drawCrossbow(scene: EarlyEncounterScene, flight: FlightState): void {
       return dashes(origin, direction, visible);
     }
     const at = (distance: number) =>
-      plus(origin, { x: direction.x * distance, y: direction.y * distance });
+      add(origin, { x: direction.x * distance, y: direction.y * distance });
     return [{ from: at(visible[0]), to: at(visible[1]) }];
   };
   stroke(scene, scene.palette.active, 1.5, 0.9, [
@@ -197,7 +195,7 @@ function drawCrossbow(scene: EarlyEncounterScene, flight: FlightState): void {
   const outer = Math.abs(min) > Math.abs(max) ? min : max;
   const arc = Array.from({ length: 13 }, (_, index) => {
     const direction = ray(mark.bearing + min + ((max - min) * index) / 12);
-    return plus(origin, { x: direction.x * 73, y: direction.y * 73 });
+    return add(origin, { x: direction.x * 73, y: direction.y * 73 });
   });
   stroke(scene, scene.palette.threat, 2, 0.8, [
     ...rail(outer, mark.phase === "warning"),

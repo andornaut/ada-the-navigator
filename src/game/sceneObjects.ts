@@ -69,7 +69,7 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
 import { SCREEN } from "../data/screen.ts";
-import { headingIndex } from "../lib/index.ts";
+import { headingIndex, toScreen } from "../lib/index.ts";
 import {
   carriesStardust,
   debrisPieceIndex,
@@ -87,7 +87,6 @@ import {
   shipTuning,
   type SpaceObject,
   stardustPickupFrameSize,
-  toScreen,
   type Vec,
 } from "../model/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";

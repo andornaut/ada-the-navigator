@@ -1,3 +1,4 @@
+import { fromScreen } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 
 // Art's station (art/station.md) and outposts (art/outposts.md): two fixed-facing blink frames
@@ -176,11 +177,6 @@ export function stationFrameIndex(
   return reducedMotion || Math.floor(timeMs / art.frameMs) % 2 === 0 ? 0 : 1;
 }
 
-/** Screen display px to world units under the view's 2:1 projection. */
-function screenToWorld(screen: Vec): Vec {
-  return { x: screen.y + screen.x / 2, y: screen.y - screen.x / 2 };
-}
-
 /**
  * The dock entrance as a world offset from the station's pivot, a world unit outward
  * direction and the mouth circle's world radius, from the frame-px dock point and mouth
@@ -194,11 +190,11 @@ export function stationDockWorld(
     return undefined;
   }
   const scale = (frame.displayWidth ?? frame.width) / frame.width;
-  const offset = screenToWorld({
+  const offset = fromScreen({
     x: (frame.dock.x - frame.pivot.x * frame.width) * scale,
     y: (frame.dock.y - frame.pivot.y * frame.height) * scale,
   });
-  const out = screenToWorld({ x: frame.dock.outward[0], y: frame.dock.outward[1] });
+  const out = fromScreen({ x: frame.dock.outward[0], y: frame.dock.outward[1] });
   const length = Math.hypot(out.x, out.y);
   const mouthRadius = (frame.dock.width * scale) / (2 * Math.SQRT2);
   return { mouthRadius, offset, outward: { x: out.x / length, y: out.y / length } };

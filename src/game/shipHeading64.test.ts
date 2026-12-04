@@ -24,8 +24,7 @@ import {
 } from "../art/index.ts";
 import { hasShipHeadings, selectPaintedShipAsset, type ShipAsset } from "../art/shipArt.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { headingIndex } from "../lib/index.ts";
-import { fromScreen } from "../model/convex.ts";
+import { fromScreen, headingIndex } from "../lib/index.ts";
 import {
   noseScreenOffset,
   readShipNose,

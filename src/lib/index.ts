@@ -11,3 +11,14 @@ export {
   readPoint,
 } from "./json.ts";
 export { headingIndex, modulo } from "./numbers.ts";
+export {
+  add,
+  distance,
+  dot,
+  fromScreen,
+  magnitude,
+  rotate,
+  scale,
+  subtract,
+  toScreen,
+} from "./vector.ts";

@@ -1,5 +1,5 @@
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
-import { positive } from "../lib/index.ts";
+import { fromScreen, positive, rotate, toScreen } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 export interface VolleyContext {
@@ -49,13 +49,7 @@ export function fanHeading(aim: Vec, degrees: number): Vec {
     return { x: 0, y: 0 };
   }
   const unit = { x: aim.x / length, y: aim.y / length };
-  const projectedAim = { x: unit.x - unit.y, y: (unit.x + unit.y) / 2 };
-  const angle = (degrees * Math.PI) / 180;
-  const projected = {
-    x: projectedAim.x * Math.cos(angle) - projectedAim.y * Math.sin(angle),
-    y: projectedAim.x * Math.sin(angle) + projectedAim.y * Math.cos(angle),
-  };
-  const world = { x: projected.x / 2 + projected.y, y: projected.y - projected.x / 2 };
+  const world = fromScreen(rotate((degrees * Math.PI) / 180, toScreen(unit)));
   const worldLength = Math.hypot(world.x, world.y);
   return { x: world.x / worldLength, y: world.y / worldLength };
 }

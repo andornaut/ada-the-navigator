@@ -24,6 +24,7 @@ import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { toScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -31,7 +32,7 @@ import * as asteroidLoot from "./asteroidLoot.ts";
 import { oreQuantityScale, rollAsteroidLoot } from "./asteroidLoot.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { planChunkCaches } from "./chunkCaches.ts";
-import { type Parts, toScreen, worldParts } from "./convex.ts";
+import { type Parts, worldParts } from "./convex.ts";
 import * as dropRolls from "./drops.ts";
 import {
   dropRandom,

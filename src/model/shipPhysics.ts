@@ -1,4 +1,5 @@
 import { SHARED_SHIP_PHYSICS, type ShipPhysics } from "../data/shipPhysics.ts";
+import { magnitude } from "../lib/index.ts";
 
 export interface Vector {
   x: number;
@@ -15,10 +16,9 @@ export interface MotionRequest {
   speed: number;
 }
 
-const length = (v: Vector) => Math.hypot(v.x, v.y);
 /** Unit vector, or zero; adding zero maps -0 to 0 so saved state survives JSON unchanged. */
 export function direction(v: Vector): Vector {
-  const size = length(v);
+  const size = magnitude(v);
   return size ? { x: v.x / size + 0, y: v.y / size + 0 } : { x: 0, y: 0 };
 }
 
@@ -28,7 +28,7 @@ export function direction(v: Vector): Vector {
  */
 export function turnToward(dt: number, response: number, target: Vector, current: Vector): Vector {
   const requested = direction(target);
-  if (!length(current)) {
+  if (!magnitude(current)) {
     return requested;
   }
   let delta = Math.atan2(
@@ -73,11 +73,11 @@ export function stepShipMotion(
   motion: ShipMotion,
 ): ShipMotion {
   const requested = direction(request.direction);
-  const moving = length(requested) > 0;
+  const moving = magnitude(requested) > 0;
   let heading: Vector | null = null;
   let applied = requested;
   if (moving) {
-    const resting = length(motion.velocity) < 0.01;
+    const resting = magnitude(motion.velocity) < 0.01;
     const previous = resting
       ? (ship.restHeading ?? requested)
       : (motion.heading ?? direction(motion.velocity));
@@ -91,7 +91,7 @@ export function stepShipMotion(
     x: motion.velocity.x + (applied.x * speed - motion.velocity.x) * blend,
     y: motion.velocity.y + (applied.y * speed - motion.velocity.y) * blend,
   };
-  if (!moving && length(velocity) < SHARED_SHIP_PHYSICS.restSpeedFraction * ship.maxSpeed) {
+  if (!moving && magnitude(velocity) < SHARED_SHIP_PHYSICS.restSpeedFraction * ship.maxSpeed) {
     return { heading, velocity: { x: 0, y: 0 } };
   }
   return { heading, velocity };
@@ -102,7 +102,7 @@ export function speedFraction(maxSpeed: number, velocity: Vector): number {
   if (!(maxSpeed > 0)) {
     return 0;
   }
-  return Math.min(1, Math.max(0, length(velocity) / maxSpeed));
+  return Math.min(1, Math.max(0, magnitude(velocity) / maxSpeed));
 }
 
 /**

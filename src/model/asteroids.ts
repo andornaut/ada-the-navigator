@@ -9,7 +9,7 @@ import {
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { modulo } from "../lib/index.ts";
+import { modulo, toScreen } from "../lib/index.ts";
 import {
   closestOnSegment,
   type Contact,
@@ -17,7 +17,6 @@ import {
   type Parts,
   partsReach,
   segmentNearParts,
-  toScreen,
   unionContact,
   worldContact,
   worldParts,

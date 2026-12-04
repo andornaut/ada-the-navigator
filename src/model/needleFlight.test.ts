@@ -5,12 +5,12 @@ import { enemyCatalog, enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemy
 import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { fromScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy } from "./ai/index.ts";
 import { placementRadius } from "./asteroids.ts";
-import { fromScreen } from "./convex.ts";
 import {
   activeEnemyBeams,
   createFlight,

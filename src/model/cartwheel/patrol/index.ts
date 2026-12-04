@@ -1,4 +1,5 @@
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
+import { add, distance, scale } from "../../../lib/index.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { ORE_FIELD_CLEAR_RADIUS, type OreField } from "../../oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "../../rockRicochet.ts";
@@ -162,9 +163,6 @@ export type CartwheelMiningPatrolResult =
       readonly status: "no-placement";
     };
 
-const add = (a: Vec, b: Vec): Vec => ({ x: a.x + b.x, y: a.y + b.y });
-const times = (a: Vec, scale: number): Vec => ({ x: a.x * scale, y: a.y * scale });
-const distance = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
 const fromSegment = (p: Vec, path: Segment): number => distance(p, closestOnSegment(p, ...path));
 
 function pathsWithin(a: Segment, b: Segment, radius: number): boolean {
@@ -197,7 +195,7 @@ function* bypassCandidates(
 ): Iterable<Segment> {
   for (const turn of [0, BYPASS_TURN / 2, -BYPASS_TURN / 2, BYPASS_TURN, -BYPASS_TURN]) {
     const normal = { x: Math.cos(bearing + turn), y: Math.sin(bearing + turn) };
-    const span = times({ x: -normal.y, y: normal.x }, fieldRadius);
+    const span = scale(fieldRadius, { x: -normal.y, y: normal.x });
     const first = Math.max(
       MIN_BYPASS_DISTANCE + halfWidth,
       ...homes.map(
@@ -206,9 +204,9 @@ function* bypassCandidates(
       ),
     );
     for (const extra of [0, fieldRadius, 2 * fieldRadius, 3 * fieldRadius, 4 * fieldRadius]) {
-      const centre = times(normal, -(first + extra));
+      const centre = scale(-(first + extra), normal);
       for (const along of [0, -1, 1]) {
-        yield [add(centre, times(span, along - 1)), add(centre, times(span, along + 1))];
+        yield [add(centre, scale(along - 1, span)), add(centre, scale(along + 1, span))];
       }
     }
   }
@@ -286,8 +284,8 @@ export function planCartwheelMiningPatrol(
     for (const angle of [...bearings.map((turn) => bearing + turn), ...bearings]) {
       const axis = { x: Math.cos(angle), y: Math.sin(angle) };
       const across = { x: -axis.y, y: axis.x };
-      const anchor = times(axis, ORE_FIELD_CLEAR_RADIUS);
-      const approach: Segment = [anchor, times(axis, reach)];
+      const anchor = scale(ORE_FIELD_CLEAR_RADIUS, axis);
+      const approach: Segment = [anchor, scale(reach, axis)];
       const coverIds = [
         ...new Set(
           rocks
@@ -305,13 +303,13 @@ export function planCartwheelMiningPatrol(
       // Keep the same approach while trying every clear staggered formation.
       const formations = [0, MIN_MEMBER_SPACING, 2 * MIN_MEMBER_SPACING]
         .map((offset) => {
-          const centre = add(anchor, times(axis, offset));
+          const centre = add(anchor, scale(offset, axis));
           return {
             centre,
             homes: fighters.map((_, member) =>
               add(
-                add(centre, times(across, (member - (fighters.length - 1) / 2) * spacing)),
-                times(axis, ((member % 2) * spacing) / 2),
+                add(centre, scale((member - (fighters.length - 1) / 2) * spacing, across)),
+                scale(((member % 2) * spacing) / 2, axis),
               ),
             ),
           };

@@ -1,3 +1,4 @@
+import { distance, fromScreen, toScreen } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 /** A drawn outline as convex parts, which may overlap slightly at their seams. */
@@ -18,16 +19,6 @@ const SEAM_STEP = 1.5;
  * so the edge is a seam, and a part thinner than it the push clears.
  */
 const SEAM_SKIN = 0.005;
-
-/** A world offset on the screen: the play view's projection (x - y, (x + y) / 2). */
-export function toScreen(offset: Vec): Vec {
-  return { x: offset.x - offset.y, y: (offset.x + offset.y) / 2 };
-}
-
-/** The world offset that projects to a screen offset. */
-export function fromScreen(screen: Vec): Vec {
-  return { x: screen.y + screen.x / 2, y: screen.y - screen.x / 2 };
-}
 
 const WORLD_PARTS = new WeakMap<Parts, Parts>();
 /** A screen outline on the world plane: the parts whose projection is the outline. */
@@ -232,10 +223,6 @@ function crosses(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 }
 
-function gap(a: Vec, b: Vec): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
 /** Whether segment ab passes within `inflate` of the union of convex parts. */
 export function segmentNearParts(parts: Parts, a: Vec, b: Vec, inflate: number): boolean {
   return parts.some(
@@ -248,9 +235,9 @@ export function segmentNearParts(parts: Parts, a: Vec, b: Vec, inflate: number):
         }
         return (
           Math.min(
-            gap(corner, closestOnSegment(corner, a, b)),
-            gap(a, closestOnSegment(a, corner, next)),
-            gap(b, closestOnSegment(b, corner, next)),
+            distance(corner, closestOnSegment(corner, a, b)),
+            distance(a, closestOnSegment(a, corner, next)),
+            distance(b, closestOnSegment(b, corner, next)),
           ) < inflate
         );
       }),

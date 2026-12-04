@@ -2,12 +2,12 @@ import { type PhantomAllyArt, playDepth } from "../art/index.ts";
 import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { enemyAssetKey } from "../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { toScreen } from "../lib/index.ts";
 import {
   enemyPhysicalBody,
   type FlightState,
   partsReach,
   type SpaceObject,
-  toScreen,
   type Vec,
   worldParts,
 } from "../model/index.ts";

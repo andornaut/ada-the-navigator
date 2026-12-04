@@ -12,14 +12,7 @@ export {
   interactionCopy,
   linearDialogueContinuation,
 } from "./conversations.ts";
-export {
-  closestOnSegment,
-  fromScreen,
-  type Parts,
-  partsReach,
-  toScreen,
-  worldParts,
-} from "./convex.ts";
+export { closestOnSegment, type Parts, partsReach, worldParts } from "./convex.ts";
 export {
   type Current,
   currentsNear,

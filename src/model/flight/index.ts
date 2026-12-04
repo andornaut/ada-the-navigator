@@ -81,6 +81,7 @@ import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
 
+import { magnitude } from "../../lib/index.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { direction, turnToward } from "../shipPhysics.ts";
@@ -102,7 +103,6 @@ import {
   damage,
   drawnOf,
   frameOf,
-  length,
   pendingRequiredRoutes,
   projectileScenery,
   reducedMotions,
@@ -873,7 +873,7 @@ export function stepFlight(
     if (warnCartwheelPatrol(flight)) {
       events.push({ type: "cartwheelPatrolWarning" });
     }
-    const aiming = length(input.aim) > 0.01;
+    const aiming = magnitude(input.aim) > 0.01;
     if (aiming) {
       flight.facing = turnToward(slice, ship.physics.aimTurnSeconds, input.aim, flight.facing);
       settleAda(sceneryResolution, content, flight);

@@ -1,5 +1,5 @@
-import { modulo } from "../lib/index.ts";
-import { fromScreen, type Vec } from "../model/index.ts";
+import { fromScreen, modulo } from "../lib/index.ts";
+import type { Vec } from "../model/index.ts";
 import {
   type BeamBands,
   type EdgedShapes,

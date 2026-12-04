@@ -1,7 +1,8 @@
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { NEEDLE } from "../../../data/needle.ts";
 import type { GameContent } from "../../../data/types.ts";
-import { partsReach, toScreen, worldParts } from "../../convex.ts";
+import { toScreen } from "../../../lib/index.ts";
+import { partsReach, worldParts } from "../../convex.ts";
 import { dropRandom } from "../../drops.ts";
 import { enemyPhysicalBody } from "../../enemyBody.ts";
 import { questGuardPlacementContext, spawnChapterEnemy } from "../../flight/index.ts";

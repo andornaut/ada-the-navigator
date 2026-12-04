@@ -1,4 +1,3 @@
-export { magnitude } from "./course.ts";
 export {
   edgeCourse,
   minerDwell,

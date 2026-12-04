@@ -6,7 +6,8 @@ import {
   partKey,
   readQuantumJump,
 } from "../art/index.ts";
-import { toScreen, type Vec } from "../model/index.ts";
+import { toScreen } from "../lib/index.ts";
+import type { Vec } from "../model/index.ts";
 import type { ObjectsContext } from "./sceneObjects.ts";
 import type { Asset } from "./sceneShared.ts";
 import { objectSprite, whiteSilhouette } from "./sceneSprites.ts";

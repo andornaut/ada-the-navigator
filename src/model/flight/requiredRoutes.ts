@@ -16,6 +16,7 @@ import { HOLODISKS } from "../../data/holodisks.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import { magnitude } from "../../lib/index.ts";
 import { enemyDefeated } from "../ai/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
 import {
@@ -59,7 +60,6 @@ import {
 import {
   combat,
   FLIGHT_START,
-  length,
   pendingRequiredRoutes,
   questGuardPlacementContext,
 } from "./flightShared.ts";
@@ -523,7 +523,7 @@ export function ensureRouteEncounter(
   worldActivateFlightRegion(flightWorldContext(flight), content, destination, flight);
   const radius = enemyCatalog[archetype].sizeRatio * content.tuning.flight.shipRadius;
   const heading = direction(worldDelta(flightWorldContext(flight), destination, flight.player));
-  const approach = length(heading) ? heading : { x: 0, y: 1 };
+  const approach = magnitude(heading) ? heading : { x: 0, y: 1 };
   // Keep the initial hidden capital outside the strict placement boundary after rounding.
   const placementMargin =
     flight.galaxy === 3 && archetype === "capital" && planningRequiredWorld.has(flight) ? 0.01 : 0;
@@ -636,7 +636,7 @@ function placeWhirlpoolFormation(
   const world = flightWorldContext(projection);
   const reach = questGuardFormationReach(questGuardPlacementContext(content, projection), actors);
   const span = requiredSiteSpan(content, reach);
-  const heading = direction(length(projection.facing) ? projection.facing : { x: 0, y: -1 });
+  const heading = direction(magnitude(projection.facing) ? projection.facing : { x: 0, y: -1 });
   const fromLaunch = worldDelta(world, projection.player, site);
   // A site the whole search keeps beyond the launch span stays put and may move any way.
   const beyond = Math.hypot(fromLaunch.x, fromLaunch.y) - DESTINATION_SEARCH_REACH >= span;

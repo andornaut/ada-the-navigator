@@ -1,7 +1,8 @@
 import { LANCE_TELL } from "../../data/enemyCatalog.ts";
 import type { GameContent } from "../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
-import { enemyFireLine, type FireIntent, magnitude as length } from "../ai/index.ts";
+import { magnitude } from "../../lib/index.ts";
+import { enemyFireLine, type FireIntent } from "../ai/index.ts";
 import {
   advanceHammerTutorial,
   authoredLanceAction,
@@ -113,7 +114,7 @@ export function chargeEnemyBeam(
   ownerId: string,
   flight: FlightState,
 ): EnemyBeam | undefined {
-  const span = length(fire.aim);
+  const span = magnitude(fire.aim);
   const kind = fire.weapon === "chargedLance" ? "lance" : "phaser";
   if (!span || (kind === "phaser" && range <= 0)) {
     return undefined;
@@ -163,7 +164,7 @@ function followEnemyBeam(
   if (!line) {
     return;
   }
-  const reach = length({ x: beam.end.x - beam.muzzle.x, y: beam.end.y - beam.muzzle.y });
+  const reach = magnitude({ x: beam.end.x - beam.muzzle.x, y: beam.end.y - beam.muzzle.y });
   beam.drawn = {
     from: line.origin,
     to: { x: line.origin.x + line.aim.x * reach, y: line.origin.y + line.aim.y * reach },
@@ -226,7 +227,7 @@ export function stepEnemyBeams(
       if (beam.age < LANCE_TELL.trackSeconds) {
         beam.muzzle = { x: owner.x + beam.offset.x, y: owner.y + beam.offset.y };
         const toward = worldDelta(flightWorldContext(flight), beam.muzzle, flight.player);
-        const span = length(toward);
+        const span = magnitude(toward);
         if (span) {
           beam.direction = { x: toward.x / span, y: toward.y / span };
         }

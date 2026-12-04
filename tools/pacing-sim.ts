@@ -40,6 +40,7 @@ import { galaxyProjects } from "../src/data/projects.ts";
 import { SCREEN } from "../src/data/screen.ts";
 import type { GalaxyNumber, Weapon } from "../src/data/types.ts";
 import { weaponAt } from "../src/data/weaponCatalog.ts";
+import { distance } from "../src/lib/index.ts";
 import { createFlight, stepFlight, wreckId } from "../src/model/flight/index.ts";
 import {
   acceptJob,
@@ -88,6 +89,7 @@ import {
   worldSpawnSites,
 } from "../src/model/spawn/targets/index.ts";
 import { stationById, type StationSite, stationsNear } from "../src/model/stations/index.ts";
+import { segmentDistance } from "../src/model/world/index.ts";
 
 export interface Behaviour {
   /** Cruise speed while exploring, as a fraction of Ada's base maximum speed (SHIP_PHYSICS.ada). */
@@ -409,8 +411,6 @@ function typicalIncome(galaxy: GalaxyNumber): number | null {
 
 const tuning = CONTENT.tuning;
 const size = tuning.chunkSize;
-const distance = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Whether a world offset from Ada is inside the isometric viewport (scene.ts projection). */
 export function onScreen(dx: number, dy: number, margin = 0): boolean {
@@ -1304,20 +1304,6 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
   }
   result.balance.length = input.minutes;
   return result;
-}
-
-function segmentDistance(
-  point: { x: number; y: number },
-  start: { x: number; y: number },
-  end: { x: number; y: number },
-): number {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const square = dx * dx + dy * dy;
-  const t = square
-    ? Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / square))
-    : 0;
-  return Math.hypot(point.x - (start.x + dx * t), point.y - (start.y + dy * t));
 }
 
 export interface Distribution {

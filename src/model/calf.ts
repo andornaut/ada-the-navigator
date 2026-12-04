@@ -1,6 +1,7 @@
 import { CALF } from "../data/activities.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { distance } from "../lib/index.ts";
 import { flowAt, inCurrent } from "./currents.ts";
 import { dropRandom } from "./drops.ts";
 import type { GuidedCalf, Vec } from "./types.ts";
@@ -9,8 +10,6 @@ import type { GuidedCalf, Vec } from "./types.ts";
 // across a current from its family, follows Ada while she stays close, drifts with currents and
 // completes the guide once it is home. Drones ignore it and it takes no damage: it is no flight
 // object, only this state beside the flight.
-
-const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Whether the straight line between two points crosses a current's band. */
 export function crossesCurrent(galaxy: GalaxyNumber, from: Vec, to: Vec): boolean {

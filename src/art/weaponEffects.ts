@@ -1,5 +1,5 @@
 import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
-import { headingIndex, modulo } from "../lib/index.ts";
+import { headingIndex, modulo, toScreen } from "../lib/index.ts";
 import type { Vec, WeaponImpact } from "../model/index.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in
@@ -65,14 +65,9 @@ export interface LineShape {
 }
 export type EffectShape = DiscShape | EllipseShape | LineShape | PolygonShape | TaperShape;
 
-/** Tech's projection of a world vector onto the screen. */
-function project(v: Vec): Vec {
-  return { x: v.x - v.y, y: (v.x + v.y) / 2 };
-}
-
 /** The screen angle of a world velocity. */
 export function screenAngle(velocity: Vec): number {
-  const p = project(velocity);
+  const p = toScreen(velocity);
   return Math.atan2(p.y, p.x);
 }
 
@@ -85,7 +80,7 @@ export function headingFactor(direction: Vec): number {
   if (length === 0) {
     return 1;
   }
-  const p = project({ x: direction.x / length, y: direction.y / length });
+  const p = toScreen({ x: direction.x / length, y: direction.y / length });
   return Math.hypot(p.x, p.y) / Math.SQRT2;
 }
 

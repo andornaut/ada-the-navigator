@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { toScreen } from "../lib/index.ts";
 import * as asteroidLoot from "./asteroidLoot.ts";
-import { toScreen } from "./convex.ts";
 import { isDiscoveryCache } from "./drops.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { discoveryCacheReach, orePickupSize, stardustPickupSize } from "./pickupBody.ts";

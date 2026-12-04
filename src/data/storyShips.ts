@@ -1,3 +1,4 @@
+import { fromScreen } from "../lib/index.ts";
 import { SCREEN } from "./screen.ts";
 import type { GalaxyNumber, Vec } from "./types.ts";
 
@@ -58,14 +59,9 @@ export const STORY_VIEW = (() => {
   };
 })();
 
-/** A screen offset in display px as a world offset: (x, y) draws at (x - y, (x + y) / 2). */
-function screenToWorld(x: number, y: number): Vec {
-  return { x: y + x / 2, y: y - x / 2 };
-}
-
 /** The hub-relative world offset drawn at a fraction of the docked view's half-extents. */
 function inView(across: number, down: number): Vec {
-  return screenToWorld(across * STORY_VIEW.halfWidth, down * STORY_VIEW.halfHeight);
+  return fromScreen({ x: across * STORY_VIEW.halfWidth, y: down * STORY_VIEW.halfHeight });
 }
 
 /** A craft moored `gap` display px beyond a buoy's arm tip, along the arm. */
@@ -73,10 +69,10 @@ function moored(buoy: Vec, tip: keyof typeof MOORING_BUOY.moorings, gap: number)
   const { displayScale, frame, moorings, pivot } = MOORING_BUOY;
   const arm = moorings[tip];
   const length = Math.hypot(arm.outward[0], arm.outward[1]);
-  const at = screenToWorld(
-    (arm.x - pivot.x * frame.width) * displayScale + (arm.outward[0] / length) * gap,
-    (arm.y - pivot.y * frame.height) * displayScale + (arm.outward[1] / length) * gap,
-  );
+  const at = fromScreen({
+    x: (arm.x - pivot.x * frame.width) * displayScale + (arm.outward[0] / length) * gap,
+    y: (arm.y - pivot.y * frame.height) * displayScale + (arm.outward[1] / length) * gap,
+  });
   return { x: buoy.x + at.x, y: buoy.y + at.y };
 }
 
@@ -98,12 +94,12 @@ export const HUB_DISPLAY_SCALE = 0.4375 * 1.25;
  * display scale. They are the large wheel's rim at its screen left and right.
  */
 const at = (x: number, y: number) =>
-  screenToWorld((x - 180) * HUB_DISPLAY_SCALE, (y - 168) * HUB_DISPLAY_SCALE);
+  fromScreen({ x: (x - 180) * HUB_DISPLAY_SCALE, y: (y - 168) * HUB_DISPLAY_SCALE });
 const HUB_BERTHS = { left: at(26.592, 168), right: at(333.408, 168) };
 
 /** A dock at its frame px, facing into it: opposite its outward screen direction, in world. */
 function dock(x: number, y: number, outward: readonly [number, number]): StoryDock {
-  const out = screenToWorld(outward[0], outward[1]);
+  const out = fromScreen({ x: outward[0], y: outward[1] });
   const size = Math.hypot(out.x, out.y);
   return { at: at(x, y), heading: { x: -out.x / size, y: -out.y / size } };
 }

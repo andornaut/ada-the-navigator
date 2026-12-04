@@ -8,6 +8,7 @@ import {
 } from "../../data/andromeda.ts";
 import type { Speaker } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { distance } from "../../lib/index.ts";
 import { LATE_CHAPTER_ROUTES } from "../campaignState.ts";
 import type {
   ChapterArrivalCue,
@@ -53,7 +54,6 @@ export const ANDROMEDA_PARTS = "beaconParts";
 
 const memory = (progress: GalaxyProgress) => progress.andromeda;
 const remember = (progress: GalaxyProgress) => (progress.andromeda ??= {});
-const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** One index per approved objective, with the handover distinct from the return to Earth. */
 export function andromedaObjectiveIndex(progress: GalaxyProgress): number {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import weapons from "../../public/art/enemy-weapons.json";
-import { toScreen } from "./convex.ts";
+import { toScreen } from "../lib/index.ts";
 import { convexOverlap, MINE_PARTS, MINE_REACH, mineTouches } from "./mineShape.ts";
 
 const square = (half: number) => [

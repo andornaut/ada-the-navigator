@@ -1,7 +1,7 @@
 import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json" with { type: "json" };
 import type { Point } from "../data/enemyCatalog.ts";
 import { ENEMY_DISPLAY_SCALE, type MuzzleArt, type MuzzleLayout } from "../data/enemyMuzzles.ts";
-import { headingIndex, modulo } from "../lib/index.ts";
+import { fromScreen, headingIndex, modulo } from "../lib/index.ts";
 
 /** Art's sixteen hull headings and turret aim frames. */
 export const DRAWN_DIRECTIONS = 16;
@@ -11,16 +11,11 @@ export function drawnIndex(direction: Point): number {
   return headingIndex(DRAWN_DIRECTIONS, direction);
 }
 
-/** A display px offset on screen to world units under the view's 2:1 projection. */
-function screenToWorld(screen: Point): Point {
-  return { x: screen.y + screen.x / 2, y: screen.y - screen.x / 2 };
-}
-
 /** Spear's flush emitter uses the same heading and frame centre as the drawn hull. */
 export function spearMuzzleOffset(facing: Point): Point {
   const [x, y] = spearArt.headings[drawnIndex(facing)]!.muzzles[0]!;
   const half = spearArt.frame / 2;
-  return screenToWorld({
+  return fromScreen({
     x: (x! - half) * ENEMY_DISPLAY_SCALE,
     y: (y! - half) * ENEMY_DISPLAY_SCALE,
   });
@@ -48,7 +43,7 @@ export function muzzleOffset(
     return undefined;
   }
   const tip = tips[modulo(tips.length, volley)]!;
-  return screenToWorld({
+  return fromScreen({
     x: (pivot.x + tip.x) * ENEMY_DISPLAY_SCALE,
     y: (pivot.y + tip.y) * ENEMY_DISPLAY_SCALE,
   });
@@ -62,7 +57,7 @@ export function hardpointAnchorOffset(
 ): Point | undefined {
   const anchor = art?.anchors.get(id)?.[drawnIndex(facing)];
   return anchor
-    ? screenToWorld({ x: anchor.x * ENEMY_DISPLAY_SCALE, y: anchor.y * ENEMY_DISPLAY_SCALE })
+    ? fromScreen({ x: anchor.x * ENEMY_DISPLAY_SCALE, y: anchor.y * ENEMY_DISPLAY_SCALE })
     : undefined;
 }
 
@@ -77,6 +72,6 @@ export function fixedMuzzleOffset(
 ): Point | undefined {
   const muzzle = art?.fixed.get(id)?.[drawnIndex(facing)];
   return muzzle
-    ? screenToWorld({ x: muzzle.x * ENEMY_DISPLAY_SCALE, y: muzzle.y * ENEMY_DISPLAY_SCALE })
+    ? fromScreen({ x: muzzle.x * ENEMY_DISPLAY_SCALE, y: muzzle.y * ENEMY_DISPLAY_SCALE })
     : undefined;
 }

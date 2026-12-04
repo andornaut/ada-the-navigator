@@ -4,7 +4,7 @@ import { FALLBACK_SPACE_PALETTE } from "../art/index.ts";
 import { NEEDLE_CADENCE, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
-import { toScreen } from "../model/convex.ts";
+import { toScreen } from "../lib/index.ts";
 import { createUnpopulatedFlight, spawnChapterEnemy } from "../model/flight/index.ts";
 import { needleCourses } from "../model/needle/index.ts";
 import type { Vec } from "../model/types.ts";

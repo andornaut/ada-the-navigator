@@ -1,4 +1,5 @@
 import { ECONOMY } from "../../../data/economy.ts";
+import { distance } from "../../../lib/index.ts";
 import type { Vec } from "../../types.ts";
 import { settlementsNear } from "../places/index.ts";
 
@@ -19,7 +20,6 @@ export function guideBeaconSlots(centre: Vec, radius: number): GuideBeaconSlot[]
   const sites = settlementsNear(ECONOMY, radius + 2 * LINK_REACH, centre);
   const links = new Set<string>();
   const slots: GuideBeaconSlot[] = [];
-  const distance = (a: Vec, b: Vec) => Math.hypot(b.x - a.x, b.y - a.y);
   for (const site of sites) {
     if (distance(centre, site) > radius + LINK_REACH) {
       continue;

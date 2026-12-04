@@ -16,6 +16,7 @@ import { PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
+import { magnitude } from "../../lib/index.ts";
 import {
   averageVelocity,
   circlingSide,
@@ -74,7 +75,6 @@ import {
   enemyRadiusForFlight,
   FLIGHT_START,
   frameOf,
-  length,
   OFFSCREEN_STEP_DISTANCE,
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
@@ -524,7 +524,7 @@ export function enemies(
                 !firstTellDue &&
                 hammerAllowsMount({ lanceAvailable, phase: early.phase }, attack.hardpointId);
               if (allowed && lanceAvailable && attack.hardpointId === EARLY_LANCE_MOUNT) {
-                if (!length(attack.aim)) {
+                if (!magnitude(attack.aim)) {
                   lanceFailed = true;
                   return false;
                 }
@@ -649,7 +649,7 @@ export function enemies(
         point[axis] += ((velocity[axis] + drift[axis]) * dt) / steps;
         if (blockade && !object.enemy.fleeing) {
           const offset = worldDelta(flightWorldContext(flight), object.enemy.home, point);
-          const reach = length(offset);
+          const reach = magnitude(offset);
           if (reach > PHANTOM_TUNING.blockadeReach) {
             point.x = object.enemy.home.x + (offset.x / reach) * PHANTOM_TUNING.blockadeReach;
             point.y = object.enemy.home.y + (offset.y / reach) * PHANTOM_TUNING.blockadeReach;

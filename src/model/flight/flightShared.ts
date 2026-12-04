@@ -24,8 +24,6 @@ import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { createProjectileStep } from "./projectileStep.ts";
 import { bounceShips as bounceAdaShips } from "./shipContact.ts";
 
-export const length = (v: Vec) => Math.hypot(v.x, v.y);
-
 // Whether the current step runs under reduced motion, which holds every rock on frame 0.
 export const reducedMotions = new WeakMap<FlightState, boolean>();
 

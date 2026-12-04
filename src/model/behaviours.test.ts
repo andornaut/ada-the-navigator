@@ -17,6 +17,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { fromScreen, toScreen } from "../lib/index.ts";
 import { logicalView, safeGameArea } from "../ui/layout/core/playView.ts";
 import {
   aimDrift,
@@ -31,7 +32,6 @@ import {
   viewEdgeDistance,
   viewExtent,
 } from "./ai/index.ts";
-import { fromScreen, toScreen } from "./convex.ts";
 import { encounterLatticeSpacing } from "./spawn/targets/index.ts";
 
 const dt = 1 / 60;

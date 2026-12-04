@@ -1,8 +1,8 @@
 import type { Point } from "../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS, type ShipPhysics } from "../../data/shipPhysics.ts";
+import { magnitude, rotate } from "../../lib/index.ts";
 import { direction, type ShipMotion, stepShipMotion, turnToward } from "../shipPhysics.ts";
-import { magnitude, rotate } from "./course.ts";
 import type { EnemyState } from "./enemyAi.ts";
 import type { NavigationPose, NavigationQuery } from "./navigationQuery.ts";
 import { navigationHorizon } from "./prediction.ts";
@@ -238,7 +238,7 @@ export function steerAroundObstacles(
     const course = courseOf(
       sign ? sign * step : 0,
       sign
-        ? rotate(desired, ((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign)
+        ? rotate(((step * Math.PI * 2) / ENEMY_AVOIDANCE.steeringDirections) * sign, desired)
         : desired,
     );
     if (safe(course, clearance)) {
