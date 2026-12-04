@@ -8,7 +8,7 @@ import { STORY_PLACES, STORY_SPACING } from "../data/storyPlaces.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { needleCourses } from "./needle/geometry.ts";
 import { phantomFlagshipPoint } from "./phantom/chapter.ts";

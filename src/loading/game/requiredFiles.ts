@@ -5,7 +5,7 @@ import {
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 
 import { TOUCH_CHROME_SHEETS } from "../../data/layout.ts";
-import { SHIP_HEADINGS } from "../../model/shipHeadingContract.ts";
+import { SHIP_HEADINGS } from "../../model/index.ts";
 
 const core = new Set([
   "art-manifest",

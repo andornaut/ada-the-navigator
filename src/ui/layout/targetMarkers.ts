@@ -2,9 +2,7 @@ import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { EDGE_MARKERS } from "../../data/edgeMarkers.ts";
-import { edgePoint, gameAreaPoint } from "../../model/edgeMarkers.ts";
-import type { TargetMarker } from "../../model/targetMarkers.ts";
-import type { Vec } from "../../model/types.ts";
+import { edgePoint, gameAreaPoint, type TargetMarker, type Vec } from "../../model/index.ts";
 /** Optional presentation fields on the same registry marker. */
 export interface PresentedTargetMarker extends TargetMarker {
   readonly onScreen?: boolean;

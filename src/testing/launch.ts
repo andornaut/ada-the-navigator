@@ -1,7 +1,7 @@
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
-import { GameModel } from "../model/game.ts";
-import type { StoryPage } from "../model/storybook.ts";
+import { GameModel } from "../model/game/index.ts";
+import type { StoryPage } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "./launchSeeds.ts";
 

@@ -1,6 +1,6 @@
 import { SVG_DECIMALS, svgText } from "../../art/tools/svg-text.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { SHIP_HEADINGS } from "../model/nose.ts";
+import { SHIP_HEADINGS } from "../model/index.ts";
 
 /** Art's material slots in `ship-materials.json` order; each paint scheme colours every slot. */
 export const SHIP_MATERIAL_SLOTS = [

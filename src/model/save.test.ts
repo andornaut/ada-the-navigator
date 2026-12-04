@@ -8,7 +8,7 @@ import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, stepDebris, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, PickupRelease, SpaceObject } from "./types.ts";
 

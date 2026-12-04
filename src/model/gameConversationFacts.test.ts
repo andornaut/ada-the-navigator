@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ConversationDirector } from "./conversations.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 afterEach(() => vi.restoreAllMocks());
 

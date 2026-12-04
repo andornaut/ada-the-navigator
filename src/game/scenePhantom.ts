@@ -15,6 +15,7 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import type { FlightState, SpaceObject, Vec } from "../model/index.ts";
 import {
   activePhantomSong,
   type PhantomAlly,
@@ -23,7 +24,6 @@ import {
   phantomWhaleKind,
 } from "../model/phantom/allies/index.ts";
 import type { PhantomDeparture, PhantomFlight } from "../model/phantom/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
 import { familyArt, loadEnemyParts } from "./sceneAssets.ts";
 import { drawEnemySprite } from "./sceneEnemies.ts";
 import { drawCraftJets, keylineSprite } from "./sceneHud.ts";

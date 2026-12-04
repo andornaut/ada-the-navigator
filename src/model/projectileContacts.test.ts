@@ -11,7 +11,7 @@ import { ASTEROID_SHAPES, worldSceneryContact } from "./asteroids.ts";
 import { worldParts } from "./convex.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
 import { activeBlastFlashes, activeProjectileImpacts, stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { Shot, SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };

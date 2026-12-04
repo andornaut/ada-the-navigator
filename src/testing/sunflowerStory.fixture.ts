@@ -6,7 +6,7 @@ import {
   routeGuardPlanResult,
   syncFlightRegion,
 } from "../model/flight/index.ts";
-import type { GameModel } from "../model/game.ts";
+import type { GameModel } from "../model/game/gameModel.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
 

@@ -15,7 +15,7 @@ import { restoreGameSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
 import { enemyHull, enemyPhysicalBody } from "./enemyBody.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 const home = { x: 5000, y: -5000 };
 

@@ -8,7 +8,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { beginArrivalGrace, ensureDestination, stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";

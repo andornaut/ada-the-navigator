@@ -8,7 +8,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { flightStationContext } from "./stations/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };

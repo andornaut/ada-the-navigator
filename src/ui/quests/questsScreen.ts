@@ -8,8 +8,12 @@ import type { MapSymbol } from "../../data/destinations.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import type { MapPlace } from "../../model/map.ts";
-import { activityQuestId, type QuestEntry, type QuestObjective } from "../../model/questDetails.ts";
+import {
+  activityQuestId,
+  type MapPlace,
+  type QuestEntry,
+  type QuestObjective,
+} from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,

@@ -28,7 +28,7 @@ import {
   ensureStation,
   stepFlight,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { SHIP_HEADINGS } from "./nose.ts";
 import { shipBody } from "./shipBody.ts";
 import { stationsNear } from "./stations/index.ts";

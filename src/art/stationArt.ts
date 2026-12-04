@@ -1,4 +1,4 @@
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 
 // Art's station (art/station.md) and outposts (art/outposts.md): two fixed-facing blink frames
 // and a dock entrance.

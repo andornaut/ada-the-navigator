@@ -15,7 +15,7 @@ import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES, worldSceneryBodyContact } from "./asteroids.ts";
 import { enemyHull } from "./enemyBody.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject, Vec } from "./types.ts";
 

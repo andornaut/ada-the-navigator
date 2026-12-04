@@ -10,11 +10,11 @@ import {
   EXCHANGE_AMOUNTS,
   type ExchangeRefusal,
   type ExchangeResource,
+  fill,
   type ImmediateExchangeOrder,
   type ImmediateExchangePreview,
   type ImmediateExchangeResult,
-} from "../../model/exchange.ts";
-import { fill } from "../../model/shop.ts";
+} from "../../model/index.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,

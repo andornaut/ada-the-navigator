@@ -7,7 +7,7 @@ import { questReward } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { landmarkById, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 

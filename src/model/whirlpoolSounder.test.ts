@@ -13,7 +13,7 @@ import { mantaEscortMayFire, mantaEscortPhase } from "./earlyEncounterPatterns.t
 import { enemyHull } from "./enemyBody.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { routeBlocked, stepFlight, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import type { SpaceObject } from "./types.ts";
 

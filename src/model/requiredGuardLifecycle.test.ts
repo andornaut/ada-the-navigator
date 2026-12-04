@@ -11,7 +11,7 @@ import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { routeBlocked } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { escortPackId, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";

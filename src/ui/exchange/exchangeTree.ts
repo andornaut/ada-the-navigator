@@ -1,6 +1,6 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-import type { ExchangeAmount, ExchangeResource } from "../../model/exchange.ts";
+import type { ExchangeAmount, ExchangeResource } from "../../model/index.ts";
 import { BUTTON_GAP } from "../layout/index.ts";
 
 export interface ExchangeActionData {

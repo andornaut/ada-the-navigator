@@ -19,7 +19,7 @@ import {
   syncFlightRegion,
   teleport,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import {
   activateFlightRegion,
   ACTIVE_CHUNK_RADIUS,

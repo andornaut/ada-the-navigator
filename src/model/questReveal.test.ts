@@ -10,7 +10,7 @@ import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { taskQuestId } from "./questDetails.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { HeldActivity, HeldJob } from "./types.ts";

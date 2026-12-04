@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { OVERNIGHT_SLEEP } from "../../data/storybook.ts";
-import { GameModel } from "../../model/game.ts";
+import { GameModel } from "../../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";

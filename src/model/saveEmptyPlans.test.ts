@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ensureDestination, ensureRouteEncounter } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 it("rejects obsolete nonempty route journals while preserving valid active saves", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

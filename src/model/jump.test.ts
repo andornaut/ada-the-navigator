@@ -9,7 +9,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationStock } from "./shop.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";

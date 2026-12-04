@@ -1,5 +1,4 @@
-import { SHIP_HEADINGS } from "../model/nose.ts";
-import type { Vec } from "../model/types.ts";
+import { SHIP_HEADINGS, type Vec } from "../model/index.ts";
 
 export interface ShipAsset {
   directionIndex?: number;

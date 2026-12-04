@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
-import { inspectAdaSave, SAVE_RESTORE } from "../saving/index.ts";
-import { supportEntropy } from "../testing/launchSeeds.ts";
+import { CONTENT } from "../../data/content.ts";
+import { inspectAdaSave, SAVE_RESTORE } from "../../saving/index.ts";
+import { supportEntropy } from "../../testing/launchSeeds.ts";
+import { NO_EXPLORED, recordFlownPath } from "../explored.ts";
+import { landmarkSites } from "../landmarks.ts";
 import { openRewoundCampaign, rewindCampaign } from "./campaignRewind.ts";
-import { NO_EXPLORED, recordFlownPath } from "./explored.ts";
-import { GameModel } from "./game.ts";
-import { landmarkSites } from "./landmarks.ts";
+import { GameModel } from "./gameModel.ts";
 
 it("rewinds the campaign while keeping persisted equipment, ore, geography and earned credits", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

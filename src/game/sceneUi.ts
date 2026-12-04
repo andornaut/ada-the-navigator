@@ -56,15 +56,25 @@ import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "j
 import { galaxyCard } from "../data/storybook.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
-import { openRewoundCampaign } from "../model/campaignRewind.ts";
-import { CHEAT_IDS, type CheatId } from "../model/cheats.ts";
-import { linearDialogueContinuation } from "../model/conversations.ts";
-import type { ImmediateExchangeOrder, ImmediateExchangeResult } from "../model/exchange.ts";
-import { GameModel } from "../model/game.ts";
-import { gainSnapshot, type ItemGain, itemGains } from "../model/itemGains.ts";
-import type { PennyMarker } from "../model/pennyMarkers.ts";
-import { fill, itemName, type ShopItem, type ShopRow, shopRow, weaponName } from "../model/shop.ts";
-import type { FlightState } from "../model/types.ts";
+import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
+import {
+  CHEAT_IDS,
+  type CheatId,
+  fill,
+  type FlightState,
+  gainSnapshot,
+  type ImmediateExchangeOrder,
+  type ImmediateExchangeResult,
+  type ItemGain,
+  itemGains,
+  itemName,
+  linearDialogueContinuation,
+  type PennyMarker,
+  type ShopItem,
+  type ShopRow,
+  shopRow,
+  weaponName,
+} from "../model/index.ts";
 import {
   canLeaveViaBack,
   exitGame,

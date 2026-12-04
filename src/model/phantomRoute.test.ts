@@ -12,7 +12,7 @@ import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { ensureDestination, ensureStation, stepFlight } from "./flight/index.ts";
-import { GameModel, newGameState } from "./game.ts";
+import { GameModel, newGameState } from "./game/gameModel.ts";
 import { activateFlightRegion } from "./geography.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";

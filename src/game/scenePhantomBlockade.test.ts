@@ -6,7 +6,7 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import { damageEnemy } from "../model/ai/index.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { worldSyncFlightRegion } from "../model/geography.ts";
 import { stationPopulationObjects } from "../model/hostileStations/index.ts";
 import { phantomBlockadeAdmits, phantomBlockadeSignal } from "../model/phantom/index.ts";

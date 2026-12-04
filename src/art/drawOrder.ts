@@ -3,7 +3,7 @@
 // she is never hidden. Solid objects (rocks, enemies, debris) keep the plain sort: Ada never
 // overlaps them.
 
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 
 /** A drawn rectangle in screen px. */

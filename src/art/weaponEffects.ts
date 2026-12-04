@@ -1,6 +1,5 @@
 import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
-import type { Vec } from "../model/types.ts";
-import type { WeaponImpact } from "../model/weaponImpacts.ts";
+import type { Vec, WeaponImpact } from "../model/index.ts";
 import { shipDirection } from "./shipArt.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in

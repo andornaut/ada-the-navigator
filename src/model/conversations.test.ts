@@ -27,7 +27,7 @@ import {
   pennyPoints,
   speakerName,
 } from "./conversations.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";

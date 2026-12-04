@@ -5,7 +5,7 @@ import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import {
   worldRecordObjectRemoval,
   worldRetainedPackMembers,

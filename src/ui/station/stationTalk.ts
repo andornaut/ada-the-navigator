@@ -3,11 +3,11 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 
 import { CONTENT } from "../../data/content.ts";
 import {
+  type DialogueState,
   type InteractionContext,
   InteractionConversation,
   interactionCopy,
-} from "../../model/conversations.ts";
-import type { DialogueState } from "../../model/types.ts";
+} from "../../model/index.ts";
 import { invalidatePressScope } from "../actions/index.ts";
 import type { createDialoguePanel } from "../conversation/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";

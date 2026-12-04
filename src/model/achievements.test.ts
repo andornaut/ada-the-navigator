@@ -19,7 +19,7 @@ import {
   recordSensed,
   unlockAchievements,
 } from "./achievements.ts";
-import { GameModel, newGameState } from "./game.ts";
+import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import type { FlightInput } from "./types.ts";
 

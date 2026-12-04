@@ -5,7 +5,7 @@ import { ROUTE } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { storyPageView } from "../ui/story/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 function returnedToRoom(): GameModel {
   const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();

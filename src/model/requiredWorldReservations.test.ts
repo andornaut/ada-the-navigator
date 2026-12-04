@@ -7,7 +7,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES, spawnerStage } from "../data/spawnerCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight } from "./flight/index.ts";
-import { newGameState } from "./game.ts";
+import { newGameState } from "./game/gameModel.ts";
 import {
   requiredWorldOccupantsPlacementClear,
   requiredWorldOccupantsPopulation,

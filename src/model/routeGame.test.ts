@@ -9,7 +9,7 @@ import {
 } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination } from "./flight/index.ts";
-import { galaxyRoute, GameModel } from "./game.ts";
+import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 

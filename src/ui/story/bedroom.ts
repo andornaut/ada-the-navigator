@@ -1,5 +1,5 @@
 import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
-import { roomBackground, type StoryPage } from "../../model/storybook.ts";
+import { roomBackground, type StoryPage } from "../../model/index.ts";
 
 /** Whether a background is a variant of Ada's room, all of which share one strip in a run. */
 export function isBedroom(key: Background): boolean {

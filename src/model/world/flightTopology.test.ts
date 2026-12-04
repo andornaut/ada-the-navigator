@@ -4,7 +4,7 @@ import { CONTENT } from "../../data/content.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
-import { GameModel } from "../game.ts";
+import { GameModel } from "../game/gameModel.ts";
 import type { FlightState } from "../types.ts";
 import { flightWorldContext, validFlightTopology } from "./index.ts";
 

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import type { ImmediateExchangeOrder } from "../model/exchange.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { gainSnapshot } from "../model/itemGains.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";

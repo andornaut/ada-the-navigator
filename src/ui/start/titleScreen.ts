@@ -7,8 +7,7 @@ import {
   readJetMouths,
   type ShipJets,
 } from "../../art/index.ts";
-import { readShipHeadingContract, SHIP_HEADINGS } from "../../model/shipHeadingContract.ts";
-import type { Vec } from "../../model/types.ts";
+import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../../model/index.ts";
 import { START_SCREEN } from "../layout/index.ts";
 
 // Art's start screen art (art/title-screen.md), from the core manifest and title-screen.json, which

@@ -5,7 +5,7 @@ import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 function opening(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

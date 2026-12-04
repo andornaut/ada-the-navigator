@@ -1,9 +1,9 @@
-import { BUILT } from "../data/galaxies.ts";
-import { NEEDLE_PLACES } from "../data/needle.ts";
-import type { GalaxyNumber } from "../data/types.ts";
-import { ANDROMEDA_RUNTIME, andromedaAction, andromedaObjectiveIndex } from "./andromeda/index.ts";
-import type { ChapterRuntime } from "./chapterProtocol.ts";
-import { LATE_CHAPTER_ROUTES } from "./game/campaignState.ts";
+import { BUILT } from "../../data/galaxies.ts";
+import { NEEDLE_PLACES } from "../../data/needle.ts";
+import type { GalaxyNumber } from "../../data/types.ts";
+import { ANDROMEDA_RUNTIME, andromedaAction, andromedaObjectiveIndex } from "../andromeda/index.ts";
+import { LATE_CHAPTER_ROUTES } from "../campaignState.ts";
+import type { ChapterRuntime } from "../chapterProtocol.ts";
 import {
   chooseNeedle,
   initNeedle,
@@ -13,7 +13,7 @@ import {
   needleObjectiveIndex,
   stepNeedle,
   useNeedle,
-} from "./needle/runtime/index.ts";
+} from "../needle/runtime/index.ts";
 import {
   afterStepPhantom,
   beforeStepPhantom,
@@ -23,7 +23,7 @@ import {
   phantomObjective,
   phantomObjectiveIndex,
   usePhantom,
-} from "./phantom/index.ts";
+} from "../phantom/index.ts";
 
 /** Authored chapter modules share the model's home, outcome, save and flight machinery. */
 const RUNTIMES: Readonly<Partial<Record<GalaxyNumber, ChapterRuntime>>> = {

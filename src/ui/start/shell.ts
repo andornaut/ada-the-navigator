@@ -4,8 +4,8 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import type { Screen } from "../../model/game.ts";
-import type { GameState } from "../../model/types.ts";
+import type { Screen } from "../../model/game/index.ts";
+import type { GameState } from "../../model/index.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,

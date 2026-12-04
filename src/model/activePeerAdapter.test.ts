@@ -7,7 +7,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import * as enemyAi from "./ai/index.ts";
 import { stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import type { SpaceObject } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";

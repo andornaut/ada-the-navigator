@@ -7,7 +7,7 @@ import { enemyStardust } from "./drops.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { createUnpopulatedFlight, spawnPlannedHostileStation } from "./flight/index.ts";
 import { freshGalaxyGeography } from "./galaxyGeography.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import {
   acknowledgeHostileStationIdentification,

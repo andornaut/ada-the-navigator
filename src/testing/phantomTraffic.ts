@@ -1,5 +1,5 @@
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
-import type { FlightState } from "../model/types.ts";
+import type { FlightState } from "../model/index.ts";
 
 /**
  * Test support: clears a Phantom flight's loaded objects down to the chapter's landmarks,

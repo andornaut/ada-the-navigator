@@ -15,7 +15,7 @@ import {
   routeBlocked,
   routeGuardPlanResult,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { shipTouches } from "./shipBody.ts";

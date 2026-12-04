@@ -14,7 +14,7 @@ import {
   stepFlight,
   teleport,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
 

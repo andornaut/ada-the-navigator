@@ -3,13 +3,11 @@ import type { SaveStorage } from "@andornaut/game-kit/runtime/save/storage";
 import { encodeSave, type SaveFormat } from "@andornaut/game-kit/runtime/save/versionedSave";
 import { localSaveStorage } from "@andornaut/game-kit/runtime/web/save/dom/localSaveStorage";
 
-import { newGameState } from "../model/game/campaignState.ts";
-import { SAVE_VERSION } from "../model/saveSchema.ts";
-import type { GameSave } from "../model/types.ts";
+import { type GameSave, newGameState, SAVE_VERSION } from "../model/index.ts";
 import { restoreSave } from "./codec.ts";
 import { inspectAdaSave, preV1SaveResetAllowed } from "./integrity.ts";
 
-export { SAVE_VERSION } from "../model/saveSchema.ts";
+export { SAVE_VERSION } from "../model/index.ts";
 export { restoreGameSave, restoreSave, SAVE_RESTORE } from "./codec.ts";
 export { type AdaSaveInspection, inspectAdaSave, preV1SaveResetAllowed } from "./integrity.ts";
 

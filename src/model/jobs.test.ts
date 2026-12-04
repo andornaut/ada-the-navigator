@@ -27,7 +27,7 @@ import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureStation, stepFlight, towing } from "./flight/index.ts";
-import { GameModel, newGameState } from "./game.ts";
+import { GameModel, newGameState } from "./game/gameModel.ts";
 import {
   acceptJob,
   type BoardContext,

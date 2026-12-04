@@ -5,9 +5,7 @@ import { LIGHT_FIELD } from "../art/index.ts";
 import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { gameAreaPoint } from "../model/edgeMarkers.ts";
-import type { PennyMarker } from "../model/pennyMarkers.ts";
-import type { Vec } from "../model/types.ts";
+import { gameAreaPoint, type PennyMarker, type Vec } from "../model/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,

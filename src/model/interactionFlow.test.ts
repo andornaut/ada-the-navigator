@@ -13,7 +13,7 @@ import {
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";

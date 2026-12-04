@@ -1,11 +1,11 @@
-import { CONVERSATIONS } from "../data/conversations.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../data/projects.ts";
-import type { GameContent } from "../data/types.ts";
-import { type Entropy, GameModel, newGameState } from "./game.ts";
-import { newProgress } from "./progress.ts";
-import type { SaveRestore } from "./saveSchema.ts";
-import type { GalaxyProgress, GameSave } from "./types.ts";
+import { CONVERSATIONS } from "../../data/conversations.ts";
+import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
+import type { GameContent } from "../../data/types.ts";
+import { newProgress } from "../progress.ts";
+import type { SaveRestore } from "../saveSchema.ts";
+import type { GalaxyProgress, GameSave } from "../types.ts";
+import { type Entropy, GameModel, newGameState } from "./gameModel.ts";
 
 // A rewound chapter locks its projects again, so their introductions play once more on unlock.
 const reopenedConversations = new Set([

@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ensureDestinationAt, spawnChapterEnemy, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { recordObjectRemoval } from "./geography.ts";
 
 function launched() {

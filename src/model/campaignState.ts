@@ -1,14 +1,14 @@
-import { ANDROMEDA_PLACES } from "../../data/andromeda.ts";
-import { ECONOMY } from "../../data/economy.ts";
-import { BUILT, GALAXY_NUMBERS } from "../../data/galaxies.ts";
-import { NEEDLE_PLACES } from "../../data/needle.ts";
-import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
-import { newAchievements } from "../achievements.ts";
-import { newProgress } from "../progress.ts";
-import { SAVE_VERSION } from "../saveSchema.ts";
-import type { GalaxyProgress, GameState } from "../types.ts";
-import { newEconomy } from "../upgrades.ts";
+import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
+import { ECONOMY } from "../data/economy.ts";
+import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { NEEDLE_PLACES } from "../data/needle.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { newAchievements } from "./achievements.ts";
+import { newProgress } from "./progress.ts";
+import { SAVE_VERSION } from "./saveSchema.ts";
+import type { GalaxyProgress, GameState } from "./types.ts";
+import { newEconomy } from "./upgrades.ts";
 
 /** A first launch: galaxy one unlocked and nothing begun. */
 export function newGameState(): GameState {

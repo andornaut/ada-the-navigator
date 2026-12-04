@@ -13,7 +13,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import type { SpaceObject, Vec } from "./types.ts";
 

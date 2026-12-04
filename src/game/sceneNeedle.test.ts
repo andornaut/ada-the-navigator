@@ -5,8 +5,8 @@ import { driftChipsFromBounds } from "../art/asteroidArt.ts";
 import { CONTENT } from "../data/content.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { chapterRuntime } from "../model/chapters.ts";
-import { GameModel } from "../model/game.ts";
+import { chapterRuntime } from "../model/game/chapters.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import {
   activeNeedleCourses,
   createNeedleCourse,

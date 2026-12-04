@@ -8,7 +8,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight, ensureDestinationAt, ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
 

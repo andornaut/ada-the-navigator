@@ -6,7 +6,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { CHEAT_AMOUNT, CHEAT_IDS } from "./cheats.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 function home(): GameModel {

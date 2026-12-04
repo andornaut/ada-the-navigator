@@ -13,7 +13,7 @@ import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import { andromedaLaneCourier } from "../model/andromeda/lane/index.ts";
-import type { FlightState, SpaceObject } from "../model/types.ts";
+import type { FlightState, SpaceObject } from "../model/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
 import { drawOutpost, type ObjectsContext, placeStationFrame } from "./sceneObjects.ts";
 import type { Asset } from "./sceneShared.ts";

@@ -9,8 +9,7 @@ import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
-import type { StationGreeting } from "../../model/keepers.ts";
-import { fill } from "../../model/shop.ts";
+import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {

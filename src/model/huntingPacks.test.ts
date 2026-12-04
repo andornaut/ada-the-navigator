@@ -12,7 +12,7 @@ import {
   ensureHuntingPacks,
   ensureRouteEncounter,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
 const hunters = (flight: FlightState, id: string): SpaceObject[] =>

@@ -7,7 +7,7 @@ import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/in
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
-import type { RouteFlight } from "../../model/game.ts";
+import type { RouteFlight } from "../../model/game/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,

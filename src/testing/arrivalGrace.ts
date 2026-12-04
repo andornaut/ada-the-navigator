@@ -1,7 +1,7 @@
 import { CONTENT } from "../data/content.ts";
 import type { GameContent } from "../data/types.ts";
 import { beginArrivalGrace } from "../model/flight/index.ts";
-import type { FlightState } from "../model/types.ts";
+import type { FlightState } from "../model/index.ts";
 
 const withGrace = (seconds: number): GameContent => ({
   ...CONTENT,

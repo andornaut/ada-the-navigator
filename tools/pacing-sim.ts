@@ -40,29 +40,41 @@ import { galaxyProjects } from "../src/data/projects.ts";
 import { SCREEN } from "../src/data/screen.ts";
 import type { GalaxyNumber, Weapon } from "../src/data/types.ts";
 import { weaponAt } from "../src/data/weaponCatalog.ts";
-import { rollAsteroidLoot } from "../src/model/asteroidLoot.ts";
-import { ASTEROID_SHAPES } from "../src/model/asteroids.ts";
-import { type ChunkCache, planChunkCaches } from "../src/model/chunkCaches.ts";
-import {
-  dropRandom,
-  rollAmmoDrop,
-  rollEnemyDrop,
-  rollSalvageDrop,
-  splitResourcePickup,
-} from "../src/model/drops.ts";
 import { createFlight, stepFlight, wreckId } from "../src/model/flight/index.ts";
 import {
   acceptJob,
+  addPacks,
+  addWeaponGrant,
+  addWorldAmmo,
+  applyUpgrade,
+  ASTEROID_SHAPES,
   type BoardContext,
+  chartLandmarks,
+  chooseAmmoPack,
+  chooseUpgrade,
+  type ChunkCache,
   completeJob,
+  discoveryStardustId,
+  dropRandom,
+  type FlightState,
   heldJob,
   type JobBook,
+  type JobTarget,
+  landmarkById,
   nearestSafePlace,
+  newEconomy,
+  noAmmo,
+  planChunkCaches,
   pullTow,
+  rollAmmoDrop,
+  rollAsteroidLoot,
+  rollEnemyDrop,
+  rollSalvageDrop,
+  splitResourcePickup,
+  stardustPickupReach,
   stationBoard,
-} from "../src/model/jobs.ts";
-import { chartLandmarks, landmarkById } from "../src/model/landmarks.ts";
-import { stardustPickupReach } from "../src/model/pickupBody.ts";
+  type UpgradeGift,
+} from "../src/model/index.ts";
 import {
   planRegion,
   type SpawnPlacement,
@@ -76,17 +88,7 @@ import {
   worldSpawnExclusions,
   worldSpawnSites,
 } from "../src/model/spawn/targets/index.ts";
-import { discoveryStardustId } from "../src/model/stardustPlacement.ts";
 import { stationById, type StationSite, stationsNear } from "../src/model/stations/index.ts";
-import type { FlightState, JobTarget } from "../src/model/types.ts";
-import {
-  applyUpgrade,
-  chooseAmmoPack,
-  chooseUpgrade,
-  type UpgradeGift,
-} from "../src/model/upgradeDrops.ts";
-import { newEconomy } from "../src/model/upgrades.ts";
-import { addPacks, addWeaponGrant, addWorldAmmo, noAmmo } from "../src/model/weapons.ts";
 
 export interface Behaviour {
   /** Cruise speed while exploring, as a fraction of Ada's base maximum speed (SHIP_PHYSICS.ada). */

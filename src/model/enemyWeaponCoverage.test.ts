@@ -21,7 +21,7 @@ import {
   spawnPlannedHostileStation,
   stepFlight,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
 
 it("materializes signature and boss weapons through admitted production actors", () => {

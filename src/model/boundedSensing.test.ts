@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { type Entropy, GameModel } from "./game.ts";
+import { type Entropy, GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { TargetGrid } from "./targetGrid.ts";
 import { TargetMarkerRegistry } from "./targetMarkers.ts";

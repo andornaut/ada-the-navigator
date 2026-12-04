@@ -1,7 +1,12 @@
 import { CONTENT } from "../data/content.ts";
-import { type EdgeMarker, GAME_AREA, gameAreaPoint, inGameArea } from "../model/edgeMarkers.ts";
-import { GameModel } from "../model/game.ts";
-import type { FlightState } from "../model/types.ts";
+import { GameModel } from "../model/game/index.ts";
+import {
+  type EdgeMarker,
+  type FlightState,
+  GAME_AREA,
+  gameAreaPoint,
+  inGameArea,
+} from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "./launchSeeds.ts";

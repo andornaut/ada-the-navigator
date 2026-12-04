@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
-import { GameModel } from "../../model/game.ts";
+import { GameModel } from "../../model/game/gameModel.ts";
 import { landmarkSites } from "../../model/landmarks.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";

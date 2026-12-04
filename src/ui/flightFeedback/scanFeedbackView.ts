@@ -3,7 +3,7 @@ import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import type { Weapon } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
-import type { ScanOutcome } from "../../model/scanOutcomes.ts";
+import type { ScanOutcome } from "../../model/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
 import {
   font,

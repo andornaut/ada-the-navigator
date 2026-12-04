@@ -5,7 +5,7 @@ import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { immutableScanOutcome, type ScanCompletion, type ScanOutcome } from "./scanOutcomes.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";

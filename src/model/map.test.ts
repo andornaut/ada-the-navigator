@@ -19,7 +19,7 @@ import {
   recordFlownPath,
 } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
-import { galaxyRoute, GameModel } from "./game.ts";
+import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import {
   type AreaMapPlace,

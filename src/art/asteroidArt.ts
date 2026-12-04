@@ -9,7 +9,7 @@ import {
 } from "../data/asteroidCatalog.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 
 /**
  * A footprint's outline in display px relative to the pivot: the drawing while a rock's frames

@@ -10,7 +10,7 @@ import {
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { interactionCopy } from "./conversations.ts";
 import { ensureDestination, routeBlocked } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 

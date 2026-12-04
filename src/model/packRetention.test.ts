@@ -14,7 +14,7 @@ import {
   populateFlight,
   stepFlight,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { GalaxyProgress, SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 

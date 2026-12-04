@@ -10,7 +10,7 @@ import {
   planRequiredCartwheelRoute,
   populateRequiredChapterFlight,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";

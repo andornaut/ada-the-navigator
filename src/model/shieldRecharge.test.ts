@@ -6,7 +6,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { canRechargeShield, rechargeShield } from "./shieldRecharge.ts";
 import type { FlightState } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";

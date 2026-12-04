@@ -1,6 +1,6 @@
 import type { GameContent } from "../data/types.ts";
 import { hit } from "../model/flight/hitResolution.ts";
-import type { GameModel } from "../model/game.ts";
+import type { GameModel } from "../model/game/gameModel.ts";
 import { stationPopulationObjects } from "../model/hostileStations/index.ts";
 import { HUB_STATION } from "../model/stations/index.ts";
 import type { SpaceObject } from "../model/types.ts";

@@ -1,7 +1,7 @@
 // The quantum jump's scenes, its cover and its end.
 // Functions over the scene's JumpContext.
 import { SCREEN } from "../data/screen.ts";
-import { shipHeading } from "../model/nose.ts";
+import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
 import { sceneFit, viewShift } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";

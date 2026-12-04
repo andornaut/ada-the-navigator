@@ -3,12 +3,15 @@ import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalB
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { andromedaCourierMarkers } from "../model/andromeda/index.ts";
 import { CARTWHEEL_MINING_PATROL } from "../model/cartwheel/patrol/index.ts";
-import { toScreen } from "../model/convex.ts";
-import { mantaEscortPhase } from "../model/earlyEncounterPatterns.ts";
-import { enemyPartOutline } from "../model/enemyBody.ts";
 import { activeCrossbowSector, activeEnemyBeams } from "../model/flight/index.ts";
-import { requiredFrigateEscortId } from "../model/frigateEscorts.ts";
-import type { FlightState, Vec } from "../model/types.ts";
+import {
+  enemyPartOutline,
+  type FlightState,
+  mantaEscortPhase,
+  requiredFrigateEscortId,
+  toScreen,
+  type Vec,
+} from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
 import { drawEncounterRoute, visibleDistances } from "./scenePhantomBlockade.ts";
 

@@ -1,5 +1,4 @@
-import { debrisFrameIndex, debrisPieceIndex } from "../model/debrisBody.ts";
-import type { Vec } from "../model/types.ts";
+import { debrisFrameIndex, debrisPieceIndex, type Vec } from "../model/index.ts";
 
 // Art's traveling debris (art/cartwheel-props.md, art/whirlpool.md "River debris"): one
 // `debris.json` layout per galaxy, each with one or more tumbling pieces.

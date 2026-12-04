@@ -6,7 +6,7 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination } from "./flight/index.ts";
-import { GameModel, newGameState } from "./game.ts";
+import { GameModel, newGameState } from "./game/gameModel.ts";
 import { activateFlightRegion } from "./geography.ts";
 
 it("steps a Phantom objective approach with the existing tiny travel delta", () => {

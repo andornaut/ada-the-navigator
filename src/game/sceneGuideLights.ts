@@ -18,9 +18,8 @@ import {
   guideBeaconSlotAt,
   spareGuideBeacon,
 } from "../model/andromeda/guideBeacons/index.ts";
-import { pointOnCurrent } from "../model/currents.ts";
+import { type FlightState, pointOnCurrent, type Vec } from "../model/index.ts";
 import { type NeedleCourse, needleCourses } from "../model/needle/index.ts";
-import type { FlightState, Vec } from "../model/types.ts";
 import { flightWorldContext } from "../model/world/index.ts";
 import { keylineSprite } from "./sceneHud.ts";
 import { needleCourseOffset } from "./sceneNeedle.ts";

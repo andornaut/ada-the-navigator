@@ -1,7 +1,6 @@
 import { STORY_SHIP_CRAFT, type StoryShipId } from "../data/storyShips.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { StoryNoses } from "../model/storyShips.ts";
-import type { Vec } from "../model/types.ts";
+import type { StoryNoses, Vec } from "../model/index.ts";
 import { ENEMY_HEADINGS, type EnemyArt, type EnemyFrame } from "./enemyArt.ts";
 import { readShipJets } from "./shipJets.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";

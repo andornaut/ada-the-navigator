@@ -1004,7 +1004,7 @@ try {
     { SAVE_RESTORE, SAVE_VERSION, restoreSave: restoreCalm },
     { ACHIEVEMENTS },
   ] = await Promise.all([
-    import(new URL("../src/model/game.ts", import.meta.url)),
+    import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
     import(new URL("../src/data/content.ts", import.meta.url)),
     import(new URL("../src/data/mapJump.ts", import.meta.url)),
     import(new URL("../src/model/flight/index.ts", import.meta.url)),

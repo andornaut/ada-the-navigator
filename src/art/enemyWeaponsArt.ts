@@ -1,5 +1,4 @@
-import { fromScreen } from "../model/convex.ts";
-import type { Vec } from "../model/types.ts";
+import { fromScreen, type Vec } from "../model/index.ts";
 import {
   type BeamBands,
   type EdgedShapes,

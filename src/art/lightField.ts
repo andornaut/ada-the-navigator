@@ -1,7 +1,7 @@
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 import { type JetLayer, readJetLayers } from "./shipJets.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 

@@ -1,6 +1,6 @@
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { SpaceObject } from "../model/types.ts";
+import type { SpaceObject } from "../model/index.ts";
 
 const ROLES = [
   "active",

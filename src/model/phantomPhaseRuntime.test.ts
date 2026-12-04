@@ -12,7 +12,7 @@ import { outlinesContact } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { spawnChapterEnemy } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { ACTIVE_CHUNK_RADIUS, worldActivateFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import * as pendingPlans from "./phantom/pending/index.ts";

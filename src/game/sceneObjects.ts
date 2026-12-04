@@ -69,20 +69,27 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
 import { SCREEN } from "../data/screen.ts";
-import { rockFrame, scenerySilhouette } from "../model/asteroids.ts";
-import { toScreen } from "../model/convex.ts";
-import { debrisPieceIndex } from "../model/debrisBody.ts";
-import { carriesStardust } from "../model/drops.ts";
-import { enemyHull } from "../model/enemyBody.ts";
-import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
-import { orePickupFrameSize, stardustPickupFrameSize } from "../model/pickupBody.ts";
-import { seededRockOre } from "../model/rockLoot.ts";
-import { rockPassing } from "../model/rockPassage.ts";
-import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
-import { discoveryCacheGroup } from "../model/stardustPlacement.ts";
-import { hubBay, hubWorn } from "../model/storyShips.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
-import { shipTuning } from "../model/upgrades.ts";
+import {
+  carriesStardust,
+  debrisPieceIndex,
+  discoveryCacheGroup,
+  enemyHull,
+  type FlightState,
+  hubBay,
+  hubWorn,
+  MOVING_ROCK_PREFIX,
+  ORE_FIELD_ROLE,
+  orePickupFrameSize,
+  rockFrame,
+  rockPassing,
+  scenerySilhouette,
+  seededRockOre,
+  shipTuning,
+  type SpaceObject,
+  stardustPickupFrameSize,
+  toScreen,
+  type Vec,
+} from "../model/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import {

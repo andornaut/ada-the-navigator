@@ -1,5 +1,5 @@
 import { HULL_DESIGN_KEYS, hullDesignClass, INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { shipDirection } from "./shipArt.ts";
 import { type JetTriangle, jetTriangles, type ShipJets } from "./shipJets.ts";

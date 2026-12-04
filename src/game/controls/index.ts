@@ -25,10 +25,12 @@ import {
   useDiscShown,
 } from "../../input/index.ts";
 import type { RequiredReady } from "../../loading/index.ts";
-import type { ItemGain } from "../../model/itemGains.ts";
-import type { ContextQuestDetails } from "../../model/questObjectLinks.ts";
-import { weaponName } from "../../model/shop.ts";
-import type { UseAction } from "../../model/types.ts";
+import {
+  type ContextQuestDetails,
+  type ItemGain,
+  type UseAction,
+  weaponName,
+} from "../../model/index.ts";
 import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
 import type { UpdateOffer } from "../../pwa/index.ts";
 import {

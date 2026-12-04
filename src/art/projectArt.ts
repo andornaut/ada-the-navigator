@@ -1,4 +1,4 @@
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
 
 // Art's community-project world changes (art/projects.md "World changes"), placed by

@@ -43,7 +43,7 @@ import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { exploredArea, exploredFlownCells } from "./explored.ts";
 import { ensureStation, questGuardPlacementContext, useEncounterRandom } from "./flight/index.ts";
 import { flightChunkKey } from "./flight/pilotMovement.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { flightLandmarkSites } from "./landmarks.ts";

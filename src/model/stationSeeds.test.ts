@@ -8,7 +8,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
 

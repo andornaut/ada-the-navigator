@@ -6,7 +6,7 @@ import { questReward } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { completeActivity, validActivity } from "./activities.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { type BoardContext, completeJob, stationBoard } from "./jobs.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { stationsNear } from "./stations/index.ts";

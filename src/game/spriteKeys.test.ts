@@ -18,7 +18,7 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { createFlight, stepFlight, useEncounterRandom } from "../model/flight/index.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { storyShips } from "../model/storyShips.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";

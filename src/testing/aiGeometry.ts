@@ -1,6 +1,11 @@
-import { scenerySilhouette } from "../model/asteroids.ts";
-import { closestOnSegment, type Parts, worldParts } from "../model/convex.ts";
-import type { SpaceObject, Vec } from "../model/types.ts";
+import {
+  closestOnSegment,
+  type Parts,
+  scenerySilhouette,
+  type SpaceObject,
+  type Vec,
+  worldParts,
+} from "../model/index.ts";
 
 /**
  * Independent vertex-to-edge distance between a drawn hull (screen parts from its centre) at

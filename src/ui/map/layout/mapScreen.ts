@@ -11,8 +11,7 @@ import {
   TEXT_BUTTON,
 } from "../../../data/layout.ts";
 import { TASK_COLORS } from "../../../data/taskCategories.ts";
-import { EXPLORED_RADIUS } from "../../../model/explored.ts";
-import { CHARTING_ORIGIN, CHARTING_RADIUS } from "../../../model/map.ts";
+import { CHARTING_ORIGIN, CHARTING_RADIUS, EXPLORED_RADIUS } from "../../../model/index.ts";
 import { wrapPoint } from "../../../model/world/index.ts";
 import {
   BUTTON_GAP,

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ECONOMY, unlockedWeapons } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { dockedStock } from "../testing/stationStock.ts";
-import { newGameState } from "./game.ts";
+import { newGameState } from "./game/gameModel.ts";
 import { shopRowState, stationShopRows, stationStock, stationStocks } from "./shop.ts";
 
 describe("inventory-independent station stock", () => {

@@ -279,10 +279,11 @@ describe("layers", () => {
     const gameplayEntries = [
       "src/model/andromeda/index.ts",
       "src/model/andromeda/runtime.ts",
-      "src/model/chapters.ts",
       "src/model/flight/index.ts",
       "src/model/flight/enemyBeams.ts",
-      "src/model/game.ts",
+      "src/model/game/chapters.ts",
+      "src/model/game/gameModel.ts",
+      "src/model/game/index.ts",
       "src/model/hostileStations/materialization/index.ts",
       "src/model/needle/runtime/index.ts",
       "src/model/phantom/chapter.ts",

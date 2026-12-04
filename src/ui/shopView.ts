@@ -11,7 +11,7 @@ import {
   type ShopRow,
   shopRowState,
   weaponName,
-} from "../model/shop.ts";
+} from "../model/index.ts";
 import type { ItemDetail } from "./itemDetailContent.ts";
 import { type ItemGlyph, type StationRow, weaponItemGlyph } from "./station/index.ts";
 

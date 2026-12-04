@@ -17,7 +17,7 @@ import {
   drawnBeamFlash,
   stepFlight,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { noseOffset, nosePoint } from "./nose.ts";
 import { projectileOpacity } from "./playerProjectiles.ts";
 import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";

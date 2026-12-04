@@ -6,7 +6,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { dropRandom, enemyStardust, rollEnemyDrop } from "./drops.ts";
 import { ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { type BoardContext, type JobBook, rerollBoards, stationBoard } from "./jobs.ts";
 import { flightStationContext, stationsNear, worldStationsNear } from "./stations/index.ts";
 import type { JobOffer } from "./types.ts";

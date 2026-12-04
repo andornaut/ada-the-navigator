@@ -26,7 +26,7 @@ import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { ensureDestination, ensureStation } from "./flight/index.ts";
-import { galaxyRoute, GameModel } from "./game.ts";
+import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { flightLandmarkSites, landmarkSites } from "./landmarks.ts";

@@ -8,7 +8,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GameContent } from "../data/types.ts";
 import { activateRequiredRoute, ensureDestination } from "../model/flight/index.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { stationsNear } from "../model/stations/index.ts";
 import type { FlightState } from "../model/types.ts";
 import { collectWeapon } from "../model/weapons.ts";

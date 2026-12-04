@@ -6,7 +6,7 @@ import type { Weapon } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { dropRandom, rollAmmoDrop, rollRockAmmoDrop } from "./drops.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "./itemGains.ts";
 import { onSale } from "./shop.ts";
 import type { EconomyState } from "./types.ts";

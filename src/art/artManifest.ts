@@ -1,6 +1,6 @@
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { ShipHeadingContract } from "../model/shipHeadingContract.ts";
+import type { ShipHeadingContract } from "../model/index.ts";
 import { type EnemyFrame, enemyPartFrame, readSidecars, type Sidecars } from "./enemyArt.ts";
 import { whaleFrameAsset } from "./whaleArt.ts";
 

@@ -1,4 +1,3 @@
-import type { StoryRun, StoryView } from "../game.ts";
 import {
   canGoBack,
   currentPage,
@@ -9,6 +8,7 @@ import {
   type StoryPage,
   type StoryPosition,
 } from "../storybook.ts";
+import type { StoryRun, StoryView } from "./gameModel.ts";
 
 interface StoryViewContext {
   readonly canSkip: (page: StoryPage) => boolean;

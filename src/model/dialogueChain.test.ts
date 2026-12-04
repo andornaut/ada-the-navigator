@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 // One speaker a panel (gameplay/player-copy.md): a space panel that hands on to another speaker's
 // shows it on Continue, narration under the chapter's panel title, and the last one closes.

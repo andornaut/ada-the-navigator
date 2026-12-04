@@ -12,12 +12,13 @@ import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { activityOfferName } from "../../model/activities.ts";
 import {
+  activityOfferName,
+  type DialogueState,
   type InteractionContext,
   InteractionConversation,
   interactionCopy,
-} from "../../model/conversations.ts";
+} from "../../model/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,
@@ -752,10 +753,7 @@ export function createInteractionCard(
       modal.remove();
     },
     isOpen: () => !modal.hidden,
-    show(
-      nextContext: InteractionContext,
-      panel: import("../../model/types.ts").DialogueState | null,
-    ) {
+    show(nextContext: InteractionContext, panel: DialogueState | null) {
       if (disposed) {
         return;
       }

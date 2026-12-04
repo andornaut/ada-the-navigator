@@ -14,7 +14,7 @@ import {
 import { ARCHIE_NAMED, type Speaker, SPEAKERS } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
-import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/storybook.ts";
+import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,

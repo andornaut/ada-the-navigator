@@ -19,7 +19,7 @@ import {
   stepFlight,
   syncFlightRegion,
 } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { MINE_PARTS, MINE_REACH } from "./mineShape.ts";
 import {
   activeNeedleCourses,

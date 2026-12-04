@@ -8,7 +8,7 @@ import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import type { FlightState, Vec } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";

@@ -1,4 +1,4 @@
-import { readShipHeadingContract, SHIP_HEADINGS } from "../model/shipHeadingContract.ts";
+import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 
 /** Validates every declared directional player frame group before loading a player art package. */
 export function hasPlayerHeadingPackage(paints: readonly string[], value: unknown): boolean {

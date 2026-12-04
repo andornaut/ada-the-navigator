@@ -2,7 +2,7 @@ import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
 import { hudDiscFaces } from "../data/hudDiscs.ts";
 import { SCROLL, USE_DISC } from "../data/layout.ts";
-import type { UseAction } from "../model/types.ts";
+import type { UseAction } from "../model/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,

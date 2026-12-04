@@ -1,6 +1,6 @@
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
 import { NEEDLE } from "../data/needle.ts";
-import { toScreen } from "../model/convex.ts";
+import { type FlightState, type SpaceObject, toScreen, type Vec } from "../model/index.ts";
 import {
   activeNeedleCourses,
   type NeedleCourse,
@@ -11,7 +11,6 @@ import {
   type NeedleProgress,
   unfinishedNeedleCourse,
 } from "../model/needle/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
 import { flightWorldContext, type WorldContext, worldPoint } from "../model/world/index.ts";
 import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/index.ts";
 

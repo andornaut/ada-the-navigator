@@ -117,21 +117,28 @@ import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, type WaitedLoad, waitedProgress } from "../loading/index.ts";
-import { heldActivity } from "../model/activities.ts";
-import type { Current } from "../model/currents.ts";
 import {
   activeBeamFlashes,
   activeWeaponImpacts,
   drawnBeamFlash,
   shipSpeedFraction,
 } from "../model/flight/index.ts";
-import { type Entropy, GameModel } from "../model/game.ts";
-import type { GainSnapshot } from "../model/itemGains.ts";
-import { nosePoint, shipHeading, shipSilhouette } from "../model/nose.ts";
-import { projectileOpacity } from "../model/playerProjectiles.ts";
-import type { StoryNoses } from "../model/storyShips.ts";
-import type { FlightInput, FlightState, GameSave, Vec } from "../model/types.ts";
-import { shipTuning } from "../model/upgrades.ts";
+import { type Entropy, GameModel } from "../model/game/index.ts";
+import {
+  type Current,
+  type FlightInput,
+  type FlightState,
+  type GainSnapshot,
+  type GameSave,
+  heldActivity,
+  nosePoint,
+  projectileOpacity,
+  shipHeading,
+  shipSilhouette,
+  shipTuning,
+  type StoryNoses,
+  type Vec,
+} from "../model/index.ts";
 import { FeedbackSound } from "../platform/index.ts";
 import {
   aboardGalaxy,

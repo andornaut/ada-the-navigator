@@ -4,7 +4,7 @@ import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
 import { restoreSave } from "../saving/index.ts";
 import { ConversationDirector, type ConversationFacts } from "./conversations.ts";
-import { newGameState } from "./game.ts";
+import { newGameState } from "./game/gameModel.ts";
 
 const scanExposure = "poi:heard:scan-lesson";
 

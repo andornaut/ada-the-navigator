@@ -4,8 +4,7 @@ import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { tierColour } from "../../data/upgradeTiers.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
-import type { ItemGain } from "../../model/itemGains.ts";
-import { fill, weaponName } from "../../model/shop.ts";
+import { fill, type ItemGain, weaponName } from "../../model/index.ts";
 import {
   COLOURS,
   font,

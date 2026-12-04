@@ -9,7 +9,7 @@ import { createEnemy } from "./ai/index.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { freshGalaxyGeography } from "./galaxyGeography.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { escortPackId } from "./geography.ts";
 import type { PhantomFlight } from "./phantom/index.ts";
 import {

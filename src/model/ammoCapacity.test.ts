@@ -5,7 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { buy, requestPurchase } from "./shop.ts";
 import { applyUpgrade } from "./upgradeDrops.ts";
 import { newEconomy } from "./upgrades.ts";

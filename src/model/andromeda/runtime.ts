@@ -8,6 +8,7 @@ import {
 } from "../../data/andromeda.ts";
 import type { Speaker } from "../../data/conversations.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { LATE_CHAPTER_ROUTES } from "../campaignState.ts";
 import type {
   ChapterArrivalCue,
   ChapterContext,
@@ -21,7 +22,6 @@ import {
   generateChunksAround,
   questGuardPlacementContext,
 } from "../flight/index.ts";
-import { LATE_CHAPTER_ROUTES } from "../game/campaignState.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import type { DialogueState, FlightState, GalaxyProgress, UseAction, Vec } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";

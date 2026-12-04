@@ -15,7 +15,7 @@ import {
   spawnQuestFrigateAt,
   stepFlight,
 } from "./flight/index.ts";
-import { newGameState } from "./game.ts";
+import { newGameState } from "./game/gameModel.ts";
 import {
   readRequiredPlan,
   requiredPlanActors,

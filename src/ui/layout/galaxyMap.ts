@@ -11,7 +11,7 @@ import {
   SPACING,
 } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { SHIP_HEADINGS, SHIP_NOSE } from "../../model/nose.ts";
+import { SHIP_HEADINGS, SHIP_NOSE } from "../../model/index.ts";
 import { type Insets, playView, safeRect, type Size } from "./core/index.ts";
 export {
   GALAXY_MAP_ACTIONS,

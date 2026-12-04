@@ -4,7 +4,7 @@ import type { Scene } from "phaser";
 
 import { drawnRockId, playDepth, reducedAt, rockArt, zipAt } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import { rockFrame } from "../model/asteroids.ts";
+import { rockFrame } from "../model/index.ts";
 import type { GameScene } from "./scene.ts";
 import { rockFrameTexture } from "./sceneAssets.ts";
 import { keylineSprite } from "./sceneHud.ts";

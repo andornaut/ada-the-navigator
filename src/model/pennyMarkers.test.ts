@@ -14,7 +14,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight, ensureDestinationAt, spawnChapterEnemy } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { needleCourses } from "./needle/index.ts";
 import type { SpaceObject } from "./types.ts";

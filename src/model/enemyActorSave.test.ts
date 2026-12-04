@@ -8,7 +8,7 @@ import { ROUTE } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 function fixture() {
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

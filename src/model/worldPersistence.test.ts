@@ -7,7 +7,7 @@ import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import type { SpaceObject } from "./types.ts";
 import { flightEncounterSeed } from "./world/index.ts";
 

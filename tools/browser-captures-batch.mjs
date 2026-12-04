@@ -58,7 +58,7 @@ const [
   { exploreAround },
   { STATION_KEEPER_COPY },
 ] = await Promise.all([
-  import(new URL("../src/model/game.ts", import.meta.url)),
+  import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/testing/launch.ts", import.meta.url)),

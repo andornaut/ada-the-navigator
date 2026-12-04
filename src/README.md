@@ -29,9 +29,12 @@ describes their implementation.
   which creates the Phaser game at the 720 × 360 base view in device pixels and
   supplies one live frame-turn reader to Controls.
   [`lifecycle.ts`](entry/lifecycle.ts) sleeps the game loop while the page is hidden.
-- **Model:** [`src/model/`](model/) holds the Phaser-free game state (`GameModel`),
-  flight, combat, economy and stories. It defines the save schema and restore
-  port in [`saveSchema.ts`](model/saveSchema.ts).
+- **Model:** [`src/model/`](model/) holds the Phaser-free game state, flight,
+  combat, economy and stories. It defines the save schema and restore port in
+  [`saveSchema.ts`](model/saveSchema.ts). [`src/model/index.ts`](model/index.ts)
+  exposes the state, rules and shared types without the game runtime, and
+  [`src/model/game/index.ts`](model/game/index.ts) exposes `GameModel` and the
+  views it projects.
 - **Saving:** [`src/saving/index.ts`](saving/index.ts) exposes the save codec,
   integrity checks and browser store, and supplies the Model restore port.
 - **Data:** [`src/data/`](data/) holds the authored content: galaxies, ships,

@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 function boarding(galaxy: 4 | 6, announce: boolean): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

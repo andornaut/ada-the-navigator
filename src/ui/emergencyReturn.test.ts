@@ -9,7 +9,7 @@ import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import { sceneFit, viewShift } from "../game/camera/index.ts";
 import { requiredReady } from "../loading/required.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
 import { direction } from "../model/shipPhysics.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { partKey } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { acknowledgeCacheSprite, acknowledgeTargetDraws } from "./sceneTargetMarkers.ts";

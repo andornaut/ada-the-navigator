@@ -10,7 +10,7 @@ import {
   CARTWHEEL_CLAIM_SEARCH_RADIUS,
   selectCartwheelClaimField,
 } from "./cartwheel/claim/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";

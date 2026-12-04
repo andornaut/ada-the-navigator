@@ -1,20 +1,20 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { ACHIEVEMENTS, PENNY_FIND_RANGE } from "../data/achievements.ts";
-import { ACTIVITIES } from "../data/activities.ts";
+import { ACHIEVEMENTS, PENNY_FIND_RANGE } from "../../data/achievements.ts";
+import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
   ANDROMEDA_LANE_COURIER,
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
-} from "../data/andromeda.ts";
+} from "../../data/andromeda.ts";
 import {
   type CapitalBossHud,
   CARTWHEEL_CLAIM,
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
-} from "../data/capitalBosses.ts";
+} from "../../data/capitalBosses.ts";
 import {
   ARCHIE_NAMED,
   CONVERSATION_TUNING,
@@ -26,10 +26,10 @@ import {
   type Mood,
   type NoticeRank,
   SPEAKERS,
-} from "../data/conversations.ts";
-import { deliveryDestination, DESTINATIONS } from "../data/destinations.ts";
-import { ECONOMY, type UpgradeWeapon } from "../data/economy.ts";
-import { EXCHANGE_RATES } from "../data/exchange.ts";
+} from "../../data/conversations.ts";
+import { deliveryDestination, DESTINATIONS } from "../../data/destinations.ts";
+import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
+import { EXCHANGE_RATES } from "../../data/exchange.ts";
 import {
   BUILT,
   GALAXY_COUNT,
@@ -39,39 +39,39 @@ import {
   ROUTE_POSITION,
   type RoutePosition,
   unlockedBy,
-} from "../data/galaxies.ts";
-import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
-import { JOB_TUNING, type JobType } from "../data/jobs.ts";
-import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
-import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../data/mapJump.ts";
-import { isNeedleCourseStart, NEEDLE } from "../data/needle.ts";
-import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../data/needleCopy.ts";
-import { visualNoticeTiming } from "../data/noticeTiming.ts";
+} from "../../data/galaxies.ts";
+import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
+import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
+import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
+import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
+import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
+import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
+import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FINALE_CHATTER,
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING,
-} from "../data/phantom.ts";
+} from "../../data/phantom.ts";
 import {
   poiAmbientLine,
   type PoiApproachKind,
   poiDiscoveryPool,
-} from "../data/poiDiscoveryLore.ts";
-import { holodiskInsertion } from "../data/premiseCopy.ts";
+} from "../../data/poiDiscoveryLore.ts";
+import { holodiskInsertion } from "../../data/premiseCopy.ts";
 import {
   galaxyProjects,
   PROJECT_RELAYS,
   PROJECT_THANKS,
   projectsWelcomeKey,
-} from "../data/projects.ts";
-import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
-import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
-import { SCREEN } from "../data/screen.ts";
-import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
-import { galaxyCard, OVERNIGHT_SLEEP } from "../data/storybook.ts";
-import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { ChapterContent, GalaxyNumber, GameContent, Weapon } from "../data/types.ts";
+} from "../../data/projects.ts";
+import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
+import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../../data/ranges.ts";
+import { SCREEN } from "../../data/screen.ts";
+import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
+import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
+import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
+import type { ChapterContent, GalaxyNumber, GameContent, Weapon } from "../../data/types.ts";
 import {
   ACHIEVEMENT_TOTALS,
   type AchievementEvent,
@@ -81,7 +81,7 @@ import {
   recordAchievement,
   recordSensed,
   unlockAchievements,
-} from "./achievements.ts";
+} from "../achievements.ts";
 import {
   acceptActivity,
   type ActivityTerms,
@@ -93,7 +93,7 @@ import {
   placeActivity,
   resetCourier,
   supplyTerms,
-} from "./activities.ts";
+} from "../activities.ts";
 import {
   ANDROMEDA_REDACT,
   andromedaCourierActor,
@@ -111,14 +111,14 @@ import {
   stepCourierRun,
   takeAndromedaCourierWarning,
   useAndromeda,
-} from "./andromeda/index.ts";
-import { ASTEROID_SHAPES } from "./asteroids.ts";
-import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "./calf.ts";
-import { capitalBossActor } from "./capitalBossEncounter.ts";
-import type { ChapterContext, ChapterResult } from "./chapterProtocol.ts";
-import { chapterRuntime } from "./chapters.ts";
-import { chartPrice, chartSaleLine, chartsQuestEntry } from "./chartSales.ts";
-import { applyEconomyCheat, type CheatId, economyCheatAvailable } from "./cheats.ts";
+} from "../andromeda/index.ts";
+import { ASTEROID_SHAPES } from "../asteroids.ts";
+import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "../calf.ts";
+import { earlyRequiredDestination, galaxyRoute, newGameState } from "../campaignState.ts";
+import { capitalBossActor } from "../capitalBossEncounter.ts";
+import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
+import { chartPrice, chartSaleLine, chartsQuestEntry } from "../chartSales.ts";
+import { applyEconomyCheat, type CheatId, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
   heavyInSight,
@@ -127,11 +127,11 @@ import {
   type PoiApproach,
   type PoiConfirmation,
   speakerName,
-} from "./conversations.ts";
-import { inCurrent } from "./currents.ts";
-import { carriesStardust, dropRandom } from "./drops.ts";
-import { EARLY_ENCOUNTER_CUES } from "./earlyEncounterRuntime.ts";
-import { edgeMarkerKind } from "./edgeMarkers.ts";
+} from "../conversations.ts";
+import { inCurrent } from "../currents.ts";
+import { carriesStardust, dropRandom } from "../drops.ts";
+import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
+import { edgeMarkerKind } from "../edgeMarkers.ts";
 import {
   confirmExchange,
   type ExchangeOrder,
@@ -142,21 +142,21 @@ import {
   type ImmediateExchangeResult,
   previewImmediateExchange,
   quoteExchange,
-} from "./exchange.ts";
+} from "../exchange.ts";
 import {
   advanceExplorationPacing,
   commitExplorationOpportunity,
   EMPTY_EXPLORATION_PACING,
   type ExplorationSiteRegion,
   OUTER_OPPORTUNITY_SECONDS,
-} from "./explorationPacing.ts";
+} from "../explorationPacing.ts";
 import {
   admittedExplorationSites,
   type ExplorationSiteKind,
   explorationSiteScanned,
-} from "./explorationState.ts";
-import { FLOWN_STEP, recordFlownPath } from "./explored.ts";
-import { exploredStations } from "./exploredStations.ts";
+} from "../explorationState.ts";
+import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
+import { exploredStations } from "../exploredStations.ts";
 import {
   activateRequiredCartwheelRoute,
   activateRequiredWhirlpoolRoute,
@@ -202,65 +202,17 @@ import {
   teleport as teleportFlight,
   undockFlight,
   whirlpoolSounderActor,
-} from "./flight/index.ts";
-import { initializeGalaxyGeography } from "./galaxyGeography.ts";
-import { type BossCueGalaxy, projectBossCue } from "./game/bossCues.ts";
-import { projectCapitalBossHud } from "./game/bossHud.ts";
-import { earlyRequiredDestination, galaxyRoute, newGameState } from "./game/campaignState.ts";
-import { dockedExchange } from "./game/dockedExchange.ts";
-import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./game/dockedShop.ts";
-import { encounterCues, stationsInRange } from "./game/encounterCues.ts";
-import { projectFlightIndicators } from "./game/flightIndicators.ts";
-import { projectFlightLog } from "./game/flightLog.ts";
-import { dockedJobRows, type JobRow } from "./game/jobBoard.ts";
-import {
-  jobIndicator,
-  jobMapTarget,
-  type JobNavigationContext,
-  type JobScenery,
-  lostItemNear,
-  projectJobScenery,
-} from "./game/jobNavigation.ts";
-import { projectJobText, projectPlaceLabel } from "./game/jobText.ts";
-import { projectMarkerDetails } from "./game/markerDetails.ts";
-import {
-  type ContextQuestLookup,
-  projectContextQuestDetails,
-  projectInRangeQuestDetails,
-  projectQuestDetailsFallback,
-  projectQuestEntries,
-  projectQuestLines,
-  projectTaskObjective,
-  type QuestTextContext,
-} from "./game/questEntries.ts";
-import { type HeldFlight, saveSnapshot } from "./game/saveSnapshot.ts";
-import { aboard, shipItemFacts } from "./game/shipCargo.ts";
-import {
-  compactStationGreeting,
-  keeperStationName,
-  projectStationGreeting,
-  projectStationWelcome,
-  resolveStationGreeting,
-  type StationGreetingVisit,
-} from "./game/stationGreeting.ts";
-import { projectStoryView, storyPageCanSkip, storyRoomPage } from "./game/storyView.ts";
-import {
-  floatingHolodisk,
-  holodiskTouched,
-  holodiskWaypoint,
-  whirlpoolDiskPickupCues,
-  whirlpoolDiskPickupId,
-  whirlpoolDiskWaypoint,
-} from "./game/whirlpoolHolodisk.ts";
-import { liveEnemy, worldSyncFlightRegion } from "./geography.ts";
+} from "../flight/index.ts";
+import { initializeGalaxyGeography } from "../galaxyGeography.ts";
+import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
 import {
   acknowledgeHostileStationIdentification,
   hostileStationMapPlaces,
   stationPopulationObjects,
-} from "./hostileStations/index.ts";
-import { materializeGeneratedHostileStations } from "./hostileStations/materialization/index.ts";
-import { type IndicatorTarget, objectiveDestination, questItemDestination } from "./indicators.ts";
-import type { ItemGain } from "./itemGains.ts";
+} from "../hostileStations/index.ts";
+import { materializeGeneratedHostileStations } from "../hostileStations/materialization/index.ts";
+import { type IndicatorTarget, objectiveDestination, questItemDestination } from "../indicators.ts";
+import type { ItemGain } from "../itemGains.ts";
 import {
   acceptJob,
   type BoardContext,
@@ -277,17 +229,17 @@ import {
   pullTow,
   rerollBoards,
   stationBoard,
-} from "./jobs.ts";
-import type { StationGreeting } from "./keepers.ts";
+} from "../jobs.ts";
+import type { StationGreeting } from "../keepers.ts";
 import {
   flightLandmarkSites,
   landmarkById,
   landmarkLabel,
   type LandmarkSite,
   landmarkSites,
-} from "./landmarks.ts";
-import { landmarkScanTarget } from "./landmarkScan.ts";
-import { recoverLegacyQuestGuards } from "./legacyGuardRecovery.ts";
+} from "../landmarks.ts";
+import { landmarkScanTarget } from "../landmarkScan.ts";
+import { recoverLegacyQuestGuards } from "../legacyGuardRecovery.ts";
 import {
   type AreaMapPlace,
   destinationSymbol,
@@ -298,34 +250,34 @@ import {
   selectMapTravelTarget,
   stationForMapDestination,
   withinChartingRadius,
-} from "./map.ts";
-import { markerKnowledgeStore, takeKnowledgeChanges } from "./markerBindings.ts";
-import { markerActorTracked } from "./markerKnowledge.ts";
+} from "../map.ts";
+import { markerKnowledgeStore, takeKnowledgeChanges } from "../markerBindings.ts";
+import { markerActorTracked } from "../markerKnowledge.ts";
 import {
   ensureNeedleActivityPatrols,
   NEEDLE_ACTIVITY_TARGET,
   retireNeedleActivityPatrols,
-} from "./needle/activity/index.ts";
-import { clearNeedleEnemies, ensureNeedleDebris } from "./needle/contact/index.ts";
-import { needleCourses, setNeedleActivity, stepNeedleCourse } from "./needle/index.ts";
+} from "../needle/activity/index.ts";
+import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.ts";
+import { needleCourses, setNeedleActivity, stepNeedleCourse } from "../needle/index.ts";
 import {
   NEEDLE_CADENCE,
   needleCadenceSite,
   type NeedleTrackedObjective,
   needleTrackedObjective,
-} from "./needle/runtime/index.ts";
-import type { MarkerDetails, PennyMarker, PennyPoint } from "./pennyMarkers.ts";
-import { phantomAllyRoster, type PhantomAllySpec } from "./phantom/allies/index.ts";
+} from "../needle/runtime/index.ts";
+import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts";
+import { phantomAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
   phantomBlockadeAdmits,
   type PhantomContext,
   phantomWaypoint,
   queuePhantomBlockadeCue,
   settlePhantomSurrender,
-} from "./phantom/index.ts";
-import { HUNT_GLINT } from "./pickupBody.ts";
-import { ambientSecondThread } from "./poiDiscourse.ts";
-import type { ProceduralPoi } from "./proceduralPois.ts";
+} from "../phantom/index.ts";
+import { HUNT_GLINT } from "../pickupBody.ts";
+import { ambientSecondThread } from "../poiDiscourse.ts";
+import type { ProceduralPoi } from "../proceduralPois.ts";
 import {
   donate,
   type DonationRequest,
@@ -338,7 +290,7 @@ import {
   revealWorldChange,
   type WorldChange,
   worldChanges,
-} from "./projects.ts";
+} from "../projects.ts";
 import {
   leadIssuer,
   leadQuestId,
@@ -346,23 +298,23 @@ import {
   type QuestEntry,
   storyQuestId,
   taskQuestId,
-} from "./questDetails.ts";
+} from "../questDetails.ts";
 import {
   type ContextQuestDetails,
   type QuestObjectLink,
   questsForObject,
   taskMarkerCategory,
-} from "./questObjectLinks.ts";
-import { readRequiredRolePlan } from "./requiredRolePlans.ts";
-import type { SaveRestore } from "./saveSchema.ts";
+} from "../questObjectLinks.ts";
+import { readRequiredRolePlan } from "../requiredRolePlans.ts";
+import type { SaveRestore } from "../saveSchema.ts";
 import {
   immutableScanOutcome,
   type ScanActionLead,
   type ScanCompletion,
   type ScanOutcome,
-} from "./scanOutcomes.ts";
-import { canRechargeShield } from "./shieldRecharge.ts";
-import { SHIP_REACH } from "./shipBody.ts";
+} from "../scanOutcomes.ts";
+import { canRechargeShield } from "../shieldRecharge.ts";
+import { SHIP_REACH } from "../shipBody.ts";
 import {
   buy,
   fill,
@@ -375,14 +327,14 @@ import {
   type ShopItem,
   type ShopRow,
   type ShopTab,
-} from "./shop.ts";
-import { discoveryCacheGroup, isDiscoveryCachePickup } from "./stardustPlacement.ts";
+} from "../shop.ts";
+import { discoveryCacheGroup, isDiscoveryCachePickup } from "../stardustPlacement.ts";
 import {
   advanceStationRestock,
   newStationRestock,
   type StationServices,
   stationShop,
-} from "./stations/commerce/index.ts";
+} from "../stations/commerce/index.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -390,7 +342,7 @@ import {
   type StationSite,
   stationWords,
   worldStationById,
-} from "./stations/index.ts";
+} from "../stations/index.ts";
 import {
   advance,
   atRunEnd,
@@ -414,15 +366,15 @@ import {
   type StoryPosition,
   storyStart,
   type StoryStep,
-} from "./storybook.ts";
-import { readStoryCursor, type StorySceneReference } from "./storyCursor.ts";
+} from "../storybook.ts";
+import { readStoryCursor, type StorySceneReference } from "../storyCursor.ts";
 import {
   canReplayEarthChapter,
   resolveStoryScene,
   visitRoomScene,
   waitingEarthScene,
-} from "./storyScenes.ts";
-import { isCartwheelDockingTalkPage } from "./storyShips.ts";
+} from "../storyScenes.ts";
+import { isCartwheelDockingTalkPage } from "../storyShips.ts";
 import {
   loadedObjectsById,
   resolveIndexedTarget,
@@ -433,7 +385,7 @@ import {
   type TargetObjectResolution,
   type TargetResolution,
   type TrackedTarget,
-} from "./targetMarkers.ts";
+} from "../targetMarkers.ts";
 import {
   firstIndex,
   newTargetSensing,
@@ -443,7 +395,7 @@ import {
   siteIndex,
   siteIndexesNear,
   type TargetSensing,
-} from "./targetSensing.ts";
+} from "../targetSensing.ts";
 import type {
   Aboard,
   CourierApproach,
@@ -465,10 +417,10 @@ import type {
   SpaceObject,
   UseAction,
   Vec,
-} from "./types.ts";
-import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "./upgradeDrops.ts";
-import { shipTuning } from "./upgrades.ts";
-import { visitedChunk } from "./visited.ts";
+} from "../types.ts";
+import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
+import { shipTuning } from "../upgrades.ts";
+import { visitedChunk } from "../visited.ts";
 import {
   collectWeapon,
   ensureOwnedWeapons,
@@ -476,7 +428,7 @@ import {
   selectFlightWeapon,
   UPGRADE_WEAPONS,
   type WeaponChoice,
-} from "./weapons.ts";
+} from "../weapons.ts";
 import {
   CURRENT_FLIGHT_TOPOLOGY,
   flightEncounterSeed,
@@ -488,12 +440,60 @@ import {
   worldDistance,
   worldPoint,
   wrapPoint,
-} from "./world/index.ts";
+} from "../world/index.ts";
+import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
+import { projectCapitalBossHud } from "./bossHud.ts";
+import { chapterRuntime } from "./chapters.ts";
+import { dockedExchange } from "./dockedExchange.ts";
+import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
+import { encounterCues, stationsInRange } from "./encounterCues.ts";
+import { projectFlightIndicators } from "./flightIndicators.ts";
+import { projectFlightLog } from "./flightLog.ts";
+import { dockedJobRows, type JobRow } from "./jobBoard.ts";
+import {
+  jobIndicator,
+  jobMapTarget,
+  type JobNavigationContext,
+  type JobScenery,
+  lostItemNear,
+  projectJobScenery,
+} from "./jobNavigation.ts";
+import { projectJobText, projectPlaceLabel } from "./jobText.ts";
+import { projectMarkerDetails } from "./markerDetails.ts";
+import {
+  type ContextQuestLookup,
+  projectContextQuestDetails,
+  projectInRangeQuestDetails,
+  projectQuestDetailsFallback,
+  projectQuestEntries,
+  projectQuestLines,
+  projectTaskObjective,
+  type QuestTextContext,
+} from "./questEntries.ts";
+import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
+import { aboard, shipItemFacts } from "./shipCargo.ts";
+import {
+  compactStationGreeting,
+  keeperStationName,
+  projectStationGreeting,
+  projectStationWelcome,
+  resolveStationGreeting,
+  type StationGreetingVisit,
+} from "./stationGreeting.ts";
+import { projectStoryView, storyPageCanSkip, storyRoomPage } from "./storyView.ts";
+import {
+  floatingHolodisk,
+  holodiskTouched,
+  holodiskWaypoint,
+  whirlpoolDiskPickupCues,
+  whirlpoolDiskPickupId,
+  whirlpoolDiskWaypoint,
+} from "./whirlpoolHolodisk.ts";
 
-export type { AchievementView } from "./achievements.ts";
-export { galaxyRoute, newGameState } from "./game/campaignState.ts";
-export type { JobRow } from "./game/jobBoard.ts";
-export { newProgress } from "./progress.ts";
+export type { AchievementView } from "../achievements.ts";
+export { galaxyRoute, newGameState } from "../campaignState.ts";
+export { newProgress } from "../progress.ts";
+export type { JobRow } from "./jobBoard.ts";
 
 /** Story characters Ada meets in flight, not places: no map line, and their cards have no place. */
 const STORY_CHARACTERS: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
@@ -583,7 +583,7 @@ const dialogueKeys: Record<string, string> = { growers: "grower", salvagers: "sa
 /** Sunflower's story outposts, whose cards each play at one stage. */
 const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers", "workshop"]);
 
-export type { JobScenery } from "./game/jobNavigation.ts";
+export type { JobScenery } from "./jobNavigation.ts";
 
 type ScanTarget = NonNullable<ReturnType<typeof landmarkScanTarget>>;
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */

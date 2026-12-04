@@ -82,9 +82,13 @@ import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { scenerySilhouette } from "../model/asteroids.ts";
-import { SHIP_HEADINGS } from "../model/shipHeadingContract.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/types.ts";
+import {
+  type FlightState,
+  scenerySilhouette,
+  SHIP_HEADINGS,
+  type SpaceObject,
+  type Vec,
+} from "../model/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";

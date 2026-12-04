@@ -5,7 +5,7 @@ import { TARGET_MARKER_RANGE } from "../../data/targetMarkers.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { relaunch, supportEntropy } from "../../testing/launch.ts";
-import { GameModel } from "../game.ts";
+import { GameModel } from "../game/gameModel.ts";
 import { proceduralPoisNear } from "../proceduralPois.ts";
 import type { FlightEvent, SpaceObject } from "../types.ts";
 import { hit } from "./hitResolution.ts";

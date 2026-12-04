@@ -8,7 +8,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementById, settlementsNear } from "./andromeda/places/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
 import { ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import {
   flightStationContext,
   stationById,

@@ -7,7 +7,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { supportEntropy } from "../testing/launch.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { type ShopItem, shopRowState } from "./shop.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, type StationSite, worldStationsNear } from "./stations/index.ts";

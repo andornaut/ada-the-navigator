@@ -9,7 +9,7 @@ import { GameObjects, Scene, Textures } from "phaser";
 
 import { chromeAtlasGrid } from "../../art/index.ts";
 import { TOUCH_CHROME_SHEETS, type TouchChromeKind } from "../../data/layout.ts";
-import type { UseAction } from "../../model/types.ts";
+import type { UseAction } from "../../model/index.ts";
 import {
   isTouchChromePose,
   layerBounds,

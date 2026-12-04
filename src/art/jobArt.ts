@@ -1,7 +1,7 @@
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { Vec } from "../model/types.ts";
+import type { Vec } from "../model/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
 // The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the

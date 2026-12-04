@@ -15,7 +15,7 @@ import { SCREEN } from "../data/screen.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { GAME_AREA } from "../model/edgeMarkers.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import { stardustPickupFrameSize, stardustPickupReach } from "../model/pickupBody.ts";
 import { hullOffset } from "../model/shipPhysics.ts";
 import { discoveryCacheGroup } from "../model/stardustPlacement.ts";

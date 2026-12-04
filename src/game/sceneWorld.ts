@@ -42,9 +42,15 @@ import { CURRENTS } from "../data/galaxyFeatures.ts";
 import { type GalaxyLandmarkKind, JOB_TUNING } from "../data/jobs.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
-import { currentsNear, flowFraction } from "../model/currents.ts";
-import { drawnHeading, hubBay, storyShips } from "../model/storyShips.ts";
-import type { FlightState, Vec } from "../model/types.ts";
+import {
+  currentsNear,
+  drawnHeading,
+  type FlightState,
+  flowFraction,
+  hubBay,
+  storyShips,
+  type Vec,
+} from "../model/index.ts";
 import type { GameScene } from "./scene.ts";
 import { drawAndromedaLaneCourier } from "./sceneAndromeda.ts";
 import { drawCraftJets, keylineEdges, keylineSprite } from "./sceneHud.ts";

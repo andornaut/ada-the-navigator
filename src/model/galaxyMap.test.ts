@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 // The galaxy map opened in flight from the local map's Galaxies (gameplay/rules.md "Aboard and
 // the galaxy map"): Stay here, Jump to another galaxy, Earth, and the close X, back and Escape.

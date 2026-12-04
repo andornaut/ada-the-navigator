@@ -5,7 +5,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import type { ExplorationSiteKind } from "./explorationState.ts";
 import { placeExplorationSite, recoverExplorationWreck } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { proceduralPoisNear } from "./proceduralPois.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 

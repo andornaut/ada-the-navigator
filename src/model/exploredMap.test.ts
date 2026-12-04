@@ -7,7 +7,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { EXPLORED_RADIUS, insideExplored } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { CHARTING_RADIUS } from "./map.ts";
 import { stardustPickupReach } from "./pickupBody.ts";
 import { discoveryStardustId } from "./stardustPlacement.ts";

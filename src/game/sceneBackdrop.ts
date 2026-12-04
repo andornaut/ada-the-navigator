@@ -31,7 +31,7 @@ import {
 import type { AsteroidArtCatalog } from "../data/asteroidCatalog.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import type { FlightState } from "../model/types.ts";
+import type { FlightState } from "../model/index.ts";
 import { storyBackdropRect } from "../ui/layout/index.ts";
 import { canvasSize, sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";

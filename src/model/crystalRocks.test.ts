@@ -12,7 +12,7 @@ import { ASTEROID_SHAPES, galaxyCrystals, placedRockCrystals } from "./asteroids
 import { dropRandom, rollRockAmmoDrop } from "./drops.ts";
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { ORE_FIELD_ROLE, oreFieldInCell } from "./oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { planRegion, type SpawnPlacement } from "./spawn/planner/index.ts";

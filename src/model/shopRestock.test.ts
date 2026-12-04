@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ECONOMY } from "../data/economy.ts";
-import { newGameState } from "./game.ts";
+import { newGameState } from "./game/gameModel.ts";
 import {
   buy,
   requestPurchase,

@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { GameModel, newGameState } from "./game.ts";
+import { GameModel, newGameState } from "./game/gameModel.ts";
 
 it("constructs and restores an unvisited home save without drawing geography or launch entropy", () => {
   const random = vi.spyOn(crypto, "getRandomValues");

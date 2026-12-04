@@ -12,7 +12,7 @@ import {
   readCards,
   useAtSunflowerPlace,
 } from "../testing/sunflowerStory.fixture.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const OUTPOSTS = ["growers", "workshop", "salvagers"] as const;

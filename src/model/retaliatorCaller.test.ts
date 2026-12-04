@@ -13,7 +13,7 @@ import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai
 import { partsReach, worldParts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { spawnChapterEnemy, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import * as planner from "./retaliatorNavigation.ts";
 

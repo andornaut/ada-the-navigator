@@ -20,7 +20,7 @@ import { enemyAssetKey, INDUSTRIAL_BODY_KEYS, PHANTOM_FLAGSHIP_ID } from "../dat
 import type { GalaxyNumber, WeaponLevel } from "../data/types.ts";
 import { createEnemy, enemyEffects, type EnemyState, stepEnemy } from "../model/ai/index.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
-import { GameModel } from "../model/game.ts";
+import { GameModel } from "../model/game/gameModel.ts";
 import type { Vec } from "../model/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";

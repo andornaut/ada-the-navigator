@@ -1,5 +1,4 @@
-import { readShipHeadingContract, SHIP_HEADINGS } from "../model/shipHeadingContract.ts";
-import type { Vec } from "../model/types.ts";
+import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
 import {
   AUTHORED_JET_LENGTH,
   type JetProfile,

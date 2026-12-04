@@ -10,7 +10,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { projectInRangeQuestDetails } from "./game/questEntries.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { flightLandmarkSites } from "./landmarks.ts";

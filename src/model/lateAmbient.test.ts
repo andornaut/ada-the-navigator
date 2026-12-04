@@ -10,7 +10,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
 import { ConversationDirector } from "./conversations.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { lateEncounterCue } from "./lateEncounter.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";

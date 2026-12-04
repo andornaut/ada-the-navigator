@@ -6,7 +6,7 @@ import { exploreAround } from "../testing/explored.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import * as explored from "./explored.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 
 // The explored area's scans, counted wherever the model and the Map call them.
 vi.mock("./explored.ts", async (importOriginal) => {

@@ -3,8 +3,7 @@ import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { activeProjectileImpacts, wreckId } from "../model/flight/index.ts";
-import { archivedObjectIds } from "../model/geography.ts";
-import type { GameState, Vec } from "../model/types.ts";
+import { archivedObjectIds, type GameState, type Vec } from "../model/index.ts";
 
 /** A frame-to-frame jump of Ada's ship farther than this, in world units, reads as a teleport. */
 export const TELEPORT_DISTANCE = 20;

@@ -1,5 +1,4 @@
-import { SHIP_HEADINGS } from "../model/shipHeadingContract.ts";
-import type { Vec } from "../model/types.ts";
+import { SHIP_HEADINGS, type Vec } from "../model/index.ts";
 import { jetShapePolygons, layerAlpha } from "./jetGeometry.ts";
 import { type JetDisplay, jetLength, layerColor, type ShipJets } from "./shipJets.ts";
 

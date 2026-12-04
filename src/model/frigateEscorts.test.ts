@@ -17,7 +17,7 @@ import {
   syncFlightRegion,
 } from "./flight/index.ts";
 import { frigateEscortStation } from "./frigateEscorts.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { recordObjectRemoval } from "./geography.ts";
 import { newProgress } from "./progress.ts";
 import type { SpaceObject } from "./types.ts";

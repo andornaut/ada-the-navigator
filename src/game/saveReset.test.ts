@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { GameModel, newGameState } from "../model/game.ts";
+import { GameModel, newGameState } from "../model/game/gameModel.ts";
 import {
   createAdaSaves,
   restoreSave,

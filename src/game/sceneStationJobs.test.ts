@@ -8,7 +8,7 @@ import { CONTENT } from "../data/content.ts";
 import { JOB_TYPES } from "../data/jobs.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import type { GalaxyNumber } from "../data/types.ts";
-import type { JobRow } from "../model/game.ts";
+import type { JobRow } from "../model/game/gameModel.ts";
 import { fill } from "../model/shop.ts";
 import type { StationJob } from "../ui/station/index.ts";
 

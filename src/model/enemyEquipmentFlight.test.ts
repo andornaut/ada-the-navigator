@@ -14,7 +14,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import * as enemyAi from "./ai/index.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { createFlight, spawnChapterEnemy, stepFlight, syncFlightRegion } from "./flight/index.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { newProgress } from "./progress.ts";
 
 const enter = (encounterSeed: number) =>

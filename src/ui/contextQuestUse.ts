@@ -1,6 +1,6 @@
 import { SHOP_GLYPH } from "../data/layout.ts";
 import type { ControlSample } from "../input/index.ts";
-import type { ContextQuestDetails } from "../model/questObjectLinks.ts";
+import type { ContextQuestDetails } from "../model/index.ts";
 import { units } from "./layout/index.ts";
 import { TOUCH_CHROME_CENTRE } from "./touchChrome.ts";
 

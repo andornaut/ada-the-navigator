@@ -5,7 +5,7 @@ import { GALAXIES } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { boardAndJump, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
-import { GameModel } from "./game.ts";
+import { GameModel } from "./game/gameModel.ts";
 import {
   advance,
   canGoBack,

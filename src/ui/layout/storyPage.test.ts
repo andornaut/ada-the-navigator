@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
-import { GameModel } from "../../model/game.ts";
+import { GameModel } from "../../model/game/gameModel.ts";
 import {
   boardingScene,
   jumpHomeScene,

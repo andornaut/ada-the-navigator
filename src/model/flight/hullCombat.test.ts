@@ -12,7 +12,7 @@ import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../../testing/launch.ts";
 import { createEnemy, damageEnemy, enemyEffects } from "../ai/index.ts";
 import { dropRandom, enemyStardust, rollEnemyDrop, rollHeavyDefeatUpgrade } from "../drops.ts";
-import { GameModel } from "../game.ts";
+import { GameModel } from "../game/gameModel.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { createHitResolution, hit } from "./hitResolution.ts";
 import { bounceShips, stepFlight, wreckId } from "./index.ts";

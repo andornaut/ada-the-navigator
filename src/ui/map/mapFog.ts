@@ -1,7 +1,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { EXPLORED_CELL } from "../../model/explored.ts";
-import type { LocalMap } from "../../model/map.ts";
+import { EXPLORED_CELL, type LocalMap } from "../../model/index.ts";
 import { UNLISTED_COLOURS } from "../layout/index.ts";
 import { fogBlur, fogReveal, type MapView, toScreen } from "./layout/index.ts";
 
