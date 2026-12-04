@@ -82,7 +82,7 @@ const FENCE_BASE = 90 - RISE;
  * The cottage. Its eave sits above row 41, so the roof stays wholly above every story camera's
  * view top and the wall below it is plain siding where a view top crosses it.
  */
-const HOUSE = { left: 12, right: 102, eave: 40, base: 94 - RISE } as const;
+const HOUSE = { left: 12, right: 98, eave: 40, base: 94 - RISE } as const;
 /** The ground-floor windows' top row, and the door's. */
 const WINDOW_TOP = 70 - RISE;
 const DOOR_TOP = 72 - RISE;
@@ -90,11 +90,11 @@ const DOOR_TOP = 72 - RISE;
 const UPSTAIRS = { top: 49, bottom: 55 } as const;
 const DOOR_X = 49;
 const BED_FEET = 96 - RISE;
-const BEDS = [174, 222] as const;
-const BED_WIDTH = 41;
+const BEDS = [164, 200] as const;
+const BED_WIDTH = 31;
 /** The potting table: its top's left and right columns, top row and feet. */
-const TABLE = { left: 112, right: 156, top: 83 - RISE, feet: 95 - RISE } as const;
-const TRAY_X = 114;
+const TABLE = { left: 103, right: 147, top: 83 - RISE, feet: 95 - RISE } as const;
+const TRAY_X = TABLE.left + 2;
 
 export type GardenState = "plain" | "spilled" | "replanted";
 
@@ -110,15 +110,15 @@ function cottage(c: PixelCanvas) {
   c.hline(left + 1, right - 1, base - 1, STONE_D);
   // Chimney behind the roof, then the roof from the eaves to the ridge.
   const ridge = eave - 23;
-  c.rect(78, ridge - 8, 86, ridge + 10, INK);
-  c.rect(79, ridge - 7, 85, ridge + 10, BRICK);
-  for (let y = ridge - 5; y < ridge + 10; y += 3) c.hline(79, 85, y, mix(BRICK, INK, 0.35));
-  c.rect(77, ridge - 10, 87, ridge - 8, INK);
-  c.hline(78, 86, ridge - 9, STONE);
+  c.rect(74, ridge - 8, 82, ridge + 10, INK);
+  c.rect(75, ridge - 7, 81, ridge + 10, BRICK);
+  for (let y = ridge - 5; y < ridge + 10; y += 3) c.hline(75, 81, y, mix(BRICK, INK, 0.35));
+  c.rect(73, ridge - 10, 83, ridge - 8, INK);
+  c.hline(74, 82, ridge - 9, STONE);
   for (let y = ridge; y <= eave; y++) {
     const t = (y - ridge) / (eave - ridge);
     const xa = Math.round(34 - 28 * t);
-    const xb = Math.round(80 + 28 * t);
+    const xb = Math.round(76 + 28 * t);
     c.hline(xa, xb, y, (y - ridge) % 4 === 3 ? ROOF_D : ROOF);
     if ((y - ridge) % 4 === 1)
       for (let x = xa + 2 + ((y >> 2) % 2) * 3; x < xb - 1; x += 6) c.px(x, y, ROOF_D);
@@ -126,10 +126,10 @@ function cottage(c: PixelCanvas) {
     c.px(xb, y, ROOF_INK);
     if (y > ridge) c.px(xa + 1, y, ROOF_L);
   }
-  c.hline(34, 80, ridge - 1, ROOF_INK);
-  c.hline(35, 79, ridge, ROOF_L);
-  c.hline(5, 109, eave, ROOF_INK);
-  c.hline(6, 108, eave - 1, ROOF_D);
+  c.hline(34, 76, ridge - 1, ROOF_INK);
+  c.hline(35, 75, ridge, ROOF_L);
+  c.hline(5, 105, eave, ROOF_INK);
+  c.hline(6, 104, eave - 1, ROOF_D);
   // Small upstairs windows with white frames and a mullion, over the ground-floor ones.
   for (const x0 of [23, 77]) {
     const { bottom: y1, top: y0 } = UPSTAIRS;
@@ -404,11 +404,15 @@ export function grandmaGarden(state: GardenState): PixelCanvas {
   return c;
 }
 
-/** The cottage's windows and door, the fence and both beds in bloom: rows 61 to 88. */
+/**
+ * The cottage's door and window, the fence and both beds in bloom: rows 61 to 88. The box runs
+ * the widest a 720 view holds (237 columns) past the beds, so the camera centres the view where
+ * Skip, at the view's top right or beside Settings, covers only the fence past them.
+ */
 const GARDEN_SUBJECT = {
   left: DOOR_X - 5,
   top: WINDOW_TOP,
-  right: BEDS[1] + BED_WIDTH + 1,
+  right: DOOR_X - 5 + 236,
   bottom: BED_FEET + 1,
 };
 /** The potting table with its tray and props, and the beds: rows 61 to 88. */

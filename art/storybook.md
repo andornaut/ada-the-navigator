@@ -117,10 +117,11 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
 
 - `art/tools/pixel-grandma-garden.ts` draws Grandma's cottage (a tall warm wall
   with two small upstairs windows, red roof, brick chimney, blue door, two
-  windows with flower boxes) at the left, a white picket fence across the back
-  with a tree behind it, two raised beds in bloom, stepping stones down the lawn
-  and a flower border in front. The garden sits 9 rows above its first layout
-  and the roof's eave at row 40, so the roof stays above every view top.
+  windows with flower boxes, symmetric about the door) at the left, a white
+  picket fence across the back with a tree behind it, two raised beds in bloom
+  (columns 164..194 and 200..230), stepping stones down the lawn and a flower
+  border in front. The garden sits 9 rows above its first layout and the roof's
+  eave at row 40, so the roof stays above every view top.
   `grandmaGarden(state)` draws `plain`, `spilled` and `replanted`: the states
   add the potting table between the cottage and the beds, its green tray of
   eight terracotta pots in two rows and the state's props (see Andromeda under
@@ -164,7 +165,8 @@ sky above the roof is plain, and the lawn and boulevard below are deeper.
   coats and Penny's lead on hooks, shoe rack, the stairs and under-stair
   cupboard, console table, mirror, radiator) and the kitchen (fridge with Ada's
   drawing, cabinets with the hob and pot, sink under a window, jars, a round
-  table with two empty chairs under the clock, a second window, two cat bowls).
+  table with two empty chairs under the clock, a second window with a plant,
+  plain wall, two cat bowls).
 - Below the house: a bed of shrubs along the foundation, the stoop and stone
   walk, the lawn, a low iron fence with an open gateway, the sidewalk, the curb
   and a grass boulevard. There is no road.
@@ -259,6 +261,14 @@ to spare, and at every view's top edge only plain wall, ceiling, sky or trees
 cross: roofs, clocks, crests and finials sit wholly inside a view or wholly
 above it.
 
+Skip sits on the HUD row, 48 logical px high, on the HUD rect's top-right
+corner or 57 logical px in from it beside Settings. Either way it lies 218 to
+348 logical px right of the box's centre in the phone and desktop views. In
+Grandma's garden and its states and in the kitchen only plain fence, sky, wall
+or trees lie under it: the garden's box runs past its beds over the fence, to
+the 711 maximum, and the kitchen's second window stands left of the plain wall
+there.
+
 The strips are the run's tallest panel top, which follows the length of the
 run's copy:
 
@@ -281,20 +291,20 @@ encoded with `displayWidth` 1440; the composition document's `canvas` stays
 doorway figure in `story-ada-room-party-ada`, so its variants, boarding glow
 steps and overnight cross-fades frame identically.
 
-| Scene                                        | Canvas | Rows     | Columns   | Frames                                         |
-| -------------------------------------------- | -----: | -------- | --------- | ---------------------------------------------- |
-| `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock     |
-| `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                    |
-| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                    |
-| `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                 |
-| `story-grandma-garden`                       |    960 | 183..267 | 132..795  | The cottage's windows and door, fence and beds |
-| `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 324..795  | The potting table, tray and props, the beds    |
-| `story-community-garden`                     |    960 | 183..267 | 30..684   | The shed's doors and the three beds            |
-| `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                 |
-| `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure         |
-| `story-schoolyard-friends`                   |    960 | 183..288 | 384..757  | The play structure and the four children       |
-| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball   |
-| `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                    |
+| Scene                                        | Canvas | Rows     | Columns   | Frames                                        |
+| -------------------------------------------- | -----: | -------- | --------- | --------------------------------------------- |
+| `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock    |
+| `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                   |
+| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                   |
+| `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                |
+| `story-grandma-garden`                       |    960 | 183..267 | 132..843  | The cottage's door and window, beds and fence |
+| `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 297..699  | The potting table, tray and props, the beds   |
+| `story-community-garden`                     |    960 | 183..267 | 30..684   | The shed's doors and the three beds           |
+| `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                |
+| `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure        |
+| `story-schoolyard-friends`                   |    960 | 183..288 | 384..757  | The play structure and the four children      |
+| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball  |
+| `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                   |
 
 ## Garden Party environments
 

@@ -200,7 +200,7 @@ test("Grandma's garden states change only the potting table's corner of the lawn
       for (let x = 0; x < canvas.width; x++)
         if (!sameRgb(canvas.get(x, y), base.get(x, y))) changed.push([x, y]);
     assert(changed.length > 0, state.id);
-    for (const [x, y] of changed) assert(x >= 100 && x <= 175 && y >= 59 && y <= 94, state.id);
+    for (const [x, y] of changed) assert(x >= 99 && x <= 163 && y >= 59 && y <= 94, state.id);
   }
 });
 

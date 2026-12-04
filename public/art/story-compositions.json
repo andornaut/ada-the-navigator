@@ -384,7 +384,7 @@
         "top": 183,
         "bottom": 267,
         "left": 132,
-        "right": 795
+        "right": 843
       }
     },
     "story-community-garden": {
@@ -1036,7 +1036,7 @@
         {
           "asset": "garden-spilled",
           "atLogical": {
-            "x": 333,
+            "x": 306,
             "y": 189
           },
           "displayWidth": 180,
@@ -1046,8 +1046,8 @@
       "subject": {
         "top": 183,
         "bottom": 267,
-        "left": 324,
-        "right": 795
+        "left": 297,
+        "right": 699
       }
     },
     "story-grandma-garden-replanted": {
@@ -1056,7 +1056,7 @@
         {
           "asset": "garden-replanted",
           "atLogical": {
-            "x": 333,
+            "x": 306,
             "y": 189
           },
           "displayWidth": 180,
@@ -1066,8 +1066,8 @@
       "subject": {
         "top": 183,
         "bottom": 267,
-        "left": 324,
-        "right": 795
+        "left": 297,
+        "right": 699
       }
     },
     "story-ada-room-night-glowing": {

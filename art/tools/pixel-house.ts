@@ -1050,7 +1050,7 @@ const kitchen: Draw = (c, windows, { lighting, supper }) => {
     c.hline(x, x + 3, st.ceil + 5, STEEL_D);
   }
   // Round table with its cloth, two empty chairs and the clock above.
-  const tx = x0 + 150;
+  const tx = x0 + 141;
   const tableTop = F - 11;
   c.rect(tx - 14, tableTop, tx + 14, tableTop + 1, INK);
   c.hline(tx - 13, tx + 13, tableTop, WOOD_L);
@@ -1103,9 +1103,10 @@ const kitchen: Draw = (c, windows, { lighting, supper }) => {
     c.px(x, y, KITCHEN_WALL);
   c.vline(tx, st.ceil + 5, st.ceil + 6, INK);
   c.px(tx + 1, st.ceil + 6, INK);
-  // A window past the table with a plant on its sill.
-  window(c, windows, lighting, x0 + 180, st.ceil + 4, x0 + 196, st.ceil + 12);
-  plant(c, x0 + 186, st.ceil + 14);
+  // A window past the table with a plant on its sill; the wall beyond it stays plain, where Skip
+  // sits at the story view's top right.
+  window(c, windows, lighting, x0 + 165, st.ceil + 4, x0 + 181, st.ceil + 12);
+  plant(c, x0 + 171, st.ceil + 14);
   // Two cat bowls.
   for (const [bx, colour] of [
     [x1 - 16, BLUE],
