@@ -2764,21 +2764,22 @@ try {
   const logical = (px) => Math.round((px / hudRow.unit) * 10) / 10;
   // The footer (art/map.md "Footer"): Quests, Galaxies, then Close, each its label plus 16 on
   // each side and 48 high, BUTTON_GAP (16) apart face to face on one row, Back's right under the
-  // X. Device-pixel snapping puts each width within half a logical px of its label's.
+  // X. The shared action footer rounds each face up to a whole logical px, and device-pixel
+  // snapping moves a drawn edge by up to half a logical px.
   const footer = [hudRow.quests, hudRow.galaxies, hudRow.close];
   assert.ok(
     footer.every(
       (button, index) =>
-        Math.abs(button.width / hudRow.unit - (hudRow.labels[index] + 32)) <= 0.5 &&
+        button.width / hudRow.unit - (hudRow.labels[index] + 32) >= -0.5 &&
+        button.width / hudRow.unit - (hudRow.labels[index] + 32) <= 1.5 &&
         Math.abs(button.height / hudRow.unit - 48) <= 0.1 &&
         Math.abs(button.top - hudRow.close.top) <= 0.5,
     ) &&
       Math.abs(logical(hudRow.galaxies.left - hudRow.quests.right) - 16) <= 0.1 &&
       Math.abs(logical(hudRow.close.left - hudRow.galaxies.right) - 16) <= 0.1 &&
       Math.abs(hudRow.close.right - hudRow.closeX.right) <= 0.5,
-    `Quests, Galaxies and Close are their labels plus 32 by 48, 16 apart, Back under the X: ${JSON.stringify(
-      hudRow,
-    )}`,
+    "Quests, Galaxies and Close are their labels plus 32, up to a whole px, by 48, 16 apart, " +
+      `Back under the X: ${JSON.stringify(hudRow)}`,
   );
   // The three zoom tools keep their spacing with the X at the right edge.
   assert.ok(
