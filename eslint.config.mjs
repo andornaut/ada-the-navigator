@@ -9,7 +9,7 @@ import globals from "globals";
 import ts from "typescript-eslint";
 
 import { plugins, sourceRules, toolingRules } from "./eslint.config.base.mjs";
-import { importLayerConfigs } from "./tools/eslint-import-layers.mjs";
+import { importLayerConfigs } from "./tools/eslint-import-layers.ts";
 
 const SOURCE_FILES = ["src/**/*.ts"];
 // The modules that draw with Phaser, under src/: the scene and the modules it delegates to.

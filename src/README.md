@@ -77,8 +77,10 @@ describes their implementation.
   lowest first: lib and data, model, saving, art (`src/art/`), layout and input state,
   platform (loading and PWA),
   ui, scene, entries, then support (build, tests, tools). Outside tests, imports point down only,
-  including type-only imports. The repository lint reports runtime cycles, and
-  erased type-only edges may close a cycle within a layer.
+  including type-only imports, and reach another area only through its `index.ts`; authored
+  data files are imported directly. The repository lint reports runtime cycles, and
+  erased type-only edges may close a cycle within a layer. The layer table and rules are in
+  [`tools/eslint-import-layers.ts`](../tools/eslint-import-layers.ts).
 - **Test helpers:** [`src/testing/`](testing/) is importable only from tests and
   `src/testSetup.ts`: `launch.ts` pins launch seeds and drives a model through the
   opening and story pages, and `public-art.ts` reads Art's manifests from

@@ -1,16 +1,18 @@
-// The import graph of src/ and tools/: no runtime import cycles, every module in a layer, and
-// every module outside the tests importing only its own layer or a lower one and using the
-// public entry of an encapsulated area, type-only imports included. Reads the sources with the
-// TypeScript parser and follows relative specifiers: static
-// imports, re-exports, dynamic import() and inline import("...") types.
-// ESLint checks each file's imports and checks the whole runtime graph once per repository lint.
+// ESLint's layer rules for src/ and tools/: every module in a layer of the shared
+// source-structure bands; outside tests and fixtures, every import, type-only ones included,
+// points to the module's own layer or a lower one and uses the public entry of an encapsulated
+// area; and no runtime import cycle. Reads each source with the TypeScript parser and follows
+// relative specifiers: static imports, re-exports, dynamic import() and inline import("...")
+// types. The direction rule checks each linted file; the cycle rule reads the whole runtime graph
+// once per repository lint.
 import { readdirSync, readFileSync } from "node:fs";
-import { join, posix, sep } from "node:path";
+import { join, posix, relative, sep } from "node:path";
 
+import type { Linter, Rule } from "eslint";
 import ts from "typescript";
 
 /** A layer of the shared source-structure bands, lowest first; finer layers order a band. */
-export interface Layer {
+interface Layer {
   readonly band: string;
   readonly name: string;
   readonly holds: (path: string) => boolean;
@@ -106,7 +108,7 @@ const ENCAPSULATED_AREAS = [
 ];
 
 /** The layers, lowest first, each holding paths no other layer holds. */
-export const LAYERS: readonly Layer[] = [
+const LAYERS: readonly Layer[] = [
   {
     band: "Foundation",
     holds: (path) =>
@@ -161,20 +163,20 @@ export const LAYERS: readonly Layer[] = [
 ];
 
 /** The index in LAYERS of a repository path, or -1. Tests and their fixtures sit in Support. */
-export function layerOf(path: string): number {
+function layerOf(path: string): number {
   return TEST_SOURCE.test(path)
     ? LAYERS.length - 1
     : LAYERS.findIndex((layer) => layer.holds(path));
 }
 
 /** A relative import: its target, and whether every import of it is type-only. */
-export interface Import {
+interface Import {
   readonly target: string;
   readonly typeOnly: boolean;
 }
 
 /** Each module's relative imports, keyed and targeted by repository path. */
-export type Graph = ReadonlyMap<string, readonly Import[]>;
+type Graph = ReadonlyMap<string, readonly Import[]>;
 
 // Only `import type` and `export type` are erased: verbatimModuleSyntax keeps
 // `import { type A }` and `export { type A } from` as module loads.
@@ -185,7 +187,7 @@ const typeOnlyImport = (node: ts.ImportDeclaration) =>
  * Every relative module specifier in a source: static imports and re-exports, dynamic import()
  * and inline import("...") types, each marked type-only when the module never loads at runtime.
  */
-export function specifiers(source: string): { specifier: string; typeOnly: boolean }[] {
+function specifiers(source: string): { specifier: string; typeOnly: boolean }[] {
   const file = ts.createSourceFile("module.ts", source, ts.ScriptTarget.Latest, true);
   const found: { specifier: string; typeOnly: boolean }[] = [];
   const add = (node: ts.Node | undefined, typeOnly: boolean) => {
@@ -217,7 +219,7 @@ function sources(root: string, dir: string): string[] {
 }
 
 /** Normalize and coalesce the relative imports from one source. */
-export function readImports(path: string, source: string): Import[] {
+function readImports(path: string, source: string): Import[] {
   const imports = new Map<string, boolean>();
   for (const { specifier, typeOnly } of specifiers(source)) {
     const target = posix.normalize(posix.join(posix.dirname(path), specifier));
@@ -229,7 +231,7 @@ export function readImports(path: string, source: string): Import[] {
 }
 
 /** The graph of every source under src/ and tools/. */
-export function readGraph(root: string): Graph {
+function readGraph(root: string): Graph {
   const graph = new Map<string, Import[]>();
   for (const path of [...sources(root, "src"), ...sources(root, "tools")]) {
     graph.set(path, readImports(path, readFileSync(join(root, path), "utf8")));
@@ -238,7 +240,7 @@ export function readGraph(root: string): Graph {
 }
 
 /** The graph's runtime edges: every import that is not type-only. */
-export function runtimeEdges(graph: Graph): Map<string, string[]> {
+function runtimeEdges(graph: Graph): Map<string, string[]> {
   return new Map(
     [...graph].map(([path, imports]) => [
       path,
@@ -248,7 +250,7 @@ export function runtimeEdges(graph: Graph): Map<string, string[]> {
 }
 
 /** Each strongly connected component of more than one module, or a module importing itself. */
-export function cycles(edges: ReadonlyMap<string, readonly string[]>): string[][] {
+function cycles(edges: ReadonlyMap<string, readonly string[]>): string[][] {
   let next = 0;
   const index = new Map<string, number>();
   const low = new Map<string, number>();
@@ -290,7 +292,7 @@ export function cycles(edges: ReadonlyMap<string, readonly string[]>): string[][
  * Reports unplaced modules, imports of higher or unplaced layers, and imports that bypass an
  * area's entry. Tests can inspect private modules directly.
  */
-export function layerFindings(graph: Graph): string[] {
+function layerFindings(graph: Graph): string[] {
   const findings: string[] = [];
   for (const [path, imports] of graph) {
     const layer = layerOf(path);
@@ -319,8 +321,56 @@ export function layerFindings(graph: Graph): string[] {
 }
 
 /** Each module that belongs to a runtime import cycle. */
-export function runtimeCycleFindings(graph: Graph): string[] {
+function runtimeCycleFindings(graph: Graph): string[] {
   return cycles(runtimeEdges(graph))
     .flat()
     .map((path) => `${path} is in a runtime import cycle`);
+}
+
+/** The ESLint configs that apply the layer rules to the repository at `root`. */
+export function importLayerConfigs(root: string): Linter.Config[] {
+  const plugin: { rules: Record<string, Rule.RuleModule> } = {
+    rules: {
+      direction: {
+        create(context) {
+          return {
+            Program(node) {
+              const path = relative(root, context.physicalFilename).split(sep).join("/");
+              const imports = readImports(path, context.sourceCode.text);
+              for (const message of layerFindings(new Map([[path, imports]]))) {
+                context.report({ message, node });
+              }
+            },
+          };
+        },
+      },
+      "runtime-cycles": {
+        create(context) {
+          return {
+            Program(node) {
+              for (const message of runtimeCycleFindings(readGraph(root))) {
+                context.report({ message, node });
+              }
+            },
+          };
+        },
+      },
+    },
+  };
+
+  return [
+    {
+      files: ["{src,tools}/**/*.{mjs,mts,ts}"],
+      ignores: ["**/*.d.{mts,ts}"],
+      plugins: { "ada-imports": plugin },
+      rules: { "ada-imports/direction": "error" },
+    },
+    {
+      // The full lint includes this file. Read a fresh graph here once, even in a long-lived
+      // ESLint process. File lint uses the edited text for direction and import-x for cycles.
+      files: ["eslint.config.mjs"],
+      plugins: { "ada-imports": plugin },
+      rules: { "ada-imports/runtime-cycles": "error" },
+    },
+  ];
 }
