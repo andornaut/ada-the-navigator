@@ -974,7 +974,7 @@ galaxy's supply run pays the final delivery rewards. Stored base rewards use the
 | Parameter                                | Value                                                |
 | ---------------------------------------- | ---------------------------------------------------- |
 | Reward at route position 2               | 450                                                  |
-| Reward at route position 3               | 600                                                  |
+| Reward at route position 3               | 200                                                  |
 | Reward at route position 4               | 700                                                  |
 | Reward at route position 5               | 750                                                  |
 | Supply run minimum distance to a station | 3000 world units                                     |

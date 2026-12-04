@@ -349,9 +349,9 @@ Heavies:
   Lead is how much of Ada's movement enemy aim allows for (see
   [Enemy aim](#enemy-aim)). Perception is the same at every position
   ([Observation and intents](#observation-and-intents),
-  [Ranges](rules.md#ranges)). Fire rates are relative to the base catalog. The
-  Fire column applies to enemy-only weapons; shared weapons use the
-  equipped-level rate shares below. Enemy group densities are in
+  [Ranges](rules.md#ranges)). Enemy-only weapons use the fixed intervals in
+  [Enemy weapons](#enemy-weapons); shared weapons use the equipped-level rate
+  shares below. Enemy group densities are in
   [Spawn targets](rules.md#spawn-targets).
 - Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
   the flagship included, carry two, in addition to the weapon counts above. Each
@@ -1595,7 +1595,7 @@ independent policies in `retreats.morale` and `retreats.hitAndRun`. Both inherit
 of its duration and displacement limits is reached first, with a gentle seeded
 curve. The cooldown after completion prevents another retreat, not sight
 recovery. Each definition can override either policy independently; route
-position no longer supplies a `retreatSeconds` timer.
+position sets no retreat timer.
 
 | Value                     | Setting                                 |
 | ------------------------- | --------------------------------------- |
