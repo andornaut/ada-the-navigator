@@ -27,3 +27,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0490 | Sell Scan-charted landmarks at any station                                   | [ada-0490.md](../work/ada-0490.md) |
 | ada-0491 | Track a story and a job quest at once                                        | [ada-0491.md](../work/ada-0491.md) |
 | ada-0499 | Track chart sales to a station                                               | [ada-0499.md](../work/ada-0499.md) |
+| ada-0504 | Keep Quest Details open when tracking changes                                | [ada-0504.md](../work/ada-0504.md) |
