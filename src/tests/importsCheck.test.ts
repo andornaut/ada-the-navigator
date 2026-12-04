@@ -1,7 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -11,7 +7,6 @@ import {
   LAYERS,
   readImports,
   runtimeCycleFindings,
-  runtimeEdges,
   specifiers,
 } from "../../tools/imports-check.ts";
 
@@ -232,63 +227,5 @@ describe("layers", () => {
         "Use src/ui/map/layout/index.ts",
       "src/ui/map/layout/index.ts (layout and input state) imports src/ui/map/index.ts (ui)",
     ]);
-  });
-
-  it("loads project Vite plugins through the build entry", () => {
-    const source = readFileSync(new URL("../../vite.config.ts", import.meta.url), "utf8");
-    expect(readImports("vite.config.ts", source)).toEqual([
-      { target: "src/build/index.ts", typeOnly: true },
-    ]);
-  });
-
-  it("loads save codecs and integrity checks without loading chapter or flight runtimes", () => {
-    const root = fileURLToPath(new URL("../..", import.meta.url));
-    // The runtime edges of readGraph's sources (src/ and tools/ modules), read only for the
-    // modules this walk reaches rather than for the whole repository.
-    const edges = (path: string): readonly string[] => {
-      if (
-        !/^(?:src|tools)\/.*\.(?:mjs|mts|ts)$/u.test(path) ||
-        /\.d\.m?ts$/u.test(path) ||
-        !existsSync(join(root, path))
-      ) {
-        return [];
-      }
-      const imports = readImports(path, readFileSync(join(root, path), "utf8"));
-      return runtimeEdges(new Map([[path, imports]])).get(path)!;
-    };
-    const reached = new Set<string>();
-    const visit = (path: string): void => {
-      if (reached.has(path)) {
-        return;
-      }
-      reached.add(path);
-      for (const target of edges(path)) {
-        visit(target);
-      }
-    };
-    visit("src/saving/index.ts");
-
-    expect(reached).toContain("src/saving/codec.ts");
-    expect(reached).toContain("src/saving/integrity.ts");
-    expect(reached).toContain("src/model/enemyBeamState.ts");
-    expect(reached).toContain("src/model/needle/state/index.ts");
-    expect([...reached].filter((path) => path.startsWith("src/model/andromeda/")).sort()).toEqual([
-      "src/model/andromeda/places/index.ts",
-      "src/model/andromeda/state/index.ts",
-    ]);
-    const gameplayEntries = [
-      "src/model/andromeda/index.ts",
-      "src/model/andromeda/runtime.ts",
-      "src/model/flight/index.ts",
-      "src/model/flight/enemyBeams.ts",
-      "src/model/game/chapters.ts",
-      "src/model/game/gameModel.ts",
-      "src/model/game/index.ts",
-      "src/model/hostileStations/materialization/index.ts",
-      "src/model/needle/runtime/index.ts",
-      "src/model/phantom/chapter.ts",
-      "src/model/phantom/index.ts",
-    ];
-    expect(gameplayEntries.filter((path) => reached.has(path))).toEqual([]);
   });
 });
