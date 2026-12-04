@@ -7689,18 +7689,27 @@ export function batchCaptures(ctx) {
   // other colour between them.
   function assertRingRays(results, expected) {
     for (const { name, rays } of results) {
-      for (const [direction, { band, gap, ink, pixelsPerUnit }] of Object.entries(rays)) {
+      for (const [direction, { band, gap, ink }] of Object.entries(rays)) {
         assert.ok(band.outer >= 0, `${name}: the ring's band draws ${direction} of the centre`);
         assert.deepEqual(gap, [], `${name}: a colour shows between ink and band, ${direction}`);
         assert.ok(ink >= 0, `${name}: the ink meets the band's inner edge ${direction}`);
+      }
+      // Opposite rays cancel the sampled centre's offset to a whole device pixel. Each edge lies
+      // halfway between the adjacent in-band and out-of-band samples.
+      for (const [first, second] of [
+        ["left", "right"],
+        ["up", "down"],
+      ]) {
+        const { band: a, pixelsPerUnit } = rays[first];
+        const { band: b } = rays[second];
         for (const [edge, pixel] of [
-          ["inner", band.inner],
-          ["outer", band.outer + 1],
+          ["inner", (a.inner + b.inner - 1) / 2],
+          ["outer", (a.outer + b.outer + 1) / 2],
         ]) {
           const radius = pixel / pixelsPerUnit;
           assert.ok(
-            Math.abs(radius - expected[edge]) <= 1.25 / pixelsPerUnit,
-            `${name}: ${direction} band ${edge} radius ${radius}, expected ${expected[edge]}`,
+            Math.abs(radius - expected[edge]) <= 1 / pixelsPerUnit,
+            `${name}: ${first}/${second} band ${edge} radius ${radius}, expected ${expected[edge]}`,
           );
         }
       }
