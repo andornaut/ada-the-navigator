@@ -4352,7 +4352,13 @@ export function batchCaptures(ctx) {
   // every shown action row's buttons in focus order, with their faces in logical px from the
   // view's corner, for a paired comparison before and after a migration.
   const SCREEN_VIEWS = [{ insets: true, viewport: { height: 390, width: 844 } }];
-  const SCREEN_ROWS = [".ada-dialogue-controls", ".ada-map-navigation", ".ada-map-place-actions"];
+  const SCREEN_ROWS = [
+    ".ada-dialogue-controls",
+    ".ada-map-navigation",
+    ".ada-map-place-actions",
+    ".ada-route-flight-actions",
+    ".ada-story-controls",
+  ];
   function screenRows(page) {
     return page.evaluate((selectors) => {
       const app = document.querySelector("#app");
@@ -4383,8 +4389,14 @@ export function batchCaptures(ctx) {
     const figures = {};
     await inTurn(SCREEN_VIEWS, async ({ insets, viewport }) => {
       const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
-      const { model, steps: list } = steps();
-      const page = await openView(`${set}-${size}`, viewport, true, model);
+      const { home = false, model, steps: list } = steps();
+      // A first launch opens on the start screen, with no save.
+      const page = home
+        ? await ctx.openHome(null, { viewport })
+        : await openView(`${set}-${size}`, viewport, true, model);
+      if (home) {
+        await page.locator('[data-action="start"]').waitFor();
+      }
       if (insets) {
         await pauseClock(page);
         await ctx.phoneInsets();
@@ -4465,6 +4477,94 @@ export function batchCaptures(ctx) {
         },
       ],
     }));
+  // In a Sunflower flight with Whirlpool unlocked, the galaxy map's Galaxies view: Jump to
+  // Sunflower's sole action, then a locked galaxy's longer refusal and Earth's Jump to Earth.
+  const screensGalaxy = () =>
+    screenViews("ada-0390-screens-galaxy", () => {
+      const model = flightModel(1, { unlocked: [1, 3] });
+      model.state.prologueSeen = true;
+      model.state.progress[1].opened = true;
+      model.state.progress[3].opened = true;
+      model.state.flight.objects = [];
+      const dialog = '.ada-route[data-dialog="galaxies"]';
+      const jump = `${dialog} [data-action="galaxy-jump"]`;
+      const select = (marker) => (page) => page.locator(`${dialog} ${marker}`).click();
+      return {
+        model,
+        steps: [
+          {
+            focus: jump,
+            name: "galaxies",
+            open: async (page) => {
+              await page.locator('[data-action="pause"]').click();
+              await page.locator('[data-action="pause-map"]').click();
+              await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+              await page.locator(dialog).waitFor();
+              await page.waitForTimeout(800);
+            },
+          },
+          { focus: jump, name: "locked", open: select('.ada-route-marker[data-position="2"]') },
+          { focus: jump, name: "earth", open: select(".ada-route-marker[data-earth]") },
+        ],
+      };
+    });
+  // A first launch's prologue in the storybook: the first page's lone Next, the next page's
+  // Previous and Next, the first named action, the boarding questions' topic list with its named
+  // exit, and the closing named action.
+  const screensStory = () =>
+    screenViews("ada-0390-screens-story", () => {
+      const panel =
+        ".ada-story:not([hidden]) .ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+      const next = `${panel} [data-action="story-next"]`;
+      const previous = `${panel} [data-action="story-previous"]`;
+      // Pages on with the primary until `reached` holds for the shown page, waiting out each
+      // transition, which hides the panel while it plays.
+      const advance = (reached) => {
+        const step = async (page, left) => {
+          await page.locator(`${next} >> visible=true`).waitFor();
+          await page.waitForTimeout(200);
+          if (await reached(page)) {
+            return;
+          }
+          assert.ok(left > 0, "The prologue reaches the captured page within 40 pages");
+          await page.locator(`${next} >> visible=true`).click();
+          await step(page, left - 1);
+        };
+        return (page) => step(page, 40);
+      };
+      const named = (label) =>
+        advance(async (page) => (await page.locator(next).textContent())?.trim() === label);
+      return {
+        home: true,
+        steps: [
+          {
+            focus: next,
+            name: "first",
+            open: async (page) => {
+              await page.locator('[data-action="start"]').click();
+              await page.locator(`${next} >> visible=true`).waitFor();
+            },
+          },
+          {
+            focus: previous,
+            name: "second",
+            open: async (page) => {
+              await page.locator(`${next} >> visible=true`).click();
+              await page.locator(`${previous} >> visible=true`).waitFor();
+            },
+          },
+          { focus: previous, name: "named-glow", open: named("Touch the glow.") },
+          {
+            focus: next,
+            name: "topic",
+            open: advance(
+              async (page) => (await page.locator(`${panel}[data-topic-page]`).count()) > 0,
+            ),
+          },
+          { focus: next, name: "named-holodisk", open: named("Let's find your holodisk.") },
+        ],
+      };
+    });
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
   // views. The welcome with Undock held down, then Talk, Shop, Jobs & Projects and Exchange, each
   // with the pinned footer, and a purchase confirmation's Cancel and Buy.
@@ -7555,8 +7655,10 @@ export function batchCaptures(ctx) {
     "switch-disabled": switchDisabled,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
+    "ada-0390-screens-galaxy": screensGalaxy,
     "ada-0390-screens-map": screensMap,
     "ada-0390-screens-station": screensStation,
+    "ada-0390-screens-story": screensStory,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
     "ada-0493-station-shops": () =>
