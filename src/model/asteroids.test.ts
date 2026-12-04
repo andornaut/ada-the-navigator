@@ -27,10 +27,12 @@ import {
   createFlight,
   ensureDestination,
   ensureStation,
+  generateChunksAround,
   stepFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { SHIP_HEADINGS } from "./nose.ts";
+import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { shipBody } from "./shipBody.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
@@ -656,30 +658,63 @@ describe("asteroids in flight", () => {
     });
   };
 
-  it("keeps every asteroid and drift path clear of stations, destinations and the launch point", () => {
+  it("keeps rocks, drift paths and moving-rock launches clear of stations, destinations and the start", () => {
     const { flight, model } = launched();
+    // Moving rocks that launched before the test watched are not checked.
+    flight.objects = flight.objects.filter((object) => !object.id.startsWith(MOVING_ROCK_PREFIX));
     const sizes = new Set<string>();
     let stations = 0;
+    const clear = (object: SpaceObject) => {
+      const placed = flight.objects.filter((o) => o.kind === "station" || o.kind === "destination");
+      stations = Math.max(stations, placed.filter((o) => o.kind === "station").length);
+      // A chunk can generate before its seeded station is placed as an object.
+      const seeded = worldStationsNear(
+        flightStationContext(flight),
+        ECONOMY,
+        flight.galaxy,
+        ECONOMY.station.cellSize / 2,
+        object,
+      )
+        .filter(({ id }) => !placed.some((area) => area.id === id))
+        .map((site) => ({ ...site, kind: "station" as const }));
+      const areas = [...placed, ...seeded];
+      sizes.add(ASTEROID_SHAPES.get(object.asteroid!)!.size);
+      for (const area of areas) {
+        const safe =
+          area.kind === "station"
+            ? ECONOMY.station.exclusionRadius
+            : CONTENT.tuning.exclusionRadius;
+        expect(gap(area, object), `${object.id} near ${area.id}`).toBeGreaterThan(safe);
+      }
+    };
+    // A moving rock launches clear, and its path is not checked (gameplay/rules.md "Spawn
+    // targets"): its chunk generates before any step moves it.
+    const launchedRocks = new Set<string>();
+    const step = () => {
+      generateChunksAround(CONTENT, flight.player, flight);
+      for (const object of flight.objects) {
+        if (object.id.startsWith(MOVING_ROCK_PREFIX) && !launchedRocks.has(object.id)) {
+          launchedRocks.add(object.id);
+          clear(object);
+        }
+      }
+      model.step(1 / 60, idle);
+    };
     const check = () => {
-      const areas = flight.objects.filter((o) => o.kind === "station" || o.kind === "destination");
-      stations = Math.max(stations, areas.filter((o) => o.kind === "station").length);
       for (const object of flight.objects) {
         if (!object.asteroid) {
           continue;
         }
-        sizes.add(ASTEROID_SHAPES.get(object.asteroid)!.size);
-        for (const area of areas) {
-          const safe =
-            area.kind === "station"
-              ? ECONOMY.station.exclusionRadius
-              : CONTENT.tuning.exclusionRadius;
-          expect(gap(area, object), `${object.id} near ${area.id}`).toBeGreaterThan(safe);
+        if (object.id.startsWith(MOVING_ROCK_PREFIX)) {
+          expect(launchedRocks.has(object.id), `${object.id} launched unseen`).toBe(true);
+          continue;
         }
+        clear(object);
       }
     };
-    for (let step = 0; step < 40; step++) {
+    for (let index = 0; index < 40; index++) {
       flight.player.x += 900;
-      model.step(1 / 60, idle);
+      step();
       check();
     }
     // Fly past a station so its own chunks generate around it.
@@ -694,11 +729,12 @@ describe("asteroids in flight", () => {
         Math.hypot(a.x - flight.player.x, a.y - flight.player.y) -
         Math.hypot(b.x - flight.player.x, b.y - flight.player.y),
     )[0]!;
-    for (let step = -4; step <= 4; step++) {
-      flight.player = { x: site.x + step * 300, y: site.y + 500 };
-      model.step(1 / 60, idle);
+    for (let index = -4; index <= 4; index++) {
+      flight.player = { x: site.x + index * 300, y: site.y + 500 };
+      step();
       check();
     }
+    expect(launchedRocks.size).toBeGreaterThan(0);
     expect(stations).toBeGreaterThan(0);
     expect(sizes).toContain("large");
     // Beside the launch point after its chunks paged out, regenerated layout keeps the launch
@@ -706,7 +742,7 @@ describe("asteroids in flight", () => {
     const safe = CONTENT.tuning.exclusionRadius;
     const beside = { x: 3 * safe, y: 0 };
     flight.player = { ...beside };
-    model.step(1 / 60, idle);
+    step();
     expect(flight.chunks).toContain("0,0");
     for (const object of flight.objects) {
       if (object.kind === "rock" || object.role === "discovery") {
