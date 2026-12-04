@@ -1385,9 +1385,8 @@ Clearances, smallest at 720x360 with insets:
 ### Shop panes
 
 A shop has two stock panes: Weapons or Equipment on the left, Ammo on the
-right. A Jobs & Projects page without projects has one, the Jobs pane. Every
-pane is the two-pane column width `P`, so rows, truncation and the trailing
-slot never depend on the pane count.
+right, each the two-pane column width `P`. A Jobs & Projects page without
+projects has one pane, the Jobs pane, at the full inner width.
 
 - Column: `P = floor((inner - 17) / 2)`, where `inner` is the card's inner
   width (card width less two 16 content insets) and 17 is the divider gutter:
@@ -1397,8 +1396,9 @@ slot never depend on the pane count.
   so it takes the odd px and its right edge meets the footer's right edge.
   The divider runs the body's full height, from the header's bottom to the
   footer separator.
-- One pane is `P` wide at `floor((inner - P) / 2)` from the inner left edge,
-  the odd px of the spare width on its right. It has no divider.
+- One pane (Jobs without projects) fills the inner width, left-aligned at the
+  inner left edge with its right edge on the footer's right edge, so its rows
+  truncate later. It has no divider.
 - Each pane is its `TYPE.label` heading (Gameplay's category label, on a 20
   line at the body's top, left-aligned on the pane, truncated with an
   ellipsis) and, 8 below, its rows: 40 high, `SPACING.rowGap` (4) apart, at
@@ -1407,12 +1407,12 @@ slot never depend on the pane count.
 - Up to four offers fit without scrolling: `20 + 8 + 4 * 40 + 3 * 4` = 200,
   the body at 2:1 with phone insets, the last row's bottom on the separator.
 
-| View                       | Card    | `inner` | Body | Two panes    | One pane, left / `P` / right |
-| -------------------------- | ------- | ------- | ---- | ------------ | ---------------------------- |
-| 720x360, insets 43, 43, 19 | 634x325 | 602     | 200  | 292, 17, 293 | 155 / 292 / 155              |
-| 720x360, left notch 43     | 661x325 | 629     | 200  | 306, 17, 306 | 161 / 306 / 162              |
-| 844x390, insets 47, 47, 21 | 688x325 | 656     | 200  | 319, 17, 320 | 168 / 319 / 169              |
-| 1280x720, 1920x1080        | 688x328 | 656     | 203  | 319, 17, 320 | 168 / 319 / 169              |
+| View                       | Card    | `inner` | Body | Two panes    | One pane |
+| -------------------------- | ------- | ------- | ---- | ------------ | -------- |
+| 720x360, insets 43, 43, 19 | 634x325 | 602     | 200  | 292, 17, 293 | 602      |
+| 720x360, left notch 43     | 661x325 | 629     | 200  | 306, 17, 306 | 629      |
+| 844x390, insets 47, 47, 21 | 688x325 | 656     | 200  | 319, 17, 320 | 656      |
+| 1280x720, 1920x1080        | 688x328 | 656     | 203  | 319, 17, 320 | 656      |
 
 The 844x390 insets are CSS px (43.4, 43.4 and 19.4 logical); with each edge
 rounded to the nearest px its body is 200, enough for four rows.
@@ -1459,7 +1459,8 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 Jobs & Projects uses the [Shop panes](#shop-panes) geometry and compact tile
 geometry: Jobs in the left pane and Community projects in the right where
-offered, and Jobs alone as one centred pane where no projects are offered.
+offered, and Jobs alone as one full-width, left-aligned pane where no projects
+are offered.
 Each tile keeps the glyph and text beside a trailing reward, contribution or
 status. Decisions use a separate detail dialog. The board has no pager or
 scrolling list. See [Jobs & Projects](shop.md#job-board) and
@@ -1887,7 +1888,7 @@ identify pending runtime changes.
 | Story panel: content-fitted per page, a `TYPE.story` text column beside a column of 36 `STORY_BUTTON` choices and page controls, over a background framed per story run by its subject box                                   | A bottom panel up to 640 wide over a centred background, `TYPE.body` prose, 48 stacked choices                                                          |
 | Story page HUD row on the 12 edge rect (the HUD symmetry rule)                                                                                                                                                               | Skip and Settings on the `CONTROL_EDGE` 8 HUD rect                                                                                                      |
 | Shop row: name to trailing slot is `SPACING.gap`; the paint heading sits on a 20 line                                                                                                                                        | 16; a 24 line                                                                                                                                           |
-| Shop panes: two, each `P` wide, filling the inner width around a centred 8, 1, 8 divider gutter; a single Jobs pane centres                                                                                                  | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
+| Shop panes: two, each `P` wide, filling the inner width around a centred 8, 1, 8 divider gutter; a lone Jobs pane fills the inner width                                                                                      | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
 | Galaxy selection is a route map (`GALAXY_MAP`): six galaxy markers on an arc, a panel, Earth and Jump                                                                                                                        | A modal card per galaxy with Previous, Home, Jump and Next (`GALAXY_CARD`)                                                                              |
 | Pause offers Map: a full-screen map (`MAP_SCREEN`, [Map](map.md)) with symbol chips, fog and a place panel                                                                                                                   | A 288x160 chart in a Map card (`MAP_CARD`)                                                                                                              |
 
