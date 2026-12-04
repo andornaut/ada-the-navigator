@@ -4526,26 +4526,37 @@ export function batchCaptures(ctx) {
         },
       ],
     }));
-  // A first launch's prologue in the storybook: the first page's lone Next, the next page's
-  // Previous and Next, the first named action, the boarding questions' topic list with its named
-  // exit, and the closing named action.
+  // A first launch's storybook: the first page's lone Next, the next page's Previous and Next,
+  // the opening's choice page with its lone Previous, then in the prologue the first named
+  // action, the boarding questions' topic list with its named exit, and the closing named action.
   const screensStory = () =>
     screenViews("ada-0390-screens-story", () => {
       const panel =
         ".ada-story:not([hidden]) .ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
       const next = `${panel} [data-action="story-next"]`;
       const previous = `${panel} [data-action="story-previous"]`;
-      // Pages on with the primary until `reached` holds for the shown page, waiting out each
-      // transition, which hides the panel while it plays.
+      const choice = `${panel} [data-action="story-choice"]`;
+      // Waits for the shown page and returns its way on: its primary, or on a choice page, which
+      // has none, its first choice. A topic list shows both and goes on by its primary.
+      const onward = async (page) => {
+        await page.locator(`${next}, ${choice} >> visible=true`).first().waitFor();
+        const primary = page.locator(`${next} >> visible=true`);
+        return (await primary.count()) > 0
+          ? primary
+          : page.locator(`${choice} >> visible=true`).first();
+      };
+      // Pages on until `reached` holds for the shown page, waiting out each transition, which
+      // hides the panel while it plays. Galaxy one's opening offers its choices before Grandma's
+      // farewell and the prologue.
       const advance = (reached) => {
         const step = async (page, left) => {
-          await page.locator(`${next} >> visible=true`).waitFor();
+          await onward(page);
           await page.waitForTimeout(200);
           if (await reached(page)) {
             return;
           }
-          assert.ok(left > 0, "The prologue reaches the captured page within 40 pages");
-          await page.locator(`${next} >> visible=true`).click();
+          assert.ok(left > 0, "The first launch reaches the captured page within 40 pages");
+          await (await onward(page)).click();
           await step(page, left - 1);
         };
         return (page) => step(page, 40);
@@ -4570,6 +4581,13 @@ export function batchCaptures(ctx) {
               await page.locator(`${next} >> visible=true`).click();
               await page.locator(`${previous} >> visible=true`).waitFor();
             },
+          },
+          {
+            focus: previous,
+            name: "choices",
+            open: advance(
+              async (page) => (await page.locator(`${choice} >> visible=true`).count()) > 0,
+            ),
           },
           { focus: previous, name: "named-glow", open: named("Touch the glow.") },
           {

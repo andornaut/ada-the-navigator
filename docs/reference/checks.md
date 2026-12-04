@@ -402,7 +402,8 @@ action rows or body moved to the shared action footer or the Kit layout nodes,
 at 844x390 with the phone insets, idle and with keyboard focus on a button:
 Cartwheel hub's welcome greeting and Talk's first two pages; Sunflower's Local
 Map; the galaxy map's Jump, then a locked galaxy and Earth; a first launch's
-prologue at its first page, its second, its first named action, the boarding
+storybook at its first page, its second and the opening's choice page (its
+first choice taken), then the prologue's first named action, the boarding
 topic list and its closing named action; and the Cheats card from the Paused
 card. Each saves every shown action row's buttons, and the Cheats columns'
 buttons, in focus order, with their faces, in a fixture file for a paired
