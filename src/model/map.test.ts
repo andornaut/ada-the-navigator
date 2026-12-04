@@ -734,8 +734,7 @@ describe("galaxy map", () => {
           ),
       );
     });
-    // Retained landmarks keep their positions, so Andromeda's landmark 5 stays 998 from a station.
-    expect(close).toEqual(["station:-1,0 landmark:5:5 998"]);
+    expect(close).toEqual([]);
   });
 
   it("spaces a launch's mapped places 1020 apart and its story destinations 1200 apart", () => {

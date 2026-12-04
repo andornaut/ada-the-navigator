@@ -1,6 +1,7 @@
 import type { EconomyCatalog } from "../../data/economy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
+import { retainedLandmarkSites } from "../retainedLandmarks.ts";
 import type { Vec } from "../types.ts";
 import {
   periodicWorldGrid,
@@ -36,6 +37,8 @@ interface Occupancy {
   readonly factors: readonly number[];
   /** Canonical keys of the near-start shop cells, which always hold a station. */
   readonly nearStart: ReadonlySet<string>;
+  /** Canonical keys of the cells whose station would break a landmark's spacing: always empty. */
+  readonly skipped: ReadonlySet<string>;
 }
 
 // Occupancy depends on the catalog, world side, galaxy, seed and whether a clear rule applies; a
@@ -43,27 +46,57 @@ interface Occupancy {
 const occupancies = new WeakMap<EconomyCatalog, Map<string, Occupancy>>();
 
 /**
+ * The cells whose full-layout station would come within the map spacing of one of the galaxy's
+ * retained landmarks. Added landmarks are placed clear of the stations, so only these can meet one.
+ */
+function landmarkCells(
+  context: PrimaryStationContext,
+  catalog: EconomyCatalog,
+  galaxy: GalaxyNumber,
+  seed: number,
+): Set<string> {
+  const spacing = catalog.station.density.landmarkSpacing;
+  const grid = periodicWorldGrid(context, catalog.station.cellSize);
+  const skipped = new Set<string>();
+  for (const landmark of retainedLandmarkSites(galaxy)) {
+    for (const cell of worldCellsNear(grid, spacing, landmark)) {
+      const site = seededStationInCell(context, catalog, seed, cell);
+      if (site && stationDistance(context, site, landmark) < spacing) {
+        skipped.add(worldCellKey(grid, cell));
+      }
+    }
+  }
+  return skipped;
+}
+
+/**
  * Each area's share of its base chance after its fixed stations. The share scales only the cells
- * it decides: those whose full-layout station exists and is not a near-start shop. An unbounded
- * world takes the shares of the galaxy's periodic one.
+ * it decides: those whose full-layout station exists, keeps the landmarks' spacing and is not a
+ * near-start shop. An unbounded world takes the shares of the galaxy's periodic one.
  */
 function areaFactors(
   context: PrimaryStationContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   seed: number,
-  nearStart: ReadonlySet<string>,
+  cells: { readonly nearStart: ReadonlySet<string>; readonly skipped: ReadonlySet<string> },
 ): number[] {
   const world: PrimaryStationContext =
     context.worldSide === undefined ? { worldSide: GALAXY_SIDE } : context;
+  const skipped =
+    context.worldSide === undefined ? landmarkCells(world, catalog, galaxy, seed) : cells.skipped;
   const fixedCells =
-    context.worldSide === undefined ? nearStartCells(world, catalog, galaxy, seed) : nearStart;
+    context.worldSide === undefined
+      ? nearStartCells(world, catalog, galaxy, seed, skipped)
+      : cells.nearStart;
   const side = world.worldSide!;
   const grid = periodicWorldGrid(world, catalog.station.cellSize);
   const expected = catalog.station.density.areas.map(() => 0).concat(0);
   for (const cell of worldCellsNear(grid, side / 2, CENTER)) {
+    const key = worldCellKey(grid, cell);
     if (
-      fixedCells.has(worldCellKey(grid, cell)) ||
+      fixedCells.has(key) ||
+      skipped.has(key) ||
       !seededStationInCell(world, catalog, seed, cell)
     ) {
       continue;
@@ -79,18 +112,22 @@ function areaFactors(
 
 /**
  * The cells of the flight start's nearest Weapons station and nearest Equipment station in the
- * full layout, within the catalog's near-start reach.
+ * full layout, within the catalog's near-start reach, passing over the skipped cells.
  */
 function nearStartCells(
   context: PrimaryStationContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   seed: number,
+  skipped: ReadonlySet<string>,
 ): Set<string> {
   const reach = catalog.station.density.nearStartShops;
   const grid = periodicWorldGrid(context, catalog.station.cellSize);
   const nearest = new Map<string, { distance: number; id: string; key: string }>();
   for (const cell of worldCellsNear(grid, reach, CENTER)) {
+    if (skipped.has(worldCellKey(grid, cell))) {
+      continue;
+    }
     const site = seededStationInCell(context, catalog, seed, cell);
     const distance = site ? stationDistance(context, CENTER, site) : Infinity;
     if (!site || distance > reach) {
@@ -108,8 +145,9 @@ function nearStartCells(
 /**
  * A full-layout station context narrowed to the galaxy's station density (gameplay/economy.md
  * "Stations"). A cell holds a station with its base chance, scaled down in each area by the
- * galaxy's fixed stations there; the near-start shop cells always do. Only occupancy changes, so
- * every station keeps its full-layout position.
+ * galaxy's fixed stations there; the near-start shop cells always do, and a cell whose station
+ * would break a landmark's map spacing never does. Only occupancy changes, so every station keeps
+ * its full-layout position.
  */
 export function densityStationContext(
   context: PrimaryStationContext,
@@ -130,16 +168,25 @@ export function densityStationContext(
   const key = `${full.worldSide ?? "unbounded"}:${galaxy}:${seed}:${clear}`;
   let occupancy = byKey.get(key);
   if (!occupancy) {
-    const nearStart = nearStartCells(full, catalog, galaxy, seed);
-    occupancy = { factors: areaFactors(full, catalog, galaxy, seed, nearStart), nearStart };
+    const skipped = landmarkCells(full, catalog, galaxy, seed);
+    const nearStart = nearStartCells(full, catalog, galaxy, seed, skipped);
+    occupancy = {
+      factors: areaFactors(full, catalog, galaxy, seed, { nearStart, skipped }),
+      nearStart,
+      skipped,
+    };
     byKey.set(key, occupancy);
   }
-  const { factors, nearStart } = occupancy;
+  const { factors, nearStart, skipped } = occupancy;
   const grid = periodicWorldGrid(full, catalog.station.cellSize);
   return {
     ...full,
     stationCellChance: (cell) => {
-      if (nearStart.has(`${cell.x},${cell.y}`)) {
+      const key = `${cell.x},${cell.y}`;
+      if (skipped.has(key)) {
+        return 0;
+      }
+      if (nearStart.has(key)) {
         return 1;
       }
       const r = stationDistance(full, CENTER, worldCellCenter(grid, cell));

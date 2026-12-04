@@ -845,7 +845,7 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
   const states = (flight = route.flight) => ids.map((id) => andromedaCourierActor(flight, id));
 
   stage("warns once at the reserved line and holds both fighter pairs", () => {
-    model = acceptCourierLeg(launch(173));
+    model = acceptCourierLeg(launch(4));
     // The ambush reserves its route only while no ambient group is near.
     quietEncounters(model.state.flight!);
     model.step(0.001, idle);

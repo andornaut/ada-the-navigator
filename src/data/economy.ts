@@ -59,6 +59,8 @@ export interface StationDensity {
    * and although the flight start's own cell never holds one.
    */
   innerChance: number;
+  /** A station keeps this map spacing from every landmark; a cell whose station cannot is empty. */
+  landmarkSpacing: number;
   /** The chance the falloff scales beyond the charting circle: one per 14,000 by 14,000 square. */
   outerChance: number;
   /**
@@ -337,6 +339,7 @@ export const ECONOMY: EconomyCatalog = {
       // Cartwheel's mining hub stands inside the charting circle.
       fixed: { 2: [1] },
       innerChance: 0.86,
+      landmarkSpacing: 1020,
       nearStartShops: 1.5 * STATION_CELL_SIZE,
       outerChance: (STATION_CELL_SIZE / 14000) ** 2,
     },

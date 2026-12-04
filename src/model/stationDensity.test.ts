@@ -10,6 +10,7 @@ import { settlementById, settlementsNear } from "./andromeda/places/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { densityStationContext } from "./stations/density.ts";
 import {
@@ -68,6 +69,13 @@ function seededLayout(
   return { full, placed };
 }
 
+/** Whether a site keeps the map spacing from every retained landmark of its galaxy. */
+const landmarkClear = (galaxy: GalaxyNumber, site: StationSite) =>
+  retainedLandmarkSites(galaxy).every(
+    (landmark) =>
+      wrappedDistance(GALAXY_SIDE, landmark, site) >= ECONOMY.station.density.landmarkSpacing,
+  );
+
 describe("station density", () => {
   it("holds the density constants in the economy catalog", () => {
     expect(ECONOMY.station).toMatchObject({ cellSize: 12000, jitter: 4000 });
@@ -75,6 +83,7 @@ describe("station density", () => {
       areas: [CHARTING_RADIUS, 50000, 75000],
       falloff: 1.9,
       fixed: { 2: [1] },
+      landmarkSpacing: 1020,
       nearStartShops: 18000,
     });
     expect(ECONOMY.station.density.innerChance).toBe(0.86);
@@ -129,6 +138,18 @@ describe("station density", () => {
     }
   });
 
+  it("leaves a cell empty when its station would break a landmark's map spacing", () => {
+    let skipped = 0;
+    for (const galaxy of GALAXIES) {
+      for (let seed = 1; seed <= 200; seed++) {
+        const { full, placed } = seededLayout(galaxy, seed);
+        expect(placed.every((site) => landmarkClear(galaxy, site))).toBe(true);
+        skipped += full.filter((site) => !landmarkClear(galaxy, site)).length;
+      }
+    }
+    expect(skipped).toBeGreaterThan(0);
+  });
+
   it("always places the flight start's nearest Weapons and Equipment stations", () => {
     const reach = ECONOMY.station.density.nearStartShops;
     for (const galaxy of GALAXIES) {
@@ -137,7 +158,9 @@ describe("station density", () => {
         const ids = new Set(placed.map(({ id }) => id));
         for (const outfit of ["weapons", "equipment"] as const) {
           const nearest = full
-            .filter((site) => stationShop(galaxy, site.id)[0] === outfit)
+            .filter(
+              (site) => stationShop(galaxy, site.id)[0] === outfit && landmarkClear(galaxy, site),
+            )
             .map((site) => ({ distance: wrappedDistance(GALAXY_SIDE, CENTER, site), site }))
             .filter(({ distance }) => distance <= reach)
             .sort((a, b) => a.distance - b.distance)[0];
