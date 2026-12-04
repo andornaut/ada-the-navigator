@@ -3,8 +3,9 @@
 Portraits for the in-flight [conversation box](layout.md#conversation-box),
 the storybook panel and the [conversation card](layout.md#conversation-card).
 Rebuild with `node art/tools/portraits.ts` to draw the
-Astra, Admiral Archie and Grandma sheets, crop the compact Ada and Penny
-sheets from their reused sheets, and replace the generator's entries after the other
+Astra, Admiral Archie and Grandma sheets, write Penny's adapted sheet
+([Penny's portrait](portraits.md#pennys-portrait)), crop the compact Ada and
+Penny sheets from their full sheets, and replace the generator's entries after the other
 portraits in the root manifest. The [cast portraits](#cast-portraits) come
 from one generator per galaxy. Reused sources and checksums are in
 [Portraits](portraits.md).

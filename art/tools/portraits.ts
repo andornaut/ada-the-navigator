@@ -8,6 +8,8 @@ import type { Tag } from "@andornaut/art-kit/build/raster";
 import { crop } from "./bust.ts";
 import { archie, grandma, GRANDMA_CROP } from "./core-busts.ts";
 import { editManifest } from "./manifest.ts";
+import { writePng } from "./paint.ts";
+import { pennyPortrait } from "./penny-portrait.ts";
 import { writeSheet } from "./sprite-sheet.ts";
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
@@ -16,7 +18,8 @@ const output = `${art}portraits/`;
 const reused = fileURLToPath(new URL("../sources/portraits/", import.meta.url));
 
 // Portrait sheets: 32 px frames for the storybook panel and 22 px compact frames that the
-// conversation box draws at 2x. Ada and Penny compact frames are crops of their reused sheets;
+// conversation box draws at 2x. Ada and Penny compact frames are crops of their sheets (Penny's
+// adapted in penny-portrait.ts);
 // Astra is drawn here at both sizes, and Admiral Archie and Grandma come from core-busts.ts.
 const FULL = 32;
 const COMPACT = 22;
@@ -309,6 +312,9 @@ function cropTags(key: string, [ox, oy]: Point): Tag[] {
 const CROPS: Readonly<Record<string, Point>> = { ada: [5, 5], penny: [5, 3] };
 
 type Sheet = { id: string; key: string; size: number; tags: Tag[] };
+
+// Penny's sheet is the adapted Archie sheet, written before her compact frames crop it.
+writePng(`${output}penny.png`, pennyPortrait());
 
 const sheets: Sheet[] = [
   { id: "astra-portrait", key: "astra", size: FULL, tags: astraTags(ASTRA.full) },
