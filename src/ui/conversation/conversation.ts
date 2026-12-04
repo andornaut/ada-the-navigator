@@ -266,7 +266,11 @@ export const CONVERSATION_STYLE = `
 
 .ada-conversation-quest-icon{
   vertical-align:-0.15em;
-  margin-inline-end:${units(SPACING.rowGap)}
+  margin-inline-end:${units(SPACING.rowGap)};
+  box-sizing:border-box;
+  border-radius:50%;
+  padding:${units(FRAME_LINE)};
+  background:${TEXT_TOKENS.label}
 }
 
 .ada-conversation-reward{

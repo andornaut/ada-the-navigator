@@ -3901,9 +3901,9 @@ export function batchCaptures(ctx) {
         assert.equal(await button.getAttribute("aria-label"), "Deliver");
         await ctx.pageShot(`rescue-delivery-${name}-ready.png`);
         if (reducedMotion) {
-          await page.keyboard.down("Space");
+          await page.keyboard.down("e");
           await page.clock.runFor(32);
-          await page.keyboard.up("Space");
+          await page.keyboard.up("e");
         } else {
           const box = await button.boundingBox();
           assert.ok(box, "Use has a touch target");
