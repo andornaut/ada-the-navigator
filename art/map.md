@@ -669,7 +669,7 @@ their own.
 
 | Token                       | Value | Rule                                                                                                |
 | --------------------------- | ----- | --------------------------------------------------------------------------------------------------- |
-| `EXPLORED_RADIUS`           | 5000  | Reveal radius in world units from the flown path: the shared sensing and edge marker range          |
+| `EXPLORED_RADIUS`           | 3000  | Reveal radius in world units from the flown path: the shared sensing and edge marker range          |
 | `EXPLORED_CELL`             | 250   | The flown record's grid: each 250-unit cell the flown path crosses                                  |
 | `FLOWN_STEP`                | 1000  | A move longer than this between two steps is Travel here or a jump, not flown, and explores nothing |
 | `MAP_SCREEN.fog.feather`    | 0.16  | Gaussian edge, sigma as a share of the reveal's on-screen x radius                                  |
@@ -691,14 +691,14 @@ their own.
   covered. Draw the fog over the whole view and cut the covered cells from it
   in one fill, each cell projected to a diamond `2 * 250 * scale` across and
   `250 * scale` down, the cut blurred by `sigma = max(minFeather, feather * rx)`.
-  `rx = 5000 * sqrt(2) * scale` is the reveal circle's on-screen x radius, so
-  the feather scales with the reveal:
+  `rx = 3000 * sqrt(2) * scale` is the reveal circle's on-screen x radius, so
+  the feather scales with the reveal; at `minScale` it rests on the 3 floor:
 
 | View, CSS px    | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
 | --------------- | ------------------ | ------------------- | ------------------ | ------------------- |
-| 844x390, insets | 147.0              | 23.5                | 23.0               | 3.7                 |
-| 720x360 (base)  | 148.8              | 23.8                | 21.2               | 3.4                 |
-| 1280x720        | 168.6              | 27.0                | 26.8               | 4.3                 |
+| 844x390, insets | 88.2               | 14.1                | 13.8               | 3.0                 |
+| 720x360 (base)  | 89.3               | 14.3                | 12.7               | 3.0                 |
+| 1280x720        | 101.2              | 16.2                | 16.1               | 3.0                 |
 
 - The explored record (the flown cells, run-length encoded) persists per
   galaxy across flights and clears on Restart.
