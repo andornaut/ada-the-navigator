@@ -145,8 +145,8 @@ or Back to title keeps the tow, and Continue resumes it exactly.
   with its Jobs & Projects cue. Astra says “A job is waiting at {station}.
   Look for its marker on the map.” Keep the cue while that lead awaits acceptance.
 - Label each revealed detour boss “Optional encounter: {ship}” in its Map
-  details. Keep the actual ship name on the marker and the usual Travel here
-  guards. The chapter continues while the detour remains unresolved.
+  details. Keep the actual ship name on the marker. The chapter continues
+  while the detour remains unresolved.
 
 ### Rewards
 
@@ -374,7 +374,7 @@ the unclaimed cache remains available across flights until collected.
 Captain Sounder is an uncrewed drone commander in Whirlpool. The whale and
 family retain their earlier capital guards. After the reunion, the family's
 song reveals the holodisk waypoint and opens the Sounder encounter. The
-waypoint is visible on the map and uses its usual Travel here rules. The physical holodisk
+waypoint is visible on the map. The physical holodisk
 becomes collectible only after the encounter resolves.
 
 Manta Dreadnought guards the disk site with two fighter escorts and four swarm
@@ -399,7 +399,7 @@ stays recovered.
 
 Captain Cadence is an uncrewed drone commander in Needle. Lighting the last
 gate of the Eye makes the optional Crossbow detour eligible. Once placed,
-the local map labels it "Crossbow" and offers Travel here under the usual rules. The detour stays
+the local map labels it "Crossbow". The detour stays
 outside the gate channel and clear of the holodisk pickup route. Elder Loom's
 practice, the Eye, and collection of the disk follow their existing steps.
 

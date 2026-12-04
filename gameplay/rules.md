@@ -559,7 +559,7 @@ require a clear pair of sites off Pip's routes. If a safe pair is unavailable,
 the encounter stays unplaced. Pip's confession, repair and disk handover
 follow their existing steps regardless of the detour.
 
-Once placed, Broad Wing appears on the local map and uses its usual Travel here rules. The
+Once placed, Broad Wing appears on the local map. The
 boss hull meter carries the "Captain Redact" badge. It clears on disengagement
 and restores the current hull on re-entry.
 [Redact's exchange](player-copy.md#captain-redact-and-broad-wing) covers the
@@ -567,7 +567,7 @@ approach and resolution.
 
 Destroy Broad Wing's hull to reveal one "Hidden
 relay" waypoint on the local map and add one matching flight log entry. The
-relay uses the usual map jump rules. The [ordinary heavy reward](economy.md#earning-stardust) and
+relay is a navigation marker. The [ordinary heavy reward](economy.md#earning-stardust) and
 relay discovery each occur once. Continue preserves encounter and damage
 state. Returning to Andromeda preserves the encounter's progress and the
 relay stays discovered once revealed.
@@ -666,8 +666,7 @@ covers the approach. The carrier keeps its Mine Layers until destruction.
 Existing mines expire or can be cleared as usual.
 
 Destroy the carrier's hull to open the same seeded field for ordinary mining
-and replace the boss's map waypoint with "Ore field". Both waypoints use the
-usual Travel here rules while visible. Resolve the
+and replace the boss's map waypoint with "Ore field". Resolve the
 [ordinary heavy reward](economy.md#earning-stardust) once. The encounter's
 state persists through Continue and return. Once resolved, the field stays
 open and the carrier does not return.
@@ -1124,9 +1123,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   galaxy; only its area inside the charting circle counts. Its stored resolution must keep the drawn
   reveal and the percentage within the table's accuracy of the exact area. The
   explored area persists per galaxy (see
-  [What each event keeps](#what-each-event-keeps)). Choosing
-  any visible named map marker, including a charted point of interest, offers
-  "Travel here". Travel moves Ada to the marker’s visible coordinate. It leaves
+  [What each event keeps](#what-each-event-keeps)). Only a discovered friendly
+  station offers "Travel here". A quest hub qualifies if it is also a friendly
+  station. Other markers keep their map details and any linked Quest action.
+  Travel moves Ada to the station. It leaves
   quest and interaction gates in force and grants no loot. The button shows
   the Stardust icon and the price in the table. If Ada has less than the price,
   the button stays visible and is disabled. Deduct the price once after a
@@ -2350,7 +2350,8 @@ separately from each encounter's combat actors and casualties. Resolve current
 status from the canonical loaded actor, then authoritative retained actor state.
 Unloaded does not mean destroyed.
 Report unresolved when the current body cannot be resolved; never infer defeat or reuse a prior encounter outcome.
-A visible site uses the usual Travel here rules. These sites offer neither Dock nor a shop.
+Hostile sites offer map details and status. Travel here, Dock and Shop are
+unavailable at these sites.
 
 Defenders and combat retention follow
 [Ships](ships.md#hostile-station-defenders-and-encounter-lifetime); payouts follow
