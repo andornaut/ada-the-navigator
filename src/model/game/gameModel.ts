@@ -212,7 +212,7 @@ import {
   retireNeedleActivityPatrols,
 } from "../needle/activity/index.ts";
 import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.ts";
-import { needleCourses, setNeedleActivity, stepNeedleCourse } from "../needle/index.ts";
+import { setNeedleActivity } from "../needle/index.ts";
 import {
   NEEDLE_CADENCE,
   type NeedleTrackedObjective,
@@ -416,6 +416,7 @@ import { projectJobText, projectPlaceLabel } from "./jobText.ts";
 import { type LocalMapContext, projectLocalMap } from "./localMapProjection.ts";
 import { projectMarkerDetails } from "./markerDetails.ts";
 import type { MarkerSensingContext } from "./markerSensing.ts";
+import { stepNeedleThread } from "./needleThread.ts";
 import {
   type ContextQuestLookup,
   projectContextQuestDetails,
@@ -4085,32 +4086,15 @@ export class GameModel {
         prepareRedact(this.bossPlacement, context);
         this.cueCapitalBoss(5);
       }
-      const thread = heldActivity(f.galaxy, this.state);
-      const layout = needleCourses(f);
-      if (thread?.id === "threadNeedle" && layout) {
-        const from = worldPoint(world, layout.activity.path[0]!, previousChapterPosition);
-        const attempt = stepNeedleCourse(
-          {
-            checkOrder: thread.cleanRun === true,
-            from,
-            to: worldPoint(world, from, f.player),
-            topSpeed: shipTuning(ECONOMY, this.content, f.levels).physics.maxSpeed,
-            velocity: f.velocity,
-          },
-          layout.activity,
-          thread.lit!,
-        );
-        thread.lit = attempt.lit;
-        if (attempt.missed) {
+      const course = stepNeedleThread(this.content, this.state, previousChapterPosition, f);
+      if (course) {
+        if (course.missed) {
           this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
         }
-        if (thread.cleanRun && (attempt.missed || attempt.outOfOrder)) {
-          thread.cleanRun = false;
-        }
-        if (thread.lit === layout.activity.gates.length) {
+        if (course.finished) {
           this.finishActivity(
             f.galaxy,
-            thread.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
+            course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
           );
           setNeedleActivity(f, false);
           retireNeedleActivityPatrols(this.content, f);
