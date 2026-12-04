@@ -47,15 +47,20 @@ export interface StationDensity {
    * circle, and a last area runs past the final bound to the galaxy's edge.
    */
   areas: readonly number[];
-  /** Beyond the charting circle a cell's chance is `innerChance * (areas[0] / r) ** falloff`. */
+  /** Beyond the charting circle a cell's chance is `outerChance * (areas[0] / r) ** falloff`. */
   falloff: number;
   /**
    * Each galaxy's stations that stand apart from the grid, by area. They count toward their
    * area's average, so that area's cells hold a station less often.
    */
   fixed: Readonly<Partial<Record<GalaxyNumber, readonly number[]>>>;
-  /** A cell's chance inside the charting circle: one station per 14,000 by 14,000 square. */
+  /**
+   * A cell's chance inside the charting circle, about 10 stations there with the near-start shops
+   * and although the flight start's own cell never holds one.
+   */
   innerChance: number;
+  /** The chance the falloff scales beyond the charting circle: one per 14,000 by 14,000 square. */
+  outerChance: number;
   /**
    * The flight start's nearest Weapons station and nearest Equipment station within this
    * distance always stand, whatever their cells' chance.
@@ -331,8 +336,9 @@ export const ECONOMY: EconomyCatalog = {
       falloff: 1.9,
       // Cartwheel's mining hub stands inside the charting circle.
       fixed: { 2: [1] },
-      innerChance: (STATION_CELL_SIZE / 14000) ** 2,
+      innerChance: 0.86,
       nearStartShops: 1.5 * STATION_CELL_SIZE,
+      outerChance: (STATION_CELL_SIZE / 14000) ** 2,
     },
     destinationClearance: 1200,
     discoveryRadius: 320,

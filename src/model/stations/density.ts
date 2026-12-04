@@ -19,9 +19,9 @@ const CENTER: Vec = { x: 0, y: 0 };
 
 /** A cell's chance at r from the galactic center, before fixed stations and near-start shops. */
 export function stationBaseChance(catalog: EconomyCatalog, r: number): number {
-  const { areas, falloff, innerChance } = catalog.station.density;
+  const { areas, falloff, innerChance, outerChance } = catalog.station.density;
   const inner = areas[0]!;
-  return r <= inner ? innerChance : innerChance * (inner / r) ** falloff;
+  return r <= inner ? innerChance : outerChance * (inner / r) ** falloff;
 }
 
 /** The area at r from the galactic center: 0 inside the charting circle, then each ring. */

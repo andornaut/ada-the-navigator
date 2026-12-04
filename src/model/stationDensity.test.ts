@@ -34,7 +34,9 @@ import {
 const CENTER = { x: 0, y: 0 };
 const GALAXIES = [1, 2, 3, 4, 5, 6] as const;
 /** Gameplay's expected stations inside the charting circle, 25,000 to 50,000, 50,000 to 75,000, beyond. */
-const EXPECTED_RINGS = [10, 14, 9, 7] as const;
+const EXPECTED_RINGS = [10, 15, 9, 7] as const;
+/** The inner chance is tuned to its expectation; the outer rings follow the falloff. */
+const RING_TOLERANCE = [0.5, 1, 1, 1] as const;
 const RING_BOUNDS = [CHARTING_RADIUS, 50000, 75000] as const;
 const ring = (site: { x: number; y: number }) => {
   const r = wrappedDistance(GALAXY_SIDE, CENTER, site);
@@ -75,11 +77,12 @@ describe("station density", () => {
       fixed: { 2: [1] },
       nearStartShops: 18000,
     });
-    expect(ECONOMY.station.density.innerChance).toBeCloseTo((12 / 14) ** 2, 12);
+    expect(ECONOMY.station.density.innerChance).toBe(0.86);
+    expect(ECONOMY.station.density.outerChance).toBeCloseTo((12 / 14) ** 2, 12);
     expect(periodicWorldGrid({ worldSide: GALAXY_SIDE }, 12000).periodCells).toBe(15);
   });
 
-  it("averages about 10 stations inside the charting circle and 30 outside over many seeds", () => {
+  it("averages about 10 stations inside the charting circle and 31 outside over many seeds", () => {
     const seeds = 300;
     const totals = GALAXIES.map(() => [0, 0, 0, 0]);
     for (const [index, galaxy] of GALAXIES.entries()) {
@@ -102,10 +105,10 @@ describe("station density", () => {
         expect(
           Math.abs(mean - EXPECTED_RINGS[area]!),
           `galaxy ${galaxy} ring ${area}`,
-        ).toBeLessThan(2);
+        ).toBeLessThan(RING_TOLERANCE[area]!);
       }
       const total = rings.reduce((sum, mean) => sum + mean, 0);
-      expect(Math.abs(total - 40), `galaxy ${galaxy} total ${total}`).toBeLessThan(2);
+      expect(Math.abs(total - 41), `galaxy ${galaxy} total ${total}`).toBeLessThan(2);
     }
     // The hub counts toward the circle's average, so Cartwheel's grid holds one fewer there.
     expect(Math.abs(means[1]![0]! - means[0]![0]!)).toBeLessThan(0.3);
