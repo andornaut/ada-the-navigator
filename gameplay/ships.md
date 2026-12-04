@@ -377,7 +377,9 @@ An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
 Lance or Mine Layer with equal weight. The Mine Layer uses `stern-right`. Each
 profile keeps two Scattershot turrets and fills its remaining turret slots with
-Lasers. The profile stream is keyed by route position and ship ID.
+Lasers. The profile stream is keyed by route position and ship ID. On every
+capital, named bosses and the flagship included, Scattershot turrets take the
+front-most free turret mounts, so they cover Ada when she closes head-on.
 
 Named bosses are capitals with 50% more hull HP than their galaxy's `capital`
 hull: Hammer 150, Manta Dreadnought 180, Crossbow 210, Broad Wing 240 and
