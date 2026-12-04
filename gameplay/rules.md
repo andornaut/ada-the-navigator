@@ -675,6 +675,9 @@ Logical keeper facts are `stationId`, stable station-derived `keeperId`, unique
 lines and short return lines. Name components are `givenName`, `familyName` and
 the station-specific qualifier "of {station}". Generic keeper full names use
 "{givenName} {familyName} of {station}", with the canonical station display name.
+A station display name, including its "Station" word, is at most 4 words, and
+3 where 4 cannot fit one row of the station card title at its minimum size, so
+the title is always one row.
 Station display names and keeper full names must be unique and stable across
 saves and revisits; nine given/family combinations are not a limit on station
 count or permission to reuse a full name. Do not expose raw coordinates or an
