@@ -508,7 +508,7 @@ named bosses.
 ## Ambient admission
 
 The ambient roster uses frigates and smaller ships in every galaxy, and
-capitals in the outer region of every galaxy after Sunflower.
+capitals in the outer region of every galaxy from Needle on.
 
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
@@ -540,9 +540,9 @@ and a platform one `retaliator` worker ([Platforms](#platforms)). One ambient
 frigate formation counts as three hulls and a frigate pair as six; an ambient
 capital formation counts as four. An ambient capital uses its galaxy's `capital` hull HP, weapons and
 `siege` behaviour, drawn with the previous galaxy's boss hull so it never
-looks like a boss Ada has not yet met: Hammer in Whirlpool, Manta dreadnought
-in Needle, Crossbow in Andromeda and Broad wing in Cartwheel. Phantom's uses the
-Forked fortress. Ambient capitals appear only in the outer region. Admit the complete
+looks like a boss Ada has not yet met: Manta dreadnought in Needle,
+Crossbow in Andromeda and Broad wing in Cartwheel. Phantom's uses the Forked
+fortress. Ambient capitals appear only in the outer region. Admit the complete
 formation within existing population, archetype and footprint caps or wait.
 Required story/quest guard frigates are always present; only their support
 fighters may number zero to two. Reserve actual required sites, hulls and
@@ -627,14 +627,13 @@ galaxy below has its own roster. All values are provisional playtest tuning.
 Whirlpool's drones are hunters tracking the whale family, which knows where the
 holodisk drifted. They chase rather than hit and run.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                     |
-| ------------- | ------------ | ----: | -----: | ---------------------------------------------- |
-| `swarm`       | Pack         |   2–8 |   0.25 | `swarm`; packs `flee` after losses             |
-| `fighter`     | Hunting pack |     4 |   0.30 | `chase`; a group shares pack morale            |
-| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                       |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread   |
-| `frigate`     | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                     |
-| `capital`     | Solo         |     1 |  0.019 | `siege`; outer region only; three interceptors |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                   |
+| ------------- | ------------ | ----: | -----: | -------------------------------------------- |
+| `swarm`       | Pack         |   2–8 |   0.25 | `swarm`; packs `flee` after losses           |
+| `fighter`     | Hunting pack |     4 |   0.30 | `chase`; a group shares pack morale          |
+| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                     |
+| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
+| `frigate`     | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                   |
 
 See [Captain Sounder](quests.md#captain-sounder) for the authored guards and the
 holodisk encounter. Hunting packs appear near whale destinations and along the

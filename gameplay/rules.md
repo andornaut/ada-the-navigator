@@ -1993,7 +1993,7 @@ covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
 are not exclusion zones and do not count as covered. Enemy columns count
 groups. Frigate and capital groups include their escorts. Ambient capitals
-appear only in the outer region of every galaxy after Sunflower; other
+appear only in the outer region of every galaxy from Needle on; other
 capitals are authored placements.
 
 The table sets the feature and per-kind enemy requests. Lattice spacing and
@@ -2016,7 +2016,7 @@ radii.
 |           | outer  |     2.25 |   0.178 |     0.155 |         0.044 |        0.067 |         0 |         0 |
 | Whirlpool | inner  |     1.95 |   0.110 |     0.132 |         0.066 |        0.044 |     0.048 |         0 |
 |           | middle |     1.80 |   0.110 |     0.132 |         0.066 |        0.044 |     0.048 |         0 |
-|           | outer  |     1.65 |   0.107 |     0.129 |         0.064 |        0.043 |     0.047 |     0.008 |
+|           | outer  |     1.65 |   0.110 |     0.132 |         0.066 |        0.044 |     0.048 |         0 |
 | Needle    | inner  |     1.95 |   0.089 |     0.111 |         0.111 |        0.035 |     0.056 |         0 |
 |           | middle |     2.10 |   0.089 |     0.111 |         0.111 |        0.035 |     0.056 |         0 |
 |           | outer  |     2.10 |   0.086 |     0.107 |         0.107 |        0.034 |     0.055 |     0.012 |
