@@ -155,7 +155,8 @@ diameter.
   rings and capital spacing, never hits.
 - **Frigates:** the Shoulder frigate in Sunflower, Cartwheel and Phantom; the Twin hull
   in Whirlpool, Andromeda and Needle. Each galaxy has one capital, listed above.
-  Every frigate and capital in a galaxy uses that galaxy's hull. The Twin hull's
+  Every frigate and capital in a galaxy uses that galaxy's hull, except an
+  ambient capital ([Ambient admission](#ambient-admission)). The Twin hull's
   length includes its engines.
 - **Capital mounts:** each capital's mount positions come from its hull's
   design; the mount IDs and fill order are unchanged. A mount the hull hides at
@@ -380,6 +381,8 @@ profile keeps two Scattershot turrets and fills its remaining turret slots with
 Lasers. The profile stream is keyed by route position and ship ID. On every
 capital, named bosses and the flagship included, Scattershot turrets take the
 front-most free turret mounts, so they cover Ada when she closes head-on.
+Between equally forward mounts, a Scattershot takes the side opposite the other
+Scattershot.
 
 Named bosses are capitals with 50% more hull HP than their galaxy's `capital`
 hull: Hammer 150, Manta Dreadnought 180, Crossbow 210, Broad Wing 240 and
@@ -716,13 +719,15 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
 
 - **Placement:** each time a guarded site loads, an unseeded draw gives it a
   platform at its edge with a 40% chance, so an unguarded site is always
-  nearby.
+  nearby. The platform sits 160 world units beyond both its own and the site's
+  footprint.
 - **Escort:** in Needle and Cartwheel, each platform has one `retaliator`
   worker of the site's body: a Mining Freighter tracing the ore field's rocks,
   or a Cargo Hauler patrolling the wreck. The worker ignores Ada until she hits
   it. In Phantom, which has no retaliators, each platform has two `swarm`
   drones instead. A platform and its escort are placed and despawn together,
-  and a destroyed escort is not replaced within a flight.
+  and a destroyed escort is not replaced within a flight, even when the site
+  loads again.
 - **Hull and mounts:** one drawn frame that never rotates and has no thrust
   jets; two turrets, three in Phantom, and the position's platform hull HP
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
@@ -756,7 +761,8 @@ edge with a 40% chance, with three turrets and two `swarm` drones.
 
 Blockades and the finale's waves draw from this roster (see
 [the version one rules](rules.md#galaxy-six-phantom-the-finale)). Once the
-chapter is complete, Phantom places no new encounters.
+chapter is complete, Phantom places no new encounters, wreck platforms
+included.
 
 ## Archie's flagship
 
