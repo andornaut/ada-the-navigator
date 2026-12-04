@@ -12,6 +12,7 @@ import {
   WHALES,
 } from "./friendly-whale-models.ts";
 import { ENEMY_HEADINGS, type Point, projectAt, round } from "./projection.ts";
+import { SHEET_EDGE } from "./sheet-grid.ts";
 import { LIGHT, meshPlace } from "./solid.ts";
 import { svgText } from "./svg-text.ts";
 import { type V2, visibleFragments } from "./visible.ts";
@@ -128,11 +129,9 @@ export const WHALE_MANIFEST = {
   calf: "whirlpool",
   youngCalf: "whirlpool",
 } as const;
-// The longest edge of a whale sheet, in logical px: the shipped sheets' ceiling.
-export const WHALE_SHEET_EDGE = 2048;
-// How a kind's frames pack: as many whole headings to a sheet as fit a square of that edge.
+// How a kind's frames pack: as many whole headings to a sheet as fit a square of SHEET_EDGE.
 export function whaleLayout(frame: number) {
-  const columns = Math.floor(WHALE_SHEET_EDGE / frame);
+  const columns = Math.floor(SHEET_EDGE / frame);
   const headings = Math.min(ENEMY_HEADINGS, Math.floor((columns * columns) / WHALE_LOOP_FRAMES));
   return { columns, headings, sheets: Math.ceil(ENEMY_HEADINGS / headings) };
 }

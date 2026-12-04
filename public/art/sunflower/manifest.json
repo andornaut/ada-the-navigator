@@ -1375,7 +1375,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-1",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -1388,7 +1388,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-2",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -1401,7 +1401,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-3",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -1414,7 +1414,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-4",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -1427,7 +1427,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-5",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -1440,7 +1440,7 @@
     },
     {
       "id": "backdrop-decoration-sunflower-6",
-      "path": "/art/sunflower/decoration-set-sheet.svg",
+      "path": "/art/sunflower/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",

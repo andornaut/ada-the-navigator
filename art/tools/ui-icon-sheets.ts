@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { stageRows } from "./polish-rows.ts";
+import { SHEET_EDGE } from "./sheet-grid.ts";
 import {
   hasUiIcon,
   jobsAndProjects,
@@ -15,7 +16,6 @@ import {
 } from "./ui-icon-sources.ts";
 
 const namespace = "http://www.w3.org/2000/svg";
-const maxEdge = 2048;
 
 function icon(id: string) {
   const input = readUiIcon(id);
@@ -36,7 +36,7 @@ function icon(id: string) {
     attributes.get("aria-hidden") !== "true" ||
     !Number.isInteger(width) ||
     !Number.isInteger(height) ||
-    ![width, height, rawWidth, rawHeight].every((value) => value > 0 && value <= maxEdge) ||
+    ![width, height, rawWidth, rawHeight].every((value) => value > 0 && value <= SHEET_EDGE) ||
     !content ||
     /<(?!\/?(?:g|path|rect|circle|ellipse|line|polyline|polygon|defs|clipPath|title)\b)|\b(?:href|style|on\w+)\s*=/u.test(
       content,
@@ -84,7 +84,7 @@ function exportSheets(output: string) {
     const cellWidth = Math.ceil(first.rawWidth) + 2;
     const cellHeight = Math.ceil(first.rawHeight) + 2;
     const width = Math.ceil(Math.sqrt(members.length)) * cellWidth;
-    const page = packAtlas({ compare: () => 0, extrude: 0, maxSize: maxEdge, widths: [width] }, [
+    const page = packAtlas({ compare: () => 0, extrude: 0, maxSize: SHEET_EDGE, widths: [width] }, [
       { value: file, rectangles: members.map(() => ({ width: cellWidth, height: cellHeight })) },
     ])?.pages[0];
     if (!page || page.placed[0]?.at.length !== members.length) {

@@ -66,6 +66,7 @@ import { floorColour, INK } from "./palette.ts";
 import { json, type Point, projectAt, round } from "./projection.ts";
 import { type Fill, TOLERANCES } from "./silhouette.ts";
 import type { Mesh } from "./solid.ts";
+import { shelves } from "./sheet-grid.ts";
 import { prettify, writeSprites } from "./sprite-sheet.ts";
 import { svgText } from "./svg-text.ts";
 import { type Fragment, type V2, visibleFragments } from "./visible.ts";
@@ -369,11 +370,11 @@ const directory = (manifest: FriendlyManifest, sheet: FriendlyObject["sheet"]) =
   manifest === "core" ? `/art/${sheet}/` : `/art/${manifest}/`;
 const sheetFile = (sheet: FriendlyObject["sheet"]) => `${sheet}-sheet.svg`;
 
-// The frames of a group as one sheet of nested roots in a row, each carrying its manifest id.
+// The frames of a group as one sheet of nested roots in shelves' rows, each carrying its
+// manifest id.
 function sheetText(objects: readonly DrawnObject[]): string {
   const namespace = 'xmlns="http://www.w3.org/2000/svg"';
-  let x = 0;
-  const roots: string[] = [];
+  const roots: { size: readonly [number, number]; text: (x: number, y: number) => string }[] = [];
   for (const { width, height, drawn, strip } of objects) {
     const root = `<svg ${namespace} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`;
     for (const { id, svg } of drawn) {
@@ -387,19 +388,23 @@ function sheetText(objects: readonly DrawnObject[]): string {
       const inner = drawn.map(
         ({ svg }, index) => `<svg x="${index * width}" y="0" ${svg.slice("<svg ".length)}`,
       );
-      roots.push(
-        `<svg id="${drawn[0]!.id}" x="${x}" y="0" ${namespace} width="${wide}" height="${height}" viewBox="0 0 ${wide} ${height}">${inner.join("")}</svg>`,
-      );
-      x += wide;
+      roots.push({
+        size: [wide, height],
+        text: (x, y) =>
+          `<svg id="${drawn[0]!.id}" x="${x}" y="${y}" ${namespace} width="${wide}" height="${height}" viewBox="0 0 ${wide} ${height}">${inner.join("")}</svg>`,
+      });
       continue;
     }
     for (const { id, svg } of drawn) {
-      roots.push(`<svg id="${id}" x="${x}" y="0" ${svg.slice("<svg ".length)}`);
-      x += width;
+      roots.push({
+        size: [width, height],
+        text: (x, y) => `<svg id="${id}" x="${x}" y="${y}" ${svg.slice("<svg ".length)}`,
+      });
     }
   }
-  const height = Math.max(...objects.map((object) => object.height));
-  return `<svg ${namespace} width="${x}" height="${height}" viewBox="0 0 ${x} ${height}">${roots.join("")}</svg>\n`;
+  const grid = shelves(roots.map(({ size }) => size));
+  const text = roots.map((root, index) => root.text(...grid.at[index]!));
+  return `<svg ${namespace} width="${grid.width}" height="${grid.height}" viewBox="0 0 ${grid.width} ${grid.height}">${text.join("")}</svg>\n`;
 }
 
 // The mooring buoy's arm tips in frame px and the unit screen direction each arm points.

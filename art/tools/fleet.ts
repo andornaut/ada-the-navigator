@@ -8,7 +8,7 @@ import { format, resolveConfig } from "prettier";
 
 import { CAPITAL_TOPS, capitalWeapons, fleetCapitalDesign } from "./capital-tops.ts";
 import { DISPLAY_SCALE, jetsFile } from "./crafts.ts";
-import { packHullRoots } from "./hull-roots.ts";
+import { hullGrid, packHullRoots } from "./hull-roots.ts";
 import { traceEnemyFills } from "./enemy-outline.ts";
 import { ADA_MODEL_SPAN, enemySizeRatio } from "./enemy-size.ts";
 import {
@@ -52,6 +52,7 @@ import {
   vector,
 } from "./projection.ts";
 import { FLECK_DISTANCE, FLECKS, SEEDS } from "./shard-geometry.ts";
+import { isSheetFile, SHEET_EDGE, splitSheetFile } from "./sheet-grid.ts";
 import { shardPalettePack } from "./shard-palette-pack.ts";
 import { check, type Fill, rasterize } from "./silhouette.ts";
 import { LIGHT, type Mesh, meshClip, meshExtrude, meshScale } from "./solid.ts";
@@ -636,7 +637,8 @@ export function topFrame(craft: Scaled, aim: number): Frame {
   );
 }
 
-// Sixteen frames as one sheet of nested roots, four to a row, with their manifest ids.
+// A hull's or a set's frames as one sheet of nested roots in hullGrid's rows, with their
+// manifest ids.
 const sheet = (size: number, frames: readonly Frame[], ids: readonly string[]): string =>
   packHullRoots(
     size,
@@ -1131,29 +1133,39 @@ function home(craft: Scaled, family: FleetFamily) {
 }
 
 // Sixteen frames as the producer stages them: their sheet file, frame size, row ids and the
-// fields their rows add to the common ones. Sets that name one file share that sheet, one row
-// of sixteen each.
+// fields their rows add to the common ones. Sets that name one file share that sheet, sixteen
+// frames each. A hull too large for one sheet stages one share of its headings per sheet,
+// `offset` naming the share's first heading.
 type Sheet = {
   file: string;
   size: number;
   ids: string[];
   frames: Frame[];
   fields: (index: number) => Record<string, unknown>;
+  offset?: number;
 };
 
-// Several sets of sixteen frames of one size as one sheet of nested roots, a set to a row.
+// Several sets of sixteen frames of one size as one sheet of nested roots, a set to a row of
+// sixteen, or to two, four or eight rows where sixteen frames pass the sheet edge.
 function packRows(size: number, sets: readonly Sheet[]): string {
   const namespace = 'xmlns="http://www.w3.org/2000/svg"';
   const open = `<svg ${namespace} width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
-  const roots = sets.flatMap(({ frames, ids }, row) =>
-    frames.map(({ svg }, column) => {
+  let columns = ENEMY_HEADINGS;
+  while (columns > 1 && columns * size > SHEET_EDGE) columns /= 2;
+  const rows = ENEMY_HEADINGS / columns;
+  const roots = sets.flatMap(({ frames, ids }, set) =>
+    frames.map(({ svg }, index) => {
       if (!svg.startsWith(open) || !svg.endsWith("</svg>")) {
-        throw new Error(`Invalid frame for ${ids[column]}`);
+        throw new Error(`Invalid frame for ${ids[index]}`);
       }
-      return `<svg id="${ids[column]}" x="${column * size}" y="${row * size}" ${svg.slice("<svg ".length)}`;
+      const [x, y] = [(index % columns) * size, (set * rows + Math.floor(index / columns)) * size];
+      return `<svg id="${ids[index]}" x="${x}" y="${y}" ${svg.slice("<svg ".length)}`;
     }),
   );
-  const [width, height] = [size * ENEMY_HEADINGS, size * sets.length];
+  const [width, height] = [size * columns, size * rows * sets.length];
+  if (width > SHEET_EDGE || height > SHEET_EDGE) {
+    throw new Error(`${sets[0]!.file} passes the ${SHEET_EDGE} px sheet edge`);
+  }
   return `<svg ${namespace} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${roots.join("")}</svg>\n`;
 }
 
@@ -1162,12 +1174,13 @@ function packRows(size: number, sets: readonly Sheet[]): string {
 function entries(
   craft: { archetype: string },
   family: FleetFamily,
-  { fields, ids, size }: Sheet,
+  { fields, ids, offset = 0, size }: Sheet,
   path: string,
   member?: readonly string[],
 ) {
   const display = size * DISPLAY_SCALE;
-  return ids.map((id, index) => {
+  return ids.map((id, share) => {
+    const index = offset + share;
     const row = {
       width: size,
       height: size,
@@ -1178,7 +1191,7 @@ function entries(
       pivot: { x: 0.5, y: 0.5 },
       archetype: craft.archetype,
     };
-    const alias = member ? { svgSheetMember: member[index]! } : {};
+    const alias = member ? { svgSheetMember: member[share]! } : {};
     return family === "coral"
       ? { id, path, svgSheet: true, ...row, ...alias }
       : { id, path, ...row, family, svgSheet: true, ...alias };
@@ -1194,23 +1207,29 @@ type Drawn = {
   heavy?: HeavyFrames;
 };
 
-// A craft's sets in one family: the hull; for a retaliator its collar per hull heading and its
-// top per aim; for a frigate every hardpoint base by state and every top design, packed by frame
-// size.
+// A craft's sets in one family: the hull, in hullGrid's shares; for a retaliator its collar per
+// hull heading and its top per aim; for a frigate every hardpoint base by state and every top
+// design, packed by frame size.
 function sheets(craft: Scaled, family: FleetFamily, drawn: Drawn): Sheet[] {
   const tint = (frames: Frame[]) => frames.map((f) => ({ ...f, svg: recolour(family, f.svg) }));
   const stem = `${prefix(family)}${home(craft, family).stem}`;
   const ids = (part: string) =>
     Array.from({ length: ENEMY_HEADINGS }, (_, index) => `${stem}${part}-${index}`);
   const parts = (size: number) => `${craft.key}-parts-${size}-sheet.svg`;
+  const hull = { ids: ids(""), frames: tint(drawn.hull), grid: hullGrid(craft.frame) };
   return [
-    {
-      file: `${craft.key}-sheet.svg`,
-      size: craft.frame,
-      ids: ids(""),
-      frames: tint(drawn.hull),
-      fields: (directionIndex) => ({ directionIndex }),
-    },
+    ...Array.from({ length: hull.grid.sheets }, (_, share): Sheet => {
+      const offset = share * hull.grid.perSheet;
+      const end = offset + hull.grid.perSheet;
+      return {
+        file: splitSheetFile(`${craft.key}-sheet.svg`, share, hull.grid.sheets),
+        size: craft.frame,
+        ids: hull.ids.slice(offset, end),
+        frames: hull.frames.slice(offset, end),
+        fields: (directionIndex) => ({ directionIndex }),
+        offset,
+      };
+    }),
     ...(drawn.bases && drawn.tops
       ? [
           {
@@ -1378,7 +1397,7 @@ async function main() {
       mkdirSync(`${art}${directory.slice("/art/".length)}`, { recursive: true });
       for (const [file, path] of writeOnce(directory, new Map(), group)) {
         paths.set(`${directory}${file}`, path);
-        if (!file.endsWith("-sheet.svg")) shared.set(file, path);
+        if (!isSheetFile(file)) shared.set(file, path);
       }
     }
     for (const { craft, first, sheet: set } of staged) {

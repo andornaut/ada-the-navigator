@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { type ManifestFile, mergeEntries } from "./manifest.ts";
 import { writeProjects } from "./projects.ts";
 import { type Point, projectAt, round } from "./projection.ts";
+import { shelves } from "./sheet-grid.ts";
 import { DESTINATION_SCALE, DISPLAY_SCALE, HUB_SCALE, type Mesh } from "./solid.ts";
 import {
   flower,
@@ -650,7 +651,7 @@ export function draw(structure: Structure): Drawn {
 
 const directory = (manifest: ManifestFile) => (manifest === "core" ? "/art/" : `/art/${manifest}/`);
 
-// The sheet of a structure and its manifest rows.
+// The sheet of a structure, its frames in shelves' rows, and its manifest rows.
 function sheet(drawn: Drawn): { text: string; rows: Row[] } {
   const { structure, width, height, above } = drawn;
   const { scale, manifest } = structure;
@@ -665,7 +666,7 @@ function sheet(drawn: Drawn): { text: string; rows: Row[] } {
     return [round(x / Math.hypot(x, y)), round(y / Math.hypot(x, y))];
   };
   const rows: Row[] = [];
-  const children: string[] = [];
+  const children: { id: string; rest: string }[] = [];
   for (const { state, body } of drawn.states) {
     const berths = state.berths && {
       berths: state.berths.map((berth) => ({
@@ -710,14 +711,16 @@ function sheet(drawn: Drawn): { text: string; rows: Row[] } {
       const root = svgText(
         `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${width} ${height}"><title>${state.title}, ${lit ? "lit" : "dim"}</title>${body(lit)}</svg>`,
       );
-      children.push(
-        `<svg id="${id}" x="${children.length * width}" y="0" ${root.trimEnd().slice("<svg ".length)}`,
-      );
+      children.push({ id, rest: root.trimEnd().slice("<svg ".length) });
     }
   }
-  const wide = children.length * width;
+  const grid = shelves(children.map(() => [width, height] as const));
+  const roots = children.map(({ id, rest }, index) => {
+    const [x, y] = grid.at[index]!;
+    return `<svg id="${id}" x="${x}" y="${y}" ${rest}`;
+  });
   return {
-    text: `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${height}" viewBox="0 0 ${wide} ${height}">${children.join("")}</svg>\n`,
+    text: `<svg xmlns="http://www.w3.org/2000/svg" width="${grid.width}" height="${grid.height}" viewBox="0 0 ${grid.width} ${grid.height}">${roots.join("")}</svg>\n`,
     rows,
   };
 }

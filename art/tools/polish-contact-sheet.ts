@@ -208,9 +208,12 @@ function debris(): string {
 function decorations(): string {
   const rows = [];
   for (const galaxy of Object.keys(FIELDS) as Galaxy[]) {
-    const staged = `${galaxy}/decoration-set-sheet.svg`;
-    const sheet = existsSync(`${art}${staged}`) ? staged : `${galaxy}/decoration-sheet.svg`;
-    const frames = [...roots(sheet)];
+    // Sunflower's and Andromeda's planets, on their own sheet, come before the solids.
+    const planets = `${galaxy}/decoration-planet-sheet.svg`;
+    const frames = [
+      ...(existsSync(`${art}${planets}`) ? roots(planets) : []),
+      ...roots(`${galaxy}/decoration-sheet.svg`),
+    ];
     for (const scale of [0.3, 0.6]) {
       let x = GAP;
       const ink: string[] = [];

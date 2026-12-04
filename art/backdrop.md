@@ -125,10 +125,10 @@ lit, body and ring.
 | Needle    | `#CBC6BE` 1.12, `#C6C0B3` 1.05, `#B8B099` 1.14 |  1.14:1 |
 | Phantom   | `#6A6277` 1.49, `#61586F` 1.29, `#524C5D` 1.05 |  1.49:1 |
 
-Sunflower's and Andromeda's six frames, the three planets then the three
-solids, are in `{galaxy}/decoration-set-sheet.svg` (3072 by 1536); every other
-galaxy's three solids are in `{galaxy}/decoration-sheet.svg` (2048 by 1536).
-A sheet's frames sit in rows of the least whole number of columns whose
+Every galaxy's three solids are in `{galaxy}/decoration-sheet.svg` (2048 by
+1536). Sunflower's and Andromeda's three planets, frames 1 to 3 before the
+solids, are in `{galaxy}/decoration-planet-sheet.svg` (2048 by 1536), since six
+frames pass the 2048 logical px sheet edge. A sheet's frames sit in rows of the least whole number of columns whose
 square holds them. `node art/tools/polish-contact-sheet.ts <dir> decorations`
 writes a review sheet of every frame on its field.
 

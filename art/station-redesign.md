@@ -56,7 +56,9 @@ Every structure follows the same steps from model to shipped files.
    reference size. Frames pass through `svgText` at one decimal.
 5. Frame. The frame is the silhouette of both states plus 4 frame px, widened
    to keep the pivot on the vertical centre line, in multiples of 8 frame px.
-6. Sheet. A structure's frames are nested roots of one sheet, side by side.
+6. Sheet. A structure's frames are nested roots of one sheet, side by side,
+   wrapping to a new row before the sheet passes 2048 logical px
+   (`shelves` in `sheet-grid.ts`).
    A root is drawn once per lit state; a row that repeats a state names that
    root in `svgSheetMember`. A row that carries `intrinsicWidth` has its root
    at display size.

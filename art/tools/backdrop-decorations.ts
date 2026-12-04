@@ -1,6 +1,7 @@
 // Rare giant decorations: muted native SVG frames in each galaxy's own decoration tones. Every
 // galaxy has three solid formations (art/tools/decoration-models.ts), resolved by depth into
-// flat tones. Sunflower and Andromeda also keep their three flat planet frames, six in all.
+// flat tones. Sunflower and Andromeda also keep their three flat planet frames, on a sheet of
+// their own.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -8,6 +9,7 @@ import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { decorationMesh } from "./decoration-models.ts";
 import { type ManifestFile, replaceEntries } from "./manifest.ts";
+import { SHEET_EDGE } from "./sheet-grid.ts";
 import { svgText } from "./svg-text.ts";
 import { pathData } from "./debris.ts";
 import { tonePaths } from "./fleet.ts";
@@ -36,10 +38,11 @@ const FRAME = [1024, 768] as const;
 const MARGIN = 60;
 // The formation's visible span in logical px at size scale 1.
 const SPAN = 720;
-// The galaxies whose flat planet frames stay beside the solid formations, and the sheet that
-// holds their six frames; every other galaxy's three solids are in `decoration-sheet.svg`.
+// The galaxies whose flat planet frames stay beside the solid formations. Every galaxy's three
+// solids are in `decoration-sheet.svg` and these galaxies' three planets in
+// `decoration-planet-sheet.svg`: six frames of 1024 by 768 pass the sheet edge.
 const PLANET_FRAMES: readonly GalaxyId[] = ["sunflower", "andromeda"];
-const SET_SHEET = "decoration-set-sheet.svg";
+const SHEETS = { planet: "decoration-planet-sheet.svg", solid: "decoration-sheet.svg" } as const;
 
 type Drawing = { kind: "planet" | "solid"; variant: number };
 
@@ -90,11 +93,11 @@ export function decorationRecipe(galaxy: GalaxyId): DecorationRecipe {
 }
 
 // The galaxy's frames as sheet members, each entry naming the sheet that holds it.
-function frames(colours: Colours, galaxy: GalaxyId, sheet: string) {
+function frames(colours: Colours, galaxy: GalaxyId) {
   return drawings(galaxy).map((drawing, index) => ({
     entry: {
       id: `backdrop-decoration-${galaxy}-${index + 1}`,
-      path: sheet,
+      path: `/art/${galaxy}/${SHEETS[drawing.kind]}`,
       width: FRAME[0],
       height: FRAME[1],
       kind: "backdrop-decoration",
@@ -115,8 +118,8 @@ function sheetSvg(sheet: string, width: number, members: ReturnType<typeof frame
     },
   ])?.pages[0];
   const slots = page?.placed[0]?.at;
-  if (!page || slots?.length !== members.length) {
-    throw new Error(`Cannot pack ${sheet}`);
+  if (!page || slots?.length !== members.length || width > SHEET_EDGE || page.height > SHEET_EDGE) {
+    throw new Error(`Cannot pack ${sheet} within the ${SHEET_EDGE} px sheet edge`);
   }
   const roots = members.map(({ entry, svg }, index) => {
     const { x, y } = slots[index]!;
@@ -126,8 +129,8 @@ function sheetSvg(sheet: string, width: number, members: ReturnType<typeof frame
 }
 
 /**
- * Write the galaxy's rare decoration sheet, its frames as nested roots in rows of `columns`
- * (the least whole number whose square holds them), and its manifest entries.
+ * Write the galaxy's rare decoration sheets, each sheet's frames as nested roots in rows of
+ * `columns` (the least whole number whose square holds them), and its manifest entries.
  */
 export function writeDecorations(
   palette: Readonly<Record<string, string>>,
@@ -140,10 +143,12 @@ export function writeDecorations(
     ring: palette.ring!,
   };
   const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
-  const sheet = `/art/${galaxy}/${PLANET_FRAMES.includes(galaxy) ? SET_SHEET : "decoration-sheet.svg"}`;
-  const members = frames(colours, galaxy, sheet);
-  const columns = Math.ceil(Math.sqrt(members.length));
-  writeFileSync(art + sheet.slice("/art/".length), sheetSvg(sheet, columns * FRAME[0], members));
+  const members = frames(colours, galaxy);
+  for (const sheet of new Set(members.map(({ entry }) => entry.path))) {
+    const on = members.filter(({ entry }) => entry.path === sheet);
+    const columns = Math.ceil(Math.sqrt(on.length));
+    writeFileSync(art + sheet.slice("/art/".length), sheetSvg(sheet, columns * FRAME[0], on));
+  }
   replaceEntries(
     galaxy,
     (id) => id.startsWith(`backdrop-decoration-${galaxy}-`),

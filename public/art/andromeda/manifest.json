@@ -15788,7 +15788,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-1",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -15801,7 +15801,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-2",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -15814,7 +15814,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-3",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-planet-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -15827,7 +15827,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-4",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -15840,7 +15840,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-5",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",
@@ -15853,7 +15853,7 @@
     },
     {
       "id": "backdrop-decoration-andromeda-6",
-      "path": "/art/andromeda/decoration-set-sheet.svg",
+      "path": "/art/andromeda/decoration-sheet.svg",
       "width": 1024,
       "height": 768,
       "kind": "backdrop-decoration",

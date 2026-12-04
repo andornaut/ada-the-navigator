@@ -7,13 +7,7 @@ import { decodePng } from "@andornaut/art-kit/build/png";
 import { DISPLAY_SCALE } from "./crafts.ts";
 import { drawnCrafts, TOW_LINE } from "./friendly-craft.ts";
 import { WHALE_KINDS, WHALE_LOOP_FRAMES } from "./friendly-whale-models.ts";
-import {
-  drawWhale,
-  WHALE_SHEET_EDGE,
-  whaleFootprint,
-  whaleFrame,
-  whaleLayout,
-} from "./friendly-whales.ts";
+import { drawWhale, whaleFootprint, whaleFrame, whaleLayout } from "./friendly-whales.ts";
 import {
   checkWhirlpoolFloor,
   drawGates,
@@ -23,6 +17,7 @@ import {
 } from "./friendly.ts";
 import { GATE_AXES, GATE_RIM, WORLD_UNIT } from "./friendly-models.ts";
 import { GALAXIES, type ManifestFile, readManifest } from "./manifest.ts";
+import { SHEET_EDGE } from "./sheet-grid.ts";
 import { strictlyConvex } from "./silhouette.ts";
 
 type Row = {
@@ -396,7 +391,7 @@ test("each whale kind has 16 headings of 8 loop frames in one square frame", () 
       const [, wide, tall] = /^<svg [^>]*width="(\d+)" height="(\d+)"/u.exec(
         read(`../../public${path}`),
       )!;
-      assert.ok(Number(wide) <= WHALE_SHEET_EDGE && Number(tall) <= WHALE_SHEET_EDGE, path);
+      assert.ok(Number(wide) <= SHEET_EDGE && Number(tall) <= SHEET_EDGE, path);
     }
     for (let yaw = 0; yaw < 16; yaw++) {
       const paths = rows.filter(({ id }) => id.startsWith(`whale-${kind}-${yaw}-`));

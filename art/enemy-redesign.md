@@ -79,6 +79,10 @@ Every class follows the same steps from model to shipped files.
    path is the silhouette and no seam between two tones shows the field. Every
    frame passes through `svgText` at one decimal and the 16 frames pack into
    one sheet of nested roots, four to a row (`packHullRoots` in `hull-roots.ts`).
+   A hull whose four columns pass the 2048 logical px sheet edge packs as many
+   columns and whole rows as fit into each of `{key}-sheet-{n}.svg`: the coral
+   capital's 528 px frames make two sheets of nine and seven headings, three to
+   a row.
 5. Collision. Hits test the drawn convex outline at the current heading.
    `traceEnemyFills` traces each heading's fragments into strictly convex
    parts with the shared checker's thresholds; notch tips draw under the
@@ -237,7 +241,8 @@ Twin hull spans 5 Ada widths (its own `span`).
 - `gun`, `rail` and `triple` (frame 40) tops at 16 aims, one shot origin each
   on `gun` and `rail` and three on `triple`.
 - `{key}-parts-{size}-sheet.svg` holds every base set and top of one frame
-  size, a set of 16 to a row.
+  size, a set of 16 to a row, halving the columns (two rows of eight, then
+  four of four) while a row passes the 2048 logical px sheet edge.
 - `{key}-jets.json`: two mouths tagged `hardpoint` `engine`, and `hull`.
 - `{key}-hardpoints.json`, version 1, in the shipped frigate's schema:
   `hardpoints` with `capped` and `offset`, `fill`, `weaponTops`, `tiers`,

@@ -13029,7 +13029,7 @@
     },
     {
       "id": "enemy-capital-0",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13045,7 +13045,7 @@
     },
     {
       "id": "enemy-capital-1",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13061,7 +13061,7 @@
     },
     {
       "id": "enemy-capital-2",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13077,7 +13077,7 @@
     },
     {
       "id": "enemy-capital-3",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13093,7 +13093,7 @@
     },
     {
       "id": "enemy-capital-4",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13109,7 +13109,7 @@
     },
     {
       "id": "enemy-capital-5",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13125,7 +13125,7 @@
     },
     {
       "id": "enemy-capital-6",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13141,7 +13141,7 @@
     },
     {
       "id": "enemy-capital-7",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13157,7 +13157,7 @@
     },
     {
       "id": "enemy-capital-8",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-0.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13173,7 +13173,7 @@
     },
     {
       "id": "enemy-capital-9",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13189,7 +13189,7 @@
     },
     {
       "id": "enemy-capital-10",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13205,7 +13205,7 @@
     },
     {
       "id": "enemy-capital-11",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13221,7 +13221,7 @@
     },
     {
       "id": "enemy-capital-12",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13237,7 +13237,7 @@
     },
     {
       "id": "enemy-capital-13",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13253,7 +13253,7 @@
     },
     {
       "id": "enemy-capital-14",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,
@@ -13269,7 +13269,7 @@
     },
     {
       "id": "enemy-capital-15",
-      "path": "/art/enemies/fleetCapital-sheet.svg",
+      "path": "/art/enemies/fleetCapital-sheet-1.svg",
       "svgSheet": true,
       "width": 528,
       "height": 528,

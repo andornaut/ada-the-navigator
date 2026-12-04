@@ -162,7 +162,7 @@ shared ink edge.
 | File                                           | SHA-256                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
 | `public/art/sunflower/landmarks-sheet.svg`     | `cd7eeb50772d3a02775005aed7327cdf44683649bea36f3ec312ee3f3f602fd8` |
-| `public/art/whirlpool/landmarks-sheet.svg`     | `320eaf1189003a16f362ddfb8f49179f8721ab4726e64e22b56fb9e808a64aa5` |
+| `public/art/whirlpool/landmarks-sheet.svg`     | `62600d59f0cbce469724bd455d6b9ab467227ec341b6a4fc1cc2ff72ad0f14a7` |
 | `public/art/needle/landmarks-sheet.svg`        | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
 | `public/art/andromeda/landmarks-sheet.svg`     | `ca02acfdb815d72dc3c4625abb085e2578291265836a1cf13f1f42024b3615c9` |
 | `public/art/andromeda/star-nursery-outer.svg`  | `f06e0cc129d4e1e4cec798ca975c55a7c11a8355b19fbd73e8c497cb387b673d` |
