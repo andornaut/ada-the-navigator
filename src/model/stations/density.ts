@@ -113,16 +113,17 @@ function landmarkCells(
 }
 
 /**
- * Each area's share of its base chance after its fixed stations. The share scales only the cells
- * it decides: those whose full-layout station exists, keeps the landmarks' spacing and is not a
- * near-start shop. An unbounded world takes the shares of the galaxy's periodic one.
+ * Each area's share of its base chance after its fixed stations, the starter station among them.
+ * The share scales only the cells it decides: those whose full-layout station exists, keeps the
+ * landmarks' spacing and is not a near-start shop. An unbounded world, which has no starter
+ * station, takes the shares of the galaxy's periodic one without it.
  */
 function areaFactors(
   context: PrimaryStationContext,
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   seed: number,
-  cells: { readonly nearStart: ReadonlySet<string>; readonly skipped: ReadonlySet<string> },
+  cells: Omit<Occupancy, "factors">,
 ): number[] {
   const world: PrimaryStationContext =
     context.worldSide === undefined ? { worldSide: GALAXY_SIDE } : context;
@@ -130,7 +131,7 @@ function areaFactors(
     context.worldSide === undefined ? landmarkCells(world, catalog, galaxy, seed) : cells.skipped;
   const fixedCells =
     context.worldSide === undefined
-      ? nearStartCells(world, catalog, galaxy, seed, skipped)
+      ? nearStartCells(world, catalog, galaxy, seed, null, skipped)
       : cells.nearStart;
   const side = world.worldSide!;
   const grid = periodicWorldGrid(world, catalog.station.cellSize);
@@ -147,7 +148,11 @@ function areaFactors(
     const r = stationDistance(world, CENTER, worldCellCenter(grid, cell));
     expected[stationArea(catalog, r)]! += stationBaseChance(catalog, r);
   }
-  const fixed = catalog.station.density.fixed[galaxy] ?? [];
+  const fixed = [...(catalog.station.density.fixed[galaxy] ?? [])];
+  if (context.worldSide !== undefined && cells.starter) {
+    const area = stationArea(catalog, stationDistance(world, CENTER, cells.starter));
+    fixed[area] = (fixed[area] ?? 0) + 1;
+  }
   return expected.map((total, area) =>
     total > 0 ? Math.max(0, total - (fixed[area] ?? 0)) / total : 0,
   );
@@ -163,11 +168,11 @@ function nearStartCells(
   catalog: EconomyCatalog,
   galaxy: GalaxyNumber,
   seed: number,
+  starter: StationSite | null,
   skipped: ReadonlySet<string>,
 ): Set<string> {
   const reach = catalog.station.density.nearStartShops;
   const grid = periodicWorldGrid(context, catalog.station.cellSize);
-  const starter = starterStation(context, catalog, galaxy, seed);
   const withStarter: PrimaryStationContext = starter
     ? { ...context, starterStation: starter }
     : context;
@@ -217,13 +222,10 @@ export function densityStationContext(
   let occupancy = byKey.get(key);
   if (!occupancy) {
     const skipped = landmarkCells(full, catalog, galaxy, seed);
-    const nearStart = nearStartCells(full, catalog, galaxy, seed, skipped);
-    occupancy = {
-      factors: areaFactors(full, catalog, galaxy, seed, { nearStart, skipped }),
-      nearStart,
-      skipped,
-      starter: starterStation(full, catalog, galaxy, seed),
-    };
+    const starter = starterStation(full, catalog, galaxy, seed);
+    const nearStart = nearStartCells(full, catalog, galaxy, seed, starter, skipped);
+    const cells = { nearStart, skipped, starter };
+    occupancy = { ...cells, factors: areaFactors(full, catalog, galaxy, seed, cells) };
     byKey.set(key, occupancy);
   }
   const { factors, nearStart, skipped, starter } = occupancy;

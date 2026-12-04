@@ -40,8 +40,8 @@ const STARTER_ID = "station:0,0";
 const GALAXIES = [1, 2, 3, 4, 5, 6] as const;
 /** Gameplay's expected stations inside the charting circle, 25,000 to 50,000, 50,000 to 75,000, beyond. */
 const EXPECTED_RINGS = [10, 15, 9, 7] as const;
-/** The starter station adds about 0.7 inside the circle; the outer rings follow the falloff. */
-const RING_TOLERANCE = [1, 1, 1, 1] as const;
+/** The inner chance is tuned to its expectation; the outer rings follow the falloff. */
+const RING_TOLERANCE = [0.5, 1, 1, 1] as const;
 const RING_BOUNDS = [CHARTING_RADIUS, 50000, 75000] as const;
 const ring = (site: { x: number; y: number }) => {
   const r = wrappedDistance(GALAXY_SIDE, CENTER, site);

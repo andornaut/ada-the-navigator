@@ -78,7 +78,8 @@ export interface StationDensity {
   nearStartShops: number;
   /**
    * The flight start's own cell always holds the starter station, a seeded distance in this range
-   * from the flight start. No other station is closer.
+   * from the flight start. No other grid station or settlement is closer. It counts toward its
+   * area like a fixed station.
    */
   starterDistance: { readonly max: number; readonly min: number };
 }
