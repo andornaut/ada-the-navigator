@@ -635,11 +635,17 @@ export const MAP_SYMBOL = {
     rim: 1,
     size: 12,
   },
+  /**
+   * The selection ring hugs the chip (art/map.md): the band runs 14 to 16 on the chip's 13 to 14
+   * ink edge, which is the only ink between band and face; the ink fringe lies outside it alone.
+   */
   ring: {
     band: 2,
     fringe: 1,
-    /** Selection ring centre radius: 2 outside the face. */
-    radius: 17,
+    /** Band centre radius. */
+    radius: 15,
+    /** The keep-clear reservation round a selected chip, beyond the ring's 17 outer radius. */
+    reserve: 19,
   },
 } as const;
 

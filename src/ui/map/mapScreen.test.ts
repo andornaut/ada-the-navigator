@@ -376,6 +376,14 @@ describe("map screen place panel", () => {
     expect(selected).toContain('.ada-map-places .ada-map-place[aria-pressed="true"]');
     expect(ring).toContain("var(--map-selection-band,#65c9bf)");
     expect(ring).toContain("pointer-events:none");
+    // The ring's box is the chip's 28 disc: the band and fringe spread outward from its ink edge,
+    // with no inset fringe between band and face (art/map.md).
+    expect(ring).toContain(`width:${units(MAP_SYMBOL.chip)}`);
+    expect(ring).toContain(`0 0 0 ${units(MAP_SYMBOL.ring.band)} var(--map-selection-band`);
+    expect(ring).toContain(
+      `0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe`,
+    );
+    expect(ring).not.toContain("inset");
     expect(MAP_SCREEN_STYLE).toMatch(
       /\.ada-map-place:focus-visible\{\s*outline:none;[^}]+background:color-mix/u,
     );

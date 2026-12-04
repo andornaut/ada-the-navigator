@@ -553,8 +553,7 @@ ${chipBadgeStyle({
   transform:translate(-50%, -50%);
   border-radius:50%;
   box-shadow:0 0 0 ${units(MAP_SYMBOL.ring.band)} var(--map-selection-band,${TASK_COLORS.story}),
-    0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe,${MAP_COLORS.ink}),
-    inset 0 0 0 ${units(MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe,${MAP_COLORS.ink});
+    0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe,${MAP_COLORS.ink});
   pointer-events:none
 }
 .ada-controls .ada-map-screen .ada-map-place:focus-visible{

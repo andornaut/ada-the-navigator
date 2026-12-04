@@ -606,7 +606,7 @@ export function recentreView(inner: MapRegion, field: Rect, player: Point, view:
   return clampView(inner, field, { ...view, centre: mapProjection(mapImage(view, player)) });
 }
 
-const SELECTION_REACH = MAP_SYMBOL.ring.radius + MAP_SYMBOL.ring.band / 2 + MAP_SYMBOL.ring.fringe;
+const SELECTION_REACH = MAP_SYMBOL.ring.reserve;
 
 /** Leave room for the selection ring and its panel gap above a bottom-anchored panel. */
 export function selectedPanelMaxHeight(fit: Rect, bottom: number): number {
