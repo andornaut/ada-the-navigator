@@ -46,7 +46,7 @@ it.each([false, true])(
       routePosition: 1,
       stationGuardAnchor: { center, clearanceRadius },
       targetable: false,
-      view: { height: 360, width: 720 },
+      view: { bottom: 180, left: 360, right: 360, top: 180 },
       visibility: "unknown",
       worldSide: GALAXY_SIDE,
     };
@@ -97,7 +97,7 @@ it.each(["combat", "summoned", "lastSeen"])(
       routePosition: 1,
       summoned: mode === "summoned",
       targetable: true,
-      view: { height: 360, width: 720 },
+      view: { bottom: 180, left: 360, right: 360, top: 180 },
       visibility: mode === "lastSeen" ? "occluded" : "visible",
     };
     expect(

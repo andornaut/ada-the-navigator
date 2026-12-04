@@ -137,7 +137,7 @@ it("uses the existing fallback when the escort leader is disabled", () => {
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1 as const,
     targetable: true,
-    view: { height: 360, width: 720 },
+    view: { bottom: 180, left: 360, right: 360, top: 180 },
     visibility: "visible" as const,
   };
   const disabled = { ...leader.enemy!, disabled: true };

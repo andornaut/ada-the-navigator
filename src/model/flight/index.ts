@@ -63,6 +63,7 @@ import {
   type EnemyState,
   type StationGuardAnchor,
   stepEnemy,
+  viewExtent,
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import {
@@ -3610,7 +3611,11 @@ function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boo
 }
 
 function enemies(
-  viewport: { readonly viewportHeight: number; readonly viewportWidth: number },
+  viewport: {
+    readonly safeArea?: FlightInput["safeArea"];
+    readonly viewportHeight: number;
+    readonly viewportWidth: number;
+  },
   content: GameContent,
   sliceDt: number,
   playerDisplacement: Vec,
@@ -3634,11 +3639,9 @@ function enemies(
     }
   }
   const aimVelocity = averageAimVelocity(sliceDt, flight);
-  // The visible game area around Ada, whose edge caps each preferred range.
-  const gameArea = {
-    height: Math.min(SCREEN.height, viewport.viewportHeight),
-    width: Math.min(SCREEN.width, viewport.viewportWidth),
-  };
+  // The visible game area around Ada, inside the device-safe insets, whose edge caps each
+  // preferred range.
+  const gameArea = viewExtent(viewport, viewport.safeArea);
   // Powered-down hulks and exploration wrecks stay clear of combat steering and fire.
   const objects = flight.objects.filter(
     (object) =>
@@ -4330,7 +4333,11 @@ export function stepFlight(
     const shotDelays = new Map<string, number>();
     const viewportWidth = input.viewportWidth ?? SCREEN.width;
     const withheld = enemies(
-      { viewportHeight: input.viewportHeight ?? SCREEN.height, viewportWidth },
+      {
+        ...(input.safeArea ? { safeArea: input.safeArea } : {}),
+        viewportHeight: input.viewportHeight ?? SCREEN.height,
+        viewportWidth,
+      },
       content,
       slice,
       worldDelta(flightWorldContext(flight), playerBeforeMove, flight.player),

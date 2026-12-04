@@ -195,7 +195,7 @@ describe("combat save boundary", () => {
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1 as const,
       targetable: true,
-      view: { height: 360, width: 720 },
+      view: { bottom: 180, left: 360, right: 360, top: 180 },
       visibility: "visible" as const,
     };
     expect(stepEnemy(enemyCatalog.capital, { ...context, peers: [after] }, after)).toEqual(

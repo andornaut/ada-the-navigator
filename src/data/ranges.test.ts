@@ -71,7 +71,7 @@ describe("shared ranges", () => {
     expect(ships).toContain(`Perception is ${ENEMY_PERCEPTION} world units for every enemy`);
     expect(ships).toContain(`no enemy sees or tracks Ada beyond ${ENEMY_PERCEPTION}`);
     expect(ships).toContain(
-      "A ship's fighting range is the reach of its longest-reaching weapon " +
+      "A ship's fighting range is the reach of its longest-reaching weapon with a fixed reach " +
         "([Flight and combat](rules.md#flight-and-combat)), " +
         `${WEAPON_REACH.enemy.laser} for every current enemy.`,
     );

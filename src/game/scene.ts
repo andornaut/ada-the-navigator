@@ -157,6 +157,7 @@ import {
   storyCoversScene,
   type WarpPaint,
 } from "../ui/index.ts";
+import { safeGameArea } from "../ui/layout/index.ts";
 import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
@@ -804,6 +805,7 @@ export class GameScene extends Scene {
       const sampled = this.controls.sample({
         ship: { x: point.x + shift.x, y: point.y + shift.y },
       });
+      const { insets, view } = this.controls.layout();
       const input: FlightInput = {
         aim: screenToWorld(sampled.aim),
         ...(sampled.fire === undefined ? {} : { fire: sampled.fire }),
@@ -815,6 +817,8 @@ export class GameScene extends Scene {
             }),
         move: screenToWorld(sampled.move),
         reducedMotion: this.reducedMotion,
+        // Enemies hold their ranges inside the safe game area.
+        safeArea: safeGameArea(insets, view),
         use: sampled.use,
         viewportHeight: this.cameras.main.height / this.cameras.main.zoom,
         viewportWidth: this.cameras.main.width / this.cameras.main.zoom,

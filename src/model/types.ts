@@ -52,6 +52,16 @@ export interface FlightInput {
   use: boolean;
   viewportHeight?: number;
   viewportWidth?: number;
+  /**
+   * The safe game area inside the device-safe insets, in game-area px from its top-left corner
+   * (safeGameArea); absent, the whole game area. Its edge caps enemy preferred ranges.
+   */
+  safeArea?: {
+    readonly height: number;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+  };
   /** The device's reduced-motion setting, which times and places destruction drops. */
   reducedMotion?: boolean;
   /** The landmarks and exploration sites drawn in flight, which rocks pass beneath. */

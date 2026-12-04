@@ -80,7 +80,7 @@ const observation = (state: EnemyState): EnemyContext => ({
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
-  view: { height: 360, width: 720 },
+  view: { bottom: 180, left: 360, right: 360, top: 180 },
   visibility: "visible",
 });
 

@@ -262,8 +262,9 @@ export function enemyWeaponReach(weapon: EnemyWeapon): number | null {
 }
 
 /**
- * A ship's fighting range: the reach of its longest-reaching weapon, its hardpoints' or, without
- * them, its hull weapons' (gameplay/ships.md "Behaviours"). Ada is in its fight within it.
+ * A ship's fighting range: the reach of its longest-reaching weapon with a fixed reach, its
+ * hardpoints' or, without them, its hull weapons' (gameplay/ships.md "Behaviours"). Ada is in its
+ * fight within it.
  */
 export function fightingRange(
   definition: Pick<EnemyDefinition, "fire" | "hardpoints" | "secondFire">,

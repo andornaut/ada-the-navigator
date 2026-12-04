@@ -29,6 +29,7 @@ import type { PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../data/galaxies.ts";
 import type { PreferredRange } from "../../data/ranges.ts";
+import { SCREEN } from "../../data/screen.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { WeaponLevel } from "../../data/types.ts";
 import { toScreen } from "../convex.ts";
@@ -248,10 +249,10 @@ export interface EnemyContext extends WorldContext {
   summonTarget?: Point;
   targetable: boolean;
   /**
-   * The visible game area centred on Ada, in screen px: its edge caps each preferred range, so
-   * a ship holding its range keeps its centre on screen.
+   * The visible game area inside the device-safe insets around Ada: its edge caps each preferred
+   * range, so a ship holding its range keeps its centre on screen.
    */
-  view: { readonly height: number; readonly width: number };
+  view: ViewExtent;
   visibility: "visible" | "occluded" | "unknown";
 }
 export interface FireIntent {
@@ -884,40 +885,67 @@ function escorted(context: EnemyContext, state: EnemyState): EnemyState | undefi
 export const circlingSide = (state: EnemyState): number =>
   state.circleFlip?.side ?? (Math.cos(state.phase) >= 0 ? 1 : -1);
 
+/** How far each edge of the visible game area lies from Ada, in screen px. */
+export interface ViewExtent {
+  readonly bottom: number;
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+}
+
 /**
- * The distance from Ada to the edge of the visible game area `view`, centred on her in screen px,
- * along the world direction `line` or its reverse.
+ * The visible game area around Ada: the safe game area inside the device-safe insets, in
+ * game-area px from its top-left corner (safeGameArea), with Ada at the game area's centre; without
+ * one, the whole 720x360 game area, clipped to a smaller `viewport`.
  */
-export function viewEdgeDistance(
-  view: { readonly height: number; readonly width: number },
-  line: Point,
-): number {
-  const length = magnitude(line);
+export function viewExtent(
+  viewport: { readonly viewportHeight: number; readonly viewportWidth: number },
+  safeArea?: {
+    readonly height: number;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+  },
+): ViewExtent {
+  const height = Math.min(SCREEN.height, viewport.viewportHeight);
+  const width = Math.min(SCREEN.width, viewport.viewportWidth);
+  const area = safeArea ?? {
+    height,
+    width,
+    x: (SCREEN.width - width) / 2,
+    y: (SCREEN.height - height) / 2,
+  };
+  const centre = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
+  return {
+    bottom: Math.max(0, area.y + area.height - centre.y),
+    left: Math.max(0, centre.x - area.x),
+    right: Math.max(0, area.x + area.width - centre.x),
+    top: Math.max(0, centre.y - area.y),
+  };
+}
+
+/** The distance from Ada to the edge of the visible game area `view` along the world direction `away`. */
+export function viewEdgeDistance(view: ViewExtent, away: Point): number {
+  const length = magnitude(away);
   if (!length) {
     return Infinity;
   }
-  const screen = toScreen({ x: line.x / length, y: line.y / length });
-  const across = Math.abs(screen.x);
-  const down = Math.abs(screen.y);
-  return Math.min(
-    across ? view.width / 2 / across : Infinity,
-    down ? view.height / 2 / down : Infinity,
-  );
+  const screen = toScreen({ x: away.x / length, y: away.y / length });
+  const across =
+    screen.x > 0 ? view.right / screen.x : screen.x < 0 ? view.left / -screen.x : Infinity;
+  const down =
+    screen.y > 0 ? view.bottom / screen.y : screen.y < 0 ? view.top / -screen.y : Infinity;
+  return Math.min(across, down);
 }
 
 /**
  * A preferred range for this step: its maximum capped at the distance from Ada to the visible
- * game area's edge along `aim`, the line between the ship and her, never below its minimum.
+ * game area's edge toward the ship, `aim` being the unit line from the ship to her, never below
+ * its minimum.
  */
-export function heldRange(
-  view: { readonly height: number; readonly width: number },
-  aim: Point,
-  range: PreferredRange,
-): PreferredRange {
-  return {
-    max: Math.max(range.min, Math.min(range.max, viewEdgeDistance(view, aim))),
-    min: range.min,
-  };
+export function heldRange(view: ViewExtent, aim: Point, range: PreferredRange): PreferredRange {
+  const edge = viewEdgeDistance(view, { x: -aim.x, y: -aim.y });
+  return { max: Math.max(range.min, Math.min(range.max, edge)), min: range.min };
 }
 
 /**

@@ -36,6 +36,8 @@ export {
   strafeLimited,
   type TacticState,
   viewEdgeDistance,
+  type ViewExtent,
+  viewExtent,
   withinNoseArc,
 } from "./enemyAi.ts";
 export { steerAroundObstacles } from "./obstacleNavigation.ts";

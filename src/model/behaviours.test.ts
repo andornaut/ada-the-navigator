@@ -17,6 +17,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
+import { logicalView, safeGameArea } from "../ui/layout/core/playView.ts";
 import {
   aimDrift,
   createEnemy,
@@ -28,6 +29,7 @@ import {
   heldRange,
   stepEnemy,
   viewEdgeDistance,
+  viewExtent,
 } from "./ai/index.ts";
 import { fromScreen, toScreen } from "./convex.ts";
 import { encounterLatticeSpacing } from "./spawn/targets/index.ts";
@@ -47,8 +49,8 @@ const spawn = (archetype: EnemyArchetype, position: { x: number; y: number }, en
   ),
   engaged,
 });
-/** The visible game area at the 720x360 base. */
-const view = { height: 360, width: 720 };
+/** The visible game area at the 720x360 base, with no safe insets. */
+const view = { bottom: 180, left: 360, right: 360, top: 180 };
 const context = (peers: readonly EnemyState[], player = ada): EnemyContext => ({
   adaWidth: CONTENT.tuning.flight.shipRadius * 2,
   dt,
@@ -350,8 +352,8 @@ describe("siege", () => {
             seen.push(range(ships[0]!));
             travelled += Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y) * dt;
             const screen = toScreen(ships[0]!.position);
-            expect(Math.abs(screen.x)).toBeLessThanOrEqual(view.width / 2);
-            expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.height / 2);
+            expect(Math.abs(screen.x)).toBeLessThanOrEqual(view.right);
+            expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.bottom);
           }
         },
       });
@@ -465,15 +467,51 @@ describe("preferred range", () => {
       PREFERRED_RANGES.capital,
     );
     expect(heldRange(view, down, PREFERRED_RANGES.fighter)).toEqual(PREFERRED_RANGES.fighter);
-    expect(heldRange({ height: 40, width: 80 }, across, PREFERRED_RANGES.capital)).toEqual({
-      max: 100,
-      min: 100,
-    });
+    const small = { bottom: 20, left: 40, right: 40, top: 20 };
+    expect(heldRange(small, across, PREFERRED_RANGES.capital)).toEqual({ max: 100, min: 100 });
     // Every minimum lies within the smallest on-screen distance and every reach of Ada's.
     for (const held of Object.values(PREFERRED_RANGES)) {
       expect(held.min).toBeLessThan(180 * Math.SQRT2);
       expect(held.min).toBeLessThan(Math.min(...Object.values(WEAPON_REACH.ada)));
     }
+  });
+
+  it("caps the maximum inside the safe game area with the phone insets", () => {
+    // A phone at 844x390 with its notch insets: 43 logical px left and right, 19 below.
+    const logical = logicalView({ height: 390, width: 844 });
+    const insets = { bottom: 19, left: 43, right: 43, top: 0 };
+    const safe = viewExtent(
+      { viewportHeight: logical.height, viewportWidth: logical.width },
+      safeGameArea(insets, logical),
+    );
+    expect(safe.top).toBe(180);
+    expect(safe.bottom).toBeCloseTo(161, 9);
+    expect(safe.left).toBeLessThan(360);
+    expect(safe.right).toBeLessThan(360);
+    // Without a safe area, the whole game area.
+    expect(viewExtent({ viewportHeight: 360, viewportWidth: 720 })).toEqual(view);
+    // A ship below Ada along the screen's vertical holds within the inset bottom edge, and one
+    // above her within the full top edge.
+    const below = fromScreen({ x: 0, y: Math.SQRT1_2 });
+    const towardAda = (from: { x: number; y: number }) => ({ x: -from.x, y: -from.y });
+    expect(heldRange(safe, towardAda(below), PREFERRED_RANGES.fighter).max).toBeCloseTo(
+      161 * Math.SQRT2,
+      9,
+    );
+    expect(
+      heldRange(safe, below, PREFERRED_RANGES.fighter).max,
+      "a ship above Ada keeps its full 250",
+    ).toBe(250);
+    // Along the screen's horizontal each side caps at its own inset edge.
+    const right = fromScreen({ x: Math.SQRT1_2, y: 0 });
+    expect(heldRange(safe, towardAda(right), PREFERRED_RANGES.capital).max).toBeCloseTo(
+      safe.right / Math.SQRT2,
+      9,
+    );
+    expect(heldRange(safe, right, PREFERRED_RANGES.capital).max).toBeCloseTo(
+      safe.left / Math.SQRT2,
+      9,
+    );
   });
 
   it.each(["swarm", "retaliator"] as const)(

@@ -37,7 +37,7 @@ const context = (state: EnemyState, player = { x: 300, y: 40 }): EnemyContext =>
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
-  view: { height: 360, width: 720 },
+  view: { bottom: 180, left: 360, right: 360, top: 180 },
   visibility: "visible",
 });
 /** Display px about the hull centre to world units, as the view projects them. */
