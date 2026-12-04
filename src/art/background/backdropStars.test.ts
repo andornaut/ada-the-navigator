@@ -2,9 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
+import * as lib from "../../lib/index.ts";
 import { CORE_MANIFEST, GALAXY_MANIFESTS, publicJson } from "../../testing/publicArt.ts";
-import * as asteroid from "../asteroidArt.ts";
-import { unit } from "../asteroidArt.ts";
 import { layerOrigin, viewRect, type Xy } from "./backdropField.ts";
 import {
   type BackdropRules,
@@ -47,20 +46,22 @@ function uncachedStars(
         const id = `${i},${j}`;
         for (let k = 0; k < layer.perChunk; k++) {
           const name = `${salt}-${layer.name}-${k}`;
-          const u = (i + unit(seed, id, `${name}-x`)) * chunk;
-          const v = (j + unit(seed, id, `${name}-y`)) * chunk;
+          const u = (i + lib.hashUnit(seed, id, `${name}-x`)) * chunk;
+          const v = (j + lib.hashUnit(seed, id, `${name}-y`)) * chunk;
           if (u < rect[0] || u > rect[2] || v < rect[1] || v > rect[3]) {
             continue;
           }
           const shine =
-            brightness[0] + (brightness[1] - brightness[0]) * unit(seed, id, `${name}-b`);
+            brightness[0] + (brightness[1] - brightness[0]) * lib.hashUnit(seed, id, `${name}-b`);
           const [x, y] = toView(origin, [u, v]);
           out.push({
             alpha:
               galaxy.stars.alpha[layer.name] *
               shine *
               twinkleAt(twinkle, seed, id, name, seconds, reducedMotion),
-            r: layer.radius * (unit(seed, id, `${name}-l`) > 1 - large.share ? large.scale : 1),
+            r:
+              layer.radius *
+              (lib.hashUnit(seed, id, `${name}-l`) > 1 - large.share ? large.scale : 1),
             x,
             y,
           });
@@ -90,7 +91,7 @@ describe("visible star chunk cache", () => {
   it("reuses hashes within visible chunks and evicts chunks after a teleport", () => {
     const ownRules = structuredClone(rules);
     const galaxy = structuredClone(galaxies[0]!);
-    const spy = vi.spyOn(asteroid, "unit");
+    const spy = vi.spyOn(lib, "hashUnit");
     try {
       viewStars(ownRules, galaxy, [0, 0], 0, false);
       const coldCalls = spy.mock.calls.length;

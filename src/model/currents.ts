@@ -1,6 +1,7 @@
 import { ECONOMY } from "../data/economy.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { cellUnit } from "../lib/index.ts";
 import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import type { Vec } from "./types.ts";
@@ -41,14 +42,6 @@ const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   2: 0xc0_4402,
   3: 0xc0_4403,
 };
-
-function mix(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  n = Math.imul(n ^ (n >>> 16), 2246822519);
-  return (n ^ (n >>> 13)) >>> 0;
-}
-const unit = (value: number) => value / 4294967296;
 
 /** A wave across the cell's inner band: `along` from 0 to `span`, `lateral` its offset. */
 function wavePoints(span: number, amplitude: number, halfWaves: number, phase: number): Vec[] {
@@ -108,7 +101,7 @@ function buildCurrent(
     return null;
   }
   const seed = GALAXY_SEEDS[galaxy]!;
-  const roll = (salt: number) => unit(mix(seed ^ salt, cell.x, cell.y));
+  const roll = (salt: number) => cellUnit(seed ^ salt, cell.x, cell.y);
   if (roll(0) >= worldCellChance(grid, CURRENTS.chance)) {
     return null;
   }

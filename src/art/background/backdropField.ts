@@ -1,5 +1,4 @@
-import { modulo } from "../../lib/index.ts";
-import { unit } from "../asteroidArt.ts";
+import { hashUnit, modulo } from "../../lib/index.ts";
 
 // The layered backdrop's seeded placement (art/backdrop.md, Generation), the same
 // rules as Art's generator (art/tools/backdrop-field.ts), so the game draws the sky Art's
@@ -132,7 +131,7 @@ export interface ChunkItem {
 
 /**
  * Items of one chunked layer whose chunks meet `rect`: chunk (i, j) holds one item when
- * unit(seed, `i,j`, salt) is below `chance`, at ((i + 0.2 + 0.6 u) w, (j + 0.2 + 0.6 v) h) with
+ * hashUnit(seed, `i,j`, salt) is below `chance`, at ((i + 0.2 + 0.6 u) w, (j + 0.2 + 0.6 v) h) with
  * u and v from the salts `{salt}-x` and `{salt}-y`.
  */
 export function chunkItems(seed: number, salt: string, rule: ChunkRule, rect: Rect): ChunkItem[] {
@@ -141,15 +140,15 @@ export function chunkItems(seed: number, salt: string, rule: ChunkRule, rect: Re
   for (let i = Math.floor(rect[0] / w); i <= Math.floor(rect[2] / w); i++) {
     for (let j = Math.floor(rect[1] / h); j <= Math.floor(rect[3] / h); j++) {
       const id = `${i},${j}`;
-      if (unit(seed, id, salt) >= rule.chance) {
+      if (hashUnit(seed, id, salt) >= rule.chance) {
         continue;
       }
       out.push({
         i,
         id,
         j,
-        x: (i + 0.2 + 0.6 * unit(seed, id, `${salt}-x`)) * w,
-        y: (j + 0.2 + 0.6 * unit(seed, id, `${salt}-y`)) * h,
+        x: (i + 0.2 + 0.6 * hashUnit(seed, id, `${salt}-x`)) * w,
+        y: (j + 0.2 + 0.6 * hashUnit(seed, id, `${salt}-y`)) * h,
       });
     }
   }

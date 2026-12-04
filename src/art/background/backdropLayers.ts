@@ -1,6 +1,6 @@
 import { SCREEN } from "../../data/screen.ts";
-import { finite, fraction, hexColour, positive } from "../../lib/index.ts";
-import { type BackdropRockRule, unit } from "../asteroidArt.ts";
+import { finite, fraction, hashUnit, hexColour, positive } from "../../lib/index.ts";
+import type { BackdropRockRule } from "../asteroidArt.ts";
 import {
   checkerItems,
   chunkItems,
@@ -543,11 +543,12 @@ export function viewPlanets(
     if (rule.checker && !evenCell(item.i, item.j)) {
       return [];
     }
-    const recipe = planets[Math.floor(unit(galaxy.seed, item.id, "planet-look") * planets.length)]!;
+    const recipe =
+      planets[Math.floor(hashUnit(galaxy.seed, item.id, "planet-look") * planets.length)]!;
     const [x, y] = toView(origin, [item.x, item.y]);
     const r =
       (rule.radius[0] +
-        (rule.radius[1] - rule.radius[0]) * unit(galaxy.seed, item.id, "planet-r")) *
+        (rule.radius[1] - rule.radius[0]) * hashUnit(galaxy.seed, item.id, "planet-r")) *
       recipe.size;
     // Only a ringed planet draws past its disc.
     const reach = recipe.look === "ringed" ? r * PLANET_EXTENT : r;
@@ -585,7 +586,7 @@ export function viewFar(rules: BackdropRules, galaxy: GalaxyBackdrop, camera: Xy
   // meets the view, so no off-screen cluster is baked.
   return chunkItems(galaxy.seed, rule.salt, rule, viewRect(origin, VIEW, reach)).flatMap((item) => {
     const [x, y] = toView(origin, [item.x, item.y]);
-    const recipe = far[Math.floor(unit(galaxy.seed, item.id, "far-look") * far.length)]!;
+    const recipe = far[Math.floor(hashUnit(galaxy.seed, item.id, "far-look") * far.length)]!;
     const [rx, ry] = recipe.look === "nebula" ? nebula : cluster;
     if (!meetsView(x, y, rx, ry)) {
       return [];
@@ -594,7 +595,7 @@ export function viewFar(rules: BackdropRules, galaxy: GalaxyBackdrop, camera: Xy
       {
         id: item.id,
         recipe,
-        variant: Math.floor(unit(galaxy.seed, item.id, "far-variant") * 2),
+        variant: Math.floor(hashUnit(galaxy.seed, item.id, "far-variant") * 2),
         x,
         y,
       },
@@ -666,12 +667,15 @@ export function viewStars(
             return {
               period:
                 twinkle.period[0] +
-                (twinkle.period[1] - twinkle.period[0]) * unit(seed, id, `${name}-p`),
-              phase: 2 * Math.PI * unit(seed, id, `${name}-f`),
-              r: layer.radius * (unit(seed, id, `${name}-l`) > 1 - large.share ? large.scale : 1),
-              shine: brightness[0] + (brightness[1] - brightness[0]) * unit(seed, id, `${name}-b`),
-              u: (i + unit(seed, id, `${name}-x`)) * chunk,
-              v: (j + unit(seed, id, `${name}-y`)) * chunk,
+                (twinkle.period[1] - twinkle.period[0]) * hashUnit(seed, id, `${name}-p`),
+              phase: 2 * Math.PI * hashUnit(seed, id, `${name}-f`),
+              r:
+                layer.radius *
+                (hashUnit(seed, id, `${name}-l`) > 1 - large.share ? large.scale : 1),
+              shine:
+                brightness[0] + (brightness[1] - brightness[0]) * hashUnit(seed, id, `${name}-b`),
+              u: (i + hashUnit(seed, id, `${name}-x`)) * chunk,
+              v: (j + hashUnit(seed, id, `${name}-y`)) * chunk,
             };
           });
           chunks.set(key, stars);
@@ -723,8 +727,8 @@ export function twinkleAt(
   }
   const [low, high] = twinkle.range;
   const period =
-    twinkle.period[0] + (twinkle.period[1] - twinkle.period[0]) * unit(seed, id, `${name}-p`);
-  const phase = 2 * Math.PI * unit(seed, id, `${name}-f`);
+    twinkle.period[0] + (twinkle.period[1] - twinkle.period[0]) * hashUnit(seed, id, `${name}-p`);
+  const phase = 2 * Math.PI * hashUnit(seed, id, `${name}-f`);
   return low + (high - low) * (0.5 + 0.5 * Math.sin((2 * Math.PI * seconds) / period + phase));
 }
 
@@ -970,13 +974,13 @@ export function paintCluster(
   for (let k = 0; k < stars.count; k++) {
     const name = `cluster-${k}`;
     // Box-Muller: a radius from one salt (1 - u keeps it finite) and an angle from another.
-    const radius = Math.sqrt(-2 * Math.log(1 - unit(seed, item.id, `${name}-r`)));
-    const angle = 2 * Math.PI * unit(seed, item.id, `${name}-a`);
+    const radius = Math.sqrt(-2 * Math.log(1 - hashUnit(seed, item.id, `${name}-r`)));
+    const angle = 2 * Math.PI * hashUnit(seed, item.id, `${name}-a`);
     const x = cx + radius * Math.cos(angle) * stars.spread[0];
     const y = cy + radius * Math.sin(angle) * stars.spread[1];
     const r =
-      unit(seed, item.id, `${name}-l`) < stars.largeShare ? stars.radius[1] : stars.radius[0];
-    const alpha = recipe.alpha * (0.5 + 0.5 * unit(seed, item.id, `${name}-b`));
+      hashUnit(seed, item.id, `${name}-l`) < stars.largeShare ? stars.radius[1] : stars.radius[0];
+    const alpha = recipe.alpha * (0.5 + 0.5 * hashUnit(seed, item.id, `${name}-b`));
     paintDiscAt(paint, x * scale, y * scale, r * scale, starColor, alpha);
   }
   return paint.raster();

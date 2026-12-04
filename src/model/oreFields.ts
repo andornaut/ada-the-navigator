@@ -1,6 +1,7 @@
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { cellUnit } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 import {
   periodicWorldGrid,
@@ -40,14 +41,6 @@ const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   3: 0x0e5e_0303,
 };
 
-function mix(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  n = Math.imul(n ^ (n >>> 16), 2246822519);
-  return (n ^ (n >>> 13)) >>> 0;
-}
-const unit = (value: number) => value / 4294967296;
-
 /**
  * The ore field in one placement cell, or null. Fields sit inside the cell's central band
  * of side `jitter`, so fields in different cells are at least `cellSize - jitter` apart. A
@@ -67,7 +60,7 @@ export function worldOreFieldInCell(
     return null;
   }
   const seed = GALAXY_SEEDS[galaxy]!;
-  const roll = (salt: number) => unit(mix(seed ^ salt, cell.x, cell.y));
+  const roll = (salt: number) => cellUnit(seed ^ salt, cell.x, cell.y);
   if (roll(0) >= worldCellChance(grid, chance)) {
     return null;
   }

@@ -1,6 +1,5 @@
 import { SCREEN } from "../../data/screen.ts";
-import { finitePair, positive } from "../../lib/index.ts";
-import { unit } from "../asteroidArt.ts";
+import { finitePair, hashUnit, positive } from "../../lib/index.ts";
 import { chunkItems, layerOrigin, viewRect, type Xy } from "./backdropField.ts";
 export interface DecorationPolygon {
   readonly outer: readonly Xy[];
@@ -279,17 +278,17 @@ export function viewDecorations(
     return [];
   }
   const interpolate = (range: Xy, id: string, salt: string) =>
-    range[0] + (range[1] - range[0]) * unit(backdrop.seed, id, `${layer.salt}-${salt}`);
+    range[0] + (range[1] - range[0]) * hashUnit(backdrop.seed, id, `${layer.salt}-${salt}`);
   const out: DecorationView[] = [];
   for (const item of chunkItems(backdrop.seed, layer.salt, layer, rect)) {
     const sprite =
       layer.sprites[
-        Math.floor(unit(backdrop.seed, item.id, `${layer.salt}-sprite`) * layer.sprites.length)
+        Math.floor(hashUnit(backdrop.seed, item.id, `${layer.salt}-sprite`) * layer.sprites.length)
       ]!;
     let sizeScale = 1;
     if (layer.sizes) {
       let draw =
-        unit(backdrop.seed, item.id, `${layer.salt}-size`) *
+        hashUnit(backdrop.seed, item.id, `${layer.salt}-size`) *
         layer.sizes.reduce((sum, size) => sum + size.weight, 0);
       for (const size of layer.sizes) {
         sizeScale = size.scale;

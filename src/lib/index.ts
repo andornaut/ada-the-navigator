@@ -1,3 +1,4 @@
+export { cellUnit, hashUnit } from "./hash.ts";
 export {
   fields,
   finite,

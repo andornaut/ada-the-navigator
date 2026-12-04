@@ -9,7 +9,7 @@ import {
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { modulo, toScreen } from "../lib/index.ts";
+import { hashUnit, modulo, toScreen } from "../lib/index.ts";
 import {
   closestOnSegment,
   type Contact,
@@ -83,15 +83,6 @@ export function asteroidShapes(catalog: AsteroidArtCatalog): ReadonlyMap<string,
 
 export const ASTEROID_SHAPES = asteroidShapes(ASTEROID_ART);
 
-function hash(seed: number, text: string): number {
-  let value = seed >>> 0 || 0x811c9dc5;
-  for (const character of text) {
-    value = Math.imul(value ^ character.charCodeAt(0), 0x01000193) >>> 0;
-  }
-  value ^= value >>> 15;
-  value = Math.imul(value, 0x2c1b3c6d) >>> 0;
-  return (value ^ (value >>> 12)) >>> 0;
-}
 /**
  * Clamp magnitude to the rock's size limit while preserving its heading: its size's top launch
  * speed, scaled by `maximum` over the fastest top.
@@ -102,11 +93,6 @@ export function cappedAsteroidVelocity(maximum: number, size: AsteroidSize, velo
   return speed > limit
     ? { x: (velocity.x * limit) / speed, y: (velocity.y * limit) / speed }
     : { ...velocity };
-}
-
-/** A stable value in [0, 1) for a seed, an id and a salt. */
-function unit(seed: number, id: string, salt: string): number {
-  return hash(seed, `${id}:${salt}`) / 0x100000000;
 }
 
 /** One galaxy's ordinary crystal rule: the plain shapes it applies to, by id. */
@@ -145,7 +131,7 @@ export function placedRockCrystals(
   seed: number,
   rock: { readonly id: string; readonly shape: string },
 ): CrystalFlag | undefined {
-  return rule && rule.shapes.includes(rock.shape) && unit(seed, rock.id, rule.salt) < rule.share
+  return rule && rule.shapes.includes(rock.shape) && hashUnit(seed, rock.id, rule.salt) < rule.share
     ? rule.value
     : undefined;
 }
@@ -172,11 +158,11 @@ export function rockFrame(
     return start === undefined ? 0 : modulo(count, start);
   }
   const [slow, fast] = shape.spin.degPerSecond;
-  const rate = slow + unit(seed, id, "spin-rate") * (fast - slow);
-  const direction = unit(seed, id, "spin-direction") < 0.5 ? -1 : 1;
+  const rate = slow + hashUnit(seed, id, "spin-rate") * (fast - slow);
+  const direction = hashUnit(seed, id, "spin-direction") < 0.5 ? -1 : 1;
   // A start frame begins the turn mid-frame, so it shows that frame at time 0.
   const phase =
-    start === undefined ? unit(seed, id, "spin-phase") * 360 : ((start + 0.5) * 360) / count;
+    start === undefined ? hashUnit(seed, id, "spin-phase") * 360 : ((start + 0.5) * 360) / count;
   const angle = phase + direction * rate * seconds;
   const turned = modulo(360, angle);
   return Math.floor(turned / (360 / shape.frames.length)) % shape.frames.length;

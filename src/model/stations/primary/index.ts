@@ -1,5 +1,6 @@
 import type { EconomyCatalog } from "../../../data/economy.ts";
 import type { GalaxyNumber } from "../../../data/types.ts";
+import { cellUnit } from "../../../lib/index.ts";
 import type { Vec } from "../../types.ts";
 import {
   periodicWorldGrid,
@@ -38,14 +39,6 @@ export const GALAXY_SEEDS: Readonly<Partial<Record<GalaxyNumber, number>>> = {
   5: 0x5eed_0505,
   6: 0x5eed_0606,
 };
-
-export function mix(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  n = Math.imul(n ^ (n >>> 16), 2246822519);
-  return (n ^ (n >>> 13)) >>> 0;
-}
-export const unit = (value: number) => value / 4294967296;
 
 export function stationId(cell: Vec): string {
   return `station:${cell.x},${cell.y}`;
@@ -91,12 +84,12 @@ export function seededStationInCell(
   const cell = worldCell(grid, rawCell);
   const origin = worldCellOrigin(grid, cell);
   const chance = context.stationCellChance?.(cell) ?? 1;
-  if (unit(mix(seed, cell.x, cell.y)) >= chance) {
+  if (cellUnit(seed, cell.x, cell.y) >= chance) {
     return null;
   }
   const margin = (grid.pitch - jitter) / 2;
-  const x = origin.x + margin + unit(mix(seed ^ 0x9e37, cell.x, cell.y)) * jitter;
-  const y = origin.y + margin + unit(mix(seed ^ 0x79b9, cell.x, cell.y)) * jitter;
+  const x = origin.x + margin + cellUnit(seed ^ 0x9e37, cell.x, cell.y) * jitter;
+  const y = origin.y + margin + cellUnit(seed ^ 0x79b9, cell.x, cell.y) * jitter;
   if (stationDistance(context, { x: 0, y: 0 }, { x, y }) < originClearance) {
     return null;
   }

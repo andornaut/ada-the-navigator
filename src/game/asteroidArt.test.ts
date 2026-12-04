@@ -11,10 +11,10 @@ import {
   frameSilhouette,
   playDepth,
   rockArt,
-  unit,
 } from "../art/asteroidArt.ts";
 import { readBackdropRules } from "../art/index.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
+import { hashUnit } from "../lib/index.ts";
 import type { Vec } from "../model/types.ts";
 import { CORE_MANIFEST, publicJson } from "../testing/publicArt.ts";
 
@@ -108,14 +108,14 @@ describe("Art's asteroid sprites", () => {
           const id = `${x},${y}`;
           const rock = backdropRock(ART, rule, 9, x, y);
           const even = (x + y) % 2 === 0;
-          expect(rock !== null, `${salt} ${id}`).toBe(even && unit(9, id, salt) < rule.chance);
+          expect(rock !== null, `${salt} ${id}`).toBe(even && hashUnit(9, id, salt) < rule.chance);
           if (!rock) {
             continue;
           }
           filled++;
-          expect(rock.x).toBe((x + unit(9, id, `${salt}-x`)) * cell);
-          expect(rock.y).toBe((y + unit(9, id, `${salt}-y`)) * cell);
-          expect(rock.scale).toBe(low + unit(9, id, `${salt}-scale`) * (high - low));
+          expect(rock.x).toBe((x + hashUnit(9, id, `${salt}-x`)) * cell);
+          expect(rock.y).toBe((y + hashUnit(9, id, `${salt}-y`)) * cell);
+          expect(rock.scale).toBe(low + hashUnit(9, id, `${salt}-scale`) * (high - low));
           expect(rock.scale).toBeGreaterThanOrEqual(low);
           expect(rock.scale).toBeLessThanOrEqual(high);
         }

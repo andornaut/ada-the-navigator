@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { SCREEN } from "../../data/screen.ts";
+import { hashUnit } from "../../lib/index.ts";
 import { publicJson } from "../../testing/publicArt.ts";
-import { unit } from "../asteroidArt.ts";
 import { chunkItems, layerOrigin, type Xy } from "./backdropField.ts";
 import { readGalaxyBackdrop } from "./backdropLayers.ts";
 import {
@@ -239,9 +239,9 @@ describe("seeded decoration culling", () => {
       const origin = layerOrigin(camera, layer.parallax);
       const expected = all
         .filter((item) => {
-          const scale = 0.9 + 0.18 * unit(seed, item.id, "rare-decoration-scale");
+          const scale = 0.9 + 0.18 * hashUnit(seed, item.id, "rare-decoration-scale");
           const rotation =
-            ((-18 + 36 * unit(seed, item.id, "rare-decoration-rotation")) * Math.PI) / 180;
+            ((-18 + 36 * hashUnit(seed, item.id, "rare-decoration-rotation")) * Math.PI) / 180;
           const corners = [-1, 1].flatMap((sx) =>
             [-1, 1].map((sy) => {
               const dx = sx * 1100 * scale,

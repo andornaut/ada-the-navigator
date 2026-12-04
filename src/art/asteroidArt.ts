@@ -9,7 +9,7 @@ import {
 } from "../data/asteroidCatalog.ts";
 import { GALAXY_ID } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { toScreen } from "../lib/index.ts";
+import { hashUnit, toScreen } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 
 /**
@@ -114,23 +114,6 @@ export function footprintOutline(art: AsteroidArt, frame: number): AsteroidOutli
   return outline;
 }
 
-function hash(seed: number, text: string): number {
-  let value = seed >>> 0 || 0x811c9dc5;
-  for (const character of text) {
-    value = Math.imul(value ^ character.charCodeAt(0), 0x01000193) >>> 0;
-  }
-  value ^= value >>> 15;
-  value = Math.imul(value, 0x2c1b3c6d) >>> 0;
-  return (value ^ (value >>> 12)) >>> 0;
-}
-/**
- * A stable value in [0, 1) for a seed, an id and a salt: FNV-1a over `id:salt` from the seed,
- * then a final mix. The layered backdrop seeds with it too (art/backdrop.md, Generation).
- */
-export function unit(seed: number, id: string, salt: string): number {
-  return hash(seed, `${id}:${salt}`) / 0x100000000;
-}
-
 /** A frame's silhouette parts in display px relative to the pivot. */
 export function frameSilhouette(art: AsteroidArt, frame: number): Vec[][] {
   const scale = {
@@ -209,7 +192,7 @@ export function driftChipsFromBounds(
   const side = { x: -d.y, y: d.x };
   return CHIP_SIZES.map((size, index) => {
     const along = edge + 4 + 6.5 * index;
-    const across = (unit(seed, id, `chip-${index}`) * 2 - 1) * 1.5;
+    const across = (hashUnit(seed, id, `chip-${index}`) * 2 - 1) * 1.5;
     return {
       alpha: CHIP_ALPHAS[index]!,
       size,
@@ -264,17 +247,17 @@ export function backdropRock(
 ): BackdropRock | null {
   const id = `${x},${y}`;
   const { cell, salt } = rule;
-  if ((rule.checker && Math.abs(x + y) % 2 === 1) || unit(seed, id, salt) >= rule.chance) {
+  if ((rule.checker && Math.abs(x + y) % 2 === 1) || hashUnit(seed, id, salt) >= rule.chance) {
     return null;
   }
   const sprites = catalog.backdrop.sprites;
-  const sprite = sprites[Math.floor(unit(seed, id, `${salt}-sprite`) * sprites.length)]!;
+  const sprite = sprites[Math.floor(hashUnit(seed, id, `${salt}-sprite`) * sprites.length)]!;
   const [low, high] = rule.scale;
   return {
-    scale: low + unit(seed, id, `${salt}-scale`) * (high - low),
+    scale: low + hashUnit(seed, id, `${salt}-scale`) * (high - low),
     sprite,
-    x: (x + unit(seed, id, `${salt}-x`)) * cell,
-    y: (y + unit(seed, id, `${salt}-y`)) * cell,
+    x: (x + hashUnit(seed, id, `${salt}-x`)) * cell,
+    y: (y + hashUnit(seed, id, `${salt}-y`)) * cell,
   };
 }
 
