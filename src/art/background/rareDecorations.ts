@@ -260,6 +260,7 @@ export function viewDecorations(
     readonly decorations?: DecorationLayer;
   },
   camera: Xy,
+  view: Xy = [SCREEN.width, SCREEN.height],
 ): DecorationView[] {
   const layer = backdrop.decorations;
   if (!layer || !camera.every(Number.isFinite)) {
@@ -270,7 +271,7 @@ export function viewDecorations(
     Math.max(...layer.sprites.map(({ height, width }) => Math.hypot(width, height) / 2)) *
     layer.scale[1] *
     Math.max(...(layer.sizes?.map((size) => size.scale) ?? [1]));
-  const rect = viewRect(origin, [SCREEN.width, SCREEN.height], [radius, radius]);
+  const rect = viewRect(origin, view, [radius, radius]);
   const columns = Math.floor(rect[2] / layer.chunk[0]) - Math.floor(rect[0] / layer.chunk[0]) + 1;
   const rows = Math.floor(rect[3] / layer.chunk[1]) - Math.floor(rect[1] / layer.chunk[1]) + 1;
   // Invalid extreme recipes cannot turn a visual layer into unbounded chunk work.

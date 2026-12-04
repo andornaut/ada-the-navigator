@@ -12,11 +12,20 @@ import { pauseClock, save } from "./browser-support.mjs";
 // the canvas rect. `story-glows-<view>` takes each boarding rock glow's steps and the sleep page's
 // glow. `story-strips-<view>-<0|1|2>` records a third of the story runs' measured panel tops by
 // background in story-strips-<view>-<part>.json.
+//
+// `aboard-field` takes each aboard page type (an ordinary page, the holodisk moment at its last
+// frame and the jump home) on Sunflower and Phantom, at 844x390 with the phone insets and at
+// 1920x1080, for Art's pixel check of the zoomed-out field behind the title ship
+// (art/aboard.md): aboard-field-<type>-<galaxy>-<view>.png, with aboard-field-<view>.json giving
+// each canvas rect and the ship's frame box on the 960x540 aboard canvas.
+// `aboard-field-phone` and `aboard-field-desktop-1920` take one view each. `aboard-field-cost`
+// measures the main thread over two seconds on an ordinary aboard page and in flight in the same
+// galaxy, at both views, in aboard-field-cost.json.
 
 const [
   { GameModel },
   { CONTENT },
-  { supportEntropy },
+  { playOpening, supportEntropy },
   { SAVE_RESTORE },
   { BACKGROUND_ART },
   { resolveStoryScene },
@@ -74,11 +83,15 @@ export function storyReferences() {
   ];
 }
 
-/** A started game's save holding the story at `page` of the scene `reference`. */
-export function heldStorySave({ page, reference }) {
+/**
+ * A started game's save holding the story at `page` of the scene `reference`, its document first
+ * changed by `edit`.
+ */
+export function heldStorySave({ page, reference }, edit = () => {}) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.start();
   const document = model.saveDocument();
+  edit(document);
   document.pendingStory = {
     cursor: { current: { asked: [], page, scene: reference }, trail: [], version: 1 },
     slept: 0,
@@ -130,6 +143,52 @@ function placement() {
   };
 }
 
+// The aboard page types the aboard field review takes: the first launch's questions page, the
+// tightest aboard strip; the holodisk insertion with Sunflower's holodisk held; and the jump home.
+const ABOARD_PAGES = {
+  ordinary: { page: "prologue:19", reference: { id: "prologue" } },
+  holodisk: {
+    edit: (document) => {
+      document.progress[1].holodisk = true;
+    },
+    page: "holodisk:0",
+    reference: { id: "holodisk" },
+  },
+  "jump-home": { page: "jumpHome", reference: { id: "jumpHome" } },
+};
+// The galaxies the review shows: one light field and one dark.
+const ABOARD_GALAXIES = { phantom: 6, sunflower: 1 };
+// The holodisk sequence's length, aboard.json's durationMs, and a margin past it.
+const HOLODISK_SETTLE_MS = 1650 + 550;
+// How long the cost set measures each page.
+const COST_MS = 2000;
+
+/** A started save with every galaxy unlocked and `galaxy` the selected one, as edit. */
+const selecting =
+  (galaxy, edit = () => {}) =>
+  (document) => {
+    document.unlocked = [...GALAXIES];
+    document.selectedGalaxy = galaxy;
+    edit(document);
+  };
+
+/** The aboard canvas rect and the ship's frame box on the 960x540 aboard canvas. */
+function aboardPlacement() {
+  const art = document.querySelector(".ada-story-art").getBoundingClientRect();
+  const ship = document.querySelector(".ada-story-ship:not([hidden])")?.getBoundingClientRect();
+  const scale = 960 / art.width;
+  const round = (value) => Math.round(value * 100) / 100;
+  return {
+    plates: Number(document.querySelector("#game-status")?.dataset.plates ?? 0),
+    ship: ship && {
+      height: round(ship.height * scale),
+      width: round(ship.width * scale),
+      x: round((ship.left - art.left) * scale),
+      y: round((ship.top - art.top) * scale),
+    },
+  };
+}
+
 export function storyCaptures(ctx) {
   const views = {
     desktop: { insets: false, name: "1280x720", viewport: { height: 720, width: 1280 } },
@@ -152,7 +211,7 @@ export function storyCaptures(ctx) {
     const background = page.locator(".ada-story-background[data-background]");
     await background.waitFor({ state: "attached" });
     // The art loads after the manifest; every drawn image decodes before the shot.
-    // An ordinary aboard page draws the title screen's ship over the galaxy backdrop instead.
+    // An aboard page draws the title ship over the galaxy's zoomed-out field instead.
     await page.waitForFunction(
       () =>
         document.querySelector(".ada-story-art")?.style.backgroundImage ||
@@ -171,6 +230,132 @@ export function storyCaptures(ctx) {
       );
     });
     return page;
+  }
+  // Waits for the scene to draw the galaxy's field (its plates) and for its art to load.
+  async function fieldDrawn(page) {
+    await page.waitForFunction(
+      () => Number(document.querySelector("#game-status")?.dataset.plates) > 0,
+    );
+    await page
+      .locator('.ada-loading [role="progressbar"]:not([data-state="determinate"])')
+      .waitFor({ state: "attached" });
+    await page.waitForTimeout(600);
+  }
+  // Each item in turn, one renderer at a time.
+  const inTurn = (items, run) =>
+    items.reduce((previous, item) => previous.then(() => run(item)), Promise.resolve());
+  // Every galaxy and aboard page type the review takes.
+  const aboardCases = Object.entries(ABOARD_GALAXIES).flatMap(([galaxyName, galaxy]) =>
+    Object.entries(ABOARD_PAGES).map(([type, entry]) => ({ entry, galaxy, galaxyName, type })),
+  );
+  async function aboardField(fieldViews) {
+    await inTurn(fieldViews, async (view) => {
+      const report = [];
+      await inTurn(
+        aboardCases,
+        async ({ entry: { edit, page: id, reference }, galaxy, galaxyName, type }) => {
+          const page = await ctx.openHome(
+            heldStorySave({ page: id, reference }, selecting(galaxy, edit)),
+            { viewport: view.viewport },
+          );
+          if (view.insets) {
+            await pauseClock(page);
+            await ctx.phoneInsets();
+            await page.clock.resume();
+          }
+          await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+          await page.locator(".ada-story-ship:not([hidden])").waitFor({ state: "attached" });
+          await fieldDrawn(page);
+          if (type === "holodisk") {
+            await page.waitForTimeout(HOLODISK_SETTLE_MS);
+          }
+          const file = `aboard-field-${type}-${galaxyName}-${view.name}.png`;
+          await ctx.pageShot(file);
+          report.push({
+            file,
+            galaxy,
+            type,
+            ...(await page.evaluate(placement)),
+            ...(await page.evaluate(aboardPlacement)),
+          });
+        },
+      );
+      save(`aboard-field-${view.name}.json`, report);
+    });
+  }
+  // The main thread's task and script time and the frames drawn over COST_MS on an ordinary
+  // aboard page and in flight in the same galaxy, from Chromium's performance metrics.
+  async function aboardFieldCost() {
+    const report = [];
+    const measure = async (page) => {
+      const session = await page.context().newCDPSession(page);
+      await session.send("Performance.enable");
+      const metrics = async () =>
+        Object.fromEntries(
+          (await session.send("Performance.getMetrics")).metrics.map(({ name, value }) => [
+            name,
+            value,
+          ]),
+        );
+      const before = await metrics();
+      const frames = await page.evaluate(
+        (ms) =>
+          new Promise((resolve) => {
+            let count = 0;
+            const start = performance.now();
+            const tick = () => {
+              count += 1;
+              if (performance.now() - start < ms) {
+                requestAnimationFrame(tick);
+              } else {
+                resolve(count);
+              }
+            };
+            requestAnimationFrame(tick);
+          }),
+        COST_MS,
+      );
+      const after = await metrics();
+      const per = (name) => Math.round(((after[name] - before[name]) * 1e6) / frames) / 1000;
+      return {
+        frames,
+        scriptMsPerFrame: per("ScriptDuration"),
+        taskMsPerFrame: per("TaskDuration"),
+      };
+    };
+    const costCases = [views.phone, views["desktop-1920"]].flatMap((view) =>
+      Object.entries(ABOARD_GALAXIES).map(([galaxyName, galaxy]) => ({ galaxy, galaxyName, view })),
+    );
+    await inTurn(costCases, async ({ galaxy, galaxyName, view }) => {
+      const aboard = await ctx.openHome(heldStorySave(ABOARD_PAGES.ordinary, selecting(galaxy)), {
+        viewport: view.viewport,
+      });
+      await aboard.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      await aboard.locator(".ada-story-ship:not([hidden])").waitFor({ state: "attached" });
+      await fieldDrawn(aboard);
+      report.push({
+        galaxy: galaxyName,
+        page: "aboard",
+        view: view.name,
+        ...(await measure(aboard)),
+      });
+      // The galaxy's flight after its opening, as the smoke launches one.
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [...GALAXIES];
+      model.startGalaxy(galaxy);
+      playOpening(model);
+      const flight = await ctx.openHome(model.save(), { viewport: view.viewport });
+      await flight.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      await flight.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+      await fieldDrawn(flight);
+      report.push({
+        galaxy: galaxyName,
+        page: "flight",
+        view: view.name,
+        ...(await measure(flight)),
+      });
+    });
+    save("aboard-field-cost.json", report);
   }
   async function scenes(view, part) {
     const report = [];
@@ -314,8 +499,12 @@ export function storyCaptures(ctx) {
       Promise.resolve(),
     );
   }
-  return Object.fromEntries(
-    Object.entries(views).flatMap(([key, view]) => [
+  return Object.fromEntries([
+    ["aboard-field", () => aboardField([views.phone, views["desktop-1920"]])],
+    ["aboard-field-phone", () => aboardField([views.phone])],
+    ["aboard-field-desktop-1920", () => aboardField([views["desktop-1920"]])],
+    ["aboard-field-cost", aboardFieldCost],
+    ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],
       [`story-strips-${key}-1`, () => strips(view, 1)],
       [`story-strips-${key}-2`, () => strips(view, 2)],
@@ -324,5 +513,5 @@ export function storyCaptures(ctx) {
       [`story-scenes-${key}-b`, () => scenes(view, "b")],
       [`story-glows-${key}`, () => glows(view)],
     ]),
-  );
+  ]);
 }

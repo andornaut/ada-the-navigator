@@ -4,6 +4,7 @@ import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { BlendModes, Geom, TintModes } from "phaser";
 
 import {
+  type AboardArt,
   BACKDROP_DEPTH,
   type BackdropRock,
   backdropRock,
@@ -21,6 +22,7 @@ import {
   planetReach,
   SKY_AREA,
   streakEnds,
+  VIEW_MARGIN,
   viewDecorations,
   viewFar,
   viewPlanets,
@@ -58,6 +60,7 @@ export type BackdropContext = Pick<
   | "familyArts"
   | "familyParts"
   | "familyShards"
+  | "fieldTint"
   | "galaxyBackdrops"
   | "galaxyLoads"
   | "galaxyManifestPaths"
@@ -95,18 +98,66 @@ export type BackdropContext = Pick<
   | "whirlpoolProjects"
 >;
 
-/** The flight's galaxy's fixed backdrop layer, on the play view's centre, or none. */
-export function drawBackdropLayer(
-  scene: BackdropContext,
-  galaxy: GalaxyNumber | null,
-  fullBleed = false,
-): void {
-  const layer = galaxy === null ? undefined : scene.backdrops.get(galaxy);
-  if (!layer) {
+/**
+ * The galaxy whose backdrop layers draw, for a camera at a world position. `zoom` is null in
+ * flight, where the layers fill the play view; on an aboard page it is the field's zoom, and the
+ * layers fill the whole canvas at that scale (fieldView).
+ */
+export interface BackdropField {
+  readonly camera: readonly [number, number];
+  readonly galaxy: GalaxyNumber;
+  readonly zoom: number | null;
+}
+
+/**
+ * An aboard page's field (art/aboard.md): the galaxy for a camera at Ada's flight position, or
+ * the world origin with no flight there, at Art's field zoom (1 without Art's aboard data).
+ */
+export function aboardField(
+  aboard: Pick<AboardArt, "fieldZoom"> | null,
+  flight: Pick<FlightState, "galaxy" | "player"> | null,
+  galaxy: GalaxyNumber,
+): BackdropField {
+  const camera = flight?.galaxy === galaxy ? flight.player : { x: 0, y: 0 };
+  return { camera: [camera.x, camera.y], galaxy, zoom: aboard?.fieldZoom ?? 1 };
+}
+
+/**
+ * A rect in world logical px about the play view's centre that covers the whole canvas for a
+ * camera scaled by `zoom` about that centre, never drawing `image` under its own size times
+ * 1 / zoom: an aboard page's sky, fixed layer and layer view.
+ */
+export function fieldCover(
+  scene: Pick<BackdropContext, "scale">,
+  zoom: number,
+  image: { readonly height: number; readonly width: number },
+) {
+  return storyBackdropRect(canvasSize(sceneFit(scene)), image, zoom);
+}
+
+/**
+ * The view the parallax layers fill about the play view's centre: the play view in flight, or
+ * on a zoomed field the play view divided by the zoom, grown to cover the whole canvas.
+ */
+export function fieldView(
+  scene: Pick<BackdropContext, "scale">,
+  zoom: number | null,
+): readonly [number, number] {
+  if (zoom === null) {
+    return [SCREEN.width, SCREEN.height];
+  }
+  const { height, width } = fieldCover(scene, zoom, SCREEN);
+  return [width, height];
+}
+
+/** The galaxy's fixed backdrop layer, on the play view's centre, or none. */
+export function drawBackdropLayer(scene: BackdropContext, field: BackdropField | null): void {
+  const layer = field ? scene.backdrops.get(field.galaxy) : undefined;
+  if (!field || !layer) {
     scene.backdropImage?.setVisible(false);
     return;
   }
-  const rect = fullBleed ? storyBackdropRect(canvasSize(sceneFit(scene)), layer) : null;
+  const rect = field.zoom === null ? null : fieldCover(scene, field.zoom, layer);
   scene.backdropImage ??= scene.add.image(0, 0, layer.asset).setDepth(BACKDROP_DEPTH.fixed);
   scene.backdropImage
     .setTexture(layer.asset)
@@ -117,18 +168,13 @@ export function drawBackdropLayer(
 }
 
 /**
- * The flight galaxy's backdrop layers under every play object (art/backdrop.md), or none: the
- * sky, the far items and planets, the plates, the stars and the dust streaks, for the camera at
- * Ada's world position. The fixed layers draw with drawBackdropLayer.
+ * A galaxy's backdrop layers under every play object (art/backdrop.md), or none: the sky, the
+ * far items and planets, the plates, the stars and the dust streaks, for the field's camera, over
+ * its view. The fixed layers draw with drawBackdropLayer.
  */
-export function drawBackdropLayers(
-  scene: BackdropContext,
-  flight: FlightState | null,
-  presentationGalaxy: GalaxyNumber | null = null,
-): void {
+export function drawBackdropLayers(scene: BackdropContext, field: BackdropField | null): void {
   const rules = scene.backdropRules;
-  const galaxy = flight?.galaxy ?? presentationGalaxy;
-  const backdrop = galaxy === null ? undefined : scene.galaxyBackdrops.get(galaxy);
+  const backdrop = field ? scene.galaxyBackdrops.get(field.galaxy) : undefined;
   scene.skyImage?.setVisible(false);
   scene.plateInk?.multiply.clear();
   scene.plateInk?.screen.clear();
@@ -138,14 +184,15 @@ export function drawBackdropLayers(
   }
   const used = new Set<string>();
   let plateTriangles = 0;
-  if (galaxy !== null && rules && backdrop) {
-    const camera = flight ? ([flight.player.x, flight.player.y] as const) : ([0, 0] as const);
-    drawSky(scene, galaxy, backdrop, !flight && presentationGalaxy !== null);
-    drawFarItems(scene, rules, galaxy, backdrop, camera, used);
-    drawDecorations(scene, galaxy, backdrop, camera, used);
-    plateTriangles = drawPlates(scene, rules, backdrop, camera);
-    drawStars(scene, rules, backdrop, camera);
-    drawStreaks(scene, rules, backdrop, camera);
+  if (field && rules && backdrop) {
+    const { camera, galaxy, zoom } = field;
+    const view = fieldView(scene, zoom);
+    drawSky(scene, galaxy, backdrop, zoom);
+    drawFarItems(scene, rules, galaxy, backdrop, camera, used, view);
+    drawDecorations(scene, galaxy, backdrop, camera, used, view);
+    plateTriangles = drawPlates(scene, rules, backdrop, camera, view);
+    drawStars(scene, rules, backdrop, camera, view);
+    drawStreaks(scene, rules, backdrop, camera, view);
   }
   scene.shell.setBackdropPlates(plateTriangles);
   for (const [key, image] of scene.backdropItems) {
@@ -160,12 +207,41 @@ export function drawBackdropLayers(
   }
 }
 
-/** L0: the galaxy's sky, one quad over the view, baked once at a quarter texel per px. */
+/**
+ * The jump home's tint (art/aboard.md): one rectangle over the whole zoomed field, above every
+ * layer, multiplying it by `colour`; hidden without a colour or off a zoomed field.
+ */
+export function drawFieldTint(
+  scene: BackdropContext,
+  field: BackdropField | null,
+  colour: string | null,
+): void {
+  if (!field || field.zoom === null || colour === null) {
+    scene.fieldTint?.setVisible(false);
+    return;
+  }
+  const rect = fieldCover(scene, field.zoom, SCREEN);
+  scene.fieldTint ??= scene.add
+    .rectangle(0, 0, 1, 1)
+    .setOrigin(0, 0)
+    .setDepth(BACKDROP_DEPTH.tint)
+    .setBlendMode(BlendModes.MULTIPLY);
+  scene.fieldTint
+    .setPosition(rect.x - VIEW_MARGIN, rect.y - VIEW_MARGIN)
+    .setSize(rect.width + 2 * VIEW_MARGIN, rect.height + 2 * VIEW_MARGIN)
+    .setFillStyle(hexNumber(colour), 1)
+    .setVisible(true);
+}
+
+/**
+ * L0: the galaxy's sky, one quad over the view, baked once at a quarter texel per px; on a
+ * zoomed field, over the whole canvas at the field's zoom.
+ */
 export function drawSky(
   scene: BackdropContext,
   galaxy: GalaxyNumber,
   backdrop: GalaxyBackdrop,
-  fullBleed = false,
+  zoom: number | null = null,
 ): void {
   const key = `backdrop-sky-${galaxy}`;
   bakeTexture(scene, key, () => paintSky(backdrop.sky, 1 / 4));
@@ -174,7 +250,7 @@ export function drawSky(
     .setDepth(BACKDROP_DEPTH.sky)
     .setOrigin(0, 0)
     .setVertexRoundMode("off");
-  const rect = fullBleed ? storyBackdropRect(canvasSize(sceneFit(scene)), SKY_AREA) : SKY_AREA;
+  const rect = zoom === null ? SKY_AREA : fieldCover(scene, zoom, SKY_AREA);
   scene.skyImage
     .setTexture(key)
     .setPosition(rect.x, rect.y)
@@ -210,9 +286,10 @@ export function drawFarItems(
   backdrop: GalaxyBackdrop,
   camera: readonly [number, number],
   used: Set<string>,
+  view?: readonly [number, number],
 ): void {
   const scale = bakeScale(scene);
-  for (const item of viewFar(rules, backdrop, camera)) {
+  for (const item of viewFar(rules, backdrop, camera, view)) {
     const { recipe } = item;
     if (recipe.look === "nebula") {
       const asset = recipe.assets[item.variant]!;
@@ -230,7 +307,7 @@ export function drawFarItems(
       .setPosition(item.x, item.y)
       .setDisplaySize(2 * width, 2 * height);
   }
-  for (const planet of viewPlanets(rules, backdrop, camera)) {
+  for (const planet of viewPlanets(rules, backdrop, camera, view)) {
     const key = `backdrop-planet-${galaxy}-${planet.id}`;
     bakeTexture(scene, key, () => paintPlanet(rules, planet, scale));
     const size = 2 * planetReach(planet.r);
@@ -247,11 +324,12 @@ export function drawDecorations(
   backdrop: GalaxyBackdrop,
   camera: readonly [number, number],
   used: Set<string>,
+  view?: readonly [number, number],
 ): void {
   if (scene.model.galaxyMapShownInFlight) {
     return;
   }
-  for (const item of viewDecorations(backdrop, camera)) {
+  for (const item of viewDecorations(backdrop, camera, view)) {
     if (!scene.textures.exists(item.asset)) {
       continue;
     }
@@ -300,6 +378,7 @@ export function drawPlates(
   rules: BackdropRules,
   backdrop: GalaxyBackdrop,
   camera: readonly [number, number],
+  view?: readonly [number, number],
 ): number {
   scene.plateInk ??= {
     multiply: scene.add
@@ -315,7 +394,7 @@ export function drawPlates(
   };
   const triangles = trianglesOf(backdrop.plates.motif);
   let filled = 0;
-  for (const plate of viewPlates(rules, backdrop, camera)) {
+  for (const plate of viewPlates(rules, backdrop, camera, view)) {
     const grey = plate.multiply === undefined ? 0 : Math.round(plate.multiply * 255);
     const ink =
       plate.multiply === undefined
@@ -339,9 +418,17 @@ export function drawStars(
   rules: BackdropRules,
   backdrop: GalaxyBackdrop,
   camera: readonly [number, number],
+  view?: readonly [number, number],
 ): void {
   const tint = hexNumber(backdrop.stars.color);
-  const stars = viewStars(rules, backdrop, camera, scene.time.now / 1000, scene.reducedMotion);
+  const stars = viewStars(
+    rules,
+    backdrop,
+    camera,
+    scene.time.now / 1000,
+    scene.reducedMotion,
+    view,
+  );
   for (const [index, star] of stars.entries()) {
     const key = `backdrop-star-${star.r}`;
     bakeTexture(scene, key, () => paintDisc(star.r, MAX_RENDER_SCALE));
@@ -367,6 +454,7 @@ export function drawStreaks(
   rules: BackdropRules,
   backdrop: GalaxyBackdrop,
   camera: readonly [number, number],
+  view?: readonly [number, number],
 ): void {
   scene.streakInk ??= scene.add
     .graphics()
@@ -377,7 +465,7 @@ export function drawStreaks(
     hexNumber(backdrop.streaks.color),
     backdrop.streaks.alpha,
   );
-  for (const streak of viewStreaks(rules, backdrop, camera)) {
+  for (const streak of viewStreaks(rules, backdrop, camera, view)) {
     const [from, to] = streakEnds(streak);
     scene.streakInk.lineBetween(from[0], from[1], to[0], to[1]);
   }

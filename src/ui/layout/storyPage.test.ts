@@ -2,8 +2,14 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { readAboardArt } from "../../art/aboardArt.ts";
 import { CONTENT } from "../../data/content.ts";
-import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
+import {
+  ABOARD_BACKGROUNDS,
+  type ArtBackground,
+  type Background,
+  BACKGROUND_ART,
+} from "../../data/storybook.ts";
 import { GameModel } from "../../model/game/gameModel.ts";
 import {
   boardingScene,
@@ -19,6 +25,7 @@ import { supportEntropy } from "../../testing/launchSeeds.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { isBedroom } from "../story/bedroom.ts";
 import {
+  aboardPlacement,
   type ArtAsset,
   backgroundOverlays,
   storyBases,
@@ -46,6 +53,7 @@ import {
   storyChoiceWidth,
   storyPanelLayout,
   storyPanelTop,
+  type SubjectBand,
 } from "./storyPage.ts";
 
 const PORTRAITS = new Set(["Ada", "Astra", "Penny", "Unknown voice", "Admiral Archie"]);
@@ -322,16 +330,26 @@ describe("Gameplay's limits", () => {
 const publicJson = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../../public${path}`, import.meta.url), "utf8"));
 const MANIFEST = publicJson("/art/manifest.json") as {
+  aboard: string;
   assets: ArtAsset[];
   storyCompositions?: string;
+  titleScreen: string;
 };
+// The aboard pages' one canvas and subject band, from Art's aboard data.
+const ABOARD = readAboardArt(
+  (publicJson(MANIFEST.titleScreen) as { ship: { frame: number } }).ship.frame,
+  publicJson(MANIFEST.aboard),
+);
 // The rows as the storybook reads them, through the composition document when one is linked.
 const RESOLVED = MANIFEST.storyCompositions
   ? readStoryCompositionAssets(MANIFEST.assets, publicJson(MANIFEST.storyCompositions))!
   : MANIFEST.assets;
 const BASES = storyBases(MANIFEST.assets);
-const SUBJECTS = storySubjects(RESOLVED);
-const CANVASES = storyCanvases(RESOLVED);
+const SUBJECTS: Partial<Record<Background, SubjectBand>> = {
+  ...storySubjects(RESOLVED),
+  ...aboardPlacement(ABOARD, "subject"),
+};
+const CANVASES = { ...storyCanvases(RESOLVED), ...aboardPlacement(ABOARD, "canvas") };
 // A key's own subject box, or its base's without one, as the storybook frames it.
 const subject = (key: Background) => (SUBJECTS[key] ?? SUBJECTS[BASES[key] ?? key])!;
 const camera = (screen: Screen, key: Background, strip: number | null) =>
@@ -348,7 +366,7 @@ describe("story environment aliases", () => {
       frontDoorMom: "frontDoor",
     });
     for (const [alias, base] of Object.entries(BASES)) {
-      const key = alias as Background;
+      const key = alias as ArtBackground;
       expect(backgroundOverlays(MANIFEST.assets, BACKGROUND_ART[key])).toEqual([]);
       expect(CANVASES[key], alias).toEqual(CANVASES[base]);
       // An alias framing its base's box keeps its base's camera.
@@ -368,19 +386,20 @@ describe("story background placement", () => {
     const [phone, , , desktop] = SCREENS;
     const top = (screen: Screen, key: Background, strip: number | null) =>
       camera(screen, key, strip).y;
-    // Art's aboard rows: boarding, and the emergency jump home.
-    expect(top(phone!, "aboard", 237)).toBe(-95.5);
-    expect(top(desktop!, "aboard", 285)).toBe(-71.5);
-    expect(top(phone!, "aboardEmergency", 257)).toBe(-85.5);
-    expect(top(desktop!, "aboardEmergency", 305)).toBe(-61.5);
+    // aboard.json's canvas and subject band 172..261, about row 216.5: boarding, and the
+    // emergency jump home.
+    expect(top(phone!, "aboard", 237)).toBe(237 / 2 - 216.5);
+    expect(top(desktop!, "aboard", 285)).toBe(285 / 2 - 216.5);
+    expect(top(phone!, "aboardEmergency", 257)).toBe(257 / 2 - 216.5);
+    expect(top(desktop!, "aboardEmergency", 305)).toBe(305 / 2 - 216.5);
     // Without a panel the subject centres in the whole view.
-    expect(top(phone!, "aboard", null)).toBe(-34);
+    expect(top(phone!, "aboard", null)).toBe(180 - 216.5);
     // A backdrop without a subject centres.
     expect(storyCamera(phone!.view, null, { canvas: STORY_BACKGROUND, subject: null }).y).toBe(-90);
   });
 
   it("frames every scene in the current manifest at every screen, with and without a panel", () => {
-    for (const key of Object.keys(BACKGROUND_ART) as Background[]) {
+    for (const key of [...(Object.keys(BACKGROUND_ART) as Background[]), ...ABOARD_BACKGROUNDS]) {
       const box = subject(key);
       const canvas = CANVASES[key]!;
       expect(box, key).toBeDefined();

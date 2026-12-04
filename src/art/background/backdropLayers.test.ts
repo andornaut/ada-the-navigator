@@ -331,6 +331,60 @@ describe("backdrop layers in the view", () => {
     expect(viewFar(rules, backdropOf(4), [0, 0])).toEqual([]);
   });
 
+  it("fills a zoomed-out view about the play view's centre with the same items and more", () => {
+    // The aboard field at 0.35: the play view divided by the zoom.
+    const view: Xy = [SCREEN.width / 0.35, SCREEN.height / 0.35];
+    const inView = (x: number, y: number, rx: number, ry: number) =>
+      Math.abs(x - SCREEN.width / 2) - rx < view[0] / 2 + 16 &&
+      Math.abs(y - SCREEN.height / 2) - ry < view[1] / 2 + 16;
+    let beyond = 0;
+    for (const galaxy of GALAXY_NUMBERS) {
+      for (const camera of CAMERAS) {
+        const backdrop = backdropOf(galaxy);
+        const planets = viewPlanets(rules, backdrop, camera, view);
+        const far = viewFar(rules, backdrop, camera, view);
+        // Each item keeps its view point, so the zoom scales the field about the centre.
+        for (const planet of viewPlanets(rules, backdrop, camera)) {
+          expect(planets).toContainEqual(planet);
+        }
+        for (const item of viewFar(rules, backdrop, camera)) {
+          expect(far).toContainEqual(item);
+        }
+        for (const planet of planets) {
+          const reach = planet.recipe.look === "ringed" ? planetReach(planet.r) : planet.r;
+          expect(inView(planet.x, planet.y, reach, reach)).toBe(true);
+        }
+        for (const item of far) {
+          const [rx, ry] =
+            item.recipe.look === "nebula"
+              ? [rules.nebula.display[0] / 2, rules.nebula.display[1] / 2]
+              : clusterReach(rules);
+          expect(inView(item.x, item.y, rx, ry)).toBe(true);
+        }
+        beyond += [...planets, ...far].filter(({ x, y }) => !meets(x, y, 0, 0)).length;
+        const streaks = viewStreaks(rules, backdrop, camera, view);
+        expect(streaks.length).toBeGreaterThan(viewStreaks(rules, backdrop, camera).length);
+        // Each streak's checker cell meets the view grown by half a streak: its centre lies within
+        // half a cell more.
+        const reach = rules.streaks.length / 2 + rules.streaks.cell / 2;
+        for (const streak of streaks) {
+          expect(inView(streak.x, streak.y, reach, reach)).toBe(true);
+        }
+        const stars = (wide?: Xy) =>
+          viewStars(rules, backdrop, camera, 0, true, wide).map(({ x, y }) => `${x},${y}`);
+        const wideStars = new Set(stars(view));
+        expect(stars().every((star) => wideStars.has(star))).toBe(true);
+        // About 7.5 times the area, view margins included.
+        expect(wideStars.size).toBeGreaterThan(stars().length * 4);
+        expect(viewPlates(rules, backdrop, camera, view).length).toBeGreaterThan(
+          viewPlates(rules, backdrop, camera).length,
+        );
+      }
+    }
+    // Planets and far items outside the play view show on the zoomed field.
+    expect(beyond).toBeGreaterThan(0);
+  });
+
   it("twinkles each star across 0.7 to 1, held at 0.85 under reduced motion", () => {
     const { twinkle } = rules.stars;
     const values = Array.from({ length: 200 }, (_, k) =>

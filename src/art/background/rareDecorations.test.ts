@@ -309,3 +309,25 @@ describe("seeded decoration culling", () => {
     expect(viewDecorations({ decorations: recipe, seed: 1 }, [Infinity, 0])).toEqual([]);
   });
 });
+
+it("keeps every galaxy's decorations on the aboard field, zoomed out to 0.35", () => {
+  // The play view divided by the zoom, grown to cover a 16:9 canvas.
+  const view: Xy = [SCREEN.width / 0.35, (SCREEN.width * 9) / 16 / 0.35];
+  for (const galaxy of ["sunflower", "cartwheel", "whirlpool", "andromeda", "needle", "phantom"]) {
+    const backdrop = readGalaxyBackdrop(publicJson(`/art/${galaxy}/backdrop-lattice.json`))!;
+    const cameras: Xy[] = [
+      [0, 0],
+      [1234, -567],
+      [-8000, 4200],
+    ];
+    let seen = 0;
+    for (const camera of cameras) {
+      const wide = viewDecorations(backdrop, camera, view);
+      for (const item of viewDecorations(backdrop, camera)) {
+        expect(wide, galaxy).toContainEqual(item);
+      }
+      seen += wide.length;
+    }
+    expect(seen, galaxy).toBeGreaterThan(0);
+  }
+});

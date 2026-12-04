@@ -64,14 +64,11 @@ export interface PremiseLine {
 }
 /** A prologue panel. Its choice replaces Continue; its optional questions never gate progress. */
 /**
- * A storybook location with Art's background: the Earth scenes (Ada's room also before the rock
- * is polished and with the recorder, Grandma's garden also with the tray spilled and replanted)
- * and aboard: Ada's ship from outside on every page set on the ship, and in the emergency jump's
- * red on the jump-home page.
+ * A storybook location with Art's background image: the Earth scenes (Ada's room also before the
+ * rock is polished and with the recorder, Grandma's garden also with the tray spilled and
+ * replanted).
  */
 export type ArtBackground =
-  | "aboard"
-  | "aboardEmergency"
   | "adaRoom"
   | "adaRoomInvitations"
   | "adaRoomMorning"
@@ -98,8 +95,13 @@ export type ArtBackground =
   | "schoolHallway"
   | "schoolyard"
   | "schoolyardFriends";
+/**
+ * Aboard: Ada's ship from outside over the galaxy's live field on every page set on the ship, and
+ * with the emergency jump's jets and tint on the jump-home page. No background image.
+ */
+export type AboardBackground = "aboard" | "aboardEmergency";
 /** A storybook page's location. */
-export type Background = ArtBackground;
+export type Background = AboardBackground | ArtBackground;
 
 export interface PrologueStep extends PremiseLine {
   /** Where the page is; aboard unless given. */

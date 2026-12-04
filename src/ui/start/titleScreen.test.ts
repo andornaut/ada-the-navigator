@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { JET_LENGTH, plumeReach } from "../../../art/tools/ship-jet-layers.ts";
 import { FRAME, mouthEdgeJetMouths } from "../../../art/tools/ship-model.ts";
 import { plumePolygon } from "../../../art/tools/ship-plume.ts";
+import { readAboardArt } from "../../art/aboardArt.ts";
 import {
   engineJets,
   jetLength,
@@ -37,6 +38,25 @@ const withMouths = (change: (mouth: Fields, index: number) => Fields) => ({
 const coordinates = (points: string) => points.split(/[ ,]/u).map(Number);
 
 describe("title screen art", () => {
+  it("draws the jump home's title ship with aboard.json's Engine level jets", () => {
+    const aboard = readAboardArt(
+      (data.ship as Fields).frame,
+      publicJson((publicJson("/art/manifest.json") as { aboard: string }).aboard),
+    )!;
+    const engine = readEngineJets(publicJson("/art/ship-jets.json"))!;
+    const fills = (level: number) =>
+      [
+        ...new Set(
+          jetPolygons(readTitleScreen(manifest.assets, engineJets(engine, level), data)!).map(
+            ({ fill }) => fill,
+          ),
+        ),
+      ].sort();
+    // Ordinary and holodisk pages: Engine 1's blue; the jump home: Engine 2's red, as Art lists.
+    expect(fills(1)).toEqual(["#2585d0", "#64caff"]);
+    expect(fills(aboard.emergency.engineLevel)).toEqual(["#da4531", "#fcbd9f"]);
+  });
+
   it("links title-screen.json from the core manifest as titleScreen", () => {
     expect(manifest.titleScreen).toBe("/art/title-screen.json");
     expect(art).not.toBeNull();

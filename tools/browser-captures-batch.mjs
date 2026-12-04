@@ -1552,9 +1552,9 @@ export function batchCaptures(ctx) {
 
   // Ada's hull shape at 2 device px per CSS px: flight under way at 0.6 of her top speed at
   // headings 0, 16, 32 and 48 of 64, the start screen, then aboard: the holodisk moment's first
-  // page, where Art's holodisk frames play, and its next page, an ordinary aboard page that draws
-  // the title screen's ship over the backdrop. Each ship view adds a close-up of her canopy and
-  // tail. Flight and the start screen come first, so an aboard failure leaves their frames.
+  // page, where Art's holodisk frames play over the title ship, and its next page, which draws
+  // the title ship alone over the zoomed-out field. Each ship view adds a close-up of her canopy
+  // and tail. Flight and the start screen come first, so an aboard failure leaves their frames.
   async function shipShape() {
     await inTurn(FIX_HEADINGS, async (heading) => {
       const name = `ship-shape-${heading}`;
@@ -1570,8 +1570,7 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("ship-shape-title.png");
     await ctx.closeUp("ship-shape-title-close.png", { selector: ".ada-start-ship" });
     // A saved holodisk moment shows again from its first page on Continue. That page plays Art's
-    // holodisk frames and hides the title screen's ship (storyPresentation.ts aboardGalaxy); the
-    // pages after it are ordinary aboard pages, which draw it.
+    // holodisk frames over the title ship; the pages after it draw the ship alone.
     const aboard = flightModel(1);
     aboard.state.progress[1].holodisk = true;
     aboard.state.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };

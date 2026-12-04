@@ -16,9 +16,11 @@ import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";
 
+// The story art each storybook loads: none, unless a test supplies it.
+const storyArt = vi.hoisted(() => ({ load: (): Promise<unknown> => new Promise(() => {}) }));
 vi.mock("./storyArt.ts", async (original) => ({
   ...(await original<typeof import("./storyArt.ts")>()),
-  loadStoryArt: () => new Promise(() => {}),
+  loadStoryArt: () => storyArt.load(),
 }));
 
 class Element extends EventTarget {
@@ -214,6 +216,7 @@ function setup(beforeMount?: (host: Element) => void) {
   const doc = Object.assign(new EventTarget(), {
     activeElement: null,
     createElement: (tag: string) => new Element(tag),
+    createElementNS: (_namespace: string, tag: string) => new Element(tag),
     defaultView: win,
     fonts: { ready: fontsReady },
   });
@@ -269,6 +272,78 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
+it("draws an aboard page's title ship in its frame box on the aboard canvas, with no image", async () => {
+  const ship = { height: 43.9, left: 39.5, top: 17.2, width: 24.7 };
+  const loaded = {
+    aboard: ship,
+    backgrounds: { grandmaGarden: "/garden.webp" },
+    bases: {},
+    canvases: { aboard: { height: 540, width: 960 } },
+    composites: {},
+    holodisk: null,
+    overnight: null,
+    subjects: { aboard: { bottom: 261, top: 172 } },
+    thumbnails: {},
+    transitions: [],
+  };
+  storyArt.load = () => Promise.resolve(loaded);
+  const art = {
+    jets: [
+      {
+        alpha: 1,
+        color: 0xda4531,
+        points: [
+          { x: 0, y: 0 },
+          { x: 4, y: 0 },
+          { x: 0, y: 4 },
+        ],
+      },
+    ],
+    keyline: 1.41,
+    pivot: { x: 0.5, y: 0.5 },
+    ships: new Map([[null, "/ship-52.svg"]]),
+  } as unknown as NonNullable<StoryPageView["aboard"]>["art"];
+  try {
+    const f = setup();
+    // The loaded art's images are fetched and decoded as it arrives.
+    vi.stubGlobal(
+      "Image",
+      class {
+        src = "";
+        decode = () => Promise.resolve();
+      },
+    );
+    await Promise.resolve();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+    const shipNode = () => f.host.all().find((node) => node.className === "ada-story-ship")!;
+    const base = () => f.host.all().find((node) => node.className === "ada-story-art")!;
+    // An Earth page shows its image and no ship.
+    expect(shipNode().hidden).toBe(true);
+    expect(base().style.backgroundImage).toBe("url('/garden.webp')");
+    f.story.show({ ...page, aboard: { art, paint: null }, background: "aboard" });
+    expect(shipNode().hidden).toBe(false);
+    expect(shipNode().parentElement).toBe(base());
+    expect([shipNode().style.left, shipNode().style.top]).toEqual(["39.5%", "17.2%"]);
+    expect([shipNode().style.width, shipNode().style.height]).toEqual(["24.7%", "43.9%"]);
+    // The keyline, the jets in the page's colours, then the hull frame.
+    expect(shipNode().children.map(({ tag }) => tag)).toEqual(["svg", "svg", "img"]);
+    expect(
+      shipNode()
+        .all()
+        .filter(({ tag }) => tag === "polygon")
+        .map((node) => node.getAttribute("fill")),
+    ).toContain("#da4531");
+    expect(base().style.backgroundImage).toBe("");
+    f.story.show(page);
+    expect(shipNode().hidden).toBe(true);
+    expect(shipNode().children).toEqual([]);
+  } finally {
+    storyArt.load = () => new Promise(() => {});
+  }
+});
+
 it("rejects a missing Storybook navigation binding before mounting the hidden layer", () => {
   const bind = actionBinding.bindAdaAction;
   vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((action, element) =>

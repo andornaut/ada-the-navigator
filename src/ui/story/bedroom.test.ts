@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
+import { type ArtBackground, BACKGROUND_ART } from "../../data/storybook.ts";
 import { jumpHomeScene, roomBackground, roomScene } from "../../model/storybook.ts";
 import { bedroomBackground, isBedroom } from "./bedroom.ts";
 
 describe("shared bedroom", () => {
   it("counts every room variant, and nothing else, as Ada's room", () => {
-    const keys = Object.keys(BACKGROUND_ART) as Background[];
+    const keys = Object.keys(BACKGROUND_ART) as ArtBackground[];
     expect(keys.filter(isBedroom).length).toBeGreaterThan(5);
     for (const key of keys) {
       expect(isBedroom(key), key).toBe(BACKGROUND_ART[key].startsWith("story-ada-room"));

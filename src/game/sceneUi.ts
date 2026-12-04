@@ -22,6 +22,7 @@ import {
   lightGalaxy,
   markerHue,
   RASTER_SCALE_EVENT,
+  readAboardArt,
   readBeaconArt,
   readCacheArt,
   readDestruction,
@@ -53,8 +54,9 @@ import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
-import { galaxyCard } from "../data/storybook.ts";
+import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
 import { coarsePointer } from "../input/index.ts";
+import { fields } from "../lib/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
@@ -150,7 +152,7 @@ import {
   readGalaxyArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene } from "./sceneJump.ts";
-import { type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
+import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
 
 const scanViews = new WeakMap<
   object,
@@ -164,7 +166,9 @@ const scanViews = new WeakMap<
 
 const pennyLayers = new WeakMap<object, ReturnType<typeof createPennyMarkerLayer>>();
 const interactionCards = new WeakMap<object, ReturnType<typeof createInteractionCard>>();
-const titleArts = new WeakMap<object, TitleScreenArt | null>();
+// The title ship each aboard page draws: Engine 1's jets aboard, the jump home's Engine level
+// on the jump-home page.
+const aboardShips = new WeakMap<object, Readonly<Record<AboardBackground, TitleScreenArt>>>();
 
 const openCampaignRewinds = new WeakMap<UiContext, () => boolean>();
 const writingCampaignRewinds = new WeakSet<UiContext>();
@@ -176,6 +180,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
   Scene &
   Pick<
     GameScene,
+    | "aboardArt"
     | "add"
     | "ammoPackArt"
     | "asteroidArt"
@@ -330,10 +335,11 @@ export function buildScene(scene: UiContext): void {
   );
   scene.cameras.main.setBackgroundColor(background);
   scene.spaceBackground = background;
-  fitPlayCamera(
-    scene,
-    scene.cameras.main,
-    () => aboardGalaxy(scene.model.state, scene.model.storyView?.page) !== null,
+  // An aboard page draws the galaxy's field over the whole canvas at Art's field zoom.
+  fitPlayCamera(scene, scene.cameras.main, () =>
+    aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
+      ? null
+      : (scene.aboardArt?.fieldZoom ?? 1),
   );
   // SVGs (as each is next drawn, rasterDrawn), and the touch chrome on RASTER_SCALE_EVENT,
   // rasterise again once a resize moves the camera's zoom far enough (art/svg/rasters.ts).
@@ -618,23 +624,37 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => scene.shell.dispose());
   // The start screen's art: its field, wordmark, each paint's ship frame and the speed jets at
   // Engine level 1.
-  const titleArt = readTitleScreen(
-    (manifest?.assets ?? []).map((asset) => {
-      const heading = materialShipHeading(asset);
-      return heading === undefined
-        ? asset
-        : {
-            ...asset,
-            path: materialShipFrames(scene, asset.paint ?? null)[heading] ?? "",
-          };
-    }),
-    scene.shipJets && engineJets(scene.shipJets, 1),
-    scene.cache.json.get(TITLE_SCREEN_KEY),
-  );
+  const titleAssets = (manifest?.assets ?? []).map((asset) => {
+    const heading = materialShipHeading(asset);
+    return heading === undefined
+      ? asset
+      : {
+          ...asset,
+          path: materialShipFrames(scene, asset.paint ?? null)[heading] ?? "",
+        };
+  });
+  const titleData = scene.cache.json.get(TITLE_SCREEN_KEY);
+  const titleShipAt = (engineLevel: number) =>
+    readTitleScreen(
+      titleAssets,
+      scene.shipJets && engineJets(scene.shipJets, engineLevel),
+      titleData,
+    );
+  const titleArt = titleShipAt(1);
   if (!titleArt || !scene.shipJets || !hasShipHeadings(scene.shipAssets)) {
     throw new Error("Required first-screen art or speed jets are invalid");
   }
-  titleArts.set(scene, titleArt);
+  // The aboard pages' field and ship (art/aboard.md); without Art's data the field is unzoomed
+  // and the jump home keeps Engine 1's jets.
+  scene.aboardArt = readAboardArt(
+    fields(fields(titleData)?.ship)?.frame,
+    scene.cache.json.get(ABOARD_KEY),
+  );
+  aboardShips.set(scene, {
+    aboard: titleArt,
+    aboardEmergency:
+      (scene.aboardArt && titleShipAt(scene.aboardArt.emergency.engineLevel)) ?? titleArt,
+  });
   scene.shell.setTitleArt(titleArt);
   // Update now saves the game before it switches builds.
   saveBeforeUpdate(() => flushScene(scene));
@@ -1844,8 +1864,13 @@ export function refreshScene(scene: UiContext, covered = false): void {
     story && {
       ...storyPageView(story.page, story.choices, story.canGoBack, story.canSkip),
       run: story.run,
-      ...(aboardGalaxy(state, story.page) !== null && titleArts.get(scene)
-        ? { aboard: { art: titleArts.get(scene)!, paint: state.economy.paint } }
+      ...(isAboard(story.page.background) && aboardShips.get(scene)
+        ? {
+            aboard: {
+              art: aboardShips.get(scene)![story.page.background],
+              paint: state.economy.paint,
+            },
+          }
         : {}),
     },
     null,

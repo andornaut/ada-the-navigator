@@ -9,9 +9,6 @@ let nextJetMask = 0;
 let nextKeyline = 0;
 
 export const TITLE_SHIP_STYLE = `
-.ada-story-ship .ada-start-keyline,
-.ada-story-ship .ada-start-jets,
-.ada-story-ship .ada-start-ship,
 .ada-start .ada-start-keyline,
 .ada-start .ada-start-jets,
 .ada-start .ada-start-ship{

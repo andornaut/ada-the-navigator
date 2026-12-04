@@ -1018,6 +1018,15 @@ try {
   // selection opens or flight begins, and returns each page's background, its image and text,
   // and, just after its press, the transition frame fading in and whether the panel hid.
   const storyShots = new Set();
+  // In the page: the aboard ship's jet colours, sorted.
+  const shipFills = () =>
+    [
+      ...new Set(
+        [...document.querySelectorAll(".ada-story-ship:not([hidden]) polygon[fill]")].map((node) =>
+          node.getAttribute("fill"),
+        ),
+      ),
+    ].sort();
   async function readStory(remaining = 60, pages = []) {
     await page.waitForFunction(
       () =>
@@ -1033,17 +1042,20 @@ try {
     }
     assert.ok(remaining > 0, "Storybook pages must reach galaxy selection");
     // The art loads once, after the manifest: Art's background image, or on an aboard page the
-    // title screen's ship (.ada-story-ship) over the last-played galaxy's backdrop, with no image.
+    // title screen's ship (.ada-story-ship) over the current galaxy's zoomed-out field, with no
+    // image.
     await page.waitForFunction(
       () =>
         document.querySelector(".ada-story-art")?.style.backgroundImage ||
         document.querySelector(".ada-story-ship:not([hidden])")?.childElementCount,
     );
     pages.push({
-      // Whether the title screen's ship draws, as on an ordinary aboard page.
+      // Whether the title screen's ship draws, as on every aboard page.
       aboardShip: await page.evaluate(() =>
         Boolean(document.querySelector(".ada-story-ship:not([hidden])")?.childElementCount),
       ),
+      // The ship's jet colours.
+      shipFills: await page.evaluate(shipFills),
       art: await page
         .locator(".ada-story-art")
         .first()
@@ -1344,8 +1356,8 @@ try {
     ["aboard"],
     "Every prologue page from Ada's arrival shows aboard",
   );
-  // Every Earth page shows its location's image from Art's manifest; an ordinary aboard page
-  // draws the title screen's ship over the last-played galaxy's backdrop instead, with no image.
+  // Every Earth page shows its location's image from Art's manifest; an aboard page draws the
+  // title screen's ship over the current galaxy's zoomed-out field instead, with no image.
   // Only the glowing room's press aboard plays the rock glow, hiding the panel as its first frame
   // fades in.
   const { BACKGROUND_ART } = await import(new URL("../src/data/storybook.ts", import.meta.url));
@@ -4285,9 +4297,23 @@ try {
   await storyNext().waitFor({ state: "visible", timeout: 30000 });
   // The emergency jump's overlay ends before the jump-home page is captured.
   await page.waitForFunction(() => !document.querySelector(".ada-jump"), null, { timeout: 30000 });
-  await page.waitForFunction(() =>
-    document.querySelector(".ada-story-art")?.style.backgroundImage.includes("aboard-emergency"),
+  // The jump-home page draws the title ship with the jump home's jets over the tinted field, with
+  // no image.
+  await page.waitForFunction(
+    () => document.querySelector(".ada-story-ship:not([hidden])")?.childElementCount,
   );
+  const ordinaryFills = launchPages.find(({ aboardShip }) => aboardShip).shipFills;
+  const jumpHome = await page.evaluate(shipFills);
+  assert.equal(
+    await page
+      .locator(".ada-story-art")
+      .first()
+      .evaluate((art) => art.style.backgroundImage),
+    "",
+    "The jump-home page has no background image",
+  );
+  assert.equal(jumpHome.length, ordinaryFills.length, "The jump home's ship draws its jets");
+  assert.notDeepEqual(jumpHome, ordinaryFills, "The jump home's jets take its Engine level");
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${output}/overnight-aboard-emergency.png` });
   await storyNext().click();

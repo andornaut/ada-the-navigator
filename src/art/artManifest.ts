@@ -10,6 +10,8 @@ import { whaleFrameAsset } from "./whaleArt.ts";
 
 /** The core manifest's assets and links that the game reads. */
 export interface CoreManifest<T> {
+  /** The aboard pages' field zoom, ship placement, jump home and holodisk (public/art/aboard.json). */
+  readonly aboard?: string;
   readonly shipHeadings?: ShipHeadingContract;
   /** Shared ship geometry and material slots for every declared paint. */
   readonly shipMaterials?: string;
@@ -83,8 +85,6 @@ export const ABOARD_HOLODISK_FRAMES: ReadonlySet<string> = new Set([
   "aboard-holodisk-2",
   "aboard-holodisk-3",
 ]);
-// The raw SVG viewport origin is independent of Storybook's placement.
-export const ABOARD_HOLODISK_ORIGIN = { x: 379, y: 133 };
 
 /**
  * Whether a galaxy manifest's asset loads with the galaxy's first flight: hull headings, props and

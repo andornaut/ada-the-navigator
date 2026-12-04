@@ -347,7 +347,14 @@ split it in halves to stay within the run's limit. `story-glows-<view>` takes
 each boarding rock glow's steps and the sleep page's glow.
 `story-strips-<view>-0`, `-1` and `-2` each open a third of the story runs at
 their first page and record the run's measured panel tops by background in
-`story-strips-<view>-<part>.json`. `ui-policy` and `ui-policy-flight` take each surface at
+`story-strips-<view>-<part>.json`. `aboard-field` takes each aboard page type (an
+ordinary page, the holodisk moment at its last frame and the jump home) on
+Sunflower and Phantom at 844x390 with the phone insets and at 1920x1080, with each
+canvas rect and the ship's frame box on the aboard canvas in
+`aboard-field-<view>.json`; `aboard-field-phone` and `aboard-field-desktop-1920`
+take one view each. `aboard-field-cost` records the main thread's task and script
+time per frame on an ordinary aboard page and in flight in the same galaxy, at both
+views, in `aboard-field-cost.json`. `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
@@ -518,9 +525,9 @@ plumes at those headings at 0.6 of her top speed in Sunflower's light field and
 Phantom's dark one, then the start screen ship, the Galaxy Map ship and the
 warp's settle-24 pose. `ship-shape` takes
 her flight at headings 0, 16, 32 and 48 at 0.6 of her top speed, the start
-screen, the holodisk moment's first page aboard and the ordinary aboard page
-after it, which draws the start screen's ship, each ship view with a close-up of
-her canopy and tail.
+screen, the holodisk moment's first page aboard, with Art's frames over the start
+screen's ship, and the aboard page after it, which draws the ship alone, each ship
+view with a close-up of her canopy and tail.
 
 `placements` takes the salvage beacons, Whirlpool's nursery beacon and
 Andromeda's spare beacon after their reveal, and `hostile-tops` each family's

@@ -127,14 +127,18 @@ export function storyCamera(view: Size, stripTop: number | null, scene: StorySce
   };
 }
 
-/** Cover the Earth art window with an existing backdrop, keeping its canonical game-area centre. */
-export function storyBackdropRect(view: Size, image: Size): Rect {
+/**
+ * Cover the Earth art window with an existing backdrop, keeping its canonical game-area centre:
+ * a rect in world logical px for a camera that scales the world by `zoom` about that centre, so
+ * the image draws at no less than its own size on screen.
+ */
+export function storyBackdropRect(view: Size, image: Size, zoom = 1): Rect {
   const area = playView(view);
   const across = area.x + SCREEN.width / 2;
   const down = area.y + SCREEN.height / 2;
   const horizontal = 2 * Math.max(across, view.width - across);
   const vertical = 2 * Math.max(down, view.height - down);
-  const scale = Math.max(1, horizontal / image.width, vertical / image.height);
+  const scale = Math.max(1, horizontal / image.width, vertical / image.height) / zoom;
   const width = image.width * scale;
   const height = image.height * scale;
   return { height, width, x: SCREEN.width / 2 - width / 2, y: SCREEN.height / 2 - height / 2 };

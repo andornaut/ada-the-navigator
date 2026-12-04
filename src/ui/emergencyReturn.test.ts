@@ -415,7 +415,7 @@ describe("storybook pages over the flight", () => {
     const { flushScene, frame, model, refreshScene, renderConversation, scene, setRendering } =
       calm();
     const storyTick = vi.spyOn(model, "storyTick");
-    show(model, { background: "aboard", holodisk: true });
+    show(model, { background: "kitchen" });
     frame();
     frame();
     expect(scene.draw).not.toHaveBeenCalled();
@@ -435,9 +435,13 @@ describe("storybook pages over the flight", () => {
     expect(refreshScene).toHaveBeenLastCalledWith(scene, false);
   });
 
-  it("keeps drawing and rendering under an ordinary ABOARD page, which shows the backdrop", () => {
+  it.each<Page>([
+    { background: "aboard" },
+    { background: "aboard", holodisk: true },
+    { background: "aboardEmergency" },
+  ])("keeps drawing and rendering under an aboard page %o, which shows the field", (page) => {
     const { frame, model, renderConversation, scene, setRendering } = calm();
-    show(model, { background: "aboard" });
+    show(model, page);
     frame();
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledOnce();

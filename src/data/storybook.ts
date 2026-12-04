@@ -1,7 +1,7 @@
 import { GALAXY_ID } from "./galaxies.ts";
-import type { ArtBackground, Background, GalaxyNumber } from "./types.ts";
+import type { AboardBackground, ArtBackground, Background, GalaxyNumber } from "./types.ts";
 
-export type { ArtBackground, Background } from "./types.ts";
+export type { AboardBackground, ArtBackground, Background } from "./types.ts";
 
 /** Each chapter's Earth scenes and their locations. */
 export const CHAPTER_BACKGROUNDS: Readonly<
@@ -35,8 +35,6 @@ export const CHAPTER_BACKGROUNDS: Readonly<
  * composite with Ada's playing sprite.
  */
 export const BACKGROUND_ART: Readonly<Record<ArtBackground, string>> = {
-  aboard: "aboard",
-  aboardEmergency: "aboard-emergency",
   adaRoom: "story-ada-room",
   adaRoomInvitations: "story-ada-room-invitations",
   adaRoomMorning: "story-ada-room-morning",
@@ -64,6 +62,28 @@ export const BACKGROUND_ART: Readonly<Record<ArtBackground, string>> = {
   schoolyard: "story-schoolyard",
   schoolyardFriends: "story-schoolyard-friends",
 };
+
+/** The aboard pages, which draw the title ship over the galaxy's live field (art/aboard.md). */
+export const ABOARD_BACKGROUNDS: readonly AboardBackground[] = ["aboard", "aboardEmergency"];
+
+/** Whether a page is set aboard, with no background image. */
+export function isAboard(background: Background): background is AboardBackground {
+  return (ABOARD_BACKGROUNDS as readonly Background[]).includes(background);
+}
+
+/**
+ * The ids Art's story transitions (story-transition.json) give the aboard pages' field and ship,
+ * which a transition cuts or fades to as it would to an image.
+ */
+export const ABOARD_STEP_IDS: Readonly<Record<AboardBackground, string>> = {
+  aboard: "aboard",
+  aboardEmergency: "aboard-emergency",
+};
+
+/** A background's id in Art's story files: its manifest image's, or an aboard step's. */
+export function backgroundId(background: Background): string {
+  return isAboard(background) ? ABOARD_STEP_IDS[background] : BACKGROUND_ART[background];
+}
 
 /**
  * The overnight recharge's sleep scene (gameplay/rules.md): 2 to 3 seconds that a tap skips

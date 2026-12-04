@@ -164,6 +164,31 @@ describe("camera shake", () => {
   });
 });
 
+it.each([1, 2])(
+  "zooms an aboard field out about the play view's centre, which stays in place, at DPR%s",
+  (r) => {
+    let field: number | null = null;
+    const fake = fakeScene({ height: 390, width: 844 }, r);
+    fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => field);
+    const zoom = fake.camera.zoom;
+    const centre = [
+      fake.camera.viewport[0]! + 360 * zoom,
+      fake.camera.viewport[1]! + 180 * zoom,
+    ] as const;
+    field = 0.35;
+    fake.tick();
+    expect(fake.camera.viewport).toEqual([0, 0, 844 * r, 390 * r]);
+    expect(fake.camera.zoom).toBeCloseTo(zoom * 0.35, 9);
+    // World (360, 180), the play view's centre, draws at the same device pixel as before.
+    expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(centre[0], 9);
+    expect((180 - fake.camera.scroll[1]!) * fake.camera.zoom).toBeCloseTo(centre[1], 9);
+    field = null;
+    fake.tick();
+    expect(fake.camera.zoom).toBeCloseTo(zoom, 9);
+    expect(fake.camera.scroll).toEqual([0, 0]);
+  },
+);
+
 describe("play cameras", () => {
   it("keeps the main camera on the game area at the fit's zoom from the top-left", () => {
     const fake = fakeScene({ height: 390, width: 844 }, 2);
@@ -195,12 +220,12 @@ describe("play cameras", () => {
 it.each([1, 2])(
   "expands only Earth presentation without moving canonical game coordinates at DPR%s",
   (r) => {
-    let aboard = false;
+    let aboard: number | null = null;
     const fake = fakeScene({ height: 575, width: 1280 }, r);
     fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => aboard);
     const beforeX = fake.camera.viewport[0]! + 360 * fake.camera.zoom;
     const zoom = fake.camera.zoom;
-    aboard = true;
+    aboard = 1;
     fake.tick();
     expect(fake.camera.viewport).toEqual([0, 0, 1280 * r, 575 * r]);
     expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(beforeX, 9);
@@ -211,7 +236,7 @@ it.each([1, 2])(
     // Full bleed scrolls the canvas up by the centred area's top, so world y 0 stays put.
     const top = Math.round(599 * fake.camera.zoom);
     expect(-fake.camera.scroll[1]! * fake.camera.zoom).toBeCloseTo(top, 9);
-    aboard = false;
+    aboard = null;
     fake.tick();
     expect(fake.camera.viewport).toEqual([0, top, 390 * r, 195 * r]);
     expect(fake.camera.scroll).toEqual([0, 0]);

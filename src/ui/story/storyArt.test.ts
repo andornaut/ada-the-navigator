@@ -2,12 +2,20 @@ import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { readAboardArt } from "../../art/aboardArt.ts";
 import { CONTENT } from "../../data/content.ts";
-import { BACKGROUND_ART } from "../../data/storybook.ts";
-import type { ArtBackground } from "../../data/types.ts";
+import {
+  ABOARD_BACKGROUNDS,
+  ABOARD_STEP_IDS,
+  BACKGROUND_ART,
+  isAboard,
+} from "../../data/storybook.ts";
+import type { ArtBackground, Background } from "../../data/types.ts";
 import { boardingScene, prologueScene } from "../../model/storybook.ts";
 import { STORY_BACKGROUND, type SubjectBand } from "../layout/storyPage.ts";
 import {
+  aboardPlacement,
+  aboardShipBox,
   type ArtAsset,
   loadStoryArt,
   readStoryTransitions,
@@ -26,10 +34,15 @@ import { readStoryCompositionAssets } from "./storyCompositions.ts";
 
 const publicFile = (path: string) => new URL(`../../../public${path}`, import.meta.url);
 const manifest = JSON.parse(readFileSync(publicFile("/art/manifest.json"), "utf8")) as {
+  aboard: string;
   assets: ArtAsset[];
   storyCompositions?: string;
   storyTransition: string;
+  titleScreen: string;
 };
+const readPublic = (path: string): unknown => JSON.parse(readFileSync(publicFile(path), "utf8"));
+const titleFrame = (readPublic(manifest.titleScreen) as { ship: { frame: number } }).ship.frame;
+const aboardData = readPublic(manifest.aboard);
 const transitionData: unknown = JSON.parse(
   readFileSync(publicFile(manifest.storyTransition), "utf8"),
 );
@@ -48,8 +61,9 @@ const asset = (id: string) => assets.find((entry) => entry.id === id);
 
 const LABELS = { next: "Next", pickUpRock: "Pick up the rock." };
 
-// Every background drawn from Art's assets.
+// Every background drawn from Art's assets, and every page's background.
 const KEYS = Object.keys(BACKGROUND_ART) as ArtBackground[];
+const ALL_KEYS: readonly Background[] = [...KEYS, ...ABOARD_BACKGROUNDS];
 
 describe("storybook art", () => {
   it("resolves every background key to a manifest image 540 high and at least 960 wide", () => {
@@ -167,7 +181,7 @@ describe("storybook art", () => {
 
   // Each rock glow: Ada's ordinary, invitation, recorder and party rooms into aboard, each through
   // its own room's three glow frames.
-  const GLOWS: readonly { aboard: ArtBackground; frames: string; room: ArtBackground }[] = [
+  const GLOWS: readonly { aboard: Background; frames: string; room: ArtBackground }[] = [
     { aboard: "aboard", frames: "story-ada-room-glow", room: "adaRoom" },
     { aboard: "aboard", frames: "story-ada-room-invitations-glow", room: "adaRoomInvitations" },
     { aboard: "aboard", frames: "story-ada-room-party-glow", room: "adaRoomParty" },
@@ -175,10 +189,10 @@ describe("storybook art", () => {
   ] as const;
   // A composite shares its base's image, so a page on Dad's recorder room glows as the room does.
   const bases = storyBases(assets);
-  const glows = (from: ArtBackground, to: ArtBackground) =>
+  const glows = (from: Background, to: Background) =>
     GLOWS.some(({ aboard, room }) => room === (bases[from] ?? from) && aboard === to);
 
-  it("joins each glowing room to aboard with its rock glow frames", () => {
+  it("joins each glowing room to aboard with its rock glow frames, then cuts to the field", () => {
     for (const { aboard, frames, room } of GLOWS) {
       const steps = transitionStepsForBackgrounds({ bases, transitions }, false, {
         from: room,
@@ -191,7 +205,7 @@ describe("storybook art", () => {
         asset(`${frames}-1`)?.path,
         asset(`${frames}-2`)?.path,
         asset(`${frames}-3`)?.path,
-        backgrounds[aboard],
+        null,
       ]);
       expect(steps?.map(({ fadeMs, holdMs }) => [fadeMs, holdMs])).toEqual([
         [320, 0],
@@ -202,17 +216,17 @@ describe("storybook art", () => {
     }
   });
 
-  it("replaces the glow frames with one cross-fade under reduced motion", () => {
+  it("replaces the glow frames with one fade to the field under reduced motion", () => {
     for (const { aboard, room } of GLOWS) {
       expect(
         transitionStepsForBackgrounds({ bases, transitions }, true, { from: room, to: aboard }),
-      ).toEqual([{ fadeMs: 400, holdMs: 0, url: backgrounds[aboard] }]);
+      ).toEqual([{ fadeMs: 400, holdMs: 0, url: null }]);
     }
   });
 
   it("cuts between every other pair of pages, and back from aboard", () => {
-    for (const from of KEYS) {
-      for (const to of KEYS) {
+    for (const from of ALL_KEYS) {
+      for (const to of ALL_KEYS) {
         if (!glows(from, to)) {
           expect(
             transitionStepsForBackgrounds({ bases, transitions }, false, { from, to }),
@@ -230,13 +244,30 @@ describe("storybook art", () => {
       steps: [{ background: to, fadeMs: 0, holdMs: 0 }],
     });
     const joined = readStoryTransitions(manifest.assets, {
-      anyName: entry("aboard-emergency"),
+      anyName: entry("story-kitchen"),
+      toEmergency: { ...entry(ABOARD_STEP_IDS.aboardEmergency), from: "story-park" },
       version: 1,
     });
+    expect(transitionSteps(joined, backgrounds.adaRoom, backgrounds.kitchen, false)).toEqual([
+      { fadeMs: 0, holdMs: 0, url: backgrounds.kitchen },
+    ]);
+    expect(transitionSteps(joined, backgrounds.adaRoom, backgrounds.park, false)).toBeNull();
+    // An aboard step resolves to the field, which has no image.
+    expect(transitionSteps(joined, backgrounds.park, null, true)).toEqual([
+      { fadeMs: 400, holdMs: 0, url: null },
+    ]);
     expect(
-      transitionSteps(joined, backgrounds.adaRoom, backgrounds.aboardEmergency, false),
-    ).toEqual([{ fadeMs: 0, holdMs: 0, url: backgrounds.aboardEmergency }]);
-    expect(transitionSteps(joined, backgrounds.adaRoom, backgrounds.aboard, false)).toBeNull();
+      transitionStepsForBackgrounds({ bases, transitions: joined }, false, {
+        from: "park",
+        to: "aboardEmergency",
+      }),
+    ).toEqual([{ fadeMs: 0, holdMs: 0, url: null }]);
+    expect(
+      transitionStepsForBackgrounds({ bases, transitions: joined }, false, {
+        from: "park",
+        to: "aboard",
+      }),
+    ).toBeNull();
   });
 
   it("leaves out a transition that names an image the manifest lacks", () => {
@@ -283,12 +314,51 @@ describe("storybook art", () => {
       expect(aboard.length).toBeGreaterThan(0);
       expect(new Set(aboard)).toEqual(new Set(["aboard"]));
     }
-    expect(BACKGROUND_ART.aboard).toBe("aboard");
-    expect(BACKGROUND_ART.aboardEmergency).toBe("aboard-emergency");
+    expect(ABOARD_BACKGROUNDS.filter(isAboard)).toEqual(["aboard", "aboardEmergency"]);
+    expect(KEYS.filter(isAboard)).toEqual([]);
+  });
+});
+
+describe("aboard canvas", () => {
+  const aboard = readAboardArt(titleFrame, aboardData)!;
+
+  it("has no manifest image: aboard.json gives every aboard page its canvas and subject band", () => {
+    expect(aboard).not.toBeNull();
+    for (const id of Object.values(ABOARD_STEP_IDS)) {
+      expect(asset(id), id).toBeUndefined();
+    }
+    for (const key of ABOARD_BACKGROUNDS) {
+      expect(storyBackgrounds(assets)[key], key).toBeUndefined();
+      expect(aboardPlacement(aboard, "canvas")[key], key).toEqual({ height: 540, width: 960 });
+      expect(aboardPlacement(aboard, "subject")[key], key).toEqual({ bottom: 261, top: 172 });
+    }
+    expect(aboardPlacement(null, "canvas")).toEqual({});
+  });
+
+  it("places the title ship's 96 px frame 237 square about canvas (498, 211.31)", () => {
+    const box = aboardShipBox(aboard);
+    expect(box.left).toBeCloseTo(((498 - 237 / 2) / 960) * 100, 9);
+    expect(box.top).toBeCloseTo(((211.31 - 237 / 2) / 540) * 100, 9);
+    expect(box.width).toBeCloseTo((237 / 960) * 100, 9);
+    expect(box.height).toBeCloseTo((237 / 540) * 100, 9);
+  });
+
+  it("reads the field zoom, the jump home and the title's frame, refusing another frame", () => {
+    expect(aboard.fieldZoom).toBe(0.35);
+    expect(aboard.emergency).toEqual({ engineLevel: 2, multiply: "#ff9e94" });
+    expect(readAboardArt(titleFrame + 1, aboardData)).toBeNull();
+    const broken = (change: Record<string, unknown>) =>
+      readAboardArt(titleFrame, { ...(aboardData as object), ...change });
+    expect(broken({ field: { zoom: 0 } })).toBeNull();
+    expect(broken({ subject: { bottom: 100, top: 200 } })).toBeNull();
+    expect(broken({ emergency: { engineLevel: 0, multiply: "#ff9e94" } })).toBeNull();
+    expect(broken({ emergency: { engineLevel: 2, multiply: "red" } })).toBeNull();
+    expect(broken({ ship: { centre: { x: 498 }, size: 237 } })).toBeNull();
   });
 });
 
 describe("shared story background transitions", () => {
+  // A stale manifest row named aboard does not stand in for the field.
   const assets: ArtAsset[] = [
     { id: "story-ada-room", path: "/day.webp" },
     { id: "story-ada-room-recorder", path: "/day.webp" },
@@ -336,7 +406,7 @@ describe("shared story background transitions", () => {
     ).toHaveLength(1);
     expect(
       transitionStepsForBackgrounds(art, true, { from: "adaRoomRecorder", to: "aboard" }),
-    ).toEqual([{ fadeMs: 400, holdMs: 0, url: "/aboard.webp" }]);
+    ).toEqual([{ fadeMs: 400, holdMs: 0, url: null }]);
   });
 
   it("resolves an existing compatibility alias without selecting another room's transition", () => {
@@ -363,6 +433,13 @@ it("reads the same story compositions from the caller's core manifest without fe
     expect(fetch.mock.calls.filter(([url]) => url === "/art/manifest.json")).toHaveLength(1);
     expect(supplied.backgrounds.adaRoomUnpolished).toBeTruthy();
     expect(Object.values(supplied.composites).some((layers) => layers.length > 0)).toBe(true);
+    // aboard.json, checked against the title's frame, places the ship and every aboard canvas.
+    const aboard = readAboardArt(titleFrame, aboardData)!;
+    expect(supplied.aboard).toEqual(aboardShipBox(aboard));
+    expect(supplied.canvases.aboard).toEqual(aboard.canvas);
+    expect(supplied.canvases.aboardEmergency).toEqual(aboard.canvas);
+    expect(supplied.subjects.aboardEmergency).toEqual(aboard.subject);
+    expect(supplied.backgrounds.aboard).toBeUndefined();
   } finally {
     vi.unstubAllGlobals();
   }
@@ -375,6 +452,8 @@ it("keeps failed story sidecars optional when its root manifest is already avail
     const supplied = await loadStoryArt(manifest);
     expect(supplied.transitions).toEqual([]);
     expect(supplied.holodisk).toBeNull();
+    expect(supplied.aboard).toBeNull();
+    expect(supplied.canvases.aboard).toBeUndefined();
     expect(supplied.overnight).toBeNull();
     expect(fetch).not.toHaveBeenCalledWith("/art/manifest.json");
   } finally {

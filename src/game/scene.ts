@@ -3,6 +3,7 @@ import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore
 import { GameObjects, Loader, Scene, Scenes } from "phaser";
 
 import {
+  type AboardArt,
   ADA_LAYERS,
   ADA_MISSILES,
   adaDepth,
@@ -180,7 +181,13 @@ import {
   rasterDrawn,
   startRockLoads,
 } from "./sceneAssets.ts";
-import { drawBackdrop, drawBackdropLayer, drawBackdropLayers } from "./sceneBackdrop.ts";
+import {
+  aboardField,
+  drawBackdrop,
+  drawBackdropLayer,
+  drawBackdropLayers,
+  drawFieldTint,
+} from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
 import { drawRockBreaks, drawZips, startRockBreaks, startZips } from "./sceneEffects.ts";
 import { drawEffect, drawEnemyWeapons, enemyWeaponsView } from "./sceneEnemies.ts";
@@ -203,7 +210,13 @@ import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import { drawPhantomAllies, drawPhantomFlagship, drawPhantomSettlement } from "./scenePhantom.ts";
 import { clearPhantomJump } from "./scenePhantomJump.ts";
 import { clearPhantomSong } from "./scenePhantomSong.ts";
-import { type Asset, DESTRUCTION_PATH, screenToWorld, TITLE_SCREEN_KEY } from "./sceneShared.ts";
+import {
+  ABOARD_KEY,
+  type Asset,
+  DESTRUCTION_PATH,
+  screenToWorld,
+  TITLE_SCREEN_KEY,
+} from "./sceneShared.ts";
 import { acknowledgeTargetDraws } from "./sceneTargetMarkers.ts";
 import {
   buildScene,
@@ -396,6 +409,10 @@ export class GameScene extends Scene {
   plateInk: Record<"multiply" | "screen", GameObjects.Graphics> | null = null;
   starImages: GameObjects.Image[] = [];
   streakInk: GameObjects.Graphics | null = null;
+  // Art's aboard pages (art/aboard.md): the field zoom, ship placement and jump home, and the
+  // one rectangle that multiplies the jump home's field by its tint.
+  aboardArt: AboardArt | null = null;
+  fieldTint: GameObjects.Rectangle | null = null;
   // Rock SVGs requested from the loader, and whether new ones wait for a start.
   rockRequests = new Set<string>();
   rockQueued = false;
@@ -615,6 +632,9 @@ export class GameScene extends Scene {
         if (manifest.titleScreen) {
           this.load.json(TITLE_SCREEN_KEY, manifest.titleScreen);
         }
+        if (manifest.aboard) {
+          this.load.json(ABOARD_KEY, manifest.aboard);
+        }
         const sidecars = readSidecars(manifest.sidecars);
         if (!sidecars) {
           throw new Error("The art manifest's sidecars map is malformed");
@@ -760,6 +780,7 @@ export class GameScene extends Scene {
       this.skyImage = null;
       this.plateInk = null;
       this.streakInk = null;
+      this.fieldTint = null;
       this.backdropSprites.clear();
       this.craftJets.clear();
       this.backdropItems.clear();
@@ -1136,7 +1157,7 @@ export class GameScene extends Scene {
   }
 
   private draw(): void {
-    // A storybook page over the flight, such as an ordinary ABOARD page, shows only the backdrop.
+    // A storybook page over the flight, an aboard page, shows only the backdrop.
     const flight = this.model.storyView ? null : this.model.state.flight;
     const galaxy = this.model.state.mode === "space" ? flight?.galaxy : undefined;
     this.fieldLight = lightGalaxy(this.lightGalaxies, galaxy);
@@ -1195,19 +1216,23 @@ export class GameScene extends Scene {
       rock.sprite?.setVisible(false);
     }
     this.ship.setVisible(Boolean(flight) && this.model.state.mode === "space" && !this.warpCover);
-    const presentationGalaxy = aboardGalaxy(this.model.state, this.model.storyView?.page);
+    const page = this.model.storyView?.page;
+    const presentationGalaxy = aboardGalaxy(this.model.state, page);
     if (presentationGalaxy !== null) {
       loadGalaxyArt(this, presentationGalaxy);
     }
-    drawBackdropLayer(
+    const field =
+      flight && this.model.state.mode === "space"
+        ? { camera: [flight.player.x, flight.player.y] as const, galaxy: flight.galaxy, zoom: null }
+        : presentationGalaxy === null
+          ? null
+          : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
+    drawBackdropLayer(this, field);
+    drawBackdropLayers(this, field);
+    drawFieldTint(
       this,
-      flight && this.model.state.mode === "space" ? flight.galaxy : presentationGalaxy,
-      presentationGalaxy !== null,
-    );
-    drawBackdropLayers(
-      this,
-      flight && this.model.state.mode === "space" ? flight : null,
-      presentationGalaxy,
+      field,
+      page?.background === "aboardEmergency" ? (this.aboardArt?.emergency.multiply ?? null) : null,
     );
     if (!flight || this.model.state.mode !== "space") {
       this.needleRenderer?.clear();

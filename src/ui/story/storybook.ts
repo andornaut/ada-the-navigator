@@ -104,7 +104,10 @@ export interface StoryLabels {
 
 export interface StoryPageView {
   readonly background: Background;
-  /** Existing homepage ship composition over the scene-owned galaxy backdrop. */
+  /**
+   * An aboard page's title ship, in the selected paint with its page's jets, drawn on the aboard
+   * canvas over the galaxy's live field, which the scene draws.
+   */
   readonly aboard?: { readonly art: TitleScreenArt; readonly paint: string | null };
   /** The chapter's panel title, heading the text on opening, resolution and closing pages. */
   readonly heading?: string;
@@ -368,10 +371,18 @@ const PRESSED_STORY_BUTTON = `.ada-controls .ada-story
   .ui-standard-button.ada-button:not(:disabled,[aria-disabled=true]):is(:active,[data-story-pressed])`;
 
 export const STORYBOOK_STYLE = `
+/* The title ship's frame box on the aboard canvas: its keyline, jets and hull fill it. */
 .ada-controls .ada-story-ship{
   position:absolute;
-  inset:0;
   pointer-events:none
+}
+.ada-controls .ada-story-ship > *{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  image-rendering:pixelated
 }
 
 .ada-controls .ada-story-art-window{
@@ -773,12 +784,13 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     return image;
   }) as [HTMLDivElement, HTMLDivElement];
   incoming.style.opacity = "0";
-  // Overlays draw over the base image, by id: a composite's at full, the overnight's as it plays.
-  const overlays = new Map<string, HTMLDivElement>();
+  // An aboard page's ship on the base canvas, under the overlays (the holodisk frames).
   const aboardShip = document.createElement("div");
   aboardShip.className = "ada-story-ship";
   aboardShip.hidden = true;
-  background.append(aboardShip);
+  base.append(aboardShip);
+  // Overlays draw over the base image, by id: a composite's at full, the overnight's as it plays.
+  const overlays = new Map<string, HTMLDivElement>();
   const panel = document.createElement("section");
   panel.className = "ada-card ada-story-panel";
   panel.setAttribute("role", "region");
@@ -942,6 +954,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     delete background.dataset.action;
   };
   let art: StoryArt = {
+    aboard: null,
     backgrounds: {},
     bases: {},
     canvases: {},
@@ -1165,8 +1178,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   };
   // A cross-fade frame keeps the base's camera; one on a canvas of another size, such as aboard
   // after the house, takes its own.
-  const placeStep = (node: HTMLDivElement, url: string) => {
-    const key = storyBackgroundKey(art.backgrounds, shownKey, url);
+  const placeStep = (node: HTMLDivElement, url: string | null) => {
+    const key = url === null ? null : storyBackgroundKey(art.backgrounds, shownKey, url);
     const canvas = key ? art.canvases[key] : undefined;
     const current = shownKey ? art.canvases[shownKey] : undefined;
     if (
@@ -1180,7 +1193,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       keepPlacement(base, node);
     }
   };
-  const image = (url: string | undefined) => (url ? `url('${url}')` : "");
+  const image = (url: string | null | undefined) => (url ? `url('${url}')` : "");
   const placeOverlay = createStoryOverlay;
   const overlayFor = (overlay: StoryOverlay): HTMLDivElement => {
     let node = overlays.get(overlay.id);
@@ -1210,9 +1223,9 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const setBackground = (key: Background, anchored: boolean) => {
     shownKey = key;
     background.dataset.background = key;
-    base.style.backgroundImage = rendered?.aboard ? "" : image(art.backgrounds[key]);
+    base.style.backgroundImage = image(art.backgrounds[key]);
     place(base, key, anchored);
-    showOverlays(rendered?.aboard ? [] : (art.composites[key] ?? []), 1);
+    showOverlays(art.composites[key] ?? [], 1);
   };
   // The overnight sequence's running animations and step timer.
   let nightTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1366,7 +1379,14 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       done();
       return;
     }
-    if (step.fadeMs > 0) {
+    if (step.fadeMs > 0 && step.url === null) {
+      // The aboard field and ship have no image: the picture fades out over the field.
+      fade = base.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: step.fadeMs,
+        easing: "linear",
+        fill: "forwards",
+      });
+    } else if (step.fadeMs > 0) {
       incoming.style.backgroundImage = image(step.url);
       placeStep(incoming, step.url);
       showIncomingOverlays(step.overlays ?? []);
@@ -1428,6 +1448,21 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     background.dataset.action = "story-sleep";
     assertAdaActionBindings(background);
   };
+  // An aboard page's title ship in its frame box on the aboard canvas, once Art's aboard data
+  // places it.
+  const showShip = (page: StoryPageView | null) => {
+    const box = page?.aboard ? art.aboard : null;
+    aboardShip.hidden = box === null;
+    Object.assign(aboardShip.style, {
+      height: box ? `${box.height}%` : "",
+      left: box ? `${box.left}%` : "",
+      top: box ? `${box.top}%` : "",
+      width: box ? `${box.width}%` : "",
+    });
+    aboardShip.replaceChildren(
+      ...(box && page?.aboard ? titleShipView(page.aboard.art, page.aboard.paint) : []),
+    );
+  };
   const navigationButtons = [skip, previous, next];
   const render = (
     page: StoryPageView | null,
@@ -1450,11 +1485,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       }
     }
     layer.classList.toggle("ada-story-half", Boolean(page && !page.sleep));
-    aboardShip.hidden = !page?.aboard;
-    aboardShip.style.height = page?.aboard && !page.sleep ? "50%" : "";
-    aboardShip.replaceChildren(
-      ...(page?.aboard ? titleShipView(page.aboard.art, page.aboard.paint) : []),
-    );
+    showShip(page);
     backdropShown = backdrop;
     layer.hidden = page === null && backdrop === null;
     skip.hidden = page === null || !page.canSkip;
@@ -1562,7 +1593,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       ...(art.overnight?.overlays.map((overlay) => overlay.url) ?? []),
       ...art.transitions.flatMap(({ reducedMotion, steps }) =>
         [...steps, ...reducedMotion].flatMap((step) => [
-          step.url,
+          ...(step.url === null ? [] : [step.url]),
           ...(step.overlays?.map((overlay) => overlay.url) ?? []),
         ]),
       ),
@@ -1574,6 +1605,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     if (rendered) {
       // The bases arrive with the art: the run is measured again on them.
       relayout();
+      showShip(rendered);
     }
     if (shownKey && nightTimer === undefined) {
       setBackground(shownKey, rendered !== null);

@@ -40,6 +40,10 @@ function fixture() {
   };
   const item = { asset: "d", height: 1650, id: "0,0", rotation: -18, width: 2200, x: 1, y: 2 };
   const view = vi.fn(() => [item]);
+  // The zoomed field's view: the play view divided by the zoom.
+  const fieldView = vi.fn((_scene: unknown, zoom: number | null) =>
+    zoom === null ? [720, 360] : [720 / zoom, 360 / zoom],
+  );
   const context = createContext({
     BACKDROP_DEPTH,
     drawFarItems: vi.fn(),
@@ -47,6 +51,7 @@ function fixture() {
     drawSky: vi.fn(),
     drawStars: vi.fn(),
     drawStreaks: vi.fn(),
+    fieldView,
     viewDecorations: view,
   });
   runInContext(ts.transpile(code), context);
@@ -58,9 +63,10 @@ function fixture() {
       c: unknown,
       u: unknown,
     ) => void,
+    fieldView,
     image,
     item,
-    layers: context.drawBackdropLayers as (s: unknown, f: unknown, g?: unknown) => void,
+    layers: context.drawBackdropLayers as (s: unknown, f: unknown) => void,
     scene,
     view,
   };
@@ -106,16 +112,17 @@ describe("production rare decoration drawing", () => {
     f.draw(f.scene, 1, {}, [0, 0], new Set());
     f.scene.model.galaxyMapShownInFlight = true;
     f.scene.galaxyBackdrops.set(1, {});
-    f.layers(f.scene, { galaxy: 1, player: { x: 0, y: 0 } });
+    f.layers(f.scene, { camera: [0, 0], galaxy: 1, zoom: null });
     expect(f.image.destroy).toHaveBeenCalledOnce();
     expect(f.scene.backdropItems.size).toBe(0);
   });
-  it("renders the selected ABOARD galaxy with the existing layers at a stationary camera without a flight", () => {
+  it("draws an aboard galaxy's layers for its camera over the zoomed field's view", () => {
     const f = fixture();
     const backdrop = {};
     f.scene.galaxyBackdrops.set(4, backdrop);
-    f.layers(f.scene, null, 4);
-    expect(f.view).toHaveBeenCalledWith(backdrop, [0, 0]);
+    f.layers(f.scene, { camera: [120, -40], galaxy: 4, zoom: 0.35 });
+    expect(f.fieldView).toHaveBeenCalledWith(f.scene, 0.35);
+    expect(f.view).toHaveBeenCalledWith(backdrop, [120, -40], [720 / 0.35, 360 / 0.35]);
     expect(f.image.setVisible).toHaveBeenCalledWith(true);
     f.layers(f.scene, null);
     expect(f.image.destroy).toHaveBeenCalledOnce();

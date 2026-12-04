@@ -1,6 +1,6 @@
+export { type AboardArt, readAboardArt } from "./aboardArt.ts";
 export {
   ABOARD_HOLODISK_FRAMES,
-  ABOARD_HOLODISK_ORIGIN,
   type CoreManifest,
   galaxyLoadsAtOnce,
   type GalaxyManifest,
@@ -39,6 +39,7 @@ export {
   readGalaxyBackdrop,
   SKY_AREA,
   streakEnds,
+  VIEW_MARGIN,
   viewFar,
   viewPlanets,
   viewPlates,

@@ -19,7 +19,8 @@ import { type DecorationLayer, readDecorations } from "./rareDecorations.ts";
 // (u, v) - origin plus the view's centre, the origin being the camera's projected world position
 // times the parallax.
 
-const VIEW: Xy = [SCREEN.width, SCREEN.height];
+/** The play view's size: the view the layers fill in flight. */
+export const VIEW: Xy = [SCREEN.width, SCREEN.height];
 const CENTRE: Xy = [SCREEN.width / 2, SCREEN.height / 2];
 /** Logical px drawn past each edge of the view, so a camera shake shows no bare field. */
 export const VIEW_MARGIN = 16;
@@ -478,9 +479,15 @@ const motifReach = new WeakMap<GalaxyBackdrop["plates"]["motif"], number>();
 
 /**
  * The motif plates over the view (and its margin) for a camera at world `camera`: the even
- * nodes in the galaxy's first step and the odd ones in its second.
+ * nodes in the galaxy's first step and the odd ones in its second. `view` is the size the layers
+ * fill about the play view's centre: the play view in flight, larger on a zoomed-out field.
  */
-export function viewPlates(rules: BackdropRules, galaxy: GalaxyBackdrop, camera: Xy): ViewPlate[] {
+export function viewPlates(
+  rules: BackdropRules,
+  galaxy: GalaxyBackdrop,
+  camera: Xy,
+  view: Xy = VIEW,
+): ViewPlate[] {
   const origin = layerOrigin(camera, rules.plates.parallax);
   const { motif, steps } = galaxy.plates;
   let reach = motifReach.get(motif);
@@ -488,7 +495,7 @@ export function viewPlates(rules: BackdropRules, galaxy: GalaxyBackdrop, camera:
     reach = Math.max(...motif.rings.flat().map(([u, v]) => Math.max(Math.abs(u), Math.abs(v))));
     motifReach.set(motif, reach);
   }
-  return motifPlates(rules.plates, motif.rings, viewRect(origin, VIEW, EDGE), reach).map(
+  return motifPlates(rules.plates, motif.rings, viewRect(origin, view, EDGE), reach).map(
     ({ even, rings }) => {
       const { multiply, screen } = steps[even ? 0 : 1];
       return {
@@ -512,18 +519,20 @@ export interface ViewPlanet {
 /** A planet's extent from its centre in units of its radius: the ring's 2 r and its edge. */
 const PLANET_EXTENT = 2.15;
 
-/** Whether an item at view point (x, y) reaching `rx` by `ry` from it meets the view's margin. */
-const meetsView = (x: number, y: number, rx: number, ry: number): boolean =>
-  x + rx > -VIEW_MARGIN &&
-  x - rx < VIEW[0] + VIEW_MARGIN &&
-  y + ry > -VIEW_MARGIN &&
-  y - ry < VIEW[1] + VIEW_MARGIN;
+/**
+ * Whether an item at view point (x, y) reaching `rx` by `ry` from it meets the margin of a view
+ * of size `view` about the play view's centre.
+ */
+const meetsView = (view: Xy, x: number, y: number, rx: number, ry: number): boolean =>
+  Math.abs(x - CENTRE[0]) - rx < view[0] / 2 + VIEW_MARGIN &&
+  Math.abs(y - CENTRE[1]) - ry < view[1] / 2 + VIEW_MARGIN;
 
 /** The planets that meet the view for a camera at world `camera`, on the chunk checker. */
 export function viewPlanets(
   rules: BackdropRules,
   galaxy: GalaxyBackdrop,
   camera: Xy,
+  view: Xy = VIEW,
 ): ViewPlanet[] {
   const { planets } = galaxy;
   if (planets.length === 0) {
@@ -538,7 +547,7 @@ export function viewPlanets(
     galaxy.seed,
     rule.salt,
     rule,
-    viewRect(origin, VIEW, [largest, largest]),
+    viewRect(origin, view, [largest, largest]),
   ).flatMap((item) => {
     if (rule.checker && !evenCell(item.i, item.j)) {
       return [];
@@ -552,7 +561,7 @@ export function viewPlanets(
       recipe.size;
     // Only a ringed planet draws past its disc.
     const reach = recipe.look === "ringed" ? r * PLANET_EXTENT : r;
-    if (!meetsView(x, y, reach, reach)) {
+    if (!meetsView(view, x, y, reach, reach)) {
       return [];
     }
     return [{ id: item.id, r, recipe, x, y }];
@@ -572,7 +581,12 @@ export interface ViewFar {
 const GLOW_REACH = 3;
 
 /** The far items that meet the view for a camera at world `camera`. */
-export function viewFar(rules: BackdropRules, galaxy: GalaxyBackdrop, camera: Xy): ViewFar[] {
+export function viewFar(
+  rules: BackdropRules,
+  galaxy: GalaxyBackdrop,
+  camera: Xy,
+  view: Xy = VIEW,
+): ViewFar[] {
   const { far } = galaxy;
   if (far.length === 0) {
     return [];
@@ -584,11 +598,11 @@ export function viewFar(rules: BackdropRules, galaxy: GalaxyBackdrop, camera: Xy
   const reach: Xy = [Math.max(nebula[0], cluster[0]), Math.max(nebula[1], cluster[1])];
   // The chunk lookup reaches the wider look; each item stays only when its own look's extent
   // meets the view, so no off-screen cluster is baked.
-  return chunkItems(galaxy.seed, rule.salt, rule, viewRect(origin, VIEW, reach)).flatMap((item) => {
+  return chunkItems(galaxy.seed, rule.salt, rule, viewRect(origin, view, reach)).flatMap((item) => {
     const [x, y] = toView(origin, [item.x, item.y]);
     const recipe = far[Math.floor(hashUnit(galaxy.seed, item.id, "far-look") * far.length)]!;
     const [rx, ry] = recipe.look === "nebula" ? nebula : cluster;
-    if (!meetsView(x, y, rx, ry)) {
+    if (!meetsView(view, x, y, rx, ry)) {
       return [];
     }
     return [
@@ -636,6 +650,7 @@ export function viewStars(
   camera: Xy,
   seconds: number,
   reducedMotion: boolean,
+  view: Xy = VIEW,
 ): ViewStar[] {
   const { brightness, chunk, large, salt, twinkle } = rules.stars;
   const { seed } = galaxy;
@@ -654,7 +669,7 @@ export function viewStars(
   for (const layer of rules.stars.layers) {
     const origin = layerOrigin(camera, layer.parallax);
     const reach = layer.radius * large.scale;
-    const rect = viewRect(origin, VIEW, [VIEW_MARGIN + reach, VIEW_MARGIN + reach]);
+    const rect = viewRect(origin, view, [VIEW_MARGIN + reach, VIEW_MARGIN + reach]);
     for (let i = Math.floor(rect[0] / chunk); i <= Math.floor(rect[2] / chunk); i++) {
       for (let j = Math.floor(rect[1] / chunk); j <= Math.floor(rect[3] / chunk); j++) {
         const id = `${i},${j}`;
@@ -748,12 +763,13 @@ export function viewStreaks(
   rules: BackdropRules,
   galaxy: GalaxyBackdrop,
   camera: Xy,
+  view: Xy = VIEW,
 ): ViewStreak[] {
   const rule = rules.streaks;
   const origin = layerOrigin(camera, rule.parallax);
   const reach = rule.length / 2 + VIEW_MARGIN;
   const angle = (galaxy.streaks.angle * Math.PI) / 180;
-  return checkerItems(rule.cell, viewRect(origin, VIEW, [reach, reach])).map((item) => {
+  return checkerItems(rule.cell, viewRect(origin, view, [reach, reach])).map((item) => {
     const [x, y] = toView(origin, [item.x, item.y]);
     return { angle, length: rule.length, x, y };
   });

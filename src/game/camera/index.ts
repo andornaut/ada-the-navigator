@@ -88,19 +88,23 @@ export function shakeIntensity(zoom: number, intensity: number): number {
 type FitScene = Pick<Scene, "events" | "scale">;
 type FitCamera = Pick<Cameras.Scene2D.Camera, "setViewport">;
 
-// Keeps camera's viewport at rectOf the canvas's fit, at the fit's zoom with its origin at the
-// top-left, now and on every resize, until scene shuts down. It reads the scale manager rather
-// than the resize event's size, since one refit fires several.
+// Keeps camera's viewport at rectOf the canvas's fit, at the fit's zoom (times scaleOf) with its
+// origin at the top-left, now and on every resize, until scene shuts down. It reads the scale
+// manager rather than the resize event's size, since one refit fires several.
 function keepViewport(
   scene: FitScene,
   camera: FitCamera,
   rectOf: (fit: RenderFit) => Rect,
   scrollOf?: (fit: RenderFit) => Point,
+  scaleOf: () => number = () => 1,
 ): () => void {
   const fit = (): void => {
     const at = sceneFit(scene);
     const { height, width, x, y } = rectOf(at);
-    const fitted = camera.setViewport(x, y, width, height).setOrigin(0, 0).setZoom(at.zoom);
+    const fitted = camera
+      .setViewport(x, y, width, height)
+      .setOrigin(0, 0)
+      .setZoom(at.zoom * scaleOf());
     const scroll = scrollOf?.(at);
     if (scroll) {
       fitted.setScroll(scroll.x, scroll.y);
@@ -113,30 +117,40 @@ function keepViewport(
   return fit;
 }
 
-// Keeps camera (scene's main camera by default) on the game area (playViewport).
+// The scroll that keeps the play view's centre where the game area puts it on a camera over the
+// whole canvas, its world scaled by zoom about that centre: at zoom 1, the game area's shift.
+export function fieldScroll(shift: Point, zoom: number): Point {
+  const centre = { x: SCREEN.width / 2, y: SCREEN.height / 2 };
+  return { x: centre.x - (shift.x + centre.x) / zoom, y: centre.y - (shift.y + centre.y) / zoom };
+}
+
+// Keeps camera (scene's main camera by default) on the game area (playViewport). While
+// fieldZoom gives a zoom, such as an aboard page's, the camera instead covers the whole canvas,
+// its world scaled by that zoom about the play view's centre, which stays in place.
 export function fitPlayCamera(
   scene: FitScene & Pick<Scene, "cameras">,
   camera: FitCamera = scene.cameras.main,
-  fullBleed?: () => boolean,
+  fieldZoom?: () => number | null,
 ): void {
-  if (!fullBleed) {
+  if (!fieldZoom) {
     keepViewport(scene, camera, playViewport);
     return;
   }
   const refresh = keepViewport(
     scene,
     camera,
-    (fit) => (fullBleed() ? { ...fit.backing, x: 0, y: 0 } : playViewport(fit)),
+    (fit) => (fieldZoom() === null ? playViewport(fit) : { ...fit.backing, x: 0, y: 0 }),
     (fit) => {
-      const shift = viewShift(fit);
-      return fullBleed() ? { x: -shift.x, y: -shift.y } : { x: 0, y: 0 };
+      const zoom = fieldZoom();
+      return zoom === null ? { x: 0, y: 0 } : fieldScroll(viewShift(fit), zoom);
     },
+    () => fieldZoom() ?? 1,
   );
-  let wide = fullBleed();
+  let zoom = fieldZoom();
   const modeChanged = () => {
-    const next = fullBleed();
-    if (next !== wide) {
-      wide = next;
+    const next = fieldZoom();
+    if (next !== zoom) {
+      zoom = next;
       refresh();
     }
   };

@@ -6,6 +6,9 @@ import type { Vec } from "../data/types.ts";
 export const STORY_SHIP = { blocker: 0x8a7f78, hull: 0xd9c7a6 } as const;
 // Art's start screen placement, linked from the core manifest as titleScreen.
 export const TITLE_SCREEN_KEY = "title-screen";
+// Art's aboard pages' field zoom, ship placement and jump home, linked from the core manifest as
+// aboard.
+export const ABOARD_KEY = "aboard";
 // Art's destruction data; a wreck's flash sprite shares its id plus this suffix.
 export const DESTRUCTION_PATH = "/art/enemies/destruction.json";
 

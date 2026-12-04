@@ -1,22 +1,30 @@
 import {
   ABOARD_HOLODISK_FRAMES,
-  ABOARD_HOLODISK_ORIGIN,
+  type AboardArt,
   type CanvasBox,
+  readAboardArt,
   type StoryBackgroundArt,
   type StoryOverlay,
   type StorySourceRect,
   vectorSheetSource,
 } from "../../art/index.ts";
-import { type Background, BACKGROUND_ART } from "../../data/storybook.ts";
-import { nonnegative } from "../../lib/index.ts";
-import { type Size, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
+import {
+  ABOARD_BACKGROUNDS,
+  ABOARD_STEP_IDS,
+  type Background,
+  BACKGROUND_ART,
+  backgroundId,
+} from "../../data/storybook.ts";
+import { fields, nonnegative } from "../../lib/index.ts";
+import { type Size, START_SCREEN, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
 import { readStoryCompositionAssets, validStorySourceRect } from "./storyCompositions.ts";
 
 export type { CanvasBox, StoryOverlay, StorySourceRect } from "../../art/index.ts";
 
 // Art's storybook environments, their compatibility aliases, the rock glow transitions, the overnight
-// sequence (art/storybook.md) and the holodisk moment aboard (art/aboard.md), read from the root
-// manifest and the files it links as storyTransition, storyOvernight and aboardHolodisk.
+// sequence (art/storybook.md), and the aboard canvas with its ship and holodisk moment
+// (art/aboard.md), read from the root manifest and the files it links as storyTransition,
+// storyOvernight, aboard and titleScreen.
 
 export const ART_MANIFEST_URL = "/art/manifest.json";
 
@@ -47,11 +55,12 @@ export interface ArtAsset {
 }
 
 export interface StoryArtManifest {
-  readonly aboardHolodisk?: string;
+  readonly aboard?: string;
   readonly assets?: readonly ArtAsset[];
   readonly storyCompositions?: string;
   readonly storyOvernight?: string;
   readonly storyTransition?: string;
+  readonly titleScreen?: string;
 }
 
 /**
@@ -106,7 +115,8 @@ export interface Holodisk {
 export interface TransitionStep {
   readonly fadeMs: number;
   readonly holdMs: number;
-  readonly url: string;
+  /** The step's image, or null for the aboard page's field and ship, which have none. */
+  readonly url: string | null;
   /** Layers belonging to this complete incoming background. */
   readonly overlays?: readonly StoryOverlay[];
 }
@@ -117,11 +127,14 @@ export interface StoryTransition {
   readonly fromId: string;
   readonly reducedMotion: readonly TransitionStep[];
   readonly steps: readonly TransitionStep[];
-  readonly to: string;
+  /** The last step's image, or null where it ends on the aboard field and ship. */
+  readonly to: string | null;
   readonly toId: string;
 }
 
 export interface StoryArt extends StoryBackgroundArt {
+  /** The ship's frame box on the aboard canvas, or null without Art's aboard data. */
+  readonly aboard: CanvasBox | null;
   /** Each composite background's base, by key, for the keys whose base the game names. */
   readonly bases: Partial<Record<Background, Background>>;
   /** Each background's canvas size in logical px, from its entry's display size. */
@@ -276,9 +289,14 @@ function readSteps(
   if (!Array.isArray(value) || value.length === 0) {
     return null;
   }
-  const steps = (value as unknown[]).map((entry) => {
+  const steps = (value as unknown[]).map((entry): TransitionStep | null => {
     const { background, fadeMs, holdMs } = (entry ?? {}) as Record<string, unknown>;
-    const url = typeof background === "string" ? byId.get(background) : undefined;
+    const url =
+      typeof background === "string" && Object.values(ABOARD_STEP_IDS).includes(background)
+        ? null
+        : typeof background === "string"
+          ? byId.get(background)
+          : undefined;
     return url !== undefined &&
       typeof fadeMs === "number" &&
       typeof holdMs === "number" &&
@@ -325,7 +343,7 @@ export function readStoryTransitions(
       typeof record.from === "string" &&
       steps &&
       reducedMotion &&
-      to &&
+      to !== undefined &&
       toId &&
       lastId(record.reducedMotion) === toId
       ? [{ from, fromId: record.from, reducedMotion, steps, to, toId }]
@@ -337,7 +355,7 @@ export function readStoryTransitions(
 export function transitionSteps(
   transitions: readonly StoryTransition[],
   from: string | undefined,
-  to: string | undefined,
+  to: string | null | undefined,
   reducedMotion: boolean,
 ): readonly TransitionStep[] | null {
   const transition = transitions.find((entry) => entry.from === from && entry.to === to);
@@ -350,7 +368,7 @@ export function transitionStepsForBackgrounds(
   reducedMotion: boolean,
   scenes: { readonly from: Background; readonly to: Background },
 ): readonly TransitionStep[] | null {
-  const ids = (key: Background) => [BACKGROUND_ART[key], BACKGROUND_ART[art.bases[key] ?? key]];
+  const ids = (key: Background) => [backgroundId(key), backgroundId(art.bases[key] ?? key)];
   const destinations = ids(scenes.to);
   for (const fromId of ids(scenes.from)) {
     const transition = art.transitions.find(
@@ -558,42 +576,85 @@ export function readOvernight(assets: readonly ArtAsset[], data: unknown): Overn
   };
 }
 
+// A box in the ship's 96 px frame (its top-left `at` and size in frame px) as a box on the
+// aboard canvas, where the frame is drawn ship.size square about ship.centre.
+function frameBox(
+  aboard: Pick<AboardArt, "canvas" | "ship">,
+  box: { readonly height: number; readonly width: number; readonly x: number; readonly y: number },
+): CanvasBox {
+  const { canvas, ship } = aboard;
+  const scale = ship.size / START_SCREEN.ship.frame;
+  const percent = (value: number, of: number) => (value / of) * 100;
+  return {
+    height: percent(box.height * scale, canvas.height),
+    left: percent(ship.centre.x - ship.size / 2 + box.x * scale, canvas.width),
+    top: percent(ship.centre.y - ship.size / 2 + box.y * scale, canvas.height),
+    width: percent(box.width * scale, canvas.width),
+  };
+}
+
+/** The ship's frame box on the aboard canvas, as a box on that canvas. */
+export function aboardShipBox(aboard: Pick<AboardArt, "canvas" | "ship">): CanvasBox {
+  const { frame } = START_SCREEN.ship;
+  return frameBox(aboard, { height: frame, width: frame, x: 0, y: 0 });
+}
+
 /**
- * Art's holodisk moment (aboard-holodisk.json), or null if any part is missing: its background
- * the aboard one, each overlay at its manifest `at`, both step lists overlay steps only and each
- * matching its stated total.
+ * Art's holodisk moment (aboard.json `holodisk`), or null if any part is missing: each frame a
+ * manifest entry at the `at` aboard.json gives, in frame px, drawn over the ship in its frame
+ * box at the frame's scale; both step lists overlay steps only and each matching its stated
+ * total.
  */
-export function readHolodisk(assets: readonly ArtAsset[], data: unknown): Holodisk | null {
-  const record = (data as { holodisk?: unknown } | null)?.holodisk;
+export function readHolodisk(
+  assets: readonly ArtAsset[],
+  aboard: Pick<AboardArt, "canvas" | "ship"> | null,
+  data: unknown,
+): Holodisk | null {
+  const record = fields(fields(data)?.holodisk);
   if (
+    !aboard ||
     !record ||
-    typeof record !== "object" ||
     assets.some(({ id, svgSheet }) => svgSheet && ABOARD_HOLODISK_FRAMES.has(id))
   ) {
     return null;
   }
-  const value = record as Record<string, unknown>;
-  const placed = readPlaced(assets, BACKGROUND_ART.aboard, value.overlays);
-  if (value.background !== BACKGROUND_ART.aboard || !placed || !nonnegative(value.exitFadeMs)) {
+  const placed = Object.entries(fields(record.overlays) ?? {}).map(([id, entry]) => {
+    const at = fields(fields(entry)?.at);
+    const frame = assets.find((asset) => asset.id === id);
+    const { displayHeight: height, displayWidth: width } = frame ?? {};
+    return frame?.at &&
+      at?.x === frame.at.x &&
+      at.y === frame.at.y &&
+      height !== undefined &&
+      width !== undefined &&
+      height > 0 &&
+      width > 0
+      ? { box: frameBox(aboard, { height, width, ...frame.at }), id, url: frame.path }
+      : null;
+  });
+  if (
+    placed.length === 0 ||
+    !placed.every((overlay) => overlay !== null) ||
+    !nonnegative(record.exitFadeMs)
+  ) {
     return null;
   }
   const overlays = new Map(placed.map((overlay) => [overlay.id, overlay]));
-  const byId = urls(assets);
-  const steps = readOvernightSteps(assets, overlays, byId, value.steps);
-  const reducedMotion = readOvernightSteps(assets, overlays, byId, value.reducedMotion);
+  const steps = readOvernightSteps(assets, overlays, urls(assets), record.steps);
+  const reducedMotion = readOvernightSteps(assets, overlays, urls(assets), record.reducedMotion);
   const frames = (list: readonly OvernightStep[] | null) =>
     list?.every((step) => step.kind === "overlay") === true;
   if (
     !frames(steps) ||
     !frames(reducedMotion) ||
-    overnightMs(steps!) !== value.durationMs ||
-    overnightMs(reducedMotion!) !== value.reducedMotionMs
+    overnightMs(steps!) !== record.durationMs ||
+    overnightMs(reducedMotion!) !== record.reducedMotionMs
   ) {
     return null;
   }
   return {
     durationMs: overnightMs(steps!),
-    exitFadeMs: value.exitFadeMs,
+    exitFadeMs: record.exitFadeMs,
     overlays: placed,
     reducedMotion: reducedMotion!,
     reducedMotionMs: overnightMs(reducedMotion!),
@@ -658,10 +719,14 @@ async function fetchHolodiskSheet(path: string): Promise<Document> {
   }
 }
 
-async function loadHolodisk(assets: readonly ArtAsset[], data: unknown): Promise<Holodisk | null> {
+async function loadHolodisk(
+  assets: readonly ArtAsset[],
+  aboard: AboardArt | null,
+  data: unknown,
+): Promise<Holodisk | null> {
   const frames = assets.filter(({ id }) => ABOARD_HOLODISK_FRAMES.has(id));
   if (!frames.some(({ svgSheet }) => svgSheet)) {
-    return readHolodisk(assets, data);
+    return readHolodisk(assets, aboard, data);
   }
   const path = frames[0]!.path;
   if (
@@ -678,8 +743,9 @@ async function loadHolodisk(assets: readonly ArtAsset[], data: unknown): Promise
     const xml = await fetchHolodiskSheet(path);
     const resolved = new Map(
       frames.map((frame) => {
-        const { height, width } = frame;
+        const { at, height, width } = frame;
         if (
+          !at ||
           height === undefined ||
           width === undefined ||
           !Number.isFinite(height) ||
@@ -691,12 +757,8 @@ async function loadHolodisk(assets: readonly ArtAsset[], data: unknown): Promise
         }
         const member = {
           ...frame,
-          path: vectorSheetSource(
-            xml,
-            path,
-            { height, id: frame.id, width },
-            ABOARD_HOLODISK_ORIGIN,
-          ),
+          // Each root's viewBox starts at its `at` in the ship's frame.
+          path: vectorSheetSource(xml, path, { height, id: frame.id, width }, at),
         };
         delete member.svgSheet;
         return [frame.id, member] as const;
@@ -704,6 +766,7 @@ async function loadHolodisk(assets: readonly ArtAsset[], data: unknown): Promise
     );
     return readHolodisk(
       assets.map((asset) => resolved.get(asset.id) ?? asset),
+      aboard,
       data,
     );
   } catch {
@@ -712,8 +775,22 @@ async function loadHolodisk(assets: readonly ArtAsset[], data: unknown): Promise
 }
 
 /**
- * Fetches the manifest and its story transition, overnight and holodisk files; no art, no
- * transitions, no overnight sequence or no holodisk moment past a failure.
+ * Every aboard background's canvas or subject band from Art's aboard data, in place of a manifest
+ * entry's: the aboard pages share one transparent canvas. None without the data.
+ */
+export function aboardPlacement<K extends "canvas" | "subject">(
+  aboard: Pick<AboardArt, K> | null,
+  key: K,
+): Partial<Record<Background, AboardArt[K]>> {
+  return aboard
+    ? Object.fromEntries(ABOARD_BACKGROUNDS.map((background) => [background, aboard[key]]))
+    : {};
+}
+
+/**
+ * Fetches the manifest and its story transition, overnight, aboard and title screen files; no
+ * art, no transitions, no overnight sequence, or no aboard ship and holodisk moment past a
+ * failure.
  */
 export async function loadStoryArt(supplied?: StoryArtManifest): Promise<StoryArt> {
   const manifest =
@@ -721,23 +798,26 @@ export async function loadStoryArt(supplied?: StoryArtManifest): Promise<StoryAr
   const originalAssets = manifest.assets ?? [];
   const linked = (url: string | undefined) =>
     url ? fetchJson(url).catch(() => ({})) : Promise.resolve({});
-  const [transition, overnight, holodisk, compositions] = await Promise.all([
+  const [transition, overnight, aboardData, title, compositions] = await Promise.all([
     linked(manifest.storyTransition),
     linked(manifest.storyOvernight),
-    linked(manifest.aboardHolodisk),
+    linked(manifest.aboard),
+    linked(manifest.titleScreen),
     linked(manifest.storyCompositions),
   ]);
+  const aboard = readAboardArt(fields(fields(title)?.ship)?.frame, aboardData);
   const assets = manifest.storyCompositions
     ? (readStoryCompositionAssets(originalAssets, compositions) ?? [])
     : originalAssets;
   return {
+    aboard: aboard && aboardShipBox(aboard),
     backgrounds: storyBackgrounds(assets),
     bases: storyBases(assets),
-    canvases: storyCanvases(assets),
+    canvases: { ...storyCanvases(assets), ...aboardPlacement(aboard, "canvas") },
     composites: storyComposites(assets),
-    holodisk: await loadHolodisk(assets, holodisk),
+    holodisk: await loadHolodisk(assets, aboard, aboardData),
     overnight: readOvernight(assets, overnight),
-    subjects: storySubjects(assets),
+    subjects: { ...storySubjects(assets), ...aboardPlacement(aboard, "subject") },
     thumbnails: storyThumbnails(assets),
     transitions: readStoryTransitions(assets, transition),
   };

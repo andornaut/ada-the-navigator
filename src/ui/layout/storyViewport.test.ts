@@ -21,3 +21,27 @@ it.each([
   expect(rect.x + rect.width / 2).toBe(360);
   expect(rect.y + rect.height / 2).toBe(180);
 });
+
+it.each([0.35, 0.5])(
+  "covers the whole view in world px for a camera zoomed by %s about the game area's centre",
+  (zoom) => {
+    for (const css of [
+      { height: 390, width: 844 },
+      { height: 1080, width: 1920 },
+    ]) {
+      const view = logicalView(css);
+      const area = playView(view);
+      const image = { height: 360, width: 720 };
+      const rect = storyBackdropRect(view, image, zoom);
+      // Back on screen, about the game area's centre, the rect covers the view.
+      const screen = (x: number, centre: number) => centre + (x - centre) * zoom;
+      expect(screen(rect.x, 360) + area.x).toBeLessThanOrEqual(1e-9);
+      expect(screen(rect.x + rect.width, 360) + area.x).toBeGreaterThanOrEqual(view.width - 1e-9);
+      expect(screen(rect.y, 180) + area.y).toBeLessThanOrEqual(1e-9);
+      expect(screen(rect.y + rect.height, 180) + area.y).toBeGreaterThanOrEqual(view.height - 1e-9);
+      // Never smaller than its own size on screen.
+      expect(rect.width * zoom).toBeGreaterThanOrEqual(image.width);
+      expect(rect.x + rect.width / 2).toBeCloseTo(360, 9);
+    }
+  },
+);
