@@ -1,13 +1,13 @@
 // Rare giant decorations: muted native SVG frames in each galaxy's own decoration tones. Every
 // galaxy has three solid formations (art/tools/decoration-models.ts), resolved by depth into
-// flat tones. Sunflower and Andromeda also keep their three flat planet frames, on a sheet of
-// their own.
+// flat tones. Sunflower and Andromeda also have three planet frames on a sheet of their own:
+// Sunflower's ringed planets are solids, Andromeda's gas giants flat drawings.
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
-import { decorationMesh } from "./decoration-models.ts";
+import { decorationMesh, ringedPlanetMesh } from "./decoration-models.ts";
 import { type ManifestFile, replaceEntries } from "./manifest.ts";
 import { SHEET_EDGE } from "./sheet-grid.ts";
 import { svgText } from "./svg-text.ts";
@@ -53,8 +53,11 @@ function drawings(galaxy: GalaxyId): Drawing[] {
   return PLANET_FRAMES.includes(galaxy) ? [...planets, ...solids] : solids;
 }
 
-const draw = (c: Colours, galaxy: GalaxyId, { kind, variant }: Drawing) =>
-  kind === "planet" ? decorationDrawing(c, galaxy, variant) : solidDrawing(c, galaxy, variant);
+// Sunflower's planets are solids too; Andromeda's stay flat drawings.
+const draw = (c: Colours, galaxy: GalaxyId, drawing: Drawing) =>
+  drawing.kind === "planet" && galaxy !== "sunflower"
+    ? decorationDrawing(c, drawing.variant)
+    : solidDrawing(c, galaxy, drawing);
 
 const BLACK = { body: "#000000", lit: "#000000", night: "#000000", ring: "#000000" };
 
@@ -249,41 +252,6 @@ function planet(c: Colours, x: number, y: number, r: number, id: string, gas = f
   recording = wasRecording;
   return ink + "</g>";
 }
-function rings(
-  c: Colours,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  angle: number,
-  front = false,
-) {
-  if (!front) {
-    const radians = (angle * Math.PI) / 180;
-    const ring = (a: number, b: number, half: number) => {
-      const boundary = (side: number) =>
-        Array.from({ length: 128 }, (_, i): Vertex => {
-          const t = (i * tau) / 128,
-            nx = Math.cos(t) / a,
-            ny = Math.sin(t) / b,
-            length = Math.hypot(nx, ny);
-          const px = a * Math.cos(t) + (side * half * nx) / length,
-            py = b * Math.sin(t) + (side * half * ny) / length;
-          return [
-            n(x + px * Math.cos(radians) - py * Math.sin(radians)),
-            n(y + px * Math.sin(radians) + py * Math.cos(radians)),
-          ];
-        });
-      record(boundary(1), [boundary(-1)]);
-    };
-    ring(rx, ry, 6.5);
-    ring(rx * 0.88, ry * 0.82, 10);
-  }
-  const transform = `transform="rotate(${angle} ${x} ${y})"`;
-  return front
-    ? `<g ${transform}><path d="M${x - rx} ${y} A${rx} ${ry} 0 0 0 ${x + rx} ${y}" fill="none" stroke="${c.ring}" stroke-width="13"/><path d="M${x - rx * 0.88} ${y} A${rx * 0.88} ${ry * 0.82} 0 0 0 ${x + rx * 0.88} ${y}" fill="none" stroke="${c.body}" stroke-width="20"/></g>`
-    : `<g ${transform}><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="${c.ring}" stroke-width="13"/><ellipse cx="${x}" cy="${y}" rx="${rx * 0.88}" ry="${ry * 0.82}" fill="none" stroke="${c.body}" stroke-width="20"/></g>`;
-}
 // The three tones of a solid formation, light to dark, as planet palette keys: lit, body and
 // night. Sunflower takes the three tones of its planet frames, and Andromeda its ring tone as
 // the darkest, so each galaxy's solids span the range its planet frames already ship.
@@ -314,11 +282,12 @@ const inside = ([x, y]: V2, ring: readonly V2[]) => {
 // The formation fitted to the frame inside the margin and centred, as tone paths and the bodies
 // of its silhouette: the largest piece is `formation`, each further piece `part-2` onward, and
 // openings through a piece are its holes.
-function resolve(galaxy: GalaxyId, variant: number): Resolved {
-  const key = `${galaxy} ${variant}`;
+function resolve(galaxy: GalaxyId, { kind, variant }: Drawing): Resolved {
+  const key = `${galaxy} ${kind} ${variant}`;
   const cached = resolved.get(key);
   if (cached) return cached;
-  const visible = visibleFragments(decorationMesh(galaxy, variant), (point) => point);
+  const mesh = kind === "planet" ? ringedPlanetMesh(variant) : decorationMesh(galaxy, variant);
+  const visible = visibleFragments(mesh, (point) => point);
   const xs = visible.flatMap(({ points }) => points.map(([x]) => x));
   const ys = visible.flatMap(({ points }) => points.map(([, y]) => y));
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -363,9 +332,9 @@ function resolve(galaxy: GalaxyId, variant: number): Resolved {
 function solidDrawing(
   c: Colours,
   galaxy: GalaxyId,
-  variant: number,
+  drawing: Drawing,
 ): { svg: string; bodies: DecorationBody[] } {
-  const { bodies, paths } = resolve(galaxy, variant);
+  const { bodies, paths } = resolve(galaxy, drawing);
   const tones = solidTones(c, galaxy);
   const ink = paths
     .map(({ loops, tone }) => `<path fill="${tones[tone]}" d="${pathData(loops)}"/>`)
@@ -376,47 +345,13 @@ function solidDrawing(
   };
 }
 
-// The flat planet frames Sunflower and Andromeda keep.
-function decorationDrawing(
-  c: Colours,
-  galaxy: GalaxyId,
-  variant: number,
-): { svg: string; bodies: DecorationBody[] } {
+// Andromeda's flat planet frames: a banded gas giant and two moons.
+function decorationDrawing(c: Colours, variant: number): { svg: string; bodies: DecorationBody[] } {
   bodies = [];
   current = "formation";
   recording = true;
-  let ink = "";
-  const v = variant;
-  if (galaxy === "sunflower") {
-    ink +=
-      polygon(
-        [
-          [4, 50],
-          [300, 80],
-          [192, 286],
-          [0, 242],
-        ],
-        c.night,
-      ) +
-      polygon(
-        [
-          [760, 522],
-          [1024, 420],
-          [1024, 752],
-          [883, 714],
-        ],
-        c.body,
-      );
-    ink += rings(c, 512, 384, 470, 140, -18 + v * 9) + rings(c, 570, 365, 400, 205, 24 - v * 7);
-    ink += planet(c, 512, 384, 335, "giant");
-    ink +=
-      rings(c, 512, 384, 470, 140, -18 + v * 9, true) +
-      rings(c, 570, 365, 400, 205, 24 - v * 7, true);
-    ink += planet(c, 112, 584, 38, "moon");
-  } else {
-    ink += planet(c, 512 + v * 12, 384, 335, "giant", true);
-    ink += planet(c, 108, 180, 36, "moon1") + planet(c, 903, 579, 44, "moon2");
-  }
+  let ink = planet(c, 512 + variant * 12, 384, 335, "giant", true);
+  ink += planet(c, 108, 180, 36, "moon1") + planet(c, 903, 579, 44, "moon2");
   return {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">${ink}</svg>\n`,
     bodies,

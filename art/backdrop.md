@@ -70,7 +70,7 @@ Each body's normalized `polygons` have an `outer` ring and optional
 `holes`; polygons combine by union. Coordinates follow the actual visible
 drawing, with ring and hoop openings as holes. A solid formation's largest
 connected piece is the body `formation` and each further piece `part-2`
-onward; a planet frame's standalone moons have separate ids. The producer
+onward; an Andromeda planet frame's standalone moons have separate ids. The producer
 derives display size from the visible formation span, not transparent canvas
 margins. Independent bodies remain visibly larger than the canonical 42-pixel
 ship at minimum scale.
@@ -88,22 +88,28 @@ Every galaxy has three solid formations on its own theme, modelled in
 resolved by depth into flat tones under the one light from the upper left:
 tops lightest, walls facing left mid, walls facing right darkest, round
 bodies in two tones on a clean terminator. A formation is fitted inside a
-60 px margin of its frame and centred. Sunflower and Andromeda also keep
-their three flat planet frames, so their sets hold six frames: the planets
-as sprites 1 to 3 and the solids as 4 to 6.
+60 px margin of its frame and centred. Sunflower and Andromeda also have
+three planet frames, so their sets hold six frames: the planets as sprites 1
+to 3 and the solids as 4 to 6.
 
-| Galaxy    | Frames | Solid formations                                                                                                           |
-| --------- | -----: | -------------------------------------------------------------------------------------------------------------------------- |
-| Sunflower |      6 | A planet inside one broad ring; a bloom of eight petals round a seed dome; a small ringed planet and three moons in an arc |
-| Cartwheel |      3 | One wheel lying on its axle; two wheels on one long axle; one wheel on edge with its axle through it                       |
-| Whirlpool |      3 | Two, three and one spiral arms round a domed drum                                                                          |
-| Andromeda |      6 | One saucer with its lamp; two saucers stacked on one stem; three saucers stepping down in size                             |
-| Needle    |      3 | A needle through one level eye ring; two eye rings on one needle; a needle threaded through an upright eye                 |
-| Phantom   |      3 | One three-armed slab on a spindle; a slab over its turned double; a large and a small slab, each on its spindle            |
+| Galaxy    | Frames | Solid formations                                                                                                               |
+| --------- | -----: | ------------------------------------------------------------------------------------------------------------------------------ |
+| Sunflower |      6 | A planet inside one broad ring; a bloom of eight petals round a seed dome; a small ringed planet and three moons in an arc     |
+| Cartwheel |      3 | One wheel lying on its axle; two wheels on one long axle; one wheel on edge with its axle through it                           |
+| Whirlpool |      3 | Two, three and one spiral arms round a domed drum                                                                              |
+| Andromeda |      6 | One saucer with its lamp; two saucers stacked on one stem; three saucers stepping down in size                                 |
+| Needle    |      3 | A needle rising through one level eye ring; two level eye rings on one rising needle; a needle threaded through an upright eye |
+| Phantom   |      3 | One three-armed slab on a spindle; a slab over its turned double; a large and a small slab, each on its spindle                |
 
-Sunflower's and Andromeda's planet frames are golden ringed planets with
-overlapping broad rings and polygon regions, and blue-violet gas planets
-with broad curved bands and distant moons.
+A needle is one round shaft 80 to 92 model units thick, 400 to 500 long,
+whose ends taper over 1.6 radii to blunt points of half its radius.
+
+Sunflower's planet frames are solids like its formations: a golden ball
+wearing one broad, thick band tilted toward the viewer, its inner edge cut
+into the ball so planet and band are one piece; the second frame adds a
+crossing band and the third a moon seated on the band's rim
+(`ringedPlanetMesh`). Andromeda's planet frames are flat drawings of
+blue-violet gas planets with broad curved bands and two distant moons.
 
 [backdrop-decorations.ts](tools/backdrop-decorations.ts) is the native
 composition producer. `backdrop.ts` writes its assets and recipes only after

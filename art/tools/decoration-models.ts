@@ -111,10 +111,22 @@ function armSlab(
   drum(mesh, [0, 0], levels, [width * 0.62, width * 0.62], MAIN, 24);
 }
 
-// A needle of two cones, tip to tip `2 * reach` long, along `axis`.
+// A needle `2 * reach` long along `axis`: one round shaft `radius` thick whose ends taper over
+// `1.6 * radius` to blunt points of half its radius, so the whole needle reads as one thick solid.
 function needle(mesh: Mesh, axis: Point, reach: number, radius: number): void {
-  meshTube(mesh, [0, 0, 0], scaled(axis, reach), radius, 0.1, SECOND, 32);
-  meshTube(mesh, [0, 0, 0], scaled(axis, -reach), radius, 0.1, SECOND, 32);
+  const shoulder = reach - radius * 1.6;
+  meshTube(mesh, scaled(axis, -shoulder), scaled(axis, shoulder), radius, radius, SECOND, 16);
+  for (const side of [-1, 1]) {
+    meshTube(
+      mesh,
+      scaled(axis, side * shoulder),
+      scaled(axis, side * reach),
+      radius,
+      radius * 0.5,
+      SECOND,
+      16,
+    );
+  }
 }
 
 // A saucer about (x, y) with its rim's underside at height z: a keel, a rim, a cabin and a lamp.
@@ -228,19 +240,21 @@ export function decorationMesh(galaxy: GalaxyId, variant: number): Mesh {
     drum(mesh, [0, 0], [-44, 44], [78, 78], SECOND);
     meshDome(mesh, [0, 0, 44], 46, MAIN, { sides: 48, bands: 12 });
   } else if (galaxy === "needle") {
-    const level = unit([1, -1, 0]);
+    // The needle rises through its level eyes, so its round shaft and blunt end read at a glance.
+    const threaded = unit([1, -0.6, 0.45]);
     if (variant === 0) {
       ring(mesh, [0, 0], [-13, 13], [120, 78], MAIN);
-      needle(mesh, level, 215, 36);
+      needle(mesh, threaded, 200, 46);
     } else if (variant === 1) {
       for (const side of [-1, 1]) {
-        ring(mesh, [level[0] * 105 * side, level[1] * 105 * side], [-11, 11], [92, 58], MAIN);
+        const [x, y, z] = scaled(threaded, 110 * side);
+        ring(mesh, [x, y], [z - 11, z + 11], [92, 58], MAIN);
       }
-      needle(mesh, level, 270, 32);
+      needle(mesh, threaded, 250, 40);
     } else {
       const through = unit([1, 0.15, 0]);
       meshHoop(mesh, [0, 0, 0], through, 150, 104, 34, MAIN, 72);
-      needle(mesh, through, 260, 34);
+      needle(mesh, through, 240, 44);
     }
   } else if (galaxy === "andromeda") {
     if (variant === 0) {
@@ -271,6 +285,40 @@ export function decorationMesh(galaxy: GalaxyId, variant: number): Mesh {
       drum(part, [0, 0], [-reach * 0.8, 20], [6, width * 0.45], SECOND);
       mesh.push(...meshPlace(part, 0, 1, [x, y, 0]));
     }
+  }
+  return mesh;
+}
+
+// Sunflower's ringed planets: one ball wearing broad bands whose inner edge cuts into its surface,
+// so the planet and its rings read as one solid. Every band is a thick hoop, never a line. A band
+// is set by its screen tilt from upright and its opening: the share of its axis toward the viewer
+// at (1, 1, 1), so it shows as an open ellipse across the ball.
+const VIEW = unit([1, 1, 1]);
+const SCREEN_UP = unit([-1, -1, 2]);
+const SCREEN_RIGHT = unit([1, -1, 0]);
+const bandAxis = (tilt: number, opening: number): Point => {
+  const [c, s] = polar(1, tilt);
+  const along = (i: 0 | 1 | 2) => c * SCREEN_UP[i] + s * SCREEN_RIGHT[i] + opening * VIEW[i];
+  return unit([along(0), along(1), along(2)]);
+};
+
+export function ringedPlanetMesh(variant: number): Mesh {
+  const mesh: Mesh = [];
+  ball(mesh, [0, 0, 0], 100);
+  const [tilt, opening] = (
+    [
+      [-22, 0.26],
+      [-14, 0.22],
+      [18, 0.28],
+    ] as const
+  )[variant]!;
+  const axis = bandAxis(tilt, opening);
+  meshHoop(mesh, [0, 0, 0], axis, 175, 90, 32, SECOND, 96);
+  if (variant === 1) {
+    meshHoop(mesh, [0, 0, 0], bandAxis(56, 0.24), 145, 90, 28, RING, 96);
+  } else if (variant === 2) {
+    // A moon seated on the band's outer rim, at the ellipse's end.
+    ball(mesh, scaled(unit(cross(VIEW, axis)), 160), 42);
   }
   return mesh;
 }
