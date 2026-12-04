@@ -484,10 +484,12 @@ and reports refusal if activated. An offer Ada cannot buy now draws greyed out:
 unaffordable, locked with “Requires {weapon}” or ammunition already at the
 ammunition cap. This covers every row, paint swatches included, and greyed rows
 still report refusal if activated. Owned and In use rows keep their normal look.
-An upgrade row's level line names the level that purchase gives, so Ada at level
-1 sees “Level 2 of 3”; its detail card describes that level. The Cartwheel hub's
-story offer uses “Holodisk” and “Restores part of Astra's memory.” while
-available.
+Weapon and equipment upgrade rows show the offered level as “Level {n}” and
+display its level pips along the bottom of the item icon. An offer for Ada to
+upgrade from level 1 to level 2 reads “Level 2” and shows two pips, even when
+Ada cannot buy it yet. Owned upgrade rows show their current level. The purchase
+detail describes the offered level. The Cartwheel hub's story offer uses
+“Holodisk” and “Restores part of Astra's memory.” while available.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
 Obsidian, Crimson, Iris and Amber. Tapping an owned scheme puts it in use at
