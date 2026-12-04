@@ -13,8 +13,8 @@ const NAMED_STATIONS = [HUB_STATION] as const;
 const PERIOD = periodicWorldGrid({ worldSide: GALAXY_SIDE }, ECONOMY.station.cellSize).periodCells!;
 // A canonical cell coordinate runs from -OFFSET to PERIOD - 1 - OFFSET (canonicalCell).
 const OFFSET = PERIOD - Math.ceil(PERIOD / 2);
-if (PERIOD > CELL_WORDS.length || NAMED_STATIONS.length > CELL_WORDS.length) {
-  throw new RangeError("Station words cannot name every station");
+if (NAMED_STATIONS.length > CELL_WORDS.length) {
+  throw new RangeError("Station words cannot name every named station");
 }
 
 /**
@@ -32,7 +32,13 @@ export function stationWords(id: string): string {
     throw new RangeError(`No station label for ${JSON.stringify(id)}`);
   }
   const cell = canonicalCell(PERIOD, { x: Number(match[1]), y: Number(match[2]) });
-  return `${CELL_WORDS[cell.x + OFFSET]!} ${CELL_WORDS[cell.y + OFFSET]!}`;
+  const column = CELL_WORDS[cell.x + OFFSET];
+  const row = CELL_WORDS[cell.y + OFFSET];
+  // A grid wider than the word list, such as a test world, names only the cells words reach.
+  if (column === undefined || row === undefined) {
+    throw new RangeError(`No station words reach ${JSON.stringify(id)}`);
+  }
+  return `${column} ${row}`;
 }
 
 /** A station's display name: its two label words and "Station", one title row at 24 px. */
