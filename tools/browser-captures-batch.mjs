@@ -6256,17 +6256,20 @@ export function batchCaptures(ctx) {
     assert.equal(model.state.docked, station.id, "Dock at the Weapons station");
     const page = await openView("shop-weapon-tiers", { height: 360, width: 720 }, true, model);
     await page.locator('[data-station] [data-action="open-shop"]:visible').click();
-    for (const [weapon, tier] of [
-      ["laser", 2],
-      ["rapidMissile", 3],
-    ]) {
-      const item = JSON.stringify({ kind: "weaponUpgrade", weapon });
-      const row = page.locator(`[data-shop-stock] .ada-shop-row[data-item='${item}']`);
-      await row.waitFor();
-      assert.equal(await row.getAttribute("data-state"), "unaffordable");
-      assert.equal(await row.locator(".ada-shop-level").textContent(), `Level ${tier}`);
-      assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
-    }
+    await inTurn(
+      [
+        ["laser", 2],
+        ["rapidMissile", 3],
+      ],
+      async ([weapon, tier]) => {
+        const item = JSON.stringify({ kind: "weaponUpgrade", weapon });
+        const row = page.locator(`[data-shop-stock] .ada-shop-row[data-item='${item}']`);
+        await row.waitFor();
+        assert.equal(await row.getAttribute("data-state"), "unaffordable");
+        assert.equal(await row.locator(".ada-shop-level").textContent(), `Level ${tier}`);
+        assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
+      },
+    );
     await ctx.pageShot("shop-weapon-tiers.png");
   }
 
