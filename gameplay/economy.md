@@ -335,7 +335,8 @@ r from the galactic center holds one with chance
 constants and the resulting counts. Distances are shortest wrapped distances.
 The flight start's own cell always holds the starter station, placed within the
 starter distance of the flight start so Penny senses it at launch. It is one of
-the two near-start shops, and no other station lies closer to the flight start.
+the two near-start shops, and no other grid station or settlement lies closer
+to the flight start.
 The other cells nearest the flight start that the near-start shop rule below
 needs always hold a station. A station keeps the landmark map spacing from every
 landmark; a cell whose station cannot is left empty.
@@ -364,7 +365,8 @@ landmark; a cell whose station cannot is left empty.
 | Near-start shop distance from the flight start      | 1.5 station cells                                     |
 | Starter station distance from the flight start      | 1,500 to 3,000 world units                            |
 
-Cartwheel's mining hub is placed first and counts toward its area. Named story
+The starter station and Cartwheel's mining hub are placed first and count
+toward their area's average. Named story
 destinations and Andromeda's settlements are not part of the station count.
 Station placement remains seeded and stable across flights; a saved station id
 that no longer exists is dropped. The minimum station spacing applies
