@@ -17,6 +17,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { EmergencyReturn, returnedOnDepletion } from "./emergencyReturn.ts";
 import type { JumpPlay } from "./jumpOverlay.ts";
+import { safeGameArea } from "./layout/index.ts";
 import { storyCoversScene } from "./story/index.ts";
 // Execute the actual scene frame loop against the real model without booting Phaser's renderer.
 const source = ts.createSourceFile(
@@ -73,7 +74,16 @@ function setup(quantum = true) {
   const sample = vi.fn(() => ({ aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false }));
   const scene = {
     cameras: { main: { width: 720, zoom: 1 } },
-    controls: { overlay: { inert: false }, reset: vi.fn(), sample, setEnabled: vi.fn() },
+    controls: {
+      layout: () => ({
+        insets: { bottom: 0, left: 0, right: 0, top: 0 },
+        view: { height: 360, width: 720 },
+      }),
+      overlay: { inert: false },
+      reset: vi.fn(),
+      sample,
+      setEnabled: vi.fn(),
+    },
     displayedFlight: null,
     draw: vi.fn(),
     emergencyReturn: new EmergencyReturn(),
@@ -119,6 +129,7 @@ function setup(quantum = true) {
     renderConversation,
     requiredReady,
     returnedOnDepletion,
+    safeGameArea,
     sceneFit,
     screenToWorld: (v: unknown) => v,
     setRendering,
