@@ -12,6 +12,8 @@ import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
+import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { COLOURS } from "../../data/uiColours.ts";
 import {
   activityOfferName,
   type DialogueState,
@@ -85,6 +87,10 @@ export interface ConversationLineView {
   readonly speaker: Speaker;
   readonly text: string;
   readonly desktop?: string;
+  readonly quest?: {
+    readonly icon?: string;
+    readonly reward?: { readonly icon: string; readonly label: string };
+  };
 }
 
 const { name: label, padding, panel, portrait, tab, text, textGap } = CONVERSATION_BOX;
@@ -244,6 +250,35 @@ export const CONVERSATION_STYLE = `
   z-index:${EMERGENCY_RETURN.layers.dialogue}
 }
 
+.ada-conversation[data-quest]{
+  background:${COLOURS.panelFace};
+  outline:${units(1)} solid ${TASK_COLORS.story};
+  outline-offset:${units(-1)}
+}
+
+.ada-conversation-quest-icon,
+.ada-conversation-reward img{
+  width:1em;
+  height:1em;
+  object-fit:contain
+}
+
+.ada-conversation-quest-icon{
+  vertical-align:-0.15em;
+  margin-inline-end:${units(SPACING.rowGap)}
+}
+
+.ada-conversation-reward{
+  display:flex;
+  align-items:center;
+  gap:${units(SPACING.rowGap)};
+  font:${font(text)}
+}
+
+.ada-conversation-reward[hidden]{
+  display:none
+}
+
 .ada-conversation[hidden]{
   display:none
 }
@@ -385,7 +420,10 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
   column.className = "ada-conversation-text";
   const words = document.createElement("span");
   words.className = "ada-conversation-line";
-  column.append(words);
+  const reward = document.createElement("span");
+  reward.className = "ada-conversation-reward";
+  reward.hidden = true;
+  column.append(words, reward);
   const name = document.createElement("span");
   name.className = "ada-conversation-name";
   // The line and speaker provide the accessible name through the button's contents.
@@ -455,6 +493,10 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         shown = key;
         root.hidden = line === null;
         root.toggleAttribute("data-emergency", line?.key === EMERGENCY_RETURN.key);
+        root.toggleAttribute("data-quest", line?.quest !== undefined);
+        const earned = line?.quest?.reward;
+        reward.hidden = earned === undefined;
+        reward.replaceChildren();
         if (line) {
           root.dataset.side = line.side;
           root.dataset.speaker = line.speaker;
@@ -468,6 +510,22 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
             words.textContent = line.desktop ?? controlHelpText(CONTROL_WORDS, line.text);
           } else {
             words.replaceChildren(...createControlHelp(document, CONTROL_WORDS, line.text));
+          }
+          const questIcon = line.quest?.icon;
+          if (questIcon) {
+            const icon = document.createElement("img");
+            icon.className = "ada-conversation-quest-icon";
+            icon.alt = "";
+            icon.src = questIcon;
+            words.prepend(icon);
+          }
+          if (earned) {
+            const icon = document.createElement("img");
+            icon.alt = "";
+            icon.src = earned.icon;
+            const amount = document.createElement("span");
+            amount.textContent = earned.label;
+            reward.append(icon, amount);
           }
         } else {
           selectPortraitCrop(face, undefined);
