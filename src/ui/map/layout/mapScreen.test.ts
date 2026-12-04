@@ -414,7 +414,7 @@ describe("fog and Ada", () => {
     expect(([1, 2, 3, 6] as const).map(fog)).toEqual(["#c2b37f", "#9f7f73", "#9cb4aa", "#6c6072"]);
   });
 
-  it("projects the 5000 reveal radius twice as wide as tall, with a floored feather", () => {
+  it("projects the reveal radius twice as wide as tall, with a floored feather", () => {
     expect(MAP_SCREEN.fog).not.toHaveProperty("reveal");
     const reveal = fogReveal(0.0005);
     expect(reveal.rx).toBeCloseTo(EXPLORED_RADIUS * Math.SQRT2 * 0.0005);

@@ -10,7 +10,7 @@ import {
 } from "../data/edgeMarkers.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
-import { ENEMY_MARKER_RANGE } from "../data/ranges.ts";
+import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -104,7 +104,7 @@ describe("edge marker kinds", () => {
       guard: { bar: { height: 2, width: 7 }, disc: 12 },
       heavy: { disc: 12 },
     });
-    expect(range).toBe(5000);
+    expect(range).toBe(TARGET_MARKER_RANGE);
     expect(gap).toBe(1);
     // Half the drawn extent, plus the outline, plus 1.
     expect(edgeMarkerInset(0, "enemy")).toBe(4);
@@ -205,7 +205,7 @@ describe("canonical edge marker lifecycle", () => {
     Object.assign(station, OFF);
     expect(marked()).toBe(true);
   });
-  it("keeps a required route guard's marker out to 5000", () => {
+  it("keeps a required route guard's marker out to the shared range", () => {
     const guard = { ...enemy("frigate", NEAR, "guard"), routeId: "quest" },
       state = flight([guard]),
       model = markerModel(state);

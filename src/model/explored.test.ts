@@ -81,9 +81,8 @@ function recordPercent(explored: string): number {
 }
 
 describe("explored area", () => {
-  it("reveals the shared 5000 sensing and marker range round the flown path", () => {
+  it("reveals the shared sensing and marker range round the flown path", () => {
     expect(EXPLORED_RADIUS).toBe(TARGET_MARKER_RANGE);
-    expect(EXPLORED_RADIUS).toBe(5000);
     expect(CHARTING_RADIUS).toBe(25000);
   });
 
@@ -95,30 +94,32 @@ describe("explored area", () => {
       { x: 3000, y: 0 },
     ]);
     for (const point of [
-      { x: 1500, y: 4900 },
-      { x: -4800, y: 0 },
-      { x: 7900, y: 0 },
+      { x: 1500, y: EXPLORED_RADIUS - 100 },
+      { x: -(EXPLORED_RADIUS - 200), y: 0 },
+      { x: 3000 + EXPLORED_RADIUS - 100, y: 0 },
     ]) {
       expect(insideExplored(explored, point), JSON.stringify(point)).toBe(true);
     }
     for (const point of [
-      { x: 1500, y: 5400 },
-      { x: -5400, y: 0 },
-      { x: 8400, y: 0 },
+      { x: 1500, y: EXPLORED_RADIUS + 400 },
+      { x: -(EXPLORED_RADIUS + 400), y: 0 },
+      { x: 3000 + EXPLORED_RADIUS + 400, y: 0 },
     ]) {
       expect(insideExplored(explored, point), JSON.stringify(point)).toBe(false);
     }
   });
 
-  it("maps a known straight path's percent: 14 of the 25000 circle", () => {
+  it("maps a known straight path's percent: 7 of the 25000 circle", () => {
     const path = [
       { x: -10000, y: 0 },
       { x: 10000, y: 0 },
     ];
-    // A 20000 by 10000 band with round ends: 14.19% of the circle.
-    const exact = (100 * (20000 * 10000 + Math.PI * 5000 ** 2)) / (Math.PI * 25000 ** 2);
-    expect(exact).toBeCloseTo(14.19, 2);
-    expect(exploredPercent(fly(path))).toBe(14);
+    // A 20000 by 6000 band with round ends: 7.55% of the circle.
+    const exact =
+      (100 * (20000 * 2 * EXPLORED_RADIUS + Math.PI * EXPLORED_RADIUS ** 2)) /
+      (Math.PI * 25000 ** 2);
+    expect(exact).toBeCloseTo(7.55, 2);
+    expect(exploredPercent(fly(path))).toBe(7);
   });
 
   it.each([

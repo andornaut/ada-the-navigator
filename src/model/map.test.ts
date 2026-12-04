@@ -12,6 +12,7 @@ import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   EXPLORED_CELL,
+  EXPLORED_RADIUS,
   exploredArea,
   exploredFlownCells,
   exploredPercent,
@@ -303,14 +304,15 @@ describe("galaxy map", () => {
       stations: inside.map(({ id }) => id),
     });
     expect(localMap({ ...discovered, explored: NO_EXPLORED }).mapped).toBe(0);
-    // A 20000 flight across the origin explores a 10000-wide stadium: 14.19% of the circle.
+    // A 20000 flight across the origin explores a stadium twice the reveal radius wide: 7.55% of
+    // the circle.
     const flown = recordFlownPath(NO_EXPLORED, { x: -10000, y: 0 }, { x: 10000, y: 0 });
-    const stadium = 20000 * 10000 + Math.PI * 5000 ** 2;
+    const stadium = 20000 * 2 * EXPLORED_RADIUS + Math.PI * EXPLORED_RADIUS ** 2;
     const exact = (100 * stadium) / (Math.PI * CHARTING_RADIUS ** 2);
-    expect(Math.floor(exact)).toBe(14);
+    expect(Math.floor(exact)).toBe(7);
     expect(
       localMap({ ...context(model, { known: [], stations: [] }), explored: flown }).mapped,
-    ).toBe(14);
+    ).toBe(7);
   });
 
   it("charts landmarks through their slot: shown, filling the survey pips, and a Travel target", () => {

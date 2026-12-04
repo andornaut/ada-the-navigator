@@ -344,10 +344,10 @@ describe("production unified marker facade", () => {
       expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === guard.id)).toMatchObject({
         identified,
       });
-      guard.x = 5001;
+      guard.x = TARGET_MARKER_RANGE + 1;
       guard.y = 0;
       expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === guard.id)).toBe(false);
-      guard.x = 5000;
+      guard.x = TARGET_MARKER_RANGE;
       expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === guard.id)).toBe(true);
     },
   );
@@ -588,8 +588,8 @@ describe("production unified marker facade", () => {
     // An ordinary heavy guarding no route.
     const heavy = boss("ordinary-frigate", "frigate");
     delete heavy.routeId;
-    // The boss keeps its 5000 range; the ordinary heavy is within its 2560.
-    hammer.x = 3000;
+    // The boss keeps the shared range; the ordinary heavy is within its 2560.
+    hammer.x = TARGET_MARKER_RANGE;
     heavy.x = 2000;
     heavy.y = 600;
     flight.objects = [hammer, heavy];
@@ -643,7 +643,7 @@ describe("production unified marker facade", () => {
     ]);
     flight.phantom.phase = "salvaged";
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    flagship.x = 4000;
+    flagship.x = TARGET_MARKER_RANGE - 1000;
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([PHANTOM_FLAGSHIP]);
     flagship.x = 8000;
     flight.phantom.phase = "flagship";

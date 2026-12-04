@@ -61,6 +61,8 @@ function context(overrides: Partial<IndicatorContext> = {}): IndicatorContext {
 const marked = (from: IndicatorContext, sources = INDICATOR_SOURCES) =>
   indicatorTargets(sources, from).map(({ id, kind }) => `${kind}:${id}`);
 
+const R = TARGET_MARKER_RANGE;
+
 describe("direction indicators", () => {
   it("mark the current objective's mapped destination within range", () => {
     expect(marked(context())).toEqual(["objective:workshop"]);
@@ -73,9 +75,10 @@ describe("direction indicators", () => {
       const sources = {
         ...INDICATOR_SOURCES,
         [kind]: () => [
-          { id: "inside", kind, x: player.x + 2999.9, y: player.y + 4000 },
-          { id: "boundary", kind, x: player.x + 3000, y: player.y + 4000 },
-          { id: "outside", kind, x: player.x + 3000.1, y: player.y + 4000 },
+          // A 3-4-5 triangle: the boundary point lies exactly the range from Ada.
+          { id: "inside", kind, x: player.x + 0.6 * R - 0.1, y: player.y + 0.8 * R },
+          { id: "boundary", kind, x: player.x + 0.6 * R, y: player.y + 0.8 * R },
+          { id: "outside", kind, x: player.x + 0.6 * R + 0.1, y: player.y + 0.8 * R },
         ],
       };
       const from = context({ flight: { objects: [], player }, objective: null });
@@ -91,21 +94,20 @@ describe("direction indicators", () => {
     const from = context({
       flight: {
         objects: [
-          object("growers", "destination", 5000),
-          object("workshop", "destination", -5001),
-          object("holodisk", "destination", 5001),
+          object("growers", "destination", TARGET_MARKER_RANGE),
+          object("workshop", "destination", -(TARGET_MARKER_RANGE + 1)),
+          object("holodisk", "destination", TARGET_MARKER_RANGE + 1),
         ],
         player: ORIGIN,
       },
       holodiskWaypoint: true,
-      job: { id: "job", kind: "job", x: 0, y: -5001 },
+      job: { id: "job", kind: "job", x: 0, y: -(TARGET_MARKER_RANGE + 1) },
       questItem: "growers",
     });
     expect(marked(from)).toEqual(["questItem:growers"]);
-    expect(marked({ ...from, job: { id: "job", kind: "job", x: 0, y: -5000 } })).toEqual([
-      "questItem:growers",
-      "job:job",
-    ]);
+    expect(
+      marked({ ...from, job: { id: "job", kind: "job", x: 0, y: -TARGET_MARKER_RANGE } }),
+    ).toEqual(["questItem:growers", "job:job"]);
   });
 
   it("do not reveal an objective's destination before it is mapped", () => {
@@ -150,7 +152,6 @@ describe("direction indicators", () => {
   it("mark a station only while it is undiscovered and within TARGET_MARKER_RANGE of Ada", () => {
     const range = ECONOMY.station.indicatorRange;
     expect(range).toBe(TARGET_MARKER_RANGE);
-    expect(range).toBe(5000);
     // Points across galaxy one: any station marked is the nearest undiscovered site in range.
     for (let i = 0; i < 40; i++) {
       const player = { x: i * 1234 - 20_000, y: i * 777 - 15_000 };

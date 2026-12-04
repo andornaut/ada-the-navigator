@@ -16,6 +16,7 @@ import {
   INTERACTION_COPY,
   SPEAKERS,
 } from "./conversations.ts";
+import { TARGET_MARKER_RANGE } from "./ranges.ts";
 
 // Gameplay's documents, with their line wrapping undone.
 const read = (name: string) =>
@@ -282,7 +283,7 @@ describe("in-flight conversations", () => {
       lineSeconds: 3,
       noticeSeconds: 5,
       pennyIntervalSeconds: 60,
-      pennyRange: 5000,
+      pennyRange: TARGET_MARKER_RANGE,
       quietSeconds: 60,
       shieldLowFraction: 0.25,
     });

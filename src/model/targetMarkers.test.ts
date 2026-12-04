@@ -46,7 +46,7 @@ describe("unified authoritative target registry", () => {
     expect(f.registry.entries()[0]).toBe(entry);
     expect([...entry!.contributors]).toEqual(["ordinary"]);
   });
-  it("has one inclusive5000 policy; range exit hides without forgetting and reentry restores", () => {
+  it("has one inclusive shared range; range exit hides without forgetting and reentry restores", () => {
     const f = fixture();
     f.put("a", TARGET_MARKER_RANGE);
     expect(f.run({ id: "a", source: "sensed" })).toHaveLength(1);
@@ -62,14 +62,14 @@ describe("unified authoritative target registry", () => {
   });
   it("retains multiple targets without narration, nearest replacement or a runtime object array", () => {
     const f = fixture();
-    f.put("a", 4000);
-    f.put("b", 3000);
+    f.put("a", TARGET_MARKER_RANGE - 200);
+    f.put("b", TARGET_MARKER_RANGE - 500);
     f.run({ id: "a", source: "sensed" }, { id: "b", source: "sensed" });
     expect(f.run().map(({ id }) => id)).toEqual(["a", "b"]);
     f.states.set("a", { state: "unresolved" });
     expect(f.run().map(({ id }) => id)).toEqual(["b"]);
     expect(f.knowledge.a).toBe("sensed");
-    f.put("a", 4000);
+    f.put("a", TARGET_MARKER_RANGE - 200);
     expect(f.run()).toHaveLength(2);
     f.states.set("a", { state: "removed" });
     expect(f.run()).toHaveLength(1);
@@ -78,13 +78,13 @@ describe("unified authoritative target registry", () => {
   it("roundtrips knowledge while resolving current authoritative positions, never saved coordinates", () => {
     const f = fixture();
     f.put("a");
-    f.put("b", 3000, true);
+    f.put("b", TARGET_MARKER_RANGE - 500, true);
     f.run({ id: "a", source: "sensed" }, { id: "b", source: "ordinary" });
     const knowledge: TargetKnowledgeRecord = JSON.parse(JSON.stringify(f.knowledge));
     const restored = new TargetMarkerRegistry();
-    f.put("a", 4100);
+    f.put("a", TARGET_MARKER_RANGE - 100);
     expect(restored.evaluate({ ...f.context, knowledge }, [])).toMatchObject([
-      { id: "a", identified: false, x: 4100 },
+      { id: "a", identified: false, x: TARGET_MARKER_RANGE - 100 },
       { id: "b", identified: true },
     ]);
     expect(Object.keys(knowledge)).toEqual(["a", "b"]);
@@ -189,10 +189,13 @@ describe("unified authoritative target registry", () => {
   });
   it("uses shortest wrapped distance and a distant encounter marker while its contribution is active", () => {
     const f = fixture();
-    f.context.player.x = 4900;
+    // Across the seam the target lies exactly the range away.
+    f.context.player.x = TARGET_MARKER_RANGE - 100;
     f.put("seam", -100);
     expect(
-      f.registry.evaluate({ ...f.context, worldSide: 10000 }, [{ id: "seam", source: "sensed" }]),
+      f.registry.evaluate({ ...f.context, worldSide: 2 * TARGET_MARKER_RANGE }, [
+        { id: "seam", source: "sensed" },
+      ]),
     ).toMatchObject([{ x: -100 }]);
     f.context.player.x = 0;
     f.put("boss", 8000);

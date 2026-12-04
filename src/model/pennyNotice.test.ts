@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
+import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { ConversationDirector, type ConversationFacts, pennyPoints } from "./conversations.ts";
@@ -111,7 +112,7 @@ describe("Penny's actual presentation acknowledgement", () => {
       "cache:displayed",
     ]);
     expect(pennyPoints({ known: [], stations: [] }, false, [], flight)).toEqual([]);
-    expect(JOB_TUNING.hunt.penny).toBe(5000);
+    expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
 });
 

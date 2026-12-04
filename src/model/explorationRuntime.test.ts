@@ -15,7 +15,7 @@ import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
 import { dropRandom, enemyStardust } from "./drops.ts";
 import { ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
-import { ensureStation } from "./flight/index.ts";
+import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { jobHostiles, rerollBoards } from "./jobs.ts";
@@ -234,8 +234,8 @@ it("points a scan to a known live patrol and retires its cue when it leaves", ()
 
 it("admits salvage sites among Andromeda's planned enemy groups", () => {
   // Enemy groups keep out of each salvage wreck's local neighbourhood, so every site that
-  // seeds 12 to 63 place near the dark beacon route admits.
-  const seeds = Array.from({ length: 52 }, (_, index) => 12 + index);
+  // seeds 12 to 171 place near the dark beacon route admits.
+  const seeds = Array.from({ length: 160 }, (_, index) => 12 + index);
   const approached = seeds.flatMap((seed) => {
     const site = approach("salvage", seed);
     return site ? [site] : [];
@@ -540,9 +540,17 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
     { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
     1,
     seed,
-    TARGET_MARKER_RANGE,
+    20_000,
     { x: 0, y: 0 },
   ).find(({ id }) => id === "poi:1:0,0:0")!;
+  // The first story leg runs on past the site, so the site lies near the route.
+  const reach = Math.hypot(site.x, site.y);
+  ensureDestinationAt(
+    CONTENT,
+    "growers",
+    { x: (site.x * (reach + 2000)) / reach, y: (site.y * (reach + 2000)) / reach },
+    flight,
+  );
   const [issuer, other] = stations.sort(
     (a, b) => worldDistance(world, a, site) - worldDistance(world, b, site),
   );
@@ -783,7 +791,7 @@ describe("a posted lead's issuer", () => {
       { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
       1,
       seed,
-      TARGET_MARKER_RANGE,
+      20_000,
       { x: 0, y: 0 },
     ).find(({ id }) => id === "poi:1:0,0:0")!;
     const nearby = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, site).sort(

@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { EXPLORED_RADIUS } from "../model/explored.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../model/geography.ts";
 import { CONTENT } from "./content.ts";
+import { CONVERSATION_TUNING } from "./conversations.ts";
 import { ECONOMY } from "./economy.ts";
 import { EDGE_MARKERS } from "./edgeMarkers.ts";
 import { enemyCatalog, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
@@ -128,6 +130,11 @@ describe("shared ranges", () => {
     expect(CONTENT.tuning.exclusionRadius).toBe(DESTINATION_EXCLUSION_RADIUS);
     expect(ECONOMY.station.exclusionRadius).toBe(STATION_EXCLUSION_RADIUS);
     expect(EDGE_MARKERS.range).toBe(TARGET_MARKER_RANGE);
+    // One shared range: sensing, the map's reveal, markers and the station indicator.
+    expect(CONVERSATION_TUNING.pennyRange).toBe(TARGET_MARKER_RANGE);
+    expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
+    expect(EXPLORED_RADIUS).toBe(TARGET_MARKER_RANGE);
+    expect(ECONOMY.station.indicatorRange).toBe(TARGET_MARKER_RANGE);
     expect(ACTIVE_CHUNK_RADIUS * CONTENT.tuning.chunkSize).toBe(SIMULATION_RADIUS);
     for (const galaxy of GALAXY_NUMBERS) {
       for (const archetype of Object.keys(enemyCatalog) as (keyof typeof enemyCatalog)[]) {

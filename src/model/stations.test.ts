@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -159,10 +160,10 @@ describe("station placement", () => {
     }
   });
 
-  it("marks the nearest undiscovered station within 5000 for the direction indicator", () => {
+  it("marks the nearest undiscovered station within the shared range for the direction indicator", () => {
     const { indicatorRange } = ECONOMY.station;
-    expect(indicatorRange).toBe(5000);
-    // Neighbours sit at least minimumSpacing apart, under 2 x 5000, so discover them first.
+    expect(indicatorRange).toBe(TARGET_MARKER_RANGE);
+    // Neighbours may sit within twice the range of each other, so discover them first.
     const others = (point: Vec) =>
       stationsNear(ECONOMY, 1, indicatorRange, point)
         .map(({ id }) => id)

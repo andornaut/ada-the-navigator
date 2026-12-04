@@ -34,8 +34,10 @@ describe("the explored area on the local map", () => {
     expect(insideExplored(start, { x: 0, y: EXPLORED_RADIUS - 100 })).toBe(true);
     expect(insideExplored(start, { x: 0, y: EXPLORED_RADIUS + 400 })).toBe(false);
     const mapped = model.map!.mapped;
-    // The disc round the start is 4% of the charting circle, within a point.
-    expect(Math.abs(mapped - 4)).toBeLessThanOrEqual(1);
+    // The disc round the start is its share of the charting circle, within a point.
+    expect(Math.abs(mapped - 100 * (EXPLORED_RADIUS / CHARTING_RADIUS) ** 2)).toBeLessThanOrEqual(
+      1,
+    );
     // A jump far along x, then a step there.
     flight.player = { x: 40000, y: 0 };
     model.step(0.05, IDLE);
@@ -48,7 +50,9 @@ describe("the explored area on the local map", () => {
       flight.velocity = { x: 0, y: 0 };
       model.step(0.01, IDLE);
     }
-    expect(insideExplored(model.state.progress[1].explored, { x: 45700, y: 4500 })).toBe(true);
+    expect(
+      insideExplored(model.state.progress[1].explored, { x: 45700, y: EXPLORED_RADIUS - 500 }),
+    ).toBe(true);
     // Beyond the charting circle, the flight adds nothing to the percent.
     expect(model.map!.mapped).toBe(mapped);
   });

@@ -18,6 +18,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
+import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
@@ -254,7 +255,7 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
         },
         seeds: 4,
       }).runs.reduce((sum, run) => sum + run.stationSeconds.length, 0);
-    expect(ECONOMY.station.indicatorRange).toBe(5000);
+    expect(ECONOMY.station.indicatorRange).toBe(TARGET_MARKER_RANGE);
     expect(stations(ECONOMY.station.indicatorRange)).toBeGreaterThan(2 * stations(0));
   });
 
