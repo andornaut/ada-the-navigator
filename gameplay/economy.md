@@ -782,11 +782,12 @@ The shield shop row reuses the existing `shield` label.
 | `undock`             | Undock                                                                    |
 | `stationWelcome`     | Welcome aboard. Trade your Stardust, or take a job.                       |
 | `inUse`              | In use                                                                    |
-| `paintClassic`       | Classic                                                                   |
-| `paintCobalt`        | Cobalt                                                                    |
-| `paintSeafoam`       | Obsidian                                                                  |
-| `paintGraphite`      | Crimson                                                                   |
-| `paintIris`          | Iris                                                                      |
+| `paintClassic`       | Classic paint                                                             |
+| `paintCobalt`        | Cobalt paint                                                              |
+| `paintSeafoam`       | Obsidian paint                                                            |
+| `paintGraphite`      | Crimson paint                                                             |
+| `paintIris`          | Iris paint                                                                |
+| `paintAmber`         | Amber paint                                                               |
 | `aboutHeavyMissile`  | One slow missile with a big blast.                                        |
 | `aboutRapidMissile`  | Quick missiles with a small blast.                                        |
 | `aboutMultiLaser`    | A fan of laser bolts that grows with each level.                          |

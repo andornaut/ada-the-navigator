@@ -1530,14 +1530,14 @@ or replay rewards.
   to the same origin.
 - Item notices, always "+ {item}": "+ Holodisk", "+ Spare parts", "+ {weapon}",
   "+ {weapon} level {n}", "+ Shield level {n}", "+ Engine level {n}", "+ Tractor
-  beam level {n}", "+ {paint} paint", "+ {weapon} ammo" and "+ {craft}" for a towed craft; merged repeats add
+  beam level {n}", "+ {paint}", "+ {weapon} ammo" and "+ {craft}" for a towed craft; merged repeats add
   " ×{n}".
 - Ship card: Ship; Cargo: Stardust, Ore, `Holodisks` with the separate value
   `{n} of {total}`. Each carried item has its own `Carrying` row with the item name as a
   separate right-aligned value. `Towing` shows the craft name as a separate right-aligned
   value. Each category shows `Nothing` when empty. Live quest links remain on their rows.
   Empty rows offer no action. Equipment: Engine, Shield, Tractor beam and
-  `{paint} paint` with the separate helper `(Click to change)` below the name; Weapons: owned
+  `{paint}` with the separate helper `(Click to change)` below the name; Weapons: owned
   weapons with their actual ammunition. All three content columns have equal
   width, excluding divider/gap tracks. Names append [{n}] above level one;
   accessible level descriptions retain Level {n} of 3.
