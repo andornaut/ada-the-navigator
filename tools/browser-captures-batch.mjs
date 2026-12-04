@@ -4358,6 +4358,8 @@ export function batchCaptures(ctx) {
     ".ada-map-place-actions",
     ".ada-route-flight-actions",
     ".ada-story-controls",
+    // The Cheats card's body content: its two columns.
+    ".ada-cheats-card > .ui-modal-body > .ui-modal-content > *",
   ];
   function screenRows(page) {
     return page.evaluate((selectors) => {
@@ -4508,6 +4510,22 @@ export function batchCaptures(ctx) {
         ],
       };
     });
+  // In a Sunflower flight, the Cheats card from the Paused card: its two columns of rows.
+  const screensCheats = () =>
+    screenViews("ada-0390-screens-cheats", () => ({
+      model: flightModel(1),
+      steps: [
+        {
+          focus: '[data-cheat="unlockAllEquipment"]',
+          name: "cheats",
+          open: async (page) => {
+            await page.locator('[data-action="pause"]').click();
+            await page.locator('[data-action="pause-cheats"]').click();
+            await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
+          },
+        },
+      ],
+    }));
   // A first launch's prologue in the storybook: the first page's lone Next, the next page's
   // Previous and Next, the first named action, the boarding questions' topic list with its named
   // exit, and the closing named action.
@@ -6643,7 +6661,7 @@ export function batchCaptures(ctx) {
       const cheats = page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
       await cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
       await run.check(page, "cheats", {
-        groups: columnGroups("[data-focus-order-scope] .ada-cheat-items"),
+        groups: columnGroups("[data-focus-order-scope] .ui-modal-content > .ui-layout-columns"),
         scope: "[data-focus-order-scope]",
       });
       await cheats.locator('[data-cheat="selectiveReset"]').click();
@@ -7056,7 +7074,7 @@ export function batchCaptures(ctx) {
         cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", "")),
       );
       await run.arrows(page, view, "cheats", {
-        groups: columnGroups("[data-focus-order-scope] .ada-cheat-items"),
+        groups: columnGroups("[data-focus-order-scope] .ui-modal-content > .ui-layout-columns"),
         scope: "[data-focus-order-scope]",
       });
       const rewind = '[data-dialog="rewind-quests"]';
@@ -7655,6 +7673,7 @@ export function batchCaptures(ctx) {
     "switch-disabled": switchDisabled,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
+    "ada-0390-screens-cheats": screensCheats,
     "ada-0390-screens-galaxy": screensGalaxy,
     "ada-0390-screens-map": screensMap,
     "ada-0390-screens-station": screensStation,
