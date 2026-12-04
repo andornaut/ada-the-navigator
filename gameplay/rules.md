@@ -1072,7 +1072,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   edge-marked. The map's light reveal draws exactly the
   explored area, around Ada's flown path only. Fog and places match: every
   station, destination and landmark inside the explored area shows, scanned or
-  not, and no place outside it shows. A place Ada has seen on screen uses its
+  not, and no place outside it shows. A place is inside the explored area only
+  once it has been within the reveal radius of Ada, by exact distance, the same
+  test edge markers use; the fog's drawn cells may reach slightly farther. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
   charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
   step or story line has revealed, such as Andromeda's Hidden relay: its
