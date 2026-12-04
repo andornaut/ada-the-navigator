@@ -395,6 +395,12 @@ import {
   type ExplorationOfferContext,
   explorationSites,
 } from "./explorationOffers.ts";
+import {
+  discoveryConfirmation,
+  recordHubStation,
+  senseRouteGuards,
+  whaleDebrisCleared,
+} from "./flightEventRecords.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
 import {
@@ -3956,18 +3962,7 @@ export class GameModel {
         });
       }
       if (event.type === "guardCue") {
-        const store = this.markerStore(f);
-        for (const guard of f.objects) {
-          if (
-            guard.routeId === event.id &&
-            liveEnemy(guard) &&
-            !guard.enemy?.disabled &&
-            guard.enemy?.escortOf == null &&
-            store.get(guard.id) !== "identified"
-          ) {
-            store.set(guard.id, "sensed");
-          }
-        }
+        senseRouteGuards(this.markerStore(f), f, event.id);
       }
       if (
         event.type === "enemyDestroyed" ||
@@ -4018,13 +4013,9 @@ export class GameModel {
       if (event.type === "discovered" && !this.current.known.includes(event.id)) {
         this.current.known.push(event.id);
         this.current.discoveries++;
-        if (
-          (event.id !== "holodisk" || f.galaxy !== 4) &&
-          (f.galaxy !== 1 || event.id !== "growers" || this.current.introduced)
-        ) {
-          const place = f.objects.find(({ id }) => id === event.id);
-          const role =
-            f.galaxy === 5 && place?.role === ANDROMEDA_PLACES.settlement ? place.role : undefined;
+        const confirmed = discoveryConfirmation(this.current, f, event.id);
+        if (confirmed) {
+          const { place, role } = confirmed;
           mapped.push(event.id);
           poiConfirmations.push({
             cue: { id: event.id, kind: "storyPlace", ...(role ? { role } : {}) },
@@ -4032,22 +4023,12 @@ export class GameModel {
           });
         }
       }
-      if (
-        event.type === "debrisCleared" &&
-        f.galaxy === 3 &&
-        this.current.stage <= 1 &&
-        !f.objects.some((o) => o.id.startsWith("whale-debris:") && o.hp > 0)
-      ) {
+      if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f)) {
         this.current.stage = 2;
       }
     }
     // However the hub became known, it is one of Cartwheel's discovered stations.
-    if (
-      f.galaxy === 2 &&
-      this.current.known.includes(HUB_STATION) &&
-      !this.current.stations.includes(HUB_STATION)
-    ) {
-      this.current.stations.push(HUB_STATION);
+    if (recordHubStation(this.current, f)) {
       stationsDiscovered.push(HUB_STATION);
     }
     this.stepJob(f);

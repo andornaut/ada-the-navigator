@@ -1,0 +1,79 @@
+/**
+ * What a flight step's events record in progress and marker knowledge: guards a guard cue senses,
+ * which discoveries confirm a place, the Whirlpool whale freed of its debris, and Cartwheel's hub
+ * counted among the discovered stations.
+ */
+import { ANDROMEDA_PLACES } from "../../data/andromeda.ts";
+import { liveEnemy } from "../geography.ts";
+import { HUB_STATION } from "../stations/index.ts";
+import type { TargetKnowledgeStore } from "../targetMarkers.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "../types.ts";
+
+/** Senses each live, undisabled guard of route `routeId` that is not an escort or identified. */
+export function senseRouteGuards(
+  store: TargetKnowledgeStore,
+  flight: FlightState,
+  routeId: string,
+): void {
+  for (const guard of flight.objects) {
+    if (
+      guard.routeId === routeId &&
+      liveEnemy(guard) &&
+      !guard.enemy?.disabled &&
+      guard.enemy?.escortOf == null &&
+      store.get(guard.id) !== "identified"
+    ) {
+      store.set(guard.id, "sensed");
+    }
+  }
+}
+
+/**
+ * Whether discovering `id` confirms a place, with the place and its Andromeda settlement role:
+ * not the Needle's holodisk, nor Sunflower's growers before the introduction. Null when it does
+ * not.
+ */
+export function discoveryConfirmation(
+  progress: GalaxyProgress,
+  flight: FlightState,
+  id: string,
+): {
+  readonly place: SpaceObject | undefined;
+  readonly role: typeof ANDROMEDA_PLACES.settlement | undefined;
+} | null {
+  if (
+    (id === "holodisk" && flight.galaxy === 4) ||
+    (flight.galaxy === 1 && id === "growers" && !progress.introduced)
+  ) {
+    return null;
+  }
+  const place = flight.objects.find((object) => object.id === id);
+  const role =
+    flight.galaxy === 5 && place?.role === ANDROMEDA_PLACES.settlement ? place.role : undefined;
+  return { place, role };
+}
+
+/** Whether the Whirlpool whale is free of its debris before stage 2. */
+export function whaleDebrisCleared(progress: GalaxyProgress, flight: FlightState): boolean {
+  return (
+    flight.galaxy === 3 &&
+    progress.stage <= 1 &&
+    !flight.objects.some((object) => object.id.startsWith("whale-debris:") && object.hp > 0)
+  );
+}
+
+/**
+ * However Cartwheel's hub became known, it is one of the galaxy's discovered stations; true when
+ * this adds it.
+ */
+export function recordHubStation(progress: GalaxyProgress, flight: FlightState): boolean {
+  if (
+    flight.galaxy !== 2 ||
+    !progress.known.includes(HUB_STATION) ||
+    progress.stations.includes(HUB_STATION)
+  ) {
+    return false;
+  }
+  progress.stations.push(HUB_STATION);
+  return true;
+}
