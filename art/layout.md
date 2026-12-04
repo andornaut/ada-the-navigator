@@ -768,9 +768,9 @@ Holds at the 720 base, with the pause button showing:
 Weapon level dots use `HUD_WEAPON_LEVEL.below`, derived from the containing
 ring's stroke centre: 14.5 below the disc centre. Level 1 shows no dot; levels
 2 and 3 show two or three, horizontally centred. Their ink ends at target
-41.5, 1.5 above the ammo pill's top at 43. The selected weapon's inner ink
-ring, 4 px teal ring and 1 px ink outline (r12.5 to 18.5, 37 across) reach target 42.5, 0.5
-above the pill.
+41.5, 1.5 above the ammo pill's top at 43. The selected weapon's 3 px teal
+ring spans r13.5 to 16.5. Its 1 px outer ink outline reaches r17.5 (35 across)
+and ends at the same target y 41.5.
 The idle annulus dimensions and press targets stay unchanged. Selected weapon
 faces are opaque cream with a navy glyph; inactive faces keep their distinct
 dark palette colours. Ammo numbers are cream when active and are grey
@@ -794,10 +794,10 @@ weapon's count pill using the short cadence in
 | Text     | The count in `TYPE.count` (12 bold) on its 14 line, centred in the pill                                                                                                                              |
 | Position | Centred on the disc horizontally; top `HUD_AMMO_COUNT.top` 43 below the target top (HUD rect top + 35.5, so 47.5), applied as a translate so the half pixel is kept, never rounded by layout         |
 | Box      | Relative to the target's top-left: `x = 24 - w / 2`, `y = 43`, `w` = count width + 8, `h = 14`; so `x` 16.66 and `w` 14.67 at "0", `x` 4.65 and `w` 38.69 at "999m"                                  |
-| Vertical | Spans HUD rect top + 35.5 to + 49.5 (47.5 to 61.5); clears the disc's lower edge (+ 33) by 2.5 and the selected disc's outline (+ 35) by 0.5; digit ink from + 38.3 to + 46.8, wholly below the disc |
+| Vertical | Spans HUD rect top + 35.5 to + 49.5 (47.5 to 61.5); clears the disc's lower edge (+ 33) by 2.5 and the selected disc's outline (+ 34) by 1.5; digit ink from + 38.3 to + 46.8, wholly below the disc |
 | Layer    | A child of the weapon button, drawn over the disc; it takes no input and moves with the button's shake                                                                                               |
 
-- Position rule: the pill clears the selected disc's outline by 0.5 and the disc's
+- Position rule: the pill clears the selected disc's outline by 1.5 and the disc's
   lower edge by 2.5. Its bottom is HUD rect top + 49.5, and the conversation
   box top sits `HUD_AMMO_COUNT.clearance` (5) below it. Its lower 9 lie below
   the target,
