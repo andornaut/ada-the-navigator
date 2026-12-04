@@ -923,24 +923,64 @@ export function pennySitting(): Sprite {
   return { ...sprite(g, PENNY, cx), image: eveningLight(sprite(g, PENNY, cx).image) };
 }
 
-/* Penny waiting by the front door */
+/* The Garden Party Penny, whole */
 
-/** The Garden Party Penny's centre column: her head is symmetric about it. */
+/** The Garden Party Penny's mirror: her head is symmetric about column 23, so x maps to 46 - x. */
 const PENNY_MIRROR = 46;
 const PENNY_INK = [0x18, 0x14, 0x25] as const;
-/** Her tail's coat shade, which also blends her front legs into her chest. */
+const PENNY_COAT = [0xfe, 0xae, 0x34] as const;
+/** Her tail's coat shade, which also blends the door Penny's front legs into her chest. */
 const PENNY_SHADE = [0xe8, 0x96, 0x2a] as const;
+/**
+ * The door Penny's left hind haunch, columns 10 to 16 of rows 36 to 47: it starts a row below
+ * the source's squared top and tapers into the body above, its widest row a row below the
+ * source's. `H` ink, `o` coat, `.` clear.
+ */
+const DOOR_HAUNCH = [
+  ".....Ho",
+  "....HHo",
+  "...HoHo",
+  "..HooHo",
+  "..HooHo",
+  ".HoooHo",
+  "HooooHo",
+  ".HoooHo",
+  ".HoooHH",
+  ".Hooooo",
+  "..Hoooo",
+  "...HHHH",
+] as const;
+
+/**
+ * The door Penny's crown, columns 10 to 36 of rows 1 to 4: the top a row lower and rounded into
+ * an arc, the forehead between the ears a column narrower each side.
+ */
+const DOOR_CROWN = [
+  "...........................",
+  "..........HHHHHHH..........",
+  "....HHHHHHlllloooHHHHHH....",
+  ".HHHddddEoooooooooEddddHHH.",
+] as const;
+const PENNY_KEYS: Readonly<Record<string, readonly number[]>> = {
+  H: PENNY_INK,
+  o: PENNY_COAT,
+  l: [0xfe, 0xe7, 0x61],
+  d: [0xf7, 0x76, 0x22],
+  E: [0x73, 0x3e, 0x39],
+};
 
 /**
  * The Garden Party Penny (art/sources/story/party-penny.png, 47 by 50, sitting, facing the
- * viewer), dry and whole, for the front door. The rain scene's drops and shake marks go: every
- * pixel outside her one 4-connected figure. The source lacks her right flank, so from the collar
- * down her right side mirrors her left about the head's centre column, with her left haunch
- * raised 2 px first; her tail, from the source, peeks out 2 px further right behind the right
- * haunch. The ink across her front legs' tops becomes the coat's shade, so the legs flow out of
- * the chest. Head, collar, legs and paws keep their source pixels. Paws on the bottom row.
+ * viewer) made whole. The source lacks her right flank, so from the collar down her right side
+ * mirrors her left about the head's centre column, and her tail, from the source, peeks out
+ * further right behind the right haunch. Her head, collar top and paws keep their source pixels.
+ * `dry` clears the rain scene's drops and shake marks, every pixel outside her one 4-connected
+ * figure. `door` also rounds and lowers her crown (`DOOR_CROWN`), narrows her forehead by moving
+ * each ear's inlay a column in down to row 10, trims her collar to her neck, reshapes her left
+ * haunch (`DOOR_HAUNCH`) and turns the ink across her front legs' tops into the coat's shade, so
+ * the legs flow out of the chest.
  */
-export function pennyAtDoor(): RgbaImage {
+export function wholePenny({ door, dry }: { door: boolean; dry: boolean }): RgbaImage {
   const source = decodePng(readFileSync(`${sources}story/party-penny.png`));
   const { width, height, data } = source;
   const opaque = (i: number) => data[i * 4 + 3]! > 0;
@@ -966,35 +1006,71 @@ export function pennyAtDoor(): RgbaImage {
     sizes.push(size);
   }
   const penny = sizes.indexOf(Math.max(...sizes));
-  const dry = blankImage(width, height);
+  const figure = blankImage(width, height);
   for (let i = 0; i < width * height; i++)
-    if (label[i] === penny) dry.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
+    if (label[i] === penny) figure.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
   const out = blankImage(width, height);
-  out.data.set(dry.data);
+  out.data.set(figure.data);
   const at = (x: number, y: number) => (y * width + x) * 4;
   const copy = (from: RgbaImage, fx: number, fy: number, x: number, y: number) =>
     out.data.set(from.data.subarray(at(fx, fy), at(fx, fy) + 4), at(x, y));
   const is = (image: RgbaImage, x: number, y: number, rgb: readonly number[]) =>
     image.data[at(x, y) + 3] === 255 && rgb.every((c, k) => image.data[at(x, y) + k] === c);
-  // Her left haunch, columns 10 to 16 of rows 36 to 46, rises 2 px.
-  for (let y = 36; y <= 46; y++) for (let x = 10; x <= 16; x++) copy(dry, x, y, x, y - 2);
-  for (let y = 45; y <= 46; y++)
-    for (let x = 10; x <= 16; x++) out.data.fill(0, at(x, y), at(x, y) + 4);
+  const paint = (rows: readonly string[], x0: number, y0: number) =>
+    rows.forEach((row, y) =>
+      [...row].forEach((k, x) =>
+        k === "."
+          ? out.data.fill(0, at(x0 + x, y0 + y), at(x0 + x, y0 + y) + 4)
+          : out.data.set([...PENNY_KEYS[k]!, 255], at(x0 + x, y0 + y)),
+      ),
+    );
+  if (door) {
+    paint(DOOR_CROWN, 10, 1);
+    // Each ear's inlay moves a column in, so the forehead between the ears narrows.
+    for (let y = 5; y <= 10; y++) {
+      const inlay = [...Array(width).keys()].filter((x) => is(out, x, y, PENNY_KEYS.E!));
+      const [a, b] = [Math.min(...inlay), Math.max(...inlay)];
+      for (const [x, inner] of [
+        [a, a + 1],
+        [b, b - 1],
+      ] as const) {
+        out.data.set([...PENNY_KEYS.d!, 255], at(x, y));
+        out.data.set([...PENNY_KEYS.E!, 255], at(inner, y));
+      }
+    }
+    // The collar wraps her neck: 2 px in from each end, capped in ink.
+    for (let y = 25; y <= 26; y++) {
+      for (const x of [13, 14, 32, 33]) out.data.fill(0, at(x, y), at(x, y) + 4);
+      for (const x of [15, 31]) out.data.set([...PENNY_INK, 255], at(x, y));
+    }
+    paint(DOOR_HAUNCH, 10, 36);
+  }
   // From the collar down, her right side mirrors her left.
   const left = blankImage(width, height);
   left.data.set(out.data);
-  for (let y = 25; y <= 46; y++)
+  for (let y = 25; y <= 47; y++)
     for (let x = PENNY_MIRROR / 2 + 1; x < width; x++) copy(left, PENNY_MIRROR - x, y, x, y);
-  // Her tail and its ink behind the right haunch, 2 px right of the source's.
+  // Her tail and its ink behind the right haunch, right of the source's: 2 px, or 4 behind the
+  // door Penny's fuller lower haunch so it still peeks out.
+  const shift = door ? 4 : 2;
   for (let y = 39; y <= 46; y++)
     for (let x = 29; x <= 35; x++) {
-      const tail = is(dry, x, y, PENNY_SHADE);
+      const tail = is(figure, x, y, PENNY_SHADE);
       const edge =
-        is(dry, x, y, PENNY_INK) &&
-        [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => is(dry, x + dx, y + dy, PENNY_SHADE)));
-      if ((tail || edge) && out.data[at(x + 2, y) + 3] === 0) copy(dry, x, y, x + 2, y);
+        is(figure, x, y, PENNY_INK) &&
+        [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => is(figure, x + dx, y + dy, PENNY_SHADE)));
+      if ((tail || edge) && out.data[at(x + shift, y) + 3] === 0) copy(figure, x, y, x + shift, y);
     }
-  // The front legs' tops, row 39 inside each leg's outline, blend into the chest.
-  for (const x of [18, 19, 20, 26, 27, 28]) out.data.set([...PENNY_SHADE, 255], at(x, 39));
+  // The door Penny's front legs' tops, row 39 inside each leg's outline, blend into the chest.
+  if (door)
+    for (const x of [18, 19, 20, 26, 27, 28]) out.data.set([...PENNY_SHADE, 255], at(x, 39));
+  // In the rain her drops and shake marks stay, wherever her figure leaves them clear.
+  if (!dry)
+    for (let i = 0; i < width * height; i++)
+      if (label[i] !== penny && opaque(i) && out.data[i * 4 + 3] === 0)
+        out.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
   return out;
 }
+
+/** Penny by the front door: the Garden Party Penny dry and whole, her haunches reshaped. */
+export const pennyAtDoor = () => wholePenny({ door: true, dry: true });

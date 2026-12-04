@@ -336,7 +336,9 @@ subject box. She uses
 `story-party-ada`, the full-length pose the rain scene shares, because the
 waist-up `story-ada-list` pose has nothing in the cutaway to stand behind.
 The rain scene layers Grandma, Mom and Dad,
-then Casey, Ada, Sam, their friend and Penny, in that order.
+then Casey, Ada, Sam, their friend and Penny, in that order. Penny there is
+`wholePenny` with her drops, shake marks, haunches and leg tops as in her
+source, her right flank made whole ([story figures](#story-figures)).
 `story-schoolyard-friends` layers the same four children at the schoolyard.
 Casey, Sam and the friend each share one WebP across both scenes. Each scene
 keeps its figure IDs; `RAIN_FIGURES` and `SCHOOLYARD_FIGURES` stand them on
@@ -373,16 +375,17 @@ and inside its scene's subject box:
 - Penny sits facing the viewer on the hall floor by the front door
   (`HALL_FIGURES`), on every front hall page: the copy there has her waiting
   by the door. `pennyAtDoor` in `art/tools/family-sprites.ts` is the Garden
-  Party Penny, `art/sources/story/party-penny.png`, made dry and whole: every
-  pixel outside her one 4-connected figure is cleared (the rain scene's 12
-  drops and 10 shake marks); her left haunch rises 2 px; from the collar down
-  her right side mirrors her left about the head's centre column, closing the
-  flank and collar the source leaves open; her tail peeks out 2 px further
-  right behind the right haunch; and the ink across her front legs' tops
-  becomes the coat shade `#e8962a`, so the legs flow out of the chest. Her head
-  and paws keep their source pixels. Her paws rest on the floor's figure row, as
-  Ada's feet do in her doorway. The Garden Party source and its rain scene keep
-  their pixels.
+  Party Penny, `art/sources/story/party-penny.png`, made whole
+  (`wholePenny`): from the collar down her right side mirrors her left about
+  the head's centre column, closing the flank the source leaves open, and her
+  tail peeks out 2 px further right behind the right haunch. The door Penny is
+  also dry, every pixel outside her one 4-connected figure cleared (the rain
+  scene's 12 drops and 10 shake marks); her crown is a row lower and rounded,
+  her forehead a column narrower each side, her collar trimmed to her neck, her
+  hind haunches start a row below the source's and taper into the body, and
+  the ink across her front legs' tops becomes the coat shade `#e8962a`. Her
+  face and paws keep their source pixels, and her paws rest on the floor's
+  figure row, as Ada's feet do in her doorway.
 - Ada's [playing pose](#adas-sprites) stands with her feet on the centre of the
   spotlight's pool (`STAGE_FIGURE` in `art/tools/pixel-concert-hall.ts`). Her
   recorder takes the desk recorder's colours, with its ivory beak at her lips.

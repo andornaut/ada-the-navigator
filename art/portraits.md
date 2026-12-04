@@ -91,8 +91,8 @@ Archie walker sprites `walker-trista` and `walker-mr-b`.
 
 Penny by the front door (`pennyAtDoor` in `art/tools/family-sprites.ts`,
 [story figures](storybook.md#story-figures)) is the Garden Party Penny,
-authored for Ada, made dry and whole: the rain's drops and marks cleared, her
-right flank mirrored from her left and her haunches raised. Kiwi's coat
+authored for Ada, made whole and dry, her head, collar and haunches reshaped;
+the rain scene's Penny is the same source made whole. Kiwi's coat
 ([household cats](storybook.md#household-cat-sprites)) takes the slate-to-grey
 ramp of Archie's `chase-cat` (`art/tools/animals.ts`), `#262b44`, `#5a6988`,
 `#8b9bb4` and `#c0cbdc`, at Archie

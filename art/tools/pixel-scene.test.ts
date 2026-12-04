@@ -5,7 +5,7 @@ import test from "node:test";
 import { decodePng } from "@andornaut/art-kit/build/png";
 
 import { playing } from "./ada-sprites.ts";
-import { catCurled, catLying, pennyAtDoor } from "./family-sprites.ts";
+import { catCurled, catLying, pennyAtDoor, wholePenny } from "./family-sprites.ts";
 import { CONCERT_HALL, STAGE_FIGURE } from "./pixel-concert-hall.ts";
 import {
   ADA_ROOM_SUBJECT,
@@ -104,26 +104,32 @@ test("the bed cats, Penny at the door and Ada on stage stand inside their scenes
   assert.equal(ROOM_FIGURES.list.y + 54, ADA_ROOM_SUBJECT.bottom - 2 * LOGICAL);
 });
 
-test("Penny at the door is the Garden Party Penny, dry, her right flank mirrored from her left", () => {
+test("the door and rain Pennys are the Garden Party Penny made whole, the rain one still wet", () => {
   const source = decodePng(
     readFileSync(new URL("../sources/story/party-penny.png", import.meta.url)),
   );
-  const penny = pennyAtDoor();
-  assert.deepEqual([penny.width, penny.height], [source.width, source.height]);
-  const pixel = (image: typeof penny, x: number, y: number) => [
-    ...image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4),
-  ];
-  for (let y = 0; y < penny.height; y++)
-    for (let x = 0; x < penny.width; x++) {
-      // No rain drop colour remains anywhere.
-      assert.notDeepEqual(pixel(penny, x, y).slice(0, 3), [0xa8, 0xe0, 0xe6]);
-      // Her head and the paws keep their source pixels.
-      const drop = pixel(source, x, y).join() === [0xa8, 0xe0, 0xe6, 255].join();
-      if (!drop && ((y >= 1 && y <= 24 && x >= 10 && x <= 36) || y >= 47))
-        assert.deepEqual(pixel(penny, x, y), pixel(source, x, y), `${x}, ${y}`);
-      // Below the collar, which the mirror closes on the right, her flanks are mirror images.
-      if (y >= 27 && y <= 38 && x > 23)
-        assert.deepEqual(pixel(penny, x, y), pixel(penny, 46 - x, y), `${x}, ${y}`);
+  const door = pennyAtDoor();
+  const rain = wholePenny({ door: false, dry: false });
+  const pixel = (image: typeof door, x: number, y: number) =>
+    [...image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4)].join();
+  const drop = [0xa8, 0xe0, 0xe6, 255].join();
+  for (const penny of [door, rain]) {
+    assert.deepEqual([penny.width, penny.height], [source.width, source.height]);
+    for (let y = 0; y < penny.height; y++)
+      for (let x = 0; x < penny.width; x++) {
+        // Her face and paws keep their source pixels.
+        if (pixel(source, x, y) !== drop && ((y >= 11 && y <= 24 && x >= 10 && x <= 36) || y >= 48))
+          assert.equal(pixel(penny, x, y), pixel(source, x, y), `${x}, ${y}`);
+        // Below the collar her flanks are mirror images.
+        if (y >= 27 && y <= 38 && x > 23 && x <= 36)
+          assert.equal(pixel(penny, x, y), pixel(penny, 46 - x, y), `${x}, ${y}`);
+      }
+  }
+  // The door Penny is dry; the rain Penny keeps every drop.
+  for (let y = 0; y < source.height; y++)
+    for (let x = 0; x < source.width; x++) {
+      assert.notEqual(pixel(door, x, y), drop);
+      if (pixel(source, x, y) === drop) assert.equal(pixel(rain, x, y), drop);
     }
 });
 

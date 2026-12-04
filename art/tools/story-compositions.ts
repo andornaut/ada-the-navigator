@@ -9,7 +9,7 @@ import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
 import { playing } from "./ada-sprites.ts";
-import { catCurled, catLying, pennyAtDoor } from "./family-sprites.ts";
+import { catCurled, catLying, pennyAtDoor, wholePenny } from "./family-sprites.ts";
 import { RAIN_FIGURES } from "./pixel-community-garden.ts";
 import { STAGE_FIGURE } from "./pixel-concert-hall.ts";
 import {
@@ -99,6 +99,8 @@ const generatedFigures = new Map<string, () => RgbaImage>([
   ["story-morning-gadget", () => graded(catCurled("gadget").image, morningFigureGrade)],
   ["story-morning-kiwi", () => graded(catCurled("kiwi").image, morningFigureGrade)],
   ["story-door-penny", pennyAtDoor],
+  // The rain scene's Penny, whole, with her drops, shake marks and source haunches.
+  ["story-party-penny", () => wholePenny({ door: false, dry: false })],
   ["story-stage-ada", playing],
 ]);
 const sharedFigurePaths = new Map([
