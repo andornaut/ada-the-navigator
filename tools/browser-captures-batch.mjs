@@ -3522,6 +3522,69 @@ export function batchCaptures(ctx) {
     await still("crystal-rocks-cartwheel-ore-field", model);
   }
 
+  // The shared sensing range in a fresh game: Sunflower flown east for 60 seconds of ordinary
+  // flight, Ada protected and the scene's identifications applied, then the flight view and the
+  // Local Map at 844x390 with a phone's insets and at 1280x720.
+  async function senseRange() {
+    const { protectAda } = await import(new URL("../src/testing/arrivalGrace.ts", import.meta.url));
+    const { discoveryCacheGroup } = await import(
+      new URL("../src/model/stardustPlacement.ts", import.meta.url)
+    );
+    const { gameAreaPoint, inGameArea } = await import(
+      new URL("../src/model/edgeMarkers.ts", import.meta.url)
+    );
+    const { worldPoint } = await import(new URL("../src/model/world/index.ts", import.meta.url));
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.prologueSeen = true;
+    model.startGalaxy(1);
+    model.state.dialogue = null;
+    const flight = model.state.flight;
+    protectAda(flight);
+    const world = flightWorldContext(flight);
+    const inView = (point) =>
+      inGameArea(gameAreaPoint(flight.player, worldPoint(world, flight.player, point)));
+    for (let frame = 0; frame < 60 * 60; frame++) {
+      model.state.dialogue = null;
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 1, y: 0.3 }, use: false });
+      for (const marker of model.targetMarkers(GAME_AREA)) {
+        model.flightMarkerShown(marker);
+      }
+      for (const object of flight.objects) {
+        const group = object.hp > 0 && inView(object) && discoveryCacheGroup(ECONOMY, object);
+        if (group) {
+          model.discoveryCacheDisplayed(group);
+        } else if (object.hp > 0 && inView(object) && object.kind !== "pickup") {
+          model.markerTargetDisplayed(object.id);
+        }
+      }
+      for (const site of model.scannableSites(flight)) {
+        if (inView(site) && site.opportunity?.kind !== "salvage") {
+          model.markerTargetDisplayed(site.id);
+        }
+      }
+    }
+    model.state.dialogue = null;
+    const serialized = canonical(model, "sense-range");
+    const views = [
+      ["844x390-insets", { height: 390, width: 844 }, { bottom: 21, left: 47, right: 47, top: 0 }],
+      ["1280x720", { height: 720, width: 1280 }, null],
+    ];
+    await inTurn(views, async ([name, viewport, insets]) => {
+      await open(serialized, { viewport });
+      if (insets) {
+        await ctx.phoneInsets(insets);
+      }
+      await ctx.pageShot(`sense-range-flight-${name}.png`);
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`sense-range-map-${name}.png`);
+    });
+  }
+
   // Talk range at Sunflower's nearest station, where Use offers Dock and the placeholder station
   // draws its approach ring: Ada to its left 150 world units from its centre, inside Talk range
   // with the Use disc showing, then 170, outside it. Each is the whole page, Use disc included.
@@ -7551,6 +7614,7 @@ export function batchCaptures(ctx) {
         press: "dismiss-ship-paint",
       }),
     "approach-ring": approachRing,
+    "sense-range": senseRange,
     "chart-sales": chartSales,
     "quest-tracking": questTracking,
     "use-proximity": useProximity,
