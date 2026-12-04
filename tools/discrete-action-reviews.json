@@ -1,0 +1,290 @@
+[
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "8ef69420cff3a8f4",
+    "verdict": "continuous",
+    "reason": "pointerdown records the pointer type; a touch press on the surface hands play to the touch controls.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "a1cd0979b38f3c45",
+    "verdict": "cancellation",
+    "reason": "pointercancel releases held desktop flight input.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "1702d7788913d2b7",
+    "verdict": "device-shortcut",
+    "reason": "mousedown holds fire while pressed; the right-button Use shortcut requests Use once per fresh press.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "a9dad99bb117e342",
+    "verdict": "continuous",
+    "reason": "mousemove updates the desktop aim point.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "3d442b3cb67380f0",
+    "verdict": "continuous",
+    "reason": "mouseup releases the held mouse button.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "15745550aac24c42",
+    "verdict": "device-shortcut",
+    "reason": "keydown holds flight keys; the Use keys request Use once per fresh press and never on a repeat.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/desktopDom.ts",
+    "kind": "gesture-review",
+    "digest": "768909ace2005926",
+    "verdict": "continuous",
+    "reason": "keyup releases a held flight key.",
+    "probe": {
+      "file": "src/input/desktop.test.ts",
+      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
+    }
+  },
+  {
+    "path": "src/game/controls/index.ts",
+    "kind": "gesture-review",
+    "digest": "b2c2db3cb31d2e5d",
+    "verdict": "device-shortcut",
+    "reason": "keydown: Q activates the registered Exit binding on the bare start screen; touch-mode flight keys hold.",
+    "probe": {
+      "file": "src/game/controls/controls.requiredReady.test.ts",
+      "title": "keeps bare Q, Shift with movement, fresh Space Use and modifier-independent keyup"
+    }
+  },
+  {
+    "path": "src/game/controls/index.ts",
+    "kind": "gesture-review",
+    "digest": "4c38ddda9b0f1696",
+    "verdict": "continuous",
+    "reason": "keyup releases a held touch-mode flight key.",
+    "probe": {
+      "file": "src/game/controls/controls.requiredReady.test.ts",
+      "title": "keeps bare Q, Shift with movement, fresh Space Use and modifier-independent keyup"
+    }
+  },
+  {
+    "path": "src/game/sceneUi.ts",
+    "kind": "gesture-review",
+    "digest": "c5a0da01bf5d4369",
+    "pins": ["src/platform/index.ts#FeedbackSound.unlock"],
+    "verdict": "audio-unlock",
+    "reason": "pointerdown opens or resumes the feedback audio context and leaves the press to its owner.",
+    "probe": {
+      "file": "src/platform/index.test.ts",
+      "title": "gesture probe: unlock opens one audio context and leaves every gesture to its owner"
+    }
+  },
+  {
+    "path": "src/game/sceneUi.ts",
+    "kind": "gesture-review",
+    "digest": "e579230f2793f4de",
+    "pins": ["src/platform/index.ts#FeedbackSound.unlock"],
+    "verdict": "audio-unlock",
+    "reason": "keydown opens or resumes the feedback audio context and leaves the key to its owner.",
+    "probe": {
+      "file": "src/platform/index.test.ts",
+      "title": "gesture probe: unlock opens one audio context and leaves every gesture to its owner"
+    }
+  },
+  {
+    "path": "src/ui/cheats/cheats.ts",
+    "kind": "gesture-review",
+    "digest": "cd9b8c6370aa36f7",
+    "verdict": "focus",
+    "reason": "pointerdown keeps Cheats presses from play below; a backdrop press moves focus to Close.",
+    "probe": {
+      "file": "src/ui/cheats/cheats.test.ts",
+      "title": "gesture probe: a backdrop press focuses Close and no press on Cheats runs a cheat or closes it"
+    }
+  },
+  {
+    "path": "src/ui/galaxy/galaxyMap.ts",
+    "kind": "gesture-review",
+    "digest": "22b739989a6fe975",
+    "verdict": "cutscene-skip",
+    "reason": "Capture pointerdown during the unlock completes the flight and latches the pointer so its release click is suppressed.",
+    "probe": {
+      "file": "src/ui/travelJetWiring.test.ts",
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+    }
+  },
+  {
+    "path": "src/ui/galaxy/galaxyMap.ts",
+    "kind": "gesture-review",
+    "digest": "d54129b7deca320c",
+    "verdict": "cutscene-skip",
+    "reason": "Capture keydown during the unlock completes the flight; a skipping Space is latched until its keyup.",
+    "probe": {
+      "file": "src/ui/travelJetWiring.test.ts",
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+    }
+  },
+  {
+    "path": "src/ui/galaxy/galaxyMap.ts",
+    "kind": "gesture-review",
+    "digest": "6230292f711316ab",
+    "verdict": "cutscene-skip",
+    "reason": "Capture keyup consumes the Space that skipped the unlock, so it does not also activate.",
+    "probe": {
+      "file": "src/ui/travelJetWiring.test.ts",
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+    }
+  },
+  {
+    "path": "src/ui/galaxy/galaxyMap.ts",
+    "kind": "gesture-review",
+    "digest": "5f11a31514d69cc0",
+    "verdict": "keyboard-navigation",
+    "reason": "ArrowLeft and ArrowRight step the viewed galaxy one place.",
+    "probe": {
+      "file": "src/ui/travelJetWiring.test.ts",
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "4a4fa460c145270e",
+    "verdict": "continuous",
+    "reason": "pointerdown tracks pan and pinch pointers; a second pointer cancels the armed field action.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "cancels %s and accepts only a fresh tap"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "f1fe93e491ca196a",
+    "verdict": "continuous",
+    "reason": "pointermove pans or pinch-zooms the view; passing the drag threshold cancels the armed field action.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "cancels %s and accepts only a fresh tap"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "329d1f39d131c69e",
+    "verdict": "cancellation",
+    "reason": "pointerup ends pan and pinch tracking; the field action releases through the registered binding.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "selects and clears through the same root, hold=%s"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "c16830a3b908870a",
+    "verdict": "cancellation",
+    "reason": "pointercancel ends pan and pinch tracking and cancels the armed field action.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "cancels %s and accepts only a fresh tap"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "ed7ffe92e8d54087",
+    "verdict": "cancellation",
+    "reason": "lostpointercapture ends pan and pinch tracking and cancels the armed field action.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "cancels %s and accepts only a fresh tap"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "gesture-review",
+    "digest": "9b5fc665332146f0",
+    "verdict": "continuous",
+    "reason": "wheel zooms the view about the pointer, except over the place panel.",
+    "probe": {
+      "file": "src/ui/map/mapActions.test.ts",
+      "title": "gesture probe: a wheel over the field zooms the Map view and a wheel over the panel does nothing"
+    }
+  },
+  {
+    "path": "src/ui/pager.ts",
+    "kind": "unbound-discrete",
+    "digest": "408a3f3b537893cd",
+    "verdict": "bound",
+    "reason": "Previous and Next carry their data-action ids on the Kit pager buttons that bindAdaAction binds in the same callback.",
+    "probe": {
+      "file": "src/ui/achievements/achievementsPaging.test.ts",
+      "title": "publishes the complete action bindings on the original four buttons"
+    }
+  },
+  {
+    "path": "src/ui/useDisc.ts",
+    "kind": "unbound-discrete",
+    "digest": "9d685e44d6ba4998",
+    "verdict": "bound",
+    "reason": "The Use disc is bound through bindAdaAction with the Kit as its native click owner and asserted at construction.",
+    "probe": {
+      "file": "src/ui/useDisc.test.ts",
+      "title": "gesture probe: the registry owns the Use disc, so each tap or hold runs Use once"
+    }
+  },
+  {
+    "path": "src/ui/useDisc.ts",
+    "kind": "raw-discrete",
+    "digest": "ff09e30540b7c2cd",
+    "verdict": "refusal",
+    "reason": "The capture click refuses a native click whose pointer missed the press circle; Use runs only from the Kit's click.",
+    "probe": {
+      "file": "src/ui/useDisc.test.ts",
+      "title": "when beforeClick admits a click (%s), leaves it to the Kit, else stops it"
+    }
+  },
+  {
+    "path": "src/ui/weapons.ts",
+    "kind": "gesture-review",
+    "digest": "e6974352daff03d0",
+    "verdict": "cancellation",
+    "reason": "keydown on a weapon invalidates the current press, so a key during a hold cancels it.",
+    "probe": {
+      "file": "src/ui/weaponsHold.test.ts",
+      "title": "cancels through the shared guard on drag, cancel, leave, disable/re-enable, keyboard, blur and disposal"
+    }
+  }
+]

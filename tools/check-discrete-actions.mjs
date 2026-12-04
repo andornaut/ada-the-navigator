@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { scanDiscreteActionProject } from "./discrete-action-architecture.ts";
+import { reviewDiscreteActionFindings } from "./discrete-action-review.ts";
 
 const root = process.cwd();
 const sources = [];
@@ -37,10 +38,15 @@ const counts = Object.fromEntries(
     "registered-action",
   ].map((kind) => [kind, findings.filter((finding) => finding.kind === kind).length]),
 );
-const blockingFindings = findings.filter(
-  (finding) => !["non-action", "registered-action"].includes(finding.kind),
+// The reviewed listeners, relative to the scanned project: a project without the file has none.
+const reviewsPath = join(root, "tools", "discrete-action-reviews.json");
+const reviews = existsSync(reviewsPath) ? JSON.parse(readFileSync(reviewsPath, "utf8")) : [];
+const { reviewed, stale, unpinned, unreviewed } = reviewDiscreteActionFindings(
+  { reviews, sources },
+  findings.filter((finding) => !["non-action", "registered-action"].includes(finding.kind)),
 );
-const blocking = blockingFindings.length + unresolvedRuntimeAssertions.length;
+const blocking =
+  unreviewed.length + stale.length + unpinned.length + unresolvedRuntimeAssertions.length;
 const status = blocking ? "OPEN" : "CLOSED_LOCAL_STATIC_CHECKS";
 const report = process.argv.indexOf("--report");
 if (report >= 0) {
@@ -53,6 +59,10 @@ if (report >= 0) {
         blocking,
         inputs,
         findings,
+        reviewed: reviewed.length,
+        unreviewed,
+        stale,
+        unpinned,
         factoryAssociations,
         runtimeAssertions,
         unresolvedRuntimeAssertions,
@@ -62,5 +72,5 @@ if (report >= 0) {
     )}\n`,
   );
 }
-console.log(JSON.stringify({ status, counts, blocking }));
+console.log(JSON.stringify({ status, counts, reviewed: reviewed.length, blocking }));
 process.exitCode = blocking ? 1 : 0;
