@@ -1384,7 +1384,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Needle is the one bump without damage. Attacks and marked hazards also damage
   the shield.
 - A closing hull impact between Ada and an enemy deals 1 damage to Ada's
-  shield and 1 damage to the enemy hull. Arrival protection still protects Ada,
+  shield and 1 damage to the enemy hull, at most once per 0.5 seconds. Arrival protection still protects Ada,
   and a closing ram can trigger the active finale flagship's surrender.
   Separating or placement contacts
   only push ships apart. Enemy-to-enemy avoidance and separation deal no damage.
