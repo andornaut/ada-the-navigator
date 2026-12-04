@@ -44,7 +44,7 @@ import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
-import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
+import { isNeedleCourseStart } from "../../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import {
@@ -97,8 +97,6 @@ import {
 import {
   ANDROMEDA_REDACT,
   andromedaCourierActor,
-  andromedaRedactEligible,
-  andromedaRelayWaypoint,
   andromedaStationTopic,
   chooseAndromeda,
   clearCourierPatrol,
@@ -106,7 +104,6 @@ import {
   courierScoutTarget,
   courierTerms,
   positionCourier,
-  reserveAndromedaRedact,
   resolveAndromedaRedact,
   stepCourierRun,
   takeAndromedaCourierWarning,
@@ -161,7 +158,6 @@ import {
   activateRequiredCartwheelRoute,
   activateRequiredWhirlpoolRoute,
   activateRouteEncounter,
-  admitRedactEncounter,
   beginArrivalGrace,
   carryPickup,
   createUnpopulatedFlight,
@@ -176,13 +172,9 @@ import {
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
-  placeCartwheelClaim,
   placeDestinationAhead,
   placeExplorationSite,
   placeHuntingPack,
-  placeNeedleCadence,
-  placeSunflowerCapitalBoss,
-  planRedactEncounter,
   planRequiredCartwheelRoute,
   planRequiredWhirlpoolRoutes,
   populateFlight,
@@ -191,20 +183,16 @@ import {
   questGuardPlacementContext,
   recoverExplorationWreck,
   reserveAndromedaRelaySite,
-  reserveWhirlpoolDiskSite,
-  restoreWhirlpoolSounder,
-  retireLegacyWhirlpoolDiskGuard,
   routeBlocked,
   settleRouteEncounters,
   stepFlight,
-  sunflowerBossCache,
   syncFlightRegion,
   teleport as teleportFlight,
   undockFlight,
   whirlpoolSounderActor,
 } from "../flight/index.ts";
 import { initializeGalaxyGeography } from "../galaxyGeography.ts";
-import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
+import { liveEnemy } from "../geography.ts";
 import {
   acknowledgeHostileStationIdentification,
   hostileStationMapPlaces,
@@ -262,7 +250,6 @@ import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.
 import { needleCourses, setNeedleActivity, stepNeedleCourse } from "../needle/index.ts";
 import {
   NEEDLE_CADENCE,
-  needleCadenceSite,
   type NeedleTrackedObjective,
   needleTrackedObjective,
 } from "../needle/runtime/index.ts";
@@ -305,7 +292,6 @@ import {
   questsForObject,
   taskMarkerCategory,
 } from "../questObjectLinks.ts";
-import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
   immutableScanOutcome,
@@ -443,6 +429,14 @@ import {
 } from "../world/index.ts";
 import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
 import { projectCapitalBossHud } from "./bossHud.ts";
+import {
+  type CapitalBossPlacement,
+  prepareCartwheelClaim,
+  prepareNeedleBoss,
+  prepareRedact,
+  prepareSunflowerBoss,
+  prepareWhirlpoolDisk,
+} from "./capitalBossPlacement.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
@@ -685,7 +679,13 @@ export class GameModel {
   state: GameState;
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
-  private readonly bossPlacementCells = new WeakMap<FlightState, string>();
+  private readonly bossPlacement: CapitalBossPlacement;
+  /** The open or suspended Whirlpool dialogue's context (prepareWhirlpoolDisk). */
+  private readonly whirlpoolPendingPanel = () =>
+    this.state.dialogue?.context ??
+    (this.suspendedInteraction?.galaxy === 3
+      ? this.suspendedInteraction.dialogue.context
+      : undefined);
   /** Each flight's offering places and the trigger state they were worked out for. */
   private readonly offeredPlaces = new WeakMap<
     FlightState,
@@ -750,6 +750,7 @@ export class GameModel {
   private unlockFlight: RouteFlight | null = null;
   constructor(content: GameContent, entropy: Entropy, saveRestore: SaveRestore, saved?: unknown) {
     this.content = content;
+    this.bossPlacement = { cells: new WeakMap(), content };
     this.entropy = entropy;
     this.saveRestore = saveRestore;
     const restored = saveRestore.restoreGameSave(content, saved);
@@ -2484,7 +2485,11 @@ export class GameModel {
       this.complete();
       const flight = this.state.flight;
       if (flight?.galaxy === 5) {
-        this.prepareRedact({ content: this.content, flight, progress: this.current });
+        prepareRedact(this.bossPlacement, {
+          content: this.content,
+          flight,
+          progress: this.current,
+        });
       }
     }
     if (result.dialogue) {
@@ -2714,42 +2719,6 @@ export class GameModel {
     }
   }
 
-  private prepareCartwheelClaim(flight: FlightState): void {
-    const progress = this.current;
-    if (flight.galaxy !== 2 || progress.stage < 3 || !progress.known.includes(HUB_STATION)) {
-      return;
-    }
-    const claim = progress.claim;
-    const world = flightWorldContext(flight);
-    if (claim?.phase === "away") {
-      const { actor, ...saved } = claim;
-      holdCartwheelClaimField(flight, claim.fieldId);
-      flight.objects.push(actor);
-      progress.claim = { ...saved, phase: "active" };
-      worldSyncFlightRegion(world, this.content, flight);
-      return;
-    }
-    if (claim) {
-      return;
-    }
-    const hub = flight.objects.find(
-      (object) => object.kind === "destination" && object.id === HUB_STATION,
-    );
-    if (!hub) {
-      return;
-    }
-    const grid = periodicWorldGrid(world, this.content.tuning.chunkSize);
-    const cell = worldCellKey(grid, worldCellAt(grid, flight.player));
-    if (this.bossPlacementCells.get(flight) === cell) {
-      return;
-    }
-    this.bossPlacementCells.set(flight, cell);
-    const placement = placeCartwheelClaim(this.content, flight, hub);
-    if (placement) {
-      progress.claim = { ...placement, phase: "active" };
-    }
-  }
-
   private resolveCartwheelClaim(flight: FlightState, outcome: "defeated" | "salvaged"): void {
     const claim = this.current.claim;
     if (claim?.phase === "active") {
@@ -2759,81 +2728,11 @@ export class GameModel {
     }
   }
 
-  private prepareNeedleBoss(context: ChapterContext): void {
-    const { flight, progress } = context;
-    const boss = progress.capitalBoss;
-    const world = flightWorldContext(flight);
-    if (boss?.phase === "away") {
-      const { actor, ...saved } = boss;
-      flight.objects.push(actor);
-      progress.capitalBoss = { ...saved, phase: "active" };
-      worldSyncFlightRegion(world, this.content, flight);
-      return;
-    }
-    if (boss || progress.needle?.eyeLit !== NEEDLE.eyeGates) {
-      return;
-    }
-    const grid = periodicWorldGrid(world, this.content.tuning.chunkSize);
-    const cell = worldCellKey(grid, worldCellAt(grid, flight.player));
-    if (this.bossPlacementCells.get(flight) === cell) {
-      return;
-    }
-    this.bossPlacementCells.set(flight, cell);
-    const site = placeNeedleCadence(this.content, flight, (placement) =>
-      needleCadenceSite(context, placement),
-    );
-    if (site) {
-      progress.capitalBoss = { phase: "active", site };
-    }
-  }
-
   private resolveNeedleBoss(outcome: "defeated" | "salvaged"): void {
     const boss = this.current.capitalBoss;
     if (boss?.phase === "active") {
       this.current.capitalBoss = { outcome, phase: "resolved", site: boss.site };
       this.cueCapitalBoss(4);
-    }
-  }
-
-  private prepareRedact(context: ChapterContext): void {
-    const { flight, progress } = context;
-    if (!andromedaRedactEligible(context)) {
-      return;
-    }
-    const boss = progress.redact;
-    const world = flightWorldContext(flight);
-    if (boss) {
-      reserveAndromedaRelaySite(flight, boss.relay);
-      if (boss.phase === "away") {
-        const { actor, ...saved } = boss;
-        flight.objects.push(actor);
-        progress.redact = { ...saved, phase: "active" };
-        worldSyncFlightRegion(world, this.content, flight);
-      } else {
-        const relay = andromedaRelayWaypoint(boss);
-        if (relay) {
-          ensureDestinationAt(this.content, relay.id, relay, flight);
-        }
-      }
-      return;
-    }
-    const grid = periodicWorldGrid(world, this.content.tuning.chunkSize);
-    const cell = worldCellKey(grid, worldCellAt(grid, flight.player));
-    if (this.bossPlacementCells.get(flight) === cell) {
-      return;
-    }
-    this.bossPlacementCells.set(flight, cell);
-    const stops = [progress.andromeda?.station, progress.andromeda?.settlement].filter(
-      (id): id is string => id !== undefined,
-    );
-    const reservation = reserveAndromedaRedact(
-      context,
-      (placement) => planRedactEncounter(placement, stops),
-      boss,
-    );
-    if (reservation) {
-      progress.redact = reservation;
-      admitRedactEncounter(this.content, flight, reservation.site, reservation.relay);
     }
   }
 
@@ -2868,112 +2767,13 @@ export class GameModel {
     return projectFlightLog(memoryPending, this.state.progress);
   }
 
-  private prepareWhirlpoolDisk(flight: FlightState): void {
-    const progress = this.current;
-    if (
-      flight.galaxy !== 3 ||
-      progress.holodisk ||
-      !progress.questComplete ||
-      progress.stage !== 5
-    ) {
-      return;
-    }
-    if (!progress.sounder) {
-      // Legacy saves had no reveal flag. Preserve any still-unread lead sequence, including
-      // a temporarily dismissed panel, and treat an already finished sequence as revealed.
-      const pending =
-        this.suspendedInteraction?.galaxy === 3
-          ? this.suspendedInteraction.dialogue.context
-          : undefined;
-      const panel = this.state.dialogue?.context ?? pending;
-      const hidden =
-        panel === "reunion" || panel === "reunionDeparture" || panel === "holodiskLead";
-      retireLegacyWhirlpoolDiskGuard(this.content, progress, flight);
-      progress.sounder = { phase: hidden ? "hidden" : "revealed" };
-    }
-    const site = progress.requiredSites?.holodisk;
-    if (site) {
-      reserveWhirlpoolDiskSite(flight, site);
-    }
-    if (progress.sounder.phase === "resolved") {
-      if (site) {
-        ensureDestinationAt(this.content, "holodisk", site, flight);
-      }
-      return;
-    }
-    if (progress.sounder.phase === "away") {
-      restoreWhirlpoolSounder(this.content, progress.sounder.actors, flight);
-      progress.sounder = { phase: "active" };
-      return;
-    }
-    if (progress.sounder.phase !== "revealed") {
-      return;
-    }
-    if (!readRequiredRolePlan(flight, "holodisk")) {
-      const grid = periodicWorldGrid(flightWorldContext(flight), this.content.tuning.chunkSize);
-      const cell = worldCellKey(grid, worldCellAt(grid, flight.player));
-      if (this.bossPlacementCells.get(flight) === cell) {
-        return;
-      }
-      this.bossPlacementCells.set(flight, cell);
-      planRequiredWhirlpoolRoutes(this.content, progress, flight, ["holodisk"]);
-    }
-    if (
-      readRequiredRolePlan(flight, "holodisk")?.role === "whirlpool-sounder" &&
-      activateRequiredWhirlpoolRoute(this.content, progress, flight, "holodisk")
-    ) {
-      progress.sounder = { phase: "active" };
-    }
-  }
-
   private resolveSounder(flight: FlightState, outcome: "defeated" | "disabled"): void {
     if (flight.galaxy !== 3 || this.current.sounder?.phase !== "active") {
       return;
     }
     this.current.sounder = { outcome, phase: "resolved" };
-    this.prepareWhirlpoolDisk(flight);
+    prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
     this.cueCapitalBoss(3);
-  }
-
-  private prepareSunflowerBoss(flight: FlightState): void {
-    if (flight.galaxy !== 1 || !this.current.questComplete || this.current.stage !== 4) {
-      return;
-    }
-    const saved = this.current.capitalBoss;
-    if (saved?.phase === "away") {
-      flight.objects.push(saved.actor);
-      worldSyncFlightRegion(flightWorldContext(flight), this.content, flight);
-      this.current.capitalBoss = { phase: "active", site: saved.site };
-      return;
-    }
-    if (saved) {
-      if (
-        saved.phase === "resolved" &&
-        !saved.cacheClaimed &&
-        capitalBossActor(flight, SUNFLOWER_CAPITAL_BOSS.cacheId) === undefined
-      ) {
-        flight.objects.push(sunflowerBossCache(this.content, saved.site));
-        worldSyncFlightRegion(flightWorldContext(flight), this.content, flight);
-      }
-      return;
-    }
-    const grid = periodicWorldGrid(flightWorldContext(flight), this.content.tuning.chunkSize);
-    const cell = worldCellKey(grid, worldCellAt(grid, flight.player));
-    if (this.bossPlacementCells.get(flight) === cell) {
-      return;
-    }
-    this.bossPlacementCells.set(flight, cell);
-    const [growers, workshop, salvagers] = ["growers", "workshop", "salvagers"].map(
-      (id) =>
-        flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
-        this.current.requiredSites?.[id],
-    );
-    if (growers && workshop && salvagers) {
-      const site = placeSunflowerCapitalBoss(this.content, flight, [growers, workshop, salvagers]);
-      if (site) {
-        this.current.capitalBoss = { phase: "active", site };
-      }
-    }
   }
 
   private resolveSunflowerBoss(flight: FlightState, outcome: "defeated" | "salvaged"): void {
@@ -2985,7 +2785,7 @@ export class GameModel {
         phase: "resolved",
         site: boss.site,
       };
-      this.prepareSunflowerBoss(flight);
+      prepareSunflowerBoss(this.bossPlacement, this.current, flight);
       this.cueCapitalBoss(1);
     }
   }
@@ -4235,7 +4035,7 @@ export class GameModel {
       this.current.sounder?.phase === "hidden"
     ) {
       this.current.sounder = { phase: "revealed" };
-      this.prepareWhirlpoolDisk(flight);
+      prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
     }
   }
   private launch(): void {
@@ -4267,12 +4067,12 @@ export class GameModel {
             ensureDestination(this.content, id, flight);
           }
         }
-        this.prepareSunflowerBoss(flight);
+        prepareSunflowerBoss(this.bossPlacement, this.current, flight);
       });
     } else if (flight.galaxy === 2) {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
         planRequiredCartwheelRoute(this.content, this.current, flight);
-        this.prepareCartwheelClaim(flight);
+        prepareCartwheelClaim(this.bossPlacement, this.current, flight);
       });
     } else if (flight.galaxy === 3) {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
@@ -4290,16 +4090,16 @@ export class GameModel {
             ? ["holodisk"]
             : []),
         ]);
-        this.prepareWhirlpoolDisk(flight);
+        prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
       });
     } else if (flight.galaxy === 4 || flight.galaxy === 5 || flight.galaxy === 6) {
       populateRequiredChapterFlight(this.content, this.current, flight, () => {
         const context = { content: this.content, flight, progress: this.current };
         chapterRuntime(flight.galaxy)?.init?.(context);
         if (flight.galaxy === 4) {
-          this.prepareNeedleBoss(context);
+          prepareNeedleBoss(this.bossPlacement, context);
         } else if (flight.galaxy === 5) {
-          this.prepareRedact(context);
+          prepareRedact(this.bossPlacement, context);
         }
       });
     } else {
@@ -4318,7 +4118,7 @@ export class GameModel {
       }
     }
     this.restoreCourierPosition(flight, true);
-    this.prepareSunflowerBoss(flight);
+    prepareSunflowerBoss(this.bossPlacement, this.current, flight);
     this.ensureWhaleDebris();
     this.beginConversations();
     const context = this.chapterContext();
@@ -4783,9 +4583,9 @@ export class GameModel {
     }
     const previousChapterPosition = runtime?.afterStep ? { ...f.player } : undefined;
     this.ensureRequiredApproaches();
-    this.prepareSunflowerBoss(f);
-    this.prepareCartwheelClaim(f);
-    this.prepareWhirlpoolDisk(f);
+    prepareSunflowerBoss(this.bossPlacement, this.current, f);
+    prepareCartwheelClaim(this.bossPlacement, this.current, f);
+    prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, f);
     const sounderFighting =
       f.galaxy === 3 &&
       this.current.sounder?.phase === "active" &&
@@ -5093,10 +4893,10 @@ export class GameModel {
         }
       }
       if (f.galaxy === 4) {
-        this.prepareNeedleBoss(context);
+        prepareNeedleBoss(this.bossPlacement, context);
         this.cueCapitalBoss(4);
       } else if (f.galaxy === 5) {
-        this.prepareRedact(context);
+        prepareRedact(this.bossPlacement, context);
         this.cueCapitalBoss(5);
       }
       const thread = heldActivity(f.galaxy, this.state);
@@ -6012,7 +5812,7 @@ export class GameModel {
         p.deposited >= this.content.tuning.miningMilestones[1]
       ) {
         p.stage = 3;
-        this.prepareCartwheelClaim(f);
+        prepareCartwheelClaim(this.bossPlacement, this.current, f);
         this.exchange("miner");
       } else if (id === "visitors" && p.stage === 3) {
         p.stage = 4;
@@ -6878,7 +6678,7 @@ export class GameModel {
           holdCartwheelClaimField(flight, claim.fieldId);
         }
         recoverLegacyQuestGuards(questGuardPlacementContext(this.content, flight));
-        this.prepareWhirlpoolDisk(flight);
+        prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
       }
       if (docked && flight && !this.greeting) {
         const visits = this.state.progress[flight.galaxy].greetings[docked] ?? 0;
