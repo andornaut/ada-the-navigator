@@ -68,17 +68,32 @@ const SACK = hex("c9a978");
 const SACK_D = hex("a88a5c");
 const SACK_L = hex("ddc49a");
 
+/**
+ * Rows the garden sits above its first layout, so the door, fence, beds and table fit rows 61 to
+ * 88: the strip above the tallest story panel of the garden's runs on a phone, where the story
+ * camera holds the canvas at its bottom (art/storybook.md "Subject boxes").
+ */
+const RISE = 9;
 /** The lawn's first row; the fence, house and tree stand on the rows below it. */
-const LAWN = 78;
-const FENCE_TOP = 78;
-const FENCE_BASE = 90;
-const HOUSE = { left: 12, right: 102, eave: 63, base: 94 } as const;
+const LAWN = 78 - RISE;
+const FENCE_TOP = 78 - RISE;
+const FENCE_BASE = 90 - RISE;
+/**
+ * The cottage. Its eave sits above row 41, so the roof stays wholly above every story camera's
+ * view top and the wall below it is plain siding where a view top crosses it.
+ */
+const HOUSE = { left: 12, right: 102, eave: 40, base: 94 - RISE } as const;
+/** The ground-floor windows' top row, and the door's. */
+const WINDOW_TOP = 70 - RISE;
+const DOOR_TOP = 72 - RISE;
+/** The upstairs windows' rows: between the view tops of the garden's runs (rows 48 and 56). */
+const UPSTAIRS = { top: 49, bottom: 55 } as const;
 const DOOR_X = 49;
-const BED_FEET = 100;
+const BED_FEET = 96 - RISE;
 const BEDS = [174, 222] as const;
 const BED_WIDTH = 41;
 /** The potting table: its top's left and right columns, top row and feet. */
-const TABLE = { left: 112, right: 156, top: 90, feet: 102 } as const;
+const TABLE = { left: 112, right: 156, top: 83 - RISE, feet: 95 - RISE } as const;
 const TRAY_X = 114;
 
 export type GardenState = "plain" | "spilled" | "replanted";
@@ -94,12 +109,12 @@ function cottage(c: PixelCanvas) {
   c.rect(left + 1, base - 2, right - 1, base - 1, STONE);
   c.hline(left + 1, right - 1, base - 1, STONE_D);
   // Chimney behind the roof, then the roof from the eaves to the ridge.
-  c.rect(78, 32, 86, 50, INK);
-  c.rect(79, 33, 85, 50, BRICK);
-  for (let y = 35; y < 50; y += 3) c.hline(79, 85, y, mix(BRICK, INK, 0.35));
-  c.rect(77, 30, 87, 32, INK);
-  c.hline(78, 86, 31, STONE);
-  const ridge = 40;
+  const ridge = eave - 23;
+  c.rect(78, ridge - 8, 86, ridge + 10, INK);
+  c.rect(79, ridge - 7, 85, ridge + 10, BRICK);
+  for (let y = ridge - 5; y < ridge + 10; y += 3) c.hline(79, 85, y, mix(BRICK, INK, 0.35));
+  c.rect(77, ridge - 10, 87, ridge - 8, INK);
+  c.hline(78, 86, ridge - 9, STONE);
   for (let y = ridge; y <= eave; y++) {
     const t = (y - ridge) / (eave - ridge);
     const xa = Math.round(34 - 28 * t);
@@ -115,9 +130,20 @@ function cottage(c: PixelCanvas) {
   c.hline(35, 79, ridge, ROOF_L);
   c.hline(5, 109, eave, ROOF_INK);
   c.hline(6, 108, eave - 1, ROOF_D);
+  // Small upstairs windows with white frames and a mullion, over the ground-floor ones.
+  for (const x0 of [23, 77]) {
+    const { bottom: y1, top: y0 } = UPSTAIRS;
+    const x1 = x0 + 10;
+    c.rect(x0, y0, x1, y1, INK);
+    c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, WHITE);
+    c.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, GLASS);
+    c.hline(x0 + 2, x0 + 4, y0 + 2, GLASS_L);
+    c.rect(x0 + 2, y1 - 2, x1 - 2, y1 - 2, GLASS_D);
+    c.vline(x0 + 5, y0 + 1, y1 - 1, WHITE);
+  }
   // Windows with white frames, cross mullions and flower boxes.
   for (const x0 of [20, 74]) {
-    const [y0, x1, y1] = [70, x0 + 16, 83];
+    const [y0, x1, y1] = [WINDOW_TOP, x0 + 16, WINDOW_TOP + 13];
     c.rect(x0, y0, x1, y1, INK);
     c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, WHITE);
     c.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, GLASS);
@@ -134,7 +160,7 @@ function cottage(c: PixelCanvas) {
     }
   }
   // The door, its knob and the stone step.
-  const y0 = 72;
+  const y0 = DOOR_TOP;
   c.rect(DOOR_X, y0, DOOR_X + 12, HOUSE.base - 1, INK);
   c.rect(DOOR_X + 1, y0 + 1, DOOR_X + 11, HOUSE.base - 1, DOOR);
   c.rect(DOOR_X + 3, y0 + 3, DOOR_X + 9, y0 + 9, DOOR_D);
@@ -313,23 +339,37 @@ export function grandmaGarden(state: GardenState): PixelCanvas {
   const c = sceneCanvas(SKY);
   cloud(c, 0, 128, 10);
   cloud(c, 1, 206, 4);
-  horizon(c, { haze: 44, hills: 50, forest: 64, bottom: LAWN - 1, seed: 20261204 });
+  horizon(c, {
+    haze: 44 - RISE,
+    hills: 50 - RISE,
+    forest: 64 - RISE,
+    bottom: LAWN - 1,
+    seed: 20261204,
+  });
   // Lawn, mown stripes, then a darker foreground.
+  const near = 140 - RISE;
   c.rect(0, LAWN, c.width - 1, NATIVE.height - 1, GRASS);
-  for (let y = LAWN; y < 140; y++)
+  for (let y = LAWN; y < near; y++)
     if (y % 6 < 3) c.hline(0, c.width - 1, y, mix(GRASS, GRASS_L, 0.35));
-  c.rect(0, 140, c.width - 1, NATIVE.height - 1, GRASS_D);
-  c.hline(0, c.width - 1, 140, GRASS);
+  c.rect(0, near, c.width - 1, NATIVE.height - 1, GRASS_D);
+  c.hline(0, c.width - 1, near, GRASS);
   tufts(
     c,
     41,
-    { left: 0, top: LAWN, right: c.width - 1, bottom: 139 },
+    { left: 0, top: LAWN, right: c.width - 1, bottom: near - 1 },
     GRASS,
     [GRASS_L, GRASS_D],
     260,
   );
-  tufts(c, 42, { left: 0, top: 141, right: c.width - 1, bottom: 179 }, GRASS_D, [DEEP, GRASS], 220);
-  tree(c, 286, 20, FENCE_BASE - 1, 62);
+  tufts(
+    c,
+    42,
+    { left: 0, top: near + 1, right: c.width - 1, bottom: NATIVE.height - 1 },
+    GRASS_D,
+    [DEEP, GRASS],
+    220,
+  );
+  tree(c, 286, 20 - RISE, FENCE_BASE - 1, 62);
   fence(c);
   cottage(c);
   // Stepping stones from the door down the lawn, wider as they come forward.
@@ -343,7 +383,7 @@ export function grandmaGarden(state: GardenState): PixelCanvas {
   }
   // A border of flowers along the foreground lawn.
   for (let x = 2; x < c.width; x += 7) {
-    const y = 150 + ((x * 7) % 5);
+    const y = 150 - RISE + ((x * 7) % 5);
     c.rect(x, y, x + 3, y + 3, mix(GRASS, GRASS_L, 0.5));
     c.rect(x + 1, y - 2, x + 2, y - 1, BLOOMS[Math.floor(x / 7) % BLOOMS.length]!);
     c.px(x, y + 4, DEEP);
@@ -351,8 +391,8 @@ export function grandmaGarden(state: GardenState): PixelCanvas {
   for (const [i, x] of BEDS.entries()) bed(c, x, 44 + i);
   // A low clump of shrubs against the cottage's left wall.
   for (const [x, y, w] of [
-    [2, 84, 12],
-    [0, 88, 9],
+    [2, 84 - RISE, 12],
+    [0, 88 - RISE, 9],
   ] as const) {
     c.rect(x, y, x + w, HOUSE.base, GRASS);
     c.hline(x + 1, x + w - 1, y, GRASS_L);
@@ -364,17 +404,17 @@ export function grandmaGarden(state: GardenState): PixelCanvas {
   return c;
 }
 
-/** The cottage's door, the fence and both beds in bloom. */
+/** The cottage's windows and door, the fence and both beds in bloom: rows 61 to 88. */
 const GARDEN_SUBJECT = {
   left: DOOR_X - 5,
-  top: 70,
+  top: WINDOW_TOP,
   right: BEDS[1] + BED_WIDTH + 1,
   bottom: BED_FEET + 1,
 };
-/** The potting table with its tray and props, and the beds. */
+/** The potting table with its tray and props, and the beds: rows 61 to 88. */
 const TABLE_SUBJECT = {
   left: TABLE.left - 4,
-  top: TABLE.top - 14,
+  top: TABLE.top - 13,
   right: BEDS[1] + BED_WIDTH + 1,
   bottom: TABLE.feet + 2,
 };

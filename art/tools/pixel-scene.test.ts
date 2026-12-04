@@ -63,12 +63,12 @@ test("the house pans across 1440 and every other scene keeps the 960-wide canvas
   });
 });
 
-test("subject boxes lie inside their canvas and fit a 779 by 360 phone view", () => {
+test("subject boxes lie inside their canvas and fit a 720 by 405 desktop view", () => {
   for (const { id, subject, width } of [...PIXEL_SCENES, ...PIXEL_STATES]) {
     const { bottom, left, right, top } = subject;
     assert(left >= 0 && left < right && right <= width * LOGICAL, `${id} columns`);
     assert(top >= 0 && top < bottom && bottom <= NATIVE.height * LOGICAL, `${id} rows`);
-    assert(right - left <= 779 && bottom - top <= 180, `${id} fits above the panel`);
+    assert(right - left <= 716 && bottom - top <= 157, `${id} fits above the panel`);
   }
 });
 
@@ -200,7 +200,7 @@ test("Grandma's garden states change only the potting table's corner of the lawn
       for (let x = 0; x < canvas.width; x++)
         if (!sameRgb(canvas.get(x, y), base.get(x, y))) changed.push([x, y]);
     assert(changed.length > 0, state.id);
-    for (const [x, y] of changed) assert(x >= 100 && x <= 175 && y >= 75 && y <= 110, state.id);
+    for (const [x, y] of changed) assert(x >= 100 && x <= 175 && y >= 59 && y <= 94, state.id);
   }
 });
 

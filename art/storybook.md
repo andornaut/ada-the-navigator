@@ -115,10 +115,12 @@ hole and the dug-up grey rock.
 colour and two clouds, a seeded haze, hill and forest horizon with stepped
 crowns, Archie-style trees of stepped lumps and seeded grass scatter.
 
-- `art/tools/pixel-grandma-garden.ts` draws Grandma's cottage (warm wall, red
-  roof, brick chimney, blue door, two windows with flower boxes) at the left, a
-  white picket fence across the back with a tree behind it, two raised beds in
-  bloom, stepping stones down the lawn and a flower border in front.
+- `art/tools/pixel-grandma-garden.ts` draws Grandma's cottage (a tall warm wall
+  with two small upstairs windows, red roof, brick chimney, blue door, two
+  windows with flower boxes) at the left, a white picket fence across the back
+  with a tree behind it, two raised beds in bloom, stepping stones down the lawn
+  and a flower border in front. The garden sits 9 rows above its first layout
+  and the roof's eave at row 40, so the roof stays above every view top.
   `grandmaGarden(state)` draws `plain`, `spilled` and `replanted`: the states
   add the potting table between the cottage and the beds, its green tray of
   eight terracotta pots in two rows and the state's props (see Andromeda under
@@ -126,17 +128,22 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
   table, so each publishes as a difference patch over `base-grandma-garden`.
 - `art/tools/pixel-community-garden.ts` recolours Archie's Cabbagetown street to
   daytime (the dusk bands become a pale blue horizon, the skyline hazy blue, the
-  moon and stars sky, lit windows and lamps unlit glass) behind a hedge and the
-  lot's rail fence. The lot of packed earth has grass patches, the lilac shed
-  with a rake, one sprouting and two empty raised beds, a watering can, a green
-  bin, a leaf sign on the fence and a low front fence.
+  moon and stars sky, lit windows and lamps unlit glass) behind a line of street
+  trees, a hedge and the lot's rail fence; the street shows above the trees. The
+  lot of packed earth, 13 rows above its first layout, has grass patches, the
+  tall lilac shed (eave at row 44) with a rake, one sprouting and two empty
+  raised beds, a watering can, a green bin, a leaf sign on the fence and a low
+  front fence.
   `story-community-garden-rain` grades the lot overcast and adds storm clouds,
   puddles and slanting rain.
 - `art/tools/pixel-schoolyard.ts` draws the two-storey brick school with a
   clock pediment and the double door, the asphalt yard with chalk hopscotch and
-  a four-square court, the play structure (climbing bars, tower, deck and roof)
-  with its slide, and a chain-link fence with a tree behind it.
-  `story-schoolyard-friends` shares `base-schoolyard`.
+  a four-square court, the junior play structure (climbing bars, tower, a deck
+  12 rows up and a low roof 24 rows up) with its slide, and a chain-link fence
+  with a tree behind it, 12 rows above its first layout. The facade's upper
+  windows end above row 45 and its lower windows and door frame start below row
+  60, with the door canopy between. `story-schoolyard-friends` shares
+  `base-schoolyard`.
 
 ### House cutaway
 
@@ -202,9 +209,10 @@ sky above the roof is plain, and the lawn and boulevard below are deeper.
 
 The Galaxy Map's Earth thumbnail crops `story-ada-room` to its manifest row's
 `thumbnail: { x, y, width, height }`, logical px on the house canvas:
-`{ x: 520, y: 20, width: 400, height: 200 }`. The 2:1 crop is centred on Ada's
-room (`ADA_ROOM_THUMBNAIL` in `art/tools/pixel-house.ts`), so it shows her room
-under the roof with the floor slab below, at 180 by 90 in the map's card.
+`{ x: 506, y: 20, width: 400, height: 200 }`. The 2:1 crop is centred on Ada's
+room's subject box (`ADA_ROOM_THUMBNAIL` in `art/tools/pixel-house.ts`), so it
+shows her room from the doorway under the roof with the floor slab below, at
+180 by 90 in the map's card.
 
 ### School hallway
 
@@ -214,20 +222,22 @@ fluorescent fixtures above, the back wall front-on at 14.4 native px per metre
 (Ada's 18 rows are 1.25 m), and polished vinyl tiles below with a teal border
 course, a coloured tile every fourth course and the wall reflected on alternate
 rows by the wall. Left to right along the wall: the stair doors under a green
-exit sign, nine lockers, a classroom door with its transom and room plate, the
-cork notice board over a blue bench with a backpack, a drinking fountain, a
-second classroom door, eleven lockers and a lit trophy case. Glazed-tile
-wainscot with a teal band runs below; borrowed-light windows into the
-classrooms, a row of children's paintings, a clock and a speaker sit above.
-Lockers are 24 rows, doors 26 and the wall 60. A basketball lies in front of
-the bench.
+exit sign, nine lockers under a row of children's paintings, a classroom door
+in its frame with its room plate, the cork notice board over a blue bench with
+a backpack, a drinking fountain, a second classroom door, eleven lockers under
+borrowed-light windows into the classroom and a lit trophy case on its cabinet.
+Glazed-tile wainscot with a teal band runs below; a clock and a speaker sit
+above. Lockers are 24 rows, doors 26 and the wall 49 (rows 39 to 88). The door
+frames, lockers, board and trophy case start at row 60; the exit sign,
+paintings, clock, speaker and windows sit wholly in rows 46 to 57. A basketball
+lies in front of the bench.
 
 ### Concert hall
 
 `art/tools/pixel-concert-hall.ts` ray-casts the hall's shell per pixel from the
 back of the seats, 16 m from the proscenium with the eye 3 m up, at 14.4 native
 px per metre on the proscenium plane, then projects the furniture onto it. A
-gilt proscenium with a crest frames the stage: the red main curtain drawn open
+gilt proscenium 9 m wide and 3.3 m high frames the stage: the red main curtain drawn open
 into two tied-back legs under a scalloped valance, a darker backdrop, a grand
 piano with its bench on the left, and a spotlight from the lighting batten
 whose beam lands in a pool on the empty stage right of centre. The proscenium
@@ -240,46 +250,64 @@ down to the bottom edge, nearer rows larger.
 
 Each pixel scene's composition entry gives `subject: { top, bottom, left, right }`,
 logical px on its own canvas, edges exclusive: the box the story camera frames.
-Each box is at most 779 logical px wide and 180 tall, so it fits above the story
-panel in an 844 by 390 phone's view at 1:1. The house's rooms are 90 tall. On
-an 844 by 390 or 720 by 360 phone with insets, the tallest panel on a
-front-door, kitchen or Ada's-room page has its top 89 below the view top (the
-Whale Family run). The downstairs box's centre, row 222, is within
-180 + 89 / 2, so the camera centres it in that strip without clamping, and the
+The camera centres the box in the strip above the tallest panel of the story
+run, clamped to keep cover, so a box low on its canvas holds the canvas at its
+bottom: the view then starts at canvas row 180 (native row 60) on an 844 by 390
+phone with insets and at row 135 (native row 45) in a 720 by 405 desktop view.
+Each box fits the strips of its runs in both views with at least 2 logical px
+to spare, and at every view's top edge only plain wall, ceiling, sky or trees
+cross: roofs, clocks, crests and finials sit wholly inside a view or wholly
+above it.
+
+The strips are the run's tallest panel top, which follows the length of the
+run's copy:
+
+| Strip, phone / desktop | Runs                                                                                                   |
+| ---------------------: | ------------------------------------------------------------------------------------------------------ |
+|               89 / 153 | Grandma's garden and the community garden (Sunflower), the front hall, Andromeda's resolution          |
+|              111 / 175 | The hallway and the schoolyard (Whirlpool), Needle's room, Phantom's opening room, Andromeda's opening |
+|              133 / 197 | The park in Cartwheel's resolution, the rain                                                           |
+|            161 / 202.5 | Every other run with a panel                                                                           |
+
+Each box is at most 711 logical px wide, so it fits a 720 wide desktop view.
+The house's rooms are 84 tall: the back wall below the ceiling row down to the
+floor's third row, where figures stand. The downstairs box's centre, row 222,
+centres in the front hall's 89 strip with 2.5 to spare on each side, and the
 floor line and the figures' feet show above the panel. Without a panel (the
 sleep page) Ada's room's centre, row 120, is above the view's middle, so the
 camera clamps the canvas top to the view top. The house bases are 2880 by 1080
 encoded with `displayWidth` 1440; the composition document's `canvas` stays
-960 by 540. Every Ada's-room scene shares the room's box, so its variants,
-boarding glow steps and overnight cross-fades frame identically.
+960 by 540. Every Ada's-room scene shares the room's box, which spans her
+doorway figure in `story-ada-room-party-ada`, so its variants, boarding glow
+steps and overnight cross-fades frame identically.
 
-| Scene                                        | Canvas | Rows     | Columns   | Frames                                      |
-| -------------------------------------------- | -----: | -------- | --------- | ------------------------------------------- |
-| `story-park`                                 |    960 | 249..318 | 336..627  | The bench and the dig spot, spade and rock  |
-| `story-ada-room` and its variants            |   1440 | 75..165  | 528..912  | Ada's room                                  |
-| `story-kitchen`                              |   1440 | 177..267 | 693..1383 | The kitchen                                 |
-| `story-front-door`, `story-front-door-mom`   |   1440 | 177..267 | 111..681  | The front hall                              |
-| `story-grandma-garden`                       |    960 | 210..306 | 132..795  | The cottage door, the fence and the beds    |
-| `story-grandma-garden-spilled`, `-replanted` |    960 | 228..315 | 324..795  | The potting table, tray and props, the beds |
-| `story-community-garden`                     |    960 | 147..306 | 30..684   | The shed and the three beds                 |
-| `story-community-garden-rain`                |    960 | 224..324 | 42..452   | The shed and the party figures              |
-| `story-schoolyard`                           |    960 | 156..312 | 168..651  | The school door and the play structure      |
-| `story-schoolyard-friends`                   |    960 | 156..324 | 384..757  | The play structure and the four children    |
-| `story-school-hallway`                       |    960 | 138..318 | 102..837  | Lockers, doors, notice board and bench      |
-| `story-concert-hall`                         |    960 | 111..288 | 264..699  | The stage in its proscenium                 |
+| Scene                                        | Canvas | Rows     | Columns   | Frames                                         |
+| -------------------------------------------- | -----: | -------- | --------- | ---------------------------------------------- |
+| `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock     |
+| `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                    |
+| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                    |
+| `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                 |
+| `story-grandma-garden`                       |    960 | 183..267 | 132..795  | The cottage's windows and door, fence and beds |
+| `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 324..795  | The potting table, tray and props, the beds    |
+| `story-community-garden`                     |    960 | 183..267 | 30..684   | The shed's doors and the three beds            |
+| `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                 |
+| `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure         |
+| `story-schoolyard-friends`                   |    960 | 183..288 | 384..757  | The play structure and the four children       |
+| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball   |
+| `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                    |
 
 ## Garden Party environments
 
 | Scene ID                       | Composition                                          | Subject  |
 | ------------------------------ | ---------------------------------------------------- | -------- |
-| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    | 75..165  |
-| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 75..165  |
-| `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures | 224..324 |
-| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 75..165  |
-| `story-schoolyard-friends`     | Schoolyard with four children                        | 156..324 |
+| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    | 78..162  |
+| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 78..162  |
+| `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures | 185..285 |
+| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 78..162  |
+| `story-schoolyard-friends`     | Schoolyard with four children                        | 183..288 |
 
 The party room has its own three boarding glow steps and shares Ada's room's
-subject box (columns 528..912).
+subject box (columns 507..905).
 The rain base is the [community garden](#outdoor-scenes) graded overcast under rain.
 The night scene reuses the overnight glow layer at its placement.
 
@@ -290,7 +318,8 @@ The composition producer expands them by nearest neighbour to the 2x canvas
 and encodes them as lossless WebP. Figure layers draw after the environment layers.
 
 Ada stands in the bedroom doorway with her list in `story-ada-room-party-ada`,
-at (509, 102) on the house canvas, her feet on the floor. She uses
+at (509, 102) on the house canvas, her feet on the floor, inside the room's
+subject box. She uses
 `story-party-ada`, the full-length pose the rain scene shares, because the
 waist-up `story-ada-list` pose has nothing in the cutaway to stand behind.
 The rain scene layers Grandma, Mom and Dad,
@@ -321,22 +350,23 @@ All Ada's-room backgrounds, aliases and glow frames share Ada's room's
 them identically across story runs, Previous navigation, boarding glow steps
 and overnight cross-fades.
 
-Scenes are composed for the 779 by 360 logical view of an 844 by 390 phone:
-each subject box fits above the tallest panel there at 1:1. Taller views
-reveal more of the canvas above and below the subject box; wider views reveal
-more at the sides.
+Scenes are composed for the 779 by 360 logical view of an 844 by 390 phone and
+the 720 by 405 logical desktop view: each subject box fits the strips of its
+runs there at 1:1 ([subject boxes](#subject-boxes)). Taller views reveal more of
+the canvas above and below the subject box; wider views reveal more at the
+sides.
 
 ## Locations
 
-| Id                               | Scene                                                         | Backdrop                          | Key colours                                                               |
-| -------------------------------- | ------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
-| `story-grandma-garden`           | Grandma's cottage, picket fence, raised beds in bloom, tree   | sky `#3d86e0`                     | lawn `#357a2f`, wall `#f0d7a8`, roof `#d06a55`, blooms `#ef7f8f`          |
-| `story-community-garden`         | Fenced lot: shed, one sprouting and two empty beds, green bin | Cabbagetown by day, sky `#3d86e0` | ground `#cfae82`, patches `#a9c98b`, shed `#b49ad6`, bin `#6f9a7a`        |
-| `story-schoolyard`               | School, hopscotch, play structure and slide, tree             | sky `#3d86e0`                     | asphalt `#b6aebf`, brick `#d48f7e`, slide `#f2c95c`, bars `#ea8f84`       |
-| `story-school-hallway`           | Corridor: lockers, doors, notice board, bench                 | pixel scene                       | wall `#f1e3c6`, lockers `#5fb3a6`, floor `#d8c29c`, bench `#7d8fc0`       |
-| `story-concert-hall`             | Proscenium stage, piano, spotlight, chair rows                | pixel scene                       | wall `#efe2cf`, floor `#d7ad7c`, curtain `#d34263`, chairs `#6f93cf`      |
-| `story-grandma-garden-spilled`   | `story-grandma-garden` with the tray spilled                  | sky `#3d86e0`                     | as `story-grandma-garden`, tray `#4f6a5a`, pots `#d9825b`, soil `#633b28` |
-| `story-grandma-garden-replanted` | `story-grandma-garden` with the tray replanted                | sky `#3d86e0`                     | as above, seedlings `#70c943`, trowel `#9aa6b4`, sack `#c9a978`           |
+| Id                               | Scene                                                         | Backdrop                                        | Key colours                                                               |
+| -------------------------------- | ------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------- |
+| `story-grandma-garden`           | Grandma's cottage, picket fence, raised beds in bloom, tree   | sky `#3d86e0`                                   | lawn `#357a2f`, wall `#f0d7a8`, roof `#d06a55`, blooms `#ef7f8f`          |
+| `story-community-garden`         | Fenced lot: shed, one sprouting and two empty beds, green bin | Street trees, Cabbagetown by day, sky `#3d86e0` | ground `#cfae82`, patches `#a9c98b`, shed `#b49ad6`, bin `#6f9a7a`        |
+| `story-schoolyard`               | School, hopscotch, junior play structure and slide, tree      | sky `#3d86e0`                                   | asphalt `#b6aebf`, brick `#d48f7e`, slide `#f2c95c`, bars `#ea8f84`       |
+| `story-school-hallway`           | Corridor: lockers, doors, notice board, bench                 | pixel scene                                     | wall `#f1e3c6`, lockers `#5fb3a6`, floor `#d8c29c`, bench `#7d8fc0`       |
+| `story-concert-hall`             | Proscenium stage, piano, spotlight, chair rows                | pixel scene                                     | wall `#efe2cf`, floor `#d7ad7c`, curtain `#d34263`, chairs `#6f93cf`      |
+| `story-grandma-garden-spilled`   | `story-grandma-garden` with the tray spilled                  | sky `#3d86e0`                                   | as `story-grandma-garden`, tray `#4f6a5a`, pots `#d9825b`, soil `#633b28` |
+| `story-grandma-garden-replanted` | `story-grandma-garden` with the tray replanted                | sky `#3d86e0`                                   | as above, seedlings `#70c943`, trowel `#9aa6b4`, sack `#c9a978`           |
 
 Full palettes are in the generators. Ada's room and its variants,
 `story-kitchen` and `story-front-door` are the [house cutaway](#house-cutaway),
@@ -430,19 +460,19 @@ top + 135.
 
 | Id                               | Band     | Key objects                                         |
 | -------------------------------- | -------- | --------------------------------------------------- |
-| `story-park`                     | 249..318 | The bench and the dig spot with its spade and rock  |
-| `story-ada-room` and variants    | 75..165  | Ada's room in the house cutaway                     |
-| `story-grandma-garden`           | 210..306 | The cottage door and the raised beds in bloom       |
-| `story-community-garden`         | 147..306 | The sprouting bed, the empty beds, the shed         |
-| `story-schoolyard`               | 156..312 | The play structure beside the school's door         |
-| `story-school-hallway`           | 138..318 | The lockers, doors, notice board and bench          |
-| `story-kitchen`                  | 177..267 | The kitchen in the house cutaway                    |
-| `story-front-door`               | 177..267 | The front hall in the house cutaway                 |
+| `story-park`                     | 237..306 | The bench and the dig spot with its spade and rock  |
+| `story-ada-room` and variants    | 78..162  | Ada's room in the house cutaway                     |
+| `story-grandma-garden`           | 183..267 | The cottage door and the raised beds in bloom       |
+| `story-community-garden`         | 183..267 | The sprouting bed, the empty beds, the shed's doors |
+| `story-schoolyard`               | 183..288 | The play structure beside the school's door         |
+| `story-school-hallway`           | 180..285 | The lockers, doors, notice board and bench          |
+| `story-kitchen`                  | 180..264 | The kitchen in the house cutaway                    |
+| `story-front-door`               | 180..264 | The front hall in the house cutaway                 |
 | `aboard`                         | 172..256 | The ship's canopy and the hull round it             |
 | `aboard-emergency`               | 172..256 | The ship's canopy and the hull round it             |
-| `story-concert-hall`             | 111..288 | The stage, piano and spotlight in the proscenium    |
-| `story-grandma-garden-spilled`   | 228..315 | The seedling tray on the potting table and the beds |
-| `story-grandma-garden-replanted` | 228..315 | The seedling tray on the potting table and the beds |
+| `story-concert-hall`             | 132..267 | The stage, piano and spotlight in the proscenium    |
+| `story-grandma-garden-spilled`   | 183..267 | The seedling tray on the potting table and the beds |
+| `story-grandma-garden-replanted` | 183..267 | The seedling tray on the potting table and the beds |
 
 The table below covers the aboard backdrops under the current runtime anchors;
 the pixel scenes centre their subject box in the strip above the panel with the

@@ -16,6 +16,7 @@ import {
   SLATE,
   SLATE_D,
   STEEL,
+  tree,
   tufts,
   WHITE,
   WOOD,
@@ -74,14 +75,25 @@ const RAIN = hex("c7d3e6");
 const STORM = hex("6f7890");
 const STORM_D = hex("5a6378");
 
+/**
+ * Rows the lot sits above its first layout, so the shed's doors and the beds fit rows 61 to 88:
+ * the strip above the tallest story panel of the lot's runs on a phone, where the story camera
+ * holds the canvas at its bottom (art/storybook.md "Subject boxes").
+ */
+const RISE = 13;
 /** Archie rows dropped from the top: canvas row = Archie row - SKY_CUT. */
-const SKY_CUT = 14;
+const SKY_CUT = 14 + RISE;
 /** Archie columns dropped from the left: canvas x = Archie x - CROP_X. */
 const CROP_X = 20;
 /** The lot's first row of ground, at the back fence's foot. */
-const LOT = 97;
-const SHED_BOX = { left: 14, right: 62, eave: 66, apex: 50, feet: 99 } as const;
-const BED_FEET = 100;
+const LOT = 97 - RISE;
+/**
+ * The shed: a tall board wall with its eave above row 45, so the roof stays above every story
+ * camera's view top and a view top crosses only plain boards; its doors stand in the subject box.
+ */
+const SHED_BOX = { left: 14, right: 62, eave: 44, apex: 28, feet: 99 - RISE } as const;
+const SHED_DOOR = SHED_BOX.feet - 24;
+const BED_FEET = 100 - RISE;
 const BEDS = [80, 132, 184] as const;
 const BED_WIDTH = 43;
 const BIN_X = 262;
@@ -142,7 +154,7 @@ function shed(c: PixelCanvas) {
   c.rect(cx - 2, eave - 7, cx + 2, eave - 5, ARCHIE_GLASS);
   c.px(cx - 2, eave - 7, GLASS_L);
   // Double doors with cross braces, trim and a hasp.
-  const [d0, d1, top] = [cx - 11, cx + 11, eave + 8];
+  const [d0, d1, top] = [cx - 11, cx + 11, SHED_DOOR];
   c.rect(d0 - 1, top - 1, d1 + 1, feet - 1, TRIM);
   for (const [a, b] of [
     [d0, cx - 1],
@@ -157,10 +169,21 @@ function shed(c: PixelCanvas) {
   c.vline(cx, top, feet - 1, SHED_INK);
   c.rect(cx - 1, top + 11, cx + 1, top + 12, IRON);
   // A rake leaning on the right wall.
-  c.line(right + 2, feet, right + 8, eave + 2, WOOD);
-  c.line(right + 3, feet, right + 9, eave + 2, WOOD_D);
-  c.hline(right + 6, right + 12, eave + 1, IRON);
-  for (let x = right + 6; x <= right + 12; x += 2) c.px(x, eave + 2, IRON);
+  const head = feet - 22;
+  c.line(right + 2, feet, right + 8, head + 1, WOOD);
+  c.line(right + 3, feet, right + 9, head + 1, WOOD_D);
+  c.hline(right + 6, right + 12, head, IRON);
+  for (let x = right + 6; x <= right + 12; x += 2) c.px(x, head + 1, IRON);
+}
+
+/**
+ * A line of street trees behind the hedge, their crowns closing over every row a story camera's
+ * view top crosses, so the street shows only above them.
+ */
+function streetTrees(c: PixelCanvas) {
+  const random = seeded(55);
+  for (let x = -10; x < c.width + 30; x += random.int(36, 44))
+    tree(c, x, 30 + random.int(0, 5), LOT - 1, random.int(60, 68));
 }
 
 /** A hedge along the far side of the fence, so the street reads as across the way. */
@@ -295,7 +318,7 @@ function ground(c: PixelCanvas) {
 
 /** The low front fence across the foreground, larger for being near. */
 function frontFence(c: PixelCanvas) {
-  const top = 146;
+  const top = 146 - RISE;
   for (const y of [top + 2, top + 10]) {
     c.rect(0, y, c.width - 1, y + 2, INK);
     c.hline(0, c.width - 1, y, STEEL);
@@ -313,6 +336,7 @@ function frontFence(c: PixelCanvas) {
 function lot(): PixelCanvas {
   const c = sceneCanvas(SKY);
   street(c);
+  streetTrees(c);
   hedge(c);
   backFence(c);
   ground(c);
@@ -353,7 +377,7 @@ function rainyLot(): PixelCanvas {
       x += w - random.int(6, 14);
     }
   // Puddles on the open ground, each with a lit rim and a ripple.
-  for (const [x, y, w] of [
+  for (const [x, dy, w] of [
     [4, 112, 22],
     [56, 124, 26],
     [160, 108, 20],
@@ -362,6 +386,7 @@ function rainyLot(): PixelCanvas {
     [270, 130, 34],
     [110, 136, 30],
   ] as const) {
+    const y = dy - RISE;
     c.hline(x + 2, x + w - 2, y, PUDDLE_L);
     c.rect(x, y + 1, x + w, y + 2, PUDDLE);
     c.hline(x + 2, x + w - 2, y + 3, PUDDLE);
@@ -390,7 +415,7 @@ const HEIGHTS = {
   "story-party-penny": 50,
 } as const;
 /** The adults' feet, logical px; the children stand 14 px nearer and Penny 16. */
-const ADULT_FEET = 306;
+const ADULT_FEET = 306 - RISE * 3;
 /** The group's left edge, logical px: beside the shed. */
 const GROUP_X = 204;
 
@@ -409,10 +434,10 @@ export const RAIN_FIGURES = [
   placed("story-party-penny", 198, ADULT_FEET + 16),
 ] as const;
 
-/** The shed and the three beds. */
+/** The shed's doors and the three beds: rows 61 to 88. */
 const LOT_SUBJECT = {
   left: SHED_BOX.left - 4,
-  top: SHED_BOX.apex - 1,
+  top: SHED_DOOR - 1,
   right: BEDS[2] + BED_WIDTH,
   bottom: BED_FEET + 1,
 };

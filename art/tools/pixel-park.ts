@@ -39,8 +39,11 @@ const ROCK_L = hex("b8aea5");
 const ROCK_D = hex("6c625b");
 const ROCK_INK = hex("2f2826");
 
-/** Archie rows dropped from the top: canvas row = Archie row - SKY_CUT. */
-const SKY_CUT = 16;
+/**
+ * Archie rows dropped from the top: canvas row = Archie row - SKY_CUT. The cut lifts the bench and
+ * the dig spot so they clear the tallest story panel of the park's runs on a phone.
+ */
+const SKY_CUT = 20;
 /** Archie columns dropped from the left: canvas x = Archie x - CROP_X. */
 const CROP_X = 20;
 /** The lawn's ground row on the canvas (Archie row 119). */

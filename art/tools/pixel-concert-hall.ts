@@ -72,7 +72,11 @@ const VP = { x: 160, y: 96 - EYE * PER_M } as const;
 const HALL_HALF = 7;
 const HALL_TOP = 5.6;
 const STAGE_H = 0.7;
-const OPENING = { half: 4.5, top: 3.9 } as const;
+/**
+ * The proscenium opening's half-width and height, metres. Its height keeps the gilt frame to the
+ * stage lip within 46 rows, the strip above the tallest story panel of the hall's run on a phone.
+ */
+const OPENING = { half: 4.5, top: 3.3 } as const;
 const STAGE_BACK = 21.6;
 const STAGE_HALF = 6;
 const STAGE_TOP = 4.6;
@@ -210,7 +214,7 @@ function shell(c: PixelCanvas) {
   }
 }
 
-/** The proscenium wall: the gilt frame, a crest, side panels and the backstage doors. */
+/** The proscenium wall: the gilt frame, side panels and the backstage doors. */
 function proscenium(c: PixelCanvas) {
   const [l, r] = [px(-OPENING.half), px(OPENING.half)];
   const top = row(OPENING.top);
@@ -231,30 +235,13 @@ function proscenium(c: PixelCanvas) {
   c.vline(r + 1, top - 1, lip, GOLD_D);
   c.hline(l - 1, r + 1, top - 1, GOLD_D);
   for (let x = l - 1; x <= r + 1; x += 4) c.px(x, top - 2, GOLD_D);
-  // Crest over the arch: a gilt medallion with a lyre.
-  const cx = VP.x;
-  const cy = top - 10;
-  c.rect(cx - 6, cy - 4, cx + 6, cy + 4, INK);
-  c.rect(cx - 7, cy - 3, cx + 7, cy + 3, INK);
-  c.rect(cx - 5, cy - 3, cx + 5, cy + 3, GOLD);
-  c.rect(cx - 6, cy - 2, cx + 6, cy + 2, GOLD);
-  c.hline(cx - 4, cx + 4, cy - 3, GOLD_L);
-  for (const dx of [-2, 2]) c.vline(cx + dx, cy - 2, cy + 2, GOLD_D);
-  c.hline(cx - 2, cx + 2, cy - 2, GOLD_D);
-  c.hline(cx - 2, cx + 2, cy + 2, GOLD_D);
-  for (const dx of [-1, 0, 1]) c.vline(cx + dx, cy - 1, cy + 1, mix(GOLD_D, INK, 0.2));
   for (const side of [-1, 1]) {
-    // Swags of gold from the crest along the arch.
-    for (let i = 0; i < 26; i++) {
-      const x = cx + side * (9 + i * 2);
-      c.px(x, cy + Math.round(2 * Math.sin((i / 26) * Math.PI * 3)), GOLD_D);
-    }
     // Stage face, steps and the flank panels.
     const outer = side < 0 ? px(-HALL_HALF) : px(HALL_HALF);
     const inner = side < 0 ? l - 5 : r + 5;
     const [a, b] = side < 0 ? [outer + 1, inner] : [inner, outer - 1];
     c.rect(a, ceiling + 6, b, row(1.1) - 1, WALL);
-    c.box(a + 3, ceiling + 6, b - 3, top + 12, mix(WALL, WALL_D, 0.5), WALL_D);
+    c.box(a + 3, top - 4, b - 3, top + 12, mix(WALL, WALL_D, 0.5), WALL_D);
     c.rect(a, row(1.1), b, floor, PANEL);
     c.hline(a, b, row(1.1), PANEL_D);
     for (let x = a + 4; x < b; x += 8) c.vline(x, row(1.1) + 1, floor, PANEL_D);
@@ -491,12 +478,12 @@ export function concertHall(): PixelCanvas {
   return c;
 }
 
-/** The stage in its gilt frame, from the crest's foot to the stage face. */
+/** The stage in its gilt frame, from the frame's top to just below the stage lip. */
 export const CONCERT_SUBJECT = {
   left: px(-OPENING.half) - 7,
-  top: row(OPENING.top) - 3,
+  top: row(OPENING.top) - 4,
   right: px(OPENING.half) + 7,
-  bottom: row(0) - 1,
+  bottom: row(STAGE_H) + 2,
 };
 
 export const CONCERT_HALL: PixelScene = {

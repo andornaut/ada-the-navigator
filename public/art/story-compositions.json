@@ -321,8 +321,8 @@
       "base": "base-park",
       "layers": [],
       "subject": {
-        "top": 249,
-        "bottom": 318,
+        "top": 237,
+        "bottom": 306,
         "left": 336,
         "right": 627
       }
@@ -331,38 +331,38 @@
       "base": "base-house",
       "layers": [],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-night": {
       "base": "base-house-night",
       "layers": [],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-morning": {
       "base": "base-house-morning",
       "layers": [],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-kitchen": {
       "base": "base-house-supper",
       "layers": [],
       "subject": {
-        "top": 177,
-        "bottom": 267,
+        "top": 180,
+        "bottom": 264,
         "left": 693,
         "right": 1383
       }
@@ -371,8 +371,8 @@
       "base": "base-house-supper",
       "layers": [],
       "subject": {
-        "top": 177,
-        "bottom": 267,
+        "top": 180,
+        "bottom": 264,
         "left": 111,
         "right": 681
       }
@@ -381,8 +381,8 @@
       "base": "base-grandma-garden",
       "layers": [],
       "subject": {
-        "top": 210,
-        "bottom": 306,
+        "top": 183,
+        "bottom": 267,
         "left": 132,
         "right": 795
       }
@@ -391,8 +391,8 @@
       "base": "base-community-garden",
       "layers": [],
       "subject": {
-        "top": 147,
-        "bottom": 306,
+        "top": 183,
+        "bottom": 267,
         "left": 30,
         "right": 684
       }
@@ -404,7 +404,7 @@
           "asset": "story-party-grandma",
           "atLogical": {
             "x": 233,
-            "y": 233
+            "y": 194
           },
           "displayWidth": 27,
           "displayHeight": 73
@@ -413,7 +413,7 @@
           "asset": "story-party-mom",
           "atLogical": {
             "x": 282,
-            "y": 235
+            "y": 196
           },
           "displayWidth": 35,
           "displayHeight": 71
@@ -422,7 +422,7 @@
           "asset": "story-party-dad",
           "atLogical": {
             "x": 348,
-            "y": 230
+            "y": 191
           },
           "displayWidth": 29,
           "displayHeight": 76
@@ -431,7 +431,7 @@
           "asset": "story-party-casey",
           "atLogical": {
             "x": 204,
-            "y": 265
+            "y": 226
           },
           "displayWidth": 24,
           "displayHeight": 55
@@ -440,7 +440,7 @@
           "asset": "story-party-ada",
           "atLogical": {
             "x": 262,
-            "y": 266
+            "y": 227
           },
           "displayWidth": 26,
           "displayHeight": 54
@@ -449,7 +449,7 @@
           "asset": "story-party-sam",
           "atLogical": {
             "x": 321,
-            "y": 264
+            "y": 225
           },
           "displayWidth": 27,
           "displayHeight": 56
@@ -458,7 +458,7 @@
           "asset": "story-party-friend",
           "atLogical": {
             "x": 377,
-            "y": 266
+            "y": 227
           },
           "displayWidth": 30,
           "displayHeight": 54
@@ -467,15 +467,15 @@
           "asset": "story-party-penny",
           "atLogical": {
             "x": 402,
-            "y": 272
+            "y": 233
           },
           "displayWidth": 47,
           "displayHeight": 50
         }
       ],
       "subject": {
-        "top": 224,
-        "bottom": 324,
+        "top": 185,
+        "bottom": 285,
         "left": 42,
         "right": 452
       }
@@ -484,8 +484,8 @@
       "base": "base-schoolyard",
       "layers": [],
       "subject": {
-        "top": 156,
-        "bottom": 312,
+        "top": 183,
+        "bottom": 288,
         "left": 168,
         "right": 651
       }
@@ -497,7 +497,7 @@
           "asset": "story-schoolyard-casey",
           "atLogical": {
             "x": 648,
-            "y": 263
+            "y": 227
           },
           "displayWidth": 24,
           "displayHeight": 55
@@ -506,7 +506,7 @@
           "asset": "story-schoolyard-ada",
           "atLogical": {
             "x": 672,
-            "y": 267
+            "y": 231
           },
           "displayWidth": 26,
           "displayHeight": 54
@@ -515,7 +515,7 @@
           "asset": "story-schoolyard-sam",
           "atLogical": {
             "x": 699,
-            "y": 265
+            "y": 229
           },
           "displayWidth": 27,
           "displayHeight": 56
@@ -524,15 +524,15 @@
           "asset": "story-schoolyard-friend",
           "atLogical": {
             "x": 721,
-            "y": 264
+            "y": 228
           },
           "displayWidth": 30,
           "displayHeight": 54
         }
       ],
       "subject": {
-        "top": 156,
-        "bottom": 324,
+        "top": 183,
+        "bottom": 288,
         "left": 384,
         "right": 757
       }
@@ -541,18 +541,18 @@
       "base": "base-school-hallway",
       "layers": [],
       "subject": {
-        "top": 138,
-        "bottom": 318,
-        "left": 102,
-        "right": 837
+        "top": 180,
+        "bottom": 285,
+        "left": 114,
+        "right": 825
       }
     },
     "story-concert-hall": {
       "base": "base-concert-hall",
       "layers": [],
       "subject": {
-        "top": 111,
-        "bottom": 288,
+        "top": 132,
+        "bottom": 267,
         "left": 264,
         "right": 699
       }
@@ -571,10 +571,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-glow-1": {
@@ -591,10 +591,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-glow-2": {
@@ -611,10 +611,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-glow-3": {
@@ -631,10 +631,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-recorder": {
@@ -657,10 +657,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-recorder-glow-1": {
@@ -692,10 +692,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-recorder-glow-2": {
@@ -727,10 +727,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-recorder-glow-3": {
@@ -762,10 +762,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-invitations": {
@@ -788,10 +788,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-invitations-glow-1": {
@@ -823,10 +823,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-invitations-glow-2": {
@@ -858,10 +858,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-invitations-glow-3": {
@@ -893,10 +893,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-party": {
@@ -919,10 +919,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-party-glow-1": {
@@ -954,10 +954,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-party-glow-2": {
@@ -989,10 +989,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-party-glow-3": {
@@ -1024,10 +1024,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-grandma-garden-spilled": {
@@ -1037,15 +1037,15 @@
           "asset": "garden-spilled",
           "atLogical": {
             "x": 333,
-            "y": 237
+            "y": 189
           },
           "displayWidth": 180,
           "displayHeight": 78
         }
       ],
       "subject": {
-        "top": 228,
-        "bottom": 315,
+        "top": 183,
+        "bottom": 267,
         "left": 324,
         "right": 795
       }
@@ -1057,15 +1057,15 @@
           "asset": "garden-replanted",
           "atLogical": {
             "x": 333,
-            "y": 237
+            "y": 189
           },
           "displayWidth": 180,
           "displayHeight": 78
         }
       ],
       "subject": {
-        "top": 228,
-        "bottom": 315,
+        "top": 183,
+        "bottom": 267,
         "left": 324,
         "right": 795
       }
@@ -1093,10 +1093,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-party-ada": {
@@ -1128,10 +1128,10 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-unpolished-cats": {
@@ -1148,18 +1148,18 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-front-door-mom": {
       "base": "base-house-supper",
       "layers": [],
       "subject": {
-        "top": 177,
-        "bottom": 267,
+        "top": 180,
+        "bottom": 264,
         "left": 111,
         "right": 681
       }
@@ -1184,30 +1184,30 @@
         }
       ],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-sleep": {
       "base": "base-house-night",
       "layers": [],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     },
     "story-ada-room-morning-cats": {
       "base": "base-house-morning",
       "layers": [],
       "subject": {
-        "top": 75,
-        "bottom": 165,
-        "left": 528,
-        "right": 912
+        "top": 78,
+        "bottom": 162,
+        "left": 507,
+        "right": 905
       }
     }
   }

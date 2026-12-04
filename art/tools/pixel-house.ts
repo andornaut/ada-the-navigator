@@ -1309,8 +1309,32 @@ export const HOUSE_SCENES = {
   "story-front-door": { base: "base-house-supper", options: SUPPER, room: ROOMS.frontHall },
 } as const;
 
-/** The box every Ada's-room scene frames, so its variants and cross-fades share one camera. */
-export const ADA_ROOM_SUBJECT = subjectOf(ROOMS.adaRoom);
+/** Logical top-left of the figures placed in Ada's room: in the doorway, and in bed. */
+export const ROOM_FIGURES = {
+  /** Ada with her list (26 by 54), feet on the floor in the doorway in the cut wall. */
+  list: { x: (ROOMS.adaRoom.left - 2) * LOGICAL - 13, y: (UP.foot + 1) * LOGICAL - 54 },
+  /** Ada in bed (48 by 42), her blanket's hem on the bed rail, her head by the pillow. */
+  night: { x: (ROOMS.adaRoom.left + 5) * LOGICAL, y: (UP.foot - 4) * LOGICAL - 42 },
+} as const;
+
+/**
+ * A room's subject box: its back wall below the ceiling row down to the floor's third row, where
+ * figures stand, 28 native rows (84 logical) so it fits the 89-row strip above the tallest phone
+ * panel with room to spare.
+ */
+const roomSubject = (room: Box) =>
+  subjectOf({ ...room, top: room.top + 1, bottom: room.bottom - 1 });
+
+/**
+ * The box every Ada's-room scene frames, so its variants and cross-fades share one camera: the
+ * room's rows, from the doorway where Ada stands with her list to just past the bookcase, 398
+ * logical px wide so the Galaxy Map's 400-wide thumbnail holds it with a pixel to spare each side.
+ */
+export const ADA_ROOM_SUBJECT = {
+  ...roomSubject(ROOMS.adaRoom),
+  left: ROOM_FIGURES.list.x - 2,
+  right: ROOM_FIGURES.list.x - 2 + 398,
+};
 
 /**
  * The Galaxy Map's Earth thumbnail on `story-ada-room`, logical px: a 2:1 crop of 400 by 200
@@ -1346,20 +1370,12 @@ export const ROOM_VARIANTS: Readonly<Record<string, HouseOptions>> = {
   "story-ada-room-night-glowing": { ...NIGHT, peak: true },
 };
 
-/** Logical top-left of the figures placed in Ada's room: in the doorway, and in bed. */
-export const ROOM_FIGURES = {
-  /** Ada with her list (26 by 54), feet on the floor in the doorway in the cut wall. */
-  list: { x: (ROOMS.adaRoom.left - 2) * LOGICAL - 13, y: (UP.foot + 1) * LOGICAL - 54 },
-  /** Ada in bed (48 by 42), her blanket's hem on the bed rail, her head by the pillow. */
-  night: { x: (ROOMS.adaRoom.left + 5) * LOGICAL, y: (UP.foot - 4) * LOGICAL - 42 },
-} as const;
-
 export const HOUSE: readonly PixelScene[] = Object.entries(HOUSE_SCENES).map(
   ([id, { base, options, room }]) => ({
     id,
     base,
     width: WIDTH,
     draw: () => house(options).canvas,
-    subject: subjectOf(room),
+    subject: room === ROOMS.adaRoom ? ADA_ROOM_SUBJECT : roomSubject(room),
   }),
 );

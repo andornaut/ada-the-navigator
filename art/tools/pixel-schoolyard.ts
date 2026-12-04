@@ -54,13 +54,31 @@ const DECK_D = hex("6d7886");
 const DOOR = hex("5a7fc6");
 const DOOR_D = hex("3f5f9e");
 
+/**
+ * Rows the yard sits above its first layout, so the play structure and the children fit rows 61
+ * to 95: the strip above the tallest story panel of the friends scene's run on a phone, where the
+ * story camera holds the canvas at its bottom (art/storybook.md "Subject boxes").
+ */
+const RISE = 12;
 /** The lawn behind the yard fence, then the yard's first asphalt row. */
-const LAWN = 80;
-const YARD = 98;
-const SCHOOL = { left: 0, right: 126, top: 36, base: 99 } as const;
-const DOOR_BOX = { left: 62, right: 80, top: 76 } as const;
-/** The play structure's tower posts' outer columns and the ground its feet stand on. */
-const TOWER = { left: 154, right: 179, deck: 86, roof: 66, feet: 100 } as const;
+const LAWN = 80 - RISE;
+const YARD = 98 - RISE;
+const SCHOOL = { left: 0, right: 126, top: 36 - RISE, base: 99 - RISE } as const;
+/** The double door; its canopy sits between rows 45 and 60 and its frame starts below row 60. */
+const DOOR_BOX = { left: 62, right: 80, top: 78 - RISE } as const;
+/**
+ * The facade's two window rows, by their top rows below the coping: the upper row ends above row
+ * 45 and the lower starts below row 60, so a story camera's view top crosses only plain brick.
+ */
+const WINDOW_ROWS = [3, 38] as const;
+/**
+ * The junior play structure: its tower posts' outer columns, its deck, the eave of its low roof
+ * and the asphalt row its feet stand on, 31 rows from the finial to the feet.
+ */
+const TOWER = { left: 154, right: 179, deck: 92 - 12, roof: 92 - 24, feet: 104 - RISE } as const;
+/** The low roof's rise, and the finial's top above the eave. */
+const ROOF_RISE = 5;
+const FINIAL = ROOF_RISE + 2;
 const SLIDE_END = 214;
 const BARS_LEFT = 132;
 
@@ -109,8 +127,8 @@ function school(c: PixelCanvas) {
   c.hline(left, right, top + 30, BRICK_L);
   c.hline(left, right, top + 31, BRICK_D);
   for (const x of [6, 26, 46, 88, 108])
-    for (const y of [top + 8, top + 36]) window(c, x, y, x + 13, y + 15);
-  window(c, DOOR_BOX.left + 2, top + 8, DOOR_BOX.right - 2, top + 23);
+    for (const row of WINDOW_ROWS) window(c, x, top + row, x + 13, top + row + 15);
+  window(c, DOOR_BOX.left + 2, top + WINDOW_ROWS[0], DOOR_BOX.right - 2, top + WINDOW_ROWS[0] + 15);
   // Door: transom, canopy, double leaves, handles and the steps.
   const { left: d0, right: d1, top: dt } = DOOR_BOX;
   c.rect(d0 - 4, dt - 9, d1 + 4, dt - 7, STONE);
@@ -159,8 +177,8 @@ function fence(c: PixelCanvas) {
 
 /** Chalk hopscotch on the asphalt: singles and side-by-side pairs, seen low from the front. */
 function hopscotch(c: PixelCanvas) {
-  const y0 = 105;
-  const y1 = 111;
+  const y0 = 105 - RISE;
+  const y1 = 111 - RISE;
   let x = 8;
   for (const [i, pair] of [false, false, true, false, true, false, true].entries()) {
     const w = 10;
@@ -202,15 +220,16 @@ function playStructure(c: PixelCanvas) {
   c.hline(left + 2, right - 2, deck - 7, BARS_D);
   for (let y = deck + 4; y < feet; y += 3) c.hline(left - 1, left + 2, y, BARS_D);
   const cx = Math.floor((left + right) / 2);
-  for (let y = roof - 10; y <= roof; y++) {
-    const half = Math.round(((y - (roof - 10)) / 10) * 17);
-    c.hline(cx - half, cx + half, y, (y - roof) % 3 === 0 ? BARS_D : BARS);
+  for (let y = roof - ROOF_RISE; y <= roof; y++) {
+    const half = Math.round(5 + ((y - (roof - ROOF_RISE)) / ROOF_RISE) * 12);
+    c.hline(cx - half, cx + half, y, (y - roof) % 2 === 0 ? BARS_D : BARS);
     c.px(cx - half, y, BARS_INK);
     c.px(cx + half, y, BARS_INK);
   }
+  c.hline(cx - 5, cx + 5, roof - ROOF_RISE, BARS_INK);
   c.hline(cx - 17, cx + 17, roof + 1, BARS_INK);
-  c.vline(cx, roof - 12, roof - 11, BARS_INK);
-  c.px(cx, roof - 13, YELLOW);
+  c.vline(cx, roof - FINIAL + 1, roof - ROOF_RISE - 1, BARS_INK);
+  c.px(cx, roof - FINIAL, YELLOW);
   // Slide from the deck's right edge down to its run-out, on one leg.
   const x0 = right + 2;
   const x1 = SLIDE_END - 6;
@@ -232,7 +251,13 @@ export function schoolyard(): PixelCanvas {
   const c = sceneCanvas(SKY);
   cloud(c, 1, 150, 8);
   cloud(c, 0, 236, 16);
-  horizon(c, { haze: 46, hills: 52, forest: 66, bottom: LAWN - 1, seed: 20261205 });
+  horizon(c, {
+    haze: 46 - RISE,
+    hills: 52 - RISE,
+    forest: 66 - RISE,
+    bottom: LAWN - 1,
+    seed: 20261205,
+  });
   c.rect(0, LAWN, c.width - 1, YARD - 1, GRASS);
   tufts(
     c,
@@ -242,7 +267,7 @@ export function schoolyard(): PixelCanvas {
     [GRASS_L, GRASS_D],
     120,
   );
-  tree(c, 290, 24, YARD - 2, 60);
+  tree(c, 290, 24 - RISE, YARD - 2, 60);
   fence(c);
   // Asphalt with seams and cracks, a painted line and a darker strip at the front.
   c.rect(0, YARD, c.width - 1, NATIVE.height - 1, ASPHALT);
@@ -254,24 +279,24 @@ export function schoolyard(): PixelCanvas {
     [ASPHALT_D, ASPHALT_L],
     520,
   );
-  for (const y of [126, 152]) c.hline(0, c.width - 1, y, ASPHALT_D);
+  for (const y of [126 - RISE, 152 - RISE]) c.hline(0, c.width - 1, y, ASPHALT_D);
   // A painted four-square court on the open asphalt.
   for (const [x0, x1] of [
     [176, 216],
     [216, 256],
   ] as const) {
-    c.hline(x0, x1, 132, CHALK_Y);
-    c.hline(x0, x1, 148, CHALK_Y);
-    c.vline(x0, 132, 148, CHALK_Y);
-    c.vline(x1, 132, 148, CHALK_Y);
-    c.hline(x0, x1, 140, CHALK_Y);
+    c.hline(x0, x1, 132 - RISE, CHALK_Y);
+    c.hline(x0, x1, 148 - RISE, CHALK_Y);
+    c.vline(x0, 132 - RISE, 148 - RISE, CHALK_Y);
+    c.vline(x1, 132 - RISE, 148 - RISE, CHALK_Y);
+    c.hline(x0, x1, 140 - RISE, CHALK_Y);
   }
-  c.rect(0, 166, c.width - 1, NATIVE.height - 1, GRASS);
-  c.hline(0, c.width - 1, 166, GRASS_D);
+  c.rect(0, 166 - RISE, c.width - 1, NATIVE.height - 1, GRASS);
+  c.hline(0, c.width - 1, 166 - RISE, GRASS_D);
   tufts(
     c,
     63,
-    { left: 0, top: 167, right: c.width - 1, bottom: NATIVE.height - 1 },
+    { left: 0, top: 167 - RISE, right: c.width - 1, bottom: NATIVE.height - 1 },
     GRASS,
     [GRASS_L, GRASS_D],
     120,
@@ -284,7 +309,7 @@ export function schoolyard(): PixelCanvas {
 
 /** The four children, logical px: [asset id, x, y, scale], left to right. */
 const FRIENDS_X = 648;
-const FRIENDS_FEET = 318;
+const FRIENDS_FEET = 318 - RISE * 3;
 export const SCHOOLYARD_FIGURES = [
   ["story-schoolyard-casey", FRIENDS_X, FRIENDS_FEET - 55, 1],
   ["story-schoolyard-ada", FRIENDS_X + 24, FRIENDS_FEET + 3 - 54, 1],
@@ -292,10 +317,10 @@ export const SCHOOLYARD_FIGURES = [
   ["story-schoolyard-friend", FRIENDS_X + 73, FRIENDS_FEET - 54, 1],
 ] as const;
 
-/** The school's door and the play structure beside it. */
+/** The school's door and the play structure beside it, from the finial down. */
 const YARD_SUBJECT = {
   left: DOOR_BOX.left - 6,
-  top: TOWER.roof - 14,
+  top: TOWER.roof - FINIAL,
   right: SLIDE_END + 2,
   bottom: TOWER.feet + 3,
 };
