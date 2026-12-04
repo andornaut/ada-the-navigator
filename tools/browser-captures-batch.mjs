@@ -4341,12 +4341,7 @@ export function batchCaptures(ctx) {
   // every shown action row's buttons in focus order, with their faces in logical px from the
   // view's corner, for a paired comparison before and after a migration.
   const SCREEN_VIEWS = [{ insets: true, viewport: { height: 390, width: 844 } }];
-  const SCREEN_ROWS = [
-    ".ada-dialogue-controls",
-    ".ada-map-navigation",
-    ".ada-map-place-actions",
-    ".ada-route-flight-actions",
-  ];
+  const SCREEN_ROWS = [".ada-dialogue-controls", ".ada-map-navigation", ".ada-map-place-actions"];
   function screenRows(page) {
     return page.evaluate((selectors) => {
       const app = document.querySelector("#app");
@@ -4443,7 +4438,7 @@ export function batchCaptures(ctx) {
         ],
       };
     });
-  // In a Sunflower flight: the Local Map, a selected place's Travel here, and the galaxy map.
+  // In a Sunflower flight: the Local Map with its navigation footer.
   const screensMap = () =>
     screenViews("ada-0390-screens-map", () => ({
       model: flightModel(1),
@@ -4455,25 +4450,6 @@ export function batchCaptures(ctx) {
             await page.locator('[data-action="pause"]').click();
             await page.locator('[data-action="pause-map"]').click();
             await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
-          },
-        },
-        {
-          focus: '[data-action="map-travel"]',
-          name: "map-place",
-          open: async (page) => {
-            const chip = page.locator('[data-dialog="map"] button[data-place] >> visible=true');
-            const box = await chip.first().boundingBox();
-            assert.ok(box, "The map shows a place");
-            await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-            await page.locator('[data-action="map-travel"] >> visible=true').waitFor();
-          },
-        },
-        {
-          focus: '[data-action="galaxy-jump"]',
-          name: "galaxies",
-          open: async (page) => {
-            await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-            await page.locator('[data-action="galaxy-jump"] >> visible=true').waitFor();
           },
         },
       ],
