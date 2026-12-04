@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { recordTargetKnowledge, scopedTargetKnowledge } from "./targetKnowledgeStore.ts";
 import {
@@ -82,7 +83,7 @@ describe("registry scoped knowledge writes", () => {
     const actors: TargetKnowledgeRecord = JSON.parse(JSON.stringify(f.actors));
     f.resolutions.set("enemy", {
       identified: false,
-      point: { x: 4100, y: 0 },
+      point: { x: TARGET_MARKER_RANGE - 100, y: 0 },
       state: "present",
       symbol: "enemy",
     });
@@ -91,7 +92,7 @@ describe("registry scoped knowledge writes", () => {
     expect(registry.evaluate({ ...f.context, store: f.bind(actors, sites, {}) }, [])).toMatchObject(
       [
         { id: "site:station", identified: false },
-        { id: "enemy", identified: true, x: 4100 },
+        { id: "enemy", identified: true, x: TARGET_MARKER_RANGE - 100 },
       ],
     );
   });
