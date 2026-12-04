@@ -10,25 +10,16 @@ import {
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../../data/chunkCatalog.ts";
-import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../../data/collisionDamage.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { enemyActorDefinition } from "../../data/enemyActorDefinition.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import {
-  ENEMY_AIM,
   type EnemyArchetype,
   enemyCatalog,
-  enemyOnly,
-  enemyWeaponReach,
   FRIGATE_ESCORT_COUNT,
 } from "../../data/enemyCatalog.ts";
-import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
-import {
-  type HeavyHullProfile,
-  ordinaryHeavy,
-  retaliatorVariant,
-} from "../../data/enemyIdentity.ts";
-import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
+import { type HeavyHullProfile, ordinaryHeavy } from "../../data/enemyIdentity.ts";
+import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { drawPlatformWeapon, type PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { enemyWeaponLevel } from "../../data/enemyWeaponLevels.ts";
@@ -36,11 +27,9 @@ import { byPosition, ROUTE_POSITION } from "../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
-import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
+import { PHANTOM_TUNING } from "../../data/phantom.ts";
 import {
-  PACK_ALERT_RADIUS,
   RESPAWN_RADIUS,
-  SIGHT_CHECK_SECONDS,
   SIMULATION_RADIUS,
   SUMMONS_RELEASE_DISTANCE,
   SUMMONS_RELEASE_SECONDS,
@@ -52,25 +41,8 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import { TARGET_MARKER_RANGE } from "../../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
-import {
-  averageVelocity,
-  circlingSide,
-  createEnemy,
-  type EnemyAttackOpportunity,
-  enemyDefeated,
-  enemyIntegrity,
-  type StationGuardAnchor,
-  stepEnemy,
-  viewExtent,
-} from "../ai/index.ts";
-import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
-import {
-  ASTEROID_SHAPES,
-  bounce,
-  placementRadius,
-  worldSceneryBodyContact,
-  worldSceneryContact,
-} from "../asteroids.ts";
+import { createEnemy, enemyDefeated } from "../ai/index.ts";
+import { ASTEROID_SHAPES, placementRadius } from "../asteroids.ts";
 import {
   CARTWHEEL_MINING_PATROL,
   type CartwheelMiningPatrolPlan,
@@ -82,17 +54,7 @@ import {
 } from "../cartwheel/patrol/index.ts";
 import { planChunkCaches } from "../chunkCaches.ts";
 import { onScreen } from "../conversations.ts";
-import { worldFlowAt } from "../currents.ts";
-import {
-  hammerAllowsMount,
-  mantaEscortCommand,
-  mantaEscortMayFire,
-} from "../earlyEncounterPatterns.ts";
-import {
-  EARLY_LANCE_MOUNT,
-  earlyEncounterCueDue,
-  earlyEncounterKind,
-} from "../earlyEncounterRuntime.ts";
+import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import {
   type ProceduralPoi,
@@ -108,7 +70,6 @@ import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
   createFrigateEscorts,
   FRIGATE_ESCORT_ROLE,
-  frigateEscortStation,
   requiredFrigateEscortId,
 } from "../frigateEscorts.ts";
 import {
@@ -124,10 +85,8 @@ import {
   worldActivateRouteEncounter,
   worldPrunePackState,
   worldRecordObjectRemoval,
-  worldRetainedPackMembers,
   worldSyncFlightRegion,
 } from "../geography.ts";
-import { guardApproach } from "../guardApproach.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import {
   hostileStationContext,
@@ -135,19 +94,14 @@ import {
   type PlannedHostileStation,
   type StationMaterialization,
 } from "../hostileStations/placement/index.ts";
-import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import type { NeedleCadencePlacement } from "../needle/routePlan/index.ts";
-import { activePhantomSong, phantomSongSpeed, stepPhantomAllies } from "../phantom/allies/index.ts";
+import { stepPhantomAllies } from "../phantom/allies/index.ts";
 import {
   nextPhantomBatchReserved,
   phantomFutureFlagshipGeometry,
   phantomRequiredActors,
 } from "../phantom/reservations/index.ts";
-import {
-  questGuardAnchor,
-  questGuardFormationReach,
-  questGuardHomePorts,
-} from "../questGuardPlacement.ts";
+import { questGuardFormationReach, questGuardHomePorts } from "../questGuardPlacement.ts";
 import {
   requiredPlanActors,
   storeRequiredPlan,
@@ -166,7 +120,6 @@ import {
   requiredWorldPlacementClear,
   requiredWorldPopulation,
 } from "../requiredWorldReservations.ts";
-import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { rockPassing, updateRockPassage } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import { routeGuardEvidence } from "../routeGuardEvidence.ts";
@@ -196,7 +149,7 @@ import {
 } from "../world/index.ts";
 import { touchesAda } from "./adaContactQueries.ts";
 import { sceneryEntry } from "./beamContact.ts";
-import { crossbowAttack, crossbowFrame } from "./crossbow.ts";
+import { crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { ensureDebrisRivers, moveDebris } from "./debrisMotion.ts";
 import {
@@ -209,13 +162,8 @@ import {
   placeDestinationAhead as placeFlightDestinationAhead,
   storyPlaceSpaced,
 } from "./destinationPlacement.ts";
-import { destroyEnemy, isExplorationWreck, stepWrecks, wreckId } from "./destruction.ts";
-import {
-  chargeEnemyBeam,
-  rememberEarlyLance,
-  restoreEarlyLance,
-  stepEnemyBeams,
-} from "./enemyBeams.ts";
+import { stepWrecks, wreckId } from "./destruction.ts";
+import { restoreEarlyLance, stepEnemyBeams } from "./enemyBeams.ts";
 import { movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
 import { hit } from "./hitResolution.ts";
 import {
@@ -229,13 +177,11 @@ import {
   createUnpopulatedFlight,
   type Loadout,
 } from "./lifecycle.ts";
-import { planMantaEscorts } from "./mantaEscorts.ts";
-import { minerInput } from "./minerPatrol.ts";
-import { layMine, stepMines } from "./mines.ts";
+import { stepMines } from "./mines.ts";
 import { stepPickup } from "./pickups.ts";
 import { flightChunkKey, type FreshTravel, movePilot } from "./pilotMovement.ts";
 import { fireBeam } from "./playerBeam.ts";
-import { recordRingEmission, stepRingEmissions } from "./ringEmissions.ts";
+import { stepRingEmissions } from "./ringEmissions.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import {
   guardPack,
@@ -243,7 +189,6 @@ import {
   type RouteGuardPlanResult,
   routeGuardPlanResult,
 } from "./routeGuards.ts";
-import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
 import { adaContact, adaSceneryContact, bumpAda, settleAda } from "./shipContact.ts";
 import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "./weaponRelease.ts";
 import {
@@ -254,15 +199,9 @@ import {
 } from "./whirlpoolSounder.ts";
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
-import { partsReach, worldParts } from "../convex.ts";
-import { enemyHull, enemyPhysicalBody } from "../enemyBody.ts";
-import { planEnemyProjectile } from "../enemyProjectiles.ts";
+
 import { landmarkSites } from "../landmarks.ts";
-import {
-  clearNeedleEnemies,
-  ensureNeedleDebris,
-  needleChannelContains,
-} from "../needle/contact/index.ts";
+import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.ts";
 import { activeNeedleCourses } from "../needle/index.ts";
 import {
   ORE_FIELD_CLEAR_RADIUS,
@@ -273,11 +212,7 @@ import {
 import { stardustPickupReach } from "../pickupBody.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { direction, turnToward } from "../shipPhysics.ts";
-import {
-  worldFitsEncounter,
-  worldRegionalEngagementAdmissions,
-  worldSpawnerStage,
-} from "../spawn/encounters/index.ts";
+import { worldFitsEncounter, worldSpawnerStage } from "../spawn/encounters/index.ts";
 import {
   type ExclusionZone,
   planRegion,
@@ -300,15 +235,14 @@ import type {
   FlightState,
   GalaxyProgress,
   RequiredRoleEncounterPlan,
-  Shot,
   SpaceObject,
   Vec,
 } from "../types.ts";
 import { leveledValue, shipTuning } from "../upgrades.ts";
 import { markVisited, visitedChunk } from "../visited.ts";
+import { enemies } from "./enemyStep.ts";
 import {
   arrivalPoints,
-  bounceShips,
   combat,
   damage,
   drawnOf,
@@ -316,8 +250,6 @@ import {
   FLIGHT_START,
   frameOf,
   length,
-  OFFSCREEN_STEP_DISTANCE,
-  OFFSCREEN_STEP_SECONDS,
   pendingRequiredRoutes,
   projectileScenery,
   questGuardPlacementContext,
@@ -367,17 +299,6 @@ export {
   type ProjectileImpact,
 } from "./impactFeedback.ts";
 
-/**
- * Ada's velocity averaged for enemy aim per flight (ENEMY_AIM.velocitySeconds). It is transient
- * like the movement heading: a restored or new flight starts it at her current velocity.
- */
-const aimVelocities = new WeakMap<FlightState, Vec>();
-/** Ada's averaged velocity for enemy aim after `dt` more seconds at her current velocity. */
-function averageAimVelocity(dt: number, flight: FlightState): Vec {
-  const next = averageVelocity(dt, aimVelocities.get(flight) ?? flight.velocity, flight.velocity);
-  aimVelocities.set(flight, next);
-  return next;
-}
 const debrisMotion = { ...projectileScenery, bumpAda };
 
 /**
@@ -2544,9 +2465,6 @@ export function spawnChapterEnemy(
   return object;
 }
 
-/** Ships too heavy to drift with a current, and the fixed platform. */
-const DRIFT_PROOF: readonly EnemyActorKind[] = ["frigate", "capital", "platform", "hostileStation"];
-
 /** Layout clearance changes the roster without recording a combat casualty. */
 function clearLayoutObjects(keep: (object: SpaceObject) => boolean, flight: FlightState): void {
   flight.objects = flight.objects.filter((object) => {
@@ -2619,121 +2537,6 @@ function clearLocalGuardSummons(admitEnemy: FlightInput["admitEnemy"], flight: F
   if (!flight.summonedGuards.length) {
     delete flight.summonedGuards;
   }
-}
-
-/** Navigation accepts canonical geometry validity but never selects or applies a home. */
-function guardPatrolFrame(
-  content: GameContent,
-  flight: FlightState,
-  guard: SpaceObject,
-): StationGuardAnchor | undefined {
-  if (guard.enemy?.archetype !== "frigate" || guard.routeId === undefined) {
-    return undefined;
-  }
-  const context = questGuardPlacementContext(content, flight);
-  const ports = questGuardHomePorts(context);
-  const site = ports.resolveSite(flight, guard.routeId);
-  const world = flightWorldContext(flight);
-  if (!site || !ports.validHome(world, site, guard, guard.enemy.home)) {
-    return undefined;
-  }
-  const anchor = questGuardAnchor(context, guard);
-  return anchor ? { ...anchor, center: worldPoint(world, guard, anchor.center) } : undefined;
-}
-
-/** World units within which a ship already counts as touching a peer or exclusion zone. */
-const CONTACT_SLACK = 0.5;
-
-/**
- * A powered enemy's velocity for one movement substep (gameplay/ships.md "Keep moving"): a peer
- * or protected-area contact never stops it. It slides along the contact at least at `floor` speed, two ships head
- * on turn the same way round it and pass, wedged between peers it leaves along their mean contact
- * direction, and at a Phantom blockade's reach it turns along the limit.
- */
-function keepClear(
-  content: GameContent,
-  flight: FlightState,
-  blockade: boolean,
-  floor: number,
-  velocity: Vec,
-  drift: Vec,
-  dt: number,
-  object: SpaceObject,
-): Vec {
-  const enemy = object.enemy!;
-  // A ship pressing its request into a contact would otherwise slide ever slower.
-  const speed = Math.max(Math.hypot(velocity.x, velocity.y), floor);
-  if (!speed) {
-    return velocity;
-  }
-  const world = flightWorldContext(flight);
-  /** `velocity` without its component into `normal` at `speed`, else along it on `side`. */
-  const slide = (side: number, normal: Vec, current: Vec): Vec => {
-    const into = current.x * normal.x + current.y * normal.y;
-    if (into >= 0 && (current.x || current.y)) {
-      return current;
-    }
-    const along = { x: current.x - into * normal.x, y: current.y - into * normal.y };
-    const size = Math.hypot(along.x, along.y);
-    const course =
-      size > speed / 2
-        ? { x: along.x / size, y: along.y / size }
-        : { x: -normal.y * side, y: normal.x * side };
-    // Canonicalize zero on axis-aligned slides so JSON saves preserve the velocity.
-    return { x: course.x * speed + 0, y: course.y * speed + 0 };
-  };
-  let next = velocity;
-  const ahead = { x: object.x + (next.x + drift.x) * dt, y: object.y + (next.y + drift.y) * dt };
-  /** Within `reach` of `other` after this step, or touching it already. */
-  const touches = (other: SpaceObject, reach: number): boolean =>
-    worldDistance(world, other, ahead) < reach ||
-    worldDistance(world, other, object) <= reach + CONTACT_SLACK;
-  // Peers and exclusion zones it would enter or already touches all count as contacts, so a
-  // slide off one never runs into another.
-  const normals = flight.objects.flatMap((other) => {
-    if (other === object) {
-      return [];
-    }
-    const zone = exclusionZoneRadius(content, other);
-    const contact =
-      zone !== null
-        ? touches(other, zone + object.radius)
-        : other.kind === "enemy" &&
-          other.hp > 0 &&
-          !other.enemy?.salvaged &&
-          touches(other, enemySpacing(object, other));
-    if (!contact) {
-      return [];
-    }
-    const away = worldDelta(world, other, object);
-    const size = Math.hypot(away.x, away.y);
-    return size ? [{ x: away.x / size, y: away.y / size }] : [];
-  });
-  if (normals.length === 1) {
-    // Head on, both ships turn the same way round the contact, so they pass rather than pair.
-    next = slide(1, normals[0]!, next);
-  } else if (normals.length > 1) {
-    // Wedged between peers, it leaves along the mean of the contact normals.
-    const out = normals.reduce((sum, normal) => ({ x: sum.x + normal.x, y: sum.y + normal.y }), {
-      x: 0,
-      y: 0,
-    });
-    const size = Math.hypot(out.x, out.y);
-    next = size
-      ? { x: (out.x / size) * speed, y: (out.y / size) * speed }
-      : slide(1, normals[0]!, next);
-  }
-  if (blockade && !enemy.fleeing) {
-    const offset = worldDelta(world, enemy.home, {
-      x: object.x + (next.x + drift.x) * dt,
-      y: object.y + (next.y + drift.y) * dt,
-    });
-    const reach = Math.hypot(offset.x, offset.y);
-    if (reach >= PHANTOM_TUNING.blockadeReach && reach > 0) {
-      next = slide(circlingSide(enemy), { x: -offset.x / reach, y: -offset.y / reach }, next);
-    }
-  }
-  return next;
 }
 
 /**
@@ -2811,10 +2614,6 @@ function insidePlayView(viewportWidth: number, flight: FlightState, point: Vec):
   const view = { height: (viewportWidth * SCREEN.height) / SCREEN.width, width: viewportWidth };
   const image = worldPoint(flightWorldContext(flight), flight.player, point);
   return onScreen(view, flight.player, { radius: 0, x: image.x, y: image.y });
-}
-
-function phantomBlockade(galaxy: GalaxyNumber, object: SpaceObject): boolean {
-  return galaxy === 6 && PHANTOM_DESTINATIONS.some((id) => id === object.routeId);
 }
 
 /** Whether a guard belongs to the cue of destination `cue`: its route guard or an escort of one. */
@@ -3501,628 +3300,6 @@ export function dronesNear(flight: FlightState): boolean {
   return flight.objects.some(
     (object) => object.kind === "enemy" && object.hp > 0 && presses(targetable, flight, object),
   );
-}
-
-/**
- * Each enemy checks line of sight to Ada at 10 Hz, by its own age, and holds the last result
- * between checks in its saved state; nothing sees her beyond its perception, which needs no check.
- */
-function enemySees(flight: FlightState, perception: number, object: SpaceObject): boolean {
-  const world = flightWorldContext(flight);
-  const state = object.enemy!;
-  if (worldDistance(world, object, flight.player) > perception) {
-    delete state.lineOfSight;
-    return false;
-  }
-  const held = state.lineOfSight;
-  if (held && held.age <= state.age && state.age - held.age < SIGHT_CHECK_SECONDS - 1e-9) {
-    return held.clear;
-  }
-  const clear = !sceneryBlocksFlightSegment(sceneryResolution, world, flight, {
-    clearance: 0,
-    from: object,
-    to: worldPoint(world, object, flight.player),
-  });
-  state.lineOfSight = { age: state.age, clear };
-  return clear;
-}
-
-function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boolean {
-  let hash = 2166136261;
-  for (let index = 0; index < id.length; index++) {
-    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
-  }
-  const offset = ((hash >>> 0) % 1000) / 1000;
-  const tick = (time: number) => Math.floor(time / OFFSCREEN_STEP_SECONDS + offset);
-  return tick(flight.time) !== tick(flight.time - sliceDt);
-}
-
-function enemies(
-  viewport: {
-    readonly safeArea?: FlightInput["safeArea"];
-    readonly viewportHeight: number;
-    readonly viewportWidth: number;
-  },
-  content: GameContent,
-  sliceDt: number,
-  playerDisplacement: Vec,
-  admitEnemy: FlightInput["admitEnemy"],
-  flight: FlightState,
-  events: FlightEvent[],
-  shotDelays: Map<string, number>,
-): ReadonlySet<SpaceObject> | undefined {
-  // Once the flagship is salvaged Phantom's drones stand down: they patrol home and never fire.
-  const standDown = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
-  if (standDown) {
-    flight.shots = flight.shots.filter((shot) => !shot.enemy);
-    if (flight.pendingPellets) {
-      flight.pendingPellets = flight.pendingPellets.filter(({ shot }) => !shot.enemy);
-    }
-    flight.mines = [];
-    for (const object of flight.objects) {
-      if (object.enemy) {
-        object.enemy.engaged = false;
-      }
-    }
-  }
-  const aimVelocity = averageAimVelocity(sliceDt, flight);
-  // The visible game area around Ada, inside the device-safe insets, whose edge caps each
-  // preferred range.
-  const gameArea = viewExtent(viewport, viewport.safeArea);
-  // Powered-down hulks and exploration wrecks stay clear of combat steering and fire.
-  const objects = flight.objects.filter(
-    (object) =>
-      object.kind === "enemy" &&
-      object.hp > 0 &&
-      !object.enemy?.salvaged &&
-      !isExplorationWreck(flight, object),
-  );
-  let withheld: Set<SpaceObject> | undefined;
-  for (const object of objects) {
-    // Legacy saved ships gain canonical state without resetting their damage or identity.
-    if (!object.enemy) {
-      object.enemy = createEnemy(
-        enemyCatalog.fighter,
-        { archetype: "fighter", id: object.id, packId: null, phase: 0 },
-        object,
-      );
-      object.enemy.hp = object.hp;
-      // Its saved damage is not a fresh hit.
-      object.enemy.tactic.integrity = enemyIntegrity(object.enemy);
-    }
-    if (admitEnemy?.(flight, object) === false) {
-      (withheld ??= new Set()).add(object);
-      // A previously engaged actor must also forget its last target or it can keep investigating.
-      object.enemy.engaged = false;
-      object.enemy.lastSeen = null;
-    }
-    // Hit circles follow the catalog, so saves from earlier sizes adopt the current ones.
-    object.radius = enemyRadiusForFlight(
-      flight,
-      object.enemy,
-      content.tuning.flight.shipRadius * ENEMY_SIZE_RATIOS[object.enemy.archetype],
-    );
-  }
-  const loadedPeers = objects.flatMap((object) => (object.enemy ? [object.enemy] : []));
-  const loadedPackMembers: Record<string, number> = Object.create(null);
-  for (const peer of loadedPeers) {
-    if (peer.hp > 0 && peer.packId !== null) {
-      loadedPackMembers[peer.packId] = (loadedPackMembers[peer.packId] ?? 0) + 1;
-    }
-  }
-  Object.freeze(loadedPackMembers);
-  const peers = loadedPeers.filter((peer) => peer.hp > 0 && !peer.disabled);
-  const visibility = new Map(
-    objects.map(
-      (object) =>
-        [
-          object.id,
-          enemySees(
-            flight,
-            enemyEquipmentDefinition(flight.galaxy, object.enemy!).perception,
-            object,
-          ),
-        ] as const,
-    ),
-  );
-  const eligible = new Set(
-    objects
-      .filter((object) => {
-        const definition = enemyEquipmentDefinition(flight.galaxy, object.enemy!);
-        return (
-          !withheld?.has(object) &&
-          definition.aggression === "sight" &&
-          visibility.get(object.id) &&
-          !adaProtected(flight)
-        );
-      })
-      .map((object) => object.id),
-  );
-  const admissions = worldRegionalEngagementAdmissions(
-    hostileStationContext(flight),
-    SPAWNER_POLICIES[flight.galaxy],
-    requiredPopulation(flight),
-    eligible,
-    flight.player,
-  );
-  const activeSong = activePhantomSong(flight.phantom?.allies ?? []);
-  let industrialAsteroids: ReturnType<typeof retaliatorAsteroidQuery> | undefined;
-  const dormantPackMembers = worldRetainedPackMembers(flightWorldContext(flight), content, flight);
-  const spotters: SpaceObject[] = [];
-  // Navigation steers only around live rocks and debris, gathered once for every ship's query.
-  const scenery = flight.objects.filter(
-    (object) => object.hp > 0 && (object.kind === "rock" || object.kind === "debris"),
-  );
-  for (const object of objects) {
-    const far =
-      worldDistance(flightWorldContext(flight), object, flight.player) > OFFSCREEN_STEP_DISTANCE &&
-      !object.enemy?.engaged &&
-      earlyEncounterKind(flight.galaxy, object.id) === undefined &&
-      object.enemy?.escortOf === null &&
-      !phantomBlockade(flight.galaxy, object);
-    if (far && !offscreenStepDue(flight, sliceDt, object.id)) {
-      continue;
-    }
-    const dt = far ? OFFSCREEN_STEP_SECONDS : sliceDt;
-    const state = object.enemy!;
-    const wasEngaged = state.engaged;
-    const base = enemyEquipmentDefinition(flight.galaxy, state);
-    const blockade = phantomBlockade(flight.galaxy, object);
-    const song = phantomSongSpeed(activeSong, object);
-    const definition =
-      song === 1
-        ? base
-        : { ...base, physics: { ...base.physics, maxSpeed: base.physics.maxSpeed * song } };
-    const combatAllowed = !standDown && !withheld?.has(object);
-    const targetable = combatAllowed && !adaProtected(flight);
-    const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;
-    const visible = visibility.get(object.id)!;
-    const before = { x: object.x, y: object.y };
-    const escortLeader =
-      object.role === FRIGATE_ESCORT_ROLE
-        ? flight.objects.find(
-            (other) => other.id === state.escortOf && other.hp > 0 && !other.enemy?.disabled,
-          )
-        : undefined;
-    // A summoned guard beyond its perception flies to where it last knew Ada to be.
-    const approach = escortLeader
-      ? frigateEscortStation(ROUTE_POSITION[flight.galaxy], escortLeader, state.phase)
-      : summoned &&
-          worldDistance(flightWorldContext(flight), object, flight.player) > definition.perception
-        ? (state.lastSeen ?? flight.player)
-        : flight.player;
-    const industrialVariant = retaliatorVariant(state);
-    const minerOffset =
-      industrialVariant && MINING_HULLS.includes(industrialVariant)
-        ? spacingRadius(ROUTE_POSITION[flight.galaxy], state) + ENEMY_KEEP_MOVING.edgeGap
-        : null;
-    const navigationQuery = worldNavigationQuery(
-      {
-        ...flightWorldContext(flight),
-        drawnOf: (entry) => drawnOf(flight, entry),
-        frameOf: (entry) => frameOf(flight, entry),
-        // A miner checks its traced rock at the edge gap instead of the avoidance berths.
-        ...(minerOffset !== null && state.miner?.rock
-          ? { traced: { clearance: ENEMY_KEEP_MOVING.edgeGap / 2, id: state.miner.rock } }
-          : {}),
-      },
-      scenery,
-      definition,
-      ROUTE_POSITION[flight.galaxy],
-      { ...state, position: before, radius: object.radius },
-    );
-    const stationGuardAnchor = guardPatrolFrame(content, flight, object);
-    const industrialBody = industrialVariant
-      ? enemyPhysicalBody(ROUTE_POSITION[flight.galaxy], state)
-      : null;
-    const industrialInput =
-      industrialVariant && definition.navigation && industrialBody
-        ? { physicalReach: partsReach(worldParts(industrialBody)) }
-        : undefined;
-    const minerFacts =
-      minerOffset !== null && definition.navigation
-        ? minerInput(
-            sceneryResolution,
-            content,
-            flight,
-            () =>
-              (industrialAsteroids ??= retaliatorAsteroidQuery(
-                flightWorldContext(flight),
-                content.tuning.chunkSize,
-                flight.objects,
-              )),
-            minerOffset,
-            object,
-          )
-        : undefined;
-    // Small craft drift with a current; frigates, capitals and platforms are too heavy.
-    const drift = DRIFT_PROOF.includes(state.archetype)
-      ? { x: 0, y: 0 }
-      : worldFlowAt(flightWorldContext(flight), flight.galaxy, object);
-    const kind = earlyEncounterKind(flight.galaxy, object.id);
-    if (kind === "hammer" && !state.earlyEncounter) {
-      state.earlyEncounter = { kind, phase: "ready" };
-    }
-    if (
-      kind === "crossbow" &&
-      !state.earlyEncounter &&
-      (state.engaged || admissions.has(object.id))
-    ) {
-      state.earlyEncounter = { elapsed: 0, kind };
-    }
-    const early = state.earlyEncounter;
-    const lanceAvailable =
-      early?.kind === "hammer" &&
-      !state.disabled &&
-      definition.hardpoints.some(
-        (part) =>
-          part.id === EARLY_LANCE_MOUNT &&
-          part.kind === "weapon" &&
-          part.fire.weapon === "chargedLance",
-      ) &&
-      state.hardpoints.some((part) => part.id === EARLY_LANCE_MOUNT);
-    if (early?.kind === "hammer" && early.phase === "ready" && !lanceAvailable) {
-      state.earlyEncounter = { kind: "hammer", phase: "complete" };
-    }
-    const manta = escortLeader?.id === WHIRLPOOL_CAPITAL_BOSS.id ? escortLeader : undefined;
-    if (
-      manta?.enemy &&
-      !manta.enemy.earlyEncounter &&
-      (manta.enemy.engaged || admissions.has(manta.id))
-    ) {
-      const escortPlan = planMantaEscorts(sceneryResolution, FLIGHT_START, flight, manta);
-      if (escortPlan) {
-        manta.enemy.earlyEncounter = { ...escortPlan, kind: "manta" };
-      }
-    }
-    const mantaState = manta?.enemy?.earlyEncounter;
-    const escort =
-      manta && state.id === requiredFrigateEscortId(manta.id, 0)
-        ? 0
-        : manta && state.id === requiredFrigateEscortId(manta.id, 1)
-          ? 1
-          : undefined;
-    const command =
-      escort !== undefined && mantaState?.kind === "manta"
-        ? mantaEscortCommand(mantaState, { escort, leader: manta! })
-        : undefined;
-    let firstTellDue = false;
-    let lanceFailed = false;
-    const allowAttack =
-      kind === "crossbow"
-        ? (attack: EnemyAttackOpportunity) =>
-            crossbowAttack(
-              { content, flight, viewportWidth: viewport.viewportWidth },
-              object,
-              attack,
-            )
-        : early?.kind === "hammer" && early.phase !== "complete"
-          ? (attack: EnemyAttackOpportunity) => {
-              const allowed =
-                !firstTellDue &&
-                hammerAllowsMount({ lanceAvailable, phase: early.phase }, attack.hardpointId);
-              if (allowed && lanceAvailable && attack.hardpointId === EARLY_LANCE_MOUNT) {
-                if (!length(attack.aim)) {
-                  lanceFailed = true;
-                  return false;
-                }
-                firstTellDue = true;
-              }
-              return allowed;
-            }
-          : escort !== undefined && mantaState?.kind === "manta"
-            ? (attack: EnemyAttackOpportunity) =>
-                mantaEscortMayFire(mantaState.elapsed + attack.delay, escort)
-            : undefined;
-    const intent = stepEnemy(
-      definition,
-      {
-        ...flightWorldContext(flight),
-        adaWidth: content.tuning.flight.shipRadius * 2,
-        ...(allowAttack ? { allowAttack } : {}),
-        dormantPackMembers,
-        dt,
-        enemyDrift: drift,
-        engagementAdmitted: admissions.has(object.id),
-        ...(command ? { escortTarget: command.target } : {}),
-        initialPackSizes: combat(flight).initialPackSizes,
-        lead: ENEMY_AIM.lead[ROUTE_POSITION[flight.galaxy]],
-        loadedPackMembers,
-        ...(minerFacts ? { miner: minerFacts } : {}),
-        ...(navigationQuery ? { navigationQuery } : {}),
-        packSpacing: SPAWNER_POLICIES[flight.galaxy].memberSpacing,
-        peers,
-        player: flight.player,
-        playerDisplacement,
-        playerVelocity: aimVelocity,
-        ...(blockade ? { pursuitHomeRadius: PHANTOM_TUNING.blockadeReach } : {}),
-        routePosition: ROUTE_POSITION[flight.galaxy],
-        ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),
-        ...(stationGuardAnchor ? { stationGuardAnchor } : {}),
-        summoned,
-        ...(summoned
-          ? {
-              summonTarget: guardApproach(
-                flightWorldContext(flight),
-                flight.objects.flatMap((other) => {
-                  const radius = exclusionZoneRadius(content, other);
-                  return radius === null ? [] : [{ radius, x: other.x, y: other.y }];
-                }),
-                approach,
-                object,
-              ),
-            }
-          : {}),
-        targetable,
-        view: gameArea,
-        visibility: visible ? "visible" : "occluded",
-      },
-      { ...state, position: { x: object.x, y: object.y } },
-    );
-    const launchVelocity = { ...intent.velocity };
-    object.enemy = intent.state;
-    if (!wasEngaged && intent.state.engaged && !summoned && visible) {
-      spotters.push(object);
-    }
-    if (lanceFailed) {
-      object.enemy.earlyEncounter = { kind: "hammer", phase: "complete" };
-    }
-    if (intent.effects.defeated) {
-      queueHostileStationReward(flight, events, object, content);
-      destroyEnemy(object, flight);
-      events.push({ id: object.id, type: "enemyDestroyed" });
-      continue;
-    }
-    let velocity = intent.velocity;
-    // Only a ship under power slides along a peer or a limit; one coasting keeps to its physics.
-    const powered =
-      definition.navigation !== null && !intent.effects.disabled && !intent.effects.movementStopped;
-    // Enemies bounce off scenery by the same rule as Ada; exclusion zones and peers still block.
-    const { sceneryRecoil, sceneryRestitution } = content.tuning.flight;
-    const onContact = (normal: Vec, surface: Vec): void => {
-      velocity = bounce(sceneryRestitution, sceneryRecoil, normal, surface, velocity);
-      object.enemy!.velocity = { ...velocity };
-    };
-    const steps = Math.max(
-      1,
-      Math.ceil((Math.hypot(velocity.x + drift.x, velocity.y + drift.y) * dt) / 4),
-    );
-    for (let i = 0; i < steps; i++) {
-      if (powered) {
-        velocity = keepClear(
-          content,
-          flight,
-          Boolean(blockade),
-          definition.physics.maxSpeed * intent.effects.thrust * ENEMY_KEEP_MOVING.minimumShare,
-          velocity,
-          drift,
-          dt / steps,
-          object,
-        );
-      }
-      object.enemy.velocity = { ...velocity };
-      /** A live peer blocks `point`, unless the move takes the ships apart. */
-      const peerBlocks = (point: Vec): boolean =>
-        flight.objects.some(
-          (other) =>
-            other !== object &&
-            exclusionZoneRadius(content, other) === null &&
-            other.kind === "enemy" &&
-            other.hp > 0 &&
-            !other.enemy?.salvaged &&
-            worldDistance(flightWorldContext(flight), other, point) < enemySpacing(object, other) &&
-            worldDistance(flightWorldContext(flight), other, point) <=
-              worldDistance(flightWorldContext(flight), other, object),
-        );
-      // A powered ship sliding along a contact moves on both axes at once, since one axis of a
-      // slide alone closes on the peer.
-      const sliding =
-        powered &&
-        !peerBlocks({
-          x: object.x + ((velocity.x + drift.x) * dt) / steps,
-          y: object.y + ((velocity.y + drift.y) * dt) / steps,
-        });
-      for (const axis of ["x", "y"] as const) {
-        const point = { x: object.x, y: object.y };
-        point[axis] += ((velocity[axis] + drift[axis]) * dt) / steps;
-        if (blockade && !object.enemy.fleeing) {
-          const offset = worldDelta(flightWorldContext(flight), object.enemy.home, point);
-          const reach = length(offset);
-          if (reach > PHANTOM_TUNING.blockadeReach) {
-            point.x = object.enemy.home.x + (offset.x / reach) * PHANTOM_TUNING.blockadeReach;
-            point.y = object.enemy.home.y + (offset.y / reach) * PHANTOM_TUNING.blockadeReach;
-          }
-        }
-        const blocked =
-          needleChannelContains({ radius: object.radius }, flight, point) ||
-          flight.objects.some((other) => {
-            const zone = exclusionZoneRadius(content, other);
-            const reach = worldDistance(flightWorldContext(flight), other, point);
-            // A ship already inside a zone's edge, pushed there by scenery, may still move out.
-            return (
-              other !== object &&
-              zone !== null &&
-              reach < zone + object.radius &&
-              reach <= worldDistance(flightWorldContext(flight), other, object)
-            );
-          }) ||
-          (!sliding && peerBlocks(point));
-        if (!blocked) {
-          object[axis] = point[axis];
-        } else {
-          object.enemy.velocity[axis] = 0;
-        }
-      }
-      const point = { x: object.x, y: object.y };
-      const hull = enemyHull(object.enemy, ROUTE_POSITION[flight.galaxy]);
-      resolveScenery(
-        sceneryResolution,
-        flight,
-        (obstacle, position, frame, drawn) =>
-          hull
-            ? worldSceneryBodyContact(
-                flightWorldContext(flight),
-                obstacle,
-                position,
-                hull,
-                frame,
-                0,
-                drawn,
-              )
-            : worldSceneryContact(
-                flightWorldContext(flight),
-                obstacle,
-                position,
-                object.radius,
-                frame,
-                drawn,
-              ),
-        onContact,
-        point,
-      );
-      object.x = point.x;
-      object.y = point.y;
-    }
-    canonicalPosition(flight, object);
-    object.enemy.position = { x: object.x, y: object.y };
-    // A closing hull impact damages both ships at most once per SHIP_IMPACT_SECONDS.
-    if (
-      bounceShips(content, flight, object) &&
-      flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
-    ) {
-      flight.lastShipImpact = flight.time;
-      damage(SHIP_IMPACT_DAMAGE, flight);
-      hit(content, SHIP_IMPACT_DAMAGE, null, object, flight, events);
-      if (object.hp <= 0 || object.enemy.surrendered) {
-        continue;
-      }
-    }
-    const rings = new Map<number, Vec[]>();
-    // A Multi-Laser volley's bolts share their delay and muzzle, and draw as one fan.
-    const volley = (fire: (typeof intent.fire)[number]) =>
-      `${fire.delay}:${fire.origin.x}:${fire.origin.y}`;
-    const fans = new Map<string, number>();
-    for (const fire of intent.fire) {
-      if (fire.weapon === "multiLaser" && fire.projectile === "bolt") {
-        fans.set(volley(fire), (fans.get(volley(fire)) ?? 0) + 1);
-      }
-    }
-    for (const fire of intent.fire) {
-      const amount = content.tuning.flight.playerShotDamage * fire.damageRatio;
-      const shared = enemyOnly(fire.weapon) ? null : weaponAt(fire.weapon, fire.level);
-      if (fire.projectile === "beam") {
-        const beam = chargeEnemyBeam(
-          amount,
-          enemyWeaponReach(fire.weapon) ?? 0,
-          before,
-          fire,
-          object.id,
-          flight,
-        );
-        if (
-          beam &&
-          beam.kind === "lance" &&
-          beam.hardpointId === EARLY_LANCE_MOUNT &&
-          (firstTellDue || early?.kind === "crossbow")
-        ) {
-          rememberEarlyLance(object, beam, "started");
-        }
-        continue;
-      }
-      if (fire.projectile === "mine") {
-        layMine(amount, fire, object.id, flight);
-        continue;
-      }
-      if (fire.weapon === "ringBurst") {
-        rings.set(fire.delay, [...(rings.get(fire.delay) ?? []), fire.origin]);
-      }
-      const id = `shot:${flight.nextId++}`;
-      // A shared weapon keeps its range, fade and blast whoever fires it.
-      const lifetime = content.tuning.flight.enemyProjectileLifetime;
-      const launch = planEnemyProjectile(
-        {
-          baseLifetime: lifetime,
-          definition: shared,
-          inheritedVelocity: launchVelocity,
-        },
-        fire,
-      );
-      const shot: Shot = {
-        ...fire.origin,
-        ...launch,
-        damage: amount,
-        effectFamily: impactFamily(fire.weapon),
-        enemy: true,
-        ...(fire.weapon === "ringBurst" ? { enemyWeapon: "ringBurst" as const } : {}),
-        ...(fire.weapon === "multiLaser" && (fans.get(volley(fire)) ?? 0) > 1
-          ? { fan: { count: fans.get(volley(fire))!, origin: { ...fire.origin } } }
-          : {}),
-        hitIds: [],
-        id,
-        piercing: false,
-        projectile: fire.projectile,
-      };
-      if (fire.weapon === "scattershot" && fire.delay >= dt) {
-        (flight.pendingPellets ??= []).push({ delay: fire.delay, shot });
-      } else {
-        shotDelays.set(id, fire.delay);
-        flight.shots.push(shot);
-      }
-    }
-    for (const [delay, origins] of rings) {
-      recordRingEmission(
-        delay,
-        before,
-        origins,
-        content.tuning.flight.shipRadius * definition.sizeRatio,
-        flight,
-      );
-    }
-  }
-  alertPacks(flight, objects, spotters, withheld);
-  return withheld;
-}
-
-/**
- * When one pack member spots Ada, every live member of its encounter within the pack alert
- * radius of it wakes with it, heading for where the spotter saw her.
- */
-function alertPacks(
-  flight: FlightState,
-  objects: readonly SpaceObject[],
-  spotters: readonly SpaceObject[],
-  withheld: ReadonlySet<SpaceObject> | undefined,
-): void {
-  const world = flightWorldContext(flight);
-  for (const spotter of spotters) {
-    const pack = spotter.enemy?.packId;
-    if (!pack || !spotter.enemy?.lastSeen) {
-      continue;
-    }
-    for (const member of objects) {
-      const state = member.enemy;
-      if (
-        member === spotter ||
-        !state ||
-        member.hp <= 0 ||
-        state.engaged ||
-        state.disabled ||
-        state.returning ||
-        state.fleeing ||
-        state.packId === null ||
-        encounterOf(state.packId) !== encounterOf(pack) ||
-        withheld?.has(member) ||
-        enemyEquipmentDefinition(flight.galaxy, state).aggression !== "sight" ||
-        worldDistance(world, member, spotter) > PACK_ALERT_RADIUS
-      ) {
-        continue;
-      }
-      state.engaged = true;
-      state.lastSeen = { ...spotter.enemy.lastSeen };
-      state.lastSeenAge = 0;
-      state.pursuitSeconds = 0;
-    }
-  }
 }
 
 const offeredEarlyEncounterCue = new WeakSet<FlightState>();
