@@ -534,11 +534,11 @@ excluded rather than trimmed, and admission never raises the cap.
 ### Required guard frigates and support fighters
 
 Every heavy has one escort type: an ambient frigate brings two `fighter`
-escorts, an ambient capital two `interceptor` escorts, a hostile station two
+escorts, an ambient capital three `interceptor` escorts, a hostile station two
 `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime))
 and a platform one `retaliator` worker ([Platforms](#platforms)). One ambient
-frigate or capital formation counts as three hulls; a frigate pair counts as
-six. An ambient capital uses its galaxy's `capital` hull HP, weapons and
+frigate formation counts as three hulls and a frigate pair as six; an ambient
+capital formation counts as four. An ambient capital uses its galaxy's `capital` hull HP, weapons and
 `siege` behaviour, drawn with the previous galaxy's boss hull so it never
 looks like a boss Ada has not yet met: Hammer in Whirlpool, Manta dreadnought
 in Needle, Crossbow in Andromeda and Broad wing in Cartwheel. Phantom's uses the
@@ -627,14 +627,14 @@ galaxy below has its own roster. All values are provisional playtest tuning.
 Whirlpool's drones are hunters tracking the whale family, which knows where the
 holodisk drifted. They chase rather than hit and run.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                   |
-| ------------- | ------------ | ----: | -----: | -------------------------------------------- |
-| `swarm`       | Pack         |   2–8 |   0.25 | `swarm`; packs `flee` after losses           |
-| `fighter`     | Hunting pack |     4 |   0.30 | `chase`; a group shares pack morale          |
-| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                     |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo         |     1 |   0.15 | `siege`; size 5 Ada widths                   |
-| `capital`     | Solo         |     1 |  0.019 | `siege`; outer region only; two interceptors |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                     |
+| ------------- | ------------ | ----: | -----: | ---------------------------------------------- |
+| `swarm`       | Pack         |   2–8 |   0.25 | `swarm`; packs `flee` after losses             |
+| `fighter`     | Hunting pack |     4 |   0.30 | `chase`; a group shares pack morale            |
+| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                       |
+| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread   |
+| `frigate`     | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                     |
+| `capital`     | Solo         |     1 |  0.019 | `siege`; outer region only; three interceptors |
 
 See [Captain Sounder](quests.md#captain-sounder) for the authored guards and the
 holodisk encounter. Hunting packs appear near whale destinations and along the
@@ -654,8 +654,8 @@ Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 | `fighter`     | Patrol      |     4 |   0.25 | `chase`; a group shares pack morale                       |
 | `interceptor` | Pair        |     2 |   0.25 | `strafe`                                                  |
 | `retaliator`  | Solo        |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
-| `frigate`     | Solo        |     1 |   0.18 | `siege`; size 5 Ada widths                                |
-| `capital`     | Solo        |     1 |   0.03 | `siege`; outer region only; two interceptors              |
+| `frigate`     | Solo        |     1 |  0.127 | `siege`; size 5 Ada widths                                |
+| `capital`     | Solo        |     1 |  0.028 | `siege`; outer region only; three interceptors            |
 | `platform`    | Wreck guard |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
 
 No encounter is placed
@@ -668,14 +668,14 @@ worker patrolling the wreck.
 
 Andromeda's drones hunt in the open, in larger patrols with more frigates.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                   |
-| ------------- | ------------ | ----: | -----: | -------------------------------------------- |
-| `swarm`       | Pack         |   2–8 |   0.20 | `swarm`; packs `flee` after losses           |
-| `fighter`     | Patrol       |     4 |   0.30 | `hitAndRun`; a group shares pack morale      |
-| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                     |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo or pair |   1–2 |   0.23 | `siege`; size 5 Ada widths                   |
-| `capital`     | Solo         |     1 |   0.03 | `siege`; outer region only; two interceptors |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                     |
+| ------------- | ------------ | ----: | -----: | ---------------------------------------------- |
+| `swarm`       | Pack         |   2–8 |   0.20 | `swarm`; packs `flee` after losses             |
+| `fighter`     | Patrol       |     4 |   0.30 | `hitAndRun`; a group shares pack morale        |
+| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                       |
+| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread   |
+| `frigate`     | Solo or pair |   1–2 |  0.143 | `siege`; size 5 Ada widths                     |
+| `capital`     | Solo         |     1 |  0.028 | `siege`; outer region only; three interceptors |
 
 Drones never target
 the courier Pip or the settlers' ships.
@@ -691,8 +691,8 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
 | `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                      |
 | `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
-| `frigate`     | Solo or pair    |   1–2 |   0.37 | `siege`; size 5 Ada widths                                    |
-| `capital`     | Solo            |     1 |  0.052 | `siege`; outer region only; two interceptors                  |
+| `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 5 Ada widths                                    |
+| `capital`     | Solo            |     1 |  0.044 | `siege`; outer region only; three interceptors                |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
 An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units
@@ -738,13 +738,13 @@ station.
 
 Phantom's drones are Archie's home guard: heavier, and they chase.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                   |
-| ------------- | ------------ | ----: | -----: | -------------------------------------------- |
-| `swarm`       | Pack         |   2–8 |   0.18 | `swarm`; packs `flee` after losses           |
-| `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale          |
-| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                     |
-| `frigate`     | Solo or pair |   1–2 |  0.375 | `siege`; size 5 Ada widths                   |
-| `capital`     | Solo         |     1 |   0.05 | `siege`; outer region only; two interceptors |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                     |
+| ------------- | ------------ | ----: | -----: | ---------------------------------------------- |
+| `swarm`       | Pack         |   2–8 |   0.18 | `swarm`; packs `flee` after losses             |
+| `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale            |
+| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                       |
+| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                     |
+| `capital`     | Solo         |     1 |  0.038 | `siege`; outer region only; three interceptors |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships.
 
