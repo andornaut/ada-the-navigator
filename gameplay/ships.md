@@ -93,7 +93,8 @@ Needle on, every mobile enemy has engine level 2, scaled as Ada's engine tuning
 scales her: `maxSpeed` times 200 / 175, `accelerationSeconds` times 0.80 / 0.95,
 and `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` times 0.875. Enemies
 have no higher engine level. A swarm matches Ada's top speed at the same engine
-level. The interceptor's top speed exceeds Ada's at every engine level. The finale flagship shares the capital's 80-unit top speed and moves at
+level. The interceptor's top speed exceeds Ada's at the same engine level. The finale flagship shares Phantom's capital top speed, 80 at engine level 1
+and about 91 at level 2, and moves at
 its existing siege fraction. Ada swings wide on sharp turns. Small enemies are
 nimble, interceptors carry momentum through passes, and larger ships are
 progressively heavier.
