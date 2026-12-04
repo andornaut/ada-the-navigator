@@ -572,12 +572,12 @@ continues to exclude standing, teleports and revisits for quest pacing.
 
 | Position | Galaxy    | Encounter rate | Encounter spacing (world units) | Minimum group distance | Anchor box width | Density factor | Cell occupancy | Inner / middle / outer budget | Archetype limit |
 | -------: | --------- | -------------: | ------------------------------: | ---------------------: | ---------------: | -------------: | -------------: | ----------------------------- | --------------- |
-|        1 | Sunflower |          1.725 |                            1559 |                   1370 |              189 |           0.61 |         0.4575 | 3 / 4 / 5                     | 1 / 2 / 2       |
-|        2 | Whirlpool |         1.8975 |                            1487 |                   1307 |              180 |           0.50 |          0.375 | 4 / 5 / 6                     | 2               |
-|        3 | Needle    |           2.07 |                            1423 |                   1251 |              172 |           0.50 |          0.375 | 4 / 5 / 6                     | 3               |
-|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.52 |           0.39 | 5 / 6 / 7                     | 4               |
-|        5 | Cartwheel |          2.415 |                            1318 |                   1158 |              160 |           0.54 |          0.405 | 5 / 6 / 7                     | 4               |
-|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           0.77 |         0.5775 | 6 / 7 / 8                     | 4               |
+|        1 | Sunflower |          1.725 |                            1559 |                   1370 |              189 |           0.20 |           0.15 | 3 / 4 / 5                     | 1 / 2 / 2       |
+|        2 | Whirlpool |         1.8975 |                            1487 |                   1307 |              180 |           0.20 |           0.15 | 4 / 5 / 6                     | 2               |
+|        3 | Needle    |           2.07 |                            1423 |                   1251 |              172 |           0.25 |         0.1875 | 4 / 5 / 6                     | 3               |
+|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.25 |         0.1875 | 5 / 6 / 7                     | 4               |
+|        5 | Cartwheel |          2.415 |                            1318 |                   1158 |              160 |           0.30 |          0.225 | 5 / 6 / 7                     | 4               |
+|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           0.35 |         0.2625 | 6 / 7 / 8                     | 4               |
 
 Sunflower retains its stage-specific roster and type gates below. Later
 galaxies retain their other encounter groups, heavy weights and archetype limits.
