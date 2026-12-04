@@ -5830,13 +5830,19 @@ try {
   // flight is then held hidden while its art loads; released, the missile explodes at the end of
   // its reach, found frame by frame by its amber ring. Frames about 60 ms in and at full growth
   // show the circle, and the save a second later shows which ships it damaged.
-  const [{ enemyDefinition }, { fromScreen, screenOutlineContact }, { enemyHull }, { weaponAt }] =
-    await Promise.all([
-      import(new URL("../src/data/enemyCatalog.ts", import.meta.url)),
-      import(new URL("../src/model/convex.ts", import.meta.url)),
-      import(new URL("../src/model/enemyBody.ts", import.meta.url)),
-      import(new URL("../src/data/weaponCatalog.ts", import.meta.url)),
-    ]);
+  const [
+    { enemyDefinition },
+    { fromScreen },
+    { screenOutlineContact },
+    { enemyHull },
+    { weaponAt },
+  ] = await Promise.all([
+    import(new URL("../src/data/enemyCatalog.ts", import.meta.url)),
+    import(new URL("../src/lib/index.ts", import.meta.url)),
+    import(new URL("../src/model/convex.ts", import.meta.url)),
+    import(new URL("../src/model/enemyBody.ts", import.meta.url)),
+    import(new URL("../src/data/weaponCatalog.ts", import.meta.url)),
+  ]);
   // The missile's reach in flight seconds, longer than the frames Continue takes to go live.
   const BLAST_LIFE_SECONDS = 0.5;
   const BLAST_GROUP = [
