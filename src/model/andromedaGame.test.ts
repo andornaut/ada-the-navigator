@@ -111,8 +111,17 @@ function arrival(model: GameModel): void {
 function acceptCourierLeg(
   model: GameModel,
   beforeOwnsUp?: (flight: NonNullable<GameModel["state"]["flight"]>, stationId: string) => void,
+  pipAt?: { x: number; y: number },
 ): GameModel {
   arrival(model);
+  if (pipAt) {
+    // Pip waits elsewhere, so the confession picks the settlers' station nearest there.
+    const flight = model.state.flight!;
+    const pip =
+      flight.objects.find(({ id }) => id === ANDROMEDA_PLACES.pip) ??
+      flight.world.notables[ANDROMEDA_PLACES.pip];
+    Object.assign(pip!, pipAt);
+  }
   visit(model, "pip");
   model.interact();
   continuePanel(model, "andromeda:confession");
@@ -1064,49 +1073,61 @@ it.each([11, 173, 211, 301])(
 
 it("keeps a blocked seeded leg open and refuses to spend another attempt after Continue", () => {
   const previsitedBlockers = new Set<string>();
-  // A launch world whose seeded rocks cross the escape lane.
+  // A launch world whose seeded rocks cross the escape lane of the leg from station:0,1, the
+  // settlers' station nearest where Pip waits.
   const launched = launch(2);
-  let model = acceptCourierLeg(launched, (flight, stationId) => {
-    const player = { ...flight.player };
-    const station = flight.objects.find(({ id }) => id === stationId)!;
-    const settlement = nearestSettlement(ECONOMY, station);
-    const world = flightWorldContext(flight);
-    const plan = planCourierAmbush(world, { settlement, station })!;
-    const represented = new Set(stationPopulationObjects(flight).map(({ id }) => id));
-    // Visit during normal flight before accepting Pip's delivery or reserving its terrain.
-    const prior = launched.stationTalk?.panel;
-    expect(prior?.context).toBe("andromeda:ownsUp");
-    launched.undock();
-    flight.player = { ...plan.warning };
-    flight.velocity = { x: 0, y: 0 };
-    // Flying there would have entered the warning line's chunk.
-    markVisited(flight.visited, flightChunkKey(CONTENT, flight, plan.warning));
-    launched.step(0.001, idle);
-    const { from, halfWidth, to } = plan.escape;
-    const end = worldPoint(world, from, to);
-    for (const rock of flight.objects) {
-      if (rock.kind !== "rock" || rock.hp <= 0 || represented.has(rock.id)) {
-        continue;
+  const settlers = worldStationById(
+    flightStationContext(launched.state.flight!),
+    ECONOMY,
+    5,
+    "station:0,1",
+  )!;
+  let model = acceptCourierLeg(
+    launched,
+    (flight, stationId) => {
+      expect(stationId).toBe(settlers.id);
+      const player = { ...flight.player };
+      const station = flight.objects.find(({ id }) => id === stationId)!;
+      const settlement = nearestSettlement(ECONOMY, station);
+      const world = flightWorldContext(flight);
+      const plan = planCourierAmbush(world, { settlement, station })!;
+      const represented = new Set(stationPopulationObjects(flight).map(({ id }) => id));
+      // Visit during normal flight before accepting Pip's delivery or reserving its terrain.
+      const prior = launched.stationTalk?.panel;
+      expect(prior?.context).toBe("andromeda:ownsUp");
+      launched.undock();
+      flight.player = { ...plan.warning };
+      flight.velocity = { x: 0, y: 0 };
+      // Flying there would have entered the warning line's chunk.
+      markVisited(flight.visited, flightChunkKey(CONTENT, flight, plan.warning));
+      launched.step(0.001, idle);
+      const { from, halfWidth, to } = plan.escape;
+      const end = worldPoint(world, from, to);
+      for (const rock of flight.objects) {
+        if (rock.kind !== "rock" || rock.hp <= 0 || represented.has(rock.id)) {
+          continue;
+        }
+        const point = worldPoint(world, from, rock);
+        const nearest = closestOnSegment(point, from, end);
+        if (
+          Math.hypot(point.x - nearest.x, point.y - nearest.y) <
+          halfWidth + placementRadius(rock)
+        ) {
+          previsitedBlockers.add(rock.id);
+        }
       }
-      const point = worldPoint(world, from, rock);
-      const nearest = closestOnSegment(point, from, end);
-      if (
-        Math.hypot(point.x - nearest.x, point.y - nearest.y) <
-        halfWidth + placementRadius(rock)
-      ) {
-        previsitedBlockers.add(rock.id);
-      }
-    }
-    expect(previsitedBlockers.size).toBeGreaterThan(0);
-    flight.player = player;
-    // Restore the real berth while keeping the surveyed terrain loaded for admission.
-    ensureStation(CONTENT, stationId, flight);
-    expect(launched.useTarget).toEqual({ action: "talk", id: stationId });
-    launched.interact();
-    expect(launched.state.docked).toBe(stationId);
-    expect(launched.stationTalk?.panel).toEqual(prior);
-    expect(launched.stationTalk?.panel).not.toBe(prior);
-  });
+      expect(previsitedBlockers.size).toBeGreaterThan(0);
+      flight.player = player;
+      // Restore the real berth while keeping the surveyed terrain loaded for admission.
+      ensureStation(CONTENT, stationId, flight);
+      expect(launched.useTarget).toEqual({ action: "talk", id: stationId });
+      launched.interact();
+      expect(launched.state.docked).toBe(stationId);
+      expect(launched.stationTalk?.panel).toEqual(prior);
+      expect(launched.stationTalk?.panel).not.toBe(prior);
+    },
+    { x: settlers.x, y: settlers.y + 400 },
+  );
   const route = routeBeforeWarning(model);
   expect(courierAmbushTerrainCovered({ content: CONTENT, flight: route.flight }, route.plan)).toBe(
     true,
