@@ -52,6 +52,7 @@ import {
   CARD_CLOSE,
   CONVERSATION_BOX,
   font,
+  FRAME_LINE,
   fromAreaLeft,
   hudButtonTarget,
   safeEdge,
@@ -252,8 +253,8 @@ export const CONVERSATION_STYLE = `
 
 .ada-conversation[data-quest]{
   background:${UNLISTED_COLOURS.panelFace};
-  outline:${units(1)} solid ${TASK_COLORS.story};
-  outline-offset:${units(-1)}
+  outline:${units(FRAME_LINE)} solid ${TASK_COLORS.story};
+  outline-offset:${units(-FRAME_LINE)}
 }
 
 .ada-conversation-quest-icon,
