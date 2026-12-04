@@ -26,7 +26,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { dropRandom } from "./drops.ts";
-import { ensureStation, stepFlight, towing } from "./flight/index.ts";
+import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import {
   acceptJob,
@@ -42,6 +42,7 @@ import {
 } from "./jobs.ts";
 import { chartLandmarks, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
+import { taskQuestId } from "./questDetails.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
@@ -865,24 +866,103 @@ describe("jobs in play", () => {
     });
   });
 
-  it("complete a rescue once the craft is within 400 of the known issuing station", () => {
+  it("offers Deliver only with both ranges and pays once across Continue", () => {
     const { model, station } = docked();
     const held = take(model, "rescue");
     const flight = model.state.flight!;
     flyTo(model, held.target, use);
+    model.choose("continue");
     expect(flight.tow).toBeDefined();
+    ensureStation(CONTENT, station.id, flight);
     const stardust = model.state.economy.stardust;
-    flight.tow = { x: station.x + 410, y: station.y };
-    flyTo(model, { x: station.x + 480, y: station.y });
-    expect(model.state.tasks[1]).toBeDefined();
-    flight.tow = { x: station.x + 390, y: station.y };
-    flyTo(model, { x: station.x + 460, y: station.y });
-    expect(model.state.tasks[1]).toBeDefined();
+    const talkRange = CONTENT.tuning.talkRange;
+    const towRange = JOB_TUNING.tow.complete;
+    const at = (offset: number) => ({ x: station.x + offset, y: station.y });
+
+    flight.player = at(talkRange - 1);
+    flight.tow = at(towRange - 1);
+    expect(model.contextAction).not.toBe("deliver");
     model.state.progress[1].stations.push(station.id);
-    flyTo(model, { x: station.x + 460, y: station.y });
+
+    flight.player = at(talkRange + 1);
+    expect(model.contextAction).not.toBe("deliver");
+    model.interact();
+    expect(model.state.economy.stardust).toBe(stardust);
+    flight.player = at(talkRange - 1);
+    flight.tow = at(towRange + 1);
+    expect(model.useTarget).toEqual({ action: "dock", id: station.id });
+
+    flight.tow = at(towRange - 1);
+    expect(model.useTarget).toEqual({ action: "deliver", id: station.id });
+    flyTo(model, station);
+    expect(model.state.tasks[1]?.id).toBe(held.id);
+    expect(model.towing).toBe(true);
+    expect(model.drainRescueHandoffs()).toEqual([]);
+    expect(model.state.economy.stardust).toBe(stardust);
+
+    const resumed = relaunch(CONTENT, model.save());
+    const pending = resumed.state.flight!;
+    const departure = { ...pending.tow! };
+    expect(pending.tow).toEqual(flight.tow);
+    expect(resumed.useTarget).toEqual({ action: "deliver", id: station.id });
+    expect(resumed.contextLabel).toBe("Deliver");
+    resumed.interact();
+    const reward = questReward(held.reward);
+    expect(resumed.state.tasks[1]).toBeUndefined();
+    expect(pending.tow).toBeUndefined();
+    expect(resumed.state.economy.stardust).toBe(stardust + reward);
+    expect(resumed.state.dialogue).toBeNull();
+    expect(resumed.useTarget).toEqual({ action: "dock", id: station.id });
+
+    const received = relaunch(CONTENT, resumed.save());
+    expect(received.state.tasks[1]).toBeUndefined();
+    expect(received.state.flight!.tow).toBeUndefined();
+    expect(received.useTarget).toEqual({ action: "dock", id: station.id });
+    received.interact();
+    expect(received.state.docked).toBe(station.id);
+    expect(received.state.economy.stardust).toBe(stardust + reward);
+    expect(received.drainRescueHandoffs()).toEqual([]);
+
+    expect(resumed.drainRescueHandoffs()).toEqual([
+      {
+        craft: { ...departure, id: held.target.id || `job:${held.id}`, item: held.item },
+        galaxy: 1,
+        quest: {
+          icon: { jobType: "rescue", symbol: "job" },
+          id: taskQuestId(1, held),
+          itemText: held.item.replace(/^(?:an?) /u, "the "),
+          name: expect.any(String),
+        },
+        recipient: { id: station.id, x: station.x, y: station.y },
+        reward: { amount: reward, kind: "stardust" },
+      },
+    ]);
+    expect(resumed.drainRescueHandoffs()).toEqual([]);
+  });
+
+  it("offers and delivers to the same known outpost across the world seam", () => {
+    const { flight, model } = docked();
+    const held = take(model, "rescue");
+    const outpost = ensureDestination(CONTENT, "growers", flight);
+    calm(flight);
+    outpost.x = -GALAXY_SIDE / 2 + 20;
+    outpost.y = 0;
+    flight.player = { x: GALAXY_SIDE / 2 - 130, y: 0 };
+    flight.tow = { x: GALAXY_SIDE / 2 - 380, y: 0 };
+
+    expect(model.contextAction).not.toBe("deliver");
+    model.state.progress[1].known.push(outpost.id);
+    expect(model.useTarget).toEqual({ action: "deliver", id: outpost.id });
+    model.interact();
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(flight.tow).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(stardust + questReward(held.reward));
+    expect(model.drainRescueHandoffs()).toMatchObject([
+      {
+        craft: { x: GALAXY_SIDE / 2 - 380, y: 0 },
+        quest: { id: taskQuestId(1, held) },
+        recipient: { id: outpost.id, x: outpost.x, y: outpost.y },
+        reward: { amount: questReward(held.reward) },
+      },
+    ]);
   });
 
   it("find a lost item: the area's indicator shows outside it and contact collects the item", () => {

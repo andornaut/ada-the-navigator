@@ -563,6 +563,12 @@ type ContextOffer =
       readonly kind: "job";
     }
   | {
+      readonly action: "deliver";
+      readonly id: string;
+      readonly kind: "rescueDelivery";
+      readonly recipient: JobTarget;
+    }
+  | {
       readonly action: "scan";
       readonly id: string;
       readonly kind: "scan";
@@ -592,6 +598,20 @@ export interface ConversationView {
 }
 
 export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
+
+/** The detached facts of one paid rescue handoff, consumed by presentation only. */
+export interface RescueHandoff {
+  readonly galaxy: GalaxyNumber;
+  readonly recipient: Readonly<JobTarget>;
+  readonly craft: Readonly<JobTarget> & { readonly item: string };
+  readonly quest: {
+    readonly id: string;
+    readonly name: string;
+    readonly itemText: string;
+    readonly icon: { readonly symbol: "job"; readonly jobType: "rescue" };
+  };
+  readonly reward: { readonly kind: "stardust"; readonly amount: number };
+}
 
 interface MarkedPoiVisit {
   point: Vec;
@@ -645,6 +665,7 @@ export class GameModel {
   private readonly seenCaches = new Set<string>();
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
+  private rescueHandoffs: RescueHandoff[] = [];
   state: GameState;
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
@@ -873,6 +894,7 @@ export class GameModel {
    * Back to title resume it exactly, its tow, calf and carried items included.
    */
   private holdFlight(): void {
+    this.rescueHandoffs = [];
     this.pickupFeedback = [];
     this.queuedNeedleTalk = false;
     const { dialogue, docked, flight, mode, notice } = this.state;
@@ -2196,6 +2218,10 @@ export class GameModel {
     ) {
       return { action: "use", kind: "reopen" };
     }
+    const recipient = this.rescueRecipient();
+    if (recipient) {
+      return { action: "deliver", id: recipient.id, kind: "rescueDelivery", recipient };
+    }
     const job = this.jobUse(id);
     if (job) {
       return { action: job, id, kind: "job" };
@@ -2495,6 +2521,13 @@ export class GameModel {
     const outcomes = Object.freeze([...this.scanOutcomes]);
     this.scanOutcomes = [];
     return outcomes;
+  }
+
+  /** Paid rescue handoffs are transient and leave the model exactly once. */
+  drainRescueHandoffs(): readonly RescueHandoff[] {
+    const handoffs = this.rescueHandoffs;
+    this.rescueHandoffs = [];
+    return handoffs;
   }
 
   private scanActionLead(
@@ -3554,6 +3587,7 @@ export class GameModel {
    * at the hub next time. An in-flight notice ends with its flight.
    */
   private endFlight(cargo: "keep" | "lose" = "keep"): void {
+    this.rescueHandoffs = [];
     this.pickupFeedback = [];
     this.queuedNeedleTalk = false;
     this.closeGalaxyMapInFlight();
@@ -4501,6 +4535,9 @@ export class GameModel {
       case "job":
         this.useJob(offer.id);
         return;
+      case "rescueDelivery":
+        this.deliverRescue(this.state.flight, offer.recipient);
+        return;
       case "scan":
         this.useScan(this.state.flight, offer.scan);
         return;
@@ -4780,8 +4817,8 @@ export class GameModel {
    * the galaxy, with the hub listed once as the outpost it also is.
    */
   private towPlaces(flight: FlightState): JobTarget[] {
-    const outposts = this.outposts(flight);
-    const ids = this.current.stations;
+    const outposts = this.outposts(flight).filter(({ id }) => deliveryDestination(id));
+    const ids = this.state.progress[flight.galaxy].stations;
     const stations = [...new Set(ids)]
       .filter((id) => !outposts.some((outpost) => outpost.id === id))
       .flatMap((id) => stationSite(flight, id) ?? []);
@@ -5210,6 +5247,60 @@ export class GameModel {
       (activity?.id === "supplyRun" && activity.carrying),
     );
   }
+  /** Find an eligible place within both Ada's interaction range and the craft's reach. */
+  private rescueRecipient(): JobTarget | null {
+    const f = this.state.flight;
+    if (
+      !f?.tow ||
+      this.state.mode !== "space" ||
+      this.state.dialogue ||
+      this.state.docked ||
+      this.held?.type !== "rescue"
+    ) {
+      return null;
+    }
+    const { tow } = f;
+    const world = flightWorldContext(f);
+    const recipients = this.towPlaces(f).filter(
+      (place) =>
+        worldDistance(world, f.player, place) <= this.content.tuning.talkRange &&
+        worldDistance(world, tow, place) <= JOB_TUNING.tow.complete &&
+        !this.protectedUsePlace(f, place.id),
+    );
+    return nearestWorldSafePlace(world, recipients, f.player);
+  }
+
+  private deliverRescue(flight: FlightState, recipient: JobTarget): void {
+    const held = this.held;
+    const tow = flight.tow;
+    if (held?.type !== "rescue" || !tow) {
+      return;
+    }
+    const craft = Object.freeze({
+      ...tow,
+      id: held.target.id || `job:${held.id}`,
+      item: held.item,
+    });
+    const quest = Object.freeze({
+      icon: Object.freeze({ jobType: "rescue" as const, symbol: "job" as const }),
+      id: taskQuestId(flight.galaxy, held),
+      itemText: held.item.replace(/^(?:an?) /u, "the "),
+      name: this.jobTextIn(flight.galaxy, held).title,
+    });
+    const amount = this.finishJob(flight);
+    if (amount !== undefined) {
+      this.rescueHandoffs.push(
+        Object.freeze({
+          craft,
+          galaxy: flight.galaxy,
+          quest,
+          recipient: Object.freeze(recipient),
+          reward: Object.freeze({ amount, kind: "stardust" }),
+        }),
+      );
+    }
+  }
+
   /** What the Use button does for the held job here, if anything: Tow or Deliver. */
   private jobUse(place: string | undefined): "tow" | "deliver" | null {
     const f = this.state.flight;
@@ -5255,11 +5346,11 @@ export class GameModel {
     }
     return true;
   }
-  /** Pays the held job wherever Ada is, refills its board slot and asks for a lore line. */
-  private finishJob(flight: FlightState): void {
+  /** Pays the held job and refills its board slot. Rescue acknowledgement follows the handoff. */
+  private finishJob(flight: FlightState): number | undefined {
     const held = this.held;
     if (!held) {
-      return;
+      return undefined;
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
     if (this.held?.id !== held.id) {
@@ -5268,9 +5359,12 @@ export class GameModel {
     }
     delete flight.tow;
     this.state.economy.stardust += reward;
-    this.notify(fill(this.label("jobComplete"), { amount: reward }));
-    this.jobMoments.push("jobComplete");
+    if (held.type !== "rescue") {
+      this.notify(fill(this.label("jobComplete"), { amount: reward }));
+      this.jobMoments.push("jobComplete");
+    }
     this.recordAchievement({ kind: "jobCompleted" });
+    return reward;
   }
   /** One flight step of the held job: surveys, the tow line and the hunt. */
   private stepJob(f: FlightState): void {
@@ -5286,10 +5380,6 @@ export class GameModel {
       pullTow(f.player, f.tow);
       if (world.worldSide !== undefined) {
         f.tow = wrapPoint(world.worldSide, f.tow);
-      }
-      const place = nearestWorldSafePlace(world, this.towPlaces(f), f.tow);
-      if (place && worldDistance(world, place, f.tow) <= JOB_TUNING.tow.complete) {
-        this.finishJob(f);
       }
     } else if (held.type === "hunt") {
       if (
@@ -5553,6 +5643,7 @@ export class GameModel {
     // the old world, so finds in the new one count again.
     const achievements = { ...this.state.achievements, found: [], sensed: [] };
     this.state = { ...newGameState(), achievements };
+    this.rescueHandoffs = [];
     this.suspendedInteraction = null;
     this.pickupFeedback = [];
     this.depletionContinuation = false;

@@ -109,7 +109,7 @@ describe("job board review decisions", () => {
     expect(later.some(({ target }) => target.id === "landmark:1:0")).toBe(false);
   });
 
-  it("ends a tow at any known station, not only the issuing one", () => {
+  it("delivers to a different known station with Use", () => {
     const { model, sites } = docked();
     const rescue = model.jobBoard().find((row) => row.type === "rescue");
     if (!rescue) {
@@ -120,11 +120,15 @@ describe("job board review decisions", () => {
     const flight = model.state.flight!;
     const other = sites[1]!;
     flight.tow = { x: other.x + 100, y: other.y };
-    flight.player = { x: other.x + 150, y: other.y };
+    flight.player = { x: other.x + 100, y: other.y };
     flight.velocity = { x: 0, y: 0 };
     flight.dangerFor = 0;
     model.step(0.05, idle);
+    expect(model.state.tasks[1]?.id).toBe(rescue.id);
+    expect(model.useTarget).toEqual({ action: "deliver", id: other.id });
+    model.interact();
     expect(model.state.tasks[1]).toBeUndefined();
+    expect(model.drainRescueHandoffs()).toMatchObject([{ recipient: { id: other.id } }]);
   });
 
   it("pays the platform's full rolled Stardust or one replacement upgrade", () => {
