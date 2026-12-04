@@ -353,7 +353,7 @@ and inside its scene's subject box:
 | ------------------------------------------ | --------------------------------------------- | ---------------------- | -------------------------------------------- |
 | `story-ada-room-unpolished-cats`           | Gadget and Kiwi lying on the bed, watching    | (555, 114), (588, 114) | `catLying` (27 by 17), Kiwi mirrored         |
 | `story-ada-room-morning-cats`              | Gadget and Kiwi curled at the foot of the bed | (573, 117), (597, 117) | `catCurled` (23 by 14), morning grade        |
-| `story-front-door`, `story-front-door-mom` | Penny lying by the front door                 | (177, 220)             | `pennyAtDoor` (66 by 38)                     |
+| `story-front-door`, `story-front-door-mom` | Penny sitting by the front door               | (186, 208)             | `pennyAtDoor` (47 by 50)                     |
 | `story-concert-hall`                       | Ada playing her recorder in the spotlight     | (495, 197)             | Ada's `playing` (44 by 55), feet in the pool |
 
 - The bed cats lie side-on in a loaf on the blanket, Gadget by the pillow
@@ -370,17 +370,19 @@ and inside its scene's subject box:
   (`morningFigureGrade` in `art/tools/pixel-house.ts`), so Gadget and the ink
   edges stay black while Kiwi's greys warm with the room. The overnight
   sequence's cross-fade to the morning page fades them in with its background.
-- Penny lies side-on on the hall floor, her nose at the front door and her
-  head up toward it (`HALL_FIGURES`), on every front hall page: the copy there
-  has her waiting by the door. `pennyAtDoor` in
-  `art/tools/family-sprites.ts` draws her as one golden retriever: a broad
-  round skull with a clear stop and a short, deep, blunt muzzle, a small folded
-  ear set high with its tip just past the jaw and its dark inlay at the fold, a
-  dark eye under a soft brow, her neck joining the chest, front legs stretched
-  along the floor, the hind leg tucked under the haunch and her otter tail flat
-  behind, in Archie's dog-penny coat, shade and highlight with her blue collar
-  and round tag. Her paws rest
-  on the floor's figure row, as Ada's feet do in her doorway.
+- Penny sits facing the viewer on the hall floor by the front door
+  (`HALL_FIGURES`), on every front hall page: the copy there has her waiting
+  by the door. `pennyAtDoor` in `art/tools/family-sprites.ts` is the Garden
+  Party Penny, `art/sources/story/party-penny.png`, made dry and whole: every
+  pixel outside her one 4-connected figure is cleared (the rain scene's 12
+  drops and 10 shake marks); her left haunch rises 2 px; from the collar down
+  her right side mirrors her left about the head's centre column, closing the
+  flank and collar the source leaves open; her tail peeks out 2 px further
+  right behind the right haunch; and the ink across her front legs' tops
+  becomes the coat shade `#e8962a`, so the legs flow out of the chest. Her head
+  and paws keep their source pixels. Her paws rest on the floor's figure row, as
+  Ada's feet do in her doorway. The Garden Party source and its rain scene keep
+  their pixels.
 - Ada's [playing pose](#adas-sprites) stands with her feet on the centre of the
   spotlight's pool (`STAGE_FIGURE` in `art/tools/pixel-concert-hall.ts`). Her
   recorder takes the desk recorder's colours, with its ivory beak at her lips.

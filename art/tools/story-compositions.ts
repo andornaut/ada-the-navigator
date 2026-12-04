@@ -98,7 +98,7 @@ const generatedFigures = new Map<string, () => RgbaImage>([
   ["story-bed-kiwi", () => catLying("kiwi", true).image],
   ["story-morning-gadget", () => graded(catCurled("gadget").image, morningFigureGrade)],
   ["story-morning-kiwi", () => graded(catCurled("kiwi").image, morningFigureGrade)],
-  ["story-door-penny", () => pennyAtDoor().image],
+  ["story-door-penny", pennyAtDoor],
   ["story-stage-ada", playing],
 ]);
 const sharedFigurePaths = new Map([

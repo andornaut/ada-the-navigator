@@ -354,10 +354,10 @@
     {
       "id": "story-door-penny",
       "path": "/art/story-composed/story-door-penny.webp",
-      "width": 124,
-      "height": 74,
-      "displayWidth": 62,
-      "displayHeight": 37,
+      "width": 94,
+      "height": 100,
+      "displayWidth": 47,
+      "displayHeight": 50,
       "pixelRatio": 2
     },
     {
@@ -427,11 +427,11 @@
         {
           "asset": "story-door-penny",
           "atLogical": {
-            "x": 177,
-            "y": 220
+            "x": 186,
+            "y": 208
           },
-          "displayWidth": 62,
-          "displayHeight": 37
+          "displayWidth": 47,
+          "displayHeight": 50
         }
       ],
       "subject": {
@@ -1252,11 +1252,11 @@
         {
           "asset": "story-door-penny",
           "atLogical": {
-            "x": 177,
-            "y": 220
+            "x": 186,
+            "y": 208
           },
-          "displayWidth": 62,
-          "displayHeight": 37
+          "displayWidth": 47,
+          "displayHeight": 50
         }
       ],
       "subject": {

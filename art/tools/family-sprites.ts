@@ -925,113 +925,76 @@ export function pennySitting(): Sprite {
 
 /* Penny waiting by the front door */
 
-// Her coat in Archie's dog-penny ramp, her ears' inlay, eye shine, tongue, collar and round tag.
-const PENNY_DOOR: Readonly<Record<string, string>> = {
-  ...PENNY,
-  E: "#733e39", // ear inlay
-  w: "#ffffff", // eye shine, nose shine, tag shine
-  g: "#c0cbdc", // tag
-  G: "#8b9bb4", // tag shade
-};
-
-const pattern = (g: Grid, x0: number, y0: number, rows: readonly string[]) =>
-  rows.forEach((row, y) => [...row].forEach((k, x) => k !== "." && put(g, x0 + x, y0 + y, k)));
+/** The Garden Party Penny's centre column: her head is symmetric about it. */
+const PENNY_MIRROR = 46;
+const PENNY_INK = [0x18, 0x14, 0x25] as const;
+/** Her tail's coat shade, which also blends her front legs into her chest. */
+const PENNY_SHADE = [0xe8, 0x96, 0x2a] as const;
 
 /**
- * Penny lying side-on by the front door, facing it on the viewer's left: her head up, her front
- * legs stretched out along the floor, her hind leg tucked under the haunch and her otter tail
- * flat along the floor behind. One figure in Archie's dog-penny coat, shade and highlight, a
- * floppy ear with its dark inlay, her blue collar and its round tag. Her head is as tall as the
- * Garden Party Penny's face. Paws on the bottom row; scale 1.
+ * The Garden Party Penny (art/sources/story/party-penny.png, 47 by 50, sitting, facing the
+ * viewer), dry and whole, for the front door. The rain scene's drops and shake marks go: every
+ * pixel outside her one 4-connected figure. The source lacks her right flank, so from the collar
+ * down her right side mirrors her left about the head's centre column, with her left haunch
+ * raised 2 px first; her tail, from the source, peeks out 2 px further right behind the right
+ * haunch. The ink across her front legs' tops becomes the coat's shade, so the legs flow out of
+ * the chest. Head, collar, legs and paws keep their source pixels. Paws on the bottom row.
  */
-export function pennyAtDoor(): Sprite {
-  const g = grid(68, 42);
-  const floor = 40;
-  // The otter tail flat along the floor behind her, thick at the root.
-  part(
-    g,
-    limb(
-      [
-        [57, floor - 4],
-        [62, floor - 2],
-        [66, floor - 2],
-      ],
-      1,
-    ),
-    (x) => (x > 63 ? "l" : "o"),
-  );
-  // The far foreleg, a little behind and above the near one, in shade, its paw forward.
-  part(
-    g,
-    union(
-      limb(
-        [
-          [34, floor - 5],
-          [19, floor - 5],
-        ],
-        2,
-      ),
-      disc(17, floor - 5, 4, 2.6),
-    ),
-    "d",
-  );
-  // Body, chest and neck as one, the belly in shade, the chest in highlight.
-  const body = union(
-    disc(43, floor - 8, 15, 8),
-    disc(31, floor - 11, 8.5, 9.5),
-    disc(25, floor - 19, 6, 7),
-  );
-  part(g, body, (x, y) => (y > floor - 3 ? "d" : x < 33 && y > floor - 17 ? "l" : "o"));
-  // The haunch with its contour inked, the hind paw tucked forward under it.
-  part(g, disc(50, floor - 8, 8, 7), (x, y) => (y > floor - 4 || x > 54 ? "d" : "o"));
-  part(g, disc(42, floor - 1.5, 5, 2), "o");
-  // The near foreleg along the floor to its paw, two toes inked.
-  part(
-    g,
-    union(
-      limb(
-        [
-          [35, floor - 2],
-          [12, floor - 2],
-        ],
-        2,
-      ),
-      disc(10, floor - 2.2, 4.5, 2.6),
-    ),
-    (x) => (x < 13 ? "l" : "o"),
-  );
-  for (const x of [7, 10]) {
-    put(g, x, floor - 1, "H");
-    put(g, x, floor - 2, "H");
+export function pennyAtDoor(): RgbaImage {
+  const source = decodePng(readFileSync(`${sources}story/party-penny.png`));
+  const { width, height, data } = source;
+  const opaque = (i: number) => data[i * 4 + 3]! > 0;
+  // Label each 4-connected run of opaque pixels; Penny is the largest.
+  const label = new Int32Array(width * height).fill(-1);
+  const sizes: number[] = [];
+  for (let start = 0; start < width * height; start++) {
+    if (!opaque(start) || label[start]! >= 0) continue;
+    const id = sizes.length;
+    const stack = [start];
+    label[start] = id;
+    let size = 0;
+    while (stack.length) {
+      const i = stack.pop()!;
+      size++;
+      const x = i % width;
+      for (const j of [i - width, i + width, x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1])
+        if (j >= 0 && j < width * height && opaque(j) && label[j]! < 0) {
+          label[j] = id;
+          stack.push(j);
+        }
+    }
+    sizes.push(size);
   }
-  // Head up: a broad round skull, a clear stop and a short, deep, blunt muzzle.
-  const head = union(disc(19, 12, 9.5, 8.5), spans(run(12, 20, 6, 14)), disc(8.5, 16.5, 3, 4.2));
-  part(g, head, (x, y) => (x < 13 && y > 17 ? "l" : x > 25 ? "d" : "o"));
-  // The stop: the forehead steps down to the muzzle's top.
-  for (const [x, y] of [
-    [11, 7],
-    [10, 8],
-    [10, 9],
-    [10, 10],
-    [9, 11],
-  ] as const)
-    put(g, x, y, "H");
-  // The folded ear set high behind the eye, its tip just past the jaw, its inlay at the fold.
-  part(g, union(disc(24.5, 11, 3.5, 3.5), tri([21, 10], [28.5, 10], [25, 21])), (x, y) =>
-    x === 23 && y > 11 && y < 19 ? "E" : "d",
-  );
-  // A dark eye under a soft brow, the nose at the muzzle's front, the mouth line.
-  pattern(g, 13, 8, ["dd"]);
-  pattern(g, 14, 10, ["HH", "Hw"]);
-  pattern(g, 5, 12, ["HHH", "HwHH", "HHH"]);
-  pattern(g, 6, 18, ["HHHHHH"]);
-  // Her collar round the neck under her jaw and ear, then its round tag.
-  for (let x = 16; x <= 34; x++)
-    for (const [y, k] of [
-      [22, "b"],
-      [23, "B"],
-    ] as const)
-      if (g[y]![x] !== "." && g[y]![x] !== "H" && g[y]![x] !== "E") put(g, x, y, k);
-  pattern(g, 23, 24, [".HHH.", "HgggH", "HgwGH", ".HHH."]);
-  return sprite(g, PENNY_DOOR, 31);
+  const penny = sizes.indexOf(Math.max(...sizes));
+  const dry = blankImage(width, height);
+  for (let i = 0; i < width * height; i++)
+    if (label[i] === penny) dry.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
+  const out = blankImage(width, height);
+  out.data.set(dry.data);
+  const at = (x: number, y: number) => (y * width + x) * 4;
+  const copy = (from: RgbaImage, fx: number, fy: number, x: number, y: number) =>
+    out.data.set(from.data.subarray(at(fx, fy), at(fx, fy) + 4), at(x, y));
+  const is = (image: RgbaImage, x: number, y: number, rgb: readonly number[]) =>
+    image.data[at(x, y) + 3] === 255 && rgb.every((c, k) => image.data[at(x, y) + k] === c);
+  // Her left haunch, columns 10 to 16 of rows 36 to 46, rises 2 px.
+  for (let y = 36; y <= 46; y++) for (let x = 10; x <= 16; x++) copy(dry, x, y, x, y - 2);
+  for (let y = 45; y <= 46; y++)
+    for (let x = 10; x <= 16; x++) out.data.fill(0, at(x, y), at(x, y) + 4);
+  // From the collar down, her right side mirrors her left.
+  const left = blankImage(width, height);
+  left.data.set(out.data);
+  for (let y = 25; y <= 46; y++)
+    for (let x = PENNY_MIRROR / 2 + 1; x < width; x++) copy(left, PENNY_MIRROR - x, y, x, y);
+  // Her tail and its ink behind the right haunch, 2 px right of the source's.
+  for (let y = 39; y <= 46; y++)
+    for (let x = 29; x <= 35; x++) {
+      const tail = is(dry, x, y, PENNY_SHADE);
+      const edge =
+        is(dry, x, y, PENNY_INK) &&
+        [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => is(dry, x + dx, y + dy, PENNY_SHADE)));
+      if ((tail || edge) && out.data[at(x + 2, y) + 3] === 0) copy(dry, x, y, x + 2, y);
+    }
+  // The front legs' tops, row 39 inside each leg's outline, blend into the chest.
+  for (const x of [18, 19, 20, 26, 27, 28]) out.data.set([...PENNY_SHADE, 255], at(x, 39));
+  return out;
 }

@@ -1338,9 +1338,9 @@ export const ROOM_FIGURES = {
   kiwiCurled: { x: (ROOMS.adaRoom.left + 23) * LOGICAL, y: BLANKET_TOP - 14 },
 } as const;
 
-/** Logical top-left of Penny lying (66 by 38) on the hall floor, her nose at the front door. */
+/** Logical top-left of the Garden Party Penny (47 by 50) sitting on the hall floor by the door. */
 export const HALL_FIGURES = {
-  penny: { x: (FRONT_DOOR.left + 3) * LOGICAL, y: (GR.foot + 1) * LOGICAL - 38 },
+  penny: { x: (FRONT_DOOR.left + 6) * LOGICAL, y: (GR.foot + 1) * LOGICAL - 50 },
 } as const;
 
 /**
