@@ -78,7 +78,7 @@ loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
 pays 4 Stardust.
 
 Discovery caches are rare: a chunk holds one with a chance of about 0.7%,
-about 50 inside the charting circle and 2 within 5,000 world units of Ada. Resource-yield asteroids first roll a total using
+about 50 inside the charting circle and fewer than 1 within 3,000 world units of Ada. Resource-yield asteroids first roll a total using
 these relative weights. Each array follows the listed total-unit range in
 ascending order and sums to 100. The maximum chances in this table describe
 only that initial roll, before ore quantity reduction.
@@ -253,7 +253,7 @@ placement rules retroactively to remove or move legacy sites. Tech owns the
 placement algorithm and must measure accepted station density after candidate
 rejections against that target, rather than counting layers. A discovered
 station becomes a travel destination like other destinations. An undiscovered station
-within 5000 world units of Ada is marked by the direction indicator, so stations
+within 3000 world units of Ada is marked by the direction indicator, so stations
 remain findable. A station protects Ada only while she is docked; near it,
 normal combat applies ([Protection](rules.md#protection)). Ada docks with Use
 (Dock) outside danger ([Flight and combat](rules.md#flight-and-combat)) within

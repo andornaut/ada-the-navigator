@@ -959,7 +959,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map shows the current galaxy: Ada's position, the explored area,
   every place inside it, a known holodisk waypoint until its holodisk is
   recovered, and how much of the galaxy is mapped. The explored area is every point within the reveal radius
-  of where Ada has flown. The reveal radius is 5,000 world units, the shared
+  of where Ada has flown. The reveal radius is 3,000 world units, the shared
   range at which points of interest are sensed and edge-marked. The map's light reveal draws exactly the
   explored area, around Ada's flown path only. Fog and places match: every
   station, destination and landmark inside the explored area shows, scanned or
@@ -1458,8 +1458,8 @@ wrapped displacement.
 | Simulation radius          |  2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it |
 | Respawn                    |  2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies |
 | Enemy edge marker          |  2560 | Off-screen markers for every enemy, whatever its size                         |
-| Guard and boss edge marker |  5000 | Off-screen markers for required route guards and bosses                       |
-| Point of interest sensing  |  5000 | Penny's sensing and off-screen markers for points of interest                 |
+| Guard and boss edge marker |  3000 | Off-screen markers for required route guards and bosses                       |
+| Point of interest sensing  |  3000 | Penny's sensing and off-screen markers for points of interest                 |
 
 ## Interactions and navigation
 
@@ -1696,7 +1696,7 @@ theme and draws them in a shuffled order, never the same variant twice in a row,
 starting a new shuffle once all have played.
 
 Penny rides in the second seat and never barks aloud. Sensing uses the approved
-shared 5,000-world-unit range. Her conversation is narration only: it does not
+shared 3,000-world-unit range. Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
 60-second ordinary narration interval; hunt narration retains its own exception.

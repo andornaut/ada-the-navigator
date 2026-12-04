@@ -81,7 +81,7 @@ layout regeneration like stations. Restart clears jobs and boards.
 - **Lost-item hunt**: search a marked area, 900 world units in radius and centred
   3000 to 7000 world units from the issuing station, for a lost item. The
   indicator points to the area's centre while Ada is outside it and hides while
-  she is inside. Penny's sense helps: when the item is within 5000 world units, Penny's
+  she is inside. Penny's sense helps: when the item is within 3000 world units, Penny's
   "Woof! Woof!" conversation plays once for that item, ignoring its usual 60 second
   limit. The item glints within 160 world units, like a discovery cache, and is
   collected as a pickup by the one pickup rule, and the tractor beam pulls it.
@@ -223,7 +223,7 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 
 ### Lead pacing
 
-- The near-route envelope is every point within 5000 world units, the shared
+- The near-route envelope is every point within 3000 world units, the shared
   marker range, of the galaxy's story route: the legs from the flight's arrival
   through each placed story destination in route order. Distances use the
   shortest wrapped displacement.
@@ -234,7 +234,7 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
   drift, standing still, revisited chunks, teleports, dialogue, docking and pause
   add nothing. No wall-clock timer runs, and no site is mandatory.
 - The counter holds at most one pending site. Ada's next newly entered chunk
-  searches once for a free seeded place within 5000 world units of her, in the
+  searches once for a free seeded place within 3000 world units of her, in the
   same region as the travel that earned it, clear of stations, story
   destinations, required hulls and landmark spacing. A failed search keeps the
   site pending; placing it resets the counter.
@@ -507,7 +507,7 @@ Each galaxy's own landmark kinds use these four canonical names, in order:
 
 ### Status and scope
 
-The shared range is **5,000 world units** for points of interest, required
+The shared range is **3,000 world units** for points of interest, required
 route guards and bosses, and **2,560** for every other enemy
 ([Ranges](rules.md#ranges)). Tech implements the registry in
 `src/model/targetMarkers.ts` and edge placement in `src/ui/layout/targetMarkers.ts`.
@@ -535,9 +535,9 @@ Full all-edge rendered acceptance remains unverified here.
   A project contributes only when its active task resolves to an authoritative
   physical site and passes the existing marker eligibility rules. A project
   row or visual world change alone does not create a marker.
-- Ordinary eligible off-screen targets remain marked within 5,000 world units,
+- Ordinary eligible off-screen targets remain marked within 3,000 world units,
   except enemies: every enemy, whatever its size, is marked within 2,560, and
-  required route guards and bosses keep 5,000. Leaving range hides the marker
+  required route guards and bosses keep 3,000. Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no
   edge icon.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
@@ -575,7 +575,7 @@ An approach visit starts when the flight view visibly places an eligible marker
 for a physical point of interest. Marker projection alone leaves the visit
 unopened. The visit stays tied to the same flight and target ID as the target
 comes on screen and its edge marker drops away. After entering Talk range,
-leaving that range lets the next approach speak again. Going beyond 5,000 world
+leaving that range lets the next approach speak again. Going beyond 3,000 world
 units discards the visit, and a later visible marker can start a new one.
 Target knowledge persists independently.
 
@@ -603,7 +603,7 @@ an inset of three logical pixels. That corner exception is not a new global
 margin. Measure actual visible art, outline and scale rather than transparent
 image bounds; do not infer universal zero error or exact one-to-two-pixel
 containment from component evidence. Penny's `?`, known quests, bosses and other
-markers follow this placement rule. The 5,000-unit range applies to ordinary
+markers follow this placement rule. The 3,000-unit range applies to ordinary
 markers, required route guards and bosses; other enemies use 2,560, and the
 tracked objective below has its own range.
 
