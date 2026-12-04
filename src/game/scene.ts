@@ -186,7 +186,6 @@ import {
   drawBackdrop,
   drawBackdropLayer,
   drawBackdropLayers,
-  drawFieldTint,
 } from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
 import { drawRockBreaks, drawZips, startRockBreaks, startZips } from "./sceneEffects.ts";
@@ -409,10 +408,8 @@ export class GameScene extends Scene {
   plateInk: Record<"multiply" | "screen", GameObjects.Graphics> | null = null;
   starImages: GameObjects.Image[] = [];
   streakInk: GameObjects.Graphics | null = null;
-  // Art's aboard pages (art/aboard.md): the field zoom, ship placement and jump home, and the
-  // one rectangle that multiplies the jump home's field by its tint.
+  // Art's aboard pages (art/aboard.md): the field zoom, ship placement and jump-home jets.
   aboardArt: AboardArt | null = null;
-  fieldTint: GameObjects.Rectangle | null = null;
   // Rock SVGs requested from the loader, and whether new ones wait for a start.
   rockRequests = new Set<string>();
   rockQueued = false;
@@ -446,6 +443,9 @@ export class GameScene extends Scene {
   jumping = false;
   readonly emergencyReturn = new EmergencyReturn();
   private holdSource = false;
+  get holdingJumpSource(): boolean {
+    return this.holdSource;
+  }
   private displayedFlight: FlightState | null = null;
   private readonly drawGuideLights = createGuideLights();
   private needleFlight: FlightState | undefined;
@@ -780,7 +780,6 @@ export class GameScene extends Scene {
       this.skyImage = null;
       this.plateInk = null;
       this.streakInk = null;
-      this.fieldTint = null;
       this.backdropSprites.clear();
       this.craftJets.clear();
       this.backdropItems.clear();
@@ -1229,11 +1228,6 @@ export class GameScene extends Scene {
           : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
     drawBackdropLayer(this, field);
     drawBackdropLayers(this, field);
-    drawFieldTint(
-      this,
-      field,
-      page?.background === "aboardEmergency" ? (this.aboardArt?.emergency.multiply ?? null) : null,
-    );
     if (!flight || this.model.state.mode !== "space") {
       this.needleRenderer?.clear();
       drawKeylines(this);

@@ -32,6 +32,7 @@ import { BOX_OCCUPANT, boxOccupant } from "../ui/notice.ts";
 import { galaxiesAvailable } from "../ui/pause.ts";
 import type { PauseState } from "../ui/pause/index.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
+import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
 
 // Execute production UI wiring against the real model without loading Phaser's DOM.
 const source = ts.createSourceFile(
@@ -71,6 +72,23 @@ function callback(name: string): string {
     compilerOptions: { target: ts.ScriptTarget.ES2023 },
   }).outputText;
 }
+it("keeps the visible emergency jump source at flight scale until the covered switch", () => {
+  const scene = {
+    aboardArt: { fieldZoom: 0.35 },
+    holdingJumpSource: true,
+    model: {
+      state: { flight: null, selectedGalaxy: 6 },
+      storyView: { page: { background: "aboardEmergency" } },
+    },
+  };
+  const zoom = runInContext(callback("aboardZoom"), createContext({ aboardGalaxy, scene }));
+  expect(zoom()).toBeNull();
+  scene.holdingJumpSource = false;
+  expect(zoom()).toBe(0.35);
+  scene.model.storyView.page.background = "adaRoom";
+  expect(zoom()).toBeNull();
+});
+
 function controlArgument(name: string): string {
   let argument: ts.Expression | undefined;
   const visit = (node: ts.Node): void => {

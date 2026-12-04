@@ -345,14 +345,14 @@ describe("aboard canvas", () => {
 
   it("reads the field zoom, the jump home and the title's frame, refusing another frame", () => {
     expect(aboard.fieldZoom).toBe(0.35);
-    expect(aboard.emergency).toEqual({ engineLevel: 2, multiply: "#ff9e94" });
+    expect(aboard.emergency).toEqual({ engineLevel: 2 });
     expect(readAboardArt(titleFrame + 1, aboardData)).toBeNull();
     const broken = (change: Record<string, unknown>) =>
       readAboardArt(titleFrame, { ...(aboardData as object), ...change });
     expect(broken({ field: { zoom: 0 } })).toBeNull();
     expect(broken({ subject: { bottom: 100, top: 200 } })).toBeNull();
-    expect(broken({ emergency: { engineLevel: 0, multiply: "#ff9e94" } })).toBeNull();
-    expect(broken({ emergency: { engineLevel: 2, multiply: "red" } })).toBeNull();
+    expect(broken({ emergency: { engineLevel: 0 } })).toBeNull();
+    expect(broken({ emergency: { engineLevel: 2 } })?.emergency).toEqual(aboard.emergency);
     expect(broken({ ship: { centre: { x: 498 }, size: 237 } })).toBeNull();
   });
 });

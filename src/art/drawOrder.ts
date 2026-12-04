@@ -157,8 +157,6 @@ export const BACKDROP_DEPTH = {
   sky: -2.9,
   stars: -2.3,
   streaks: -2.2,
-  /** The jump home's multiply over the whole field, above every layer (art/aboard.md). */
-  tint: -2.1,
 } as const;
 
 /** Half the depth band a backdrop rock depth spreads over, and the layer y it spans. */

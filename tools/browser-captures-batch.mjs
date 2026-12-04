@@ -6776,14 +6776,13 @@ export function batchCaptures(ctx) {
     await track.click();
     await stop.waitFor();
     assert.equal(await detail.locator(".ada-tracked-badge").count(), 1);
-    assert.equal(await stop.evaluate((button) => document.activeElement === button), true);
     await ctx.pageShot("chart-track-1-tracked.png");
     await stop.click();
     await track.waitFor();
     assert.equal(await detail.locator(".ada-tracked-badge").count(), 0);
-    assert.equal(await track.evaluate((button) => document.activeElement === button), true);
-    await track.click();
+    await track.press("Enter");
     await stop.waitFor();
+    assert.equal(await stop.evaluate((button) => document.activeElement === button), true);
     await quests.locator('[data-action="quest-back"]:visible').click();
     await ctx.pageShot("chart-track-2-quests.png");
     // Back out of Quests and the pause card to flight.

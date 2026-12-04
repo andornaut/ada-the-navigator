@@ -2,11 +2,8 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import ts from "typescript";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { hexNumber } from "../art/asteroidArt.ts";
-import { VIEW_MARGIN } from "../art/background/backdropLayers.ts";
-import { BACKDROP_DEPTH } from "../art/drawOrder.ts";
 import { SCREEN } from "../data/screen.ts";
 import { storyBackdropRect } from "../ui/layout/storyPage.ts";
 import { canvasSize, sceneFit } from "./camera/index.ts";
@@ -18,22 +15,12 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 );
-const names = ["aboardField", "fieldCover", "fieldView", "drawFieldTint"];
+const names = ["aboardField", "fieldCover", "fieldView"];
 const code = source.statements
   .filter((node) => ts.isFunctionDeclaration(node) && names.includes(node.name?.text ?? ""))
   .map((node) => node.getText(source).replace(/^export /u, ""))
   .join("\n");
-const MULTIPLY = "multiply";
-const context = createContext({
-  BACKDROP_DEPTH,
-  BlendModes: { MULTIPLY },
-  SCREEN,
-  VIEW_MARGIN,
-  canvasSize,
-  hexNumber,
-  sceneFit,
-  storyBackdropRect,
-});
+const context = createContext({ SCREEN, canvasSize, sceneFit, storyBackdropRect });
 runInContext(ts.transpile(code), context);
 type Field = { camera: readonly [number, number]; galaxy: number; zoom: number | null };
 const aboardField = context.aboardField as (
@@ -42,12 +29,6 @@ const aboardField = context.aboardField as (
   galaxy: number,
 ) => Field;
 const fieldView = context.fieldView as (scene: unknown, zoom: number | null) => [number, number];
-const drawFieldTint = context.drawFieldTint as (
-  scene: unknown,
-  field: Field | null,
-  colour: string | null,
-) => void;
-
 // A scene whose canvas is css big at r device pixels per CSS pixel.
 const sceneAt = (css: { height: number; width: number }, r = 2) => ({
   scale: {
@@ -83,47 +64,5 @@ describe("aboard field", () => {
     expect(phoneWidth / phoneHeight).toBeCloseTo(2, 9);
     // In flight the layers fill the play view.
     expect(fieldView(phone, null)).toEqual([SCREEN.width, SCREEN.height]);
-  });
-
-  it("multiplies the whole zoomed field by the jump home's colour, above every layer", () => {
-    const rectangle = {
-      setBlendMode: vi.fn().mockReturnThis(),
-      setDepth: vi.fn().mockReturnThis(),
-      setFillStyle: vi.fn().mockReturnThis(),
-      setOrigin: vi.fn().mockReturnThis(),
-      setPosition: vi.fn().mockReturnThis(),
-      setSize: vi.fn().mockReturnThis(),
-      setVisible: vi.fn().mockReturnThis(),
-    };
-    const scene = {
-      ...sceneAt({ height: 390, width: 844 }),
-      add: { rectangle: vi.fn(() => rectangle) },
-      fieldTint: null as typeof rectangle | null,
-    };
-    const field = { camera: [0, 0] as const, galaxy: 6, zoom: 0.35 };
-    drawFieldTint(scene, field, "#ff9e94");
-    expect(rectangle.setBlendMode).toHaveBeenCalledWith(MULTIPLY);
-    expect(rectangle.setDepth).toHaveBeenCalledWith(BACKDROP_DEPTH.tint);
-    // Above every layer an aboard page draws, L0 to L4; the rocks draw only in flight.
-    const layers = Object.entries(BACKDROP_DEPTH).filter(
-      ([name]) => !["farRocks", "rocks", "tint"].includes(name),
-    );
-    expect(Math.max(...layers.map(([, depth]) => depth))).toBeLessThan(BACKDROP_DEPTH.tint);
-    expect(rectangle.setFillStyle).toHaveBeenCalledWith(0xff9e94, 1);
-    expect(rectangle.setVisible).toHaveBeenLastCalledWith(true);
-    // It covers the field's view about the play view's centre.
-    const [width, height] = fieldView(scene, 0.35);
-    const [x, y] = rectangle.setPosition.mock.calls.at(-1)!;
-    const [w, h] = rectangle.setSize.mock.calls.at(-1)!;
-    expect(x).toBeLessThanOrEqual(SCREEN.width / 2 - width / 2);
-    expect(y).toBeLessThanOrEqual(SCREEN.height / 2 - height / 2);
-    expect(x + w).toBeGreaterThanOrEqual(SCREEN.width / 2 + width / 2);
-    expect(y + h).toBeGreaterThanOrEqual(SCREEN.height / 2 + height / 2);
-    // Any other aboard page, and flight, show no tint.
-    drawFieldTint(scene, field, null);
-    expect(rectangle.setVisible).toHaveBeenLastCalledWith(false);
-    drawFieldTint(scene, { ...field, zoom: null }, "#ff9e94");
-    expect(rectangle.setVisible).toHaveBeenLastCalledWith(false);
-    expect(scene.add.rectangle).toHaveBeenCalledOnce();
   });
 });

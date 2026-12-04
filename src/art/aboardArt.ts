@@ -1,17 +1,17 @@
 import type { Vec } from "../data/types.ts";
-import { fields, finite, hexColour, positive } from "../lib/index.ts";
+import { fields, finite, positive } from "../lib/index.ts";
 import { readShipHeadingContract } from "../model/index.ts";
 
 // Art's aboard pages (art/aboard.md), from aboard.json, which the core manifest links as aboard:
 // the galaxy's live field zoomed out behind the title ship, placed on a transparent canvas the
-// story camera frames by its subject band, and the jump home's jets and field tint. The holodisk
+// story camera frames by its subject band, and the jump home's jets. The holodisk
 // sequence in the same file is read with the story art.
 
 export interface AboardArt {
   /** The transparent aboard canvas in logical px, which the story camera places. */
   readonly canvas: { readonly height: number; readonly width: number };
-  /** The jump home: its title jets' Engine level and the colour the field is multiplied by. */
-  readonly emergency: { readonly engineLevel: number; readonly multiply: string };
+  /** The jump home's title jets' Engine level. */
+  readonly emergency: { readonly engineLevel: number };
   /** The live field's scale, as a share of play scale. */
   readonly fieldZoom: number;
   /** The ship's frame box on the canvas: its centre and its square size, logical px. */
@@ -33,7 +33,7 @@ export function readAboardArt(titleFrame: unknown, data: unknown): AboardArt | n
   const subject = fields(root?.subject);
   const zoom = fields(root?.field)?.zoom;
   const [width, height] = [canvas?.width, canvas?.height];
-  const [engineLevel, multiply] = [emergency?.engineLevel, emergency?.multiply];
+  const engineLevel = emergency?.engineLevel;
   const [x, y, size] = [centre?.x, centre?.y, ship?.size];
   const [top, bottom] = [subject?.top, subject?.bottom];
   if (
@@ -46,7 +46,6 @@ export function readAboardArt(titleFrame: unknown, data: unknown): AboardArt | n
     !positive(height) ||
     !positive(engineLevel) ||
     !Number.isInteger(engineLevel) ||
-    !hexColour(multiply) ||
     !finite(x) ||
     !finite(y) ||
     !positive(size) ||
@@ -58,7 +57,7 @@ export function readAboardArt(titleFrame: unknown, data: unknown): AboardArt | n
   }
   return {
     canvas: { height, width },
-    emergency: { engineLevel, multiply },
+    emergency: { engineLevel },
     fieldZoom: zoom,
     ship: { centre: { x, y }, size },
     subject: { bottom, top },

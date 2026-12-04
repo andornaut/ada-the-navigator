@@ -116,3 +116,4 @@ Reference: [UI layout tree](ui/ui-layout-tree.md), [ship screen](ui/ship-screen.
 | ada-0483 | Mark repeatable activities on boards, Quests, Talk and the map                  | [ada-0483.md](../work/ada-0483.md) |
 | ada-0489 | Centre each story scene on its subject box                                      | [ada-0489.md](../work/ada-0489.md) |
 | ada-0503 | Match the active Jobs row's text clearance to the other rows                    | [ada-0503.md](../work/ada-0503.md) |
+| ada-0505 | Keep flight scale through Warp Home and preserve galaxy colors aboard           | [ada-0505.md](../work/ada-0505.md) |

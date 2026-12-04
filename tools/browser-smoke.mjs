@@ -4281,7 +4281,7 @@ try {
   );
 
   // Art's overnight room (art/storybook.md "Sleep scene overlay" and "Sequence"): the shield breaks
-  // in the browser, the jump lands aboard in the emergency red, and the sleep page plays the
+  // in the browser, the jump lands aboard on the galaxy's field, and the sleep page plays the
   // unoccupied night room, the rock's one breath and the cross-fade to the environment-only
   // morning, with no figures or waking sprite; morning follows.
   await seedOnce(breakingSave, "ada-browser.overnight.v1");
@@ -4297,7 +4297,7 @@ try {
   await storyNext().waitFor({ state: "visible", timeout: 30000 });
   // The emergency jump's overlay ends before the jump-home page is captured.
   await page.waitForFunction(() => !document.querySelector(".ada-jump"), null, { timeout: 30000 });
-  // The jump-home page draws the title ship with the jump home's jets over the tinted field, with
+  // The jump-home page draws the title ship with the jump home's jets over the galaxy field, with
   // no image.
   await page.waitForFunction(
     () => document.querySelector(".ada-story-ship:not([hidden])")?.childElementCount,

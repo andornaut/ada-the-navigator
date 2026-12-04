@@ -231,6 +231,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "hitAt"
     | "hitFlashInk"
     | "holodiskArt"
+    | "holdingJumpSource"
     | "hubArt"
     | "indicatorInk"
     | "ink"
@@ -335,12 +336,13 @@ export function buildScene(scene: UiContext): void {
   );
   scene.cameras.main.setBackgroundColor(background);
   scene.spaceBackground = background;
-  // An aboard page draws the galaxy's field over the whole canvas at Art's field zoom.
-  fitPlayCamera(scene, scene.cameras.main, () =>
-    aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
+  // The emergency return commits the story page while the source flight frame is still visible.
+  // Use the aboard field's full-canvas fit only after the jump covers that flight frame.
+  const aboardZoom = () =>
+    scene.holdingJumpSource || aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
       ? null
-      : (scene.aboardArt?.fieldZoom ?? 1),
-  );
+      : (scene.aboardArt?.fieldZoom ?? 1);
+  fitPlayCamera(scene, scene.cameras.main, aboardZoom);
   // SVGs (as each is next drawn, rasterDrawn), and the touch chrome on RASTER_SCALE_EVENT,
   // rasterise again once a resize moves the camera's zoom far enough (art/svg/rasters.ts).
   const followZoom = (): void => {

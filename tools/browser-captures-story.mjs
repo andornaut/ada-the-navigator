@@ -251,6 +251,7 @@ export function storyCaptures(ctx) {
   async function aboardField(fieldViews) {
     await inTurn(fieldViews, async (view) => {
       const report = [];
+      const ordinaryFields = new Map();
       await inTurn(
         aboardCases,
         async ({ entry: { edit, page: id, reference }, galaxy, galaxyName, type }) => {
@@ -268,6 +269,21 @@ export function storyCaptures(ctx) {
           await fieldDrawn(page);
           if (type === "holodisk") {
             await page.waitForTimeout(HOLODISK_SETTLE_MS);
+          }
+          if (type === "ordinary" || type === "jump-home") {
+            const field = await page.screenshot({
+              clip: {
+                x: Math.floor(view.viewport.width * 0.15),
+                y: Math.floor(view.viewport.height * 0.15),
+                width: 16,
+                height: 8,
+              },
+            });
+            if (type === "ordinary") {
+              ordinaryFields.set(galaxy, field);
+            } else {
+              assert.deepEqual(field, ordinaryFields.get(galaxy), `${galaxyName} jump-home field`);
+            }
           }
           const file = `aboard-field-${type}-${galaxyName}-${view.name}.png`;
           await ctx.pageShot(file);

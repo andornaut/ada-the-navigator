@@ -22,7 +22,6 @@ import {
   planetReach,
   SKY_AREA,
   streakEnds,
-  VIEW_MARGIN,
   viewDecorations,
   viewFar,
   viewPlanets,
@@ -60,7 +59,6 @@ export type BackdropContext = Pick<
   | "familyArts"
   | "familyParts"
   | "familyShards"
-  | "fieldTint"
   | "galaxyBackdrops"
   | "galaxyLoads"
   | "galaxyManifestPaths"
@@ -205,32 +203,6 @@ export function drawBackdropLayers(scene: BackdropContext, field: BackdropField 
       }
     }
   }
-}
-
-/**
- * The jump home's tint (art/aboard.md): one rectangle over the whole zoomed field, above every
- * layer, multiplying it by `colour`; hidden without a colour or off a zoomed field.
- */
-export function drawFieldTint(
-  scene: BackdropContext,
-  field: BackdropField | null,
-  colour: string | null,
-): void {
-  if (!field || field.zoom === null || colour === null) {
-    scene.fieldTint?.setVisible(false);
-    return;
-  }
-  const rect = fieldCover(scene, field.zoom, SCREEN);
-  scene.fieldTint ??= scene.add
-    .rectangle(0, 0, 1, 1)
-    .setOrigin(0, 0)
-    .setDepth(BACKDROP_DEPTH.tint)
-    .setBlendMode(BlendModes.MULTIPLY);
-  scene.fieldTint
-    .setPosition(rect.x - VIEW_MARGIN, rect.y - VIEW_MARGIN)
-    .setSize(rect.width + 2 * VIEW_MARGIN, rect.height + 2 * VIEW_MARGIN)
-    .setFillStyle(hexNumber(colour), 1)
-    .setVisible(true);
 }
 
 /**
