@@ -182,12 +182,13 @@ function mulberry(seed: number): () => number {
   };
 }
 
-// Seed cloud: a loose scatter of fourteen small teardrop seeds, ten golden and four lavender,
-// each turned its own way and a little larger or smaller than the next, with no tails, over a
-// few faint motes in a layer of their own (field paint, no keyline). Seeded, so reruns match.
-const SEED_COUNT = 14;
+// Seed cloud: a loose scatter of eighteen small teardrop seeds, thirteen golden and five
+// lavender, each turned its own way and a little larger or smaller than the next, with no tails,
+// over a few faint motes in a layer of their own (field paint, no keyline). Seeded, so reruns
+// match.
+const SEED_COUNT = 18;
 // The seeds' screen bounds in model units: the motes' height and the frame's width.
-const BOUNDS = { x: 56.5, down: -20.5, up: 22.4 };
+const BOUNDS = { x: 55.5, down: -20.5, up: 22.4 };
 function seedCloud(): { motes: Mesh; seeds: Mesh } {
   const [motes, seeds]: [Mesh, Mesh] = [[], []];
   const rnd = mulberry(0x5eed);
@@ -228,7 +229,7 @@ function seedCloud(): { motes: Mesh; seeds: Mesh } {
   // spacing varies without rows or overlaps.
   const placed: Seed[] = [];
   while (placed.length < SEED_COUNT) {
-    const r = 3.2 * (0.85 + 0.3 * rnd());
+    const r = 2.65 * (0.85 + 0.3 * rnd());
     let best: (Seed & { gap: number }) | undefined;
     for (let tries = 0; tries < 4 || !best || best.gap < 0; tries++) {
       if (tries > 2000) throw new Error("Seed cloud: no room for another seed");

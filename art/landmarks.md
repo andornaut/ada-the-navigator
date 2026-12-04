@@ -50,7 +50,7 @@ display px of frame A, or of all layers together.
 
 | Kind key      | Galaxy    | Manifest ids, bottom first                                  | Frame, px         | Display, logical px | Drawn                    | Frames, `frameMs` |
 | ------------- | --------- | ----------------------------------------------------------- | ----------------- | ------------------- | ------------------------ | ----------------- |
-| `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 336 x 144         | 147 x 63            | 144 x 60.5               | 1, two layers     |
+| `seedCloud`   | sunflower | `landmark-seed-cloud-motes`, `landmark-seed-cloud-seeds`    | 336 x 144         | 147 x 63            | 144.4 x 60.5             | 1, two layers     |
 | `sunstone`    | sunflower | `landmark-sunstone`                                         | 200 x 200         | 87.5 x 87.5         | 83.3 x 84                | 1                 |
 | `iceComet`    | whirlpool | `landmark-ice-comet-tail`, `landmark-ice-comet-head`        | 456 x 240         | 199.5 x 105         | 197 x 101                | 1, two layers     |
 | `eddy`        | whirlpool | `landmark-eddy-a` to `-d`                                   | 360 x 224         | 157.5 x 98          | 140.6 x 90               | 4, 500 ms         |
@@ -67,13 +67,13 @@ For scale: the wreck draws 189 x 102.5 and the survey beacon 93.4 x 67.5.
 
 ### Sunflower
 
-- Seed cloud: fourteen small teardrop seeds in a loose scatter, ten golden
-  `#f6c64a` (sides `#d9a12c`, `#ad7a1d`) and four lavender, with no tails.
-  Each seed's place, heading, slight tip toward or away from the viewer and
-  size (within 15% of the mean) are seeded, so headings share no direction,
-  spacing varies without rows or overlaps, and reruns match. The seeds draw
-  about 10 to 15 px long at 1x. The motes layer holds four faint motes
-  `#f4e2a6` among them.
+- Seed cloud: eighteen small teardrop seeds in a loose scatter, thirteen
+  golden `#f6c64a` (sides `#d9a12c`, `#ad7a1d`) and five lavender, with no
+  tails. Each seed's place, heading, slight tip toward or away from the
+  viewer and size (within 15% of the mean) are seeded, so headings share no
+  direction, spacing varies without rows or overlaps, and reruns match. The
+  seeds draw about 8 to 12 px long at 1x. The motes layer holds four faint
+  motes `#f4e2a6` among them.
 - Sunstone: a faceted warm boulder `#e7a35a` (`#c27a3c`, `#94592b`) split by a
   glowing seam `#fff0b0`, with three lavender crystals on its crown.
 
@@ -162,7 +162,7 @@ shared ink edge.
 
 | File                                           | SHA-256                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `public/art/sunflower/landmarks-sheet.svg`     | `99452e80ee98dc0d01e47721ff15afc7506fb687b7fd5cdc8dc39005fea33c21` |
+| `public/art/sunflower/landmarks-sheet.svg`     | `25c5a99c1b2459b480d96699402a5ad92ebf99059aceae14dddbd2dc826fcfe1` |
 | `public/art/whirlpool/landmarks-sheet.svg`     | `62600d59f0cbce469724bd455d6b9ab467227ec341b6a4fc1cc2ff72ad0f14a7` |
 | `public/art/needle/landmarks-sheet.svg`        | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
 | `public/art/andromeda/landmarks-sheet.svg`     | `ca02acfdb815d72dc3c4625abb085e2578291265836a1cf13f1f42024b3615c9` |
