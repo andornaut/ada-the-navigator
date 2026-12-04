@@ -44,12 +44,12 @@ unchanged pixel for pixel. The four icons are staged in their own sheets as
 `disabled-icons`, because the live icon sheets' view positions and id list
 are pinned by tests.
 
-| Sprite                             | New frame or view                                         | Tech wiring                                                                                                     |
-| ---------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `ui-close` (72 by 24), in place    | Tag `disabled`, frame 2                                   | Wired; no reachable state disables the close X yet                                                              |
-| `ui-switch` (128 by 16), in place  | Tags `on-disabled` and `off-disabled`, frames 2 and 3     | Wire once a switch row can be disabled; its leading settings icon is then masked in the Disabled mark `#9a96ad` |
-| `icons-35x35-disabled.svg`, staged | Views `pause-disabled` and `menu-disabled`                | Wired in every Pause and Menu pose; no reachable state disables a disc yet                                      |
-| `icons-20x20-disabled.svg`, staged | Views `icon-cargo-20-disabled` and `icon-tow-20-disabled` | Wired on the empty Carrying and Towing Ship card rows with the Disabled label colour                            |
+| Sprite                             | New frame or view                                         | Tech wiring                                                                                                                               |
+| ---------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-close` (72 by 24), in place    | Tag `disabled`, frame 2                                   | Wired; no reachable state disables the close X yet                                                                                        |
+| `ui-switch` (128 by 16), in place  | Tags `on-disabled` and `off-disabled`, frames 2 and 3     | Wired: a disabled switch row shows its disabled frame, takes no toggle and masks its leading settings icon in the Disabled mark `#9a96ad` |
+| `icons-35x35-disabled.svg`, staged | Views `pause-disabled` and `menu-disabled`                | Wired in every Pause and Menu pose; no reachable state disables a disc yet                                                                |
+| `icons-20x20-disabled.svg`, staged | Views `icon-cargo-20-disabled` and `icon-tow-20-disabled` | Wired on the empty Carrying and Towing Ship card rows with the Disabled label colour                                                      |
 
 To fold the four icons into the live sheets instead, move their ids from
 `stagedIcons` to `staticIcons` in `art/tools/ui-icon-sources.ts`, repack and
