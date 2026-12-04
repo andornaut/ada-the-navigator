@@ -610,7 +610,7 @@ and vanishes. Geometry, motion and timing are `ITEM_NOTICE` in
 The chip is opaque ink with a 1 px rim in the gain's accent colour, its icon
 and Gameplay's label: "+ {item}", "+ {weapon}", "+ {weapon} ammo",
 "+ {weapon} level {n}", "+ Shield level {n}", "+ Engine level {n}",
-"+ Tractor beam level {n}", "+ {paint} paint" or "+ Holodisk", with "×N"
+"+ Tractor beam level {n}", "+ {paint}" (the paint label carries the word paint) or "+ Holodisk", with "×N"
 after a merged label. The label is `TYPE.label`,
 cream, with the "+" in the rim's accent colour.
 
