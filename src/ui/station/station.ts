@@ -1,3 +1,4 @@
+import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -125,8 +126,7 @@ export interface StationJob {
 }
 
 /**
- * How a row answers a tap: forSale opens the confirm, unaffordable refuses, selectable
- * applies an owned paint at once, and owned and inUse rows do nothing.
+ * Shop rows open details unless the row applies an owned paint at once.
  */
 export type StationRowState = "forSale" | "unaffordable" | "selectable" | "owned" | "inUse";
 
@@ -149,15 +149,16 @@ export interface StationRow {
 }
 
 export type StationRequest =
-  | {
+  | ({
       readonly about?: string;
       /** The primary action's label: Buy, or Accept for a project. */
       readonly action: string;
-      readonly kind: "confirm";
       readonly item?: ItemDetail;
-      readonly price: number;
       readonly title: string;
-    }
+    } & (
+      | { readonly kind: "confirm"; readonly price: number }
+      | { readonly kind: "inspect"; readonly price: number | null; readonly reason: string }
+    ))
   | { readonly kind: "refused" };
 
 /** A station without an authored keeper offers its menu without attributed speech. */
@@ -235,14 +236,6 @@ export function stationJobsRows(
 ): StationJob[] {
   const shown = services ? jobs : jobs.filter((job) => job.state === "held");
   return shown.slice(0, JOB_TUNING.paneRows);
-}
-
-/** What a row tap does; an unaffordable row is tappable and refuses. */
-export function rowAction(state: StationRowState): "request" | "select" | "none" {
-  if (state === "selectable") {
-    return "select";
-  }
-  return state === "owned" || state === "inUse" ? "none" : "request";
 }
 
 function well(glyph: ItemGlyph, large = false): HTMLElement {
@@ -341,14 +334,26 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     role: "primary" | "secondary",
     run: () => void,
     actionId?: string,
+    blockedReason?: () => string | undefined,
   ) => {
     const action = createStandardTextAction(parent, label, {
-      availability: (button) =>
-        button?.disabled
-          ? { kind: "disabled" }
-          : button?.hidden
-            ? { kind: "omitted" }
-            : { kind: "available" },
+      availability: (button): ControlAvailability | { kind: "disabled" } => {
+        if (button.disabled) {
+          return { kind: "disabled" };
+        }
+        if (button.hidden) {
+          return { kind: "omitted" };
+        }
+        const reason = blockedReason?.();
+        return reason === undefined ? { kind: "available" } : { kind: "unavailable", reason };
+      },
+      ...(blockedReason
+        ? {
+            refuse: (): void => {
+              refuse(action.element, options.reducedMotion());
+            },
+          }
+        : {}),
       current: (): boolean => canUse(action.element),
       run,
       separateFace: true,
@@ -560,7 +565,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     () => back(),
     "confirm-cancel",
   ).element;
-  const buyAction = textAction(labels.confirmBuy, "primary", () => buyConfirmed(), "confirm-buy");
+  let confirmationRefusal: string | undefined;
+  const buyAction = textAction(
+    labels.confirmBuy,
+    "primary",
+    () => buyConfirmed(),
+    "confirm-buy",
+    () => confirmationRefusal,
+  );
   const buy = buyAction.element;
   // Cancel and Buy on the Kit action footer, centred under the confirmation.
   const confirmFooter = createActionFooter(
@@ -736,16 +748,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         openProject(liveRow, node);
         return;
       }
-      const action = rowAction(liveRow.state);
-      if (action === "select") {
+      if (liveRow.state === "selectable") {
         options.select(row.key);
         render();
         if (view === "shop") {
           focusShop(row.key);
         }
-        return;
-      }
-      if (action === "none") {
         return;
       }
       const request = options.request(row.key);
@@ -789,8 +797,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               node.className = "ada-shop-row";
               node.dataset.item = initial.id;
               node.dataset.state = initial.state;
-              // A locked pack is greyed but focusable, and a press refuses like any unavailable
-              // offer; only a funded project is a status row.
+              // Unavailable offers still open their details. Funded projects are status rows.
               if (initial.requiresWeapon !== undefined) {
                 node.dataset.requiresWeapon = initial.requiresWeapon;
               }
@@ -1060,8 +1067,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     title: string,
     parts: readonly HTMLElement[],
     action: string,
-    item?: { readonly name: string; readonly icon: HTMLElement },
+    options: {
+      readonly item?: { readonly name: string; readonly icon: HTMLElement };
+      readonly reason?: string;
+    } = {},
   ): void => {
+    const { item, reason } = options;
+    confirmationRefusal = reason;
     confirmCard.frame.hidden = false;
     dropHost.hidden = true;
     if (item) {
@@ -1072,7 +1084,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     confirmCard.frame.setAttribute("aria-label", title);
     buyAction.setLabel(action);
-    confirmCard.body.replaceChildren(...parts, confirmActions);
+    const content = [...parts];
+    if (reason) {
+      const notice = prose("ada-confirm-about ada-confirm-reason", reason);
+      notice.setAttribute("role", "status");
+      content.push(notice);
+    }
+    confirmCard.body.replaceChildren(...content, confirmActions);
+    buyAction.refresh();
     audit(confirmCard.frame);
     confirmModal.hidden = false;
     syncPressView();
@@ -1102,7 +1121,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const openConfirm = (
     row: StationRow,
-    request: Extract<StationRequest, { kind: "confirm" }>,
+    request: Exclude<StationRequest, { kind: "refused" }>,
     catalog: RowCatalogue,
     origin: HTMLElement,
   ) => {
@@ -1110,7 +1129,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       catalog,
       key: row.key,
       origin,
-      ...(catalog === "projects" ? { projectAmount: request.price } : {}),
+      ...(catalog === "projects" && request.kind === "confirm"
+        ? { projectAmount: request.price }
+        : {}),
     };
     const detail = catalog === "shop" ? request.item : undefined;
     const parts: HTMLElement[] = [];
@@ -1126,21 +1147,23 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         parts.push(prose("ada-confirm-about", request.about));
       }
     }
-    if (catalog === "projects") {
-      parts.push(contributionLine(request.price));
-    } else {
-      const price = document.createElement("div");
-      price.className = "ada-confirm-price";
-      price.dataset.inkTop = "0";
-      price.textContent = String(request.price);
-      parts.push(price);
+    if (request.price !== null) {
+      if (catalog === "projects") {
+        parts.push(contributionLine(request.price));
+      } else {
+        const price = document.createElement("div");
+        price.className = "ada-confirm-price";
+        price.dataset.inkTop = "0";
+        price.textContent = String(request.price);
+        parts.push(price);
+      }
     }
-    showConfirmation(
-      request.title,
-      parts,
-      request.action,
-      detail ? { icon: createStationItemIcon(row.glyph), name: itemDetailName(detail) } : undefined,
-    );
+    showConfirmation(request.title, parts, request.action, {
+      ...(detail
+        ? { item: { icon: createStationItemIcon(row.glyph), name: itemDetailName(detail) } }
+        : {}),
+      ...(request.kind === "inspect" ? { reason: request.reason } : {}),
+    });
   };
 
   const openJob = (job: StationJob, origin: HTMLElement): void => {
@@ -1150,12 +1173,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       parts.push(prose("ada-confirm-about", job.brief));
     }
     parts.push(stardustLine(labels.questReward, job.reward, job.rewardText));
-    if (job.state === "busy") {
-      const busy = prose("ada-confirm-about", options.busyLine());
-      busy.setAttribute("role", "status");
-      parts.push(busy);
-    }
-    showConfirmation(job.title, parts, labels.jobAccept);
+    showConfirmation(
+      job.title,
+      parts,
+      labels.jobAccept,
+      job.state === "busy" ? { reason: options.busyLine() } : {},
+    );
   };
 
   const openProject = (row: StationRow, origin: HTMLElement): void => {
@@ -1174,15 +1197,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       prose("ada-confirm-about", row.projectDetails ?? row.level),
       contributionLine(noStardust ? 0 : (row.price ?? 0)),
     ];
-    if (noStardust) {
-      const note = prose(
-        "ada-confirm-about",
-        "You have 0 Stardust. Any amount helps when you return.",
-      );
-      note.setAttribute("role", "status");
-      parts.push(note);
-    }
-    showConfirmation(row.name, parts, labels.jobAccept);
+    showConfirmation(row.name, parts, labels.jobAccept, {
+      reason: noStardust
+        ? "You have 0 Stardust. Any amount helps when you return."
+        : (row.reason ?? CONTENT.labels.projectUnavailable!),
+    });
   };
 
   // Drop asks first, naming the held job or the active activity.
@@ -1324,7 +1343,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       const live = stationJobsRows(options.services(), options.jobs()).find(
         (row) => row.id === pending.job && row.state !== "held",
       );
-      if (live && !options.acceptJob(live.id)) {
+      if (live && (live.state === "busy" || !options.acceptJob(live.id))) {
         if (open && view === "jobs") {
           openJob({ ...live, state: "busy" }, pending.origin);
           refuse(buy, options.reducedMotion());
@@ -1345,13 +1364,25 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       const live =
         options.services()?.projects && options.rows("projects").find((row) => row.key === key);
       const request = live && options.request(key);
-      if (!request || request.kind === "refused") {
+      if (!request || request.kind !== "confirm") {
         refuse(buy, options.reducedMotion());
         return;
       }
       if (live && request.price !== pending.projectAmount) {
         openConfirm(live, request, catalog, pending.origin);
         return;
+      }
+    } else {
+      const row = liveRows("shop").find((offer) => offer.key === key);
+      if (row) {
+        const request = options.request(key);
+        if (request.kind !== "confirm") {
+          if (request.kind === "inspect") {
+            openConfirm(row, request, "shop", pending.origin);
+          }
+          refuse(buy, options.reducedMotion());
+          return;
+        }
       }
     }
     const shopIndex = [...shopStock.querySelectorAll<HTMLButtonElement>("button")]

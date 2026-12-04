@@ -142,8 +142,7 @@ export type ShopRowState = "forSale" | "unaffordable" | "selectable" | "owned" |
 
 /**
  * How a row answers a tap: an owned paint scheme not in use is applied at once, an
- * item for sale opens the confirm, and one Ada cannot buy now (unaffordable, locked behind its
- * weapon or ammunition at capacity) draws greyed out and refuses.
+ * item for sale opens the purchase confirmation, and unavailable offers draw greyed out.
  */
 export function shopRowState(stardust: number, row: ShopRow): ShopRowState {
   if (row.purchased) {
@@ -404,7 +403,7 @@ function purchaseSlot(economy: EconomyState, item: ShopItem, visit: StationShopV
     : undefined;
 }
 
-/** A confirm with the balance left after, or a refusal; a refusal never opens a confirm. */
+/** A confirm with the balance left after, or the reason the purchase cannot proceed. */
 export function requestPurchase(
   catalog: EconomyCatalog,
   economy: EconomyState,

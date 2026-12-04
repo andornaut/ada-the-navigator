@@ -77,6 +77,8 @@ export const COLOURS = {
   tileFace: "#46425e",
   /** Tow steel: a towed craft's notice. */
   towSteel: "#b8bfc9",
+  /** The reason shown above an unavailable station confirmation action. */
+  unavailableReason: "#ff9a91",
   /** Titles, pressed glyphs, the switch knob and the shield flash. */
   white: "#ffffff",
 } as const;

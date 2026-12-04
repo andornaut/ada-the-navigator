@@ -426,6 +426,9 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 .ada-controls .ada-card .ada-confirm-about{
   color:${TEXT_TOKENS.label}
 }
+.ada-controls .ada-card .ada-confirm-about.ada-confirm-reason{
+  color:${COLOURS.unavailableReason}
+}
 
 /* An item row: a ui-button-tile at the action height; the whole row is one control. */
 .ada-controls .ada-shop-row{
@@ -586,11 +589,17 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   background:var(--shop-tier-colour);
   box-shadow:0 0 0 ${units(TIER_PIP.outline)} ${COLOURS.ink}
 }
+.ada-controls .ada-shop-row[data-state=unaffordable] .ada-shop-tier-pips > span{
+  background:currentColor
+}
 @media (forced-colors:active){
   .ada-controls .ada-shop-tier-pips > span{
     forced-color-adjust:none;
     background:ButtonText;
     box-shadow:0 0 0 ${units(TIER_PIP.outline)} ButtonFace
+  }
+  .ada-controls .ada-shop-row[data-state=unaffordable] .ada-shop-tier-pips > span{
+    background:GrayText
   }
 }
 

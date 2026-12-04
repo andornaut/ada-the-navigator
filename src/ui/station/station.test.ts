@@ -43,7 +43,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { buttonProperty } from "../uiSkin.ts";
 import * as stationSource from "./station.ts";
-import { jobAction, rowAction, stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
+import { jobAction, stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
 import { weaponItemGlyph } from "./stationItemIcon.ts";
 import { stationJobRowTree } from "./stationJobsTree.ts";
 import { stationMenuTree } from "./stationMenuTree.ts";
@@ -138,19 +138,6 @@ describe("Jobs pane rows", () => {
       "job:1:offer",
       "job:2:offer",
     ]);
-  });
-});
-
-describe("shop row taps", () => {
-  it("keeps unaffordable rows tappable so they refuse", () => {
-    expect(rowAction("unaffordable")).toBe("request");
-    expect(rowAction("forSale")).toBe("request");
-  });
-
-  it("applies an owned paint at once and ignores owned and in-use rows", () => {
-    expect(rowAction("selectable")).toBe("select");
-    expect(rowAction("owned")).toBe("none");
-    expect(rowAction("inUse")).toBe("none");
   });
 });
 
@@ -1432,19 +1419,35 @@ it("rejects the click of a drag from a locked Shop row on the row under its rele
   expect(f.calls()).toEqual([[f.id]]);
 });
 
-it("keeps a locked Shop row focusable and plays the refusal when it is pressed", () => {
+it.each([
+  ["ammo-0", "Requires Rapid Missile"],
+  ["item-0", "You don't have enough Stardust to buy this."],
+  ["item-1", "You already own this."],
+])("opens Shop details for %s and refuses only at Buy", (id, reason) => {
   const f = stationList("shop");
-  const ammo = f.item("ammo-0");
-  expect(ammo.disabled).toBe(false);
-  expect(ammo.dataset.state).toBe("unaffordable");
-  expect(ammo.dataset.requiresWeapon).toBe("rapidMissile");
-  f.request.mockReturnValue({ kind: "refused" });
-  f.activate(ammo);
-  expect(f.request).toHaveBeenCalledExactlyOnceWith("ammo-0");
-  expect(f.context.refuse).toHaveBeenCalledOnce();
-  expect(f.context.refuse.mock.calls[0][0]).toBe(ammo);
-  expect(f.native.get("confirm-cancel-x")!.frame.closest("[hidden]")).not.toBeNull();
+  const row = f.item(id);
+  expect(row.disabled).toBe(false);
+  f.request.mockReturnValue({
+    action: f.labels.confirmBuy,
+    kind: "inspect",
+    price: id === "item-0" ? 10 : null,
+    reason,
+    title: "Offer",
+  });
+  f.activate(row);
+  expect(f.request).toHaveBeenCalledExactlyOnceWith(id);
+  const details = f.native.get("confirm-cancel-x")!;
+  expect(details.frame.closest("[hidden]")).toBeNull();
+  expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
+  const buy = f.parent.querySelector('[data-action="confirm-buy"]')!;
+  expect(buy.getAttribute("aria-disabled")).toBe("true");
+  expect(f.context.refuse).not.toHaveBeenCalled();
+  f.activate(buy);
+  expect(f.context.refuse.mock.calls[0]?.[0]).toBe(buy);
+  expect(details.frame.closest("[hidden]")).toBeNull();
   expect(f.buy).not.toHaveBeenCalled();
+  f.activate(f.parent.querySelector('[data-action="confirm-cancel"]')!);
+  expect(f.doc.activeElement).toBe(row);
 });
 
 it("rejects the click of a cross-row Shop drag on the rows' common ancestor or the release row", () => {
@@ -2057,7 +2060,10 @@ it("labels a guarded project contribution without authorizing its purchase", () 
   const confirmation = f.native.get("confirm-cancel-x")!;
   expectContribution(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
-  f.activate(f.action("confirm-buy"));
+  const accept = f.action("confirm-buy");
+  expect(accept.getAttribute("aria-disabled")).toBe("true");
+  f.activate(accept);
+  expect(f.context.refuse.mock.calls[0]?.[0]).toBe(accept);
   expect(f.buy).not.toHaveBeenCalled();
   expect(confirmation.frame.hidden).toBe(false);
   f.activate(f.action("confirm-cancel"));

@@ -73,7 +73,6 @@ import {
   type PennyMarker,
   type ShopItem,
   type ShopRow,
-  shopRow,
   weaponName,
 } from "../model/index.ts";
 import {
@@ -1071,22 +1070,37 @@ export function buildScene(scene: UiContext): void {
               title: fill(label("donateTitle"), { name: view.name }),
             };
       }
-      const chosen = item(key);
-      const request = scene.model.requestPurchase(chosen);
-      if (request.kind === "refused") {
-        return request;
+      const offer = scene.model
+        .shopGroups()
+        ?.flatMap(({ rows }) => rows)
+        .find(({ item }) => JSON.stringify(item) === key);
+      if (!offer) {
+        return { kind: "refused" };
       }
-      const detail = shopItemDetail(
-        ECONOMY,
-        labels,
-        shopRow(ECONOMY, scene.model.state.economy, chosen),
-      );
-      return {
+      const request = scene.model.requestPurchase(offer.item);
+      const detail = shopItemDetail(ECONOMY, labels, offer);
+      const details = {
         action: label("confirmBuy"),
         item: detail,
-        kind: "confirm",
-        price: request.price,
         title: fill(label("confirmTitle"), { name: itemDetailName(detail) }),
+      };
+      if (request.kind === "confirm") {
+        return { ...details, kind: "confirm", price: request.price };
+      }
+      return {
+        ...details,
+        kind: "inspect",
+        price: offer.requiresWeapon || offer.full ? null : offer.price,
+        reason:
+          request.reason === "cantAfford"
+            ? label("shopNotEnoughStardust")
+            : offer.requiresWeapon
+              ? fill(label("requiresWeapon"), { weapon: weaponName(labels, offer.requiresWeapon) })
+              : offer.full
+                ? label("shopAmmoFull")
+                : offer.owned || offer.purchased
+                  ? label("shopAlreadyOwned")
+                  : label("shopUnavailable"),
       };
     },
     rows: () =>

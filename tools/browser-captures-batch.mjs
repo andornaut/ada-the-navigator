@@ -5898,6 +5898,28 @@ export function batchCaptures(ctx) {
     );
   }
 
+  async function assertBlockedStationAction(page, expectedReason) {
+    const dialog = page.locator("[data-station-confirm]:visible");
+    const button = dialog.locator('[data-action="confirm-buy"]');
+    const reason = dialog.getByRole("status");
+    assert.equal(await reason.textContent(), expectedReason);
+    assert.equal(
+      await reason.evaluate((line) => getComputedStyle(line).color),
+      "rgb(255, 154, 145)",
+    );
+    assert.equal(await button.getAttribute("aria-disabled"), "true");
+    const disabledFace = COLOURS.disabledFace.match(/[\da-f]{2}/gu).map((c) => parseInt(c, 16));
+    assert.equal(
+      await button.evaluate((node) => getComputedStyle(node).backgroundColor),
+      `rgb(${disabledFace.join(", ")})`,
+    );
+    const bounds = await button.boundingBox();
+    assert.ok(bounds);
+    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    assert.ok(await dialog.isVisible(), "Pressing the unavailable action keeps details open");
+    assert.equal(await dialog.getByRole("status").textContent(), expectedReason);
+  }
+
   async function jobsActivePadding() {
     const padding = ({ face, text }) => {
       assert.ok(text, "Each Jobs row has rendered text");
@@ -5951,6 +5973,9 @@ export function batchCaptures(ctx) {
           `${name}: text clearance ${edge}, active ${actual[edge]}, busy ${expected[edge]}`,
         );
       }
+      await busy.click();
+      await assertBlockedStationAction(page, CONTENT.labels.jobBusy);
+      await ctx.pageShot(`${name}-blocked.png`);
     });
   }
 
@@ -6227,6 +6252,35 @@ export function batchCaptures(ctx) {
   // leaves the upgrade and the paint unaffordable; 2000 affords both. Each balance at 1280x720
   // and with the phone insets at 720x360, in normal and forced colours. A pane that scrolls also
   // shows its end. The set saves each row's state and spoken label.
+  async function assertShopPipColours(page, forced) {
+    const colours = await page.locator("[data-shop-stock] .ada-shop-tier-pips > span").evaluateAll(
+      (pips, { disabledLabel, forced }) => {
+        const probe = document.createElement("span");
+        probe.style.forcedColorAdjust = "none";
+        document.body.append(probe);
+        const result = pips.map((pip) => {
+          const unavailable = pip.closest('[data-state="unaffordable"]') !== null;
+          const style = getComputedStyle(pip);
+          probe.style.color = forced
+            ? unavailable
+              ? "GrayText"
+              : "ButtonText"
+            : unavailable
+              ? disabledLabel
+              : style.getPropertyValue("--shop-tier-colour");
+          return { actual: style.backgroundColor, expected: getComputedStyle(probe).color };
+        });
+        probe.remove();
+        return result;
+      },
+      { forced, disabledLabel: COLOURS.disabledLabel },
+    );
+    assert.ok(colours.length > 0);
+    for (const { actual, expected } of colours) {
+      assert.equal(actual, expected);
+    }
+  }
+
   async function shopRows() {
     const views = [
       { insets: false, viewport: { height: 720, width: 1280 } },
@@ -6297,6 +6351,7 @@ export function batchCaptures(ctx) {
         await inTurn(["none", "active"], async (colours) => {
           await page.emulateMedia({ forcedColors: colours });
           await page.waitForTimeout(200);
+          await assertShopPipColours(page, colours === "active");
           const name = colours === "active" ? `${shot}-forced` : shot;
           await ctx.pageShot(`${name}.png`);
           if (await scrollPanes(true)) {
@@ -6306,6 +6361,23 @@ export function batchCaptures(ctx) {
           }
         });
         await page.emulateMedia({ forcedColors: "none" });
+        if (balance === "low") {
+          await page.locator(`[data-shop-stock] [data-item='${shield.item}']`).click();
+          await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
+          await ctx.pageShot(`${shot}-blocked.png`);
+          await page.locator('[data-action="confirm-cancel"]:visible').click();
+          await inTurn(
+            [
+              [{ kind: "track", track: "engine" }, CONTENT.labels.shopAlreadyOwned],
+              [{ kind: "ammo", weapon: "rapidMissile" }, CONTENT.labels.shopAmmoFull],
+            ],
+            async ([item, reason]) => {
+              await page.locator(`[data-shop-stock] [data-item='${JSON.stringify(item)}']`).click();
+              await assertBlockedStationAction(page, reason);
+              await page.locator('[data-action="confirm-cancel"]:visible').click();
+            },
+          );
+        }
       }),
     );
 
@@ -6355,6 +6427,7 @@ export function batchCaptures(ctx) {
         assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
       },
     );
+    await assertShopPipColours(page, false);
     await ctx.pageShot("shop-weapon-tiers.png");
   }
 
