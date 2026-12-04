@@ -8,8 +8,9 @@ import {
   fireDamageRatio,
   type FireProfile,
 } from "../data/enemyCatalog.ts";
+import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
 import { enemyWeaponLevel, equippedEnemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import type { EnemyWeapon, Weapon } from "../data/types.ts";
 import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "../data/weaponCatalog.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
@@ -58,7 +59,11 @@ it("isolates equipped levels while preserving active mounts and hulls", () => {
     expect(upgraded).toBe(enemyEquipmentDefinition(6, identity));
     expect(upgraded).not.toBe(base);
     expect(upgraded.hp).toBe(base.hp);
-    expect(upgraded.physics).toEqual(enemyCatalog[archetype].physics);
+    // The weapon level leaves the galaxy's engine level alone.
+    expect(upgraded.physics).toEqual(base.physics);
+    expect(upgraded.physics).toEqual(
+      enemyEnginePhysics(ROUTE_POSITION[6], enemyCatalog[archetype].physics),
+    );
     const scaled = (fire: FireProfile, original: FireProfile) => {
       const ratio = (value: (level: 1 | 3) => number) =>
         enemyOnly(fire.weapon) ? 1 : value(3) / value(1);

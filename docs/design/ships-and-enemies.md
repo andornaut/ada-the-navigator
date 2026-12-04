@@ -34,3 +34,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0492 | Return fire for 10 s after a hit                                         | [ada-0492.md](../work/ada-0492.md) |
 | ada-0496 | Fight at weapon reach, inside preferred ranges                           | [ada-0496.md](../work/ada-0496.md) |
 | ada-0497 | Ramp frigates, add ambient capitals, wreck platforms and workers         | [ada-0497.md](../work/ada-0497.md) |
+| ada-0501 | Give enemies engine level 2 from Needle on                               | [ada-0501.md](../work/ada-0501.md) |

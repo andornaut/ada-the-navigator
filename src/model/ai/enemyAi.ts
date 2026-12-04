@@ -13,6 +13,7 @@ import {
   RING_BOLTS,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
+import { enemyEnginePhysics } from "../../data/enemyEngineLevels.ts";
 import { type HeavyHullProfile, retaliatorVariant } from "../../data/enemyIdentity.ts";
 import { MUZZLE_ART, muzzleArtForDefinition, muzzleLayout } from "../../data/enemyMuzzles.ts";
 import {
@@ -735,15 +736,18 @@ function packCourse(
 }
 
 /**
- * A leader's current top pace from its working engines: its siege advance while it fights, else
- * its patrol speed (with a siege leader's speed share). None for a ship without navigation.
+ * A leader's current top pace from its working engines at `position`'s engine level: its siege
+ * advance while it fights, else its patrol speed (with a siege leader's speed share). None for a
+ * ship without navigation.
  */
-function leaderPace(leader: EnemyState): number {
+function leaderPace(position: RoutePosition, leader: EnemyState): number {
   const definition = shipCatalogEntry(leader.archetype);
   if (!definition?.navigation) {
     return 0;
   }
-  const top = definition.physics.maxSpeed * enemyEffects(definition, leader).thrust;
+  const top =
+    enemyEnginePhysics(position, definition.physics).maxSpeed *
+    enemyEffects(definition, leader).thrust;
   const siege = definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
   const sieging = definition.behaviour.kind === "siege" && leader.engaged && !leader.returning;
   return top * siege * (sieging ? 1 : definition.navigation.patrolShare);
@@ -764,7 +768,8 @@ function escortRing(
 ): Point {
   const gap = spacingRadius(context.routePosition, leader) + escortTuning.stationGap;
   const side = seeded(leader.id, 14) < 0.5 ? -1 : 1;
-  const rate = (ENEMY_KEEP_MOVING.minimumShare * speed + leaderPace(leader)) / gap;
+  const rate =
+    (ENEMY_KEEP_MOVING.minimumShare * speed + leaderPace(context.routePosition, leader)) / gap;
   const angle = state.phase + side * rate * leader.age;
   const radial = { x: Math.cos(angle), y: Math.sin(angle) };
   const station = {

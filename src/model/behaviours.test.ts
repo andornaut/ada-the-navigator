@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { shipCatalogEntry } from "../data/enemyActors.ts";
+import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
 import {
   DIFFICULTY_SCALE,
   encounterQuiet,
   encounterRate,
   type EnemyArchetype,
   enemyCatalog,
+  type EnemyDefinition,
   enemyDefinition,
   escortTuning,
 } from "../data/enemyCatalog.ts";
+import { enemyEngineLevel, enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
 import { ENEMY_STRAFE } from "../data/enemyNavigation.ts";
 import { SPACING_RADII } from "../data/enemySpacing.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
@@ -64,6 +66,29 @@ const context = (peers: readonly EnemyState[], player = ada): EnemyContext => ({
   view,
   visibility: "visible",
 });
+/** The ships a run steps, with the route position their context flies at. */
+interface Fleet {
+  definition: (archetype: EnemyActorKind) => EnemyDefinition;
+  routePosition: RoutePosition;
+}
+/** The unscaled catalog at the first route position: engine level 1. */
+const catalogFleet: Fleet = {
+  definition: (archetype) => shipCatalogEntry(archetype)!,
+  routePosition: 1,
+};
+/** The catalog with only its engines at Needle's (galaxy 4) level, the first at level 2. */
+const needleEngineFleet: Fleet = {
+  definition: (archetype) => {
+    const entry = shipCatalogEntry(archetype)!;
+    return { ...entry, physics: enemyEnginePhysics(ROUTE_POSITION[4], entry.physics) };
+  },
+  routePosition: ROUTE_POSITION[4],
+};
+/** Each engine level's fleet, for checks that must hold at both. */
+const FLEETS = [
+  [enemyEngineLevel(catalogFleet.routePosition), catalogFleet],
+  [enemyEngineLevel(needleEngineFleet.routePosition), needleEngineFleet],
+] as const;
 const range = (state: EnemyState, player = ada) =>
   Math.hypot(state.position.x - player.x, state.position.y - player.y);
 
@@ -74,15 +99,20 @@ function run(
   options: {
     context?: (peers: readonly EnemyState[]) => EnemyContext;
     each?: () => void;
+    fleet?: Fleet;
   } = {},
 ): { shots: number[] } {
   const shots = ships.map(() => 0);
   for (let frame = 0; frame < frames; frame++) {
     const peers = ships.map((ship) => ({ ...ship }));
     ships.forEach((ship, index) => {
+      const fleet = options.fleet ?? catalogFleet;
       const result = stepEnemy(
-        shipCatalogEntry(ship.archetype)!,
-        (options.context ?? context)(peers),
+        fleet.definition(ship.archetype),
+        {
+          ...(options.context ?? context)(peers),
+          ...(options.fleet ? { routePosition: fleet.routePosition } : {}),
+        },
         ship,
       );
       shots[index]! += result.fire.length;
@@ -153,37 +183,41 @@ describe("strafe", () => {
     }
   });
 
-  it("passes beside Ada on momentum and loops back for another pass", () => {
-    const held = enemyCatalog.interceptor.preferredRange;
-    expect(enemyCatalog.interceptor.behaviour.kind).toBe("strafe");
-    const ships = [spawn("interceptor", { x: 600, y: 0 })];
-    const phases: string[] = [];
-    let crossed = false;
-    let closest = Infinity;
-    let farthestAfterPass = 0;
-    run(ships, 60 * 12, {
-      each: () => {
-        const ship = ships[0]!;
-        if (phases.at(-1) !== ship.tactic.phase) {
-          phases.push(ship.tactic.phase);
-        }
-        crossed ||= ship.position.x < 0;
-        closest = Math.min(closest, range(ship));
-        if (phases.includes("pass")) {
-          farthestAfterPass = Math.max(farthestAfterPass, range(ship));
-        }
-      },
-    });
-    // Past closest approach the pass loops on, then the next approach begins.
-    expect(phases.slice(0, 5)).toEqual(["attack", "pass", "loop", "attack", "pass"]);
-    // It crosses near its minimum, no closer, and loops out toward its maximum, capped by the
-    // view's edge, turning back early enough that its momentum carries it little beyond.
-    expect(closest).toBeGreaterThanOrEqual(held.min);
-    expect(closest).toBeLessThan(held.min * ENEMY_STRAFE.floorMargin * 1.2);
-    expect(crossed).toBe(true);
-    expect(farthestAfterPass).toBeGreaterThan((held.min + held.max) / 2);
-    expect(farthestAfterPass).toBeLessThan(held.max);
-  });
+  it.each(FLEETS)(
+    "passes beside Ada on momentum and loops back for another pass at engine level %i",
+    (_, fleet) => {
+      const held = enemyCatalog.interceptor.preferredRange;
+      expect(fleet.definition("interceptor").behaviour.kind).toBe("strafe");
+      const ships = [spawn("interceptor", { x: 600, y: 0 })];
+      const phases: string[] = [];
+      let crossed = false;
+      let closest = Infinity;
+      let farthestAfterPass = 0;
+      run(ships, 60 * 12, {
+        each: () => {
+          const ship = ships[0]!;
+          if (phases.at(-1) !== ship.tactic.phase) {
+            phases.push(ship.tactic.phase);
+          }
+          crossed ||= ship.position.x < 0;
+          closest = Math.min(closest, range(ship));
+          if (phases.includes("pass")) {
+            farthestAfterPass = Math.max(farthestAfterPass, range(ship));
+          }
+        },
+        fleet,
+      });
+      // Past closest approach the pass loops on, then the next approach begins.
+      expect(phases.slice(0, 5)).toEqual(["attack", "pass", "loop", "attack", "pass"]);
+      // It crosses near its minimum, no closer, and loops out toward its maximum, capped by the
+      // view's edge, turning back early enough that its momentum carries it little beyond.
+      expect(closest).toBeGreaterThanOrEqual(held.min);
+      expect(closest).toBeLessThan(held.min * ENEMY_STRAFE.floorMargin * 1.2);
+      expect(crossed).toBe(true);
+      expect(farthestAfterPass).toBeGreaterThan((held.min + held.max) / 2);
+      expect(farthestAfterPass).toBeLessThan(held.max);
+    },
+  );
 });
 
 describe("swarm", () => {
@@ -338,9 +372,13 @@ describe("siege", () => {
     expect(shots[0]).toBeGreaterThan(0);
   });
 
-  it.each(["frigate", "capital"] as const)(
-    "circles a %s around Ada inside its preferred range, its centre in view",
-    (archetype) => {
+  it.each(
+    FLEETS.flatMap(([level, fleet]) =>
+      (["frigate", "capital"] as const).map((archetype) => [archetype, level, fleet] as const),
+    ),
+  )(
+    "circles a %s around Ada inside its preferred range at engine level %i, its centre in view",
+    (archetype, _, fleet) => {
       const held = enemyCatalog[archetype].preferredRange;
       const ships = [spawn(archetype, { x: 600, y: 0 })];
       const seen: number[] = [];
@@ -356,6 +394,7 @@ describe("siege", () => {
             expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.bottom);
           }
         },
+        fleet,
       });
       expect(Math.min(...seen)).toBeGreaterThan(held.min);
       expect(Math.max(...seen)).toBeLessThan(held.max);
@@ -421,7 +460,12 @@ describe("preferred range", () => {
       : ship;
   };
   /** Ranges from Ada each frame after the first `settle` seconds. */
-  const ranges = (ship: EnemyState, seconds: number, settle: number): number[] => {
+  const ranges = (
+    ship: EnemyState,
+    seconds: number,
+    settle: number,
+    fleet = catalogFleet,
+  ): number[] => {
     const ships = [ship];
     const seen: number[] = [];
     let frame = 0;
@@ -431,6 +475,7 @@ describe("preferred range", () => {
           seen.push(range(ships[0]!));
         }
       },
+      fleet,
     });
     return seen;
   };
@@ -514,44 +559,52 @@ describe("preferred range", () => {
     );
   });
 
-  it.each(["swarm", "retaliator"] as const)(
-    "holds %s inside its range once it has closed in, strafing rather than stopping",
-    (archetype) => {
+  it.each(
+    FLEETS.flatMap(([level, fleet]) =>
+      (["swarm", "retaliator"] as const).map((archetype) => [archetype, level, fleet] as const),
+    ),
+  )(
+    "holds %s inside its range once it has closed in at engine level %i, strafing rather than stopping",
+    (archetype, _, fleet) => {
       const held = PREFERRED_RANGES[archetype];
       for (const point of [
         { x: 500, y: 0 },
         { x: -300, y: 300 },
       ]) {
-        const seen = ranges(attacker(archetype, point), 14, 6);
+        const seen = ranges(attacker(archetype, point), 14, 6, fleet);
         expect(Math.min(...seen)).toBeGreaterThan(held.min - 50);
         expect(Math.max(...seen)).toBeLessThan(held.max + 50);
       }
       // Holding the range still moves it around Ada.
       const ships = [attacker(archetype, { x: 500, y: 0 })];
-      run(ships, 60 * 6);
+      run(ships, 60 * 6, { fleet });
       expect(Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y)).toBeGreaterThan(
-        enemyCatalog[archetype].physics.maxSpeed * 0.5,
+        fleet.definition(archetype).physics.maxSpeed * 0.5,
       );
     },
   );
 
-  it("keeps a retaliator's centre in view where the view's edge caps its range", () => {
-    // Off screen below Ada, where the edge is 180 root 2 away, under its 300 maximum.
-    const down = fromScreen({ x: 0, y: Math.SQRT1_2 });
-    const ship = attacker("retaliator", { x: down.x * 700, y: down.y * 700 });
-    const ships = [ship];
-    let frame = 0;
-    let worst = 0;
-    run(ships, 60 * 16, {
-      each: () => {
-        if (++frame > 60 * 8) {
-          const screen = toScreen(ships[0]!.position);
-          worst = Math.max(worst, Math.abs(screen.x) / 360, Math.abs(screen.y) / 180);
-        }
-      },
-    });
-    expect(worst).toBeLessThanOrEqual(1);
-  });
+  it.each(FLEETS)(
+    "keeps a retaliator's centre in view where the view's edge caps its range at engine level %i",
+    (_, fleet) => {
+      // Off screen below Ada, where the edge is 180 root 2 away, under its 300 maximum.
+      const down = fromScreen({ x: 0, y: Math.SQRT1_2 });
+      const ship = attacker("retaliator", { x: down.x * 700, y: down.y * 700 });
+      const ships = [ship];
+      let frame = 0;
+      let worst = 0;
+      run(ships, 60 * 16, {
+        each: () => {
+          if (++frame > 60 * 8) {
+            const screen = toScreen(ships[0]!.position);
+            worst = Math.max(worst, Math.abs(screen.x) / 360, Math.abs(screen.y) / 180);
+          }
+        },
+        fleet,
+      });
+      expect(worst).toBeLessThanOrEqual(1);
+    },
+  );
 
   it.each(["swarm", "fighter"] as const)(
     "backs %s off when Ada is inside its minimum",
@@ -563,30 +616,36 @@ describe("preferred range", () => {
     },
   );
 
-  it.each(["swarm", "fighter", "retaliator", "interceptor"] as const)(
-    "never presses %s in to ram a waiting Ada",
-    (archetype) => {
-      for (const [point, phase] of [
-        [{ x: 500, y: 0 }, 0.7],
-        [{ x: -300, y: 300 }, 4],
-        [{ x: 0, y: -600 }, 2.5],
-      ] as const) {
-        expect(Math.min(...ranges(attacker(archetype, point, phase), 14, 0))).toBeGreaterThan(
-          PREFERRED_RANGES[archetype].min * 0.6,
-        );
+  it.each(
+    FLEETS.flatMap(([level, fleet]) =>
+      (["swarm", "fighter", "retaliator", "interceptor"] as const).map(
+        (archetype) => [archetype, level, fleet] as const,
+      ),
+    ),
+  )("never presses %s in to ram a waiting Ada at engine level %i", (archetype, _, fleet) => {
+    for (const [point, phase] of [
+      [{ x: 500, y: 0 }, 0.7],
+      [{ x: -300, y: 300 }, 4],
+      [{ x: 0, y: -600 }, 2.5],
+    ] as const) {
+      expect(Math.min(...ranges(attacker(archetype, point, phase), 14, 0, fleet))).toBeGreaterThan(
+        PREFERRED_RANGES[archetype].min * 0.6,
+      );
+    }
+  });
+
+  it.each(FLEETS)(
+    "keeps the interceptor's passes no closer than its minimum from every side at engine level %i",
+    (_, fleet) => {
+      const held = PREFERRED_RANGES.interceptor;
+      for (let index = 0; index < 8; index++) {
+        const angle = (index * Math.PI) / 4;
+        const point = { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 };
+        const closest = Math.min(...ranges(attacker("interceptor", point, index), 20, 0, fleet));
+        expect(closest).toBeGreaterThanOrEqual(held.min);
       }
     },
   );
-
-  it("keeps the interceptor's passes no closer than its minimum from every side", () => {
-    const held = PREFERRED_RANGES.interceptor;
-    for (let index = 0; index < 8; index++) {
-      const angle = (index * Math.PI) / 4;
-      const point = { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 };
-      const closest = Math.min(...ranges(attacker("interceptor", point, index), 20, 0));
-      expect(closest).toBeGreaterThanOrEqual(held.min);
-    }
-  });
 });
 
 describe("galaxy difficulty", () => {

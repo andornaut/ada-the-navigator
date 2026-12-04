@@ -1,5 +1,6 @@
 import type { EnemyActorKind } from "./enemyActors.ts";
 import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "./enemyDimensions.ts";
+import { enemyEnginePhysics } from "./enemyEngineLevels.ts";
 import {
   type EnemyGeometryKey,
   enemyGeometryKey,
@@ -1021,7 +1022,7 @@ export function namedBossHullHp(galaxy: GalaxyNumber): number {
 const scaled = new WeakMap<FrontGunMounts, Map<string, EnemyDefinition>>();
 /**
  * The catalog definition at a galaxy's route position: its roster behaviour, its position's
- * weapons, hull and hardpoint HP, perception and fire rate, with
+ * weapons, engine level, hull and hardpoint HP, perception and fire rate, with
  * difficultyScale on HP. A heavy's weapon hardpoints are its tier's armed mounts,
  * armed with the loadout ship `shipId` draws (heavyLoadout), then its front guns on Art's prow
  * mounts (FRONT_GUN_MOUNTS). A platform arms its mounts with `platformWeapon`.
@@ -1136,6 +1137,8 @@ export function mountedEnemyDefinition(
             ? unscaledHullHp(galaxy, archetype)
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
       perception: catalog.perception,
+      // Every mobile ship flies at the galaxy's engine level; a stationary one keeps its own.
+      physics: enemyEnginePhysics(route, catalog.physics),
       // A heavy design such as the Twin hull frigate keeps its own approved span.
       sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,
       ...(second

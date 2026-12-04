@@ -92,10 +92,10 @@ it("uses the approved speed and free-roaming leash for each archetype", () => {
     ]),
   );
   expect(physics).toEqual({
-    capital: [50, 2500, 8],
-    fighter: [160, 2500, 8],
+    capital: [80, 2500, 8],
+    fighter: [150, 2500, 8],
     frigate: [100, 2500, 8],
-    interceptor: [240, 2500, 8],
+    interceptor: [200, 2500, 8],
     platform: [0, 2500, 8],
     retaliator: [120, 2500, 8],
     swarm: [175, 2500, 8],
