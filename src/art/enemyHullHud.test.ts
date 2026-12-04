@@ -57,8 +57,8 @@ describe("compact hull HUD", () => {
     const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
     drawCompactHullHud(ink, { bottom: 230, left: 250, right: 350, top: 150 }, 16, 64);
     expect(ink.fillRect.mock.calls).toEqual([
-      [268, 139, 64, 8],
-      [269, 140, 15.5, 6],
+      [268, 137, 64, 8],
+      [269, 138, 15.5, 6],
     ]);
   });
 
@@ -89,7 +89,7 @@ describe("compact hull HUD", () => {
           drawCompactHullHud(ink, drawnHullBounds(point, outline), 1, 1);
           const [x, y, width, height] = ink.fillRect.mock.calls[0]!;
           const xs = outline.flat().map((vertex) => point.x + vertex.x);
-          expect(y + height).toBeCloseTo(top - 3, 9);
+          expect(y + height).toBeCloseTo(top - 5, 9);
           expect(x + width / 2).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 9);
         }
       }

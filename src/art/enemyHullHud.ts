@@ -24,7 +24,7 @@ const NAMED_BOSSES = new Set<string>([
 
 const WIDTH = 64;
 const HEIGHT = 8;
-const GAP = 3;
+const GAP = 5;
 const RIM = 1;
 const TRACK = Number.parseInt(COLOURS.ink.slice(1), 16);
 const FILL = Number.parseInt(COLOURS.refusalRed.slice(1), 16);
