@@ -1076,7 +1076,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   // The background whose run strip a key uses: every variant of Ada's room shares one.
   const stripOf = (key: Background): Background => (isBedroom(key) ? "adaRoom" : anchorOf(key));
   // Measures each page of the story run in the panel, keeping the highest panel top on each
-  // background: the run's anchor for it, so the background never moves between its pages.
+  // background: the run's anchor for it, so the background never moves between its pages. The
+  // background's `data-strips` holds them, logical px by strip background, for the browser checks.
   const measureRun = (page: StoryPageView) => {
     const run = page.run;
     if (!run || layer.hidden) {
@@ -1095,6 +1096,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
     panel.hidden = panelHidden;
     stripTops = tops;
+    background.dataset.strips = JSON.stringify(Object.fromEntries(tops));
   };
   // The story camera for a background: its subject box centred in the strip above the run's
   // tallest panel on it, or in the whole view while no panel shows, clamped to keep cover. An

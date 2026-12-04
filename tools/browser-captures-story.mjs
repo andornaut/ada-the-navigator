@@ -34,7 +34,7 @@ const [
 const GALAXIES = [1, 2, 3, 4, 5, 6];
 
 /** The scene context the review sets resolve Gameplay's scenes in. */
-const STORY_CONTEXT = {
+export const STORY_CONTEXT = {
   canReplay: () => false,
   content: CONTENT,
   holodisks: 0,
@@ -58,7 +58,7 @@ function storyScenePages() {
 }
 
 /** Every story scene reference the review sets open. */
-function storyReferences() {
+export function storyReferences() {
   const rooms = Object.keys(BACKGROUND_ART).filter(isStoryRoomBackground);
   return [
     { id: "opening:1", variant: "firstLaunch" },
@@ -75,7 +75,7 @@ function storyReferences() {
 }
 
 /** A started game's save holding the story at `page` of the scene `reference`. */
-function heldStorySave({ page, reference }) {
+export function heldStorySave({ page, reference }) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.start();
   const document = model.saveDocument();

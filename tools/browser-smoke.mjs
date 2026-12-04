@@ -4474,6 +4474,119 @@ try {
       "with its named action",
   );
 
+  // Story run strips (art/storybook.md "Subject boxes"): each story run the review sets open, held
+  // at its first page, at 1280x720 and at 844x390 with the phone insets. The storybook keeps the
+  // run's strips, its tallest panel's top on each background as laid out, in the background's
+  // data-strips; the story camera must hold every page's subject box inside its strip with 2
+  // logical px to spare above and below. The boarding run that Ada's room page's named action
+  // starts needs no run of its own: the room's own run holds that page, and every room variant
+  // shares the room's box.
+  const [
+    { STORY_CONTEXT, heldStorySave, storyReferences },
+    { resolveStoryScene },
+    { readStoryCompositionAssets },
+    { storyBases, storyCanvases, storySubjects },
+    { STORY_BACKGROUND, storyBackgroundScale, storyCamera },
+    { isBedroom },
+  ] = await Promise.all([
+    import("./browser-captures-story.mjs"),
+    import(new URL("../src/model/storyScenes.ts", import.meta.url)),
+    import(new URL("../src/ui/story/storyCompositions.ts", import.meta.url)),
+    import(new URL("../src/ui/story/storyArt.ts", import.meta.url)),
+    import(new URL("../src/ui/layout/storyPage.ts", import.meta.url)),
+    import(new URL("../src/ui/story/bedroom.ts", import.meta.url)),
+  ]);
+  const publicJson = (path) =>
+    JSON.parse(readFileSync(new URL(`../public${path}`, import.meta.url), "utf8"));
+  const storyManifest = publicJson("/art/manifest.json");
+  // The rows as the storybook reads them, through the composition document when one is linked.
+  const storyAssets = storyManifest.storyCompositions
+    ? readStoryCompositionAssets(storyManifest.assets, publicJson(storyManifest.storyCompositions))
+    : storyManifest.assets;
+  const storyBaseKeys = storyBases(storyAssets);
+  const subjectBoxes = storySubjects(storyAssets);
+  const canvasSizes = storyCanvases(storyAssets);
+  const anchorOf = (key) => storyBaseKeys[key] ?? key;
+  const stripOf = (key) => (isBedroom(key) ? "adaRoom" : anchorOf(key));
+  const readStrips = () =>
+    page.evaluate(() => {
+      const background = document.querySelector(".ada-story-background");
+      const unit = Number(
+        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+      );
+      return {
+        strips: JSON.parse(background.dataset.strips ?? "{}"),
+        view: { height: background.clientHeight / unit, width: background.clientWidth / unit },
+      };
+    });
+  // Each page's subject box by the story camera at its run's strip, unless it fits with 2 to spare.
+  const stripMisfits = (name, pages, { strips, view }) =>
+    pages
+      .filter(({ sleep }) => !sleep)
+      .flatMap(({ background: key }) => {
+        const strip = strips[stripOf(key)];
+        const box = subjectBoxes[key] ?? subjectBoxes[anchorOf(key)];
+        const canvas = canvasSizes[key] ?? STORY_BACKGROUND;
+        if (strip === undefined || !box) {
+          return [`${name}, ${key}: no strip or subject box`];
+        }
+        const rect = storyCamera(view, strip, { canvas, subject: box });
+        const scale = storyBackgroundScale(view, canvas);
+        const top = rect.y + scale * box.top;
+        const bottom = rect.y + scale * box.bottom;
+        return top < 2 || bottom > strip - 2
+          ? [`${name}, ${key}: subject rows ${top}..${bottom} in the ${strip} strip`]
+          : [];
+      });
+  const desktopView = { height: 720, width: 1280 };
+  const viewBeforeStrips = page.viewportSize();
+  const stripRuns = [];
+  await storyReferences().reduce(
+    (prior, reference, index) =>
+      prior.then(async () => {
+        const first = resolveStoryScene(STORY_CONTEXT, reference)?.pages[0]?.id;
+        assert.ok(first, `The story reference ${JSON.stringify(reference)} has a first page`);
+        const held = heldStorySave({ page: first, reference });
+        const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.parse(held));
+        model.continueGame();
+        const pages = model.storyView.run.pages;
+        const name = JSON.stringify(reference);
+        await page.setViewportSize(desktopView);
+        await seedOnce(held, `ada-browser.story-strips-${index}.v1`);
+        await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+        await page.locator(".ada-story-background[data-strips]").waitFor({ state: "attached" });
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(300);
+        const desktop = await readStrips();
+        await page.setViewportSize({ height: 390, width: 844 });
+        const { restore } = await setPhoneInsets();
+        await page.waitForTimeout(300);
+        const phone = await readStrips();
+        await restore();
+        stripRuns.push({
+          desktop,
+          misfits: [
+            ...stripMisfits(`${name} at 1280x720`, pages, desktop),
+            ...stripMisfits(`${name} at 844x390 with insets`, pages, phone),
+          ],
+          name,
+          phone,
+        });
+      }),
+    Promise.resolve(),
+  );
+  await page.setViewportSize(viewBeforeStrips);
+  save("story-strips-proof.json", stripRuns);
+  assert.deepEqual(
+    stripRuns.flatMap(({ misfits }) => misfits),
+    [],
+    "Every story run's strip holds each page's subject box with 2 to spare",
+  );
+  events.checks.push(
+    "Every story run's measured strip holds each page's subject box with 2 logical px to spare " +
+      "at 1280x720 and at 844x390 with the phone insets",
+  );
+
   // The start screen (art/layout.md "Start screen"): every part in play-view px from the game
   // area's left edge, at 720x360 and on an 844x390 phone, without and with insets (left and right
   // 43, bottom 19 logical), first run and with a save.
