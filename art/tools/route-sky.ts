@@ -1,7 +1,8 @@
-// The route map's backdrop (art/route-sky.md): an evening sky of stars and stellar phenomena
-// behind the chart, and a ground strip with the afterglow and the grass Ada and Penny stand on.
-// The sky is dimmed behind every chart mark (the guard), and the build fails if a mark's ground
-// is brighter than the guard's cap. art/tools/storybook.ts draws Ada and Penny's sprites.
+// The route map's backdrop (art/route-sky.md): a night sky of flat tones, crisp stars and flat
+// stellar phenomena behind the chart, and a pixel ground strip with the afterglow and the grass
+// Ada and Penny stand on. The sky is held dark behind every chart mark (the guard), and the build
+// fails if a mark's ground is brighter than the guard's cap. art/tools/storybook.ts draws Ada and
+// Penny's sprites.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -9,7 +10,7 @@ import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
 import { placeEntries } from "./manifest.ts";
-import { rgb, type Rgb } from "./oklab.ts";
+import { rgb } from "./oklab.ts";
 import { writePng } from "./paint.ts";
 import { Random } from "./random.ts";
 
@@ -57,8 +58,10 @@ export const GUARD = {
   label: { halfWidth: 56, top: 15, bottom: 43 },
   leg: 6,
   corner: { x0: 600, y0: 0, x1: SKY.width - SKY.offset, y1: 56 },
-  sigma: 3,
-  gain: 1.6,
+  // The guard's hard edge lies this far outside the footprint, and no star comes within
+  // `stars` of the footprint.
+  pad: 3,
+  stars: 5,
   // Highest WCAG relative luminance behind a mark: 6.5:1 for the #B8B3C9 dashes and "..."
   // labels, and the marks' own floors on their ink backings.
   cap: 0.028,
@@ -66,87 +69,61 @@ export const GUARD = {
   floor: 0.024,
 } as const;
 
-/* Float sRGB buffers */
+type Colour = readonly [number, number, number];
 
-class Buffer {
-  readonly data: Float32Array;
-  readonly width: number;
-  readonly height: number;
-  readonly density: number;
-  constructor(width: number, height: number, density: number) {
-    this.width = width;
-    this.height = height;
-    this.density = density;
-    this.data = new Float32Array(width * height * 3);
-  }
-
-  // Adds `alpha` of `colour` at each pixel of a window, alpha from `f(x, y)` in logical px.
-  add(
-    colour: string,
-    window: readonly [number, number, number, number],
-    f: (x: number, y: number) => number,
-  ) {
-    const c = rgb(colour).map((v) => v / 255);
-    const d = this.density;
-    const [x0, y0, x1, y1] = window.map((v, i) =>
-      Math.max(0, Math.min(i % 2 === 0 ? this.width : this.height, Math.round(v * d))),
-    ) as [number, number, number, number];
-    for (let py = y0; py < y1; py++) {
-      for (let px = x0; px < x1; px++) {
-        const a = f((px + 0.5) / d, (py + 0.5) / d);
-        if (a <= 0) continue;
-        const i = (py * this.width + px) * 3;
-        for (let k = 0; k < 3; k++) this.data[i + k] = Math.min(1, this.data[i + k]! + c[k]! * a);
-      }
-    }
-  }
-
-  // Lays `colour` over each pixel at alpha `f(x, y)`.
-  over(colour: string, f: (x: number, y: number) => number) {
-    const c = rgb(colour).map((v) => v / 255);
-    for (let py = 0; py < this.height; py++) {
-      for (let px = 0; px < this.width; px++) {
-        const a = Math.min(1, Math.max(0, f((px + 0.5) / this.density, (py + 0.5) / this.density)));
-        if (a <= 0) continue;
-        const i = (py * this.width + px) * 3;
-        for (let k = 0; k < 3; k++) this.data[i + k] = this.data[i + k]! * (1 - a) + c[k]! * a;
-      }
-    }
-  }
-
-  toImage(alpha?: Float32Array): RgbaImage {
-    const image = blankImage(this.width, this.height);
-    for (let i = 0; i < this.width * this.height; i++) {
-      const a = alpha ? Math.round(255 * alpha[i]!) : 255;
-      image.data.set(
-        [0, 1, 2]
-          .map((k) => Math.round(255 * Math.min(1, Math.max(0, this.data[i * 3 + k]!))))
-          .concat(a),
-        i * 4,
-      );
-    }
-    return image;
-  }
-}
+const unit = (colour: string): Colour => {
+  const [r, g, b] = rgb(colour);
+  return [r / 255, g / 255, b / 255];
+};
+// `colour` added to `under` at `alpha`, clamped.
+const add = (under: Colour, colour: Colour, alpha: number): Colour =>
+  [0, 1, 2].map((k) => Math.min(1, under[k]! + colour[k]! * alpha)) as unknown as Colour;
+// `colour` laid over `under` at `alpha`.
+const mix = (under: Colour, colour: Colour, alpha: number): Colour =>
+  [0, 1, 2].map((k) => under[k]! * (1 - alpha) + colour[k]! * alpha) as unknown as Colour;
 
 const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const srgb = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 const luminance = (r: number, g: number, b: number) =>
   0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
-// A rotated elliptical Gaussian and the window it reaches.
-function gauss(cx: number, cy: number, rx: number, ry: number, rot = 0) {
-  const [c, s] = [Math.cos(rot), Math.sin(rot)];
-  const reach = 3.5 * Math.max(rx, ry);
-  return {
-    window: [cx - reach, cy - reach, cx + reach, cy + reach] as const,
-    at: (x: number, y: number) => {
-      const [dx, dy] = [x - cx, y - cy];
-      const u = (dx * c + dy * s) / rx;
-      const w = (-dx * s + dy * c) / ry;
-      return Math.exp(-0.5 * (u * u + w * w));
-    },
-  };
+// Float sRGB pixels with optional alpha, written out as bytes.
+class Pixels {
+  readonly data: Float32Array;
+  readonly alpha: Float32Array;
+  readonly width: number;
+  readonly height: number;
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+    this.data = new Float32Array(width * height * 3);
+    this.alpha = new Float32Array(width * height).fill(1);
+  }
+
+  set(i: number, colour: Colour, alpha = 1) {
+    this.data.set(colour, i * 3);
+    this.alpha[i] = alpha;
+  }
+
+  get(i: number): Colour {
+    return [this.data[i * 3]!, this.data[i * 3 + 1]!, this.data[i * 3 + 2]!];
+  }
+
+  toImage(): RgbaImage {
+    const image = blankImage(this.width, this.height);
+    for (let i = 0; i < this.width * this.height; i++) {
+      const a = Math.round(255 * this.alpha[i]!);
+      image.data.set(
+        [0, 1, 2]
+          .map((k) =>
+            a === 0 ? 0 : Math.round(255 * Math.min(1, Math.max(0, this.data[i * 3 + k]!))),
+          )
+          .concat(a),
+        i * 4,
+      );
+    }
+    return image;
+  }
 }
 
 // Smooth value noise in [0, 1] on a lattice `cell` logical px apart.
@@ -168,12 +145,33 @@ function valueNoise(seed: number, width: number, height: number, cell: number) {
   };
 }
 
+// Inside a rotated ellipse.
+const ellipse =
+  (cx: number, cy: number, rx: number, ry: number, rot = 0) =>
+  (x: number, y: number) => {
+    const [c, s] = [Math.cos(rot), Math.sin(rot)];
+    const [dx, dy] = [x - cx, y - cy];
+    return ((dx * c + dy * s) / rx) ** 2 + ((-dx * s + dy * c) / ry) ** 2 <= 1;
+  };
+
 /* The sky */
 
-const SKY_TOP = "#1f1a38"; // in-between ramp, darkest
-const SKY_BOTTOM = "#292734"; // space background
+// Flat field steps, top to bottom, the space palette's in-between darkest to its background.
+const SKY_TOP = "#1f1a38";
+const SKY_BOTTOM = "#292734";
+const FIELD_STEPS = 5;
+const MILKY_WAY = "#5f4fa3"; // in-between ramp
+// The band's flat steps: the alpha each adds over the field, from its density's thresholds.
+const BAND = [
+  { above: 0.06, alpha: 0.08 },
+  { above: 0.13, alpha: 0.15 },
+  { above: 0.2, alpha: 0.22 },
+] as const;
 const STARS = ["#c4afcc", "#dcc3f2", "#9b82d4", "#70ace8", "#8fe0f2", "#f0bd68"] as const;
 const STAR_WEIGHTS = [5, 4, 3, 1, 1, 1] as const;
+
+// Play view px to sky canvas px.
+const P = (x: number, y: number) => [x + SKY.offset, y] as const;
 
 function weighted(random: Random) {
   const total = STAR_WEIGHTS.reduce((a, b) => a + b, 0);
@@ -185,125 +183,130 @@ function weighted(random: Random) {
   return STARS[0];
 }
 
-function stars(sky: Buffer) {
-  const random = new Random(11);
-  for (let i = 0; i < 1210; i++) {
-    const bright = i >= 1100;
-    const x = random.uniform(0, SKY.width);
-    const y = random.uniform(0, SKY.height);
-    const colour = weighted(random);
-    const a = bright ? random.uniform(0.55, 0.95) : random.uniform(0.12, 0.45);
-    const sigma = bright ? random.uniform(0.55, 0.8) : random.uniform(0.35, 0.55);
-    const spikes = bright && random.random() < 0.35;
-    const g = gauss(x, y, sigma, sigma);
-    const reach = spikes ? 8 : 3;
-    sky.add(colour, [x - reach, y - reach, x + reach, y + reach], (px, py) => {
-      let v = g.at(px, py) * a;
-      if (spikes) {
-        const [dx, dy] = [Math.abs(px - x), Math.abs(py - y)];
-        v +=
-          0.5 *
-          a *
-          (Math.exp(-0.5 * (dy / 0.35) ** 2 - dx / 2.2) +
-            Math.exp(-0.5 * (dx / 0.35) ** 2 - dy / 2.2));
-      }
-      return v;
-    });
-  }
+const fieldTones: readonly Colour[] = Array.from(
+  { length: FIELD_STEPS },
+  (_, k) =>
+    mix(unit(SKY_TOP), unit(SKY_BOTTOM), k / (FIELD_STEPS - 1)).map(
+      (v) => Math.round(v * 255) / 255,
+    ) as unknown as Colour,
+);
+const fieldTone = (y: number) =>
+  fieldTones[Math.min(FIELD_STEPS - 1, Math.floor((y / SKY.height) * FIELD_STEPS))]!;
+
+// A flat shape: `colour` added at `alpha` inside `inside`, within `window` (logical px).
+interface Shape {
+  readonly window: readonly [number, number, number, number];
+  readonly inside: (x: number, y: number) => boolean;
+  readonly colour: Colour;
+  readonly alpha: number;
 }
 
-// A small tilted two-armed spiral galaxy: log-spiral arms as Gaussian beads, then a core.
-function spiral(sky: Buffer, cx: number, cy: number, size: number, tilt: number, rot: number) {
-  const random = new Random(5);
-  const beads: { x: number; y: number; w: number }[] = [];
+function shape(
+  window: readonly [number, number, number, number],
+  inside: (x: number, y: number) => boolean,
+  colour: string,
+  alpha: number,
+): Shape {
+  return { window, inside, colour: unit(colour), alpha };
+}
+const around = (cx: number, cy: number, r: number) => [cx - r, cy - r, cx + r, cy + r] as const;
+
+// A small tilted two-armed spiral: each arm a chain of discs thinning outward, round a core.
+function spiral(cx: number, cy: number, size: number, tilt: number, rot: number): Shape[] {
+  const beads: { x: number; y: number; r: number }[] = [];
   for (let arm = 0; arm < 2; arm++) {
-    for (let i = 0; i < 70; i++) {
-      const t = i / 69;
+    for (let i = 0; i < 48; i++) {
+      const t = i / 47;
       const th = arm * Math.PI + t * 3.4;
       const r = size * (0.12 + 0.88 * t);
       const [u, w] = [r * Math.cos(th), r * Math.sin(th) * tilt];
       beads.push({
         x: cx + u * Math.cos(rot) - w * Math.sin(rot),
         y: cy + u * Math.sin(rot) + w * Math.cos(rot),
-        w: (1 - 0.7 * t) * random.uniform(0.6, 1),
+        r: size * (0.13 - 0.08 * t),
       });
     }
   }
-  const sigma = size * 0.09;
-  const reach = size * 1.2;
-  const field = (x: number, y: number) =>
-    beads.reduce(
-      (sum, b) => sum + b.w * Math.exp((-0.5 * ((x - b.x) ** 2 + (y - b.y) ** 2)) / sigma ** 2),
-      0,
-    );
-  // Normalise by the peak of the bead field on a coarse grid.
-  let peak = 0;
-  for (let y = cy - reach; y <= cy + reach; y += 1) {
-    for (let x = cx - reach; x <= cx + reach; x += 1) peak = Math.max(peak, field(x, y));
-  }
-  sky.add(
-    MARKER.andromeda!,
-    [cx - reach, cy - reach, cx + reach, cy + reach],
-    (x, y) => (field(x, y) / peak) * 0.55,
-  );
-  const core = gauss(cx, cy, size * 0.22, size * 0.22 * tilt, rot);
-  sky.add("#dcc3f2", core.window, (x, y) => core.at(x, y) * 0.6);
+  const arms = (x: number, y: number) =>
+    beads.some((b) => (x - b.x) ** 2 + (y - b.y) ** 2 <= b.r * b.r);
+  return [
+    shape(around(cx, cy, size * 1.2), arms, MARKER.andromeda!, 0.42),
+    shape(
+      around(cx, cy, size * 0.3),
+      ellipse(cx, cy, size * 0.24, size * 0.24 * tilt + 1, rot),
+      "#dcc3f2",
+      0.62,
+    ),
+  ];
 }
 
-// Play view px to sky canvas px.
-const P = (x: number, y: number) => [x + SKY.offset, y] as const;
-
-function phenomena(sky: Buffer) {
+function phenomena(): Shape[] {
+  const shapes: Shape[] = [];
+  // Phantom's violet nebula in its marker hue with a Whirlpool teal knot, over the arc's left
+  // end: noise-edged flat clouds in two steps.
+  const cloud = valueNoise(8, SKY.width, SKY.height, 26);
+  const [nx, ny] = P(48, 46);
+  const nebula = (x: number, y: number) => {
+    const [c, s] = [Math.cos(0.4), Math.sin(0.4)];
+    const [dx, dy] = [x - nx, y - ny];
+    const d = ((dx * c + dy * s) / 42) ** 2 + ((-dx * s + dy * c) / 26) ** 2;
+    return Math.exp(-0.5 * d) * (0.35 + 0.65 * cloud(x, y));
+  };
+  // The inner step follows the cloud less, a rounder brighter heart.
+  const core = (x: number, y: number) =>
+    nebula(x, y) * 0.5 + Math.exp(-0.5 * (((x - nx) / 30) ** 2 + ((y - ny) / 20) ** 2)) * 0.5;
+  shapes.push(shape(around(nx, ny, 110), (x, y) => nebula(x, y) > 0.3, MARKER.phantom!, 0.14));
+  shapes.push(shape(around(nx, ny, 110), (x, y) => core(x, y) > 0.62, MARKER.phantom!, 0.12));
+  const [kx, ky] = P(68, 62);
+  const knot = (x: number, y: number) => {
+    const [c, s] = [Math.cos(0.4), Math.sin(0.4)];
+    const [dx, dy] = [x - kx, y - ky];
+    const d = ((dx * c + dy * s) / 20) ** 2 + ((-dx * s + dy * c) / 14) ** 2;
+    return Math.exp(-0.5 * d) * cloud(x + 47, y + 29);
+  };
+  shapes.push(shape(around(kx, ky, 50), (x, y) => knot(x, y) > 0.4, MARKER.whirlpool!, 0.14));
   // Andromeda's blue: a tilted spiral under the arc, left of its middle.
-  spiral(sky, ...P(290, 126), 26, 0.38, -0.25);
+  shapes.push(...spiral(...P(290, 126), 26, 0.38, -0.25));
   // Cartwheel's coral: a ring galaxy with a cream nucleus, under the arc, right of its middle.
   const [rx, ry] = P(452, 120);
-  const outer = gauss(rx, ry, 15, 6.5, 0.15);
-  const inner = gauss(rx, ry, 10, 4.2, 0.15);
-  sky.add(
-    MARKER.cartwheel!,
-    outer.window,
-    (x, y) => Math.max(0, outer.at(x, y) - inner.at(x, y)) * 0.65,
+  const outer = ellipse(rx, ry, 15, 6.6, 0.15);
+  const hole = ellipse(rx, ry, 10, 4.2, 0.15);
+  shapes.push(
+    shape(around(rx, ry, 18), (x, y) => outer(x, y) && !hole(x, y), MARKER.cartwheel!, 0.5),
   );
-  const nucleus = gauss(rx, ry, 2.2, 1.6);
-  sky.add("#ead4aa", nucleus.window, (x, y) => nucleus.at(x, y) * 0.7);
+  shapes.push(shape(around(rx, ry, 4), ellipse(rx, ry, 2.6, 1.9), "#ead4aa", 0.7));
   // Needle's silver: an edge-on galaxy under the arc, left of Andromeda.
-  const needle = gauss(...P(200, 148), 26, 2.2, -0.21);
-  sky.add(MARKER.needle!, needle.window, (x, y) => needle.at(x, y) * 0.45);
-  const bulge = gauss(...P(200, 148), 4, 2.4, -0.21);
-  sky.add("#ead4aa", bulge.window, (x, y) => bulge.at(x, y) * 0.45);
-  // Phantom's violet nebula in its marker hue with a Whirlpool teal knot, over the arc's left end.
-  const cloud = valueNoise(8, SKY.width, SKY.height, 22);
-  const nebula = gauss(...P(48, 46), 42, 26, 0.4);
-  sky.add(MARKER.phantom!, nebula.window, (x, y) => nebula.at(x, y) * (0.2 + 0.25 * cloud(x, y)));
-  const knot = gauss(...P(68, 62), 20, 14, 0.4);
-  sky.add(MARKER.whirlpool!, knot.window, (x, y) => knot.at(x, y) * (0.12 + 0.18 * cloud(x, y)));
+  const [ex, ey] = P(200, 148);
+  shapes.push(shape(around(ex, ey, 34), ellipse(ex, ey, 31, 2.4, -0.21), MARKER.needle!, 0.36));
+  shapes.push(shape(around(ex, ey, 7), ellipse(ex, ey, 5.5, 3, -0.21), "#ead4aa", 0.5));
   // Whirlpool's teal: a planetary nebula ring with a shimmer core, under Andromeda.
-  const ring = gauss(...P(600, 196), 7, 7);
-  const hole = gauss(...P(600, 196), 4.6, 4.6);
-  sky.add(
-    MARKER.whirlpool!,
-    ring.window,
-    (x, y) => Math.max(0, ring.at(x, y) - hole.at(x, y)) * 0.7,
+  const [px, py] = P(600, 196);
+  shapes.push(
+    shape(
+      around(px, py, 9),
+      (x, y) =>
+        (x - px) ** 2 + (y - py) ** 2 <= 7.5 ** 2 && (x - px) ** 2 + (y - py) ** 2 > 4.5 ** 2,
+      MARKER.whirlpool!,
+      0.55,
+    ),
   );
-  const star = gauss(...P(600, 196), 1.1, 1.1);
-  sky.add("#8fe0f2", star.window, (x, y) => star.at(x, y) * 0.9);
-  // A comet between Whirlpool and Needle, its tail rising to the right.
+  shapes.push(
+    shape(around(px, py, 2), (x, y) => (x - px) ** 2 + (y - py) ** 2 <= 1.6 ** 2, "#8fe0f2", 0.9),
+  );
+  // A comet between Whirlpool and Needle, its tail rising to the right in two flat steps.
   const [hx, hy] = P(470, 30);
-  sky.add("#8fe0f2", [hx, hy - 20, hx + 52, hy + 6], (x, y) => {
-    const t = (x - hx) / 52;
-    if (t < 0 || t > 1) return 0;
-    return Math.exp(-0.5 * ((y - (hy - (x - hx) * 0.25)) / (0.8 + 3 * t)) ** 2) * (1 - t) * 0.55;
-  });
-  const head = gauss(hx, hy, 1.4, 1.4);
-  sky.add("#dcc3f2", head.window, (x, y) => head.at(x, y) * 0.9);
-  // A star cluster under Phantom, for taller views.
-  const random = new Random(4);
-  for (let i = 0; i < 26; i++) {
-    const s = gauss(...P(128 + 9 * normal(random), 196 + 6 * normal(random)), 0.6, 0.6);
-    const a = random.uniform(0.4, 0.9);
-    sky.add("#dcc3f2", s.window, (x, y) => s.at(x, y) * a);
-  }
+  const tail = (length: number, base: number, spread: number) => (x: number, y: number) => {
+    const t = (x - hx) / length;
+    if (t < 0 || t > 1) return false;
+    const half = (base + spread * t) * Math.min(1, (1 - t) * 5);
+    return Math.abs(y - (hy - (x - hx) * 0.25)) <= half;
+  };
+  shapes.push(shape([hx, hy - 20, hx + 52, hy + 6], tail(52, 1.1, 2.6), "#8fe0f2", 0.22));
+  shapes.push(shape([hx, hy - 12, hx + 30, hy + 4], tail(30, 0.7, 0.9), "#8fe0f2", 0.3));
+  shapes.push(
+    shape(around(hx, hy, 2), (x, y) => (x - hx) ** 2 + (y - hy) ** 2 <= 1.6 ** 2, "#dcc3f2", 0.9),
+  );
+  return shapes;
 }
 
 // A standard normal deviate (Box-Muller) from the seeded generator.
@@ -318,8 +321,8 @@ function legPoints(): (readonly [number, number])[] {
 }
 
 // The guard's footprint on the sky's pixels: 1 inside a chart mark's keep-out, else 0.
-function footprint(width: number, height: number, density: number, pad = 0): Float32Array {
-  const mask = new Float32Array(width * height);
+function footprint(width: number, height: number, density: number, pad = 0): Uint8Array {
+  const mask = new Uint8Array(width * height);
   const fill = (
     x0: number,
     y0: number,
@@ -367,62 +370,122 @@ function footprint(width: number, height: number, density: number, pad = 0): Flo
   return mask;
 }
 
-// Separable Gaussian blur of a single-channel image, edges clamped.
-function blurChannel(values: Float32Array, width: number, height: number, sigma: number) {
-  const reach = Math.ceil(sigma * 3);
-  const kernel = Array.from({ length: 2 * reach + 1 }, (_, i) =>
-    Math.exp(-((i - reach) ** 2) / (2 * sigma * sigma)),
-  );
-  const sum = kernel.reduce((a, b) => a + b, 0);
-  const k = kernel.map((v) => v / sum);
-  const tmp = new Float32Array(values.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let v = 0;
-      for (let i = -reach; i <= reach; i++)
-        v += values[y * width + Math.min(width - 1, Math.max(0, x + i))]! * k[i + reach]!;
-      tmp[y * width + x] = v;
+// Crisp stars on the logical pixel grid: a dim star is one logical px, a bright one a cross
+// with half-strength arms, a third of them with a second, fainter step. None lies within
+// GUARD.stars of the footprint.
+function stars(sky: Pixels) {
+  const d = SKY.density;
+  const keepOut = footprint(SKY.width, SKY.height, 1, GUARD.stars);
+  const cell = (cx: number, cy: number, colour: Colour, alpha: number) => {
+    if (cx < 0 || cy < 0 || cx >= SKY.width || cy >= SKY.height) return;
+    for (let j = 0; j < d; j++) {
+      for (let i = 0; i < d; i++) {
+        const p = (cy * d + j) * sky.width + cx * d + i;
+        sky.set(p, add(sky.get(p), colour, alpha));
+      }
     }
-  }
-  const out = new Float32Array(values.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let v = 0;
-      for (let i = -reach; i <= reach; i++)
-        v += tmp[Math.min(height - 1, Math.max(0, y + i)) * width + x]! * k[i + reach]!;
-      out[y * width + x] = v;
+  };
+  const star = (x: number, y: number, colour: Colour, a: number, arms: number) => {
+    const [cx, cy] = [Math.floor(x), Math.floor(y)];
+    for (let j = -arms; j <= arms; j++) {
+      for (let i = -arms; i <= arms; i++) {
+        const [ix, iy] = [cx + i, cy + j];
+        if (ix >= 0 && iy >= 0 && ix < SKY.width && iy < SKY.height && keepOut[iy * SKY.width + ix])
+          return;
+      }
     }
+    cell(cx, cy, colour, a);
+    for (let k = 1; k <= arms; k++) {
+      const step = k === 1 ? 0.45 : 0.2;
+      for (const [i, j] of [
+        [k, 0],
+        [-k, 0],
+        [0, k],
+        [0, -k],
+      ] as const)
+        cell(cx + i, cy + j, colour, a * step);
+    }
+  };
+  const random = new Random(11);
+  for (let i = 0; i < 1210; i++) {
+    const bright = i >= 1100;
+    const x = random.uniform(0, SKY.width);
+    const y = random.uniform(0, SKY.height);
+    const colour = unit(weighted(random));
+    const a = bright ? random.uniform(0.55, 0.95) : random.uniform(0.12, 0.45);
+    random.uniform(0, 1); // the retired glow size, so each star keeps its place
+    const spikes = bright && random.random() < 0.35;
+    star(x, y, colour, a, bright ? (spikes ? 2 : 1) : 0);
   }
-  return out;
+  // A star cluster under Phantom, for taller views.
+  const cluster = new Random(4);
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = P(128 + 9 * normal(cluster), 196 + 6 * normal(cluster));
+    star(x, y, unit("#dcc3f2"), cluster.uniform(0.4, 0.9), 0);
+  }
 }
 
-// Caps the sky's luminance at `target` (at most GUARD.cap) inside the footprint, feathered by a
-// Gaussian, then fails if any footprint pixel is still above the cap.
-function guard(sky: Buffer, target: number) {
-  const { width, height, density } = sky;
-  // The cap feathers out from a footprint grown by two sigmas, so it is whole on the marks.
-  const mask = footprint(width, height, density);
-  const soft = blurChannel(
-    footprint(width, height, density, 2 * GUARD.sigma),
-    width,
-    height,
-    GUARD.sigma * density,
-  );
-  for (let i = 0; i < width * height; i++) {
-    const m = Math.min(1, soft[i]! * GUARD.gain);
-    if (m <= 0) continue;
-    const [r, g, b] = [sky.data[i * 3]!, sky.data[i * 3 + 1]!, sky.data[i * 3 + 2]!];
-    const L = luminance(r, g, b);
-    if (L <= target) continue;
-    const scale = target / L;
-    for (let k = 0; k < 3; k++) {
-      const v = sky.data[i * 3 + k]!;
-      sky.data[i * 3 + k] = v * (1 - m) + srgb(linear(v) * scale) * m;
+// The sky before the guard, at 2 by 2 samples per pixel for its shapes' edges.
+function unguardedSky(): Pixels {
+  const d = SKY.density;
+  const sky = new Pixels(SKY.width * d, SKY.height * d);
+  // The Milky Way: a lavender band from the upper left in flat steps, with a dark dust lane.
+  const coarse = valueNoise(3, SKY.width, SKY.height, 30);
+  const fine = valueNoise(6, SKY.width, SKY.height, 18);
+  const band = (x: number, y: number) => 0.78 * coarse(x, y) + 0.22 * fine(x, y);
+  const line = (x: number) => 0.34 * (x - SKY.offset) + 40;
+  const milky = unit(MILKY_WAY);
+  const dust = unit(SKY_TOP);
+  const shapes = phenomena();
+  const sample = (x: number, y: number): Colour => {
+    let c = fieldTone(y);
+    const dy = (y - line(x)) / 42;
+    if (dy * dy < 16) {
+      const n = band(x, y);
+      const density = Math.exp(-0.5 * dy * dy) * (0.1 + 0.18 * n);
+      const step = BAND.findLast(({ above }) => density > above);
+      if (step) c = add(c, milky, step.alpha);
+      if (Math.exp(-0.5 * ((y - line(x) - 6) / 7) ** 2) * n > 0.36) c = mix(c, dust, 0.55);
+    }
+    for (const s of shapes) {
+      const [x0, y0, x1, y1] = s.window;
+      if (x >= x0 && x < x1 && y >= y0 && y < y1 && s.inside(x, y)) c = add(c, s.colour, s.alpha);
+    }
+    return c;
+  };
+  const offsets = [0.25, 0.75];
+  for (let py = 0; py < sky.height; py++) {
+    for (let px = 0; px < sky.width; px++) {
+      const sum = [0, 0, 0];
+      for (const oy of offsets) {
+        for (const ox of offsets) {
+          const c = sample((px + ox) / d, (py + oy) / d);
+          for (let k = 0; k < 3; k++) sum[k]! += c[k]!;
+        }
+      }
+      sky.set(py * sky.width + px, sum.map((v) => v / 4) as unknown as Colour);
     }
   }
+  stars(sky);
+  return sky;
+}
+
+// Holds the sky's luminance at `target` (at most GUARD.cap) inside the footprint grown by
+// GUARD.pad, with a hard edge, then fails if any footprint pixel is still above the cap.
+function guard(sky: Pixels, target: number) {
+  const { width, height } = sky;
+  const mask = footprint(width, height, SKY.density);
+  const held = footprint(width, height, SKY.density, GUARD.pad);
   for (let i = 0; i < width * height; i++) {
-    if (mask[i] === 0) continue;
-    const L = luminance(sky.data[i * 3]!, sky.data[i * 3 + 1]!, sky.data[i * 3 + 2]!);
+    if (!held[i]) continue;
+    const [r, g, b] = sky.get(i);
+    const L = luminance(r, g, b);
+    if (L <= target) continue;
+    sky.set(i, [r, g, b].map((v) => srgb(linear(v) * (target / L))) as unknown as Colour);
+  }
+  for (let i = 0; i < width * height; i++) {
+    if (!mask[i]) continue;
+    const L = luminance(...sky.get(i));
     // The byte rounding of a capped pixel stays within 2% of the cap.
     if (L > GUARD.cap * 1.02) {
       throw new Error(
@@ -432,35 +495,9 @@ function guard(sky: Buffer, target: number) {
   }
 }
 
-// The sky before the guard.
-function unguardedSky(): Buffer {
-  const sky = new Buffer(SKY.width * SKY.density, SKY.height * SKY.density, SKY.density);
-  const [top, bottom] = [rgb(SKY_TOP), rgb(SKY_BOTTOM)].map((c) => c.map((v) => v / 255));
-  for (let py = 0; py < sky.height; py++) {
-    const t = py / (sky.height - 1);
-    for (let px = 0; px < sky.width; px++) {
-      for (let k = 0; k < 3; k++)
-        sky.data[(py * sky.width + px) * 3 + k] = top![k]! * (1 - t) + bottom![k]! * t;
-    }
-  }
-  // The Milky Way: a lavender band from the upper left, with a dust lane along it.
-  const coarse = valueNoise(3, SKY.width, SKY.height, 30);
-  const fine = valueNoise(6, SKY.width, SKY.height, 13);
-  const band = (x: number, y: number) => 0.65 * coarse(x, y) + 0.35 * fine(x, y);
-  const line = (x: number) => 0.34 * (x - SKY.offset) + 40;
-  sky.add("#5f4fa3", [0, 0, SKY.width, SKY.height], (x, y) => {
-    const d = (y - line(x)) / 42;
-    return d * d > 16 ? 0 : Math.exp(-0.5 * d * d) * (0.1 + 0.18 * band(x, y));
-  });
-  sky.over(SKY_TOP, (x, y) => Math.exp(-0.5 * ((y - line(x) - 6) / 7) ** 2) * 0.55 * band(x, y));
-  stars(sky);
-  phenomena(sky);
-  return sky;
-}
-
 // The sky guarded at `target`.
-function guardedSky(unguarded: Buffer, target: number): RgbaImage {
-  const sky = new Buffer(unguarded.width, unguarded.height, unguarded.density);
+function guardedSky(unguarded: Pixels, target: number): RgbaImage {
+  const sky = new Pixels(unguarded.width, unguarded.height);
   sky.data.set(unguarded.data);
   guard(sky, target);
   return sky.toImage();
@@ -468,7 +505,7 @@ function guardedSky(unguarded: Buffer, target: number): RgbaImage {
 
 // Footprint pixels of a decoded sky above the cap's 2% allowance, at native size and in the 2x2
 // boxes that touch the footprint (display size).
-function decodedGuardFailures({ data, width, height }: RgbaImage, mask: Float32Array) {
+function decodedGuardFailures({ data, width, height }: RgbaImage, mask: Uint8Array) {
   const at = (i: number) =>
     luminance(data[i * 4]! / 255, data[i * 4 + 1]! / 255, data[i * 4 + 2]! / 255);
   const limit = GUARD.cap * 1.02;
@@ -495,7 +532,7 @@ export async function routeSkyWebp(): Promise<{
   target: number;
 }> {
   const unguarded = unguardedSky();
-  const mask = footprint(unguarded.width, unguarded.height, unguarded.density);
+  const mask = footprint(unguarded.width, unguarded.height, SKY.density);
   for (let step = Math.round(GUARD.cap * 1000); step >= Math.round(GUARD.floor * 1000); step--) {
     const target = step / 1000;
     const image = guardedSky(unguarded, target);
@@ -508,15 +545,28 @@ export async function routeSkyWebp(): Promise<{
 
 /* The ground */
 
+// Pixel art on the logical grid (2 by 2 image px each), the figures' pixel size.
 const AFTERGLOW = "#d68b72"; // space palette obstacle coral
 const RIM = "#f0bd68"; // space palette weapon amber
-const GRASS = { near: "#293a2c", far: "#3d5638", tip: "#86a65e" } as const;
+const GRASS = { far: "#3d5638", mid: "#334832", near: "#293a2c", tip: "#86a65e" } as const;
+// The grass's depth steps: the far tone down to `mid`, then the mid tone down to `near`, each
+// boundary on a long, low wave.
+const DEPTH = {
+  mid: (x: number) => 98 + 2 * Math.sin(x / 71 + 0.4),
+  near: (x: number) => 108 + 2 * Math.sin(x / 53 + 2.1),
+} as const;
+// The afterglow's alpha steps over the sky.
+const GLOW_STEP = 0.07;
+// The rim's strength by the sunset weight: the first step whose `above` it passes.
+const RIM_STEPS = [
+  { above: 0.6, lit: 0.9 },
+  { above: 0.25, lit: 0.68 },
+  { above: -1, lit: 0.45 },
+] as const;
 
 export function routeGround(): RgbaImage {
   const d = GROUND.density;
-  const [w, h] = [GROUND.width * d, GROUND.height * d];
-  const ground = new Buffer(w, h, d);
-  const alpha = new Float32Array(w * h);
+  const ground = new Pixels(GROUND.width * d, GROUND.height * d);
   const random = new Random(9);
   const tufts = Array.from({ length: Math.round(GROUND.width / 5) }, () => ({
     x: random.uniform(-10, GROUND.width + 10),
@@ -527,50 +577,37 @@ export function routeGround(): RgbaImage {
   const edge = (x: number) => GROUND.grass + 3 * Math.sin(x / 47) + 2 * Math.sin(x / 13 + 1.3);
   const tuft = (x: number) =>
     tufts.reduce((top, t) => Math.max(top, t.height * (1 - Math.abs(x - t.x) / 1.6)), 0);
-  const unit = (c: string): Rgb => {
-    const [r, g, b] = rgb(c);
-    return [r / 255, g / 255, b / 255];
-  };
   const glow = unit(AFTERGLOW);
+  const rimmed = mix(unit(GRASS.tip), unit(RIM), 0.5);
   const far = unit(GRASS.far);
-  const near = unit(GRASS.near);
-  const tip = unit(GRASS.tip);
-  const rim = unit(RIM);
-  const N = 4;
-  for (let px = 0; px < w; px++) {
-    // 4 by 4 samples per pixel for the grass line's coverage.
-    const xs = Array.from({ length: N }, (_, i) => (px + (i + 0.5) / N) / d);
-    const tops = xs.map((x) => edge(x) - Math.max(0, tuft(x)));
-    const x = (px + 0.5) / d;
-    const s = sun(x);
-    for (let py = 0; py < h; py++) {
-      const y = (py + 0.5) / d;
-      let cover = 0;
-      for (let i = 0; i < N; i++) {
-        for (let j = 0; j < N; j++) if ((py + (j + 0.5) / N) / d > tops[i]!) cover++;
+  for (let x = 0; x < GROUND.width; x++) {
+    const centre = x + 0.5;
+    const s = sun(centre);
+    const top = Math.round(edge(centre) - Math.max(0, tuft(centre)));
+    const lit = RIM_STEPS.find(({ above }) => s > above)!.lit;
+    const [mid, near] = [Math.round(DEPTH.mid(centre)), Math.round(DEPTH.near(centre))];
+    for (let y = 0; y < GROUND.height; y++) {
+      let colour: Colour;
+      let alpha = 1;
+      if (y < top) {
+        // The afterglow over the sky: coral in flat steps, rising to the grass line, strongest
+        // at the left.
+        const t = (y + 0.5) / GROUND.grass;
+        const a = Math.min(1, t) ** 2 * 0.28 * (0.35 + 0.65 * s);
+        alpha = Math.round(a / GLOW_STEP) * GLOW_STEP;
+        colour = glow;
+      } else if (y === top) {
+        colour = mix(far, rimmed, lit);
+      } else {
+        colour = unit(y < mid ? GRASS.far : y < near ? GRASS.mid : GRASS.near);
       }
-      const grass = cover / (N * N);
-      const top = Math.min(...tops);
-      const depth = Math.min(1, Math.max(0, (y - edge(x)) / (GROUND.height - GROUND.grass)));
-      const lit = y < top + 2 ? 0.45 + 0.45 * s : 0;
-      const g = [0, 1, 2].map((k) => {
-        const base = far[k]! * (1 - depth) + near[k]! * depth;
-        const rimmed = tip[k]! * 0.5 + rim[k]! * 0.5;
-        return base * (1 - lit) + rimmed * lit;
-      });
-      // The afterglow over the sky: coral, rising to 0.28 at the grass line, strongest at the left.
-      const t = Math.min(1, Math.max(0, y / GROUND.grass));
-      const glowAlpha = t * t * 0.28 * (0.35 + 0.65 * s);
-      const i = py * w + px;
-      const a = grass + (1 - grass) * glowAlpha;
-      alpha[i] = a;
-      for (let k = 0; k < 3; k++) {
-        ground.data[i * 3 + k] =
-          a === 0 ? 0 : (g[k]! * grass + glow[k]! * glowAlpha * (1 - grass)) / a;
+      for (let j = 0; j < d; j++) {
+        for (let i = 0; i < d; i++)
+          ground.set((y * d + j) * ground.width + x * d + i, colour, alpha);
       }
     }
   }
-  return ground.toImage(alpha);
+  return ground.toImage();
 }
 
 const entry = (

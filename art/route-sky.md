@@ -1,8 +1,8 @@
 # Route sky
 
-- Rebuild with `node art/tools/route-sky.ts` (about 2 s). It writes
+- Rebuild with `node art/tools/route-sky.ts` (about 5 s). It writes
   `public/art/route-sky.webp` (opaque, lossy WebP at quality 90),
-  `route-ground.png` (soft alpha) and their `route-` entries
+  `route-ground.png` (flat alpha steps) and their `route-` entries
   in the root [manifest](../public/art/manifest.json). It reads each galaxy's
   marker from [galaxies.json](../public/art/galaxies.json), so rebuild it after
   `node art/tools/galaxies.ts` changes a marker.
@@ -10,7 +10,10 @@
   `story-ada-skywatch` and `story-penny-sitting`
   ([Ada's sprites](storybook.md#adas-sprites)), and lists them with the story
   entries.
-- Painted (anti-aliased) art, not pixel art; the figures are pixel sprites.
+- Flat tones under one light, simple large shapes and no blur or glow. The
+  sky's shapes have anti-aliased edges (2 by 2 samples per pixel) and its
+  stars are crisp squares on the logical pixel grid. The ground is pixel art
+  on the logical grid, the figures' pixel size. Reruns are byte-identical.
 
 The backdrop of the [galaxy selector](layout.md#galaxy-selector): an evening
 sky full of stars, galaxies and stellar phenomena behind the route chart, and
@@ -47,14 +50,23 @@ looking up at it.
 Every colour is from the [space palette](space-palette.md), its in-between
 ramp, or a galaxy's [marker hue](galaxies.md#markers).
 
-| Part      | Rule                                                                                                                                                                                      |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field     | Vertical gradient from `#1F1A38` (in-between, darkest) at the top to `#292734` (space `background`) at the bottom                                                                         |
-| Milky Way | `#5F4FA3` added along `y = 0.34 x + 40` (play view px), Gaussian sigma 42 across, at 0.10 to 0.28 by two octaves of value noise (30, 13)                                                  |
-| Dust lane | `#1F1A38` over the band 6 below its centre line, sigma 7, at up to 0.55 by the same noise                                                                                                 |
-| Stars     | 1,100 dim (alpha 0.12 to 0.45) and 110 bright (0.55 to 0.95, a third with cross spikes) in `#C4AFCC`, `#DCC3F2`, `#9B82D4`, `#70ACE8`, `#8FE0F2` and `#F0BD68`, weighted 5, 4, 3, 1, 1, 1 |
+| Part      | Rule                                                                                                                                                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field     | Five flat horizontal steps 108 high, top to bottom: `#1F1A38` (in-between, darkest), `#221D37`, `#242036`, `#262435` and `#292734` (space `background`)                                                                                         |
+| Milky Way | `#5F4FA3` added along `y = 0.34 x + 40` (play view px) in three flat steps at 0.08, 0.15 and 0.22, where its density `exp(-d² / 2) (0.10 + 0.18 n)` passes 0.06, 0.13 and 0.20; `d` is the distance across over 42, `n` value noise (30 and 18) |
+| Dust lane | `#1F1A38` at 0.55 where `exp(-e² / 2) n` passes 0.36, `e` the distance from the line 6 below the band's centre over 7                                                                                                                           |
+| Stars     | 1,100 dim stars of one logical px (alpha 0.12 to 0.45) and 110 bright crosses (0.55 to 0.95, arms at 0.45 of it, a third with a second step at 0.2) in the six star colours below; none within 5 of the guard's footprint                       |
+
+Star colours: `#C4AFCC`, `#DCC3F2`, `#9B82D4`, `#70ACE8`, `#8FE0F2` and
+`#F0BD68`, weighted 5, 4, 3, 1, 1, 1.
 
 Phenomena sit in the chart's gaps, under the arc and over its ends (play view px).
+Each is one to three flat shapes, each colour added at one alpha: a spiral of
+two chains of discs thinning outward round a core, a ring as an elliptical
+annulus with a nucleus, an edge-on galaxy as a thin ellipse with a bulge, the
+nebula as two noise-edged cloud steps and a teal knot, a planetary nebula as an
+annulus round a core, a comet as two tapered tail steps and a head, and the
+cluster as 26 one-px stars.
 A galaxy's colour in a phenomenon is that galaxy's `marker` in `galaxies.json`,
 read at build time, never a copy; the table shows today's values:
 
@@ -83,17 +95,17 @@ whole view. Its footprint, in play view px (`GUARD` in the tool):
   ([layout](layout.md#galaxy-selector));
 - the close X's corner: play view x 600 to the sky's right edge, y 0 to 56.
 
-Inside the footprint the sky's WCAG relative luminance is scaled down to at
-most a target `T` (its linear RGB times `T / L`), feathered outward by a
-Gaussian of sigma 3 over the footprint grown by 6, at gain 1.6. The cap is
-0.028 with a 2% allowance (byte rounding), checked on the rendered sky and on
-the decoded WebP, at native size and in every 2x2 box that touches the
-footprint (display size). The build fails on any pixel or box above it.
-Lossy encoding brightens some guarded pixels, so `T` is the first of 0.028,
-0.027 and so on down to 0.024 (`GUARD.floor`) whose decoded sky holds the cap.
-The current target is 0.024: the decoded footprint peaks at 0.0282.
-The field itself is 0.013 to 0.022, so the guard shows only where a star,
-the band or a phenomenon crosses a mark.
+Inside the footprint grown by 3 (`GUARD.pad`), with a hard edge, the sky's WCAG
+relative luminance is scaled down to at most a target `T` (its linear RGB times
+`T / L`). A flat tone stays flat under the guard, so where the Milky Way crosses
+a mark it steps down to one darker tone. The cap is 0.028 with a 2% allowance
+(byte rounding), checked on the rendered sky and on the decoded WebP, at native
+size and in every 2x2 box that touches the footprint (display size). The build
+fails on any pixel or box above it. Lossy encoding brightens some guarded
+pixels, so `T` is the first of 0.028, 0.027 and so on down to 0.024
+(`GUARD.floor`) whose decoded sky holds the cap. The current target is 0.026:
+the decoded footprint peaks at 0.0282. The field itself is 0.013 to 0.022, so
+the guard shows only where the band crosses a mark.
 
 Contrast at the cap (WCAG, a grey sky at 0.028):
 
@@ -108,13 +120,13 @@ Contrast at the cap (WCAG, a grey sky at 0.028):
 
 `route-ground` is transparent above the grass and opaque below it.
 
-| Part       | Rule                                                                                                                                                                           |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Grass line | 86 below the strip's top (34 above the view's bottom), `+ 3 sin(x / 47) + 2 sin(x / 13 + 1.3)`, with 192 tufts 2 to 6 high and 3.2 wide; 4 by 4 samples per pixel for its edge |
-| Grass      | `#3D5638` at the line to `#293A2C` at the strip's bottom                                                                                                                       |
-| Rim light  | The top 2 of the grass mixed toward `#86A65E` and amber `#F0BD68` half and half, at 0.45 to 0.90 by the sunset weight                                                          |
-| Afterglow  | Coral `#D68B72` over the sky above the grass, alpha `0.28 t^2` with `t` from 0 at the strip's top to 1 at the grass line, times 0.35 to 1 by the sunset weight                 |
-| Sunset     | The warm light's weight, a Gaussian of sigma 260 centred 40 left of the play view's left edge                                                                                  |
+| Part       | Rule                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Grass line | 86 below the strip's top (34 above the view's bottom), `+ 3 sin(x / 47) + 2 sin(x / 13 + 1.3)`, with 192 tufts 2 to 6 high and 3.2 wide, rounded per logical column                      |
+| Grass      | Three flat depth steps, `#3D5638` at the line, `#334832` from `98 + 2 sin(x / 71 + 0.4)` and `#293A2C` from `108 + 2 sin(x / 53 + 2.1)`                                                  |
+| Rim light  | Each column's top px, `#3D5638` mixed toward `#86A65E` and amber `#F0BD68` half and half: 0.90 where the sunset weight passes 0.6, 0.68 where it passes 0.25, otherwise 0.45             |
+| Afterglow  | Coral `#D68B72` over the sky above the grass, alpha `0.28 t^2` times 0.35 to 1 by the sunset weight, rounded to steps of 0.07, with `t` from 0 at the strip's top to 1 at the grass line |
+| Sunset     | The warm light's weight, a Gaussian of sigma 260 centred 40 left of the play view's left edge                                                                                            |
 
 The grass is ground, not space art, so its greens sit outside the space
 palette; its rim and the afterglow take the palette's amber and coral.
