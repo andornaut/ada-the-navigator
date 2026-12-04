@@ -1187,7 +1187,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Missile at a fixed 400. Scattershot dots fly at 600. None depends on her
   engine level.
 - Weapon reach is a fixed distance in world units, the same in every direction
-  and at every level, measured from the true muzzle. A missile that hits
+  and at every level, measured from the true muzzle. Finale allies use Ada's
+  reach. A missile that hits
   nothing explodes at the end of its reach.
 
   | Weapon        | Ada | Enemy                    |
@@ -1384,7 +1385,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Needle is the one bump without damage. Attacks and marked hazards also damage
   the shield.
 - A closing hull impact between Ada and an enemy deals 1 damage to Ada's
-  shield and 1 damage to the enemy hull, at most once per 0.5 seconds. Arrival protection still protects Ada,
+  shield and 1 damage to the enemy hull, at most once per 0.5 seconds on one
+  clock shared by all enemies and separate from scenery bumps. Arrival protection still protects Ada,
   and a closing ram can trigger the active finale flagship's surrender.
   Separating or placement contacts
   only push ships apart. Enemy-to-enemy avoidance and separation deal no damage.

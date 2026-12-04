@@ -179,31 +179,32 @@ Forward-gun ships fight with their weapons, not their hulls: in range, each
 keeps its nose on Ada, strafing sideways and firing, and backs off when she
 comes inside its preferred minimum. They never press in to ram.
 
-A ship's fighting range is the reach of its longest-reaching weapon
-([Flight and combat](rules.md#flight-and-combat)), 350 for every current
-enemy. Ada is in a ship's fight while she is within it. Each weapon fires once
-its own reach covers Ada.
+A ship's fighting range is the reach of its longest-reaching weapon with a
+fixed reach ([Flight and combat](rules.md#flight-and-combat)), 350 for every
+current enemy. Ada is in a ship's fight while she is within it. Each weapon
+fires once its own reach covers Ada; the Charged Lance and Mine Layer, which
+have no fixed reach, fire while Ada is within the fighting range.
 
 Preferred ranges are centre to centre in world units. Each step, the maximum
-is capped by the on-screen distance: the distance from Ada to the visible game
-area's edge along the line toward the ship, so the ship's centre stays on
-screen. Every minimum lies within reach of all of Ada's weapons and below the
+is capped by the on-screen distance: the distance from Ada to the edge of the
+visible game area, inside the device-safe insets, along the line toward the
+ship, so the ship's centre stays on screen. Every minimum lies within reach of all of Ada's weapons and below the
 smallest on-screen distance.
 
-| Archetype                   | Preferred range                                                          |
-| --------------------------- | ------------------------------------------------------------------------ |
-| `swarm`                     | 80–150                                                                   |
-| `fighter`                   | 100–250                                                                  |
-| `interceptor`               | 80–300; `strafe` passes cross Ada at the minimum and loop to the maximum |
-| `retaliator`                | 100–300                                                                  |
-| `frigate`                   | 100–350                                                                  |
-| `capital`, bosses, flagship | 100–350                                                                  |
-| `platform`, hostile station | Stationary                                                               |
+| Archetype                   | Preferred range                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `swarm`                     | 80–150                                                                                       |
+| `fighter`                   | 100–250                                                                                      |
+| `interceptor`               | 80–300; `strafe` passes cross Ada no closer than the minimum and loop out within the maximum |
+| `retaliator`                | 100–300                                                                                      |
+| `frigate`                   | 100–350                                                                                      |
+| `capital`, bosses, flagship | 100–350                                                                                      |
+| `platform`, hostile station | Stationary                                                                                   |
 
 | Behaviour    | Movement                                                                                                        |
 | ------------ | --------------------------------------------------------------------------------------------------------------- |
 | `chase`      | Closes to its preferred range, then holds there, strafing sideways and firing.                                  |
-| `hitAndRun`  | Rushes to the near edge of its range, fires a burst, pulls out past the far edge, comes back.                   |
+| `hitAndRun`  | Rushes into the near half of its range, fires a burst, pulls out past the far edge, comes back.                 |
 | `strafe`     | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.                          |
 | `swarm`      | Holds its range with erratic wobble and peer separation, so a pack rings Ada at range.                          |
 | `flee`       | Bounded morale retreat after low hull or pack losses, followed by gated recovery.                               |
@@ -236,7 +237,7 @@ the shared retreat defaults in source.
 Recovery requires actual line of sight, perception, engagement admission and the
 home leash; otherwise fixed last-seen investigation gives way to home patrol
 ([Retreat policy](#bounded-retreat-follow-up)). `strafe` passes no closer
-than the preferred minimum and loop back to the preferred maximum; `siege`
+than the preferred minimum and loop back within the preferred maximum; `siege`
 advances at half top speed; `escort` circles its leader on a station ring 60
 beyond the leader's spacing radius ([Hulls](#hulls), [Keep moving](#keep-moving)),
 intercepts Ada within 600 and falls back to `hitAndRun` without its leader.
@@ -421,7 +422,8 @@ is centred on its facing.
 Projectile speeds are world units per second. The three enemy-only weapons:
 
 - **Ring burst:** 8 bolts outward in a ring at 320 world units per second,
-  1.5 damage each, each reaching a fixed 200. Hostile stations fire every 3 seconds in Andromeda and
+  1.5 damage each, each reaching a fixed 200 from the hull edge, where the
+  bolts start. Hostile stations fire every 3 seconds in Andromeda and
   every 2 seconds in Cartwheel and Phantom.
 - **Mine layer:** drops a stationary mine behind the ship every 2 seconds in
   Cartwheel and Phantom, at most 4 at a time. A mine deals 3 damage when Ada's drawn ship touches its drawn
@@ -1142,12 +1144,10 @@ enemies and keep their own waiting behaviour.
   when its leader moves against the ring. An escort on station
   keeps its nose on Ada and strafes while it sees her, even beyond its firing
   range, and faces its travel otherwise.
-- **Turret holds:** a frigate or capital that would hold a point instead circles
-  it at least at the minimum speed, its centre on a circle of radius 2r around
-  the point on its seeded side, r being its spacing radius ([Hulls](#hulls)): 126
-  world units for a Shoulder frigate, 170 for a Hammer capital. Its turrets track
-  Ada as usual. A `siege` heavy within its preferred range circles Ada inside
-  that range instead of pressing straight in. Station guards keep their station-centred circle.
+- **Siege circling:** a `siege` heavy within its preferred range circles Ada
+  at mid-range, at least at the minimum speed, instead of pressing straight in.
+  Its turrets track Ada as usual. Station guards keep their station-centred
+  circle.
 - **Packs:** the members of one pack, two or more live ships sharing a pack ID,
   patrol one shared route instead of their own: the standard seeded ellipse,
   seeded from the pack ID, through the pack anchor, the mean of the live members'
@@ -1177,8 +1177,7 @@ enemies and keep their own waiting behaviour.
 | Value              | Setting                                                                                                    |
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
 | Minimum speed      | 0.25 of current top speed                                                                                  |
-| Turret hold circle | Radius 2r around the held point                                                                            |
-| Siege circling     | Inside its preferred range around Ada                                                                      |
+| Siege circling     | Mid-range around Ada, inside its preferred range                                                           |
 | Pack pair spacing  | Larger of the galaxy's member spacing and rA + rB + 20 (each r the larger of spacing and collision radius) |
 | Miner edge offset  | r + 20 from the drawn outline to the miner's centre                                                        |
 | Miner tracing pace | The minimum speed                                                                                          |
