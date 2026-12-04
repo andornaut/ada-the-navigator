@@ -1,14 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening } from "../testing/launch.ts";
-import { GAME_AREA } from "./edgeMarkers.ts";
+import { createEnemy } from "./ai/index.ts";
+import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { type Entropy, GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { TargetGrid } from "./targetGrid.ts";
 import { TargetMarkerRegistry } from "./targetMarkers.ts";
-import { flightWorldContext, worldDistance } from "./world/index.ts";
+import { flightWorldContext, worldDistance, worldPoint } from "./world/index.ts";
 
 // Reads every target each frame while `full` is set, as projections did before they were bounded:
 // no epoch holds, and every landmark and site counts as near Ada.
@@ -42,20 +44,27 @@ function flying(seed = 7) {
   return model;
 }
 
-/** One frame as the scene runs it: a step, the markers, and the targets Ada passes close by. */
+/**
+ * One frame as the scene runs it: a step, the markers, and the drawn destinations, stations and
+ * enemies in view, which the scene acknowledges.
+ */
 function frame(model: GameModel, input = PILOT) {
   model.state.dialogue = null;
   model.step(1 / 60, input);
   const markers = model.targetMarkers(GAME_AREA);
   const f = model.state.flight!;
+  const world = flightWorldContext(f);
   for (const marker of markers) {
     model.flightMarkerShown(marker);
-    if (worldDistance(flightWorldContext(f), f.player, marker) < 600) {
+    if (worldDistance(world, f.player, marker) < 600) {
       model.markerTargetDisplayed(marker.id);
     }
   }
   for (const object of f.objects) {
-    if (worldDistance(flightWorldContext(f), f.player, object) < 400) {
+    if (
+      ["destination", "enemy", "station"].includes(object.kind) &&
+      inGameArea(gameAreaPoint(f.player, worldPoint(world, f.player, object)))
+    ) {
       model.markerTargetDisplayed(object.id);
     }
   }
@@ -138,6 +147,20 @@ describe("bounded target sensing", () => {
     };
     const a = lanes(bounded);
     const b = lanes(reference);
+    // A frigate beside the second hop, which Ada sees there and identifies as an actor.
+    for (const { f, start } of [a, b]) {
+      const id = "sensing-frigate";
+      const at = { x: start.x + 2500 - 10000 + 150, y: start.y - 6000 };
+      const definition = enemyDefinition(1, "frigate", id);
+      f.objects.push({
+        ...at,
+        enemy: createEnemy(definition, { archetype: "frigate", id, packId: null, phase: 0 }, at),
+        hp: definition.hp,
+        id,
+        kind: "enemy",
+        radius: 10,
+      });
+    }
     // Hops 2,500 apart along lanes, flying a moment at each, so Ada passes in and out of range of
     // places, stations, caches and packs as on a long flight.
     let frames = 0;

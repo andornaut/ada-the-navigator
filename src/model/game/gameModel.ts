@@ -600,6 +600,13 @@ interface MarkedPoiVisit {
 /** A source of uniform unsigned 32-bit draws, read for each new flight's geography and seed. */
 export type Entropy = () => number;
 
+/** The loaded object kinds a target marker can stand for (gameplay/quests.md "Marker eligibility"). */
+const MARKER_OBJECT_KINDS: ReadonlySet<SpaceObject["kind"]> = new Set([
+  "destination",
+  "enemy",
+  "station",
+]);
+
 export class GameModel {
   private readonly markerRegistry = new TargetMarkerRegistry();
   /**
@@ -1412,8 +1419,10 @@ export class GameModel {
       return null;
     }
     const object = resolved.state === "present" ? resolved.object : undefined;
-    // Pickups keep their own cues: none is a marker target, whatever knowledge a save holds.
-    if (object?.kind === "pickup") {
+    // Only destinations, stations and enemies are marker targets among loaded objects; rocks,
+    // debris, hazards, wrecks and pickups keep their own cues, whatever knowledge a save holds or
+    // a draw acknowledges.
+    if (object && !MARKER_OBJECT_KINDS.has(object.kind)) {
       return null;
     }
     const landmark = object ? undefined : this.scannableSite(f, id);

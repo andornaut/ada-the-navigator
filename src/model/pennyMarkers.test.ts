@@ -421,6 +421,23 @@ describe("production unified marker facade", () => {
     store.set(other.id, "sensed");
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id, other.id]);
   });
+  it.each([
+    { kind: "rock" },
+    { kind: "debris" },
+    { kind: "hazard" },
+    { kind: "wreck" },
+    { amount: 4, kind: "pickup", role: "discovery" },
+  ] as const)("never marks a $kind, displayed or known", (shape) => {
+    const { flight, model, store } = fixture();
+    const object = { ...shape, hp: 1, id: `scenery:${shape.kind}`, radius: 20, x: 100, y: 0 };
+    flight.objects = [object as SpaceObject];
+    // A draw acknowledgment, as the sense-range capture once sent for every drawn object.
+    model.markerTargetDisplayed(object.id);
+    expect(store.get(object.id)).toBeUndefined();
+    store.set(object.id, "identified");
+    object.x = 2000;
+    expect(model.targetMarkers(GAME_AREA)).toEqual([]);
+  });
   it("hides on screen without identifying and never treats absence as explicit removal", () => {
     const { flight, model, place, store } = fixture();
     store.set(place.id, "sensed");
