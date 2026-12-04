@@ -238,6 +238,7 @@ export function createQuestsScreen(
   let places: readonly MapPlace[] = [];
   let selected: string | null = null;
   let renderedTrack: string | null = null;
+  let renderedTrackButton: HTMLButtonElement | undefined;
   let galaxy: GalaxyNumber | undefined;
   let origin: QuestOrigin = "list";
   let rootDismissal: Pick<QuestFooterData["dismiss"], "intent" | "label"> = {
@@ -245,6 +246,14 @@ export function createQuestsScreen(
     label: labels.close,
   };
   let signature = "";
+  const stateSignature = () =>
+    JSON.stringify([
+      entries,
+      places,
+      galaxy,
+      flightLog,
+      entries.map(({ id }) => tracking?.isTracked(id) === true),
+    ]);
   let listPage = 0;
   // The tallest page of the paged list since the card opened, in logical px.
   let pagedListHeight = 0;
@@ -329,16 +338,21 @@ export function createQuestsScreen(
       questId?: string;
       endpoint?: LocatedEndpoint;
       flightLog?: boolean;
+      track?: boolean;
       /** The pager step that changed the page, which keeps focus while it can still step. */
       pager?: -1 | 1;
     } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
+    const scrollTop = focus.track ? card.body.scrollTop : 0;
+    renderedTrackButton = undefined;
     for (const binding of renderedBindings.splice(0)) {
       binding.dispose();
     }
-    release();
+    if (!focus.track) {
+      release();
+    }
     footerLayout?.dispose();
     bodyLayout?.dispose();
     const visibleEntries = contextEntries ?? entries;
@@ -703,7 +717,7 @@ export function createQuestsScreen(
           !modal.hidden &&
           selected === track.id
         ) {
-          back();
+          render({ track: true });
         }
       });
     }
@@ -756,6 +770,12 @@ export function createQuestsScreen(
               }
               if (initial.action === "flightLog" && focus.flightLog) {
                 questFocus = button;
+              }
+              if (initial.action === "track") {
+                renderedTrackButton = button;
+                if (focus.track) {
+                  questFocus = button;
+                }
               }
               const update = (data: QuestsFooterSchema["button"]["props"]) => {
                 if (data.label !== props.label) {
@@ -844,8 +864,14 @@ export function createQuestsScreen(
       const [same, other] = focus.pager < 0 ? [previous, next] : [next, previous];
       questFocus = !same.disabled ? same : !other.disabled ? other : questFocus;
     }
-    layer = createModalLayer(modal);
-    leave = layer.open({ close: back, focus: questFocus ?? close }, card.card);
+    if (layer) {
+      focusTarget(questFocus ?? close);
+      card.body.scrollTop = scrollTop;
+    } else {
+      layer = createModalLayer(modal);
+      leave = layer.open({ close: back, focus: questFocus ?? close }, card.card);
+    }
+    signature = stateSignature();
   }
   function dispose(): void {
     disposed = true;
@@ -928,13 +954,6 @@ export function createQuestsScreen(
       currentGalaxy?: GalaxyNumber,
       nextFlightLog: readonly QuestFlightLogEntry[] = [],
     ): void {
-      const revision = JSON.stringify([
-        next,
-        knownPlaces,
-        currentGalaxy,
-        nextFlightLog,
-        next.map(({ id }) => tracking?.isTracked(id) === true),
-      ]);
       flightLog = nextFlightLog;
       if (!flightLog.length) {
         showingFlightLog = false;
@@ -942,6 +961,7 @@ export function createQuestsScreen(
       galaxy = currentGalaxy;
       entries = next;
       places = knownPlaces;
+      const revision = stateSignature();
       if (contextEntries) {
         const ids = new Set(contextEntries.map(({ id }) => id));
         contextEntries = next.filter(({ id }) => ids.has(id));
@@ -953,7 +973,10 @@ export function createQuestsScreen(
         }
       }
       if (!modal.hidden && (signature !== revision || renderedTrack !== trackKey(trackAction()))) {
-        render();
+        render({
+          track:
+            renderedTrackButton !== undefined && renderedTrackButton === document.activeElement,
+        });
       }
       signature = revision;
     },

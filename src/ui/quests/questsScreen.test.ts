@@ -166,6 +166,7 @@ it("presents only canonical supplied quest identities and never uses a label dic
 class QuestNode extends EventTarget {
   parentElement: QuestNode | null = null;
   children: QuestNode[] = [];
+  scrollTop = 0;
   readonly attributes = new Map<string, string>();
   readonly dataset: Record<string, string> = {};
   readonly style = { getPropertyValue: () => "", removeProperty: vi.fn(), setProperty: vi.fn() };
@@ -213,6 +214,9 @@ class QuestNode extends EventTarget {
   }
   get ownerDocument() {
     return document;
+  }
+  focus() {
+    Object.defineProperty(document, "activeElement", { configurable: true, value: this });
   }
   get parentNode() {
     return this.parentElement;
@@ -626,9 +630,17 @@ it("stops tracking through the footer and badges only a tracked quest's row and 
   screen.dispose();
 });
 
-it("tracks once through the standard footer control and returns to the same list page and row", () => {
-  const tracking = untracked();
-  const { track } = tracking;
+it("tracks in place, then Back returns to the same list page and row", () => {
+  let tracked = false;
+  const track = vi.fn(() => {
+    tracked = true;
+    return true;
+  });
+  const tracking = {
+    ...untracked(),
+    isTracked: (id: string) => tracked && id === trackableJob.id,
+    track,
+  };
   const { onClose, root, screen } = screenFixture(true, undefined, tracking);
   screen.setState([entry, { ...trackableJob, id: "survey:other" }, trackableJob], [], 1);
   screen.open();
@@ -648,21 +660,36 @@ it("tracks once through the standard footer control and returns to the same list
     "quest-back",
   ]);
   expect(producer.reveal.mock.lastCall?.[0].focus.dataset.action).toBe("quest-back");
+  body.scrollTop = 18;
+  const reveals = producer.reveal.mock.calls.length;
   clickQuestAction(button);
   clickQuestAction(button);
   expect(track).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
   expect(trackButton(root)).toBeUndefined();
+  expect(stopButton(root)?.textContent).toBe("Stop tracking");
+  expect(document.activeElement).toBe(stopButton(root));
+  expect(body.scrollTop).toBe(18);
+  expect(producer.reveal).toHaveBeenCalledTimes(reveals);
+  expect(root.querySelectorAll(".ada-quest-content")).toHaveLength(1);
+  screen.back();
   expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
   expect(producer.reveal.mock.lastCall?.[0].focus).toBe(row());
   expect(onClose).not.toHaveBeenCalled();
   screen.dispose();
 });
 
-it("rechecks tracking on a held action and closes a flight detail only after success", () => {
+it("rechecks tracking on a held action and keeps the flight detail open after success", () => {
   const canTrack = vi.fn(() => true);
-  const track = vi.fn<(questId: string) => boolean>(() => true).mockReturnValueOnce(false);
+  let tracked = false;
+  const track = vi
+    .fn<(questId: string) => boolean>(() => {
+      tracked = true;
+      return true;
+    })
+    .mockReturnValueOnce(false);
   const { onClose, root, screen } = screenFixture(true, undefined, {
     ...untracked(canTrack),
+    isTracked: () => tracked,
     track,
   });
   const state = [trackableJob];
@@ -697,7 +724,10 @@ it("rechecks tracking on a held action and closes a flight detail only after suc
   hold.activate();
   clickQuestAction(current);
   expect(track.mock.calls).toEqual([[trackableJob.id], [trackableJob.id]]);
-  expect(screen.isOpen()).toBe(false);
+  expect(screen.isOpen()).toBe(true);
+  expect(document.activeElement).toBe(stopButton(root));
+  expect(onClose).not.toHaveBeenCalled();
+  screen.back();
   expect(onClose).toHaveBeenCalledOnce();
   screen.dispose();
 });
@@ -1138,11 +1168,16 @@ it("offers Track quest and Stop tracking on a galaxy's chart sale row", () => {
   expect(trackButton(root)?.textContent).toBe("Track quest");
   clickQuestAction(trackButton(root)!);
   expect(track).toHaveBeenCalledExactlyOnceWith(charts.id);
-  screen.setState([entry, charts], [], 1);
-  screen.open(charts.id);
+  screen.setState([entry, { ...charts, line: { ...charts.line, target: "buyer" } }], [], 1);
   expect(trackButton(root)).toBeUndefined();
   expect(stopButton(root)?.textContent).toBe("Stop tracking");
+  expect(document.activeElement).toBe(stopButton(root));
+  expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(1);
   clickQuestAction(stopButton(root)!);
   expect(stop).toHaveBeenCalledExactlyOnceWith(charts.id);
+  expect(trackButton(root)?.textContent).toBe("Track quest");
+  expect(document.activeElement).toBe(trackButton(root));
+  expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(0);
+  expect(screen.isOpen()).toBe(true);
   screen.dispose();
 });

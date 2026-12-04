@@ -6653,10 +6653,9 @@ export function batchCaptures(ctx) {
     if (await track.count()) {
       await track.first().click();
       await page.waitForTimeout(300);
-    } else {
-      await page.locator('[data-action="quest-back"]:visible').first().click();
-      await page.waitForTimeout(300);
     }
+    await page.locator('[data-action="quest-back"]:visible').first().click();
+    await page.waitForTimeout(300);
     await ctx.pageShot("quest-tracking-4-quests.png");
     await quests.locator('[data-quest-id^="story:1:"]').first().click();
     await page.waitForTimeout(300);
@@ -6746,8 +6745,8 @@ export function batchCaptures(ctx) {
 
   // Chart sale tracking (gameplay/quests.md "Chart sales") at 844x390 with the phone insets:
   // Sunflower with two unsold charts and no station discovered. The chart row's Quest Details
-  // with Track quest, the Quests list after the press, the flight with the revealed station's edge
-  // marker, then the Local Map with that station on the fog as the job-tinted objective.
+  // stays open and updates through Track and Stop tracking. Back returns to the list, then the
+  // flight and Local Map show the revealed station as the job-tinted objective.
   async function chartTrack() {
     const viewport = { height: 390, width: 844 };
     const model = flightModel(1);
@@ -6772,8 +6771,20 @@ export function batchCaptures(ctx) {
     await track.waitFor();
     await page.waitForTimeout(300);
     await ctx.pageShot("chart-track-1-quest.png");
+    const detail = quests.locator(".ada-quest-content");
+    const stop = page.locator('[data-action="quest-untrack"]:visible');
     await track.click();
-    await page.waitForTimeout(300);
+    await stop.waitFor();
+    assert.equal(await detail.locator(".ada-tracked-badge").count(), 1);
+    assert.equal(await stop.evaluate((button) => document.activeElement === button), true);
+    await ctx.pageShot("chart-track-1-tracked.png");
+    await stop.click();
+    await track.waitFor();
+    assert.equal(await detail.locator(".ada-tracked-badge").count(), 0);
+    assert.equal(await track.evaluate((button) => document.activeElement === button), true);
+    await track.click();
+    await stop.waitFor();
+    await quests.locator('[data-action="quest-back"]:visible').click();
     await ctx.pageShot("chart-track-2-quests.png");
     // Back out of Quests and the pause card to flight.
     const leave = async (turns) => {
