@@ -1973,11 +1973,12 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   rocks when their orbit is cleared. Debris-river rocks and whale quest debris
   keep their authored behaviour and do not ricochet.
 - A rock whose footprint overlaps a station, outpost, wreck or other point of
-  interest draws beneath it and collides with nothing (Ada, enemies, shots or
-  other rocks) until it no longer overlaps. This applies to every rock except
-  debris-river rocks and whale quest debris, which stay solid. The
-  point of interest's footprint is its drawn art plus the 20-world-unit
-  placement gap.
+  interest draws beneath it. While it overlaps, a contact or shot hit whose
+  contact point lies inside the point of interest's footprint is ignored: no
+  collision, damage or ricochet. Contacts and hits elsewhere on the rock count
+  as normal. The point of interest's footprint is its drawn art plus the
+  20-world-unit placement gap, which is the margin. This applies to every rock
+  except debris-river rocks and whale quest debris, which stay solid.
 - Zones gate placement and launch only. A moving rock that later enters a
   station, destination, flight start or Travel arrival zone keeps moving and is
   never removed; arrival grace covers Ada at a launch or arrival point.
