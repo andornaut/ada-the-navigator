@@ -545,10 +545,11 @@ and a platform one `retaliator` worker, or two `swarm` drones in Phantom
 ([Platforms](#platforms)). One ambient
 frigate formation counts as three hulls and a frigate pair as six; an ambient
 capital formation counts as four. An ambient capital uses its galaxy's `capital` hull HP, weapons and
-`siege` behaviour, drawn with the previous galaxy's boss hull so it never
-looks like a boss Ada has not yet met: Manta dreadnought in Needle,
-Crossbow in Andromeda and Broad wing in Cartwheel. Phantom's uses the Forked
-fortress. Ambient capitals appear only in the outer region. Admit the complete
+`siege` behaviour, drawn with a boss hull from an earlier galaxy so it never
+looks like a boss Ada has not yet met. A stable per-ship draw picks one with
+equal weight: Hammer or Manta dreadnought in Needle, adding Crossbow in
+Andromeda and Broad wing in Cartwheel; Phantom's adds the Outrigger carrier and
+its own Forked fortress. Ambient capitals appear only in the outer region. Admit the complete
 formation within existing population, archetype and footprint caps or wait.
 Required story/quest guard frigates are always present; only their support
 fighters may number zero to two. Reserve actual required sites, hulls and
