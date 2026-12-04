@@ -8,11 +8,12 @@ conversations, carried items and persistence.
 
 ## Station jobs
 
-Every station has a board of small helping jobs. A job takes two to five
-minutes, reads simply for a 12-year-old and is non-violent at its core: no job
-asks Ada to destroy anything, and drones met on the way are incidental. Ordinary
-job targets keep 1000 world units clear of the frigates, capitals and
-platforms present when the target is placed. Lost-item [exploration leads](#posted-leads) use this as a preference.
+Every station has a board of small helping jobs. A job takes the length in the
+[Job board](#job-board) table, reads simply for a 12-year-old and is
+non-violent at its core: no job asks Ada to destroy anything, and drones met on
+the way are incidental. Ordinary job targets keep the table's target clearance
+from the frigates, capitals and platforms present when the target is placed.
+Lost-item [exploration leads](#posted-leads) use this as a preference.
 
 ### Job board
 
@@ -23,12 +24,20 @@ right pane, including at project-only stations. Preserve held-task details
 and Drop. Back and the permitted companion dismissals return one layer to
 the Station welcome.
 
-- Each board offers three jobs at once, drawn from its galaxy's job pool by the
-  station's seed, with no two of the same type while the pool allows. Short and
-  long deliveries count as one type. A posted
-  [exploration lead](#exploration-leads) is an extra offer beyond the three.
-- The Jobs pane shows at most four rows, in this order: the held job, the hub
-  activity, a posted lead, then ordinary offers by slot. An offer that does not
+| Setting                       |            Value |
+| ----------------------------- | ---------------: |
+| Job length                    |   2 to 5 minutes |
+| Target clearance from heavies | 1000 world units |
+| Ordinary offers per board     |                3 |
+| Jobs pane rows                |        at most 4 |
+
+- Each board offers its ordinary offers at once, drawn from its galaxy's job
+  pool by the station's seed, with no two of the same type while the pool
+  allows. Short and long deliveries count as one type. A posted
+  [exploration lead](#exploration-leads) is an extra offer beyond the ordinary
+  offers.
+- The Jobs pane shows at most its row count, in this order: the held job, the
+  hub activity, a posted lead, then ordinary offers by slot. An offer that does not
   fit stays on the board and shows when a row frees up. Projects use their own
   pane and take no Jobs rows.
 - The job row opens details with the job icon, title, objective, Reward with
@@ -63,8 +72,8 @@ layout regeneration like stations. Restart clears jobs and boards.
   emits only its actual quest completion, not a synthetic task. Once-only rewards
   and notices follow [Scan feedback](#remembered-scan-credit).
 - **Delivery**: carry cargo or a message from the issuing station to another
-  known station or outpost in the galaxy at least 3000 world units away,
-  preferring the nearest, with no upper limit. The job names the destination by
+  known station or outpost in the galaxy at least the delivery minimum
+  distance away, preferring the nearest, with no upper limit. The job names the destination by
   its Map name. A board offers no delivery while no known place qualifies as its
   destination, and shows no line about it. An outpost destination keeps its id
   and reward when the layout regenerates, and the indicator points to its
@@ -74,37 +83,59 @@ layout regeneration like stations. Restart clears jobs and boards.
   story deliveries. While Ada carries a job item (a delivery's or a supply
   run's), the local map's Travel here is unavailable and refuses with the shared
   refusal feedback, as while towing.
-- **Rescue and tow**: find a stranded pod or small ship 3000 to 7000 world units
+- **Rescue and tow**: find a stranded pod or small ship at the rescue distance
   from the issuing station and tow it to safety at any known station or outpost
   in the galaxy. A rescue posted by an exploration lead is the one exception:
   its craft waits at the lead site. See [Tow handling](#tow-handling).
-- **Lost-item hunt**: search a marked area, 900 world units in radius and centred
-  3000 to 7000 world units from the issuing station, for a lost item. The
+- **Lost-item hunt**: search a marked area for a lost item. The area has the
+  hunt radius and is centred at the hunt distance from the issuing station. The
   indicator points to the area's centre while Ada is outside it and hides while
-  she is inside. Penny's sense helps: when the item is within 3000 world units, Penny's
-  "Woof! Woof!" conversation plays once for that item, ignoring its usual 60 second
-  limit. The item glints within 160 world units, like a discovery cache, and is
-  collected as a pickup by the one pickup rule, and the tractor beam pulls it.
-  Collecting the item completes the job, which pays then.
+  she is inside. Penny's sense helps: when the item is within Penny's sense
+  range, Penny's "Woof! Woof!" conversation plays once for that item, ignoring
+  its usual conversation limit. The item glints within the glint range, like a
+  discovery cache, and is collected as a pickup by the one pickup rule, and the
+  tractor beam pulls it. Collecting the item completes the job, which pays then.
+
+| Parameter                                | Value                    |
+| ---------------------------------------- | ------------------------ |
+| Delivery minimum distance                | 3000 world units         |
+| Short delivery distance                  | under 6000 world units   |
+| Long delivery distance                   | 6000 world units or more |
+| Rescue distance from the issuing station | 3000 to 7000 world units |
+| Hunt radius                              | 900 world units          |
+| Hunt distance from the issuing station   | 3000 to 7000 world units |
+| Penny's sense range for a hunt item      | 3000 world units         |
+| Penny's usual conversation limit         | 60 seconds               |
+| Glint range                              | 160 world units          |
 
 ### Tow handling
 
-Ada attaches the tow with Use (Tow) within Talk range, 150 world units, of
-the stranded craft. The craft trails on an 80 world unit line, pulled along when
-the line is taut, and passes through scenery so it never snags. While towing:
+Ada attaches the tow with Use (Tow) within the attach range, which is Talk
+range, of the stranded craft. The craft trails on a line of the tow line
+length, pulled along when the line is taut, and passes through scenery so it
+never snags. While towing:
 
-- Ada's top speed is multiplied by 0.65.
-- `accelerationSeconds` and `brakingSeconds` are doubled, so the ship gathers and
-  sheds speed slowly and carries more momentum.
-- `turnSeconds` is multiplied by 1.5, so turns swing wider.
+- Ada's top speed takes the top speed multiplier.
+- `accelerationSeconds` and `brakingSeconds` take the acceleration and braking
+  multiplier, so the ship gathers and sheds speed slowly and carries more
+  momentum.
+- `turnSeconds` takes the turn multiplier, so turns swing wider.
+
+| Parameter                                             | Value           |
+| ----------------------------------------------------- | --------------- |
+| Attach range (Talk range)                             | 150 world units |
+| Tow line length                                       | 80 world units  |
+| Top speed multiplier                                  | 0.65            |
+| `accelerationSeconds` and `brakingSeconds` multiplier | 2               |
+| `turnSeconds` multiplier                              | 1.5             |
+| Rescue completion radius                              | 400 world units |
 
 The multipliers apply to Ada's current values, so engine tuning still helps.
 Enemies ignore the towed craft, and it takes no damage. Ada fights normally.
 The local map's Travel here is unavailable while towing, as while carrying a job
 item, and refuses with the shared refusal feedback.
-Bringing the craft within 400 world units of any known station or outpost in the
-galaxy completes the rescue,
-and the craft parks there. Leaving the galaxy (Earth or Jump from the galaxy map) or a shield-depletion
+Bringing the craft within the rescue completion radius of any known station or
+outpost in the galaxy completes the rescue, and the craft parks there. Leaving the galaxy (Earth or Jump from the galaxy map) or a shield-depletion
 jump returns the craft to where it was stranded, still marked. Closing the game
 or Back to title keeps the tow, and Continue resumes it exactly.
 
@@ -144,8 +175,9 @@ position below.
 | Delivery, long  |               4 |        300 |        450 |              600 |          – |
 | Rescue and tow  |               4 |        300 |        450 |              600 |        600 |
 
-A short delivery is under 6000 world units; a long one is 6000 or more. Phantom
-boards offer only surveys and rescue and tow: travelers stranded by the blockades.
+Short and long deliveries split at the distances in the
+[Job types](#job-types) table. Phantom boards offer only surveys and rescue and
+tow: travelers stranded by the blockades.
 
 ### Job pool
 
@@ -214,7 +246,7 @@ In-flight lines, each played once per save:
 ## Exploration leads
 
 Fresh piloting places optional exploration sites near Ada. Each site offers
-Use (Scan) within the 150 world unit Talk range. An explicit Scan records the
+Use (Scan) within Talk range (see the [Lead pacing](#lead-pacing) table). An explicit Scan records the
 site once and shows [Astra's scan receipt](player-copy.md#canonical-astra-outcome-copy).
 A site does not chart a landmark or count toward mapping progress. Wreck sites
 yield their existing loot. Other sites pay no discovery reward. Sites and
@@ -223,21 +255,30 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 
 ### Lead pacing
 
-- The near-route envelope is every point within 3000 world units, the shared
+- The near-route envelope is every point within the envelope radius, the shared
   marker range, of the galaxy's story route: the legs from the flight's arrival
   through each placed story destination in route order. Distances use the
   shortest wrapped displacement.
-- One counter paces sites by piloted fresh travel. Inside the envelope, 75
-  seconds earn one site. Anywhere in fresh space outside it, 150 seconds earn one:
-  those seconds count at half rate toward the same counter.
+- One counter paces sites by piloted fresh travel. Inside the envelope, the
+  inside interval earns one site. Anywhere in fresh space outside it, the
+  outside interval earns one: those seconds count at half rate toward the same
+  counter.
 - Only movement with a steering command over fresh distance counts. Uncommanded
   drift, standing still, revisited chunks, teleports, dialogue, docking and pause
   add nothing. No wall-clock timer runs, and no site is mandatory.
 - The counter holds at most one pending site. Ada's next newly entered chunk
-  searches once for a free seeded place within 3000 world units of her, in the
+  searches once for a free seeded place within the search radius of her, in the
   same region as the travel that earned it, clear of stations, story
   destinations, required hulls and landmark spacing. A failed search keeps the
   site pending; placing it resets the counter.
+
+| Parameter                             | Value            |
+| ------------------------------------- | ---------------- |
+| Scan range (Talk range)               | 150 world units  |
+| Envelope radius (shared marker range) | 3000 world units |
+| Inside interval, per site             | 75 seconds       |
+| Outside interval, per site            | 150 seconds      |
+| Search radius for a new site          | 3000 world units |
 
 ### Actionable scan results
 
@@ -277,18 +318,19 @@ The wreck recovery and receipt are approved and pending at combat revision
 - Scanning never accepts the job. Ada docks at the issuer and accepts it on the
   board into the galaxy's one optional task slot. Accept, the busy refusals,
   Drop, completion, payment and the lore line follow [Station jobs](#station-jobs).
-- A posted lead shows on its board beyond the three ordinary offers, with the
+- A posted lead shows on its board beyond the ordinary offers, with the
   title and the galaxy's reward of its job type. A board holds at most one
   untaken lead; a newer lead for that board replaces it. An untaken lead stays
   across flights until it is taken or replaced, because it was found by
   exploration rather than drawn by the board. Drop returns it to the board.
   Completing it removes its row with no refill.
-- A rescue lead's stranded craft waits at the lead site, not 3000 to 7000 world
-  units from the issuer. Tow handling and completion at any known station or
+- A rescue lead's stranded craft waits at the lead site, not at the rescue
+  distance from the issuer. Tow handling and completion at any known station or
   outpost are unchanged.
-- A lost-item lead's search area lies 3000 to 7000 world units from the issuer,
-  as for a board hunt. When placing the lead and again on Scan, use the first
-  of the 24 seeded candidates at least 1000 world units from every frigate, capital and platform present. If all fall short, use the candidate farthest
+- A lost-item lead's search area lies at the hunt distance from the issuer, as
+  for a board hunt. When placing the lead and again on Scan, use the first of
+  the seeded candidates at least the minimum heavy distance from every frigate,
+  capital and platform present. If all fall short, use the candidate farthest
   from its nearest qualifying heavy, breaking ties by seeded order. Measure
   the shortest wrapped distance. Heavy proximity cannot prevent placement
   or posting of the Hunt lead. If Hunt Scan cannot place a safe target,
@@ -300,6 +342,11 @@ The wreck recovery and receipt are approved and pending at combat revision
   quest", which tracks the issuer as the objective. A lead adds no edge marker
   until it is tracked. Taking or replacing the lead removes its badge and row.
   Runtime key `questLeadPosted`.
+
+| Parameter                              | Value            |
+| -------------------------------------- | ---------------- |
+| Seeded candidates for a lost-item lead | 24               |
+| Minimum distance from every heavy      | 1000 world units |
 
 ## Captain Tally
 
@@ -369,7 +416,8 @@ Resolution and the [ordinary heavy reward](economy.md#earning-stardust) occur on
 
 ## Landmarks
 
-Each galaxy targets roughly 80 landmarks for surveys to chart, drawn in the
+Each galaxy targets the landmark count in the
+[placement table](#landmarks) below for surveys to chart, drawn in the
 galaxy's own palette. Every galaxy has nebulae, wrecks and beacons plus two
 kinds of its own, and new placements draw evenly among its five kinds. Wrecks
 are old hulls with no one aboard.
@@ -383,24 +431,36 @@ are old hulls with no one aboard.
 | Cartwheel | Spent mine, Geode        | `spentMine`, `geode`       | A hollowed asteroid with old scaffolds; a split rock lined with crystal |
 | Phantom   | Ghost light, Echo shell  | `ghostLight`, `echoShell`  | A pale light that drifts and fades; a hollow shell that hums            |
 
-Seeded placements extend to a maximum radius of 80000 world units
-from the galaxy's origin, retaining 3000-world-unit landmark spacing and
-1500-world-unit clearance from stations and story destinations. Measure accepted
-safe placements after rejection; the target is not an unverified accepted count.
-Preserve the existing 12 landmarks' ids, positions, kinds, names, charted state
-and saved survey targets. Additional placements do not relocate or invalidate
+Seeded placements extend to the maximum placement radius from the galaxy's
+origin, retaining the landmark spacing and the clearance from stations and story
+destinations. Measure accepted safe placements after rejection; the target is
+not an unverified accepted count. Preserve the existing landmarks' ids,
+positions, kinds, names, charted state and saved survey targets. Additional placements do not relocate or invalidate
 them. Chunk generation keeps landmark space clear.
 
-Landmarks beyond the existing 25000-world-unit galactic-center progress circle
-remain visible, scannable, chartable and available on the map. Their wider
-extent does not expand the mapping-progress or survey-area denominator.
+Landmarks beyond the existing galactic-center progress circle remain visible,
+scannable, chartable and available on the map. Their wider extent does not
+expand the mapping-progress or survey-area denominator.
+
+| Parameter                                      | Value             |
+| ---------------------------------------------- | ----------------- |
+| Target landmarks per galaxy                    | roughly 80        |
+| Maximum placement radius from the origin       | 80000 world units |
+| Landmark spacing                               | 3000 world units  |
+| Clearance from stations and story destinations | 1500 world units  |
+| Existing landmarks preserved                   | 12                |
+| Galactic-center progress circle radius         | 25000 world units |
+| Scan range (Talk range)                        | 150 world units   |
+| Permanent indices of new landmarks             | 12 through 79     |
+| Most permanent indices sharing a base name     | 17                |
+| Qualifier words in the list                    | 50                |
 
 - An uncharted landmark is a point of interest for Penny's sense. A survey's
   target follows [the shared marker eligibility rules](#marker-eligibility).
   Sensing and identification alone do not chart it. It shows on the local map
   once it lies inside the explored area, charted or not: `?` until Ada sees it
   on screen, then its real icon.
-- Within the existing station Talk range of 150 world units, an uncharted
+- Within the existing station Talk range, an uncharted
   landmark offers Use (Scan), with the nearby Use callout. Only explicit Scan
   charts it and plays the existing "New place mapped." conversation, committing
   survey and achievement progress once. Passable flyover does not chart it or
@@ -430,10 +490,15 @@ replay the line. A chart sells once; unsold and sold charts persist
 like charted landmarks, and Restart clears them. Landmarks a save charted before
 chart sales existed count as sold.
 
-A chart's price follows its galaxy's route position, about a third of a survey:
-50 Stardust at position 1, 65 at position 2 and 85 at positions 3 to 6. Chart
-prices are final amounts and do not use `questReward`. They are provisional
-until the pacing simulation runs.
+A chart's price follows its galaxy's route position, about a third of a survey,
+as in the table below. Chart prices are final amounts and do not use
+`questReward`. They are provisional until the pacing simulation runs.
+
+| Route position | Chart price (Stardust) |
+| -------------- | ---------------------: |
+| 1              |                     50 |
+| 2              |                     65 |
+| 3 to 6         |                     85 |
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
 "Station jobs", with the Survey job icon. The row takes no task slot and has no
@@ -458,9 +523,9 @@ conversation ([In-flight conversations](player-copy.md#in-flight-conversations))
 | `chartsAbout` | Any station there will buy them. |
 | `chartsSold`  | Charts sold: +{amount} Stardust  |
 
-The original 12 landmarks retain their four names per kind exactly. New
-landmarks use stable ids `landmark:{galaxy}:{index}`, with permanent indices
-12 through 79; these are identity indices, never discovery order. Select the
+The original landmarks retain their four names per kind exactly. New
+landmarks use stable ids `landmark:{galaxy}:{index}`, with the permanent indices
+in the [placement table](#landmarks); these are identity indices, never discovery order. Select the
 base name from the existing four canonical names of the actual kind using
 `index % 4`. `LANDMARK_NAME_FORMAT` is "{baseName} {landmarkWord}".
 
@@ -468,8 +533,8 @@ A new landmark's qualifier is one word from the ordered list below. Group the
 galaxy's new landmarks by base name and order each group by index; the nth
 landmark in a group takes the list's nth word. Rank over the galaxy's full
 placement, not the sites one flight shows, so a name never changes when a story
-destination hides a neighbour. At most 17 permanent indices share a base name,
-so the 50 words always suffice, and every label is unique in its galaxy. An
+destination hides a neighbour. At most the table's count of permanent indices share a base name,
+so the qualifier words always suffice, and every label is unique in its galaxy. An
 original landmark keeps its bare base name. Do not add a galaxy name, numbers,
 new stories or assets.
 
@@ -516,12 +581,19 @@ Each galaxy's own landmark kinds use these four canonical names, in order:
 
 ### Status and scope
 
-The shared range is **3,000 world units** for points of interest, required
-route guards and bosses, and **2,560** for every other enemy
-([Ranges](rules.md#ranges)). Tech implements the registry in
+The shared ranges are in the table below ([Ranges](rules.md#ranges)). Tech
+implements the registry in
 `src/model/targetMarkers.ts` and edge placement in `src/ui/layout/targetMarkers.ts`.
 See [the marker work item](../docs/work/ada-0253.md) for implementation evidence.
 Full all-edge rendered acceptance remains unverified here.
+
+| Parameter                                                        | Value                 |
+| ---------------------------------------------------------------- | --------------------- |
+| Marker range (points of interest, required route guards, bosses) | 3,000 world units     |
+| Enemy marker range (every other enemy)                           | 2,560 world units     |
+| Game area width for edge placement                               | 720 logical pixels    |
+| Visible-art inset, ordinarily                                    | 1 or 2 logical pixels |
+| Inset for the small-marker half-scale corner case                | 3 logical pixels      |
 
 ### Marker eligibility
 
@@ -544,9 +616,9 @@ Full all-edge rendered acceptance remains unverified here.
   A project contributes only when its active task resolves to an authoritative
   physical site and passes the existing marker eligibility rules. A project
   row or visual world change alone does not create a marker.
-- Ordinary eligible off-screen targets remain marked within 3,000 world units,
-  except enemies: every enemy, whatever its size, is marked within 2,560, and
-  required route guards and bosses keep 3,000. Leaving range hides the marker
+- Ordinary eligible off-screen targets remain marked within the marker range,
+  except enemies: every enemy, whatever its size, is marked within the enemy
+  marker range, and required route guards and bosses keep the marker range. Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no
   edge icon.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
@@ -584,8 +656,8 @@ An approach visit starts when the flight view visibly places an eligible marker
 for a physical point of interest. Marker projection alone leaves the visit
 unopened. The visit stays tied to the same flight and target ID as the target
 comes on screen and its edge marker drops away. After entering Talk range,
-leaving that range lets the next approach speak again. Going beyond 3,000 world
-units discards the visit, and a later visible marker can start a new one.
+leaving that range lets the next approach speak again. Going beyond the marker
+range discards the visit, and a later visible marker can start a new one.
 Target knowledge persists independently.
 
 Pickups, discovery caches, Hunt glints and navigation-only waypoints keep their
@@ -598,21 +670,22 @@ the marker when another still qualifies. Distinct targets retain their entries
 and identities even when their markers overlap.
 
 Place each displayed marker center on the projected Ada-to-target bearing at
-its near-edge intersection in the centered 720-logical-pixel-wide game area.
+its near-edge intersection in the centered game area of the table's width.
 Use the actual wrapped target position and rendered projection. Bearing accuracy
 has priority over HUD, dialogue or marker separation: temporary overlap is
 allowed. Do not move the marker tangentially along an edge or inward to avoid
 an overlap. Record overlap diagnostically without deleting or replacing targets.
 
-The visible-art inset is approximate, ordinarily one or two logical pixels,
+The visible-art inset is approximate, ordinarily the table's range,
 not a universal exact-one-pixel requirement. Preserve fractional-scale and
 paint-grid rounding and the retained small-marker half-scale corner case with
-an inset of three logical pixels. That corner exception is not a new global
+the table's corner inset. That corner exception is not a new global
 margin. Measure actual visible art, outline and scale rather than transparent
 image bounds; do not infer universal zero error or exact one-to-two-pixel
 containment from component evidence. Penny's `?`, known quests, bosses and other
-markers follow this placement rule. The 3,000-unit range applies to ordinary
-markers, required route guards and bosses; other enemies use 2,560, and the
+markers follow this placement rule. The marker range applies to ordinary
+markers, required route guards and bosses; other enemies use the enemy marker
+range, and the
 tracked objective below has its own range.
 
 ### Tracked quest objective
@@ -734,10 +807,16 @@ crowded top row while keeping it horizontally centered. The notice stays fixed
 relative to the screen as the camera moves.
 Astra's dialogue draws over the notice.
 
-Ordinary scan and quest-completion receipts hold at full opacity for two
-seconds. Task-completion receipts use the task text's reading time of three
-seconds plus 30 ms per character, including the fade. All receipts fade over
-500 ms. Both motion settings use the same placement and timing.
+Ordinary scan and quest-completion receipts hold at full opacity for the hold
+time below. Task-completion receipts use the task text's reading time, which
+includes the fade. All receipts use the same fade time. Both motion settings use
+the same placement and timing.
+
+| Receipt                                 | Timing                                                 |
+| --------------------------------------- | ------------------------------------------------------ |
+| Ordinary scan and quest-completion hold | 2 seconds at full opacity                              |
+| Task-completion reading time            | 3 seconds plus 30 ms per character, including the fade |
+| Fade, all receipts                      | 500 ms                                                 |
 
 ### Quest details through contextual Use
 
@@ -793,9 +872,8 @@ activity in a galaxy, never both. An accepted activity, its galaxy and its progr
 flights like a job; a supply run's carried item uses the job carried-item slot.
 It pays at completion with the job completion notice alone, with no lore line,
 and is offered again on the next Talk. Phantom has no repeatable activity yet.
-Final activity rewards follow route position: 450 at the second, 600 at the
-third, 700 at the fourth and 750 at the fifth; the first galaxy's supply run pays
-the final delivery rewards. Stored base rewards use the same one-time
+Final activity rewards follow route position, as in the table below; the first
+galaxy's supply run pays the final delivery rewards. Stored base rewards use the same one-time
 `questReward` transform defined above.
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
@@ -837,31 +915,33 @@ the final delivery rewards. Stored base rewards use the same one-time
 | Cartwheel | Mining contract   | The hub             | Deposit 30 ore at the hub; partial loads count.                   |        750 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
-  The outpost's item goes to the nearest known station at least 3000 world
-  units away. With no qualifying station, the outpost makes no offer. The
+  The outpost's item goes to the nearest known station at least the delivery
+  minimum distance away. With no qualifying station, the outpost makes no offer. The
   items are fresh food, repaired tools and spare parts. Talk at the issuing
   outpost to replace a lost item.
 - **Mining contract**: counts only deposits made after accepting, from 0; the
-  hub's story deposit total keeps counting alongside. At most half of
-  ore fields have a platform guarding them, so unguarded ore is always available.
+  hub's story deposit total keeps counting alongside. Only a limited share of
+  ore fields have a platform guarding them, so unguarded ore is always
+  available.
 - **Guide a calf**: the calf waits at a spot chosen by the galaxy seed and a
-  count of guides, saved relative to the family, 5000 to 8000 world units away
+  count of guides, saved relative to the family, at the calf distance
   with the straight line to the family crossing a current. If no spot
   qualifies, the family makes no offer that flight. A waiting calf starts following when Ada is
-  within 160 world units, so it is on screen, moving like `chase` without firing, stopping 120
-  short, at most 0.8 of Ada's base top speed with no upgrades; a following calf
-  keeps following out to 340, about the view's edge, then waits. Travel here ends the follow, and the
-  calf waits where it is. It drifts with currents like Ada. One
-  hunter pack of 3 to 4 fighters waits at the midpoint of the straight line,
-  placed again whenever the calf resets. The calf takes no damage, and drones ignore
-  it. The calf reaching within 400 world units of the family completes the activity.
+  within the calf follow range, so it is on screen, moving like `chase` without
+  firing, stopping the calf stop distance short, at the calf follow speed; a
+  following calf keeps following out to the calf release range, about the
+  view's edge, then waits. Travel here ends the follow, and the calf waits where
+  it is. It drifts with currents like Ada. One hunter pack of fighters waits at
+  the midpoint of the straight line, placed again whenever the calf resets. The
+  calf takes no damage, and drones ignore it. The calf reaching within the calf
+  completion radius of the family completes the activity.
   While the calf is away, the family shows one calf fewer. The indicator points
   to the calf until it follows, then to the family. Closing the game resumes the
   guide exactly, as for a tow, and so does Back to title.
   Leaving the galaxy or a shield-depletion jump returns the calf to its start.
-- **Courier run**: Pip flies a parcel to a seeded settlement 5000 to 8000 world
-  units away at 0.7 of Ada's base top speed, and Ada escorts him. Pip waits
-  whenever Ada is more than 600 world units away and goes on when she returns.
+- **Courier run**: Pip flies a parcel to a seeded settlement at the courier
+  distance, at the Pip speed, and Ada escorts him. Pip waits whenever Ada is
+  farther away than the Pip wait distance and goes on when she returns.
   Pip takes no damage, and drones ignore him; one drone patrol waits along the
   way. Pip reaching the settlement completes the activity. Leaving the galaxy or a
   shield-depletion jump returns Pip to his start; closing the game or Back to
@@ -869,7 +949,7 @@ the final delivery rewards. Stored base rewards use the same one-time
   existing patrol complication: “Drones patrol the way to the outpost. How
   should we get past them?” Offer “Scout ahead”, “Stay with Pip” and “Not now”
   once valid route terms exist. Both approaches use the same destination and
-  reward. The escort keeps the existing 600-unit follow rule. On Scout ahead,
+  reward. The escort keeps the existing follow rule. On Scout ahead,
   Pip waits at the start while Ada approaches the marked patrol area. Once she
   reaches the area, Astra says “That's the patrol. Head back to Pip and he'll
   follow you.” Returning within the follow range resumes the ordinary escort.
@@ -878,17 +958,39 @@ the final delivery rewards. Stored base rewards use the same one-time
   route state. A missing route shows “I don't have a route ready yet. Check back
   later.” and offers no acceptance.
 - **Thread the needle**: a gate run (see [Needle](rules.md#galaxy-three-needle-threading-the-needle))
-  through a seeded ten-ring channel near Elder Loom. Consecutive rings are
-  30% farther apart than in the original repeatable course. Enemies may appear
+  through a seeded channel of the course's rings near Elder Loom. Consecutive
+  rings are farther apart than in the original repeatable course by the ring
+  spacing increase. Enemies may appear
   alongside it, with ring openings kept clear. A fast crossing points back to
   the missed ring and keeps the earlier progress. Clearing the last ring
-  completes the activity and pays the usual 200 Stardust. The optional
+  completes the activity and pays the usual reward in the table above. The optional
   “Clean run” goal means clearing every ring without a crossing rejected for
   speed or order. Show it in Quest Details, and on a clean finish say
   “Clean run! Every ring on the first try.” Keep the result through Continue
   for the current attempt. A new run starts a new attempt. A missed ring
   clears the clean-run goal for this attempt and leaves completion and payout
   available.
+
+| Parameter                                | Value                                                |
+| ---------------------------------------- | ---------------------------------------------------- |
+| Reward at route position 2               | 450                                                  |
+| Reward at route position 3               | 600                                                  |
+| Reward at route position 4               | 700                                                  |
+| Reward at route position 5               | 750                                                  |
+| Supply run minimum distance to a station | 3000 world units                                     |
+| Calf distance from the family            | 5000 to 8000 world units                             |
+| Calf follow range                        | 160 world units                                      |
+| Calf stop distance                       | 120 world units                                      |
+| Calf follow speed                        | at most 0.8 of Ada's base top speed with no upgrades |
+| Calf release range                       | 340 world units                                      |
+| Calf hunter pack                         | 3 to 4 fighters                                      |
+| Calf completion radius                   | 400 world units                                      |
+| Courier distance                         | 5000 to 8000 world units                             |
+| Pip speed                                | 0.7 of Ada's base top speed                          |
+| Pip wait distance                        | more than 600 world units                            |
+| Rings in the long course                 | 10                                                   |
+| Ring spacing increase                    | 30%                                                  |
+| Ore fields with a guarding platform      | at most half                                         |
 
 Activity lines:
 
