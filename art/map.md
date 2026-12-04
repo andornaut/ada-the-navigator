@@ -1,12 +1,14 @@
 # Map
 
 The pause card's Map opens a full-screen map of the current galaxy: Ada's
-position and heading, the [explored area](#fog) and every place inside it, the
-objective once mapped, how much of the galaxy is mapped and how many of its
-landmarks are charted (Gameplay's rule, `gameplay/rules.md` "Pause"). A place
-inside the explored area that Ada has not seen shows `?`. A place a quest step
-or story line reveals appears with its real icon wherever it lies; no other
-place outside the explored area appears. Every distance and size comes from [Layout](layout.md) or the tokens
+position and heading, the [explored area](#fog), every place that has been
+within the reveal radius (3,000) of Ada by exact distance, the objective once
+mapped, how much of the galaxy is mapped and how many of its landmarks are
+charted (Gameplay's rule, `gameplay/rules.md` "Local map"). This is the same
+test edge markers use, so a place never shows on the Map before its edge marker
+has; the fog's drawn cells may reach slightly farther than the places shown.
+A place Ada has not seen shows `?`. A place a quest step or story line reveals
+appears with its real icon wherever it lies; no other place appears. Every distance and size comes from [Layout](layout.md) or the tokens
 below; states and colours of shared controls are in [Controls](controls.md).
 
 Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `TASK_COLORS`, `MAP_GLYPHS`
