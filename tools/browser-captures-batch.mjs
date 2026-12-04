@@ -100,7 +100,12 @@ const [
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
 
+const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta.url));
+const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
+
 const ALL = [1, 2, 3, 4, 5, 6];
+/** A selected ring's teal band and the ink inside it: the Map chip's and the weapon disc's. */
+const RING_COLOURS = { band: TASK_COLORS.story, ink: COLOURS.ink };
 /**
  * Each galaxy's nearest landmark of each of its own two kinds (ada-0480), by its permanent id, so a
  * capture of an earlier revision shows the same place as its former kind.
@@ -2079,6 +2084,60 @@ export function batchCaptures(ctx) {
         `${name}: the pill sits ${gap} below the selected ring, not 0.5: ${JSON.stringify(gaps)}`,
       );
     }
+  }
+
+  // The selected weapon disc's inner ink ring (art/controls.md "Top-right HUD icon buttons"), as
+  // the selected Map chip's ink edge under its band: the weapon HUD with Laser selected (level 1,
+  // so no pips or count pill cross the ring), resting and focused, on Sunflower and Phantom at
+  // 2 device px per CSS px, at 844x390 with the phone insets and at 720x360. Each view saves the
+  // HUD in normal and forced colours and a close-up of the disc, and weapon-ring.json records the
+  // colour runs out from the disc's centre (ringRays). A view fails when, in any of the four
+  // directions, the band is missing or anything but ink or an ink and band blend shows between
+  // the inner ink ring and the band.
+  async function weaponRing() {
+    const views = [
+      { insets: true, viewport: { height: 390, width: 844 } },
+      { insets: false, viewport: { height: 360, width: 720 } },
+    ];
+    const results = [];
+    await inTurn([1, 6], (galaxy) =>
+      inTurn(views, async ({ insets, viewport }) => {
+        const name = `weapon-ring-${GALAXY_ID[galaxy]}-${viewport.width}x${viewport.height}`;
+        await open(canonical(fullRack(galaxy, "laser"), name), { deviceScaleFactor: 2, viewport });
+        const page = ctx.page();
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.release();
+        const laser = weaponButton(page, "laser");
+        assert.equal(await laser.getAttribute("data-state"), "selected", `${name}: Laser equipped`);
+        await inTurn(["resting", "focused"], async (state) => {
+          if (state === "focused") {
+            // Keyboard focus, as the focus audit takes it: a key press, then focus.
+            await page.keyboard.press("Shift");
+            await laser.focus();
+            await page
+              .locator('.ada-weapon-group > button.ada-weapon[data-weapon="laser"]:focus-visible')
+              .waitFor();
+          }
+          const shot = `${name}-${state}`;
+          await weaponHud(shot);
+          const box = await laser.locator(".ada-disc").boundingBox();
+          assert.ok(box, `${shot}: the disc is laid out`);
+          const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+          await ctx.pageShot(`${shot}-disc.png`, {
+            height: 60,
+            width: 60,
+            x: centre.x - 30,
+            y: centre.y - 30,
+          });
+          // Out past the outline's 18.5.
+          results.push({ name: shot, rays: await ringRays(page, centre, 21) });
+        });
+      }),
+    );
+    save("weapon-ring.json", results);
+    assertRingRays(results);
   }
 
   // The enemy Rapid and Heavy Missiles' frames over their coral flames, each at two headings,
@@ -6890,73 +6949,197 @@ export function batchCaptures(ctx) {
 
   // The Local Map's selection ring for Art's pixel check (art/map.md): a charted landmark beside
   // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px,
-  // at 844x390 with the phone insets and at 720x360. Each view saves the page and a close-up of
-  // the selected chip, and map-ring.json records the ring's box and shadows as the page styles
-  // them; Art reads the pixels.
+  // at 844x390 with the phone insets and at 720x360, plus Sunflower's two landmarks at other
+  // offsets from Ada, which land the chip on other fractional pixel positions. Each view saves
+  // the page and a close-up of the selected chip, and map-ring.json records the ring's box and
+  // shadows as the page styles them and the colour runs out from the chip's centre (ringRays).
+  // A view fails when, in any of the four directions, the band is missing or anything but the
+  // chip's ink or an ink and band blend shows between the chip's ink edge and the band.
   async function mapRing() {
+    const phone = { insets: true, viewport: { height: 390, width: 844 } };
+    const small = { insets: false, viewport: { height: 360, width: 720 } };
+    // Far enough that Ada's map ship clears the chip and its ring.
+    const away = { x: -2400, y: -20 };
+    // Sunflower's seed cloud and sunstone, and Phantom's ghost light.
     const views = [
-      { insets: true, viewport: { height: 390, width: 844 } },
-      { insets: false, viewport: { height: 360, width: 720 } },
+      ...["landmark:1:30", "landmark:6:30"].flatMap((id) => [
+        { id, offset: away, view: phone },
+        { id, offset: away, view: small },
+      ]),
+      { id: "landmark:1:31", offset: { x: -2311, y: -57 }, suffix: "sunstone", view: phone },
+      { id: "landmark:1:31", offset: { x: -2357, y: 13 }, suffix: "sunstone", view: small },
+      { id: "landmark:1:30", offset: { x: -2263, y: 37 }, suffix: "offset", view: small },
     ];
-    // Sunflower's seed cloud and Phantom's ghost light.
-    const sites = GALAXY_KIND_SITES.filter(([, , id]) =>
-      ["landmark:1:30", "landmark:6:30"].includes(id),
-    );
     const results = [];
-    await inTurn(sites, ([galaxy, , id]) =>
-      inTurn(views, async ({ insets, viewport }) => {
-        const model = flightModel(galaxy);
-        const flight = model.state.flight;
-        const site = kindSite(galaxy, id);
-        // Far enough that Ada's map ship clears the chip and its ring.
-        beside(flight, site, { x: -2400, y: -20 });
-        withoutEnemies(flight);
-        const progress = model.state.progress[galaxy];
-        progress.charted = [...new Set([...progress.charted, site.id])];
-        exploreAround(progress, [site, flight.player]);
-        const name = `map-ring-${GALAXY_ID[galaxy]}-${viewport.width}x${viewport.height}`;
-        await open(canonical(model, name), { deviceScaleFactor: 2, frozen: false, viewport });
-        const page = ctx.page();
-        if (insets) {
-          await ctx.phoneInsets();
-        }
-        await page.clock.resume();
-        await page.locator('[data-action="pause"]').click();
-        await page.locator('[data-action="pause-map"]').click();
-        const map = page.locator('[data-dialog="map"]');
-        await map.waitFor({ state: "visible" });
-        const chip = map.locator(`button[data-place="${site.id}"]`);
-        await chip.waitFor({ state: "visible" });
-        const tap = await chip.boundingBox();
-        assert.ok(tap, `${name}: the landmark's chip is laid out`);
-        await page.touchscreen.tap(tap.x + tap.width / 2, tap.y + tap.height / 2);
-        await page.waitForFunction(
-          (place) =>
-            document
-              .querySelector(`button[data-place="${place}"]`)
-              ?.getAttribute("aria-pressed") === "true",
-          site.id,
-        );
-        await page.waitForTimeout(500);
-        await ctx.pageShot(`${name}.png`);
-        const box = await chip.boundingBox();
-        const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-        await ctx.pageShot(`${name}-chip.png`, {
-          height: 60,
-          width: 60,
-          x: centre.x - 30,
-          y: centre.y - 30,
-        });
-        results.push({
-          name,
-          ring: await chip.evaluate((node) => {
-            const ring = getComputedStyle(node, "::after");
-            return { boxShadow: ring.boxShadow, height: ring.height, width: ring.width };
-          }),
-        });
-      }),
-    );
+    await inTurn(views, async ({ id, offset, suffix, view: { insets, viewport } }) => {
+      const [galaxy] = GALAXY_KIND_SITES.find(([, , site]) => site === id);
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      const site = kindSite(galaxy, id);
+      beside(flight, site, offset);
+      withoutEnemies(flight);
+      const progress = model.state.progress[galaxy];
+      progress.charted = [...new Set([...progress.charted, site.id])];
+      exploreAround(progress, [site, flight.player]);
+      const size = `${viewport.width}x${viewport.height}`;
+      const name = [`map-ring-${GALAXY_ID[galaxy]}`, suffix, size].filter(Boolean).join("-");
+      await open(canonical(model, name), { deviceScaleFactor: 2, frozen: false, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      const map = page.locator('[data-dialog="map"]');
+      await map.waitFor({ state: "visible" });
+      const chip = map.locator(`button[data-place="${site.id}"]`);
+      await chip.waitFor({ state: "visible" });
+      const tap = await chip.boundingBox();
+      assert.ok(tap, `${name}: the landmark's chip is laid out`);
+      await page.touchscreen.tap(tap.x + tap.width / 2, tap.y + tap.height / 2);
+      await page.waitForFunction(
+        (place) =>
+          document.querySelector(`button[data-place="${place}"]`)?.getAttribute("aria-pressed") ===
+          "true",
+        site.id,
+      );
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`${name}.png`);
+      const box = await chip.boundingBox();
+      const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await ctx.pageShot(`${name}-chip.png`, {
+        height: 60,
+        width: 60,
+        x: centre.x - 30,
+        y: centre.y - 30,
+      });
+      results.push({
+        name,
+        // Out past the ring's 17 outer radius.
+        rays: await ringRays(page, centre, 20),
+        ring: await chip.evaluate((node) => {
+          const ring = getComputedStyle(node, "::after");
+          return { boxShadow: ring.boxShadow, height: ring.height, width: ring.width };
+        }),
+      });
+    });
     save("map-ring.json", results);
+    assertRingRays(results);
+  }
+
+  // Each selected ring's four rays (ringRays) show its band, and the ink inside the band with no
+  // other colour between them.
+  function assertRingRays(results) {
+    for (const { name, rays } of results) {
+      for (const [direction, { band, gap, ink }] of Object.entries(rays)) {
+        assert.ok(band.outer >= 0, `${name}: the ring's band draws ${direction} of the centre`);
+        assert.deepEqual(gap, [], `${name}: a colour shows between ink and band, ${direction}`);
+        assert.ok(ink >= 0, `${name}: the ink meets the band's inner edge ${direction}`);
+      }
+    }
+  }
+
+  // A selected ring's colours out from `centre`, right, down, left and up, to `reach` logical px,
+  // in device px of a crop starting on whole CSS px. The ring is a teal band with ink inside it
+  // (the Map chip's ink edge, the weapon disc's inner ink ring). Each ray reports its colour runs,
+  // the band's inner and outer pixel, the ink pixel just inside the band (-1 when none within
+  // 3 px) and every pixel between them that is neither ink nor an ink and band blend.
+  async function ringRays(page, centre, reach) {
+    const view = page.viewportSize();
+    const x = Math.max(0, Math.floor(centre.x) - 30);
+    const y = Math.max(0, Math.floor(centre.y) - 30);
+    const clip = {
+      height: Math.min(60, view.height - y),
+      width: Math.min(60, view.width - x),
+      x,
+      y,
+    };
+    const image = await page.screenshot({ clip });
+    return page.evaluate(
+      async ({ centre, clip, colours, encoded, reach }) => {
+        const parse = (colour) => colour.match(/[\da-f]{2}/giu).map((pair) => parseInt(pair, 16));
+        const band = parse(colours.band);
+        const ink = parse(colours.ink);
+        const app = document.querySelector("#app");
+        const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const drawing = canvas.getContext("2d");
+        drawing.drawImage(bitmap, 0, 0);
+        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
+        const scale = width / clip.width;
+        const cx = Math.floor((centre.x - clip.x) * scale);
+        const cy = Math.floor((centre.y - clip.y) * scale);
+        const rgb = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+        const hex = (colour) =>
+          `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+        const distance = (a, b) => Math.hypot(...a.map((value, index) => value - b[index]));
+        // Distance from the ink to band segment, where an anti-aliased edge pixel lies.
+        const along = band.map((value, index) => value - ink[index]);
+        const length = along.reduce((sum, value) => sum + value * value, 0);
+        const offBlend = (colour) => {
+          const dot = along.reduce(
+            (sum, value, index) => sum + value * (colour[index] - ink[index]),
+            0,
+          );
+          const t = Math.min(1, Math.max(0, dot / length));
+          return distance(
+            colour,
+            ink.map((value, index) => value + t * along[index]),
+          );
+        };
+        // The navy focus face is 41 from ink, so ink matches closer than that.
+        const nearInk = 24;
+        const near = 40;
+        const steps = Math.ceil(reach * unit * scale);
+        const directions = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
+        return Object.fromEntries(
+          Object.entries(directions).map(([direction, [dx, dy]]) => {
+            const fits = (k) =>
+              cx + dx * k >= 0 && cx + dx * k < width && cy + dy * k >= 0 && cy + dy * k < height;
+            const ray = Array.from({ length: steps + 1 }, (_, k) => k)
+              .filter(fits)
+              .map((k) => rgb(cx + dx * k, cy + dy * k));
+            const runs = [];
+            ray.forEach((colour, k) => {
+              const last = runs.at(-1);
+              if (last?.colour === hex(colour)) {
+                last.to = k;
+              } else {
+                runs.push({ colour: hex(colour), from: k, to: k });
+              }
+            });
+            // Inward from outside the ring: the band, then up to 3 px to the ink inside it. A ray
+            // the crop cuts short reports no band.
+            let k = ray.length - 1;
+            while (k >= 0 && distance(ray[k], band) >= near) {
+              k -= 1;
+            }
+            const outer = ray.length === steps + 1 ? k : -1;
+            while (k >= 0 && distance(ray[k], band) < near) {
+              k -= 1;
+            }
+            const inner = k + 1;
+            const gap = [];
+            let inkAt = -1;
+            const last = outer >= 0 ? Math.max(0, k - 2) : k + 1;
+            for (; k >= last; k -= 1) {
+              if (distance(ray[k], ink) < nearInk) {
+                inkAt = k;
+                break;
+              }
+              if (offBlend(ray[k]) >= near) {
+                gap.push({ at: k, colour: hex(ray[k]) });
+              }
+            }
+            return [direction, { band: { inner, outer }, gap, ink: inkAt, runs }];
+          }),
+        );
+      },
+      { centre, clip, colours: RING_COLOURS, encoded: image.toString("base64"), reach },
+    );
   }
 
   /** Sunflower with its chapter complete, Ada `screen` from the growers' outpost. */
@@ -7212,6 +7395,7 @@ export function batchCaptures(ctx) {
     "story-resize": storyResize,
     "weapon-selected": () => weaponSelected({ height: 720, width: 1280 }),
     "weapon-selected-720": () => weaponSelected({ height: 360, width: 720 }),
+    "weapon-ring": weaponRing,
     weapons,
     "weapons-flat": weaponsFlat,
   };

@@ -379,6 +379,9 @@ describe("map screen place panel", () => {
     // The ring's box is the chip's 28 disc: the band and fringe spread outward from its ink edge,
     // with no inset fringe between band and face (art/map.md).
     expect(ring).toContain(`width:${units(MAP_SYMBOL.chip)}`);
+    // Laid out at the chip's origin without a transform, so ring and chip snap alike.
+    expect(ring).toMatch(/left:0;\s*top:0;/u);
+    expect(ring).not.toContain("transform");
     expect(ring).toContain(`0 0 0 ${units(MAP_SYMBOL.ring.band)} var(--map-selection-band`);
     expect(ring).toContain(
       `0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe`,

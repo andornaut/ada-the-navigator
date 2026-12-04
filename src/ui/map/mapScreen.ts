@@ -547,15 +547,16 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]{
   z-index:2
 }
+/* The ring's box is the chip's own box (the band's inner radius is the chip's), laid out at its
+   origin with no transform, so both snap to the same device pixels. */
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]::after{
   content:"";
   position:absolute;
-  left:50%;
-  top:50%;
-  width:${units(2 * (MAP_SYMBOL.ring.radius - MAP_SYMBOL.ring.band / 2))};
-  height:${units(2 * (MAP_SYMBOL.ring.radius - MAP_SYMBOL.ring.band / 2))};
+  left:0;
+  top:0;
+  width:${units(MAP_SYMBOL.chip)};
+  height:${units(MAP_SYMBOL.chip)};
   box-sizing:border-box;
-  transform:translate(-50%, -50%);
   border-radius:50%;
   box-shadow:0 0 0 ${units(MAP_SYMBOL.ring.band)} var(--map-selection-band,${TASK_COLORS.story}),
     0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe,${MAP_COLORS.ink});

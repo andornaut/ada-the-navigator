@@ -357,7 +357,13 @@ weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
 pressed, Multi-Laser focused and every disc disabled, in normal and forced
 colors. Each saves the drawn gap, read in device pixels, from the selected
 ring's ink outline to its count pill, and fails unless it is 0.5 logical px
-within one device row.
+within one device row. `weapon-ring` takes the weapon HUD on Sunflower and
+Phantom with Laser selected, resting and focused, at 2 device px per CSS px, at
+844x390 with the phone insets and at 720x360, each with a close-up of the disc.
+It samples right, down, left and up from the disc's centre, saves the colour
+runs in `weapon-ring.json` and fails unless each ray shows the teal band with
+the inner ink ring against it and nothing but ink or an ink and teal blend
+between them.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the
@@ -477,8 +483,12 @@ and each enabled row keeps its own frame, colours and icon.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
-720x360, and saves each page, a close-up of the selected chip and the ring's
-styled box in `map-ring.json` for Art's pixel check.
+720x360, then Sunflower's two landmarks at three other offsets from Ada, which
+place the chip on other fractional pixels. It saves each page, a close-up of
+the selected chip, and the ring's styled box and the colour runs right, down,
+left and up from the chip's centre in `map-ring.json`, and fails unless each
+ray shows the teal band with the chip's ink edge against it and nothing but
+ink or an ink and teal blend between them.
 
 The ship-fix sets run at 2 device px per CSS px, each view with a close-up of
 Ada's canopy, tail and plume roots. `ship-fixes` takes the start screen and the
