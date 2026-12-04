@@ -338,10 +338,16 @@ furthest apart, at 2 device px per CSS px with a close-up of each.
 `asteroid-density` takes the generated rocks around one open point in each
 galaxy, in route order. `asteroid-clumps` takes the same open point in each
 galaxy, then a close-up with the largest clump generated there just above Ada.
-`story-scenes-phone` (844x390 with the phone insets) and
-`story-scenes-desktop` (1280x720) continue a held story at each Earth story
-background's first page and record the shown background, the panel top and the
-canvas rect in `story-scenes-<view>.json` beside each shot. `ui-policy` and `ui-policy-flight` take each surface at
+The story sets take each view: `phone` (844x390 with the phone insets),
+`desktop-960` (960x540), `desktop` (1280x720) and `desktop-1920` (1920x1080).
+`story-scenes-<view>` continues a held story at each Earth story background's
+first page and records the shown background, the panel top and the canvas rect
+in `story-scenes-<view>.json` beside each shot; `story-scenes-<view>-a` and `-b`
+split it in halves to stay within the run's limit. `story-glows-<view>` takes
+each boarding rock glow's steps and the sleep page's glow.
+`story-strips-<view>-0`, `-1` and `-2` each open a third of the story runs at
+their first page and record the run's measured panel tops by background in
+`story-strips-<view>-<part>.json`. `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
