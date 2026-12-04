@@ -1,0 +1,118 @@
+/**
+ * What a station or place visit is due to show: Cartwheel's hub introduction and docking scene, a
+ * place's story card and the activity it offers, as functions of content and state.
+ */
+import { ECONOMY } from "../../data/economy.ts";
+import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
+import type { GameContent } from "../../data/types.ts";
+import { type ActivityTerms, chapterComplete, placeActivity, supplyTerms } from "../activities.ts";
+import { courierTerms } from "../andromeda/index.ts";
+import { calfStart } from "../calf.ts";
+import {
+  flightStationContext,
+  HUB_STATION,
+  type StationSite,
+  worldStationById,
+} from "../stations/index.ts";
+import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
+
+const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers", "workshop"]);
+
+/** The introduction must finish before the first ordinary ore deposit. */
+export function hubIntroductionDue(progress: GalaxyProgress): boolean {
+  return progress.stage === 0 || (!progress.introduced && !progress.questComplete);
+}
+
+/** Dock waits for the hub scene and its dialogue, including a docking replay yet to start. */
+export function hubSceneDue(state: GameState): boolean {
+  const flight = state.flight;
+  return Boolean(
+    flight?.storyScene?.lineDue ||
+    (flight?.galaxy === 2 && state.progress[state.selectedGalaxy].replayScene === "docking"),
+  );
+}
+
+/** Cartwheel's hub docking scene once its ships have arrived and its line is due. */
+export function readyHubDockingScene(state: GameState): FlightState["storyScene"] {
+  const flight = state.flight;
+  const scene = flight?.storyScene;
+  return flight?.galaxy === 2 &&
+    scene?.id === "docking" &&
+    scene.lineDue &&
+    flight.time >= scene.at + CARTWHEEL_STORY_SHIPS.scenes.docking.duration
+    ? scene
+    : undefined;
+}
+
+/**
+ * Whether a place's story card plays on Talk: never once the galaxy's chapter is complete, its
+ * quest done and holodisk recovered (gameplay/rules.md), and at Sunflower's outposts only at
+ * its own stage.
+ */
+export function storyCardDue(state: GameState, place: string): boolean {
+  const p = state.progress[state.selectedGalaxy];
+  if (chapterComplete(p)) {
+    return false;
+  }
+  if (state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
+    return true;
+  }
+  if (p.questComplete) {
+    return !p.holodisk;
+  }
+  switch (place) {
+    case "growers":
+      return !p.introduced || p.stage === 1;
+    case "workshop":
+      return (
+        p.stage === 2 ||
+        (p.stage === 1 && p.questItem === "food") ||
+        (p.stage === 3 && p.questItem === "parts")
+      );
+    default:
+      return p.stage === 3 || (p.stage === 2 && p.questItem === "toolkit");
+  }
+}
+
+/** The terms of the activity a place offers, worked out from its object, planned site or station. */
+export function activityTerms(
+  content: GameContent,
+  state: GameState,
+  f: FlightState,
+  place: string,
+): ActivityTerms | null {
+  const activity = placeActivity(f.galaxy, state.progress[f.galaxy], place);
+  // A place away from Ada is still worked out, from its retained object or planned site.
+  const at =
+    [...f.objects, ...Object.values(f.world.notables)].find((o) => o?.id === place) ??
+    state.progress[f.galaxy].requiredSites?.[place] ??
+    stationSite(f, place);
+  if (!activity || !at) {
+    return null;
+  }
+  if (activity.id === "courierRun") {
+    return courierTerms(content, f, at, activity.reward!);
+  }
+  if (activity.id === "supplyRun") {
+    const stations = state.progress[f.galaxy].stations.flatMap((id) => stationSite(f, id) ?? []);
+    return supplyTerms(f.galaxy, stations, at);
+  }
+  if (activity.id === "guideCalf") {
+    const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);
+    return start ? { reward: activity.reward!, start } : null;
+  }
+  return { reward: activity.reward! };
+}
+
+/**
+ * A station's site: a seeded station's, or the hub's where it stands in this flight, since the
+ * hub is Cartwheel's station (gameplay/rules.md).
+ */
+export function stationSite(f: FlightState, id: string): StationSite | null {
+  const seeded = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
+  if (seeded || id !== HUB_STATION || f.galaxy !== 2) {
+    return seeded;
+  }
+  const hub = f.objects.find((object) => object.kind === "destination" && object.id === id);
+  return hub ? { id, x: hub.x, y: hub.y } : null;
+}

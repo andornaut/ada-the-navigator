@@ -84,7 +84,6 @@ import {
 } from "../achievements.ts";
 import {
   acceptActivity,
-  type ActivityTerms,
   chapterComplete,
   completeActivity,
   contractDeposit,
@@ -92,7 +91,6 @@ import {
   heldActivity,
   placeActivity,
   resetCourier,
-  supplyTerms,
 } from "../activities.ts";
 import {
   ANDROMEDA_REDACT,
@@ -101,14 +99,13 @@ import {
   chooseAndromeda,
   clearCourierPatrol,
   courierRendezvous,
-  courierTerms,
   positionCourier,
   resolveAndromedaRedact,
   stepCourierRun,
   takeAndromedaCourierWarning,
   useAndromeda,
 } from "../andromeda/index.ts";
-import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "../calf.ts";
+import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { earlyRequiredDestination, galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
@@ -412,7 +409,6 @@ import {
   explorationOffer,
   type ExplorationOfferContext,
   explorationSites,
-  stationSite,
 } from "./explorationOffers.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
@@ -455,6 +451,14 @@ import {
   resolveStationGreeting,
   type StationGreetingVisit,
 } from "./stationGreeting.ts";
+import {
+  activityTerms,
+  hubIntroductionDue,
+  hubSceneDue,
+  readyHubDockingScene,
+  stationSite,
+  storyCardDue,
+} from "./stationVisits.ts";
 import { projectStoryView, storyPageCanSkip, storyRoomPage } from "./storyView.ts";
 import { trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
 import {
@@ -540,7 +544,6 @@ function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
 }
 const dialogueKeys: Record<string, string> = { growers: "grower", salvagers: "salvager" };
 /** Sunflower's story outposts, whose cards each play at one stage. */
-const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers", "workshop"]);
 
 export type { JobScenery } from "./jobNavigation.ts";
 
@@ -2464,16 +2467,16 @@ export class GameModel {
     }
     // At a station an action due there comes before Dock (gameplay/rules.md).
     if (id === HUB_STATION) {
-      if (flight.galaxy === 2 && this.hubIntroductionDue) {
-        return !this.hubSceneDue || this.readyHubDockingScene ? "talk" : undefined;
+      if (flight.galaxy === 2 && hubIntroductionDue(this.current)) {
+        return !hubSceneDue(this.state) || readyHubDockingScene(this.state) ? "talk" : undefined;
       }
       if (flight.cargo > 0) {
         return "deposit";
       }
-      if (this.readyHubDockingScene) {
+      if (readyHubDockingScene(this.state)) {
         return "talk";
       }
-      return this.hubSceneDue ? undefined : "dock";
+      return hubSceneDue(this.state) ? undefined : "dock";
     }
     if (progress.stations.includes(id)) {
       return this.supplyDue(id) ? "deliver" : "dock";
@@ -2491,7 +2494,7 @@ export class GameModel {
       return undefined;
     }
     if (place !== undefined) {
-      return place === HUB_STATION && this.hubSceneDue ? undefined : place;
+      return place === HUB_STATION && hubSceneDue(this.state) ? undefined : place;
     }
     if (!this.current.charted.length && !this.current.explorationSites) {
       return undefined;
@@ -3123,10 +3126,10 @@ export class GameModel {
       return null;
     }
     if (flight.galaxy === 2 && docked === HUB_STATION) {
-      const scene = this.readyHubDockingScene;
+      const scene = readyHubDockingScene(this.state);
       const key = scene
         ? (scene.talkPage ?? CARTWHEEL_STORY_SHIPS.scenes.docking.line)
-        : !this.hubSceneDue && this.hubIntroductionDue
+        : !hubSceneDue(this.state) && hubIntroductionDue(this.current)
           ? HUB_STATION
           : undefined;
       const entry = key && this.chapter.dialogue[key];
@@ -3185,7 +3188,7 @@ export class GameModel {
       this.stationTalkVisit = null;
       return;
     }
-    const scene = this.readyHubDockingScene;
+    const scene = readyHubDockingScene(this.state);
     if (scene && this.state.docked === HUB_STATION) {
       if (id !== "continue") {
         return;
@@ -3350,32 +3353,9 @@ export class GameModel {
       held.carrying = true;
     }
   }
-  /** The introduction must finish before the first ordinary ore deposit. */
-  private get hubIntroductionDue(): boolean {
-    const progress = this.current;
-    return progress.stage === 0 || (!progress.introduced && !progress.questComplete);
-  }
   /** Pending docked Talk is separate from an active scene or its blocked-approach reaction. */
   private get hubSceneCoversFlightDialogue(): boolean {
-    return this.state.flight?.storyScene?.lineDue === true && !this.readyHubDockingScene;
-  }
-  /** Dock waits for the hub scene and its dialogue, including a docking replay yet to start. */
-  private get hubSceneDue(): boolean {
-    const flight = this.state.flight;
-    return Boolean(
-      flight?.storyScene?.lineDue ||
-      (flight?.galaxy === 2 && this.current.replayScene === "docking"),
-    );
-  }
-  private get readyHubDockingScene(): FlightState["storyScene"] {
-    const flight = this.state.flight;
-    const scene = flight?.storyScene;
-    return flight?.galaxy === 2 &&
-      scene?.id === "docking" &&
-      scene.lineDue &&
-      flight.time >= scene.at + CARTWHEEL_STORY_SHIPS.scenes.docking.duration
-      ? scene
-      : undefined;
+    return this.state.flight?.storyScene?.lineDue === true && !readyHubDockingScene(this.state);
   }
   /** Whether a carried supply run is bound for this station, so Use delivers it there. */
   private supplyDue(id: string): boolean {
@@ -3432,7 +3412,7 @@ export class GameModel {
     }
     // No offer without its terms: a calf start for the family where it is this flight, or a
     // known station far enough for a supply run.
-    if (!this.activityTerms(f, place)) {
+    if (!activityTerms(this.content, this.state, f, place)) {
       if (activity.id === "courierRun") {
         this.state.dialogue = this.courierUnavailableDialogue();
       } else {
@@ -3468,37 +3448,8 @@ export class GameModel {
   }
   /** Plays a place's story card `key` if it is due there now (storyCardDue). */
   private storyCard(place: string, key: string): void {
-    if (this.storyCardDue(place)) {
+    if (storyCardDue(this.state, place)) {
       this.exchange(key);
-    }
-  }
-  /**
-   * Whether a place's story card plays on Talk: never once the galaxy's chapter is complete, its
-   * quest done and holodisk recovered (gameplay/rules.md), and at Sunflower's outposts only at
-   * its own stage.
-   */
-  private storyCardDue(place: string): boolean {
-    const p = this.current;
-    if (chapterComplete(p)) {
-      return false;
-    }
-    if (this.state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
-      return true;
-    }
-    if (p.questComplete) {
-      return !p.holodisk;
-    }
-    switch (place) {
-      case "growers":
-        return !p.introduced || p.stage === 1;
-      case "workshop":
-        return (
-          p.stage === 2 ||
-          (p.stage === 1 && p.questItem === "food") ||
-          (p.stage === 3 && p.questItem === "parts")
-        );
-      default:
-        return p.stage === 3 || (p.stage === 2 && p.questItem === "toolkit");
     }
   }
   /**
@@ -3511,11 +3462,14 @@ export class GameModel {
       activity &&
       (heldActivity(flight.galaxy, this.state)?.place === place ||
         activity.id === "courierRun" ||
-        this.activityTerms(flight, place))
+        activityTerms(this.content, this.state, flight, place))
     ) {
       return true;
     }
-    return Boolean(this.chapter.dialogue[dialogueKeys[place] ?? place]) && this.storyCardDue(place);
+    return (
+      Boolean(this.chapter.dialogue[dialogueKeys[place] ?? place]) &&
+      storyCardDue(this.state, place)
+    );
   }
   private courierUnavailableDialogue(): DialogueState {
     return {
@@ -3553,36 +3507,12 @@ export class GameModel {
     const held = heldActivity(f.galaxy, this.state);
     const places = new Set(
       Object.keys(activity?.places ?? {}).filter(
-        (place) => held?.place === place || this.activityTerms(f, place) !== null,
+        (place) =>
+          held?.place === place || activityTerms(this.content, this.state, f, place) !== null,
       ),
     );
     this.offeredPlaces.set(f, { key, places });
     return places;
-  }
-  private activityTerms(f: FlightState, place: string): ActivityTerms | null {
-    const activity = placeActivity(f.galaxy, this.state.progress[f.galaxy], place);
-    // A place away from Ada is still worked out, from its retained object or planned site.
-    const at =
-      [...f.objects, ...Object.values(f.world.notables)].find((o) => o?.id === place) ??
-      this.state.progress[f.galaxy].requiredSites?.[place] ??
-      stationSite(f, place);
-    if (!activity || !at) {
-      return null;
-    }
-    if (activity.id === "courierRun") {
-      return courierTerms(this.content, f, at, activity.reward!);
-    }
-    if (activity.id === "supplyRun") {
-      const stations = this.state.progress[f.galaxy].stations.flatMap(
-        (id) => stationSite(f, id) ?? [],
-      );
-      return supplyTerms(f.galaxy, stations, at);
-    }
-    if (activity.id === "guideCalf") {
-      const start = calfStart(f.galaxy, at, this.state.progress[f.galaxy].guides ?? 0);
-      return start ? { reward: activity.reward!, start } : null;
-    }
-    return { reward: activity.reward! };
   }
   /** Accepts the offered activity, or refuses while the galaxy's slot is taken. */
   private takeActivity(place: string, courierApproach?: CourierApproach): void {
@@ -3595,7 +3525,7 @@ export class GameModel {
       this.refuse(this.label(busy.kind === "job" ? "jobBusy" : "activityBusy"), "reading");
       return;
     }
-    const terms = this.activityTerms(f, place);
+    const terms = activityTerms(this.content, this.state, f, place);
     if (!terms) {
       if (courierApproach) {
         this.state.dialogue = this.courierUnavailableDialogue();
@@ -5392,7 +5322,7 @@ export class GameModel {
    */
   private boardActivity(f: FlightState, station: string): { id: string; reward: number } | null {
     const activity = placeActivity(f.galaxy, this.current, station);
-    const terms = activity && this.activityTerms(f, station);
+    const terms = activity && activityTerms(this.content, this.state, f, station);
     return activity && terms ? { id: activity.id, reward: terms.reward } : null;
   }
   /**

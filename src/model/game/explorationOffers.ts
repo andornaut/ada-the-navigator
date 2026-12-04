@@ -2,7 +2,6 @@
  * Exploration offers: the stations that can post a lead, the lead an exploration site posts, and
  * admitting a site as Ada explores, as functions of content, progress and the flight.
  */
-import { ECONOMY } from "../../data/economy.ts";
 import type { GameContent } from "../../data/types.ts";
 import { dropRandom } from "../drops.ts";
 import { commitExplorationOpportunity, type ExplorationSiteRegion } from "../explorationPacing.ts";
@@ -16,14 +15,10 @@ import {
   jobHostiles,
   type LeadJobType,
 } from "../jobs.ts";
-import {
-  flightStationContext,
-  HUB_STATION,
-  type StationSite,
-  worldStationById,
-} from "../stations/index.ts";
+import { HUB_STATION, type StationSite } from "../stations/index.ts";
 import type { FlightState, GalaxyProgress, JobOffer, JobTarget, Vec } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { stationSite } from "./stationVisits.ts";
 
 /** What exploration offers read from GameModel. */
 export interface ExplorationOfferContext {
@@ -117,17 +112,4 @@ export function admitExplorationSite(
     }
     exploration.pacing = commitExplorationOpportunity(pacing, ordinal);
   }
-}
-
-/**
- * A station's site: a seeded station's, or the hub's where it stands in this flight, since the
- * hub is Cartwheel's station (gameplay/rules.md).
- */
-export function stationSite(f: FlightState, id: string): StationSite | null {
-  const seeded = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
-  if (seeded || id !== HUB_STATION || f.galaxy !== 2) {
-    return seeded;
-  }
-  const hub = f.objects.find((object) => object.kind === "destination" && object.id === id);
-  return hub ? { id, x: hub.x, y: hub.y } : null;
 }

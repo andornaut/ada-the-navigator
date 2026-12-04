@@ -31,8 +31,15 @@ import { calfRouteMidpoint, calfStart, crossesCurrent } from "./calf.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { activityTerms } from "./game/stationVisits.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, HeldActivity, Vec } from "./types.ts";
+
+// Counts how often GameModel works out a place's activity terms (repeat badge offers).
+vi.mock("./game/stationVisits.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./game/stationVisits.ts")>();
+  return { ...actual, activityTerms: vi.fn(actual.activityTerms) };
+});
 
 /** Test support: admit the saved required encounter and defeat its actual guard. */
 function defeatStoryGuard(content: GameContent, flight: FlightState, id: string): void {
@@ -358,11 +365,11 @@ describe("repeatable activities", () => {
       ]);
       return model.map!.places.find(({ id }) => id === place)?.repeatable === true;
     };
-    const terms = () =>
-      vi.spyOn(
-        GameModel.prototype as unknown as Record<"activityTerms", () => unknown>,
-        "activityTerms",
-      );
+    const terms = () => {
+      const spy = vi.mocked(activityTerms);
+      spy.mockClear();
+      return spy;
+    };
 
     it("badges every outpost whose Talk would offer now, and none without terms", () => {
       const model = atPlace(1, "growers");
@@ -417,7 +424,7 @@ describe("repeatable activities", () => {
         expect(badged(resumed)).toBe(true);
         expect(spy.mock.calls.length).toBeGreaterThan(first);
       } finally {
-        spy.mockRestore();
+        spy.mockClear();
       }
     });
   });
