@@ -471,5 +471,17 @@ describe("story background placement", () => {
       grandmaGarden: 153,
       park: floor(SCREENS[3]!),
     });
+    // Every background's subject box, the aboard band from aboard.json among them, sits in its
+    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser.
+    for (const screen of [SCREENS[0]!, SCREENS[3]!]) {
+      for (const [key, strip] of Object.entries(tops(screen)) as [Background, number][]) {
+        const box = subject(key);
+        const rect = camera(screen, key, strip);
+        const scale = storyBackgroundScale(screen.view, CANVASES[key]!);
+        expect(rect.y + scale * box.top, `${key} ${screen.name}`).toBeGreaterThanOrEqual(2);
+        expect(rect.y + scale * box.bottom, `${key} ${screen.name}`).toBeLessThanOrEqual(strip - 2);
+      }
+    }
+    expect(subject("aboard")).toEqual({ bottom: 261, top: 172 });
   });
 });

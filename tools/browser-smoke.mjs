@@ -4520,9 +4520,10 @@ try {
     { STORY_CONTEXT, heldStorySave, storyReferences },
     { resolveStoryScene },
     { readStoryCompositionAssets },
-    { storyBases, storyCanvases, storySubjects },
+    { aboardPlacement, storyBases, storyCanvases, storySubjects },
     { STORY_BACKGROUND, storyBackgroundScale, storyCamera },
     { isBedroom },
+    { readAboardArt },
   ] = await Promise.all([
     import("./browser-captures-story.mjs"),
     import(new URL("../src/model/storyScenes.ts", import.meta.url)),
@@ -4530,6 +4531,7 @@ try {
     import(new URL("../src/ui/story/storyArt.ts", import.meta.url)),
     import(new URL("../src/ui/layout/storyPage.ts", import.meta.url)),
     import(new URL("../src/ui/story/bedroom.ts", import.meta.url)),
+    import(new URL("../src/art/aboardArt.ts", import.meta.url)),
   ]);
   const publicJson = (path) =>
     JSON.parse(readFileSync(new URL(`../public${path}`, import.meta.url), "utf8"));
@@ -4539,8 +4541,18 @@ try {
     ? readStoryCompositionAssets(storyManifest.assets, publicJson(storyManifest.storyCompositions))
     : storyManifest.assets;
   const storyBaseKeys = storyBases(storyAssets);
-  const subjectBoxes = storySubjects(storyAssets);
-  const canvasSizes = storyCanvases(storyAssets);
+  // The aboard pages have no manifest image: aboard.json gives their one canvas and subject band,
+  // as the storybook reads them, checked against the title screen's ship frame.
+  const aboardArt = readAboardArt(
+    publicJson(storyManifest.titleScreen).ship.frame,
+    publicJson(storyManifest.aboard),
+  );
+  assert.ok(aboardArt, "aboard.json places the aboard pages' canvas and subject band");
+  const subjectBoxes = {
+    ...storySubjects(storyAssets),
+    ...aboardPlacement(aboardArt, "subject"),
+  };
+  const canvasSizes = { ...storyCanvases(storyAssets), ...aboardPlacement(aboardArt, "canvas") };
   const anchorOf = (key) => storyBaseKeys[key] ?? key;
   const stripOf = (key) => (isBedroom(key) ? "adaRoom" : anchorOf(key));
   const readStrips = () =>
