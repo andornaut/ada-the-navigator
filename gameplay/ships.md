@@ -70,11 +70,11 @@ origins rotate with the hull. An enemy's facing is saved with its other state.
 | ------------- | ----------------: | ---------: | --------------------: | ---------------: | ------------: | ---------------: |
 | Ada           |                 1 |        175 |                 0.413 |            0.693 |          0.16 |             0.08 |
 | `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.12 |             0.10 |
-| `fighter`     |                 1 |        160 |                  0.40 |             0.50 |          0.30 |             0.15 |
-| `interceptor` |                 1 |        240 |                  0.90 |             1.20 |          0.60 |             0.12 |
+| `fighter`     |                 1 |        150 |                  0.40 |             0.50 |          0.30 |             0.15 |
+| `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.60 |             0.12 |
 | `retaliator`  |    3 (Hauler 2.5) |        120 |                  1.20 |             1.50 |          0.90 |             0.35 |
 | `frigate`     |                 5 |        100 |                   1.5 |              2.0 |           1.2 |             0.40 |
-| `capital`     |                 6 |         50 |                   2.5 |              3.0 |           2.0 |             0.50 |
+| `capital`     |                 6 |         80 |                   2.5 |              3.0 |           2.0 |             0.50 |
 | `platform`    |                 4 |          0 |                     – |                – |             – |             0.30 |
 
 Ada's top speeds are 175, 200 and 225 world units per second. From rest with
@@ -93,7 +93,7 @@ Needle on, every mobile enemy has engine level 2, scaled as Ada's engine tuning
 scales her: `maxSpeed` times 200 / 175, `accelerationSeconds` times 0.80 / 0.95,
 and `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` times 0.875. Enemies
 have no higher engine level. A swarm matches Ada's top speed at the same engine
-level. The interceptor's top speed exceeds Ada's at every engine level. The finale flagship shares the capital's 50-unit top speed and moves at
+level. The interceptor's top speed exceeds Ada's at every engine level. The finale flagship shares the capital's 80-unit top speed and moves at
 its existing siege fraction. Ada swings wide on sharp turns. Small enemies are
 nimble, interceptors carry momentum through passes, and larger ships are
 progressively heavier.
