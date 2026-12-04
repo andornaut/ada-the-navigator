@@ -273,12 +273,11 @@ describe("Gameplay's limits", () => {
     for (let index = 0; text.length < 220; index++) {
       text = `${text} ${words[index % words.length]}`.trim();
     }
-    // Each label within 23 characters and on one line at the narrowest choice column.
+    // Each label on one line at the narrowest choice column.
     const page: StoryPage = {
       background: "grandmaGarden",
       choices: ["Ask what each needs", "Help plant the seeds", "Meet the organizer"].map(
         (label) => {
-          expect(label.length).toBeLessThanOrEqual(23);
           expect(buttonHeight(label, STORY_PANEL.choiceColumn.min), label).toBe(TEXT_BUTTON.height);
           return { label, next: "x" };
         },
@@ -293,18 +292,22 @@ describe("Gameplay's limits", () => {
     }
   });
 
-  it("fit a chapter page at the limit: 220 characters, the heading and two 36 choices", () => {
+  it("fit a chapter page at the limit: 220 characters, the heading and two two-line choices", () => {
     const words = "Ada and Penny take the long way home past the garden gate".split(" ");
     let text = "";
     for (let index = 0; text.length < 220; index++) {
       text = `${text} ${words[index % words.length]}`.trim();
     }
+    // Each label wraps to two lines at the narrowest choice column, the most it may.
     const page: StoryPage = {
       background: "grandmaGarden",
-      choices: [0, 1].map((index) => ({
-        label: `Ask Grandma about the seed packet ${index}`.slice(0, 36),
-        next: "x",
-      })),
+      choices: [0, 1].map((index) => {
+        const label = `Ask Grandma about the seed packet ${index}`;
+        expect(buttonHeight(label, STORY_PANEL.choiceColumn.min), label).toBe(
+          TEXT_BUTTON.height + TEXT_BUTTON.label.lineHeight,
+        );
+        return { label, next: "x" };
+      }),
       heading: "The Glowing Rock.",
       id: "opening",
       text: text.slice(0, 220),

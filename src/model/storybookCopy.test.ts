@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { STORY_PANEL, TEXT_BUTTON } from "../data/layout.ts";
+import { lineCount } from "../testing/textMetrics.ts";
 import {
   boardingScene,
   openingScene,
@@ -165,19 +167,26 @@ describe("storybook text", () => {
   it("keeps every page within Gameplay's limits: 220 characters and three choices", () => {
     expect(COPY).toContain(
       "A story page's text is at most 220 characters and a page offers at most three choices. " +
-        "On a page with three choices every label fits one line, at most 23 characters; labels " +
-        "up to 36 characters, which wrap to two lines, appear only on pages with two choices or " +
-        "fewer.",
+        "On a page with three choices every label fits one line of the choice column; a label " +
+        "that wraps to two lines appears only on pages with two choices or fewer.",
     );
+    // A label's lines in the narrowest choice column, inside the text button's side insets.
+    const labelLines = (label: string) =>
+      lineCount(
+        label,
+        TEXT_BUTTON.label.size,
+        "bold",
+        () => STORY_PANEL.choiceColumn.min - 2 * TEXT_BUTTON.inset,
+      );
     for (const { pages } of scenes) {
       for (const { choices, questions, text } of pages) {
         const offered = choices ?? questions ?? [];
         expect(text.length, text).toBeLessThanOrEqual(220);
         expect(offered.length, text).toBeLessThanOrEqual(3);
         // Three choices keep one line each; two or fewer may wrap to two.
-        const longest = offered.length === 3 ? 23 : 36;
+        const most = offered.length === 3 ? 1 : 2;
         for (const { label } of offered) {
-          expect(label.length, label).toBeLessThanOrEqual(longest);
+          expect(labelLines(label), label).toBeLessThanOrEqual(most);
         }
       }
     }
