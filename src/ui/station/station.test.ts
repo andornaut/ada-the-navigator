@@ -2207,8 +2207,9 @@ it.each([
   [true, "2"],
 ])("lays out Jobs & Projects with Projects %s as %s pane", (projects, count) => {
   expect(STATION_STYLE).toMatch(
-    /\[data-panes="1"\] > section:not\(\[hidden\]\)\{\s*grid-column:2/u,
+    /\[data-panes="1"\]\{\s*grid-template-columns:minmax\(0,1fr\);\s*gap:0\s*\}/u,
   );
+  expect(STATION_STYLE).not.toContain('[data-panes="1"] > section');
   const f = constructedStation("", true, true, undefined, projects);
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));

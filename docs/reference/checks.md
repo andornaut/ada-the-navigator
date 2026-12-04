@@ -433,6 +433,15 @@ projects message on the first flight after unlock. It fails if the footer
 button or the Jobs page title is not "Jobs" before and "Jobs & Projects" after,
 if the keeper's projects line shows before unlock or is missing after, or if a
 relayed line does not show.
+`jobs-full-width` docks at Sunflower's nearest station before its projects
+unlock and opens its Jobs page at 720x360 with the phone insets and with a 43
+left notch, at 844x390 with a phone's insets and at 1280x720. It saves the
+inner width, the lone Jobs pane's box and its first row's width in logical px,
+then sets that row's title to a long string and counts the characters before
+its ellipsis at the row's width and at the former centred pane width `P`. It
+fails unless the lone pane fills the inner width from its left edge at
+art/layout.md "Shop panes" widths (602, 629, 656, 656) and the long title,
+still cut, shows more characters than at `P`.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
 insets at 720x360, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels

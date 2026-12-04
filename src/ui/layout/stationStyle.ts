@@ -209,7 +209,7 @@ ${PAGE_CONTENT}[data-shop-stock] h3{
 /* Shop and Jobs & Projects panes (art/layout.md "Shop panes"): every pane is P, the floor of half
    the inner width less the 8, 1, 8 divider gutter, in whole logical px. Two panes fill the inner
    width, the right taking the odd px past its divider; the one Jobs pane of a page without
-   Projects centres, the odd px on its right.
+   Projects fills the inner width from its left edge.
    Each first declaration is the equal-column fallback where CSS round() is unsupported. */
 ${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;
@@ -223,11 +223,7 @@ ${PAGE_CONTENT} > .ada-station-panes{
 }
 ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   grid-template-columns:minmax(0,1fr);
-  grid-template-columns:round(down,calc((100% - ${PANE}) / 2),${units(WHOLE_PX)}) ${PANE};
   gap:0
-}
-${PAGE_CONTENT} > .ada-station-panes[data-panes="1"] > section:not([hidden]){
-  grid-column:2
 }
 .ada-controls .ada-station-panes h3{
   margin:0 0 ${units(SPACING.gap)};
