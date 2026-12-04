@@ -28,7 +28,7 @@ import {
   type NoticeRank,
   SPEAKERS,
 } from "../../data/conversations.ts";
-import { deliveryDestination, DESTINATIONS } from "../../data/destinations.ts";
+import { deliveryDestination, DESTINATIONS, type MapSymbol } from "../../data/destinations.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_RATES } from "../../data/exchange.ts";
 import {
@@ -42,7 +42,7 @@ import {
   unlockedBy,
 } from "../../data/galaxies.ts";
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
-import { JOB_TUNING } from "../../data/jobs.ts";
+import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
@@ -2422,11 +2422,49 @@ export class GameModel {
   /** The Use action's name, the disc's accessible name. */
   get contextLabel(): string | undefined {
     const action = this.contextAction;
-    return action === "scan"
-      ? LANDMARK_SCAN_COPY.action
-      : action === undefined
-        ? undefined
-        : this.label(action);
+    return action === undefined ? undefined : this.useLabel(action);
+  }
+
+  private useLabel(action: UseAction): string {
+    return action === "scan" ? LANDMARK_SCAN_COPY.action : this.label(action);
+  }
+
+  /** The action and its quest glyph come from the same admitted Use offer. */
+  get contextUse():
+    | {
+        readonly action: UseAction;
+        readonly label: string;
+        readonly quest?: { readonly symbol: MapSymbol; readonly jobType?: JobType };
+      }
+    | undefined {
+    const offer = this.contextOffer();
+    if (offer.action === undefined) {
+      return undefined;
+    }
+    const { action, id } = offer;
+    const use = { action, label: this.useLabel(action) };
+    const held = this.held;
+    if (
+      held &&
+      (offer.kind === "job" ||
+        offer.kind === "rescueDelivery" ||
+        (offer.kind === "scan" && held.type === "survey" && held.target.id === id))
+    ) {
+      return { ...use, quest: { symbol: "job", jobType: held.type } };
+    }
+    const flight = this.state.flight;
+    if (!flight || offer.kind !== "place" || action === "dock") {
+      return use;
+    }
+    const story = this.current;
+    const storyTarget =
+      story.introduced &&
+      !story.resolved &&
+      (id === this.objectiveId(flight.galaxy) || id === questItemDestination(story));
+    if (storyTarget || (action === "deliver" && this.activity?.target?.id === id)) {
+      return { ...use, quest: { symbol: destinationSymbol(id) } };
+    }
+    return use;
   }
   weapons(): WeaponChoice[] {
     return this.state.mode === "space" && this.state.flight ? ownedWeapons(this.state.flight) : [];

@@ -55,10 +55,12 @@ import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
+import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { coarsePointer } from "../input/index.ts";
 import { fields } from "../lib/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
+import { chipGlyph } from "../ui/map/index.ts";
 import {
   fill,
   type FlightState,
@@ -1777,11 +1779,16 @@ export function refreshScene(scene: UiContext, covered = false): void {
     scene.controls.reset();
   }
   if (!covered) {
-    const action = enabled ? scene.model.contextAction : undefined;
-    const questIcon = enabled && !action ? questContextIcon(scene.model.contextQuestDetails) : null;
+    const use = enabled ? scene.model.contextUse : undefined;
+    const glyph = use?.quest ? chipGlyph(use.quest) : null;
+    const questIcon = enabled && !use ? questContextIcon(scene.model.contextQuestDetails) : null;
     scene.controls.setContext(
-      action
-        ? { action, label: scene.model.contextLabel ?? "" }
+      use
+        ? {
+            action: use.action,
+            label: use.label,
+            ...(glyph ? { questIcon: uiIconUrl(glyph) } : {}),
+          }
         : questIcon
           ? { action: "use", label: CONTENT.labels.quests ?? "", questIcon }
           : undefined,
