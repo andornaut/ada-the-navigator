@@ -153,7 +153,6 @@ import {
   explorationSiteScanned,
 } from "../explorationState.ts";
 import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
-import { exploredStations } from "../exploredStations.ts";
 import {
   activateRequiredCartwheelRoute,
   activateRequiredWhirlpoolRoute,
@@ -195,7 +194,6 @@ import { initializeGalaxyGeography } from "../galaxyGeography.ts";
 import { liveEnemy } from "../geography.ts";
 import {
   acknowledgeHostileStationIdentification,
-  hostileStationMapPlaces,
   stationPopulationObjects,
 } from "../hostileStations/index.ts";
 import { materializeGeneratedHostileStations } from "../hostileStations/materialization/index.ts";
@@ -224,20 +222,16 @@ import {
   landmarkById,
   landmarkLabel,
   type LandmarkSite,
-  landmarkSites,
 } from "../landmarks.ts";
 import { landmarkScanTarget } from "../landmarkScan.ts";
 import { recoverLegacyQuestGuards } from "../legacyGuardRecovery.ts";
 import {
-  type AreaMapPlace,
   destinationSymbol,
   type LocalMap,
-  localMap,
   type MapContext,
   type RevealedMapPlace,
   selectMapTravelTarget,
   stationForMapDestination,
-  withinChartingRadius,
 } from "../map.ts";
 import { markerKnowledgeStore, takeKnowledgeChanges } from "../markerBindings.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
@@ -281,17 +275,11 @@ import {
 import {
   leadIssuer,
   leadQuestId,
-  questDetails,
   type QuestEntry,
   storyQuestId,
   taskQuestId,
 } from "../questDetails.ts";
-import {
-  type ContextQuestDetails,
-  type QuestObjectLink,
-  questsForObject,
-  taskMarkerCategory,
-} from "../questObjectLinks.ts";
+import type { ContextQuestDetails } from "../questObjectLinks.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
   immutableScanOutcome,
@@ -431,11 +419,13 @@ import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
 import { projectCapitalBossHud } from "./bossHud.ts";
 import {
   type CapitalBossPlacement,
+  NAMED_CAPITAL_IDS,
   prepareCartwheelClaim,
   prepareNeedleBoss,
   prepareRedact,
   prepareSunflowerBoss,
   prepareWhirlpoolDisk,
+  storyBoss,
 } from "./capitalBossPlacement.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { dockedExchange } from "./dockedExchange.ts";
@@ -453,6 +443,7 @@ import {
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText, projectPlaceLabel } from "./jobText.ts";
+import { type LocalMapContext, markerTaskContext, projectLocalMap } from "./localMapProjection.ts";
 import { projectMarkerDetails } from "./markerDetails.ts";
 import {
   type ContextQuestLookup,
@@ -499,20 +490,6 @@ const storyCharacter = (galaxy: GalaxyNumber, id: string): boolean =>
 // The dialogue marker that holds the flight under the holodisk moment's story pages.
 const ANDROMEDA_STATION_HINT = "Ask at a settlers’ station about the guide beacons.";
 const HOLODISK_MOMENT = "holodiskMoment";
-const NAMED_CAPITAL_IDS: Partial<Record<GalaxyNumber, string>> = {
-  1: SUNFLOWER_CAPITAL_BOSS.id,
-  2: CARTWHEEL_CLAIM.id,
-  3: WHIRLPOOL_CAPITAL_BOSS.id,
-  4: NEEDLE_CADENCE.id,
-  5: ANDROMEDA_REDACT.id,
-  6: PHANTOM_FLAGSHIP,
-};
-/**
- * Whether `id` is the galaxy's boss, the Phantom flagship included: its edge marker and map chip
- * are the story chip, the waypoint glyph on the story tint (gameplay/rules.md "Space encounters
- * and feedback").
- */
-const storyBoss = (galaxy: GalaxyNumber, id: string): boolean => NAMED_CAPITAL_IDS[galaxy] === id;
 /** A procedural station's map name without its galaxy word, as an edge marker's label shows it. */
 const shortStationName = (id: string): string =>
   id.startsWith("station:") ? `${stationWords(id)} Station` : "Station";
@@ -680,6 +657,7 @@ export class GameModel {
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
   private readonly bossPlacement: CapitalBossPlacement;
+  private readonly localMap: LocalMapContext;
   /** The open or suspended Whirlpool dialogue's context (prepareWhirlpoolDisk). */
   private readonly whirlpoolPendingPanel = () =>
     this.state.dialogue?.context ??
@@ -751,6 +729,32 @@ export class GameModel {
   constructor(content: GameContent, entropy: Entropy, saveRestore: SaveRestore, saved?: unknown) {
     this.content = content;
     this.bossPlacement = { cells: new WeakMap(), content };
+    this.localMap = {
+      chapterContext: () => this.chapterContext(),
+      content,
+      current: () => this.current,
+      destinationLabel: (id) => this.destinationLabel(id),
+      destinations: () => this.destinations(),
+      jobMapTarget: (flight) => this.jobMapTarget(flight),
+      jobObjective: () => this.jobObjective,
+      jobText: (job) => this.jobText(job),
+      keeperStationName: (galaxy, id) => this.keeperStationName(galaxy, id),
+      label: (key) => this.label(key),
+      locatedProgress: (galaxy) => this.locatedProgress(galaxy),
+      markerStore: (flight) => this.markerStore(flight),
+      objective: () => this.objective,
+      objectiveId: (galaxy) => this.objectiveId(galaxy),
+      placeLabel: (id) => this.placeLabel(id),
+      postedLeadIssuer: (galaxy, id) => this.postedLeadIssuer(galaxy, id),
+      questLines: (galaxy) => this.questLines(galaxy),
+      repeatablePlaces: (flight) => this.repeatablePlaces(flight),
+      revealedPlaces: (flight) => this.revealedPlaces(flight),
+      scannableSites: (flight) => this.scannableSites(flight),
+      scannedSite: (id) => this.scannedSite(id),
+      state: () => this.state,
+      trackedQuestIds: () => this.trackedQuestIds,
+      whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
+    };
     this.entropy = entropy;
     this.saveRestore = saveRestore;
     const restored = saveRestore.restoreGameSave(content, saved);
@@ -1438,44 +1442,6 @@ export class GameModel {
     };
   }
 
-  /** Colour existing task associations without admitting or identifying another target. */
-  private markerTaskContext(
-    f: FlightState,
-    known: Pick<ReadonlySet<string>, "has">,
-    quests?: readonly QuestObjectLink[],
-  ) {
-    const progress = this.state.progress[f.galaxy];
-    const task = this.state.tasks[f.galaxy];
-    const story = BUILT.has(f.galaxy) && progress.introduced && !progress.resolved;
-    const storyTargets = [this.objectiveId(f.galaxy), questItemDestination(progress)].filter(
-      (id): id is string => typeof id === "string",
-    );
-    const questContext = {
-      galaxy: f.galaxy,
-      knownIds: known,
-      quests: (task || story ? (quests ?? this.questLines(f.galaxy)) : []).filter(
-        ({ galaxy, line }) => galaxy === f.galaxy && (line.kind === "story" ? story : task),
-      ),
-      storyTargets,
-      ...(task ? { task } : {}),
-    };
-    return {
-      category: (
-        id: string,
-        links: readonly QuestObjectLink[],
-        currentStory: boolean,
-        currentJob: boolean,
-      ) =>
-        taskMarkerCategory(
-          links,
-          story && (currentStory || storyTargets.includes(id)),
-          Boolean(task && (currentJob || (task.kind === "job" && id === `job:${task.id}`))),
-        ),
-      links: (id: string) => questsForObject(questContext, id),
-      storyTargets,
-    };
-  }
-
   /**
    * The places the current quest steps name, at their places with their real icons
    * (gameplay/quests.md "Marker eligibility"): the story step's destination unless the step
@@ -1548,99 +1514,6 @@ export class GameModel {
     const label =
       "opportunity" in site ? this.label(site.name) : landmarkLabel((key) => this.label(key), site);
     return { id, kind: "landmark", label, symbol: site.kind, x: site.x, y: site.y };
-  }
-
-  /**
-   * Every station, destination and landmark near the explored area, each identified once Ada has
-   * discovered, charted or seen it (gameplay/rules.md "Pause"). The holodisk keeps its waypoint.
-   */
-  private mapAreaPlaces(
-    f: FlightState,
-    labels: ReadonlyMap<string, string>,
-    objective: string | null,
-  ): AreaMapPlace[] {
-    const progress = this.current;
-    const store = this.markerStore(f);
-    const seen = (id: string) => store.get(id) === "identified";
-    const places = new Map<string, AreaMapPlace>();
-    for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
-      // The holodisk keeps its own disclosure: mapped once known, never as an unknown place.
-      if (
-        !object ||
-        object.kind !== "destination" ||
-        object.hp <= 0 ||
-        (object.id === "holodisk" && !progress.known.includes(object.id)) ||
-        places.has(object.id)
-      ) {
-        continue;
-      }
-      const { id, x, y } = object;
-      places.set(id, {
-        id,
-        identified: progress.known.includes(id) || seen(id),
-        kind: "destination",
-        label: labels.get(id) ?? this.destinationLabel(id),
-        symbol: destinationSymbol(id),
-        x,
-        y,
-      });
-    }
-    for (const { id, x, y } of exploredStations(progress.explored, f)) {
-      if (!places.has(id)) {
-        places.set(id, {
-          id,
-          identified: progress.stations.includes(id) || seen(id),
-          kind: "station",
-          label: id === objective ? this.keeperStationName(f.galaxy, id) : this.label("station"),
-          symbol: "station",
-          x,
-          y,
-        });
-      }
-    }
-    // A discovery cache once Ada has seen it on screen, until it is collected (gameplay/rules.md
-    // "Pause"), with one chip for a cache's members.
-    const caches = new Set<string>();
-    for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
-      if (!object) {
-        continue;
-      }
-      const cache = discoveryCacheGroup(ECONOMY, object) ?? object.id;
-      if (
-        isDiscoveryCachePickup(ECONOMY, object) &&
-        object.hp > 0 &&
-        seen(object.id) &&
-        !caches.has(cache)
-      ) {
-        caches.add(cache);
-        places.set(object.id, {
-          id: object.id,
-          identified: true,
-          kind: "cache",
-          label: this.label("mapStardustCache"),
-          symbol: "stardust",
-          x: object.x,
-          y: object.y,
-        });
-      }
-    }
-    for (const site of this.scannableSites(f)) {
-      if (!places.has(site.id)) {
-        places.set(site.id, {
-          id: site.id,
-          identified: this.scannedSite(site.id) || seen(site.id),
-          kind: "landmark",
-          label:
-            "opportunity" in site
-              ? this.label(site.name)
-              : landmarkLabel((key) => this.label(key), site),
-          symbol: site.kind,
-          x: site.x,
-          y: site.y,
-        });
-      }
-    }
-    return [...places.values()];
   }
 
   /**
@@ -1943,7 +1816,8 @@ export class GameModel {
     const revealed = this.revealedPlaces(f);
     const revealedIds = revealed.map(({ id }) => id);
     const indicatorIds = [...indicators.keys()];
-    const tasks = this.markerTaskContext(
+    const tasks = markerTaskContext(
+      this.localMap,
       f,
       fullKnown
         ? new Set([...fullKnown, ...revealedIds])
@@ -5243,192 +5117,9 @@ export class GameModel {
     if (!f || this.state.mode !== "space") {
       return null;
     }
-    return this.inProjection(f, () => this.flightMap(f));
+    return this.inProjection(f, () => projectLocalMap(this.localMap, f));
   }
 
-  private flightMap(f: FlightState): LocalMap {
-    const landmarks = landmarkSites(f.galaxy);
-    const revealed = this.revealedPlaces(f);
-    const labels = new Map(this.destinations().map(({ id, label }) => [id, label]));
-    const objective = this.objectiveId(f.galaxy);
-    const context = this.chapterContext();
-    const waypoint = context && f.galaxy === 6 ? phantomWaypoint(context) : null;
-    const boss = f.galaxy === 1 ? this.current.capitalBoss : undefined;
-    const sunflowerWaypoint =
-      boss?.phase === "resolved"
-        ? {
-            ...boss.site,
-            id: SUNFLOWER_CAPITAL_BOSS.routeId,
-            label: boss.cacheClaimed
-              ? SUNFLOWER_CAPITAL_BOSS.chartLabel.route
-              : SUNFLOWER_CAPITAL_BOSS.chartLabel.cache,
-            objective: false,
-            symbol: "destination" as const,
-          }
-        : boss?.phase === "active"
-          ? {
-              ...(capitalBossActor(f, SUNFLOWER_CAPITAL_BOSS.id)?.enemy?.home ?? boss.site),
-              id: SUNFLOWER_CAPITAL_BOSS.id,
-              label: SUNFLOWER_CAPITAL_BOSS.ship,
-              objective: false,
-              optionalEncounter: true as const,
-              symbol: "destination" as const,
-            }
-          : undefined;
-    const needle = f.galaxy === 4 ? this.current.capitalBoss : undefined;
-    const redact = f.galaxy === 5 ? this.current.redact : undefined;
-    const otherWaypoint =
-      redact?.phase === "active"
-        ? {
-            ...redact.site,
-            id: ANDROMEDA_REDACT.id,
-            label: ANDROMEDA_REDACT.ship,
-            objective: false,
-            optionalEncounter: true as const,
-            symbol: "destination" as const,
-          }
-        : needle?.phase === "active"
-          ? {
-              ...needle.site,
-              id: NEEDLE_CADENCE.id,
-              label: NEEDLE_CADENCE.ship,
-              objective: false,
-              optionalEncounter: true as const,
-              symbol: "destination" as const,
-            }
-          : sunflowerWaypoint;
-    const claim = f.galaxy === 2 ? this.current.claim : undefined;
-    const optionalBossWaypoint =
-      claim?.phase === "active" || claim?.phase === "resolved"
-        ? {
-            ...(claim.phase === "active" ? claim.site : claim.fieldSite),
-            id: claim.phase === "active" ? CARTWHEEL_CLAIM.id : claim.fieldId,
-            label: claim.phase === "active" ? CARTWHEEL_CLAIM.ship : CARTWHEEL_CLAIM.fieldLabel,
-            objective: false,
-            ...(claim.phase === "active" ? { optionalEncounter: true as const } : {}),
-            symbol: "destination" as const,
-          }
-        : otherWaypoint;
-    const map = localMap({
-      ...flightStationContext(f),
-      ...(waypoint
-        ? {
-            chapterWaypoint: {
-              ...waypoint,
-              id: PHANTOM_FLAGSHIP,
-              label: this.label(PHANTOM_FLAGSHIP),
-              objective: !this.current.questComplete,
-              symbol: "destination" as const,
-            },
-          }
-        : optionalBossWaypoint
-          ? { chapterWaypoint: optionalBossWaypoint }
-          : {}),
-      areaPlaces: this.mapAreaPlaces(f, labels, objective),
-      explored: this.current.explored,
-      flight: f,
-      holodisk: this.whirlpoolDiskWaypoint(f),
-      job: this.jobMapTarget(f),
-      knownHostileStationPlaces: hostileStationMapPlaces(f, this.current),
-      label: (id, kind) => {
-        if (kind === "holodisk") {
-          return this.label("mapHolodiskWaypoint");
-        }
-        if (kind === "station" && id === objective) {
-          return this.keeperStationName(f.galaxy, id);
-        }
-        return labels.get(id) ?? id;
-      },
-      landmarks: {
-        charted: landmarks
-          .filter(({ id }) => this.current.charted.includes(id))
-          .map((site) => ({
-            id: site.id,
-            kind: site.kind,
-            label: landmarkLabel((key) => this.label(key), site),
-            x: site.x,
-            y: site.y,
-          })),
-        surveyTotal: landmarks.filter(withinChartingRadius).length,
-        total: landmarks.length,
-      },
-      objective,
-      progress: this.current,
-      quests: {
-        ...questDetails(
-          {
-            galaxy: f.galaxy,
-            jobText: (job) => this.jobText(job),
-            label: (key) => this.label(key),
-            miningMilestones: this.content.tuning.miningMilestones,
-            placeLabel: (id) => this.placeLabel(id),
-          },
-          {
-            flight: f,
-            progress: this.locatedProgress(f.galaxy),
-            ...(this.state.tasks[f.galaxy] ? { task: this.state.tasks[f.galaxy]! } : {}),
-          },
-        ),
-        job: this.jobObjective,
-        story: this.objective,
-        storyComplete: this.current.resolved,
-      },
-      revealed,
-    });
-    const tasks = this.markerTaskContext(
-      f,
-      new Set([
-        ...this.current.known,
-        ...this.current.stations,
-        ...this.current.charted,
-        ...map.places.filter(({ kind }) => kind === "holodisk").map(({ id }) => id),
-        ...revealed.map(({ id }) => id),
-      ]),
-      map.quests.flatMap((line) =>
-        line.kind === "job" || line.kind === "story" ? [{ galaxy: f.galaxy, line }] : [],
-      ),
-    );
-    const task = this.state.tasks[f.galaxy];
-    // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
-    const trackedJob = this.trackedQuestIds.find((id) => leadIssuer(f.galaxy, id) !== null);
-    const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
-    const repeatable = this.repeatablePlaces(f);
-    return {
-      ...map,
-      places: map.places.map((place) => {
-        const pendingJobLead =
-          place.kind === "station" && place.identified && this.postedLeadIssuer(f.galaxy, place.id);
-        const links = tasks.links(place.id);
-        const questLinks = links.flatMap(({ line }) => {
-          const id =
-            line.kind === "story"
-              ? storyQuestId(f.galaxy, this.current.stage)
-              : task && taskQuestId(f.galaxy, task);
-          return id ? [{ id, label: line.text }] : [];
-        });
-        const category = tasks.category(
-          place.id,
-          links,
-          place.objective || place.kind === "holodisk",
-          place.job,
-        );
-        return {
-          ...place,
-          ...(pendingJobLead
-            ? { label: this.keeperStationName(f.galaxy, place.id), pendingJobLead: true as const }
-            : {}),
-          ...(pendingJobLead && place.id === trackedLead ? { objective: true } : {}),
-          ...(questLinks.length ? { questLinks } : {}),
-          ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
-          taskCategory: storyBoss(f.galaxy, place.id)
-            ? "story"
-            : pendingJobLead && category === "generic"
-              ? "job"
-              : category,
-        };
-      }),
-    };
-  }
   /** Whether a station's board holds a posted lead Ada has not taken (gameplay/quests.md). */
   private postedLeadIssuer(galaxy: GalaxyNumber, id: string): boolean {
     const held = heldJob(galaxy, this.state)?.id;

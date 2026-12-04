@@ -2,10 +2,16 @@
  * Capital encounter placement: each galaxy's named boss returns where it was saved, or is placed
  * near Ada once its chapter allows. A flight tries one placement per world cell Ada enters.
  */
-import { SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { NEEDLE } from "../../data/needle.ts";
-import type { GameContent } from "../../data/types.ts";
 import {
+  CARTWHEEL_CLAIM,
+  SUNFLOWER_CAPITAL_BOSS,
+  WHIRLPOOL_CAPITAL_BOSS,
+} from "../../data/capitalBosses.ts";
+import { NEEDLE } from "../../data/needle.ts";
+import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import {
+  ANDROMEDA_REDACT,
   andromedaRedactEligible,
   andromedaRelayWaypoint,
   reserveAndromedaRedact,
@@ -29,7 +35,7 @@ import {
   sunflowerBossCache,
 } from "../flight/index.ts";
 import { worldSyncFlightRegion } from "../geography.ts";
-import { needleCadenceSite } from "../needle/runtime/index.ts";
+import { NEEDLE_CADENCE, needleCadenceSite } from "../needle/runtime/index.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { HUB_STATION } from "../stations/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
@@ -39,6 +45,23 @@ import {
   worldCellAt,
   worldCellKey,
 } from "../world/index.ts";
+
+/** Each galaxy's named capital boss, the Phantom flagship included. */
+export const NAMED_CAPITAL_IDS: Partial<Record<GalaxyNumber, string>> = {
+  1: SUNFLOWER_CAPITAL_BOSS.id,
+  2: CARTWHEEL_CLAIM.id,
+  3: WHIRLPOOL_CAPITAL_BOSS.id,
+  4: NEEDLE_CADENCE.id,
+  5: ANDROMEDA_REDACT.id,
+  6: PHANTOM_FLAGSHIP,
+};
+/**
+ * Whether `id` is the galaxy's boss, the Phantom flagship included: its edge marker and map chip
+ * are the story chip, the waypoint glyph on the story tint (gameplay/rules.md "Space encounters
+ * and feedback").
+ */
+export const storyBoss = (galaxy: GalaxyNumber, id: string): boolean =>
+  NAMED_CAPITAL_IDS[galaxy] === id;
 
 /** The content, and the cell each flight last tried a placement in. */
 export interface CapitalBossPlacement {
