@@ -169,16 +169,33 @@ export function enemyArtGalaxy(galaxy: string | undefined, key: string): string 
   if (key === "platform" && CARTWHEEL_PLATFORM_GALAXIES.has(galaxy)) {
     return "cartwheel";
   }
+  if (key === HAMMER_ART_KEY) {
+    return hullDesignHome("capital");
+  }
   return hullDesignClass(key) === "capital" ? (hullDesignHome(key) ?? galaxy) : galaxy;
 }
 
 /**
- * The key a family draws a craft's frames under: a family's frigate and capital frames are its
- * galaxy's design under the class key.
+ * The art key of an ambient capital flying the Hammer, the capital class's own design, where the
+ * galaxy's own capital key draws another: it draws the core coral capital frames.
+ */
+export const HAMMER_ART_KEY = "capitalHammer";
+
+/**
+ * The key a craft's frames are drawn under: in a family, its frigate and capital frames are its
+ * galaxy's design under the class key; the Hammer is the coral capital's own frames.
  */
 export function familyFrameKey(key: string): string {
+  if (key === HAMMER_ART_KEY) {
+    return "capital";
+  }
   const design = hullDesignClass(key);
   return design === "capital" || design === "frigate" ? design : key;
+}
+
+/** The key a craft's frames are drawn under, in its family or Archie's coral. */
+export function drawnFrameKey(family: EnemyFamily | undefined, key: string): string {
+  return family || key === HAMMER_ART_KEY ? familyFrameKey(key) : key;
 }
 
 /** A frame's key: its archetype, or the hull design its id names (a retaliator body or a design). */

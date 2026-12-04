@@ -1,12 +1,12 @@
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import {
-  AMBIENT_PACK_PREFIX,
+  ambientCapitalHulls,
   type EnemyGeometryKey,
   enemyGeometryKey,
   type EnemyIdentity,
   INDUSTRIAL_BODY_KEYS,
 } from "./enemyIdentity.ts";
-import type { RoutePosition } from "./galaxies.ts";
+import { GALAXY_ID, ROUTE, type RoutePosition } from "./galaxies.ts";
 
 /**
  * Each design's spacing radius in world units (gameplay/ships.md "Hulls"): the larger of half its
@@ -54,7 +54,9 @@ export function classSpacingRadius(position: RoutePosition, archetype: EnemyArch
     return Math.max(...RETALIATOR_DESIGNS.map((design) => SPACING_RADII[design]));
   }
   const own = spacingRadius(position, { archetype });
-  return archetype === "capital"
-    ? Math.max(own, spacingRadius(position, { archetype, id: AMBIENT_PACK_PREFIX }))
-    : own;
+  if (archetype !== "capital") {
+    return own;
+  }
+  const hulls = ambientCapitalHulls(GALAXY_ID[ROUTE[position - 1]!]);
+  return Math.max(own, ...hulls.map((hull) => SPACING_RADII[hull]));
 }

@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { CAPITAL_ESCORT_COUNT, encounterTable, enemyDefinition } from "./enemyCatalog.ts";
-import { AMBIENT_PACK_PREFIX, HULL_DESIGNS,hullDesign } from "./enemyIdentity.ts";
+import {
+  AMBIENT_PACK_PREFIX,
+  ambientCapitalHull,
+  ambientCapitalHulls,
+  capitalHullPosition,
+  HULL_DESIGNS,
+  hullDesign,
+} from "./enemyIdentity.ts";
 import { namedCapitalBoss } from "./enemySignatures.ts";
 import {
   GALAXY_ID,
@@ -89,27 +96,91 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
     expect(Object.values(shares).map((share) => Math.round(share * 100))).toEqual([3, 3, 4, 5]);
   });
 
-  it("flies each ambient capital on its galaxy's capital hull HP and the previous boss's hull", () => {
-    const hulls = [
-      [3, "capitalManta"],
-      [4, "capitalCrossbow"],
-      [5, "capitalBroad"],
-      [6, "capitalForked"],
-    ] as const;
-    const id = `${AMBIENT_PACK_PREFIX}1,2#3:0`;
-    for (const [position, design] of hulls) {
-      const galaxy = galaxyAt(position);
-      expect(hullDesign({ archetype: "capital", id }, GALAXY_ID[galaxy])).toBe(design);
-      const ambient = enemyDefinition(galaxy, "capital", id);
-      const ordinary = enemyDefinition(galaxy, "capital", "capital:0");
-      expect(ambient.assetKey).toBe(design);
-      expect(ambient.hp).toBe(ordinary.hp);
-      expect(ambient.behaviour.kind).toBe("siege");
-      expect(namedCapitalBoss(position, id)).toBe(false);
-      // The previous galaxy's own boss hull, except Phantom's own Forked fortress.
-      const previous = galaxyAt(position === 6 ? 6 : ((position - 1) as RoutePosition));
-      expect(HULL_DESIGNS.capital[GALAXY_ID[previous]]).toBe(design);
+  it("draws each ambient capital's hull with equal weight from the earlier bosses' hulls", () => {
+    expect(ambientCapitalHulls("needle")).toEqual(["capital", "capitalManta"]);
+    expect(ambientCapitalHulls("andromeda")).toEqual([
+      "capital",
+      "capitalManta",
+      "capitalCrossbow",
+    ]);
+    expect(ambientCapitalHulls("cartwheel")).toEqual([
+      "capital",
+      "capitalManta",
+      "capitalCrossbow",
+      "capitalBroad",
+    ]);
+    // Phantom adds the Outrigger carrier and its own Forked fortress.
+    expect(ambientCapitalHulls("phantom")).toEqual([
+      "capital",
+      "capitalManta",
+      "capitalCrossbow",
+      "capitalBroad",
+      "capitalOutrigger",
+      "capitalForked",
+    ]);
+    expect(ambientCapitalHulls("whirlpool")).toEqual([]);
+    for (const position of [3, 4, 5, 6] as const) {
+      const galaxyId = GALAXY_ID[galaxyAt(position)];
+      const hulls = ambientCapitalHulls(galaxyId);
+      const drawn = new Map<string, number>();
+      for (let index = 0; index < 600 * hulls.length; index++) {
+        const id = `${AMBIENT_PACK_PREFIX}${index},0#1:0`;
+        const hull = ambientCapitalHull({ archetype: "capital", id }, galaxyId)!;
+        drawn.set(hull, (drawn.get(hull) ?? 0) + 1);
+        // Stable per ship.
+        expect(ambientCapitalHull({ archetype: "capital", id }, galaxyId)).toBe(hull);
+      }
+      expect([...drawn.keys()].sort()).toEqual([...hulls].sort());
+      for (const count of drawn.values()) {
+        expect(count / 600).toBeGreaterThan(0.85);
+        expect(count / 600).toBeLessThan(1.15);
+      }
     }
+  });
+
+  it("gives an ambient capital its hull's galaxy's capital HP and weapon count", () => {
+    // Hammer to Forked fortress: positions 1 to 6, HP and turrets from the Difficulty table.
+    const stats = [
+      ["capital", 100, 4],
+      ["capitalManta", 120, 4],
+      ["capitalCrossbow", 140, 6],
+      ["capitalBroad", 160, 6],
+      ["capitalOutrigger", 180, 8],
+      ["capitalForked", 200, 8],
+    ] as const;
+    const phantom = GALAXY_ID[6];
+    for (const [hull, hp, turrets] of stats) {
+      const id = Array.from(
+        { length: 400 },
+        (_, index) => `${AMBIENT_PACK_PREFIX}${index},0#1:0`,
+      ).find(
+        (candidate) =>
+          ambientCapitalHull({ archetype: "capital", id: candidate }, phantom) === hull,
+      )!;
+      expect(capitalHullPosition(hull)).toBe(stats.findIndex(([key]) => key === hull) + 1);
+      const ambient = enemyDefinition(6, "capital", id);
+      expect(ambient.assetKey, hull).toBe(hull);
+      expect(ambient.hp, hull).toBe(hp);
+      expect(ambient.behaviour.kind).toBe("siege");
+      expect(namedCapitalBoss(6, id)).toBe(false);
+      const guns = ambient.hardpoints.filter((part) => part.kind === "weapon" && !part.fixed);
+      expect(guns, hull).toHaveLength(turrets);
+      // Its Lasers fire at Phantom's weapon level and fire rate.
+      const laser = enemyDefinition(6, "capital", "capital:0").hardpoints.find(
+        (part) => part.kind === "weapon" && part.fire.weapon === "laser",
+      );
+      for (const gun of guns) {
+        if (gun.kind === "weapon" && gun.fire.weapon === "laser" && laser?.kind === "weapon") {
+          expect(gun.fire.level).toBe(laser.fire.level);
+          expect(gun.fire.interval).toBe(laser.fire.interval);
+        }
+      }
+    }
+    // Each earlier boss's own hull is the one its galaxy's capitals fly.
+    expect(HULL_DESIGNS.capital[GALAXY_ID[galaxyAt(2 as RoutePosition)]]).toBe("capitalManta");
+    expect(hullDesign({ archetype: "capital", id: "capital:0" }, GALAXY_ID[galaxyAt(1)])).toBe(
+      undefined,
+    );
   });
 });
 

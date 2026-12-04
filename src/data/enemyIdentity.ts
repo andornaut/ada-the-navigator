@@ -39,17 +39,39 @@ export const HULL_DESIGNS: Readonly<
 };
 /** Every ambient pack's id, and so every ambient ship's, starts with this prefix. */
 export const AMBIENT_PACK_PREFIX = "pack:";
+/** A capital hull: the class's own, Hammer, or a capital design. */
+export type CapitalHull = "capital" | HullDesignKey;
+/** Ambient capitals fly from this route position on, Needle's (gameplay/ships.md). */
+export const AMBIENT_CAPITALS_FROM: RoutePosition = 3;
+
+/** The boss hull of the galaxy at a route position: its capitals' own hull. */
+export function bossHull(position: RoutePosition): CapitalHull {
+  const designs = HULL_DESIGNS.capital;
+  const galaxyId = GALAXY_ID[ROUTE[position - 1]!];
+  return Object.hasOwn(designs, galaxyId) ? designs[galaxyId]! : "capital";
+}
+
+/** The route position whose boss hull `hull` is. */
+export function capitalHullPosition(hull: CapitalHull): RoutePosition {
+  const position = ROUTE.findIndex((_, index) => bossHull((index + 1) as RoutePosition) === hull);
+  return (position + 1) as RoutePosition;
+}
+
 /**
- * The design an ambient capital flies, by stable galaxy id (gameplay/ships.md "Ambient
- * admission"): the previous galaxy's boss hull, so it never looks like a boss Ada has not yet
- * met, and Phantom's own Forked fortress.
+ * The hulls ambient capitals fly in the galaxy `galaxyId`, each with equal weight
+ * (gameplay/ships.md "Ambient admission"): every earlier galaxy's boss hull, so none looks like
+ * a boss Ada has not yet met, and in the route's last galaxy its own as well. None before
+ * AMBIENT_CAPITALS_FROM.
  */
-export const AMBIENT_CAPITAL_HULLS: Readonly<Record<string, HullDesignKey>> = {
-  andromeda: "capitalCrossbow",
-  cartwheel: "capitalBroad",
-  needle: "capitalManta",
-  phantom: "capitalForked",
-};
+export function ambientCapitalHulls(galaxyId: string): readonly CapitalHull[] {
+  const position = ROUTE.findIndex((galaxy) => GALAXY_ID[galaxy] === galaxyId) + 1;
+  if (position < AMBIENT_CAPITALS_FROM) {
+    return [];
+  }
+  const last = position === ROUTE.length ? position : position - 1;
+  return Array.from({ length: last }, (_, index) => bossHull((index + 1) as RoutePosition));
+}
+
 /**
  * A platform worker's body by its id prefix (gameplay/ships.md "Platforms"): a Cargo Hauler
  * patrols a wreck and a Mining Freighter traces an ore field's rocks.
@@ -83,9 +105,36 @@ export function ambientCapital({
 }
 
 /**
+ * The hull an ambient capital flies in the galaxy `galaxyId`, by a stable draw on its own identity
+ * stream from ambientCapitalHulls; undefined for any other ship or where none fly.
+ */
+export function ambientCapitalHull(
+  identity: Pick<EnemyIdentity, "archetype" | "id">,
+  galaxyId: string | undefined,
+): CapitalHull | undefined {
+  const hulls = galaxyId === undefined ? [] : ambientCapitalHulls(galaxyId);
+  if (!ambientCapital(identity) || !hulls.length) {
+    return undefined;
+  }
+  return hulls[Math.floor(enemyRandom(`ambient-capital-hull:${identity.id}`)() * hulls.length)];
+}
+
+/**
+ * The route position whose capital hull HP, mount tier and loadout a ship at `position` carries
+ * (gameplay/ships.md "Ambient admission"): an ambient capital's hull's galaxy, else its own.
+ */
+export function hullPosition(
+  identity: Pick<EnemyIdentity, "archetype" | "id">,
+  position: RoutePosition,
+): RoutePosition {
+  const hull = ambientCapitalHull(identity, GALAXY_ID[ROUTE[position - 1]!]);
+  return hull ? capitalHullPosition(hull) : position;
+}
+
+/**
  * The design an ordinary heavy flies in the galaxy `galaxyId`, where it is not the class's own:
- * an ambient capital's from AMBIENT_CAPITAL_HULLS, else the galaxy's. Admiral Archie's flagship
- * keeps its own design.
+ * an ambient capital's drawn hull, else the galaxy's. Admiral Archie's flagship keeps its own
+ * design.
  */
 export function hullDesign(
   { archetype, id }: Pick<EnemyIdentity, "archetype" | "id">,
@@ -94,16 +143,19 @@ export function hullDesign(
   if (!ordinaryHeavy(archetype) || galaxyId === undefined || id === PHANTOM_FLAGSHIP_ID) {
     return undefined;
   }
-  if (ambientCapital({ archetype, id }) && Object.hasOwn(AMBIENT_CAPITAL_HULLS, galaxyId)) {
-    return AMBIENT_CAPITAL_HULLS[galaxyId];
+  const ambient = ambientCapitalHull({ archetype, id }, galaxyId);
+  if (ambient) {
+    return ambient === "capital" ? undefined : ambient;
   }
   const designs = HULL_DESIGNS[archetype];
   return Object.hasOwn(designs, galaxyId) ? designs[galaxyId] : undefined;
 }
 
-/** The galaxy whose capitals fly a capital design as their own, by stable galaxy id. */
-export function hullDesignHome(design: string): string | undefined {
-  return Object.entries(HULL_DESIGNS.capital).find(([, key]) => key === design)?.[0];
+/** The galaxy whose capitals fly a capital hull as their own, by stable galaxy id. */
+export function hullDesignHome(hull: string): string | undefined {
+  return hull === "capital"
+    ? GALAXY_ID[ROUTE[0]!]
+    : Object.entries(HULL_DESIGNS.capital).find(([, key]) => key === hull)?.[0];
 }
 
 /** The class whose frames and hardpoints schema a hull design shares, or undefined for a class. */

@@ -12,6 +12,7 @@ import {
   craftFrameSets,
   type DebrisArt,
   decorationRasterSize,
+  drawnFrameKey,
   drawnRockId,
   ENEMY_HEADINGS,
   type EnemyArt,
@@ -24,13 +25,13 @@ import {
   enemyPartFrame,
   enemyPartsToLoad,
   enemyShardsPath,
-  familyFrameKey,
   GALAXY_FAMILIES,
   galaxyFamily,
   galaxyLoadsAtOnce,
   type GalaxyManifest,
   galaxyManifestKey,
   galaxyTowKey,
+  HAMMER_ART_KEY,
   mergeEnemyAssets,
   paintBand,
   paintFrames,
@@ -80,6 +81,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import {
+  ambientCapitalHull,
   enemyAssetKey,
   hullDesign,
   hullDesignClass,
@@ -1266,6 +1268,10 @@ export function enemyArtKey(scene: AssetsContext, archetype: string, id?: string
   if (archetype === "capital" || archetype === "frigate") {
     const galaxy = scene.model.state.flight?.galaxy;
     const galaxyId = galaxy === undefined ? undefined : GALAXY_ID[galaxy];
+    // An ambient capital flying the Hammer draws the core capital frames.
+    if (ambientCapitalHull({ archetype, id }, galaxyId) === "capital") {
+      return HAMMER_ART_KEY;
+    }
     const design = hullDesign({ archetype, id }, galaxyId);
     if (design) {
       const own = hullDesign({ archetype }, galaxyId) === design;
@@ -1286,8 +1292,8 @@ export function familyArt(
   const key = enemyArtKey(scene, archetype, id);
   const family = familyOf(scene, key);
   return family
-    ? scene.familyArts.get(family.family)?.get(familyFrameKey(key))
-    : scene.enemyArt.get(key);
+    ? scene.familyArts.get(family.family)?.get(drawnFrameKey(family, key))
+    : scene.enemyArt.get(drawnFrameKey(family, key));
 }
 
 /** The galaxy number with stable id `galaxyId`, if any. */
@@ -1443,7 +1449,7 @@ export function loadEnemyParts(scene: AssetsContext, archetype: string): void {
   // An ambient capital can fly a coral design whose rows only another galaxy's manifest carries.
   const borrowed =
     hullDesignClass(archetype) === "capital" ? enemyArtGalaxy(galaxyId, archetype) : galaxyId;
-  const frameKey = family ? familyFrameKey(archetype) : archetype;
+  const frameKey = drawnFrameKey(family, archetype);
   const parts = enemyPartsToLoad(
     family
       ? ensureEnemyFamilyManifest(scene, family, frameKey)

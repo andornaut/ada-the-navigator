@@ -14,10 +14,10 @@ import {
   debrisFrame,
   debrisMarks,
   debrisPiece,
+  drawnFrameKey,
   drawnRockId,
   driftChips,
   type EffectShape,
-  familyFrameKey,
   familyMembers,
   flashKey,
   footprintOutline,
@@ -923,8 +923,8 @@ export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec
   const key = enemyArtKey(scene, wreck.archetype, id);
   const family = familyOf(scene, key);
   const shards = family
-    ? scene.familyShards.get(family.family)?.get(familyFrameKey(key))
-    : scene.shards?.get(key);
+    ? scene.familyShards.get(family.family)?.get(drawnFrameKey(family, key))
+    : scene.shards?.get(drawnFrameKey(family, key));
   const timing = data?.archetypes[wreck.archetype];
   const art = familyArt(scene, wreck.archetype, id);
   if (!data || !shards || !timing || !art) {

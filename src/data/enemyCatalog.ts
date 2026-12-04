@@ -4,6 +4,7 @@ import {
   type EnemyGeometryKey,
   enemyGeometryKey,
   type HeavyHullProfile,
+  hullPosition,
   ordinaryHeavy,
   PHANTOM_FLAGSHIP_ID,
 } from "./enemyIdentity.ts";
@@ -496,14 +497,16 @@ function mountedHardpoints(
 
 /**
  * A heavy's stable signature on its existing active mounts. A platform arms every active mount
- * with its variant, CATALOG_PLATFORM_WEAPON when none is given.
+ * with its variant, CATALOG_PLATFORM_WEAPON when none is given. An ambient capital at route
+ * `galaxyPosition` arms the mounts of its hull's galaxy (hullPosition).
  */
 export function heavyLoadout(
   archetype: EnemyActorKind,
-  position: RoutePosition,
+  galaxyPosition: RoutePosition,
   shipId: string,
   platformWeapon: PlatformWeapon = CATALOG_PLATFORM_WEAPON,
 ): ReadonlyMap<string, EnemyWeapon> | null {
+  const position = hullPosition({ archetype, id: shipId }, galaxyPosition);
   if (archetype === "hostileStation") {
     const signature = HOSTILE_STATION_SIGNATURE;
     return signature.tiers.some((tier) => tier.position === position)
@@ -1073,10 +1076,12 @@ export function mountedEnemyDefinition(
     route,
   );
   const loadout = heavyLoadout(archetype, route, shipId, platformWeapon);
+  // An ambient capital carries its hull's galaxy's capital hull HP and mounts.
+  const hullRoute = hullPosition({ archetype, id: shipId }, route);
   const flagship = galaxy === 6 && archetype === "capital" && shipId === PHANTOM_FLAGSHIP_ID;
   const boss = archetype === "capital" && namedCapitalBoss(route, shipId);
   const weapons = loadout ? [...loadout.values()].join(",") : "";
-  const role = flagship ? "flagship:" : boss ? "boss:" : "";
+  const role = flagship ? "flagship:" : boss ? "boss:" : hullRoute === route ? "" : "ambient:";
   const key = `${assetKey}:${role}${galaxy}:${archetype}:${weaponLevel}:${weapons}`;
   const cache = scaled.get(frontMounts) ?? new Map<string, EnemyDefinition>();
   scaled.set(frontMounts, cache);
@@ -1099,7 +1104,7 @@ export function mountedEnemyDefinition(
             ...entry.hardpoints.filter((part) => part.kind !== "weapon"),
             ...mountedHardpoints(
               entry.mounts,
-              mountTier(entry.mounts, route),
+              mountTier(entry.mounts, hullRoute),
               0,
               loadout,
               weaponLevel,
@@ -1124,7 +1129,12 @@ export function mountedEnemyDefinition(
           ? { ...part, fire: withCadence(part.fire), hp: hardpointHp }
           : { ...part, hp: hardpointHp },
       ),
-      hp: (boss ? namedBossHullHp(galaxy) : unscaledHullHp(galaxy, archetype)) * DIFFICULTY_SCALE,
+      hp:
+        (boss
+          ? namedBossHullHp(galaxy)
+          : hullRoute === route
+            ? unscaledHullHp(galaxy, archetype)
+            : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
       perception: catalog.perception,
       // A heavy design such as the Twin hull frigate keeps its own approved span.
       sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,

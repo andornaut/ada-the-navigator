@@ -18,6 +18,7 @@ import {
   CLAIM_WIRED,
   composedArchetypes,
   composeEnemy,
+  drawnFrameKey,
   type EnemyArt,
   enemyArt,
   enemyArtGalaxy,
@@ -28,9 +29,9 @@ import {
   enemyJetsPath,
   enemyJetTriangles,
   enemyPartFrame,
-  familyFrameKey,
   GALAXY_FAMILIES,
   galaxyFamily,
+  HAMMER_ART_KEY,
   HIT_FLASH_MS,
   HitFlashes,
   hullHeading,
@@ -994,15 +995,21 @@ describe("galaxy enemy families", () => {
     // Needle and Phantom borrow Cartwheel's claim platform.
     expect(galaxyFamily("needle", "platform")?.family).toBe("claim");
     expect(galaxyFamily("phantom", "platform")?.family).toBe("claim");
-    // Ambient capitals fly the previous galaxy's boss hull in that galaxy's colours: Needle's
-    // Manta dreadnought is Whirlpool's coral, Andromeda's Crossbow Needle's crimson and
-    // Cartwheel's Broad wing Andromeda's garnet, each under its family's class key.
+    // Ambient capitals fly an earlier boss's hull in its own galaxy's colours: the Hammer the
+    // core coral capital, the Manta dreadnought Whirlpool's coral, the Crossbow Needle's crimson,
+    // the Broad wing Andromeda's garnet and the Outrigger carrier Cartwheel's claim, each family
+    // hull under its class key.
+    expect(enemyArtGalaxy("needle", HAMMER_ART_KEY)).toBe("sunflower");
+    expect(galaxyFamily("needle", HAMMER_ART_KEY)).toBeUndefined();
+    expect(drawnFrameKey(undefined, HAMMER_ART_KEY)).toBe("capital");
     expect(enemyArtGalaxy("needle", "capitalManta")).toBe("whirlpool");
     expect(galaxyFamily("needle", "capitalManta")).toBeUndefined();
-    expect(galaxyFamily("andromeda", "capitalCrossbow")?.family).toBe("needle");
-    expect(galaxyFamily("cartwheel", "capitalBroad")?.family).toBe("garnet");
-    expect(familyFrameKey("capitalCrossbow")).toBe("capital");
-    // Phantom's flies its own Forked fortress.
+    expect(drawnFrameKey(undefined, "capitalManta")).toBe("capitalManta");
+    expect(galaxyFamily("phantom", "capitalCrossbow")?.family).toBe("needle");
+    expect(galaxyFamily("phantom", "capitalBroad")?.family).toBe("garnet");
+    expect(galaxyFamily("phantom", "capitalOutrigger")?.family).toBe("claim");
+    expect(drawnFrameKey(galaxyFamily("cartwheel", "capital"), "capitalOutrigger")).toBe("capital");
+    // Phantom's own Forked fortress is its coral design.
     expect(enemyArtGalaxy("phantom", "capitalForked")).toBe("phantom");
     expect(galaxyFamily("phantom", "capitalForked")).toBeUndefined();
   });
