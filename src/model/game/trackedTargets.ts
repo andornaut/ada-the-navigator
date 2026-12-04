@@ -1,3 +1,7 @@
+/**
+ * Tracked quest targets (gameplay/quests.md "Tracked quest objective"): where the story and job
+ * tracks send Ada, as places, revealed places or waypoints, read from GameModel through a context.
+ */
 import type { JobType } from "../../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
@@ -14,11 +18,6 @@ import { stationWords } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, Vec } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
-
-/**
- * Tracked quest targets (gameplay/quests.md "Tracked quest objective"): where the story and job
- * tracks send Ada, as places, revealed places or waypoints, read from GameModel through a context.
- */
 
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */
 type TrackedTrackTarget = Omit<TrackedTarget, "category"> & { readonly waypoint?: PennyPoint };

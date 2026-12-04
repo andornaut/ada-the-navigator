@@ -1,3 +1,7 @@
+/**
+ * The Local Map projection: every place near the explored area, the chapter waypoint, the quest
+ * lines and the task colour of each place, read from GameModel through a context.
+ */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { BUILT } from "../../data/galaxies.ts";
@@ -34,11 +38,6 @@ import { flightStationContext } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer, Vec } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
-
-/**
- * The Local Map projection: every place near the explored area, the chapter waypoint, the quest
- * lines and the task colour of each place, read from GameModel through a context.
- */
 
 /** What a marker's task colouring reads from GameModel. */
 export interface MarkerTaskContext {

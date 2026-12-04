@@ -1,3 +1,7 @@
+/**
+ * Which targets a marker projection evaluates: the sensing GameModel keeps for each flight between
+ * projections, and a known target's place in the projection's known list.
+ */
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import type { LandmarkSite } from "../landmarks.ts";
 import { takeKnowledgeChanges } from "../markerBindings.ts";
@@ -12,10 +16,6 @@ import {
 } from "../targetSensing.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightEncounterSeed, flightWorldContext } from "../world/index.ts";
-/**
- * Which targets a marker projection evaluates: the sensing GameModel keeps for each flight between
- * projections, and a known target's place in the projection's known list.
- */
 
 /** What marker sensing reads from GameModel. */
 export interface MarkerSensingContext {
