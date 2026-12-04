@@ -329,13 +329,15 @@ The stock and service decisions are recorded in
 
 Stations are common near the galactic center and grow sparser outward. The
 galaxy is a grid of station cells (see the table below). A cell whose centre is
-inside a galaxy's charting circle holds a station with the inner chance, since
-the flight start's own cell never holds one. Beyond it, a cell whose centre is
+inside a galaxy's charting circle holds a station with the inner chance. Beyond it, a cell whose centre is
 r from the galactic center holds one with chance
 `outer base * (reference radius / r) ^ exponent`. The table gives the
 constants and the resulting counts. Distances are shortest wrapped distances.
-The cells nearest the flight start that the near-start shop rule below needs
-always hold a station. A station keeps the landmark map spacing from every
+The flight start's own cell always holds the starter station, placed within the
+starter distance of the flight start so Penny senses it at launch. It is one of
+the two near-start shops, and no other station lies closer to the flight start.
+The other cells nearest the flight start that the near-start shop rule below
+needs always hold a station. A station keeps the landmark map spacing from every
 landmark; a cell whose station cannot is left empty.
 
 | Station placement value                             | Amount                                                |
@@ -360,6 +362,7 @@ landmark; a cell whose station cannot is left empty.
 | Dock (Talk) range from the station's centre         | 150 world units                                       |
 | Arrival grace after undocking                       | 3 seconds                                             |
 | Near-start shop distance from the flight start      | 1.5 station cells                                     |
+| Starter station distance from the flight start      | 1,500 to 3,000 world units                            |
 
 Cartwheel's mining hub is placed first and counts toward its area. Named story
 destinations and Andromeda's settlements are not part of the station count.
