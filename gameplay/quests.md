@@ -436,8 +436,15 @@ prices are final amounts and do not use `questReward`. They are provisional
 until the pacing simulation runs.
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
-"Station jobs", with the Survey job icon. The row takes no task slot, has no Drop
-and no marker or direction indicator, since any station there buys.
+"Station jobs", with the Survey job icon. The row takes no task slot and has no
+Drop. It offers Track quest like any job, on the job track. Its target is the
+nearest station Ada has discovered, chosen when tracking starts and held until
+the charts sell; with no discovered station, tracking reveals the nearest
+station as a quest-revealed destination, shown on the map's fog with its edge
+marker. Charting a landmark that makes the galaxy's first unsold chart tracks
+the row when no job is tracked and the job track is not stopped, as accepting a
+job does. Any station there still buys: docking at any station sells the charts
+and ends the track.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."
 conversation ([In-flight conversations](player-copy.md#in-flight-conversations)).
@@ -610,7 +617,8 @@ tracked objective below has its own range.
 
 Track at most two objectives in the current galaxy: one story quest and one
 job. Story quests use the story track, which defaults to the active story step.
-Jobs, repeatable activities and posted leads use the job track. Accepting a job
+Jobs, repeatable activities, posted leads and the chart sale row use the job
+track. Accepting a job
 or activity tracks it, even after Ada stopped the job track. With no job
 tracked and the job track not stopped, a held activity guides on the job track.
 Each track follows its quest's current step as it updates and ends when that
