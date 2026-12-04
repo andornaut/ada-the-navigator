@@ -38,7 +38,8 @@ describes their implementation.
 - **Saving:** [`src/saving/index.ts`](saving/index.ts) exposes the save codec,
   integrity checks and browser store, and supplies the Model restore port.
 - **Lib:** [`src/lib/index.ts`](lib/index.ts) exposes the engine-free helpers the
-  other layers share: number and heading arithmetic.
+  other layers share: number and heading arithmetic, plane vectors and the play
+  view's projection, seeded hash units and the guards that read parsed JSON.
 - **Data:** [`src/data/`](data/) holds the authored content: galaxies, ships,
   weapons, enemies, story pages, conversations and the base view (`screen.ts`).
 - **Game:** [`src/game/`](game/) holds the play scene (`scene.ts`), the
