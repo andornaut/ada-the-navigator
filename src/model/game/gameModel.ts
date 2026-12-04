@@ -375,6 +375,7 @@ import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
 import { projectCapitalBossHud } from "./bossHud.ts";
 import {
   type CapitalBossPlacement,
+  capitalOutcomes,
   NAMED_CAPITAL_IDS,
   prepareCartwheelClaim,
   prepareNeedleBoss,
@@ -3905,60 +3906,35 @@ export class GameModel {
       cue: { id, kind: "storyPlace" },
     }));
     // Apply durable outcomes from the entire physics step before a depletion can end the flight.
-    if (
-      context &&
-      events.some((event) => event.type === "enemySurrendered" && event.id === PHANTOM_FLAGSHIP)
-    ) {
-      this.resolvePhantomSurrender(context);
-    }
-    if (sounderFighting) {
-      if (
-        events.some(
-          (event) => event.type === "enemyDestroyed" && event.id === WHIRLPOOL_CAPITAL_BOSS.id,
-        )
-      ) {
-        this.resolveSounder(f, "defeated");
-      } else if (capitalBossActor(f, WHIRLPOOL_CAPITAL_BOSS.id)?.enemy?.disabled) {
-        this.resolveSounder(f, "disabled");
-      }
-    }
-    if (f.galaxy === 1 && this.current.capitalBoss) {
-      if (
-        events.some(
-          (event) => event.type === "enemyDestroyed" && event.id === SUNFLOWER_CAPITAL_BOSS.id,
-        )
-      ) {
-        this.resolveSunflowerBoss(f, "defeated");
-      }
-      const boss = this.current.capitalBoss;
-      if (
-        boss.phase === "resolved" &&
-        events.some(
-          (event) => event.type === "collected" && event.id === SUNFLOWER_CAPITAL_BOSS.cacheId,
-        )
-      ) {
-        boss.cacheClaimed = true;
-      }
-    }
-    if (f.galaxy === 4 && this.current.capitalBoss?.phase === "active") {
-      if (
-        events.some((event) => event.type === "enemyDestroyed" && event.id === NEEDLE_CADENCE.id)
-      ) {
-        this.resolveNeedleBoss("defeated");
-      }
-    }
-    if (f.galaxy === 5 && this.current.redact?.phase === "active") {
-      if (
-        events.some((event) => event.type === "enemyDestroyed" && event.id === ANDROMEDA_REDACT.id)
-      ) {
-        this.resolveRedact(f, "defeated");
-      }
-    }
-    if (f.galaxy === 2 && this.current.claim?.phase === "active") {
-      if (
-        events.some((event) => event.type === "enemyDestroyed" && event.id === CARTWHEEL_CLAIM.id)
-      ) {
-        this.resolveCartwheelClaim(f, "defeated");
+    for (const outcome of capitalOutcomes(this.current, f, events, sounderFighting)) {
+      switch (outcome.kind) {
+        case "phantomSurrendered":
+          if (context) {
+            this.resolvePhantomSurrender(context);
+          }
+          break;
+        case "sounder":
+          this.resolveSounder(f, outcome.outcome);
+          break;
+        case "sunflower":
+          this.resolveSunflowerBoss(f, "defeated");
+          break;
+        case "sunflowerCacheClaimed": {
+          const boss = this.current.capitalBoss;
+          if (boss?.phase === "resolved") {
+            boss.cacheClaimed = true;
+          }
+          break;
+        }
+        case "needle":
+          this.resolveNeedleBoss("defeated");
+          break;
+        case "redact":
+          this.resolveRedact(f, "defeated");
+          break;
+        case "claim":
+          this.resolveCartwheelClaim(f, "defeated");
+          break;
       }
     }
     for (const event of events) {

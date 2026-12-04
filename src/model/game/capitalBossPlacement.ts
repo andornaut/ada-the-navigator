@@ -38,7 +38,7 @@ import { worldSyncFlightRegion } from "../geography.ts";
 import { NEEDLE_CADENCE, needleCadenceSite } from "../needle/runtime/index.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { HUB_STATION } from "../stations/index.ts";
-import type { FlightState, GalaxyProgress } from "../types.ts";
+import type { FlightEvent, FlightState, GalaxyProgress } from "../types.ts";
 import {
   flightWorldContext,
   periodicWorldGrid,
@@ -278,4 +278,69 @@ export function prepareSunflowerBoss(
       progress.capitalBoss = { phase: "active", site };
     }
   }
+}
+
+/** A capital encounter one flight step resolves. */
+export type CapitalOutcome =
+  | { readonly kind: "claim" | "needle" | "phantomSurrendered" | "redact" | "sunflower" }
+  | { readonly kind: "sounder"; readonly outcome: "defeated" | "disabled" }
+  | { readonly kind: "sunflowerCacheClaimed" };
+
+/**
+ * The capital encounters a flight step's events resolve, in the order GameModel applies them:
+ * the Phantom flagship's surrender, the Whirlpool Sounder destroyed or disabled while it fought,
+ * Sunflower's boss destroyed and its cache collected once resolved, and the Needle's Cadence,
+ * Andromeda's Redact and Cartwheel's claim platform destroyed while active. `sounderFighting` is
+ * whether the Sounder fought as a capital when the step began.
+ */
+export function capitalOutcomes(
+  progress: GalaxyProgress,
+  flight: FlightState,
+  events: readonly FlightEvent[],
+  sounderFighting: boolean,
+): CapitalOutcome[] {
+  const destroyed = (id: string) =>
+    events.some((event) => event.type === "enemyDestroyed" && event.id === id);
+  const outcomes: CapitalOutcome[] = [];
+  if (events.some((event) => event.type === "enemySurrendered" && event.id === PHANTOM_FLAGSHIP)) {
+    outcomes.push({ kind: "phantomSurrendered" });
+  }
+  if (sounderFighting) {
+    if (destroyed(WHIRLPOOL_CAPITAL_BOSS.id)) {
+      outcomes.push({ kind: "sounder", outcome: "defeated" });
+    } else if (capitalBossActor(flight, WHIRLPOOL_CAPITAL_BOSS.id)?.enemy?.disabled) {
+      outcomes.push({ kind: "sounder", outcome: "disabled" });
+    }
+  }
+  const boss = progress.capitalBoss;
+  if (flight.galaxy === 1 && boss) {
+    const defeated = destroyed(SUNFLOWER_CAPITAL_BOSS.id);
+    if (defeated) {
+      outcomes.push({ kind: "sunflower" });
+    }
+    // Defeating the active boss resolves it before its cache can count.
+    const resolved = boss.phase === "resolved" || (defeated && boss.phase === "active");
+    if (
+      resolved &&
+      events.some(
+        (event) => event.type === "collected" && event.id === SUNFLOWER_CAPITAL_BOSS.cacheId,
+      )
+    ) {
+      outcomes.push({ kind: "sunflowerCacheClaimed" });
+    }
+  }
+  if (flight.galaxy === 4 && boss?.phase === "active" && destroyed(NEEDLE_CADENCE.id)) {
+    outcomes.push({ kind: "needle" });
+  }
+  if (
+    flight.galaxy === 5 &&
+    progress.redact?.phase === "active" &&
+    destroyed(ANDROMEDA_REDACT.id)
+  ) {
+    outcomes.push({ kind: "redact" });
+  }
+  if (flight.galaxy === 2 && progress.claim?.phase === "active" && destroyed(CARTWHEEL_CLAIM.id)) {
+    outcomes.push({ kind: "claim" });
+  }
+  return outcomes;
 }
