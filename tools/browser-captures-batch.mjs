@@ -6563,6 +6563,63 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Chart sale tracking (gameplay/quests.md "Chart sales") at 844x390 with the phone insets:
+  // Sunflower with two unsold charts and no station discovered. The chart row's Quest Details
+  // with Track quest, the Quests list after the press, the flight with the revealed station's edge
+  // marker, then the Local Map with that station on the fog as the job-tinted objective.
+  async function chartTrack() {
+    const viewport = { height: 390, width: 844 };
+    const model = flightModel(1);
+    const { flight } = model.state;
+    const progress = model.state.progress[1];
+    progress.stations = [];
+    const [first, second] = landmarkSites(1);
+    progress.charted.push(first.id, second.id);
+    progress.unsoldCharts = [first.id, second.id];
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    await open(canonical(model, "chart-track"), { frozen: false, viewport });
+    await ctx.phoneInsets();
+    const page = ctx.page();
+    await page.clock.resume();
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-quests"]').click();
+    const quests = page.locator('[data-dialog="quests"]');
+    await quests.waitFor({ state: "visible" });
+    await quests.locator('[data-quest-id="charts:1"]').click();
+    const track = page.locator('[data-action="quest-track"]:visible');
+    await track.waitFor();
+    await page.waitForTimeout(300);
+    await ctx.pageShot("chart-track-1-quest.png");
+    await track.click();
+    await page.waitForTimeout(300);
+    await ctx.pageShot("chart-track-2-quests.png");
+    // Back out of Quests and the pause card to flight.
+    const leave = async (turns) => {
+      if (turns === 0 || !(await quests.isVisible())) {
+        return;
+      }
+      await page
+        .locator('[data-action="quest-back"]:visible, [data-action="quest-close"]:visible')
+        .first()
+        .click();
+      await page.waitForTimeout(250);
+      await leave(turns - 1);
+    };
+    await leave(3);
+    const resume = page.locator('[data-action="pause-resume"]');
+    if (await resume.isVisible()) {
+      await resume.click();
+    }
+    await page.waitForTimeout(600);
+    await ctx.pageShot("chart-track-3-flight.png");
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+    await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(400);
+    await ctx.pageShot("chart-track-4-map.png");
+  }
+
   // Focus order (game-policies "Controls and input"; tools/focus-order.ts): on each surface at
   // 1280x720 and 720x360, Tab from the first control in visual order reaches every control in
   // that order, rows left to right and top to bottom, with the close X last. Each set saves its
@@ -7731,6 +7788,7 @@ export function batchCaptures(ctx) {
     "approach-ring": approachRing,
     "sense-range": senseRange,
     "chart-sales": chartSales,
+    "chart-track": chartTrack,
     "quest-tracking": questTracking,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,

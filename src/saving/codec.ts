@@ -1739,6 +1739,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         ].every((k) => nonnegative(f[k])) ||
         !rechargeState(f) ||
         (f.trackedJob !== undefined && f.trackedJob !== null && typeof f.trackedJob !== "string") ||
+        (f.chartStation !== undefined && typeof f.chartStation !== "string") ||
         (f.storyUntracked !== undefined && f.storyUntracked !== true) ||
         !Number.isSafeInteger(f.cargo) ||
         !ammoCounts(f.ammo) ||

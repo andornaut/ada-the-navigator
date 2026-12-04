@@ -19,6 +19,7 @@ import { stationWords } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
+import { chartTrackStation } from "./chartTrack.ts";
 
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */
 type TrackedTrackTarget = Omit<TrackedTarget, "category"> & { readonly waypoint?: PennyPoint };
@@ -140,6 +141,11 @@ function jobTrackTarget(
   const issuer = leadIssuer(f.galaxy, quest);
   if (issuer !== null) {
     return { id: issuer, label: shortStationName(issuer) };
+  }
+  // A tracked chart sale marks its held station, revealed until Ada discovers it.
+  const chartStation = chartTrackStation(quest, f);
+  if (chartStation !== null) {
+    return trackedPlace(model, f, known, revealed, chartStation);
   }
   const task = model.state().tasks[f.galaxy];
   if (!task || taskQuestId(f.galaxy, task) !== quest) {

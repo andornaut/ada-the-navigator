@@ -109,7 +109,7 @@ import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
-import { chartPrice, chartSaleLine, chartsQuestEntry } from "../chartSales.ts";
+import { chartPrice, chartSaleLine, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
@@ -384,6 +384,7 @@ import {
   storyBoss,
 } from "./capitalBossPlacement.ts";
 import { chapterRuntime } from "./chapters.ts";
+import { chartTrackStation, nearestChartStation } from "./chartTrack.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
@@ -1493,8 +1494,12 @@ export class GameModel {
         ? [this.objectiveId(f.galaxy), questItemDestination(progress)]
         : [];
     const job = this.held?.type === "hunt" ? undefined : this.jobMapTarget(f)?.id;
+    // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
+    const chartStation = chartTrackStation(this.jobTrack(f), f);
+    const chart =
+      chartStation !== null && !progress.stations.includes(chartStation) ? chartStation : undefined;
     const places: RevealedMapPlace[] = [];
-    for (const id of new Set([...story, job])) {
+    for (const id of new Set([...story, job, chart])) {
       const place = id ? this.revealedPlace(f, id) : null;
       if (place) {
         places.push(place);
@@ -2997,6 +3002,7 @@ export class GameModel {
     if (!charts.length) {
       return undefined;
     }
+    this.endChartTrack(galaxy);
     const amount = charts.length * chartPrice(galaxy);
     this.state.economy.stardust += amount;
     return { amount, line: chartSaleLine((key) => this.label(key), galaxy, charts) };
@@ -3009,7 +3015,19 @@ export class GameModel {
       progress.unsoldCharts = charts;
     } else {
       delete progress.unsoldCharts;
+      this.endChartTrack(galaxy);
     }
+  }
+  /** Ends a galaxy's chart sale track once it has no unsold charts; a stop holds. */
+  private endChartTrack(galaxy: GalaxyNumber): void {
+    const f = this.state.flight;
+    if (f?.galaxy !== galaxy) {
+      return;
+    }
+    if (f.trackedJob === chartsQuestId(galaxy)) {
+      delete f.trackedJob;
+    }
+    delete f.chartStation;
   }
   /** The docked station keeper's line on show; null where the generic welcome shows. */
   get stationGreeting(): StationGreeting | null {
@@ -4555,7 +4573,12 @@ export class GameModel {
     });
     if (!this.reconcileScannedSurvey(flight, "scan", scan.id)) {
       // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
-      (this.current.unsoldCharts ??= []).push(scan.id);
+      const charts = (this.current.unsoldCharts ??= []);
+      charts.push(scan.id);
+      // The first unsold chart takes an empty job track that Ada has not stopped.
+      if (charts.length === 1 && flight.trackedJob !== null && this.jobTrack(flight) === null) {
+        this.setJobTrack(flight, chartsQuestId(flight.galaxy));
+      }
       this.chartedForSale = true;
       this.emitScanOutcome(flight, scan.id, "scan", []);
     }
@@ -4860,7 +4883,23 @@ export class GameModel {
   private trackAccepted(f: FlightState): void {
     const task = this.state.tasks[f.galaxy];
     if (task) {
-      f.trackedJob = taskQuestId(f.galaxy, task);
+      this.setJobTrack(f, taskQuestId(f.galaxy, task));
+    }
+  }
+  /**
+   * Puts a quest on the job track. The chart sale row takes the station it guides to now and holds
+   * it until the charts sell (quests.md "Chart sales").
+   */
+  private setJobTrack(f: FlightState, id: string): void {
+    f.trackedJob = id;
+    const station =
+      id === chartsQuestId(f.galaxy)
+        ? nearestChartStation(this.state.progress[f.galaxy].stations, f)
+        : null;
+    if (station === null) {
+      delete f.chartStation;
+    } else {
+      f.chartStation = station;
     }
   }
   /** Ends the job track with its quest; a stop holds. */
@@ -4918,12 +4957,16 @@ export class GameModel {
       ? storyQuestId(galaxy, progress.stage)
       : null;
   }
-  /** The galaxy's active quests on the job track: the held job or activity, then posted leads. */
+  /**
+   * The galaxy's active quests on the job track: the held job or activity, then posted leads, then
+   * the unsold charts' row.
+   */
   private jobTrackQuests(galaxy: GalaxyNumber): string[] {
     const task = this.state.tasks[galaxy];
     return [
       ...(task ? [taskQuestId(galaxy, task)] : []),
       ...this.postedLeadIssuers(galaxy).map((issuer) => leadQuestId(galaxy, issuer)),
+      ...(this.state.progress[galaxy].unsoldCharts?.length ? [chartsQuestId(galaxy)] : []),
     ];
   }
   /**
@@ -4974,8 +5017,8 @@ export class GameModel {
     }
     if (id === this.storyQuest(f.galaxy)) {
       delete f.storyUntracked;
-    } else {
-      f.trackedJob = id;
+    } else if (f.trackedJob !== id) {
+      this.setJobTrack(f, id);
     }
     return true;
   }
@@ -4989,6 +5032,7 @@ export class GameModel {
       f.storyUntracked = true;
     } else {
       f.trackedJob = null;
+      delete f.chartStation;
     }
     return true;
   }

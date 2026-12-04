@@ -8,6 +8,7 @@ import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { chartsQuestId } from "../chartSales.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
 import { questItemDestination } from "../indicators.ts";
@@ -36,6 +37,7 @@ import { flightStationContext } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
+import { chartTrackStation } from "./chartTrack.ts";
 
 /** What a marker's task colouring reads from GameModel. */
 export interface MarkerTaskContext {
@@ -326,6 +328,11 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
   // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
   const trackedJob = context.trackedQuestIds().find((id) => leadIssuer(f.galaxy, id) !== null);
   const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
+  // A tracked chart sale takes its held station as the objective, in the job tint.
+  const chartStation = chartTrackStation(
+    context.trackedQuestIds().find((id) => id === chartsQuestId(f.galaxy)) ?? null,
+    f,
+  );
   const repeatable = context.repeatablePlaces(f);
   return {
     ...map,
@@ -353,12 +360,14 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
         ...(pendingJobLead
           ? { label: context.keeperStationName(f.galaxy, place.id), pendingJobLead: true as const }
           : {}),
-        ...(pendingJobLead && place.id === trackedLead ? { objective: true } : {}),
+        ...((pendingJobLead && place.id === trackedLead) || place.id === chartStation
+          ? { objective: true }
+          : {}),
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
         taskCategory: storyBoss(f.galaxy, place.id)
           ? "story"
-          : pendingJobLead && category === "generic"
+          : (pendingJobLead || place.id === chartStation) && category === "generic"
             ? "job"
             : category,
       };

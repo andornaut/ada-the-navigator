@@ -89,7 +89,7 @@ describe("quest tracking", () => {
       { id: workshop.id, taskCategory: "story" },
       { id: salvagers.id, taskCategory: "job" },
     ]);
-    // Chart sales rows take no track.
+    // With no unsold charts there is no chart sale row to track.
     expect(model.canTrackQuest(chartsQuestId(1))).toBe(false);
     expect(model.trackQuest(chartsQuestId(1))).toBe(false);
   });

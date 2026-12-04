@@ -4,6 +4,7 @@ import { CONTENT } from "../../data/content.ts";
 import { BUTTON_SLICE } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { chartsQuestEntry } from "../../model/chartSales.ts";
 import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
@@ -1112,5 +1113,36 @@ it("leaves the Quests footer's placement to the Kit card, the pager in its middl
   // The actions leave out the pager, which centres on the full row; the primary Close keeps the
   // right edge.
   expect(producer.actions!()).toEqual([{ button: close!.children[0], role: "primary" }]);
+  screen.dispose();
+});
+
+it("offers Track quest and Stop tracking on a galaxy's chart sale row", () => {
+  const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
+  let tracked = false;
+  const track = vi.fn(() => {
+    tracked = true;
+    return true;
+  });
+  const stop = vi.fn(() => {
+    tracked = false;
+    return true;
+  });
+  const { root, screen } = screenFixture(true, undefined, {
+    canTrack: (id) => !tracked && id === charts.id,
+    isTracked: (id) => tracked && id === charts.id,
+    stop,
+    track,
+  });
+  screen.setState([entry, charts], [], 1);
+  screen.open(charts.id);
+  expect(trackButton(root)?.textContent).toBe("Track quest");
+  clickQuestAction(trackButton(root)!);
+  expect(track).toHaveBeenCalledExactlyOnceWith(charts.id);
+  screen.setState([entry, charts], [], 1);
+  screen.open(charts.id);
+  expect(trackButton(root)).toBeUndefined();
+  expect(stopButton(root)?.textContent).toBe("Stop tracking");
+  clickQuestAction(stopButton(root)!);
+  expect(stop).toHaveBeenCalledExactlyOnceWith(charts.id);
   screen.dispose();
 });

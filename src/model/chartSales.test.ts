@@ -172,11 +172,10 @@ describe("chart sales", () => {
       reward: "100 Stardust",
       text: "Sell 2 charts in Sunflower",
     });
-    // One row per galaxy, which takes no task slot and cannot be tracked.
+    // One row per galaxy, which takes no task slot; the first chart put it on the job track.
     expect(model.quests.filter(({ id }) => id.startsWith("charts:"))).toHaveLength(1);
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.canTrackQuest(chartsQuestId(1))).toBe(false);
-    expect(model.trackQuest(chartsQuestId(1))).toBe(false);
+    expect(model.isTrackedQuest(chartsQuestId(1))).toBe(true);
 
     const restored = restoreSave(model.save())!;
     expect(restored.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);

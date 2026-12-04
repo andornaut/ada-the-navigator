@@ -35,7 +35,8 @@ export function chartsQuestId(galaxy: GalaxyNumber): string {
 
 /**
  * A galaxy's Station jobs row while it has unsold charts, with the Survey job icon: no task slot,
- * Drop, marker or route, and no place linked, since any station there buys them.
+ * Drop or route, and no place linked, since any station there buys them. Tracking it on the job
+ * track guides to one held station.
  */
 export function chartsQuestEntry(
   label: (key: string) => string,

@@ -233,6 +233,11 @@ export interface FlightState {
    * job, activity or posted lead Ada tracks, or null once she stopped tracking; absent, none.
    */
   trackedJob?: string | null;
+  /**
+   * The station the job track's chart sale row guides to (gameplay/quests.md "Chart sales"),
+   * chosen when tracking starts and held until the charts sell.
+   */
+  chartStation?: string;
   /** Ada stopped the story track this visit; absent, it follows the active story step. */
   storyUntracked?: true;
   time: number;
