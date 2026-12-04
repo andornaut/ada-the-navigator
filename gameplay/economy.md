@@ -246,13 +246,15 @@ The stock and service decisions are recorded in
 Stations are common near the galactic center and grow sparser outward. The
 galaxy is a grid of 12,000 by 12,000 station cells, 15 on a side. A cell whose
 centre is inside a galaxy's 25000 charting circle holds a station with chance
-0.83, about 10 stations, since the flight start's own cell never holds one.
+0.86, about 10 stations, since the flight start's own cell never holds one.
 Beyond it, a cell whose centre is r from the galactic center holds one with
 chance 0.73 times (25000 / r)^1.9: about 15 stations from 25000 to 50000, 9
 from 50000 to 75000 and 7 beyond, about 31 outside the circle and 41 per
 galaxy. Distances are shortest wrapped distances. The cells nearest the flight
 start that the near-start shop rule below needs always hold a station.
-Cartwheel's mining hub is placed first and counts toward its area. Named story
+A station
+keeps the 1,020 map spacing from every landmark; a cell whose station cannot is
+left empty. Cartwheel's mining hub is placed first and counts toward its area. Named story
 destinations and Andromeda's settlements are not part of the station count. Station placement remains seeded
 and stable across flights; a saved station id that no longer exists is
 dropped. The minimum station spacing is 8000 / sqrt(2), approximately
