@@ -1,5 +1,6 @@
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
+import { modulo } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 import { wrapCoordinate } from "./world/index.ts";
 
@@ -66,8 +67,6 @@ export function exploredCell(point: Vec): number {
   return axisCell(point.y) * AXIS + axisCell(point.x);
 }
 
-const wrapIndex = (value: number) => ((value % AXIS) + AXIS) % AXIS;
-
 // Cells whose samples lie inside the charting circle, the percentage's whole.
 const IN_CIRCLE: Uint8Array = (() => {
   const mask = new Uint8Array(CELLS);
@@ -97,7 +96,7 @@ function cover(area: { covered: Uint8Array; charted: number }, index: number): n
   const cy = Math.floor(index / AXIS);
   let charted = area.charted;
   for (const [dx, dy] of KERNEL) {
-    const cell = wrapIndex(cy + dy) * AXIS + wrapIndex(cx + dx);
+    const cell = modulo(AXIS, cy + dy) * AXIS + modulo(AXIS, cx + dx);
     if (!area.covered[cell]) {
       area.covered[cell] = 1;
       charted += IN_CIRCLE[cell]!;
@@ -278,7 +277,7 @@ function insideArea(area: ExploredArea, point: Vec): boolean {
   const reach = REACH + 1;
   for (let dy = -reach; dy <= reach; dy++) {
     for (let dx = -reach; dx <= reach; dx++) {
-      const cell = wrapIndex(cy + dy) * AXIS + wrapIndex(cx + dx);
+      const cell = modulo(AXIS, cy + dy) * AXIS + modulo(AXIS, cx + dx);
       if (!area.flown[cell]) {
         continue;
       }

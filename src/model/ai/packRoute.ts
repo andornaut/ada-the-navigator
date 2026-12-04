@@ -1,4 +1,5 @@
 import type { EnemyNavigation, Point } from "../../data/enemyCatalog.ts";
+import { modulo } from "../../lib/index.ts";
 import { type WorldContext, worldDelta } from "../world/index.ts";
 import { rotate, seeded } from "./course.ts";
 
@@ -93,7 +94,7 @@ export function packSlot(
   const length = unitLength * radius;
   const clock = ordered[0]!.age;
   const start = seeded(packId, 15) * length;
-  const along = (((start + speed * clock - behind) % length) + length) % length;
+  const along = modulo(length, start + speed * clock - behind);
   // Travel on `side`: side 1 runs the samples forward, side -1 backward.
   const position = side > 0 ? along / radius : unitLength - along / radius;
   let index = 1;

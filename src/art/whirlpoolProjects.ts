@@ -1,5 +1,6 @@
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { modulo } from "../lib/index.ts";
 import {
   type Current,
   currentsNear,
@@ -271,7 +272,7 @@ export function buoyFrame(
     return art.reducedFrame;
   }
   const { stepMs, steps } = buoys.chase;
-  const phase = (((Math.floor(timeMs / stepMs) - k) % steps) + steps) % steps;
+  const phase = modulo(steps, Math.floor(timeMs / stepMs) - k);
   return phase === 0 ? 0 : 1;
 }
 

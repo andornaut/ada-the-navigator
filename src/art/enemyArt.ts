@@ -4,9 +4,9 @@ import {
   hullDesignHome,
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
+import { headingIndex } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
-import { shipDirection } from "./shipArt.ts";
 import { type JetTriangle, jetTriangles, type ShipJets } from "./shipJets.ts";
 
 /** An enemy hull heading, hardpoint base or turret top frame from Art's root manifest. */
@@ -725,12 +725,12 @@ export function enemyArt<T extends EnemyFrame>(
 
 /** The nearest authored heading to the continuous hull facing. */
 export function selectEnemyFrame<T extends EnemyFrame>(art: EnemyArt<T>, facing: Vec): T {
-  return art.frames[shipDirection(art.frames.length, facing)]!;
+  return art.frames[headingIndex(art.frames.length, facing)]!;
 }
 
 /** A turret top's aim index: index `i` faces world angle `i * 22.5` degrees, as hull headings. */
 export function aimIndex(aim: Vec): number {
-  return shipDirection(ENEMY_HEADINGS, aim);
+  return headingIndex(ENEMY_HEADINGS, aim);
 }
 
 /** One sprite of a composed frame, offset from the hull sprite position in display px. */

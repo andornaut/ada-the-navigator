@@ -1,6 +1,6 @@
 import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { headingIndex, modulo } from "../lib/index.ts";
 import type { Vec, WeaponImpact } from "../model/index.ts";
-import { shipDirection } from "./shipArt.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in
 // logical px, for the scene to fill and stroke: solid shapes in opaque flat tones, tapers made by
@@ -555,13 +555,13 @@ export function missileSolid(
   velocity: Vec,
 ): (Omit<SolidFrames, "ids"> & { readonly id: string }) | undefined {
   const frames = solids.missiles.get(projectile);
-  return frames && { ...frames, id: frames.ids[shipDirection(frames.ids.length, velocity)]! };
+  return frames && { ...frames, id: frames.ids[headingIndex(frames.ids.length, velocity)]! };
 }
 
 /** The mine's frame id for spin step `step`, which the frame count wraps. */
 export function mineSolid(solids: WeaponSolids, step: number, blink: boolean): string {
   const ids = blink ? solids.mine.blink : solids.mine.ids;
-  return ids[((step % ids.length) + ids.length) % ids.length]!;
+  return ids[modulo(ids.length, step)]!;
 }
 
 // ---------------------------------------------------------------------------------------------

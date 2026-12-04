@@ -45,7 +45,6 @@ import {
   selectEnemyFrame,
   shardFamily,
   shardPolygons,
-  shipDirection,
   spaceObjectColor,
   stardustDrawn,
   stardustFrame,
@@ -70,6 +69,7 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
 import { SCREEN } from "../data/screen.ts";
+import { headingIndex } from "../lib/index.ts";
 import {
   carriesStardust,
   debrisPieceIndex,
@@ -662,7 +662,7 @@ export function drawGuidedCalf(scene: ObjectsContext): void {
   const kind = scene.whaleArt?.kinds.get("calf");
   // A resting calf keeps the heading it last swam in.
   if (speed > 1) {
-    scene.calfHeading = shipDirection(kind?.frames.length ?? 16, calf.velocity);
+    scene.calfHeading = headingIndex(kind?.frames.length ?? 16, calf.velocity);
   }
   drawWhale(scene, "calf", partKey("family", "guidedCalf"), calf, {
     heading: scene.calfHeading,

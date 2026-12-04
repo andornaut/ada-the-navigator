@@ -1,3 +1,4 @@
+import { modulo } from "../../lib/index.ts";
 import type { Vec } from "../../model/index.ts";
 
 /** The core manifest's upgrade chevron strip (art/friendly-redesign.md "Pickup animations"). */
@@ -69,7 +70,7 @@ export function upgradeFrame(art: UpgradePickupArt, reducedMotion: boolean, ms: 
     return art.rest;
   }
   const period = art.climb.reduce((sum, key) => sum + key.ms, 0);
-  let at = ((ms % period) + period) % period;
+  let at = modulo(period, ms);
   for (const key of art.climb) {
     if (at < key.ms) {
       return key.frame;

@@ -37,6 +37,8 @@ describes their implementation.
   views it projects.
 - **Saving:** [`src/saving/index.ts`](saving/index.ts) exposes the save codec,
   integrity checks and browser store, and supplies the Model restore port.
+- **Lib:** [`src/lib/index.ts`](lib/index.ts) exposes the engine-free helpers the
+  other layers share: number and heading arithmetic.
 - **Data:** [`src/data/`](data/) holds the authored content: galaxies, ships,
   weapons, enemies, story pages, conversations and the base view (`screen.ts`).
 - **Game:** [`src/game/`](game/) holds the play scene (`scene.ts`), the
@@ -74,7 +76,7 @@ describes their implementation.
   of `src/game/` are Phaser-free, so they unit-test without a renderer.
 - **Layers:** [ESLint](../eslint.config.mjs) places every
   module of `src/` and `tools/` in a layer of the shared source-structure bands,
-  lowest first: lib and data, model, saving, art (`src/art/`), layout and input state,
+  lowest first: lib (`src/lib/` and the build label) and data, model, saving, art (`src/art/`), layout and input state,
   platform (loading and PWA),
   ui, scene, entries, then support (build, tests, tools). Outside tests, imports point down only,
   including type-only imports, and reach another area only through its `index.ts`; authored

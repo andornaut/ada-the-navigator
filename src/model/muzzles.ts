@@ -1,16 +1,14 @@
 import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json" with { type: "json" };
 import type { Point } from "../data/enemyCatalog.ts";
 import { ENEMY_DISPLAY_SCALE, type MuzzleArt, type MuzzleLayout } from "../data/enemyMuzzles.ts";
+import { headingIndex, modulo } from "../lib/index.ts";
 
 /** Art's sixteen hull headings and turret aim frames. */
 export const DRAWN_DIRECTIONS = 16;
 
 /** The drawn frame for a world direction: index `i` faces world angle `i * 22.5` degrees. */
 export function drawnIndex(direction: Point): number {
-  const index = Math.round(
-    Math.atan2(direction.y, direction.x) / ((2 * Math.PI) / DRAWN_DIRECTIONS),
-  );
-  return ((index % DRAWN_DIRECTIONS) + DRAWN_DIRECTIONS) % DRAWN_DIRECTIONS;
+  return headingIndex(DRAWN_DIRECTIONS, direction);
 }
 
 /** A display px offset on screen to world units under the view's 2:1 projection. */
@@ -49,7 +47,7 @@ export function muzzleOffset(
   if (!pivot || !tips?.length) {
     return undefined;
   }
-  const tip = tips[((volley % tips.length) + tips.length) % tips.length]!;
+  const tip = tips[modulo(tips.length, volley)]!;
   return screenToWorld({
     x: (pivot.x + tip.x) * ENEMY_DISPLAY_SCALE,
     y: (pivot.y + tip.y) * ENEMY_DISPLAY_SCALE,

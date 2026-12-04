@@ -1,3 +1,4 @@
+import { modulo } from "../lib/index.ts";
 import { type Current, streakFrame, type Vec } from "../model/index.ts";
 
 // Art's Whirlpool current streaks (art/whirlpool.md "Current streaks", "Ordered darts"): filled
@@ -221,7 +222,7 @@ export function streakMarks(
   for (let lane = 0; lane < laneCount(spec, current.width); lane++) {
     const offset = laneOffset(spec, current.width, lane);
     const speed = laneSpeed(peak, current.width, offset);
-    const first = rowOffset(spec, lane) + ((((speed * time) % spacing) + spacing) % spacing);
+    const first = rowOffset(spec, lane) + modulo(spacing, speed * time);
     for (let arc = first - spacing; arc <= current.length; arc += spacing) {
       if (arc < 0) {
         continue;

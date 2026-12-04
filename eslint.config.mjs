@@ -150,7 +150,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/{data,model}/**/*.ts"],
+    files: ["src/{data,lib,model}/**/*.ts"],
     ignores: TEST_FILES,
     rules: {
       "no-restricted-globals": [

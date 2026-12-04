@@ -1,5 +1,6 @@
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
 import { NEEDLE } from "../data/needle.ts";
+import { modulo } from "../lib/index.ts";
 import { type FlightState, type SpaceObject, toScreen, type Vec } from "../model/index.ts";
 import {
   activeNeedleCourses,
@@ -381,7 +382,7 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
           descriptor.tumblePhase + (descriptor.tumbleDegreesPerSecond * frame.timeMs) / 1000;
         const index = frame.reducedMotion
           ? 0
-          : Math.floor(((((angle % 360) + 360) % 360) * piece.frames.length) / 360);
+          : Math.floor((modulo(360, angle) * piece.frames.length) / 360);
         const texture = `${piece.id}-${index}`;
         if (!context.textures.exists(texture)) {
           continue;

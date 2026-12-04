@@ -1,3 +1,4 @@
+import { modulo } from "../../lib/index.ts";
 import { unit } from "../asteroidArt.ts";
 
 // The layered backdrop's seeded placement (art/backdrop.md, Generation), the same
@@ -27,10 +28,8 @@ export function viewRect(origin: Xy, size: Xy, margin: Xy = [0, 0]): Rect {
   ];
 }
 
-const mod = (value: number, modulus: number) => ((value % modulus) + modulus) % modulus;
-
 /** Whether `i + j` is even: the checker's filled cells. */
-export const evenCell = (i: number, j: number): boolean => mod(i + j, 2) === 0;
+export const evenCell = (i: number, j: number): boolean => modulo(2, i + j) === 0;
 
 export interface MotifLattice {
   /** Node (i, j) is empty when `(i * empty.i + j * empty.j) mod empty.modulus` is 0. */
@@ -73,7 +72,7 @@ export function motifPlates(
   const out: MotifPlate[] = [];
   for (let i = i0; i <= i1; i++) {
     for (let j = j0; j <= j1; j++) {
-      if (mod(i * empty.i + j * empty.j, empty.modulus) === 0) {
+      if (modulo(empty.modulus, i * empty.i + j * empty.j) === 0) {
         continue;
       }
       const [x, y] = [i * e1x + j * e2x, i * e1y + j * e2y];

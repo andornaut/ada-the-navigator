@@ -1,7 +1,7 @@
 import type { GalaxyNumber } from "../data/types.ts";
+import { headingIndex } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
-import { shipDirection } from "./shipArt.ts";
 import type { StationFrame } from "./stationArt.ts";
 
 // Art's stranded craft and tow line (art/cartwheel-props.md "Stranded craft", "Tow line"): each
@@ -166,7 +166,7 @@ export function readStrandedCraft<T extends TowFrame>(
 
 /** The craft's heading toward Ada: k faces world angle 22.5k degrees. */
 export function craftHeading(craft: Vec, player: Vec): number {
-  return shipDirection(ENEMY_HEADINGS, { x: player.x - craft.x, y: player.y - craft.y });
+  return headingIndex(ENEMY_HEADINGS, { x: player.x - craft.x, y: player.y - craft.y });
 }
 
 /** The heading's frame: the lit frame, then the dim one, each `frameMs`; reduced motion lit. */

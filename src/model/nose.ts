@@ -1,6 +1,7 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
+import { headingIndex } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 /**
@@ -88,8 +89,7 @@ export const SHIP_NOSE: ShipNose = shipped;
 
 /** The heading frame a facing draws: `round(atan2(y, x) / (PI / 32))` modulo 64. */
 export function shipHeading(facing: Vec): number {
-  const index = Math.round(Math.atan2(facing.y, facing.x) / ((2 * Math.PI) / SHIP_HEADINGS));
-  return ((index % SHIP_HEADINGS) + SHIP_HEADINGS) % SHIP_HEADINGS;
+  return headingIndex(SHIP_HEADINGS, facing);
 }
 
 /** The nose's screen offset from the ship's centre (the frame's pivot) in logical px. */

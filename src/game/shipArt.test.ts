@@ -8,9 +8,9 @@ import {
   selectPaintedShipAsset,
   selectShipAsset,
   type ShipAsset,
-  shipDirection,
   skipShipPreload,
 } from "../art/shipArt.ts";
+import { headingIndex } from "../lib/index.ts";
 import { SHIP_HEADINGS } from "../model/nose.ts";
 
 const asset = (id: string, directionIndex: number): ShipAsset => ({
@@ -52,7 +52,7 @@ describe("authored ship headings", () => {
   it.each(Array.from({ length: 64 }, (_, index) => index))(
     "maps world angle %s * 5.625 degrees to direction %s of 64",
     (index) => {
-      expect(shipDirection(64, at(index * 5.625))).toBe(index);
+      expect(headingIndex(64, at(index * 5.625))).toBe(index);
     },
   );
 
@@ -66,14 +66,14 @@ describe("authored ship headings", () => {
     [0, -1, 48],
     [1, -1, 56],
   ])("maps world facing (%s, %s) to direction %s of 64", (x, y, index) => {
-    expect(shipDirection(64, { x: x!, y: y! })).toBe(index);
+    expect(headingIndex(64, { x: x!, y: y! })).toBe(index);
   });
 
   it("places ship heading 4k on enemy heading k, with up at 40 of 64 and 10 of 16", () => {
-    expect(shipDirection(64, { x: -1, y: -1 })).toBe(40);
-    expect(shipDirection(16, { x: -1, y: -1 })).toBe(10);
+    expect(headingIndex(64, { x: -1, y: -1 })).toBe(40);
+    expect(headingIndex(16, { x: -1, y: -1 })).toBe(10);
     for (let index = 0; index < 16; index++) {
-      expect(shipDirection(64, at(index * 22.5))).toBe(4 * index);
+      expect(headingIndex(64, at(index * 22.5))).toBe(4 * index);
     }
   });
 
@@ -81,10 +81,10 @@ describe("authored ship headings", () => {
     [64, 2.8125],
     [16, 11.25],
   ])("changes frames of %s at the nearest heading boundary, including the wrap", (count, half) => {
-    expect(shipDirection(count, at(half - 0.01))).toBe(0);
-    expect(shipDirection(count, at(half + 0.01))).toBe(1);
-    expect(shipDirection(count, at(-half + 0.01))).toBe(0);
-    expect(shipDirection(count, at(-half - 0.01))).toBe(count - 1);
+    expect(headingIndex(count, at(half - 0.01))).toBe(0);
+    expect(headingIndex(count, at(half + 0.01))).toBe(1);
+    expect(headingIndex(count, at(-half + 0.01))).toBe(0);
+    expect(headingIndex(count, at(-half - 0.01))).toBe(count - 1);
   });
 
   it("snaps the sprite to the nearest of 64 headings for a continuous facing", () => {

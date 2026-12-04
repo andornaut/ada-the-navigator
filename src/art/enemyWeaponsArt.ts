@@ -1,3 +1,4 @@
+import { modulo } from "../lib/index.ts";
 import { fromScreen, type Vec } from "../model/index.ts";
 import {
   type BeamBands,
@@ -405,7 +406,7 @@ export function dashes(
     y: from.y + ((to.y - from.y) * u) / length,
   });
   const period = on + off;
-  const shift = ((offset % period) + period) % period;
+  const shift = modulo(period, offset);
   const segments: LineShape[] = [];
   for (let start = shift - period; start < length; start += period) {
     const a = Math.max(0, start);

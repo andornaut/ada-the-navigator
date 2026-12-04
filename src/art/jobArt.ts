@@ -1,6 +1,7 @@
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { modulo } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
@@ -341,7 +342,7 @@ export function landmarkMotionFrame(
     return motion.reducedFrame;
   }
   const count = motion.frames.length;
-  return ((Math.floor(timeMs / motion.frameMs) % count) + count) % count;
+  return modulo(count, Math.floor(timeMs / motion.frameMs));
 }
 
 /** The glint's sheet frame at timeMs, from its loop; reduced motion holds rest. */
@@ -367,7 +368,7 @@ export function glintPing(
     return null;
   }
   const { aspect, fade, from, ms, to, width: stroke } = glint.ping;
-  const t = (((timeMs % ms) + ms) % ms) / ms;
+  const t = modulo(ms, timeMs) / ms;
   const width = from + (to - from) * t;
   let alpha = 1;
   for (const step of fade.steps) {

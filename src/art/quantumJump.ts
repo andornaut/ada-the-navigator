@@ -1,3 +1,4 @@
+import { modulo } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
@@ -447,7 +448,7 @@ export function spriteHeading(
   }
   const half = headings / 2;
   const delta = ((((arrival - source) % headings) + headings + half) % headings) - half;
-  return ((Math.round(source + delta * turn) % headings) + headings) % headings;
+  return modulo(headings, Math.round(source + delta * turn));
 }
 
 /** A pose's drawn size in logical px at a step's scale: the in-game size (112) at scale 1. */

@@ -6,6 +6,7 @@ import {
   type StoryShipId,
 } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
+import { headingIndex } from "../lib/index.ts";
 import { fundedProjects, type ProjectProgress } from "./projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
@@ -101,12 +102,6 @@ export function dockedSpot(
     at: { x: dock.at.x - dock.heading.x * distance, y: dock.at.y - dock.heading.y * distance },
     heading: dock.heading,
   };
-}
-
-/** The drawn heading index `k` of `count` for a heading: world angle `k * 360 / count`. */
-function headingIndex(count: number, heading: Vec): number {
-  const index = Math.round(Math.atan2(heading.y, heading.x) / ((2 * Math.PI) / count));
-  return ((index % count) + count) % count;
 }
 
 function dockingPath(

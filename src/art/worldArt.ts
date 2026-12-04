@@ -1,3 +1,4 @@
+import { modulo } from "../lib/index.ts";
 import type { SpaceObject, Vec } from "../model/index.ts";
 
 // Art's looping world sheets: the holodisk pickup (art/holodisk.md) and the ammo pack
@@ -57,7 +58,7 @@ export function loopFrame(
   phaseMs: number,
   timeMs: number,
 ): number {
-  let at = (((timeMs + phaseMs) % art.loopMs) + art.loopMs) % art.loopMs;
+  let at = modulo(art.loopMs, timeMs + phaseMs);
   for (const step of art.loop) {
     if (at < step.ms) {
       return step.frame;

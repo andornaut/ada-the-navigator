@@ -23,6 +23,7 @@ import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { type EnemyGeometryKey, enemyGeometryKey } from "../data/enemyIdentity.ts";
 import { ENEMY_DISPLAY_SCALE } from "../data/enemyMuzzles.ts";
 import type { RoutePosition } from "../data/galaxies.ts";
+import { headingIndex } from "../lib/index.ts";
 import type { EnemyState } from "./ai/index.ts";
 import type { Parts } from "./convex.ts";
 import type { Vec } from "./types.ts";
@@ -303,12 +304,6 @@ for (const [archetype, outline] of [
   }
 }
 
-/** The 16-way index a direction draws: `round(atan2(y, x) / 22.5 degrees)` modulo 16. */
-function index16(direction: Vec): number {
-  const index = Math.round(Math.atan2(direction.y, direction.x) / ((2 * Math.PI) / HEADINGS));
-  return ((index % HEADINGS) + HEADINGS) % HEADINGS;
-}
-
 interface Assembly {
   readonly next: Map<Parts, Assembly>;
   parts?: Parts;
@@ -359,7 +354,7 @@ export function enemyHullByFacing(
   enemy: Pick<EnemyState, "archetype"> & Partial<Pick<EnemyState, "id" | "aim" | "hullProfile">>,
   position?: RoutePosition,
 ): (facing: Vec) => Parts | null {
-  const aim = enemy.aim ? index16(enemy.aim) : undefined;
+  const aim = enemy.aim ? headingIndex(HEADINGS, enemy.aim) : undefined;
   const ship = `${position}|${enemy.archetype}|${enemy.id}|${enemy.hullProfile}|${aim}`;
   let hullAt = SHIP_HULLS.get(ship);
   if (!hullAt) {
@@ -385,7 +380,7 @@ function shipHulls(
   const mounts = [...outline.hardpoints].filter(([, part]) => !part.damageable);
   const hulls: (Parts | undefined)[] = [];
   return (facing) => {
-    const heading = index16(facing);
+    const heading = headingIndex(HEADINGS, facing);
     const known = hulls[heading];
     if (known) {
       return known;
@@ -432,7 +427,7 @@ export function enemyPartOutline(
   if (!outline || !hardpoint) {
     return null;
   }
-  const heading = index16(enemy.facing);
+  const heading = headingIndex(HEADINGS, enemy.facing);
   const weapon = enemyActorLoadout(enemy.archetype, position, enemy.id, enemy.platformWeapon)?.get(
     id,
   );
@@ -450,7 +445,7 @@ export function enemyPartOutline(
     tops && pivot
       ? carried?.aft
         ? (heading + HEADINGS / 2) % HEADINGS
-        : index16(state?.aim ?? enemy.aim ?? enemy.facing)
+        : headingIndex(HEADINGS, state?.aim ?? enemy.aim ?? enemy.facing)
       : -1;
   return composedPart(key, outline, hardpoint, id, heading, intact, carried, aim);
 }

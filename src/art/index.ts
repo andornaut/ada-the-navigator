@@ -288,7 +288,6 @@ export {
   paintFrames,
   selectPaintedShipAsset,
   type ShipAsset,
-  shipDirection,
   skipShipPreload,
 } from "./shipArt.ts";
 export {

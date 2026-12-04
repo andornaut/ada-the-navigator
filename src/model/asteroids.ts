@@ -9,6 +9,7 @@ import {
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { modulo } from "../lib/index.ts";
 import {
   closestOnSegment,
   type Contact,
@@ -169,7 +170,7 @@ export function rockFrame(
   }
   const count = shape.frames.length;
   if (reducedMotion) {
-    return start === undefined ? 0 : ((start % count) + count) % count;
+    return start === undefined ? 0 : modulo(count, start);
   }
   const [slow, fast] = shape.spin.degPerSecond;
   const rate = slow + unit(seed, id, "spin-rate") * (fast - slow);
@@ -178,7 +179,7 @@ export function rockFrame(
   const phase =
     start === undefined ? unit(seed, id, "spin-phase") * 360 : ((start + 0.5) * 360) / count;
   const angle = phase + direction * rate * seconds;
-  const turned = ((angle % 360) + 360) % 360;
+  const turned = modulo(360, angle);
   return Math.floor(turned / (360 / shape.frames.length)) % shape.frames.length;
 }
 

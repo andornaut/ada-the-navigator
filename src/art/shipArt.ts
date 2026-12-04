@@ -1,3 +1,4 @@
+import { headingIndex } from "../lib/index.ts";
 import { SHIP_HEADINGS, type Vec } from "../model/index.ts";
 
 export interface ShipAsset {
@@ -37,12 +38,6 @@ export function hasShipHeadings(assets: readonly ShipAsset[]): boolean {
   return Array.from({ length: SHIP_HEADINGS }, (_, index) => indices.has(index)).every(Boolean);
 }
 
-/** Quantize the world heading into `count` equal steps before the authored isometric projection. */
-export function shipDirection(count: number, facing: Vec): number {
-  const index = Math.round(Math.atan2(facing.y, facing.x) / ((2 * Math.PI) / count));
-  return ((index % count) + count) % count;
-}
-
 /** The nearest of the 64 hull headings. Aim and movement stay continuous. */
 export function selectShipAsset<T extends ShipAsset>(
   assets: readonly T[],
@@ -51,7 +46,7 @@ export function selectShipAsset<T extends ShipAsset>(
   if (!hasShipHeadings(assets)) {
     return undefined;
   }
-  const direction = shipDirection(SHIP_HEADINGS, facing);
+  const direction = headingIndex(SHIP_HEADINGS, facing);
   return assets.find(
     (asset) =>
       IDLE.test(asset.id) && asset.paint === undefined && asset.directionIndex === direction,
@@ -82,7 +77,7 @@ export function selectPaintedShipAsset<T extends ShipAsset>(
   const classic = assets.filter((asset) => asset.paint === undefined);
   const painted = paint === null ? [] : paintFrames(assets, paint);
   if (painted.length && hasShipHeadings(classic)) {
-    const direction = shipDirection(SHIP_HEADINGS, facing);
+    const direction = headingIndex(SHIP_HEADINGS, facing);
     const frame = painted.find((asset) => asset.directionIndex === direction);
     if (frame) {
       return frame;

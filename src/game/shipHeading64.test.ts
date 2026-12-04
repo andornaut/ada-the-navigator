@@ -22,13 +22,9 @@ import {
   readQuantumJump,
   readShipJets,
 } from "../art/index.ts";
-import {
-  hasShipHeadings,
-  selectPaintedShipAsset,
-  type ShipAsset,
-  shipDirection,
-} from "../art/shipArt.ts";
+import { hasShipHeadings, selectPaintedShipAsset, type ShipAsset } from "../art/shipArt.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { headingIndex } from "../lib/index.ts";
 import { fromScreen } from "../model/convex.ts";
 import {
   noseScreenOffset,
@@ -69,9 +65,9 @@ describe("atomic 64-heading player package", () => {
     (index) => {
       const direction = facing(index);
       expect(shipHeading(direction)).toBe(index);
-      expect(shipDirection(64, direction)).toBe(index);
+      expect(headingIndex(64, direction)).toBe(index);
       if (index % 4 === 0) {
-        expect(shipDirection(16, direction)).toBe(index / 4);
+        expect(headingIndex(16, direction)).toBe(index / 4);
       }
       const projected = anchor(64, 48, index, nose());
       expect(SHIP_NOSE.noses[index]).toEqual({ x: projected[0], y: projected[1] });

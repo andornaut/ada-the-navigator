@@ -31,6 +31,7 @@ const ENCAPSULATED_AREAS = [
   "src/game/controls/",
   "src/game/",
   "src/input/",
+  "src/lib/",
   "src/loading/game/",
   "src/loading/",
   "src/model/ai/worldNavigation/",
@@ -120,7 +121,7 @@ const LAYERS: readonly Layer[] = [
   },
   {
     band: "Foundation",
-    holds: (path) => path === "src/buildLabel.ts",
+    holds: (path) => path === "src/buildLabel.ts" || path.startsWith("src/lib/"),
     name: "lib",
   },
   { band: "Foundation", holds: (path) => path.startsWith("src/data/"), name: "data" },

@@ -1,6 +1,7 @@
 import cartwheel from "../../public/art/cartwheel/debris.json" with { type: "json" };
 import whirlpool from "../../public/art/whirlpool/debris.json" with { type: "json" };
 import type { GalaxyNumber } from "../data/types.ts";
+import { modulo } from "../lib/index.ts";
 import type { Silhouette } from "./asteroids.ts";
 import { partsReach } from "./convex.ts";
 import type { SpaceObject } from "./types.ts";
@@ -42,7 +43,7 @@ export function debrisFrameIndex(
   const rate = slow + unit(id, 0x7a3b) * (fast - slow);
   const angle = unit(id, 0x19c4) * 360 + rate * seconds;
   const step = 360 / count;
-  return Math.floor((((angle % 360) + 360) % 360) / step) % count;
+  return Math.floor(modulo(360, angle) / step) % count;
 }
 
 interface DebrisFile {

@@ -10,11 +10,11 @@ import {
   readPhantomAllyArt,
   readQuantumJump,
   selectEnemyFrame,
-  shipDirection,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import { headingIndex } from "../lib/index.ts";
 import type { FlightState, SpaceObject, Vec } from "../model/index.ts";
 import {
   activePhantomSong,
@@ -208,7 +208,7 @@ function drawAuthoredDeparture(
   };
   if (ally.id === "marlo") {
     drawWhale(scene, "whale", id, ally, {
-      heading: shipDirection(16, facing),
+      heading: headingIndex(16, facing),
       moving: false,
       present,
     });
@@ -255,7 +255,7 @@ function drawAllyBody(
   if (ally.behavior === "whale") {
     const key = partKey(id, "whale");
     drawWhale(scene, phantomWhaleKind(ally), key, ally, {
-      heading: shipDirection(16, ally.facing),
+      heading: headingIndex(16, ally.facing),
       moving: speed > 1,
       present: (frame) => {
         spriteFor(key, frame);

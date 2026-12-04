@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { enemyJetsPath, readSidecars, storyNoses } from "../art/index.ts";
-import { shipDirection } from "../art/shipArt.ts";
 import { CONTENT } from "../data/content.ts";
 import { PROJECTS } from "../data/projects.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -13,6 +12,7 @@ import {
   STORY_SHIP_CRAFT,
   STORY_VIEW,
 } from "../data/storyShips.ts";
+import { headingIndex } from "../lib/index.ts";
 import { ART_MANIFEST, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
 import { dockedSpot, drawnHeading, hubBay, hubWorn, storyShips } from "./storyShips.ts";
 import type { Vec } from "./types.ts";
@@ -149,7 +149,7 @@ describe("Cartwheel story ships", () => {
         }
         expect(Math.hypot(entry.heading.x, entry.heading.y)).toBeCloseTo(1, 9);
         // The nose distance at the heading the scene draws, from the craft's jets file.
-        const distance = NOSES[id]![shipDirection(16, dock.heading)]!;
+        const distance = NOSES[id]![headingIndex(16, dock.heading)]!;
         expect(distance).toBeGreaterThan(0);
         // The funded central berth keeps the measured visitor clearance. The two side berths
         // still bring their noses to the berth point.
@@ -170,15 +170,15 @@ describe("Cartwheel story ships", () => {
       }
       if (bay) {
         const settled = ship(ships, "visitor-2")!;
-        expect(shipDirection(16, settled.heading)).toBe(8);
+        expect(headingIndex(16, settled.heading)).toBe(8);
         for (const elapsed of [7.51, 8, 8.49, 9.99]) {
           const approaching = ship(
             storyShips(hub, { stage: 5 }, docking, scene, scene.at + elapsed),
             "visitor-2",
           )!;
-          expect(shipDirection(16, approaching.heading)).toBe(8);
+          expect(headingIndex(16, approaching.heading)).toBe(8);
         }
-        expect(shipDirection(16, ship(ending, "visitor-2")!.heading)).toBe(8);
+        expect(headingIndex(16, ship(ending, "visitor-2")!.heading)).toBe(8);
       }
     }
     // Without nose data a pivot stays on its berth point.

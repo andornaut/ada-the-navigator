@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { shipDirection } from "../art/shipArt.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
@@ -11,6 +10,7 @@ import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
+import { headingIndex } from "../lib/index.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
@@ -274,7 +274,7 @@ describe("ore fields", () => {
     const platform = flight.objects.find((object) => object.id === `platform:${field.id}`)!;
     expect(platform.enemy?.archetype).toBe("platform");
     expect(platform.enemy?.facing).toEqual(PLATFORM_FACING);
-    expect(shipDirection(16, PLATFORM_FACING)).toBe(0);
+    expect(headingIndex(16, PLATFORM_FACING)).toBe(0);
     expect(platform.enemy?.hardpoints.map((part) => part.hp)).toEqual([14, 14]);
     expect(platform.radius).toBe(CONTENT.tuning.flight.shipRadius * ENEMY_SIZE_RATIOS.platform);
     // Placement records its drawn variant, which arms every active mount.

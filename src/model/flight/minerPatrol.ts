@@ -1,5 +1,6 @@
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING } from "../../data/enemyNavigation.ts";
 import type { GameContent } from "../../data/types.ts";
+import { modulo } from "../../lib/index.ts";
 import { type EnemyContext, minerNeedsPick, outlineEdge, type TracedEdge } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { worldParts } from "../convex.ts";
@@ -46,8 +47,7 @@ export function minerInput(
     const centre = worldPoint(world, object, traced);
     const drawn = sceneryResolution.drawnOf(flight, traced);
     const frames = drawn?.frames.length ?? 0;
-    const outline =
-      drawn?.frames[((sceneryResolution.frameOf(flight, traced) % frames) + frames) % frames];
+    const outline = drawn?.frames[modulo(frames, sceneryResolution.frameOf(flight, traced))];
     if (outline) {
       edge = outlineEdge(worldParts(outline), centre, object);
     } else {

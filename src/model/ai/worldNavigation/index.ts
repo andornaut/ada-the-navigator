@@ -1,6 +1,7 @@
 import type { EnemyDefinition } from "../../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../../data/enemyNavigation.ts";
 import type { RoutePosition } from "../../../data/galaxies.ts";
+import { modulo } from "../../../lib/index.ts";
 import {
   sceneryBound,
   type Silhouette,
@@ -125,8 +126,7 @@ export function worldNavigationQuery(
   const obstacles = candidates.map((object) => {
     const drawn = context.drawnOf(object);
     const frame = context.frameOf(object);
-    const outline =
-      drawn?.frames[((frame % drawn.frames.length) + drawn.frames.length) % drawn.frames.length];
+    const outline = drawn?.frames[modulo(drawn.frames.length, frame)];
     return {
       drawn,
       frame,
