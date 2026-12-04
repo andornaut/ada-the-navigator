@@ -95,9 +95,9 @@ in the colours of Archie's
 `dog-penny` (`art/tools/dogs.ts` `pennyRoad()` and `pennyFace()`, coat
 `#feae34`, `#f77622` and `#fee761`, collar `#124e89` and `#0099db`, round tag
 `#c0cbdc`, `#8b9bb4` and `#ffffff`). Kiwi's coat
-([household cats](storybook.md#household-cat-sprites)) takes the dark-slate ramp
-of Archie's `chase-cat` (`art/tools/animals.ts`), `#262b44`, `#3a4466`,
-`#5a6988` and `#8b9bb4`. Both references are Archie at
+([household cats](storybook.md#household-cat-sprites)) takes the slate-to-grey
+ramp of Archie's `chase-cat` (`art/tools/animals.ts`), `#262b44`, `#5a6988`,
+`#8b9bb4` and `#c0cbdc`. Both references are Archie at
 `5c7bb5076c0a4ef2907b840e124350117b2944d7`; no Archie pixels are copied.
 
 ## Admiral Archie source

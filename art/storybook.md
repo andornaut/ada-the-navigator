@@ -368,8 +368,8 @@ and inside its scene's subject box:
   asleep side by side at the bed's foot on the same row, under the morning
   lighting's warm wash scaled by each pixel's luma up to 160
   (`morningFigureGrade` in `art/tools/pixel-house.ts`), so Gadget and the ink
-  edges stay black while Kiwi's grey stripes warm with the room. The overnight sequence's cross-fade to the morning
-  page fades them in with its background.
+  edges stay black while Kiwi's greys warm with the room. The overnight
+  sequence's cross-fade to the morning page fades them in with its background.
 - Penny lies side-on on the hall floor, her nose at the front door and her
   head up toward it (`HALL_FIGURES`), on every front hall page: the copy there
   has her waiting by the door. `pennyAtDoor` in
@@ -704,13 +704,13 @@ holding her recorder to her lips with her elbows out, is the concert hall's
 are `household-{gadget,kiwi}-{sitting,curled}`, with a bottom-centre pivot
 following the sprite's centre line. Every pose has wide pointed ears with
 pink insides, a round head and a short muzzle; the curled cats' closed eyes are
-soft arcs, Gadget's drawn lighter than her fur. Gadget is black with green eyes. Kiwi
-is a black and grey tabby with yellow eyes: a dark slate coat with stripes
-alternating black and grey, bands curving down her sides as she sits and
-slanting across her back as she curls, four black forehead lines and a black
-and a grey stripe on each cheek, and a grey chest. Her colours are Archie's
-chase-cat dark-slate ramp, all in `KIWI` in `art/tools/family-sprites.ts`.
-White is limited to eye catchlights. `art/tools/family-sprites.ts` retains
+soft arcs, Gadget's drawn lighter than her fur. Gadget is black with green
+eyes. Kiwi is a grey tabby with black stripes and yellow eyes, clearly lighter
+than Gadget: a grey coat with slate shade and stripes alternating black and
+light grey, bands curving down her sides as she sits and slanting across her
+back as she lies or curls, four black forehead lines and a black and a light
+grey stripe on each cheek, and a light grey chest. Her colours are Archie's
+slate-to-grey ramp, all in `KIWI` in `art/tools/family-sprites.ts`. White is limited to eye catchlights. `art/tools/family-sprites.ts` retains
 `archie` only as a source alias for the black household cat Gadget.
 
 The curled sprites, under the morning grade, are the morning cats of

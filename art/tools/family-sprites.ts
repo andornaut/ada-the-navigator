@@ -461,16 +461,16 @@ const BLACK_CAT = {
   p: "#ffffff",
 };
 /**
- * Kiwi's coat, every colour in one place so a reference can retune it: Archie's dark-slate ramp
- * with black and grey stripes. `o` coat, `d` coat in shade, `r` black stripe, `g` grey stripe,
- * `c` chest and muzzle, `e` eyes.
+ * Kiwi's coat, every colour in one place so a reference can retune it: a grey tabby with black
+ * stripes, from Archie's slate-to-grey ramp. `o` coat, `d` coat in shade, `r` black stripe, `g`
+ * light grey stripe, `c` chest and muzzle, `e` eyes.
  */
 export const KIWI = {
-  o: "#5a6988",
-  d: "#3a4466",
+  o: "#8b9bb4",
+  d: "#5a6988",
   r: "#262b44",
-  g: "#8b9bb4",
-  c: "#8b9bb4",
+  g: "#c0cbdc",
+  c: "#c0cbdc",
   e: "#fee761",
   n: "#f6757a",
   p: "#ffffff",
