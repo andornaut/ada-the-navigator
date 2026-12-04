@@ -47,7 +47,6 @@ const flat = (colour: string): Tones => [colour, colour, colour];
 
 const SUNFLOWER = {
   spore: mat("#f6c64a", "#d9a12c", "#ad7a1d"),
-  tuft: mat("#fff4d6", "#e8d9b0", "#c4b48a"),
   mote: mat("#f4e2a6", "#e9d595", "#dcc887"),
   stone: mat("#e7a35a", "#c27a3c", "#94592b"),
   glow: glow("#fff0b0"),
@@ -171,52 +170,92 @@ function blockRing(
 
 // ------------------------------------------------------------------ Sunflower
 
-// Seed cloud: a dense curved stream of eight large teardrop seeds drifting screen right and up,
-// round end leading: six golden and two lavender, four trailing a short cream wisp behind them so
-// the drift reads, with a few faint motes in a layer of their own (field paint, no keyline).
+// A seeded mulberry32 stream in [0, 1), so scattered parts rerun byte-identical.
+function mulberry(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Seed cloud: a loose scatter of fourteen small teardrop seeds, ten golden and four lavender,
+// each turned its own way and a little larger or smaller than the next, with no tails, over a
+// few faint motes in a layer of their own (field paint, no keyline). Seeded, so reruns match.
+const SEED_COUNT = 14;
+// The seeds' screen bounds in model units: the motes' height and the frame's width.
+const BOUNDS = { x: 56.5, down: -20.5, up: 22.4 };
 function seedCloud(): { motes: Mesh; seeds: Mesh } {
   const [motes, seeds]: [Mesh, Mesh] = [[], []];
-  // The stream: screen x and screen up at `s` from 0 (tail) to 1 (lead).
-  const stream = (s: number): [number, number] => [
-    -45 + 90 * s,
-    -4 + 9 * Math.sin(Math.PI * s * 0.9),
-  ];
-  // [s, offset across the stream, size, wisp, turn of the seed off the stream, lavender]
-  const forms: readonly (readonly [number, number, number, boolean, number, boolean?])[] = [
-    [0, 3, 7.5, true, 5],
-    [0.14, -9, 8.5, true, -8],
-    [0.28, 7, 9.5, false, 6],
-    [0.42, -6, 8, false, -4, true],
-    [0.55, 9, 10, true, 8],
-    [0.68, -8, 9, true, -6],
-    [0.82, 4, 8, false, 4],
-    [0.96, -5, 6.5, false, 0, true],
-  ];
+  const rnd = mulberry(0x5eed);
   const at = (x: number, up: number, depth = 0) =>
     add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
-  for (const [i, [s, across, r, wisp, turn, lavender]] of forms.entries()) {
-    const [x, up] = stream(s);
-    const centre = at(x, up + across, i % 2 ? 4 : 0);
-    // Seeds drift with the stream's heading.
-    const [ahead, behind] = [stream(Math.min(1, s + 0.02)), stream(Math.max(0, s - 0.02))];
-    const heading = Math.atan2(ahead[1] - behind[1], ahead[0] - behind[0]) + rad(turn);
-    const lead = unit(add(mul(RIGHT, Math.cos(heading)), mul(SCREEN_UP, Math.sin(heading))));
-    teardrop(seeds, centre, lead, r * 0.62, lavender ? LAVENDER : SUNFLOWER.spore);
-    if (wisp) {
-      // The wisp trails from the seed's point, bending down behind it.
-      const tip = add(centre, mul(lead, -r * 1.12));
-      meshTube(
-        seeds,
-        tip,
-        add(add(tip, mul(lead, -r * 0.62)), mul(SCREEN_UP, -r * 0.18)),
-        r * 0.24,
-        r * 0.08,
-        SUNFLOWER.tuft,
-        8,
-      );
+  // On screen a seed is a capsule `r` wide (its widest radius) from its point to its round end.
+  type Flat = readonly [number, number];
+  type Seed = { x: number; up: number; r: number; heading: number };
+  const ends = ({ x, up, r, heading }: Seed): [Flat, Flat] => {
+    const [c, s] = [Math.cos(heading), Math.sin(heading)];
+    return [
+      [x - 1.9 * r * c, up - 1.9 * r * s],
+      [x + 0.95 * r * c, up + 0.95 * r * s],
+    ];
+  };
+  const toSegment = (p: Flat, [a, b]: readonly [Flat, Flat]) => {
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const t = Math.min(
+      1,
+      Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)),
+    );
+    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  };
+  // The gap between two seeds' capsules, less a margin: the least end-to-segment distance, as
+  // the segments are too short to cross while their capsules stay apart.
+  const clearance = (a: Seed, b: Seed) => {
+    const [ea, eb] = [ends(a), ends(b)];
+    const d = Math.min(...ea.map((p) => toSegment(p, eb)), ...eb.map((p) => toSegment(p, ea)));
+    return d - a.r - b.r - 1.5;
+  };
+  const inside = (seed: Seed) =>
+    ends(seed).every(
+      ([x, up]) =>
+        Math.abs(x) <= BOUNDS.x - seed.r && up >= BOUNDS.down + seed.r && up <= BOUNDS.up - seed.r,
+    );
+  // Each seed is the best of a few candidates in an ellipse about the motes, each turned at
+  // random: the one farthest from the seeds already placed, within bounds and clear of them, so
+  // spacing varies without rows or overlaps.
+  const placed: Seed[] = [];
+  while (placed.length < SEED_COUNT) {
+    const r = 3.2 * (0.85 + 0.3 * rnd());
+    let best: (Seed & { gap: number }) | undefined;
+    for (let tries = 0; tries < 4 || !best || best.gap < 0; tries++) {
+      if (tries > 2000) throw new Error("Seed cloud: no room for another seed");
+      const [angle, radius] = [2 * Math.PI * rnd(), Math.sqrt(rnd())];
+      const candidate = {
+        x: BOUNDS.x * radius * Math.cos(angle),
+        up: (BOUNDS.up + BOUNDS.down) / 2 + 24 * radius * Math.sin(angle),
+        r,
+        heading: 2 * Math.PI * rnd(),
+      };
+      if (!inside(candidate)) continue;
+      const gap = Math.min(Infinity, ...placed.map((seed) => clearance(seed, candidate)));
+      if (!best || gap > best.gap) best = { ...candidate, gap };
     }
+    placed.push(best);
   }
-  // A few faint motes beside the stream.
+  for (const [i, { heading, r, up, x }] of placed.entries()) {
+    // Tipped a little toward or away from the viewer.
+    const tip = rad(-25 + 50 * rnd());
+    const flat = add(mul(RIGHT, Math.cos(heading)), mul(SCREEN_UP, Math.sin(heading)));
+    const lead = unit(add(mul(flat, Math.cos(tip)), mul(VIEW, Math.sin(tip))));
+    const tones = i % 4 === 1 ? LAVENDER : SUNFLOWER.spore;
+    teardrop(seeds, at(x, up, -3 + 6 * rnd()), lead, r, tones);
+  }
+  // The motes' line: screen x and screen up at `s` from 0 (left) to 1 (right).
+  const stream = (s: number): Flat => [-45 + 90 * s, -4 + 9 * Math.sin(Math.PI * s * 0.9)];
+  // A few faint motes about the line.
   for (const [s, across, r] of [
     [0.08, -17, 1.6],
     [0.36, 17, 1.8],
