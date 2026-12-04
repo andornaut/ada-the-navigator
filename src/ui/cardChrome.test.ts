@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { INTERACTION_STYLE } from "./conversation/conversation.ts";
-import { FOCUS_RING } from "./layout/core/controls.ts";
-import { units } from "./layout/core/css.ts";
-import { BUTTON_GAP, STACK_BUTTON_GAP } from "./layout/core/tokens.ts";
 import { STATION_STYLE } from "./layout/stationStyle.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { createCard, MODAL_STYLE, UI_SCOPE } from "./modal.ts";
@@ -83,16 +80,5 @@ describe("shared card chrome", () => {
     for (const css of [STATION_STYLE, INTERACTION_STYLE, MAP_SCREEN_STYLE]) {
       expect(css).not.toMatch(/\.ada-card(?:-frame)?\{[^}]*!important/u);
     }
-  });
-
-  it("uses standard button gaps when nested topic actions wrap", () => {
-    const wrapped = rule(`${UI_SCOPE} .ada-actions.ada-wrap`);
-    expect(wrapped).toContain("flex-wrap:wrap");
-    expect(wrapped).toContain(`padding:${units(FOCUS_RING.outset)}`);
-    expect(wrapped).toContain(`column-gap:${units(BUTTON_GAP)}`);
-    expect(wrapped).toContain(`row-gap:${units(STACK_BUTTON_GAP)}`);
-    expect(rule(`${UI_SCOPE} .ada-actions.ada-wrap > .ada-button`)).toContain(
-      "overflow-wrap:anywhere",
-    );
   });
 });

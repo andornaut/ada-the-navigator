@@ -239,7 +239,6 @@ vi.mock("./kitCard.ts", () => ({
 }));
 vi.mock("./modal.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./modal.ts")>()),
-  createActions: () => new Element(),
   createCard: ({ close }: { close: Element }) => {
     const body = new Element(),
       header = new Element(),

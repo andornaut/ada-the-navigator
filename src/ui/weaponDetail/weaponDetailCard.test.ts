@@ -221,11 +221,6 @@ const fixture = vi.hoisted(() => {
 });
 vi.mock("../modal.ts", async (original) => ({
   ...(await original<typeof import("../modal.ts")>()),
-  createActions: (actions: { button: InstanceType<typeof fixture.Node>; role: string }[]) => {
-    const row = new fixture.Node();
-    row.append(...actions.map(({ button }) => button));
-    return row;
-  },
   createButton: (label: string, role: string) => {
     const button = Object.assign(new fixture.Node(), { tagName: "BUTTON", type: "button" });
     button.textContent = label;

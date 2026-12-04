@@ -318,14 +318,3 @@ export function setFooterAction(action: "back" | "close", footer: HTMLElement): 
   footer.dataset.footerAction = action;
   setControlPlacement("footer", footer);
 }
-
-// Place secondary actions before primary actions.
-export function createActions(
-  buttons: readonly { readonly button: HTMLButtonElement; readonly role: ButtonRole }[],
-): HTMLDivElement {
-  const row = document.createElement("div");
-  row.className = "ada-actions";
-  row.dataset.inkTop = "0";
-  row.append(...actionOrder(buttons).map(({ button }) => button));
-  return row;
-}

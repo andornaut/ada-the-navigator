@@ -545,22 +545,6 @@ ${UI_SCOPE} [data-dialog="menu"] > .ui-modal-body > .ui-modal-content > .ui-layo
   width:100%
 }
 
-/* Standard actions wrap with the same horizontal and vertical face gaps as action grids. */
-${UI_SCOPE} .ada-actions.ada-wrap{
-  display:flex;
-  flex-wrap:wrap;
-  align-self:stretch;
-  width:auto;
-  box-sizing:border-box;
-  padding:${units(FOCUS_RING.outset)};
-  column-gap:${units(BUTTON_GAP)};
-  row-gap:${units(STACK_BUTTON_GAP)}
-}
-${UI_SCOPE} .ada-actions.ada-wrap > .ada-button{
-  flex:0 1 auto;
-  overflow-wrap:anywhere
-}
-
 ${UI_SCOPE} .ada-card .ada-card-note{
   text-align:center
 }

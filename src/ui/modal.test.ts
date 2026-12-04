@@ -15,7 +15,6 @@ import {
   BUTTON_SLICE,
   buttonTag,
   CARD_BUTTON_FOCUS,
-  createActions,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
@@ -548,30 +547,17 @@ describe("modal stacking", () => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("keeps original action nodes and roles while marking the footer for one shared presentation", () => {
-  const nodes: unknown[] = [];
+it("marks a footer's intent and placement for one shared presentation", () => {
   const attributes = new Map<string, string>();
-  const root = {
-    append: (...children: unknown[]) => nodes.push(...children),
-    className: "",
+  const footer = {
     dataset: {} as Record<string, string>,
     setAttribute: (key: string, value: string) => attributes.set(key, value),
-  };
-  vi.stubGlobal("document", { createElement: () => root });
-  const primary = { textContent: "A wrapped primary action" } as HTMLButtonElement;
-  const secondary = { textContent: "Back" } as HTMLButtonElement;
-  const group = createActions([
-    { button: primary, role: "primary" },
-    { button: secondary, role: "secondary" },
-  ]);
-  setFooterAction("back", group);
-  expect(nodes).toEqual([secondary, primary]);
-  expect(root.dataset.footerAction).toBe("back");
+  } as unknown as HTMLElement;
+  setFooterAction("back", footer);
+  expect(footer.dataset.footerAction).toBe("back");
   expect(attributes.get("data-ui-placement")).toBe("footer");
-  expect(primary.textContent).toBe("A wrapped primary action");
-  expect(ADA_CONTROL_PRESENTATION_STYLE).toContain("grid-template-rows:subgrid");
-  expect(ADA_CONTROL_PRESENTATION_STYLE).toContain(":not(.ada-stack):not(.ada-wrap)");
-  expect(ADA_CONTROL_PRESENTATION_STYLE).toContain(".ada-button-reason:not([hidden])");
+  expect(ADA_CONTROL_PRESENTATION_STYLE).not.toContain(".ada-actions[data-footer-action]");
+  expect(MODAL_STYLE).not.toContain(".ada-wrap");
   expect(rule(`${UI_SCOPE} .ada-actions.ada-stack`)).toContain(
     "grid-template-columns:minmax(0,1fr)",
   );
