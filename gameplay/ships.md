@@ -190,26 +190,26 @@ area's edge along the line toward the ship, so the ship's centre stays on
 screen. Every minimum lies within reach of all of Ada's weapons and below the
 smallest on-screen distance.
 
-| Archetype                     | Preferred range                                                      |
-| ----------------------------- | -------------------------------------------------------------------- |
-| `swarm`                       | 80–150                                                               |
-| `fighter`                     | 100–250                                                              |
-| `interceptor`                 | 80–300; `strafe` passes cross Ada at the minimum and loop to the maximum |
-| `retaliator`                  | 100–300                                                              |
-| `frigate`                     | 100–350                                                              |
-| `capital`, bosses, flagship   | 100–350                                                              |
-| `platform`, hostile station   | Stationary                                                           |
+| Archetype                   | Preferred range                                                          |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `swarm`                     | 80–150                                                                   |
+| `fighter`                   | 100–250                                                                  |
+| `interceptor`               | 80–300; `strafe` passes cross Ada at the minimum and loop to the maximum |
+| `retaliator`                | 100–300                                                                  |
+| `frigate`                   | 100–350                                                                  |
+| `capital`, bosses, flagship | 100–350                                                                  |
+| `platform`, hostile station | Stationary                                                               |
 
-| Behaviour   | Movement                                                                                     |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `chase`     | Closes to its preferred range, then holds there, strafing sideways and firing.                 |
-| `hitAndRun` | Rushes to the near edge of its range, fires a burst, pulls out past the far edge, comes back. |
-| `strafe`    | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.       |
-| `swarm`     | Holds its range with erratic wobble and peer separation, so a pack rings Ada at range.        |
-| `flee`      | Bounded morale retreat after low hull or pack losses, followed by gated recovery.            |
-| `retaliate` | Patrols without attacking Ada until hit, then switches to its attack behaviour.              |
-| `escort`    | Stays near its leader and intercepts Ada when she comes close to it.                         |
-| `siege`     | Advances slowly to its preferred range while its turrets fire; used by frigates and capitals. |
+| Behaviour    | Movement                                                                                                        |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `chase`      | Closes to its preferred range, then holds there, strafing sideways and firing.                                  |
+| `hitAndRun`  | Rushes to the near edge of its range, fires a burst, pulls out past the far edge, comes back.                   |
+| `strafe`     | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.                          |
+| `swarm`      | Holds its range with erratic wobble and peer separation, so a pack rings Ada at range.                          |
+| `flee`       | Bounded morale retreat after low hull or pack losses, followed by gated recovery.                               |
+| `retaliate`  | Patrols without attacking Ada until hit, then switches to its attack behaviour.                                 |
+| `escort`     | Stays near its leader and intercepts Ada when she comes close to it.                                            |
+| `siege`      | Advances slowly to its preferred range while its turrets fire; used by frigates and capitals.                   |
 | `stationary` | Never moves; its turrets track Ada and fire within each weapon's reach. Used by platforms and hostile stations. |
 
 Every engaged behaviour of a forward-gun ship keeps its nose on Ada while she is
@@ -667,14 +667,14 @@ the courier Pip or the settlers' ships.
 Cartwheel's drones are claim jumpers: they gather at ore fields and hit and run
 any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 
-| Archetype     | Encounter       | Group | Weight | Behaviours                                                     |
-| ------------- | --------------- | ----: | -----: | -------------------------------------------------------------- |
-| `swarm`       | Pack            |   2–7 |   0.25 | `swarm`; packs `flee` after losses                             |
-| `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                        |
-| `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                       |
-| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                   |
-| `frigate`     | Solo            |     1 |   0.10 | `siege`; size 5 Ada widths                                     |
-| `platform`    | Ore-field guard |     1 |      – | `stationary`: two required turrets; placed, not weighted       |
+| Archetype     | Encounter       | Group | Weight | Behaviours                                               |
+| ------------- | --------------- | ----: | -----: | -------------------------------------------------------- |
+| `swarm`       | Pack            |   2–7 |   0.25 | `swarm`; packs `flee` after losses                       |
+| `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                  |
+| `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                 |
+| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread             |
+| `frigate`     | Solo            |     1 |   0.10 | `siege`; size 5 Ada widths                               |
+| `platform`    | Ore-field guard |     1 |      – | `stationary`: two required turrets; placed, not weighted |
 
 An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units
 across, placed like stations: at least 3000 world units apart and 1500 from the

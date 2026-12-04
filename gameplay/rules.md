@@ -1190,17 +1190,17 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   and at every level, measured from the true muzzle. A missile that hits
   nothing explodes at the end of its reach.
 
-  | Weapon        | Ada | Enemy                     |
-  | ------------- | --: | ------------------------- |
-  | Laser         | 300 | 350                       |
-  | Multi-Laser   | 300 | 350                       |
-  | Phaser        | 300 | 350                       |
-  | Rapid Missile | 220 | 350                       |
-  | Heavy Missile | 220 | 350                       |
-  | Scattershot   | 100 | 100                       |
-  | Ring burst    |   – | 200                       |
-  | Charged Lance |   – | The game area's width     |
-  | Mine layer    |   – | Contact with a laid mine  |
+  | Weapon        | Ada | Enemy                    |
+  | ------------- | --: | ------------------------ |
+  | Laser         | 300 | 350                      |
+  | Multi-Laser   | 300 | 350                      |
+  | Phaser        | 300 | 350                      |
+  | Rapid Missile | 220 | 350                      |
+  | Heavy Missile | 220 | 350                      |
+  | Scattershot   | 100 | 100                      |
+  | Ring burst    |   – | 200                      |
+  | Charged Lance |   – | The game area's width    |
+  | Mine layer    |   – | Contact with a laid mine |
 
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. Throughout Ada's Phaser flash, draw the beam from her
