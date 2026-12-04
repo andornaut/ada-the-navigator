@@ -1746,7 +1746,8 @@ Discovery rewards use cargo and Stardust pickups. A discovery cache is one
 pickup drawn with the lit discovery cache art, so it never looks like an
 ordinary Stardust bundle, and pays 4 Stardust. It uses normal contact
 collection and the tractor beam. It is not special: Penny does not sense it,
-and it has no edge marker or map chip. Weapons come only from shops and rare enemy drops. Stations are rare
+and it has no edge marker or map chip. Like other ordinary chunk contents, a
+collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Stations are rare
 points of interest with Exchange everywhere and seeded equipment,
 weapons-and-ammunition or jobs specialties, at the density in
 [Economy](economy.md#stations).
