@@ -3716,8 +3716,8 @@ export function batchCaptures(ctx) {
 
   // Sunflower's third objective at 800x360 on a touch device (ada-0474): the map with the food
   // aboard, Use and its Continue at the workshop, which hand over the tool kit, the map with the
-  // salvagers' yard revealed as the objective and selected, the flight with the yard's tracked
-  // edge marker, then Travel here and the yard on screen.
+  // salvagers' yard revealed as the objective and selected without a Travel action, and the
+  // flight with the yard's tracked edge marker.
   async function salvagersYard() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -3805,7 +3805,12 @@ export function batchCaptures(ctx) {
     assert.equal(await yardChip.getAttribute("data-symbol"), "salvagers");
     await ctx.pageShot("salvagers-yard-3-map-tool-kit.png");
     await tap(yardChip);
-    await map.locator('[data-action="map-travel"]').waitFor({ state: "visible" });
+    await map.locator('button[data-place="salvagers"][aria-pressed="true"]').waitFor();
+    assert.equal(
+      await map.locator('[data-action="map-travel"]').isVisible(),
+      false,
+      "The yard retains its objective information without offering station travel",
+    );
     await ctx.pageShot("salvagers-yard-4-map-yard-selected.png");
     await closeMap();
     await page.waitForTimeout(500);
@@ -3840,26 +3845,6 @@ export function batchCaptures(ctx) {
       stacking === null || !stacking.overlap || stacking.underHud,
       `The tracked label draws under the HUD: ${JSON.stringify(stacking)}`,
     );
-    await openMap();
-    // The map may restore its selection; a second tap on a selected place would clear it.
-    const travel = map.locator('[data-action="map-travel"]');
-    if ((await yardChip.getAttribute("aria-pressed")) !== "true") {
-      await tap(yardChip);
-    }
-    await travel.waitFor({ state: "visible" });
-    await tap(travel);
-    try {
-      await map.waitFor({ state: "hidden", timeout: 5000 });
-    } catch (error) {
-      await ctx.pageShot("salvagers-yard-6-travel-refused.png");
-      throw error;
-    }
-    const resume = page.locator('[data-action="pause-resume"]');
-    if (await resume.isVisible()) {
-      await resume.click();
-    }
-    await page.waitForTimeout(1500);
-    await ctx.pageShot("salvagers-yard-6-yard.png");
   }
 
   // A story page with its choices, Sunflower's home resolution, resized while it shows on a paused

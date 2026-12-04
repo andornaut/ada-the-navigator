@@ -331,7 +331,7 @@ nothing, then Ada 150 world units from Sunflower's nearest station, where Use
 offers Dock.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
-revealed and selected, the yard's tracked edge marker in flight, then Travel here and the yard.
+revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
 `ring-gate-axes` takes Ada mid-gate in two of Needle's practice and Eye ring
 gates whose authored frames (chosen by each gate's projected `gameAxis`) lie
 furthest apart, at 2 device px per CSS px with a close-up of each.
