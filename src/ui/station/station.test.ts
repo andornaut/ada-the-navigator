@@ -13,6 +13,7 @@ import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { tierColour } from "../../data/upgradeTiers.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
@@ -1112,6 +1113,7 @@ function constructedStation(
     stationJobRowTree,
     stationMenuTree,
     stationShopRowTree,
+    tierColour,
     window: win,
   });
   const source = ts.createSourceFile(
