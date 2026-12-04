@@ -94,7 +94,7 @@ describe("shop rows on the station view", () => {
     expect(art.schemes.map(({ id }) => id)).toEqual(ECONOMY.paintOrder);
     for (const scheme of art.schemes) {
       expect(ECONOMY.paints[scheme.id]?.top).toBe(scheme.top);
-      expect(CONTENT.labels[ECONOMY.paints[scheme.id]!.label]).toBe(scheme.name);
+      expect(CONTENT.labels[ECONOMY.paints[scheme.id]!.label]).toBe(`${scheme.name} paint`);
     }
   });
 
@@ -213,12 +213,12 @@ describe("shop rows on the station view", () => {
     });
     expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 120, state: "forSale" });
     expect(rows.slice(3).map((row) => [row.group, row.name, row.state])).toEqual([
-      ["paint", "Classic", "inUse"],
-      ["paint", "Cobalt", "unaffordable"],
-      ["paint", "Obsidian", "unaffordable"],
-      ["paint", "Crimson", "unaffordable"],
-      ["paint", "Iris", "unaffordable"],
-      ["paint", "Amber", "unaffordable"],
+      ["paint", "Classic paint", "inUse"],
+      ["paint", "Cobalt paint", "unaffordable"],
+      ["paint", "Obsidian paint", "unaffordable"],
+      ["paint", "Crimson paint", "unaffordable"],
+      ["paint", "Iris paint", "unaffordable"],
+      ["paint", "Amber paint", "unaffordable"],
     ]);
   });
 });

@@ -65,6 +65,9 @@ describe("item notice wording", () => {
       "+ Tractor beam level 2",
     );
     expect(notice({ kind: "paint", scheme: "cobalt" }).label).toBe("+ Cobalt paint");
+    for (const scheme of Object.keys(ECONOMY.paints)) {
+      expect(notice({ kind: "paint", scheme }).label).toMatch(/^\+ \w+ paint$/u);
+    }
   });
 
   it("flies a weapon level to its disc and a Shield level to the shield icon; the rest fade in place", () => {

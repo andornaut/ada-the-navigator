@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
@@ -24,7 +25,7 @@ const VIEW: ShipView = {
   engine: 2,
   holodisks: 3,
   ore: 12_500,
-  paint: "Sky blue",
+  paint: "Sky blue paint",
   shield: 1,
   stardust: 1_234_567,
   tractor: 3,
@@ -212,7 +213,7 @@ describe("Ship card", () => {
 
   it("uses the selected paint swatch and falls back to the equipment icon", () => {
     const swatch = "/material/obsidian.svg";
-    const view = { ...VIEW, paint: "Obsidian", paintSwatch: swatch };
+    const view = { ...VIEW, paint: "Obsidian paint", paintSwatch: swatch };
     const paint = shipSections(LABELS, view).equipment[0].at(-1);
     expect(paint).toEqual({
       actionLabel: "(Click to change)",
@@ -220,6 +221,12 @@ describe("Ship card", () => {
       item: { id: "paint", kind: "equipment" },
       label: "Obsidian paint",
     });
+    for (const { label } of Object.values(ECONOMY.paints)) {
+      const name = LABELS[label]!;
+      expect(shipSections(LABELS, { ...VIEW, paint: name }).equipment[0].at(-1)?.label).toMatch(
+        /^\w+ paint$/u,
+      );
+    }
     expect(shipSections(LABELS, VIEW).equipment[0].at(-1)?.icon).toEqual({
       vector: uiIconUrl("icon-shop-ship-paint"),
     });
@@ -389,7 +396,7 @@ describe("Ship sections rendering", () => {
   it("renders the swatch and the complete hint in the same accessible paint button", () => {
     const swatch = "/material/obsidian.svg";
     const root = rendered(
-      shipSections(LABELS, { ...VIEW, paint: "Obsidian", paintSwatch: swatch }),
+      shipSections(LABELS, { ...VIEW, paint: "Obsidian paint", paintSwatch: swatch }),
     );
     const rows = root.children[2]!.children[1]!.children;
     const paint = rows.at(-1)!;

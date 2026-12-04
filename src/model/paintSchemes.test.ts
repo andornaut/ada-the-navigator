@@ -16,7 +16,7 @@ describe("six ship paint schemes", () => {
     expect(ECONOMY.paintOrder).toEqual(ORDER);
     expect(Object.keys(ECONOMY.paints).sort()).toEqual([...ORDER].sort());
     expect(ECONOMY.paintPrices).toEqual(PRICES);
-    expect(CONTENT.labels[ECONOMY.paints.amber!.label]).toBe("Amber");
+    expect(CONTENT.labels[ECONOMY.paints.amber!.label]).toBe("Amber paint");
     const economy = newEconomy(ECONOMY);
     const rows = shopRows(ECONOMY, economy, 1, "ship").filter(({ item }) => item.kind === "paint");
     expect(rows).toHaveLength(6);

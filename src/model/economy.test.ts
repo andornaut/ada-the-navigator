@@ -1968,12 +1968,12 @@ describe("shop purchases", () => {
     expect(name({ kind: "track", track: "engine" })).toBe("Engine tuning");
     expect(name({ kind: "track", track: "tractor" })).toBe("Tractor beam");
     expect(Object.keys(ECONOMY.paints).map((scheme) => name({ kind: "paint", scheme }))).toEqual([
-      "Amber",
-      "Classic",
-      "Cobalt",
-      "Crimson",
-      "Iris",
-      "Obsidian",
+      "Amber paint",
+      "Classic paint",
+      "Cobalt paint",
+      "Crimson paint",
+      "Iris paint",
+      "Obsidian paint",
     ]);
     expect(labels.inUse).toBe("In use");
     expect(labels.stationWelcome).toBe("Welcome aboard. Trade your Stardust, or take a job.");
