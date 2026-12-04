@@ -1746,6 +1746,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !Number.isSafeInteger(f.cargo) ||
         !ammoCounts(f.ammo) ||
         (f.lastBump !== undefined && !Number.isFinite(f.lastBump)) ||
+        (f.lastShipImpact !== undefined && !Number.isFinite(f.lastShipImpact)) ||
         (f.tow !== undefined && !vector(f.tow)) ||
         (f.calf !== undefined &&
           !(

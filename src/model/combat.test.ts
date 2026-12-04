@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json";
+import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
 import { CONTENT } from "../data/content.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
 import * as enemyCatalogModule from "../data/enemyCatalog.ts";
@@ -22,7 +23,7 @@ import { byPosition, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts"
 import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
 import type { EnemyWeapon, GalaxyNumber } from "../data/types.ts";
-import { weaponAt } from "../data/weaponCatalog.ts";
+import { WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
 import { sceneryBodyContact } from "./asteroids.ts";
@@ -47,7 +48,6 @@ import {
   stepFlight,
   teleport,
 } from "./flight/index.ts";
-import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";
 import { shipBody, shipCircleContact } from "./shipBody.ts";
 import { direction as unit } from "./shipPhysics.ts";
 import type {
@@ -217,8 +217,8 @@ describe("integrated combat", () => {
       throw new Error("No valid bolt-and-missile frigate loadout in bounded fixture search");
     }
     const definition = enemyDefinition(4, "frigate", id);
-    const target = ship("frigate", { x: 340, y: 0 }, definition, id);
-    // Within its 350 engagement range, inside a play view twice the base width.
+    // Within every turret's reach from its muzzle.
+    const target = ship("frigate", { x: 250, y: 0 }, definition, id);
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     // The mounts take their phases in fill order, then the front Laser, its nose on Ada.
     const ordered = [
@@ -305,7 +305,7 @@ describe("integrated combat", () => {
     const flight = empty();
     const id = "target";
     const definition = enemyDefinition(1, "capital", id);
-    const target = ship("capital", { x: 340, y: 0 }, definition, id);
+    const target = ship("capital", { x: 250, y: 0 }, definition, id);
     const wide = { ...idle, viewportWidth: 2 * SCREEN.width };
     flight.objects.push(target);
     target.enemy!.velocity = { x: 20, y: 10 };
@@ -329,8 +329,9 @@ describe("integrated combat", () => {
     }
     stepFlight(CONTENT, 0.01, wide, flight);
     expect({ x: target.x, y: target.y }).not.toEqual(before);
+    // The rear Scattershots' 125 reach does not cover Ada at 250.
     const standing = definition.hardpoints.flatMap((part) => {
-      if (part.kind !== "weapon" || part.fixed) {
+      if (part.kind !== "weapon" || part.fixed || part.fire.weapon === "scattershot") {
         return [];
       }
       expect(target.enemy!.hardpoints.find(({ id }) => id === part.id)!.cooldown).toBeGreaterThan(
@@ -637,8 +638,8 @@ describe("integrated combat", () => {
     const shield = flight.shield;
     expect(shield).toBeLessThan(CONTENT.tuning.shieldMax);
     // The ship is knocked aside and Ada slips away while the beam still shows.
-    target.x += 30;
-    target.y += 20;
+    target.x += 45;
+    target.y += 30;
     flight.player = { x: -20, y: 60 };
     stepFlight(CONTENT, 1 / 30, idle, flight);
     expect(activeEnemyBeams(flight)).toContain(beam);
@@ -715,7 +716,8 @@ describe("integrated combat", () => {
 
   it("releases a capital mount's three Scattershot rows at its shared weapon level", () => {
     const flight = emptyIn(6);
-    const { mount, target } = armedWith("capital", 6, "scattershot", { x: 260, y: 0 });
+    // Within the Scattershot's 125 reach from its muzzle.
+    const { mount, target } = armedWith("capital", 6, "scattershot", { x: 80, y: 0 });
     const definition = enemyEquipmentDefinition(6, target.enemy!);
     const part = definition.hardpoints.find((part) => part.id === mount);
     if (part?.kind !== "weapon") {
@@ -743,7 +745,7 @@ describe("integrated combat", () => {
       expect(shot.damage).toBeCloseTo(
         CONTENT.tuning.flight.playerShotDamage * fireDamageRatio(profile),
       );
-      expect(shot.life * profile.projectileSpeed).toBeCloseTo(100, 12);
+      expect(shot.life * profile.projectileSpeed).toBeCloseTo(125, 12);
       expect(shot.fade?.fadeStartFraction).toBe(0.65);
     }
     const middle = queued.slice(0, second).map(({ shot }) => shot.id);
@@ -1370,10 +1372,8 @@ describe("combat admission and subframe firing", () => {
       x: shot.velocity.x - target.enemy!.velocity.x,
       y: shot.velocity.y - target.enemy!.velocity.y,
     };
-    const range = playerWeaponCoverage(
-      { centre: { x: 300, y: 0 }, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-      { direction: weaponVelocity, origin: { x: 300, y: 0 } },
-    );
+    // The fighter's Multi-Laser reaches its fixed enemy reach.
+    const range = WEAPON_REACH.enemy.multiLaser;
     expect(shot.life).toBeCloseTo(
       range / Math.hypot(weaponVelocity.x, weaponVelocity.y) - elapsed,
       10,
@@ -1385,7 +1385,7 @@ describe("combat admission and subframe firing", () => {
     expect(shot.life).toBeCloseTo(before.life - dt, 10);
   });
 
-  it("holds enemy fire outside the visible game area while Ada is within its engagement range", () => {
+  it("fires on or off screen while its weapon's reach covers Ada, and holds fire beyond it", () => {
     const shots = (offset: Vec, input = idle) => {
       const flight = empty();
       const target = ship("swarm", {
@@ -1399,10 +1399,11 @@ describe("combat admission and subframe firing", () => {
       stepFlight(CONTENT, 1 / 60, input, flight);
       return flight.shots.filter((shot) => shot.enemy).length;
     };
-    // Both lie within the swarm's 360 engagement; (220, 220) projects below the 720x360 view.
+    // (220, 220) projects below the 720x360 view, within the Laser's 350 reach; (260, 260)
+    // lies beyond it.
     expect(shots({ x: 150, y: 150 })).toBe(1);
-    expect(shots({ x: 220, y: 220 })).toBe(0);
-    expect(shots({ x: 220, y: 220 }, { ...idle, viewportWidth: 2 * SCREEN.width })).toBe(1);
+    expect(shots({ x: 220, y: 220 })).toBe(1);
+    expect(shots({ x: 260, y: 260 })).toBe(0);
   });
 
   it("does not hit Ada before a delayed bolt can reach her collision boundary", () => {
@@ -1977,7 +1978,7 @@ describe("ship contact", () => {
   it.each(["fighter", "retaliator"] as const)(
     "bounces Ada off a %s and deals one HP to each ship on impact",
     (archetype) => {
-      // Small craft hold a standoff band, so Ada, faster than these two, closes the gap herself.
+      // Small craft hold a preferred range, so Ada, faster than these two, closes the gap herself.
       const flight = empty();
       const chaser = ship(archetype, { x: flight.player.x + 60, y: flight.player.y });
       chaser.enemy!.engaged = true;
@@ -2012,4 +2013,34 @@ describe("ship contact", () => {
       expect(chaser.hp).toBe(hull - 1);
     },
   );
+
+  it("deals hull impact damage at most once per 0.5 seconds, as scenery bumps do", () => {
+    const { flight, object } = contact("fighter", 50, 0);
+    const offset = object.x - flight.player.x;
+    const shield = flight.shield;
+    const hull = object.hp;
+    /** Ada closes on the fighter again at flight time `at`. */
+    const ram = (at: number) => {
+      flight.time = at;
+      flight.velocity = { x: 50, y: 0 };
+      object.x = flight.player.x + offset;
+      object.y = flight.player.y;
+      object.enemy!.position = { x: object.x, y: object.y };
+      object.enemy!.velocity = { x: 0, y: 0 };
+      object.enemy!.primaryCooldown = 999;
+      stepFlight(CONTENT, 0.001, idle, flight);
+    };
+    ram(10);
+    expect(flight.shield).toBe(shield - SHIP_IMPACT_DAMAGE);
+    expect(object.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
+    ram(10.2);
+    ram(10.45);
+    expect(flight.shield).toBe(shield - SHIP_IMPACT_DAMAGE);
+    expect(object.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
+    expect(object.enemy!.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
+    ram(10.6);
+    expect(SHIP_IMPACT_SECONDS).toBe(0.5);
+    expect(flight.shield).toBe(shield - 2 * SHIP_IMPACT_DAMAGE);
+    expect(object.hp).toBe(hull - 2 * SHIP_IMPACT_DAMAGE);
+  });
 });

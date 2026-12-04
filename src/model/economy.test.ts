@@ -23,7 +23,7 @@ import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
-import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -43,9 +43,7 @@ import {
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, pickupTouched, stepFlight, wreckId } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { nosePoint } from "./nose.ts";
 import { HUNT_GLINT, orePickupSize, pickupOutline, stardustPickupSize } from "./pickupBody.ts";
-import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";
 import { seededRockOre } from "./rockLoot.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { shipBody } from "./shipBody.ts";
@@ -1517,12 +1515,12 @@ describe("upgrade effects", () => {
   });
 
   it.each([
-    ["laser", 1, 500, "viewport"],
-    ["laser", 2, 600, "viewport"],
-    ["laser", 3, 700, "viewport"],
-    ["multiLaser", 1, 400, "viewport"],
-    ["multiLaser", 2, 400, "viewport"],
-    ["multiLaser", 3, 400, "viewport"],
+    ["laser", 1, 500, 300],
+    ["laser", 2, 600, 300],
+    ["laser", 3, 700, 300],
+    ["multiLaser", 1, 400, 300],
+    ["multiLaser", 2, 400, 300],
+    ["multiLaser", 3, 400, 300],
     ["rapidMissile", 1, 500, 220],
     ["rapidMissile", 2, 600, 220],
     ["rapidMissile", 3, 700, 220],
@@ -1538,7 +1536,6 @@ describe("upgrade effects", () => {
         value.ammo[weapon] = 5;
       }
       value.levels.weapons[weapon] = level;
-      const centre = { ...value.player };
       stepFlight(
         CONTENT,
         1 / 60,
@@ -1554,14 +1551,8 @@ describe("upgrade effects", () => {
       for (const { fade, life, velocity } of value.shots) {
         expect(Math.hypot(velocity.x, velocity.y)).toBeCloseTo(speed, 6);
         // The lifetime is the reach over the speed, less the step already flown; no fade.
-        const expected =
-          reach === "viewport"
-            ? playerWeaponCoverage(
-                { centre, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-                { direction: velocity, origin: nosePoint(value.facing, centre) },
-              )
-            : reach;
-        expect((life + 1 / 60) * speed).toBeCloseTo(expected, 6);
+        expect(reach).toBe(WEAPON_REACH.ada[weapon]);
+        expect((life + 1 / 60) * speed).toBeCloseTo(reach, 6);
         expect(fade).toBeUndefined();
       }
     },

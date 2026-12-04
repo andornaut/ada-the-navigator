@@ -1,13 +1,11 @@
-import { ENEMY_REACH } from "../data/enemyCatalog.ts";
-import type { WeaponDefinition } from "../data/weaponCatalog.ts";
+import { enemyWeaponReach } from "../data/enemyCatalog.ts";
+import { WEAPON_REACH, type WeaponDefinition } from "../data/weaponCatalog.ts";
 import type { FireIntent } from "./ai/index.ts";
 import { projectileReach } from "./playerProjectiles.ts";
-import { playerWeaponCoverage, type PlayerWeaponCoverageContext } from "./playerWeaponCoverage.ts";
 import type { Vec } from "./types.ts";
 
 export interface EnemyProjectileContext {
   readonly baseLifetime: number;
-  readonly coverage: PlayerWeaponCoverageContext;
   /** The shared weapon's definition at its level, or null for a Ring burst bolt. */
   readonly definition: WeaponDefinition | null;
   readonly inheritedVelocity: Readonly<Vec>;
@@ -15,45 +13,23 @@ export interface EnemyProjectileContext {
 
 type EnemyRay = Readonly<Pick<FireIntent, "aim" | "origin">>;
 
-/** A shared hitscan weapon uses the same muzzle-relative rounded coverage as Ada. */
-export function enemyBeamReach(coverage: PlayerWeaponCoverageContext, fire: EnemyRay): number {
-  return playerWeaponCoverage(coverage, { direction: fire.aim, origin: fire.origin });
-}
-
 /**
- * The range an enemy shot of `definition` flies: a bolt Ada's coverage from its muzzle, a missile
- * the enemy missile reach, any other shot its weapon's range.
- */
-function enemyRange(
-  coverage: PlayerWeaponCoverageContext,
-  fire: EnemyRay,
-  definition: WeaponDefinition,
-): Pick<WeaponDefinition, "fadeStartFraction" | "rangeWorld"> {
-  switch (definition.projectileKind) {
-    case "bolt":
-      return {
-        ...definition,
-        rangeWorld: playerWeaponCoverage(coverage, { direction: fire.aim, origin: fire.origin }),
-      };
-    case "missile":
-      return { ...definition, rangeWorld: ENEMY_REACH.missile };
-    default:
-      return definition;
-  }
-}
-
-/**
- * Captures a traveling shot's world velocity and reach once per launch. The only enemy-only shot
- * that flies, the Ring burst bolt, reaches ENEMY_REACH.ringBurst.
+ * Captures a traveling shot's world velocity and reach once per launch: a shared weapon's shot
+ * flies its enemy reach (WEAPON_REACH.enemy) with its weapon's fade, and the only enemy-only
+ * shot that flies, the Ring burst bolt, the Ring burst's.
  */
 export function planEnemyProjectile(
   context: EnemyProjectileContext,
-  fire: EnemyRay & Readonly<Pick<FireIntent, "speed">>,
+  fire: EnemyRay & Readonly<Pick<FireIntent, "speed" | "weapon">>,
 ) {
-  const { baseLifetime, coverage, definition, inheritedVelocity } = context;
+  const { baseLifetime, definition, inheritedVelocity } = context;
   const reach = definition
-    ? projectileReach(enemyRange(coverage, fire, definition), fire.speed, baseLifetime)
-    : { life: ENEMY_REACH.ringBurst / fire.speed };
+    ? projectileReach(
+        { ...definition, rangeWorld: enemyWeaponReach(fire.weapon) },
+        fire.speed,
+        baseLifetime,
+      )
+    : { life: WEAPON_REACH.enemy.ringBurst / fire.speed };
   return {
     ...(definition?.blastRadius === null || definition === null
       ? {}

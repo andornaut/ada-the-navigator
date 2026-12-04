@@ -27,6 +27,7 @@ export {
   type FireIntent,
   hardpointOffset,
   type HardpointState,
+  heldRange,
   leadPoint,
   leadSkill,
   type RetreatState,
@@ -34,6 +35,7 @@ export {
   stepEnemy,
   strafeLimited,
   type TacticState,
+  viewEdgeDistance,
   withinNoseArc,
 } from "./enemyAi.ts";
 export { steerAroundObstacles } from "./obstacleNavigation.ts";

@@ -9,10 +9,6 @@ export const DESTINATION_EXCLUSION_RADIUS = 150;
 export const STATION_EXCLUSION_RADIUS = 320;
 /** Every enemy's sight: no enemy sees or tracks Ada beyond it. */
 export const ENEMY_PERCEPTION = 1000;
-/** Every enemy's fighting range except hostile stations. */
-export const ENEMY_ENGAGEMENT = 350;
-/** A hostile station's fighting range. */
-export const HOSTILE_STATION_ENGAGEMENT = 450;
 /** Pack members within this distance of the member that spots Ada wake with it. */
 export const PACK_ALERT_RADIUS = 600;
 /** Every mobile enemy's pursuit leash from home. */
@@ -32,10 +28,8 @@ export const TARGET_MARKER_RANGE = 5000;
 export const RANGE_TABLE: Readonly<Record<string, number>> = {
   "Destination exclusion zone": DESTINATION_EXCLUSION_RADIUS,
   "Enemy edge marker": ENEMY_MARKER_RANGE,
-  Engagement: ENEMY_ENGAGEMENT,
   "Guard and boss edge marker": TARGET_MARKER_RANGE,
   "Home radius": ENEMY_HOME_RADIUS,
-  "Hostile station engagement": HOSTILE_STATION_ENGAGEMENT,
   "Pack alert": PACK_ALERT_RADIUS,
   Perception: ENEMY_PERCEPTION,
   "Point of interest sensing": TARGET_MARKER_RANGE,
@@ -45,6 +39,26 @@ export const RANGE_TABLE: Readonly<Record<string, number>> = {
   "Summons release": SUMMONS_RELEASE_DISTANCE,
   "Talk range": TALK_RANGE,
 };
+
+/** A mobile enemy's preferred range from Ada, centre to centre: it closes to `max` and backs off inside `min`. */
+export interface PreferredRange {
+  max: number;
+  min: number;
+}
+
+/**
+ * Each mobile archetype's preferred range (gameplay/ships.md "Behaviours"); named capital bosses
+ * and the flagship hold the capital's. Each step the runtime caps `max` at the distance from Ada to
+ * the visible game area's edge toward the ship.
+ */
+export const PREFERRED_RANGES = {
+  capital: { max: 350, min: 100 },
+  fighter: { max: 250, min: 100 },
+  frigate: { max: 350, min: 100 },
+  interceptor: { max: 300, min: 80 },
+  retaliator: { max: 300, min: 100 },
+  swarm: { max: 150, min: 80 },
+} as const satisfies Readonly<Record<string, PreferredRange>>;
 
 /** A remote summons ends this many seconds after its cue. */
 export const SUMMONS_RELEASE_SECONDS = 30;

@@ -91,8 +91,8 @@ describe("pure player projectile volleys", () => {
       expect(volley.projectiles.map((shot) => shot.delay ?? 0)).toEqual(
         rows.flatMap((row, index) => row.map(() => [0, 0.06, 0.12][index])),
       );
-      // Every level reaches the same 100 world units; levels add only dots.
-      expect(scatter.rangeWorld).toBe(100);
+      // Every level reaches the same 125 world units; levels add only dots.
+      expect(scatter.rangeWorld).toBe(125);
     },
   );
 
@@ -137,7 +137,7 @@ describe("pure player projectile volleys", () => {
     }
   });
 
-  it("expires every scatter dot 100 world units along its heading, whatever the view", () => {
+  it("expires every scatter dot 125 world units along its heading, whatever the view", () => {
     for (const viewportWidth of [720, 1080]) {
       for (const aim of [
         { x: 1, y: 0 },
@@ -153,10 +153,10 @@ describe("pure player projectile volleys", () => {
         for (const shot of volley.projectiles) {
           const dx = shot.velocity.x * shot.life;
           const dy = shot.velocity.y * shot.life;
-          expect(Math.hypot(dx, dy)).toBeCloseTo(100);
+          expect(Math.hypot(dx, dy)).toBeCloseTo(125);
           expect(shot.damage).toBeCloseTo(context.baseDamage * 0.8);
           expect(shot.projectile).toBe("dot");
-          expect(shot.fade?.projectedRange).toBe(100);
+          expect(shot.fade?.projectedRange).toBe(125);
         }
       }
     }
@@ -227,14 +227,12 @@ describe("pure player projectile volleys", () => {
     expect(volley).toEqual(snapshot);
   });
 
-  it("keeps the fire-time coverage, fade and lifetime independent of combined speed", () => {
-    const coverage = { centre: { ...context.origin }, viewportHeight: 360, viewportWidth: 720 };
+  it("keeps the reach, fade and lifetime independent of combined speed", () => {
     for (const weapon of ["laser", "multiLaser", "scattershot"] as const) {
       const definition = WEAPON_CATALOG[weapon][0];
-      const baseline = planPlayerVolley(definition, { ...context, coverage });
+      const baseline = planPlayerVolley(definition, context);
       const moving = planPlayerVolley(definition, {
         ...context,
-        coverage,
         inheritedVelocity: { x: -711, y: 283 },
       });
       moving.projectiles.forEach((shot, index) => {
@@ -249,11 +247,6 @@ describe("pure player projectile volleys", () => {
           }
         }
       });
-      coverage.centre.x += 96;
-      coverage.viewportWidth = 1080;
-      expect(moving.projectiles.map((shot) => shot.life)).toEqual(
-        baseline.projectiles.map((shot) => shot.life),
-      );
     }
   });
 

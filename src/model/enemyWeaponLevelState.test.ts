@@ -13,7 +13,6 @@ it("preserves an explicitly equipped level without altering mechanism state or f
   const context = {
     adaWidth: 32,
     dt: 0.01,
-    inPlayView: true,
     initialPackSizes: {},
     lead: 1,
     peers: [legacy],
@@ -21,6 +20,7 @@ it("preserves an explicitly equipped level without altering mechanism state or f
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1 as const,
     targetable: false,
+    view: { height: 360, width: 720 },
     visibility: "unknown" as const,
   };
   const expected = stepEnemy(definition, context, legacy);
@@ -47,7 +47,6 @@ it("retains legacy absence without rolling or adding an equipped level during re
     {
       adaWidth: 32,
       dt: 0.01,
-      inPlayView: true,
       initialPackSizes: {},
       lead: 1,
       peers: [enemy],
@@ -55,6 +54,7 @@ it("retains legacy absence without rolling or adding an equipped level during re
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1 as const,
       targetable: false,
+      view: { height: 360, width: 720 },
       visibility: "unknown",
     },
     enemy,

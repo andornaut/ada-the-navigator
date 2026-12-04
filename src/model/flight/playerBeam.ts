@@ -4,7 +4,6 @@ import { BEAM, type WeaponDefinition } from "../../data/weaponCatalog.ts";
 import { type Parts, rayCircle } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { MINE_PARTS } from "../mineShape.ts";
-import { playerWeaponCoverage, type PlayerWeaponCoverageContext } from "../playerWeaponCoverage.ts";
 import { rockPassing } from "../rockPassage.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
@@ -32,7 +31,6 @@ const length = (v: Vec) => Math.hypot(v.x, v.y);
 
 export function fireBeam(
   { hit, scenery: projectileScenery }: PlayerBeamContact,
-  coverage: PlayerWeaponCoverageContext,
   content: GameContent,
   definition: WeaponDefinition,
   aim: Vec,
@@ -42,7 +40,8 @@ export function fireBeam(
 ): void {
   const { drawnOf, frameOf, kinds: SCENERY } = projectileScenery;
   const span = length(aim);
-  const range = playerWeaponCoverage(coverage, { direction: aim, origin });
+  // The beam reaches the Phaser's fixed reach from Ada's nose.
+  const range = definition.beamRange ?? 0;
   if (!span || range <= 0) {
     return;
   }

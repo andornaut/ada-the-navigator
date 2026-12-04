@@ -188,7 +188,6 @@ describe("combat save boundary", () => {
     const context = {
       adaWidth: 20,
       dt: 0.5,
-      inPlayView: true,
       initialPackSizes: snapshot.flight.combat.initialPackSizes,
       lead: 1,
       peers: [before],
@@ -196,6 +195,7 @@ describe("combat save boundary", () => {
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1 as const,
       targetable: true,
+      view: { height: 360, width: 720 },
       visibility: "visible" as const,
     };
     expect(stepEnemy(enemyCatalog.capital, { ...context, peers: [after] }, after)).toEqual(

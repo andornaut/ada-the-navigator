@@ -10,7 +10,6 @@ import {
   hostileStationWeapon,
 } from "./enemySignatures.ts";
 import { ROUTE_POSITION } from "./galaxies.ts";
-import { HOSTILE_STATION_ENGAGEMENT } from "./ranges.ts";
 import type { EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
 
 const profiles = new Map<string, EnemyDefinition>();
@@ -72,7 +71,6 @@ export function hostileStationDefinition(
   const definition: EnemyDefinition = {
     ...context.base,
     assetKey,
-    engagement: HOSTILE_STATION_ENGAGEMENT,
     fire: fire(signature.fill[0]),
     fireClockPolicy: "staggered-and-paused",
     hardpoints: signature.fill.flatMap((id) =>

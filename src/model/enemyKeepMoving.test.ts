@@ -38,7 +38,6 @@ const observation = (peers: readonly EnemyState[], patch: Partial<EnemyContext> 
   ({
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
     dt,
-    inPlayView: true,
     initialPackSizes: {},
     lead: 1,
     peers,
@@ -46,6 +45,7 @@ const observation = (peers: readonly EnemyState[], patch: Partial<EnemyContext> 
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,
+    view: { height: 360, width: 720 },
     visibility: "visible",
     ...patch,
   }) satisfies EnemyContext;
@@ -215,10 +215,10 @@ describe("every movable enemy keeps moving", () => {
     expect(turned).toBeGreaterThan(0.5);
   });
 
-  it("circles a turret heavy holding on Ada at twice its spacing radius", () => {
+  it("circles a siege heavy around Ada inside its preferred range, at the floor or faster", () => {
     const ship = spawn("frigate", "turret", { x: 0, y: 0 }, { engaged: true });
-    const ada = { x: 100, y: 0 };
-    const hold = ENEMY_KEEP_MOVING.turretHoldRadii * spacingRadius(1, ship);
+    const ada = { x: 300, y: 0 };
+    const held = enemyCatalog.frigate.preferredRange;
     let far = 0;
     let near = Infinity;
     const run = slowest(
@@ -235,8 +235,8 @@ describe("every movable enemy keeps moving", () => {
       ship,
     );
     expect(run.share).toBeGreaterThanOrEqual(floor * 0.95);
-    expect(near).toBeGreaterThan(hold * 0.6);
-    expect(far).toBeLessThan(hold * 1.6);
+    expect(near).toBeGreaterThan(held.min);
+    expect(far).toBeLessThan(held.max);
   });
 
   it("keeps an idle siege heavy patrolling at the floor, dipping only through its turns", () => {

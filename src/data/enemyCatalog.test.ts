@@ -9,13 +9,14 @@ import {
 } from "./capitalBosses.ts";
 import {
   ENEMY_FIRE,
-  ENEMY_REACH,
   ENEMY_SHOT_SPEED_SHARE,
   type EnemyArchetype,
   enemyCatalog,
   enemyDefinition,
   enemyFire,
   enemyOnly,
+  enemyWeaponReach,
+  fightingRange,
   fireDamageRatio,
   type FireProfile,
   heavyLoadout,
@@ -27,7 +28,7 @@ import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enem
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { EnemyWeapon, GalaxyNumber, Weapon } from "./types.ts";
-import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
 
 const ROUTE_POSITIONS: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
 const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
@@ -333,8 +334,35 @@ describe("enemy shot speed, fire rate and reach", () => {
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
   });
 
-  it("reaches 350 with every enemy missile and Ring burst bolt", () => {
-    expect(ENEMY_REACH).toEqual({ missile: 350, ringBurst: 350 });
+  it("reaches 350 with every shared weapon but Scattershot, 125, and 200 with a Ring burst", () => {
+    expect(WEAPON_REACH.enemy).toEqual({
+      heavyMissile: 350,
+      laser: 350,
+      multiLaser: 350,
+      phaser: 350,
+      rapidMissile: 350,
+      ringBurst: 200,
+      scattershot: 125,
+    });
+    expect(enemyWeaponReach("chargedLance")).toBeNull();
+    expect(enemyWeaponReach("mineLayer")).toBeNull();
+  });
+
+  it("gives every current enemy a fighting range of 350, its longest weapon reach", () => {
+    const archetypes = [...(Object.keys(enemyCatalog) as EnemyArchetype[]), "hostileStation"];
+    for (const galaxy of GALAXY_NUMBERS) {
+      for (const archetype of archetypes) {
+        if (archetype === "hostileStation" && ROUTE_POSITION[galaxy] < 4) {
+          continue;
+        }
+        const definition = enemyDefinition(galaxy, archetype as EnemyArchetype);
+        expect(fightingRange(definition), `${galaxy} ${archetype}`).toBe(350);
+      }
+    }
+    expect(fightingRange(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID))).toBe(350);
+    // Without a fixed-reach weapon, a ship has no fighting range.
+    const lanceOnly = enemyFire({ level: 1, weapon: "chargedLance" });
+    expect(fightingRange({ fire: lanceOnly, hardpoints: [] })).toBe(0);
   });
 });
 

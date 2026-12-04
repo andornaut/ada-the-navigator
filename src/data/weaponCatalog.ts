@@ -1,4 +1,4 @@
-import type { Weapon } from "./types.ts";
+import type { EnemyWeapon, Weapon } from "./types.ts";
 
 export interface WeaponDefinition {
   intervalSeconds: number;
@@ -10,12 +10,12 @@ export interface WeaponDefinition {
   anglesDegrees: readonly number[];
   /** When present, each pellet's launch offset in seconds, in angle order. */
   pelletDelays?: readonly number[];
-  /** Weapon-relative world range before expiry; null for the base lifetime. */
+  /** Ada's reach (WEAPON_REACH) for a projectile weapon; null for the base lifetime. */
   rangeWorld: number | null;
   fadeStartFraction: number | null;
   /** A missile's blast radius on screen in px; it damages every enemy it covers. Null without. */
   blastRadius: number | null;
-  /** World range of a hitscan beam; null for projectile weapons. */
+  /** Ada's reach (WEAPON_REACH) for a hitscan beam; null for projectile weapons. */
   beamRange: number | null;
 }
 
@@ -47,19 +47,36 @@ export const BASE_PROJECTILE_SPEED = 600;
 /** The speed ratio that flies a projectile at `worldSpeed` world units per second. */
 const flies = (worldSpeed: number) => worldSpeed / BASE_PROJECTILE_SPEED;
 /**
- * Catalog fallback reach without Ada's snapshotted coverage, shared with enemy bolts.
+ * Weapon reach in world units, from the true muzzle, the same in every direction and at every
+ * level (gameplay/rules.md "Flight and combat"): Ada's, and each enemy's. The charged lance
+ * reaches the game area's width and a mine only what touches it, so neither has an entry.
  */
-const BOLT_REACH = 370;
+export const WEAPON_REACH = {
+  ada: {
+    heavyMissile: 220,
+    laser: 300,
+    multiLaser: 300,
+    phaser: 300,
+    rapidMissile: 220,
+    scattershot: 125,
+  },
+  enemy: {
+    heavyMissile: 350,
+    laser: 350,
+    multiLaser: 350,
+    phaser: 350,
+    rapidMissile: 350,
+    ringBurst: 200,
+    scattershot: 125,
+  },
+} as const satisfies {
+  ada: Readonly<Record<Weapon, number>>;
+  enemy: Readonly<Record<Exclude<EnemyWeapon, "chargedLance" | "mineLayer">, number>>;
+};
 /** Rapid Missile damage per hit at every level. */
 const RAPID_DAMAGE = 2;
-/** Rapid and Heavy Missiles reach 220 world units at every level and speed. */
-const MISSILE_REACH = 220;
 /** Heavy Missile's blast radius in screen px, the same at every level. */
 const HEAVY_BLAST = 60;
-/** Enemy Phaser catalog range; Ada uses her snapshotted rounded coverage. */
-const PHASER_RANGE = 370;
-/** Scattershot dots travel 100 world units, its close range at every level. */
-const SCATTER_RANGE = 100;
 /** A level 1 Scattershot pellet's damage, as Laser damage. */
 const SCATTER_PELLET_DAMAGE = 0.8;
 const fan = (count: number, spread: number) =>
@@ -83,7 +100,7 @@ const heavyMissileBase = {
   blastRadius: HEAVY_BLAST,
   intervalSeconds: 2,
   projectileKind: "missile",
-  rangeWorld: MISSILE_REACH,
+  rangeWorld: WEAPON_REACH.ada.heavyMissile,
   speedRatio: flies(400),
 } as const;
 const laserBase = {
@@ -91,20 +108,20 @@ const laserBase = {
   anglesDegrees: [0],
   intervalSeconds: 0.3,
   projectileKind: "bolt",
-  rangeWorld: BOLT_REACH,
+  rangeWorld: WEAPON_REACH.ada.laser,
 } as const;
 const multiLaserBase = {
   ...projectile,
   damageRatio: 0.7,
   intervalSeconds: 0.4,
   projectileKind: "bolt",
-  rangeWorld: BOLT_REACH,
+  rangeWorld: WEAPON_REACH.ada.multiLaser,
   speedRatio: flies(400),
 } as const;
 const phaserBase = {
   ...projectile,
   anglesDegrees: [0],
-  beamRange: PHASER_RANGE,
+  beamRange: WEAPON_REACH.ada.phaser,
   intervalSeconds: 2,
   projectileKind: "beam",
 } as const;
@@ -115,20 +132,20 @@ const rapidMissileBase = {
   damageRatio: RAPID_DAMAGE,
   intervalSeconds: 0.5,
   projectileKind: "missile",
-  rangeWorld: MISSILE_REACH,
+  rangeWorld: WEAPON_REACH.ada.rapidMissile,
 } as const;
 const scattershotBase = {
   ...projectile,
   fadeStartFraction: 0.65,
   intervalSeconds: 1,
   projectileKind: "dot",
-  rangeWorld: SCATTER_RANGE,
+  rangeWorld: WEAPON_REACH.ada.scattershot,
 } as const;
 
 /** Canonical weapon values; levels change only each weapon's approved growth dimensions. */
 export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
   // One missile every 2 s, with a 60 blast at every level. The missile flies 400 world units
-  // per second, reaching 220.
+  // per second.
   heavyMissile: [
     {
       ...heavyMissileBase,
@@ -144,7 +161,7 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     },
   ],
   // Damage and fire rate each grow 1.25/1.2 then 1.5/1.5; the bolt flies 500, 600 and 700 world
-  // units per second, reaching 370 at each.
+  // units per second.
   laser: [
     {
       ...laserBase,
@@ -165,7 +182,7 @@ export const WEAPON_CATALOG: Readonly<Record<Weapon, WeaponLevels>> = {
     },
   ],
   // A volley every 0.40 s, with 3, 4 or 5 bolts across the same -8 to 8 fan. Bolts fly
-  // at 400 world units per second, reaching 370 at each level.
+  // at 400 world units per second.
   multiLaser: [
     {
       ...multiLaserBase,

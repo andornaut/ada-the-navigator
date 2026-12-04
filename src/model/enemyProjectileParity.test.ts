@@ -2,10 +2,10 @@ import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import * as ai from "./ai/index.ts";
 import { toScreen } from "./convex.ts";
 import { activeEnemyBeams, createUnpopulatedFlight, stepFlight } from "./flight/index.ts";
-import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";
 import type { FlightInput, SpaceObject, Vec } from "./types.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
@@ -35,7 +35,7 @@ function fixture(archetype: "swarm" | "interceptor") {
 }
 
 it("snapshots firing hull velocity before movement and preserves the delayed shot's independent future", () => {
-  const { flight, object, point } = fixture("swarm");
+  const { flight, object } = fixture("swarm");
   const dt = 1 / 60;
   object.enemy!.primaryCooldown = 0.012;
   flight.velocity = { x: -101, y: 63 };
@@ -62,10 +62,7 @@ it("snapshots firing hull velocity before movement and preserves the delayed sho
     const elapsed = dt - fire.delay;
     expect(shot.x).toBeCloseTo(fire.origin.x + shot.velocity.x * elapsed, 10);
     expect(shot.y).toBeCloseTo(fire.origin.y + shot.velocity.y * elapsed, 10);
-    const range = playerWeaponCoverage(
-      { ...viewport, centre: point },
-      { direction: fire.aim, origin: fire.origin },
-    );
+    const range = WEAPON_REACH.enemy.laser;
     expect(shot.life).toBeCloseTo(range / fire.speed - elapsed, 10);
     const relativeEnd = toScreen({ x: fire.aim.x * range, y: fire.aim.y * range });
     expect(Math.hypot(relativeEnd.x, relativeEnd.y)).toBeGreaterThan(0);
@@ -84,8 +81,8 @@ it("snapshots firing hull velocity before movement and preserves the delayed sho
   }
 });
 
-it("snapshots a real interceptor Phaser's rounded range without adding hull velocity or changing its tell", () => {
-  const { flight, object, point } = fixture("interceptor");
+it("snapshots a real interceptor Phaser's fixed reach without adding hull velocity or changing its tell", () => {
+  const { flight, object } = fixture("interceptor");
   object.enemy!.primaryCooldown = 0;
   const viewport = { viewportHeight: 300, viewportWidth: 630 };
   stepFlight(CONTENT, 0.001, { ...idle, ...viewport }, flight);
@@ -94,13 +91,7 @@ it("snapshots a real interceptor Phaser's rounded range without adding hull velo
   expect(beam.kind).toBe("phaser");
   expect(beam.fired).toBe(false);
   expect(flight.shots).toHaveLength(0);
-  expect(beam.range).toBeCloseTo(
-    playerWeaponCoverage(
-      { ...viewport, centre: point },
-      { direction: beam.direction, origin: beam.muzzle },
-    ),
-    10,
-  );
+  expect(beam.range).toBe(WEAPON_REACH.enemy.phaser);
   const captured = {
     direction: { ...beam.direction },
     muzzle: { ...beam.muzzle },

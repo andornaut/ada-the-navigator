@@ -109,16 +109,7 @@ it("shares the surrender guard across beam, area damage, and successive pellets"
   const definition = weaponAt("phaser", 1);
   const beamDamage = CONTENT.tuning.flight.playerShotDamage * definition.damageRatio;
   flagship.hp = flagship.enemy!.hp = FLAGSHIP_SURRENDER_HP + beamDamage + 2;
-  fireBeam(
-    { hit, scenery },
-    { centre: origin, viewportHeight: 1000, viewportWidth: 1000 },
-    CONTENT,
-    definition,
-    { x: 1, y: 0 },
-    origin,
-    flight,
-    events,
-  );
+  fireBeam({ hit, scenery }, CONTENT, definition, { x: 1, y: 0 }, origin, flight, events);
   expect(flagship.hp).toBe(FLAGSHIP_SURRENDER_HP + 2);
   blast(CONTENT, 1, 100, flagship, null, flight, events);
   expect(flagship.hp).toBe(FLAGSHIP_SURRENDER_HP + 1);

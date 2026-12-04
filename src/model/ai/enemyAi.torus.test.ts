@@ -18,7 +18,6 @@ const observation = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   dt: 1 / 60,
   engagementAdmitted: true,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers: [state],
@@ -26,6 +25,7 @@ const observation = (state: EnemyState): EnemyContext => ({
   playerVelocity: { x: 17, y: -4 },
   routePosition: 1,
   targetable: true,
+  view: { height: 360, width: 720 },
   visibility: "visible",
   worldSide: GALAXY_SIDE,
 });

@@ -1,12 +1,17 @@
 import type { IndustrialBodyKey } from "./enemyIdentity.ts";
 
-/** Existing strafe approach and pass steering factors. */
+/**
+ * Strafe approach and pass steering factors, in floors, the preferred minimum. An approach aims
+ * `passOffset` floors beside Ada; a pass bends away from her within `floorMargin` floors, fully
+ * by `floorBlendShare` of a floor, with `bendGain`. A loop turns back once its outward speed over
+ * `turnBackTurns` of its turn time would carry it to the preferred maximum.
+ */
 export const ENEMY_STRAFE = {
-  bendGain: 2,
-  floorBlendShare: 0.8,
-  floorMargin: 1.8,
-  passEntry: 2.5,
-  passOffset: 2,
+  bendGain: 3,
+  floorBlendShare: 1,
+  floorMargin: 1.5,
+  passOffset: 0.5,
+  turnBackTurns: 2.5,
 } as const;
 
 /**
@@ -56,8 +61,7 @@ export const ENEMY_FORWARD_GUNS: ForwardGuns = {
 
 /**
  * Every enemy ship that can move keeps moving (gameplay/ships.md "Keep moving"). Its request never
- * falls below `minimumShare` of its current top speed. A turret ship that would hold a point
- * circles it at `turretHoldRadii` times its spacing radius. Pack members on their shared route keep
+ * falls below `minimumShare` of its current top speed. Pack members on their shared route keep
  * at least the galaxy's member spacing and the sum of both radii plus `packGap` apart, each the
  * larger of its spacing and collision radius. A miner traces a rock's drawn outline with its
  * centre its spacing radius plus `edgeGap` from it, for a seeded `dwellSeconds` per rock, and
@@ -69,7 +73,6 @@ export interface EnemyKeepMoving {
   minimumShare: number;
   packGap: number;
   recentPicks: number;
-  turretHoldRadii: number;
 }
 
 /** The keep-moving values (gameplay/ships.md "Keep moving"). */
@@ -79,12 +82,11 @@ export const ENEMY_KEEP_MOVING: EnemyKeepMoving = {
   minimumShare: 0.25,
   packGap: 20,
   recentPicks: 3,
-  turretHoldRadii: 2,
 };
 
 /**
  * Commitment through a brief loss of sight (gameplay/ships.md "Keep moving"). An engaged ship that
- * fought Ada, seeing her within its engagement range, in the last `graceSeconds` keeps that fight
+ * fought Ada, seeing her within its fighting range, in the last `graceSeconds` keeps that fight
  * against her last-seen position, its nose and steering included, while she is hidden or just
  * beyond that range. It fires only once it sees her within range again, and breaking off ends the
  * fight. A ship that loses sight of Ada while it fights her reverses its circling side, at most
@@ -102,9 +104,8 @@ export const ENEMY_SIGHT_LOSS: EnemySightLoss = {
 };
 
 /**
- * For this long after a hit a ship fires back at Ada from anywhere, beyond the visible game area
- * and its engagement range; each further hit restarts it (gameplay/ships.md "Observation and
- * intents").
+ * For this long after a hit a ship knows where Ada is as though it sees her, hidden or beyond its
+ * perception; each further hit restarts it (gameplay/ships.md "Observation and intents").
  */
 export const ENEMY_RETALIATION_SECONDS = 10;
 

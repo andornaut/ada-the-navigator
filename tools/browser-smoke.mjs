@@ -4949,13 +4949,13 @@ try {
     offsets.every((offset, index) => Math.abs(offset - expectedOffsets[index]) < 0.000001),
     `The level 1 Multi-Laser volley keeps its fan on screen: ${JSON.stringify({ expectedOffsets, offsets })}`,
   );
-  // A dot lives 100 / 600 s and the save lands once a second, so a snapshot rarely catches one
+  // A dot lives 125 / 600 s and the save lands once a second, so a snapshot rarely catches one
   // fading; the fade to nothing is covered in src/model/weaponProjectiles.test.ts.
   const scatter = await heldVolley("scattershot", "dot", 7);
   const dots = scatter.flight.shots.filter((shot) => !shot.enemy && shot.projectile === "dot");
   // Pellets leave the nose of the heading they fired at, so from Ada's centre each lies within
-  // Scattershot's 100 world-unit range plus the farthest world nose offset of any facing.
-  const scatterRange = 100;
+  // Scattershot's 125 world-unit range plus the farthest world nose offset of any facing.
+  const scatterRange = 125;
   const { noseOffset } = await import(new URL("../src/model/nose.ts", import.meta.url));
   const noseReach = Math.max(
     ...Array.from({ length: 360 }, (_, degrees) => {
@@ -4975,7 +4975,7 @@ try {
     const dy = shot.y - scatter.flight.player.y;
     assert.ok(
       Math.hypot(dx, dy) <= scatterRange + noseReach + 0.001,
-      "Actual scatter particles must remain inside the 100 world-unit range from the nose",
+      "Actual scatter particles must remain inside the 125 world-unit range from the nose",
     );
     assert.ok(shot.damage > 0 && shot.damage < CONTENT.tuning.flight.playerShotDamage);
   }
@@ -4996,7 +4996,7 @@ try {
   });
   events.checks.push(
     "Actual held aim emits automatic straight missiles, the level 1 Multi-Laser's three-bolt " +
-      "fan and 100 world-unit scatter particles",
+      "fan and 125 world-unit scatter particles",
   );
 
   // As the hub station fixture: Cartwheel's story resolves before its flight starts, so the hub

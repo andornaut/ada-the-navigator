@@ -30,7 +30,6 @@ const spawn = (archetype: "capital" | "fighter" | "frigate" | "retaliator"): Ene
 const context = (state: EnemyState, player = { x: 300, y: 40 }): EnemyContext => ({
   adaWidth: 20,
   dt: 1 / 60,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers: [state],
@@ -38,6 +37,7 @@ const context = (state: EnemyState, player = { x: 300, y: 40 }): EnemyContext =>
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
+  view: { height: 360, width: 720 },
   visibility: "visible",
 });
 /** Display px about the hull centre to world units, as the view projects them. */

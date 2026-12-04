@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import {
   type EnemyDefinition,
   enemyDefinition,
+  fightingRange,
   PHANTOM_FLAGSHIP_ID,
 } from "../data/enemyCatalog.ts";
 import { hostileStationWeapon } from "../data/enemySignatures.ts";
@@ -32,7 +33,6 @@ function context(state: EnemyState, dt = 0.01): EnemyContext {
   return {
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
     dt,
-    inPlayView: true,
     initialPackSizes: {},
     lead: 1,
     peers: [state],
@@ -40,6 +40,7 @@ function context(state: EnemyState, dt = 0.01): EnemyContext {
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,
+    view: { height: 360, width: 720 },
     visibility: "visible",
   };
 }
@@ -88,8 +89,10 @@ describe("heavy fire clocks", () => {
       );
       ordered.forEach((part, index) => {
         const remaining = first.state.hardpoints.find((value) => value.id === part.id)!.cooldown;
+        // A capital's rear Scattershots, whose 125 reach does not cover Ada at 300, hold.
+        const held = part.fire.weapon === "scattershot";
         expect(remaining).toBeCloseTo(
-          (index ? index / ordered.length : 1) * part.fire.interval - 0.01,
+          (index ? index / ordered.length : 1) * part.fire.interval - (held ? 0 : 0.01),
           9,
         );
       });
@@ -115,7 +118,8 @@ describe("heavy fire clocks", () => {
           phase: 0,
           weaponLevel: 3,
         },
-        { x: 300, y: 0 },
+        // Within every mount's reach, the Ring burst's 200 from the hull's edge included.
+        { x: 200, y: 0 },
       );
       state.engaged = true;
       const ineligible = { ...context(state, 0.2), targetable: false };
@@ -168,7 +172,7 @@ describe("heavy fire clocks", () => {
         observation.targetable = false;
       }
       if (reason === "out-of-range") {
-        observation.player = { x: -definition.engagement - 1000, y: 0 };
+        observation.player = { x: -fightingRange(definition) - 1000, y: 0 };
       }
       if (reason === "summoned") {
         observation.summoned = true;

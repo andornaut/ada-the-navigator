@@ -243,6 +243,8 @@ export interface FlightState {
   shieldOreSpent?: number;
   /** Flight time of the last scenery bump that dealt damage (rules.md "bump damage"). */
   lastBump?: number;
+  /** Flight time of the last closing enemy hull impact that dealt damage (rules.md). */
+  lastShipImpact?: number;
   /** Seconds Ada has been in danger without a break (rules.md), 0 outside danger. */
   dangerFor: number;
   cargo: number;

@@ -109,14 +109,14 @@ describe("weapon levels", () => {
     );
   });
 
-  it("keeps the Heavy Missile's blast at 60 and the Phaser's range at 370", () => {
+  it("keeps the Heavy Missile's blast at 60 and Ada's Phaser reach at 300", () => {
     // The Heavy Missile fires every 2 s at every level; only its damage grows.
     expect(WEAPON_CATALOG.heavyMissile.map((level) => level.intervalSeconds)).toEqual([2, 2, 2]);
     expect(WEAPON_CATALOG.heavyMissile.map((level) => level.damageRatio)).toEqual([5, 7, 9]);
     const blasts = WEAPON_CATALOG.heavyMissile.map((level) => level.blastRadius);
     const ranges = WEAPON_CATALOG.phaser.map((level) => level.beamRange);
     expect(blasts).toEqual([60, 60, 60]);
-    expect(ranges).toEqual([370, 370, 370]);
+    expect(ranges).toEqual([300, 300, 300]);
   });
 
   it("sets Gameplay's level 1 values", () => {
@@ -142,14 +142,14 @@ describe("weapon levels", () => {
     ]);
     // The Phaser deals 4, 6 and 8 Laser damage every two seconds.
     const phaser = weaponAt("phaser", 1);
-    expect(phaser).toMatchObject({ beamRange: 370, intervalSeconds: 2, projectileKind: "beam" });
+    expect(phaser).toMatchObject({ beamRange: 300, intervalSeconds: 2, projectileKind: "beam" });
     expect(phaser.damageRatio).toBe(laser.damageRatio * 4);
     expect(WEAPON_CATALOG.phaser.map((level) => level.damageRatio)).toEqual([4, 6, 8]);
     // Scattershot volleys deal 8.8, 14 and 21.6 across 11, 14 and 18 pellets.
     const volley = (level: WeaponDefinition) => level.damageRatio * level.anglesDegrees.length;
     const [dot1, dot2, dot3] = WEAPON_CATALOG.scattershot;
     for (const dot of WEAPON_CATALOG.scattershot) {
-      expect(dot).toMatchObject({ fadeStartFraction: 0.65, intervalSeconds: 1, rangeWorld: 100 });
+      expect(dot).toMatchObject({ fadeStartFraction: 0.65, intervalSeconds: 1, rangeWorld: 125 });
     }
     expect(dot1!.damageRatio).toBeCloseTo(0.8, 9);
     expect(volley(dot1!)).toBeCloseTo(8.8, 9);
@@ -182,7 +182,7 @@ describe("weapon levels", () => {
       expect(speed).toBeCloseTo([500, 600, 700][index]!, 9),
     );
     speeds("multiLaser").forEach((speed) => expect(speed).toBeCloseTo(400, 9));
-    // Each bolt reaches 370 at every level; its lifetime follows from its speed.
+    // Each bolt reaches 300 at every level; its lifetime follows from its speed.
     for (const weapon of ["laser", "multiLaser"] as const) {
       expect(
         WEAPON_CATALOG[weapon].map(({ fadeStartFraction, rangeWorld }) => [
@@ -190,9 +190,9 @@ describe("weapon levels", () => {
           fadeStartFraction,
         ]),
       ).toEqual([
-        [370, null],
-        [370, null],
-        [370, null],
+        [300, null],
+        [300, null],
+        [300, null],
       ]);
     }
     // Each missile reaches 220 at every level; its lifetime follows from its speed.

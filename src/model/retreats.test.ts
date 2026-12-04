@@ -17,7 +17,6 @@ const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   dt,
   engagementAdmitted: true,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers: [state],
@@ -25,6 +24,7 @@ const context = (state: EnemyState): EnemyContext => ({
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
+  view: { height: 360, width: 720 },
   visibility: "visible",
 });
 const step = (state: EnemyState, observation = context(state)) =>

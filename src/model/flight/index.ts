@@ -10,7 +10,7 @@ import {
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../../data/chunkCatalog.ts";
-import { SHIP_IMPACT_DAMAGE } from "../../data/collisionDamage.ts";
+import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../../data/collisionDamage.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { enemyActorDefinition } from "../../data/enemyActorDefinition.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
@@ -19,6 +19,7 @@ import {
   type EnemyArchetype,
   enemyCatalog,
   enemyOnly,
+  enemyWeaponReach,
   FRIGATE_ESCORT_COUNT,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
@@ -146,7 +147,6 @@ import {
   phantomFutureFlagshipGeometry,
   phantomRequiredActors,
 } from "../phantom/reservations/index.ts";
-import type { PlayerWeaponCoverageContext } from "../playerWeaponCoverage.ts";
 import {
   questGuardAnchor,
   questGuardFormationReach,
@@ -270,7 +270,7 @@ export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { debrisSilhouette } from "../debrisBody.ts";
 import { enemyHull, enemyPhysicalBody } from "../enemyBody.ts";
-import { enemyBeamReach, planEnemyProjectile } from "../enemyProjectiles.ts";
+import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { landmarkSites } from "../landmarks.ts";
 import {
   clearNeedleEnemies,
@@ -1239,8 +1239,8 @@ function planAmbientCartwheelPatrol(
       anchor,
       fighters: actors.map((actor) => {
         const definition = enemyEquipmentDefinition(flight.galaxy, actor.enemy!);
-        // The rounded bolt coverage fits within the per-axis play view. Allow the full screen
-        // diagonal transformed to world units, plus the launcher's inherited motion.
+        // Every weapon's reach fits within the play view. Allow the full screen diagonal
+        // transformed to world units, plus the launcher's inherited motion.
         const coverage = Math.hypot(SCREEN.width, SCREEN.height) * Math.SQRT2;
         return {
           pursuitRadius: definition.pursuit.homeRadius,
@@ -3610,7 +3610,7 @@ function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boo
 }
 
 function enemies(
-  viewport: Readonly<Pick<PlayerWeaponCoverageContext, "viewportHeight" | "viewportWidth">>,
+  viewport: { readonly viewportHeight: number; readonly viewportWidth: number },
   content: GameContent,
   sliceDt: number,
   playerDisplacement: Vec,
@@ -3634,6 +3634,11 @@ function enemies(
     }
   }
   const aimVelocity = averageAimVelocity(sliceDt, flight);
+  // The visible game area around Ada, whose edge caps each preferred range.
+  const gameArea = {
+    height: Math.min(SCREEN.height, viewport.viewportHeight),
+    width: Math.min(SCREEN.width, viewport.viewportWidth),
+  };
   // Powered-down hulks and exploration wrecks stay clear of combat steering and fire.
   const objects = flight.objects.filter(
     (object) =>
@@ -3857,7 +3862,7 @@ function enemies(
       kind === "crossbow"
         ? (attack: EnemyAttackOpportunity) =>
             crossbowAttack(
-              { content, coverage: { ...viewport, centre: before }, flight },
+              { content, flight, viewportWidth: viewport.viewportWidth },
               object,
               attack,
             )
@@ -3890,8 +3895,6 @@ function enemies(
         enemyDrift: drift,
         engagementAdmitted: admissions.has(object.id),
         ...(command ? { escortTarget: command.target } : {}),
-        // An enemy fires only while it is inside the visible game area.
-        inPlayView: insidePlayView(viewport.viewportWidth, flight, object),
         initialPackSizes: combat(flight).initialPackSizes,
         lead: ENEMY_AIM.lead[ROUTE_POSITION[flight.galaxy]],
         loadedPackMembers,
@@ -3921,6 +3924,7 @@ function enemies(
             }
           : {}),
         targetable,
+        view: gameArea,
         visibility: visible ? "visible" : "occluded",
       },
       { ...state, position: { x: object.x, y: object.y } },
@@ -4051,14 +4055,18 @@ function enemies(
     }
     canonicalPosition(flight, object);
     object.enemy.position = { x: object.x, y: object.y };
-    if (bounceShips(content, flight, object)) {
+    // A closing hull impact damages both ships at most once per SHIP_IMPACT_SECONDS.
+    if (
+      bounceShips(content, flight, object) &&
+      flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
+    ) {
+      flight.lastShipImpact = flight.time;
       damage(SHIP_IMPACT_DAMAGE, flight);
       hit(content, SHIP_IMPACT_DAMAGE, null, object, flight, events);
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;
       }
     }
-    const coverage = { ...viewport, centre: before };
     const rings = new Map<number, Vec[]>();
     // A Multi-Laser volley's bolts share their delay and muzzle, and draw as one fan.
     const volley = (fire: (typeof intent.fire)[number]) =>
@@ -4075,7 +4083,7 @@ function enemies(
       if (fire.projectile === "beam") {
         const beam = chargeEnemyBeam(
           amount,
-          shared ? enemyBeamReach(coverage, fire) : 0,
+          enemyWeaponReach(fire.weapon) ?? 0,
           before,
           fire,
           object.id,
@@ -4104,7 +4112,6 @@ function enemies(
       const launch = planEnemyProjectile(
         {
           baseLifetime: lifetime,
-          coverage,
           definition: shared,
           inheritedVelocity: launchVelocity,
         },
@@ -4315,7 +4322,6 @@ export function stepFlight(
         weaponReleaseContact,
         content,
         input.viewportWidth ?? SCREEN.width,
-        input.viewportHeight ?? SCREEN.height,
         flight.facing,
         flight,
         events,
@@ -4368,7 +4374,6 @@ export function stepFlight(
         const aim = direction(worldDelta(flightWorldContext(flight), intent.from, intent.target));
         releaseFriendlyVolley(
           strike,
-          undefined,
           undefined,
           impactFamily(intent.weapon),
           content,

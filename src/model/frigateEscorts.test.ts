@@ -130,7 +130,6 @@ it("uses the existing fallback when the escort leader is disabled", () => {
   const context = {
     adaWidth: 20,
     dt: 0.01,
-    inPlayView: true,
     initialPackSizes: {},
     lead: 0,
     peers: [],
@@ -138,6 +137,7 @@ it("uses the existing fallback when the escort leader is disabled", () => {
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1 as const,
     targetable: true,
+    view: { height: 360, width: 720 },
     visibility: "visible" as const,
   };
   const disabled = { ...leader.enemy!, disabled: true };

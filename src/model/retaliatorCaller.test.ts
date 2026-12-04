@@ -37,7 +37,6 @@ function fixture(variant: IndustrialBodyKey) {
   const context: EnemyContext = {
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
     dt: SIMULATION_STEP_SECONDS,
-    inPlayView: true,
     initialPackSizes: {},
     lead: 1,
     peers: [state],
@@ -48,6 +47,7 @@ function fixture(variant: IndustrialBodyKey) {
     },
     routePosition: 1,
     targetable: true,
+    view: { height: 360, width: 720 },
     visibility: "visible",
   };
   return { context, definition, state };

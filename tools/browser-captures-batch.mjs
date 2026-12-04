@@ -2425,7 +2425,7 @@ export function batchCaptures(ctx) {
   // 200 ms of clock time apart: a fighter crossing close past Ada with its nose on her, a
   // fighter pulling out of a finished burst, a fighter strafing in its band, a frigate moving
   // away from Ada, its hull turning to its heading while its turrets fire astern, and a
-  // retaliator holding its standoff band with its nose on Ada while its launcher fires.
+  // retaliator holding its preferred range with its nose on Ada while its launcher fires.
   async function enemyFacing() {
     const unit = (vector) => {
       const size = Math.hypot(vector.x, vector.y);
@@ -3228,6 +3228,60 @@ export function batchCaptures(ctx) {
       }
     });
   };
+
+  // A busy Phantom battle (gameplay/ships.md "Behaviours"): fifteen engaged ships start around
+  // Ada, most beyond the view, with no scenery within 900 world units and their fire held, and
+  // close to their preferred ranges. Released from its saved start, four frames 1.5 s of clock
+  // time apart show each mobile ship holding its range with its centre in the view, at 1280x720
+  // and at 844x390 with the phone insets.
+  async function enemyRanges() {
+    const ships = [
+      { archetype: "capital", screen: { x: 560, y: -60 } },
+      { archetype: "frigate", screen: { x: -540, y: 120 } },
+      { ...platform("rapidMissile"), screen: { x: 250, y: 120 } },
+      { archetype: "fighter", screen: { x: 320, y: -190 } },
+      { archetype: "fighter", screen: { x: -340, y: -180 } },
+      { archetype: "fighter", screen: { x: 460, y: 160 } },
+      { archetype: "fighter", screen: { x: -460, y: 40 } },
+      { archetype: "swarm", screen: { x: 160, y: 240 } },
+      { archetype: "swarm", screen: { x: -160, y: 240 } },
+      { archetype: "swarm", screen: { x: 200, y: -240 } },
+      { archetype: "swarm", screen: { x: -200, y: -240 } },
+      { archetype: "interceptor", screen: { x: 640, y: 20 } },
+      { archetype: "interceptor", screen: { x: -640, y: -60 } },
+      { archetype: "retaliator", screen: { x: 40, y: 280 } },
+      { archetype: "retaliator", screen: { x: -40, y: -290 } },
+    ];
+    const views = [
+      { insets: false, viewport: { height: 720, width: 1280 } },
+      { insets: true, viewport: { height: 390, width: 844 } },
+    ];
+    await inTurn(views, async ({ insets, viewport }) => {
+      const model = flightModel(6);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      flight.objects = flight.objects.filter(
+        (object) =>
+          !(object.kind === "rock" || object.kind === "debris") ||
+          Math.hypot(object.x - flight.player.x, object.y - flight.player.y) > 900,
+      );
+      for (const [index, { screen, ...ship }] of ships.entries()) {
+        addEnemy(model, {
+          ...ship,
+          id: `browser-art:enemy-ranges-${index}`,
+          screen,
+          weaponLevel: pairLevel(6),
+        });
+      }
+      const name = `enemy-ranges-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      await open(canonical(model, name), { viewport });
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await ctx.release();
+      await ctx.frames(name, { after: 1500, every: 1500, shots: 4 });
+    });
+  }
 
   // Fixed front Lasers (gameplay/ships.md "Difficulty"): Sunflower's frigate and capital and
   // Phantom's flagship cruising nose on to Ada at two headings with only their front Lasers
@@ -7328,6 +7382,7 @@ export function batchCaptures(ctx) {
     effects,
     "enemy-facing": enemyFacing,
     "enemy-missiles": enemyMissiles,
+    "enemy-ranges": enemyRanges,
     "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,
     "enemy-weapons": enemyWeaponSet("enemy-weapons"),

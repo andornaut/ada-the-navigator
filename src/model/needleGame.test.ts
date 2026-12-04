@@ -8,10 +8,9 @@ import { PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import { BUILT, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_LEARNING } from "../data/needleCopy.ts";
-import { SCREEN } from "../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { BEAM } from "../data/weaponCatalog.ts";
+import { BEAM, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -26,7 +25,6 @@ import { crossbowContainsAttack } from "./earlyEncounterPatterns.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
-import { enemyBeamReach } from "./enemyProjectiles.ts";
 import {
   activeCrossbowSector,
   activeEnemyBeams,
@@ -364,12 +362,8 @@ describe("Captain Cadence admission and outcome", () => {
             if (!line) {
               continue;
             }
-            const range = enemyBeamReach(
-              { centre: sector.vertex, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-              line,
-            );
+            const range = WEAPON_REACH.enemy.phaser;
             if (
-              range > 0 &&
               crossbowContainsAttack(world, sector, {
                 from: line.origin,
                 screenRadius: BEAM.halfWidth,
@@ -382,7 +376,6 @@ describe("Captain Cadence admission and outcome", () => {
           }
         }
         flight.shield = model.shieldMax;
-        const centre = sector.vertex;
         model.step(SIMULATION_STEP_SECONDS, idle);
         for (const beam of activeEnemyBeams(flight)) {
           if (beam.kind !== "phaser" || beam.ownerId !== id) {
@@ -395,12 +388,7 @@ describe("Captain Cadence admission and outcome", () => {
             expect(beam.age).toBeLessThan(PHASER_AIM_SECONDS);
             expect(sector.phase).toBe("active");
             expect(sector.fireRemaining).toBeGreaterThan(PHASER_AIM_SECONDS);
-            expect(beam.range).toBeCloseTo(
-              enemyBeamReach(
-                { centre, viewportHeight: SCREEN.height, viewportWidth: SCREEN.width },
-                { aim: beam.direction, origin: beam.muzzle },
-              ),
-            );
+            expect(beam.range).toBe(WEAPON_REACH.enemy.phaser);
             expect(
               crossbowContainsAttack(world, sector, {
                 from: beam.muzzle,
@@ -438,8 +426,8 @@ describe("Captain Cadence admission and outcome", () => {
     stage("admits Crossbow with Astra's warning before its first volley", () => {
       model = completeEye(173);
       flight = model.state.flight!;
-      // Admit Crossbow from outside firing view so the first mount opportunity survives the warning.
-      boss = nearCrossbow(model, 410);
+      // Admit Crossbow beyond every mount's reach, so its first opportunity survives the warning.
+      boss = nearCrossbow(model, 460);
       definition = enemyEquipmentDefinition(4, boss.enemy!);
       world = flightWorldContext(flight);
       const weapon = definition.hardpoints.find(

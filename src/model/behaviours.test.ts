@@ -11,8 +11,12 @@ import {
   enemyDefinition,
   escortTuning,
 } from "../data/enemyCatalog.ts";
+import { ENEMY_STRAFE } from "../data/enemyNavigation.ts";
 import { SPACING_RADII } from "../data/enemySpacing.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import {
   aimDrift,
   createEnemy,
@@ -21,8 +25,11 @@ import {
   enemyEffects,
   type EnemyState,
   hardpointOffset,
+  heldRange,
   stepEnemy,
+  viewEdgeDistance,
 } from "./ai/index.ts";
+import { fromScreen, toScreen } from "./convex.ts";
 import { encounterLatticeSpacing } from "./spawn/targets/index.ts";
 
 const dt = 1 / 60;
@@ -40,10 +47,11 @@ const spawn = (archetype: EnemyArchetype, position: { x: number; y: number }, en
   ),
   engaged,
 });
+/** The visible game area at the 720x360 base. */
+const view = { height: 360, width: 720 };
 const context = (peers: readonly EnemyState[], player = ada): EnemyContext => ({
   adaWidth: CONTENT.tuning.flight.shipRadius * 2,
   dt,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers,
@@ -51,6 +59,7 @@ const context = (peers: readonly EnemyState[], player = ada): EnemyContext => ({
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
+  view,
   visibility: "visible",
 });
 const range = (state: EnemyState, player = ada) =>
@@ -134,12 +143,17 @@ describe("hitAndRun", () => {
 });
 
 describe("strafe", () => {
-  it("passes beside Ada on momentum and loops back for another pass", () => {
-    const behaviour = enemyCatalog.interceptor.behaviour;
-    expect(behaviour.kind).toBe("strafe");
-    if (behaviour.kind !== "strafe") {
-      return;
+  it("flies every roster's interceptors", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(enemyDefinition(galaxy, "interceptor").behaviour, `${galaxy}`).toEqual({
+        kind: "strafe",
+      });
     }
+  });
+
+  it("passes beside Ada on momentum and loops back for another pass", () => {
+    const held = enemyCatalog.interceptor.preferredRange;
+    expect(enemyCatalog.interceptor.behaviour.kind).toBe("strafe");
     const ships = [spawn("interceptor", { x: 600, y: 0 })];
     const phases: string[] = [];
     let crossed = false;
@@ -160,9 +174,13 @@ describe("strafe", () => {
     });
     // Past closest approach the pass loops on, then the next approach begins.
     expect(phases.slice(0, 5)).toEqual(["attack", "pass", "loop", "attack", "pass"]);
-    expect(closest).toBeGreaterThanOrEqual(behaviour.passDistance);
+    // It crosses near its minimum, no closer, and loops out toward its maximum, capped by the
+    // view's edge, turning back early enough that its momentum carries it little beyond.
+    expect(closest).toBeGreaterThanOrEqual(held.min);
+    expect(closest).toBeLessThan(held.min * ENEMY_STRAFE.floorMargin * 1.2);
     expect(crossed).toBe(true);
-    expect(farthestAfterPass).toBeGreaterThanOrEqual(behaviour.loopDistance);
+    expect(farthestAfterPass).toBeGreaterThan((held.min + held.max) / 2);
+    expect(farthestAfterPass).toBeLessThan(held.max);
   });
 });
 
@@ -215,7 +233,7 @@ describe("flee", () => {
 });
 
 describe("retaliate", () => {
-  it("ignores Ada until hit, then attacks from its band", () => {
+  it("ignores Ada until hit, then attacks from its preferred range", () => {
     const ships = [spawn("retaliator", { x: 200, y: 0 }, false)];
     const idle = run(ships, 180);
     expect(ships[0]!.engaged).toBe(false);
@@ -227,9 +245,9 @@ describe("retaliate", () => {
     ships[0] = damageEnemy(enemyCatalog.retaliator, { amount: 1, hardpointId: null }, ships[0]!);
     const attack = run(ships, 180);
     expect(attack.shots[0]).toBeGreaterThan(0);
-    const band = enemyCatalog.retaliator.standoff;
-    expect(range(ships[0]!)).toBeGreaterThan(band.near - 50);
-    expect(range(ships[0]!)).toBeLessThan(band.far + 50);
+    const held = enemyCatalog.retaliator.preferredRange;
+    expect(range(ships[0]!)).toBeGreaterThan(held.min - 50);
+    expect(range(ships[0]!)).toBeLessThan(held.max + 50);
   });
 });
 
@@ -267,15 +285,15 @@ describe("escort", () => {
     expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
   });
 
-  it("intercepts Ada when she comes close to its capital, holding its band from her", () => {
+  it("intercepts Ada when she comes close to its capital, holding its range from her", () => {
     const ships = battle();
     const near = { x: 600, y: 0 };
     expect(near.x).toBeLessThanOrEqual(escortTuning.interceptRadius + hull);
     run(ships, 180, { context: (peers) => context(peers, near) });
-    // It leaves its ring toward Ada, then strafes along its band from her.
+    // It leaves its ring toward Ada, then strafes inside its range from her.
     expect(Math.hypot(ships[1]!.position.x, ships[1]!.position.y)).toBeGreaterThan(station + 100);
     expect(ships[1]!.position.x).toBeGreaterThan(station + 100);
-    expect(range(ships[1]!, near)).toBeGreaterThan(enemyCatalog.fighter.standoff.near - 60);
+    expect(range(ships[1]!, near)).toBeGreaterThan(enemyCatalog.fighter.preferredRange.min - 60);
   });
 
   it.each([
@@ -317,21 +335,84 @@ describe("siege", () => {
     expect(range(ships[0]!)).toBeLessThan(430);
     expect(shots[0]).toBeGreaterThan(0);
   });
+
+  it.each(["frigate", "capital"] as const)(
+    "circles a %s around Ada inside its preferred range, its centre in view",
+    (archetype) => {
+      const held = enemyCatalog[archetype].preferredRange;
+      const ships = [spawn(archetype, { x: 600, y: 0 })];
+      const seen: number[] = [];
+      let frame = 0;
+      let travelled = 0;
+      run(ships, 60 * 40, {
+        each: () => {
+          if (++frame > 60 * 25) {
+            seen.push(range(ships[0]!));
+            travelled += Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y) * dt;
+            const screen = toScreen(ships[0]!.position);
+            expect(Math.abs(screen.x)).toBeLessThanOrEqual(view.width / 2);
+            expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.height / 2);
+          }
+        },
+      });
+      expect(Math.min(...seen)).toBeGreaterThan(held.min);
+      expect(Math.max(...seen)).toBeLessThan(held.max);
+      // It circles rather than holding still.
+      expect(travelled).toBeGreaterThan(200);
+    },
+  );
 });
 
-describe("standoff", () => {
-  const bands = {
-    fighter: enemyCatalog.fighter.standoff,
-    interceptor: enemyCatalog.interceptor.standoff,
-    retaliator: enemyCatalog.retaliator.standoff,
-    swarm: enemyCatalog.swarm.standoff,
-  };
+describe("stationary", () => {
+  it.each([
+    ["platform", 2],
+    ["hostileStation", 5],
+  ] as const)(
+    "keeps a %s still while its turrets fire within each weapon's reach",
+    (archetype, galaxy) => {
+      const definition = enemyDefinition(galaxy, archetype);
+      expect(definition.behaviour).toEqual({ kind: "stationary" });
+      expect(definition.preferredRange).toBeUndefined();
+      const reaches = definition.hardpoints.flatMap((part) =>
+        part.kind === "weapon" ? [part.fire.weapon] : [],
+      );
+      let ship: EnemyState = {
+        ...createEnemy(
+          definition,
+          { archetype, id: archetype, packId: null, phase: 0 },
+          { x: 0, y: 0 },
+        ),
+        engaged: true,
+      };
+      const fired = new Set<string>();
+      for (const distance of [150, 300, 500]) {
+        const player = { x: distance, y: 0 };
+        for (let frame = 0; frame < 60 * 8; frame++) {
+          const intent = stepEnemy(definition, { ...context([ship], player), peers: [ship] }, ship);
+          expect(intent.velocity).toEqual({ x: 0, y: 0 });
+          for (const shot of intent.fire) {
+            fired.add(`${distance}:${shot.weapon}`);
+          }
+          ship = intent.state;
+        }
+      }
+      expect(ship.position).toEqual({ x: 0, y: 0 });
+      for (const weapon of new Set(reaches)) {
+        const reach = WEAPON_REACH.enemy[weapon as keyof typeof WEAPON_REACH.enemy];
+        expect(fired.has(`150:${weapon}`), weapon).toBe(true);
+        expect(fired.has(`500:${weapon}`), weapon).toBe(false);
+        // At 300 only the weapons that reach it fire; a Ring burst reaches 200 from the hull's edge.
+        if (weapon !== "ringBurst") {
+          expect(fired.has(`300:${weapon}`), weapon).toBe(reach >= 300);
+        }
+      }
+    },
+  );
+});
+
+describe("preferred range", () => {
   /** An attacking ship at `point`; a retaliator attacks once hit. */
-  const attacker = (
-    archetype: keyof typeof bands,
-    point: { x: number; y: number },
-    phase = 0.7,
-  ) => {
+  const attacker = (archetype: EnemyArchetype, point: { x: number; y: number }, phase = 0.7) => {
     const ship = { ...spawn(archetype, point), phase };
     return archetype === "retaliator"
       ? damageEnemy(enemyCatalog.retaliator, { amount: 1, hardpointId: null }, ship)
@@ -352,31 +433,62 @@ describe("standoff", () => {
     return seen;
   };
 
-  it("gives Gameplay's bands to the small craft and none to heavies", () => {
-    expect(bands).toEqual({
-      fighter: { far: 350, near: 250 },
-      interceptor: { far: 250, near: 150 },
-      retaliator: { far: 350, near: 250 },
-      swarm: { far: 300, near: 200 },
+  it("gives Gameplay's ranges to every mobile archetype and none to the stationary platform", () => {
+    expect(
+      Object.fromEntries(
+        Object.entries(enemyCatalog).map(([archetype, ship]) => [
+          archetype,
+          ship.preferredRange ?? null,
+        ]),
+      ),
+    ).toEqual({
+      capital: { max: 350, min: 100 },
+      fighter: { max: 250, min: 100 },
+      frigate: { max: 350, min: 100 },
+      interceptor: { max: 300, min: 80 },
+      platform: null,
+      retaliator: { max: 300, min: 100 },
+      swarm: { max: 150, min: 80 },
     });
-    for (const heavy of ["frigate", "capital", "platform"] as const) {
-      expect(enemyCatalog[heavy]).not.toHaveProperty("standoff");
+    expect(enemyCatalog.platform.behaviour).toEqual({ kind: "stationary" });
+  });
+
+  it("caps the maximum at the visible game area's edge toward the ship, never below the minimum", () => {
+    const across = fromScreen({ x: 1, y: 0 });
+    const down = fromScreen({ x: 0, y: 1 });
+    // Half the view, 360 across and 180 down, is 180 times root 2 along either screen axis.
+    expect(viewEdgeDistance(view, across)).toBeCloseTo(180 * Math.SQRT2, 9);
+    expect(viewEdgeDistance(view, down)).toBeCloseTo(180 * Math.SQRT2, 9);
+    expect(viewEdgeDistance(view, { x: 1, y: 0 })).toBeCloseTo(360, 9);
+    expect(heldRange(view, across, PREFERRED_RANGES.capital).max).toBeCloseTo(180 * Math.SQRT2, 9);
+    expect(heldRange(view, { x: -1, y: 0 }, PREFERRED_RANGES.capital)).toEqual(
+      PREFERRED_RANGES.capital,
+    );
+    expect(heldRange(view, down, PREFERRED_RANGES.fighter)).toEqual(PREFERRED_RANGES.fighter);
+    expect(heldRange({ height: 40, width: 80 }, across, PREFERRED_RANGES.capital)).toEqual({
+      max: 100,
+      min: 100,
+    });
+    // Every minimum lies within the smallest on-screen distance and every reach of Ada's.
+    for (const held of Object.values(PREFERRED_RANGES)) {
+      expect(held.min).toBeLessThan(180 * Math.SQRT2);
+      expect(held.min).toBeLessThan(Math.min(...Object.values(WEAPON_REACH.ada)));
     }
   });
 
   it.each(["swarm", "retaliator"] as const)(
-    "holds %s inside its band once it has closed in, strafing rather than stopping",
+    "holds %s inside its range once it has closed in, strafing rather than stopping",
     (archetype) => {
-      const band = bands[archetype];
+      const held = PREFERRED_RANGES[archetype];
       for (const point of [
         { x: 500, y: 0 },
         { x: -300, y: 300 },
       ]) {
         const seen = ranges(attacker(archetype, point), 14, 6);
-        expect(Math.min(...seen)).toBeGreaterThan(band.near - 50);
-        expect(Math.max(...seen)).toBeLessThan(band.far + 50);
+        expect(Math.min(...seen)).toBeGreaterThan(held.min - 50);
+        expect(Math.max(...seen)).toBeLessThan(held.max + 50);
       }
-      // Holding the band still moves it around Ada.
+      // Holding the range still moves it around Ada.
       const ships = [attacker(archetype, { x: 500, y: 0 })];
       run(ships, 60 * 6);
       expect(Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y)).toBeGreaterThan(
@@ -385,13 +497,31 @@ describe("standoff", () => {
     },
   );
 
+  it("keeps a retaliator's centre in view where the view's edge caps its range", () => {
+    // Off screen below Ada, where the edge is 180 root 2 away, under its 300 maximum.
+    const down = fromScreen({ x: 0, y: Math.SQRT1_2 });
+    const ship = attacker("retaliator", { x: down.x * 700, y: down.y * 700 });
+    const ships = [ship];
+    let frame = 0;
+    let worst = 0;
+    run(ships, 60 * 16, {
+      each: () => {
+        if (++frame > 60 * 8) {
+          const screen = toScreen(ships[0]!.position);
+          worst = Math.max(worst, Math.abs(screen.x) / 360, Math.abs(screen.y) / 180);
+        }
+      },
+    });
+    expect(worst).toBeLessThanOrEqual(1);
+  });
+
   it.each(["swarm", "fighter"] as const)(
-    "backs %s off when Ada is inside its band",
+    "backs %s off when Ada is inside its minimum",
     (archetype) => {
-      const band = bands[archetype];
-      const ships = [attacker(archetype, { x: 60, y: 20 })];
+      const held = PREFERRED_RANGES[archetype];
+      const ships = [attacker(archetype, { x: 20, y: 10 })];
       run(ships, 60 * 3);
-      expect(range(ships[0]!)).toBeGreaterThan(band.near - 60);
+      expect(range(ships[0]!)).toBeGreaterThan(held.min - 30);
     },
   );
 
@@ -403,22 +533,20 @@ describe("standoff", () => {
         [{ x: -300, y: 300 }, 4],
         [{ x: 0, y: -600 }, 2.5],
       ] as const) {
-        expect(Math.min(...ranges(attacker(archetype, point, phase), 14, 0))).toBeGreaterThan(150);
+        expect(Math.min(...ranges(attacker(archetype, point, phase), 14, 0))).toBeGreaterThan(
+          PREFERRED_RANGES[archetype].min * 0.6,
+        );
       }
     },
   );
 
-  it("keeps the interceptor's passes no closer than its floor from every side", () => {
-    const behaviour = enemyCatalog.interceptor.behaviour;
-    expect(behaviour).toMatchObject({ kind: "strafe", loopDistance: 420, passDistance: 150 });
-    if (behaviour.kind !== "strafe") {
-      return;
-    }
+  it("keeps the interceptor's passes no closer than its minimum from every side", () => {
+    const held = PREFERRED_RANGES.interceptor;
     for (let index = 0; index < 8; index++) {
       const angle = (index * Math.PI) / 4;
       const point = { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 };
       const closest = Math.min(...ranges(attacker("interceptor", point, index), 20, 0));
-      expect(closest).toBeGreaterThanOrEqual(behaviour.passDistance);
+      expect(closest).toBeGreaterThanOrEqual(held.min);
     }
   });
 });
@@ -464,11 +592,11 @@ describe("galaxy difficulty", () => {
     expect([1, 2, 6].map((galaxy) => retreat(galaxy as GalaxyNumber))).toEqual([1.6, 1.6, null]);
     expect(DIFFICULTY_SCALE).toBe(1);
     expect(enemyDefinition(2, "fighter").behaviour.kind).toBe("hitAndRun");
-    expect(enemyDefinition(2, "interceptor").behaviour.kind).toBe("hitAndRun");
+    expect(enemyDefinition(2, "interceptor").behaviour.kind).toBe("strafe");
     expect(enemyDefinition(6, "fighter").behaviour.kind).toBe("chase");
     expect(enemyDefinition(6, "interceptor").behaviour.kind).toBe("strafe");
     expect(enemyDefinition(3, "fighter").behaviour.kind).toBe("chase");
-    expect(enemyDefinition(3, "interceptor").behaviour.kind).toBe("chase");
+    expect(enemyDefinition(3, "interceptor").behaviour.kind).toBe("strafe");
     expect(enemyDefinition(1, "interceptor").behaviour.kind).toBe("strafe");
   });
 

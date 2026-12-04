@@ -1,9 +1,7 @@
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
-import { playerWeaponCoverage, type PlayerWeaponCoverageContext } from "./playerWeaponCoverage.ts";
 import type { Vec } from "./types.ts";
 
 export interface VolleyContext {
-  readonly coverage?: PlayerWeaponCoverageContext;
   readonly aim: Vec;
   readonly baseDamage: number;
   readonly baseLifetime: number;
@@ -87,10 +85,6 @@ export function planPlayerVolley(
     definition.projectileKind === "beam" ||
     (context.inheritedVelocity !== undefined &&
       ![context.inheritedVelocity.x, context.inheritedVelocity.y].every(Number.isFinite)) ||
-    (context.coverage !== undefined &&
-      (![context.coverage.centre.x, context.coverage.centre.y].every(Number.isFinite) ||
-        !positive(context.coverage.viewportWidth) ||
-        !positive(context.coverage.viewportHeight))) ||
     (definition.blastRadius !== null && !positive(definition.blastRadius)) ||
     !definition.anglesDegrees.length ||
     !definition.anglesDegrees.every(Number.isFinite) ||
@@ -126,19 +120,7 @@ export function planPlayerVolley(
       ...(definition.blastRadius === null ? {} : { blast: definition.blastRadius }),
       damage,
       ...(delay ? { delay } : {}),
-      ...projectileReach(
-        context.coverage && definition.projectileKind === "bolt"
-          ? {
-              ...definition,
-              rangeWorld: playerWeaponCoverage(context.coverage, {
-                direction: heading,
-                origin: context.origin,
-              }),
-            }
-          : definition,
-        speed,
-        context.baseLifetime,
-      ),
+      ...projectileReach(definition, speed, context.baseLifetime),
       ...fan,
       projectile: definition.projectileKind as PlayerProjectile["projectile"],
       velocity: {
@@ -154,7 +136,7 @@ export function planPlayerVolley(
 
 /**
  * A projectile's life, and its fade when the weapon fades, at `speed`: a ranged weapon flies its
- * snapshotted weapon-relative range, excluding inherited velocity; others fly `baseLifetime`.
+ * reach, excluding inherited velocity; others fly `baseLifetime`.
  */
 export function projectileReach(
   definition: Pick<WeaponDefinition, "fadeStartFraction" | "rangeWorld">,

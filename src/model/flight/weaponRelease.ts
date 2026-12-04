@@ -2,7 +2,6 @@ import type { GameContent } from "../../data/types.ts";
 import { weaponAt, type WeaponDefinition } from "../../data/weaponCatalog.ts";
 import { nosePoint } from "../nose.ts";
 import { planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
-import type { PlayerWeaponCoverageContext } from "../playerWeaponCoverage.ts";
 import type { FlightEvent, FlightState, Shot, Vec } from "../types.ts";
 import { type ImpactFamily, impactFamily } from "../weaponImpacts.ts";
 import { ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
@@ -16,7 +15,6 @@ type Strike = (
 
 interface WeaponReleaseContact {
   readonly fireBeam: (
-    coverage: PlayerWeaponCoverageContext,
     content: GameContent,
     definition: WeaponDefinition,
     aim: Vec,
@@ -31,7 +29,6 @@ export function firePlayerWeapon(
   contact: WeaponReleaseContact,
   content: GameContent,
   viewportWidth: number,
-  viewportHeight: number,
   aim: Vec,
   flight: FlightState,
   events: FlightEvent[],
@@ -50,15 +47,13 @@ export function firePlayerWeapon(
   }
   // Every shot and beam leaves the ship's nose for its heading; ranges run from there.
   const origin = nosePoint(flight.facing, flight.player);
-  const coverage = { centre: { ...flight.player }, viewportHeight, viewportWidth };
   if (definition.projectileKind === "beam") {
-    contact.fireBeam(coverage, content, definition, aim, origin, flight, events);
+    contact.fireBeam(content, definition, aim, origin, flight, events);
     flight.fireCooldown += definition.intervalSeconds;
     return;
   }
   const volley = releaseFriendlyVolley(
     contact.strike,
-    coverage,
     flight.velocity,
     family,
     content,
@@ -79,7 +74,6 @@ export function firePlayerWeapon(
 /** The player's and an ally's shots share canonical damage, range and collision handling. */
 export function releaseFriendlyVolley(
   strike: Strike,
-  coverage: PlayerWeaponCoverageContext | undefined,
   inheritedVelocity: Vec | undefined,
   family: ImpactFamily,
   content: GameContent,
@@ -91,7 +85,6 @@ export function releaseFriendlyVolley(
   events: FlightEvent[],
 ): PlayerVolley {
   const volley = planPlayerVolley(definition, {
-    ...(coverage === undefined ? {} : { coverage }),
     ...(inheritedVelocity === undefined ? {} : { inheritedVelocity }),
     aim,
     baseDamage: content.tuning.flight.playerShotDamage,

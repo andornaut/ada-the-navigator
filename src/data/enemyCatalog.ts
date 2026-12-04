@@ -30,10 +30,15 @@ import {
 } from "./enemyWeaponLevels.ts";
 import { byPosition, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import { hostileStationDefinition } from "./hostileStations.ts";
-import { ENEMY_ENGAGEMENT, ENEMY_HOME_RADIUS, ENEMY_PERCEPTION } from "./ranges.ts";
+import {
+  ENEMY_HOME_RADIUS,
+  ENEMY_PERCEPTION,
+  PREFERRED_RANGES,
+  type PreferredRange,
+} from "./ranges.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { EnemyOnlyWeapon, EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
-import { weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import { WEAPON_REACH, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
 
 export interface Point {
   x: number;
@@ -88,28 +93,31 @@ interface HardpointBase {
 export type HardpointDefinition = HardpointBase &
   ({ kind: "engine" | "command" } | { fire: FireProfile; fixed?: true; kind: "weapon" });
 /**
- * Movement behaviours an engaged enemy uses. Small craft fight with their weapons, not their
- * hulls: each holds its `standoff` band from Ada and never presses in to ram (gameplay/ships.md
- * "Behaviours"). `retaliate` is the `aggression` trigger and `flee` is the `morale` rule; capital
- * battles assign `escort` to their fighters.
+ * Movement behaviours an engaged enemy uses. An engaged mobile enemy closes on Ada until she is
+ * within its `preferredRange`, then holds there. Small craft fight with their weapons, not their
+ * hulls, and never press in to ram (gameplay/ships.md "Behaviours"). `retaliate` is the
+ * `aggression` trigger and `flee` is the `morale` rule; capital battles assign `escort` to their
+ * fighters.
  */
 export type Behaviour =
-  /** Closes to the standoff band, then holds there, strafing sideways and firing. */
+  /** Closes to its preferred range, then holds there, strafing sideways and firing. */
   | { kind: "chase" }
-  /** Holds the band with erratic wobble and peer separation, so a pack rings Ada. */
+  /** Holds its range with erratic wobble and peer separation, so a pack rings Ada. */
   | { kind: "swarm" }
   /**
-   * Rushes to the band's near edge and fires; after `burstVolleys` volleys or a hit it pulls out
-   * under the bounded hitAndRun retreat policy, then comes back.
+   * Rushes to the near edge of its range and fires; after `burstVolleys` volleys or a hit it pulls
+   * out under the bounded hitAndRun retreat policy, then comes back.
    */
   | { burstVolleys: number; kind: "hitAndRun" }
   /**
-   * Makes firing passes beside Ada, never closer than `passDistance`, and loops back beyond
-   * `loopDistance`.
+   * Makes firing passes beside Ada, crossing at its preferred minimum, and loops back to its
+   * preferred maximum.
    */
-  | { kind: "strafe"; loopDistance: number; passDistance: number }
-  /** Advances on Ada at `speedFraction` of maximum speed while its turrets fire. */
-  | { kind: "siege"; speedFraction: number };
+  | { kind: "strafe" }
+  /** Advances to its preferred range at `speedFraction` of maximum speed while its turrets fire. */
+  | { kind: "siege"; speedFraction: number }
+  /** Never moves; its turrets track Ada and fire within each weapon's reach. */
+  | { kind: "stationary" };
 /** Escort stations sit `stationGap` beyond the capital's hull; escorts intercept within reach. */
 export interface EscortTuning {
   interceptRadius: number;
@@ -167,7 +175,6 @@ export interface EnemyDefinition {
   behaviour: Behaviour;
   /** An escort's behaviour once its capital is gone or disabled (gameplay/ships.md "Behaviours"). */
   escortFallback: Extract<Behaviour, { kind: "hitAndRun" }>;
-  engagement: number;
   fire: FireProfile;
   fireClockPolicy: "continuous" | "staggered-and-paused";
   guns: EnemyGuns;
@@ -196,8 +203,8 @@ export interface EnemyDefinition {
   /** The Art `facing` hardpoint `secondFire` leaves from: the retaliator's prow port. */
   secondPort?: string;
   sizeRatio: number;
-  /** A small craft's standoff band from Ada, in world units; heavies have none. */
-  standoff?: { far: number; near: number };
+  /** A mobile ship's preferred range from Ada; a stationary ship has none. */
+  preferredRange?: PreferredRange;
   steering: { separation: number; wobble: number };
 }
 
@@ -219,11 +226,6 @@ export const ENEMY_FIRE: Readonly<Record<EnemyOnlyWeapon, Cadence>> = {
  * enemy's level (gameplay/ships.md "Enemy weapons").
  */
 export const ENEMY_SHOT_SPEED_SHARE = 0.75;
-/**
- * World units an enemy shot reaches whatever its level: every enemy missile, Rapid or Heavy, and
- * each Ring burst bolt. Ada's missiles keep their own reach.
- */
-export const ENEMY_REACH = { missile: 350, ringBurst: 350 } as const;
 /** Frigates, capitals and platforms: hull HP and hardpoints, disabled and salvaged. */
 export const HEAVIES: readonly EnemyArchetype[] = ["frigate", "capital", "platform"];
 /** World units per second the enemy-only weapons' projectiles fly: the ring burst's bolts. */
@@ -249,6 +251,40 @@ const ENEMY_ONLY_PROJECTILE: Readonly<Record<EnemyOnlyWeapon, FireProfile["proje
 /** Whether a weapon is one only enemies carry. */
 export function enemyOnly(weapon: EnemyWeapon): weapon is EnemyOnlyWeapon {
   return weapon === "chargedLance" || weapon === "mineLayer" || weapon === "ringBurst";
+}
+
+/**
+ * An enemy weapon's fixed reach (WEAPON_REACH.enemy), or null for the charged lance and the mine
+ * layer, which have none.
+ */
+export function enemyWeaponReach(weapon: EnemyWeapon): number | null {
+  return weapon === "chargedLance" || weapon === "mineLayer" ? null : WEAPON_REACH.enemy[weapon];
+}
+
+/**
+ * A ship's fighting range: the reach of its longest-reaching weapon, its hardpoints' or, without
+ * them, its hull weapons' (gameplay/ships.md "Behaviours"). Ada is in its fight within it.
+ */
+export function fightingRange(
+  definition: Pick<EnemyDefinition, "fire" | "hardpoints" | "secondFire">,
+): number {
+  let range = 0;
+  const consider = (profile: FireProfile): void => {
+    range = Math.max(range, enemyWeaponReach(profile.weapon) ?? 0);
+  };
+  if (definition.hardpoints.length) {
+    for (const part of definition.hardpoints) {
+      if (part.kind === "weapon") {
+        consider(part.fire);
+      }
+    }
+  } else {
+    consider(definition.fire);
+    if (definition.secondFire) {
+      consider(definition.secondFire);
+    }
+  }
+  return range;
 }
 
 /**
@@ -552,7 +588,6 @@ export function frontGunHardpoints(
 const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   aggression: "sight",
   behaviour: { kind: "chase" },
-  engagement: ENEMY_ENGAGEMENT,
   escortFallback: { burstVolleys: 3, kind: "hitAndRun" },
   fire: enemyFire(SMALL_CRAFT_WEAPONS.fighter),
   fireClockPolicy: "continuous",
@@ -592,6 +627,7 @@ export const enemyCatalog = {
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: capitalMounts,
     physics: SHIP_PHYSICS.capital,
+    preferredRange: PREFERRED_RANGES.capital,
     sizeRatio: ENEMY_SIZE_RATIOS.capital,
   },
   fighter: {
@@ -599,7 +635,7 @@ export const enemyCatalog = {
     behaviour: { burstVolleys: 3, kind: "hitAndRun" },
     guns: FORWARD_GUNS,
     physics: SHIP_PHYSICS.fighter,
-    standoff: { far: 350, near: 250 },
+    preferredRange: PREFERRED_RANGES.fighter,
   },
   frigate: {
     ...base,
@@ -616,22 +652,22 @@ export const enemyCatalog = {
     morale: { individualHpRatio: 0, packLossRatio: 1 },
     mounts: frigateMounts,
     physics: SHIP_PHYSICS.frigate,
+    preferredRange: PREFERRED_RANGES.frigate,
     sizeRatio: ENEMY_SIZE_RATIOS.frigate,
   },
   interceptor: {
     ...base,
-    behaviour: { kind: "strafe", loopDistance: 420, passDistance: 150 },
+    behaviour: { kind: "strafe" },
     fire: enemyFire(SMALL_CRAFT_WEAPONS.interceptor),
     guns: FORWARD_GUNS,
     hp: 3,
     physics: SHIP_PHYSICS.interceptor,
+    preferredRange: PREFERRED_RANGES.interceptor,
     sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
-    // Its band when a roster gives it chase or hitAndRun.
-    standoff: { far: 250, near: 150 },
   },
   platform: {
     ...base,
-    behaviour: { kind: "siege", speedFraction: 0 },
+    behaviour: { kind: "stationary" },
     guns: TURRETS,
     hardpoints: mountedHardpoints(platformMounts, platformMounts.tiers[0]!, 6),
     hp: 12,
@@ -648,8 +684,8 @@ export const enemyCatalog = {
     guns: FORWARD_GUNS,
     hp: 8,
     physics: SHIP_PHYSICS.retaliator,
+    preferredRange: PREFERRED_RANGES.retaliator,
     sizeRatio: ENEMY_SIZE_RATIOS.retaliator,
-    standoff: { far: 350, near: 250 },
   },
   swarm: {
     ...base,
@@ -659,8 +695,8 @@ export const enemyCatalog = {
     hp: 2,
     morale: { individualHpRatio: 0.5, packLossRatio: 0.4 },
     physics: SHIP_PHYSICS.swarm,
+    preferredRange: PREFERRED_RANGES.swarm,
     sizeRatio: ENEMY_SIZE_RATIOS.swarm,
-    standoff: { far: 300, near: 200 },
     steering: { separation: 85, wobble: 0.65 },
   },
 } satisfies Record<string, EnemyDefinition>;
@@ -768,16 +804,11 @@ export const galaxyArchetypes: Readonly<
   >
 > = {
   1: {},
-  2: {
-    fighter: { behaviour: { kind: "chase" } },
-    interceptor: { behaviour: { kind: "chase" } },
-  },
-  // Needle's patrols chase; its interceptors strafe.
+  2: { fighter: { behaviour: { kind: "chase" } } },
+  // Needle's patrols chase.
   3: { fighter: { behaviour: { kind: "chase" } } },
   4: {},
-  5: {
-    interceptor: { behaviour: { burstVolleys: 3, kind: "hitAndRun" } },
-  },
+  5: {},
   6: { fighter: { behaviour: { kind: "chase" } } },
 };
 

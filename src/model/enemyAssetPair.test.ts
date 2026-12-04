@@ -68,7 +68,6 @@ it("uses each industrial primary turret while emitting one canonical Rapid shot"
       {
         adaWidth: 20,
         dt: 1 / 60,
-        inPlayView: true,
         initialPackSizes: {},
         lead: 1,
         peers: [state],
@@ -76,6 +75,7 @@ it("uses each industrial primary turret while emitting one canonical Rapid shot"
         playerVelocity: { x: 0, y: 0 },
         routePosition: 1,
         targetable: true,
+        view: { height: 360, width: 720 },
         visibility: "visible",
       },
       state,

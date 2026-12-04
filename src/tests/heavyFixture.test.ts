@@ -192,7 +192,6 @@ it("retains each retaliator hull's variant/cache identity and one canonical Rapi
       {
         adaWidth: CONTENT.tuning.flight.shipRadius * 2,
         dt: 1 / 60,
-        inPlayView: true,
         initialPackSizes: {},
         lead: 1,
         peers: [enemy],
@@ -200,6 +199,7 @@ it("retains each retaliator hull's variant/cache identity and one canonical Rapi
         playerVelocity: { x: 0, y: 0 },
         routePosition: 1,
         targetable: true,
+        view: { height: 360, width: 720 },
         visibility: "visible",
       },
       enemy,
@@ -254,7 +254,6 @@ it("keeps a destroyed heavy's weapons destroyed after restore, where the stored 
     {
       adaWidth: CONTENT.tuning.flight.shipRadius * 2,
       dt: 1 / 60,
-      inPlayView: true,
       initialPackSizes: {},
       lead: 1,
       peers: [enemy],
@@ -262,6 +261,7 @@ it("keeps a destroyed heavy's weapons destroyed after restore, where the stored 
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1,
       targetable: true,
+      view: { height: 360, width: 720 },
       visibility: "visible",
     },
     enemy,

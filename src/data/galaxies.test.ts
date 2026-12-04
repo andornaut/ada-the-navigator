@@ -68,9 +68,9 @@ describe("tuning by route position", () => {
     // Job rewards follow route position (quests.md "Rewards"): Whirlpool second, Cartwheel fifth.
     expect(byPosition(JOB_REWARDS, 3).deliveryLong).toBe(105);
     expect(byPosition(JOB_REWARDS, 2).deliveryLong).toBe(150);
-    // Whirlpool's hunters chase; Cartwheel's interceptors hit and run.
+    // Whirlpool's hunters chase; Cartwheel's interceptors strafe, as in every roster.
     expect(byPosition(galaxyArchetypes, 3).fighter).toEqual({ behaviour: { kind: "chase" } });
-    expect(byPosition(galaxyArchetypes, 2).interceptor?.behaviour.kind).toBe("hitAndRun");
+    expect(byPosition(galaxyArchetypes, 2).interceptor).toBeUndefined();
   });
 
   it("gives Needle, Andromeda and Phantom their approved distinct rosters", () => {

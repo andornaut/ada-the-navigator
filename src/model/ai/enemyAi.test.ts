@@ -9,12 +9,14 @@ import {
   enemyDefinition,
   enemyFire,
   enemyFireInterval,
+  fightingRange,
   fireDamageRatio,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
-import { WEAPON_CATALOG } from "../../data/weaponCatalog.ts";
+import { WEAPON_CATALOG, WEAPON_REACH } from "../../data/weaponCatalog.ts";
+import { fromScreen } from "../convex.ts";
 import { fanHeading } from "../playerProjectiles.ts";
 import { stepShipMotion } from "../shipPhysics.ts";
 import {
@@ -71,7 +73,6 @@ const spawn = (
 const observation = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   dt: 1 / 60,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers: [state],
@@ -79,6 +80,7 @@ const observation = (state: EnemyState): EnemyContext => ({
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
+  view: { height: 360, width: 720 },
   visibility: "visible",
 });
 
@@ -157,26 +159,35 @@ describe("enemy rules", () => {
     );
   });
 
-  it("fires only while the ship is inside the current play view, still pursuing outside it", () => {
-    const state = { ...spawn("swarm"), facing: { x: 1, y: 0 } };
-    const inside = stepEnemy(enemyCatalog.swarm, observation(state), state);
-    expect(inside.fire.length).toBeGreaterThan(0);
-    const outside = stepEnemy(
-      enemyCatalog.swarm,
-      { ...observation(state), inPlayView: false },
-      state,
-    );
-    expect(outside.fire).toEqual([]);
-    expect(outside.state.engaged).toBe(true);
-    expect(outside.state.lastSeen).toEqual(inside.state.lastSeen);
+  it("fires on or off screen once its weapon's reach covers Ada, and holds fire beyond it", () => {
+    const definition = enemyCatalog.swarm;
+    const reach = WEAPON_REACH.enemy[definition.fire.weapon as "laser"];
+    // Along the screen's horizontal, past the view's edge 255 from Ada, and then out of reach.
+    const screen = fromScreen({ x: 1, y: 0 });
+    const across = { x: screen.x * Math.SQRT2, y: screen.y * Math.SQRT2 };
+    const at = (distance: number) => {
+      const position = { x: -across.x * distance, y: -across.y * distance };
+      const state = { ...spawn("swarm"), engaged: true, facing: { ...across }, position };
+      return stepEnemy(definition, { ...observation(state), player: { x: 0, y: 0 } }, state);
+    };
+    expect(at(200).fire.length).toBeGreaterThan(0);
+    expect(at(reach - 5).fire.length).toBeGreaterThan(0);
+    const beyond = at(reach + 5);
+    expect(beyond.fire).toEqual([]);
+    expect(beyond.state.engaged).toBe(true);
+    expect(beyond.state.lastSeen).toEqual({ x: 0, y: 0 });
   });
 
-  it("fires back from anywhere for 10 s after a hit, each hit restarting it, knowing where Ada was", () => {
+  it("knows where Ada is for 10 s after a hit, each hit restarting it, and fires within reach", () => {
     const definition = enemyCatalog.swarm;
     const state = { ...spawn("swarm"), facing: { x: 1, y: 0 } };
-    // Outside the visible game area and beyond the engagement range.
-    const player = { x: definition.engagement + 150, y: 0 };
-    const away = (ship: EnemyState) => ({ ...observation(ship), inPlayView: false, player });
+    // Ada hidden from the ship, within its weapon's reach.
+    const player = { x: 300, y: 0 };
+    const away = (ship: EnemyState, at = player) => ({
+      ...observation(ship),
+      player: at,
+      visibility: "occluded" as const,
+    });
     expect(stepEnemy(definition, away(state), state).fire).toEqual([]);
     const hit = damageEnemy(definition, { amount: 0.1, from: player, hardpointId: null }, state);
     expect(hit).toMatchObject({
@@ -197,17 +208,15 @@ describe("enemy rules", () => {
     expect(again.hitAt).toBe(9);
     const after = { ...again, age: 9 + late - 0.2 };
     expect(stepEnemy(definition, away(after), after).fire.length).toBeGreaterThan(0);
-    // Within the window it knows where Ada is as though it sees her, even hidden or beyond its
-    // perception, but not while she is protected.
-    const hidden = {
-      ...away(hit),
-      player: { x: definition.perception + 200, y: 0 },
-      visibility: "occluded" as const,
-    };
-    const tracked = stepEnemy(definition, hidden, hit);
-    expect(tracked.state.lastSeen).toEqual(hidden.player);
-    expect(tracked.fire.length).toBeGreaterThan(0);
-    expect(stepEnemy(definition, { ...hidden, visibility: "unknown" }, at(late)).fire).toEqual([]);
+    // Within the window it tracks her even beyond its perception, but fires only within reach,
+    // and not while she is protected.
+    const far = { x: definition.perception + 200, y: 0 };
+    const tracked = stepEnemy(definition, away(hit, far), hit);
+    expect(tracked.state.lastSeen).toEqual(far);
+    expect(tracked.fire).toEqual([]);
+    expect(stepEnemy(definition, { ...away(hit), visibility: "unknown" }, at(late)).fire).toEqual(
+      [],
+    );
     expect(stepEnemy(definition, { ...away(hit), targetable: false }, hit).fire).toEqual([]);
   });
 
@@ -327,10 +336,10 @@ describe("enemy rules", () => {
     }
   });
 
-  it("fights within 350 and only within it, for every enemy", () => {
+  it("fights within 350, its longest weapon reach, and only within it, for every enemy", () => {
     for (const archetype of ["swarm", "fighter", "interceptor", "frigate", "capital"] as const) {
       const definition = enemyCatalog[archetype];
-      expect(definition.engagement).toBe(350);
+      expect(fightingRange(definition)).toBe(350);
       const state = { ...spawn(archetype, definition), engaged: true, pursuitSeconds: 5 };
       const inside = stepEnemy(
         definition,
@@ -389,10 +398,10 @@ describe("enemy rules", () => {
       engaged: true,
       pursuitSeconds: definition.pursuit.maxSeconds - 1 / 120,
     };
-    // Seen within perception but beyond its engagement range, so the clock runs on.
+    // Seen within perception but beyond its fighting range, so the clock runs on.
     const result = stepEnemy(
       definition,
-      { ...observation(state), player: { x: definition.engagement + 50, y: 0 } },
+      { ...observation(state), player: { x: fightingRange(definition) + 50, y: 0 } },
       state,
     );
     expect(result.state.returning).toBe(true);
@@ -423,7 +432,7 @@ describe("enemy rules", () => {
     // Ada inside perception but beyond firing range, so the pursuit clock runs.
     const context = (state: EnemyState): EnemyContext => ({
       ...observation(state),
-      player: { x: definition.engagement + 100, y: 0 },
+      player: { x: fightingRange(definition) + 100, y: 0 },
     });
     const state = stepEnemy(definition, context(spawn("capital")), spawn("capital")).state;
     const before = JSON.stringify(state);
@@ -433,7 +442,7 @@ describe("enemy rules", () => {
     expect(resumed).toEqual(direct);
     expect(JSON.stringify(state)).toBe(before);
     expect(restored.home).toEqual(state.home);
-    expect(restored.lastSeen).toEqual({ x: definition.engagement + 100, y: 0 });
+    expect(restored.lastSeen).toEqual({ x: fightingRange(definition) + 100, y: 0 });
     expect(restored.pursuitSeconds).toBeGreaterThan(0);
   });
 
@@ -536,10 +545,13 @@ describe("enemy rules", () => {
   it("resets the pursuit clock while fighting and ends a chase held out of range at maxSeconds", () => {
     const definition = enemyCatalog.fighter;
     const fighting: EnemyState = { ...spawn("fighter"), engaged: true, pursuitSeconds: 20 };
-    const inRange = { ...observation(fighting), player: { x: definition.engagement - 10, y: 0 } };
+    const inRange = {
+      ...observation(fighting),
+      player: { x: fightingRange(definition) - 10, y: 0 },
+    };
     expect(stepEnemy(definition, inRange, fighting).state.pursuitSeconds).toBe(0);
     // Ada in sight but held beyond firing range: the clock runs to the limit.
-    const outOfRange = { x: definition.engagement + 100, y: 0 };
+    const outOfRange = { x: fightingRange(definition) + 100, y: 0 };
     let state: EnemyState = { ...spawn("fighter"), engaged: true };
     let elapsed = 0;
     while (!state.returning && elapsed < definition.pursuit.maxSeconds + 1) {
@@ -703,7 +715,9 @@ describe("enemy rules", () => {
     const mountOf = (weapon: string) => [...loadout].find(([, carried]) => carried === weapon)![0];
     // Initialized ongoing clocks isolate per-mount cooldowns from first-entry phasing.
     const state = { ...spawn("capital", definition), firePhasesInitialized: true as const };
-    const first = stepEnemy(definition, observation(state), state);
+    // Close enough that every mount's reach covers Ada from its muzzle.
+    const near = { ...observation(state), player: { x: 250, y: 0 } };
+    const first = stepEnemy(definition, near, state);
     const fired = first.fire.map((shot) => `${shot.hardpointId} ${shot.weapon} ${shot.level}`);
     expect([...new Set(fired)]).toEqual(
       [...loadout].map(([mount, weapon]) => `${mount} ${weapon} 1`),
@@ -728,7 +742,7 @@ describe("enemy rules", () => {
         cooldown: part.id === mountOf("laser") ? 0 : part.cooldown,
       })),
     };
-    const second = stepEnemy(definition, observation(ready), ready);
+    const second = stepEnemy(definition, { ...observation(ready), player: near.player }, ready);
     expect(second.fire.map((shot) => shot.hardpointId)).toEqual([mountOf("laser")]);
     // Enemy projectiles fly 0.75 of Ada's speed at their level: level 1 Laser 375, Heavy 300.
     const speedOf = (weapon: string) => first.fire.find((shot) => shot.weapon === weapon)!.speed;
@@ -777,7 +791,7 @@ describe("enemy rules", () => {
         firePhasesInitialized: true as const,
         position: { x: 110, y: -75 },
       };
-      const context = { ...observation(state), player: { x: 360, y: 125 } };
+      const context = { ...observation(state), player: { x: 300, y: 75 } };
       const angles = [-20, 0, 35];
       const definition = {
         ...positioned,
@@ -851,8 +865,10 @@ describe("enemy rules", () => {
       disabled: true,
       hardpoints: original.hardpoints.map((part) => ({ ...part, hp: 0 })),
     };
-    const healthy = stepEnemy(definition, observation(original), original);
-    const result = stepEnemy(definition, observation(state), state);
+    // Behind the hull, within the rear Scattershots' 125 reach.
+    const behind = (ship: EnemyState) => ({ ...observation(ship), player: { x: 0, y: 90 } });
+    const healthy = stepEnemy(definition, behind(original), original);
+    const result = stepEnemy(definition, behind(state), state);
     const volleys = definition.hardpoints.flatMap((part) =>
       part.kind === "weapon" && !part.fixed ? part.fire.angles : [],
     );
@@ -927,7 +943,7 @@ describe("enemy ship physics and hull rotation", () => {
       const definition = enemyCatalog[archetype];
       return {
         behaviour: definition.behaviour.kind,
-        engagement: definition.engagement,
+        engagement: fightingRange(definition),
         hp: definition.hp,
         sizeRatio: definition.sizeRatio,
       };
@@ -1727,31 +1743,31 @@ describe("small craft nose fire and large ship facing", () => {
     expect(dot(late.facing, toward(late.position, ada))).toBeLessThan(0);
   });
 
-  it("keeps a standoff fighter's nose on Ada while it strafes sideways and backs off", () => {
+  it("keeps a fighter's nose on Ada while it strafes sideways and backs off", () => {
     const definition = nosed("fighter");
     const maxSpeed = definition.physics.maxSpeed;
-    // The hitAndRun attack band centres on 250: the request there is straight sideways.
+    // The hitAndRun attack holds the near half of its 100 to 250 range, centred on 137.5: the
+    // request there is straight sideways.
     const strafe = fly(definition, 1, {
       ...spawn("fighter", definition),
       engaged: true,
       facing: { x: 1, y: 0 },
-      position: { x: -250, y: 0 },
+      position: { x: -137.5, y: 0 },
       primaryCooldown: 999,
     });
     const side = last(strafe);
-    expect(degreesBetween(side.facing, toward(side.position, ada))).toBeLessThan(
-      driftDegrees + 0.5,
-    );
+    // So close in, the line to Ada turns faster as it strafes, and the nose trails it a little.
+    expect(degreesBetween(side.facing, toward(side.position, ada))).toBeLessThan(driftDegrees + 2);
     const speed = Math.hypot(side.velocity.x, side.velocity.y);
     expect(speed).toBeGreaterThan(0.5 * maxSpeed);
     expect(speed).toBeLessThan(0.8 * maxSpeed * 1.02);
     expect(Math.abs(dot(side.velocity, side.facing))).toBeLessThan(0.25 * speed);
-    // Inside the band it backs straight off at up to the backing-off share, nose still on Ada.
+    // Inside its minimum it backs straight off at up to the backing-off share, nose still on Ada.
     const backing = fly(definition, 0.6, {
       ...spawn("fighter", definition),
       engaged: true,
       facing: { x: 1, y: 0 },
-      position: { x: -120, y: 0 },
+      position: { x: -40, y: 0 },
       primaryCooldown: 999,
     });
     for (const { intent } of backing) {
@@ -1769,7 +1785,7 @@ describe("small craft nose fire and large ship facing", () => {
     const definition = nosed("interceptor");
     const speed = definition.physics.maxSpeed;
     const start = spawn("interceptor", definition);
-    const steps = fly(definition, 1.2, {
+    const steps = fly(definition, 2, {
       ...start,
       engaged: true,
       facing: { x: 1, y: 0 },
@@ -1786,13 +1802,17 @@ describe("small craft nose fire and large ship facing", () => {
     expect(
       dot(steps[looped - 1]!.before.velocity, toward(steps[looped - 1]!.before.position, ada)),
     ).toBeGreaterThanOrEqual(0);
-    const after = steps.slice(looped);
-    expect(after.every(({ intent }) => intent.fire.length === 0)).toBe(true);
-    const end = last(steps);
-    expect(end.tactic.phase).toBe("loop");
-    expect(degreesBetween(end.facing, end.velocity)).toBeLessThan(5);
+    const loop = steps.slice(looped).filter(({ intent }) => intent.state.tactic.phase === "loop");
+    expect(loop.every(({ intent }) => intent.fire.length === 0)).toBe(true);
     // Uncapped by the strafe limits, unlike the 0.6 share a nose on Ada would allow backing off.
-    expect(Math.hypot(end.velocity.x, end.velocity.y)).toBeGreaterThan(0.8 * speed);
+    for (const { intent } of loop) {
+      expect(Math.hypot(intent.velocity.x, intent.velocity.y)).toBeGreaterThan(0.8 * speed);
+    }
+    // Its outward momentum would carry it to its preferred maximum, so it turns back for the
+    // next approach.
+    expect(steps.slice(looped).some(({ intent }) => intent.state.tactic.phase === "attack")).toBe(
+      true,
+    );
     expectNoseShots(definition, steps);
   });
 
@@ -1856,9 +1876,9 @@ describe("small craft nose fire and large ship facing", () => {
     }
     const end = last(steps);
     const range = Math.hypot(end.position.x, end.position.y);
-    const band = definition.standoff!;
-    expect(range).toBeGreaterThan(band.near);
-    expect(range).toBeLessThan(band.far);
+    const held = definition.preferredRange!;
+    expect(range).toBeGreaterThan(held.min);
+    expect(range).toBeLessThan(held.max);
     const speed = Math.hypot(end.velocity.x, end.velocity.y);
     expect(speed).toBeGreaterThan(0.3 * maxSpeed);
     expect(speed).toBeLessThan(0.8 * maxSpeed * 1.02);

@@ -2,7 +2,9 @@ import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts
 import {
   ENEMY_AIM,
   type EnemyDefinition,
+  enemyWeaponReach,
   escortTuning,
+  fightingRange,
   fireDamageRatio,
   type FireProfile,
   type HardpointDefinition,
@@ -26,8 +28,10 @@ import {
 import type { PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../data/galaxies.ts";
+import type { PreferredRange } from "../../data/ranges.ts";
 import { SHARED_SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { WeaponLevel } from "../../data/types.ts";
+import { toScreen } from "../convex.ts";
 import type { EarlyEncounterState } from "../earlyEncounterRuntime.ts";
 import {
   fixedMuzzleOffset,
@@ -129,7 +133,7 @@ export interface EnemyState {
   facing: Point;
   fleeing: boolean;
   /**
-   * The age at which the ship last fought Ada, seeing her within its engagement range; absent until
+   * The age at which the ship last fought Ada, seeing her within its fighting range; absent until
    * it first does. Within ENEMY_SIGHT_LOSS.graceSeconds of it the ship keeps that fight.
    */
   foughtAt?: number;
@@ -220,8 +224,6 @@ export interface EnemyContext extends WorldContext {
   dormantPackMembers?: Readonly<Record<string, number>>;
   adaWidth: number;
   dt: number;
-  /** Whether the ship's centre is inside the current play view around Ada; it fires only then. */
-  inPlayView: boolean;
   initialPackSizes: Readonly<Record<string, number>>;
   /** Pre-movement live loaded pack counts, including disabled survivors. */
   loadedPackMembers?: Readonly<Record<string, number>>;
@@ -245,6 +247,11 @@ export interface EnemyContext extends WorldContext {
   /** An obstacle detour for summoned steering only; observations still use Ada's actual position. */
   summonTarget?: Point;
   targetable: boolean;
+  /**
+   * The visible game area centred on Ada, in screen px: its edge caps each preferred range, so
+   * a ship holding its range keeps its centre on screen.
+   */
+  view: { readonly height: number; readonly width: number };
   visibility: "visible" | "occluded" | "unknown";
 }
 export interface FireIntent {
@@ -532,10 +539,7 @@ export function damageEnemy(
   };
 }
 
-/**
- * Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is and fires back from
- * anywhere, beyond the visible game area and its engagement range.
- */
+/** Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is as though it sees her. */
 function retaliating(state: EnemyState): boolean {
   return state.hitAt !== undefined && state.age - state.hitAt <= ENEMY_RETALIATION_SECONDS;
 }
@@ -881,17 +885,48 @@ export const circlingSide = (state: EnemyState): number =>
   state.circleFlip?.side ?? (Math.cos(state.phase) >= 0 ? 1 : -1);
 
 /**
- * Steering that holds `band` from Ada along `aim`: straight in beyond the far edge, straight out
- * inside the near edge, and sideways on `side` across the band, blending through it.
+ * The distance from Ada to the edge of the visible game area `view`, centred on her in screen px,
+ * along the world direction `line` or its reverse.
  */
-function holdBand(
-  band: { far: number; near: number },
+export function viewEdgeDistance(
+  view: { readonly height: number; readonly width: number },
+  line: Point,
+): number {
+  const length = magnitude(line);
+  if (!length) {
+    return Infinity;
+  }
+  const screen = toScreen({ x: line.x / length, y: line.y / length });
+  const across = Math.abs(screen.x);
+  const down = Math.abs(screen.y);
+  return Math.min(
+    across ? view.width / 2 / across : Infinity,
+    down ? view.height / 2 / down : Infinity,
+  );
+}
+
+/**
+ * A preferred range for this step: its maximum capped at the distance from Ada to the visible
+ * game area's edge along `aim`, the line between the ship and her, never below its minimum.
+ */
+export function heldRange(
+  view: { readonly height: number; readonly width: number },
   aim: Point,
-  distance: number,
-  side: number,
-): Point {
-  const half = (band.far - band.near) / 2;
-  const radial = Math.max(-1, Math.min(1, (distance - band.near - half) / half));
+  range: PreferredRange,
+): PreferredRange {
+  return {
+    max: Math.max(range.min, Math.min(range.max, viewEdgeDistance(view, aim))),
+    min: range.min,
+  };
+}
+
+/**
+ * Steering that holds `range` from Ada along `aim`: straight in beyond its maximum, straight out
+ * inside its minimum, and sideways on `side` across the range, blending through it.
+ */
+function holdRange(range: PreferredRange, aim: Point, distance: number, side: number): Point {
+  const half = (range.max - range.min) / 2;
+  const radial = half > 0 ? Math.max(-1, Math.min(1, (distance - range.min - half) / half)) : 0;
   const across = Math.sqrt(1 - radial * radial) * side;
   return { x: aim.x * radial - aim.y * across, y: aim.y * radial + aim.x * across };
 }
@@ -942,16 +977,20 @@ function retreatCourse(policy: RetreatPolicy, state: EnemyState): Point {
 
 /**
  * Advances the behaviour phase. Hit-and-run pulls away after a hit or a burst within its
- * bounded retreat policy and cooldown; strafe holds its course for a pass once near Ada, loops
- * on once the range to her opens (`opening`, past closest approach) and comes back beyond its
- * loop distance. Leaving the engagement resets to a fresh attack.
+ * bounded retreat policy and cooldown. Strafe holds its course for a pass once it closes on Ada
+ * within its preferred maximum (`range` this step), loops on once the range to her opens, past
+ * closest approach, and turns back once its outward momentum would carry it to the maximum.
+ * `relative` is its velocity relative to Ada's and `aim` the unit line to her. Leaving the
+ * engagement resets to a fresh attack.
  */
 function nextTactic(
   definition: EnemyDefinition,
   context: WorldContext,
+  range: PreferredRange | undefined,
   next: EnemyState,
+  aim: Point,
   distance: number,
-  opening: boolean,
+  relative: Point,
   state: EnemyState,
 ): TacticState {
   const integrity = enemyIntegrity(next);
@@ -982,17 +1021,19 @@ function nextTactic(
       next.retreat = beginRetreat(context, "hitAndRun", next);
       return enter("retreat");
     }
-  } else if (behaviour.kind === "strafe") {
-    if (tactic.phase === "attack" && distance <= behaviour.passDistance * ENEMY_STRAFE.passEntry) {
+  } else if (behaviour.kind === "strafe" && range) {
+    const closing = relative.x * aim.x + relative.y * aim.y;
+    if (tactic.phase === "attack" && closing > 0 && distance <= range.max) {
       return enter("pass");
     }
+    // It turns back once its outward momentum would carry it to the maximum.
     if (
       (tactic.phase === "pass" || tactic.phase === "loop") &&
-      distance >= behaviour.loopDistance
+      distance - closing * ENEMY_STRAFE.turnBackTurns * definition.physics.turnSeconds >= range.max
     ) {
       return enter("attack");
     }
-    if (tactic.phase === "pass" && opening) {
+    if (tactic.phase === "pass" && closing < 0) {
       return enter("loop");
     }
   }
@@ -1003,16 +1044,21 @@ function nextTactic(
  * Desired movement as a fraction of maximum speed: a unit vector, or shorter on arrival. `aim`
  * points at Ada, or at her last-seen position while she is unseen, `distance` away. `seen` is
  * whether the ship fights her: it sees her, or keeps its fight through a brief loss of sight.
+ * `range` is its preferred range this step (heldRange). A stationary ship never moves.
  */
 function steering(
   definition: EnemyDefinition,
   context: EnemyContext,
   maxSpeed: number,
   seen: boolean,
+  range: PreferredRange | undefined,
   aim: Point,
   distance: number,
   state: EnemyState,
 ): Point {
+  if (definition.behaviour.kind === "stationary") {
+    return { x: 0, y: 0 };
+  }
   const leader = escorted(context, state);
   if (state.returning) {
     if (!definition.navigation) {
@@ -1142,7 +1188,7 @@ function steering(
   if (
     state.archetype === "interceptor" &&
     state.escortOf === null &&
-    distance > definition.engagement &&
+    distance > fightingRange(definition) &&
     travel
   ) {
     const outward = aim.x * travel.x + aim.y * travel.y;
@@ -1158,18 +1204,21 @@ function steering(
   const toward = (scale: number): Point =>
     unit({ x: aim.x * scale + push.x, y: aim.y * scale + push.y });
   const side = circlingSide(state);
-  const band = definition.standoff;
-  /** Strafing along the band on the circling side, for a hold that separation cancels. */
+  /** Strafing across the range on the circling side, for a hold that separation cancels. */
   const along = { x: -aim.y * side, y: aim.x * side };
+  // A hold begins turning against radial momentum over the velocity response time, so a narrow
+  // range does not carry it in and out across the range.
+  const closing = aim.x * state.velocity.x + aim.y * state.velocity.y;
+  const gap = distance - closing * definition.physics.accelerationSeconds;
   /**
-   * Holds `edges` from Ada, or presses in without a band (a heavy). Peer separation that cancels
-   * the hold leaves the ship strafing on its circling side.
+   * Holds `edges` from Ada, or presses in without a range. Peer separation that cancels the hold
+   * leaves the ship strafing on its circling side.
    */
-  const hold = (edges = band, range = distance): Point => {
+  const hold = (edges = range): Point => {
     if (!edges) {
       return toward(1);
     }
-    const held = holdBand(edges, aim, range, side);
+    const held = holdRange(edges, aim, gap, side);
     const course = unit({ x: held.x + push.x, y: held.y + push.y });
     return magnitude(course) ? course : along;
   };
@@ -1184,35 +1233,28 @@ function steering(
     return escortRing(definition, context, maxSpeed, leader, state);
   }
   switch (behaviour.kind) {
-    case "chase": {
-      if (state.archetype !== "retaliator") {
-        return hold();
-      }
-      // Begin turning against radial momentum over the existing velocity response time.
-      const closing = aim.x * state.velocity.x + aim.y * state.velocity.y;
-      return hold(band, distance - closing * definition.physics.accelerationSeconds);
-    }
+    case "chase":
+      return hold();
     case "swarm": {
       // Sinusoidal phase makes the hold erratic without query-dependent RNG.
       const wobble =
         Math.sin(state.age * ENEMY_STEERING.swarmWobbleRadiansPerSecond + state.phase) *
         definition.steering.wobble;
-      const held = band ? holdBand(band, aim, distance, side) : aim;
+      const held = range ? holdRange(range, aim, gap, side) : aim;
       return unit({
         x: held.x - held.y * wobble + push.x,
         y: held.y + held.x * wobble + push.y,
       });
     }
-    case "hitAndRun": {
-      // The attack holds a band centred on the standoff band's near edge.
-      const half = band ? (band.far - band.near) / 2 : 0;
-      return hold(band && { far: band.near + half, near: band.near - half });
-    }
+    case "hitAndRun":
+      // The attack rushes to the near half of its range.
+      return hold(range && { max: (range.min + range.max) / 2, min: range.min });
     case "strafe": {
-      const floor = behaviour.passDistance;
+      // Passes cross Ada at the preferred minimum.
+      const floor = range?.min ?? 0;
       if (state.tactic.phase === "pass" || state.tactic.phase === "loop") {
         // A pass keeps its course, so momentum carries the ship past Ada before it loops back. A
-        // course that would come within the floor's margin bends away from her.
+        // pass bends its course to cross her at the floor's margin; a loop only bends away.
         const course = magnitude(state.velocity) ? unit(state.velocity) : aim;
         const along = Math.max(0, (aim.x * course.x + aim.y * course.y) * distance);
         const miss = {
@@ -1224,7 +1266,7 @@ function steering(
         const margin = floor * ENEMY_STRAFE.floorMargin;
         const bend =
           Math.max(
-            0,
+            state.tactic.phase === "pass" ? -1 : 0,
             Math.min(1, (margin - gap) / (margin - floor * ENEMY_STRAFE.floorBlendShare)),
           ) * ENEMY_STRAFE.bendGain;
         return unit({ x: course.x + away.x * bend, y: course.y + away.y * bend });
@@ -1239,18 +1281,14 @@ function steering(
     case "siege":
       break;
   }
-  // Siege advances slowly while the turrets fire. Close in, a turret ship circles the point it
-  // would hold, Ada, at ENEMY_KEEP_MOVING.turretHoldRadii of its spacing radius.
-  const holdRadius =
-    ENEMY_KEEP_MOVING.turretHoldRadii * spacingRadius(context.routePosition, state);
+  // Siege advances slowly to its preferred range while the turrets fire, then circles Ada inside
+  // it, around the middle of the range, instead of pressing straight in.
   const point = { x: state.position.x + aim.x * distance, y: state.position.y + aim.y * distance };
-  const advance =
-    distance > (1 + LOOP_INWARD) * holdRadius
-      ? toward(1)
-      : unit({
-          x: circling(context, point, holdRadius, side, state).x + push.x,
-          y: circling(context, point, holdRadius, side, state).y + push.y,
-        });
+  const circle =
+    range && distance <= range.max
+      ? circling(context, point, (range.min + range.max) / 2, side, state)
+      : null;
+  const advance = circle ? unit({ x: circle.x + push.x, y: circle.y + push.y }) : toward(1);
   return scaled(magnitude(advance) ? advance : along, behaviour.speedFraction);
 }
 
@@ -1294,8 +1332,13 @@ export function stepEnemy(
   /** A sight-aggressive ship sees Ada within its perception. */
   const sighted =
     perceived && definition.aggression === "sight" && context.engagementAdmitted !== false;
-  /** The ship sees Ada within its firing range. */
-  const fighting = observed && distance <= definition.engagement;
+  /** The ship's fighting range: Ada is in its fight within it. */
+  const reach = fightingRange(definition);
+  /** The ship sees Ada within its fighting range. */
+  const fighting = observed && distance <= reach;
+  /** Its preferred range this step, capped by the visible game area toward it. */
+  const range =
+    definition.preferredRange && heldRange(context.view, aim, definition.preferredRange);
   const packSize = state.packId === null ? 0 : (context.initialPackSizes[state.packId] ?? 0);
   const alive =
     (context.loadedPackMembers === undefined
@@ -1413,12 +1456,14 @@ export function stepEnemy(
     : nextTactic(
         acting,
         context,
+        range,
         next,
+        aim,
         distance,
-        // The range to Ada opens once her relative motion has passed its closest approach.
-        (state.velocity.x - context.playerVelocity.x) * aim.x +
-          (state.velocity.y - context.playerVelocity.y) * aim.y <
-          0,
+        {
+          x: state.velocity.x - context.playerVelocity.x,
+          y: state.velocity.y - context.playerVelocity.y,
+        },
         state,
       );
   /** A retreat or a strafe loop past closest approach breaks off. */
@@ -1481,7 +1526,7 @@ export function stepEnemy(
       ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
       : context.escortTarget && !next.returning && !next.fleeing
         ? follow(definition, context, speed, context.escortTarget, { x: 0, y: 0 }, state)
-        : steering(acting, context, speed, seen, aim, distance, next);
+        : steering(acting, context, speed, seen, range, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&
@@ -1625,6 +1670,7 @@ export function stepEnemy(
     };
   }
   const fire: FireIntent[] = [];
+  // An engaged ship fires on or off screen, each weapon once its reach covers Ada.
   const engagedFire =
     !summoned &&
     !effects.defeated &&
@@ -1633,13 +1679,55 @@ export function stepEnemy(
     !next.fleeing &&
     !breakingOff &&
     next.engaged &&
-    observed &&
-    (retaliation || (context.inPlayView && distance <= definition.engagement));
+    observed;
+  const hullRadius = (definition.sizeRatio * context.adaWidth) / 2;
+  /**
+   * Whether `profile`'s reach from `origin` covers Ada: a ring burst's from the hull's edge, and a
+   * weapon without a fixed reach, the charged lance or a mine layer, within the fighting range.
+   */
+  const covers = (origin: Point, profile: FireProfile): boolean => {
+    const weaponReach = enemyWeaponReach(profile.weapon);
+    if (weaponReach === null) {
+      return distance <= reach;
+    }
+    if (profile.weapon === "ringBurst") {
+      return distance - hullRadius <= weaponReach;
+    }
+    return worldDistance(context, origin, context.player) <= weaponReach;
+  };
   // A fixed forward weapon fires only while its aim point is inside the nose arc.
   const canFire =
     engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, pointed));
   const phasedHeavy = definition.fireClockPolicy === "staggered-and-paused";
-  if (phasedHeavy && canFire && !state.firePhasesInitialized) {
+  // A turret whose art defines muzzles fires from the drawn barrel tip of the hull's drawn
+  // heading and the top's drawn aim frame, cycling barrels by volley; the shot still flies along
+  // the continuous aim. Spear has a flush port on its drawn hull instead.
+  const art = muzzleArtForDefinition(definition) ?? MUZZLE_ART[state.archetype];
+  const layout = muzzleLayout(definition, art);
+  /**
+   * Each weapon hardpoint, its muzzle on the hull as it faced at the start of the step (a fixed
+   * front gun's drawn shot origin), and whether it may fire: once its reach covers Ada, and a
+   * fixed front weapon only while its aim point is in the nose arc, the hull never turning to it.
+   */
+  const mounts = definition.hardpoints.flatMap((part) => {
+    if (part.kind !== "weapon") {
+      return [];
+    }
+    const offset =
+      (part.fixed ? fixedMuzzleOffset(art, part.id, state.facing) : undefined) ??
+      hardpointOffset(definition, context.adaWidth, state.facing, part);
+    const origin = { x: state.position.x + offset.x, y: state.position.y + offset.y };
+    const line = part.fixed ? lineOfFire(origin, part.fire) : null;
+    const armed =
+      (part.fixed
+        ? engagedFire &&
+          line !== null &&
+          withinNoseArc(ENEMY_FORWARD_GUNS.arcRadians, next.facing, line)
+        : canFire) && covers(origin, part.fire);
+    return [{ armed, origin, part }];
+  });
+  // Phases start at the first step any mount may fire.
+  if (phasedHeavy && mounts.some(({ armed }) => armed) && !state.firePhasesInitialized) {
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed = state.hardpoints.some((part) => part.cooldown > 0 || (part.burst ?? 0) > 0);
     if (!resumed) {
@@ -1674,11 +1762,6 @@ export function stepEnemy(
     return current ? turnToward(context.dt, physics.aimTurnSeconds, wanted, current) : wanted;
   };
   let volleys = 0;
-  // A turret whose art defines muzzles fires from the drawn barrel tip of the hull's drawn
-  // heading and the top's drawn aim frame, cycling barrels by volley; the shot still flies along
-  // the continuous aim. Spear has a flush port on its drawn hull instead.
-  const art = muzzleArtForDefinition(definition) ?? MUZZLE_ART[state.archetype];
-  const layout = muzzleLayout(definition, art);
   // A hull weapon with a `port` fires from that flush port's drawn muzzle.
   const spawn = (
     origin: Point,
@@ -1782,12 +1865,18 @@ export function stepEnemy(
   const hullAim = next.aim ?? { x: 0, y: 0 };
   next.primaryCooldown = definition.hardpoints.length
     ? 0
-    : cycle(canFire, definition.fire, state.position, hullAim, null, state.primaryCooldown)
-        .cooldown;
+    : cycle(
+        canFire && covers(state.position, definition.fire),
+        definition.fire,
+        state.position,
+        hullAim,
+        null,
+        state.primaryCooldown,
+      ).cooldown;
   // A second forward weapon fires from its own port along the facing on its own clock.
   if (definition.secondFire && !definition.hardpoints.length) {
     next.secondCooldown = cycle(
-      canFire,
+      canFire && covers(state.position, definition.secondFire),
       definition.secondFire,
       state.position,
       hullAim,
@@ -1797,24 +1886,11 @@ export function stepEnemy(
       definition.secondPort,
     ).cooldown;
   }
-  for (const part of definition.hardpoints) {
+  for (const { armed, origin, part } of mounts) {
     const value = next.hardpoints.find((entry) => entry.id === part.id);
-    if (part.kind === "weapon" && value) {
-      // Muzzles sit on the hull as it faced at the start of the step; a fixed front gun fires
-      // from its drawn shot origin.
-      const offset =
-        (part.fixed ? fixedMuzzleOffset(art, part.id, state.facing) : undefined) ??
-        hardpointOffset(definition, context.adaWidth, state.facing, part);
-      const origin = { x: state.position.x + offset.x, y: state.position.y + offset.y };
-      // A fixed front weapon aims along the facing and fires while its aim point is in the nose
-      // arc; the hull never turns toward it.
-      const line = part.fixed ? lineOfFire(origin, part.fire) : null;
+    if (value) {
+      // A fixed front weapon aims along the facing.
       value.aim = part.fixed ? { ...next.facing } : track(origin, value.aim, part.fire);
-      const armed = part.fixed
-        ? engagedFire &&
-          line !== null &&
-          withinNoseArc(ENEMY_FORWARD_GUNS.arcRadians, next.facing, line)
-        : canFire;
       const fired = cycle(
         armed,
         part.fire,

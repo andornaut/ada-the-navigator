@@ -97,7 +97,6 @@ function engaged(definition: EnemyDefinition, facing: Vector, offset: Vector): E
 const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   dt: 1 / 60,
-  inPlayView: true,
   initialPackSizes: {},
   lead: 1,
   peers: [state],
@@ -105,6 +104,7 @@ const context = (state: EnemyState): EnemyContext => ({
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
+  view: { height: 360, width: 720 },
   visibility: "visible",
 });
 interface Step {

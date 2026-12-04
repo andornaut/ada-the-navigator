@@ -332,14 +332,15 @@ it.each([
       {
         adaWidth: CONTENT.tuning.flight.shipRadius * 2,
         dt: interval,
-        inPlayView: true,
         initialPackSizes: {},
         lead: 1,
         peers: [enemy],
-        player: { x: plan.point.x + 300, y: plan.point.y },
+        // Within every mount's reach, the Ring burst's 200 from the hull's edge included.
+        player: { x: plan.point.x + 180, y: plan.point.y },
         playerVelocity: { x: 0, y: 0 },
         routePosition: 1,
         targetable: true,
+        view: { height: 360, width: 720 },
         visibility: "visible",
       },
       enemy,

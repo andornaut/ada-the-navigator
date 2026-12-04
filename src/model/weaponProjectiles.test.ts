@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import type { Weapon } from "../data/types.ts";
-import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import { BEAM, WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -20,7 +20,6 @@ import {
 import { GameModel } from "./game/gameModel.ts";
 import { noseOffset, nosePoint } from "./nose.ts";
 import { projectileOpacity } from "./playerProjectiles.ts";
-import { playerWeaponCoverage } from "./playerWeaponCoverage.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import {
   flightWorldContext,
@@ -115,10 +114,7 @@ const beamTouches = (at: { x: number; y: number }, point: { x: number; y: number
 // The beam and every shot leave the nose; firing right, along y = nose.y.
 const nose = noseOffset({ x: 1, y: 0 });
 const ahead = (distance: number) => nose.x + distance;
-const playerRange = playerWeaponCoverage(
-  { centre: { x: 0, y: 0 }, viewportHeight: 360, viewportWidth: 720 },
-  { direction: { x: 1, y: 0 }, origin: nose },
-);
+const playerRange = WEAPON_REACH.ada.phaser;
 
 describe("Phaser hitscan beam", () => {
   // A retaliator sturdy enough to survive a level 3 beam, so each hit shows in its hit points.
@@ -496,7 +492,7 @@ describe("integrated weapon projectiles", () => {
     expect(flight.shots).toHaveLength(0);
   });
 
-  it("stops scatter pellets 100 world units from the nose within a step", () => {
+  it("stops scatter pellets 125 world units from the nose within a step", () => {
     const { flight } = launched("scattershot");
     stepFlight(CONTENT, 0.001, { ...idle, aim: { x: 1, y: 1 }, viewportWidth: 960 }, flight);
     // The pellets left the nose of the facing they fired along.
@@ -509,7 +505,7 @@ describe("integrated weapon projectiles", () => {
     for (const shot of pellets) {
       const dx = shot.x - start.x;
       const dy = shot.y - start.y;
-      expect(Math.hypot(dx, dy)).toBeCloseTo(100);
+      expect(Math.hypot(dx, dy)).toBeCloseTo(125);
       expect(shot.life).toBe(0);
       expect(projectileOpacity(shot.fade!, shot.life)).toBe(0);
     }
@@ -568,7 +564,7 @@ describe("integrated weapon projectiles", () => {
     stepFlight(CONTENT, 0.1, { ...idle, viewportWidth: 1200 }, flight);
     stepFlight(CONTENT, 0.1, { ...idle, viewportWidth: 1200 }, restored.state.flight!);
     expect(restored.state).toEqual(model.state);
-    expect(flight.shots.every((shot) => shot.fade?.projectedRange === 100)).toBe(true);
+    expect(flight.shots.every((shot) => shot.fade?.projectedRange === 125)).toBe(true);
     for (const change of [{ initialLife: 0 }, { projectedRange: -1 }, { fadeStartFraction: 1 }]) {
       const invalid = JSON.parse(saved);
       Object.assign(invalid.flight.shots[0].fade, change);
