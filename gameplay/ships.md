@@ -88,9 +88,12 @@ and 3, and her movement heading turns twice as slowly, with `turnSeconds` 0.16,
 0.14 and 0.12.
 A forward-gun ship's `aimTurnSeconds` turns its hull while its nose is on Ada; a
 turret ship's turns its turrets.
-Enemy base top speeds are the same in every galaxy. A swarm matches Ada's
-level-one top speed. The interceptor's top speed exceeds Ada's at every engine
-level. The finale flagship shares the capital's 50-unit top speed and moves at
+The table lists enemy engine level 1, used in Sunflower and Whirlpool. From
+Needle on, every mobile enemy has engine level 2, scaled as Ada's engine tuning
+scales her: `maxSpeed` times 200 / 175, `accelerationSeconds` times 0.80 / 0.95,
+and `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` times 0.875. Enemies
+have no higher engine level. A swarm matches Ada's top speed at the same engine
+level. The interceptor's top speed exceeds Ada's at every engine level. The finale flagship shares the capital's 50-unit top speed and moves at
 its existing siege fraction. Ada swings wide on sharp turns. Small enemies are
 nimble, interceptors carry momentum through passes, and larger ships are
 progressively heavier.
