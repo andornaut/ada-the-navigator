@@ -1425,10 +1425,10 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 - Exclusion zones remain placement and movement rules and grant no protection.
   A station's exclusion zone reaches 320 world units from its centre and a
   friendly destination's 150 ([Ranges](#ranges)). No rock or enemy group is
-  placed in either, and enemy ships steer and move outside them. The 160-world-unit
-  arrival clearance keeps rocks off each launch and arrival point, and the
-  2000-world-unit calm radius above keeps encounters off it. Environmental wrecks keep
-  their own exclusion zone ([Spawn targets](#spawn-targets)).
+  placed in either, and enemy ships steer and move outside them. The
+  150-world-unit arrival clearance keeps rocks off each launch and arrival
+  point, and the 2000-world-unit calm radius above keeps encounters off it.
+  Environmental wrecks keep their own exclusion zone ([Spawn targets](#spawn-targets)).
 
 ## Ranges
 
@@ -1977,8 +1977,7 @@ Ordinary slot-rock requests per open 3×3-chunk area are 40 in Sunflower,
 Within each galaxy, the mean target is uniform; clumps make it uneven locally.
 Moving-rock requests are 30% of the ordinary slot rocks actually placed, in
 every galaxy.
-Count individual rocks in a moving cluster toward that request. A protected or
-blocked path can still reduce the delivered number.
+Count individual rocks in a moving cluster toward that request.
 
 Slot-rock, feature and enemy densities are mean counts per open 3x3-chunk area,
 one ninth per chunk. Each of these requests shrinks in a chunk by the share

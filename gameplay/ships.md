@@ -881,8 +881,10 @@ Warn on first approach within 800 units of the patrol anchor. The patrol
 can engage after 2.5 seconds. Mark a 220-unit-wide bypass on the opposite
 side, at least 950 units from the field centre, beyond the patrol's pursuit
 and weapon reach. Check the bypass against currently represented rock paths
-and separately generated fixed ore rocks. When a chunk first generates,
-ordinary static rocks and moving rock paths avoid the reserved bypass.
+and separately generated fixed ore rocks, using a 30-second path look-ahead
+to choose the covered approach and a clear bypass. When a chunk first
+generates, ordinary static rocks and new moving rocks start outside the
+reserved bypass; a moving rock may cross it.
 Forecast future ambient rock starting positions around the actors' homes
 separately, solely to check home clearance. Keep the bypass usable during
 the fight. If no field can fit both approaches within the existing placement
