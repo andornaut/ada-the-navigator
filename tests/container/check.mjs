@@ -18,7 +18,7 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 // - lint: typecheck, the hook proof (a scratch repository's pre-commit hook accepts and refuses
 //   as it should) and lint-only.
 // - typecheck: TypeScript alone, with no project code run, so it also runs in a plain Node
-//   container.
+//   container: the game (tsconfig.json), then the art tools with Node types (tsconfig.node.json).
 // - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
 // - test: Vitest with at most four workers, once in the default launch-seed world, then the art
 //   tools' node:test suites (art/tools/**/*.test.ts) with at most four processes.
@@ -84,7 +84,10 @@ const RECIPES = {
     node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
     ["node", "--test", "--test-concurrency=4", "art/tools/**/*.test.ts"],
   ],
-  typecheck: [node("node_modules/typescript/bin/tsc", "--noEmit")],
+  typecheck: [
+    node("node_modules/typescript/bin/tsc", "--noEmit"),
+    node("node_modules/typescript/bin/tsc", "--noEmit", "--project", "tsconfig.node.json"),
+  ],
 };
 if (!Object.hasOwn(RECIPES, category) || (category !== "test" && args.length)) {
   console.error(
