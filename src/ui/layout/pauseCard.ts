@@ -1,4 +1,4 @@
-import { UI_SCOPE } from "./tokens.ts";
+import { UI_SCOPE } from "./core/index.ts";
 
 const PAUSE_COLUMNS = `${UI_SCOPE} [data-dialog="pause"] > .ui-modal-body > .ui-modal-content
   > .ada-stack > .ui-layout-columns`;

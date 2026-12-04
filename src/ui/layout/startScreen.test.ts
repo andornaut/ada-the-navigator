@@ -1,7 +1,7 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
-import { TEXT_BUTTON } from "./controls.ts";
+import { TEXT_BUTTON } from "./core/controls.ts";
 import {
   hudButtonTarget,
   hudRect,
@@ -11,9 +11,9 @@ import {
   playView,
   SAFE_MARGIN,
   safeRect,
-} from "./playView.ts";
+} from "./core/playView.ts";
+import { BUTTON_GAP, TYPE } from "./core/tokens.ts";
 import { START_SCREEN, startScreenRects } from "./startScreen.ts";
-import { BUTTON_GAP, TYPE } from "./tokens.ts";
 
 // Art's table (art/layout.md "Start screen"), as left to right and top to bottom.
 const span = ({ height, width, x, y }: Rect) =>

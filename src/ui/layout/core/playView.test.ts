@@ -2,10 +2,18 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_RULE } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { describe, expect, it } from "vitest";
 
-import { TOUCH_STICK as CANONICAL_TOUCH_STICK } from "../../data/layout.ts";
-import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../input/state.ts";
+import { TOUCH_STICK as CANONICAL_TOUCH_STICK } from "../../../data/layout.ts";
+import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
+import { conversationBoxRect } from "../conversationBox.ts";
+import {
+  stickRestCentres,
+  stickTargets,
+  TOUCH_STICK,
+  USE_DISC,
+  useDiscLayout,
+  usePressed,
+} from "../touchControls.ts";
 import { PILL, TEXT_BUTTON } from "./controls.ts";
-import { conversationBoxRect } from "./conversationBox.ts";
 import { fromSafeEdge, safeEdge, slice, units, VIEW_PROPERTIES } from "./css.ts";
 import {
   CONTROL_EDGE,
@@ -45,14 +53,6 @@ import {
   viewScale,
 } from "./playView.ts";
 import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
-import {
-  stickRestCentres,
-  stickTargets,
-  TOUCH_STICK,
-  USE_DISC,
-  useDiscLayout,
-  usePressed,
-} from "./touchControls.ts";
 import { playLayout, viewProperties } from "./viewScale.ts";
 
 const PHONE: Insets = { bottom: 19, left: 43, right: 43, top: 0 };

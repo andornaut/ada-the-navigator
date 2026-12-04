@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { logicalView, playView, viewScale } from "../ui/layout/playView.ts";
+import { logicalView, playView, viewScale } from "../ui/layout/core/playView.ts";
 import {
   cameraWorldView,
   canvasSize,

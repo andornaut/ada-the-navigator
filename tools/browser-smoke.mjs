@@ -427,8 +427,8 @@ try {
   // Use is Chibi's touch disc, drawn on the canvas: its accessible button takes no pointer input,
   // so a thumb taps the canvas at the disc's centre, where the press circle takes it.
   // Phone insets in logical px (art/layout.md): 43 left and right, 19 bottom.
-  const viewScale = await import(new URL("../src/ui/layout/viewScale.ts", import.meta.url));
-  const insetLayout = await import(new URL("../src/ui/layout/playView.ts", import.meta.url));
+  const viewScale = await import(new URL("../src/ui/layout/core/viewScale.ts", import.meta.url));
+  const insetLayout = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
   const PHONE_INSETS = { bottom: 19, left: 43, right: 43, top: 0 };
   // Writes view properties onto #app, where every inset-aware part reads them, and signals a refit.
   const writeView = (entries) =>
@@ -4082,7 +4082,7 @@ try {
     .evaluate((app) => Number(getComputedStyle(app).getPropertyValue("--ada-unit")));
   // The shield sits apart in its pill at the bottom centre (src/data/layout.ts SHIELD_PILL), its
   // Shield level 1 bar inside it, centred across the canvas.
-  const shieldLayout = await import(new URL("../src/ui/layout/playView.ts", import.meta.url));
+  const shieldLayout = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
   const { SPACING } = await import(new URL("../src/data/layout.ts", import.meta.url));
   const shieldSize = {
     barHeight: shieldLayout.SHIELD_PILL.bar.height,
@@ -4478,7 +4478,7 @@ try {
   // area's left edge, at 720x360 and on an 844x390 phone, without and with insets (left and right
   // 43, bottom 19 logical), first run and with a save.
   const { START_SCREEN } = await import(new URL("../src/data/layout.ts", import.meta.url));
-  const startPlayView = await import(new URL("../src/ui/layout/playView.ts", import.meta.url));
+  const startPlayView = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
   const startScreenAt = async (name, size, insets) => {
     await page.setViewportSize(size);
     await page.evaluate((logical) => {

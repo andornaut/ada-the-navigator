@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { controlHelpText } from "../ui/controlHelp.ts";
-import { SHIELD_PILL } from "../ui/layout/playView.ts";
+import { SHIELD_PILL } from "../ui/layout/core/playView.ts";
 import { ANDROMEDA_CHAPTER } from "./andromeda.ts";
 import { SUNFLOWER_BOSS_CUES, WHIRLPOOL_BOSS_CUES } from "./capitalBosses.ts";
 import { CONTROL_WORDS } from "./controlWords.ts";

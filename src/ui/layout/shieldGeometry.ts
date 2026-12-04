@@ -1,4 +1,4 @@
-import { SHIELD_PILL, shieldBarWidth, shieldPillWidth } from "./playView.ts";
+import { SHIELD_PILL, shieldBarWidth, shieldPillWidth } from "./core/index.ts";
 
 /** Approved shield geometry in physical pixels: five equal gaps around one dark background. */
 export function shieldRasterGeometry(

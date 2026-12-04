@@ -17,7 +17,7 @@ import {
 import type { SpaceObject } from "../model/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/colours.ts";
+import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/core/colours.ts";
 import {
   createNeedleRenderer,
   type NeedleImage,

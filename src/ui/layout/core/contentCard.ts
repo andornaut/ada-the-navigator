@@ -1,7 +1,7 @@
-import { CONTROL_ROW, TEXT_BUTTON } from "../../data/layout.ts";
+import { CONTROL_ROW, TEXT_BUTTON } from "../../../data/layout.ts";
 import { BUTTON_GAP } from "./tokens.ts";
 
-export { SCROLL } from "../../data/layout.ts";
+export { SCROLL } from "../../../data/layout.ts";
 export { CARD_CONTENT, cardHeaderLayout, cardTitleReserve } from "./cardFrame.ts";
 
 /**

@@ -21,14 +21,14 @@ import {
 } from "../actions/actionBinding.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { rootPressGuard } from "../actions/pressScope.ts";
-import { units, VIEW_HOST_ID } from "../layout/css.ts";
+import { units, VIEW_HOST_ID } from "../layout/core/css.ts";
 import {
   hudRect,
   logicalView,
   NO_INSETS,
   STORY_PANEL_TOP,
   STORY_SKIP,
-} from "../layout/playView.ts";
+} from "../layout/core/playView.ts";
 import { BOX_OCCUPANT, boxOccupant, NOTICE_STYLE } from "../notice.ts";
 import {
   COMPACT_PORTRAITS,

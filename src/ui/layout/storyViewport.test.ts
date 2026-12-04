@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { logicalView, playView } from "./playView.ts";
+import { logicalView, playView } from "./core/playView.ts";
 import { storyBackdropRect } from "./storyPage.ts";
 
 it.each([

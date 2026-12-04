@@ -11,7 +11,7 @@ import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
-import { NO_INSETS } from "../layout/playView.ts";
+import { NO_INSETS } from "../layout/core/playView.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";

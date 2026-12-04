@@ -69,7 +69,7 @@ const [
   import(new URL("../src/data/asteroidCatalog.ts", import.meta.url)),
   import(new URL("../src/art/asteroidArt.ts", import.meta.url)),
   import(new URL("../src/ui/deviceSettings.ts", import.meta.url)),
-  import(new URL("../src/ui/layout/viewScale.ts", import.meta.url)),
+  import(new URL("../src/ui/layout/core/viewScale.ts", import.meta.url)),
   import(new URL("../src/data/galaxies.ts", import.meta.url)),
 ]);
 

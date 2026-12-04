@@ -1,6 +1,5 @@
-import { font, units } from "./css.ts";
+import { BUTTON_FACE, font, SPACING, TEXT_TOKENS, TYPE, UI_SCOPE, units } from "./core/index.ts";
 import { SHOP_ROW } from "./shopCard.ts";
-import { BUTTON_FACE, SPACING, TEXT_TOKENS, TYPE, UI_SCOPE } from "./tokens.ts";
 
 /** Ship geometry uses the shared card and text roles, in logical px. */
 export const SHIP_CARD = {

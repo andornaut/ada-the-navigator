@@ -12,7 +12,7 @@ import {
   readEngineJets,
   readJetMouths,
 } from "../../art/index.ts";
-import { fromAreaLeft, fromAreaTop, units } from "../layout/css.ts";
+import { fromAreaLeft, fromAreaTop, units } from "../layout/core/css.ts";
 import { START_SCREEN } from "../layout/startScreen.ts";
 import { START_SCREEN_CLASS, START_SCREEN_STYLE } from "./startScreen.ts";
 import { jetPolygons, readTitleScreen, type TitleAsset, titleShip } from "./titleScreen.ts";

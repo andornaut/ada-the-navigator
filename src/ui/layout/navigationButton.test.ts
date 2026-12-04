@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 
 import { MODAL_STYLE } from "../modal.ts";
-import { units } from "./css.ts";
+import { units } from "./core/css.ts";
+import { PAUSE_BUTTON } from "./core/playView.ts";
 import { NAVIGATION_BUTTON_STYLE } from "./navigationButton.ts";
-import { PAUSE_BUTTON } from "./playView.ts";
 
 const nav = ":is(.ada-pause,.ada-exit-open)";
 

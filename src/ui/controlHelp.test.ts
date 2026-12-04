@@ -14,8 +14,8 @@ import {
   controlHelpText,
   createControlHelp,
 } from "./controlHelp.ts";
-import { INLINE_CONTROL } from "./layout/controls.ts";
-import { TYPE } from "./layout/tokens.ts";
+import { INLINE_CONTROL } from "./layout/core/controls.ts";
+import { TYPE } from "./layout/core/tokens.ts";
 
 // A stand-in for the few DOM members the renderer uses.
 class FakeNode {

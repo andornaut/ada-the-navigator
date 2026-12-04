@@ -8,17 +8,17 @@ import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { openingScene } from "../../model/storybook.ts";
 import { AWAITING_TAB, SPEAKING_FRAME_MS, TAB_COLOURS } from "../dialoguePortraits.ts";
-import { TEXT_BUTTON } from "../layout/controls.ts";
-import { font, fromHudEdge, safeEdge, units } from "../layout/css.ts";
+import { TEXT_BUTTON } from "../layout/core/controls.ts";
+import { font, fromHudEdge, safeEdge, units } from "../layout/core/css.ts";
 import {
   HUD_BUTTON,
   HUD_ROW,
   STORY_PANEL_TOP,
   STORY_ROOM_PANEL_TOP,
   STORY_SKIP,
-} from "../layout/playView.ts";
+} from "../layout/core/playView.ts";
+import { SMALL_BUTTON_GAP, SPACING, TYPE } from "../layout/core/tokens.ts";
 import { STORY_CHOICE_GAP, STORY_PANEL } from "../layout/storyPage.ts";
-import { SMALL_BUTTON_GAP, SPACING, TYPE } from "../layout/tokens.ts";
 import { MODAL_STYLE } from "../modal.ts";
 import {
   preloadStoryImages,

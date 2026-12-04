@@ -2,11 +2,17 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setControlPlacement } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 
 import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
-import { CARD_CONTENT, cardHeaderLayout, listCardHeader } from "./layout/cardFrame.ts";
-import { type CardSize, SCROLL } from "./layout/contentCard.ts";
-import { type ButtonTag, FOCUS_RING } from "./layout/controls.ts";
-import { units } from "./layout/css.ts";
-import { TYPE } from "./layout/tokens.ts";
+import {
+  type ButtonTag,
+  CARD_CONTENT,
+  cardHeaderLayout,
+  type CardSize,
+  FOCUS_RING,
+  listCardHeader,
+  SCROLL,
+  TYPE,
+  units,
+} from "./layout/core/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/viewScaleBridge.ts";
 import type { SWITCH_FRAME } from "./modal/style.ts";
 
@@ -15,8 +21,13 @@ import type { SWITCH_FRAME } from "./modal/style.ts";
 // offer, the cheats card, Paused and Travel share these styles and builders. Every size is a
 // logical px through src/ui/layout.
 
-export { BUTTON_SLICE, type ButtonTag } from "./layout/controls.ts";
-export { BUTTON_FACE, TEXT_TOKENS, UI_SCOPE } from "./layout/tokens.ts";
+export {
+  BUTTON_FACE,
+  BUTTON_SLICE,
+  type ButtonTag,
+  TEXT_TOKENS,
+  UI_SCOPE,
+} from "./layout/core/index.ts";
 
 export type ButtonRole = "primary" | "secondary";
 
@@ -56,7 +67,7 @@ export interface CardParts {
   readonly title: HTMLHeadingElement;
   // Stops refitting the card as the view resizes.
   dispose(): void;
-  // Sizes the shown card to its content (src/ui/layout/contentCard.ts); call after its content
+  // Sizes the shown card to its content (src/ui/layout/core/contentCard.ts); call after its content
   // changes.
   fit(): void;
 }

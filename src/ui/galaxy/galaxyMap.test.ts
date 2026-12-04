@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { units } from "../layout/css.ts";
+import { units } from "../layout/core/css.ts";
 import { GALAXY_MAP, GALAXY_MAP_PANEL } from "../layout/galaxyMap.ts";
 import { MODAL_STYLE } from "../modal.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";

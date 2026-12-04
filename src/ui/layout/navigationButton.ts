@@ -1,8 +1,5 @@
 import { HUD_BUTTON } from "../../data/layout.ts";
-import { COLOURS } from "./colours.ts";
-import { units } from "./css.ts";
-import { PAUSE_BUTTON } from "./playView.ts";
-import { TEXT_TOKENS, UI_SCOPE } from "./tokens.ts";
+import { COLOURS, PAUSE_BUTTON, TEXT_TOKENS, UI_SCOPE, units } from "./core/index.ts";
 
 export const NAVIGATION_DISCS = ":is(.ada-pause,.ada-exit-open)";
 // The navigation art's inner face radius at rest (art/controls.md "Pause").

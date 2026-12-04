@@ -5,8 +5,8 @@ import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { TEXT_TOKENS, UI_SCOPE } from "../layout/core/tokens.ts";
 import { SHIP_CARD_STYLE } from "../layout/shipCard.ts";
-import { TEXT_TOKENS, UI_SCOPE } from "../layout/tokens.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import {
   aboardLabel,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { FOCUS_RING, PILL, TEXT_BUTTON } from "./controls.ts";
+import { FOCUS_RING, PILL, TEXT_BUTTON } from "./core/controls.ts";
+import { BUTTON_GAP, SPACING, TYPE } from "./core/tokens.ts";
 import {
   BALANCE,
   CONFIRM_ITEM,
@@ -11,7 +12,6 @@ import {
   shopRowHeight,
   shopRowWidth,
 } from "./shopCard.ts";
-import { BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
 
 // art/layout.md "Shop item row", value for value.
 describe("shop item row", () => {

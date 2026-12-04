@@ -9,9 +9,15 @@ import type { GalaxyNumber } from "../../../data/types.ts";
 import { uiIconUrl } from "../../../data/uiIconUrl.ts";
 import { EXPLORED_RADIUS } from "../../../model/explored.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
-import { CARD_CLOSE } from "../../layout/cardFrame.ts";
-import { logicalView, NO_INSETS, safeInsets, safeRect, viewScale } from "../../layout/playView.ts";
-import { SPACING } from "../../layout/tokens.ts";
+import { CARD_CLOSE } from "../../layout/core/cardFrame.ts";
+import {
+  logicalView,
+  NO_INSETS,
+  safeInsets,
+  safeRect,
+  viewScale,
+} from "../../layout/core/playView.ts";
+import { SPACING } from "../../layout/core/tokens.ts";
 import {
   adaAngle,
   chipRect,

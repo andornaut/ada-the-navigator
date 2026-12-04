@@ -1,6 +1,5 @@
 import { LOADING_LAYER } from "../../data/layout.ts";
-import { UNLISTED_COLOURS } from "./colours.ts";
-import { pixels } from "./css.ts";
+import { pixels, UNLISTED_COLOURS } from "./core/index.ts";
 
 /** Above every game layer, the loading bar included, and outside the game area's bands. */
 export const FPS_LAYER = LOADING_LAYER + 10;

@@ -7,8 +7,7 @@ import {
 import { LOADING_LAYER } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { subscribeLoadingProgress } from "../loading/index.ts";
-import { pixels } from "./layout/css.ts";
-import { VIEW_SCALE_EVENT } from "./layout/viewScale.ts";
+import { pixels, VIEW_SCALE_EVENT } from "./layout/core/index.ts";
 import { TEXT_TOKENS } from "./modal.ts";
 
 // The loading bar's look (art/layout.md "Loading bar"), its whole spec in LOADING_BAR: along the

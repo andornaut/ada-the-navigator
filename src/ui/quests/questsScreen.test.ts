@@ -8,7 +8,7 @@ import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { slice, units } from "../layout/css.ts";
+import { slice, units } from "../layout/core/css.ts";
 import { QUEST_ICON, QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
 import { mapScreenLabels } from "../map/index.ts";
 import { MAP_SCREEN } from "../map/layout/index.ts";
@@ -100,7 +100,7 @@ it("draws an objective's map symbol on the list row's face-colour chip, never an
   // art/layout.md "Quest detail": a 20 disc in the symbol's face, a 1 ink edge inside it and the
   // ink glyph centred.
   const { questObjectiveFace } = await import("./questsScreen.ts");
-  const { COLOURS } = await import("../layout/colours.ts");
+  const { COLOURS } = await import("../layout/core/colours.ts");
   const visit = { checked: false, label: "Visit", location: "growers" };
   expect(questObjectiveFace(entry, visit)).toBe(TASK_COLORS.story);
   const job = { ...entry, line: { ...entry.line, kind: "job" as const } };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SHIELD_PILL } from "./playView.ts";
+import { SHIELD_PILL } from "./core/playView.ts";
 import { shieldRasterGeometry } from "./shieldGeometry.ts";
 
 describe("approved shield geometry", () => {

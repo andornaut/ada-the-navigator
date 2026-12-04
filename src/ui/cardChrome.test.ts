@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { INTERACTION_STYLE } from "./conversation/conversation.ts";
-import { FOCUS_RING } from "./layout/controls.ts";
-import { units } from "./layout/css.ts";
+import { FOCUS_RING } from "./layout/core/controls.ts";
+import { units } from "./layout/core/css.ts";
+import { BUTTON_GAP, STACK_BUTTON_GAP } from "./layout/core/tokens.ts";
 import { STATION_STYLE } from "./layout/stationStyle.ts";
-import { BUTTON_GAP, STACK_BUTTON_GAP } from "./layout/tokens.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { createCard, MODAL_STYLE, UI_SCOPE } from "./modal.ts";
 

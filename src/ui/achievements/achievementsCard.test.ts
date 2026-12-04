@@ -4,9 +4,9 @@ import { ACHIEVEMENTS } from "../../data/achievements.ts";
 import { CONTENT } from "../../data/content.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
-import { listCardHeader } from "../layout/cardFrame.ts";
-import { TEXT_BUTTON } from "../layout/controls.ts";
-import { SPACING, TYPE } from "../layout/tokens.ts";
+import { listCardHeader } from "../layout/core/cardFrame.ts";
+import { TEXT_BUTTON } from "../layout/core/controls.ts";
+import { SPACING, TYPE } from "../layout/core/tokens.ts";
 import {
   achievementColumnWidth,
   achievementPage,

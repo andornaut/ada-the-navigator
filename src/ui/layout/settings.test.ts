@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CARD_WIDTH_CAPS } from "./contentCard.ts";
+import { CARD_WIDTH_CAPS } from "./core/contentCard.ts";
 import { settingsColumns, settingsTitleInkTop } from "./settings.ts";
 
 const context = { availableWidth: 688 };

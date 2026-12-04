@@ -11,7 +11,7 @@ import * as actionBinding from "../../ui/actions/actionBinding.ts";
 import { bindAdaActionRoot } from "../../ui/actions/holdActionsAdapter.ts";
 import { enterPressView, inCurrentView, rootPressGuard } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
-import { SCROLL } from "../../ui/layout/contentCard.ts";
+import { SCROLL } from "../../ui/layout/core/contentCard.ts";
 import { readViewUnit } from "../../ui/layoutDom/viewScaleBridge.ts";
 import { createHudNavigationButton } from "../../ui/pauseButton.ts";
 import { EXIT_SHOWN_ATTRIBUTE } from "../../ui/settings/index.ts";

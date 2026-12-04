@@ -1,7 +1,7 @@
 import { type LayoutNode, validateLayoutTree } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { expect, it } from "vitest";
 
-import { CARD_CONTENT } from "../layout/contentCard.ts";
+import { CARD_CONTENT } from "../layout/core/contentCard.ts";
 import { SETTINGS_COLUMN_GAP } from "../layout/settings.ts";
 import { type SettingsLayoutSchema, settingsTree } from "./settingsTree.ts";
 

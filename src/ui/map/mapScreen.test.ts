@@ -8,7 +8,7 @@ import { GALAXY_LANDMARK_KINDS } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { MapPlace } from "../../model/map.ts";
-import { units } from "../layout/css.ts";
+import { units } from "../layout/core/css.ts";
 import { MAP_COLORS, MAP_GLYPHS, MAP_SYMBOL, MAP_THREAT_FACE } from "./layout/mapScreen.ts";
 import {
   chipFace,

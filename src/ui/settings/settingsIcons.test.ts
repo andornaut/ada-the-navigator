@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { units } from "../layout/css.ts";
+import { units } from "../layout/core/css.ts";
 import { SETTING_ICON_INK_TOP, SETTING_ICONS, showIcon, STEPS_GLYPHS } from "./settingsIcons.ts";
 
 describe("install steps glyphs", () => {

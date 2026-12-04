@@ -8,7 +8,7 @@ import {
   FRAME_LINE,
   STORY_BUTTON,
   TEXT_BUTTON,
-} from "../../data/layout.ts";
+} from "../../../data/layout.ts";
 
 export {
   BUTTON_SLICE,
@@ -20,7 +20,7 @@ export {
   PILL,
   STORY_BUTTON,
   TEXT_BUTTON,
-} from "../../data/layout.ts";
+} from "../../../data/layout.ts";
 
 export type ButtonTag = "disabled" | "normal" | "pressed";
 export const BUTTON_SHEETS = ["ui-button", "ui-button-primary", "ui-button-tile"] as const;

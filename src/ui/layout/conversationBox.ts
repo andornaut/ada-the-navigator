@@ -1,7 +1,7 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { CONVERSATION_BOX, SAFE_MARGIN } from "../../data/layout.ts";
-import { hudRect, type Insets, playView, safeRect, type Size } from "./playView.ts";
+import { hudRect, type Insets, playView, safeRect, type Size } from "./core/index.ts";
 export { CONVERSATION_BOX } from "../../data/layout.ts";
 
 // The in-flight conversation box (art/layout.md "Conversation box"), shared with Chibi, in logical

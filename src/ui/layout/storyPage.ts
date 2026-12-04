@@ -2,7 +2,7 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { SAFE_MARGIN, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { type Insets, playView, safeRect, type Size } from "./playView.ts";
+import { type Insets, playView, safeRect, type Size } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 
 export const STORY_CHOICE_GAP = 16;

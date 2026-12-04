@@ -11,9 +11,7 @@ import {
   rootPressGuard,
 } from "./actions/index.ts";
 import { adaForegroundInput } from "./foregroundInput.ts";
-import { loadingFailureLayout } from "./layout/loadingFailureLayout.ts";
-import { viewScale } from "./layout/playView.ts";
-import { VIEW_SCALE_EVENT } from "./layout/viewScale.ts";
+import { loadingFailureLayout, VIEW_SCALE_EVENT, viewScale } from "./layout/core/index.ts";
 
 function recoveryUnit(root: HTMLElement): number {
   const viewport = root.ownerDocument.defaultView;

@@ -46,11 +46,14 @@ describes their implementation.
 - **UI:** [`src/ui/`](ui/) holds the HTML interface drawn over the canvas: the
   start screen, cards, storybook, station, map, settings, HUD and touch sticks.
   [`src/ui/layout/index.ts`](ui/layout/index.ts) exposes shared geometry and
-  layout tokens. [`src/ui/layout/dom.ts`](ui/layout/dom.ts) adds browser
-  measurements and button skin helpers for the loaded game. Crash and startup
-  paths keep their direct imports so they can load before the game. Vite
-  reads stylesheet modules directly to keep raw CSS and stylesheet-only code
-  out of the layout entries.
+  layout tokens. Its core area, [`src/ui/layout/core/index.ts`](ui/layout/core/index.ts),
+  holds the tokens, units, play view frame and card and control frames that the
+  crash and startup paths load before the game.
+  [`src/ui/layoutDom/index.ts`](ui/layoutDom/index.ts) adds browser
+  measurements and button skin helpers for the loaded game. The UI stylesheet
+  reads the layout's style strings through
+  [`src/ui/layout/styles/index.ts`](ui/layout/styles/index.ts), which keeps raw
+  CSS and stylesheet-only code out of the layout entries.
 - **Page:** [`src/loading/`](loading/) drives the kit's DOM progress bar,
   and [`src/pwa/`](pwa/) holds cache policy and install and update flows.
 - **Build:** [`src/build/`](build/) holds the Node-only code the Vite build runs:

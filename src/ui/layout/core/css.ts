@@ -1,5 +1,5 @@
-import { HUD_EDGE } from "../../data/layout.ts";
-import { SCREEN } from "../../data/screen.ts";
+import { HUD_EDGE } from "../../../data/layout.ts";
+import { SCREEN } from "../../../data/screen.ts";
 import { NO_INSETS, type Side } from "./playView.ts";
 
 // CSS for logical sizes. The view-scale bridge (viewScale.ts) sets these custom properties on the

@@ -1,6 +1,5 @@
-import { units } from "./css.ts";
+import { SPACING, units } from "./core/index.ts";
 import { SHIP_CARD } from "./shipCard.ts";
-import { SPACING } from "./tokens.ts";
 
 /** Header and quantity geometry for the shared weapon and resource cards. */
 export const DETAIL_CARD_STYLE = `

@@ -1,6 +1,6 @@
 import type { LoadingFailurePresentation } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
 
-import { FRAME_LINE, SPACING, TEXT_BUTTON, TYPE } from "../../data/layout.ts";
+import { FRAME_LINE, SPACING, TEXT_BUTTON, TYPE } from "../../../data/layout.ts";
 import { COLOURS } from "./colours.ts";
 import { BUTTON_GAP } from "./tokens.ts";
 

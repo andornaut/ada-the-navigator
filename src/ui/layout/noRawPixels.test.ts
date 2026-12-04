@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
+import { COLOURS, UNLISTED_COLOURS } from "./core/colours.ts";
 
 // Every DOM UI size reads src/ui/layout (art/layout.md "Verification"): outside it, src/ui writes
 // no raw CSS px and assigns no numeric literal to a geometry property. The style modules inside
@@ -267,7 +267,7 @@ describe("DOM UI sizes", () => {
         "layout/stationStyle.ts",
       ]),
     );
-    expect(checked).not.toContain("layout/css.ts");
+    expect(checked).not.toContain("layout/core/css.ts");
     expect(
       ALLOWED_SIZES.filter(
         (entry) => !existsSync(join(UI, entry.file)) || !checked.includes(entry.file),

@@ -7,8 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
-import { units } from "../layout/css.ts";
-import { VIEW_SCALE_EVENT } from "../layout/viewScale.ts";
+import { units } from "../layout/core/css.ts";
+import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 
 const fixture = vi.hoisted(() => {
   class Node extends EventTarget {

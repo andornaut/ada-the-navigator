@@ -1,6 +1,6 @@
 import { COLOURS } from "./colours.ts";
 
-export { SPACING, TYPE } from "../../data/layout.ts";
+export { SPACING, TYPE } from "../../../data/layout.ts";
 
 // Ada's spacing and type tokens (art/layout.md "Spacing tokens"), in logical px: the pixels of
 // the logical view, which the canvas and the DOM overlay both scale by s (playView.ts).

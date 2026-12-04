@@ -9,7 +9,6 @@ import { PROJECT_RELAYS, PROJECT_THANKS } from "../../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { SHIP_HEADINGS } from "../../model/nose.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
-import { PILL } from "./controls.ts";
 import {
   CONVERSATION_BOX,
   conversationBoxRect,
@@ -19,6 +18,7 @@ import {
   conversationTextTop,
   shipHullTop,
 } from "./conversationBox.ts";
+import { PILL } from "./core/controls.ts";
 import {
   HUD_AMMO_COUNT,
   HUD_BUTTON,
@@ -35,8 +35,8 @@ import {
   safeInsets,
   type Size,
   STATUS_PILL,
-} from "./playView.ts";
-import { SPACING, TYPE } from "./tokens.ts";
+} from "./core/playView.ts";
+import { SPACING, TYPE } from "./core/tokens.ts";
 
 // Phone landscape and desktop CSS boxes, at the logical view each gives.
 const BASE = { height: 360, width: 720 };

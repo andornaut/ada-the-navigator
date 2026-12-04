@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { VIEW_PROPERTIES } from "./layout/css.ts";
+import { VIEW_PROPERTIES } from "./layout/core/css.ts";
 import { markerFootprints } from "./markerFootprints.ts";
 
 function fixture() {

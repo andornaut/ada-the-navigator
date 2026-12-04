@@ -1,8 +1,7 @@
 import controlPresentationCss from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation.css?raw";
 import controlsCss from "@andornaut/game-kit/runtime/web/ui/dom/controls.css?raw";
 
-import { font, kitUnits, units } from "./css.ts";
-import { SPACING, TEXT_TOKENS, TYPE } from "./tokens.ts";
+import { font, kitUnits, SPACING, TEXT_TOKENS, TYPE, units } from "./core/index.ts";
 
 export const ADA_CONTROL_PRESENTATION_STYLE = `${controlsCss}\n${controlPresentationCss}
 .ada-button-presentation{

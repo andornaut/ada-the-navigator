@@ -2,8 +2,8 @@ import { validateLayoutTree } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { describe, expect, it } from "vitest";
 
 import { SPACING } from "../../data/layout.ts";
-import { COLOURS } from "../layout/colours.ts";
-import { units } from "../layout/css.ts";
+import { COLOURS } from "../layout/core/colours.ts";
+import { units } from "../layout/core/css.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import type { StationJob } from "./station.ts";
 import { stationJobRowTree } from "./stationJobsTree.ts";

@@ -2,6 +2,8 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import { SHIP_NOSE } from "../../model/nose.ts";
+import { NO_INSETS } from "./core/playView.ts";
+import { SPACING } from "./core/tokens.ts";
 import {
   GALAXY_MAP,
   GALAXY_MAP_ARC,
@@ -14,8 +16,6 @@ import {
   unlockFlightSeconds,
   unlockSeconds,
 } from "./galaxyMap.ts";
-import { NO_INSETS } from "./playView.ts";
-import { SPACING } from "./tokens.ts";
 
 const BASE = { height: 360, width: 720 };
 const PHONE = { bottom: 19, left: 43, right: 43, top: 0 };

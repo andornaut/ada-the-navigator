@@ -8,7 +8,7 @@ import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { exploreAround } from "../../testing/explored.ts";
 import { playOpening, supportEntropy } from "../../testing/launch.ts";
-import { NO_INSETS } from "../layout/playView.ts";
+import { NO_INSETS } from "../layout/core/playView.ts";
 import {
   fitRegion,
   innerRegion,

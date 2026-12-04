@@ -2,8 +2,7 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { HUD_BUTTON } from "../data/layout.ts";
 import { ADA_ACTION_HOLD_MS, bindAdaAction, resolveAdaHoldAction } from "./actions/index.ts";
-import { CARD_CLOSE } from "./layout/cardFrame.ts";
-import { units } from "./layout/css.ts";
+import { CARD_CLOSE, units } from "./layout/core/index.ts";
 
 // Mask only the idle atlas frame. The active sprite keeps its own face and ink.
 const CLOSE_GLYPH_MASK = `mask:url('/art/ui/sprites/ui-close.png') 0 0 /

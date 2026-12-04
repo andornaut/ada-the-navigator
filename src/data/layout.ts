@@ -17,7 +17,7 @@ import { COLOURS, UNLISTED_COLOURS } from "./uiColours.ts";
 // Above every page layer and the modal layer (modal.test.ts "modal stacking").
 export const LOADING_LAYER = 40;
 
-// tokens (src/ui/layout/tokens.ts)
+// tokens (src/ui/layout/core/tokens.ts)
 
 export const SPACING = {
   // Between columns that are not buttons.
@@ -45,7 +45,7 @@ export const TYPE = {
   story: { lineHeight: 26, size: 18, weight: 400 },
 } as const;
 
-// controls (src/ui/layout/controls.ts)
+// controls (src/ui/layout/core/controls.ts)
 
 // Standard actions: 48 high, a 44 face between a 2 top edge and a 2 lip; pressed, the face sinks
 // 2 and covers the lip. Content insets 16 across and 11 down from the face, so a wrapped label
@@ -121,10 +121,10 @@ export const PILL = {
   text: TYPE.label,
 } as const;
 
-// cardFrame (src/ui/layout/cardFrame.ts)
+// cardFrame (src/ui/layout/core/cardFrame.ts)
 
 // The modal card's frame and header (art/layout.md "Modals"), as Chibi's
-// src/ui/layout/cardFrame.ts, in logical px.
+// src/ui/layout/core/cardFrame.ts, in logical px.
 export const CARD_CONTENT = {
   closeInset: 6,
   closeSize: 24,
@@ -153,7 +153,7 @@ export const UI_FONT_FACE = {
   descent: 434 / 2048,
 } as const;
 
-// contentCard (src/ui/layout/contentCard.ts)
+// contentCard (src/ui/layout/core/contentCard.ts)
 
 // A card's scrolling region: it reserves a 6 gap and an 8 track on its right inside the padding,
 // the thumb inset 1 in the track, and keeps endPad below its last control at the scroll end. A
@@ -236,7 +236,7 @@ export const ITEM_NOTICE = {
   top: 34.5,
 } as const;
 
-// playView (src/ui/layout/playView.ts)
+// playView (src/ui/layout/core/playView.ts)
 
 // HUD controls' safe-rect margin, and the gap between HUD buttons.
 export const CONTROL_EDGE = 8;
@@ -322,7 +322,7 @@ export const COUNT_EM = TYPE.label.size / 2048;
 // From the status pill's bottom edge to a +N tick's line box top.
 const TICK_GAP = 3;
 
-// The status pill's authored parts (src/ui/layout/playView.ts STATUS_PILL adds its x): PILL's
+// The status pill's authored parts (src/ui/layout/core/playView.ts STATUS_PILL adds its x): PILL's
 // height and radius, padded `padding` at each end, tighter than PILL.padding; each count iconGap
 // from its icon, each divider dividerGap from its neighbours.
 export const STATUS_PILL_LAYOUT = {

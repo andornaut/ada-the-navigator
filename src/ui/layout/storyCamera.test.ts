@@ -1,7 +1,7 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
-import { type Insets, logicalView, type Size } from "./playView.ts";
+import { type Insets, logicalView, type Size } from "./core/playView.ts";
 import {
   STORY_BACKGROUND,
   storyBackgroundScale,

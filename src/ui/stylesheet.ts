@@ -11,17 +11,19 @@ import { CONTROL_HELP_STYLE } from "./controlHelp.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
-import { ACTION_FOOTER_STYLE } from "./layout/actionFooter.ts";
-import { UNLISTED_COLOURS } from "./layout/colours.ts";
-import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
-import { DETAIL_CARD_STYLE } from "./layout/detailCard.ts";
-import { FPS_STYLE } from "./layout/fpsCounter.ts";
-import { NAVIGATION_BUTTON_STYLE } from "./layout/navigationButton.ts";
-import { ADA_PAGER_STYLE } from "./layout/pager.ts";
-import { PAUSE_GRID_STYLE } from "./layout/pauseCard.ts";
-import { QUESTS_SCREEN_STYLE } from "./layout/questsScreen.ts";
-import { SHIP_CARD_STYLE } from "./layout/shipCard.ts";
-import { STATION_STYLE } from "./layout/stationStyle.ts";
+import { UNLISTED_COLOURS } from "./layout/index.ts";
+import {
+  ACTION_FOOTER_STYLE,
+  ADA_CONTROL_PRESENTATION_STYLE,
+  ADA_PAGER_STYLE,
+  DETAIL_CARD_STYLE,
+  FPS_STYLE,
+  NAVIGATION_BUTTON_STYLE,
+  PAUSE_GRID_STYLE,
+  QUESTS_SCREEN_STYLE,
+  SHIP_CARD_STYLE,
+  STATION_STYLE,
+} from "./layout/styles/index.ts";
 import { LOADING_STYLE } from "./loadingBar.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { NOTICE_STYLE } from "./notice.ts";

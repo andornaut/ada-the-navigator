@@ -1,7 +1,13 @@
 import { type Plugin, runnerImport } from "vite";
 
-type StylesheetModule = typeof import("../ui/stylesheet.ts");
-type BootColoursModule = typeof import("../ui/layout/bootSplashColours.ts");
+// The exports read from the module at `source`: the interface or crash stylesheet, or the boot
+// splash colours keyed by their stylesheet variable names.
+interface StylesheetModule {
+  readonly UI_STYLESHEET: string;
+}
+interface BootColoursModule {
+  readonly BOOT_SPLASH_COLOURS: Readonly<Record<string, string>>;
+}
 
 // The CSS module the game imports for the HTML interface's stylesheet.
 // Ends in .css, so Vite's CSS pipeline takes it: a build bundles it into the importing chunk's CSS

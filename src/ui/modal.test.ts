@@ -4,11 +4,11 @@ import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/a
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
-import { CARD_CLOSE } from "./layout/cardFrame.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
-import { CONTROL_ROW, TEXT_BUTTON } from "./layout/controls.ts";
-import { font, slice, units } from "./layout/css.ts";
-import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/tokens.ts";
+import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
+import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
+import { font, slice, units } from "./layout/core/css.ts";
+import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loadingBar.ts";
 import {
   actionOrder,

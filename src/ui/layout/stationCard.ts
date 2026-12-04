@@ -12,9 +12,8 @@ import {
   TEXT_BUTTON,
   TYPE,
 } from "../../data/layout.ts";
-import { cardHeaderLayout } from "./cardFrame.ts";
 import { conversationSpeakerLayout, conversationTextTop } from "./conversationBox.ts";
-import { type Insets, safeRect, type Size } from "./playView.ts";
+import { cardHeaderLayout, type Insets, safeRect, type Size } from "./core/index.ts";
 
 // The station card (art/layout.md "Station card"), in logical px: header, the balance, the
 // keeper's block and the action row. The block is the conversation box's panel inside the card:

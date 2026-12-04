@@ -1,27 +1,33 @@
 import { SCREEN } from "../../data/screen.ts";
-import { CARD_CLOSE, CARD_CONTENT, cardTitleReserve } from "../layout/cardFrame.ts";
-import { COLOURS } from "../layout/colours.ts";
-import { CARD_WIDTH_CAPS, MODAL_SCREEN_MARGIN, SCROLL } from "../layout/contentCard.ts";
-import {
-  BUTTON_SLICE,
-  CARD_SLICE,
-  CHEAT_GRANT_ICON,
-  CONTROL_ROW,
-  FOCUS_RING,
-  STORY_HIT,
-  TEXT_BUTTON,
-} from "../layout/controls.ts";
-import { font, fromHudEdge, slice, units, VIEW_PROPERTIES } from "../layout/css.ts";
-import { PAUSE_BUTTON } from "../layout/playView.ts";
 import {
   BUTTON_FACE,
   BUTTON_GAP,
+  BUTTON_SLICE,
+  CARD_CLOSE,
+  CARD_CONTENT,
+  CARD_SLICE,
+  CARD_WIDTH_CAPS,
+  cardTitleReserve,
+  CHEAT_GRANT_ICON,
+  COLOURS,
+  CONTROL_ROW,
+  FOCUS_RING,
+  font,
+  fromHudEdge,
+  MODAL_SCREEN_MARGIN,
+  PAUSE_BUTTON,
+  SCROLL,
+  slice,
   SPACING,
   STACK_BUTTON_GAP,
+  STORY_HIT,
+  TEXT_BUTTON,
   TEXT_TOKENS,
   TYPE,
   UI_SCOPE,
-} from "../layout/tokens.ts";
+  units,
+  VIEW_PROPERTIES,
+} from "../layout/core/index.ts";
 import { modalCloseStyle, standardCloseActionStyle } from "../modalClose.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;

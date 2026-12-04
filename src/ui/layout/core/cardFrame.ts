@@ -1,8 +1,8 @@
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 
-import { CARD_CLOSE_ART, CARD_CONTENT, TYPE, UI_FONT_FACE } from "../../data/layout.ts";
+import { CARD_CLOSE_ART, CARD_CONTENT, TYPE, UI_FONT_FACE } from "../../../data/layout.ts";
 
-export { CARD_CONTENT, UI_FONT_FACE } from "../../data/layout.ts";
+export { CARD_CONTENT, UI_FONT_FACE } from "../../../data/layout.ts";
 
 // The 24 × 24 idle frame in ui-close.png has alpha bounds [6, 6, 18, 18).
 // The pressed frame includes a face, with the same ink bearings for its white X.

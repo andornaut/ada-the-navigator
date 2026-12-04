@@ -9,7 +9,7 @@ import {
   inCurrentView,
   rootPressGuard,
 } from "../actions/pressScope.ts";
-import { SCROLL } from "../layout/contentCard.ts";
+import { SCROLL } from "../layout/core/contentCard.ts";
 import { createResourceCard } from "./resourceCard.ts";
 
 const fixture = vi.hoisted(() => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
-import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/playView.ts";
+import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/core/playView.ts";
 import { stickTargets } from "./layout/touchControls.ts";
 import { centredAt, MARKER_THRESHOLD, STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {

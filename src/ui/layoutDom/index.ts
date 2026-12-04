@@ -11,7 +11,7 @@ export {
   INLINE_CONTROL,
   TEXT_BUTTON,
   WHOLE_PX_EDGES,
-} from "../layout/controls.ts";
+} from "../layout/index.ts";
 export {
   frameBoxIn,
   frameDeviceOrigin,

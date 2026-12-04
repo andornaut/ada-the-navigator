@@ -10,22 +10,24 @@ import { pathToFileURL } from "node:url";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { CURRENT_FLIGHT_TOPOLOGY } from "../src/model/world/index.ts";
-import * as cardFrame from "../src/ui/layout/cardFrame.ts";
-import * as contentCard from "../src/ui/layout/contentCard.ts";
-import * as controls from "../src/ui/layout/controls.ts";
-import * as conversationBox from "../src/ui/layout/conversationBox.ts";
-import * as css from "../src/ui/layout/css.ts";
-import * as galaxyMap from "../src/ui/layout/galaxyMap.ts";
-import * as itemNotice from "../src/ui/layout/itemNotice.ts";
-import * as playView from "../src/ui/layout/playView.ts";
-import * as shopCard from "../src/ui/layout/shopCard.ts";
-import * as startScreen from "../src/ui/layout/startScreen.ts";
-import * as stationCard from "../src/ui/layout/stationCard.ts";
-import * as storyPage from "../src/ui/layout/storyPage.ts";
-import * as tokens from "../src/ui/layout/tokens.ts";
-import * as touchControls from "../src/ui/layout/touchControls.ts";
-import * as viewScale from "../src/ui/layout/viewScale.ts";
-import { mapScreen } from "../src/ui/map/layout/index.ts";
+import {
+  cardFrame,
+  contentCard,
+  controls,
+  conversationBox,
+  css,
+  galaxyMap,
+  itemNotice,
+  mapScreen,
+  playView,
+  shopCard,
+  startScreen,
+  stationCard,
+  storyPage,
+  tokens,
+  touchControls,
+  viewScale,
+} from "./layout-dump.fixture.ts";
 
 /** The layout modules sampled by this diagnostic, keyed by file name. */
 export const LAYOUT_MODULES: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {

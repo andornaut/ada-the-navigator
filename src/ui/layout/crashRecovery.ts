@@ -1,8 +1,7 @@
 import { BUTTON_GAP } from "@andornaut/game-kit/runtime/ui/spacing";
 
 import { SPACING, TEXT_BUTTON } from "../../data/layout.ts";
-import { COLOURS, UNLISTED_COLOURS } from "./colours.ts";
-import { pixels } from "./css.ts";
+import { COLOURS, pixels, UNLISTED_COLOURS } from "./core/index.ts";
 
 // Fallbacks before the presenter sets the mounted panel's layout properties.
 const CRASH_RECOVERY = {

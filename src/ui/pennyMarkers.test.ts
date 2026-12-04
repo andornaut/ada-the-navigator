@@ -21,11 +21,11 @@ import {
   resolveAdaHoldAction,
 } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
-import { units } from "./layout/css.ts";
+import { units } from "./layout/core/css.ts";
+import { safeGameArea } from "./layout/core/playView.ts";
+import { playLayout } from "./layout/core/viewScale.ts";
 import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
-import { safeGameArea } from "./layout/playView.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
-import { playLayout } from "./layout/viewScale.ts";
 import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
 import {
   clearTrackedLabel,

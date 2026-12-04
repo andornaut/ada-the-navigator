@@ -110,7 +110,7 @@ describe("layers", () => {
     expect(layerOf("src/game/renderLoop.ts")).toBe(layer("scene"));
     expect(layerOf("src/game/nested/anotherAdapter.ts")).toBe(layer("scene"));
     expect(layerOf("src/ui/story/storyPresentation.ts")).toBe(layer("ui"));
-    expect(layerOf("src/ui/layout/tokens.ts")).toBe(layer("layout and input state"));
+    expect(layerOf("src/ui/layout/core/tokens.ts")).toBe(layer("layout and input state"));
     expect(layerOf("src/ui/map/layout/mapScreen.ts")).toBe(layer("layout and input state"));
     expect(layerOf("src/ui/map/mapScreen.ts")).toBe(layer("ui"));
     expect(layerOf("src/ui/modal.ts")).toBe(layer("ui"));

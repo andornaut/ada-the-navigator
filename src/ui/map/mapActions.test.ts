@@ -16,7 +16,7 @@ import {
   rootPressGuard,
 } from "../actions/pressScope.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
-import { VIEW_SCALE_EVENT } from "../layout/viewScale.ts";
+import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 import { framePoint, turnOf } from "../layoutDom/frameBox.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import {

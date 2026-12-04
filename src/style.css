@@ -30,7 +30,7 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 /* The play area fills the screen under the safe-area insets; the UI keeps clear of them through
-   the safe-margin clamp (src/ui/layout/playView.ts). */
+   the safe-margin clamp (src/ui/layout/core/playView.ts). */
 body {
   overflow: hidden;
   touch-action: none;

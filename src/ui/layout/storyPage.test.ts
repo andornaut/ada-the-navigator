@@ -26,14 +26,15 @@ import {
   storySubjects,
 } from "../story/storyArt.ts";
 import { readStoryCompositionAssets } from "../story/storyCompositions.ts";
-import { STORY_BUTTON } from "./controls.ts";
+import { STORY_BUTTON } from "./core/controls.ts";
 import {
   hudRect,
   type Insets,
   type Size,
   STORY_PANEL_TOP,
   STORY_ROOM_PANEL_TOP,
-} from "./playView.ts";
+} from "./core/playView.ts";
+import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./core/tokens.ts";
 import {
   STORY_BACKGROUND,
   STORY_CHOICE_GAP,
@@ -45,7 +46,6 @@ import {
   storyChoiceWidth,
   storyPanelLayout,
 } from "./storyPage.ts";
-import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
 
 const PORTRAITS = new Set(["Ada", "Astra", "Penny", "Unknown voice", "Admiral Archie"]);
 const { frame } = STORY_PANEL.portrait;

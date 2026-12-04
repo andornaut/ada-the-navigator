@@ -1,7 +1,3 @@
-import * as mapScreen from "./mapScreen.ts";
-
-// The layout dump snapshots each module under its original name.
-export { mapScreen };
 export {
   chipRect,
   clampView,

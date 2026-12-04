@@ -5,8 +5,8 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CARD_SLICE } from "../../data/layout.ts";
-import { slice } from "../layout/css.ts";
-import type { Size } from "../layout/playView.ts";
+import { slice } from "../layout/core/css.ts";
+import type { Size } from "../layout/core/playView.ts";
 import { STORY_PANEL } from "../layout/storyPage.ts";
 import { createViewScaleBridge, VIEW_SCALE_EVENT } from "../layoutDom/viewScaleBridge.ts";
 import { STORYBOOK_STYLE } from "./storybook.ts";

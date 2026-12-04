@@ -10,7 +10,8 @@ import { CARD_CONTENT, FRAME_LINE, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../
 import type { GalaxyNumber } from "../../data/types.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
-import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./playView.ts";
+import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
+import { TYPE } from "./core/tokens.ts";
 import {
   KEEPER_BLOCK,
   keeperPips,
@@ -18,7 +19,6 @@ import {
   stationCardHeight,
   stationCardRect,
 } from "./stationCard.ts";
-import { TYPE } from "./tokens.ts";
 
 // art/layout.md "Station card" and art/station.md "Keepers", value for value.
 const STATION = readFileSync(new URL("../../../art/station.md", import.meta.url), "utf8");

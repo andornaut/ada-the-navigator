@@ -6,7 +6,7 @@ import {
   createAdaPageDivider,
   PAGE_DIVIDER_STYLE,
 } from "./buttonPresentation.ts";
-import { BUTTON_METRICS } from "./layout/controls.ts";
+import { BUTTON_METRICS } from "./layout/core/controls.ts";
 import { createAdaLayoutPorts } from "./layoutTree.ts";
 
 class TextNode {

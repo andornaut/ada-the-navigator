@@ -1,7 +1,7 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 
-import { HUD_ICON_BEARINGS, type StatusAboardKind } from "../../data/hudIconBearings.ts";
+import { HUD_ICON_BEARINGS, type StatusAboardKind } from "../../../data/hudIconBearings.ts";
 import {
   CONTROLS_BOTTOM,
   COUNT_ADVANCE,
@@ -17,8 +17,8 @@ import {
   SPACING,
   STATUS_PILL_LAYOUT,
   STICK_AREA_MARGIN,
-} from "../../data/layout.ts";
-import { SCREEN } from "../../data/screen.ts";
+} from "../../../data/layout.ts";
+import { SCREEN } from "../../../data/screen.ts";
 export {
   CONTROL_EDGE,
   CONTROLS_BOTTOM,
@@ -33,7 +33,7 @@ export {
   STICK_AREA_MARGIN,
   STORY_PANEL_TOP,
   STORY_SKIP,
-} from "../../data/layout.ts";
+} from "../../../data/layout.ts";
 
 // The logical view, its scale and the safe-margin clamp (art/layout.md "Coordinates and scale"
 // and "Page bounds"), and the HUD's anchors ("HUD and overlays"). The canvas draws the logical

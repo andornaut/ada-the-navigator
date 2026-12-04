@@ -5,7 +5,7 @@ import {
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 
 import { TYPE } from "../data/layout.ts";
-import { pixels } from "./layout/css.ts";
+import { pixels } from "./layout/core/index.ts";
 
 interface FontPage {
   readonly document: Pick<Document, "fonts" | "styleSheets">;

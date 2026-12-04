@@ -732,7 +732,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   // The sticks draw over the whole canvas, in logical px.
   const camera = scene.cameras.add();
   fitCanvasCamera(scene, camera);
-  // The play area's view scale (src/ui/layout/viewScale.ts): the DOM UI's logical px, the safe
+  // The play area's view scale (src/ui/layout/core/viewScale.ts): the DOM UI's logical px, the safe
   // insets and the nine-slice edges, from the canvas's display size.
   const view = createViewScaleBridge(host ?? parent, scene.scale.displaySize);
   let layout = view.update();

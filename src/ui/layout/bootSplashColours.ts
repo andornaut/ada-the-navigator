@@ -1,4 +1,4 @@
-import { COLOURS, translucentInk, UNLISTED_COLOURS } from "./colours.ts";
+import { COLOURS, translucentInk, UNLISTED_COLOURS } from "./core/index.ts";
 
 // Substituted into the render-blocking splash stylesheet by the build.
 export const BOOT_SPLASH_COLOURS = {

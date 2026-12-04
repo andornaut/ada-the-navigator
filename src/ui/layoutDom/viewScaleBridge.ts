@@ -1,14 +1,14 @@
 import { SCREEN } from "../../data/screen.ts";
-import { VIEW_PROPERTIES } from "../layout/css.ts";
-import type { Size } from "../layout/playView.ts";
 import {
   type PlayLayout,
   playLayout,
+  type Size,
+  VIEW_PROPERTIES,
   VIEW_SCALE_EVENT,
   viewProperties,
-} from "../layout/viewScale.ts";
+} from "../layout/core/index.ts";
 
-export { type PlayLayout, VIEW_SCALE_EVENT } from "../layout/viewScale.ts";
+export { type PlayLayout, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
 
 // The scale s in effect at element; 1 before the bridge has measured.
 export function readViewUnit(element: Element): number {

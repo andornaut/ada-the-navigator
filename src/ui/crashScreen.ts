@@ -29,9 +29,7 @@ import {
   rootPressGuard,
 } from "./actions/index.ts";
 import { adaForegroundInput } from "./foregroundInput.ts";
-import { COLOURS } from "./layout/colours.ts";
-import { CARD_WIDTH_CAPS, SCROLL } from "./layout/contentCard.ts";
-import { pixels } from "./layout/css.ts";
+import { CARD_WIDTH_CAPS, COLOURS, pixels, SCROLL } from "./layout/core/index.ts";
 import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
 
 // Recovery uses the primary control face, lip and cream text without game resources.

@@ -15,7 +15,7 @@ import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { displayMarkerFixtures, markerEdges, markerModel } from "../testing/markerModel.ts";
-import { logicalView, NO_INSETS, playView, safeGameArea } from "../ui/layout/playView.ts";
+import { logicalView, NO_INSETS, playView, safeGameArea } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
 import { edgeMarkerKind, edgePoint, GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";

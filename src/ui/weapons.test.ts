@@ -7,7 +7,7 @@ import type { Weapon } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
-import { units } from "./layout/css.ts";
+import { units } from "./layout/core/css.ts";
 import {
   EQUIPPED_WEAPON_OUTLINE_WIDTH,
   EQUIPPED_WEAPON_RING_OUTSET,
@@ -25,7 +25,7 @@ import {
   safeInsets,
   type Size,
   viewScale,
-} from "./layout/playView.ts";
+} from "./layout/core/playView.ts";
 import {
   AMMO_COUNT_TEXT,
   ammoCount,

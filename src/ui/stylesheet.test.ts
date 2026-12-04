@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { COLOURS } from "./layout/colours.ts";
-import { FOCUS_RING } from "./layout/controls.ts";
-import { units } from "./layout/css.ts";
+import { COLOURS } from "./layout/core/colours.ts";
+import { FOCUS_RING } from "./layout/core/controls.ts";
+import { units } from "./layout/core/css.ts";
 import { FOCUS_STYLE } from "./modal.ts";
 import { UI_STYLESHEET } from "./stylesheet.ts";
 

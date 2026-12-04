@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CHARTING_ORIGIN, CHARTING_RADIUS, withinChartingRadius } from "../../model/map.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
-import { UNLISTED_COLOURS } from "../layout/colours.ts";
+import { UNLISTED_COLOURS } from "../layout/core/colours.ts";
 import {
   MAP_COLORS,
   type MapView,
