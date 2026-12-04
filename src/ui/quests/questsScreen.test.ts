@@ -192,7 +192,9 @@ class QuestNode extends EventTarget {
   className = "";
   disabled = false;
   hidden = false;
-  focus = vi.fn();
+  focus = vi.fn(() => {
+    Object.assign(document, { activeElement: this });
+  });
   get tabIndex(): number {
     return Number(this.getAttribute("tabindex") ?? 0);
   }
@@ -214,9 +216,6 @@ class QuestNode extends EventTarget {
   }
   get ownerDocument() {
     return document;
-  }
-  focus() {
-    Object.defineProperty(document, "activeElement", { configurable: true, value: this });
   }
   get parentNode() {
     return this.parentElement;
