@@ -17,15 +17,20 @@ without jobs as the pacing simulation measures it:
 |        5 | Cartwheel |            about 15 |
 |        6 | Phantom   | measured once built |
 
-Without jobs, a price divided by that income gives its pacing estimate: the
-first weapon (400) takes about 50 minutes of Sunflower play, saving 500 for
-Cartwheel's holodisk about 30 minutes of Cartwheel play, and a galaxy's projects
-the time their total takes at its income after its story ends. With jobs taken
-back to back at the approved completion rewards, the first weapon takes about 14
-minutes in Sunflower and in Cartwheel, Cartwheel's holodisk about 16 and all three
-Sunflower projects about 22, and jobs supply about three quarters of income or
-more; this job-assisted pacing is approved. Pacing, kill-time and ore-income
-simulations remain deferred.
+Without jobs, a price divided by that income gives its pacing estimate, and a
+galaxy's projects take the time their total takes at its income after its story
+ends. With jobs taken back to back at the approved completion rewards, jobs
+supply about three quarters of income or more; this job-assisted pacing is
+approved. The table gives the estimates, in minutes of play in that galaxy.
+Pacing, kill-time and ore-income simulations remain deferred.
+
+| Target               | Galaxy    |         Price | Without jobs | With jobs |
+| -------------------- | --------- | ------------: | -----------: | --------: |
+| First weapon         | Sunflower |           400 |     about 50 |  about 14 |
+| First weapon         | Cartwheel |           400 |            - |  about 14 |
+| Cartwheel's holodisk | Cartwheel |           500 |     about 30 |  about 16 |
+| All three projects   | Sunflower | project total |            - |  about 22 |
+
 Exploring finds a station every few minutes.
 
 ## Earning Stardust
@@ -35,50 +40,76 @@ Charted landmarks sell at any station in their galaxy; see
 
 A hostile station resolves its ordinary heavy reward on first hull destruction
 in the encounter. Continue preserves prior payment or claim, including legacy
-station payouts. Defenders retain their ordinary drops. Site and encounter lifetimes follow
-[Rules](rules.md#hostile-station-sites-and-map-knowledge) and
+station payouts. Defenders retain their ordinary drops. Site and encounter
+lifetimes follow [Rules](rules.md#hostile-station-sites-and-map-knowledge) and
 [Ships](ships.md#hostile-station-defenders-and-encounter-lifetime).
 
 Enemy ships release their Stardust drops as small glinting pickups. Destroyed
 asteroids release either an eligible ammo pack alone or a size-weighted resource
 yield. On the resource branch, only small asteroids can yield zero units.
 Ada's ship has a tractor beam, with no visual of its own, that draws every
-pickup (Stardust, ore nuggets, discovery caches, weapons, ammo packs, a floating holodisk and
-a hunt job's lost item) within its pull radius toward her at its pull speed,
-all kinds alike. A pickup collects within 20 world units of Ada's drawn ship, the
-one pickup rule (see [Rules](rules.md)). Base pull radius is 60 world units and
-base pull speed is 120 world units per second; levels 2 and 3 raise them to 90
-and 160, then 120 and 200. A destroyed ship breaks apart in a short effect.
+pickup (Stardust, ore nuggets, discovery caches, weapons, ammo packs, a floating
+holodisk and a hunt job's lost item) within its pull radius toward her at its
+pull speed, all kinds alike. A pickup collects within the collection distance
+of Ada's drawn ship, the one pickup rule (see [Rules](rules.md)). The pickup and
+drop values table below gives that distance. Pull radius and pull speed rise
+with tractor beam level:
+
+| Tractor beam level | Pull radius (world units) | Pull speed (world units per second) |
+| -----------------: | ------------------------: | ----------------------------------: |
+|                  1 |                        60 |                                 120 |
+|                  2 |                        90 |                                 160 |
+|                  3 |                       120 |                                 200 |
+
+A destroyed ship breaks apart in a short effect.
 Each whole-number Stardust payout in the listed range is equally likely.
 Each enemy class uses the same range in every galaxy, regardless of hull HP
-or mount count. Fighter escorts use the fighter range.
+or mount count. Fighter escorts use the fighter row. Each destroyed small ship
+also has its upgrade chance, and each fighter, fighter escort, swarm ship,
+interceptor and retaliator rolls its ammo pack chance in addition to its
+Stardust (see [Ammunition](#ammunition)).
 
-| Enemy           | Destruction range | Average |
-| --------------- | ----------------: | ------: |
-| Swarm ship      |               1–3 |       2 |
-| Fighter         |               2–5 |     3.5 |
-| Interceptor     |               3–5 |       4 |
-| Retaliator      |               4–6 |       5 |
-| Frigate         |             10–20 |      15 |
-| Capital ship    |             20–30 |      25 |
-| Turret platform |             15–25 |      20 |
-| Hostile station |             20–30 |      25 |
+| Enemy           | Destruction range | Average | Upgrade chance | Ammo pack chance |
+| --------------- | ----------------: | ------: | -------------: | ---------------: |
+| Swarm ship      |               1–3 |       2 |          0.25% |              15% |
+| Fighter         |               2–5 |     3.5 |          0.25% |              15% |
+| Interceptor     |               3–5 |       4 |          0.25% |              15% |
+| Retaliator      |               4–6 |       5 |          0.25% |              15% |
+| Frigate         |             10–20 |      15 |            10% |             None |
+| Capital ship    |             20–30 |      25 |            20% |             None |
+| Turret platform |             15–25 |      20 |            10% |             None |
+| Hostile station |             20–30 |      25 |            20% |             None |
 
 An ordinary heavy's first hull destruction yields the full class Stardust roll
 unless the upgrade roll succeeds. One upgrade pickup then replaces the entire
-Stardust payout. The chance is 10% for a frigate or turret platform and 20% for
-an ordinary capital or hostile station. Fleeing, unloading, despawning or
-restoring a survivor grants no defeat loot. Continue preserves already paid
-or claimed outcomes.
+Stardust payout. The upgrade chance applies to an ordinary capital or hostile
+station, a frigate or a turret platform, as the table lists. Fleeing,
+unloading, despawning or restoring a survivor grants no defeat loot. Continue
+preserves already paid or claimed outcomes.
 
 The active finale flagship (`PHANTOM_FLAGSHIP`, object ID `phantomFlagship`)
-awards the last holodisk and exactly 50 Stardust once on surrender, outside the
+awards the last holodisk and its flagship payout once on surrender, outside the
 ordinary heavy roll. Existing environmental wrecks yield their site's existing
 loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
-pays 4 Stardust.
+pays its cache payout.
 
-Discovery caches are rare: a chunk holds one with a chance of about 0.7%,
-about 50 inside the charting circle and fewer than 1 within 3,000 world units of Ada. Resource-yield asteroids first roll a total using
+| Pickup and drop value                       |                 Amount |
+| ------------------------------------------- | ---------------------: |
+| Pickup collection distance                  |         20 world units |
+| Discovery cache payout                      |             4 Stardust |
+| Finale flagship payout (with last holodisk) |            50 Stardust |
+| Asteroid drop delay after destruction       |                 240 ms |
+| Asteroid drop spread from the rock's centre | up to 7.68 world units |
+
+Discovery caches are rare. The table gives their frequency.
+
+| Discovery cache frequency              |       Amount |
+| -------------------------------------- | -----------: |
+| Chance a chunk holds one               |   about 0.7% |
+| Caches inside the charting circle      |     about 50 |
+| Caches within 3,000 world units of Ada | fewer than 1 |
+
+Resource-yield asteroids first roll a total using
 these relative weights. Each array follows the listed total-unit range in
 ascending order and sums to 100. The maximum chances in this table describe
 only that initial roll, before ore quantity reduction.
@@ -90,15 +121,26 @@ only that initial roll, before ore quantity reduction.
 | Large  | 1 to 8                 | 10, 14, 19, 20, 16, 10, 3, 8     | 8%                        |
 | Huge   | 1 to 10                | 5, 8, 12, 36, 14, 2, 2, 2, 3, 16 | 16%                       |
 
-Each initial resource unit independently becomes ore with probability 0.75 or
-Stardust with probability 0.25. `ASTEROID_LOOT.oreChance` defines that split.
-Ore quantity is then reduced by 25% in expectation for every size class, and
-rock ore and rock Stardust are each scaled by 0.8 in every galaxy to hold income
-at the asteroid densities in [Spawn targets](rules.md#spawn-targets). In
-expectation a rock keeps 0.6 of its initial ore units (0.75 times 0.8) and 0.8
-of its initial Stardust units. Enemy, cache and guard income are unchanged.
-The table gives exact expected units per resource outcome after scaling, before
-the crystal ore guarantee and the final combined floor.
+Each initial resource unit independently becomes ore or Stardust with the
+probabilities in the first table below. `ASTEROID_LOOT.oreChance` defines that
+split. Ore quantity is then reduced for every size class, and rock ore and rock
+Stardust are each scaled in every galaxy to hold income at the asteroid
+densities in [Spawn targets](rules.md#spawn-targets). Enemy, cache and guard
+income are unchanged.
+
+| Asteroid resource value                                                                |             Amount |
+| -------------------------------------------------------------------------------------- | -----------------: |
+| Probability an initial unit becomes ore                                                |               0.75 |
+| Probability an initial unit becomes Stardust                                           |               0.25 |
+| Ore quantity reduction (every size class)                                              | 25% in expectation |
+| Rock ore scale (every galaxy)                                                          |                0.8 |
+| Rock Stardust scale (every galaxy)                                                     |                0.8 |
+| Share of initial ore units a rock keeps in expectation (0.75 times 0.8)                |                0.6 |
+| Share of initial Stardust units a rock keeps in expectation                            |                0.8 |
+| Share of medium-or-larger ordinary asteroids that are crystal rocks, in other galaxies |       about 1 in 2 |
+
+The next table gives exact expected units per resource outcome after scaling,
+before the crystal ore guarantee and the final combined floor.
 
 | Size   | Ore  | Stardust | Total |
 | ------ | ---- | -------- | ----- |
@@ -113,17 +155,23 @@ remaining ore scale as `(0.6 * Y - p) / (Y - p)`, where 0.6 is the 0.75 ore
 reduction times the 0.8 rock scaling; small rocks have p = 0. Otherwise multiply
 the raw ore by that scale and round to an integer without bias, using the last
 unit's conditional uniform residual without another random draw. The derived
-ore scales are 3/5, 11/19, 23/39 and 59/99 from small to huge. All non-small
-ore scales exceed one half, so ore-only payouts of at least two cannot round to
-zero.
+ore scales are in the table below. All non-small ore scales exceed one half, so
+ore-only payouts of at least two cannot round to zero.
 
 When a non-small rock rolls Stardust and at most one raw ore, scaling preserves
 its first Stardust unit. Every non-small resource roll keeps at least one unit
 after scaling. Let S be the expected raw Stardust and P the probability that raw
 ore is at most one with at least one Stardust unit (0 for small rocks). The keep
 rate for every other Stardust unit is
-`(0.8 * S - P) / (S - P)`: 4/5 for small rocks and about 0.734, 0.770 and 0.785
-for medium, large and huge, rounded the same way without another random draw.
+`(0.8 * S - P) / (S - P)`, given in the table below and rounded the same way
+without another random draw.
+
+| Size   | Ore scale | Keep rate for other Stardust units |
+| ------ | --------: | ---------------------------------: |
+| Small  |       3/5 |                                4/5 |
+| Medium |     11/19 |                        about 0.734 |
+| Large  |     23/39 |                        about 0.770 |
+| Huge   |     59/99 |                        about 0.785 |
 
 The final resource floor and cap count ore and Stardust together.
 
@@ -132,8 +180,8 @@ before applying the combined floor. If it has no ore, add one. If Stardust
 already fills the cap, replace one Stardust with one ore instead.
 
 If the resulting total is below the floor, draw each missing unit from the
-same deterministic drop stream with a 75% chance of ore and a 25% chance of
-Stardust. An outcome already at or above the floor stays as is.
+same deterministic drop stream, each as ore or Stardust with the
+probabilities above. An outcome already at or above the floor stays as is.
 
 Final means are conditional on an ordinary, non-crystal asteroid dropping
 resources instead of ammo. Small and Medium means are exact. Large and Huge
@@ -146,42 +194,60 @@ means are estimates, with each column rounded independently to two decimals.
 | Large  |     2 |   8 |     1.98 |          0.86 |       2.84 |
 | Huge   |     3 |  10 |     2.65 |          1.13 |       3.79 |
 
-Group the resulting ore into pickups worth 5 ore each, with any remainder as
-one-unit pickups. A five-ore chunk replaces five single ore pickups; it is the
-same fungible ore, collected by normal contact and the tractor beam. The size
-cap counts resource units, not pickup sprites. Five-unit pickups have no
+Group the resulting ore into pickups of the ore chunk size, with any remainder
+as one-unit pickups. A chunk replaces the same number of single ore pickups; it
+is the same fungible ore, collected by normal contact and the tractor beam. The
+size cap counts resource units, not pickup sprites. Chunk pickups have no
 selection bias. Enemy loot, discovery caches and job rewards keep their own rules.
 
 A drop splits its Stardust into whole-Stardust pickups, as evenly as possible with
 the larger pieces first, so one pickup can carry more than 1 Stardust. The number
-of pickups is the drop's value, capped at 8 for small craft, 16 for frigates and
-24 for capital ships, and one per Stardust for asteroids. A drop above its cap, such as a
-destroyed capital's, splits into pickups worth more than 1 Stardust.
+of pickups is the drop's value, capped by source as the table lists, and one per
+Stardust for asteroids. A drop above its cap, such as a destroyed capital's,
+splits into pickups worth more than 1 Stardust.
 
-Upgrades are sold at stations and are also rare drops, at the same rates in every
-galaxy. Destroyed small ships have a 0.25% upgrade chance. Ordinary heavies use
-the exclusive upgrade rates above. Rocks never drop an upgrade. An upgrade drop
-gives one level, as buying the next level does, and only something Ada can still
-use. The game picks a category, then an item within it. Weapons, Shield, Engine
-tuning and Tractor beam have equal relative weight. Paint is shop-only and
-never enters the upgrade pool. Removing only Paint renormalizes the remaining
-category weights without changing their ratios; this does not select new
-absolute weight values:
+| Pickup grouping           | Amount |
+| ------------------------- | -----: |
+| Ore chunk size            |  5 ore |
+| Pickup cap, small craft   |      8 |
+| Pickup cap, frigates      |     16 |
+| Pickup cap, capital ships |     24 |
+
+Upgrades are sold at stations and are also rare drops, at the same rates in
+every galaxy. Destroyed small ships and ordinary heavies use the upgrade chances
+in the enemy table above, and heavies' upgrade drops are exclusive. Rocks never
+drop an upgrade. An upgrade drop gives one level, as buying the next level does,
+and only something Ada can still use. The game picks a category, then an item
+within it. Weapons, Shield, Engine tuning and Tractor beam have equal relative
+weight. Paint is shop-only and never enters the upgrade pool. Removing only
+Paint renormalizes the remaining category weights without changing their ratios;
+this does not select new absolute weight values:
 
 - Weapons: one weapon's next step, the weapon itself with its starting
   ammunition if Ada does not own it, otherwise its next level. Each weapon is
-  half as likely as the one before it: Laser 64, Multi-Laser 32, Rapid Missile
-  16, Heavy Missile 8, Scattershot 4 and Phaser 2. Only the weapons unlocked in
-  the galaxy Ada is in take part (see [Weapon unlocks](#weapon-unlocks)).
+  half as likely as the one before it, with the weights in the table below.
+  Only the weapons unlocked in the galaxy Ada is in take part (see
+  [Weapon unlocks](#weapon-unlocks)).
 - Shield: its next level.
 - Engine tuning: its next level.
 - Tractor beam: its next level.
 
-A category or weapon with nothing left to give leaves the pool, and the rest keep
-their relative weights. Once nothing is left, the drop gives one pack of
-world ammunition for an owned weapon other than Laser, chosen by the ammo pack weights below, or nothing when there is none. The pickup is one shared upgrade pickup,
-and its contents are chosen when Ada collects it, so they fit her upgrades at that
-moment. Its notice names what it gave:
+| Weapon        | Relative weight |
+| ------------- | --------------: |
+| Laser         |              64 |
+| Multi-Laser   |              32 |
+| Rapid Missile |              16 |
+| Heavy Missile |               8 |
+| Scattershot   |               4 |
+| Phaser        |               2 |
+
+A category or weapon with nothing left to give leaves the pool, and the rest
+keep their relative weights. Once nothing is left, the drop gives one pack of
+world ammunition for an owned weapon other than Laser, chosen by the ammo pack
+weights in the [Ammunition](#ammunition) table, or nothing when there is none.
+The pickup is one shared upgrade pickup, and its contents are chosen when Ada
+collects it, so they fit her upgrades at that moment. Its notice names what it
+gave:
 
 | Gift          | Notice                   |
 | ------------- | ------------------------ |
@@ -193,41 +259,59 @@ moment. Its notice names what it gave:
 | Ammunition    | + {weapon} ammo          |
 
 Each destroyed fighter, fighter escort, swarm ship, interceptor and retaliator
-rolls a 15% chance to drop an ammo pack in addition to its Stardust.
-Destroyed asteroids other than crystal rocks roll by size: 1% for small, 3%
-for medium, 6% for large and 9% for huge. Ammo drops require owning a weapon
-other than Laser. The pack's contents are chosen when Ada collects it, using the
-weights Multi-Laser 16, Rapid Missile 12, Heavy Missile 9, Scattershot 7 and
-Phaser 5 among eligible weapons. A world pickup gives exactly one third of its
-shop pack: 30 Multi-Laser volleys, 60 Rapid Missiles, 25 Heavy Missiles, 40
-Scattershot volleys or 25 Phaser shots. The HUD shows +N by the weapon icon
-using the actual ammunition added.
+rolls its ammo pack chance from the enemy table to drop an ammo pack in
+addition to its Stardust. Destroyed asteroids other than crystal rocks roll by
+size:
+
+| Asteroid size | Ammo pack chance |
+| ------------- | ---------------: |
+| Small         |               1% |
+| Medium        |               3% |
+| Large         |               6% |
+| Huge          |               9% |
+
+Ammo drops require owning a weapon other than Laser. The pack's contents are
+chosen when Ada collects it, using the drop weights in the
+[Ammunition](#ammunition) table among eligible weapons. A world pickup gives
+exactly one third of its shop pack, as that table lists. The HUD shows +N by
+the weapon icon using the actual ammunition added.
 
 An asteroid that rolls ammunition drops only the ammo pack. Every other
 destroyed asteroid uses the size-based resource yields and combined floor above.
 Ordinary resource drops can meet the floor with either resource or a mix.
 Loot is released once on destruction, never for an intact or indestructible rock.
-A destroyed asteroid's drops release 240 ms after destruction, spread up to 7.68
-world units from its centre, at every motion setting. This timing is the
+A destroyed asteroid's drops release after the asteroid drop delay, spread
+within the asteroid drop spread from its centre (see the pickup and drop values
+table), at every motion setting. This timing is the
 asteroids' own and does not follow enemy destruction timing.
 
 Every static rock is an ordinary asteroid. Its contents are decided by this
 roll when it is destroyed: ore and Stardust, an ammo pack or nothing. Ore comes
 from destroyed asteroids in every galaxy. Cartwheel's ore fields are clusters of
 ordinary rocks, which makes Cartwheel richest in ore. A crystal rock shows
-purple ore crystals and is medium or larger: every ore-field rock, and about 1
-in 2 medium-or-larger ordinary asteroids in other galaxies, chosen once per rock
-by its seed so it never changes on Continue. Small asteroids are never crystal
+purple ore crystals and is medium or larger: every ore-field rock, and the
+crystal share of medium-or-larger ordinary asteroids in other galaxies (see the
+asteroid resource table above), chosen once per rock by its seed so it never
+changes on Continue. Small asteroids are never crystal
 rocks and keep the ammo roll. A destroyed crystal rock skips the ammo roll and
-uses the ore guarantee above. Ore aboard fuels
-shield recharge starting 20 seconds after the last hit, at 5% of maximum
-shield capacity per second. Each Ore funds 2% of maximum shield capacity.
-Five Ore funds 10% and 50 Ore funds a full bar. Carried ore stays integer-valued; unused
-fractions of paid recharge credit survive damage and save interruptions without
-being billed again. The HUD shows −10 for each cumulative 10 ore actually paid,
-not for credit consumed; this adds no resource or player-facing counter.
-Without ore, free recharge stops at 10% capacity; it does not
-reduce a shield already above that threshold. Ore deposited at the mining hub
+uses the ore guarantee above. Ore aboard fuels shield recharge, with the
+values in the table below. Carried ore stays integer-valued; unused fractions
+of paid recharge credit survive damage and save interruptions without being
+billed again. The HUD shows −10 for each cumulative 10 ore actually paid, not
+for credit consumed; this adds no resource or player-facing counter. Without
+ore, free recharge stops at the free recharge limit; it does not reduce a
+shield already above that threshold.
+
+| Shield recharge value              |                            Amount |
+| ---------------------------------- | --------------------------------: |
+| Recharge starts after the last hit |                        20 seconds |
+| Recharge rate                      | 5% of maximum capacity per second |
+| Shield capacity funded by each ore |            2% of maximum capacity |
+| Five ore fund                      |                               10% |
+| Ore that funds a full bar          |                                50 |
+| Free recharge limit without ore    |                   10% of capacity |
+
+Ore deposited at the mining hub
 still counts toward its story goal and an accepted Mining contract. Deposited
 ore is no longer aboard to fuel recharge.
 
@@ -244,53 +328,76 @@ The stock and service decisions are recorded in
 [Station, Shop and Exchange](../docs/work/ada-0339.md).
 
 Stations are common near the galactic center and grow sparser outward. The
-galaxy is a grid of 12,000 by 12,000 station cells, 15 on a side. A cell whose
-centre is inside a galaxy's 25000 charting circle holds a station with chance
-0.86, about 10 stations, since the flight start's own cell never holds one.
-Beyond it, a cell whose centre is r from the galactic center holds one with
-chance 0.73 times (25000 / r)^1.9: about 15 stations from 25000 to 50000, 9
-from 50000 to 75000 and 7 beyond, about 31 outside the circle and 41 per
-galaxy. Distances are shortest wrapped distances. The cells nearest the flight
-start that the near-start shop rule below needs always hold a station.
-A station
-keeps the 1,020 map spacing from every landmark; a cell whose station cannot is
-left empty. Cartwheel's mining hub is placed first and counts toward its area. Named story
-destinations and Andromeda's settlements are not part of the station count. Station placement remains seeded
-and stable across flights; a saved station id that no longer exists is
-dropped. The minimum station spacing is 8000 / sqrt(2), approximately
-5656.854249 world units, everywhere. Andromeda's existing settlements stay at their legacy
-station positions, derived from a station in every cell, plus (6000, 6000), with 1200 world units of station clearance.
-New candidates avoid existing destinations; validation must not apply the denser
-placement rules retroactively to remove or move legacy sites. Tech owns the
-placement algorithm and must measure accepted station density after candidate
-rejections against that target, rather than counting layers. A discovered
-station becomes a travel destination like other destinations. An undiscovered station
-within 3000 world units of Ada is marked by the direction indicator, so stations
-remain findable. A station protects Ada only while she is docked; near it,
-normal combat applies ([Protection](rules.md#protection)). Ada docks with Use
-(Dock) outside danger ([Flight and combat](rules.md#flight-and-combat)) within
-Talk range, 150 world units from the station's centre, like any
-other destination; the station has no dock mouth and flying over it does
-nothing. Undocking leaves Ada at rest where she docked, so
-Use offers Dock again at once, and starts the 3-second arrival grace. A normal docking opens the Station welcome with
-the keeper's paragraph and the available service actions (see
-[Species and greeters](rules.md#species-and-greeters)). Every station offers Jobs
-(with its Projects pane once unlocked), Exchange and a Shop. Every shop has two
-stock panes, without tabs, scrolling or pagination: Weapons or Equipment on the
-left and Ammo, which every shop sells, on the right. An ordinary station's
-left pane alternates by station cell like a checkerboard: Weapons when the
-cell's x + y + galaxy number is even, Equipment when it is odd. Named story
-stations sell Equipment. Each galaxy has a shop selling Weapons and one selling
-Equipment within 1.5 station cells of its flight start. Equipment includes
-ship upgrades and paint.
-Select initial offer identities from stable station identity and the galaxy
-catalogue, independently of balance, ownership and ammunition counts. Each
-pane shows two to four distinct eligible offers, or all eligible offers if
-fewer than two exist. Sunflower's Ammo pane only offers Multi-Laser ammunition.
-The Cartwheel mining hub reserves one Equipment slot for its mandatory
-holodisk whenever the story allows that purchase. Every station has an
-individual keeper identity and galaxy-specific welcome variants.
-The card's close X, an outside tap, back and Escape all undock.
+galaxy is a grid of station cells (see the table below). A cell whose centre is
+inside a galaxy's charting circle holds a station with the inner chance, since
+the flight start's own cell never holds one. Beyond it, a cell whose centre is
+r from the galactic center holds one with chance
+`outer base * (reference radius / r) ^ exponent`. The table gives the
+constants and the resulting counts. Distances are shortest wrapped distances.
+The cells nearest the flight start that the near-start shop rule below needs
+always hold a station. A station keeps the landmark map spacing from every
+landmark; a cell whose station cannot is left empty.
+
+| Station placement value                             | Amount                                                |
+| --------------------------------------------------- | ----------------------------------------------------- |
+| Station grid                                        | 12,000 by 12,000 station cells, 15 on a side          |
+| Charting circle radius                              | 25000                                                 |
+| Chance, cell centre inside the charting circle      | 0.86                                                  |
+| Stations inside the charting circle                 | about 10                                              |
+| Outer base chance                                   | 0.73                                                  |
+| Outer reference radius                              | 25000                                                 |
+| Outer exponent                                      | 1.9                                                   |
+| Stations from 25000 to 50000                        | about 15                                              |
+| Stations from 50000 to 75000                        | about 9                                               |
+| Stations beyond 75000                               | about 7                                               |
+| Stations outside the charting circle                | about 31                                              |
+| Stations per galaxy                                 | about 41                                              |
+| Landmark map spacing                                | 1,020                                                 |
+| Minimum station spacing, everywhere                 | 8000 / sqrt(2), approximately 5656.854249 world units |
+| Andromeda legacy settlement offset                  | (6000, 6000)                                          |
+| Andromeda legacy station clearance                  | 1200 world units                                      |
+| Direction indicator range for undiscovered stations | 3000 world units                                      |
+| Dock (Talk) range from the station's centre         | 150 world units                                       |
+| Arrival grace after undocking                       | 3 seconds                                             |
+| Near-start shop distance from the flight start      | 1.5 station cells                                     |
+
+Cartwheel's mining hub is placed first and counts toward its area. Named story
+destinations and Andromeda's settlements are not part of the station count.
+Station placement remains seeded and stable across flights; a saved station id
+that no longer exists is dropped. The minimum station spacing applies
+everywhere. Andromeda's existing settlements stay at their legacy station
+positions, derived from a station in every cell, plus the legacy offset, with
+the legacy station clearance. New candidates avoid existing destinations;
+validation must not apply the denser placement rules retroactively to remove or
+move legacy sites. Tech owns the placement algorithm and must measure accepted
+station density after candidate rejections against that target, rather than
+counting layers. A discovered station becomes a travel destination like other
+destinations. An undiscovered station within the direction indicator range of
+Ada is marked by the direction indicator, so stations remain findable. A station
+protects Ada only while she is docked; near it, normal combat applies
+([Protection](rules.md#protection)). Ada docks with Use (Dock) outside danger
+([Flight and combat](rules.md#flight-and-combat)) within Talk range, the dock
+range from the station's centre, like any other destination; the station has no
+dock mouth and flying over it does nothing. Undocking leaves Ada at rest where
+she docked, so Use offers Dock again at once, and starts the arrival grace. A
+normal docking opens the Station welcome with the keeper's paragraph and the
+available service actions (see [Species and
+greeters](rules.md#species-and-greeters)). Every station offers Jobs (with its
+Projects pane once unlocked), Exchange and a Shop. Every shop has two stock
+panes, without tabs, scrolling or pagination: Weapons or Equipment on the left
+and Ammo, which every shop sells, on the right. An ordinary station's left pane
+alternates by station cell like a checkerboard: Weapons when the cell's x + y +
+galaxy number is even, Equipment when it is odd. Named story stations sell
+Equipment. Each galaxy has a shop selling Weapons and one selling Equipment
+within the near-start shop distance of its flight start. Equipment includes ship
+upgrades and paint. Select initial offer identities from stable station identity
+and the galaxy catalogue, independently of balance, ownership and ammunition
+counts. Each pane shows two to four distinct eligible offers, or all eligible
+offers if fewer than two exist. Sunflower's Ammo pane only offers Multi-Laser
+ammunition. The Cartwheel mining hub reserves one Equipment slot for its
+mandatory holodisk whenever the story allows that purchase. Every station has an
+individual keeper identity and galaxy-specific welcome variants. The card's
+close X, an outside tap, back and Escape all undock.
 
 ## Shop
 
@@ -304,10 +411,10 @@ Pause, Settings and the Map keep their layout.
 Weapons unlock along the route, one per galaxy. The galaxy Ada is in sets what
 its shops sell and what its upgrade drops give: the weapons unlocked there and
 their levels in shops that sell Weapons, and their ammunition in shops that sell
-Ammo. Laser and its levels are in every galaxy's Weapons stock. Back in an earlier galaxy, only that galaxy's weapons,
-levels and ammunition are sold, and only its weapons and levels drop. Ammo packs
-are the exception: they drop for every weapon Ada owns, in any galaxy (see
-[Ammunition](#ammunition)).
+Ammo. Laser and its levels are in every galaxy's Weapons stock. Back in an
+earlier galaxy, only that galaxy's weapons, levels and ammunition are sold, and
+only its weapons and levels drop. Ammo packs are the exception: they drop for
+every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 
 | Position | Galaxy    | Unlocks       |
 | -------: | --------- | ------------- |
@@ -350,59 +457,85 @@ Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
 slot marked “Owned.” Ammunition never sells out: an ammunition row stays
 buyable after every purchase and does not rotate for being bought.
-After 300 seconds of active flight since the purchase, a later docking can
+After the restock time of active flight since the purchase, a later docking can
 replace it with a distinct eligible offer in the same category. If there is
 no such offer, the slot stays “Owned” and tries again on a later docking.
-Time paused, docked, hidden or offline does not count. Each galaxy, station and slot tracks
-its own rotation. Ownership, shop categories, prices and the one-time story
+Time paused, docked, hidden or offline does not count. Each galaxy, station and
+slot tracks its own rotation.
+
+| Shop value                   |      Amount |
+| ---------------------------- | ----------: |
+| Restock time (active flight) | 300 seconds |
+
+Ownership, shop categories, prices and the one-time story
 holodisk follow their existing rules. Restocking never buys gear for Ada.
 Unowned ammunition stays visible with “Requires {weapon}” and its purchase
 guard. Names, prices and unlocks follow the canonical catalogue.
 
 Shop displays both stock panes at once. Each purchase opens a small Buy or
-Cancel confirmation with the item, icon and price. On return, restore focus
-to the same offer or the nearest available one. An unaffordable offer stays
-visible and reports refusal if activated. An offer Ada cannot buy now draws
-greyed out: unaffordable, locked with “Requires {weapon}” or ammunition
-already at 9,999. This covers every row, paint swatches included, and greyed
-rows still report refusal if activated. Owned and In use rows keep their
-normal look. An upgrade row's level line names the level that purchase gives,
-so Ada at level 1 sees “Level 2 of 3”; its detail card describes that level.
-The Cartwheel hub's story offer
-uses “Holodisk” and “Restores part of Astra's memory.” while available.
+Cancel confirmation with the item, icon and price. On return, restore focus to
+the same offer or the nearest available one. An unaffordable offer stays visible
+and reports refusal if activated. An offer Ada cannot buy now draws greyed out:
+unaffordable, locked with “Requires {weapon}” or ammunition already at the
+ammunition cap. This covers every row, paint swatches included, and greyed rows
+still report refusal if activated. Owned and In use rows keep their normal look.
+An upgrade row's level line names the level that purchase gives, so Ada at level
+1 sees “Level 2 of 3”; its detail card describes that level. The Cartwheel hub's
+story offer uses “Holodisk” and “Restores part of Astra's memory.” while
+available.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
-Obsidian, Crimson, Iris and Amber. Tapping an owned scheme puts it in use at once, with
-no confirm. The current scheme shows In use instead of Owned. The five paid schemes cost 1500, 2000, 2500, 3000 and 3500 Stardust by
-purchase order, whichever scheme Ada chooses next. Classic stays free and does
-not advance that order. Buy new paints at shops. In Paused → Ship → Equipment,
-one button shows the current paint swatch and name on the first line and
-“Change paint” below. The whole button opens the picker for owned schemes,
-including Classic. Apply equips a paint immediately for free and keeps the
-card open. The selected scheme
-shows In use. Close returns to Ship. The selected paint is saved with the
-loadout. Each scheme has a main colour and a wing-tip accent colour. Shop
-swatches, Paint swatches and the paint notice show both.
+Obsidian, Crimson, Iris and Amber. Tapping an owned scheme puts it in use at
+once, with no confirm. The current scheme shows In use instead of Owned. The
+five paid schemes cost by purchase order (table below), whichever scheme Ada
+chooses next. Classic stays free and does not advance that order. Buy new paints
+at shops. In Paused → Ship → Equipment, one button shows the current paint
+swatch and name on the first line and “Change paint” below. The whole button
+opens the picker for owned schemes, including Classic. Apply equips a paint
+immediately for free and keeps the card open. The selected scheme shows In use.
+Close returns to Ship. The selected paint is saved with the loadout. Each scheme
+has a main colour and a wing-tip accent colour. Shop swatches, Paint swatches
+and the paint notice show both.
+
+| Paint purchase order | Price |
+| -------------------: | ----: |
+|                    1 |  1500 |
+|                    2 |  2000 |
+|                    3 |  2500 |
+|                    4 |  3000 |
+|                    5 |  3500 |
 
 ## Ammunition
 
-Laser fire is unlimited. Each finite-ammunition weapon holds at most 9,999 shots.
-Rapid Missile and Heavy Missile use missiles, Multi-Laser and
-Phaser use energy packs, and Scattershot uses shells. Each weapon tracks its own
-count, so Phaser energy is separate from Multi-Laser energy. Each attack spends
-one unit of its weapon's ammunition. Multi-Laser fires a full fan of 3, 4 or 5
-bolts by level even with only one unit left. Scattershot fires all three rows
-of its volley for one shell.
+Laser fire is unlimited. Each finite-ammunition weapon holds at most the
+ammunition cap in shots. Rapid Missile and Heavy Missile use missiles,
+Multi-Laser and Phaser use energy packs, and Scattershot uses shells. Each
+weapon tracks its own count, so Phaser energy is separate from Multi-Laser
+energy. Each attack spends one unit of its weapon's ammunition. Multi-Laser
+fires a full fan of its level's bolt count even with only one unit left.
+Scattershot fires all three rows of its volley for one shell.
 
-Ammunition is sold per weapon in the shop. Every pack costs 25 Stardust and
-gives three world pickups' worth: Multi-Laser 90 volleys, Rapid Missile 180
-missiles, Heavy Missile 75 missiles, Scattershot 120 volleys and Phaser 75
-shots. A new weapon includes its own starting ammo: 270, 780, 120, 180 and
-120 units respectively. The shop shows the ammo name and its pack size on
-separate lines, for example "Rapid Missile ammo" and "×180". A pack that
-would pass 9,999 fills the weapon to 9,999 at the full pack price. Ammunition
-persists across flights and the jump home. A duplicate Multi-Laser grants
-90 ammo.
+Ammunition is sold per weapon in the shop. Every pack costs the same and
+gives three world pickups' worth, as the table lists. A new weapon includes its
+own starting ammo. The shop shows the ammo name and its pack size on separate
+lines, for example "Rapid Missile ammo" and "×180". A pack that would pass the
+ammunition cap fills the weapon to the cap at the full pack price. Ammunition
+persists across flights and the jump home. A duplicate Multi-Laser grants a
+shop pack of ammo.
+
+| Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo |
+| ------------- | -------- | ----------: | -----------: | --------: | ------------: |
+| Multi-Laser   | volleys  |          16 |           30 |        90 |           270 |
+| Rapid Missile | missiles |          12 |           60 |       180 |           780 |
+| Heavy Missile | missiles |           9 |           25 |        75 |           120 |
+| Scattershot   | volleys  |           7 |           40 |       120 |           180 |
+| Phaser        | shots    |           5 |           25 |        75 |           120 |
+
+| Ammunition value                         |      Amount |
+| ---------------------------------------- | ----------: |
+| Pack price (every weapon)                | 25 Stardust |
+| Ammunition cap per weapon                | 9,999 shots |
+| Multi-Laser bolts per fan, levels 1 to 3 |     3, 4, 5 |
 
 When the selected weapon runs out, Ada switches to Laser at once and Astra's
 notice says "Out of ammo." An empty weapon's icon shows
@@ -423,9 +556,10 @@ immediately. The selected weapon's icon has a treatment like Chibi's power-ups.
 
 ## Detail cards
 
-Pressing and holding a weapon or upgrade opens its detail card: a short,
-plain description with no exact figures. Holding 500 ms, the shared hold
-duration for discrete controls in every game, opens the card instead of acting; a shorter tap acts as before.
+Pressing and holding a weapon or upgrade opens its detail card: a short, plain
+description with no exact figures. Holding 500 ms, the shared hold duration for
+discrete controls in every game, opens the card instead of acting; a shorter tap
+acts as before.
 
 - In flight, holding a top-right weapon icon pauses play and opens that
   weapon's card without selecting it. The card's
@@ -457,8 +591,9 @@ fabricates a count.
 The contextual dismissal is Close or Back. A sole Close button is centered.
 Multi-action rows place the secondary action on the left and the primary action
 on the right. Close returns from flight details to flight; Back returns to the
-originating parent view. The close X, Escape and other supported dismissals return to that same
-origin, preserving the Shop pane and focused row where applicable.
+originating parent view. The close X, Escape and other supported dismissals
+return to that same origin, preserving the Shop pane and focused row where
+applicable.
 
 | Weapon        | Card lines                                                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -502,12 +637,21 @@ chapter's character. On her first docking there after they unlock, the keeper
 adds the projects line to the Station welcome. A campaign rewind that relocks
 the projects reopens both, as it does the funded thank-you lines. The copy is in
 [Projects introduction](player-copy.md#projects-introduction). Jobs and
-held-task access follow their existing rules. A funded project visibly changes the galaxy, plays its thank-you line,
-counts toward achievements and makes one ally who joins the Phantom finale
-(see [Ships](ships.md#finale-allies)).
-Projects give no combat power outside the finale. Sunflower, Whirlpool,
-Needle and Andromeda each offer three projects. Cartwheel offers two.
-Phantom has none. The table lists the total cost of each individual project.
+held-task access follow their existing rules. A funded project visibly changes
+the galaxy, plays its thank-you line, counts toward achievements and makes one
+ally who joins the Phantom finale (see [Ships](ships.md#finale-allies)).
+Projects give no combat power outside the finale. The first table below gives
+each galaxy's project count, and the second lists the total cost of each
+individual project.
+
+| Galaxy    | Projects |
+| --------- | -------: |
+| Sunflower |        3 |
+| Whirlpool |        3 |
+| Needle    |        3 |
+| Andromeda |        3 |
+| Cartwheel |        2 |
+| Phantom   |        0 |
 
 | Project            | Galaxy    | Price | Speaker      | Thank-you line                                                                         | World change                                                 | Ally in the finale                           |
 | ------------------ | --------- | ----: | ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
@@ -545,12 +689,16 @@ they never block Ada or shots, Ada is drawn in front of them while she overlaps
 one, and the local map shows none of them. The nursery beacon's calves are the
 family's calves in their usual idle, gathered in its light. The current-map
 buoys line both edges of the whales' current (see
-[Whirlpool](rules.md#galaxy-two-whirlpool-whale-family)), one every 128 world
-units along it, 20 world units outside each edge. The spare guide beacon stands 96 world
-units beside the relit beacon, on the side away from the chain. The channel
-lamps line both edges of Needle's practice channel the same way, one every 128
-world units along it, 20 world units outside each edge, alternating their two
-looks.
+[Whirlpool](rules.md#galaxy-two-whirlpool-whale-family)), placed as the table
+below gives. The spare guide beacon stands beside the relit beacon, on the side
+away from the chain. The channel lamps line both edges of Needle's practice
+channel the same way, alternating their two looks.
+
+| World change      | Spacing along the edge | Placement                            |
+| ----------------- | ---------------------: | ------------------------------------ |
+| Current-map buoys |        128 world units | 20 world units outside each edge     |
+| Channel lights    |        128 world units | 20 world units outside each edge     |
+| Spare beacon      |                      - | 96 world units from the relit beacon |
 
 | Project            | Id               | Effect line                    | Description                                                               |
 | ------------------ | ---------------- | ------------------------------ | ------------------------------------------------------------------------- |
@@ -571,20 +719,23 @@ looks.
 
 Effect lines use the keys `projectEffectGreenhouse`, `projectEffectCrane`,
 `projectEffectBeacons`, `projectEffectDockingBay`, `projectEffectHubRepairs`,
-`projectEffectNursery`, `projectEffectCurrentBuoys`, `projectEffectCourierSchool`,
-`projectEffectSpareBeacon`, `projectEffectChannelLights` `projectEffectLoomHall`, `projectEffectQuietCrossing`, `projectEffectPracticeBerth` and
-`projectEffectRouteExchange`; descriptions use the
-same suffixes after `projectAbout`.
+`projectEffectNursery`, `projectEffectCurrentBuoys`,
+`projectEffectCourierSchool`, `projectEffectSpareBeacon`,
+`projectEffectChannelLights` `projectEffectLoomHall`,
+`projectEffectQuietCrossing`, `projectEffectPracticeBerth` and
+`projectEffectRouteExchange`; descriptions use the same suffixes after
+`projectAbout`.
 
 ## Quantum jump home
 
-When the shield is depleted, Astra quantum jumps the ship home to Earth so it can
-recharge overnight. The cost is only the inconvenience: the flight ends, the
+When the shield is depleted, Astra quantum jumps the ship home to Earth so it
+can recharge overnight. The cost is only the inconvenience: the flight ends, the
 galaxy's layout regenerates on the next flight, and open-space enemies, pickups,
-all undeposited ore and a towed pod are lost. The jump-home page says when ore was lost.
-Going home or jumping to another galaxy by choice keeps all ore. Accepted jobs stay open, each with its carried item (see [Rules](rules.md)). Ada
-keeps every weapon, upgrade level, Stardust, purchase, charted landmark and story
-progress.
+all undeposited ore and a towed pod are lost. The jump-home page says when ore
+was lost. Going home or jumping to another galaxy by choice keeps all ore.
+Accepted jobs stay open, each with its carried item (see [Rules](rules.md)). Ada
+keeps every weapon, upgrade level, Stardust, purchase, charted landmark and
+story progress.
 
 ## Player strings
 
@@ -594,8 +745,9 @@ the exact number below 10,000 without a separator ("9999"); from 10,000 to
 a value that rounds to 100.0k shows "100k"; from 100,000, whole thousands,
 rounded ("100k" to "9999k"); from 10,000,000, whole millions ("10m"). Their
 accessible labels give the exact count, en-US grouped; Stardust's is
-`stardustAmount`. The Ship card shows exact counts, en-US grouped ("12,500"). Pickup gain ticks read
-"+" then the gain in the same format as the count ("+9999", "+44.4k", "+100k").
+`stardustAmount`. The Ship card shows exact counts, en-US grouped ("12,500").
+Pickup gain ticks read "+" then the gain in the same format as the count
+("+9999", "+44.4k", "+100k").
 
 The shield shop row reuses the existing `shield` label.
 
@@ -649,8 +801,16 @@ The shield shop row reuses the existing `shield` label.
 ## Exchange
 
 Exchange is a Station section with Buy Stardust and Buy ore. Each offers
-1, 10 and 100 units received. A purchase costs twice the received amount in
-the other resource. Each action checks the current balances and applies both
+the unit amounts received in the table below. A purchase costs twice the
+received amount in the other resource.
+
+| Units received | Cost in the other resource |
+| -------------: | -------------------------: |
+|              1 |                          2 |
+|             10 |                         20 |
+|            100 |                        200 |
+
+Each action checks the current balances and applies both
 updates atomically, or refuses without change. Exchange takes effect
 immediately and has no amount input or confirmation.
 
