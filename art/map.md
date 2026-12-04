@@ -304,15 +304,18 @@ target, selected stacking and current keep-clear reservations. Decorative chips,
 and search dashes keep their authored geometry.
 
 The Local Map selection ring uses the existing 19 logical px keep-clear reservation.
+The ring hugs the chip with no field gap: from the centre, the face to 13, the
+chip's ink edge to 14, the mint band to 16 and the ring's ink fringe to 17. The
+chip's own edge is the only ink between band and face.
 
 | Token                         | Value  | Rule                                                            |
 | ----------------------------- | ------ | --------------------------------------------------------------- |
 | `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                   |
 | `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13              |
 | `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face |
-| `MAP_SYMBOL.ring.radius`      | 17     | Band centre radius                                              |
+| `MAP_SYMBOL.ring.radius`      | 15     | Band centre radius: the band sits on the chip's ink edge        |
 | `MAP_SYMBOL.ring.band`        | 2      | Active mint `#65C9BF` band width                                |
-| `MAP_SYMBOL.ring.fringe`      | 1      | Ink `#181425` fringe per side, giving a 19 px outer radius      |
+| `MAP_SYMBOL.ring.fringe`      | 1      | Ink `#181425` fringe outside the band only, 17 px outer radius  |
 | `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                             |
 | `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre          |
 | `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                        |
@@ -408,7 +411,7 @@ The Local Map selection ring uses the existing 19 logical px keep-clear reservat
 - The ink face is 10.89:1 on Sunflower and 7.17:1 on Cartwheel, and the
   lavender rim carries it on Phantom (4.25:1); see
   [Contrast per field](#contrast-per-field). The ink edge's round tip
-  reaches `y - 21`, 2 clear of the selected ring's 19 outer radius and 9
+  reaches `y - 21`, 4 clear of the selected ring's 17 outer radius and 9
   clear of the lead badge.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
   existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
