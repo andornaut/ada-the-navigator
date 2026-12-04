@@ -1,8 +1,13 @@
 import { LIGHT_FIELD } from "../art/index.ts";
+import { CONTENT } from "../data/content.ts";
+import { lineDuration, type Speaker, SPEAKERS } from "../data/conversations.ts";
 import type { Vec } from "../data/types.ts";
+import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { RescueHandoff } from "../model/game/index.ts";
-import type { FlightState } from "../model/index.ts";
+import { fill, type FlightState } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
+import type { ConversationLineView } from "../ui/conversation/index.ts";
+import { chipGlyph } from "../ui/map/index.ts";
 import type { GameScene } from "./scene.ts";
 import { drawPulse } from "./sceneHud.ts";
 import { drawTow } from "./sceneWorld.ts";
@@ -16,10 +21,58 @@ export interface RescueHandoffDisplay {
   readonly handoff: RescueHandoff;
   readonly flight: FlightState;
   readonly started: number;
+  receiptAt?: number;
+  dismissed?: boolean;
 }
 
 export function rescueHandoffSeconds(reducedMotion: boolean): number {
   return reducedMotion ? REDUCED_FADE_SECONDS : GLIDE_SECONDS + TELEPORT_SECONDS;
+}
+
+export function rescueHandoffLine(
+  display: RescueHandoffDisplay,
+  reducedMotion: boolean,
+  contact: { readonly name: string; readonly speaker: Speaker },
+): ConversationLineView | null {
+  const { flight, handoff, started } = display;
+  if (display.dismissed || flight.time - started < rescueHandoffSeconds(reducedMotion)) {
+    return null;
+  }
+  const { name, speaker } = contact;
+  const { quest, reward } = handoff;
+  const key =
+    speaker === "astra"
+      ? "rescueAstraThanks"
+      : handoff.galaxy === 1 && quest.itemText === "the seed pod"
+        ? "rescueSeedPodThanks"
+        : "rescueThanks";
+  const text = fill(CONTENT.labels[key], { craft: quest.itemText });
+  display.receiptAt ??= flight.time;
+  const elapsed = flight.time - display.receiptAt;
+  if (elapsed >= lineDuration(text)) {
+    return null;
+  }
+  return {
+    elapsed,
+    key: `rescue:${quest.id}:${started}`,
+    mood: "neutral",
+    name,
+    named: true,
+    quest: {
+      icon: uiIconUrl(chipGlyph(quest.icon)!),
+      ...(reward.amount > 0
+        ? {
+            reward: {
+              icon: uiIconUrl("icon-stardust-20"),
+              label: fill(CONTENT.labels.stardustAmount, { amount: `+${reward.amount}` }),
+            },
+          }
+        : {}),
+    },
+    side: SPEAKERS[speaker].side,
+    speaker,
+    text,
+  };
 }
 
 export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDisplay): void {
