@@ -243,10 +243,15 @@ donations or nonquest achievement bonuses. See [Quests](quests.md#rewards).
 The stock and service decisions are recorded in
 [Station, Shop and Exchange](../docs/work/ada-0339.md).
 
-Stations average one per 12,000 by 12,000 world units, about 13 inside a
-galaxy's 25000 charting circle. Station placement remains seeded and stable
-across flights; a saved station id that no longer exists is dropped. The minimum station spacing is 8000 / sqrt(2), approximately
-5656.854249 world units. Andromeda's existing settlements stay at their legacy
+Stations are common near the galactic center and rare beyond it. Inside a
+galaxy's 25000 charting circle they average one per 12,000 by 12,000 world
+units, about 13. Outside it they average one per 40,000 by 40,000, about 19
+across the rest of the 180000-unit galaxy, so a galaxy holds about 33. Named
+story stations, Andromeda's settlements and Cartwheel's mining hub are placed
+first and count toward their area's average. Station placement remains seeded
+and stable across flights; a saved station id that no longer exists is
+dropped. The minimum station spacing is 8000 / sqrt(2), approximately
+5656.854249 world units, everywhere. Andromeda's existing settlements stay at their legacy
 station positions plus (6000, 6000), with 1200 world units of station clearance.
 New candidates avoid existing destinations; validation must not apply the denser
 placement rules retroactively to remove or move legacy sites. Tech owns the
