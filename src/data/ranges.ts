@@ -9,8 +9,10 @@ export const DESTINATION_EXCLUSION_RADIUS = 150;
 export const STATION_EXCLUSION_RADIUS = 320;
 /** Every enemy's sight: no enemy sees or tracks Ada beyond it. */
 export const ENEMY_PERCEPTION = 1000;
-/** Every enemy's fighting range, small craft, heavies and the flagship alike. */
+/** Every enemy's fighting range except hostile stations. */
 export const ENEMY_ENGAGEMENT = 350;
+/** A hostile station's fighting range. */
+export const HOSTILE_STATION_ENGAGEMENT = 450;
 /** Pack members within this distance of the member that spots Ada wake with it. */
 export const PACK_ALERT_RADIUS = 600;
 /** Every mobile enemy's pursuit leash from home. */
@@ -33,6 +35,7 @@ export const RANGE_TABLE: Readonly<Record<string, number>> = {
   Engagement: ENEMY_ENGAGEMENT,
   "Guard and boss edge marker": TARGET_MARKER_RANGE,
   "Home radius": ENEMY_HOME_RADIUS,
+  "Hostile station engagement": HOSTILE_STATION_ENGAGEMENT,
   "Pack alert": PACK_ALERT_RADIUS,
   Perception: ENEMY_PERCEPTION,
   "Point of interest sensing": TARGET_MARKER_RANGE,

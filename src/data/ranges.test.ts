@@ -7,14 +7,14 @@ import { CONTENT } from "./content.ts";
 import { ECONOMY } from "./economy.ts";
 import { EDGE_MARKERS } from "./edgeMarkers.ts";
 import { enemyCatalog, enemyDefinition } from "./enemyCatalog.ts";
-import { GALAXY_NUMBERS } from "./galaxies.ts";
-import { HOSTILE_STATION_ENGAGEMENT } from "./hostileStations.ts";
+import { GALAXY_NUMBERS, ROUTE } from "./galaxies.ts";
 import { JOB_TUNING } from "./jobs.ts";
 import {
   DESTINATION_EXCLUSION_RADIUS,
   ENEMY_ENGAGEMENT,
   ENEMY_HOME_RADIUS,
   ENEMY_PERCEPTION,
+  HOSTILE_STATION_ENGAGEMENT,
   RANGE_TABLE,
   SIMULATION_RADIUS,
   STATION_EXCLUSION_RADIUS,
@@ -51,7 +51,10 @@ describe("shared ranges", () => {
     const ships = doc("ships.md").replace(/\s+/g, " ");
     expect(ships).toContain(`Perception is ${ENEMY_PERCEPTION} world units for every enemy`);
     expect(ships).toContain(`no enemy sees or tracks Ada beyond ${ENEMY_PERCEPTION}`);
-    expect(ships).toContain(`Engagement range is ${ENEMY_ENGAGEMENT} for every enemy`);
+    expect(ships).toContain(
+      `Engagement range is ${ENEMY_ENGAGEMENT} for every enemy except a hostile station, ` +
+        `which fights from ${HOSTILE_STATION_ENGAGEMENT}`,
+    );
     expect(ships).toContain(`The home radius is ${ENEMY_HOME_RADIUS} units for every mobile enemy`);
   });
 
@@ -70,7 +73,11 @@ describe("shared ranges", () => {
         expect(definition.pursuit.homeRadius, `${galaxy} ${archetype}`).toBe(ENEMY_HOME_RADIUS);
       }
     }
-    // A hostile station keeps its own fire range.
-    expect(enemyDefinition(2, "hostileStation").engagement).toBe(HOSTILE_STATION_ENGAGEMENT);
+    // A hostile station fights from its own range in each of the last three galaxies.
+    for (const galaxy of ROUTE.slice(3)) {
+      expect(enemyDefinition(galaxy, "hostileStation").engagement, `${galaxy}`).toBe(
+        HOSTILE_STATION_ENGAGEMENT,
+      );
+    }
   });
 });

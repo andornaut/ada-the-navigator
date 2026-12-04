@@ -445,7 +445,7 @@ export function setCourierSpawnReservation(
     worldDistance(world, midpoint, to) + halfWidth,
     reach + SPAWN_GAP,
   );
-  const applies = ["rock", "moving", "path"] as const;
+  const applies = ["rock", "moving"] as const;
   const scenery: ExclusionZone[] = [
     {
       applies,

@@ -786,9 +786,7 @@ function flightSpawnExclusions(
         return disc("authored-cache", ["rock", "moving"], object, object.radius + gap);
       }
       const reach = exclusionZoneRadius(content, object);
-      return reach === null
-        ? []
-        : disc(object.kind, ["rock", "moving", "path", "enemy"], object, reach);
+      return reach === null ? [] : disc(object.kind, ["rock", "moving", "enemy"], object, reach);
     }),
     ...required.sites.flatMap((site) => {
       const reach = exclusionZoneRadius(content, site);
@@ -810,7 +808,7 @@ function flightSpawnExclusions(
     ...(flight.cartwheelMiningPatrol
       ? [
           {
-            applies: ["rock", "moving", "path"] as const,
+            applies: ["rock", "moving"] as const,
             rule: "cartwheel-patrol-bypass",
             shape: {
               halfWidth: CARTWHEEL_MINING_PATROL.bypassWidth / 2,

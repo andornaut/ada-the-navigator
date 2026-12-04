@@ -1,5 +1,4 @@
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
-import { MOVING_ROCKS } from "../../../data/spawnTargets.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { ORE_FIELD_CLEAR_RADIUS, type OreField } from "../../oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "../../rockRicochet.ts";
@@ -15,6 +14,11 @@ import {
 
 export const CARTWHEEL_MINING_PATROL = {
   bypassWidth: 220,
+  /**
+   * Seconds of a represented moving rock's straight travel the patrol projects when it picks a
+   * covered approach and a bypass clear of rock paths. Moving-rock launch does not check paths.
+   */
+  rockPathSeconds: 30,
   warningRange: 800,
   warningSeconds: 2.5,
 } as const;
@@ -102,7 +106,7 @@ export function warnCartwheelPatrol(flight: FlightState): boolean {
   return true;
 }
 
-/** Read the represented rocks and the planner's normal straight moving-rock horizon. */
+/** Read the represented rocks and each moving rock's straight path over the patrol's horizon. */
 export function cartwheelPatrolRockPaths(
   radiusOf: (object: SpaceObject) => number,
   field: Vec,
@@ -110,6 +114,7 @@ export function cartwheelPatrolRockPaths(
   flight: Pick<FlightState, "objects" | "topology">,
 ): CartwheelMiningRockPath[] {
   const world = flightWorldContext(flight);
+  const seconds = CARTWHEEL_MINING_PATROL.rockPathSeconds;
   const result: CartwheelMiningRockPath[] = [];
   for (const object of flight.objects) {
     const moving = object.kind === "debris" && object.id.startsWith(MOVING_ROCK_PREFIX);
@@ -119,16 +124,13 @@ export function cartwheelPatrolRockPaths(
     const radius = radiusOf(object) + (object.orbit?.radius ?? 0);
     const start = object.orbit ?? object;
     const velocity = moving ? object.velocity : undefined;
-    const distance = velocity ? Math.hypot(velocity.x, velocity.y) * MOVING_ROCKS.pathSeconds : 0;
+    const distance = velocity ? Math.hypot(velocity.x, velocity.y) * seconds : 0;
     if (worldDistance(world, start, field) > reach + radius + distance) {
       continue;
     }
     const end =
       distance && velocity
-        ? {
-            x: start.x + velocity.x * MOVING_ROCKS.pathSeconds,
-            y: start.y + velocity.y * MOVING_ROCKS.pathSeconds,
-          }
+        ? { x: start.x + velocity.x * seconds, y: start.y + velocity.y * seconds }
         : undefined;
     result.push({ id: object.id, radius, start, ...(end ? { end } : {}) });
   }

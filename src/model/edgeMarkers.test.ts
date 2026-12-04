@@ -8,6 +8,7 @@ import {
   edgeMarkerInset,
   ENEMY_MARKER_KINDS,
 } from "../data/edgeMarkers.ts";
+import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -180,6 +181,30 @@ describe("canonical edge marker lifecycle", () => {
       expect(markerEdges(model)).toHaveLength(1);
     },
   );
+  it("hides a hostile station outside 2560, as every enemy, and restores it within range", () => {
+    const id = "hostile";
+    const station: SpaceObject = {
+      ...NEAR,
+      enemy: createEnemy(
+        enemyActorDefinition(5, "hostileStation", id),
+        { archetype: "hostileStation", id, packId: null, phase: 0 },
+        NEAR,
+      ),
+      hp: 1,
+      id,
+      kind: "enemy",
+      radius: 10,
+    };
+    const model = markerModel(flight([station], 5));
+    const marked = () => model.targetMarkers(GAME_AREA).some((marker) => marker.id === id);
+    displayMarkerFixtures(model);
+    Object.assign(station, { x: ENEMY_MARKER_RANGE - 1, y: 0 });
+    expect(marked()).toBe(true);
+    station.x = ENEMY_MARKER_RANGE + 1;
+    expect(marked()).toBe(false);
+    Object.assign(station, OFF);
+    expect(marked()).toBe(true);
+  });
   it("keeps a required route guard's marker out to 5000", () => {
     const guard = { ...enemy("frigate", NEAR, "guard"), routeId: "quest" },
       state = flight([guard]),

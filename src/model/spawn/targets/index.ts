@@ -56,10 +56,10 @@ import {
 
 const MOVING_KIND = "moving-rock";
 /**
- * Planner search effort by pass: candidate positions per slot or feature rock, velocities per
- * chosen moving rock and anchors per enemy group, each before the spawn is dropped.
+ * Planner search effort by pass: candidate positions per slot or feature rock and anchors per
+ * enemy group, each before the spawn is dropped.
  */
-const PLACEMENT_TRIES = { enemies: 24, moving: 24, rocks: 48 } as const;
+const PLACEMENT_TRIES = { enemies: 24, rocks: 48 } as const;
 /** Region site kind that Cartwheel's claim jumpers gather beside. */
 export const ORE_FIELD_SITE = "ore-field";
 
@@ -215,9 +215,7 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
           from: ["rock-feature", "rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill],
           fromPlaced: { kinds: ["rock", SLOT_ROCK_CLUMPS.kind, SLOT_ROCK_CLUMPS.spill] },
           kind: MOVING_KIND,
-          path: MOVING_ROCKS.pathSeconds,
           speed: MOVING_ROCKS.speed,
-          tries: PLACEMENT_TRIES.moving,
         },
       ],
       rocks: [
@@ -275,8 +273,8 @@ const disc = (rule: string, applies: ExclusionZone["applies"], at: Vec, radius: 
  * for enemies), landmark charting ranges, currents, ore fields, salvage sites and hostile station
  * sites. A salvage site's disabled frigate and a hostile station keep rocks the spawn gap from
  * their footprint and enemy groups out of their local admission neighbourhood, so their sites
- * are planned before them. Exclusion zones and arrival clearances also bound moving rocks'
- * paths, since they absorb moving rocks. Flight-state zones (the player, story destinations,
+ * are planned before them. Moving rocks launch from footprints clear of the zones that apply to
+ * them; their paths are not checked. Flight-state zones (the player, story destinations,
  * required routes and the Needle channel) are the caller's.
  */
 export function worldSpawnExclusions(
@@ -302,11 +300,11 @@ export function worldSpawnExclusions(
   const stationZone = ECONOMY.station.exclusionRadius;
   return [
     ...worldStationsNear(context, ECONOMY, galaxy, radius + stationZone, point).map((station) =>
-      disc("exclusion", ["rock", "moving", "path", "enemy"], station, stationZone),
+      disc("exclusion", ["rock", "moving", "enemy"], station, stationZone),
     ),
     ...arrivals.flatMap((arrival) => [
       ...(near(arrival, tuning.exclusionRadius)
-        ? [disc("arrival-clearance", ["rock", "moving", "path"], arrival, tuning.exclusionRadius)]
+        ? [disc("arrival-clearance", ["rock", "moving"], arrival, tuning.exclusionRadius)]
         : []),
       ...(near(arrival, flight.arrivalCalm)
         ? [disc("arrival-calm", ["enemy"], arrival, flight.arrivalCalm)]
@@ -403,23 +401,14 @@ export function chunkSpawnRegion(
 }
 
 /**
- * World units from a chunk's centre that its planning region, every group in it, every rock of
- * its clump and every moving rock's checked path reach, so a chunk's zones include every one a
- * path can meet.
+ * World units from a chunk's centre that its planning region, every group in it and every rock
+ * of its clump reach, so a chunk's zones include every one a footprint can meet.
  */
 export function chunkSpawnReach(rules: SpawnRules): number {
   const rock = Math.max(
     0,
     ...rules.bands.flatMap((band) =>
       band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
-    ),
-  );
-  const path = Math.max(
-    0,
-    ...rules.bands.flatMap((band) =>
-      band.moving.flatMap((target) =>
-        Object.values(target.speed).map(([, most]) => (target.path ?? 0) * most),
-      ),
     ),
   );
   // A clump rock's centre lies up to the clump radius beyond its chunk.
@@ -429,7 +418,7 @@ export function chunkSpawnReach(rules: SpawnRules): number {
   );
   return Math.max(
     (spawnMargin(rules) + 0.5) * rules.chunkSize * Math.SQRT2 + enemyGroupReach(rules),
-    (rules.chunkSize * Math.SQRT2) / 2 + clump + path + rock,
+    (rules.chunkSize * Math.SQRT2) / 2 + clump + rock,
   );
 }
 

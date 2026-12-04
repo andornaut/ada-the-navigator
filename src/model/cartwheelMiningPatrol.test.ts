@@ -100,6 +100,7 @@ describe("Cartwheel mining patrol placement", () => {
     ).toBeGreaterThanOrEqual(950);
     expect(CARTWHEEL_MINING_PATROL).toEqual({
       bypassWidth: 220,
+      rockPathSeconds: 30,
       warningRange: 800,
       warningSeconds: 2.5,
     });

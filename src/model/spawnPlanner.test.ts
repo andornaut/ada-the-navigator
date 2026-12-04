@@ -53,7 +53,6 @@ const band: SpawnBand = {
       from: ["big", "small"],
       kind: "mover",
       speed: { large: [10, 80], small: [10, 80] },
-      tries: TRIES,
     },
   ],
   rocks: [
@@ -181,7 +180,7 @@ describe("planRegion", () => {
     expect(protectedArea.report.kinds.huge?.drops.protected).toBe(1);
   });
 
-  it("maps a cluster's shared speed fraction across each size's range and checks each path", () => {
+  it("maps a cluster's shared speed fraction across each size's range and leaves paths unchecked", () => {
     const mixed = {
       ...rules,
       bands: [
@@ -195,9 +194,7 @@ describe("planRegion", () => {
               from: ["small", "large"],
               fromPlaced: { kinds: ["small"] },
               kind: "mover",
-              path: 30,
               speed: { large: [30, 90] as const, small: [50, 150] as const },
-              tries: 1,
             },
           ],
           rocks: [
@@ -233,26 +230,29 @@ describe("planRegion", () => {
     expect(slow.x).toBeCloseTo((fast.x * 3) / 5);
     expect(slow.y).toBeCloseTo((fast.y * 3) / 5);
 
-    const protectedArea = (rock: SpawnPlacement, seconds: number) => ({
-      ...area,
-      exclusions: [
-        {
-          applies: ["path" as const],
-          rule: "protected",
-          shape: {
-            kind: "disc" as const,
-            radius: 10,
-            x: rock.x + fast.x * seconds,
-            y: rock.y + fast.y * seconds,
+    // A moving-rock zone across either rock's path, clear of its start, changes nothing.
+    for (const [rock, velocity] of [
+      [small, fast],
+      [large, slow],
+    ] as const) {
+      const crossed = planRegion(mixed, seeds(17), {
+        ...area,
+        exclusions: [
+          {
+            applies: ["moving"],
+            rule: "protected",
+            shape: {
+              kind: "disc",
+              radius: 10,
+              x: rock.x + velocity.x * 24,
+              y: rock.y + velocity.y * 24,
+            },
           },
-        },
-      ],
-    });
-    // Beyond the large rock's path end, where the Small speed would have carried it.
-    expect(planRegion(mixed, seeds(17), protectedArea(large, 24))).toEqual(plan);
-    const blocked = planRegion(mixed, seeds(17), protectedArea(small, 24));
-    expect(blocked.placements.every((rock) => !rock.moving)).toBe(true);
-    expect(blocked.report.kinds.mover?.drops.protected).toBe(2);
+        ],
+      });
+      expect(crossed.placements).toEqual(plan.placements);
+      expect(crossed.report.kinds.mover).toEqual(plan.report.kinds.mover);
+    }
   });
 
   it("draws rocks from the world seed and enemy groups from the encounter seed", () => {
@@ -474,7 +474,7 @@ describe("planRegion", () => {
     expect(rocksPerChoice({ ...target, cluster: { ...CLUSTER, radius: 50 } }, rocks)).toBe(1);
     expect(
       rocksPerChoice(
-        { density: 1, from: ["big"], kind: "solo", speed: { large: [10, 80] }, tries: TRIES },
+        { density: 1, from: ["big"], kind: "solo", speed: { large: [10, 80] } },
         rocks,
       ),
     ).toBe(1);
@@ -864,43 +864,44 @@ describe("planRegion", () => {
     expect(distances(0).filter((distance) => Math.abs(distance - 150) < 1e-9)).toEqual([]);
   });
 
-  it("redraws a moving rock's velocity until its path keeps clear of path zones", () => {
+  it("launches each mover clear of moving-rock zones on one velocity draw, whatever its path meets", () => {
     const zone: ExclusionZone = {
-      applies: ["path"],
+      applies: ["moving"],
       rule: "exclusion",
       shape: { kind: "disc", radius: 300, x: 0, y: 0 },
     };
-    const pathed = {
-      ...rules,
-      bands: [{ ...band, enemies: [], moving: [{ ...band.moving[0]!, path: 20 }] }],
-    };
-    let rejected = 0;
+    const movingOnly = { ...rules, bands: [{ ...band, enemies: [] }] };
     let movers = 0;
+    let crossing = 0;
     for (const seed of SEEDS) {
-      const plan = planRegion(pathed, seeds(seed), { ...region, exclusions: [zone] });
-      rejected += plan.report.kinds.mover!.rejections.exclusion ?? 0;
+      const plan = planRegion(movingOnly, seeds(seed), { ...region, exclusions: [zone] });
       for (const rock of plan.placements.filter((placement) => placement.moving)) {
         movers++;
+        // The starting footprint is clear of the zone.
+        expect(Math.hypot(rock.x, rock.y)).toBeGreaterThanOrEqual(300 + rock.radius - 1e-6);
         const { velocity } = rock.moving!;
-        for (let step = 0; step <= 400; step++) {
+        let enters = false;
+        for (let step = 0; step <= 400 && !enters; step++) {
           const t = (20 * step) / 400;
-          expect(
-            Math.hypot(rock.x + velocity.x * t, rock.y + velocity.y * t),
-          ).toBeGreaterThanOrEqual(300 + rock.radius - 1e-6);
+          enters = Math.hypot(rock.x + velocity.x * t, rock.y + velocity.y * t) < 300 + rock.radius;
         }
+        crossing += Number(enters);
       }
+      // Only starting footprints inside the zone are rejected; no velocity is.
       const report = plan.report.kinds.mover!;
+      expect(Object.keys(report.rejections).filter((rule) => rule !== "exclusion")).toEqual([]);
+      expect(Object.keys(report.drops).filter((rule) => rule !== SPAWN_RULE.noSourceRock)).toEqual(
+        [],
+      );
       expect(report.requested).toBe(report.delivered + report.dropped);
     }
-    expect(rejected).toBeGreaterThan(0);
     expect(movers).toBeGreaterThan(20);
+    // Some movers head into the zone within 20 seconds.
+    expect(crossing).toBeGreaterThan(0);
   });
 
   it("admits moving paths through ordinary rocks and other movers' paths", () => {
-    const pathed = {
-      ...rules,
-      bands: [{ ...band, enemies: [], moving: [{ ...band.moving[0]!, path: 30 }] }],
-    };
+    const pathed = { ...rules, bands: [{ ...band, enemies: [] }] };
     // Earliest time within `seconds` at which two footprints moving at constant velocity touch.
     const touches = (a: SpawnPlacement, b: SpawnPlacement, seconds: number) => {
       const va = a.moving?.velocity ?? { x: 0, y: 0 };

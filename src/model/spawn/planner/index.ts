@@ -20,10 +20,10 @@ import {
 } from "../../world/index.ts";
 
 /**
- * What an exclusion zone keeps out: static rocks, rocks chosen to move, enemy ships, or the
- * straight paths moving rocks travel.
+ * What an exclusion zone keeps out: static rocks, the starting footprints of rocks chosen to
+ * move, or enemy ships. A moving rock's path is not checked.
  */
-export type SpawnCategory = "enemy" | "moving" | "path" | "rock";
+export type SpawnCategory = "enemy" | "moving" | "rock";
 
 /** A rock variant and its footprint radius, drawn by weight. */
 export interface SpawnShape {
@@ -103,18 +103,11 @@ export interface MovingTarget {
   readonly fromPlaced?: { readonly kinds: readonly string[] };
   readonly kind: string;
   /**
-   * Seconds of straight travel checked against zones that apply to paths; a velocity whose path
-   * touches one is redrawn, up to `tries` velocities. Absent, paths are not checked.
-   */
-  readonly path?: number;
-  /**
-   * Speed range by rock size; a rock of a size without a range never moves. Each launch draws
-   * one uniform heading and one uniform fraction, which every rock of the cluster maps across
-   * its own size's range.
+   * Speed range by rock size; a rock of a size without a range never moves. Each solo rock or
+   * cluster draws one uniform heading and one uniform fraction once, which every rock of the
+   * cluster maps across its own size's range.
    */
   readonly speed: Readonly<Partial<Record<AsteroidSize, SpeedRange>>>;
-  /** Velocities drawn per chosen rock before it and its cluster stay still. */
-  readonly tries: number;
 }
 
 /** Escorts stationed on a ring around each leader of an enemy group. */
@@ -674,7 +667,7 @@ interface Chunk {
 function validate(rules: SpawnRules, region: SpawnRegion): void {
   const counts = [region.columns, region.rows, region.cell.x, region.cell.y];
   const tries = rules.bands.flatMap((band) =>
-    [...band.enemies, ...band.moving, ...band.rocks].map((target) => target.tries),
+    [...band.enemies, ...band.rocks].map((target) => target.tries),
   );
   const unit = (value: number) => Number.isFinite(value) && value >= 0 && value <= 1;
   const clumps = rules.bands.map((band) => band.rocks.filter((target) => target.clump));
@@ -745,20 +738,6 @@ function pointSegment(point: Vec, a: Vec, b: Vec): number {
   return Math.hypot(point.x - a.x - t * along.x, point.y - a.y - t * along.y);
 }
 
-/** Distance between two segments: zero where they cross, else the nearest endpoint distance. */
-function segmentDistance(a: Vec, b: Vec, c: Vec, d: Vec): number {
-  const side = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
-  if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) {
-    return 0;
-  }
-  return Math.min(
-    pointSegment(a, c, d),
-    pointSegment(b, c, d),
-    pointSegment(c, a, b),
-    pointSegment(d, a, b),
-  );
-}
-
 interface Bounds {
   readonly maxX: number;
   readonly maxY: number;
@@ -786,41 +765,28 @@ function boundsOf(points: readonly Vec[]): Bounds {
 }
 
 /**
- * Distance from the segment `from` to `to` (a point when absent) to a zone's edge, negative
- * inside. Callers only compare it with `within`, so for a path zone whose bounding box already
- * lies at least `within` beyond its half width, the box's distance stands in for the exact one.
+ * Distance from a point to a zone's edge, negative inside. Callers only compare it with
+ * `within`, so for a path zone whose bounding box already lies at least `within` beyond its half
+ * width, the box's distance stands in for the exact one.
  */
-function zoneGap(
-  rules: SpawnRules,
-  within: number,
-  shape: ExclusionShape,
-  from: Vec,
-  to: Vec = from,
-): number {
-  const along = { x: to.x - from.x, y: to.y - from.y };
+function zoneGap(rules: SpawnRules, within: number, shape: ExclusionShape, from: Vec): number {
   if (shape.kind === "disc") {
     const delta = distanceTo(rules, shape, from);
-    const start = { x: shape.x + delta.x, y: shape.y + delta.y };
-    return (
-      pointSegment(shape, start, { x: start.x + along.x, y: start.y + along.y }) - shape.radius
-    );
+    return Math.hypot(delta.x, delta.y) - shape.radius;
   }
   const first = shape.points[0];
   if (!first) {
     return Infinity;
   }
-  const start =
+  const at =
     rules.worldSide === undefined ? from : nearestImage(rules.worldSide, first, from).point;
-  const finish = { x: start.x + along.x, y: start.y + along.y };
   const box = boundsOf(shape.points);
-  const outside = (low: number, high: number, a: number, b: number) =>
-    Math.max(0, low - Math.max(a, b), Math.min(a, b) - high);
-  // The segment's box gap to the points' box never exceeds its distance to any of their segments.
+  const outside = (low: number, high: number, value: number) =>
+    Math.max(0, low - value, value - high);
+  // The point's gap to the points' box never exceeds its distance to any of their segments.
   const floor =
-    Math.hypot(
-      outside(box.minX, box.maxX, start.x, finish.x),
-      outside(box.minY, box.maxY, start.y, finish.y),
-    ) - shape.halfWidth;
+    Math.hypot(outside(box.minX, box.maxX, at.x), outside(box.minY, box.maxY, at.y)) -
+    shape.halfWidth;
   if (floor - EPSILON >= within) {
     return floor;
   }
@@ -830,12 +796,12 @@ function zoneGap(
     const b = shape.points[index]!;
     // A segment whose box lies no nearer than the nearest segment so far cannot be nearer.
     if (
-      outside(Math.min(a.x, b.x), Math.max(a.x, b.x), start.x, finish.x) >= nearest ||
-      outside(Math.min(a.y, b.y), Math.max(a.y, b.y), start.y, finish.y) >= nearest
+      outside(Math.min(a.x, b.x), Math.max(a.x, b.x), at.x) >= nearest ||
+      outside(Math.min(a.y, b.y), Math.max(a.y, b.y), at.y) >= nearest
     ) {
       continue;
     }
-    nearest = Math.min(nearest, segmentDistance(start, finish, a, b));
+    nearest = Math.min(nearest, pointSegment(at, a, b));
   }
   return nearest - shape.halfWidth;
 }
@@ -2099,42 +2065,21 @@ export function planRegion(
           }
         }
         const free = new Set(shuffled(stream(seeds.world, kind, chunk, "choose"), eligible));
-        // Each attempt draws one heading and one speed fraction, then checks each rock's path
-        // at its own size's speed. A failed attempt redraws the whole group within the existing
-        // velocity budget.
+        // The group draws one heading and one speed fraction once, and each rock maps the
+        // fraction across its own size's range. Its starting footprints are already clear; its
+        // path is not checked.
         const move = (rocks: readonly SpawnPlacement[], next: Random) => {
-          let rule: string | undefined;
-          for (let attempt = 0; attempt < target.tries; attempt++) {
-            const heading = next() * 2 * Math.PI;
-            const fraction = next();
-            const launches = rocks.map((rock) => ({
-              rock,
-              velocity: launchVelocity(heading, fraction, target.speed[rock.size!]!),
-            }));
-            const seconds = target.path;
-            rule = undefined;
-            if (seconds) {
-              for (const launch of launches) {
-                rule = pathBlocked(rules, region, launch.rock, launch.velocity, seconds);
-                if (rule) {
-                  break;
-                }
-              }
-            }
-            if (!rule) {
-              for (const launch of launches) {
-                const slot = slots.find((index) => placements[index] === launch.rock)!;
-                placements[slot] = {
-                  ...launch.rock,
-                  moving: { clustered: rocks.length > 1, kind, velocity: launch.velocity },
-                };
-                tally.deliver(kind);
-              }
-              return;
-            }
-            tally.reject(kind, rule);
+          const heading = next() * 2 * Math.PI;
+          const fraction = next();
+          for (const rock of rocks) {
+            const slot = slots.find((index) => placements[index] === rock)!;
+            const velocity = launchVelocity(heading, fraction, target.speed[rock.size!]!);
+            placements[slot] = {
+              ...rock,
+              moving: { clustered: rocks.length > 1, kind, velocity },
+            };
+            tally.deliver(kind);
           }
-          tally.drop(kind, rule!, rocks.length);
         };
         // Each chosen rock may lead a cluster of the nearest free source rocks; pulled rocks
         // count toward the request, and a choice with no free rock left is dropped.
@@ -2707,22 +2652,6 @@ export function rocksPerChoice(target: MovingTarget, rocks: readonly Vec[]): num
     ? near.reduce((sum, count) => sum + pull(count), 0) / near.length
     : pull(Infinity);
   return 1 + cluster.share * mean;
-}
-
-/** The rule of the first path zone a moving rock's footprint touches over `seconds` at `motion`. */
-function pathBlocked(
-  rules: SpawnRules,
-  region: SpawnRegion,
-  rock: SpawnPlacement,
-  motion: Vec,
-  seconds: number,
-): string | undefined {
-  const end = { x: rock.x + motion.x * seconds, y: rock.y + motion.y * seconds };
-  return region.exclusions.find(
-    (zone) =>
-      zone.applies.includes("path") &&
-      zoneGap(rules, rock.radius, zone.shape, rock, end) < rock.radius,
-  )?.rule;
 }
 
 /** The first rule any member breaks, against placed footprints and the group's own members. */

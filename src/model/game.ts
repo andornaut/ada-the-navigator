@@ -2080,14 +2080,11 @@ export class GameModel {
       const loaded = this.projection?.objects?.has(id) === true;
       place(waypoint || loaded || moving(id) ? null : point, !loaded, id);
       points.set(id, point);
-      // Every enemy but a required route guard, a boss or a hostile station is marked within
-      // the enemy marker range (gameplay/rules.md "Ranges").
+      // Every enemy but a required route guard or a boss is marked within the enemy marker range
+      // (gameplay/rules.md "Ranges").
       const actor = resolved.state === "present" ? resolved.object : undefined;
       const ordinaryEnemy =
-        actor?.kind === "enemy" &&
-        actor.routeId === undefined &&
-        actor.enemy?.archetype !== "hostileStation" &&
-        !storyBoss(f.galaxy, id);
+        actor?.kind === "enemy" && actor.routeId === undefined && !storyBoss(f.galaxy, id);
       return {
         identified: (!waypoint && point.known) || store.get(id) === "identified",
         point,

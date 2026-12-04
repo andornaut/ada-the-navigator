@@ -173,11 +173,10 @@ describe("spawn target catalog", () => {
     }
   });
 
-  it("searches 48 positions per rock and 24 velocities or anchors per mover and group", () => {
+  it("searches 48 positions per rock and 24 anchors per group", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       for (const band of spawnRules(galaxy).bands) {
         expect(band.rocks.map((target) => target.tries)).toEqual([48, 48]);
-        expect(band.moving.map((target) => target.tries)).toEqual([24]);
         expect(new Set(band.enemies.map((target) => target.tries))).toEqual(new Set([24]));
       }
     }
@@ -322,26 +321,24 @@ describe("ordinary slot density and moving-rock demand", () => {
       expect(expected).toBeGreaterThan(0);
       expect(open["moving-rock"]).toMatchObject({ delivered: expected, requested: expected });
 
-      for (const applies of ["moving", "path"] as const) {
-        const restricted = cellPlan(
-          point,
-          [
-            {
-              applies: [applies],
-              rule: "protected",
-              shape: { ...point, kind: "disc", radius: local.chunkSize * 3 },
-            },
-          ],
-          local,
-        ).report.kinds;
-        expect(restricted.rock!.delivered).toBe(open.rock!.delivered);
-        expect(restricted[CLUMP_KIND]!.delivered).toBe(open[CLUMP_KIND]!.delivered);
-        expect(restricted["moving-rock"]).toMatchObject({
-          delivered: 0,
-          dropped: expected,
-          requested: expected,
-        });
-      }
+      const restricted = cellPlan(
+        point,
+        [
+          {
+            applies: ["moving"],
+            rule: "protected",
+            shape: { ...point, kind: "disc", radius: local.chunkSize * 3 },
+          },
+        ],
+        local,
+      ).report.kinds;
+      expect(restricted.rock!.delivered).toBe(open.rock!.delivered);
+      expect(restricted[CLUMP_KIND]!.delivered).toBe(open[CLUMP_KIND]!.delivered);
+      expect(restricted["moving-rock"]).toMatchObject({
+        delivered: 0,
+        dropped: expected,
+        requested: expected,
+      });
 
       const blockedSlots = cellPlan(
         point,
@@ -360,11 +357,10 @@ describe("ordinary slot density and moving-rock demand", () => {
 });
 
 describe("moving rock values", () => {
-  it("come from one table: clusters, path seconds, speeds and the ricochet cap", () => {
+  it("come from one table: clusters, speeds and the ricochet cap", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       for (const target of spawnRules(galaxy).bands.flatMap((band) => band.moving)) {
         expect(target.cluster).toBe(MOVING_ROCKS.cluster);
-        expect(target.path).toBe(MOVING_ROCKS.pathSeconds);
         expect(target.speed).toBe(MOVING_ROCKS.speed);
       }
     }
@@ -375,7 +371,6 @@ describe("moving rock values", () => {
       small: [50, 150],
     });
     expect(MOVING_ROCK_TOP_SPEED).toBe(150);
-    expect(MOVING_ROCKS.pathSeconds * MOVING_ROCK_TOP_SPEED).toBe(4500);
     expect(CONTENT.tuning.flight.rockRicochet.maxSpeed).toBe(MOVING_ROCK_TOP_SPEED);
   });
 
@@ -425,10 +420,13 @@ describe("moving rock values", () => {
   });
 });
 
-describe("moving rock paths", () => {
+describe("moving rock launch", () => {
   const context = { worldSide: GALAXY_SIDE };
+  /** Seconds of straight travel followed to show that movers' paths cross zones. */
+  const TRAVEL_SECONDS = 30;
+  const LAUNCH_ZONES = new Set(["arrival-clearance", "exclusion"]);
 
-  it("query every zone a moving rock's checked path can reach from its chunk", () => {
+  it("query every zone a placed rock's footprint can reach from its chunk", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const rules = spawnRules(galaxy, GALAXY_SIDE);
       const largest = Math.max(
@@ -436,24 +434,15 @@ describe("moving rock paths", () => {
           band.rocks.flatMap((target) => target.shapes.map((shape) => shape.radius)),
         ),
       );
-      for (const target of rules.bands.flatMap((band) => band.moving)) {
-        expect(target.path).toBe(MOVING_ROCKS.pathSeconds);
-        // A placed rock's centre lies within half a chunk diagonal of its chunk's centre, plus the
-        // clump radius for a clump rock.
-        expect(chunkSpawnReach(rules)).toBeGreaterThanOrEqual(
-          (rules.chunkSize * Math.SQRT2) / 2 +
-            SLOT_ROCK_CLUMPS.radius +
-            MOVING_ROCK_TOP_SPEED * MOVING_ROCKS.pathSeconds +
-            largest,
-        );
-        expect(Math.max(...Object.values(target.speed).map(([, most]) => most))).toBe(
-          MOVING_ROCK_TOP_SPEED,
-        );
-      }
+      // A placed rock's centre lies within half a chunk diagonal of its chunk's centre, plus the
+      // clump radius for a clump rock.
+      expect(chunkSpawnReach(rules)).toBeGreaterThanOrEqual(
+        (rules.chunkSize * Math.SQRT2) / 2 + SLOT_ROCK_CLUMPS.radius + largest,
+      );
     }
   });
 
-  it("keep planned movers' paths clear of launch, arrival and station exclusion zones", () => {
+  it("launch movers clear of launch, arrival and station zones and leave their paths unchecked", () => {
     const galaxy = 2;
     const seed = 4471;
     const rules = spawnRules(galaxy, GALAXY_SIDE);
@@ -464,14 +453,12 @@ describe("moving rock paths", () => {
     const arrivals = [launch, arrival];
     const stations = worldStationsNear(context, ECONOMY, galaxy, 20_000, launch).slice(0, 2);
     expect(stations.length).toBe(2);
-    // A zone wider than any path from the chunk: every disc a path could meet.
-    const wide = (centre: Vec) =>
-      worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter((zone) =>
-        zone.applies.includes("path"),
+    const zonesNear = (centre: Vec) =>
+      worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter(
+        (zone) => LAUNCH_ZONES.has(zone.rule) && zone.applies.includes("moving"),
       );
-    const met = new Set<string>();
+    const crossed = new Set<string>();
     const near = new Set<string>();
-    let reachable = 0;
     for (const site of [launch, arrival, ...stations]) {
       const home = worldCellAt(grid, site);
       for (let dx = -4; dx <= 4; dx++) {
@@ -492,50 +479,46 @@ describe("moving rock paths", () => {
           ).placements.filter(
             (placement) => placement.category === "rock" && placement.chunk === key,
           );
-          const movers = rocks.filter((placement) => placement.moving);
-          for (const zone of wide(centre)) {
+          for (const zone of zonesNear(centre)) {
             if (zone.shape.kind !== "disc") {
               continue;
             }
-            // Every rock starts clear, clumped ones included.
+            const disc = zone.shape;
+            // Every rock starts clear, clumped and moving ones included.
             for (const rock of rocks) {
-              const at = wrappedDelta(GALAXY_SIDE, rock, zone.shape);
-              if (Math.hypot(at.x, at.y) < zone.shape.radius + 2 * rock.radius) {
+              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
+              if (Math.hypot(at.x, at.y) < disc.radius + 2 * rock.radius) {
                 near.add(zone.rule);
               }
               expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
-                zone.shape.radius + rock.radius - 1e-6,
+                disc.radius + rock.radius - 1e-6,
               );
             }
-            for (const rock of movers) {
-              const at = wrappedDelta(GALAXY_SIDE, rock, zone.shape);
+            for (const rock of rocks.filter((placement) => placement.moving)) {
+              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
               const travel = {
-                x: rock.moving!.velocity.x * MOVING_ROCKS.pathSeconds,
-                y: rock.moving!.velocity.y * MOVING_ROCKS.pathSeconds,
+                x: rock.moving!.velocity.x * TRAVEL_SECONDS,
+                y: rock.moving!.velocity.y * TRAVEL_SECONDS,
               };
               const along = Math.max(
                 0,
                 Math.min(1, (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2)),
               );
-              const clear = zone.shape.radius + rock.radius;
-              if (Math.hypot(at.x, at.y) < clear + Math.hypot(travel.x, travel.y)) {
-                reachable++;
-                met.add(zone.rule);
+              if (
+                Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <
+                disc.radius + rock.radius
+              ) {
+                crossed.add(zone.rule);
               }
-              expect(
-                Math.hypot(at.x - travel.x * along, at.y - travel.y * along),
-                `${rock.id} toward ${zone.rule}`,
-              ).toBeGreaterThanOrEqual(clear - 1e-6);
             }
           }
         }
       }
     }
-    // Movers within a path's length of launch, arrival and station areas were checked.
-    expect(reachable).toBeGreaterThan(20);
-    expect([...met].sort()).toEqual(["arrival-clearance", "exclusion"]);
-    // Rocks sat against the station exclusion (320) and arrival clearance (160) edges.
+    // Rocks sat against the station exclusion (320) and arrival clearance (150) edges.
     expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
+    // Movers launched on paths that cross both kinds of zone.
+    expect([...crossed].sort()).toEqual(["arrival-clearance", "exclusion"]);
   });
 });
 

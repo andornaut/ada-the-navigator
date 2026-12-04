@@ -10,6 +10,7 @@ import {
   hostileStationWeapon,
 } from "./enemySignatures.ts";
 import { ROUTE_POSITION } from "./galaxies.ts";
+import { HOSTILE_STATION_ENGAGEMENT } from "./ranges.ts";
 import type { EnemyWeapon, GalaxyNumber, WeaponLevel } from "./types.ts";
 
 const profiles = new Map<string, EnemyDefinition>();
@@ -20,9 +21,6 @@ export interface HostileStationProfileContext {
   readonly hullScale: number;
   readonly partHp: number;
 }
-
-/** A hostile station's fire range, its own value apart from the heavies' engagement. */
-export const HOSTILE_STATION_ENGAGEMENT = 520;
 
 /** Immobile stations use phased weapon clocks and their route-position mount tier. */
 export function hostileStationDefinition(

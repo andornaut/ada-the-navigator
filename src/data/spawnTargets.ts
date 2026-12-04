@@ -53,9 +53,8 @@ export const SLOT_ROCK_CLUMPS = {
  * Moving rocks (gameplay/rules.md "Space encounters and feedback"): the share of chosen rocks
  * that lead a cluster, how many placed rocks each leader pulls (equal weight, inclusive) and the
  * farthest a pulled rock's centre lies from the leader's; the share of placed ordinary rocks
- * requested as movers in every galaxy; the seconds of straight path checked against exclusion
- * zones and arrival clearances; and each size's speed range in world units per second, whose top
- * is also that size's cap after a ricochet.
+ * requested as movers in every galaxy; and each size's speed range in world units per second,
+ * whose top is also that size's cap after a ricochet.
  */
 export const MOVING_ROCKS: {
   readonly cluster: {
@@ -63,12 +62,10 @@ export const MOVING_ROCKS: {
     readonly share: number;
     readonly size: readonly [number, number];
   };
-  readonly pathSeconds: number;
   readonly share: number;
   readonly speed: Readonly<Record<AsteroidSize, readonly [number, number]>>;
 } = {
   cluster: { radius: 300, share: 0.5, size: [1, 3] },
-  pathSeconds: 30,
   share: 0.3,
   speed: { huge: [20, 60], large: [30, 90], medium: [40, 120], small: [50, 150] },
 };
