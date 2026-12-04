@@ -108,7 +108,6 @@ import {
   takeAndromedaCourierWarning,
   useAndromeda,
 } from "../andromeda/index.ts";
-import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { calfHome, calfRouteMidpoint, calfStart, placedCalf, stepCalf } from "../calf.ts";
 import { earlyRequiredDestination, galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
@@ -155,7 +154,6 @@ import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
   activateRequiredCartwheelRoute,
   activateRequiredWhirlpoolRoute,
-  activateRouteEncounter,
   beginArrivalGrace,
   carryPickup,
   createUnpopulatedFlight,
@@ -164,13 +162,11 @@ import {
   ensureDestination,
   ensureDestinationAt,
   ensureHuntingPacks,
-  ensureRouteEncounter,
   ensureStation,
   holdCartwheelClaimField,
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
-  placeDestinationAhead,
   placeExplorationSite,
   placeHuntingPack,
   planRequiredCartwheelRoute,
@@ -182,7 +178,6 @@ import {
   recoverExplorationWreck,
   reserveAndromedaRelaySite,
   routeBlocked,
-  settleRouteEncounters,
   stepFlight,
   syncFlightRegion,
   teleport as teleportFlight,
@@ -445,6 +440,12 @@ import {
   projectTaskObjective,
   type QuestTextContext,
 } from "./questEntries.ts";
+import {
+  ensureRequiredApproaches,
+  ensureWhaleDebris,
+  explorationRoute,
+  placePending,
+} from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
 import {
@@ -3762,7 +3763,9 @@ export class GameModel {
     }
     this.restoreCourierPosition(flight, true);
     prepareSunflowerBoss(this.bossPlacement, this.current, flight);
-    this.ensureWhaleDebris();
+    if (this.state.flight) {
+      ensureWhaleDebris(this.content, this.state, this.state.flight);
+    }
     this.beginConversations();
     const context = this.chapterContext();
     if (context) {
@@ -4161,39 +4164,6 @@ export class GameModel {
     const held = holodisksHeld(this.state.progress);
     this.showScene(holodiskScene(holodiskInsertion(held, inserted), memories[held - 1] ?? ""));
   }
-  /**
-   * The authored route's placed legs from flight entry, projected in the ship's chart.
-   */
-  private explorationRoute(flight: FlightState): (point: Vec) => boolean {
-    const world = flightWorldContext(flight);
-    const progress = this.current;
-    const legs: { from: Vec; delta: Vec; squared: number }[] = [];
-    let from = { x: 0, y: 0 };
-    for (const id of galaxyRoute(flight.galaxy)) {
-      const to =
-        flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
-        flight.world.notables[id] ??
-        progress.requiredSites?.[id];
-      if (!to) {
-        continue;
-      }
-      const delta = worldDelta(world, from, to);
-      legs.push({ delta, from, squared: delta.x ** 2 + delta.y ** 2 });
-      from = to;
-    }
-    return (point) =>
-      legs.some(({ delta, from, squared }) => {
-        const offset = worldDelta(world, from, point);
-        const projection =
-          squared === 0
-            ? 0
-            : Math.max(0, Math.min(1, (offset.x * delta.x + offset.y * delta.y) / squared));
-        return (
-          (offset.x - delta.x * projection) ** 2 + (offset.y - delta.y * projection) ** 2 <=
-          TARGET_MARKER_RANGE ** 2
-        );
-      });
-  }
 
   step(
     dt: number,
@@ -4225,7 +4195,9 @@ export class GameModel {
       runtime?.beforeStep?.(context, dt);
     }
     const previousChapterPosition = runtime?.afterStep ? { ...f.player } : undefined;
-    this.ensureRequiredApproaches();
+    if (this.state.flight) {
+      ensureRequiredApproaches(this.content, this.state, this.state.flight);
+    }
     prepareSunflowerBoss(this.bossPlacement, this.current, f);
     prepareCartwheelClaim(this.bossPlacement, this.current, f);
     prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, f);
@@ -4285,7 +4257,7 @@ export class GameModel {
       f,
       pacingActive
         ? (distance, seconds, point) => {
-            const nearRoute = (travel.nearRoute ??= this.explorationRoute(f));
+            const nearRoute = (travel.nearRoute ??= explorationRoute(this.state, f));
             const region = nearRoute(point) ? "near" : "far";
             const next = advanceExplorationPacing(
               f.exploration?.pacing ?? EMPTY_EXPLORATION_PACING,
@@ -4797,7 +4769,9 @@ export class GameModel {
         ensureDestination(this.content, opener, f);
       }
       if (f.freshDistance > previousFreshDistance && !this.current.known.includes(opener)) {
-        this.placePending(opener);
+        if (this.state.flight) {
+          placePending(this.content, this.state, this.state.flight, opener);
+        }
       }
     }
     const id =
@@ -4815,13 +4789,19 @@ export class GameModel {
       if (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(this.content, this.current, f, id)) {
         ensureDestination(this.content, id, f);
         if (f.freshDistance > previousFreshDistance && !this.current.known.includes(id)) {
-          this.placePending(id);
+          if (this.state.flight) {
+            placePending(this.content, this.state, this.state.flight, id);
+          }
         }
       }
     }
-    this.ensureRequiredApproaches();
+    if (this.state.flight) {
+      ensureRequiredApproaches(this.content, this.state, this.state.flight);
+    }
     ensureHuntingPacks(this.content, f);
-    this.ensureWhaleDebris();
+    if (this.state.flight) {
+      ensureWhaleDebris(this.content, this.state, this.state.flight);
+    }
     // A scene cut short by an earlier flight's end replays once Ada reaches the hub.
     const replay = this.current.replayScene;
     const hub = replay && f.objects.find((o) => o.kind === "destination" && o.id === "hub");
@@ -4938,87 +4918,6 @@ export class GameModel {
     const held = this.held;
     if (held?.type === "hunt" && held.spot) {
       carryPickup(ship, dt, f, held.spot);
-    }
-  }
-  private ensureRequiredApproaches(): void {
-    const f = this.state.flight;
-    if (!f || chapterRuntime(f.galaxy) || (this.current.questComplete && !this.holodiskWaypoint)) {
-      return;
-    }
-    for (const object of [...f.objects]) {
-      if (
-        object.kind === "destination" &&
-        !(f.galaxy === 3 && object.id === "holodisk") &&
-        !this.current.known.includes(object.id)
-      ) {
-        ensureRouteEncounter(this.content, object.id, f);
-      }
-    }
-  }
-  private placePending(id: string): void {
-    const f = this.state.flight;
-    if (!f) {
-      return;
-    }
-    if ((f.galaxy === 1 || f.galaxy === 2 || f.galaxy === 3) && this.current.requiredSites?.[id]) {
-      ensureDestination(this.content, id, f);
-      return;
-    }
-    activateRouteEncounter(this.content, id, f);
-    const old = f.objects.find((o) => o.id === id);
-    const before = old ? { x: old.x, y: old.y } : null;
-    const debris = id === "whale" ? f.objects.filter((o) => o.id.startsWith("whale-debris:")) : [];
-    const destination = placeDestinationAhead(this.content, id, f);
-    if (before) {
-      for (const guard of f.objects.filter(
-        (object) => object.routeId === id || object.id.startsWith(`hunt:${id}:`),
-      )) {
-        const dx = destination.x - before.x;
-        const dy = destination.y - before.y;
-        guard.x += dx;
-        guard.y += dy;
-        if (guard.enemy) {
-          guard.enemy.position.x += dx;
-          guard.enemy.position.y += dy;
-          guard.enemy.home.x += dx;
-          guard.enemy.home.y += dy;
-        }
-      }
-      for (const object of debris) {
-        object.x += destination.x - before.x;
-        object.y += destination.y - before.y;
-        if (!f.objects.includes(object)) {
-          f.objects.push(object);
-        }
-      }
-      if (destination.x !== before.x || destination.y !== before.y) {
-        settleRouteEncounters(this.content, f);
-      }
-    }
-    syncFlightRegion(this.content, f);
-  }
-  private ensureWhaleDebris(): void {
-    const f = this.state.flight;
-    if (!f || f.galaxy !== 3 || this.current.stage >= 2) {
-      return;
-    }
-    const whale = f.objects.find((o) => o.id === "whale");
-    if (!whale || f.objects.some((o) => o.id.startsWith("whale-debris:"))) {
-      return;
-    }
-    const tuning = this.content.tuning.whaleDebris;
-    for (let i = 0; i < tuning.count; i++) {
-      const angle = (i * Math.PI * 2) / tuning.count;
-      const asteroid = tuning.asteroids[i % tuning.asteroids.length]!;
-      f.objects.push({
-        asteroid,
-        hp: tuning.hp,
-        id: `whale-debris:${i}`,
-        kind: "debris",
-        radius: ASTEROID_SHAPES.get(asteroid)!.radius,
-        x: whale.x + Math.cos(angle) * tuning.spacing,
-        y: whale.y + Math.sin(angle) * tuning.spacing,
-      });
     }
   }
   closeInteraction(): void {
@@ -5284,7 +5183,9 @@ export class GameModel {
       this.coverPoiArrival(f, id);
       p.introduced = true;
       p.stage = Math.max(1, p.stage);
-      this.ensureWhaleDebris();
+      if (this.state.flight) {
+        ensureWhaleDebris(this.content, this.state, this.state.flight);
+      }
       if (p.stage === 2) {
         p.stage = 3;
         this.exchange("freed");
