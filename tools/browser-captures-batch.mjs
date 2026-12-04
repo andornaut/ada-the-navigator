@@ -5846,14 +5846,29 @@ export function batchCaptures(ctx) {
       const busyRow = await controlCentres(page, busy, `${name}-busy`);
       const actual = padding(activeRow);
       const expected = padding(busyRow);
+      const style = await active.evaluate((row) => {
+        const { backgroundClip, borderImageSource, outlineColor, outlineWidth } =
+          getComputedStyle(row);
+        return {
+          backgroundClip,
+          borderImage: borderImageSource !== "none",
+          outlineColor,
+          outlineWidth,
+          pressed: row.matches(":active"),
+        };
+      });
       ctx.fixtureFile(
         name,
         "Rendered Jobs text clearance in logical pixels",
         JSON.stringify({
           active: actual,
           busy: expected,
+          style,
         }),
       );
+      const teal = TASK_COLORS.story.match(/[\da-f]{2}/gu).map((channel) => parseInt(channel, 16));
+      assert.equal(style.outlineColor, `rgb(${teal.join(", ")})`);
+      assert.ok(parseFloat(style.outlineWidth) > 0, "The active outline has visible width");
       for (const edge of ["above", "below"]) {
         assert.ok(
           Math.abs(actual[edge] - expected[edge]) < 1,

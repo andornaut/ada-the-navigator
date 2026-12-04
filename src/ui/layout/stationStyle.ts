@@ -1,3 +1,4 @@
+import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
@@ -48,6 +49,7 @@ const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
 const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
 const TILE_ROW = ".ada-controls .ada-shop-row";
+const HELD_JOB_ROW = `${TILE_ROW}.ada-job-row[data-state=inUse]`;
 const TILE_FACE = `${TILE_ROW}:is([data-state=inUse],:focus-visible):where(
   :not(:active),[data-state=unaffordable]
 )`;
@@ -502,11 +504,14 @@ ${TILE_FACE}{
   border-image-slice:${TILE_SLICE}
 }
 /* Held jobs match the flat busy rows' visible face and text insets. */
-${TILE_FACE}.ada-job-row[data-state=inUse]{
+${HELD_JOB_ROW}{
+  outline:${units(FRAME_LINE)} solid ${TASK_COLORS.story}
+}
+${HELD_JOB_ROW}:not(:active){
   padding:${FLAT_TOP} ${ROW_SIDE} 0;
   background-clip:border-box;
   border-color:transparent;
-  border-image:none
+  border-image-source:none
 }
 ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
   color:var(--ada-tile-state-ink)
