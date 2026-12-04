@@ -468,22 +468,16 @@ describe("modal text", () => {
     );
   });
 
-  it("keeps the 48 close target fixed while aligning framed close ink 6 from the corner", () => {
+  it("centres the close sprite in the original 48 px press target", () => {
     const close = rule(`${UI_SCOPE} .ada-close`);
     expect(close).toContain(`top:${units(CARD_CLOSE.hit.y)}`);
     expect(close).toContain(`right:${units(-6)}`);
     expect(close).toContain(`width:${units(48)}`);
-    expect(rule(`${UI_SCOPE} .ada-close::before`)).toContain(`width:${units(24)}`);
-    expect(CARD_CLOSE.framedPaintShift).toEqual({ x: 6, y: -6 });
-    expect(close).not.toContain("translate:");
-    const frames = [
-      ".ada-card-frame",
-      ".ui-modal-card",
-      ".ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame",
-    ];
-    const framed = `${UI_SCOPE} :where(${frames.join(",")}) > .ada-close`;
-    const paint = rule([`${framed}::before`, `${framed}::after`].join(",\n"));
-    expect(paint).toContain(`translate:${units(6)} ${units(-6)}`);
+    expect(close).toContain("place-items:center");
+    const face = rule(`${UI_SCOPE} .ada-close::before`);
+    expect(face).toContain(`width:${units(24)}`);
+    expect(face).toContain("pointer-events:none");
+    expect(MODAL_STYLE).not.toMatch(/\.ada-close::(?:before|after)[^{]*\{[^}]*\btranslate:/u);
     // A Kit card keeps the same close box, its art centred in it rather than its press target.
     expect(rule(`${UI_SCOPE} .ui-modal-card > .ada-close`)).toContain("left:auto");
     expect(rule(`${UI_SCOPE} .ui-modal-card > .ada-close::before`)).toContain("position:static");

@@ -9,6 +9,9 @@ and portrait touch screens turn the page frame to landscape.
 Reference: [UI layout tree](ui/ui-layout-tree.md), [ship screen](ui/ship-screen.md),
 [completion indicators](ui/completion-indicators.md), [Phone](../../src/README.md#phone).
 
+On framed modals, the visible close X sits 12 logical pixels from the top and right edges.
+The same 48-pixel press target handles dismissal.
+
 ## Work items
 
 | ID       | Title                                                                           | Link                               |

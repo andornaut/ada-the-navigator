@@ -129,10 +129,6 @@ const SPECIAL_BUTTON_SHAPES = `
  */
 export const MODAL_LAYER = 10;
 
-// The frames whose close X paints its ink at the frame corner.
-const FRAMED_CLOSE_PARENTS =
-  ".ada-card-frame,.ui-modal-card,.ada-modal:not(.ada-interaction-modal) > .ada-dialogue-frame";
-
 export const MODAL_STYLE = `
 /* The dim covers the view; fixed-width cards centre inside the safe game-area rect. */
 ${UI_SCOPE} .ada-modal{
@@ -295,7 +291,8 @@ ${UI_SCOPE} .ada-card p{
   color:${TEXT_TOKENS.supporting}
 }
 
-/* Keep the close target and its centered art box independent of the visible paint. */
+/* Center the 24 px sprite in its 48 px target. Its 6 px ink bearings put the visible
+   X 12 logical px from the framed card's edges. */
 ${UI_SCOPE} .ada-close{
   position:absolute;
   top:${units(CLOSE_HIT.y)};
@@ -324,12 +321,7 @@ ${UI_SCOPE} .ada-close::before{
   background:url('/art/ui/sprites/ui-close.png') 0 0 / ${units(CARD_CLOSE.sheetWidth)} ${units(
     CARD_CLOSE.art.height,
   )};
-  image-rendering:pixelated
-}
-/* Align framed Close ink to the frame corner. Move both paint layers, leaving the hit fixed. */
-${UI_SCOPE} :where(${FRAMED_CLOSE_PARENTS}) > .ada-close::before,
-${UI_SCOPE} :where(${FRAMED_CLOSE_PARENTS}) > .ada-close::after{
-  translate:${units(CARD_CLOSE.framedPaintShift.x)} ${units(CARD_CLOSE.framedPaintShift.y)};
+  image-rendering:pixelated;
   pointer-events:none
 }
 /* On a Kit card the close keeps its own box as its press area, at the same corner rect the Kit

@@ -6394,8 +6394,11 @@ export function batchCaptures(ctx) {
         if (disabled) {
           await assertBlockedStationAction(page, CONTENT.labels.shopNotEnoughStardust);
           await ctx.pageShot(`${shot}-blocked.png`);
+          await page.locator('[data-action="confirm-cancel-x"]:visible').click();
+        } else {
+          await page.locator('[data-action="confirm-cancel"]:visible').click();
         }
-        await page.locator('[data-action="confirm-cancel"]:visible').click();
+        await page.locator(detail).waitFor({ state: "hidden" });
         if (disabled) {
           await inTurn(
             [
