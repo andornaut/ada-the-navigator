@@ -28,6 +28,7 @@ import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
+import { stationKeeperPersonalName } from "./keepers.ts";
 import {
   acceptJob,
   type BoardContext,
@@ -925,6 +926,7 @@ describe("jobs in play", () => {
 
     expect(resumed.drainRescueHandoffs()).toEqual([
       {
+        contact: { name: stationKeeperPersonalName(1, station.id), speaker: "station" },
         craft: { ...departure, id: held.target.id || `job:${held.id}`, item: held.item },
         galaxy: 1,
         quest: {
@@ -962,6 +964,7 @@ describe("jobs in play", () => {
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.drainRescueHandoffs()).toMatchObject([
       {
+        contact: { name: "Grower", speaker: "grower" },
         craft: { x: GALAXY_SIDE / 2 - 380, y: 0 },
         quest: { id: taskQuestId(1, held) },
         recipient: { id: outpost.id, x: outpost.x, y: outpost.y },

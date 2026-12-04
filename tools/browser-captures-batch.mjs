@@ -3847,6 +3847,93 @@ export function batchCaptures(ctx) {
     );
   }
 
+  async function rescueDelivery() {
+    const model = flightModel(1, { unlocked: [1] });
+    const { flight, progress } = model.state;
+    const [site] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      40000,
+      flight.player,
+    );
+    assert.ok(site, "Sunflower has a known station for the rescue");
+    const station = ensureStation(CONTENT, site.id, flight);
+    assert.ok(station, "Materialize the receiving station");
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    progress[1].stations = [site.id];
+    flight.player = { x: station.x + 80, y: station.y };
+    const craft = { x: station.x + 235, y: station.y };
+    flight.tow = craft;
+    model.state.tasks[1] = {
+      id: "job:capture-seed-pod",
+      item: "a seed pod",
+      kind: "job",
+      reward: 25,
+      station: site.id,
+      target: { ...craft, id: "" },
+      type: "rescue",
+    };
+    assert.deepEqual(model.useTarget, { action: "deliver", id: site.id });
+    const expected = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+    expected.continueGame();
+    expected.interact();
+    const [handoff] = expected.drainRescueHandoffs();
+    assert.ok(handoff, "The captured fixture awards its model-authoritative handoff");
+    const serialized = canonical(model, "rescue-delivery");
+    await inTurn(
+      [
+        { reducedMotion: false, name: "touch" },
+        { reducedMotion: true, name: "keyboard-reduced" },
+      ],
+      async ({ reducedMotion, name }) => {
+        await open(serialized, {
+          frozen: false,
+          reducedMotion,
+          viewport: { height: 390, width: 844 },
+        });
+        const page = ctx.page();
+        await ctx.phoneInsets();
+        await page.clock.runFor(100);
+        const button = page.locator('.ada-use[data-use="deliver"]');
+        await button.waitFor({ state: "visible" });
+        assert.equal(await button.getAttribute("aria-label"), "Deliver");
+        await ctx.pageShot(`rescue-delivery-${name}-ready.png`);
+        if (reducedMotion) {
+          await page.keyboard.down("Space");
+          await page.clock.runFor(32);
+          await page.keyboard.up("Space");
+        } else {
+          const box = await button.boundingBox();
+          assert.ok(box, "Use has a touch target");
+          await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+        }
+        await page.clock.runFor(92);
+        const receipt = page.locator(".ada-conversation[data-quest]:visible");
+        assert.equal(await receipt.count(), 0, "The receipt waits for the craft effect");
+        await ctx.pageShot(`rescue-delivery-${name}-effect.png`);
+        await page.clock.runFor(950);
+        await receipt.waitFor({ state: "visible" });
+        assert.equal(
+          await receipt.locator(".ada-conversation-line").textContent(),
+          "You brought the seed pod back! We can get planting.",
+        );
+        assert.equal(
+          await receipt.locator(".ada-conversation-name").textContent(),
+          handoff.contact.name,
+        );
+        assert.equal(
+          await receipt.locator(".ada-conversation-reward").textContent(),
+          `+${handoff.reward.amount} Stardust`,
+        );
+        assert.equal(await receipt.locator(".ada-conversation-quest-icon").count(), 1);
+        await page.locator('.ada-use[data-use="dock"]').waitFor({ state: "visible" });
+        await ctx.pageShot(`rescue-delivery-${name}-receipt.png`);
+      },
+    );
+  }
+
   // A story page with its choices, Sunflower's home resolution, resized while it shows on a paused
   // clock, so no frame draws between the resize and the shot: opened at 1280x720 and resized to
   // 720x360, then the reverse, each after a fresh open at the size it reaches. The resized text
@@ -8063,6 +8150,7 @@ export function batchCaptures(ctx) {
     "quest-tracking": questTracking,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
+    "rescue-delivery": rescueDelivery,
     "asteroid-clumps": () => asteroidClumps(),
     "asteroid-density": asteroidDensity,
     backdrops,
