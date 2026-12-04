@@ -1495,6 +1495,12 @@ or replay rewards.
 - Survey job details, in the accepted survey's Quests detail: "Fly close to
   {landmark}, then use Scan to chart it." `{landmark}` is the landmark's map
   name. Runtime key `questSurveyDetail`.
+- Rescue handoff action: "Deliver". For the Sunflower seed pod, the receiving
+  contact says "You brought the seed pod back! We can get planting." For other
+  rescues, the receiving contact says "Thanks for bringing {craft} to safety."
+  Astra's fallback is "We brought {craft} to safety." Use the quest's craft
+  phrase, such as "the seed pod". A Stardust reward shows its star icon and
+  "+{amount} Stardust" with the actual awarded amount.
 - Project donation details at a balance of 0 Stardust: the contribution shows
   0, followed by the status note "You have 0 Stardust. Any amount helps when you
   return." Accept then refuses with the shared refusal feedback.

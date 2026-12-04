@@ -134,10 +134,31 @@ The multipliers apply to Ada's current values, so engine tuning still helps.
 Enemies ignore the towed craft, and it takes no damage. Ada fights normally.
 The local map's Travel here is unavailable while towing, as while carrying a job
 item, and refuses with the shared refusal feedback.
-Bringing the craft within the rescue completion radius of any known station or
-outpost in the galaxy completes the rescue, and the craft parks there. Leaving the galaxy (Earth or Jump from the galaxy map) or a shield-depletion
-jump returns the craft to where it was stranded, still marked. Closing the game
-or Back to title keeps the tow, and Continue resumes it exactly.
+Any known station or outpost in the galaxy can receive the craft. Offer Use
+(Deliver) once Ada is within interaction range and the craft is within that
+place's rescue completion radius. The tow and quest stay active until she
+presses Use. Deliver takes priority over Dock here. Once the handoff is done,
+Dock is available under its usual rules.
+
+On Use, detach the tow line, complete the rescue and grant its reward once.
+The craft glides toward the receiving place and disappears in a brief teleport
+effect. Use the same effect for quest handoffs that remove a visible object.
+With reduced motion, replace the glide with a short fade. The animation is
+presentation only and resuming a save cannot replay the payout.
+
+Leaving the galaxy (Earth or Jump from the galaxy map) or a shield-depletion
+jump before handoff returns the craft to where it was stranded, still marked.
+Closing the game or Back to title keeps the tow, and Continue resumes it exactly.
+
+### Quest dialogue and handoff completion
+
+Use the same distinct background and border for quest-related dialogue so it
+stands apart from ambient dialogue and notices. After a completed rescue's
+handoff effect, show the quest icon and a short thank-you from the receiving
+keeper or outpost contact. Use Astra when the recipient has no speaker. Show
+the actual earned reward in the same notice. Stardust uses its star icon and
+“+{amount} Stardust”. Other rewards use their own icon and label. Keep the
+reward row for completion notices that award something.
 
 ### Optional quest guidance
 
@@ -831,7 +852,9 @@ action. Dock remains repeatable on every visit: a visited or action-done flag
 must never replace available Dock with Quest details. Only when no real action
 is currently available on a
 quest-linked nearby object, offer Quest details through Use. Center the actual
-quest icon in the Use button, not a generic question mark.
+quest icon in the Use button when the selected action directly advances a quest
+or opens its details. Use the ordinary action glyph for other actions, including
+Dock at a station that offers quests. The accessible name describes the action.
 
 For one active linked quest, open its existing details; Close and X return
 directly to gameplay. For multiple active linked quests, open a list filtered to

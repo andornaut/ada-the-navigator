@@ -1653,8 +1653,9 @@ Use is one contextual control, Chibi's touch disc beside the aim stick, visible
 only when an interaction is available. Available real actions, including
 repeatable Dock on every visit outside danger, precede Quest details. Details is a fallback
 only when no real action remains on a nearby quest-linked object. Use retains
-its existing proximity/input guards and centered actual quest icon. World
-objects are not click/tap inspection targets; station quests and All quests stay
+its existing proximity and input guards. Center the actual quest icon when Use
+directly advances a quest or opens its details. Other actions show their own
+symbol. World objects are not click/tap inspection targets; station quests and All quests stay
 unchanged. Return paths follow
 [Scan feedback](quests.md#quest-details-through-contextual-use). It shows the action's symbol with no text;
 the action's name is its accessible name. On desktop the disc is hidden, as in
