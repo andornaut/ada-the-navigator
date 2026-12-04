@@ -197,7 +197,7 @@ smallest on-screen distance.
 | `interceptor`                 | 80–300; `strafe` passes cross Ada at the minimum and loop to the maximum |
 | `retaliator`                  | 100–300                                                              |
 | `frigate`                     | 100–350                                                              |
-| `capital`, bosses, flagship   | 50–350                                                               |
+| `capital`, bosses, flagship   | 100–350                                                              |
 | `platform`, hostile station   | Stationary                                                           |
 
 | Behaviour   | Movement                                                                                     |
@@ -210,6 +210,7 @@ smallest on-screen distance.
 | `retaliate` | Patrols without attacking Ada until hit, then switches to its attack behaviour.              |
 | `escort`    | Stays near its leader and intercepts Ada when she comes close to it.                         |
 | `siege`     | Advances slowly to its preferred range while its turrets fire; used by frigates and capitals. |
+| `stationary` | Never moves; its turrets track Ada and fire within each weapon's reach. Used by platforms and hostile stations. |
 
 Every engaged behaviour of a forward-gun ship keeps its nose on Ada while she is
 visible within its fighting range, and its movement is strafing under the
@@ -619,7 +620,7 @@ holodisk drifted. They chase rather than hit and run.
 | ------------- | ------------ | ----: | -----: | -------------------------------------------- |
 | `swarm`       | Pack         |   2–8 |   0.25 | `swarm`; packs `flee` after losses           |
 | `fighter`     | Hunting pack |     4 |   0.30 | `chase`; a group shares pack morale          |
-| `interceptor` | Solo or pair |   1–2 |   0.15 | `chase`                                      |
+| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                     |
 | `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
 | `frigate`     | Solo         |     1 |   0.15 | `siege`; size 5 Ada widths                   |
 
@@ -670,10 +671,10 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 | ------------- | --------------- | ----: | -----: | -------------------------------------------------------------- |
 | `swarm`       | Pack            |   2–7 |   0.25 | `swarm`; packs `flee` after losses                             |
 | `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                        |
-| `interceptor` | Solo or pair    |   1–2 |   0.12 | `hitAndRun`                                                    |
+| `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                       |
 | `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                   |
 | `frigate`     | Solo            |     1 |   0.10 | `siege`; size 5 Ada widths                                     |
-| `platform`    | Ore-field guard |     1 |      – | `siege` at speed 0: two required turrets; placed, not weighted |
+| `platform`    | Ore-field guard |     1 |      – | `stationary`: two required turrets; placed, not weighted       |
 
 An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units
 across, placed like stations: at least 3000 world units apart and 1500 from the
@@ -687,8 +688,8 @@ group whose anchor lies within half the
 [encounter spacing](#ambient-admission) of an ore field gathers there half the time.
 
 The `platform` is Cartwheel's one new archetype: fixed guards need a ship that
-holds its position, and every existing archetype moves. It reuses `siege`, whose
-turrets fire while it advances, with no speed to advance.
+holds its position, and every existing archetype moves. It uses `stationary`,
+like a hostile station.
 
 - **Placement:** each time an ore field loads, an unseeded draw gives it a
   platform at its edge with a 40% chance, so unguarded ore is always nearby. Its hull is one drawn frame
