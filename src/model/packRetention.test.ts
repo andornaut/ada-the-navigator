@@ -15,7 +15,7 @@ import {
   stepFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import type { GalaxyProgress, SpaceObject } from "./types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -91,6 +91,14 @@ function fixture() {
 function members(model: GameModel, packId: string): SpaceObject[] {
   return model.state.flight!.objects.filter((object) => object.enemy?.packId === packId);
 }
+/**
+ * Where the growers destination lands from the flight's current state, found on a copy so the
+ * flight itself is unchanged: ahead of Ada, or beside that point where it is crowded.
+ */
+function growersSite(content: typeof CONTENT, flight: FlightState): Vec {
+  const { x, y } = ensureDestination(content, "growers", structuredClone(flight));
+  return { x, y };
+}
 function reposition(object: SpaceObject, x: number, y: number): void {
   object.x = x;
   object.y = y;
@@ -123,22 +131,22 @@ describe("loaded ordinary pack state", () => {
       defeat(model, members(model, packId)[0]!);
       const flight = model.state.flight!;
       const survivors = members(model, packId);
-      // A destination lands two chunks ahead of Ada; a guard's station sits beside its site.
+      // Two survivors stand on the destination's site, which lands at least two chunks from
+      // Ada, and one stays beside her; a guard's station sits beside its site.
+      const site = clearance === "destination" ? growersSite(content, flight) : home;
       const points =
         clearance === "destination"
           ? [
-              { x: 0, y: -1024 },
-              { x: 50, y: -1024 },
-              { x: 400, y: -1024 },
+              { x: site.x, y: site.y },
+              { x: site.x + 50, y: site.y },
+              { x: home.x + 100, y: home.y },
             ]
           : [
-              { x: 690, y: 0 },
-              { x: 700, y: 0 },
-              { x: 1100, y: 0 },
+              { x: home.x + 690, y: home.y },
+              { x: home.x + 700, y: home.y },
+              { x: home.x + 1100, y: home.y },
             ];
-      survivors.forEach((object, index) =>
-        reposition(object, home.x + points[index]!.x, home.y + points[index]!.y),
-      );
+      survivors.forEach((object, index) => reposition(object, points[index]!.x, points[index]!.y));
       const expectedSurvivors = structuredClone(survivors);
       if (clearance === "destination") {
         ensureDestination(content, "growers", flight);
@@ -168,10 +176,11 @@ describe("loaded ordinary pack state", () => {
   );
 
   it("prunes a completely cleared ordinary pack before an interaction can serialize it", () => {
-    const { content, home, model, packId } = fixture();
+    const { content, model, packId } = fixture();
     const flight = model.state.flight!;
+    const site = growersSite(content, flight);
     members(model, packId).forEach((object, index) =>
-      reposition(object, home.x + index * 30, home.y - 1024),
+      reposition(object, site.x + index * 30, site.y),
     );
     ensureDestination(content, "growers", flight);
     expect(members(model, packId)).toHaveLength(0);

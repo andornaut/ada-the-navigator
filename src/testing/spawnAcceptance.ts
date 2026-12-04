@@ -17,6 +17,13 @@ export const ACCEPTANCE = { areaShare: 0.9, deliveredShare: 0.9 } as const;
 /** Fixed world seeds, used in turn by the sampled areas. */
 export const ACCEPTANCE_SEEDS = [11, 23, 37, 41, 59, 67, 73, 89] as const;
 export const AREAS_PER_BAND = 160;
+/**
+ * Enemy groups are requested in few areas at low densities, so each enemy kind is judged over at
+ * least this many requesting areas: further areas, planned for enemy groups alone, are sampled
+ * until every kind the band requests reaches it, up to `ENEMY_SAMPLE_LIMIT` areas in all.
+ */
+export const ENEMY_AREAS_PER_KIND = 60;
+export const ENEMY_SAMPLE_LIMIT = 6000;
 /** Sampled areas are this many chunks on a side. */
 const AREA_CHUNKS = 3;
 
@@ -48,10 +55,20 @@ export function accepted(kind: KindAcceptance): boolean {
   return kind.areas > 0 && kind.passing >= ACCEPTANCE.areaShare * kind.areas;
 }
 
+/**
+ * Whether an enemy kind was requested in enough sampled areas to be judged; a kind the band's
+ * densities request too rarely to reach `ENEMY_AREAS_PER_KIND` within the sample limit is not.
+ */
+export function judged(kind: KindAcceptance | undefined): kind is KindAcceptance {
+  return kind !== undefined && kind.areas >= ENEMY_AREAS_PER_KIND;
+}
+
 const cache = new Map<string, BandAcceptance>();
 
 /**
  * Samples a band's 3x3-chunk areas uniformly by area across the band's ring of the torus world,
+ * then further areas for enemy groups alone until each enemy kind can be judged
+ * (`ENEMY_AREAS_PER_KIND`),
  * plans each with the spawn target catalog, the seeded world's exclusion zones around the launch
  * point and its ore field sites, and totals each kind's requests and deliveries. Enemy groups in
  * a margin of uncounted chunks around each area are planned with it, as in flight. Requests are
@@ -85,7 +102,20 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
       seeds: Record<number, { delivered: number; requested: number }>;
     }
   >();
-  for (let sample = 0; sample < AREAS_PER_BAND; sample++) {
+  // Enemy groups are planned before rocks, so planning them alone places the same groups.
+  const enemyRules = {
+    ...rules,
+    bands: rules.bands.map((target) => ({ ...target, moving: [], rocks: [] })),
+  };
+  const enemyKinds = rules.bands[band]!.enemies.map((target) => target.kind);
+  const short = () =>
+    enemyKinds.some((kind) => (kinds.get(kind)?.areas ?? 0) < ENEMY_AREAS_PER_KIND);
+  for (
+    let sample = 0;
+    sample < AREAS_PER_BAND || (sample < ENEMY_SAMPLE_LIMIT && short());
+    sample++
+  ) {
+    const enemiesOnly = sample >= AREAS_PER_BAND;
     let point;
     do {
       point = Number.isFinite(to)
@@ -105,20 +135,22 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
     // Rock zones reach the scattered rocks of every chunk the area's clumps and spills depend
     // on; only enemy zones need the margin's reach.
     const exclusions = [
-      ...worldSpawnExclusions(
-        context,
-        galaxy,
-        seed,
-        [{ x: 0, y: 0 }],
-        (AREA_CHUNKS + 2 * clumpDepth(rules)) * grid.pitch,
-        point,
-      ).filter((zone) => !zone.applies.includes("enemy")),
+      ...(enemiesOnly
+        ? []
+        : worldSpawnExclusions(
+            context,
+            galaxy,
+            seed,
+            [{ x: 0, y: 0 }],
+            (AREA_CHUNKS + 2 * clumpDepth(rules)) * grid.pitch,
+            point,
+          ).filter((zone) => !zone.applies.includes("enemy"))),
       ...worldSpawnExclusions(context, galaxy, seed, [{ x: 0, y: 0 }], reach, point).filter(
         (zone) => zone.applies.includes("enemy"),
       ),
     ];
     const plan = planRegion(
-      rules,
+      enemiesOnly ? enemyRules : rules,
       { encounter: seed, world: seed },
       {
         cell: { x: centre.x - half - margin, y: centre.y - half - margin },
@@ -135,7 +167,7 @@ export function bandAcceptance(galaxy: GalaxyNumber, band: number): BandAcceptan
       },
     );
     for (const [kind, report] of Object.entries(plan.report.kinds)) {
-      if (!report.requested) {
+      if (!report.requested || (enemiesOnly && !enemyKinds.includes(kind))) {
         continue;
       }
       const total = kinds.get(kind) ?? {

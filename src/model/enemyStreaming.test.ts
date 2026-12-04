@@ -280,7 +280,7 @@ describe("ambient encounter rolls", () => {
     const ids = new Set<string>();
     fly(
       flight,
-      60 * 20,
+      60 * 40,
       () => {
         // Every loaded enemy is identified, as if it had been drawn on screen.
         const enemies = flight.objects.filter((object) => object.kind === "enemy");
@@ -307,7 +307,7 @@ describe("ambient encounter rolls", () => {
     expect(ids.size).toBeGreaterThan(20);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(10);
     expect(Object.keys(flight.encounterCells ?? {}).length).toBeLessThan(40);
-  }, 120_000);
+  }, 240_000);
 
   it("re-rolls a cell, under a fresh pack, once its enemies have despawned", () => {
     const flight = createFlight(CONTENT, 5, 23, { known: [] });

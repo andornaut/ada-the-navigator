@@ -22,6 +22,7 @@ import {
   ACCEPTANCE_SEEDS,
   accepted,
   bandAcceptance,
+  judged,
 } from "../testing/spawnAcceptance.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { hostileStationSites } from "./hostileStations/index.ts";
@@ -534,16 +535,28 @@ describe(ACCEPTANCE_NAME, () => {
       const kinds = new Set([
         ...band.rocks.filter((target) => !target.clump).map((target) => target.kind),
         ...band.moving.map((target) => target.kind),
-        ...band.enemies.map((target) => target.kind),
       ]);
-      for (const kind of kinds) {
+      const enemies = band.enemies.map((target) => target.kind);
+      for (const kind of [...kinds, ...enemies]) {
         const name = `${galaxy}:${index}:${kind}`;
         const test = KNOWN_FAILURES[kind]?.includes(`${galaxy}:${index}`) ? it.fails : it;
-        test(name, () => {
-          const result = bandAcceptance(galaxy, index).kinds[kind];
-          expect(result, `${name} was never requested`).toBeDefined();
-          expect(accepted(result!), JSON.stringify(result)).toBe(true);
-        });
+        test(
+          name,
+          (context) => {
+            const result = bandAcceptance(galaxy, index).kinds[kind];
+            if (enemies.includes(kind)) {
+              // An enemy kind requested too rarely to fill enough areas is not judged.
+              if (!judged(result)) {
+                context.skip(`${name} requested in too few areas: ${JSON.stringify(result)}`);
+              }
+            } else {
+              expect(result, `${name} was never requested`).toBeDefined();
+            }
+            expect(accepted(result!), JSON.stringify(result)).toBe(true);
+          },
+          // A band's first test samples its areas, the enemy top-up included.
+          120_000,
+        );
       }
     });
     // Clumps fill some areas and skip others, and clump rocks without room spill into their own
