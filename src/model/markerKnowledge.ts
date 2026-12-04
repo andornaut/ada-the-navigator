@@ -1,5 +1,3 @@
-import { ECONOMY } from "../data/economy.ts";
-import { isDiscoveryCachePickup } from "./stardustPlacement.ts";
 import type { TargetKnowledgeRecord } from "./targetMarkers.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { flightEncounterSeed } from "./world/index.ts";
@@ -49,14 +47,12 @@ export function markerActorTracked(
   );
 }
 
-/** Only encounter actors and sensed discovery Stardust use tracked-object retention. */
+/** Only encounter actors use tracked-object retention. */
 export function markerObjectTracked(
   flight: Pick<FlightState, "seed" | "encounterSeed" | "markerActors">,
   object: SpaceObject,
 ): boolean {
   return (
-    markerActorTracked(flight, object.id) &&
-    ((object.kind === "enemy" && object.enemy !== undefined) ||
-      (isDiscoveryCachePickup(ECONOMY, object) && !object.upgrade && !object.ammoPack))
+    markerActorTracked(flight, object.id) && object.kind === "enemy" && object.enemy !== undefined
   );
 }

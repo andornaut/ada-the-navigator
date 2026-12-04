@@ -270,7 +270,7 @@ export const ECONOMY: EconomyCatalog = {
       spread: 13.2,
     },
   },
-  discoveryStardust: 5,
+  discoveryStardust: 4,
   // Time to 90% is 0.80 / 0.65 s. Continuous coasting to 1% travels 120 world units
   // at either top speed (gameplay/ships.md).
   engineLevels: {

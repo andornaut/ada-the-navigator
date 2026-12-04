@@ -38,7 +38,7 @@ export interface LandmarkChart {
 export const NO_LANDMARKS: LandmarkChart = { charted: [], total: 0 };
 
 export type MapPlaceKind =
-  "cache" | "destination" | "holodisk" | "hostileStation" | "job" | "landmark" | "station";
+  "destination" | "holodisk" | "hostileStation" | "job" | "landmark" | "station";
 
 /** A story destination's symbol: the Map kind its data declares (data/destinations.ts). */
 export function destinationSymbol(id: string): MapSymbol {
@@ -49,7 +49,7 @@ export function destinationSymbol(id: string): MapSymbol {
  * The place panel's type line kinds (gameplay/player-copy.md "Map place panel"): every landmark
  * kind names itself.
  */
-export type MapPlaceType = LandmarkKind | "cache" | "holodisk" | "outpost" | "station" | "story";
+export type MapPlaceType = LandmarkKind | "holodisk" | "outpost" | "station" | "story";
 
 const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   beacon: "beacon",
@@ -71,7 +71,6 @@ const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   spentMine: "spentMine",
   spire: "spire",
   starNursery: "starNursery",
-  stardust: "cache",
   station: "station",
   sunstone: "sunstone",
   workshop: "outpost",
@@ -187,7 +186,7 @@ export interface LocalMap {
 export interface AreaMapPlace extends Vec {
   readonly id: string;
   readonly identified: boolean;
-  readonly kind: "cache" | "destination" | "landmark" | "station";
+  readonly kind: "destination" | "landmark" | "station";
   readonly label: string;
   readonly symbol: MapSymbol;
 }
@@ -405,8 +404,7 @@ export function localMap(context: MapContext): LocalMap {
       : [];
   const shown = [...marked, ...spot].map((place) => ({
     ...place,
-    // A cache is collected where it floats, never a Travel destination.
-    travel: place.kind !== "cache" && place.label.trim().length > 0,
+    travel: place.label.trim().length > 0,
   }));
   const target = (tied: (place: MapPlace) => boolean) => shown.find(tied)?.id ?? null;
   const { quests } = context;

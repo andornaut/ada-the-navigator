@@ -233,7 +233,6 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     typeLine: label("mapTypeLine"),
     types: {
       beacon: label("mapKindBeacon"),
-      cache: label("mapKindCache"),
       echoShell: label("mapKindEchoShell"),
       eddy: label("mapKindEddy"),
       geode: label("mapKindGeode"),

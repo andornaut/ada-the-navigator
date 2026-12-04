@@ -1,4 +1,4 @@
-import { carriesStardust, type SpaceObject, type Vec } from "../model/index.ts";
+import type { SpaceObject, Vec } from "../model/index.ts";
 
 // Art's looping world sheets: the holodisk pickup (art/holodisk.md) and the ammo pack
 // (art/weapons.md "Ammo pack") name their frames and loop through `loop` steps. The discovery
@@ -70,10 +70,7 @@ export function loopFrame(
 export const HOLODISK_FRAMES = ["rest", "turn1", "edge", "turn2"] as const;
 export const AMMO_PACK_FRAMES = ["rest", "glint1", "glint2", "glint3"] as const;
 
-/** A discovery cache: a Stardust pickup placed as a discovery, not a drop. */
-export function isDiscoveryCache(object: SpaceObject): boolean {
-  return object.role === "discovery" && carriesStardust(object);
-}
+export { isDiscoveryCache } from "../model/index.ts";
 
 /** A world object's blink rows: frame A, then B, each `frameMs`. */
 export interface BlinkArt<T extends LoopAsset = LoopAsset> {

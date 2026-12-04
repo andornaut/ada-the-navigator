@@ -446,7 +446,6 @@ describe("conversation exposure under covering cards", () => {
       emergencyReturn: { line: emergency ? returning : null },
       jumping: false,
       light: false,
-      litCaches: new Set<string>(),
       model,
       palette: { pointOfInterest: 0x65c9bf, threat: 0xffffff },
       reducedMotion: false,
@@ -522,10 +521,7 @@ describe("conversation exposure under covering cards", () => {
       expect(ui.read).toHaveBeenCalledOnce();
       expect(ui.render).toHaveBeenLastCalledWith(ui.line, true, false);
       expect(ui.acknowledge).not.toHaveBeenCalled();
-      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(
-        safeGameArea(NO_INSETS, SCREEN),
-        ui.scene.litCaches,
-      );
+      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(safeGameArea(NO_INSETS, SCREEN));
       expect(ui.place.mock.lastCall?.at(-1)).toEqual([ui.marker]);
       expect(ui.scene.boxOccupant).toBe("line");
     },

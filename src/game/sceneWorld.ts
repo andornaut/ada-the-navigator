@@ -109,7 +109,6 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "load"
     | "loads"
     | "manifest"
-    | "litCaches"
     | "warpCover"
     | "model"
     | "overlay"

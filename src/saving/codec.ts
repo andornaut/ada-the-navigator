@@ -945,8 +945,7 @@ function persistentWorld(
     if (
       !spaceObject(galaxy, routes, object) ||
       object.id !== id ||
-      (!persistentObject(object) &&
-        !(markerObjectTracked(flight, object) && (object.kind !== "enemy" || liveEnemy(object)))) ||
+      (!persistentObject(object) && !(markerObjectTracked(flight, object) && liveEnemy(object))) ||
       object.hp <= 0 ||
       object.kind === "destination" ||
       object.id.startsWith("whale-debris:") ||

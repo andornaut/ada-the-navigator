@@ -2,7 +2,7 @@ import ore from "../../public/art/ore-nugget.json" with { type: "json" };
 import pickups from "../../public/art/pickups/pickups.json" with { type: "json" };
 import stardust from "../../public/art/stardust.json" with { type: "json" };
 import { type Parts, partsReach, worldParts } from "./convex.ts";
-import { carriesStardust } from "./drops.ts";
+import { carriesStardust, isDiscoveryCache } from "./drops.ts";
 import type { SpaceObject } from "./types.ts";
 
 // Pickups as drawn. Stardust and ore (art/stardust.md) are 9 px pixel sheets whose Aseprite
@@ -108,7 +108,12 @@ export function stardustPickupFrameSize(amount?: number): { height: number; widt
   return pickupFrameSize("stardust", amount);
 }
 
-/** World-plane footprint for a five-unit discovery or drop. */
+/** World-plane footprint of the discovery cache's outline; `fallback` without its art. */
+export function discoveryCacheReach(fallback: number): number {
+  return CACHE ? partsReach(worldParts(CACHE)) : fallback;
+}
+
+/** World-plane footprint for a five-unit drop. */
 export function stardustPickupReach(singleReach: number, amount?: number): number {
   return amount === 5 ? Math.max(singleReach, LARGE_STARDUST_REACH ?? singleReach) : singleReach;
 }
@@ -125,7 +130,7 @@ export function pickupOutline(object: SpaceObject): Parts | null {
   if (object.kind !== "pickup") {
     return null;
   }
-  if (object.role === "discovery" && carriesStardust(object)) {
+  if (isDiscoveryCache(object)) {
     return CACHE ?? null;
   }
   if (carriesStardust(object)) {

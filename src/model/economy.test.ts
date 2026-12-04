@@ -1130,7 +1130,7 @@ describe("Stardust drops", () => {
 });
 
 describe("discovery caches", () => {
-  it("generates one five-unit Stardust pickup per cache instead of upgrade pickups", () => {
+  it("generates one discovery cache pickup per cache instead of upgrade pickups", () => {
     const value = createFlight(CONTENT, 1, 4242, { known: [] });
     const discoveries = new Map<string, SpaceObject>();
     for (let step = 0; step < 40; step++) {
@@ -1138,34 +1138,34 @@ describe("discovery caches", () => {
       stepFlight(CONTENT, 1 / 60, idle, value);
       // Rare caches are gathered along the way, since distant chunks unload.
       for (const object of value.objects) {
-        if (object.kind === "pickup" && /:stardust:0$/.test(object.id)) {
+        if (object.kind === "pickup" && object.role === "discovery") {
           discoveries.set(object.id, object);
         }
       }
     }
     expect(discoveries.size).toBeGreaterThan(0);
     for (const cache of discoveries.values()) {
-      expect(cache).toMatchObject({ amount: 5, role: "stardust" });
+      expect(cache).toMatchObject({ amount: ECONOMY.discoveryStardust, role: "discovery" });
       expect(cache.upgrade).toBeUndefined();
     }
   });
 
-  it("collects each cache star as one Stardust and pulls it with the ordinary tractor beam", () => {
+  it("collects a cache as its Stardust and pulls it with the ordinary tractor beam", () => {
     const value = flight();
     value.objects.push({
-      amount: 1,
+      amount: ECONOMY.discoveryStardust,
       hp: 1,
-      id: "cache:stardust:0",
+      id: "chunk:0,0:1",
       kind: "pickup",
       radius: ECONOMY.stardustPickupRadius,
-      role: "stardust",
+      role: "discovery",
       x: 60,
       y: 0,
     });
     stepFlight(CONTENT, 0.1, idle, value);
     // The base pull: 120 a second from within 60.
     expect(value.objects[0]!.x).toBeCloseTo(60 - 12, 6);
-    expect(gained(stepFlight(CONTENT, 1, idle, value))).toBe(1);
+    expect(gained(stepFlight(CONTENT, 1, idle, value))).toBe(ECONOMY.discoveryStardust);
     expect(value.weapon).toBe("laser");
     expect(value.ownedWeapons).toEqual([]);
   });

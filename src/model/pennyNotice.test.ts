@@ -31,28 +31,23 @@ const facts: ConversationFacts = {
   moved: false,
   newStation: false,
   newlyMapped: [],
-  pennyPoints: ["cache:displayed"],
+  pennyPoints: [],
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
 };
 
+/** A flight with an undiscovered station 1450 east of Ada, and Penny's director. */
 function fixture() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const flight = createFlight(CONTENT, 1, 7, { known: [] });
-  flight.objects = [
-    {
-      amount: 3,
-      hp: 1,
-      id: "cache:displayed",
-      kind: "pickup",
-      radius: 5,
-      role: "discovery",
-      x: 1450,
-      y: 0,
-    },
-  ];
+  const site = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, {
+    x: 0,
+    y: 0,
+  })[0]!;
+  flight.objects = [{ ...site, hp: 1, kind: "station", radius: ECONOMY.station.radius }];
+  flight.player = { x: site.x - 1450, y: site.y };
   Object.assign(model.state, { flight, mode: "space", prologueSeen: true, started: true });
   const talk = new ConversationDirector(
     CONVERSATIONS.filter(({ trigger }) => trigger.kind === "penny"),
@@ -61,84 +56,85 @@ function fixture() {
   );
   talk.beginFlight(1);
   Object.assign(model, { talk });
-  return { flight, model, talk };
+  return { flight, model, site, talk };
 }
 
 describe("Penny's actual presentation acknowledgement", () => {
   it("does not admit scheduled or getter-read notices, then binds the rendered exact ID", () => {
-    const { flight, model, talk } = fixture();
-    talk.step(0.05, null, facts);
+    const { flight, model, site, talk } = fixture();
+    talk.step(0.05, null, { ...facts, pennyPoints: [site.id] });
     expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
     const key = model.conversation!.key;
-    expect(key).toMatch(/^penny:1:cache:displayed:/);
+    expect(key).toMatch(new RegExp(`^penny:1:${site.id}:`, "u"));
     expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
     model.pennyNoticeDisplayed("penny:1:another:0");
     expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
     model.pennyNoticeDisplayed(key);
     expect(model.pennyMarkers(GAME_AREA)).toMatchObject([
-      { category: "discovery", id: "cache:displayed", identified: false, item: "stardust" },
+      { category: "station", id: site.id, identified: false },
     ]);
     talk.advance();
     talk.advance();
     expect(model.conversation).toBeNull();
+    // A nearer discovery cache neither replaces the marker nor takes one.
     flight.objects.push({
+      amount: ECONOMY.discoveryStardust,
       hp: 1,
       id: "closer",
       kind: "pickup",
       radius: 5,
       role: "discovery",
-      x: 500,
-      y: 0,
+      x: flight.player.x + 500,
+      y: flight.player.y,
     });
-    expect(model.pennyMarkers(GAME_AREA).map(({ id }) => id)).toEqual(["cache:displayed"]);
-    expect(model.state.progress[1].known).not.toContain("cache:displayed");
+    expect(model.pennyMarkers(GAME_AREA).map(({ id }) => id)).toEqual([site.id]);
+    expect(model.state.progress[1].stations).not.toContain(site.id);
     expect(model.state.achievements.finds).toBe(0);
   });
 
   it("rejects acknowledgement when another notice covers the conversation", () => {
-    const { model, talk } = fixture();
-    talk.step(0.05, null, facts);
+    const { model, site, talk } = fixture();
+    talk.step(0.05, null, { ...facts, pennyPoints: [site.id] });
     const key = model.conversation!.key;
     model.state.notice = "covered";
     model.pennyNoticeDisplayed(key);
     expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
   });
 
-  it("senses the expanded ordinary range across a seam and shares the approved hunt range", () => {
-    const { flight } = fixture();
+  it("senses the ordinary range across a seam and shares the approved hunt range", () => {
+    const { flight, site } = fixture();
     flight.player = { x: 4900, y: 0 };
     flight.objects[0]!.x = -3600;
-    expect(pennyPoints({ known: [], stations: [] }, false, [], flight, 10000)).toEqual([
-      "cache:displayed",
-    ]);
+    flight.objects[0]!.y = 0;
+    expect(pennyPoints({ known: [], stations: [] }, false, [], flight, 10000)).toEqual([site.id]);
     expect(pennyPoints({ known: [], stations: [] }, false, [], flight)).toEqual([]);
     expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
 });
 
-it("keeps a cache unknown until the actual renderer has lit it, then retains the real item glyph", () => {
-  const { flight, model, talk } = fixture();
-  talk.step(0.05, null, facts);
-  model.pennyNoticeDisplayed(model.conversation!.key);
-  flight.player = { x: 1200, y: 0 };
-  expect(model.pennyMarkers(GAME_AREA, new Set())).toEqual([]);
-  expect(model.pennyMarkers(GAME_AREA, new Set(["cache:displayed"]))).toEqual([]);
-  model.markerTargetDisplayed("cache:displayed", new Set(["cache:displayed"]));
-  flight.player = { x: 0, y: 0 };
-  expect(model.pennyMarkers(GAME_AREA, new Set(["cache:displayed"]))).toMatchObject([
-    { id: "cache:displayed", identified: true, item: "stardust" },
-  ]);
-  expect(model.state.progress[1].known).toEqual([]);
+it("never senses or marks a discovery cache, seen or not", () => {
+  const { flight, model } = fixture();
+  const cache = {
+    amount: ECONOMY.discoveryStardust,
+    hp: 1,
+    id: "cache:displayed",
+    kind: "pickup" as const,
+    radius: 5,
+    role: "discovery",
+    x: flight.player.x + 400,
+    y: flight.player.y,
+  };
+  flight.objects = [cache];
+  expect(pennyPoints({ known: [], stations: [] }, false, [], flight)).toEqual([]);
+  expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
+  model.markerTargetDisplayed(cache.id);
+  flight.player = { x: cache.x - 1500, y: cache.y };
+  expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
+  expect(model.map!.places.some(({ id }) => id === cache.id)).toBe(false);
 });
 
 it("replaces an undiscovered station arrow with the exact displayed question mark, then its real identity", () => {
-  const { flight, model, talk } = fixture();
-  const site = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40000, {
-    x: 0,
-    y: 0,
-  })[0]!;
-  flight.objects = [{ ...site, hp: 1, kind: "station", radius: ECONOMY.station.radius }];
-  flight.player = { x: site.x - 1450, y: site.y };
+  const { model, site, talk } = fixture();
   talk.step(0.05, null, { ...facts, pennyPoints: [site.id] });
   expect(model.indicatorTargets).toContainEqual({ ...site, kind: "station" });
   model.pennyNoticeDisplayed(model.conversation!.key);
@@ -156,7 +152,8 @@ it.each(["growers", "workshop", "salvagers"])(
   "classifies the actual %s outpost as station despite its old symbol",
   (id) => {
     const { flight, model, talk } = fixture();
-    flight.objects = [{ hp: 1, id, kind: "destination", radius: 5, x: 1450, y: 0 }];
+    const at = { x: flight.player.x + 1450, y: flight.player.y };
+    flight.objects = [{ hp: 1, id, kind: "destination", radius: 5, ...at }];
     talk.step(0.05, null, { ...facts, pennyPoints: [id] });
     model.pennyNoticeDisplayed(model.conversation!.key);
     expect(model.pennyMarkers(GAME_AREA)).toMatchObject([

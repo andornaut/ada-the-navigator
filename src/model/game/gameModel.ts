@@ -120,7 +120,7 @@ import {
   speakerName,
 } from "../conversations.ts";
 import { inCurrent } from "../currents.ts";
-import { carriesStardust, dropRandom } from "../drops.ts";
+import { carriesStardust, dropRandom, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import {
@@ -266,7 +266,6 @@ import {
   type ShopRow,
   type ShopTab,
 } from "../shop.ts";
-import { discoveryCacheGroup, isDiscoveryCachePickup } from "../stardustPlacement.ts";
 import {
   advanceStationRestock,
   newStationRestock,
@@ -630,12 +629,11 @@ export class GameModel {
     {
       area: Rect;
       flight: FlightState;
-      litCaches: ReadonlySet<string> | undefined;
       /** Each tracked waypoint's quest, by the waypoint's id. */
       waypoints: ReadonlyMap<string, string>;
     }
   >();
-  private readonly seenCacheGroups = new Set<string>();
+  private readonly seenCaches = new Set<string>();
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
   state: GameState;
@@ -772,7 +770,7 @@ export class GameModel {
       flightIndicators: (flight, job, needle) => this.flightIndicators(flight, job, needle),
       jobIndicator: (flight) => this.jobIndicator(flight),
       localMap: this.localMap,
-      markerPoint: (flight, id, litCaches) => this.markerPoint(flight, id, litCaches),
+      markerPoint: (flight, id) => this.markerPoint(flight, id),
       markerRegistry: this.markerRegistry,
       markerSensingContext: this.markerSensingContext,
       markerStore: (flight) => this.markerStore(flight),
@@ -996,7 +994,7 @@ export class GameModel {
   }
 
   /** Marker identification is a renderer acknowledgment, separate from chart and story progress. */
-  markerTargetDisplayed(id: string, litCaches?: ReadonlySet<string>): void {
+  markerTargetDisplayed(id: string): void {
     const f = this.state.flight;
     if (!f || this.screen !== "space" || this.state.dialogue || this.state.docked) {
       return;
@@ -1010,7 +1008,7 @@ export class GameModel {
     if (store.get(id) === "identified") {
       return;
     }
-    const point = this.markerPoint(f, id, litCaches);
+    const point = this.markerPoint(f, id);
     if (!point || point.identifiable === false) {
       return;
     }
@@ -1039,32 +1037,32 @@ export class GameModel {
   }
 
   /**
-   * A visible member identifies its generated bundle, which maps it, and can announce it once per
-   * encounter, including Continue.
+   * A drawn discovery cache can announce its discovery lore once per encounter, including
+   * Continue. A cache takes no marker knowledge (gameplay/rules.md "Space encounters and
+   * feedback").
    */
-  discoveryCacheDisplayed(group: string): void {
+  discoveryCacheDisplayed(id: string): void {
     const flight = this.state.flight;
-    if (!flight || this.screen !== "space" || this.state.dialogue || this.state.docked) {
-      return;
-    }
-    const store = this.markerStore(flight);
-    for (const object of flight.objects) {
-      if (discoveryCacheGroup(ECONOMY, object) === group && object.hp > 0) {
-        store.set(object.id, "identified");
-      }
-    }
-    if (this.seenCacheGroups.has(group)) {
-      return;
-    }
-    const member = flight.objects.find((object) => discoveryCacheGroup(ECONOMY, object) === group);
     if (
-      member &&
+      !flight ||
+      this.screen !== "space" ||
+      this.state.dialogue ||
+      this.state.docked ||
+      this.seenCaches.has(id)
+    ) {
+      return;
+    }
+    const cache = flight.objects.find((object) => object.id === id);
+    if (
+      cache &&
+      cache.hp > 0 &&
+      isDiscoveryCache(cache) &&
       this.talk.poiDiscovered(
-        { group: `${flightEncounterSeed(flight)}:${group}`, kind: "cache" },
-        this.poiNearby(flight, member),
+        { group: `${flightEncounterSeed(flight)}:${id}`, kind: "cache" },
+        this.poiNearby(flight, cache),
       )
     ) {
-      this.seenCacheGroups.add(group);
+      this.seenCaches.add(id);
     }
   }
 
@@ -1407,17 +1405,17 @@ export class GameModel {
     });
   }
 
-  private markerPoint(
-    f: FlightState,
-    id: string,
-    litCaches?: ReadonlySet<string>,
-  ): PennyPoint | null {
+  private markerPoint(f: FlightState, id: string): PennyPoint | null {
     const progress = this.state.progress[f.galaxy];
     const resolved = this.targetObject(f, id);
     if (resolved.state === "removed") {
       return null;
     }
     const object = resolved.state === "present" ? resolved.object : undefined;
+    // Pickups keep their own cues: none is a marker target, whatever knowledge a save holds.
+    if (object?.kind === "pickup") {
+      return null;
+    }
     const landmark = object ? undefined : this.scannableSite(f, id);
     const station = object
       ? undefined
@@ -1433,23 +1431,19 @@ export class GameModel {
     if (!point || (object && object.hp <= 0)) {
       return null;
     }
-    const cache = object !== undefined && isDiscoveryCachePickup(ECONOMY, object);
     return {
       category:
         station ||
         object?.kind === "station" ||
         (object?.kind === "destination" && deliveryDestination(id))
           ? "station"
-          : landmark || cache
+          : landmark
             ? "discovery"
             : "objective",
       id,
-      // A cache is identified once Ada has seen it on screen.
       identifiable: hunt
         ? worldDistance(flightWorldContext(f), hunt, f.player) <= JOB_TUNING.hunt.glint
-        : cache
-          ? litCaches?.has(id) === true || this.markerStore(f).get(id) === "identified"
-          : true,
+        : true,
       known:
         firstIndex(progress.known, id) !== undefined ||
         firstIndex(progress.stations, id) !== undefined ||
@@ -1470,7 +1464,6 @@ export class GameModel {
       x: point.x,
       y: point.y,
       ...(hunt ? { jobType: "hunt" as const } : {}),
-      ...(cache ? { item: "stardust" as const } : {}),
     };
   }
 
@@ -1549,13 +1542,13 @@ export class GameModel {
   }
 
   /** One merged registry for ordinary, sensed, quest and active encounter targets. */
-  targetMarkers(area: Rect, litCaches?: ReadonlySet<string>): PennyMarker[] {
+  targetMarkers(area: Rect): PennyMarker[] {
     const f = this.state.flight;
     if (!f || this.screen !== "space") {
       return [];
     }
-    const { markers, waypoints } = this.projectTargetMarkers(f, area, litCaches);
-    const view = { area: { ...area }, flight: f, litCaches, waypoints };
+    const { markers, waypoints } = this.projectTargetMarkers(f, area);
+    const view = { area: { ...area }, flight: f, waypoints };
     for (const marker of markers) {
       this.markerViews.set(marker, view);
     }
@@ -1573,7 +1566,6 @@ export class GameModel {
       this.state.docked ||
       view.waypoints.has(marker.id) ||
       marker.jobType ||
-      marker.item ||
       marker.symbol === "guard" ||
       marker.symbol === "heavy" ||
       marker.symbol === "enemy"
@@ -1590,14 +1582,9 @@ export class GameModel {
     }
   }
 
-  private projectTargetMarkers(
-    f: FlightState,
-    area: Rect,
-    litCaches: ReadonlySet<string> | undefined,
-    readOnly = false,
-  ) {
+  private projectTargetMarkers(f: FlightState, area: Rect, readOnly = false) {
     return this.inProjection(f, () =>
-      projectTargetMarkers(this.markerProjection, f, area, litCaches, readOnly),
+      projectTargetMarkers(this.markerProjection, f, area, readOnly),
     );
   }
 
@@ -1652,7 +1639,6 @@ export class GameModel {
     const { known, markers, storyTargets, waypoints } = this.projectTargetMarkers(
       flight,
       view.area,
-      view.litCaches,
       true,
     );
     const current = markers.find(({ id }) => id === marker.id);
@@ -1677,8 +1663,8 @@ export class GameModel {
   }
 
   /** Retained presentation facade; all targets now use the same registry. */
-  pennyMarkers(area: Rect, litCaches?: ReadonlySet<string>): PennyMarker[] {
-    return this.targetMarkers(area, litCaches);
+  pennyMarkers(area: Rect): PennyMarker[] {
+    return this.targetMarkers(area);
   }
   /** A tap on the conversation box dismisses the whole conversation, skipping its remaining lines. */
   dismissConversation(): void {
@@ -1711,7 +1697,7 @@ export class GameModel {
     }
   }
   private beginConversations(): void {
-    this.seenCacheGroups.clear();
+    this.seenCaches.clear();
     this.scannedLandmarks = [];
     this.chartedForSale = false;
     this.scanOutcomes = [];
@@ -3866,7 +3852,7 @@ export class GameModel {
       this.current.sounder?.phase === "active" &&
       capitalBossActor(f, WHIRLPOOL_CAPITAL_BOSS.id)?.enemy?.archetype === "capital";
 
-    // Before the step, so a sensed cache collected this step still counts as reached.
+    // Before the step, so a sensed target that leaves this step still counts as reached.
     reachSensed(PENNY_FIND_RANGE, f.galaxy, f.objects, f.player, this.state.achievements);
     const previousFreshDistance = f.freshDistance;
     const flownFrom = { ...f.player };

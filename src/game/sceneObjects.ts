@@ -73,7 +73,6 @@ import { SCREEN } from "../data/screen.ts";
 import {
   carriesStardust,
   debrisPieceIndex,
-  discoveryCacheGroup,
   enemyHull,
   type FlightState,
   hubBay,
@@ -798,6 +797,7 @@ export function drawCache(scene: ObjectsContext, object: SpaceObject, point: Vec
     .setOrigin(row.pivot.x, row.pivot.y)
     .setPosition(point.x, point.y);
   keylineSprite(scene, "discoveryCache", object.id, sprite);
+  acknowledgeCacheSprite(scene, sprite, object.id);
 }
 
 /**
@@ -830,7 +830,7 @@ export function drawStardust(
   if (flight && !stardustShown(object.release, flight.time)) {
     return;
   }
-  const cache = discoveryCacheGroup(ECONOMY, object);
+  const cache = isDiscoveryCache(object);
   if (!art || !flight) {
     scene.ink.fillStyle(scene.palette.active);
     scene.ink.fillCircle(point.x, point.y, radius / 2);
@@ -842,9 +842,7 @@ export function drawStardust(
       width: radius,
     } as const;
     if (cache) {
-      acknowledgeCachePrimitive(scene, scene.ink, shape, cache);
-    } else if (isDiscoveryCache(object)) {
-      acknowledgePrimitiveTarget(scene, scene.ink, shape, object.id);
+      acknowledgeCachePrimitive(scene, scene.ink, shape, object.id);
     }
     return;
   }
@@ -869,7 +867,7 @@ export function drawStardust(
     .setPosition(at.x, at.y);
   keylineSprite(scene, "stardust", object.id, sprite);
   if (cache) {
-    acknowledgeCacheSprite(scene, sprite, cache);
+    acknowledgeCacheSprite(scene, sprite, object.id);
   }
 }
 

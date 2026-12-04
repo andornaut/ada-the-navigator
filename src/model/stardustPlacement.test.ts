@@ -4,13 +4,11 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import * as asteroidLoot from "./asteroidLoot.ts";
 import { toScreen } from "./convex.ts";
+import { isDiscoveryCache } from "./drops.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import { orePickupSize, stardustPickupSize } from "./pickupBody.ts";
-import {
-  discoveryCacheGroup,
-  pickupSpacingRadius,
-  stardustDropOffsets,
-} from "./stardustPlacement.ts";
+import { discoveryCacheReach, orePickupSize, stardustPickupSize } from "./pickupBody.ts";
+import { pickupSpacingRadius, stardustDropOffsets } from "./stardustPlacement.ts";
+import type { SpaceObject } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const cacheContent = {
@@ -26,53 +24,24 @@ const cacheContent = {
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
 describe("ordinary Stardust placement", () => {
-  it("places one identifiable five-unit bundle at each stable cache child ID", () => {
+  it("places one discovery cache pickup worth the cache's Stardust at each chunk cache", () => {
     const flight = createFlight(cacheContent, 1, 173, { known: [] });
-    const generated = () =>
-      createFlight(cacheContent, 1, 173, { known: [] }).objects.filter((object) =>
-        /:stardust:[0-3]$/.test(object.id),
-      );
-    const pickups = flight.objects.filter(({ id }) => /:stardust:[0-3]$/.test(id));
-    expect(pickups.length).toBeGreaterThan(0);
-    expect(ECONOMY.discoveryStardust).toBe(5);
-    for (const pickup of pickups) {
-      const parent = pickup.id.slice(0, -":stardust:0".length);
-      expect(pickup.id).toBe(`${parent}:stardust:0`);
-      expect(pickup).toMatchObject({ amount: 5, kind: "pickup", role: "stardust" });
-      expect(flight.objects.some(({ id }) => id === parent)).toBe(false);
-      expect(discoveryCacheGroup(ECONOMY, structuredClone(pickup))).toBe(parent);
-      expect(
-        discoveryCacheGroup(ECONOMY, { ...pickup, id: "asteroid:1:stardust:0" }),
-      ).toBeUndefined();
-      expect(
-        discoveryCacheGroup(ECONOMY, { ...pickup, id: `${parent}:stardust:04` }),
-      ).toBeUndefined();
-      expect(
-        discoveryCacheGroup(ECONOMY, { ...pickup, id: `${parent}:stardust:1` }),
-      ).toBeUndefined();
-      expect(discoveryCacheGroup(ECONOMY, { ...pickup, amount: 7 })).toBeUndefined();
+    const caches = (objects: readonly SpaceObject[]) => objects.filter(isDiscoveryCache);
+    const placed = caches(flight.objects);
+    expect(placed.length).toBeGreaterThan(0);
+    expect(ECONOMY.discoveryStardust).toBe(4);
+    for (const cache of placed) {
+      expect(cache.id).toMatch(/^chunk:-?\d+,-?\d+:\d+$/u);
+      expect(cache).toMatchObject({
+        amount: ECONOMY.discoveryStardust,
+        hp: 1,
+        kind: "pickup",
+        radius: discoveryCacheReach(ECONOMY.stardustPickupRadius),
+        role: "discovery",
+      });
     }
-    expect(generated()).toEqual(pickups);
-  });
-
-  it("keeps surviving legacy cache pieces and does not refill the cache", () => {
-    const flight = createFlight(cacheContent, 1, 173, { known: [] });
-    const first = flight.objects.find((object) => /:stardust:0$/.test(object.id))!;
-    const prefix = first.id.slice(0, -1);
-    const legacy = [1, 2, 3].map((index) => ({
-      ...first,
-      amount: 1,
-      id: `${prefix}${index}`,
-      radius: ECONOMY.stardustPickupRadius,
-      x: first.x + index,
-    }));
-    flight.objects = [...flight.objects.filter((object) => object.id !== first.id), ...legacy];
-    flight.chunks = [];
-    stepFlight(cacheContent, 0.001, idle, flight);
-    expect(flight.objects.filter((object) => object.id.startsWith(prefix))).toEqual(legacy);
-    for (const member of legacy) {
-      expect(discoveryCacheGroup(ECONOMY, member)).toBe(prefix.slice(0, -":stardust:".length));
-    }
+    // The same seed places the same caches.
+    expect(caches(createFlight(cacheContent, 1, 173, { known: [] }).objects)).toEqual(placed);
   });
 
   it("preserves distant random drop candidates and separates close candidates without extra randomness", () => {
@@ -170,20 +139,20 @@ describe("ordinary Stardust placement", () => {
     }
   });
 
-  it("collects one generated bundle as a single five-unit event", () => {
+  it("collects a cache as one event paying the cache's Stardust", () => {
     const flight = createFlight(cacheContent, 1, 173, { known: [] });
-    const pickup = flight.objects.find((object) => /:stardust:0$/.test(object.id))!;
-    expect(pickup).toBeDefined();
-    flight.objects = [pickup];
-    flight.player = { x: pickup.x, y: pickup.y };
+    const cache = flight.objects.find(isDiscoveryCache)!;
+    expect(cache).toBeDefined();
+    flight.objects = [cache];
+    flight.player = { x: cache.x, y: cache.y };
     const events = stepFlight(cacheContent, 0.001, idle, flight);
     expect(events.filter(({ type }) => type === "stardust")).toEqual([
-      { amount: 5, type: "stardust" },
+      { amount: ECONOMY.discoveryStardust, type: "stardust" },
     ]);
     expect(events.flatMap((event) => (event.type === "collected" ? [event.id] : []))).toEqual([
-      pickup.id,
+      cache.id,
     ]);
-    expect(flight.objects.find(({ id }) => id === pickup.id)).toBeUndefined();
+    expect(flight.objects.find(({ id }) => id === cache.id)).toBeUndefined();
     expect(
       stepFlight(cacheContent, 0.001, idle, flight).some(({ type }) => type === "stardust"),
     ).toBe(false);

@@ -102,7 +102,6 @@ export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | 
   spentMine: "map-spent-mine",
   spire: "map-spire",
   starNursery: "map-star-nursery",
-  stardust: "map-stardust",
   station: "map-station",
   sunstone: "map-sunstone",
   workshop: "map-workshop",

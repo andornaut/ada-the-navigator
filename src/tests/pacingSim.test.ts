@@ -64,8 +64,8 @@ function expectWorldParity(seeds: readonly number[]) {
         movingRockWorlds++;
       }
       for (const cache of flight.objects.filter((object) => object.kind === "pickup")) {
-        expect(cache.id).toMatch(/:stardust:0$/);
-        expect(cache.amount).toBe(5);
+        expect(cache.id).toMatch(/^chunk:-?\d+,-?\d+:\d+$/u);
+        expect(cache.amount).toBe(ECONOMY.discoveryStardust);
       }
     }
   }

@@ -686,10 +686,9 @@ describe("Penny's points of interest", () => {
     player: { x: 0, y: 0 },
   };
 
-  it("are the undiscovered ones within 900 units, even off screen, nearest first", () => {
+  it("are the undiscovered ones within range, even off screen, nearest first, never a cache", () => {
     expect(pennyPoints({ known: ["growers"], stations: [] }, false, [], flight)).toEqual([
       "station:1:0",
-      "cache",
       "workshop",
     ]);
   });
@@ -702,7 +701,6 @@ describe("Penny's points of interest", () => {
     expect(pennyPoints({ known: ["growers"], stations: [] }, false, landmarks, flight)).toEqual([
       "station:1:0",
       "landmark:1:0",
-      "cache",
       "workshop",
     ]);
   });
@@ -710,7 +708,7 @@ describe("Penny's points of interest", () => {
   it("include the guarded holodisk only while its waypoint shows", () => {
     expect(
       pennyPoints({ known: ["growers"], stations: ["station:1:0"] }, true, [], flight),
-    ).toEqual(["cache", "holodisk", "workshop"]);
+    ).toEqual(["holodisk", "workshop"]);
   });
 });
 

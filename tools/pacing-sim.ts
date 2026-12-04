@@ -54,7 +54,7 @@ import {
   chooseUpgrade,
   type ChunkCache,
   completeJob,
-  discoveryStardustId,
+  discoveryCacheReach,
   dropRandom,
   type FlightState,
   heldJob,
@@ -71,7 +71,6 @@ import {
   rollEnemyDrop,
   rollSalvageDrop,
   splitResourcePickup,
-  stardustPickupReach,
   stationBoard,
   type UpgradeGift,
 } from "../src/model/index.ts";
@@ -515,7 +514,7 @@ export function generateChunk(
     }
   }
   const amount = catalog.discoveryStardust;
-  const radius = stardustPickupReach(catalog.stardustPickupRadius, amount);
+  const radius = discoveryCacheReach(catalog.stardustPickupRadius);
   for (const cache of plan.caches) {
     if (
       distance(cache, player) > tuning.exclusionRadius + radius &&
@@ -524,7 +523,7 @@ export function generateChunk(
     ) {
       chunk.caches.push({
         amount,
-        id: discoveryStardustId(cache.id, 0),
+        id: cache.id,
         source: "caches",
         x: cache.x,
         y: cache.y,

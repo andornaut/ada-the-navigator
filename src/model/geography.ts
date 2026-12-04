@@ -4,7 +4,7 @@ import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
 import type { GameContent } from "../data/types.ts";
 import { enemyDefeated } from "./ai/index.ts";
-import { markerActorTracked, markerObjectTracked } from "./markerKnowledge.ts";
+import { markerActorTracked } from "./markerKnowledge.ts";
 import { stationGuardSite, worldStationById } from "./stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "./types.ts";
 import { chunkCoordinates } from "./visited.ts";
@@ -352,10 +352,7 @@ export function worldRecordObjectRemoval(
     flight.world.notables[object.id] = null;
     return;
   }
-  if (
-    !persistentObject(object) &&
-    (object.kind === "enemy" || !markerObjectTracked(flight, object))
-  ) {
+  if (!persistentObject(object)) {
     // An ambient enemy leaves no casualty record or marker knowledge.
     if (object.kind === "enemy") {
       forgetActor(flight, object.id);
@@ -506,10 +503,7 @@ export function worldSyncFlightRegion(
     }
     removed.add(object.id);
     const retained = retainedObject(leader, object);
-    if (
-      (retained || (object.kind !== "enemy" && markerObjectTracked(flight, object))) &&
-      !derivedStation(context, flight, object)
-    ) {
+    if (retained && !derivedStation(context, flight, object)) {
       if (object.hp > 0 && !(object.kind === "enemy" && !liveEnemy(object))) {
         // Salvage outcomes and escorts of retained leaders stay retained from here on.
         if (object.kind === "enemy" && !persistentObject(object)) {

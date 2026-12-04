@@ -11,6 +11,11 @@ export function carriesStardust(object: Pick<SpaceObject, "amount" | "kind" | "r
   return object.kind === "pickup" && object.role !== "cargo" && object.amount !== undefined;
 }
 
+/** A discovery cache: a Stardust pickup placed as a discovery, drawn with the cache art. */
+export function isDiscoveryCache(object: Pick<SpaceObject, "amount" | "kind" | "role">): boolean {
+  return object.role === "discovery" && carriesStardust(object);
+}
+
 export interface Drop {
   stardust: number;
   /** An upgrade pickup, whose gift is chosen when Ada collects it (upgradeDrops.ts). */

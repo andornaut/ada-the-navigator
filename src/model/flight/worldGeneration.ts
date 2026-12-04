@@ -55,7 +55,7 @@ import {
   worldOreFieldsNear,
 } from "../oreFields.ts";
 import { nextPhantomBatchReserved } from "../phantom/reservations/index.ts";
-import { stardustPickupReach } from "../pickupBody.ts";
+import { discoveryCacheReach } from "../pickupBody.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
@@ -74,7 +74,6 @@ import {
   worldSpawnExclusions,
   worldSpawnSites,
 } from "../spawn/targets/index.ts";
-import { discoveryStardustId } from "../stardustPlacement.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
 import type { FlightState, SpaceObject, Vec } from "../types.ts";
@@ -952,22 +951,19 @@ function placeCaches(
     y: cell.y,
   });
   for (const cache of caches) {
-    // Keep the child namespace so a retained older diamond prevents refill.
-    const prefix = `${cache.id}:stardust:`;
+    // One pickup drawn with the cache art (gameplay/rules.md "Space encounters and feedback").
     const object: SpaceObject = {
       amount: ECONOMY.discoveryStardust,
       hp: 1,
-      id: discoveryStardustId(cache.id, 0),
+      id: cache.id,
       kind: "pickup",
-      radius: stardustPickupReach(ECONOMY.stardustPickupRadius, ECONOMY.discoveryStardust),
-      role: "stardust",
+      radius: discoveryCacheReach(ECONOMY.stardustPickupRadius),
+      role: "discovery",
       x: cache.x,
       y: cache.y,
     };
     if (
       !existing.has(object.id) &&
-      !flight.objects.some((candidate) => candidate.id.startsWith(prefix)) &&
-      !Object.hasOwn(flight.world.notables, cache.id) &&
       !Object.hasOwn(flight.world.notables, object.id) &&
       clearOf(flight, content.tuning.exclusionRadius, flight.player, object) &&
       clearOfExclusionZones(content, object, flight) &&

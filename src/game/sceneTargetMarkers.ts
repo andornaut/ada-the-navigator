@@ -1,4 +1,4 @@
-import { isDiscoveryCache, spriteOwner } from "../art/index.ts";
+import { spriteOwner } from "../art/index.ts";
 import { SCREEN } from "../data/screen.ts";
 import { explorationWreckSite } from "../model/flight/index.ts";
 import type { GameModel } from "../model/game/index.ts";
@@ -20,7 +20,6 @@ interface TargetDrawContext {
   readonly enemySprites: ReadonlyMap<string, DrawnTarget>;
   readonly glintSprite?: DrawnTarget | undefined;
   readonly landmarkSprites: ReadonlyMap<string, DrawnTarget>;
-  readonly litCaches: ReadonlySet<string>;
   readonly model: Pick<
     GameModel,
     | "discoveryCacheDisplayed"
@@ -73,10 +72,7 @@ export function acknowledgeTargetDraws(context: TargetDrawContext): void {
     flight.objects
       .filter(
         (object) =>
-          object.hp > 0 &&
-          (object.kind === "destination" ||
-            edgeMarkerKind(object) !== null ||
-            isDiscoveryCache(object)),
+          object.hp > 0 && (object.kind === "destination" || edgeMarkerKind(object) !== null),
       )
       .map(({ id }) => id),
   );
@@ -96,7 +92,7 @@ export function acknowledgeTargetDraws(context: TargetDrawContext): void {
         continue;
       }
       seen.add(id);
-      model.markerTargetDisplayed(id, context.litCaches);
+      model.markerTargetDisplayed(id);
     }
   }
   if (context.glintSprite && displayed(context.glintSprite)) {
@@ -127,10 +123,7 @@ interface DrawVisibility {
   readonly parentContainer?: DrawVisibility | null;
   readonly visible: boolean;
 }
-type PrimitiveDrawContext = Pick<
-  TargetDrawContext,
-  "litCaches" | "model" | "settingsOpen" | "warpCover"
->;
+type PrimitiveDrawContext = Pick<TargetDrawContext, "model" | "settingsOpen" | "warpCover">;
 
 function visibleInk(node: DrawVisibility): boolean {
   for (
@@ -333,29 +326,30 @@ export function acknowledgePrimitiveTarget(
   id: string,
 ): void {
   if (primitiveDisplayed(context, ink, shape)) {
-    context.model.markerTargetDisplayed(id, context.litCaches);
+    context.model.markerTargetDisplayed(id);
   }
 }
 
-/** A live cache member qualifies only through its placed frame or emitted fallback. */
+/** A live cache qualifies for its discovery lore only through its placed frame. */
 export function acknowledgeCacheSprite(
   context: TargetVisibilityContext,
   node: DrawnTarget,
-  group: string,
+  id: string,
 ): void {
   if (targetDrawVisible(context) && displayed(node)) {
-    context.model.discoveryCacheDisplayed(group);
+    context.model.discoveryCacheDisplayed(id);
   }
 }
 
+/** A live cache qualifies for its discovery lore through its emitted fallback. */
 export function acknowledgeCachePrimitive(
   context: PrimitiveDrawContext,
   ink: DrawVisibility,
   shape: PrimitiveTargetShape,
-  group: string,
+  id: string,
 ): void {
   if (primitiveDisplayed(context, ink, shape)) {
-    context.model.discoveryCacheDisplayed(group);
+    context.model.discoveryCacheDisplayed(id);
   }
 }
 

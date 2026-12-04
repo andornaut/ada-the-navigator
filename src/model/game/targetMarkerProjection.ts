@@ -42,11 +42,7 @@ export interface TargetMarkerContext {
   ) => IndicatorTarget[];
   readonly jobIndicator: (flight: FlightState) => IndicatorTarget | null;
   readonly localMap: MarkerTaskContext;
-  readonly markerPoint: (
-    flight: FlightState,
-    id: string,
-    litCaches?: ReadonlySet<string>,
-  ) => PennyPoint | null;
+  readonly markerPoint: (flight: FlightState, id: string) => PennyPoint | null;
   /** The frame's marker registry, which a projection that is not read-only updates. */
   readonly markerRegistry: TargetMarkerRegistry;
   readonly markerSensingContext: MarkerSensingContext;
@@ -72,7 +68,6 @@ export function projectTargetMarkers(
   model: TargetMarkerContext,
   f: FlightState,
   area: Rect,
-  litCaches: ReadonlySet<string> | undefined,
   readOnly: boolean,
 ) {
   const progress = model.state().progress[f.galaxy];
@@ -267,7 +262,7 @@ export function projectTargetMarkers(
       place(null, vanished(id), id);
       return { state: "unresolved" };
     }
-    const point = waypoint ?? model.markerPoint(f, id, litCaches);
+    const point = waypoint ?? model.markerPoint(f, id);
     if (!point) {
       place(null, vanished(id), id);
       return { state: "unresolved" };

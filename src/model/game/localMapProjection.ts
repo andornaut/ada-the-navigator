@@ -3,7 +3,6 @@
  * lines and the task colour of each place, read from GameModel through a context.
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { ECONOMY } from "../../data/economy.ts";
 import { BUILT } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
@@ -33,7 +32,6 @@ import {
   taskQuestId,
 } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
-import { discoveryCacheGroup, isDiscoveryCachePickup } from "../stardustPlacement.ts";
 import { flightStationContext } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer, Vec } from "../types.ts";
@@ -158,32 +156,6 @@ function mapAreaPlaces(
         symbol: "station",
         x,
         y,
-      });
-    }
-  }
-  // A discovery cache once Ada has seen it on screen, until it is collected (gameplay/rules.md
-  // "Pause"), with one chip for a cache's members.
-  const caches = new Set<string>();
-  for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
-    if (!object) {
-      continue;
-    }
-    const cache = discoveryCacheGroup(ECONOMY, object) ?? object.id;
-    if (
-      isDiscoveryCachePickup(ECONOMY, object) &&
-      object.hp > 0 &&
-      seen(object.id) &&
-      !caches.has(cache)
-    ) {
-      caches.add(cache);
-      places.set(object.id, {
-        id: object.id,
-        identified: true,
-        kind: "cache",
-        label: context.label("mapStardustCache"),
-        symbol: "stardust",
-        x: object.x,
-        y: object.y,
       });
     }
   }

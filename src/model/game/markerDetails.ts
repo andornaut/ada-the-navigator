@@ -25,7 +25,7 @@ export function projectMarkerDetails(
   marker: PennyMarker,
 ): MarkerDetails {
   const { known, storyTargets, waypoints } = projection;
-  const { category, id, identified, item, symbol } = marker;
+  const { category, id, identified, symbol } = marker;
   const distance = worldDistance(flightWorldContext(flight), flight.player, marker);
   if (!identified) {
     return { kind: "point", point: { category, distance, identified, symbol } };
@@ -53,7 +53,7 @@ export function projectMarkerDetails(
     category === "discovery" ? context.scannableSites().find((site) => site.id === id) : undefined;
   const label = site
     ? landmarkLabel(context.label, site)
-    : context.label(item ?? id) ||
+    : context.label(id) ||
       (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
       (category === "station" ? context.label("station") : "") ||
       (id.startsWith("settlement:") ? context.label("settlement") : "");

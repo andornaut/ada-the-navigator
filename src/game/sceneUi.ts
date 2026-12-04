@@ -237,7 +237,6 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "jumping"
     | "launchInk"
     | "lightGalaxies"
-    | "litCaches"
     | "light"
     | "load"
     | "loads"
@@ -1588,7 +1587,7 @@ export function renderConversation(scene: UiContext): void {
     return;
   }
   const markers = paint.markers(flight, scene.settingsOpen, !sceneCovered && !emergency, () =>
-    scene.model.targetMarkers(area, scene.litCaches),
+    scene.model.targetMarkers(area),
   );
   // Measure HUD ink only for markers to place. In-world markers also clear the ship and
   // the Use callout, which are already drawn in the same logical game coordinates.

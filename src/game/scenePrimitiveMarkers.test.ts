@@ -16,9 +16,8 @@ import { createEnemy } from "../model/ai/index.ts";
 import { GAME_AREA } from "../model/edgeMarkers.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { GameModel } from "../model/game/gameModel.ts";
-import { stardustPickupFrameSize, stardustPickupReach } from "../model/pickupBody.ts";
+import { discoveryCacheReach, stardustPickupFrameSize } from "../model/pickupBody.ts";
 import { hullOffset } from "../model/shipPhysics.ts";
-import { discoveryCacheGroup } from "../model/stardustPlacement.ts";
 import type { SpaceObject, Vec } from "../model/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -112,7 +111,6 @@ function fixture() {
     acknowledgePrimitiveGlint,
     acknowledgePrimitiveTarget,
     destinationDrawn: () => true,
-    discoveryCacheGroup,
     drawCompactHullHud,
     enemyEquipmentDefinition,
     familyArt: () => undefined,
@@ -315,7 +313,7 @@ describe("emitted primitive marker geometry", () => {
     const f = fixture();
     const code = production("./sceneObjects.ts", ["drawDestination"], f.globals);
     code.drawDestination(f.scene, f.target, { x: -25.5, y: 100 }, 20);
-    expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
+    expect(f.displayed).toHaveBeenCalledWith("target");
     f.displayed.mockClear();
     code.drawDestination(f.scene, f.target, { x: -26.1, y: 100 }, 20);
     expect(f.displayed).not.toHaveBeenCalled();
@@ -328,7 +326,7 @@ describe("emitted primitive marker geometry", () => {
       f.globals,
     );
     code.drawStation(f.scene, f.target, { x: -24.5, y: 100 }, 20);
-    expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
+    expect(f.displayed).toHaveBeenCalledWith("target");
     f.displayed.mockClear();
     code.drawStation(f.scene, f.target, { x: -25.1, y: 100 }, 20);
     expect(f.displayed).not.toHaveBeenCalled();
@@ -413,7 +411,7 @@ describe("emitted primitive marker geometry", () => {
     expect(f.ink.strokeEllipse).toHaveBeenCalledWith(-100, 100, ring * 2, ring);
     expect(f.displayed).not.toHaveBeenCalled();
     code.drawStation(f.scene, f.target, { x: -20, y: 100 }, 20);
-    expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
+    expect(f.displayed).toHaveBeenCalledWith("target");
   });
   it("acknowledges only after the destination placeholder has actually drawn", () => {
     const f = fixture();
@@ -433,43 +431,29 @@ describe("emitted primitive marker geometry", () => {
     expect(f.ink.fillEllipse).not.toHaveBeenCalled();
     expect(f.displayed).not.toHaveBeenCalled();
   });
-  it.each([1, ECONOMY.discoveryStardust])(
-    "acknowledges generated cache lore only after a %i-unit member emits visible geometry",
-    (amount) => {
-      const f = fixture();
-      const cache = vi.spyOn(f.model, "discoveryCacheDisplayed");
-      const code = production("./sceneObjects.ts", ["drawStardust"], f.globals);
-      const member = {
-        ...f.target,
-        amount,
-        id: amount === 1 ? "chunk:0,1:2:stardust:1" : "chunk:0,1:2:stardust:0",
-        kind: "pickup",
-        radius: stardustPickupReach(ECONOMY.stardustPickupRadius, amount),
-        role: "stardust",
-      };
-      const near = { x: 10, y: 10 };
-      code.drawStardust(f.scene, member, { x: -100, y: -100 }, member.radius);
-      code.drawStardust(f.scene, { ...member, id: "ordinary:stardust:0" }, near, member.radius);
-      code.drawStardust({ ...f.scene, warpCover: true }, member, near, member.radius);
-      expect(cache).not.toHaveBeenCalled();
-      code.drawStardust(f.scene, member, near, member.radius);
-      expect(cache).toHaveBeenCalledExactlyOnceWith("chunk:0,1:2");
-      expect(f.ink.fillCircle.mock.invocationCallOrder.at(-1)).toBeLessThan(
-        cache.mock.invocationCallOrder[0]!,
-      );
-      expect(f.displayed).not.toHaveBeenCalled();
-    },
-  );
-  it("acknowledges only a visible emitted discovery gem, preserving release and eligibility guards", () => {
+  it("acknowledges a cache's lore only after its fallback emits visible geometry, never a marker", () => {
     const f = fixture();
+    const cache = vi.spyOn(f.model, "discoveryCacheDisplayed");
     const code = production("./sceneObjects.ts", ["drawStardust"], f.globals);
-    const cache = { ...f.target, amount: 3, kind: "pickup", role: "discovery" };
-    code.drawStardust(f.scene, { ...cache, release: { at: 1 } }, { x: 10, y: 10 }, 10);
-    expect(f.displayed).not.toHaveBeenCalled();
-    code.drawStardust(f.scene, cache, { x: 10, y: 10 }, 10);
-    expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
-    f.displayed.mockClear();
-    code.drawStardust(f.scene, { ...cache, role: "loot" }, { x: 10, y: 10 }, 10);
+    const member = {
+      ...f.target,
+      amount: ECONOMY.discoveryStardust,
+      id: "chunk:0,1:2",
+      kind: "pickup",
+      radius: discoveryCacheReach(ECONOMY.stardustPickupRadius),
+      role: "discovery",
+    };
+    const near = { x: 10, y: 10 };
+    code.drawStardust(f.scene, member, { x: -100, y: -100 }, member.radius);
+    code.drawStardust(f.scene, { ...member, role: "stardust" }, near, member.radius);
+    code.drawStardust({ ...f.scene, warpCover: true }, member, near, member.radius);
+    code.drawStardust(f.scene, { ...member, release: { at: 1 } }, near, member.radius);
+    expect(cache).not.toHaveBeenCalled();
+    code.drawStardust(f.scene, member, near, member.radius);
+    expect(cache).toHaveBeenCalledExactlyOnceWith("chunk:0,1:2");
+    expect(f.ink.fillCircle.mock.invocationCallOrder.at(-1)).toBeLessThan(
+      cache.mock.invocationCallOrder[0]!,
+    );
     expect(f.displayed).not.toHaveBeenCalled();
   });
   it("draws a five-unit Stardust pickup larger without changing its sprite identity", () => {
@@ -584,7 +568,7 @@ describe("emitted primitive marker geometry", () => {
     const code = production("./sceneEnemies.ts", ["drawEnemy"], f.globals);
     code.drawEnemy(f.scene, { x: -10, y: 100 }, f.target);
     expect(f.ink.strokeTriangle).toHaveBeenCalled();
-    expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
+    expect(f.displayed).toHaveBeenCalledWith("target");
   });
   it.each(["nebula", "wreck", "beacon"])(
     "acknowledges emitted %s landmark geometry without replacing Scan lesson handling",
@@ -596,7 +580,7 @@ describe("emitted primitive marker geometry", () => {
       const lesson = vi.spyOn(f.model, "landmarkDisplayed").mockImplementation(() => {});
       const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
       code.drawJobs(f.scene);
-      expect(f.displayed).toHaveBeenCalledWith("target", f.scene.litCaches);
+      expect(f.displayed).toHaveBeenCalledWith("target");
       expect(lesson).toHaveBeenCalledWith("target");
     },
   );

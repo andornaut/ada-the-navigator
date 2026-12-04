@@ -13,7 +13,6 @@ export interface PennyPoint extends Vec {
   readonly identifiable?: boolean;
   readonly symbol: TargetSymbol;
   readonly jobType?: JobType;
-  readonly item?: "stardust";
 }
 export interface PennyMarker extends PennyPoint {
   readonly identified: boolean;

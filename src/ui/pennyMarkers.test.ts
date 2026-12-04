@@ -93,9 +93,6 @@ describe("Penny's existing marker art", () => {
       uiIconUrl("map-job-hunt"),
     );
     expect(pennyGlyph({ ...job, jobType: "hunt" })).toBe(uiIconUrl("map-unknown"));
-    expect(
-      pennyGlyph({ ...marker, category: "discovery", identified: true, item: "stardust" }),
-    ).toBe(uiIconUrl("map-stardust"));
     // The font atlas's ? is retired for the shared map-unknown glyph.
     expect(PENNY_MARKERS_STYLE).not.toContain("font-body.png");
   });
@@ -478,7 +475,7 @@ it("keeps the same marker node while identifying it and clearing its identity ag
   expectUnknown();
   expect(chip.properties.get("--marker-face")).toBe("#65c9bf");
   ui.place({ x: 0, y: 0 }, area, { color: "#65c9bf", light: true }, [
-    { ...target, identified: true, item: "stardust" },
+    { ...target, identified: true },
   ]);
   expect(layer.children).toHaveLength(1);
   expect(layer.children[0]).toBe(chip);
@@ -488,7 +485,7 @@ it("keeps the same marker node while identifying it and clearing its identity ag
     symbol: "destination",
     target: "workshop",
   });
-  expect(chip.properties.get("--glyph")).toContain(uiIconUrl("map-stardust"));
+  expect(chip.properties.get("--glyph")).toContain(uiIconUrl("map-destination"));
   expect(chip.properties.get("--marker-face")).toBe(TASK_COLORS.generic);
   for (const [category, symbol] of [
     ["station", "station"],

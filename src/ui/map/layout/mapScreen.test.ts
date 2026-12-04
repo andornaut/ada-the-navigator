@@ -153,8 +153,8 @@ describe("map screen tokens", () => {
       ...Object.values(MAP_GLYPHS).filter((glyph) => glyph !== null),
       ...MAP_TOOLS.map(({ glyph }) => glyph),
     ];
-    // The fifteen place and tool glyphs, then one for each of the twelve galaxy landmark kinds.
-    expect(new Set(glyphs).size).toBe(27);
+    // The fourteen place and tool glyphs, then one for each of the twelve galaxy landmark kinds.
+    expect(new Set(glyphs).size).toBe(26);
     for (const glyph of glyphs) {
       const svg = readFileSync(
         new URL(`../../../../public${uiIconUrl(glyph)}`, import.meta.url),

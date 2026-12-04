@@ -24,17 +24,16 @@ function fixture(galaxy: 1 | 3 = 1) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const flight = createFlight(CONTENT, galaxy, 7, { known: [] });
   flight.player = { x: 0, y: 0 };
-  const cache: SpaceObject = {
-    amount: 3,
+  // A place off the story route, the generic target these cases move about.
+  const place: SpaceObject = {
     hp: 1,
-    id: "cache:a",
-    kind: "pickup",
+    id: "place:a",
+    kind: "destination",
     radius: 5,
-    role: "discovery",
     x: 2000,
     y: 0,
   };
-  flight.objects = [cache];
+  flight.objects = [place];
   Object.assign(model.state, {
     flight,
     mode: "space",
@@ -49,9 +48,9 @@ function fixture(galaxy: 1 | 3 = 1) {
   const store = markerKnowledgeStore(
     progress,
     flight,
-    (id) => id === "workshop" || id === "family",
+    (id) => id === "workshop" || id === "family" || id.startsWith("place:"),
   );
-  return { cache, flight, model, progress, store };
+  return { flight, model, place, progress, store };
 }
 function boss(id: string, archetype: "capital" | "fighter" | "frigate" | "platform"): SpaceObject {
   const definition = enemyDefinition(1, archetype, id);
@@ -353,98 +352,90 @@ describe("production unified marker facade", () => {
   );
 
   it("identifies the retained facade target only after actual display", () => {
-    const { cache, model, store } = fixture();
-    store.set(cache.id, "sensed");
+    const { model, place, store } = fixture();
+    store.set(place.id, "sensed");
     expect(model.pennyMarkers(GAME_AREA)).toEqual(model.targetMarkers(GAME_AREA));
-    expect(model.targetMarkers(GAME_AREA)).toMatchObject([{ id: cache.id, identified: false }]);
-    cache.x = 100;
-    expect(model.targetMarkers(GAME_AREA, new Set([cache.id]))).toEqual([]);
-    expect(store.get(cache.id)).toBe("sensed");
-    model.markerTargetDisplayed(cache.id, new Set([cache.id]));
-    cache.x = 2000;
-    expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: cache.id, identified: true, item: "stardust" },
-    ]);
+    expect(model.targetMarkers(GAME_AREA)).toMatchObject([{ id: place.id, identified: false }]);
+    place.x = 100;
+    expect(model.targetMarkers(GAME_AREA)).toEqual([]);
+    expect(store.get(place.id)).toBe("sensed");
+    model.markerTargetDisplayed(place.id);
+    place.x = 2000;
+    expect(model.targetMarkers(GAME_AREA)).toMatchObject([{ id: place.id, identified: true }]);
     expect(model.state.progress[1].charted).toEqual([]);
     expect(model.state.progress[1].known).toEqual([]);
   });
   it("resolves only marker projections from the current visible flight without changing discovery", () => {
-    const { cache, flight, model, progress, store } = fixture();
-    store.set(cache.id, "sensed");
+    const { flight, model, place, progress, store } = fixture();
+    store.set(place.id, "sensed");
     const [sensed] = model.targetMarkers(GAME_AREA);
     const before = structuredClone(model.state);
     expect(model.markerDetails(sensed!)).toEqual({
       kind: "point",
-      point: { category: "discovery", distance: 2000, identified: false, symbol: sensed!.symbol },
+      point: { category: "objective", distance: 2000, identified: false, symbol: sensed!.symbol },
     });
     expect(model.state).toEqual(before);
     expect(model.markerDetails({ ...sensed!, identified: true })).toBeNull();
 
-    cache.x = 100;
+    place.x = 100;
     expect(model.markerDetails(sensed!)).toBeNull();
-    cache.x = TARGET_MARKER_RANGE + 1;
+    place.x = TARGET_MARKER_RANGE + 1;
     expect(model.markerDetails(sensed!)).toBeNull();
-    cache.x = 2000;
-    model.markerTargetDisplayed(cache.id, new Set([cache.id]));
+    place.x = 2000;
+    model.markerTargetDisplayed(place.id);
     expect(model.markerDetails(sensed!)).toBeNull();
     const [identified] = model.targetMarkers(GAME_AREA);
     expect(model.markerDetails(identified!)).toEqual({
       kind: "point",
-      point: {
-        category: "discovery",
-        distance: 2000,
-        identified: true,
-        label: "Stardust",
-        symbol: sensed!.symbol,
-      },
+      point: { category: "objective", distance: 2000, identified: true, symbol: sensed!.symbol },
     });
     expect(progress.known).toEqual([]);
     expect(progress.charted).toEqual([]);
 
-    cache.hp = 0;
+    place.hp = 0;
     expect(model.markerDetails(identified!)).toBeNull();
-    expect(store.get(cache.id)).toBe("identified");
-    cache.hp = 1;
+    expect(store.get(place.id)).toBe("identified");
+    place.hp = 1;
     model.state.flight = structuredClone(flight);
     expect(model.markerDetails(identified!)).toBeNull();
   });
-  it("uses inclusive5000, hides outside it and restores the same target without narration or1400 cutoff", () => {
-    const { cache, model, store } = fixture();
-    store.set(cache.id, "sensed");
-    cache.x = TARGET_MARKER_RANGE;
-    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([cache.id]);
-    cache.x++;
+  it("uses the inclusive shared range, hides outside it and restores the same target without narration", () => {
+    const { model, place, store } = fixture();
+    store.set(place.id, "sensed");
+    place.x = TARGET_MARKER_RANGE;
+    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id]);
+    place.x++;
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(store.get(cache.id)).toBe("sensed");
-    cache.x = 1450;
+    expect(store.get(place.id)).toBe("sensed");
+    place.x = 1450;
     model.state.notice = "Another notice";
-    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([cache.id]);
+    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id]);
     expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
   it("does not replace an existing marker with a nearer target and represents both sensed IDs", () => {
-    const { cache, flight, model, store } = fixture();
-    store.set(cache.id, "sensed");
-    const other = { ...cache, id: "cache:near", x: 1000 };
+    const { flight, model, place, store } = fixture();
+    store.set(place.id, "sensed");
+    const other = { ...place, id: "place:near", x: 1000 };
     flight.objects.push(other);
-    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([cache.id]);
+    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id]);
     store.set(other.id, "sensed");
-    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([cache.id, other.id]);
+    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id, other.id]);
   });
   it("hides on screen without identifying and never treats absence as explicit removal", () => {
-    const { cache, flight, model, store } = fixture();
-    store.set(cache.id, "sensed");
-    cache.x = 100;
+    const { flight, model, place, store } = fixture();
+    store.set(place.id, "sensed");
+    place.x = 100;
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(store.get(cache.id)).toBe("sensed");
+    expect(store.get(place.id)).toBe("sensed");
     flight.objects = [];
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(store.get(cache.id)).toBe("sensed");
-    cache.x = 2000;
-    flight.world.notables[cache.id] = cache;
-    expect(model.targetMarkers(GAME_AREA)).toMatchObject([{ id: cache.id, identified: false }]);
-    flight.world.notables[cache.id] = null;
+    expect(store.get(place.id)).toBe("sensed");
+    place.x = 2000;
+    flight.world.notables[place.id] = place;
+    expect(model.targetMarkers(GAME_AREA)).toMatchObject([{ id: place.id, identified: false }]);
+    flight.world.notables[place.id] = null;
     expect(model.targetMarkers(GAME_AREA)).toEqual([]);
-    expect(store.get(cache.id)).toBeUndefined();
+    expect(store.get(place.id)).toBeUndefined();
   });
   it("does not reveal a hidden destination because an accepted quest references it", () => {
     const { flight, model, progress } = fixture();

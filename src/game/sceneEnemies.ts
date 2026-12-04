@@ -110,7 +110,6 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "loads"
     | "manifest"
     | "mineInk"
-    | "litCaches"
     | "settingsOpen"
     | "warpCover"
     | "model"

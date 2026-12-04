@@ -30,10 +30,9 @@ import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { flightLandmarkSites, landmarkSites } from "./landmarks.ts";
-import { stardustPickupReach } from "./pickupBody.ts";
+import { discoveryCacheReach } from "./pickupBody.ts";
 import { ambientSecondThread } from "./poiDiscourse.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { discoveryStardustId } from "./stardustPlacement.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import { flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 
@@ -304,7 +303,7 @@ it("binds a confirmed friendly station discovery to its galaxy pool and leaves r
   expect(hear(model, 1).filter((line) => words.includes(line))).toEqual([]);
 });
 
-it("deduplicates visible legacy and bundled caches by group, with no marker, reward or survey write", () => {
+it("announces each drawn cache once, with no marker, reward or survey write", () => {
   const { arrival, model } = newFlight();
   model.state.flight!.player = arrival;
   const marker = structuredClone(model.state.progress[1].markerKnowledge);
@@ -312,20 +311,20 @@ it("deduplicates visible legacy and bundled caches by group, with no marker, rew
   const words = deck[1].cache.map(({ text }) => text);
   const groups = ["chunk:0,1:2", "chunk:1,0:4"];
   for (const [index, group] of groups.entries()) {
-    const amount = index === 0 ? 1 : ECONOMY.discoveryStardust;
     model.state.flight!.objects.push({
-      amount,
+      amount: ECONOMY.discoveryStardust,
       hp: 1,
-      id: discoveryStardustId(group, index === 0 ? 1 : 0),
+      id: group,
       kind: "pickup",
-      radius: stardustPickupReach(ECONOMY.stardustPickupRadius, amount),
-      role: "stardust",
+      radius: discoveryCacheReach(ECONOMY.stardustPickupRadius),
+      role: "discovery",
       x: arrival.x + 300 + index * 100,
       y: arrival.y,
     });
     model.discoveryCacheDisplayed(group);
     model.discoveryCacheDisplayed(group);
   }
+  // An id with no drawn cache announces nothing.
   model.discoveryCacheDisplayed("chunk:1,0:99");
   const received = hear(model, CONVERSATION_TUNING.cooldownSeconds + 1);
   expect(received.filter((line) => words.includes(line))).toHaveLength(2);

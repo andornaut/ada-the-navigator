@@ -27,7 +27,6 @@ import {
   type Speaker,
   SPEAKERS,
 } from "../data/conversations.ts";
-import { ECONOMY } from "../data/economy.ts";
 import { BUILT } from "../data/galaxies.ts";
 import { NOTICE_TIMING } from "../data/noticeTiming.ts";
 import {
@@ -41,7 +40,6 @@ import { phantomSettlementCopy } from "./phantom/authored/index.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
 import type { ScanOutcome } from "./scanOutcomes.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
-import { isDiscoveryCachePickup } from "./stardustPlacement.ts";
 import type { DialogueChoice, FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
 import { nearestImage } from "./world/index.ts";
 
@@ -283,8 +281,8 @@ export function heavyInSight(
 
 /**
  * Undiscovered points of interest within Penny's range of Ada, even off screen, nearest first:
- * unmapped destinations, the guarded holodisk while its waypoint shows, undiscovered stations,
- * discovery caches and the uncharted landmarks given.
+ * unmapped destinations, the guarded holodisk while its waypoint shows, undiscovered stations
+ * and the uncharted landmarks given.
  */
 export function pennyPoints(
   progress: Pick<GalaxyProgress, "known" | "stations">,
@@ -304,9 +302,7 @@ export function pennyPoints(
         ? object.id === "holodisk"
           ? holodiskWaypoint
           : !progress.known.includes(object.id)
-        : object.kind === "station"
-          ? !progress.stations.includes(object.id)
-          : isDiscoveryCachePickup(ECONOMY, object) && object.hp > 0,
+        : object.kind === "station" && !progress.stations.includes(object.id),
     ),
     ...landmarks,
   ]

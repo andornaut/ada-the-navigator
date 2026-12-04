@@ -25,7 +25,6 @@ function fixture() {
   const context = {
     enemySprites: new Map([["target", node]]),
     landmarkSprites: new Map(),
-    litCaches: new Set<string>(),
     model,
     revealGroups: new Map(),
     salvagedGroups: new Map(),
@@ -39,15 +38,15 @@ describe("actual target render acknowledgment", () => {
   it("requires an unmasked placed cache sprite crossing the view", () => {
     const f = fixture();
     const cache = vi.spyOn(f.context.model, "discoveryCacheDisplayed");
-    const group = "chunk:0,1:2";
-    acknowledgeCacheSprite(f.context, { ...f.node, mask: {} }, group);
-    acknowledgeCacheSprite(f.context, { ...f.node, visible: false }, group);
+    const id = "chunk:0,1:2";
+    acknowledgeCacheSprite(f.context, { ...f.node, mask: {} }, id);
+    acknowledgeCacheSprite(f.context, { ...f.node, visible: false }, id);
     f.context.settingsOpen = true;
-    acknowledgeCacheSprite(f.context, f.node, group);
+    acknowledgeCacheSprite(f.context, f.node, id);
     expect(cache).not.toHaveBeenCalled();
     f.context.settingsOpen = false;
-    acknowledgeCacheSprite(f.context, f.node, group);
-    expect(cache).toHaveBeenCalledExactlyOnceWith(group);
+    acknowledgeCacheSprite(f.context, f.node, id);
+    expect(cache).toHaveBeenCalledExactlyOnceWith(id);
     expect(f.displayed).not.toHaveBeenCalled();
   });
 
@@ -55,7 +54,7 @@ describe("actual target render acknowledgment", () => {
     const f = fixture();
     f.context.revealGroups.set("target", f.node);
     acknowledgeTargetDraws(f.context);
-    expect(f.displayed).toHaveBeenCalledExactlyOnceWith("target", f.context.litCaches);
+    expect(f.displayed).toHaveBeenCalledExactlyOnceWith("target");
   });
 
   it.each(["enemySprites", "salvagedGroups"] as const)(
@@ -65,7 +64,7 @@ describe("actual target render acknowledgment", () => {
       f.context.enemySprites.clear();
       f.context[nodes].set(partKey("poi:1:0,0:0:salvage", "base"), f.node);
       acknowledgeTargetDraws(f.context);
-      expect(f.displayed).toHaveBeenCalledExactlyOnceWith("poi:1:0,0:0", f.context.litCaches);
+      expect(f.displayed).toHaveBeenCalledExactlyOnceWith("poi:1:0,0:0");
     },
   );
 

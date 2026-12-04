@@ -74,7 +74,6 @@ function fixture(kind: IndicatorKind = "objective", light = false, reducedMotion
     edgeMarkerInk: edge,
     indicatorInk: indicator,
     light,
-    litCaches: new Map(),
     model: { indicatorTargets: [{ ...at, id: "target", kind }], pennyMarkers: () => [] },
     overlay,
     palette: { pointOfInterest: 0xb8b3c9, threat: 0xe4574e },

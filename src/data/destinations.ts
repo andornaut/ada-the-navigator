@@ -12,7 +12,6 @@ export type MapSymbol =
   | "hostileStation"
   | "job"
   | "salvagers"
-  | "stardust"
   | "station"
   | "workshop";
 

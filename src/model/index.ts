@@ -32,6 +32,7 @@ export { debrisFrameIndex, debrisPieceIndex } from "./debrisBody.ts";
 export {
   carriesStardust,
   dropRandom,
+  isDiscoveryCache,
   rollAmmoDrop,
   rollEnemyDrop,
   rollSalvageDrop,
@@ -104,7 +105,12 @@ export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";
 export { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 export { type PennyMarker } from "./pennyMarkers.ts";
-export { orePickupFrameSize, stardustPickupFrameSize, stardustPickupReach } from "./pickupBody.ts";
+export {
+  discoveryCacheReach,
+  orePickupFrameSize,
+  stardustPickupFrameSize,
+  stardustPickupReach,
+} from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";
 export { activityQuestId, type QuestEntry, type QuestObjective } from "./questDetails.ts";
 export { type ContextQuestDetails } from "./questObjectLinks.ts";
@@ -136,7 +142,6 @@ export {
   stationStock,
   weaponName,
 } from "./shop.ts";
-export { discoveryCacheGroup, discoveryStardustId } from "./stardustPlacement.ts";
 export {
   currentPage,
   openingScene,
