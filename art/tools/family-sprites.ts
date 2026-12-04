@@ -594,6 +594,70 @@ export function catSitting(cat: Cat): Sprite {
   return sprite(g, CATS[cat], cx);
 }
 
+/**
+ * Lying in a loaf on the bed, watching: side-on with the body long and level, the head at the
+ * front turned to the viewer with wide pointed ears and a short muzzle, front paws tucked under
+ * the chest and the tail wrapped along the front, its tip lifted. Faces left; `mirror` faces
+ * right. Bottom row down.
+ */
+export function catLying(cat: Cat, mirror = false): Sprite {
+  const g = grid(30, 18);
+  const cx = 8;
+  part(g, disc(18, 10.5, 9.5, 5), fur(cat, "back", 18, 10));
+  part(g, disc(23.5, 11.5, 4, 3.8), fur(cat, "back", 18, 10));
+  part(
+    g,
+    ...tail(cat, [
+      [27, 11],
+      [27, 15],
+      [21, 16],
+      [13, 16],
+      [11, 15],
+    ]),
+  );
+  for (const px of [5, 11]) part(g, disc(px, 15.2, 2.8, 1.8), "c");
+  const head = disc(cx, 8.5, 6.2, 5.2);
+  const ears = union(tri([1.8, 6], [2.4, 0], [6.6, 3.4]), tri([14.2, 6], [13.6, 0], [9.4, 3.4]));
+  part(g, union(head, ears), fur(cat, "head", cx, 8.5));
+  for (const [x, y] of [
+    [3, 3],
+    [13, 3],
+    [3, 4],
+    [13, 4],
+  ] as const)
+    put(g, x, y, "n");
+  for (const [x, y] of [
+    [7, 10],
+    [8, 10],
+    [6, 11],
+    [9, 11],
+    [7, 11],
+    [8, 11],
+  ] as const)
+    put(g, x, y, "c");
+  for (const ex of [4, 10]) {
+    put(g, ex, 7, "p");
+    put(g, ex + 1, 7, "H");
+    put(g, ex, 8, "e");
+    put(g, ex + 1, 8, "H");
+  }
+  put(g, 7, 10, "n");
+  put(g, 8, 10, "n");
+  put(g, 7, 11, "H");
+  put(g, 8, 11, "H");
+  const result = sprite(g, CATS[cat], cx);
+  if (!mirror) return result;
+  const { image } = result;
+  const flipped = blankImage(image.width, image.height);
+  for (let y = 0; y < image.height; y++)
+    for (let x = 0; x < image.width; x++)
+      flipped.data.set(
+        image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4),
+        (y * image.width + image.width - 1 - x) * 4,
+      );
+  return { image: flipped, centre: image.width - result.centre };
+}
+
 /** Curled asleep in a loaf, head on the left, tail wrapped along the front. Bottom row down. */
 export function catCurled(cat: Cat): Sprite {
   const round = true;
@@ -601,11 +665,17 @@ export function catCurled(cat: Cat): Sprite {
   part(g, round ? disc(14, 8.5, 9.5, 5.4) : disc(14, 9, 9, 4.6), fur(cat, "back", 15, 8));
   const head = round ? disc(7.5, 7.5, 5.4, 4.6) : disc(7.5, 8, 4.8, 4.2);
   const ears = round
-    ? union(tri([3, 5], [3.4, 1], [6.5, 3.4]), tri([12, 5], [11.4, 1], [8.6, 3.4]))
+    ? union(tri([1.8, 5.5], [2.4, 0], [6.8, 3]), tri([13.2, 5.5], [12.6, 0], [8.2, 3]))
     : union(tri([3.4, 6], [3.4, 0.6], [6.5, 4]), tri([11.6, 6], [11.6, 0.6], [8.5, 4]));
   part(g, union(head, ears), fur(cat, "head", 7.5, 8));
-  put(g, 4, 3, "n");
-  put(g, 11, 3, "n");
+  // Pink inside each wide pointed ear.
+  for (const [x, y] of [
+    [3, 3],
+    [3, 4],
+    [12, 3],
+    [12, 4],
+  ] as const)
+    put(g, x, y, "n");
   for (const [x, y] of [
     [6, 9],
     [7, 9],
@@ -616,11 +686,12 @@ export function catCurled(cat: Cat): Sprite {
   ] as const) {
     put(g, x, y, "c");
   }
-  // Closed eyes: soft downward arcs.
+  // Closed eyes: soft downward arcs, drawn lighter than Gadget's black fur so they show.
+  const lid = cat === "kiwi" ? "H" : "c";
   for (const ex of [4, 10]) {
-    put(g, ex, 7, "H");
-    put(g, ex + 1, 8, "H");
-    put(g, ex + 2, 7, "H");
+    put(g, ex, 7, lid);
+    put(g, ex + 1, 8, lid);
+    put(g, ex + 2, 7, lid);
   }
   put(g, 7, 9, "n");
   put(g, 8, 9, "n");
@@ -854,109 +925,113 @@ export function pennySitting(): Sprite {
 
 /* Penny waiting by the front door */
 
-// Her coat, collar and tag in Archie's dog-penny colours; `t`, `T` and `x` are the Garden Party
-// head's tongue, its shade and one pink pixel at its tip, `E` the ears' inlay.
+// Her coat in Archie's dog-penny ramp, her ears' inlay, eye shine, tongue, collar and round tag.
 const PENNY_DOOR: Readonly<Record<string, string>> = {
   ...PENNY,
-  E: "#733e39",
-  t: "#f6757a",
-  T: "#a22633",
-  x: "#b55088",
-  w: "#ffffff",
-  n: "#3a4466",
+  E: "#733e39", // ear inlay
+  w: "#ffffff", // eye shine, nose shine, tag shine
   g: "#c0cbdc", // tag
   G: "#8b9bb4", // tag shade
 };
-const PENNY_HEAD_KEYS: Readonly<Record<string, string>> = {
-  "#181425": "H",
-  "#feae34": "o",
-  "#f77622": "d",
-  "#fee761": "l",
-  "#733e39": "E",
-  "#f6757a": "t",
-  "#a22633": "T",
-  "#b55088": "x",
-  "#ffffff": "w",
-  "#3a4466": "n",
-};
+
 const pattern = (g: Grid, x0: number, y0: number, rows: readonly string[]) =>
   rows.forEach((row, y) => [...row].forEach((k, x) => k !== "." && put(g, x0 + x, y0 + y, k)));
 
-/** The Garden Party Penny's head, rows 1 to 23 and columns 10 to 36 of its source, as keys. */
-const PENNY_HEAD = { x: 10, y: 1, width: 27, height: 23 } as const;
-
-function pennyHead(): Grid {
-  const image = decodePng(readFileSync(`${sources}story/party-penny.png`));
-  return Array.from({ length: PENNY_HEAD.height }, (_, y) =>
-    Array.from({ length: PENNY_HEAD.width }, (_, x) => {
-      const i = ((PENNY_HEAD.y + y) * image.width + PENNY_HEAD.x + x) * 4;
-      if (image.data[i + 3] === 0) return ".";
-      const hex = `#${[0, 1, 2].map((c) => image.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
-      // The rain scene's drops are not part of her head.
-      return PENNY_HEAD_KEYS[hex] ?? ".";
-    }),
-  );
-}
-
 /**
- * Penny sitting side-on by the front door, facing it on the viewer's left, her head turned to
- * the viewer: the Garden Party Penny's head over a sitting body drawn here, chest forward, front
- * legs straight, haunch tucked with the hind paw forward and her otter tail along the floor
- * behind. Archie's dog-penny colours, her blue collar with its round tag under her chin. Paws on
- * the bottom row; scale 1.
+ * Penny lying side-on by the front door, facing it on the viewer's left: her head up, her front
+ * legs stretched out along the floor, her hind leg tucked under the haunch and her otter tail
+ * flat along the floor behind. One figure in Archie's dog-penny coat, shade and highlight, a
+ * floppy ear with its dark inlay, her blue collar and its round tag. Her head is as tall as the
+ * Garden Party Penny's face. Paws on the bottom row; scale 1.
  */
 export function pennyAtDoor(): Sprite {
-  const g = grid(50, 48);
-  const floor = 46;
-  // The otter tail along the floor behind her, thick at the root.
+  const g = grid(68, 42);
+  const floor = 40;
+  // The otter tail flat along the floor behind her, thick at the root.
+  part(
+    g,
+    limb(
+      [
+        [57, floor - 4],
+        [62, floor - 2],
+        [66, floor - 2],
+      ],
+      1,
+    ),
+    (x) => (x > 63 ? "l" : "o"),
+  );
+  // The far foreleg, a little behind and above the near one, in shade, its paw forward.
   part(
     g,
     union(
       limb(
         [
-          [34, floor - 4],
-          [40, floor - 2],
-          [47, floor - 2],
+          [34, floor - 5],
+          [19, floor - 5],
         ],
         2,
       ),
-      disc(36, floor - 4, 3, 2.5),
+      disc(17, floor - 5, 4, 2.6),
     ),
-    (x) => (x > 41 ? "l" : "o"),
+    "d",
   );
-  // Chest, back and haunch as one body, the far side in shade.
+  // Body, chest and neck as one, the belly in shade, the chest in highlight.
   const body = union(
-    disc(13, 30, 8, 9),
-    disc(29, 37, 9, 9),
-    tri([13, 21], [30, 28], [13, 38]),
-    spans(run(30, floor, 12, 30)),
+    disc(43, floor - 8, 15, 8),
+    disc(31, floor - 11, 8.5, 9.5),
+    disc(25, floor - 19, 6, 7),
   );
-  part(g, body, (x, y) => (x < 11 && y < 36 ? "l" : y > floor - 3 ? "d" : "o"));
-  // The thigh: a rounded haunch with its contour inked.
-  part(g, disc(28, 38, 7, 7.5), (x, y) => (x > 31 || y > 42 ? "d" : "o"));
-  // The hind paw forward of the thigh, then the front legs: the far one in shade behind.
-  part(g, disc(22, floor - 1.5, 4.5, 2), (x) => (x > 23 ? "d" : "o"));
-  part(g, spans(run(32, floor, 11, 15)), "d");
-  part(g, spans(run(31, floor, 6, 11)), (x) => (x === 7 ? "l" : "o"));
+  part(g, body, (x, y) => (y > floor - 3 ? "d" : x < 33 && y > floor - 17 ? "l" : "o"));
+  // The haunch with its contour inked, the hind paw tucked forward under it.
+  part(g, disc(50, floor - 8, 8, 7), (x, y) => (y > floor - 4 || x > 54 ? "d" : "o"));
+  part(g, disc(42, floor - 1.5, 5, 2), "o");
+  // The near foreleg along the floor to its paw, two toes inked.
+  part(
+    g,
+    union(
+      limb(
+        [
+          [35, floor - 2],
+          [12, floor - 2],
+        ],
+        2,
+      ),
+      disc(10, floor - 2.2, 4.5, 2.6),
+    ),
+    (x) => (x < 13 ? "l" : "o"),
+  );
+  for (const x of [7, 10]) {
+    put(g, x, floor - 1, "H");
+    put(g, x, floor - 2, "H");
+  }
+  // Head up: a broad round skull, a clear stop and a short, deep, blunt muzzle.
+  const head = union(disc(19, 12, 9.5, 8.5), spans(run(12, 20, 6, 14)), disc(8.5, 16.5, 3, 4.2));
+  part(g, head, (x, y) => (x < 13 && y > 17 ? "l" : x > 25 ? "d" : "o"));
+  // The stop: the forehead steps down to the muzzle's top.
   for (const [x, y] of [
-    [8, floor - 1],
-    [13, floor - 1],
-    [20, floor - 1],
+    [11, 7],
+    [10, 8],
+    [10, 9],
+    [10, 10],
+    [9, 11],
   ] as const)
     put(g, x, y, "H");
-  // The head, turned to the viewer, over the neck.
-  const head = pennyHead();
-  head.forEach((row, y) =>
-    row.forEach((k, x) => {
-      if (k !== ".") put(g, x, y, k);
-    }),
+  // The folded ear set high behind the eye, its tip just past the jaw, its inlay at the fold.
+  part(g, union(disc(24.5, 11, 3.5, 3.5), tri([21, 10], [28.5, 10], [25, 21])), (x, y) =>
+    x === 23 && y > 11 && y < 19 ? "E" : "d",
   );
-  // Her collar under the chin, then its round tag.
-  for (let x = 3; x <= 22; x++) {
-    if (g[23]![x] === ".") continue;
-    put(g, x, 23, x === 3 || x === 22 ? "H" : "b");
-    put(g, x, 24, x === 3 || x === 22 ? "H" : "B");
-  }
-  pattern(g, 11, 25, [".HHH.", "HgggH", "HgwGH", ".HHH."]);
-  return sprite(g, PENNY_DOOR, 13);
+  // A dark eye under a soft brow, the nose at the muzzle's front, the mouth line.
+  pattern(g, 13, 8, ["dd"]);
+  pattern(g, 14, 10, ["HH", "Hw"]);
+  pattern(g, 5, 12, ["HHH", "HwHH", "HHH"]);
+  pattern(g, 6, 18, ["HHHHHH"]);
+  // Her collar round the neck under her jaw and ear, then its round tag.
+  for (let x = 16; x <= 34; x++)
+    for (const [y, k] of [
+      [22, "b"],
+      [23, "B"],
+    ] as const)
+      if (g[y]![x] !== "." && g[y]![x] !== "H" && g[y]![x] !== "E") put(g, x, y, k);
+  pattern(g, 23, 24, [".HHH.", "HgggH", "HgwGH", ".HHH."]);
+  return sprite(g, PENNY_DOOR, 31);
 }

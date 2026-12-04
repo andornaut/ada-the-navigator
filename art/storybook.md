@@ -345,28 +345,42 @@ the pixel ground at their shipped size, the adults at the back and the children
 
 ## Story figures
 
-Three scenes stand the figures their copy names, as lossless figure layers
-over their base like the Garden Party figures, each at its sprite's shipped
-size and inside its scene's subject box:
+Five scenes stand the figures their copy names, as lossless figure layers over
+their base like the Garden Party figures, each at its sprite's shipped size
+and inside its scene's subject box:
 
-| Scene ID                         | Figures                                      | Logical top-left       | Sprite                                       |
-| -------------------------------- | -------------------------------------------- | ---------------------- | -------------------------------------------- |
-| `story-ada-room-unpolished-cats` | Gadget and Kiwi sitting on the bed, watching | (567, 111), (591, 111) | `catSitting` (17 by 20)                      |
-| `story-front-door-mom`           | Penny sitting by the front door              | (186, 211)             | `pennyAtDoor` (48 by 47)                     |
-| `story-concert-hall`             | Ada playing her recorder in the spotlight    | (495, 197)             | Ada's `playing` (44 by 55), feet in the pool |
+| Scene ID                                   | Figures                                       | Logical top-left       | Sprite                                       |
+| ------------------------------------------ | --------------------------------------------- | ---------------------- | -------------------------------------------- |
+| `story-ada-room-unpolished-cats`           | Gadget and Kiwi lying on the bed, watching    | (555, 114), (588, 114) | `catLying` (27 by 17), Kiwi mirrored         |
+| `story-ada-room-morning-cats`              | Gadget and Kiwi curled at the foot of the bed | (573, 117), (597, 117) | `catCurled` (23 by 14), morning grade        |
+| `story-front-door`, `story-front-door-mom` | Penny lying by the front door                 | (177, 220)             | `pennyAtDoor` (66 by 38)                     |
+| `story-concert-hall`                       | Ada playing her recorder in the spotlight     | (495, 197)             | Ada's `playing` (44 by 55), feet in the pool |
 
-- The cats are the [household sitting sprites](#household-cat-sprites), side by
-  side on the blanket, their paws on its top row (`ROOM_FIGURES` in
-  `art/tools/pixel-house.ts`). The scene keeps the dug-up rock's patch; the
-  figure layers draw after it.
-- Penny sits side-on on the hall floor at the door's right edge, facing the
-  door, her head turned to the viewer (`HALL_FIGURES`). `pennyAtDoor` in
-  `art/tools/family-sprites.ts` sets the Garden Party Penny's head (rows 1 to
-  23, columns 10 to 36 of `art/sources/story/party-penny.png`, without the
-  rain's drops) over a sitting body drawn there: chest forward, front legs
-  straight, haunch tucked with the hind paw forward and her otter tail along the
-  floor, in Archie's dog-penny coat colours with her blue collar and round tag.
-  Her paws stand on the floor's figure row, as Ada's feet do in her doorway.
+- The bed cats lie side-on in a loaf on the blanket, Gadget by the pillow
+  facing the doorway and Kiwi beside her facing the desk, their paws and
+  wrapped tails on the blanket's top row (`ROOM_FIGURES` in
+  `art/tools/pixel-house.ts`). `catLying` in `art/tools/family-sprites.ts`
+  draws a long level body, the head at the front turned to the viewer with
+  wide pointed ears and a short muzzle, front paws tucked under the chest and
+  the tail wrapped along the front with its tip lifted. The scene keeps the
+  dug-up rock's patch; the figure layers draw after it.
+- The morning cats are the [household curled sprites](#household-cat-sprites)
+  asleep side by side at the bed's foot on the same row, under the morning
+  lighting's warm wash scaled by each pixel's luma up to 160
+  (`morningFigureGrade` in `art/tools/pixel-house.ts`), so Gadget and the ink
+  edges stay black while Kiwi's grey stripes warm with the room. The overnight sequence's cross-fade to the morning
+  page fades them in with its background.
+- Penny lies side-on on the hall floor, her nose at the front door and her
+  head up toward it (`HALL_FIGURES`), on every front hall page: the copy there
+  has her waiting by the door. `pennyAtDoor` in
+  `art/tools/family-sprites.ts` draws her as one golden retriever: a broad
+  round skull with a clear stop and a short, deep, blunt muzzle, a small folded
+  ear set high with its tip just past the jaw and its dark inlay at the fold, a
+  dark eye under a soft brow, her neck joining the chest, front legs stretched
+  along the floor, the hind leg tucked under the haunch and her otter tail flat
+  behind, in Archie's dog-penny coat, shade and highlight with her blue collar
+  and round tag. Her paws rest
+  on the floor's figure row, as Ada's feet do in her doorway.
 - Ada's [playing pose](#adas-sprites) stands with her feet on the centre of the
   spotlight's pool (`STAGE_FIGURE` in `art/tools/pixel-concert-hall.ts`). Her
   recorder takes the desk recorder's colours, with its ivory beak at her lips.
@@ -556,12 +570,12 @@ Character names in the IDs are compatibility keys, not rendered contents.
 | Alias                         | Environment base          |
 | ----------------------------- | ------------------------- |
 | `story-ada-room-recorder-dad` | `story-ada-room-recorder` |
-| `story-ada-room-morning-cats` | `story-ada-room-morning`  |
 | `story-ada-room-sleep`        | `story-ada-room-night`    |
 
-`story-front-door-mom` and `story-ada-room-unpolished-cats` share the drawing,
-layers and subject box of `story-front-door` and `story-ada-room-unpolished` and
-add their [story figures](#story-figures).
+`story-front-door-mom`, `story-ada-room-unpolished-cats` and
+`story-ada-room-morning-cats` share the drawing and subject box of
+`story-front-door`, `story-ada-room-unpolished` and `story-ada-room-morning`
+and add their [story figures](#story-figures).
 
 Only the galaxy map emits character sprites: `story-ada-skywatch` and
 `story-penny-sitting`, drawn over `route-ground` at their established
@@ -623,9 +637,9 @@ and `morning` lighting.
   halo (radius 14 px, peak mix 0.75); the rock is the brightest point of the
   house.
 - Morning: the low sun and warm light, and the rock's faint halo as in
-  `story-ada-room`. The bed, blanket and pillow remain unoccupied; morning
-  has no baked Penny or waking sprite. Its existing
-  `story-ada-room-morning-cats` page key is an environment alias.
+  `story-ada-room`. Ada is not in the bed and morning has no baked Penny or
+  waking sprite; its `story-ada-room-morning-cats` page has Gadget and Kiwi
+  curled at the bed's foot ([story figures](#story-figures)).
 
 ### Sleep scene overlay
 
@@ -648,7 +662,8 @@ Data: [story-overnight.json](../public/art/story-overnight.json), linked from
 the root manifest as `storyOvernight`. Key `overnight`:
 
 - `from` (`story-ada-room-night`), `sleep` (`story-ada-room-sleep`) and `to`
-  (`story-ada-room-morning-cats`, the environment-only morning alias) name the three pages' backgrounds.
+  (`story-ada-room-morning-cats`, the morning room with the curled cats) name
+  the three pages' backgrounds.
 - `overlays` contains only the rock-glow overlay and its `at`, as in its
   manifest entry. The opening hold uses the existing background-step schema
   with the night background, `fadeMs: 0` and `holdMs: 400` (2000 for reduced
@@ -687,7 +702,9 @@ holding her recorder to her lips with her elbows out, is the concert hall's
 `art/tools/household-cats.ts` writes separate sitting and curled sprites to
 `public/art/characters/{gadget,kiwi}-{sitting,curled}.png`. Their manifest ids
 are `household-{gadget,kiwi}-{sitting,curled}`, with a bottom-centre pivot
-following the sprite's centre line. Gadget is black with green eyes. Kiwi
+following the sprite's centre line. Every pose has wide pointed ears with
+pink insides, a round head and a short muzzle; the curled cats' closed eyes are
+soft arcs, Gadget's drawn lighter than her fur. Gadget is black with green eyes. Kiwi
 is a black and grey tabby with yellow eyes: a dark slate coat with stripes
 alternating black and grey, bands curving down her sides as she sits and
 slanting across her back as she curls, four black forehead lines and a black
@@ -696,7 +713,8 @@ chase-cat dark-slate ramp, all in `KIWI` in `art/tools/family-sprites.ts`.
 White is limited to eye catchlights. `art/tools/family-sprites.ts` retains
 `archie` only as a source alias for the black household cat Gadget.
 
-The sitting sprites are the bed cats of `story-ada-room-unpolished-cats`
-([story figures](#story-figures)); the curled sprites add no figures to story
-backgrounds or overnight overlays. The galaxy map's Ada and Penny exception
-remains unchanged.
+The curled sprites, under the morning grade, are the morning cats of
+`story-ada-room-morning-cats`; the bed cats of `story-ada-room-unpolished-cats`
+lie in `catLying`'s loaf pose, which has no standalone asset
+([story figures](#story-figures)). The sitting sprites add no figures to story
+backgrounds. The galaxy map's Ada and Penny exception remains unchanged.

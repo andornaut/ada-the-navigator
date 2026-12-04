@@ -9,17 +9,18 @@ import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
 import { playing } from "./ada-sprites.ts";
-import { catSitting, pennyAtDoor } from "./family-sprites.ts";
+import { catCurled, catLying, pennyAtDoor } from "./family-sprites.ts";
 import { RAIN_FIGURES } from "./pixel-community-garden.ts";
 import { STAGE_FIGURE } from "./pixel-concert-hall.ts";
 import {
   ADA_ROOM_SUBJECT,
   HALL_FIGURES,
   house,
+  morningFigureGrade,
   ROOM_FIGURES,
   ROOM_VARIANTS,
 } from "./pixel-house.ts";
-import { exportScene, type Subject } from "./pixel-scene.ts";
+import { exportScene, type Rgb, type Subject } from "./pixel-scene.ts";
 import { PIXEL_SCENES, PIXEL_STATES } from "./pixel-scenes.ts";
 import { SCHOOLYARD_FIGURES } from "./pixel-schoolyard.ts";
 
@@ -73,15 +74,30 @@ const figureScenes = {
     ["story-bed-gadget", ROOM_FIGURES.gadget.x, ROOM_FIGURES.gadget.y, 1],
     ["story-bed-kiwi", ROOM_FIGURES.kiwi.x, ROOM_FIGURES.kiwi.y, 1],
   ],
-  // Penny waits by the front door.
+  // Gadget and Kiwi curled at the foot of the bed in the morning.
+  "story-ada-room-morning-cats": [
+    ["story-morning-gadget", ROOM_FIGURES.gadgetCurled.x, ROOM_FIGURES.gadgetCurled.y, 1],
+    ["story-morning-kiwi", ROOM_FIGURES.kiwiCurled.x, ROOM_FIGURES.kiwiCurled.y, 1],
+  ],
+  // Penny waits by the front door on every front hall page.
+  "story-front-door": [["story-door-penny", HALL_FIGURES.penny.x, HALL_FIGURES.penny.y, 1]],
   "story-front-door-mom": [["story-door-penny", HALL_FIGURES.penny.x, HALL_FIGURES.penny.y, 1]],
   // Ada plays her recorder in the spotlight.
   "story-concert-hall": [["story-stage-ada", STAGE_FIGURE.x, STAGE_FIGURE.y, 1]],
 } as const;
+/** A sprite under a room's lighting grade, as the room's own pixels take it. */
+function graded(image: RgbaImage, grade: (rgb: Rgb) => Rgb): RgbaImage {
+  const data = new Uint8Array(image.data);
+  for (let at = 0; at < data.length; at += 4)
+    if (data[at + 3]) data.set(grade([data[at]!, data[at + 1]!, data[at + 2]!]), at);
+  return { ...image, data };
+}
 /** Figures drawn by the sprite generators rather than read from art/sources/story/. */
 const generatedFigures = new Map<string, () => RgbaImage>([
-  ["story-bed-gadget", () => catSitting("gadget").image],
-  ["story-bed-kiwi", () => catSitting("kiwi").image],
+  ["story-bed-gadget", () => catLying("gadget").image],
+  ["story-bed-kiwi", () => catLying("kiwi", true).image],
+  ["story-morning-gadget", () => graded(catCurled("gadget").image, morningFigureGrade)],
+  ["story-morning-kiwi", () => graded(catCurled("kiwi").image, morningFigureGrade)],
   ["story-door-penny", () => pennyAtDoor().image],
   ["story-stage-ada", playing],
 ]);

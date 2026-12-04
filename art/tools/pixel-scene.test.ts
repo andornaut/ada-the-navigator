@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { playing } from "./ada-sprites.ts";
-import { catSitting, pennyAtDoor } from "./family-sprites.ts";
+import { catCurled, catLying, pennyAtDoor } from "./family-sprites.ts";
 import { CONCERT_HALL, STAGE_FIGURE } from "./pixel-concert-hall.ts";
 import {
   ADA_ROOM_SUBJECT,
@@ -80,8 +80,10 @@ test("subject boxes lie inside their canvas and fit a 720 by 405 desktop view", 
 test("the bed cats, Penny at the door and Ada on stage stand inside their scenes' subject boxes", () => {
   const hall = PIXEL_SCENES.find(({ id }) => id === "story-front-door")!.subject;
   for (const [subject, { x, y }, { height, width }] of [
-    [ADA_ROOM_SUBJECT, ROOM_FIGURES.gadget, catSitting("gadget").image],
-    [ADA_ROOM_SUBJECT, ROOM_FIGURES.kiwi, catSitting("kiwi").image],
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.gadget, catLying("gadget").image],
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.kiwi, catLying("kiwi", true).image],
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.gadgetCurled, catCurled("gadget").image],
+    [ADA_ROOM_SUBJECT, ROOM_FIGURES.kiwiCurled, catCurled("kiwi").image],
     [hall, HALL_FIGURES.penny, pennyAtDoor().image],
     [CONCERT_HALL.subject, STAGE_FIGURE, playing()],
   ] as const) {
@@ -89,6 +91,12 @@ test("the bed cats, Penny at the door and Ada on stage stand inside their scenes
     assert(x >= subject.left! && x + width <= subject.right!, `${x} + ${width}`);
     assert(y >= subject.top && y + height <= subject.bottom, `${y} + ${height}`);
   }
+  // The cats rest on one row of the blanket, lying or curled.
+  assert.equal(
+    ROOM_FIGURES.gadget.y + catLying("gadget").image.height,
+    ROOM_FIGURES.kiwiCurled.y + 14,
+  );
+  assert.equal(catCurled("kiwi").image.height, 14);
   // Penny's paws rest on the hall floor's figure row, as Ada's feet do in her doorway.
   assert.equal(HALL_FIGURES.penny.y + pennyAtDoor().image.height, hall.bottom - 2 * LOGICAL);
   assert.equal(ROOM_FIGURES.list.y + 54, ADA_ROOM_SUBJECT.bottom - 2 * LOGICAL);

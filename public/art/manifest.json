@@ -34304,10 +34304,10 @@
     {
       "id": "household-gadget-curled",
       "path": "/art/characters/gadget-curled.png",
-      "width": 22,
-      "height": 13,
+      "width": 23,
+      "height": 14,
       "pivot": {
-        "x": 0.45454545454545453,
+        "x": 0.4782608695652174,
         "y": 1
       }
     },
@@ -34324,10 +34324,10 @@
     {
       "id": "household-kiwi-curled",
       "path": "/art/characters/kiwi-curled.png",
-      "width": 22,
-      "height": 13,
+      "width": 23,
+      "height": 14,
       "pivot": {
-        "x": 0.45454545454545453,
+        "x": 0.4782608695652174,
         "y": 1
       }
     },

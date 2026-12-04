@@ -90,9 +90,8 @@ for the heads of Mom's and Dad's storybook sprites
 Archie walker sprites `walker-trista` and `walker-mr-b`.
 
 Penny by the front door (`pennyAtDoor` in `art/tools/family-sprites.ts`,
-[story figures](storybook.md#story-figures)) is an adaptation under the same
-licence: the Garden Party Penny's head from `art/sources/story/party-penny.png`
-over a side-on sitting body drawn for Ada, in the colours of Archie's
+[story figures](storybook.md#story-figures)) is drawn for Ada, lying side-on,
+in the colours of Archie's
 `dog-penny` (`art/tools/dogs.ts` `pennyRoad()` and `pennyFace()`, coat
 `#feae34`, `#f77622` and `#fee761`, collar `#124e89` and `#0099db`, round tag
 `#c0cbdc`, `#8b9bb4` and `#ffffff`). Kiwi's coat

@@ -1216,6 +1216,16 @@ const garden: Draw = (c) => {
  * Recolours the whole drawing except its light sources: night is a dark blue grade (part
  * desaturated, then scaled toward blue), morning a warm wash.
  */
+const MORNING_WARMTH: Rgb = [255, 196, 128];
+/** The morning lighting's warm wash over the house. */
+const morningGrade = (rgb: Rgb): Rgb => mix(rgb, MORNING_WARMTH, 0.22);
+/**
+ * The same wash on a figure in the morning room, scaled by its luma up to 160 so its blacks
+ * stay black: Gadget's coat and the ink edges barely warm, Kiwi's grey stripes take it whole.
+ */
+export const morningFigureGrade = (rgb: Rgb): Rgb =>
+  mix(rgb, MORNING_WARMTH, 0.22 * Math.min(1, luma(rgb) / 160));
+
 function light(c: PixelCanvas, lighting: Lighting) {
   if (lighting === "night")
     c.grade((rgb) => {
@@ -1223,7 +1233,7 @@ function light(c: PixelCanvas, lighting: Lighting) {
       const [r, g, b] = mix(rgb, [grey, grey, grey], 0.4);
       return [Math.round(r * 0.2 + 8), Math.round(g * 0.24 + 11), Math.round(b * 0.36 + 32)];
     });
-  else if (lighting === "morning") c.grade((rgb) => mix(rgb, [255, 196, 128], 0.22));
+  else if (lighting === "morning") c.grade(morningGrade);
 }
 
 /**
@@ -1310,20 +1320,27 @@ export const HOUSE_SCENES = {
   "story-front-door": { base: "base-house-supper", options: SUPPER, room: ROOMS.frontHall },
 } as const;
 
-/** Logical top-left of the figures placed in Ada's room: in the doorway, and in bed. */
+/** The logical row under figures resting on Ada's blanket: two below its top edge's row. */
+const BLANKET_TOP = (UP.foot - 8) * LOGICAL + 2;
+
+/** Logical top-left of the figures placed in Ada's room: in the doorway, in bed and on it. */
 export const ROOM_FIGURES = {
   /** Ada with her list (26 by 54), feet on the floor in the doorway in the cut wall. */
   list: { x: (ROOMS.adaRoom.left - 2) * LOGICAL - 13, y: (UP.foot + 1) * LOGICAL - 54 },
   /** Ada in bed (48 by 42), her blanket's hem on the bed rail, her head by the pillow. */
   night: { x: (ROOMS.adaRoom.left + 5) * LOGICAL, y: (UP.foot - 4) * LOGICAL - 42 },
-  /** Gadget and Kiwi sitting (17 by 20) side by side on the blanket, paws on its top row. */
-  gadget: { x: (ROOMS.adaRoom.left + 13) * LOGICAL, y: (UP.foot - 8) * LOGICAL + 2 - 20 },
-  kiwi: { x: (ROOMS.adaRoom.left + 21) * LOGICAL, y: (UP.foot - 8) * LOGICAL + 2 - 20 },
+  /** Gadget lying (27 by 17) on the blanket by the pillow, facing the doorway. */
+  gadget: { x: (ROOMS.adaRoom.left + 9) * LOGICAL, y: BLANKET_TOP - 17 },
+  /** Kiwi lying (27 by 17) beside her, mirrored to face the desk. */
+  kiwi: { x: (ROOMS.adaRoom.left + 20) * LOGICAL, y: BLANKET_TOP - 17 },
+  /** Gadget and Kiwi curled asleep (23 by 14) side by side at the foot of the bed. */
+  gadgetCurled: { x: (ROOMS.adaRoom.left + 15) * LOGICAL, y: BLANKET_TOP - 14 },
+  kiwiCurled: { x: (ROOMS.adaRoom.left + 23) * LOGICAL, y: BLANKET_TOP - 14 },
 } as const;
 
-/** Logical top-left of Penny sitting (48 by 47) on the hall floor at the front door's right edge. */
+/** Logical top-left of Penny lying (66 by 38) on the hall floor, her nose at the front door. */
 export const HALL_FIGURES = {
-  penny: { x: (FRONT_DOOR.left + 6) * LOGICAL, y: (GR.foot + 1) * LOGICAL - 47 },
+  penny: { x: (FRONT_DOOR.left + 3) * LOGICAL, y: (GR.foot + 1) * LOGICAL - 38 },
 } as const;
 
 /**
