@@ -965,8 +965,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   station, destination and landmark inside the explored area shows, scanned or
   not, and no place outside it shows. A place Ada has seen on screen uses its
   real icon; one only sensed shows `?`, as its edge marker does. Scan only
-  charts a landmark. A discovery cache shows with the Stardust glyph once Ada has
-  seen it on screen, until collected. The one exception is a destination a quest
+  charts a landmark. Discovery caches never show on the map. The one exception is a destination a quest
   step or story line has revealed, such as Andromeda's Hidden relay: its
   icon draws on the fog until Ada explores around it. Travel here and quantum jumps add only where Ada then
   flies. The mapped percentage is the share of the galaxy's charting circle,
@@ -1746,8 +1745,8 @@ acceptance or delivery.
 Discovery rewards use cargo and Stardust pickups. A discovery cache is one
 pickup drawn with the lit discovery cache art, so it never looks like an
 ordinary Stardust bundle, and pays 4 Stardust. It uses normal contact
-collection and the tractor beam. Penny senses it like any point of interest,
-and its off-screen marker is her `?` until Ada sees it. Weapons come only from shops and rare enemy drops. Stations are rare
+collection and the tractor beam. It is not special: Penny does not sense it,
+and it has no edge marker or map chip. Weapons come only from shops and rare enemy drops. Stations are rare
 points of interest with Exchange everywhere and seeded equipment,
 weapons-and-ammunition or jobs specialties, at the density in
 [Economy](economy.md#stations).

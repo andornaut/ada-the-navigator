@@ -580,8 +580,7 @@ units discards the visit, and a later visible marker can start a new one.
 Target knowledge persists independently.
 
 Pickups, discovery caches, Hunt glints and navigation-only waypoints keep their
-existing cues and actions. A discovery cache also gets a map chip with the
-Stardust glyph once Ada has seen it on screen. The arrival line requires a live, identified or known
+existing cues and actions. A discovery cache gets no marker or map chip. The arrival line requires a live, identified or known
 place with applicable copy. See [in-flight narration](rules.md#astra-and-penny-in-flight).
 
 Evaluate eligibility, icon, lifetime and rendering through one shared pipeline.
