@@ -140,16 +140,11 @@ import {
 } from "../exchange.ts";
 import {
   advanceExplorationPacing,
-  commitExplorationOpportunity,
   EMPTY_EXPLORATION_PACING,
   type ExplorationSiteRegion,
   OUTER_OPPORTUNITY_SECONDS,
 } from "../explorationPacing.ts";
-import {
-  admittedExplorationSites,
-  type ExplorationSiteKind,
-  explorationSiteScanned,
-} from "../explorationState.ts";
+import { explorationSiteScanned } from "../explorationState.ts";
 import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
   activateRequiredCartwheelRoute,
@@ -167,7 +162,6 @@ import {
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
-  placeExplorationSite,
   placeHuntingPack,
   planRequiredCartwheelRoute,
   planRequiredWhirlpoolRoutes,
@@ -198,12 +192,9 @@ import {
   type BoardContext,
   completeJob,
   dropJob,
-  explorationLeadOffer,
-  type ExplorationLeadPhase,
   heldJob,
   isPostedLead,
   jobHostiles,
-  type LeadJobType,
   nearestWorldSafePlace,
   postExplorationLead,
   pullTow,
@@ -415,6 +406,14 @@ import { chapterRuntime } from "./chapters.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
+import {
+  admitExplorationSite,
+  discoveredJobStations,
+  explorationOffer,
+  type ExplorationOfferContext,
+  explorationSites,
+  stationSite,
+} from "./explorationOffers.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
 import { dockedJobRows, type JobRow } from "./jobBoard.ts";
@@ -642,6 +641,7 @@ export class GameModel {
   private readonly localMap: LocalMapContext;
   private readonly trackedTargets: TrackedTargetContext;
   private readonly markerSensingContext: MarkerSensingContext;
+  private readonly explorationOffers: ExplorationOfferContext;
   /** The open or suspended Whirlpool dialogue's context (prepareWhirlpoolDisk). */
   private readonly whirlpoolPendingPanel = () =>
     this.state.dialogue?.context ??
@@ -713,6 +713,11 @@ export class GameModel {
   constructor(content: GameContent, entropy: Entropy, saveRestore: SaveRestore, saved?: unknown) {
     this.content = content;
     this.bossPlacement = { cells: new WeakMap(), content };
+    this.explorationOffers = {
+      content,
+      current: () => this.current,
+      jobContext: (flight) => this.jobContext(flight),
+    };
     this.markerSensingContext = {
       current: () => this.current,
       scannedSite: (id) => this.scannedSite(id),
@@ -1641,7 +1646,7 @@ export class GameModel {
             ...progress.known,
             ...progress.stations,
             ...progress.charted,
-            ...this.explorationSites(f)
+            ...explorationSites(this.current, f)
               .filter(({ id }) => this.scannedSite(id))
               .map(({ id }) => id),
             ...store.ids().filter((id) => store.get(id) === "identified"),
@@ -2264,14 +2269,6 @@ export class GameModel {
     this.talk.requestScanLesson(() => this.state.flight === f && !this.scannedSite(id));
   }
 
-  private explorationSites(flight: FlightState) {
-    const { worldSide } = flightWorldContext(flight);
-    const sites = this.current.explorationSites;
-    return sites && worldSide !== undefined
-      ? admittedExplorationSites(worldSide, flight.galaxy, flight.seed, sites)
-      : [];
-  }
-
   private scannableSites(flight: FlightState): readonly (LandmarkSite | ProceduralPoi)[] {
     return this.siteIndexOf(flight).list;
   }
@@ -2295,7 +2292,7 @@ export class GameModel {
       flightWorldContext(flight),
       this.siteIndexes.get(flight),
       flightLandmarkSites(flight),
-      this.explorationSites(flight),
+      explorationSites(this.current, flight),
     );
     this.siteIndexes.set(flight, index);
     return index;
@@ -2316,7 +2313,7 @@ export class GameModel {
     const context = flightWorldContext(f);
     const range = this.content.tuning.talkRange;
     const charted = [...this.current.charted];
-    for (const { id, opportunity, x, y } of this.explorationSites(f)) {
+    for (const { id, opportunity, x, y } of explorationSites(this.current, f)) {
       if (!this.scannedSite(id)) {
         continue;
       }
@@ -2670,7 +2667,7 @@ export class GameModel {
       })),
       ...this.current.stations
         .filter((id) => !this.current.known.includes(id))
-        .filter((id) => !this.state.flight || this.stationSite(this.state.flight, id) !== null)
+        .filter((id) => !this.state.flight || stationSite(this.state.flight, id) !== null)
         .map((id) => ({ id, label: this.label("station") })),
     ];
   }
@@ -2923,7 +2920,7 @@ export class GameModel {
   get stationServices(): StationServices | null {
     const flight = this.state.flight;
     const id = this.state.docked;
-    if (!flight || !id || !this.stationSite(flight, id)) {
+    if (!flight || !id || !stationSite(flight, id)) {
       return null;
     }
     return {
@@ -3568,7 +3565,7 @@ export class GameModel {
     const at =
       [...f.objects, ...Object.values(f.world.notables)].find((o) => o?.id === place) ??
       this.state.progress[f.galaxy].requiredSites?.[place] ??
-      this.stationSite(f, place);
+      stationSite(f, place);
     if (!activity || !at) {
       return null;
     }
@@ -3577,7 +3574,7 @@ export class GameModel {
     }
     if (activity.id === "supplyRun") {
       const stations = this.state.progress[f.galaxy].stations.flatMap(
-        (id) => this.stationSite(f, id) ?? [],
+        (id) => stationSite(f, id) ?? [],
       );
       return supplyTerms(f.galaxy, stations, at);
     }
@@ -3978,7 +3975,7 @@ export class GameModel {
     const target = selectMapTravelTarget(
       {
         galaxy: flight.galaxy,
-        hasStationSite: (id) => this.stationSite(flight, id) !== null,
+        hasStationSite: (id) => stationSite(flight, id) !== null,
         map: () => this.map,
         progress: this.current,
       },
@@ -4297,7 +4294,7 @@ export class GameModel {
     if (nearRoute && attempt && cellOf(f.player) === attempt.cell) {
       const inRegion = (point: Vec) => nearRoute(point) === (attempt.region === "near");
       if (inRegion(f.player)) {
-        this.admitExplorationSite(f, inRegion, attempt);
+        admitExplorationSite(this.explorationOffers, f, inRegion, attempt);
       }
     }
     this.carryStoryPickups(dt, f);
@@ -5023,8 +5020,15 @@ export class GameModel {
     if (sites && site !== undefined) {
       let leadStation: string | undefined;
       if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "hunt")) {
-        const stations = this.discoveredJobStations(flight);
-        const lead = this.explorationOffer(flight, "scan", scan, site.kind, stations);
+        const stations = discoveredJobStations(this.current, flight);
+        const lead = explorationOffer(
+          this.explorationOffers,
+          flight,
+          "scan",
+          scan,
+          site.kind,
+          stations,
+        );
         if (!lead) {
           this.notify(this.label("huntScanRetry"), "brief", "refusal");
           return;
@@ -5032,7 +5036,7 @@ export class GameModel {
         postExplorationLead(flight.galaxy, this.state, lead);
         leadStation = this.keeperStationName(flight.galaxy, lead.station);
       }
-      const wreck = this.explorationSites(flight).some(
+      const wreck = explorationSites(this.current, flight).some(
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
       );
       const recovered = wreck && recoverExplorationWreck(this.content, flight, scan.id);
@@ -5217,7 +5221,7 @@ export class GameModel {
       this.talkAt(id, id);
       return true;
     }
-    if (andromedaStationTopic(context, id) && this.stationSite(flight, id)) {
+    if (andromedaStationTopic(context, id) && stationSite(flight, id)) {
       this.dock(id, flight);
       return true;
     }
@@ -5257,76 +5261,8 @@ export class GameModel {
     const ids = this.current.stations;
     const stations = [...new Set(ids)]
       .filter((id) => !outposts.some((outpost) => outpost.id === id))
-      .flatMap((id) => this.stationSite(flight, id) ?? []);
+      .flatMap((id) => stationSite(flight, id) ?? []);
     return [...outposts, ...stations.map(({ id, x, y }) => ({ id, x, y }))];
-  }
-  private discoveredJobStations(flight: FlightState): StationSite[] {
-    const ids = new Set(this.current.stations);
-    if (flight.galaxy === 2 && this.current.known.includes(HUB_STATION)) {
-      ids.add(HUB_STATION);
-    }
-    return [...ids].flatMap((id) => this.stationSite(flight, id) ?? []);
-  }
-
-  private explorationOffer(
-    flight: FlightState,
-    phase: ExplorationLeadPhase,
-    site: JobTarget,
-    kind: LeadJobType,
-    stations = this.discoveredJobStations(flight),
-  ): JobOffer | null {
-    const world = flightWorldContext(flight);
-    const issuer = [...stations].sort(
-      (a, b) =>
-        worldDistance(world, site, a) - worldDistance(world, site, b) || a.id.localeCompare(b.id),
-    )[0];
-    if (!issuer) {
-      return null;
-    }
-    const context = {
-      ...this.jobContext(flight),
-      hostiles: jobHostiles({ objects: stationPopulationObjects(flight) }),
-    };
-    return explorationLeadOffer(world, context, flight.seed, issuer, site, kind, phase);
-  }
-
-  private admitExplorationSite(
-    flight: FlightState,
-    inRegion: (point: Vec) => boolean,
-    attempt: { cell: string; region: ExplorationSiteRegion; ordinal: number },
-  ): void {
-    const { cell, ordinal, region } = attempt;
-    const exploration = flight.exploration!;
-    const pacing = exploration.pacing!;
-    exploration.pacing = { ...pacing, pending: { cell, region } };
-    const admitted = this.current.explorationSites ?? {};
-    const stations = this.discoveredJobStations(flight);
-    const jobTemplates: readonly LeadJobType[] = !stations.length
-      ? []
-      : region === "far" || flight.galaxy === 6
-        ? ["rescue"]
-        : ["rescue", "hunt"];
-    const kinds = new Map<string, ExplorationSiteKind>();
-    const site = placeExplorationSite(this.content, flight, {
-      admitted,
-      canPostLead: (candidate) => {
-        const next = dropRandom(flight.seed, `exploration-lead-kind:${candidate.id}`);
-        const kind = jobTemplates[Math.floor(next() * jobTemplates.length)]!;
-        kinds.set(candidate.id, kind);
-        return this.explorationOffer(flight, "placement", candidate, kind, stations) !== null;
-      },
-      inRegion,
-      opportunityEligibility: { jobTemplates, region },
-      protectedSites: Object.values(this.current.requiredSites ?? {}),
-    });
-    if (site) {
-      // A None draw places nothing but resets the counter, as a placed site does.
-      if (site.opportunity.kind !== "none") {
-        const kind = site.opportunity.kind === "job" ? kinds.get(site.id)! : site.opportunity.kind;
-        this.current.explorationSites = { ...admitted, [site.id]: { kind, scanned: false } };
-      }
-      exploration.pacing = commitExplorationOpportunity(pacing, ordinal);
-    }
   }
 
   private jobContext(flight: FlightState): BoardContext {
@@ -5336,13 +5272,13 @@ export class GameModel {
       landmarks: flightLandmarkSites(flight),
       outposts: this.outposts(flight),
       progress: this.current,
-      stationSite: (id) => this.stationSite(flight, id),
+      stationSite: (id) => stationSite(flight, id),
     };
   }
   private jobStation(job: HeldJob): StationSite | null {
     const f = this.state.flight;
     return f && f.galaxy === this.state.selectedGalaxy
-      ? this.stationSite(f, job.station)
+      ? stationSite(f, job.station)
       : stationById(ECONOMY, this.state.selectedGalaxy, job.station);
   }
   /**
@@ -5388,7 +5324,7 @@ export class GameModel {
    */
   jobBoard(): JobRow[] {
     const f = this.state.flight;
-    const site = f && this.state.docked && this.stationSite(f, this.state.docked);
+    const site = f && this.state.docked && stationSite(f, this.state.docked);
     if (!f || !site) {
       return [];
     }
@@ -5458,18 +5394,6 @@ export class GameModel {
     const activity = placeActivity(f.galaxy, this.current, station);
     const terms = activity && this.activityTerms(f, station);
     return activity && terms ? { id: activity.id, reward: terms.reward } : null;
-  }
-  /**
-   * A station's site: a seeded station's, or the hub's where it stands in this flight, since the
-   * hub is Cartwheel's station (gameplay/rules.md).
-   */
-  private stationSite(f: FlightState, id: string): StationSite | null {
-    const seeded = worldStationById(flightStationContext(f), ECONOMY, f.galaxy, id);
-    if (seeded || id !== HUB_STATION || f.galaxy !== 2) {
-      return seeded;
-    }
-    const hub = f.objects.find((object) => object.kind === "destination" && object.id === id);
-    return hub ? { id, x: hub.x, y: hub.y } : null;
   }
   /**
    * Drops the task in the galaxy's slot: an activity, losing its progress, or the held job, whose
