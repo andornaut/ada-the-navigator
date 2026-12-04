@@ -4,12 +4,18 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { UNNAMED_OBJECTIVES } from "../data/questReveal.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { magnitude } from "../lib/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { inspectAdaSave } from "../saving/integrity.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
-import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
+import {
+  activateRequiredRoute,
+  ensureDestination,
+  ensureStation,
+  syncFlightRegion,
+} from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { taskQuestId } from "./questDetails.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -246,5 +252,34 @@ describe("a quest step reveals its destination when it becomes current", () => {
     };
     expect(model.map!.searchArea).toMatchObject({ x: target!.x, y: target!.y });
     expect(model.map!.places.filter(({ kind }) => kind !== "job")).toEqual(before);
+  });
+
+  it("highlights a tracked delivery's undiscovered station while it is loaded near Ada", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    const [issuer, target] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      40000,
+      flight.player,
+    ).sort((a, b) => magnitude(a) - magnitude(b));
+    const job: HeldJob = {
+      carrying: true,
+      id: "loaded-delivery",
+      item: "Toolbox",
+      kind: "job",
+      reward: 40,
+      station: issuer!.id,
+      target: { id: target!.id, x: target!.x, y: target!.y },
+      type: "delivery",
+    };
+    model.state.tasks[1] = job;
+    expect(model.trackQuest(taskQuestId(1, job))).toBe(true);
+    const station = ensureStation(CONTENT, target!.id, flight)!;
+    flight.player = { x: station.x + 600, y: station.y };
+    expect(model.state.progress[1].stations).not.toContain(target!.id);
+    expect(marker(model, target!.id)).toMatchObject({ symbol: "station", taskCategory: "job" });
+    expect(marker(model, target!.id)?.trackedLabel).toBeDefined();
   });
 });

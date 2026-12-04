@@ -1538,7 +1538,8 @@ export class GameModel {
       const { x, y } = destination;
       return { id, kind: "destination", label: this.destinationLabel(id), symbol, x, y };
     }
-    if (object) {
+    // A loaded station stays revealed, so its tracked highlight shows wherever it is loaded.
+    if (object && object.kind !== "station") {
       return null;
     }
     const station = worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
@@ -4575,8 +4576,14 @@ export class GameModel {
       // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
       const charts = (this.current.unsoldCharts ??= []);
       charts.push(scan.id);
-      // The first unsold chart takes an empty job track that Ada has not stopped.
-      if (charts.length === 1 && flight.trackedJob !== null && this.jobTrack(flight) === null) {
+      // The first unsold chart takes a job track that Ada has not stopped and that tracks no
+      // quest: a held activity's default guidance gives way, as to an accepted job.
+      const tracked = flight.trackedJob;
+      if (
+        charts.length === 1 &&
+        tracked !== null &&
+        (tracked === undefined || !this.jobTrackQuests(flight.galaxy).includes(tracked))
+      ) {
         this.setJobTrack(flight, chartsQuestId(flight.galaxy));
       }
       this.chartedForSale = true;

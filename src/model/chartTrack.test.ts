@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
+import { distance, magnitude } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { chartsQuestId } from "./chartSales.ts";
@@ -68,7 +69,7 @@ function twoStations(model: GameModel) {
   const near = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
     x: 0,
     y: 0,
-  }).sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  }).sort((a, b) => magnitude(a) - magnitude(b));
   return [near[0]!, near[1]!] as const;
 }
 
@@ -159,11 +160,7 @@ describe("chart sale tracking", () => {
       1,
       60_000,
       flight.player,
-    ).sort(
-      (a, b) =>
-        Math.hypot(a.x - flight.player.x, a.y - flight.player.y) -
-        Math.hypot(b.x - flight.player.x, b.y - flight.player.y),
-    );
+    ).sort((a, b) => distance(a, flight.player) - distance(b, flight.player));
     expect(mapPlace(model, nearest!.id)).toBeUndefined();
     expect(model.trackQuest(CHARTS)).toBe(true);
     expect(flight.chartStation).toBe(nearest!.id);
@@ -194,6 +191,44 @@ describe("chart sale tracking", () => {
     scan(model, 0);
     expect(model.isTrackedQuest(CHARTS)).toBe(true);
     expect(model.state.flight!.chartStation).toBeDefined();
+  });
+
+  it("takes the job track from a held activity's default guidance, not from a tracked one", () => {
+    const supply = "activity:1:supplyRun";
+    const activity = () =>
+      ({ id: "supplyRun", kind: "activity", place: "growers", reward: 30 }) as const;
+    const guided = flying();
+    guided.state.tasks[1] = activity();
+    expect(guided.trackedQuestIds).toContain(supply);
+    scan(guided, 0);
+    expect(guided.trackedQuestIds).toContain(CHARTS);
+    expect(guided.trackedQuestIds).not.toContain(supply);
+
+    const tracked = flying();
+    tracked.state.tasks[1] = activity();
+    expect(tracked.stopTrackingQuest(supply)).toBe(true);
+    expect(tracked.trackQuest(supply)).toBe(true);
+    scan(tracked, 0);
+    expect(tracked.trackedQuestIds).toContain(supply);
+    expect(tracked.trackedQuestIds).not.toContain(CHARTS);
+  });
+
+  it("highlights a revealed station that is already loaded near Ada", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    unsold(model);
+    expect(model.trackQuest(CHARTS)).toBe(true);
+    const id = flight.chartStation!;
+    const station = ensureStation(CONTENT, id, flight)!;
+    at(model, { x: station.x + 600, y: station.y });
+    expect(model.state.progress[1].stations).not.toContain(id);
+    expect(marker(model, id)).toMatchObject({ symbol: "station", taskCategory: "job" });
+    expect(marker(model, id)?.trackedLabel).toBeDefined();
+    expect(mapPlace(model, id)).toMatchObject({
+      identified: true,
+      objective: true,
+      taskCategory: "job",
+    });
   });
 
   it("leaves another tracked job, a stopped track and a later chart alone", () => {
