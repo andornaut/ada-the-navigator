@@ -1,0 +1,360 @@
+/**
+ * The target-marker projection: each frame, the markers and edge chips of the targets Ada knows,
+ * is guided to or senses, read from GameModel through a context it supplies once.
+ */
+import type { Rect } from "@andornaut/game-kit/runtime/rect";
+
+import { isNeedleCourseStart } from "../../data/needle.ts";
+import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../../data/ranges.ts";
+import type { GalaxyNumber } from "../../data/types.ts";
+import { edgeMarkerKind } from "../edgeMarkers.ts";
+import type { IndicatorTarget } from "../indicators.ts";
+import type { RevealedMapPlace } from "../map.ts";
+import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
+import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
+import type { PennyMarker, PennyPoint } from "../pennyMarkers.ts";
+import type { ScanActionLead } from "../scanOutcomes.ts";
+import {
+  type TargetContribution,
+  type TargetKnowledgeStore,
+  TargetMarkerRegistry,
+  type TargetObjectResolution,
+  type TargetResolution,
+} from "../targetMarkers.ts";
+import { placeTarget } from "../targetSensing.ts";
+import type { FlightState, GalaxyProgress, GameState, SpaceObject, Vec } from "../types.ts";
+import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { storyBoss } from "./capitalBossPlacement.ts";
+import { explorationSites } from "./explorationOffers.ts";
+import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.ts";
+import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
+import { trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
+
+/** What the target-marker projection reads from GameModel. */
+export interface TargetMarkerContext {
+  /** The selected galaxy's progress. */
+  readonly current: () => GalaxyProgress;
+  readonly flightIndicators: (
+    flight: FlightState,
+    job: IndicatorTarget | null,
+    needle: NeedleTrackedObjective | null,
+  ) => IndicatorTarget[];
+  readonly jobIndicator: (flight: FlightState) => IndicatorTarget | null;
+  readonly localMap: MarkerTaskContext;
+  readonly markerPoint: (
+    flight: FlightState,
+    id: string,
+    litCaches?: ReadonlySet<string>,
+  ) => PennyPoint | null;
+  /** The frame's marker registry, which a projection that is not read-only updates. */
+  readonly markerRegistry: TargetMarkerRegistry;
+  readonly markerSensingContext: MarkerSensingContext;
+  readonly markerStore: (flight: FlightState) => TargetKnowledgeStore;
+  readonly needleMarkerObjective: (flight: FlightState) => NeedleTrackedObjective | null;
+  readonly postedLeadIssuer: (galaxy: GalaxyNumber, id: string) => boolean;
+  /** The running projection's loaded objects by id, when one is indexing them. */
+  readonly projection: () => { readonly objects?: ReadonlyMap<string, SpaceObject> } | null;
+  readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
+  readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
+  readonly scanLeads: WeakMap<FlightState, ScanActionLead & { origin: Vec }>;
+  readonly scannedSite: (id: string) => boolean;
+  readonly state: () => GameState;
+  readonly targetObject: (flight: FlightState, id: string) => TargetObjectResolution;
+  readonly trackedTargets: TrackedTargetContext;
+}
+
+/**
+ * One target-marker projection of the flight: every target Ada knows, is guided to or senses,
+ * with its marker or edge chip in `area`. `readOnly` leaves the frame's marker registry as it was.
+ */
+export function projectTargetMarkers(
+  model: TargetMarkerContext,
+  f: FlightState,
+  area: Rect,
+  litCaches: ReadonlySet<string> | undefined,
+  readOnly: boolean,
+) {
+  const progress = model.state().progress[f.galaxy];
+  const store = model.markerStore(f);
+  const repeatable = model.repeatablePlaces(f);
+  // Every target, or only those that can change between frames (markerSensing).
+  const { departed, examined, sensing } = readOnly
+    ? { departed: new Set<string>(), examined: null, sensing: undefined }
+    : markerSensing(model.markerSensingContext, store, f);
+  // Each examined target's place in the store, and in the known list as a full read builds it.
+  const ranks = new Map<string, number | undefined>();
+  const rank = (id: string) => {
+    if (!ranks.has(id)) {
+      ranks.set(id, store.rank?.(id));
+    }
+    return ranks.get(id);
+  };
+  const places = new Map<string, readonly [number, number] | null>();
+  const knownPlace = (id: string) => {
+    if (!places.has(id)) {
+      places.set(id, knownTargetPlace(model.markerSensingContext, f, store, rank(id), id));
+    }
+    return places.get(id)!;
+  };
+  const byPlace = (a: readonly number[], b: readonly number[]) =>
+    a.reduce((order, value, index) => order || value - b[index]!, 0);
+  // A full read's known list; a bounded one has its examined part, in the same order.
+  const fullKnown = examined
+    ? null
+    : [
+        ...new Set([
+          ...progress.known,
+          ...progress.stations,
+          ...progress.charted,
+          ...explorationSites(model.current(), f)
+            .filter(({ id }) => model.scannedSite(id))
+            .map(({ id }) => id),
+          ...store.ids().filter((id) => store.get(id) === "identified"),
+        ]),
+      ];
+  const knownIds: Pick<ReadonlySet<string>, "has"> = fullKnown
+    ? new Set(fullKnown)
+    : { has: (id) => knownPlace(id) !== null };
+  const encounterIds =
+    f.galaxy === 6 &&
+    !progress.questComplete &&
+    f.phantom?.phase === "flagship" &&
+    f.phantom.enemyIds.includes(PHANTOM_FLAGSHIP)
+      ? [PHANTOM_FLAGSHIP]
+      : [];
+  const job = model.jobIndicator(f);
+  const needle = model.needleMarkerObjective(f);
+  const indicators = new Map(
+    model.flightIndicators(f, job, needle).map(({ id, kind }) => [id, kind]),
+  );
+  const revealed = model.revealedPlaces(f);
+  const revealedIds = revealed.map(({ id }) => id);
+  const indicatorIds = [...indicators.keys()];
+  const tasks = markerTaskContext(
+    model.localMap,
+    f,
+    fullKnown
+      ? new Set([...fullKnown, ...revealedIds])
+      : { has: (id) => knownIds.has(id) || revealedIds.includes(id) },
+  );
+  const tracked = trackedMarkers(
+    model.trackedTargets,
+    f,
+    knownIds,
+    tasks.storyTargets,
+    job,
+    needle,
+    revealed,
+  );
+  const lead = model.scanLeads.get(f);
+  const leadTarget = lead && model.targetObject(f, lead.targetId);
+  const activeLead =
+    lead && leadTarget?.state === "present" && scanLeadAvailable(f, lead.origin, leadTarget.object)
+      ? lead
+      : undefined;
+  // The indicated, encounter, revealed, tracked and scanned targets are read wherever they are.
+  for (const id of [
+    ...indicatorIds,
+    ...encounterIds,
+    ...revealedIds,
+    ...tracked.map(({ id }) => id),
+    ...(activeLead ? [activeLead.targetId] : []),
+  ]) {
+    examined?.add(id);
+  }
+  // A full read takes candidates as known, stored, indicated, encounter, then revealed targets.
+  const candidateOrder = (id: string): readonly number[] | null => {
+    const place = knownPlace(id);
+    const stored = rank(id);
+    const lists = [indicatorIds, encounterIds, revealedIds];
+    const listed = lists.findIndex((list) => list.includes(id));
+    return place
+      ? [0, ...place]
+      : stored !== undefined
+        ? [1, stored, 0]
+        : listed >= 0
+          ? [2 + listed, lists[listed]!.indexOf(id), 0]
+          : null;
+  };
+  const known =
+    fullKnown ??
+    [...examined!]
+      .filter((id) => knownPlace(id) !== null)
+      .sort((a, b) => byPlace(knownPlace(a)!, knownPlace(b)!));
+  const candidates = fullKnown
+    ? new Set([...fullKnown, ...store.ids(), ...indicatorIds, ...encounterIds, ...revealedIds])
+    : [...examined!]
+        .filter((id) => candidateOrder(id) !== null)
+        .sort((a, b) => byPlace(candidateOrder(a)!, candidateOrder(b)!));
+  const categories = new Map<string, NonNullable<PennyMarker["taskCategory"]>>();
+  const contributions: TargetContribution[] = [
+    ...known.map((id) => ({ id, source: "ordinary" as const })),
+    // Only a placed place takes knowledge: a site still held in its required plan saves none,
+    // and the tracked waypoint marks it meanwhile.
+    ...revealed
+      .filter(({ id }) => model.markerPoint(f, id))
+      .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
+  ];
+  if (activeLead) {
+    contributions.push({
+      id: activeLead.targetId,
+      source: "scan",
+    });
+  } else if (lead && !readOnly) {
+    model.scanLeads.delete(f);
+  }
+  for (const id of candidates) {
+    const links = tasks.links(id);
+    const indicator = indicators.get(id);
+    const category = tasks.category(
+      id,
+      links,
+      indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
+      indicator === "job",
+    );
+    // A posted lead's issuer takes the job tint on its edge marker, as on its Map chip.
+    // A boss takes the story tint; a posted lead's issuer the job tint, as on their Map chips.
+    categories.set(
+      id,
+      storyBoss(f.galaxy, id)
+        ? "story"
+        : category === "generic" && model.postedLeadIssuer(f.galaxy, id)
+          ? "job"
+          : category,
+    );
+    if (links.length > 0) {
+      contributions.push({ id, source: "quest" });
+    }
+    if (encounterIds.includes(id)) {
+      const resolved = model.targetObject(f, id);
+      if (
+        resolved.state === "present" &&
+        resolved.object.enemy &&
+        !resolved.object.enemy.disabled &&
+        !resolved.object.enemy.salvaged
+      ) {
+        const kind = edgeMarkerKind(resolved.object);
+        if (kind === "guard" || kind === "heavy") {
+          contributions.push({ disclosed: true, distant: true, id, source: "encounter" });
+        }
+      }
+    }
+  }
+  const points = new Map<string, PennyPoint>();
+  // The hunt spot and the holodisk's waypoint move without a load or a knowledge write.
+  const moving = (id: string) => id === "holodisk" || id.startsWith("job:");
+  const place = (point: Vec | null, keep: boolean, id: string) => {
+    if (sensing) {
+      placeTarget(sensing, point, keep, id);
+    }
+  };
+  // A known object that left the loaded objects without a retained record stays read until it
+  // resolves again or Ada forgets it.
+  const vanished = (id: string) =>
+    moving(id) || departed.has(id) || sensing?.moving.has(id) === true;
+  const resolvedIds = new Set<string>();
+  const resolve = (id: string): TargetResolution => {
+    resolvedIds.add(id);
+    const resolved = model.targetObject(f, id);
+    if (resolved.state === "removed") {
+      place(null, false, id);
+      return { state: "removed" };
+    }
+    const waypoint = tracked.find((target) => target.id === id)?.waypoint;
+    // Course flags stay physical places. Their flight guidance comes from the active course step.
+    if (!waypoint && f.galaxy === 4 && isNeedleCourseStart(id)) {
+      place(null, vanished(id), id);
+      return { state: "unresolved" };
+    }
+    const point = waypoint ?? model.markerPoint(f, id, litCaches);
+    if (!point) {
+      place(null, vanished(id), id);
+      return { state: "unresolved" };
+    }
+    // A loaded object is read while it is loaded and once more after it unloads.
+    const loaded = model.projection()?.objects?.has(id) === true;
+    place(waypoint || loaded || moving(id) ? null : point, !loaded, id);
+    points.set(id, point);
+    // Every enemy but a required route guard or a boss is marked within the enemy marker range
+    // (gameplay/rules.md "Ranges").
+    const actor = resolved.state === "present" ? resolved.object : undefined;
+    const ordinaryEnemy =
+      actor?.kind === "enemy" && actor.routeId === undefined && !storyBoss(f.galaxy, id);
+    return {
+      identified: (!waypoint && point.known) || store.get(id) === "identified",
+      point,
+      ...(ordinaryEnemy ? { range: ENEMY_MARKER_RANGE } : {}),
+      state: "present",
+      symbol: point.symbol,
+      taskCategory: waypoint
+        ? waypoint.symbol === "job" || waypoint.jobType || id === NEEDLE_ACTIVITY_TARGET
+          ? "job"
+          : "story"
+        : (categories.get(id) ?? "generic"),
+    };
+  };
+  // Details use the same visibility rules without recording discoveries or retiring markers.
+  const registry = readOnly ? new TargetMarkerRegistry() : model.markerRegistry;
+  const markers = registry
+    .evaluate(
+      {
+        area,
+        player: f.player,
+        resolve,
+        store: readOnly ? { ...store, remove: () => {}, set: () => {} } : store,
+        ...flightWorldContext(f),
+        ...(tracked.length ? { tracked } : {}),
+      },
+      contributions,
+      examined ?? undefined,
+    )
+    .flatMap((marker) => {
+      const point = points.get(marker.id);
+      if (!point) {
+        return [];
+      }
+      // An edge marker carries its Map chip's badges (art/space-palette.md "Chip badges on
+      // edge markers"): the lead badge on an identified issuer, the repeat badge on an offering
+      // place whose activity is offered or active.
+      const lead = marker.identified && model.postedLeadIssuer(f.galaxy, marker.id);
+      return [
+        {
+          ...point,
+          ...marker,
+          ...(lead ? { lead: true as const } : {}),
+          ...(repeatable.has(marker.id) ? { repeat: true as const } : {}),
+        },
+      ];
+    });
+  // An examined id the registry passed over is no target: only a write, a load or a
+  // contribution makes it one again, and each of those has it read.
+  for (const id of examined ?? []) {
+    if (!resolvedIds.has(id)) {
+      place(null, false, id);
+    }
+  }
+  return {
+    known: knownIds,
+    markers,
+    storyTargets: tasks.storyTargets,
+    waypoints: new Map(
+      tracked.flatMap(({ questId, waypoint }) => (waypoint ? [[waypoint.id, questId]] : [])),
+    ),
+  };
+}
+
+export function scanLeadAvailable(flight: FlightState, origin: Vec, object: SpaceObject): boolean {
+  const enemy = object.enemy;
+  if (!enemy || object.hp <= 0) {
+    return false;
+  }
+  const world = flightWorldContext(flight);
+  if (
+    worldDistance(world, origin, object) > TARGET_MARKER_RANGE ||
+    worldDistance(world, flight.player, object) > TARGET_MARKER_RANGE
+  ) {
+    return false;
+  }
+  return !enemy.disabled && enemy.packId?.startsWith("pack:") === true;
+}
