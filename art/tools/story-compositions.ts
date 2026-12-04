@@ -99,8 +99,8 @@ const generatedFigures = new Map<string, () => RgbaImage>([
   ["story-morning-gadget", () => graded(catCurled("gadget").image, morningFigureGrade)],
   ["story-morning-kiwi", () => graded(catCurled("kiwi").image, morningFigureGrade)],
   ["story-door-penny", pennyAtDoor],
-  // The rain scene's Penny, whole, with her drops, shake marks and source haunches.
-  ["story-party-penny", () => wholePenny({ door: false, dry: false })],
+  // The rain scene's Penny: the same Penny, with the source's drops and shake marks.
+  ["story-party-penny", () => wholePenny({ wet: true })],
   ["story-stage-ada", playing],
 ]);
 const sharedFigurePaths = new Map([

@@ -104,31 +104,28 @@ test("the bed cats, Penny at the door and Ada on stage stand inside their scenes
   assert.equal(ROOM_FIGURES.list.y + 54, ADA_ROOM_SUBJECT.bottom - 2 * LOGICAL);
 });
 
-test("the door and rain Pennys are the Garden Party Penny made whole, the rain one still wet", () => {
+test("Penny is one whole figure in every scene, wet in the rain with the source's marks", () => {
   const source = decodePng(
     readFileSync(new URL("../sources/story/party-penny.png", import.meta.url)),
   );
   const door = pennyAtDoor();
-  const rain = wholePenny({ door: false, dry: false });
+  const rain = wholePenny({ wet: true });
   const pixel = (image: typeof door, x: number, y: number) =>
     [...image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4)].join();
   const drop = [0xa8, 0xe0, 0xe6, 255].join();
-  for (const penny of [door, rain]) {
-    assert.deepEqual([penny.width, penny.height], [source.width, source.height]);
-    for (let y = 0; y < penny.height; y++)
-      for (let x = 0; x < penny.width; x++) {
-        // Her face and paws keep their source pixels.
-        if (pixel(source, x, y) !== drop && ((y >= 11 && y <= 24 && x >= 10 && x <= 36) || y >= 48))
-          assert.equal(pixel(penny, x, y), pixel(source, x, y), `${x}, ${y}`);
-        // Below the collar her flanks are mirror images.
-        if (y >= 27 && y <= 38 && x > 23 && x <= 36)
-          assert.equal(pixel(penny, x, y), pixel(penny, 46 - x, y), `${x}, ${y}`);
-      }
-  }
-  // The door Penny is dry; the rain Penny keeps every drop.
-  for (let y = 0; y < source.height; y++)
-    for (let x = 0; x < source.width; x++) {
+  assert.deepEqual([door.width, door.height], [source.width, source.height]);
+  for (let y = 0; y < door.height; y++)
+    for (let x = 0; x < door.width; x++) {
+      // Her face and paws keep their source pixels.
+      if (pixel(source, x, y) !== drop && ((y >= 11 && y <= 24 && x >= 10 && x <= 36) || y >= 48))
+        assert.equal(pixel(door, x, y), pixel(source, x, y), `${x}, ${y}`);
+      // From the collar down she is symmetric, with no tail.
+      if (y >= 25 && y <= 47 && x > 23)
+        assert.equal(pixel(door, x, y), pixel(door, 46 - x, y), `${x}, ${y}`);
+      // The rain Penny is the door Penny plus the source's marks where she leaves them clear.
       assert.notEqual(pixel(door, x, y), drop);
+      if (door.data[(y * door.width + x) * 4 + 3])
+        assert.equal(pixel(rain, x, y), pixel(door, x, y));
       if (pixel(source, x, y) === drop) assert.equal(pixel(rain, x, y), drop);
     }
 });
