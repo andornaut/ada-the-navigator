@@ -3961,7 +3961,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
                 (dot(member, "replaceChildren") ||
                   (dot(member, "setAttribute") &&
                     edit.arguments.length === 2 &&
-                    ["role", "aria-describedby", "aria-checked"].some((name) =>
+                    ["role", "aria-describedby", "aria-checked", "aria-disabled"].some((name) =>
                       literal(edit.arguments[0], name),
                     ))))
             );

@@ -467,7 +467,12 @@ Cartwheel's hub and checks the arrow keys on the welcome, Shop, Jobs &
 Projects and Exchange, Enter opening each page, Escape returning to the welcome
 with focus on the service, Escape on the welcome undocking and Escape in
 flight opening Pause. Each saves its results as `<set>.json` and fails on any
-miss.
+miss. `switch-disabled` opens Settings from the start screen's Menu, marks
+Sound and Reduced motion disabled as a disabled switch row does, and saves
+Settings at 1280x720 and 720x360 with Sound focused. It fails unless each
+disabled row shows its switch's disabled frame and its icon as a `#9a96ad`
+mask, focused Sound shows the row's focus face without a ring, and each
+enabled row keeps its own frame and icon.
 
 The ship-fix sets run at 2 device px per CSS px, each view with a close-up of
 Ada's canopy, tail and plume roots. `ship-fixes` takes the start screen and the

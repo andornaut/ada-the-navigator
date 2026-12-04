@@ -33,10 +33,11 @@ describe("Settings icons", () => {
     expect(svg).toMatch(/<svg\b[^>]*\bwidth="16"[^>]*\bheight="16"/u);
     const icon = { dataset: {}, style: { setProperty: vi.fn() } };
     showIcon(icon as unknown as HTMLElement, key);
-    expect(icon).toMatchObject({
-      dataset: { icon: key },
-      style: { backgroundImage: `url('${uiIconUrl(key)}')`, imageRendering: "auto" },
-    });
+    expect(icon).toMatchObject({ dataset: { icon: key }, style: { imageRendering: "auto" } });
+    expect(icon.style.setProperty).toHaveBeenCalledWith(
+      "--setting-icon",
+      `url('${uiIconUrl(key)}')`,
+    );
     expect(icon.style.setProperty).toHaveBeenCalledWith(
       "--setting-icon-ink-top",
       units(SETTING_ICON_INK_TOP.get(key) ?? 0),
@@ -47,10 +48,11 @@ describe("Settings icons", () => {
     const icon = { dataset: {}, style: { setProperty: vi.fn() } };
     showIcon(icon as unknown as HTMLElement, SETTING_ICONS.install);
     showIcon(icon as unknown as HTMLElement, STEPS_GLYPHS.ios!);
-    expect(icon).toMatchObject({
-      dataset: { icon: "icon-ios-share" },
-      style: { backgroundImage: `url('${uiIconUrl("icon-ios-share")}')` },
-    });
-    expect(icon.style.setProperty).toHaveBeenLastCalledWith("--setting-icon-ink-top", "0px");
+    expect(icon).toMatchObject({ dataset: { icon: "icon-ios-share" } });
+    expect(icon.style.setProperty).toHaveBeenLastCalledWith(
+      "--setting-icon",
+      `url('${uiIconUrl("icon-ios-share")}')`,
+    );
+    expect(icon.style.setProperty).toHaveBeenCalledWith("--setting-icon-ink-top", "0px");
   });
 });

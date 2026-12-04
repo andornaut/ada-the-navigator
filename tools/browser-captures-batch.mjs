@@ -6709,6 +6709,83 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
+  // Disabled switch rows (art/polish-handoff.md): no Settings switch is disabled in play, so the
+  // set marks Sound (on) and Reduced motion (off) as createSwitchRow does for a disabled row
+  // (aria-disabled and the -disabled frame tag) and saves Settings at 1280x720 and 720x360, with
+  // Sound focused by keyboard. It fails unless each disabled switch shows its disabled frame and
+  // its icon draws as a #9a96ad mask, focused Sound shows the row's focus face and no ring, and
+  // the enabled rows keep their own frames and icon images.
+  async function switchDisabled() {
+    const results = [];
+    const page = await ctx.openHome(canonical(flightModel(1), "switch-disabled"));
+    await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
+    await openWith(page, "menu", '[data-dialog="menu"]');
+    await openWith(page, "menu-settings", '[data-dialog="settings"]');
+    await page.evaluate(() => {
+      for (const setting of ["sound", "reducedMotion"]) {
+        const row = document.querySelector(`[data-dialog="settings"] [data-setting="${setting}"]`);
+        const toggle = row?.querySelector(".ada-switch");
+        if (row && toggle) {
+          row.setAttribute("aria-disabled", "true");
+          toggle.dataset.tag = `${row.getAttribute("aria-checked") === "true" ? "on" : "off"}-disabled`;
+        }
+      }
+    });
+    await inTurn(FOCUS_VIEWS, async ({ name, viewport }) => {
+      await page.setViewportSize(viewport);
+      await page.waitForTimeout(300);
+      await page.keyboard.press("Shift");
+      await page.locator('[data-dialog="settings"] [data-setting="sound"]').focus();
+      await page.waitForTimeout(200);
+      await ctx.pageShot(`switch-disabled-${name}.png`);
+      results.push({
+        rows: await page.evaluate(() =>
+          [...document.querySelectorAll('[data-dialog="settings"] .ada-row[role=switch]')].map(
+            (row) => {
+              const icon = getComputedStyle(row.querySelector(".ada-icon"));
+              const toggle = row.querySelector(".ada-switch");
+              const face = getComputedStyle(row);
+              return {
+                background: icon.backgroundColor,
+                disabled: row.getAttribute("aria-disabled") === "true",
+                face: face.backgroundColor,
+                focused: row === document.activeElement && row.matches(":focus-visible"),
+                image: icon.backgroundImage,
+                mask: icon.maskImage || icon.webkitMaskImage,
+                outline: face.outlineStyle,
+                position: getComputedStyle(toggle).backgroundPosition,
+                setting: row.dataset.setting,
+                tag: toggle.dataset.tag,
+              };
+            },
+          ),
+        ),
+        view: name,
+      });
+    });
+    save("switch-disabled.json", results);
+    for (const { rows, view } of results) {
+      for (const row of rows) {
+        const where = `${row.setting} at ${view}`;
+        assert.equal(row.focused, row.setting === "sound", `${where} holds keyboard focus`);
+        if (row.disabled) {
+          assert.match(row.tag, /-disabled$/u, `${where} shows its disabled frame`);
+          assert.equal(row.background, "rgb(154, 150, 173)", `${where} masks its icon in #9a96ad`);
+          assert.equal(row.image, "none", `${where} draws no icon image under the mask`);
+          assert.match(row.mask, /^url\(/u, `${where} masks with its icon`);
+          if (row.focused) {
+            // Keyboard focus keeps the switch row's face cue rather than a ring.
+            assert.equal(row.outline, "none", `${where} draws no focus ring`);
+            assert.notEqual(row.face, "rgba(0, 0, 0, 0)", `${where} shows the focus face`);
+          }
+        } else {
+          assert.doesNotMatch(row.tag, /-disabled$/u, `${where} keeps its own frame`);
+          assert.match(row.image, /^url\(/u, `${where} draws its icon image`);
+        }
+      }
+    }
+  }
+
   /** A galaxy's own kind's landmark by its permanent id (GALAXY_KIND_SITES). */
   function kindSite(galaxy, id) {
     const site = landmarkSites(galaxy).find((entry) => entry.id === id);
@@ -6899,6 +6976,7 @@ export function batchCaptures(ctx) {
     "focus-order-station": focusOrderStation,
     "pause-keyboard": pauseKeyboard,
     "pause-keyboard-station": pauseKeyboardStation,
+    "switch-disabled": switchDisabled,
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-station-footer": stationFooter,

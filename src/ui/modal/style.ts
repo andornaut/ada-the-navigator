@@ -68,6 +68,15 @@ const SWITCH_FRAME_STYLE = Object.entries(SWITCH_FRAME)
   )
   .join("\n");
 
+// A switch row's focus and press cue; a disabled row takes the focus cue alone.
+const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(
+  :focus-visible,:not([aria-disabled=true]):active
+)`;
+// The cue on an enabled switch row only, which inks its icon.
+const SWITCH_ENABLED_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
+  :focus-visible,:active
+)`;
+
 // The shared renderer and existing specialised actions retain their own focus treatment.
 export const LEGACY_TEXT_BUTTON = `.ada-button:not(:where(
   .ui-standard-button,.ada-compact,.ada-story-button,.ada-quest-list *,
@@ -656,8 +665,21 @@ ${UI_SCOPE} .ada-icon{
   flex:none;
   width:${units(CONTROL_ROW.icon)};
   height:${units(CONTROL_ROW.icon)};
-  background:center / ${units(CONTROL_ROW.icon)} ${units(CONTROL_ROW.icon)} no-repeat;
+  background:var(--setting-icon) center / ${units(CONTROL_ROW.icon)} ${units(
+    CONTROL_ROW.icon,
+  )} no-repeat;
   image-rendering:pixelated
+}
+/* A disabled switch row masks its icon in the Disabled mark (art/polish-handoff.md). */
+${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
+  background:${TEXT_TOKENS.disabledLabel};
+  mask:var(--setting-icon) center / ${units(CONTROL_ROW.icon)} ${units(CONTROL_ROW.icon)} no-repeat
+}
+@media (forced-colors:active){
+  ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
+    background:GrayText;
+    forced-color-adjust:none
+  }
 }
 
 ${UI_SCOPE} .ada-setting-text{
@@ -712,24 +734,25 @@ ${UI_SCOPE} .ada-cheat-resource-icon{
   background-repeat:no-repeat
 }
 
-${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active){
+/* A disabled row keeps the focus face but shows no press, and its icon keeps the Disabled mark. */
+${SWITCH_CUE}{
   outline:none;
   --ada-switch-cue-ink:${TEXT_TOKENS.buttonLabel};
   --ada-switch-cue-face:${TEXT_TOKENS.label};
   color:var(--ada-switch-cue-ink);
   background:var(--ada-switch-cue-face)
 }
-${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active) .ada-setting-note{
+${SWITCH_CUE} .ada-setting-note{
   color:inherit
 }
-${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active) > .ada-icon{
+${SWITCH_ENABLED_CUE} > .ada-icon{
   filter:brightness(0)
 }
 @media (forced-colors:active){
-  ${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active) > .ada-icon{
+  ${SWITCH_ENABLED_CUE} > .ada-icon{
     filter:none
   }
-  ${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(:focus-visible,:active){
+  ${SWITCH_CUE}{
     forced-color-adjust:none;
     --ada-switch-cue-ink:HighlightText;
     --ada-switch-cue-face:Highlight

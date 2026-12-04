@@ -39,11 +39,12 @@ export const STEPS_GLYPHS: Readonly<Record<InstallStepsKind, string | undefined>
   samsungInternet: "icon-browser-menu",
 };
 
-// Shows the approved vector in the existing decorative icon element.
+// Shows the approved vector in the existing decorative icon element as `--setting-icon`, which
+// the row style draws as the icon's image, or as its mask on a disabled switch row.
 export function showIcon(icon: HTMLElement, key: string): void {
   icon.dataset.icon = key;
   icon.style.setProperty("--setting-icon-ink-top", units(SETTING_ICON_INK_TOP.get(key) ?? 0));
-  icon.style.backgroundImage = `url('${uiIconUrl(key)}')`;
+  icon.style.setProperty("--setting-icon", `url('${uiIconUrl(key)}')`);
   icon.style.imageRendering = "auto";
 }
 

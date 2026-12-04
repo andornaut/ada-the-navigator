@@ -1003,3 +1003,55 @@ it("shows the Use disc's refused face as one frame over a held press's strip", (
   expect(rule).toContain("animation:none");
   expect(SETTINGS_STYLE).toContain("opacity:var(--ada-hud-disc-opacity,1)");
 });
+
+it("keeps a disabled switch row's setting on its disabled frame and never toggles it", () => {
+  const parent = fixtureParent();
+  let disabled = true;
+  const run = vi.fn();
+  const control = modal.createSwitchRow({
+    current: () => true,
+    disabled: () => disabled,
+    icon: document.createElement("span"),
+    id: "sound",
+    label: "Sound effects",
+    run,
+  });
+  parent.append(control.row);
+  const row = control.row as unknown as Element;
+  const toggle = row.children.find((node) => node.className === "ada-switch")!;
+  control.show(true);
+  expect(row.attributes.get("aria-checked")).toBe("true");
+  expect(row.attributes.get("aria-disabled")).toBe("true");
+  expect(toggle.dataset.tag).toBe("on-disabled");
+  row.click();
+  expect(run).not.toHaveBeenCalled();
+  control.show(false);
+  expect(toggle.dataset.tag).toBe("off-disabled");
+
+  disabled = false;
+  control.show(false);
+  expect(row.attributes.get("aria-disabled")).toBe("false");
+  expect(toggle.dataset.tag).toBe("off");
+  row.click();
+  expect(run).toHaveBeenCalledOnce();
+  control.dispose();
+});
+
+it("masks a disabled switch row's icon in the Disabled mark and keeps only its focus cue", () => {
+  const selector = ".ada-row[role=switch][aria-disabled=true] > .ada-icon{";
+  const start = modal.MODAL_STYLE.indexOf(selector);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const rule = modal.MODAL_STYLE.slice(start, modal.MODAL_STYLE.indexOf("}", start));
+  expect(rule).toContain(`background:${modal.TEXT_TOKENS.disabledLabel}`);
+  expect(modal.TEXT_TOKENS.disabledLabel).toBe("#9a96ad");
+  expect(rule).toContain("mask:var(--setting-icon) center");
+  // The focus face shows on a disabled row; the press face and the icon's ink do not.
+  const focus = ".ada-row[role=switch]:not(:disabled):is(";
+  const enabled = ".ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(";
+  expect(modal.MODAL_STYLE).toContain(
+    `${focus}\n  :focus-visible,:not([aria-disabled=true]):active\n){\n  outline:none;`,
+  );
+  expect(modal.MODAL_STYLE).toContain(
+    `${enabled}\n  :focus-visible,:active\n) > .ada-icon{\n  filter:brightness(0)`,
+  );
+});

@@ -8,6 +8,7 @@ import { type ButtonTag, FOCUS_RING } from "./layout/controls.ts";
 import { units } from "./layout/css.ts";
 import { TYPE } from "./layout/tokens.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/viewScaleBridge.ts";
+import type { SWITCH_FRAME } from "./modal/style.ts";
 
 // Ada's modal cards and their controls, as art/controls.md sets them (Chibi's control rules in
 // the dark lavender palette) and art/layout.md sizes them: Settings, the install steps, the update
@@ -205,21 +206,33 @@ export function setScrollGroup(parts: Pick<CardParts, "body">, group: HTMLElemen
 // A control row's parts, left to right, as in Chibi: icon, label (with any note) and switch.
 export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;
 
-export type SwitchTag = "off" | "on";
+export type SwitchTag = keyof typeof SWITCH_FRAME;
 
-// The ui-switch tag and ARIA state a row shows for its setting.
-export function switchState(on: boolean): {
+// The ui-switch tag and ARIA state a row shows for its setting: a disabled row keeps its setting
+// on its disabled frame (art/polish-handoff.md).
+export function switchState(
+  on: boolean,
+  disabled = false,
+): {
   readonly ariaChecked: string;
+  readonly ariaDisabled: string;
   readonly tag: SwitchTag;
 } {
-  return { ariaChecked: String(on), tag: on ? "on" : "off" };
+  const tag = on ? "on" : "off";
+  return {
+    ariaChecked: String(on),
+    ariaDisabled: String(disabled),
+    tag: disabled ? `${tag}-disabled` : tag,
+  };
 }
 
 // A control row: one switch button at least a control row high holding icon, label, optional note and switch, so the
-// whole row is the press target. show sets its state.
+// whole row is the press target. show sets its state. While `disabled` holds, the row keeps focus
+// but never toggles, and shows its setting on the disabled frame with its icon in the Disabled mark.
 export function createSwitchRow(options: {
   readonly align?: "top" | "center";
   readonly current: () => boolean;
+  readonly disabled?: () => boolean;
   readonly icon: HTMLElement;
   readonly id: string;
   readonly label: string;
@@ -235,7 +248,13 @@ export function createSwitchRow(options: {
   const row = kit.element;
   const action = bindAdaAction(
     {
-      click: { availability: () => ({ kind: "available" }), run: () => options.run() },
+      click: {
+        availability: () =>
+          options.disabled?.()
+            ? { kind: "unavailable", reason: "Setting unavailable." }
+            : { kind: "available" },
+        run: () => options.run(),
+      },
       current: () => options.current(),
       nativeClickOwner: "factory",
       slopPx: () => SCROLL.dragThreshold * readViewUnit(row),
@@ -271,8 +290,9 @@ export function createSwitchRow(options: {
     },
     row,
     show(on: boolean) {
-      const state = switchState(on);
+      const state = switchState(on, options.disabled?.() ?? false);
       row.setAttribute("aria-checked", state.ariaChecked);
+      row.setAttribute("aria-disabled", state.ariaDisabled);
       toggle.dataset.tag = state.tag;
     },
   };
