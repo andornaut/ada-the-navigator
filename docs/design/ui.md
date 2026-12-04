@@ -79,6 +79,7 @@ Reference: [UI layout tree](ui/ui-layout-tree.md), [ship screen](ui/ship-screen.
 | ada-0358 | Fit the Galaxy Map destination button to its label                              | [ada-0358.md](../work/ada-0358.md) |
 | ada-0359 | Give Pause two equal columns and an Achievements entry                          | [ada-0359.md](../work/ada-0359.md) |
 | ada-0360 | Unify modal header and footer dismissal                                         | [ada-0360.md](../work/ada-0360.md) |
+| ada-0513 | Increase the top and right inset of framed modal close icons                    | [ada-0513.md](../work/ada-0513.md) |
 | ada-0445 | Use Back from Ship details and review other dismissals                          | [ada-0445.md](../work/ada-0445.md) |
 | ada-0446 | Clarify the paint and Holodisks rows in Ship                                    | [ada-0446.md](../work/ada-0446.md) |
 | ada-0447 | Match the shared dialogue navigation and choice policy                          | [ada-0447.md](../work/ada-0447.md) |
