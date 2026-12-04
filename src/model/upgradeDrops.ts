@@ -1,3 +1,5 @@
+import { weightedPick } from "@andornaut/game-kit/runtime/random";
+
 import {
   type EconomyCatalog,
   unlockedWeapons,
@@ -20,15 +22,11 @@ export type UpgradeGift =
 
 /** One of `entries` by weight, by `next` in [0, 1); every weight is positive. */
 function weighted<T>(next: () => number, entries: readonly (readonly [T, number])[]): T {
-  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let at = next() * total;
-  for (const [item, weight] of entries) {
-    if (at < weight) {
-      return item;
-    }
-    at -= weight;
-  }
-  return entries.at(-1)![0];
+  return weightedPick(
+    next,
+    entries.map(([item]) => item),
+    entries.map(([, weight]) => weight),
+  );
 }
 
 /**

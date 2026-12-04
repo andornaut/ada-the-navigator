@@ -1,3 +1,5 @@
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
+
 import { fromScreen, modulo } from "../lib/index.ts";
 import type { Vec } from "../model/index.ts";
 import {
@@ -372,7 +374,6 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
   }
 }
 
-const lerp = (from: number, to: number, k: number) => from + (to - from) * k;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** A screen frame: u forward along `angle` from `origin`, v sideways. */
