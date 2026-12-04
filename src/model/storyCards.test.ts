@@ -29,15 +29,19 @@ function sunflower(): GameModel {
   return model;
 }
 
-/** Makes a station at least the delivery minimum from the workshop known, for its supply run. */
+/**
+ * Makes a station at least the delivery minimum from every outpost known, for their supply runs,
+ * the nearest such station to the workshop.
+ */
 function knowSupplyStation(model: GameModel): void {
   const flight = model.state.flight!;
-  const workshop = besideSunflowerPlace(model, "workshop");
-  const gap = (site: { x: number; y: number }) =>
-    Math.hypot(site.x - workshop.x, site.y - workshop.y);
+  const outposts = OUTPOSTS.map((id) => besideSunflowerPlace(model, id));
+  const workshop = outposts[OUTPOSTS.indexOf("workshop")]!;
+  const gap = (from: { x: number; y: number }, site: { x: number; y: number }) =>
+    Math.hypot(site.x - from.x, site.y - from.y);
   const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, workshop)
-    .filter((site) => gap(site) >= JOB_TUNING.delivery.min)
-    .sort((a, b) => gap(a) - gap(b))[0]!;
+    .filter((site) => outposts.every((outpost) => gap(outpost, site) >= JOB_TUNING.delivery.min))
+    .sort((a, b) => gap(workshop, a) - gap(workshop, b))[0]!;
   model.state.progress[1].stations = [station.id];
 }
 

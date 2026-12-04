@@ -12,6 +12,10 @@ import { CHARTING_RADIUS } from "./world.ts";
 
 const STATION_CELL_SIZE = 12000;
 const STATION_JITTER = 4000;
+/** The starter station's nearest distance from the flight start. */
+const STARTER_STATION_MIN_DISTANCE = 1500;
+/** Within the direction indicator's range, so Penny senses the starter station at launch. */
+const STARTER_STATION_MAX_DISTANCE = TARGET_MARKER_RANGE;
 
 export type UpgradeWeapon = Exclude<Weapon, "laser">;
 export type UpgradeTrack = "shield" | "engine" | "tractor";
@@ -60,7 +64,7 @@ export interface StationDensity {
   fixed: Readonly<Partial<Record<GalaxyNumber, readonly number[]>>>;
   /**
    * A cell's chance inside the charting circle, about 10 stations there with the near-start shops
-   * and although the flight start's own cell never holds one.
+   * and the starter station.
    */
   innerChance: number;
   /** A station keeps this map spacing from every landmark; a cell whose station cannot is empty. */
@@ -69,9 +73,14 @@ export interface StationDensity {
   outerChance: number;
   /**
    * The flight start's nearest Weapons station and nearest Equipment station within this
-   * distance always stand, whatever their cells' chance.
+   * distance always stand, whatever their cells' chance. The starter station is one of them.
    */
   nearStartShops: number;
+  /**
+   * The flight start's own cell always holds the starter station, a seeded distance in this range
+   * from the flight start. No other station is closer.
+   */
+  starterDistance: { readonly max: number; readonly min: number };
 }
 
 export interface EconomyCatalog {
@@ -156,7 +165,10 @@ export interface EconomyCatalog {
     minimumSpacing: number;
     /** How many cells hold a station, by distance from the galactic center. */
     density: StationDensity;
-    /** Minimum distance from the flight start. */
+    /**
+     * Minimum distance from the flight start of a full-layout station and of an Andromeda
+     * settlement. The starter station alone stands closer.
+     */
     originClearance: number;
     /** Minimum distance between a station and a story destination. */
     destinationClearance: number;
@@ -346,6 +358,7 @@ export const ECONOMY: EconomyCatalog = {
       landmarkSpacing: 1020,
       nearStartShops: 1.5 * STATION_CELL_SIZE,
       outerChance: (STATION_CELL_SIZE / 14000) ** 2,
+      starterDistance: { max: STARTER_STATION_MAX_DISTANCE, min: STARTER_STATION_MIN_DISTANCE },
     },
     destinationClearance: 1200,
     discoveryRadius: STATION_DISCOVERY_RADIUS,

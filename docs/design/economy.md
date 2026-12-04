@@ -40,3 +40,4 @@ prices and pacing.
 | ada-0486 | Make half of medium-and-larger rocks crystal rocks                                     | [ada-0486.md](../work/ada-0486.md) |
 | ada-0493 | Give every station Jobs, Exchange and a Shop                                           | [ada-0493.md](../work/ada-0493.md) |
 | ada-0494 | Introduce each galaxy's community projects                                             | [ada-0494.md](../work/ada-0494.md) |
+| ada-0502 | Place a starter station near the flight start                                          | [ada-0502.md](../work/ada-0502.md) |

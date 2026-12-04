@@ -23,6 +23,8 @@ export interface PrimaryStationContext extends WorldCellContext {
    * layout that Andromeda's settlements derive from.
    */
   readonly stationCellChance?: (cell: Vec) => number;
+  /** The flight start's own cell holds this station whatever its chance or seeded position. */
+  readonly starterStation?: StationSite;
 }
 
 export interface StationSite extends Vec {
@@ -81,6 +83,10 @@ export function seededStationInCell(
   const { cellSize, jitter, originClearance } = catalog.station;
   const grid = periodicWorldGrid(context, cellSize);
   const cell = worldCell(grid, rawCell);
+  const starter = context.starterStation;
+  if (starter?.id === stationId(cell)) {
+    return { ...starter };
+  }
   const origin = worldCellOrigin(grid, cell);
   const chance = context.stationCellChance?.(cell) ?? 1;
   if (cellUnit(seed, cell.x, cell.y) >= chance) {

@@ -19,8 +19,10 @@ import {
   stationById,
   type StationSite,
   stationsNear,
+  worldSettlementsNear,
   worldStationById,
   worldStationInCell,
+  worldStationIndicatorTarget,
   worldStationsNear,
 } from "./stations/index.ts";
 import { GALAXY_SEEDS, seededStationInCell } from "./stations/primary/index.ts";
@@ -33,11 +35,13 @@ import {
 } from "./world/index.ts";
 
 const CENTER = { x: 0, y: 0 };
+/** The flight start's own cell in the wrapped galaxy, which holds the starter station. */
+const STARTER_ID = "station:0,0";
 const GALAXIES = [1, 2, 3, 4, 5, 6] as const;
 /** Gameplay's expected stations inside the charting circle, 25,000 to 50,000, 50,000 to 75,000, beyond. */
 const EXPECTED_RINGS = [10, 15, 9, 7] as const;
-/** The inner chance is tuned to its expectation; the outer rings follow the falloff. */
-const RING_TOLERANCE = [0.5, 1, 1, 1] as const;
+/** The starter station adds about 0.7 inside the circle; the outer rings follow the falloff. */
+const RING_TOLERANCE = [1, 1, 1, 1] as const;
 const RING_BOUNDS = [CHARTING_RADIUS, 50000, 75000] as const;
 const ring = (site: { x: number; y: number }) => {
   const r = wrappedDistance(GALAXY_SIDE, CENTER, site);
@@ -128,10 +132,10 @@ describe("station density", () => {
       for (const seed of [1, 7, 99, 4242]) {
         const { full, placed } = seededLayout(galaxy, seed);
         const byId = new Map(full.map((site) => [site.id, site]));
-        // The origin cell's station always falls inside the start's clearance.
+        // The full layout's origin cell station always falls inside the start's clearance.
         expect(full).toHaveLength(224);
         expect(placed.length).toBeLessThan(full.length);
-        for (const site of placed) {
+        for (const site of placed.filter(({ id }) => id !== STARTER_ID)) {
           expect(byId.get(site.id)).toEqual(site);
         }
       }
@@ -150,13 +154,18 @@ describe("station density", () => {
     expect(skipped).toBeGreaterThan(0);
   });
 
-  it("always places the flight start's nearest Weapons and Equipment stations", () => {
+  it("counts the starter station as one near-start shop and always places the other", () => {
     const reach = ECONOMY.station.density.nearStartShops;
     for (const galaxy of GALAXIES) {
       for (let seed = 1; seed <= 200; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         const ids = new Set(placed.map(({ id }) => id));
+        const starter = stationShop(galaxy, STARTER_ID)[0];
+        expect(ids.has(STARTER_ID)).toBe(true);
         for (const outfit of ["weapons", "equipment"] as const) {
+          if (outfit === starter) {
+            continue;
+          }
           const nearest = full
             .filter(
               (site) => stationShop(galaxy, site.id)[0] === outfit && landmarkClear(galaxy, site),
@@ -169,6 +178,61 @@ describe("station density", () => {
           }
         }
       }
+    }
+  });
+
+  it("places a starter station Penny senses at launch, nearer the start than any other", () => {
+    const { max, min } = ECONOMY.station.density.starterDistance;
+    const grid = periodicWorldGrid({ worldSide: GALAXY_SIDE }, ECONOMY.station.cellSize);
+    expect(worldCellAt(grid, CENTER)).toEqual({ x: 0, y: 0 });
+    expect({ max, min }).toEqual({ max: 3000, min: 1500 });
+    expect(max).toBeLessThanOrEqual(ECONOMY.station.indicatorRange);
+    for (const galaxy of GALAXIES) {
+      for (let seed = 1; seed <= 300; seed++) {
+        const { placed } = seededLayout(galaxy, (seed * 0x9e3779b1 + galaxy) >>> 0);
+        const starter = placed.find(({ id }) => id === STARTER_ID);
+        const label = `galaxy ${galaxy} seed ${seed}`;
+        expect(starter, label).toBeDefined();
+        const reach = wrappedDistance(GALAXY_SIDE, CENTER, starter!);
+        expect(reach, label).toBeGreaterThanOrEqual(min);
+        expect(reach, label).toBeLessThan(max);
+        expect(landmarkClear(galaxy, starter!), label).toBe(true);
+        for (const other of placed.filter(({ id }) => id !== STARTER_ID)) {
+          expect(wrappedDistance(GALAXY_SIDE, CENTER, other), label).toBeGreaterThan(reach);
+          expect(wrappedDistance(GALAXY_SIDE, starter!, other), label).toBeGreaterThanOrEqual(
+            ECONOMY.station.minimumSpacing,
+          );
+        }
+      }
+    }
+  });
+
+  it.each(GALAXIES)("marks galaxy %i's starter station at launch", (galaxy) => {
+    const context = { worldSide: GALAXY_SIDE };
+    const starter = worldStationById(context, ECONOMY, galaxy, STARTER_ID)!;
+    expect(starter).not.toBeNull();
+    expect(worldStationIndicatorTarget(context, ECONOMY, galaxy, [], CENTER)).toEqual(starter);
+  });
+
+  it("keeps Andromeda's settlements and the starter station apart from each other", () => {
+    const context = { worldSide: GALAXY_SIDE };
+    const starter = worldStationById(context, ECONOMY, 5, STARTER_ID)!;
+    const shift = ECONOMY.station.cellSize / 2;
+    const settlements = worldSettlementsNear(context, ECONOMY, 96000, CENTER);
+    expect(settlements.length).toBeGreaterThan(100);
+    // The starter station is no full-layout station, so no settlement derives from it.
+    expect(settlements.some(({ id }) => id === "settlement:0,0")).toBe(false);
+    for (const settlement of settlements) {
+      const [x, y] = settlement.id.slice("settlement:".length).split(",").map(Number);
+      const full = seededStationInCell(context, ECONOMY, GALAXY_SEEDS[5]!, { x: x!, y: y! })!;
+      const derived = { x: full.x + shift, y: full.y + shift };
+      expect(wrappedDistance(GALAXY_SIDE, settlement, derived)).toBe(0);
+      expect(wrappedDistance(GALAXY_SIDE, CENTER, settlement)).toBeGreaterThan(
+        wrappedDistance(GALAXY_SIDE, CENTER, starter),
+      );
+      expect(wrappedDistance(GALAXY_SIDE, settlement, starter)).toBeGreaterThanOrEqual(
+        ECONOMY.station.destinationClearance,
+      );
     }
   });
 
