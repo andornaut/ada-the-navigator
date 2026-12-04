@@ -105,7 +105,7 @@ import {
   useAndromeda,
 } from "../andromeda/index.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
-import { earlyRequiredDestination, galaxyRoute, newGameState } from "../campaignState.ts";
+import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartPrice, chartSaleLine, chartsQuestEntry } from "../chartSales.ts";
@@ -137,8 +137,6 @@ import {
 import { explorationSiteScanned } from "../explorationState.ts";
 import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
-  activateRequiredCartwheelRoute,
-  activateRequiredWhirlpoolRoute,
   beginArrivalGrace,
   carryPickup,
   createUnpopulatedFlight,
@@ -146,7 +144,6 @@ import {
   dronesNear,
   ensureDestination,
   ensureDestinationAt,
-  ensureHuntingPacks,
   ensureStation,
   holdCartwheelClaimField,
   offerEncounterRandom,
@@ -428,7 +425,11 @@ import {
   projectTaskObjective,
   type QuestTextContext,
 } from "./questEntries.ts";
-import { ensureRequiredApproaches, ensureWhaleDebris, placePending } from "./routeUpkeep.ts";
+import {
+  advanceRequiredRoute,
+  ensureRequiredApproaches,
+  ensureWhaleDebris,
+} from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
 import {
@@ -517,7 +518,6 @@ export interface StoryView {
   readonly choices: readonly StoryChoice[];
 }
 /** The destination that opens a built galaxy's story; none in a placeholder. */
-const first = (galaxy: GalaxyNumber): string | undefined => galaxyRoute(galaxy)[0];
 
 /** A placeholder galaxy's chapter: its name, with no story, objectives or dialogue. */
 function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
@@ -4351,64 +4351,13 @@ export class GameModel {
       }
       return;
     }
-    const opener = first(f.galaxy);
-    if (
-      opener !== undefined &&
-      !this.current.introduced &&
-      f.freshDistance >= this.content.tuning.introFreshDistance
-    ) {
-      if (
-        (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(this.content, this.current, f, opener)) &&
-        activateRequiredCartwheelRoute(this.content, this.current, f, opener)
-      ) {
-        ensureDestination(this.content, opener, f);
-      }
-      if (f.freshDistance > previousFreshDistance && !this.current.known.includes(opener)) {
-        if (this.state.flight) {
-          placePending(this.content, this.state, this.state.flight, opener);
-        }
-      }
-    }
-    const id =
-      this.current.introduced && !this.current.questComplete
-        ? earlyRequiredDestination(f.galaxy, this.current.stage)
-        : undefined;
-    if (
-      id &&
-      (f.freshDistance >=
-        this.content.tuning.introFreshDistance +
-          this.current.stage * this.content.tuning.encounterFreshDistance ||
-        // A step that names its destination places it at once, where the Map shows it.
-        this.revealedPlaces(f).some((place) => place.id === id))
-    ) {
-      if (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(this.content, this.current, f, id)) {
-        ensureDestination(this.content, id, f);
-        if (f.freshDistance > previousFreshDistance && !this.current.known.includes(id)) {
-          if (this.state.flight) {
-            placePending(this.content, this.state, this.state.flight, id);
-          }
-        }
-      }
-    }
-    if (this.state.flight) {
-      ensureRequiredApproaches(this.content, this.state, this.state.flight);
-    }
-    ensureHuntingPacks(this.content, f);
-    if (this.state.flight) {
-      ensureWhaleDebris(this.content, this.state, this.state.flight);
-    }
-    // A scene cut short by an earlier flight's end replays once Ada reaches the hub.
-    const replay = this.current.replayScene;
-    const hub = replay && f.objects.find((o) => o.kind === "destination" && o.id === "hub");
-    if (
-      replay &&
-      hub &&
-      !f.storyScene?.lineDue &&
-      Math.hypot(hub.x - f.player.x, hub.y - f.player.y) <= this.content.tuning.approachRadius
-    ) {
-      f.storyScene = { at: f.time, id: replay, lineDue: true };
-      delete this.current.replayScene;
-    }
+    advanceRequiredRoute(
+      this.content,
+      (flight) => this.revealedPlaces(flight),
+      this.state,
+      previousFreshDistance,
+      f,
+    );
     if (input.use) {
       this.interact(openQuestDetails);
     }

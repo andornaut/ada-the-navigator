@@ -5,15 +5,19 @@
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import type { GameContent } from "../../data/types.ts";
 import { ASTEROID_SHAPES } from "../asteroids.ts";
-import { galaxyRoute } from "../campaignState.ts";
+import { earlyRequiredDestination, galaxyRoute } from "../campaignState.ts";
 import {
+  activateRequiredCartwheelRoute,
+  activateRequiredWhirlpoolRoute,
   activateRouteEncounter,
   ensureDestination,
+  ensureHuntingPacks,
   ensureRouteEncounter,
   placeDestinationAhead,
   settleRouteEncounters,
   syncFlightRegion,
 } from "../flight/index.ts";
+import type { RevealedMapPlace } from "../map.ts";
 import type { FlightState, GameState, Vec } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { chapterRuntime } from "./chapters.ts";
@@ -142,5 +146,78 @@ export function ensureWhaleDebris(content: GameContent, state: GameState, f: Fli
       x: whale.x + Math.cos(angle) * tuning.spacing,
       y: whale.y + Math.sin(angle) * tuning.spacing,
     });
+  }
+}
+
+/**
+ * Places the galaxy's opening destination and the story step's required destination once Ada has
+ * flown far enough, or once the step names it, keeps their approach encounters, the hunting packs
+ * and the whale's debris, and replays a hub scene an earlier flight cut short once Ada reaches the
+ * hub.
+ */
+export function advanceRequiredRoute(
+  content: GameContent,
+  revealedPlaces: (flight: FlightState) => readonly RevealedMapPlace[],
+  state: GameState,
+  previousFreshDistance: number,
+  f: FlightState,
+): void {
+  const progress = state.progress[state.selectedGalaxy];
+  const opener = galaxyRoute(f.galaxy)[0];
+  if (
+    opener !== undefined &&
+    !progress.introduced &&
+    f.freshDistance >= content.tuning.introFreshDistance
+  ) {
+    if (
+      (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(content, progress, f, opener)) &&
+      activateRequiredCartwheelRoute(content, progress, f, opener)
+    ) {
+      ensureDestination(content, opener, f);
+    }
+    if (f.freshDistance > previousFreshDistance && !progress.known.includes(opener)) {
+      if (state.flight) {
+        placePending(content, state, state.flight, opener);
+      }
+    }
+  }
+  const id =
+    progress.introduced && !progress.questComplete
+      ? earlyRequiredDestination(f.galaxy, progress.stage)
+      : undefined;
+  if (
+    id &&
+    (f.freshDistance >=
+      content.tuning.introFreshDistance + progress.stage * content.tuning.encounterFreshDistance ||
+      // A step that names its destination places it at once, where the Map shows it.
+      revealedPlaces(f).some((place) => place.id === id))
+  ) {
+    if (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(content, progress, f, id)) {
+      ensureDestination(content, id, f);
+      if (f.freshDistance > previousFreshDistance && !progress.known.includes(id)) {
+        if (state.flight) {
+          placePending(content, state, state.flight, id);
+        }
+      }
+    }
+  }
+  if (state.flight) {
+    ensureRequiredApproaches(content, state, state.flight);
+  }
+  ensureHuntingPacks(content, f);
+  if (state.flight) {
+    ensureWhaleDebris(content, state, state.flight);
+  }
+  // A scene cut short by an earlier flight's end replays once Ada reaches the hub.
+  const replay = progress.replayScene;
+  const hub = replay && f.objects.find((o) => o.kind === "destination" && o.id === "hub");
+  if (
+    replay &&
+    hub &&
+    !f.storyScene?.lineDue &&
+    Math.hypot(hub.x - f.player.x, hub.y - f.player.y) <= content.tuning.approachRadius
+  ) {
+    f.storyScene = { at: f.time, id: replay, lineDue: true };
+    delete progress.replayScene;
   }
 }
