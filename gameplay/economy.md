@@ -243,18 +243,21 @@ donations or nonquest achievement bonuses. See [Quests](quests.md#rewards).
 The stock and service decisions are recorded in
 [Station, Shop and Exchange](../docs/work/ada-0339.md).
 
-Stations are common near the galactic center and grow sparser outward.
-Inside a galaxy's 25000 charting circle they average one per 14,000 by 14,000
-world units, about 10. Beyond it, the chance at distance r from the galactic
-center is (25000 / r)^1.9 times the inner chance: about 14 stations from 25000
-to 50000, 9 from 50000 to 75000 and 7 beyond, about 30 outside the circle and
-40 per galaxy. Distances are shortest wrapped distances. Named
+Stations are common near the galactic center and grow sparser outward. The
+galaxy is a grid of 12,000 by 12,000 station cells, 15 on a side. Inside a
+galaxy's 25000 charting circle a cell holds a station with chance (12 / 14)^2,
+about 0.73, about 10 stations. Beyond it, a cell whose centre is r from the
+galactic center holds one with that chance times (25000 / r)^1.9: about 14
+stations from 25000 to 50000, 9 from 50000 to 75000 and 7 beyond, about 30
+outside the circle and 40 per galaxy. Distances are shortest wrapped
+distances. The cells nearest the flight start that the near-start shop rule
+below needs always hold a station. Named
 story stations, Andromeda's settlements and Cartwheel's mining hub are placed
 first and count toward their area's average. Station placement remains seeded
 and stable across flights; a saved station id that no longer exists is
 dropped. The minimum station spacing is 8000 / sqrt(2), approximately
 5656.854249 world units, everywhere. Andromeda's existing settlements stay at their legacy
-station positions plus (6000, 6000), with 1200 world units of station clearance.
+station positions, derived from a station in every cell, plus (6000, 6000), with 1200 world units of station clearance.
 New candidates avoid existing destinations; validation must not apply the denser
 placement rules retroactively to remove or move legacy sites. Tech owns the
 placement algorithm and must measure accepted station density after candidate
