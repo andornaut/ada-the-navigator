@@ -26,6 +26,7 @@ import {
   type Vec,
 } from "../../model/index.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, nearestImage } from "../../model/world/index.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   type AdaActionOptions,
@@ -37,7 +38,6 @@ import {
 } from "../actions/index.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
-  BUTTON_GAP,
   CARD_CLOSE,
   COLOURS,
   COMPACT_VIEWPORT,
@@ -606,20 +606,13 @@ ${chipBadgeStyle({
 }
 
 
-/* The shared bottom-right navigation leaves the selected destination on the left. */
+/* The shared bottom-right navigation leaves the selected destination on the left; the action
+   footer places its buttons. */
 .ada-controls .ada-map-navigation{
   position:absolute;
   right:${safeEdge("right", SPACING.pageInset)};
   bottom:${safeEdge("bottom", SPACING.pageInset)};
-  display:flex;
-  align-items:center;
-  max-width:calc(100% - ${safeEdge("left", SPACING.pageInset)} -
-    ${safeEdge("right", SPACING.pageInset)});
-  gap:${units(MAP_SCREEN.hudRow.gap)};
   pointer-events:auto
-}
-.ada-controls .ada-map-navigation .ada-button{
-  flex:0 1 auto
 }
 /* The selected-place button uses the footer's secondary face and keeps the refusal label cue. */
 .ada-controls .ada-map-screen .ui-standard-button[data-action="map-travel"]:focus-visible{
@@ -828,11 +821,6 @@ ${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
 .ada-controls .ada-map-name{
   font:${font(TYPE.label)};
   color:${MAP_COLORS.cream}
-}
-.ada-controls .ada-map-place-actions{
-  display:flex;
-  align-items:center;
-  gap:${units(BUTTON_GAP)}
 }
 .ada-controls .ada-map-place-actions[hidden]{
   display:none
@@ -1372,8 +1360,23 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   quest.dataset.action = "map-quest";
   setButtonRole("secondary", quest);
   actionBindings.add(questAction);
-  const actions = document.createElement("div");
-  actions.className = "ada-map-place-actions";
+  // Travel here and Quest on the shared action footer.
+  const travelFace = createFooterFace(travel);
+  const questFace = createFooterFace(quest);
+  const placeFooter = createActionFooter(
+    document,
+    {
+      className: "ada-map-place-actions",
+      // The pair keeps one row and widens the panel, as its buttons never shrink.
+      room: () => Number.POSITIVE_INFINITY,
+      shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
+    },
+    () => [
+      { button: travel, role: "secondary" },
+      { button: quest, role: "secondary" },
+    ],
+  );
+  const actions = placeFooter.element;
   const empty = document.createElement("p");
   empty.className = "ada-map-empty";
   empty.textContent = labels.travelEmpty;
@@ -1392,8 +1395,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     detail1: detail[1]!,
     empty,
     name,
-    quest,
-    travel,
+    quest: questFace,
+    travel: travelFace,
   };
   const panelLayout = mountLayout<MapPanelSchema>(
     {
@@ -1418,8 +1421,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   );
   // Quests, then Galaxies, on the HUD row; Galaxies opens the galaxy map with no confirm, as for
   // Travel here.
-  const hudRow = document.createElement("div");
-  hudRow.className = "ada-map-hud-row ada-map-navigation";
   const navigationAction = (
     id: string,
     label: string,
@@ -1466,6 +1467,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     "primary",
     () => options.onClose(),
   );
+  // Quests, Galaxies and the primary Close on the shared action footer.
+  const navigationFaces = [questsButton, galaxies, closeButton].map(createFooterFace);
+  const navigationFooter = createActionFooter(
+    document,
+    { className: "ada-map-hud-row ada-map-navigation", shown: () => !screen.hidden },
+    () => [
+      { button: questsButton, role: "secondary" },
+      { button: galaxies, role: "secondary" },
+      { button: closeButton, role: "primary" },
+    ],
+  );
+  const hudRow = navigationFooter.element;
   const closeXAction = createStandardCloseAction(root, "map-close-x", labels.close, {
     current: (button) => !disposed && !screen.hidden && inCurrentView(root, button),
     run: () => options.onClose(),
@@ -1481,14 +1494,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     tools,
   };
   const chromeLeaves: Readonly<Record<MapChromeLeaf, HTMLElement>> = {
-    close: closeButton,
-    galaxies,
+    close: navigationFaces[2]!,
+    galaxies: navigationFaces[1]!,
     galaxy,
     nameDivider: dividers[0]!,
     percent,
     pips,
     progressDivider: dividers[1]!,
-    quests: questsButton,
+    quests: navigationFaces[0]!,
     recentre: toolButtons.get("recentre")!,
     surveyInfo,
     zoomIn: toolButtons.get("zoomIn")!,
@@ -1852,6 +1865,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   // Constrain the selected panel before its top is measured for keep-clear.
   const dressPanel = () => {
     const { fit, insets, size } = layout();
+    navigationFooter.fit();
     const navigation = frameSize(hudRow).width / readViewUnit(hudRow);
     const sideBySide = panelMaxWidth(insets, size, navigation || undefined);
     const place = selectedPlace();
@@ -1881,6 +1895,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       links.length === 1 ? `${questLabel}: ${links[0]!.label}` : questLabel,
     );
     questAction.refresh();
+    travelFace.hidden = travel.hidden;
+    questFace.hidden = quest.hidden;
+    placeFooter.fit();
     reasons.danger.toggleAttribute("data-shown", travelling.reason === "danger");
     reasons.towing.toggleAttribute("data-shown", travelling.reason === "towing");
     reasons.carrying.toggleAttribute("data-shown", travelling.reason === "carrying");
@@ -2177,6 +2194,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         layout.dispose();
       }
       panelLayout.dispose();
+      placeFooter.dispose();
+      navigationFooter.dispose();
       shipMarker.dispose();
       screen.remove();
     },

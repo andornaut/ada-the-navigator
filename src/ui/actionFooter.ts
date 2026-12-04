@@ -20,6 +20,11 @@ export interface ActionFooterOptions {
    * direct child of the footer, already arranged at size. Undefined leaves the row unpinned.
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
+  /**
+   * The width in logical px the row may take before it stacks. Undefined takes the parent's
+   * width; a footer that sizes its parent, such as one in a max-content panel, passes its own.
+   */
+  readonly room?: () => number;
   /** Whether the footer is on screen, so its buttons measure. */
   readonly shown: () => boolean;
 }
@@ -79,7 +84,8 @@ export function createActionFooter(
       ACTION_GAPS.standard.row * Math.max(0, visible.length - 1);
     const widest = Math.max(0, ...visible.map((size) => size.width));
     const parent = element.parentElement;
-    const room = parent ? Math.floor(parent.clientWidth / readViewUnit(parent)) : row;
+    const room =
+      options.room?.() ?? (parent ? Math.floor(parent.clientWidth / readViewUnit(parent)) : row);
     const middle = options.middle?.();
     // A middle slot or a shown pinned edge fills the parent; otherwise the footer is as wide as
     // its row.

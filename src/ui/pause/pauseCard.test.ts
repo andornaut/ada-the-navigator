@@ -772,7 +772,9 @@ it.each([
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     const travel = button(map, "map-travel");
     const quest = button(map, "map-quest");
-    expect(travel.parentElement?.children).toEqual([travel, quest]);
+    // Travel here, then Quest, each on its own face in the place's action footer.
+    const faces = travel.parentElement!.parentElement!.children;
+    expect(faces.map((face) => face.children[0])).toEqual([travel, quest]);
     expect(travel.hidden).toBe(!travelOffered);
     expect(quest.hidden).toBe(false);
     expect(quest.getAttribute("aria-label")).toBe(count === 1 ? "Quest: Bring food" : "Quest");
