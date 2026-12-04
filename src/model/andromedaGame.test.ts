@@ -121,7 +121,7 @@ function acceptCourierLeg(
   expect(model.useTarget).toEqual({ action: "talk", id: station });
   expect(model.map?.places.find(({ id }) => id === station)).toMatchObject({
     kind: "station",
-    label: stationDisplayName("Andromeda", station),
+    label: stationDisplayName(station),
     objective: true,
     travel: true,
   });

@@ -1,42 +1,41 @@
+import { ECONOMY } from "../../data/economy.ts";
 import { STATION_NAME_WORDS } from "../../data/stationCopy.ts";
+import { GALAXY_SIDE } from "../../data/world.ts";
+import { canonicalCell, periodicWorldGrid } from "../world/index.ts";
+import { HUB_STATION } from "./primary/index.ts";
 
-const zigzag = (value: bigint): bigint => (value < 0n ? -2n * value - 1n : 2n * value);
-const pair = (left: bigint, right: bigint): bigint =>
-  ((left + right) * (left + right + 1n)) / 2n + right;
-
-function identityNumber(id: string): bigint {
-  const match = /^station:(-?(?:0|[1-9]\d*)),(-?(?:0|[1-9]\d*))$/.exec(id);
-  if (match && match[1] !== "-0" && match[2] !== "-0") {
-    const cell = pair(zigzag(BigInt(match[1]!)), zigzag(BigInt(match[2]!)));
-    // The pair's zero second term keeps every station's established words.
-    return 2n * pair(cell, 0n);
-  }
-  // Odd values reserve a separate namespace for complete unknown identity encodings.
-  let value = 1n;
-  for (const byte of new TextEncoder().encode(id)) {
-    value = (value << 8n) | BigInt(byte);
-  }
-  return 2n * value + 1n;
+// The word that names no cell coordinate: the widest, since two of it overflow the phone's
+// title row. It leads each named station's label, so those never meet a cell's.
+const NAMED_WORD = "Glimmer";
+const CELL_WORDS = STATION_NAME_WORDS.filter((word) => word !== NAMED_WORD);
+// Named stations in a fixed order; each takes NAMED_WORD and the cell word at its index.
+const NAMED_STATIONS = [HUB_STATION] as const;
+const PERIOD = periodicWorldGrid({ worldSide: GALAXY_SIDE }, ECONOMY.station.cellSize).periodCells!;
+// A canonical cell coordinate runs from -OFFSET to PERIOD - 1 - OFFSET (canonicalCell).
+const OFFSET = PERIOD - Math.ceil(PERIOD / 2);
+if (PERIOD > CELL_WORDS.length || NAMED_STATIONS.length > CELL_WORDS.length) {
+  throw new RangeError("Station words cannot name every station");
 }
 
-/** Compact full identity encoding includes signed coordinates without allocation. */
+/**
+ * A station's two label words: a cell's column word then its row word, from its canonical cell in
+ * the galaxy's periodic station grid, or a named station's NAMED_WORD and its own word. Labels are
+ * unique within a galaxy and stable; they repeat across galaxies.
+ */
 export function stationWords(id: string): string {
-  return identityWords(identityNumber(id));
-}
-
-/** The shared nonnegative integer alphabet used for stable place identity labels. */
-export function identityWords(value: bigint): string {
-  if (value < 0n) {
-    throw new RangeError("Negative word identity");
+  const named = NAMED_STATIONS.indexOf(id as (typeof NAMED_STATIONS)[number]);
+  if (named >= 0) {
+    return `${NAMED_WORD} ${CELL_WORDS[named]!}`;
   }
-  return value
-    .toString(16)
-    .split("")
-    .map((digit) => STATION_NAME_WORDS[Number.parseInt(digit, 16)]!)
-    .join(" ");
+  const match = /^station:(-?(?:0|[1-9]\d*)),(-?(?:0|[1-9]\d*))$/.exec(id);
+  if (!match || match[1] === "-0" || match[2] === "-0") {
+    throw new RangeError(`No station label for ${JSON.stringify(id)}`);
+  }
+  const cell = canonicalCell(PERIOD, { x: Number(match[1]), y: Number(match[2]) });
+  return `${CELL_WORDS[cell.x + OFFSET]!} ${CELL_WORDS[cell.y + OFFSET]!}`;
 }
 
-/** Named story places retain their labels; callers use this only for procedural stations. */
-export function stationDisplayName(galaxyName: string, id: string): string {
-  return `${galaxyName} ${stationWords(id)} Station`;
+/** A station's display name: its two label words and "Station", one title row at 24 px. */
+export function stationDisplayName(id: string): string {
+  return `${stationWords(id)} Station`;
 }

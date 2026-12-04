@@ -1,5 +1,4 @@
 import { ECONOMY } from "../../data/economy.ts";
-import { GALAXY_ID } from "../../data/galaxies.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import {
@@ -38,9 +37,9 @@ function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string) {
   );
 }
 
-export function keeperStationName(galaxy: GalaxyNumber, id: string): string {
-  const name = GALAXY_ID[galaxy];
-  return stationDisplayName(name[0]!.toUpperCase() + name.slice(1), id);
+/** The galaxy names no part of the label; labels are unique within it. */
+export function keeperStationName(_galaxy: GalaxyNumber, id: string): string {
+  return stationDisplayName(id);
 }
 
 /**

@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { LANDMARK_GALAXIES, LANDMARK_WORDS, landmarkKinds, landmarkNameKey } from "../data/jobs.ts";
 import { landmarkById, landmarkLabel, landmarkSites, landmarkWord } from "./landmarks.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
-import { identityWords, stationWords } from "./stations/index.ts";
+import { stationWords } from "./stations/index.ts";
 
 const label = (key: string) => CONTENT.labels[key] ?? "";
 
@@ -74,9 +74,6 @@ describe("landmark identity labels", () => {
   });
 
   it("keeps the station word code for stations", () => {
-    expect(identityWords(1199n)).toBe("Ember Kite Pebble");
-    expect(identityWords(0n)).toBe("Amber");
-    expect(() => identityWords(-1n)).toThrow();
-    expect(stationWords("station:0,0")).toBe("Amber");
+    expect(stationWords("station:0,0")).toBe("Iris Iris");
   });
 });

@@ -1,5 +1,5 @@
 export { type StationGuardSite, stationGuardSite } from "./guardSite.ts";
-export { identityWords, stationDisplayName, stationWords } from "./identity.ts";
+export { stationDisplayName, stationWords } from "./identity.ts";
 export {
   retainedSettlementsNear,
   retainedSettlementWithin,
