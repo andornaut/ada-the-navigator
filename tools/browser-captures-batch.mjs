@@ -3887,7 +3887,7 @@ export function batchCaptures(ctx) {
         { reducedMotion: false, name: "touch" },
         { reducedMotion: true, name: "keyboard-reduced" },
       ],
-      async ({ reducedMotion, name }) => {
+      async ({ name, reducedMotion }) => {
         await open(serialized, {
           frozen: false,
           reducedMotion,

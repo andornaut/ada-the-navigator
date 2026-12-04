@@ -209,7 +209,7 @@ import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import { drawPhantomAllies, drawPhantomFlagship, drawPhantomSettlement } from "./scenePhantom.ts";
 import { clearPhantomJump } from "./scenePhantomJump.ts";
 import { clearPhantomSong } from "./scenePhantomSong.ts";
-import { drawRescueHandoff, type RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
+import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,
   type Asset,
@@ -226,7 +226,13 @@ import {
   refreshScene,
   renderConversation,
 } from "./sceneUi.ts";
-import { drawCurrents, drawJobs, drawStoryShips, drawWhirlpoolProjects } from "./sceneWorld.ts";
+import {
+  drawCurrents,
+  drawJobs,
+  drawRescueHandoff,
+  drawStoryShips,
+  drawWhirlpoolProjects,
+} from "./sceneWorld.ts";
 
 export class GameScene extends Scene {
   // Read from the save once the launch's update check lets the first screen show (build).

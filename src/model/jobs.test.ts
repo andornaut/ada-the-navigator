@@ -28,7 +28,6 @@ import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
-import { stationKeeperPersonalName } from "./keepers.ts";
 import {
   acceptJob,
   type BoardContext,
@@ -41,6 +40,7 @@ import {
   rerollBoards,
   stationBoard,
 } from "./jobs.ts";
+import { stationKeeperPersonalName } from "./keepers.ts";
 import { chartLandmarks, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { taskQuestId } from "./questDetails.ts";
@@ -958,7 +958,7 @@ describe("jobs in play", () => {
     expect(model.contextUse).toEqual({
       action: "deliver",
       label: "Deliver",
-      quest: { symbol: "job", jobType: "rescue" },
+      quest: { jobType: "rescue", symbol: "job" },
     });
     model.interact();
     expect(model.state.tasks[1]).toBeUndefined();

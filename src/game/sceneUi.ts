@@ -60,7 +60,6 @@ import { coarsePointer } from "../input/index.ts";
 import { fields } from "../lib/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
-import { chipGlyph } from "../ui/map/index.ts";
 import {
   fill,
   type FlightState,
@@ -134,6 +133,7 @@ import {
   storyPageView,
 } from "../ui/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
+import { chipGlyph } from "../ui/map/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";

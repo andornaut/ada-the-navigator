@@ -51,9 +51,16 @@ import {
   hubBay,
   storyShips,
 } from "../model/index.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { drawAndromedaLaneCourier } from "./sceneAndromeda.ts";
-import { drawCraftJets, keylineEdges, keylineSprite } from "./sceneHud.ts";
+import { drawCraftJets, drawPulse, keylineEdges, keylineSprite } from "./sceneHud.ts";
+import {
+  GLIDE_SECONDS,
+  REDUCED_FADE_SECONDS,
+  type RescueHandoffDisplay,
+  rescueHandoffSeconds,
+} from "./sceneRescueHandoff.ts";
 import { LANDMARK_DEPTH, STORY_SHIP } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
 import { acknowledgePrimitiveGlint, acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
@@ -735,6 +742,38 @@ export function drawTow(
   scene.ink.fillEllipse(point.x, point.y, 22, 12);
   scene.ink.lineStyle(1, scene.palette.active, alpha * 0.9);
   scene.ink.strokeEllipse(point.x, point.y, 22, 12);
+}
+
+export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDisplay): void {
+  const { flight, handoff, started } = display;
+  if (scene.model.state.flight !== flight) {
+    return;
+  }
+  const age = flight.time - started;
+  if (age < 0 || age >= rescueHandoffSeconds(scene.reducedMotion)) {
+    return;
+  }
+  const world = flightWorldContext(flight);
+  const from = worldPoint(world, flight.player, handoff.craft);
+  if (scene.reducedMotion) {
+    drawTow(scene, { ...from, item: handoff.craft.item }, false, 1 - age / REDUCED_FADE_SECONDS);
+    return;
+  }
+  const to = worldPoint(world, from, handoff.recipient);
+  if (age < GLIDE_SECONDS) {
+    const fraction = Math.min(1, age / GLIDE_SECONDS);
+    const point: Vec = {
+      x: from.x + (to.x - from.x) * fraction,
+      y: from.y + (to.y - from.y) * fraction,
+    };
+    drawTow(scene, { ...point, item: handoff.craft.item }, false);
+    return;
+  }
+  const pulse = { ...to, age: age - GLIDE_SECONDS, kind: "teleport" as const };
+  if (scene.light) {
+    drawPulse(scene, LIGHT_FIELD.keyline, pulse);
+  }
+  drawPulse(scene, 0, pulse);
 }
 
 /**

@@ -442,10 +442,10 @@ import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
 import {
   compactStationGreeting,
+  keeperAt,
   keeperStationName,
   projectStationGreeting,
   projectStationWelcome,
-  keeperAt,
   resolveStationGreeting,
   type StationGreetingVisit,
 } from "./stationGreeting.ts";
@@ -2460,7 +2460,7 @@ export class GameModel {
         offer.kind === "rescueDelivery" ||
         (offer.kind === "scan" && held.type === "survey" && held.target.id === offer.id))
     ) {
-      return { ...use, quest: { symbol: "job", jobType: held.type } };
+      return { ...use, quest: { jobType: held.type, symbol: "job" } };
     }
     const flight = this.state.flight;
     if (!flight || offer.kind !== "place" || action === "dock") {
