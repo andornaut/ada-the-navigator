@@ -170,7 +170,9 @@ Tech:
   objects (rocks, debris, enemies and heavies) contact where drawn.
 - Points of interest (stations, outposts, destinations, wrecks, landmarks and
   other sites) draw above every rock, whatever their screen y. A rock that
-  overlaps one draws beneath it and does not collide until it is clear.
+  overlaps one draws beneath it. Only its contacts inside the point's
+  footprint (the drawn art plus the 20 gap) are ignored; the rest of the rock
+  collides and takes damage as usual.
 
 ## Drift cue
 
