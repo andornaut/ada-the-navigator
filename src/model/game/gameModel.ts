@@ -94,7 +94,6 @@ import {
 } from "../activities.ts";
 import {
   ANDROMEDA_REDACT,
-  andromedaCourierActor,
   andromedaStationTopic,
   chooseAndromeda,
   clearCourierPatrol,
@@ -135,12 +134,6 @@ import {
   previewImmediateExchange,
   quoteExchange,
 } from "../exchange.ts";
-import {
-  advanceExplorationPacing,
-  EMPTY_EXPLORATION_PACING,
-  type ExplorationSiteRegion,
-  OUTER_OPPORTUNITY_SECONDS,
-} from "../explorationPacing.ts";
 import { explorationSiteScanned } from "../explorationState.ts";
 import { FLOWN_STEP, recordFlownPath } from "../explored.ts";
 import {
@@ -231,7 +224,6 @@ import {
 import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts";
 import { phantomAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
-  phantomBlockadeAdmits,
   type PhantomContext,
   phantomWaypoint,
   queuePhantomBlockadeCue,
@@ -362,7 +354,6 @@ import type {
 } from "../types.ts";
 import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
 import { shipTuning } from "../upgrades.ts";
-import { visitedChunk } from "../visited.ts";
 import {
   collectWeapon,
   ensureOwnedWeapons,
@@ -408,6 +399,12 @@ import {
 } from "./explorationOffers.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
 import { projectFlightLog } from "./flightLog.ts";
+import {
+  chapterEnemyAdmission,
+  drawnPointsOfInterest,
+  explorationPacer,
+  type ExplorationTravel,
+} from "./flightStepInputs.ts";
 import { dockedJobRows, type JobRow } from "./jobBoard.ts";
 import {
   jobIndicator,
@@ -431,12 +428,7 @@ import {
   projectTaskObjective,
   type QuestTextContext,
 } from "./questEntries.ts";
-import {
-  ensureRequiredApproaches,
-  ensureWhaleDebris,
-  explorationRoute,
-  placePending,
-} from "./routeUpkeep.ts";
+import { ensureRequiredApproaches, ensureWhaleDebris, placePending } from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
 import {
@@ -3870,38 +3862,14 @@ export class GameModel {
     reachSensed(PENNY_FIND_RANGE, f.galaxy, f.objects, f.player, this.state.achievements);
     const previousFreshDistance = f.freshDistance;
     const flownFrom = { ...f.player };
-    const travel: {
-      nearRoute?: (point: Vec) => boolean;
-      attempt?: { cell: string; region: ExplorationSiteRegion; ordinal: number };
-    } = {};
+    const travel: ExplorationTravel = {};
     const world = flightWorldContext(f);
     const grid = periodicWorldGrid(world, this.content.tuning.chunkSize);
     const cellOf = (point: Vec) => worldCellKey(grid, worldCellAt(grid, point));
     const pacingActive = f.topology && this.current.geography?.seed === f.seed;
     const flightTimeBeforeStep = f.time;
-    const admitEnemy: FlightInput["admitEnemy"] =
-      f.phantom?.blockadePhases || f.galaxy === 5
-        ? (flight, enemy) => {
-            if (flight.phantom?.blockadePhases && !phantomBlockadeAdmits(flight, enemy)) {
-              return false;
-            }
-            const courier =
-              flight.galaxy === 5 ? andromedaCourierActor(flight, enemy.id) : undefined;
-            return (
-              courier !== "held" &&
-              courier !== "ended" &&
-              input.admitEnemy?.(flight, enemy) !== false
-            );
-          }
-        : undefined;
-    // The drawn landmarks and exploration sites, which rocks pass beneath; a salvage site's
-    // frigate stands for it.
-    const pointsOfInterest = this.scannableSites(f).map(({ kind, x, y, ...site }) => ({
-      kind,
-      wreck: "opportunity" in site && site.opportunity.kind === "salvage",
-      x,
-      y,
-    }));
+    const admitEnemy = chapterEnemyAdmission(input, f);
+    const pointsOfInterest = drawnPointsOfInterest(this.scannableSites(f));
     const combatInput = {
       ...input,
       pointsOfInterest,
@@ -3915,40 +3883,7 @@ export class GameModel {
       dt,
       admitEnemy ? { ...combatInput, admitEnemy } : combatInput,
       f,
-      pacingActive
-        ? (distance, seconds, point) => {
-            const nearRoute = (travel.nearRoute ??= explorationRoute(this.state, f));
-            const region = nearRoute(point) ? "near" : "far";
-            const next = advanceExplorationPacing(
-              f.exploration?.pacing ?? EMPTY_EXPLORATION_PACING,
-              {
-                freshDistance: distance,
-                piloting: true,
-                region:
-                  region === "near"
-                    ? { kind: "nearRoute" }
-                    : { kind: "outer", targetSeconds: OUTER_OPPORTUNITY_SECONDS },
-                seconds,
-              },
-            );
-            const exploration = (f.exploration ??= { renewals: {}, version: 1 });
-            exploration.pacing = next.state;
-            if (next.opportunity === undefined) {
-              return;
-            }
-            const cell = cellOf(point);
-            const pending = next.state.pending;
-            if (!pending) {
-              exploration.pacing = { ...next.state, pending: { cell, region } };
-            } else if (
-              pending.cell !== cell &&
-              pending.region === region &&
-              (f.freshChunk === cell || !visitedChunk(f.visited, cell))
-            ) {
-              travel.attempt = { cell, ordinal: next.opportunity, region };
-            }
-          }
-        : undefined,
+      pacingActive ? explorationPacer(this.state, f, travel, cellOf) : undefined,
     );
     if (this.state.stationRestock) {
       advanceStationRestock(this.state.stationRestock, f.time - flightTimeBeforeStep);
