@@ -3,15 +3,15 @@ import {
   mountLoadingFailure,
 } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
 
-import { LOADING_LAYER, SCROLL } from "../data/layout.ts";
-import type { MountStartupFailure } from "../loading/index.ts";
+import { LOADING_LAYER, SCROLL } from "../../data/layout.ts";
+import type { MountStartupFailure } from "../../loading/index.ts";
 import {
   bindAdaRecoveryActionRoot,
   createAdaFactoryHoldBinding,
   rootPressGuard,
-} from "./actions/index.ts";
-import { adaForegroundInput } from "./foregroundInput.ts";
-import { loadingFailureLayout, VIEW_SCALE_EVENT, viewScale } from "./layout/core/index.ts";
+} from "../actions/index.ts";
+import { adaForegroundInput } from "../foregroundInput.ts";
+import { loadingFailureLayout, VIEW_SCALE_EVENT, viewScale } from "../layout/core/index.ts";
 
 function recoveryUnit(root: HTMLElement): number {
   const viewport = root.ownerDocument.defaultView;

@@ -1,7 +1,7 @@
 import type { UpdateProgress } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { loadingFailureChrome } from "../ui/loadingFailure.ts";
+import { loadingFailureChrome } from "../ui/loading/loadingFailure.ts";
 
 const kit = vi.hoisted(() => {
   const launch = {

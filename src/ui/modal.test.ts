@@ -9,7 +9,7 @@ import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
-import { LOADING_STYLE } from "./loadingBar.ts";
+import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   actionOrder,
   BUTTON_SLICE,

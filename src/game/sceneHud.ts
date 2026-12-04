@@ -21,7 +21,7 @@ import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
 import type { FlightState, Vec } from "../model/types.ts";
-import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
+import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/index.ts";
 import { createUseCallout } from "./chrome/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture } from "./sceneAssets.ts";

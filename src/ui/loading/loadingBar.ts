@@ -4,11 +4,11 @@ import {
   type DomProgressTiming,
 } from "@andornaut/game-kit/runtime/web/progress/dom/progressBar";
 
-import { LOADING_LAYER } from "../data/layout.ts";
-import { SCREEN } from "../data/screen.ts";
-import { subscribeLoadingProgress } from "../loading/index.ts";
-import { pixels, VIEW_SCALE_EVENT } from "./layout/core/index.ts";
-import { TEXT_TOKENS } from "./modal.ts";
+import { LOADING_LAYER } from "../../data/layout.ts";
+import { SCREEN } from "../../data/screen.ts";
+import { subscribeLoadingProgress } from "../../loading/index.ts";
+import { pixels, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
+import { TEXT_TOKENS } from "../modal.ts";
 
 // The loading bar's look (art/layout.md "Loading bar"), its whole spec in LOADING_BAR: along the
 // view's top edge at full width, insets ignored, 3 logical px high, above every UI layer

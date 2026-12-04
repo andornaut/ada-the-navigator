@@ -6,8 +6,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 
 import type { RequiredBootResources } from "../loading/index.ts";
-import { requireBootFonts } from "./requiredFonts.ts";
-import { requireBootUi } from "./requiredUi.ts";
+import { requireBootFonts, requireBootUi } from "./loading/index.ts";
 
 interface BootPage {
   readonly document: Document;

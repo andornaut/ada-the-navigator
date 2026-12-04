@@ -37,10 +37,9 @@ import {
 } from "../pwa/index.ts";
 import { saves } from "../saving/index.ts";
 import { bindAdaActionRoot, rootPressGuard } from "../ui/actions/index.ts";
-import { prepareBootReveal } from "../ui/bootReveal.ts";
-import { CRASH_SCREEN } from "../ui/crashScreen.ts";
-import { registerForegroundSurface } from "../ui/foregroundInput.ts";
-import { loadingFailureChrome } from "../ui/loadingFailure.ts";
+import { CRASH_SCREEN } from "../ui/crash/index.ts";
+import { prepareBootReveal, registerForegroundSurface } from "../ui/index.ts";
+import { loadingFailureChrome } from "../ui/loading/index.ts";
 import { followPageVisibility } from "./lifecycle.ts";
 
 const frameTurn = watchFrameTurn("landscape", window);

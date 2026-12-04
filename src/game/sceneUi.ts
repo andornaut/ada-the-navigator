@@ -83,8 +83,6 @@ import {
   updateOffer,
 } from "../pwa/index.ts";
 import { type CampaignSave, SAVE_RESTORE, saves } from "../saving/index.ts";
-import { pageStorage, screenShakes } from "../ui/deviceSettings.ts";
-import { registerForegroundBlock } from "../ui/foregroundInput.ts";
 import {
   aboardGalaxy,
   aboardLabel,
@@ -103,12 +101,19 @@ import {
   createStationView,
   createStorybook,
   fogColor,
+  galaxiesAvailable,
+  itemDetailName,
   loadStoryArt,
   mapDistance,
   type MapField,
   mapScreenLabels,
+  markerFootprints,
   markerName,
+  navigationEntry,
+  pageStorage,
   questContextIcon,
+  registerForegroundBlock,
+  screenShakes,
   type SheetArt,
   type ShipView,
   shopItemDetail,
@@ -116,11 +121,7 @@ import {
   stationRow,
   storyPageView,
 } from "../ui/index.ts";
-import { itemDetailName } from "../ui/itemDetailContent.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
-import { markerFootprints } from "../ui/markerFootprints.ts";
-import { navigationEntry } from "../ui/navigationEntry.ts";
-import { galaxiesAvailable } from "../ui/pause.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";

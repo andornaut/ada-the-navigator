@@ -30,7 +30,7 @@ import {
   USE_CALLOUT_FRAME,
   USE_SYMBOLS,
   useCalloutLayers,
-} from "../../ui/touchChrome.ts";
+} from "../../ui/index.ts";
 
 export const UI_MANIFEST_KEY = "ui-manifest";
 const UI_MANIFEST_PATH = "/art/ui/manifest.json";

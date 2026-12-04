@@ -45,17 +45,41 @@ import {
   rootPressGuard,
   subscribePressScope,
 } from "../../ui/actions/index.ts";
-import { type BackLayer, createBackStack, pressBack } from "../../ui/backStack.ts";
-import type { CheatAction } from "../../ui/cheatActions.ts";
 import { type CheatLabels, createCheats } from "../../ui/cheats/index.ts";
-import { consumeContextQuestUse, createContextQuestIcon } from "../../ui/contextQuestUse.ts";
-import type { DeviceStorage } from "../../ui/deviceSettings.ts";
 import {
   createItemNotices,
   type NoticePlaces,
   type PaintSwatch,
 } from "../../ui/flightFeedback/index.ts";
-import { registerForegroundSurface, registerGameEscape } from "../../ui/foregroundInput.ts";
+import {
+  activateNavigation,
+  type BackLayer,
+  type CheatAction,
+  consumeContextQuestUse,
+  createBackStack,
+  createContextQuestIcon,
+  createHudNavigationButton,
+  createNavigationButton,
+  createStatusPill,
+  createUpdateDialog,
+  createUseDisc,
+  createViewScaleBridge,
+  createWeaponSelector,
+  type DeviceStorage,
+  pillCount,
+  type PlayLayout,
+  pressBack,
+  refusalPose,
+  registerForegroundSurface,
+  registerGameEscape,
+  shieldDetails,
+  type StatusView,
+  STICK_DEPTHS,
+  stickViews,
+  type UpdateLabels,
+  type WeaponChoice,
+  type WeaponLabels,
+} from "../../ui/index.ts";
 import {
   HUD_BUTTON,
   HUD_ROW,
@@ -71,17 +95,13 @@ import {
   usePressed,
   VIEW_HOST_ID,
 } from "../../ui/layout/index.ts";
-import { createViewScaleBridge, type PlayLayout } from "../../ui/layoutDom/index.ts";
 import { createMenuCard } from "../../ui/menu/index.ts";
-import { activateNavigation, createNavigationButton } from "../../ui/navigationButton.ts";
 import {
   createPauseCards,
   type PauseLabels,
   type PauseOptions,
   type PauseState,
 } from "../../ui/pause/index.ts";
-import { createHudNavigationButton } from "../../ui/pauseButton.ts";
-import { refusalPose } from "../../ui/refusal.ts";
 import { createResourceCard } from "../../ui/resource/index.ts";
 import {
   createSettings,
@@ -90,13 +110,7 @@ import {
   type SettingsLabels,
   type SettingsOptions,
 } from "../../ui/settings/index.ts";
-import { shieldDetails } from "../../ui/shieldDetails.ts";
-import { createStatusPill, pillCount, type StatusView } from "../../ui/statusPill.ts";
-import { STICK_DEPTHS, stickViews } from "../../ui/sticks.ts";
-import { createUpdateDialog, type UpdateLabels } from "../../ui/updateDialog.ts";
-import { createUseDisc } from "../../ui/useDisc.ts";
 import { createWeaponDetailCard } from "../../ui/weaponDetail/index.ts";
-import { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "../../ui/weapons.ts";
 import { canvasSize, fitCanvasCamera, sceneFit } from "../camera/index.ts";
 import {
   createSpeedLine,

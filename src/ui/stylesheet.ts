@@ -7,7 +7,7 @@ import pagerCss from "@andornaut/game-kit/runtime/web/ui/dom/pager.css?raw";
 import { ACHIEVEMENTS_STYLE } from "./achievements/index.ts";
 import { BOSS_HUD_STYLE } from "./bossHud.ts";
 import { COMPLETION_INDICATOR_STYLE } from "./completionIndicator.ts";
-import { CONTROL_HELP_STYLE } from "./controlHelp.ts";
+import { CONTROL_HELP_STYLE } from "./controlHelp/index.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
@@ -24,7 +24,7 @@ import {
   SHIP_CARD_STYLE,
   STATION_STYLE,
 } from "./layout/styles/index.ts";
-import { LOADING_STYLE } from "./loadingBar.ts";
+import { LOADING_STYLE } from "./loading/index.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { NOTICE_STYLE } from "./notice.ts";
 import { PENNY_MARKERS_STYLE } from "./pennyMarkers.ts";

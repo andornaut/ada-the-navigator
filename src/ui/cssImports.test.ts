@@ -24,7 +24,7 @@ it("keeps side-effect stylesheet imports out of UI modules", () => {
   const importing = sources(UI)
     .filter((path) => /^import "[^"]+\.css";$/mu.test(readFileSync(path, "utf8")))
     .map((path) => relative(UI, path));
-  expect(importing).toEqual(["crashScreen.ts"]);
+  expect(importing).toEqual(["crash/crashScreen.ts"]);
 });
 
 it("serves the pager count and footer face rules in the UI stylesheet", async () => {

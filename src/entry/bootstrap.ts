@@ -11,11 +11,14 @@ import {
   startLoading,
 } from "../loading/index.ts";
 import { preparePhoneLaunch } from "../pwa/index.ts";
-import { CRASH_SCREEN } from "../ui/crashScreen.ts";
-import { mountLoading } from "../ui/loadingBar.ts";
-import { loadingFailureChrome, mountStartupFailure } from "../ui/loadingFailure.ts";
-import { requireBootFonts } from "../ui/requiredFonts.ts";
-import { requireBootUi } from "../ui/requiredUi.ts";
+import { CRASH_SCREEN } from "../ui/crash/index.ts";
+import {
+  loadingFailureChrome,
+  mountLoading,
+  mountStartupFailure,
+  requireBootFonts,
+  requireBootUi,
+} from "../ui/loading/index.ts";
 
 const app = document.getElementById("app");
 if (!app) {

@@ -13,14 +13,14 @@ const fixture = vi.hoisted(() => ({
   subscribe: vi.fn(),
 }));
 vi.mock("./crash.ts", () => ({}));
-vi.mock("../ui/crashScreen.ts", () => ({
+vi.mock("../ui/crash/crashScreen.ts", () => ({
   CRASH_SCREEN: { stopGameOnCrash: fixture.stopOnCrash },
 }));
 vi.mock("../pwa/index.ts", () => ({ preparePhoneLaunch: fixture.prepare }));
-vi.mock("../ui/loadingBar.ts", () => ({ mountLoading: fixture.mountLoading }));
+vi.mock("../ui/loading/loadingBar.ts", () => ({ mountLoading: fixture.mountLoading }));
 vi.mock("../loading/required.ts", () => ({ requiredLoading: { subscribe: fixture.subscribe } }));
-vi.mock("../ui/requiredFonts.ts", () => ({ requireBootFonts: fixture.requireFonts }));
-vi.mock("../ui/requiredUi.ts", () => ({ requireBootUi: fixture.requireUi }));
+vi.mock("../ui/loading/requiredFonts.ts", () => ({ requireBootFonts: fixture.requireFonts }));
+vi.mock("../ui/loading/requiredUi.ts", () => ({ requireBootUi: fixture.requireUi }));
 vi.mock("../loading/startup.ts", () => ({ startLoading: fixture.startLoading }));
 vi.mock("./main.ts", () => {
   fixture.importGame();
@@ -46,7 +46,7 @@ afterEach(() => vi.unstubAllGlobals());
 it("takes the unsupported branch before observing required resources or importing the game", async () => {
   fixture.prepare.mockReturnValue({ dispose: fixture.dispose, kind: "unsupported" });
   await import("./bootstrap.ts");
-  const { loadingFailureChrome } = await import("../ui/loadingFailure.ts");
+  const { loadingFailureChrome } = await import("../ui/loading/loadingFailure.ts");
   expect(fixture.prepare).toHaveBeenCalledExactlyOnceWith(loadingFailureChrome, fixture.app);
   expect(fixture.startLoading).not.toHaveBeenCalled();
   expect(fixture.subscribe).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ it("starts the original resource observer and import when the supported launch r
   );
   await import("./bootstrap.ts");
   expect(fixture.startLoading).toHaveBeenCalledOnce();
-  const { mountStartupFailure } = await import("../ui/loadingFailure.ts");
+  const { mountStartupFailure } = await import("../ui/loading/loadingFailure.ts");
   expect(fixture.startLoading.mock.calls[0]!.slice(3)).toEqual([
     {
       mountFailure: mountStartupFailure,

@@ -1558,13 +1558,13 @@ const recoveryRegistry = {
   text: readFileSync(new URL("../ui/actions/actionRegistry.ts", import.meta.url), "utf8"),
 };
 const recoveryStartup = {
-  path: "src/ui/loadingFailure.ts",
-  text: readFileSync(new URL("../ui/loadingFailure.ts", import.meta.url), "utf8"),
+  path: "src/ui/loading/loadingFailure.ts",
+  text: readFileSync(new URL("../ui/loading/loadingFailure.ts", import.meta.url), "utf8"),
 };
 
 const recoveryCrash = {
-  path: "src/ui/crashScreen.ts",
-  text: readFileSync(new URL("../ui/crashScreen.ts", import.meta.url), "utf8"),
+  path: "src/ui/crash/crashScreen.ts",
+  text: readFileSync(new URL("../ui/crash/crashScreen.ts", import.meta.url), "utf8"),
 };
 
 const crashAssertion = "completed.root.assertBindings()";
@@ -1596,7 +1596,7 @@ it.each(["caller", "adapter"] as const)(
       ...recoveryStartup,
       text:
         port === "caller"
-          ? recoveryStartup.text.replace("./actions/index.ts", "./actions/forwardingFixture.ts")
+          ? recoveryStartup.text.replace("../actions/index.ts", "../actions/forwardingFixture.ts")
           : recoveryStartup.text,
     };
     const inputs = [...canonicalBindings, recoveryRegistry, adapter, startup];
@@ -1649,8 +1649,8 @@ it.each([
   [
     "a foreign root factory",
     recoveryCrash,
-    'from "./actions/index.ts"',
-    'from "./foreignRecovery.ts"',
+    'from "../actions/index.ts"',
+    'from "../foreignRecovery.ts"',
   ],
   [
     "a root registered on the wrong host",

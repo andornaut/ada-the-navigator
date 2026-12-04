@@ -55,7 +55,7 @@ vi.mock("../ui/actions/holdActionsAdapter.ts", () => ({
 }));
 vi.mock("../ui/actions/pressScope.ts", () => ({ rootPressGuard: () => boot.appGuard }));
 vi.mock("./crash.ts", () => ({}));
-vi.mock("../ui/crashScreen.ts", () => ({
+vi.mock("../ui/crash/crashScreen.ts", () => ({
   CRASH_SCREEN: {
     stopGameOnCrash: (callback: () => void) => {
       boot.crash = callback;
@@ -225,7 +225,7 @@ it("keeps launch before storage and passes the complete save result to the scene
   const { attempt } = await entry();
   const pending = attempt.start();
   await settle();
-  const { loadingFailureChrome } = await import("../ui/loadingFailure.ts");
+  const { loadingFailureChrome } = await import("../ui/loading/loadingFailure.ts");
   expect(boot.launch).toHaveBeenCalledExactlyOnceWith(loadingFailureChrome);
   expect(boot.load).toHaveBeenCalledOnce();
   expect(boot.game).not.toHaveBeenCalled();

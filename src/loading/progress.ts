@@ -12,7 +12,7 @@ import type {
   UpdateProgress,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 
-// The one loading bar along the top edge of the play area (src/ui/loadingBar.ts): the launch's
+// The one loading bar along the top edge of the play area (src/ui/loading/loadingBar.ts): the launch's
 // first install and boot in front, then the loads the player waits for, over the background work.
 // Known progress fills, holds and fades, work of unknown total travels, and nothing shows while
 // idle.

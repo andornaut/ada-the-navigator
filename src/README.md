@@ -45,6 +45,11 @@ describes their implementation.
   and the controls that wire them to the scene and the interface (`controls.ts`).
 - **UI:** [`src/ui/`](ui/) holds the HTML interface drawn over the canvas: the
   start screen, cards, storybook, station, map, settings, HUD and touch sticks.
+  [`src/ui/index.ts`](ui/index.ts) is its entry for the scene. The crash screen
+  ([`src/ui/crash/`](ui/crash/)) and the startup loading views
+  ([`src/ui/loading/`](ui/loading/)), which load before the game, and control
+  help ([`src/ui/controlHelp/`](ui/controlHelp/)), which the landing page build
+  also reads, have entries of their own, as does each dedicated UI area.
   [`src/ui/layout/index.ts`](ui/layout/index.ts) exposes shared geometry and
   layout tokens. Its core area, [`src/ui/layout/core/index.ts`](ui/layout/core/index.ts),
   holds the tokens, units, play view frame and card and control frames that the

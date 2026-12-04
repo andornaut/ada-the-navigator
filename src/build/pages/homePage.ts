@@ -11,7 +11,7 @@ import {
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { HOME_COPY } from "../../data/homeCopy.ts";
-import { controlHelpMarkup, escaped } from "../../ui/controlHelp.ts";
+import { controlHelpMarkup, escaped } from "../../ui/controlHelp/index.ts";
 
 interface HomeCopy {
   readonly description: string;

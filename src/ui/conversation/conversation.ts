@@ -44,7 +44,7 @@ export {
   SPEAKING_FRAME_MS,
   TAB_COLOURS,
 } from "../dialoguePortraits.ts";
-import { controlHelpText, createControlHelp } from "../controlHelp.ts";
+import { controlHelpText, createControlHelp } from "../controlHelp/index.ts";
 import {
   CARD_CLOSE,
   CONVERSATION_BOX,

@@ -19,18 +19,18 @@ import {
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
-import { BUILD_LABEL } from "../buildLabel.ts";
-import { CRASH_COPY } from "../data/crashCopy.ts";
-import { TEXT_BUTTON } from "../data/layout.ts";
-import { SCREEN } from "../data/screen.ts";
+import { BUILD_LABEL } from "../../buildLabel.ts";
+import { CRASH_COPY } from "../../data/crashCopy.ts";
+import { TEXT_BUTTON } from "../../data/layout.ts";
+import { SCREEN } from "../../data/screen.ts";
 import {
   bindAdaRecoveryActionRoot,
   createAdaFactoryHoldBinding,
   rootPressGuard,
-} from "./actions/index.ts";
-import { adaForegroundInput } from "./foregroundInput.ts";
-import { CARD_WIDTH_CAPS, COLOURS, pixels, SCROLL } from "./layout/core/index.ts";
-import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
+} from "../actions/index.ts";
+import { adaForegroundInput } from "../foregroundInput.ts";
+import { CARD_WIDTH_CAPS, COLOURS, pixels, SCROLL } from "../layout/core/index.ts";
+import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 
 // Recovery uses the primary control face, lip and cream text without game resources.
 export const CRASH_COLOURS: CrashColours = {

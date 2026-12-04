@@ -77,13 +77,16 @@ const ENCAPSULATED_AREAS = [
   "src/ui/achievements/",
   "src/ui/actions/",
   "src/ui/cheats/",
+  "src/ui/controlHelp/",
   "src/ui/conversation/",
+  "src/ui/crash/",
   "src/ui/exchange/",
   "src/ui/flightFeedback/",
   "src/ui/galaxy/",
   "src/ui/layout/core/",
   "src/ui/layout/styles/",
   "src/ui/layout/",
+  "src/ui/loading/",
   "src/ui/map/layout/",
   "src/ui/map/",
   "src/ui/menu/",
@@ -97,6 +100,7 @@ const ENCAPSULATED_AREAS = [
   "src/ui/station/",
   "src/ui/story/",
   "src/ui/weaponDetail/",
+  "src/ui/",
 ];
 
 /** The layers, lowest first, each holding paths no other layer holds. */

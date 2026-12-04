@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { CONTROL_WORDS } from "../data/controlWords.ts";
-import { CONVERSATIONS } from "../data/conversations.ts";
-import { HOME_COPY } from "../data/homeCopy.ts";
-import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
-import { uiIconUrl } from "../data/uiIconUrl.ts";
+import { CONTROL_WORDS } from "../../data/controlWords.ts";
+import { CONVERSATIONS } from "../../data/conversations.ts";
+import { HOME_COPY } from "../../data/homeCopy.ts";
+import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { INLINE_CONTROL } from "../layout/core/controls.ts";
+import { TYPE } from "../layout/core/tokens.ts";
 import {
   CONTROL_ICONS,
   controlHelpMarkup,
@@ -14,8 +16,6 @@ import {
   controlHelpText,
   createControlHelp,
 } from "./controlHelp.ts";
-import { INLINE_CONTROL } from "./layout/core/controls.ts";
-import { TYPE } from "./layout/core/tokens.ts";
 
 // A stand-in for the few DOM members the renderer uses.
 class FakeNode {
@@ -81,7 +81,10 @@ describe("control help tokens", () => {
 describe("control icons", () => {
   it("uses Art's 16 by 16 vectors, 4 after the name and centred on the line", () => {
     for (const key of Object.values(CONTROL_ICONS)) {
-      const svg = readFileSync(new URL(`../../public${uiIconUrl(key)}`, import.meta.url), "utf8");
+      const svg = readFileSync(
+        new URL(`../../../public${uiIconUrl(key)}`, import.meta.url),
+        "utf8",
+      );
       expect(svg).toMatch(/<svg\b[^>]*\bwidth="16"[^>]*\bheight="16"/u);
     }
     expect(INLINE_CONTROL).toEqual({ gap: 4, icon: 16, inset: 2 });

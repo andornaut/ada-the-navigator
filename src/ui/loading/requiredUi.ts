@@ -4,7 +4,7 @@ import {
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 
-import type { RequiredUi } from "../loading/index.ts";
+import type { RequiredUi } from "../../loading/index.ts";
 
 interface UiPage {
   readonly document: Pick<Document, "baseURI" | "createElement">;
