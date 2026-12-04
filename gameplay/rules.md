@@ -1992,12 +1992,12 @@ one ninth per chunk. Each of these requests shrinks in a chunk by the share
 covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
 are not exclusion zones and do not count as covered. Enemy columns count
-groups. Frigate groups include their escorts. Capital encounters use authored
-placements and have zero ambient density in every region.
+groups. Frigate and capital groups include their escorts. Ambient capitals
+appear only in Phantom's outer region; other capitals are authored placements.
 
 The table sets the feature and per-kind enemy requests. Lattice spacing and
 occupancy remain set by [ambient admission](ships.md#ambient-admission), with
-roster weights and the frigate heavy share described in [Ships](ships.md#difficulty).
+roster weights described in [Ships](ships.md#ambient-admission).
 Regions are the [geographic regions](ships.md#ambient-admission) by distance from the galactic
 center: inner below 10000 world units, middle from 10000 to below 25000 and
 outer from 25000 (planner bands 0, 1 and 2). Feature and enemy densities blend
@@ -2010,24 +2010,24 @@ radii.
 
 | Galaxy    | Region | Features | `swarm` | `fighter` | `interceptor` | `retaliator` | `frigate` | `capital` |
 | --------- | ------ | -------: | ------: | --------: | ------------: | -----------: | --------: | --------: |
-| Sunflower | inner  |     2.25 |   0.080 |     0.066 |             0 |            0 |         0 |         0 |
-|           | middle |     2.40 |   0.066 |     0.058 |             0 |        0.022 |         0 |         0 |
-|           | outer  |     2.25 |   0.058 |     0.051 |         0.014 |        0.022 |         0 |         0 |
-| Whirlpool | inner  |     1.95 |   0.042 |     0.050 |         0.025 |        0.017 |     0.025 |         0 |
-|           | middle |     1.80 |   0.042 |     0.050 |         0.025 |        0.017 |     0.025 |         0 |
-|           | outer  |     1.65 |   0.042 |     0.050 |         0.025 |        0.017 |     0.025 |         0 |
-| Needle    | inner  |     1.95 |   0.042 |     0.052 |         0.052 |        0.017 |     0.037 |         0 |
-|           | middle |     2.10 |   0.042 |     0.052 |         0.052 |        0.017 |     0.037 |         0 |
-|           | outer  |     2.10 |   0.042 |     0.052 |         0.052 |        0.017 |     0.037 |         0 |
-| Andromeda | inner  |     2.10 |   0.044 |     0.066 |         0.033 |        0.022 |     0.051 |         0 |
-|           | middle |     2.25 |   0.044 |     0.066 |         0.033 |        0.022 |     0.051 |         0 |
-|           | outer  |     2.10 |   0.044 |     0.066 |         0.033 |        0.022 |     0.051 |         0 |
-| Cartwheel | inner  |     2.10 |   0.073 |     0.116 |         0.035 |        0.029 |     0.041 |         0 |
-|           | middle |     2.10 |   0.073 |     0.116 |         0.035 |        0.029 |     0.041 |         0 |
-|           | outer  |     1.95 |   0.073 |     0.116 |         0.035 |        0.029 |     0.041 |         0 |
-| Phantom   | inner  |     2.10 |   0.059 |     0.081 |         0.049 |        0.023 |     0.122 |         0 |
-|           | middle |     2.10 |   0.059 |     0.081 |         0.049 |        0.023 |     0.122 |         0 |
-|           | outer  |     1.95 |   0.059 |     0.081 |         0.049 |        0.023 |     0.122 |         0 |
+| Sunflower | inner  |     2.25 |   0.244 |     0.200 |             0 |            0 |         0 |         0 |
+|           | middle |     2.40 |   0.200 |     0.178 |             0 |        0.067 |         0 |         0 |
+|           | outer  |     2.25 |   0.178 |     0.155 |         0.044 |        0.067 |         0 |         0 |
+| Whirlpool | inner  |     1.95 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
+|           | middle |     1.80 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
+|           | outer  |     1.65 |   0.105 |     0.126 |         0.063 |        0.042 |     0.063 |         0 |
+| Needle    | inner  |     1.95 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
+|           | middle |     2.10 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
+|           | outer  |     2.10 |   0.084 |     0.105 |         0.105 |        0.033 |     0.075 |         0 |
+| Andromeda | inner  |     2.10 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
+|           | middle |     2.25 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
+|           | outer  |     2.10 |   0.092 |     0.137 |         0.069 |        0.046 |     0.107 |         0 |
+| Cartwheel | inner  |     2.10 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
+|           | middle |     2.10 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
+|           | outer  |     1.95 |   0.106 |     0.170 |         0.051 |        0.043 |     0.158 |         0 |
+| Phantom   | inner  |     2.10 |   0.138 |     0.192 |         0.115 |            0 |     0.288 |         0 |
+|           | middle |     2.10 |   0.138 |     0.192 |         0.115 |            0 |     0.288 |         0 |
+|           | outer  |     1.95 |   0.131 |     0.182 |         0.109 |            0 |     0.274 |     0.036 |
 
 A target passes when at least 90% of sampled 3x3-chunk areas, over fixed seeds
 in every galaxy and region, deliver at least 90% of their requested count.

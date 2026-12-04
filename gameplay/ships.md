@@ -285,14 +285,14 @@ Small craft:
 
 Heavies:
 
-| Position | `frigate` hull | Frigate weapons | `capital` hull | Capital weapons | Heavy share | Turret platform hull | Hostile station hull |
-| -------: | -------------: | --------------: | -------------: | --------------: | ----------: | -------------------: | -------------------: |
-|        1 |             60 |               2 |            100 |               4 |          ×1 |                  100 |               Absent |
-|        2 |             65 |               2 |            120 |               4 |          ×1 |                  100 |               Absent |
-|        3 |             70 |               3 |            140 |               6 |        ×1.2 |                  120 |               Absent |
-|        4 |             75 |               3 |            160 |               6 |        ×1.3 |                  120 |                  200 |
-|        5 |             80 |               4 |            180 |               8 |        ×1.4 |                  140 |                  225 |
-|        6 |             85 |               4 |            200 |               8 |        ×1.5 |                  140 |                  250 |
+| Position | `frigate` hull | Frigate weapons | `capital` hull | Capital weapons | Turret platform hull | Hostile station hull |
+| -------: | -------------: | --------------: | -------------: | --------------: | -------------------: | -------------------: |
+|        1 |             60 |               2 |            100 |               4 |                  100 |               Absent |
+|        2 |             65 |               2 |            120 |               4 |                  100 |               Absent |
+|        3 |             70 |               3 |            140 |               6 |                  120 |               Absent |
+|        4 |             75 |               3 |            160 |               6 |                  120 |                  200 |
+|        5 |             80 |               4 |            180 |               8 |                  140 |                  225 |
+|        6 |             85 |               4 |            200 |               8 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Outside Sunflower's staged ambient roster,
   the group bonus adds to both ends of each `swarm` and `fighter` group range. Lead is how much of Ada's movement enemy
@@ -304,8 +304,8 @@ Heavies:
   weapon counts above. Each fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the 20-degree
   nose arc. Art places these weapons on each hull's prow.
-- Heavy share multiplies the ambient roster's `frigate` weights before
-  normalization. Placed platforms have no weight.
+- Roster weights are the weights each roll uses. Placed platforms have no
+  weight.
 
 ### Enemy aim
 
@@ -398,7 +398,7 @@ the front guns.
 Turrets and front mounts use the established firing clocks and stagger order.
 A ship can have at most four active mines across all its Mine Layers.
 
-Platform active mounts are `port` and `starboard` in Cartwheel, plus `aft` in
+Platform active mounts are `port` and `starboard` in Needle and Cartwheel, plus `aft` in
 Phantom. A hostile station uses all eight mounts in every galaxy, with each
 pair on opposite mounts: Heavy Missile on `weapon-0` and `weapon-4`, Ring burst
 on `weapon-1` and `weapon-5`, Phaser on `weapon-2` and `weapon-6`, and Rapid
@@ -507,7 +507,8 @@ named bosses.
 
 ## Ambient admission
 
-The ambient roster uses frigates and smaller ships in every galaxy.
+The ambient roster uses frigates and smaller ships in every galaxy, and
+capitals in Phantom's outer region.
 
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
@@ -532,8 +533,13 @@ excluded rather than trimmed, and admission never raises the cap.
 
 ### Required guard frigates and support fighters
 
-General ambient frigates retain two mandatory fighter escorts. One ambient
-formation counts as three hulls; a pair counts as six. Admit the complete
+Every heavy has one escort type: an ambient frigate brings two `fighter`
+escorts, an ambient capital two `interceptor` escorts, a hostile station two
+`swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime))
+and a platform one `retaliator` worker ([Platforms](#platforms)). One ambient
+frigate or capital formation counts as three hulls; a frigate pair counts as
+six. An ambient capital uses its galaxy's `capital` hull, weapons and
+`siege` behaviour, not a named boss. Admit the complete
 formation within existing population, archetype and footprint caps or wait.
 Required story/quest guard frigates are always present; only their support
 fighters may number zero to two. Reserve actual required sites, hulls and
@@ -638,16 +644,20 @@ archetype: currents change how the existing ones fight.
 
 Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 
-| Archetype     | Encounter | Group | Weight | Behaviours                                   |
-| ------------- | --------- | ----: | -----: | -------------------------------------------- |
-| `swarm`       | Pack      |   2–8 |   0.20 | `swarm`; packs `flee` after losses           |
-| `fighter`     | Patrol    |     4 |   0.25 | `chase`; a group shares pack morale          |
-| `interceptor` | Pair      |     2 |   0.25 | `strafe`                                     |
-| `retaliator`  | Solo      |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo      |     1 |   0.15 | `siege`; size 5 Ada widths                   |
+| Archetype     | Encounter   | Group | Weight | Behaviours                                                |
+| ------------- | ----------- | ----: | -----: | --------------------------------------------------------- |
+| `swarm`       | Pack        |   2–8 |   0.20 | `swarm`; packs `flee` after losses                        |
+| `fighter`     | Patrol      |     4 |   0.25 | `chase`; a group shares pack morale                       |
+| `interceptor` | Pair        |     2 |   0.25 | `strafe`                                                  |
+| `retaliator`  | Solo        |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
+| `frigate`     | Solo        |     1 |   0.18 | `siege`; size 5 Ada widths                                |
+| `platform`    | Wreck guard |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
 
 No encounter is placed
-inside a gate run's channel; a pack waits at the Eye's exit.
+inside a gate run's channel; a pack waits at the Eye's exit. Drones strip
+Needle's environmental wrecks: each time a wreck loads, an unseeded draw gives
+it a [platform](#platforms) at its edge with a 40% chance, with a Cargo Hauler
+worker patrolling the wreck.
 
 ## Andromeda roster
 
@@ -659,7 +669,7 @@ Andromeda's drones hunt in the open, in larger patrols with more frigates.
 | `fighter`     | Patrol       |     4 |   0.30 | `hitAndRun`; a group shares pack morale      |
 | `interceptor` | Pair         |     2 |   0.15 | `strafe`                                     |
 | `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo or pair |   1–2 |   0.18 | `siege`; size 5 Ada widths                   |
+| `frigate`     | Solo or pair |   1–2 |   0.23 | `siege`; size 5 Ada widths                   |
 
 Drones never target
 the courier Pip or the settlers' ships.
@@ -669,14 +679,14 @@ the courier Pip or the settlers' ships.
 Cartwheel's drones are claim jumpers: they gather at ore fields and hit and run
 any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 
-| Archetype     | Encounter       | Group | Weight | Behaviours                                               |
-| ------------- | --------------- | ----: | -----: | -------------------------------------------------------- |
-| `swarm`       | Pack            |   2–7 |   0.25 | `swarm`; packs `flee` after losses                       |
-| `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                  |
-| `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                 |
-| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread             |
-| `frigate`     | Solo            |     1 |   0.10 | `siege`; size 5 Ada widths                               |
-| `platform`    | Ore-field guard |     1 |      – | `stationary`: two required turrets; placed, not weighted |
+| Archetype     | Encounter       | Group | Weight | Behaviours                                                    |
+| ------------- | --------------- | ----: | -----: | ------------------------------------------------------------- |
+| `swarm`       | Pack            |   2–7 |   0.25 | `swarm`; packs `flee` after losses                            |
+| `fighter`     | Claim jumpers   |     4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
+| `interceptor` | Solo or pair    |   1–2 |   0.12 | `strafe`                                                      |
+| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
+| `frigate`     | Solo or pair    |   1–2 |   0.37 | `siege`; size 5 Ada widths                                    |
+| `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
 An ore field is a seeded cluster of 6 to 10 ordinary rocks about 900 world units
 across, placed like stations: at least 3000 world units apart and 1500 from the
@@ -689,12 +699,20 @@ unit radius around its centre, its 450 radius plus a 150 margin. A claim-jumper
 group whose anchor lies within half the
 [encounter spacing](#ambient-admission) of an ore field gathers there half the time.
 
-The `platform` is Cartwheel's one new archetype: fixed guards need a ship that
-holds its position, and every existing archetype moves. It uses `stationary`,
-like a hostile station.
+### Platforms
 
-- **Placement:** each time an ore field loads, an unseeded draw gives it a
-  platform at its edge with a 40% chance, so unguarded ore is always nearby. Its hull is one drawn frame
+A `platform` is a fixed guard for a work site: an environmental wreck in
+Needle or an ore field in Cartwheel. It uses `stationary`, like a hostile
+station.
+
+- **Placement:** each time a guarded site loads, an unseeded draw gives it a
+  platform at its edge with a 40% chance, so an unguarded site is always
+  nearby.
+- **Worker:** each platform has one `retaliator` worker of the site's body: a
+  Mining Freighter tracing the ore field's rocks, or a Cargo Hauler patrolling
+  the wreck. The worker ignores Ada until she hits it. The platform and worker
+  are placed and despawn together, and a destroyed worker is not replaced
+  within a flight. Its hull is one drawn frame
   that never rotates and has no thrust jets.
 - **Hull and mounts:** two turrets and the position's platform hull HP
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
@@ -705,8 +723,8 @@ like a hostile station.
   [Enemy weapons](#enemy-weapons). It stops firing beyond its reach and never
   pursues.
 - **State:** a platform despawns with other ambient enemies
-  ([Ranges](rules.md#ranges)). When its field loads again, the field rolls its
-  platform afresh; a new platform is complete at full HP. The ore field stays. Ada bounces off the intact platform
+  ([Ranges](rules.md#ranges)). When its site loads again, the site rolls its
+  platform afresh; a new platform is complete at full HP. The site stays. Ada bounces off the intact platform
   on contact. It uses the [platform reward](economy.md#earning-stardust).
 
 ## Phantom roster
@@ -718,8 +736,10 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 | `swarm`       | Pack         |   2–8 |   0.18 | `swarm`; packs `flee` after losses           |
 | `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale          |
 | `interceptor` | Pair         |     2 |   0.15 | `strafe`                                     |
-| `retaliator`  | Solo         |     1 |   0.07 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo or pair |   1–2 |   0.25 | `siege`; size 5 Ada widths                   |
+| `frigate`     | Solo or pair |   1–2 |  0.375 | `siege`; size 5 Ada widths                   |
+| `capital`     | Solo         |     1 |   0.05 | `siege`; outer region only; two interceptors |
+
+Phantom has no retaliators: Archie's home guard flies only attack ships.
 
 Blockades and the finale's waves draw from this roster (see
 [the version one rules](rules.md#galaxy-six-phantom-the-finale)). Once the
