@@ -162,10 +162,11 @@ describe("spawner admission", () => {
       expect(policy.localRadius).toBe(900);
       expect(policy.maxNearbyCapitals).toBe(1);
       expect(policy.memberSpacing).toBe(galaxy === 3 || galaxy === 4 ? 110 : 100);
-      for (const stage of policy.stages) {
+      for (const [index, stage] of policy.stages.entries()) {
+        // Ambient capitals join only the outer region's roster.
         expect(stage.roster).toEqual(
           encounterTable(galaxy)
-            .filter(({ archetype }) => archetype !== "capital")
+            .filter(({ outerOnly }) => index === 2 || !outerOnly)
             .map((entry) =>
               entry.archetype === "fighter"
                 ? { ...entry, groupSize: [FIGHTER_GROUP_TARGET, FIGHTER_GROUP_TARGET] }
@@ -250,21 +251,24 @@ describe("spawner admission", () => {
     }
   });
 
-  it("budgets the whole capital battle, its large footprint and the one-capital limit", () => {
-    const laterPolicy = SPAWNER_POLICIES[3];
-    const stage = SPAWNER_POLICIES[3].stages[1]!;
+  it("budgets an ambient capital formation as four hulls, its footprint and the one-capital limit", () => {
+    // Needle's outer region: a budget of 6, plus the capital's allowance of 2.
+    const laterPolicy = SPAWNER_POLICIES[4];
+    const stage = SPAWNER_POLICIES[4].stages[2]!;
     const plan = {
       archetype: "capital",
       count: 1,
-      escorts: { archetype: "fighter", count: 4 },
+      escorts: { archetype: "interceptor", count: 3 },
     } as const;
-    expect(fitsEncounter(laterPolicy, spawnerStage(3, 0), [], plan)).toBe(true);
+    expect(fitsEncounter(laterPolicy, spawnerStage(4, 0), [], plan)).toBe(true);
     expect(fitsEncounter(laterPolicy, stage, [], plan)).toBe(true);
-    const capital = encounterTable(5).find(({ archetype }) => archetype === "capital")!;
-    expect(capital.escorts).toEqual(plan.escorts);
-    const objects = [occupant("old:0", centre), occupant("old:1", centre)];
+    for (const galaxy of [4, 5, 2, 6] as const) {
+      const capital = encounterTable(galaxy).find(({ archetype }) => archetype === "capital")!;
+      expect(capital.escorts).toEqual(plan.escorts);
+    }
+    const objects = Array.from({ length: 4 }, (_, index) => occupant(`old:${index}`, centre));
     expect(fitsEncounter(laterPolicy, stage, objects, plan)).toBe(true);
-    expect(fitsEncounter(laterPolicy, stage, [...objects, occupant("old:2", centre)], plan)).toBe(
+    expect(fitsEncounter(laterPolicy, stage, [...objects, occupant("old:4", centre)], plan)).toBe(
       false,
     );
     expect(fitsEncounter(laterPolicy, stage, [occupant("capital", centre, "capital")], plan)).toBe(
@@ -285,7 +289,7 @@ describe("spawner admission", () => {
     for (const distance of [0, 9500, 10000, 20000, 24500, 25000, 40000]) {
       const stage = spawnerStage(3, distance);
       expect(stage.roster.some(({ archetype }) => archetype === "capital")).toBe(false);
-      expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.95);
+      expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.909);
       expect(stage.roster.filter(({ weight }) => weight > 0).at(-1)?.archetype).toBe("frigate");
     }
   });

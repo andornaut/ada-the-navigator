@@ -65,7 +65,7 @@
           "role": "turret"
         },
         {
-          "fire": "bolt",
+          "fire": "dot",
           "id": "weapon-right",
           "offset": [0.34740740740740744, -0.2977777777777778],
           "order": 4,
@@ -79,7 +79,7 @@
           "role": "turret"
         },
         {
-          "fire": "dot",
+          "fire": "bolt",
           "id": "weapon-rear-right",
           "offset": [0.4168888888888889, 0.07940740740740741],
           "order": 6,

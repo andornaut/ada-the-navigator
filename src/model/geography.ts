@@ -1,5 +1,5 @@
 import { ECONOMY } from "../data/economy.ts";
-import { ordinaryHeavy } from "../data/enemyIdentity.ts";
+import { AMBIENT_PACK_PREFIX, ordinaryHeavy } from "../data/enemyIdentity.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
 import type { GameContent } from "../data/types.ts";
@@ -334,6 +334,12 @@ export function worldDiscardNotable(
   }
   delete flight.world.notables[id];
 }
+/**
+ * The role of a platform's escort: ambient, yet a destroyed one leaves a casualty record so it is
+ * not placed again within the flight (gameplay/ships.md "Platforms").
+ */
+export const PLATFORM_ESCORT_ROLE = "platform-escort";
+
 /** Null records suppress defeated notable identities before any later template admission. */
 export function worldRecordObjectRemoval(
   context: GeographyContext,
@@ -341,6 +347,11 @@ export function worldRecordObjectRemoval(
   object: SpaceObject,
   flight: FlightState,
 ): void {
+  if (object.role === PLATFORM_ESCORT_ROLE) {
+    forgetActor(flight, object.id);
+    flight.world.notables[object.id] = null;
+    return;
+  }
   if (
     !persistentObject(object) &&
     (object.kind === "enemy" || !markerObjectTracked(flight, object))
@@ -555,7 +566,7 @@ export function encounterOf(packId: string): string {
 }
 /** The pack of the ambient group planned in the chunk with key `chunk`. */
 export function ambientPackId(chunk: string): string {
-  return `pack:${chunk}`;
+  return `${AMBIENT_PACK_PREFIX}${chunk}`;
 }
 /** A pack member's ship id, by its index in the pack. */
 export function packMemberId(packId: string, index: number): string {

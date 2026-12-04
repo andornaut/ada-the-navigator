@@ -716,8 +716,8 @@ describe("integrated combat", () => {
 
   it("releases a capital mount's three Scattershot rows at its shared weapon level", () => {
     const flight = emptyIn(6);
-    // Within the Scattershot's 125 reach from its muzzle.
-    const { mount, target } = armedWith("capital", 6, "scattershot", { x: 80, y: 0 });
+    // Within the Scattershot's 125 reach from its muzzle on the bow's claw, nose on to Ada.
+    const { mount, target } = armedWith("capital", 6, "scattershot", { x: 160, y: 0 });
     const definition = enemyEquipmentDefinition(6, target.enemy!);
     const part = definition.hardpoints.find((part) => part.id === mount);
     if (part?.kind !== "weapon") {
@@ -1091,25 +1091,32 @@ describe("rotating hulls", () => {
 });
 
 describe("galaxy encounters", () => {
-  it.each(GALAXY_NUMBERS)("generates ordinary packs without capitals in galaxy %i", (galaxy) => {
-    const flight = createUnpopulatedFlight(CONTENT, galaxy, 17);
-    flight.topology = CURRENT_FLIGHT_TOPOLOGY;
-    const packs = new Set<string>();
-    for (const x of [5000, 14000, 29500]) {
-      for (const y of [-3200, 2200, 5400]) {
-        flight.player = { x, y };
-        stepFlight(CONTENT, 0.001, idle, flight);
-        for (const object of flight.objects) {
-          const enemy = object.enemy;
-          if (enemy?.packId?.startsWith("pack:")) {
-            packs.add(enemy.packId);
-            expect(enemy.archetype, object.id).not.toBe("capital");
+  it.each(GALAXY_NUMBERS)(
+    "generates ordinary packs with capitals only in the outer region from Needle on, galaxy %i",
+    (galaxy) => {
+      const flight = createUnpopulatedFlight(CONTENT, galaxy, 17);
+      flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+      const packs = new Set<string>();
+      for (const x of [5000, 14000, 29500]) {
+        for (const y of [-3200, 2200, 5400]) {
+          flight.player = { x, y };
+          stepFlight(CONTENT, 0.001, idle, flight);
+          for (const object of flight.objects) {
+            const enemy = object.enemy;
+            if (enemy?.packId?.startsWith("pack:")) {
+              packs.add(enemy.packId);
+              if (enemy.archetype === "capital") {
+                // Outer from 25000, its roster blending in from 24000.
+                expect(ROUTE_POSITION[galaxy], object.id).toBeGreaterThanOrEqual(3);
+                expect(Math.hypot(object.x, object.y), object.id).toBeGreaterThan(24000);
+              }
+            }
           }
         }
       }
-    }
-    expect(packs.size).toBeGreaterThan(0);
-  });
+      expect(packs.size).toBeGreaterThan(0);
+    },
+  );
 
   it.each([
     // Perception is 1000 at every route position.
@@ -1203,9 +1210,9 @@ describe("galaxy encounter tables", () => {
     [
       2,
       {
-        capital: [1, 1, 0.03],
+        capital: [1, 1, 0.044],
         fighter: [2, 4, 0.4],
-        frigate: [1, 1, 0.1],
+        frigate: [1, 2, 0.191],
         interceptor: [1, 2, 0.12],
         retaliator: [1, 1, 0.1],
         swarm: [5, 7, 0.25],
@@ -1215,7 +1222,7 @@ describe("galaxy encounter tables", () => {
       3,
       {
         fighter: [3, 4, 0.3],
-        frigate: [1, 1, 0.15],
+        frigate: [1, 1, 0.109],
         interceptor: [1, 2, 0.15],
         retaliator: [1, 1, 0.1],
         swarm: [5, 8, 0.25],
@@ -1227,8 +1234,9 @@ describe("galaxy encounter tables", () => {
       encounters.map((entry) => [entry.archetype, [...entry.groupSize, entry.weight]]),
     );
     expect(table).toEqual(roster);
+    // Cartwheel's ambient capital brings three interceptors; Whirlpool has none.
     expect(encounters.find((entry) => entry.escorts)?.escorts).toEqual(
-      galaxy === 3 ? undefined : { archetype: "fighter", count: 4 },
+      galaxy === 3 ? undefined : { archetype: "interceptor", count: 3 },
     );
     // Every roll lands in the chosen archetype's group range.
     const next = rolls(galaxy * 7919);

@@ -2,10 +2,13 @@ import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import type { GalaxyNumber } from "./types.ts";
 
-/** Ambient enemy group targets per region; frigate groups include escorts. */
+/** Ambient enemy group targets per region; frigate and capital groups include escorts. */
 export type EnemyGroupTargets = Readonly<
   Record<
-    Extract<EnemyArchetype, "fighter" | "frigate" | "interceptor" | "retaliator" | "swarm">,
+    Extract<
+      EnemyArchetype,
+      "capital" | "fighter" | "frigate" | "interceptor" | "retaliator" | "swarm"
+    >,
     number
   >
 >;
@@ -93,7 +96,8 @@ export const SPAWN_BLEND_WIDTH = 2000;
 
 const region = (
   features: number,
-  [swarm, fighter, interceptor, retaliator, frigate]: readonly [
+  [swarm, fighter, interceptor, retaliator, frigate, capital]: readonly [
+    number,
     number,
     number,
     number,
@@ -101,51 +105,51 @@ const region = (
     number,
   ],
 ): RegionSpawnTargets => ({
-  enemies: { fighter, frigate, interceptor, retaliator, swarm },
+  enemies: { capital, fighter, frigate, interceptor, retaliator, swarm },
   features,
 });
 
 /**
  * Mean counts per open 3x3-chunk area by galaxy and region (inner, middle, outer), from
- * gameplay/rules.md "Spawn targets". Enemy columns count groups.
+ * gameplay/rules.md "Spawn targets", in its column order. Enemy columns count groups.
  */
 export const SPAWN_TARGETS: Readonly<
   Record<GalaxyNumber, readonly [RegionSpawnTargets, RegionSpawnTargets, RegionSpawnTargets]>
 > = {
   // Sunflower
   1: [
-    region(2.25, [0.08, 0.066, 0, 0, 0]),
-    region(2.4, [0.066, 0.058, 0, 0.022, 0]),
-    region(2.25, [0.058, 0.051, 0.014, 0.022, 0]),
+    region(2.25, [0.08, 0.066, 0, 0, 0, 0]),
+    region(2.4, [0.066, 0.058, 0, 0.022, 0, 0]),
+    region(2.25, [0.058, 0.051, 0.014, 0.022, 0, 0]),
   ],
   // Cartwheel
   2: [
-    region(2.1, [0.073, 0.116, 0.035, 0.029, 0.041]),
-    region(2.1, [0.073, 0.116, 0.035, 0.029, 0.041]),
-    region(1.95, [0.073, 0.116, 0.035, 0.029, 0.041]),
+    region(2.1, [0.069, 0.111, 0.033, 0.028, 0.053, 0]),
+    region(2.1, [0.069, 0.111, 0.033, 0.028, 0.053, 0]),
+    region(1.95, [0.066, 0.106, 0.032, 0.027, 0.051, 0.012]),
   ],
   // Whirlpool
   3: [
-    region(1.95, [0.042, 0.05, 0.025, 0.017, 0.025]),
-    region(1.8, [0.042, 0.05, 0.025, 0.017, 0.025]),
-    region(1.65, [0.042, 0.05, 0.025, 0.017, 0.025]),
+    region(1.95, [0.044, 0.053, 0.026, 0.018, 0.019, 0]),
+    region(1.8, [0.044, 0.053, 0.026, 0.018, 0.019, 0]),
+    region(1.65, [0.044, 0.053, 0.026, 0.018, 0.019, 0]),
   ],
   // Needle
   4: [
-    region(1.95, [0.042, 0.052, 0.052, 0.017, 0.037]),
-    region(2.1, [0.042, 0.052, 0.052, 0.017, 0.037]),
-    region(2.1, [0.042, 0.052, 0.052, 0.017, 0.037]),
+    region(1.95, [0.044, 0.056, 0.056, 0.018, 0.028, 0]),
+    region(2.1, [0.044, 0.056, 0.056, 0.018, 0.028, 0]),
+    region(2.1, [0.043, 0.053, 0.053, 0.017, 0.028, 0.006]),
   ],
   // Andromeda
   5: [
-    region(2.1, [0.044, 0.066, 0.033, 0.022, 0.051]),
-    region(2.25, [0.044, 0.066, 0.033, 0.022, 0.051]),
-    region(2.1, [0.044, 0.066, 0.033, 0.022, 0.051]),
+    region(2.1, [0.049, 0.073, 0.037, 0.025, 0.035, 0]),
+    region(2.25, [0.049, 0.073, 0.037, 0.025, 0.035, 0]),
+    region(2.1, [0.047, 0.071, 0.035, 0.024, 0.034, 0.007]),
   ],
   // Phantom
   6: [
-    region(2.1, [0.059, 0.081, 0.049, 0.023, 0.122]),
-    region(2.1, [0.059, 0.081, 0.049, 0.023, 0.122]),
-    region(1.95, [0.059, 0.081, 0.049, 0.023, 0.122]),
+    region(2.1, [0.083, 0.115, 0.069, 0, 0.067, 0]),
+    region(2.1, [0.083, 0.115, 0.069, 0, 0.067, 0]),
+    region(1.95, [0.079, 0.109, 0.065, 0, 0.063, 0.017]),
   ],
 };

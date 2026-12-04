@@ -17,6 +17,7 @@ import {
   ENEMY_HEADINGS,
   type EnemyArt,
   enemyArt,
+  enemyArtGalaxy,
   type EnemyFamily,
   enemyFrameSets,
   enemyHardpointsPath,
@@ -24,6 +25,7 @@ import {
   enemyPartFrame,
   enemyPartsToLoad,
   enemyShardsPath,
+  familyFrameKey,
   fileFilter,
   GALAXY_FAMILIES,
   galaxyLoadsAtOnce,
@@ -44,7 +46,12 @@ import {
 } from "../art/index.ts";
 import { PHANTOM_ALLIES_ART } from "../art/phantomAllyArt.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
-import { enemyAssetKey, hullDesign, INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import {
+  enemyAssetKey,
+  hullDesign,
+  hullDesignClass,
+  INDUSTRIAL_BODY_KEYS,
+} from "../data/enemyIdentity.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { publicJson } from "../testing/publicArt.ts";
 import type { Asset } from "./sceneShared.ts";
@@ -66,6 +73,8 @@ const names = new Set([
   "enemyArtKey",
   "enemyJetCacheKey",
   "ensureEnemyFamilyManifest",
+  "ensureEnemySourceManifest",
+  "galaxyNumber",
   "followArrivalLoad",
   "loadEnemyParts",
   "loadGalaxyArt",
@@ -186,6 +195,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     composedArchetypes,
     craftFrameSets,
     enemyArt,
+    enemyArtGalaxy,
     enemyAssetKey,
     enemyFrameSets,
     enemyHardpointsPath,
@@ -193,11 +203,13 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     enemyPartFrame,
     enemyPartsToLoad,
     enemyShardsPath,
+    familyFrameKey,
     familyOf: (value: typeof scene) => value.family,
     galaxyLoadsAtOnce,
     galaxyManifestKey,
     galaxyTowKey,
     hullDesign,
+    hullDesignClass,
     loadingRockSheets: new WeakMap(),
     materialShipHeading: () => undefined,
     mergeEnemyAssets,

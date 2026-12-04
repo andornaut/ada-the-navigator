@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, it } from "vitest";
 
 import {
@@ -7,8 +9,9 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "./capitalBosses.ts";
-import { enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
+import { enemyCatalog, enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
 import {
+  CAPITAL_MOUNTS_FRONT_TO_BACK,
   capitalProfile,
   drawPlatformWeapon,
   enemySharedMountRate,
@@ -25,6 +28,7 @@ import {
   SMALL_CRAFT_SIGNATURES,
 } from "./enemySignatures.ts";
 import { ROUTE, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
+import type { GalaxyNumber } from "./types.ts";
 
 it("states the approved small-craft weapons", () => {
   expect(SMALL_CRAFT_SIGNATURES).toEqual({
@@ -97,6 +101,88 @@ it.each([
     expect(new Set(guns.map((part) => part.fire.weapon)).size).toBeLessThanOrEqual(4);
   },
 );
+
+/** Each capital design's turret mounts from Art's hardpoints file, `-y` forward. */
+const artMountY = (assetKey: string): ReadonlyMap<string, number> => {
+  const file = `fleet${assetKey[0]!.toUpperCase()}${assetKey.slice(1)}-hardpoints.json`;
+  const art = JSON.parse(
+    readFileSync(new URL(`../../public/art/enemies/${file}`, import.meta.url), "utf8"),
+  ) as { hardpoints: { id: string; offset: [number, number]; role: string }[] };
+  return new Map(art.hardpoints.map(({ id, offset }) => [id, offset[1]]));
+};
+
+/**
+ * A capital's Scattershots lie no farther aft on its drawn hull than any of its Lasers, the
+ * free mounts that took none; an ordinary capital carries two.
+ */
+function expectFrontScattershots(galaxy: GalaxyNumber, id: string): void {
+  const definition = enemyDefinition(galaxy, "capital", id);
+  const turrets = definition.hardpoints.flatMap((part) =>
+    part.kind === "weapon" && !part.fixed ? [{ id: part.id, weapon: part.fire.weapon }] : [],
+  );
+  const scattershots = turrets.filter(({ weapon }) => weapon === "scattershot");
+  if (!namedCapitalBoss(ROUTE_POSITION[galaxy], id)) {
+    expect(scattershots, `${galaxy} ${id}`).toHaveLength(2);
+  }
+  const y = artMountY(definition.assetKey ?? "capital");
+  const lasers = turrets.filter(({ weapon }) => weapon === "laser");
+  for (const scattershot of scattershots) {
+    for (const laser of lasers) {
+      expect(y.get(scattershot.id)!, `${galaxy} ${id} ${scattershot.id}`).toBeLessThanOrEqual(
+        y.get(laser.id)!,
+      );
+    }
+  }
+}
+
+it("puts every capital's Scattershots on its front-most free turret mounts", () => {
+  // The mount order is the catalog's offsets from bow to stern, level mounts in fill order.
+  const { fill, offsets } = enemyCatalog.capital.mounts;
+  expect(CAPITAL_MOUNTS_FRONT_TO_BACK).toEqual(
+    [...fill].sort(
+      (a, b) => offsets[a as keyof typeof offsets].y - offsets[b as keyof typeof offsets].y,
+    ),
+  );
+  const bosses: readonly string[] = [
+    SUNFLOWER_CAPITAL_BOSS.id,
+    WHIRLPOOL_CAPITAL_BOSS.id,
+    NEEDLE_CADENCE.id,
+    ANDROMEDA_REDACT.id,
+    CARTWHEEL_CLAIM.id,
+  ];
+  const ids = [...Array.from({ length: 8 }, (_, index) => `capital:${index}`), ...bosses];
+  for (const galaxy of ROUTE) {
+    for (const id of ids) {
+      expectFrontScattershots(galaxy, id);
+    }
+  }
+  // Ordinary capitals: the free shoulder, then the rear pair's port mount by fill order, at
+  // positions 1 and 2; the claws from position 3.
+  expect(
+    signatureLoadout("capital", 1, "capital:0", [
+      "weapon-left",
+      "weapon-right",
+      "weapon-rear-left",
+      "weapon-rear-right",
+    ]),
+  ).toEqual(
+    new Map([
+      ["weapon-left", "chargedLance"],
+      ["weapon-right", "scattershot"],
+      ["weapon-rear-left", "scattershot"],
+      ["weapon-rear-right", "laser"],
+    ]),
+  );
+  const claws = enemyDefinition(4, "capital", "capital:0").hardpoints.filter(
+    (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
+  );
+  expect(claws.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
+  // Outrigger Carrier's stern Mine Layers leave the claws front-most.
+  const outrigger = enemyDefinition(2, "capital", CARTWHEEL_CLAIM.id).hardpoints.filter(
+    (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
+  );
+  expect(outrigger.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
+});
 
 it("assigns exactly the provided frigate mounts without adding an engine or weapon", () => {
   expect([...signatureLoadout("frigate", 1, "frigate:saved", ["port", "starboard"])]).toEqual([

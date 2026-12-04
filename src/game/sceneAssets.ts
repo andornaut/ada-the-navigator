@@ -16,6 +16,7 @@ import {
   ENEMY_HEADINGS,
   type EnemyArt,
   enemyArt,
+  enemyArtGalaxy,
   type EnemyFamily,
   enemyFrameSets,
   enemyHardpointsPath,
@@ -23,6 +24,7 @@ import {
   enemyPartFrame,
   enemyPartsToLoad,
   enemyShardsPath,
+  familyFrameKey,
   GALAXY_FAMILIES,
   galaxyFamily,
   galaxyLoadsAtOnce,
@@ -77,7 +79,12 @@ import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
-import { enemyAssetKey, hullDesign, INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import {
+  enemyAssetKey,
+  hullDesign,
+  hullDesignClass,
+  INDUSTRIAL_BODY_KEYS,
+} from "../data/enemyIdentity.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -711,7 +718,7 @@ export function queueEnemyJets(scene: Pick<AssetsContext, "load">, path: string)
 
 function queueGalaxyAssets(
   scene: AssetsContext,
-  familySubset: { readonly family: string; readonly archetype: string } | undefined,
+  familySubset: { readonly family: string | undefined; readonly archetype: string } | undefined,
   galaxy: GalaxyNumber,
 ): void {
   const manifest =
@@ -1252,17 +1259,17 @@ export function familyOf(scene: AssetsContext, archetype: string): EnemyFamily |
 /**
  * The key a craft's art draws under in the flight's galaxy. A frigate or capital flying its
  * galaxy's own design draws its family's class frames, which are that family's design, else the
- * coral design's frame key (`frigateTwin`, `capitalManta`, `capitalForked`).
+ * design's frame key (`frigateTwin`, `capitalManta`, `capitalForked`), as an ambient capital
+ * flying another galaxy's boss hull does.
  */
 export function enemyArtKey(scene: AssetsContext, archetype: string, id?: string): string {
   if (archetype === "capital" || archetype === "frigate") {
     const galaxy = scene.model.state.flight?.galaxy;
-    const design = hullDesign(
-      { archetype, id },
-      galaxy === undefined ? undefined : GALAXY_ID[galaxy],
-    );
+    const galaxyId = galaxy === undefined ? undefined : GALAXY_ID[galaxy];
+    const design = hullDesign({ archetype, id }, galaxyId);
     if (design) {
-      return familyOf(scene, archetype) ? archetype : design;
+      const own = hullDesign({ archetype }, galaxyId) === design;
+      return own && familyOf(scene, archetype) ? archetype : design;
     }
   }
   return archetype === "capital" || archetype === "retaliator"
@@ -1270,7 +1277,7 @@ export function enemyArtKey(scene: AssetsContext, archetype: string, id?: string
     : archetype;
 }
 
-/** A craft's art in its galaxy's family, while that family's frames are loaded. */
+/** A craft's art in the family it draws in, while that family's frames are loaded. */
 export function familyArt(
   scene: AssetsContext,
   archetype: string,
@@ -1278,8 +1285,14 @@ export function familyArt(
 ): EnemyArt<Asset> | undefined {
   const key = enemyArtKey(scene, archetype, id);
   const family = familyOf(scene, key);
-  return family ? scene.familyArts.get(family.family)?.get(key) : scene.enemyArt.get(key);
+  return family
+    ? scene.familyArts.get(family.family)?.get(familyFrameKey(key))
+    : scene.enemyArt.get(key);
 }
+
+/** The galaxy number with stable id `galaxyId`, if any. */
+const galaxyNumber = (galaxyId: string | undefined): GalaxyNumber | undefined =>
+  GALAXY_NUMBERS.find((id) => GALAXY_ID[id] === galaxyId);
 
 /** Source-family metadata uses the scene's canonical manifest cache and loader, without world art. */
 export function ensureEnemyFamilyManifest(
@@ -1287,10 +1300,19 @@ export function ensureEnemyFamilyManifest(
   family: EnemyFamily | undefined,
   archetype: string,
 ): boolean {
-  if (!family) {
-    return true;
-  }
-  const galaxy = GALAXY_NUMBERS.find((id) => GALAXY_ID[id] === family.galaxy);
+  return family ? ensureEnemySourceManifest(scene, family, archetype) : true;
+}
+
+/**
+ * Loads one archetype's rows of another galaxy's manifest, in `source.family` or its coral rows
+ * when that is undefined, as a borrowed hull needs: true once they are known.
+ */
+function ensureEnemySourceManifest(
+  scene: AssetsContext,
+  source: { readonly family?: string | undefined; readonly galaxy: string },
+  archetype: string,
+): boolean {
+  const galaxy = galaxyNumber(source.galaxy);
   if (galaxy === undefined) {
     return false;
   }
@@ -1298,7 +1320,7 @@ export function ensureEnemyFamilyManifest(
     return true;
   }
   const key = galaxyManifestKey(galaxy);
-  const subset = { archetype, family: family.family };
+  const subset = { archetype, family: source.family };
   if (scene.cache.json.exists(key)) {
     queueGalaxyAssets(scene, subset, galaxy);
     if (!scene.galaxyManifests.has(galaxy)) {
@@ -1414,18 +1436,25 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
  */
 export function loadEnemyParts(scene: AssetsContext, archetype: string): void {
   const family = familyOf(scene, archetype);
-  // A shared family can come from a different galaxy than the current flight. Coral parts are
-  // known once the flight's galaxy manifest, which can carry its own coral rows, has loaded.
+  // A shared family or a borrowed coral hull can come from a different galaxy than the current
+  // flight. Coral parts are known once the galaxy manifest that carries their rows has loaded.
   const galaxy = scene.model.state.flight?.galaxy;
+  const galaxyId = galaxy === undefined ? undefined : GALAXY_ID[galaxy];
+  // An ambient capital can fly a coral design whose rows only another galaxy's manifest carries.
+  const borrowed =
+    hullDesignClass(archetype) === "capital" ? enemyArtGalaxy(galaxyId, archetype) : galaxyId;
+  const frameKey = family ? familyFrameKey(archetype) : archetype;
   const parts = enemyPartsToLoad(
     family
-      ? ensureEnemyFamilyManifest(scene, family, archetype)
-      : galaxy === undefined ||
+      ? ensureEnemyFamilyManifest(scene, family, frameKey)
+      : borrowed !== galaxyId && borrowed !== undefined
+        ? ensureEnemySourceManifest(scene, { family: undefined, galaxy: borrowed }, "capital")
+        : galaxy === undefined ||
           scene.galaxyManifests.has(galaxy) ||
           !scene.galaxyManifestPaths[galaxy],
     (id) => scene.textures.exists(id),
     family ? (scene.familyParts.get(family.family) ?? []) : scene.partAssets,
-    archetype,
+    frameKey,
   );
   if (parts === null) {
     return;

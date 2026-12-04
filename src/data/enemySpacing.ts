@@ -1,5 +1,6 @@
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import {
+  AMBIENT_PACK_PREFIX,
   type EnemyGeometryKey,
   enemyGeometryKey,
   type EnemyIdentity,
@@ -45,10 +46,15 @@ const RETALIATOR_DESIGNS = ["retaliator", ...INDUSTRIAL_BODY_KEYS] as const;
 /**
  * The largest spacing radius a ship of `archetype` can have at a route position, for bounds that
  * hold before its ship id is known: its galaxy's design's, or for a retaliator, which rolls its
- * hull from its ship id, its largest hull's.
+ * hull from its ship id, its largest hull's, or for a capital the larger of its galaxy's design
+ * and the ambient capital's.
  */
 export function classSpacingRadius(position: RoutePosition, archetype: EnemyArchetype): number {
-  return archetype === "retaliator"
-    ? Math.max(...RETALIATOR_DESIGNS.map((design) => SPACING_RADII[design]))
-    : spacingRadius(position, { archetype });
+  if (archetype === "retaliator") {
+    return Math.max(...RETALIATOR_DESIGNS.map((design) => SPACING_RADII[design]));
+  }
+  const own = spacingRadius(position, { archetype });
+  return archetype === "capital"
+    ? Math.max(own, spacingRadius(position, { archetype, id: AMBIENT_PACK_PREFIX }))
+    : own;
 }

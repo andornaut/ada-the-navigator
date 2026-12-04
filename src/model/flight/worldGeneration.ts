@@ -8,16 +8,18 @@ import { ASTEROID_ART } from "../../data/asteroidCatalog.ts";
 import { SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../../data/chunkCatalog.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import type { EnemyArchetype } from "../../data/enemyCatalog.ts";
-import { ordinaryHeavy } from "../../data/enemyIdentity.ts";
+import { type EnemyArchetype, escortTuning } from "../../data/enemyCatalog.ts";
+import { ordinaryHeavy, WORKER_ID_PREFIXES } from "../../data/enemyIdentity.ts";
+import { enemyRandom } from "../../data/enemyRandom.ts";
 import { drawPlatformWeapon } from "../../data/enemySignatures.ts";
+import { classSpacingRadius, spacingRadius } from "../../data/enemySpacing.ts";
 import { byPosition, ROUTE_POSITION } from "../../data/galaxies.ts";
-import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
+import { ORE_FIELDS, PLATFORM_GUARDS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent } from "../../data/types.ts";
 import { courierSpawnExclusions } from "../andromeda/courierAmbush/index.ts";
 import { ASTEROID_SHAPES, placementRadius } from "../asteroids.ts";
 import {
@@ -30,6 +32,7 @@ import {
 import { planChunkCaches } from "../chunkCaches.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
+import { explorationWreckSite } from "../explorationWrecks.ts";
 import { FRIGATE_ESCORT_ROLE } from "../frigateEscorts.ts";
 import {
   ambientPackId,
@@ -38,6 +41,7 @@ import {
   liveEnemy,
   packMemberId,
   persistentObject,
+  PLATFORM_ESCORT_ROLE,
   worldActivateFlightRegion,
 } from "../geography.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
@@ -167,6 +171,7 @@ export function generate(
   ensureDebrisRivers(canonicalObject, content, point, flight);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
+  ensureWreckGuards(content, flight);
   const existing = generateChunks(content, point, flight);
   // Encounter cells roll around Ada alone.
   rollEncounterCells(content, point, existing, cartwheelHubKnown, flight);
@@ -1045,35 +1050,167 @@ export function placeOreField(
   });
   // Each time the field loads, an unseeded draw gives it a platform; the mining patrol's field
   // and Captain Claim's never roll one.
-  const id = `platform:${field.id}`;
   if (
     flight.cartwheelMiningPatrol?.plan.fieldId === field.id ||
-    platformFreeFields.get(flight)?.has(field.id) ||
-    existing.has(id) ||
-    Object.hasOwn(flight.world.notables, id)
+    platformFreeFields.get(flight)?.has(field.id)
   ) {
     return;
   }
+  rollSiteGuard(content, existing, flight, field.id, field, field.platformSite);
+}
+
+/** The id of the platform guarding site `siteId`. */
+export function sitePlatformId(siteId: string): string {
+  return `platform:${siteId}`;
+}
+
+/**
+ * A platform's escort ids (gameplay/ships.md "Platforms"): a worker's prefix names its body;
+ * drones are numbered.
+ */
+export function platformEscortIds(galaxy: GalaxyNumber, platformId: string): string[] {
+  const escort = PLATFORM_GUARDS.escorts[galaxy];
+  if (!escort) {
+    return [];
+  }
+  return Array.from({ length: escort.count }, (_, index) =>
+    escort.body
+      ? `${WORKER_ID_PREFIXES[escort.body]}${platformId}`
+      : `${platformId}:drone:${index}`,
+  );
+}
+
+/**
+ * Each time a guarded site loads, an unseeded draw gives it a platform at `at`, facing
+ * `PLATFORM_FACING`, with the galaxy's escort beside it on the side away from the site's centre
+ * (gameplay/ships.md "Platforms"). The platform and its escort fly in one pack, so they stream
+ * out together. An escort destroyed earlier in the flight leaves a casualty record and is not
+ * placed again.
+ */
+function rollSiteGuard(
+  content: GameContent,
+  existing: Set<string>,
+  flight: FlightState,
+  siteId: string,
+  center: Vec,
+  at: Vec,
+): void {
+  const id = sitePlatformId(siteId);
+  const escort = PLATFORM_GUARDS.escorts[flight.galaxy];
+  if (!escort || existing.has(id) || Object.hasOwn(flight.world.notables, id)) {
+    return;
+  }
   const draw = encounterRandom(flight)();
-  if (draw < ORE_FIELDS.platformChance) {
-    // Below the chance the draw is uniform again, so the same draw picks the weapon variant.
-    const platform = spawnEnemy(
+  if (draw >= PLATFORM_GUARDS.chance) {
+    return;
+  }
+  const packId = siteGuardPackId(siteId);
+  // Below the chance the draw is uniform again, so the same draw picks the weapon variant.
+  const platform = spawnEnemy(
+    content,
+    flight,
+    "platform",
+    id,
+    at,
+    packId,
+    0,
+    null,
+    undefined,
+    drawPlatformWeapon(() => draw / PLATFORM_GUARDS.chance),
+  );
+  platform.enemy!.facing = { ...PLATFORM_FACING };
+  platform.persistent = false;
+  flight.objects.push(platform);
+  existing.add(id);
+  const state = combat(flight);
+  state.initialPackSizes[packId] = 1;
+  const position = ROUTE_POSITION[flight.galaxy];
+  const outward = Math.atan2(at.y - center.y, at.x - center.x);
+  const ring =
+    spacingRadius(position, platform.enemy!) +
+    classSpacingRadius(position, escort.archetype) +
+    escortTuning.stationGap;
+  const ids = platformEscortIds(flight.galaxy, id);
+  const escortPack = escortPackId(packId);
+  let placed = 0;
+  ids.forEach((escortId, index) => {
+    if (existing.has(escortId) || Object.hasOwn(flight.world.notables, escortId)) {
+      return;
+    }
+    const angle = outward + ((index - (ids.length - 1) / 2) * Math.PI) / 3;
+    const object = spawnEnemy(
       content,
       flight,
-      "platform",
-      id,
-      field.platformSite,
-      null,
-      0,
-      null,
-      undefined,
-      drawPlatformWeapon(() => draw / ORE_FIELDS.platformChance),
+      escort.archetype,
+      escortId,
+      { x: at.x + Math.cos(angle) * ring, y: at.y + Math.sin(angle) * ring },
+      escortPack,
+      angle,
+      // Drones keep station around their platform; a worker patrols its site.
+      escort.body ? null : id,
     );
-    platform.enemy!.facing = { ...PLATFORM_FACING };
-    platform.persistent = false;
-    flight.objects.push(platform);
-    existing.add(id);
+    object.persistent = false;
+    object.role = PLATFORM_ESCORT_ROLE;
+    canonicalObject(flight, object);
+    flight.objects.push(object);
+    existing.add(escortId);
+    placed++;
+  });
+  if (placed) {
+    state.initialPackSizes[escortPack] = placed;
   }
 }
+
+/** The pack a site's platform flies in, with its escort in the pack's escort role. */
+function siteGuardPackId(siteId: string): string {
+  return `guard:${siteId}`;
+}
+
+/**
+ * Needle's and Phantom's environmental wrecks: each wreck that has loaded since the last call
+ * rolls its platform, placed the wreck's footprint, the platform's and a guard gap from the
+ * wreck at a seeded angle. Phantom places none once its chapter is complete.
+ */
+function ensureWreckGuards(content: GameContent, flight: FlightState): void {
+  if (!PLATFORM_GUARDS.wreckGalaxies.includes(flight.galaxy)) {
+    return;
+  }
+  let loaded = loadedWrecks.get(flight);
+  if (!loaded) {
+    loaded = new Set();
+    loadedWrecks.set(flight, loaded);
+  }
+  const quiet = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
+  const present = new Set<string>();
+  let existing: Set<string> | undefined;
+  for (const object of flight.objects) {
+    const site = object.kind === "enemy" && object.hp > 0 && explorationWreckSite(object.id);
+    if (!site) {
+      continue;
+    }
+    present.add(object.id);
+    if (loaded.has(object.id) || quiet) {
+      continue;
+    }
+    loaded.add(object.id);
+    existing ??= new Set(flight.objects.map(({ id }) => id));
+    const position = ROUTE_POSITION[flight.galaxy];
+    const reach =
+      spacingRadius(position, object.enemy!) +
+      spacingRadius(position, { archetype: "platform" }) +
+      PLATFORM_GUARDS.wreckGap;
+    const angle = enemyRandom(`wreck-guard:${object.id}`)() * 2 * Math.PI;
+    const at = { x: object.x + Math.cos(angle) * reach, y: object.y + Math.sin(angle) * reach };
+    rollSiteGuard(content, existing, flight, site, object, at);
+  }
+  // A wreck that streamed out rolls again the next time it loads.
+  for (const id of loaded) {
+    if (!present.has(id)) {
+      loaded.delete(id);
+    }
+  }
+}
+
+const loadedWrecks = new WeakMap<FlightState, Set<string>>();
 
 export const platformFreeFields = new WeakMap<FlightState, Set<string>>();

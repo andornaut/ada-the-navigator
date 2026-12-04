@@ -86,35 +86,29 @@ describe("tuning by route position", () => {
       ["fighter", [3, 4], 0.25],
       ["interceptor", [2, 2], 0.25],
       ["retaliator", [1, 1], 0.08],
-      ["frigate", [1, 1], 0.15],
-      ["capital", [1, 1], 0.07],
+      ["frigate", [1, 1], 0.127],
+      ["capital", [1, 1], 0.028],
     ]);
     expect(roster(5)).toEqual([
       ["swarm", [6, 8], 0.2],
       ["fighter", [3, 4], 0.3],
       ["interceptor", [2, 2], 0.15],
       ["retaliator", [1, 1], 0.1],
-      ["frigate", [1, 2], 0.18],
-      ["capital", [1, 1], 0.07],
+      ["frigate", [1, 2], 0.143],
+      ["capital", [1, 1], 0.028],
     ]);
-    expect(byPosition(galaxyEncounters, 4).at(-1)!.escorts).toEqual({
-      archetype: "fighter",
-      count: 5,
-    });
+    const ambientCapital = { archetype: "interceptor", count: 3 };
+    expect(byPosition(galaxyEncounters, 4).at(-1)!.escorts).toEqual(ambientCapital);
     expect(byPosition(galaxyArchetypes, 4)).toEqual({ fighter: { behaviour: { kind: "chase" } } });
     expect(byPosition(galaxyArchetypes, 5)).toEqual({});
     expect(roster(6)).toEqual([
       ["swarm", [6, 8], 0.18],
       ["fighter", [3, 5], 0.25],
       ["interceptor", [2, 2], 0.15],
-      ["retaliator", [1, 1], 0.07],
-      ["frigate", [1, 2], 0.25],
-      ["capital", [1, 1], 0.1],
+      ["frigate", [1, 2], 0.145],
+      ["capital", [1, 1], 0.038],
     ]);
-    expect(byPosition(galaxyEncounters, 6).at(-1)!.escorts).toEqual({
-      archetype: "fighter",
-      count: 6,
-    });
+    expect(byPosition(galaxyEncounters, 6).at(-1)!.escorts).toEqual(ambientCapital);
     expect(byPosition(galaxyArchetypes, 6)).toEqual({ fighter: { behaviour: { kind: "chase" } } });
   });
 

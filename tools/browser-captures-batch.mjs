@@ -3283,6 +3283,43 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // An ambient capital group (gameplay/ships.md "Ambient admission"): Needle's Manta dreadnought
+  // and Phantom's Forked fortress, each in an ambient pack with its three interceptors and its
+  // fire held, at 844x390 with the phone insets. Each is released from its saved start and
+  // stepped two frames 1 s of clock time apart.
+  async function ambientCapital() {
+    const ships = [
+      { archetype: "capital", screen: { x: 150, y: -20 } },
+      { archetype: "interceptor", screen: { x: 30, y: -110 } },
+      { archetype: "interceptor", screen: { x: 30, y: 80 } },
+      { archetype: "interceptor", screen: { x: 280, y: -20 } },
+    ];
+    await inTurn([4, 6], async (galaxy) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      flight.objects = flight.objects.filter(
+        (object) =>
+          !(object.kind === "rock" || object.kind === "debris") ||
+          Math.hypot(object.x - flight.player.x, object.y - flight.player.y) > 900,
+      );
+      // An ambient pack's ids, so the capital flies the ambient hull.
+      for (const [index, { screen, ...ship }] of ships.entries()) {
+        addEnemy(model, {
+          ...ship,
+          id: index ? `pack:0,0#1:escorts:${index - 1}` : "pack:0,0#1:0",
+          screen,
+          weaponLevel: pairLevel(galaxy),
+        });
+      }
+      const name = `ambient-capital-${GALAXY_ID[galaxy]}-844x390-insets`;
+      await open(canonical(model, name), { viewport: { height: 390, width: 844 } });
+      await ctx.phoneInsets();
+      await ctx.release();
+      await ctx.frames(name, { after: 1000, every: 1000, shots: 2 });
+    });
+  }
+
   // Fixed front Lasers (gameplay/ships.md "Difficulty"): Sunflower's frigate and capital and
   // Phantom's flagship cruising nose on to Ada at two headings with only their front Lasers
   // armed, then each with its first port destroyed. Each case is released from its saved start
@@ -7527,6 +7564,7 @@ export function batchCaptures(ctx) {
     effects,
     "enemy-facing": enemyFacing,
     "enemy-missiles": enemyMissiles,
+    "ambient-capital": ambientCapital,
     "enemy-ranges": enemyRanges,
     "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,

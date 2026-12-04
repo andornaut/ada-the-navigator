@@ -1,4 +1,9 @@
-import { HULL_DESIGN_KEYS, hullDesignClass, INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import {
+  HULL_DESIGN_KEYS,
+  hullDesignClass,
+  hullDesignHome,
+  INDUSTRIAL_BODY_KEYS,
+} from "../data/enemyIdentity.ts";
 import type { Vec } from "../model/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { shipDirection } from "./shipArt.ts";
@@ -143,16 +148,37 @@ export const GALAXY_FAMILIES: readonly EnemyFamily[] = [
 ];
 
 /** The family a galaxy draws an archetype in, or undefined for Archie's coral family. */
-export function galaxyFamily(
-  galaxy: string | undefined,
-  archetype: string,
-): EnemyFamily | undefined {
-  return GALAXY_FAMILIES.find(
-    (entry) =>
-      (entry.galaxy === galaxy ||
-        (galaxy === "phantom" && archetype === "platform" && entry.family === "claim")) &&
-      entry.wired.has(archetype),
-  );
+export function galaxyFamily(galaxy: string | undefined, key: string): EnemyFamily | undefined {
+  const source = enemyArtGalaxy(galaxy, key);
+  const frameKey = source === galaxy ? key : familyFrameKey(key);
+  return GALAXY_FAMILIES.find((entry) => entry.galaxy === source && entry.wired.has(frameKey));
+}
+
+/** Needle and Phantom draw Cartwheel's platform: neither has a platform of its own. */
+const CARTWHEEL_PLATFORM_GALAXIES: ReadonlySet<string> = new Set(["needle", "phantom"]);
+
+/**
+ * The galaxy whose art a craft drawn under `key` comes from in the flight's galaxy `galaxy`:
+ * Cartwheel's for a borrowed platform, a capital design's own galaxy for an ambient capital
+ * flying another galaxy's boss hull (gameplay/ships.md "Ambient admission"), else its own.
+ */
+export function enemyArtGalaxy(galaxy: string | undefined, key: string): string | undefined {
+  if (galaxy === undefined) {
+    return undefined;
+  }
+  if (key === "platform" && CARTWHEEL_PLATFORM_GALAXIES.has(galaxy)) {
+    return "cartwheel";
+  }
+  return hullDesignClass(key) === "capital" ? (hullDesignHome(key) ?? galaxy) : galaxy;
+}
+
+/**
+ * The key a family draws a craft's frames under: a family's frigate and capital frames are its
+ * galaxy's design under the class key.
+ */
+export function familyFrameKey(key: string): string {
+  const design = hullDesignClass(key);
+  return design === "capital" || design === "frigate" ? design : key;
 }
 
 /** A frame's key: its archetype, or the hull design its id names (a retaliator body or a design). */

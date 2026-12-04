@@ -1,3 +1,4 @@
+import type { IndustrialBodyKey } from "./enemyIdentity.ts";
 import { ORE_FIELD_LAYOUTS } from "./oreFieldLayouts.ts";
 import type { GalaxyNumber } from "./types.ts";
 
@@ -27,8 +28,32 @@ export const ORE_FIELDS = {
   jitter: 1500,
   /** Share of claim-jumper groups moved to an ore field. */
   jumperShare: 0.5,
-  /** The unseeded chance, each time a field loads, that a platform guards it. */
-  platformChance: 0.4,
+} as const;
+
+/** A platform's escort: its archetype and count, and a worker's body. */
+export interface PlatformEscort {
+  readonly archetype: "retaliator" | "swarm";
+  readonly body?: IndustrialBodyKey;
+  readonly count: number;
+}
+
+/**
+ * Turret platforms guarding sites (gameplay/ships.md "Platforms"): each time a guarded site
+ * loads, an unseeded draw gives it a platform at its edge with `chance`, placed and despawned
+ * with its escort. Cartwheel's ore fields and Needle's and Phantom's environmental wrecks are
+ * guarded. A wreck's platform stands an ore-field guard's gap beyond the wreck's footprint and
+ * its own, at a seeded angle.
+ */
+export const PLATFORM_GUARDS = {
+  chance: 0.4,
+  escorts: {
+    2: { archetype: "retaliator", body: "retaliatorMiningFreighter", count: 1 },
+    4: { archetype: "retaliator", body: "retaliatorCargoHauler", count: 1 },
+    // Phantom has no retaliators: its platforms bring two drones.
+    6: { archetype: "swarm", count: 2 },
+  } as Readonly<Partial<Record<GalaxyNumber, PlatformEscort>>>,
+  wreckGalaxies: [4, 6] as readonly GalaxyNumber[],
+  wreckGap: ORE_FIELDS.guardGap,
 } as const;
 
 /**

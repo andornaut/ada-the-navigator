@@ -37,6 +37,27 @@ export const HULL_DESIGNS: Readonly<
   },
   frigate: { andromeda: "frigateTwin", needle: "frigateTwin", whirlpool: "frigateTwin" },
 };
+/** Every ambient pack's id, and so every ambient ship's, starts with this prefix. */
+export const AMBIENT_PACK_PREFIX = "pack:";
+/**
+ * The design an ambient capital flies, by stable galaxy id (gameplay/ships.md "Ambient
+ * admission"): the previous galaxy's boss hull, so it never looks like a boss Ada has not yet
+ * met, and Phantom's own Forked fortress.
+ */
+export const AMBIENT_CAPITAL_HULLS: Readonly<Record<string, HullDesignKey>> = {
+  andromeda: "capitalCrossbow",
+  cartwheel: "capitalBroad",
+  needle: "capitalManta",
+  phantom: "capitalForked",
+};
+/**
+ * A platform worker's body by its id prefix (gameplay/ships.md "Platforms"): a Cargo Hauler
+ * patrols a wreck and a Mining Freighter traces an ore field's rocks.
+ */
+export const WORKER_ID_PREFIXES: Readonly<Record<IndustrialBodyKey, string>> = {
+  retaliatorCargoHauler: "hauler:",
+  retaliatorMiningFreighter: "miner:",
+};
 export type EnemyAssetKey =
   Exclude<keyof typeof SHIP_PHYSICS, "ada"> | "archie" | "hostileStation" | IndustrialBodyKey;
 export type EnemyGeometryKey =
@@ -53,9 +74,18 @@ export function ordinaryHeavy(kind: EnemyActorKind): kind is OrdinaryHeavy {
   return kind === "capital" || kind === "frigate";
 }
 
+/** Whether a ship is an ambient capital: a capital in an ambient pack, never a named boss. */
+export function ambientCapital({
+  archetype,
+  id,
+}: Pick<EnemyIdentity, "archetype" | "id">): boolean {
+  return archetype === "capital" && id !== undefined && id.startsWith(AMBIENT_PACK_PREFIX);
+}
+
 /**
- * The design an ordinary heavy flies in the galaxy `galaxyId`, where it is not the class's own.
- * Admiral Archie's flagship keeps its own design.
+ * The design an ordinary heavy flies in the galaxy `galaxyId`, where it is not the class's own:
+ * an ambient capital's from AMBIENT_CAPITAL_HULLS, else the galaxy's. Admiral Archie's flagship
+ * keeps its own design.
  */
 export function hullDesign(
   { archetype, id }: Pick<EnemyIdentity, "archetype" | "id">,
@@ -64,8 +94,16 @@ export function hullDesign(
   if (!ordinaryHeavy(archetype) || galaxyId === undefined || id === PHANTOM_FLAGSHIP_ID) {
     return undefined;
   }
+  if (ambientCapital({ archetype, id }) && Object.hasOwn(AMBIENT_CAPITAL_HULLS, galaxyId)) {
+    return AMBIENT_CAPITAL_HULLS[galaxyId];
+  }
   const designs = HULL_DESIGNS[archetype];
   return Object.hasOwn(designs, galaxyId) ? designs[galaxyId] : undefined;
+}
+
+/** The galaxy whose capitals fly a capital design as their own, by stable galaxy id. */
+export function hullDesignHome(design: string): string | undefined {
+  return Object.entries(HULL_DESIGNS.capital).find(([, key]) => key === design)?.[0];
 }
 
 /** The class whose frames and hardpoints schema a hull design shares, or undefined for a class. */
@@ -109,6 +147,11 @@ const RETALIATOR_BODIES = [undefined, ...INDUSTRIAL_BODY_KEYS] as const;
 export function retaliatorVariant(identity: EnemyIdentity): IndustrialBodyKey | undefined {
   if (identity.archetype !== "retaliator" || !identity.id) {
     return undefined;
+  }
+  const id = identity.id;
+  const worker = INDUSTRIAL_BODY_KEYS.find((body) => id.startsWith(WORKER_ID_PREFIXES[body]));
+  if (worker) {
+    return worker;
   }
   return RETALIATOR_BODIES[
     Math.floor(enemyRandom(`retaliator-body:${identity.id}`)() * RETALIATOR_BODIES.length)

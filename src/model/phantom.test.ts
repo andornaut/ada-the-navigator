@@ -202,7 +202,11 @@ describe("Phantom chapter", () => {
     const table = encounterTable(6);
     expect(table.find((entry) => entry.archetype === "swarm")?.groupSize).toEqual([9, 11]);
     expect(table.find((entry) => entry.archetype === "fighter")?.groupSize).toEqual([6, 8]);
-    expect(table.find((entry) => entry.archetype === "capital")?.escorts?.count).toBe(6);
+    expect(table.find((entry) => entry.archetype === "capital")?.escorts).toEqual({
+      archetype: "interceptor",
+      count: 3,
+    });
+    expect(table.some((entry) => entry.archetype === "retaliator")).toBe(false);
     expect(enemyDefinition(6, "fighter").behaviour.kind).toBe("chase");
   });
   it("keeps flagship geometry and uses regular zero-hull damage outside the finale", () => {

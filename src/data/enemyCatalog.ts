@@ -395,33 +395,33 @@ const capitalMounts = {
         "stern-right": null,
         "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
         "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
+        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
+        "weapon-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
       },
       positions: [1, 2],
     },
     {
       mounts: {
-        "claw-left": armed(HEAVY_SIGNATURES.capital.remaining),
-        "claw-right": armed(HEAVY_SIGNATURES.capital.remaining),
+        "claw-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
+        "claw-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
         "stern-left": null,
         "stern-right": null,
         "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
-        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
+        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.remaining),
+        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
         "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
       },
       positions: [3, 4],
     },
     {
       mounts: {
-        "claw-left": armed(HEAVY_SIGNATURES.capital.remaining),
-        "claw-right": armed(HEAVY_SIGNATURES.capital.remaining),
+        "claw-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
+        "claw-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
         "stern-left": armed(HEAVY_SIGNATURES.capital.remaining),
         "stern-right": armed(HEAVY_SIGNATURES.capital.remaining),
         "weapon-left": armed(HEAVY_SIGNATURES.capital.lance.weapon),
-        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.pointDefense),
-        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.pointDefense),
+        "weapon-rear-left": armed(HEAVY_SIGNATURES.capital.remaining),
+        "weapon-rear-right": armed(HEAVY_SIGNATURES.capital.remaining),
         "weapon-right": armed(HEAVY_SIGNATURES.capital.remaining),
       },
       positions: [5, 6],
@@ -459,7 +459,8 @@ const platformMounts = {
 /** The mount tier for a route position. */
 export function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
   const first = mounts.tiers[0]!;
-  // Legacy definitions before a family's authored region retain its first armed layout.
+  // Definitions before a family's authored region, such as Needle's platforms, retain its first
+  // armed layout.
   return position < first.positions[0]
     ? first
     : mounts.tiers.find(({ positions: [from, to] }) => from <= position && position <= to)!;
@@ -706,21 +707,36 @@ export type EnemyArchetype = keyof typeof enemyCatalog;
 
 /**
  * One weighted encounter choice; groupSize is an inclusive member range. A battle adds
- * `escorts` that guard its first member.
+ * `escorts` that guard its first member. An `outerOnly` entry joins only the outer region's
+ * roster (gameplay/ships.md "Ambient admission").
  */
 export interface EncounterEntry {
   archetype: EnemyArchetype;
   escorts?: { archetype: EnemyArchetype; count: number };
   groupSize: readonly [number, number];
+  outerOnly?: true;
   weight: number;
 }
 
+/** An ambient capital's interceptor escorts (gameplay/ships.md "Ambient admission"). */
+export const CAPITAL_ESCORT_COUNT = 3;
+
+/** An ambient capital: solo, with its interceptor escorts, in the outer region only. */
+const ambientCapital = (weight: number): EncounterEntry => ({
+  archetype: "capital",
+  escorts: { archetype: "interceptor", count: CAPITAL_ESCORT_COUNT },
+  groupSize: [1, 1],
+  outerOnly: true,
+  weight,
+});
+
 /**
- * Open-space encounter tables by route position (galaxies.ts); frigates and capitals also keep
- * their route roles. A placeholder reads the built galaxy before it.
+ * Open-space encounter tables by route position (galaxies.ts), each weight the one every roll
+ * uses (gameplay/ships.md rosters). A placeholder reads the built galaxy before it.
  */
 export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly EncounterEntry[]>>> =
   {
+    // Sunflower's ambient roster is staged by region (spawnerCatalog.ts); this one is not ambient.
     1: [
       { archetype: "swarm", groupSize: [4, 6], weight: 0.35 },
       { archetype: "fighter", groupSize: [1, 3], weight: 0.3 },
@@ -734,64 +750,48 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
         weight: 0.03,
       },
     ],
+    // Whirlpool
     2: [
       { archetype: "swarm", groupSize: [5, 8], weight: 0.25 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.3 },
       { archetype: "interceptor", groupSize: [1, 2], weight: 0.15 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
-      { archetype: "frigate", groupSize: [1, 1], weight: 0.15 },
+      { archetype: "frigate", groupSize: [1, 1], weight: 0.109 },
     ],
+    // Needle
     3: [
       { archetype: "swarm", groupSize: [6, 8], weight: 0.2 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.25 },
       { archetype: "interceptor", groupSize: [2, 2], weight: 0.25 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.08 },
-      { archetype: "frigate", groupSize: [1, 1], weight: 0.15 },
-      {
-        archetype: "capital",
-        escorts: { archetype: "fighter", count: 5 },
-        groupSize: [1, 1],
-        weight: 0.07,
-      },
+      { archetype: "frigate", groupSize: [1, 1], weight: 0.127 },
+      ambientCapital(0.028),
     ],
+    // Andromeda
     4: [
       { archetype: "swarm", groupSize: [6, 8], weight: 0.2 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.3 },
       { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
-      { archetype: "frigate", groupSize: [1, 2], weight: 0.18 },
-      {
-        archetype: "capital",
-        escorts: { archetype: "fighter", count: 4 },
-        groupSize: [1, 1],
-        weight: 0.07,
-      },
+      { archetype: "frigate", groupSize: [1, 2], weight: 0.143 },
+      ambientCapital(0.028),
     ],
+    // Cartwheel
     5: [
       { archetype: "swarm", groupSize: [5, 7], weight: 0.25 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.4 },
       { archetype: "interceptor", groupSize: [1, 2], weight: 0.12 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
-      { archetype: "frigate", groupSize: [1, 1], weight: 0.1 },
-      {
-        archetype: "capital",
-        escorts: { archetype: "fighter", count: 4 },
-        groupSize: [1, 1],
-        weight: 0.03,
-      },
+      { archetype: "frigate", groupSize: [1, 2], weight: 0.191 },
+      ambientCapital(0.044),
     ],
+    // Phantom: Archie's home guard flies no retaliators.
     6: [
       { archetype: "swarm", groupSize: [6, 8], weight: 0.18 },
       { archetype: "fighter", groupSize: [3, 5], weight: 0.25 },
       { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
-      { archetype: "retaliator", groupSize: [1, 1], weight: 0.07 },
-      { archetype: "frigate", groupSize: [1, 2], weight: 0.25 },
-      {
-        archetype: "capital",
-        escorts: { archetype: "fighter", count: 6 },
-        groupSize: [1, 1],
-        weight: 0.1,
-      },
+      { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
+      ambientCapital(0.038),
     ],
   };
 
@@ -817,8 +817,6 @@ export const galaxyArchetypes: Readonly<
 export type SmallCraft = keyof typeof SMALL_CRAFT_WEAPONS;
 /** One route position's difficulty (gameplay/ships.md "Difficulty"). */
 export interface PositionDifficulty {
-  /** Multiplies the roster's frigate and capital weights before the weights renormalize. */
-  heavyShare: number;
   /** HP of every heavy hardpoint: weapon, engine, command and platform turret. */
   hardpointHp: number;
   /** Independent hull HP for the three heavy ship archetypes. */
@@ -843,11 +841,9 @@ const position = (
   encounters: number,
   hardpointHp: number,
   hulls: [frigate: number, capital: number, platform: number],
-  heavyShare: number,
 ): PositionDifficulty => ({
   groupBonus,
   hardpointHp,
-  heavyShare,
   // The interceptor's hull equals the fighter's.
   hp: { fighter: hp[1], interceptor: hp[1], retaliator: hp[2], swarm: hp[0] },
   hulls: { capital: hulls[1], frigate: hulls[0], platform: hulls[2] },
@@ -856,12 +852,12 @@ const position = (
 
 /** Difficulty by route position (gameplay/ships.md "Difficulty"). */
 export const POSITION_DIFFICULTY: Readonly<Record<RoutePosition, PositionDifficulty>> = {
-  1: position([2, 4, 20], 1, 1.725, 10, [60, 100, 100], 1),
-  2: position([2, 4, 20], 1, 1.8975, 10, [65, 120, 100], 1),
-  3: position([4, 7, 25], 2, 2.07, 12, [70, 140, 120], 1.2),
-  4: position([4, 7, 25], 2, 2.2425, 12, [75, 160, 120], 1.3),
-  5: position([6, 10, 30], 3, 2.415, 14, [80, 180, 140], 1.4),
-  6: position([6, 10, 30], 3, 2.5875, 14, [85, 200, 140], 1.5),
+  1: position([2, 4, 20], 1, 1.725, 10, [60, 100, 100]),
+  2: position([2, 4, 20], 1, 1.8975, 10, [65, 120, 100]),
+  3: position([4, 7, 25], 2, 2.07, 12, [70, 140, 120]),
+  4: position([4, 7, 25], 2, 2.2425, 12, [75, 160, 120]),
+  5: position([6, 10, 30], 3, 2.415, 14, [80, 180, 140]),
+  6: position([6, 10, 30], 3, 2.5875, 14, [85, 200, 140]),
 };
 
 /** A galaxy's difficulty, by its route position. */
@@ -901,10 +897,10 @@ export function encounterRate(galaxy: GalaxyNumber): number {
 
 /**
  * A galaxy's encounter table: its roster with the position's group bonus on both ends of every
- * swarm and fighter range and its heavy share on the frigate and capital weights.
+ * swarm and fighter range, and a frigate's fighter escorts.
  */
 export function encounterTable(galaxy: GalaxyNumber): readonly EncounterEntry[] {
-  const { groupBonus, heavyShare } = difficultyOf(galaxy);
+  const { groupBonus } = difficultyOf(galaxy);
   return byPosition(galaxyEncounters, galaxy).map((entry) => ({
     ...entry,
     ...(entry.archetype === "frigate"
@@ -916,10 +912,6 @@ export function encounterTable(galaxy: GalaxyNumber): readonly EncounterEntry[] 
         : entry.archetype === "swarm" || entry.archetype === "fighter"
           ? [entry.groupSize[0] + groupBonus, entry.groupSize[1] + groupBonus]
           : entry.groupSize,
-    weight:
-      entry.archetype === "frigate" || entry.archetype === "capital"
-        ? entry.weight * heavyShare
-        : entry.weight,
   }));
 }
 
@@ -971,9 +963,9 @@ export const ENEMY_AIM = {
   velocitySeconds: number;
 };
 
-/** Capital battle escorts, in world units. */
+/** An ambient frigate's fighter escorts. */
 export const FRIGATE_ESCORT_COUNT = 2;
-
+/** Capital battle escorts, in world units. */
 export const escortTuning: EscortTuning = { interceptRadius: 600, stationGap: 60 };
 
 /** Small encounters separated by quiet travel; the adapter owns seeded placement. */

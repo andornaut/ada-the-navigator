@@ -20,6 +20,7 @@ import {
   composeEnemy,
   type EnemyArt,
   enemyArt,
+  enemyArtGalaxy,
   type EnemyFrame,
   enemyFrameKey,
   enemyFrameSets,
@@ -27,6 +28,7 @@ import {
   enemyJetsPath,
   enemyJetTriangles,
   enemyPartFrame,
+  familyFrameKey,
   GALAXY_FAMILIES,
   galaxyFamily,
   HIT_FLASH_MS,
@@ -986,6 +988,23 @@ describe("galaxy enemy families", () => {
     expect(galaxyFamily("andromeda", "platform")).toBeUndefined();
     expect(galaxyFamily("sunflower", "swarm")).toBeUndefined();
     expect(galaxyFamily(undefined, "swarm")).toBeUndefined();
+  });
+
+  it("draws borrowed hulls from their own galaxy's art", () => {
+    // Needle and Phantom borrow Cartwheel's claim platform.
+    expect(galaxyFamily("needle", "platform")?.family).toBe("claim");
+    expect(galaxyFamily("phantom", "platform")?.family).toBe("claim");
+    // Ambient capitals fly the previous galaxy's boss hull in that galaxy's colours: Needle's
+    // Manta dreadnought is Whirlpool's coral, Andromeda's Crossbow Needle's crimson and
+    // Cartwheel's Broad wing Andromeda's garnet, each under its family's class key.
+    expect(enemyArtGalaxy("needle", "capitalManta")).toBe("whirlpool");
+    expect(galaxyFamily("needle", "capitalManta")).toBeUndefined();
+    expect(galaxyFamily("andromeda", "capitalCrossbow")?.family).toBe("needle");
+    expect(galaxyFamily("cartwheel", "capitalBroad")?.family).toBe("garnet");
+    expect(familyFrameKey("capitalCrossbow")).toBe("capital");
+    // Phantom's flies its own Forked fortress.
+    expect(enemyArtGalaxy("phantom", "capitalForked")).toBe("phantom");
+    expect(galaxyFamily("phantom", "capitalForked")).toBeUndefined();
   });
 
   it("finds every garnet archetype's full frame set in Andromeda's manifest", () => {

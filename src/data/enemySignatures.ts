@@ -40,52 +40,64 @@ export const HEAVY_SIGNATURES = {
   frontGun: "multiLaser",
 } as const;
 
-const POINT_DEFENSE_MOUNTS = {
-  "weapon-rear-left": HEAVY_SIGNATURES.capital.pointDefense,
-  "weapon-rear-right": HEAVY_SIGNATURES.capital.pointDefense,
-} as const;
+/**
+ * A named capital's fixed turrets and whether it also carries the Scattershots, which take its
+ * front-most free mounts. Other active mounts carry Laser.
+ */
+interface BossTurrets {
+  readonly scattershots: boolean;
+  readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
+}
 
-/** Named capital turret overrides in route order. Other active mounts carry Laser. */
-const BOSS_TURRETS: Readonly<Record<string, Readonly<Partial<Record<string, EnemyWeapon>>>>> = {
+/** Named capital turrets in route order. */
+const BOSS_TURRETS: Readonly<Record<string, BossTurrets>> = {
   [`1:${SUNFLOWER_CAPITAL_BOSS.id}`]: {
-    ...POINT_DEFENSE_MOUNTS,
-    "weapon-left": "chargedLance",
-    "weapon-right": "rapidMissile",
+    scattershots: true,
+    turrets: { "weapon-left": "chargedLance", "weapon-right": "rapidMissile" },
   },
   [`2:${WHIRLPOOL_CAPITAL_BOSS.id}`]: {
-    "weapon-left": "chargedLance",
-    "weapon-rear-left": "rapidMissile",
-    "weapon-rear-right": "rapidMissile",
-    "weapon-right": "rapidMissile",
+    scattershots: false,
+    turrets: {
+      "weapon-left": "chargedLance",
+      "weapon-rear-left": "rapidMissile",
+      "weapon-rear-right": "rapidMissile",
+      "weapon-right": "rapidMissile",
+    },
   },
   [`3:${NEEDLE_CADENCE.id}`]: {
-    ...POINT_DEFENSE_MOUNTS,
-    "claw-left": "heavyMissile",
-    "claw-right": "heavyMissile",
-    "weapon-left": "phaser",
-    "weapon-right": "heavyMissile",
+    scattershots: true,
+    turrets: {
+      "claw-left": "heavyMissile",
+      "claw-right": "heavyMissile",
+      "weapon-left": "phaser",
+      "weapon-right": "heavyMissile",
+    },
   },
   [`4:${ANDROMEDA_REDACT.id}`]: {
-    ...POINT_DEFENSE_MOUNTS,
-    "claw-left": "multiLaser",
-    "claw-right": "phaser",
-    "weapon-left": "phaser",
-    "weapon-right": "multiLaser",
+    scattershots: true,
+    turrets: {
+      "claw-left": "multiLaser",
+      "claw-right": "phaser",
+      "weapon-left": "phaser",
+      "weapon-right": "multiLaser",
+    },
   },
   [`5:${CARTWHEEL_CLAIM.id}`]: {
-    ...POINT_DEFENSE_MOUNTS,
-    "stern-left": "mineLayer",
-    "stern-right": "mineLayer",
+    scattershots: true,
+    turrets: { "stern-left": "mineLayer", "stern-right": "mineLayer" },
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
-    "claw-left": "multiLaser",
-    "claw-right": "chargedLance",
-    "stern-left": "mineLayer",
-    "stern-right": "mineLayer",
-    "weapon-left": "chargedLance",
-    "weapon-rear-left": "heavyMissile",
-    "weapon-rear-right": "heavyMissile",
-    "weapon-right": "multiLaser",
+    scattershots: false,
+    turrets: {
+      "claw-left": "multiLaser",
+      "claw-right": "chargedLance",
+      "stern-left": "mineLayer",
+      "stern-right": "mineLayer",
+      "weapon-left": "chargedLance",
+      "weapon-rear-left": "heavyMissile",
+      "weapon-rear-right": "heavyMissile",
+      "weapon-right": "multiLaser",
+    },
   },
 };
 
@@ -123,6 +135,7 @@ export const CAPITAL_PROFILE_SELECTION = {
  */
 export const PLATFORM_SIGNATURE = {
   fill: ["port", "starboard", "aft"],
+  // Needle's platforms, before Cartwheel's on the route, arm Cartwheel's two turrets.
   tiers: [
     { count: 2, position: 5 },
     { count: 3, position: 6 },
@@ -193,28 +206,55 @@ export function capitalProfile(position: RoutePosition, shipId: string): "lance"
     : "lance";
 }
 
-/** Assigns weapons to existing active mounts. Unnamed capitals keep one seeded specialist. */
+/** A capital carries two Scattershots, named bosses with them included. */
+export const CAPITAL_SCATTERSHOTS = 2;
+
+/**
+ * The capital's turret mounts from bow to stern, mounts level with each other in fill order: the
+ * order of the catalog's mount offsets, which every capital design's Art hardpoints share.
+ */
+export const CAPITAL_MOUNTS_FRONT_TO_BACK = [
+  "claw-left",
+  "claw-right",
+  "weapon-left",
+  "weapon-right",
+  "weapon-rear-left",
+  "weapon-rear-right",
+  "stern-left",
+  "stern-right",
+] as const;
+
+/**
+ * Assigns weapons to existing active mounts. Unnamed capitals keep one seeded specialist. A
+ * capital's Scattershots take the front-most of its free active mounts
+ * (CAPITAL_MOUNTS_FRONT_TO_BACK; gameplay/ships.md "Enemy weapons").
+ */
 export function signatureLoadout(
   archetype: "capital" | "frigate",
   position: RoutePosition,
   shipId: string,
   activeMounts: readonly string[],
 ): ReadonlyMap<string, EnemyWeapon> {
+  const frontToBack: readonly string[] = CAPITAL_MOUNTS_FRONT_TO_BACK;
   const role = HEAVY_SIGNATURES[archetype];
   const boss = archetype === "capital" ? BOSS_TURRETS[`${position}:${shipId}`] : undefined;
-  if (boss) {
-    return new Map(activeMounts.map((id) => [id, boss[id] ?? role.remaining]));
-  }
   const special =
     archetype === "capital"
       ? HEAVY_SIGNATURES.capital[capitalProfile(position, shipId)]
       : HEAVY_SIGNATURES.frigate;
-  const pointDefense: Readonly<Partial<Record<string, EnemyWeapon>>> =
-    archetype === "capital" ? POINT_DEFENSE_MOUNTS : {};
+  const fixed: Readonly<Partial<Record<string, EnemyWeapon>>> = boss?.turrets ?? {
+    [special.mount]: special.weapon,
+  };
+  const scattershots = archetype === "capital" && (boss?.scattershots ?? true);
+  const front = scattershots
+    ? frontToBack
+        .filter((id) => activeMounts.includes(id) && !Object.hasOwn(fixed, id))
+        .slice(0, CAPITAL_SCATTERSHOTS)
+    : [];
   return new Map(
     activeMounts.map((id) => [
       id,
-      id === special.mount ? special.weapon : (pointDefense[id] ?? role.remaining),
+      fixed[id] ?? (front.includes(id) ? HEAVY_SIGNATURES.capital.pointDefense : role.remaining),
     ]),
   );
 }

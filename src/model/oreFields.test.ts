@@ -9,7 +9,7 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
+import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
@@ -172,7 +172,7 @@ describe("ore fields", () => {
       stepFlight(CONTENT, 0.001, idle, flight);
       return flight.objects.some((object) => object.id === `platform:${field.id}`);
     };
-    expect(ORE_FIELDS.platformChance).toBe(0.4);
+    expect(PLATFORM_GUARDS.chance).toBe(0.4);
     expect(platform(0.39)).toBe(true);
     expect(platform(0.4)).toBe(false);
     // The draws differ between loads of the same field: it streams out and loads afresh.
