@@ -887,40 +887,44 @@ const PENNY: Readonly<Record<string, string>> = {
 
 /**
  * Penny sitting beside Ada, from behind, her head lifted so her muzzle shows above her crown, her
- * ears hanging, her harness across her back and her tail curled on the grass to her right.
- * Archie's dog-penny colours at Ada's storybook scale. Paws on the bottom row; scale 1.
+ * ears hanging with their outer top corners rounded, her collar round her neck and her haunches
+ * rounding off into her back; like the story Penny she has no tail. Archie's dog-penny colours at
+ * Ada's storybook scale. Paws on the bottom row; scale 1.
  */
+/** The route map's Penny sprite width, kept from her drawing with a tail. */
+const PENNY_SITTING_WIDTH = 23;
+
 export function pennySitting(): Sprite {
   const g = grid(28, 31);
   const cx = 12.5;
   const coat: Fill = (x, y) => (x > cx + 3 ? "d" : x < cx - 1 && y < 22 ? "l" : "o");
-  part(
-    g,
-    limb(
-      [
-        [18, 29],
-        [22, 29],
-        [25, 27],
-        [25, 25],
-      ],
-      1,
-    ),
-    (x) => (x > 22 ? "d" : "o"),
-  );
-  const body = union(disc(cx, 19.5, 7, 7.5), disc(cx, 25.5, 9, 4.2));
+  // Her back and haunches, the haunches rounding off and tapering into her back; no tail.
+  const body = union(disc(cx, 19.5, 7, 7.5), disc(cx, 25, 8.6, 5));
   part(g, body, coat);
   for (const px of [cx - 6.5, cx + 6.5]) part(g, disc(px, 29, 2.2, 1.4), coat);
+  // Her collar wraps the neck in its blues, capped in ink.
   for (const [y, k] of [
-    [15, "b"],
-    [16, "B"],
+    [16, "b"],
     [17, "B"],
-  ] as const) {
-    for (let x = 0; x < 28; x++) if (g[y]![x] !== "." && g[y]![x] !== "H") put(g, x, y, k);
-  }
-  // Her head over the neck, the muzzle lifted above the crown, ears hanging at its sides.
+  ] as const)
+    for (let x = Math.ceil(cx - 4); x <= Math.floor(cx + 4); x++)
+      put(g, x, y, Math.abs(x - cx) > 3 ? "H" : k);
+  // Her head over the neck, the muzzle lifted above the crown, ears hanging at its sides with
+  // their outer top corners rounded.
   part(g, union(disc(cx, 9.5, 7, 5.5), disc(cx, 4.5, 3.6, 2)), coat);
-  part(g, union(disc(cx - 6.5, 11, 2.3, 4), disc(cx + 6.5, 11, 2.3, 4)), "d");
-  return { ...sprite(g, PENNY, cx), image: eveningLight(sprite(g, PENNY, cx).image) };
+  const ear = (side: number) =>
+    union(disc(cx + side * 6.5, 11.5, 2.3, 3.5), disc(cx + side * 5.8, 8.6, 1.7, 1.8));
+  part(g, union(ear(-1), ear(1)), "d");
+  // The sprite keeps its 23 px width, the clear columns on her right where her tail lay.
+  const { centre, image } = sprite(g, PENNY, cx);
+  const lit = eveningLight(image);
+  const sized = blankImage(PENNY_SITTING_WIDTH, lit.height);
+  for (let y = 0; y < lit.height; y++)
+    sized.data.set(
+      lit.data.subarray(y * lit.width * 4, (y + 1) * lit.width * 4),
+      y * sized.width * 4,
+    );
+  return { centre, image: sized };
 }
 
 /* The Garden Party Penny, whole */
