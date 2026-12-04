@@ -948,3 +948,48 @@ it("registers native route actions once and releases selection callbacks on disp
   expect(onView).toHaveBeenCalledOnce();
   expect(resolveAdaHoldAction(fixture.host, primary as unknown as HTMLElement)).toBeNull();
 });
+
+it("gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step", () => {
+  const fixture = dom();
+  const options = galaxyConstructionOptions();
+  const map = createGalaxyMap(fixture.host, options);
+  const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
+  // The capture listeners register first; the arrow keys' listener is the last keydown.
+  const send = (type: string, index: number, properties = {}) => {
+    const event = Object.assign(new Event(type, { cancelable: true }), properties);
+    const listener = screen.listeners.get(type)!.at(index) as (event: Event) => void;
+    listener(event);
+    return event.defaultPrevented;
+  };
+  try {
+    map.show(mapView(null));
+    // Outside the unlock, a press, a held Space and their release pass through the chart.
+    expect([
+      send("pointerdown", 0, { pointerId: 1 }),
+      send("keydown", 0, { key: " ", repeat: false }),
+      send("keydown", 0, { key: " ", repeat: true }),
+      send("keyup", 0, { key: " " }),
+      send("click", 0, { detail: 1, pointerId: 1 }),
+    ]).toEqual([false, false, false, false, false]);
+    // Arrow keys step the selection one place each; other keys leave it.
+    expect(send("keydown", -1, { key: "ArrowRight" })).toBe(true);
+    expect(send("keydown", -1, { key: "ArrowLeft" })).toBe(true);
+    expect(send("keydown", -1, { key: "Enter" })).toBe(false);
+    expect(vi.mocked(options.onStep).mock.calls).toEqual([[1], [-1]]);
+    // During the unlock a press, tapped or held, skips once and suppresses only its own click.
+    map.show(null);
+    map.show({ ...mapView({ from: 1, opened: [2], to: 2 }), panel: 1, ship: 1 });
+    expect(send("pointerdown", 0, { pointerId: 3 })).toBe(true);
+    expect(send("pointerdown", 0, { pointerId: 4 })).toBe(false);
+    expect(send("click", 0, { detail: 1, pointerId: 4 })).toBe(false);
+    expect(send("click", 0, { detail: 1, pointerId: 3 })).toBe(true);
+    expect(send("click", 0, { detail: 1, pointerId: 3 })).toBe(false);
+    expect(options.onFlightEnd).toHaveBeenCalledOnce();
+    expect(vi.mocked(options.onStep).mock.calls).toEqual([[1], [-1]]);
+    for (const callback of [options.onClose, options.onEarth, options.onJump, options.onView]) {
+      expect(callback).not.toHaveBeenCalled();
+    }
+  } finally {
+    map.dispose();
+  }
+});

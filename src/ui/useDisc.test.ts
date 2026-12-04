@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
+import { ADA_ACTION_HOLD_MS, resolveAdaHoldAction } from "./actions/actionBinding.ts";
 import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
 import { Element, FixtureDocument } from "./hudDisc.fixture.ts";
 import { createUseDisc } from "./useDisc.ts";
@@ -35,7 +36,7 @@ function setup(admits = true) {
   const button = use.button as unknown as Element;
   const face = (name: string) => button.style.getPropertyValue(name);
   const art = (file: string) => `url('/art/ui/hud-discs/${file}.svg')`;
-  return { art, attachment, button, face, host, run, use };
+  return { art, attachment, button, face, host, root, run, use };
 }
 
 it("mounts the hidden Use disc in its host as a Kit disc with Art's faces at their opacity", () => {
@@ -97,11 +98,13 @@ it.each([
 ])(
   "when beforeClick admits a click (%s), leaves it to the Kit, else stops it",
   (admits, stopped) => {
-    const { attachment, button, host, use } = setup(admits);
+    const { attachment, button, host, run, use } = setup(admits);
     const click = new Event("click", { cancelable: true });
     Object.defineProperty(click, "target", { value: button });
     host.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(stopped);
+    // The capture listener only refuses; Use runs from the Kit's own click, never from here.
+    expect(run).not.toHaveBeenCalled();
     use.dispose();
     const after = new Event("click", { cancelable: true });
     Object.defineProperty(after, "target", { value: button });
@@ -110,3 +113,24 @@ it.each([
     attachment.dispose();
   },
 );
+
+it("gesture probe: the registry owns the Use disc, so each tap or hold runs Use once", () => {
+  const { attachment, button, root, run, use } = setup();
+  const resolve = () =>
+    resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
+  expect(resolve()?.available()).toBe(false);
+  button.hidden = false;
+  const action = resolve()!;
+  expect(action.rule.holdMs).toBe(ADA_ACTION_HOLD_MS);
+  expect(action.hold).toBeUndefined();
+  expect(action.available()).toBe(true);
+  // The dispatcher activates once for a tap's release or a hold's threshold, and never for a drag.
+  action.activate();
+  action.activate();
+  expect(run).toHaveBeenCalledTimes(2);
+  use.dispose();
+  action.activate();
+  expect(resolve()).toBeNull();
+  expect(run).toHaveBeenCalledTimes(2);
+  attachment.dispose();
+});

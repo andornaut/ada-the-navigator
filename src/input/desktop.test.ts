@@ -396,4 +396,62 @@ describe("desktop input listeners", () => {
     expect(state.sample(frame)).toEqual(neutral);
     expect(onUse).toHaveBeenCalledTimes(2);
   });
+
+  it("gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press", () => {
+    const { binding, controls, host, key, mouse, onUse, state, surface } = bind();
+    const send = (type: string, properties: Record<string, unknown> = {}) => {
+      const event = new Event(type, { cancelable: true });
+      Object.defineProperties(
+        event,
+        Object.fromEntries(
+          Object.entries({ target: surface, ...properties }).map(([name, value]) => [
+            name,
+            { value },
+          ]),
+        ),
+      );
+      host.dispatchEvent(event);
+      return event;
+    };
+    // A left tap fires for one sample; a left hold or drag fires while it lasts.
+    send("pointerdown", { pointerType: "mouse" });
+    mouse("mousedown", 0);
+    mouse("mouseup", 0);
+    expect(state.sample(frame).fire).toBe(true);
+    expect(state.sample(frame)).toEqual(neutral);
+    mouse("mousedown", 0);
+    for (let step = 0; step < 3; step++) {
+      send("mousemove");
+      expect(state.sample(frame).fire).toBe(true);
+    }
+    mouse("mouseup", 0);
+    expect(state.sample(frame)).toEqual(neutral);
+    expect(onUse).not.toHaveBeenCalled();
+    // The right-button Use shortcut requests Use once per fresh press, however long it is held.
+    mouse("mousedown", 2);
+    send("mousemove");
+    send("mousemove");
+    mouse("mouseup", 2);
+    expect(onUse).toHaveBeenCalledOnce();
+    expect(controls.sample().use).toBe(true);
+    expect(controls.sample().use).toBe(false);
+    // A cancelled press leaves nothing held and requests nothing.
+    mouse("mousedown", 0);
+    send("pointercancel");
+    expect(state.sample(frame)).toEqual(neutral);
+    mouse("mouseup", 0);
+    // A touch press hands play to the touch controls without input of its own.
+    send("pointerdown", { pointerType: "touch" });
+    expect([binding.active(), binding.touchActive()]).toEqual([false, true]);
+    expect(state.sample(frame)).toEqual(neutral);
+    // The Use key requests once per fresh press and never on a repeat; flight keys hold.
+    key("keydown", "KeyE");
+    key("keydown", "KeyE", surface, true);
+    key("keyup", "KeyE");
+    key("keydown", "KeyW");
+    expect(state.sample(frame).move).toEqual({ x: 0, y: -1 });
+    key("keyup", "KeyW");
+    expect(state.sample(frame)).toEqual(neutral);
+    expect(onUse).toHaveBeenCalledTimes(2);
+  });
 });

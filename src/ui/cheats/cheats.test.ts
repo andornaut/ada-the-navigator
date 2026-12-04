@@ -655,3 +655,33 @@ it("does not rescan unchanged Cheats node graphs during eligibility refresh", ()
   expect(modalQueries).not.toHaveBeenCalled();
   f.cheats.dispose();
 });
+
+it("gesture probe: a backdrop press focuses Close and no press on Cheats runs a cheat or closes it", () => {
+  vi.useFakeTimers();
+  const add = action("addOre");
+  const f = setup([add], true);
+  f.cheats.open();
+  const modal = f.root.children.at(-1)!;
+  const close = descendants(f.root).find((node) => node.dataset.action === "close-cheats")!;
+  const row = descendants(f.root).find((node) => node.dataset.cheat === "addOre")!;
+  const focus = vi.spyOn(close, "focus");
+  const press = (target: Element) => {
+    const event = new Event("pointerdown", { cancelable: true });
+    Object.defineProperty(event, "target", { value: target });
+    const stop = vi.spyOn(event, "stopPropagation");
+    modal.dispatchEvent(event);
+    return { prevented: event.defaultPrevented, stopped: stop.mock.calls.length };
+  };
+  // A tap or a hold on the backdrop moves focus to Close and keeps the press from play below.
+  expect(press(modal)).toEqual({ prevented: true, stopped: 1 });
+  vi.advanceTimersByTime(600);
+  expect(focus).toHaveBeenCalledOnce();
+  // A press inside the card stays in the card; its row acts only through the registry release.
+  expect(press(row)).toEqual({ prevented: false, stopped: 1 });
+  vi.advanceTimersByTime(600);
+  expect(focus).toHaveBeenCalledOnce();
+  expect(add.run).not.toHaveBeenCalled();
+  expect(f.changed.mock.calls).toEqual([[true]]);
+  expect(f.cheats.isOpen()).toBe(true);
+  f.cheats.dispose();
+});

@@ -888,3 +888,18 @@ it("keeps recentre on a corner place, its selection and a refit inside the squar
   expectInSquare(f.context.view);
   expectSurveyAtMin(f.context.view);
 });
+
+it("gesture probe: a wheel over the field zooms the Map view and a wheel over the panel does nothing", () => {
+  const f = boundFixture();
+  const calls = ["select", "goTo", "refuse"].map((name) => vi.spyOn(f.context, name as never));
+  const zoom = vi.spyOn(f.context, "zoom" as never);
+  f.send("wheel", { deltaMode: 0, deltaY: -120 });
+  expect(zoom).toHaveBeenCalledOnce();
+  expect(zoom.mock.calls[0]![0]).toBeGreaterThan(1);
+  f.send("wheel", { deltaMode: 0, deltaY: -120, target: f.context.panel });
+  expect(zoom).toHaveBeenCalledOnce();
+  for (const call of calls) {
+    expect(call).not.toHaveBeenCalled();
+  }
+  expect(f.context.selected).toBeNull();
+});
