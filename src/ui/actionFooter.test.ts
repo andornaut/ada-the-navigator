@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createActionFooter, createFooterFace } from "./actionFooter.ts";
+import { type ActionFooterOptions, createActionFooter, createFooterFace } from "./actionFooter.ts";
 
 vi.mock("./layoutDom/index.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
@@ -18,9 +18,18 @@ class Node {
   parentElement: Node | null = null;
   readonly properties = new Map<string, string>();
   size = { height: 96, width: 0 };
-  readonly style = {
+  /** The height its label wraps to while its face is held narrower than it. */
+  wrapped = 0;
+  readonly style: Record<string, unknown> & {
+    getPropertyValue(name: string): string;
+    removeProperty(name: string): boolean;
+    setProperty(name: string, value: string): void;
+  } = {
     getPropertyValue: (name: string) => this.properties.get(name) ?? "",
-    removeProperty: (name: string) => this.properties.delete(name),
+    removeProperty: (name: string) => {
+      delete this.style[name];
+      return this.properties.delete(name);
+    },
     setProperty: (name: string, value: string) => this.properties.set(name, value),
   };
   readonly classList = {
@@ -81,13 +90,17 @@ class Node {
   }
 }
 
-function setup(widths: readonly number[], roles: readonly ("primary" | "secondary")[]) {
+function setup(
+  widths: readonly number[],
+  roles: readonly ("primary" | "secondary")[],
+  extra: Omit<ActionFooterOptions, "shown"> = {},
+) {
   const view = Object.assign(new EventTarget(), {
     getComputedStyle: (node: Node) => ({
       boxSizing: "border-box",
       getPropertyValue: (name: string) =>
         name === "--ui-unit" ? "2" : node.style.getPropertyValue(name),
-      height: `${node.size.height}px`,
+      height: `${node.parentElement?.style.width ? node.wrapped : node.size.height}px`,
       width: `${node.size.width}px`,
     }),
   });
@@ -105,7 +118,7 @@ function setup(widths: readonly number[], roles: readonly ("primary" | "secondar
   let shown = true;
   const footer = createActionFooter(
     document as unknown as Document,
-    { className: "ada-test-footer", shown: () => shown },
+    { className: "ada-test-footer", ...extra, shown: () => shown },
     () =>
       buttons.map((button, index) => ({
         button: button as unknown as HTMLElement,
@@ -231,4 +244,54 @@ it("arranges only while shown, refits on view resizes and stops after disposal",
   fresh.buttons[0]!.size = { height: 96, width: 200 };
   fresh.view.dispatchEvent(new Event("resize"));
   expect(fresh.element.style.getPropertyValue("--ui-action-group-width")).toBe("60");
+});
+
+it("wraps a face wider than the room at the room's width, at the height it measures there", () => {
+  const f = setup([400], ["primary"], { room: () => 300, wrap: true });
+  // Held at 300 base px (600 CSS px), the label takes two lines.
+  f.buttons[0]!.wrapped = 192;
+  f.footer.fit();
+  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("300");
+  expect(box(f.faces[0]!)).toEqual(["0", "0", "300", "96"]);
+  // The measurement releases the face and the group.
+  expect(f.faces[0]!.style.width).toBeUndefined();
+  expect(f.element.getAttribute("data-ui-action-measuring")).toBeNull();
+  // A face that fits keeps its own size.
+  const fits = setup([200], ["primary"], { room: () => 300, wrap: true });
+  fits.footer.fit();
+  expect(box(fits.faces[0]!)).toEqual(["0", "0", "200", "48"]);
+});
+
+it("fills its room with the fill option, a sole action centred in it", () => {
+  const f = setup([90], ["primary"], { fill: true });
+  f.footer.fit();
+  // 760 CSS px is 380 base px.
+  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("380");
+  expect(box(f.faces[0]!)).toEqual(["145", "0", "90", "48"]);
+});
+
+it("takes its own arrangement: sizes, gaps and a stack at the room's width", () => {
+  const arrange = vi.fn<NonNullable<ActionFooterOptions["arrange"]>>(
+    (measured, room, heightAt) => ({
+      axis: "stack",
+      gap: { name: "test", row: 0, stack: 16 },
+      sizes: [measured[0]!, { height: heightAt(1, room), width: measured[1]!.width }],
+    }),
+  );
+  const f = setup([70, 105], ["secondary", "primary"], { arrange, fill: true, stackFill: true });
+  f.buttons[1]!.wrapped = 120;
+  f.footer.fit();
+  expect(arrange).toHaveBeenCalledWith(
+    [
+      { height: 48, width: 70 },
+      { height: 48, width: 105 },
+    ],
+    380,
+    expect.any(Function),
+  );
+  expect(f.element.getAttribute("data-ui-action-axis")).toBe("stack");
+  expect(f.element.getAttribute("data-ui-action-gap")).toBe("test");
+  expect(box(f.faces[0]!)).toEqual(["0", "0", "380", "48"]);
+  expect(box(f.faces[1]!)).toEqual(["0", "64", "380", "60"]);
+  expect(f.element.children).toEqual(f.faces);
 });

@@ -1,6 +1,13 @@
-import { ACTION_GAPS, type ActionEdge } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import {
+  ACTION_GAPS,
+  type ActionEdge,
+  type ActionGap,
+} from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
-import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import {
+  ACTION_MEASURING_ATTRIBUTE,
+  createActionGroup,
+} from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import type { ButtonRole } from "./modal.ts";
@@ -13,8 +20,30 @@ export interface FooterAction {
   readonly role: ButtonRole;
 }
 
+/** A footer's own arrangement of its measured faces in its room. */
+export interface FooterArrangement {
+  /** "stack" stacks the faces whatever the room; "auto", the default, only when they do not fit. */
+  readonly axis?: "auto" | "stack";
+  /** The row and stack gaps; undefined takes the standard gaps. */
+  readonly gap?: ActionGap;
+  /** Each face's size, in the actions' order; undefined keeps the measured sizes. */
+  readonly sizes?: readonly ButtonSize[];
+}
+
 export interface ActionFooterOptions {
+  /**
+   * The footer's own arrangement from each face's measured size (hidden ones included), its room,
+   * and heightAt, which measures a face's height at a width, its label wrapping there. Undefined
+   * keeps the measured sizes and stacks only when the row does not fit.
+   */
+  readonly arrange?: (
+    measured: readonly ButtonSize[],
+    room: number,
+    heightAt: (index: number, width: number) => number,
+  ) => FooterArrangement;
   readonly className?: string;
+  /** Whether the footer always takes its room across, a sole action or pair centred in it. */
+  readonly fill?: boolean;
   /**
    * A shown middle slot, such as a pager, centred between the pinned edges; its element is a
    * direct child of the footer, already arranged at size. Undefined leaves the row unpinned.
@@ -27,6 +56,13 @@ export interface ActionFooterOptions {
   readonly room?: () => number;
   /** Whether the footer is on screen, so its buttons measure. */
   readonly shown: () => boolean;
+  /** Whether a stack's faces take the room across rather than the widest face's width. */
+  readonly stackFill?: boolean;
+  /**
+   * Whether a face wider than the room takes the room across, its label wrapping, at the height
+   * it measures there; otherwise it overflows the room.
+   */
+  readonly wrap?: boolean;
 }
 
 export interface ActionFooter {
@@ -50,9 +86,11 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
  * A card footer on the Game Kit action group: secondary actions at the left, the primary at the
  * right, and a sole action or a pair of two without a middle slot or a pinned edge centred, each
  * face as wide as its button and the standard gap apart.
- * The footer is as wide as its row, so the card body centres it; with a middle slot or a pinned
- * edge it fills its parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
- * the faces at one width. Press areas are the faces. The caller appends each button's face to
+ * The footer is as wide as its row, so the card body centres it; with a middle slot, a pinned
+ * edge or the fill option it fills its parent, the slot centred between the pinned edges. A row
+ * wider than the footer's parent stacks the faces at one width. A footer with its own
+ * arrangement sets its faces' sizes, gaps and axis from their measured sizes. Press areas are the
+ * faces. The caller appends each button's face to
  * element and Kit moves the faces into screen order, which focus follows; the footer follows view
  * resizes, and the caller fits it when it shows.
  */
@@ -67,36 +105,82 @@ export function createActionFooter(
   const { element } = group;
   element.dataset.inkTop = "0";
   element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
+  // A face's height at width logical px, its label wrapping there: its button measured as Kit
+  // measures it, with the face held at that width.
+  const heightAt = (button: HTMLElement, width: number): number => {
+    const face = button.parentElement!;
+    const unit = readViewUnit(element);
+    element.setAttribute(ACTION_MEASURING_ATTRIBUTE, "");
+    face.style.width = `${width * unit}px`;
+    try {
+      const style = document.defaultView!.getComputedStyle(button);
+      const length = (value: string) => parseFloat(value) || 0;
+      const height =
+        length(style.height) +
+        (style.boxSizing === "border-box"
+          ? 0
+          : length(style.paddingTop) +
+            length(style.paddingBottom) +
+            length(style.borderTopWidth) +
+            length(style.borderBottomWidth));
+      // A rounding allowance keeps an exact length from rounding up a whole unit, as Kit's does.
+      return Math.max(1, Math.ceil(height / unit - 1e-6));
+    } finally {
+      face.style.removeProperty("width");
+      element.removeAttribute(ACTION_MEASURING_ATTRIBUTE);
+    }
+  };
   const fit = () => {
     if (!options.shown()) {
       return;
     }
     const current = actions();
     const faces = current.map(({ button }) => button.parentElement!);
-    const sizes = group.measure(current.map(({ button }) => button));
-    const visible = sizes.filter((_, index) => !faces[index]!.hidden);
+    const measured = group.measure(current.map(({ button }) => button));
     // Without a laid-out visible button there is nothing to arrange; the next fit places it.
-    if (visible.length === 0 || visible.some(({ height, width }) => height === 0 || width === 0)) {
+    const shownSizes = measured.filter((_, index) => !faces[index]!.hidden);
+    if (
+      shownSizes.length === 0 ||
+      shownSizes.some(({ height, width }) => height === 0 || width === 0)
+    ) {
       return;
     }
-    const row =
-      visible.reduce((sum, size) => sum + size.width, 0) +
-      ACTION_GAPS.standard.row * Math.max(0, visible.length - 1);
-    const widest = Math.max(0, ...visible.map((size) => size.width));
     const parent = element.parentElement;
     const room =
-      options.room?.() ?? (parent ? Math.floor(parent.clientWidth / readViewUnit(parent)) : row);
+      options.room?.() ??
+      (parent
+        ? Math.floor(parent.clientWidth / readViewUnit(parent))
+        : shownSizes.reduce((sum, size) => sum + size.width, 0) +
+          ACTION_GAPS.standard.row * Math.max(0, shownSizes.length - 1));
+    const wrapped = measured.map((size, index) =>
+      options.wrap && !faces[index]!.hidden && size.width > room
+        ? { height: heightAt(current[index]!.button, room), width: room }
+        : size,
+    );
+    const arrangement = options.arrange?.(wrapped, room, (index, width) =>
+      heightAt(current[index]!.button, width),
+    );
+    const sizes = arrangement?.sizes ?? wrapped;
+    const gap = arrangement?.gap ?? ACTION_GAPS.standard;
+    const visible = sizes.filter((_, index) => !faces[index]!.hidden);
+    const row =
+      visible.reduce((sum, size) => sum + size.width, 0) +
+      gap.row * Math.max(0, visible.length - 1);
+    const widest = Math.max(0, ...visible.map((size) => size.width));
     const middle = options.middle?.();
-    // A middle slot or a shown pinned edge fills the parent; otherwise the footer is as wide as
-    // its row.
+    // A filling footer, a middle slot or a shown pinned edge takes the room; otherwise the footer
+    // is as wide as its row.
     const fills =
+      options.fill === true ||
       middle !== undefined ||
       current.some(({ edge }, index) => edge !== undefined && !faces[index]!.hidden);
     group.arrange(
       {
-        gap: "standard",
+        axis: arrangement?.axis ?? "auto",
+        gap: arrangement?.gap ?? "standard",
         ...(middle ? { middle } : {}),
         press: { margin: 0 },
+        stackWidth: options.stackFill ? "fill" : "content",
         variant: "footer",
         // A face wider than the room overflows it rather than failing the layout.
         width: fills

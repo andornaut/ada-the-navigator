@@ -8,6 +8,7 @@ import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
+import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,
@@ -705,8 +706,22 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   setButtonRole("primary", jump);
   bindings.push(jumpAction);
   jump.dataset.action = "galaxy-jump";
+  // Jump is the shared action footer's sole action, centred on the view across, its label
+  // wrapping at the panel's width.
+  const jumpFace = createFooterFace(jump);
+  const jumpFooter = createActionFooter(
+    document,
+    {
+      room: () => GALAXY_MAP_PANEL.width,
+      shown: () => screen.isConnected && !screen.hidden,
+      wrap: true,
+    },
+    () => [{ button: jump, role: "primary" }],
+  );
+  bindings.push(jumpFooter);
   const flightActions = document.createElement("div");
   flightActions.className = "ada-route-flight-actions";
+  flightActions.append(jumpFooter.element);
   const closeXAction = createStandardCloseAction(root, "galaxy-close-x", labels.close, {
     current,
     run: () => options.onClose(),
@@ -725,7 +740,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const panelLeaves: Readonly<Record<GalaxyPanelLeaf, HTMLElement>> = {
     development,
     flavor,
-    jump,
+    jump: jumpFace,
     name,
     number,
     shot,
@@ -844,6 +859,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     }
     jumpAction.setLabel(destinationAction(labels, viewingEarth, view));
     jumpAction.refresh();
+    jumpFace.hidden = jump.hidden;
+    jumpFooter.fit();
     if (viewingEarth) {
       number.textContent = labels.earthKicker;
       name.textContent = labels.earthTitle;
@@ -1103,7 +1120,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
             create: (name) => ({
               dispose() {},
               element: panelGroups[name],
-              slots: { content: panelGroups[name] },
+              // The footer's actions go on the shared footer inside it.
+              slots: { content: name === "footer" ? jumpFooter.element : panelGroups[name] },
               update() {},
             }),
             slots: ["content"],
