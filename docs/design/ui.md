@@ -118,3 +118,4 @@ Reference: [UI layout tree](ui/ui-layout-tree.md), [ship screen](ui/ship-screen.
 | ada-0503 | Match the active Jobs row's text clearance to the other rows                    | [ada-0503.md](../work/ada-0503.md) |
 | ada-0505 | Keep flight scale through Warp Home and preserve galaxy colors aboard           | [ada-0505.md](../work/ada-0505.md) |
 | ada-0506 | Match weapon HUD and Local Map selection rings                                  | [ada-0506.md](../work/ada-0506.md) |
+| ada-0508 | Restrict Local Map travel to discovered friendly stations                       | [ada-0508.md](../work/ada-0508.md) |

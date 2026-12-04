@@ -28,3 +28,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0491 | Track a story and a job quest at once                                        | [ada-0491.md](../work/ada-0491.md) |
 | ada-0499 | Track chart sales to a station                                               | [ada-0499.md](../work/ada-0499.md) |
 | ada-0504 | Keep Quest Details open when tracking changes                                | [ada-0504.md](../work/ada-0504.md) |
+| ada-0509 | Hand off rescue tows explicitly and show quest feedback                      | [ada-0509.md](../work/ada-0509.md) |
