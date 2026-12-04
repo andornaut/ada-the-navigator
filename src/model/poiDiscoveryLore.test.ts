@@ -332,9 +332,11 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
   // The caches write no marker; Penny's range sensing of other places is not theirs.
   const knowledge = Object.keys(model.state.progress[1].markerKnowledge ?? {});
   expect(knowledge.filter((id) => groups.some((group) => id.includes(group)))).toEqual([]);
-  expect(knowledge.filter((id) => !(id in (marker ?? {})) && !id.startsWith("landmark:"))).toEqual(
-    [],
-  );
+  expect(
+    knowledge.filter(
+      (id) => !(id in (marker ?? {})) && !id.startsWith("landmark:") && !id.startsWith("station:"),
+    ),
+  ).toEqual([]);
   expect(model.state.progress[1].charted).toEqual([]);
   expect(model.state.economy.stardust).toBe(stardust);
 });

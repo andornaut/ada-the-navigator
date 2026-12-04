@@ -279,6 +279,7 @@ import {
   stationById,
   type StationSite,
   worldStationById,
+  worldStationsNear,
 } from "../stations/index.ts";
 import {
   advance,
@@ -4154,17 +4155,35 @@ export class GameModel {
       // Only the landmarks and sites in the cells around Ada can lie within Penny's range.
       const index = this.siteIndexOf(f);
       const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
+      const worldSide = flightWorldContext(f).worldSide;
       const sensed = pennyPoints(
         this.current,
         this.holodiskWaypoint,
         near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
         f,
-        flightWorldContext(f).worldSide,
+        worldSide,
+      );
+      // Stations load as objects only within the respawn radius, so the undiscovered ones beyond
+      // it come from the flight's station layout: each one within Penny's range gains its marker
+      // and map entry now, and her line waits until it loads.
+      const loaded = new Set(f.objects.map(({ id }) => id));
+      const stations = pennyPoints(
+        this.current,
+        false,
+        worldStationsNear(
+          this.stationContext(f),
+          ECONOMY,
+          f.galaxy,
+          CONVERSATION_TUNING.pennyRange,
+          f.player,
+        ).filter(({ id }) => !loaded.has(id) && !this.current.stations.includes(id)),
+        { objects: [], player: f.player },
+        worldSide,
       );
       // Sensing is the range alone: each place within it gains its `?` marker and map entry,
       // whether or not Penny's line has played for it.
       const sensingStore = this.markerStore(f);
-      for (const id of sensed) {
+      for (const id of [...sensed, ...stations]) {
         if (sensingStore.get(id) === undefined && this.markerPoint(f, id)) {
           sensingStore.set(id, "sensed");
         }

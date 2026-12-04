@@ -247,29 +247,48 @@ export function exploredPercent(encoded: string): number {
   return Math.floor((100 * exploredArea(encoded).charted) / CIRCLE_CELLS);
 }
 
-// Each area's answers by point: the Map asks again for the same places every frame it shows.
+/**
+ * The reveal radius less half a cell's diagonal. The record keeps only the cells the path crossed,
+ * so a point this close to a flown cell's centre lies within the reveal radius of the path itself.
+ */
+export const EXACT_RADIUS = EXPLORED_RADIUS - (EXPLORED_CELL * Math.SQRT2) / 2;
+
+// Each area's answers by point and radius: the Map asks again for the same places every frame.
 const insideAnswers = new WeakMap<ExploredArea, Map<string, boolean>>();
 /** Points remembered per area before its answers start afresh. */
 const INSIDE_ANSWERS = 4096;
 
-/** Whether a world point lies inside the explored area: within the reveal radius of a flown cell. */
-export function insideExplored(encoded: string, point: Vec): boolean {
+function answer(encoded: string, point: Vec, radius: number): boolean {
   const area = exploredArea(encoded);
   let answers = insideAnswers.get(area);
   if (!answers || answers.size >= INSIDE_ANSWERS) {
     answers = new Map();
     insideAnswers.set(area, answers);
   }
-  const key = `${point.x},${point.y}`;
+  const key = `${radius},${point.x},${point.y}`;
   let inside = answers.get(key);
   if (inside === undefined) {
-    inside = insideArea(area, point);
+    inside = insideArea(area, point, radius);
     answers.set(key, inside);
   }
   return inside;
 }
 
-function insideArea(area: ExploredArea, point: Vec): boolean {
+/** Whether a world point lies inside the explored area: within the reveal radius of a flown cell. */
+export function insideExplored(encoded: string, point: Vec): boolean {
+  return answer(encoded, point, EXPLORED_RADIUS);
+}
+
+/**
+ * Whether a world point has certainly been within the reveal radius of Ada's flown path: within
+ * EXACT_RADIUS of a flown cell's centre. A point in the explored area beyond that may lie just
+ * past the reveal radius of the path.
+ */
+export function surelyExplored(encoded: string, point: Vec): boolean {
+  return answer(encoded, point, EXACT_RADIUS);
+}
+
+function insideArea(area: ExploredArea, point: Vec, radius: number): boolean {
   const x = wrapCoordinate(GALAXY_SIDE, point.x);
   const y = wrapCoordinate(GALAXY_SIDE, point.y);
   const cx = axisCell(x);
@@ -284,7 +303,7 @@ function insideArea(area: ExploredArea, point: Vec): boolean {
       const centre = centreOf(cell);
       const ox = wrapCoordinate(GALAXY_SIDE, centre.x - x);
       const oy = wrapCoordinate(GALAXY_SIDE, centre.y - y);
-      if (ox * ox + oy * oy <= EXPLORED_RADIUS * EXPLORED_RADIUS) {
+      if (ox * ox + oy * oy <= radius * radius) {
         return true;
       }
     }

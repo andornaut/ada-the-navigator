@@ -3,7 +3,13 @@ import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { CHARTING_RADIUS, exploredCells, exploredPercent, insideExplored } from "./explored.ts";
+import {
+  CHARTING_RADIUS,
+  exploredCells,
+  exploredPercent,
+  insideExplored,
+  surelyExplored,
+} from "./explored.ts";
 import type { StationPlacementContext } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 
@@ -186,6 +192,8 @@ export interface LocalMap {
 export interface AreaMapPlace extends Vec {
   readonly id: string;
   readonly identified: boolean;
+  /** Penny has sensed it: it has been within the reveal radius of Ada by exact distance. */
+  readonly sensed?: true;
   readonly kind: "destination" | "landmark" | "station";
   readonly label: string;
   readonly symbol: MapSymbol;
@@ -306,16 +314,18 @@ export function localMap(context: MapContext): LocalMap {
   const objectivePlace =
     objective === null ? null : (stationForMapDestination(galaxy, objective) ?? objective);
   type Place = Omit<MapPlace, "travel">;
-  // Only places inside the explored area show. A place a quest step or story line reveals shows
-  // as revealed, its real icon, inside the explored area or on the fog.
+  // Only places inside the explored area show, once they have been within the reveal radius of
+  // Ada by exact distance, the edge markers' test: an identified or sensed place, or one surely
+  // explored. A place a quest step or story line reveals shows as revealed, its real icon, inside
+  // the explored area or on the fog.
   const revealedIds = new Set((context.revealed ?? []).map(({ id }) => id));
   const listed = new Set<string>();
-  const area = context.areaPlaces.flatMap((place): Place[] =>
+  const area = context.areaPlaces.flatMap(({ sensed, ...place }): Place[] =>
     stationForMapDestination(galaxy, place.id) === null &&
     !revealedIds.has(place.id) &&
     !listed.has(place.id) &&
     listed.add(place.id) &&
-    insideExplored(context.explored, place)
+    (place.identified || sensed ? insideExplored : surelyExplored)(context.explored, place)
       ? [
           {
             ...place,

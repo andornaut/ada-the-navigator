@@ -38,7 +38,9 @@ export function projectFlightIndicators(
       ? (f.objects.find((object) => object.id === objective) ?? f.world.notables[objective])
       : null;
   const waypoint = reads.hasChapter ? reads.chapterWaypoint() : null;
+  // The flight's world geometry, so the station source reads the flight's own station layout.
   const marked = indicatorTargets(INDICATOR_SOURCES, {
+    ...flightWorldContext(f),
     flight: f,
     galaxy: f.galaxy,
     holodiskWaypoint: reads.holodiskWaypoint(),

@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { RESPAWN_RADIUS } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
-import { EXPLORED_RADIUS, insideExplored } from "./explored.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
+import { EXPLORED_RADIUS, insideExplored, surelyExplored } from "./explored.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { CHARTING_RADIUS } from "./map.ts";
@@ -108,6 +110,42 @@ describe("the explored area on the local map", () => {
       travel: true,
     });
     expect(model.map!.places.find(({ id }) => id === "growers")!.label).not.toBe("");
+  });
+
+  it("marks the starter station from the flight start, as the map shows it", () => {
+    const { model } = flying();
+    model.step(0.05, IDLE);
+    const station = model.map!.places.find(({ kind }) => kind === "station");
+    // Beyond the radius that loads stations as objects, within the shared range.
+    const distance = Math.hypot(station!.x, station!.y);
+    expect(distance).toBeGreaterThan(RESPAWN_RADIUS);
+    expect(distance).toBeLessThanOrEqual(EXPLORED_RADIUS);
+    expect(station).toMatchObject({ identified: false });
+    expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toContain(station!.id);
+  });
+
+  it("maps a place in a flown cell's margin only once it is within the reveal radius of Ada", () => {
+    const { flight, model } = flying();
+    model.step(0.05, IDLE);
+    const growers = ensureDestination(CONTENT, "growers", flight);
+    // Within the reveal radius of the start's flown cell centre (125, 125), beyond it from Ada.
+    growers.x = 125 + EXPLORED_RADIUS - 50;
+    growers.y = 125;
+    const explored = model.state.progress[1].explored;
+    expect(insideExplored(explored, growers)).toBe(true);
+    expect(surelyExplored(explored, growers)).toBe(false);
+    model.step(0.05, IDLE);
+    expect(model.state.progress[1].markerKnowledge?.growers).toBeUndefined();
+    expect(model.map!.places.some(({ id }) => id === "growers")).toBe(false);
+    expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === "growers")).toBe(false);
+    // Within the same cell, now within the reveal radius of Ada: the map and marker agree.
+    flight.player = { x: 100, y: 125 };
+    flight.velocity = { x: 0, y: 0 };
+    model.step(0.05, IDLE);
+    expect(model.map!.places.find(({ id }) => id === "growers")).toMatchObject({
+      identified: false,
+    });
+    expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === "growers")).toBe(true);
   });
 
   it("leaves a place beyond the reveal radius off the map and unsensed", () => {

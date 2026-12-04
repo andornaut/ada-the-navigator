@@ -124,6 +124,7 @@ function mapAreaPlaces(
   const progress = context.current();
   const store = context.markerStore(f);
   const seen = (id: string) => store.get(id) === "identified";
+  const sensed = (id: string) => (store.get(id) === "sensed" ? { sensed: true as const } : {});
   const places = new Map<string, AreaMapPlace>();
   for (const object of [...f.objects, ...Object.values(f.world.notables)]) {
     // The holodisk keeps its own disclosure: mapped once known, never as an unknown place.
@@ -140,6 +141,7 @@ function mapAreaPlaces(
     places.set(id, {
       id,
       identified: progress.known.includes(id) || seen(id),
+      ...sensed(id),
       kind: "destination",
       label: labels.get(id) ?? context.destinationLabel(id),
       symbol: destinationSymbol(id),
@@ -152,6 +154,7 @@ function mapAreaPlaces(
       places.set(id, {
         id,
         identified: progress.stations.includes(id) || seen(id),
+        ...sensed(id),
         kind: "station",
         label:
           id === objective ? context.keeperStationName(f.galaxy, id) : context.label("station"),
@@ -166,6 +169,7 @@ function mapAreaPlaces(
       places.set(site.id, {
         id: site.id,
         identified: context.scannedSite(site.id) || seen(site.id),
+        ...sensed(site.id),
         kind: "landmark",
         label:
           "opportunity" in site
