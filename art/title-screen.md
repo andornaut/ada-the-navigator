@@ -75,37 +75,46 @@ area with 120 of bleed above and at each side and 180 below, and fills every
 letterbox band up to 120 deep; the camera's space background `#292734` fills
 beyond it.
 
-| Part        | Rule                                                                                                        |
-| ----------- | ----------------------------------------------------------------------------------------------------------- |
-| Ground      | Space background `#292734`                                                                                  |
-| Mass 1      | Environment `#34333f`, centre (150, 290), radius 240, alpha 1 falling linearly to 0                         |
-| Mass 2      | Environment detail `#403f4d`, centre (600, 80), radius 220, alpha 0.8 to 0                                  |
-| Mass 3      | In-between `#5f4fa3`, centre (520, 250), radius 160, alpha 0.16 to 0                                        |
-| Dust        | 1 px squares, `#403f4d` or `#57536e`, opaque                                                                |
-| Points      | 2 px squares, `#c4afcc` at 0.7, 12% of the stars                                                            |
-| Star layout | Seed 7, 270 over y 0 to 540; seed 8, 60 over y -120 to 0; none in (215, 142, 290x114) or (220, 312, 280x34) |
-| Shade       | Ink `#181425` from alpha 0 at y 290 to 0.45 at y 360, held below, under the actions and note                |
+The field is flat tones under the one light from the upper left: three cloud
+banks, each a union of discs, framing the screen on the space background, and
+small flat stars. There is no blur, gradient or glow. A bank's lit face is its
+disc union moved toward the light (-0.62, -0.78) and clipped to the bank, so
+its body tone shows as a crescent on the lower-right. Edges are antialiased to
+one image px.
 
-Centres and rects are play-view px. Every mass fades out inside the canvas, so
-no edge shows at any view size. Each star band draws from its own stream at
-the same density (one star per 1920 square px), and a star stays inside its band.
-The star-free rects hold the wordmark and the note with a margin.
+| Part        | Rule                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| Ground      | Space background `#292734`                                                                                       |
+| Bank 1      | Body `#2e2c39`, face environment `#34333f` moved 40; discs (-60, 390) r 200, (130, 490) r 140, (-120, 240) r 110 |
+| Bank 2      | Body environment `#34333f`, face `#3a3946` moved 36; discs (710, -10) r 200, (850, 170) r 130                    |
+| Bank 3      | Body `#2d2a3d`, face `#312c45` (toward in-between `#5f4fa3`) moved 30; discs (730, 390) r 120, (620, 470) r 90   |
+| Dust        | 1 px squares, `#403f4d` or `#57536e`, opaque                                                                     |
+| Points      | 2 px squares, `#c4afcc` at 0.7, 12% of the stars                                                                 |
+| Star layout | Seed 7, 270 over y 0 to 540; seed 8, 60 over y -120 to 0; none in (215, 142, 290x114) or (220, 312, 280x34)      |
+
+Centres and rects are play-view px. Each bank's edge stays clear of the
+wordmark, the ship's hull, the widest action row (x 160 to 560) and the note,
+so those sit on the plain ground; the banks show in the corners and the
+letterbox bleed. Each star band draws from its own stream at the same density
+(one star per 1920 square px), and a star stays inside its band. The star-free
+rects hold the wordmark and the note with a margin.
 
 ## Contrast
 
-| Text or mark                | Ground                     | Contrast                     |
-| --------------------------- | -------------------------- | ---------------------------- |
-| Wordmark face `#d4dfe9`     | Field under the wordmark   | 9.32:1 least, 10.34:1 median |
-| Wordmark face               | Its ink outline            | 13.32:1                      |
-| Wordmark rim `#ffffff`      | Its ink outline            | 18.02:1                      |
-| Note `#ead4aa`, `TYPE.body` | Field under the note       | 9.83:1 least, 10.47:1 median |
-| Primary label `#181425`     | `#bfa06f`                  | 7.27:1                       |
-| Secondary label `#181425`   | `#9690b4`                  | 5.96:1                       |
-| Nav glyph `#b8b3c9`         | Disc `#262b44`             | 6.83:1                       |
-| Primary face `#bfa06f`      | Field under the action row | 5.60:1 median                |
-| Secondary face `#9690b4`    | Field under the action row | 4.48:1 median                |
+| Text or mark                | Ground                     | Contrast               |
+| --------------------------- | -------------------------- | ---------------------- |
+| Wordmark face `#d4dfe9`     | Field under the wordmark   | 10.83:1 (plain ground) |
+| Wordmark face               | Its ink outline            | 13.32:1                |
+| Wordmark rim `#ffffff`      | Its ink outline            | 18.02:1                |
+| Note `#ead4aa`, `TYPE.body` | Field under the note       | 10.11:1 (plain ground) |
+| Primary label `#181425`     | `#bfa06f`                  | 7.27:1                 |
+| Secondary label `#181425`   | `#9690b4`                  | 5.96:1                 |
+| Nav glyph `#b8b3c9`         | Disc `#262b44`             | 6.83:1                 |
+| Primary face `#bfa06f`      | Field under the action row | 5.91:1 median          |
+| Secondary face `#9690b4`    | Field under the action row | 4.84:1 median          |
 
-The nav discs' navy face sits close to the field (about 1.1:1), as it does on
-the plain space background; the glyph identifies each control.
+The nav discs' navy face sits close to the field (1.05:1 on the ground under
+Menu, 1.23:1 on Bank 2's face under Exit), as it does on the plain space
+background; the glyph identifies each control.
 
 The version 1 data requires `shipHeadings: { count: 64, version: 2 }`. Its fixed ship frame is 52, at world 292.5 degrees.

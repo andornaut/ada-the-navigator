@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 import { filled, rgba, type RgbaImage, writePng } from "./paint.ts";
 import { svgText } from "./svg-text.ts";
-import { INK, IN_BETWEEN, SPACE_BG } from "./palette.ts";
+import { INK, SPACE_BG } from "./palette.ts";
 import { linkData, replaceEntries } from "./manifest.ts";
 import { json, SHIP_HEADINGS, SHIP_HEADING_CONTRACT } from "./projection.ts";
 import { Random } from "./random.ts";
@@ -160,11 +160,43 @@ function wordmark(): { svg: string; width: number; height: number } {
 const FIELD = { x: -120, y: -120, width: 960, height: 660, density: 2 } as const;
 const ENVIRONMENT = "34333f";
 const ENVIRONMENT_DETAIL = "403f4d";
-// Soft masses: centre and radius in play-view px, colour and peak alpha, falling linearly to 0.
-const MASSES = [
-  { at: [150, 290], r: 240, colour: ENVIRONMENT, alpha: 1 },
-  { at: [600, 80], r: 220, colour: ENVIRONMENT_DETAIL, alpha: 0.8 },
-  { at: [520, 250], r: 160, colour: IN_BETWEEN[2], alpha: 0.16 },
+// Cloud banks in flat tones under the one light from the upper left. Each bank is a union of
+// discs (centre and radius in play-view px) in its body tone; its lit face, the same union moved
+// `lit` px toward the light and clipped to the body, takes the lit tone, so the body tone shows
+// as a crescent on the side away from the light. Edges are crisp, antialiased to one image px.
+// The banks frame the screen and keep their edges clear of the wordmark, action row and note.
+// Tones step up from the space background: the grey banks toward the environment tones, the
+// violet one toward the in-between violet `#5f4fa3` at about 0.08 and 0.15.
+const LIGHT = [-0.62, -0.78] as const;
+const BANKS = [
+  {
+    discs: [
+      [-60, 390, 200],
+      [130, 490, 140],
+      [-120, 240, 110],
+    ],
+    body: "2e2c39",
+    face: ENVIRONMENT,
+    lit: 40,
+  },
+  {
+    discs: [
+      [710, -10, 200],
+      [850, 170, 130],
+    ],
+    body: ENVIRONMENT,
+    face: "3a3946",
+    lit: 36,
+  },
+  {
+    discs: [
+      [730, 390, 120],
+      [620, 470, 90],
+    ],
+    body: "2d2a3d",
+    face: "312c45",
+    lit: 30,
+  },
 ] as const;
 // Sparse stars: one-px dust in two quiet tones, and a few two-px lavender points at 0.7. Each
 // band of play-view y draws from its own seeded stream at 270 per 960 by 540 (one per 1920 square px),
@@ -182,8 +214,6 @@ const STAR_CLEAR = [
   { x: 215, y: 142, width: 290, height: 114 },
   { x: 220, y: 312, width: 280, height: 34 },
 ] as const;
-// An ink shade under the action row and note: alpha 0 at y 290 to 0.45 at 360, held below.
-const SHADE = { from: 290, to: 360, alpha: 0.45 } as const;
 
 function mix(image: RgbaImage, i: number, colour: readonly number[], alpha: number): void {
   for (let c = 0; c < 3; c++) {
@@ -192,19 +222,35 @@ function mix(image: RgbaImage, i: number, colour: readonly number[], alpha: numb
   }
 }
 
+/** How much of the image px `pixel` play-view px wide at (x, y) lies inside a bank's discs. */
+function cover(discs: readonly (readonly number[])[], x: number, y: number, pixel: number): number {
+  let best = 0;
+  for (const [cx, cy, r] of discs) {
+    best = Math.max(
+      best,
+      Math.min(1, Math.max(0, (r! - Math.hypot(x - cx!, y - cy!)) / pixel + 0.5)),
+    );
+  }
+  return best;
+}
+
 function field(): RgbaImage {
   const d = FIELD.density;
   const image = filled(rgba(SPACE_BG), FIELD.width * d, FIELD.height * d);
-  const ink = rgba(INK);
   for (let py = 0; py < image.height; py++) {
     const y = FIELD.y + (py + 0.5) / d;
     for (let px = 0; px < image.width; px++) {
       const x = FIELD.x + (px + 0.5) / d;
       const i = py * image.width + px;
-      for (const mass of MASSES) {
-        const t = Math.hypot(x - mass.at[0], y - mass.at[1]) / mass.r;
-        if (t < 1) {
-          mix(image, i, rgba(mass.colour), mass.alpha * (1 - t));
+      for (const bank of BANKS) {
+        const body = cover(bank.discs, x, y, 1 / d);
+        if (body === 0) {
+          continue;
+        }
+        mix(image, i, rgba(bank.body), body);
+        const face = cover(bank.discs, x - LIGHT[0] * bank.lit, y - LIGHT[1] * bank.lit, 1 / d);
+        if (face > 0) {
+          mix(image, i, rgba(bank.face), Math.min(body, face));
         }
       }
     }
@@ -235,15 +281,6 @@ function field(): RgbaImage {
         for (let px = x * d; px < (x + size) * d; px++) {
           mix(image, py * image.width + px, colour, alpha);
         }
-      }
-    }
-  }
-  for (let py = 0; py < image.height; py++) {
-    const y = FIELD.y + (py + 0.5) / d;
-    const t = Math.min(1, Math.max(0, (y - SHADE.from) / (SHADE.to - SHADE.from)));
-    if (t > 0) {
-      for (let px = 0; px < image.width; px++) {
-        mix(image, py * image.width + px, ink, SHADE.alpha * t);
       }
     }
   }
