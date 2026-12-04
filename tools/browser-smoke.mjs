@@ -4368,16 +4368,20 @@ try {
     fadeState.incoming === morningUrl && fadeState.opacity > 0 && fadeState.opacity < 1,
     `The capture falls inside the cross-fade to morning: ${JSON.stringify(fadeState)}`,
   );
-  // The morning background is environment only: no waking sprite or figures fade in with it.
-  assert.deepEqual(fadeState.overlays, [], "Nothing but the morning room fades in");
+  // The morning room fades in with Gadget and Kiwi curled on the bed: its two figure layers.
+  const morningCats = [
+    "story-ada-room-morning-cats:layer:0",
+    "story-ada-room-morning-cats:layer:1",
+  ];
+  assert.deepEqual(fadeState.overlays, morningCats, "The morning room fades in with both cats");
   assert.deepEqual(
     morning.overlays,
-    [],
-    "The cross-fade to morning ends the night's glow and adds no figures",
+    morningCats,
+    "The cross-fade to morning ends the night's glow and keeps the cats on the bed",
   );
   events.checks.push(
     "The browser's jump home lands in Art's unoccupied night room, plays the rock's breath and " +
-      "the cross-fade, and wakes in the environment-only morning room",
+      "the cross-fade, and wakes in the morning room with Gadget and Kiwi on the bed",
   );
 
   // A story run (gameplay/rules.md "Earth scenes"): from Start, Previous on the prologue's first

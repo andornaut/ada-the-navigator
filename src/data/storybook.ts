@@ -18,7 +18,7 @@ export const CHAPTER_BACKGROUNDS: Readonly<
 > = {
   1: { closing: "gardenLot", opening: "grandmaGarden", resolution: "gardenLot" },
   2: { closing: "schoolyardFriends", opening: "schoolHallway", resolution: "schoolyardFriends" },
-  3: { closing: "park", opening: "frontDoor", resolution: "park" },
+  3: { closing: "park", opening: "frontDoor", resolution: "frontDoor" },
   4: { closing: "concertHall", opening: "adaRoomRecorder", resolution: "adaRoomRecorder" },
   5: {
     closing: "grandmaGardenReplanted",
