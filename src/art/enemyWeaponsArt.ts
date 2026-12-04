@@ -1,7 +1,7 @@
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
+import type { Vec } from "../data/types.ts";
 import { fromScreen, modulo } from "../lib/index.ts";
-import type { Vec } from "../model/index.ts";
 import {
   type BeamBands,
   type EdgedShapes,

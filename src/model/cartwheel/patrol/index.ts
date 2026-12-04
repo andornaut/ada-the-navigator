@@ -1,10 +1,11 @@
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
+import type { Vec } from "../../../data/types.ts";
 import { add, distance, scale } from "../../../lib/index.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { ORE_FIELD_CLEAR_RADIUS, type OreField } from "../../oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "../../rockRicochet.ts";
 import { SPAWN_GAP } from "../../spawn/encounters/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../../types.ts";
+import type { FlightState, SpaceObject } from "../../types.ts";
 import {
   flightWorldContext,
   type WorldContext,

@@ -4,10 +4,10 @@
  * ring ends a clean run.
  */
 import { ECONOMY } from "../../data/economy.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { heldActivity } from "../activities.ts";
 import { needleCourses, stepNeedleCourse } from "../needle/index.ts";
-import type { FlightState, GameState, Vec } from "../types.ts";
+import type { FlightState, GameState } from "../types.ts";
 import { shipTuning } from "../upgrades.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 

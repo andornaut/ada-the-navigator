@@ -18,7 +18,8 @@ import {
   warpPoseSize,
 } from "../art/index.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
-import { SHIP_HEADINGS, type Vec } from "../model/index.ts";
+import type { Vec } from "../data/types.ts";
+import { SHIP_HEADINGS } from "../model/index.ts";
 import { COLOURS } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";

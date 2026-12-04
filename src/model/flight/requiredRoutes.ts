@@ -15,7 +15,7 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { enemyDefeated } from "../ai/index.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
@@ -44,7 +44,6 @@ import type {
   GalaxyProgress,
   RequiredRoleEncounterPlan,
   SpaceObject,
-  Vec,
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import {

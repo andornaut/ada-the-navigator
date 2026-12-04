@@ -114,7 +114,7 @@ import { HIT_SHAKE } from "../data/layout.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, type WaitedLoad, waitedProgress } from "../loading/index.ts";
 import {
@@ -137,7 +137,6 @@ import {
   shipSilhouette,
   shipTuning,
   type StoryNoses,
-  type Vec,
 } from "../model/index.ts";
 import { FeedbackSound } from "../platform/index.ts";
 import {

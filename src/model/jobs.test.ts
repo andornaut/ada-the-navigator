@@ -20,7 +20,7 @@ import {
 import { questReward } from "../data/questRewards.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
@@ -49,7 +49,7 @@ import {
   worldStationById,
   worldStationsNear,
 } from "./stations/index.ts";
-import type { FlightState, HeldJob, Vec } from "./types.ts";
+import type { FlightState, HeldJob } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 import { worldDistance, wrapPoint } from "./world/index.ts";
 

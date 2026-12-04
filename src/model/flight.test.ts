@@ -4,7 +4,7 @@ import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import type { GameContent } from "../data/types.ts";
+import type { GameContent, Vec } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
@@ -24,7 +24,7 @@ import {
 } from "./flight/index.ts";
 import { fanHeading } from "./playerProjectiles.ts";
 import { shipCircleContact } from "./shipBody.ts";
-import type { FlightInput, FlightState, GalaxyProgress, Vec } from "./types.ts";
+import type { FlightInput, FlightState, GalaxyProgress } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
 
 const progress: GalaxyProgress = {

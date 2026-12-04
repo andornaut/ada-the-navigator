@@ -2,7 +2,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { worldInCurrent } from "../currents.ts";
 import { CHARTING_RADIUS } from "../explored.ts";
@@ -17,7 +17,7 @@ import {
   storyPlaceClear,
   storyPlaceOrigin,
 } from "../storyPlaces.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
 
 interface DestinationPlacementContext {

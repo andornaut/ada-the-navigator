@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
-import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -16,7 +16,7 @@ import { worldRecordObjectRemoval } from "./geography.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import type { QuestEntry } from "./questDetails.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const RANGE = CONTENT.tuning.talkRange;

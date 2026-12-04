@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -20,7 +20,7 @@ import {
   worldStationById,
 } from "./stations/index.ts";
 import { GALAXY_SEEDS, seededStationInCell } from "./stations/primary/index.ts";
-import type { FlightInput, FlightState, Vec } from "./types.ts";
+import type { FlightInput, FlightState } from "./types.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);

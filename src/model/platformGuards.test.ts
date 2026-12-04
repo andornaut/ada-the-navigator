@@ -6,7 +6,7 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { retaliatorVariant } from "../data/enemyIdentity.ts";
 import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
 import { SIMULATION_RADIUS } from "../data/ranges.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   createFlight,
@@ -19,7 +19,7 @@ import {
 import { encounterOf } from "./geography.ts";
 import { oreFieldInCell } from "./oreFields.ts";
 import { stationsNear } from "./stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const SITE = "poi:platform-test";

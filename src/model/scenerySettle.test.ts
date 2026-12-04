@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import type { Vec } from "../data/types.ts";
 import { ASTEROID_SHAPES, sceneryBodyContact, scenerySilhouette } from "./asteroids.ts";
 import { type Parts, unionContact } from "./convex.ts";
 import { debrisSilhouette } from "./debrisBody.ts";
@@ -8,7 +9,7 @@ import { createFlight } from "./flight/index.ts";
 import { resolveScenery, type SceneryContactOf } from "./flight/sceneryResolution.ts";
 import { SceneryFrames } from "./sceneryFrames.ts";
 import { shipBody } from "./shipBody.ts";
-import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 
 const progress: GalaxyProgress = {
   charted: [],

@@ -16,7 +16,7 @@ import { enemyWeaponLevel } from "../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { createEnemy } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
@@ -43,7 +43,7 @@ import {
 import { SpawnMemo, type SpawnRules } from "../spawn/planner/index.ts";
 import { spawnRules } from "../spawn/targets/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import {
   canonicalPosition,
   flightEncounterSeed,

@@ -31,7 +31,7 @@ import {
   SPAWN_BLEND_WIDTH,
   SPAWN_TARGETS,
 } from "../../../data/spawnTargets.ts";
-import type { GalaxyNumber } from "../../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { ASTEROID_SHAPES, galaxyCrystals, placementRadius } from "../../asteroids.ts";
 import { worldCurrentsNear } from "../../currents.ts";
 import { ambientPackId, packMemberId } from "../../geography.ts";
@@ -40,7 +40,6 @@ import { landmarkSites } from "../../landmarks.ts";
 import { ORE_FIELD_CLEAR_RADIUS, worldOreFieldsNear } from "../../oreFields.ts";
 import { spawnSalvagePoisNear } from "../../proceduralPois.ts";
 import { worldStationsNear } from "../../stations/index.ts";
-import type { Vec } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 import { SPAWN_GAP, worldFitsEncounter } from "../encounters/index.ts";
 import {

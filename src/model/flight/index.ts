@@ -11,7 +11,7 @@ import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ra
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
 import { onScreen } from "../conversations.ts";
@@ -92,7 +92,6 @@ import type {
   FlightState,
   GalaxyProgress,
   SpaceObject,
-  Vec,
 } from "../types.ts";
 import { leveledValue, shipTuning } from "../upgrades.ts";
 import { markVisited } from "../visited.ts";

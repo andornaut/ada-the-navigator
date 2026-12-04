@@ -1,9 +1,9 @@
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { exclusionZoneRadius } from "./exclusionZones.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { worldDistance } from "./world/index.ts";
 
 /** Transient outputs of the authoritative required-site planner, never discovery records. */

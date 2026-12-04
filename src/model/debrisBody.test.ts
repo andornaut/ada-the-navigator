@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
 import { debrisFrameOf, debrisSilhouette } from "./debrisBody.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, reducedMotion: true, use: false };
 const debris = (id: string, extra: Partial<SpaceObject> = {}): SpaceObject => ({

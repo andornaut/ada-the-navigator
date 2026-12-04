@@ -35,6 +35,7 @@ import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { MINE_LAYER } from "../data/enemyCatalog.ts";
 import { hullPosition } from "../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import type { Vec } from "../data/types.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
 import { activeEnemyBeams, activeRingEmissions, type EnemyBeam } from "../model/flight/index.ts";
 import {
@@ -43,7 +44,6 @@ import {
   type FlightState,
   hullOffset,
   type SpaceObject,
-  type Vec,
 } from "../model/index.ts";
 import type { GameScene } from "./scene.ts";
 import { familyArt } from "./sceneAssets.ts";

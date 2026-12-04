@@ -1,5 +1,5 @@
+import type { Vec } from "../data/types.ts";
 import { fields, positive } from "../lib/index.ts";
-import type { Vec } from "../model/index.ts";
 
 // Art's Whirlpool lantern whales (art/friendly-redesign.md "Whale motion and placement"): four kinds
 // in 16 headings with an 8-frame swim loop, placed by their ground-centre pivot.

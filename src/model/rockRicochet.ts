@@ -1,4 +1,4 @@
-import type { RockRicochet } from "../data/types.ts";
+import type { RockRicochet, Vec } from "../data/types.ts";
 import {
   cappedAsteroidVelocity,
   sceneryShape,
@@ -8,7 +8,7 @@ import {
 } from "./asteroids.ts";
 import type { Contact } from "./convex.ts";
 import { rockPassing } from "./rockPassage.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCellAt,

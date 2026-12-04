@@ -1,4 +1,5 @@
-import { type GalaxyProgress, recordFlownPath, type Vec } from "../model/index.ts";
+import type { Vec } from "../data/types.ts";
+import { type GalaxyProgress, recordFlownPath } from "../model/index.ts";
 
 /**
  * Records each point as flown in a galaxy's explored record, as if Ada had passed it, so the map

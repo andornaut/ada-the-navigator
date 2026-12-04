@@ -1,4 +1,4 @@
-import type { Vec } from "../types.ts";
+import type { Vec } from "../../data/types.ts";
 import { nearestImage, wrappedDelta, wrappedDistance } from "./geometry.ts";
 
 /** Only the flight owner supplies a side; omitted topology preserves legacy Euclidean operands. */

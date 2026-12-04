@@ -1,4 +1,4 @@
-import type { Vec } from "./types.ts";
+import type { Vec } from "../data/types.ts";
 
 export const VISITED_PAGE_SIDE = 16;
 const PAGE_BYTES = (VISITED_PAGE_SIDE * VISITED_PAGE_SIDE) / 8;

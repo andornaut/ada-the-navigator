@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { enemyFire } from "../data/enemyCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { planEnemyProjectile } from "./enemyProjectiles.ts";
 import { projectileOpacity } from "./playerProjectiles.ts";
-import type { Vec } from "./types.ts";
 
 const zero = { x: 0, y: 0 };
 const unit = (point: Vec) => {

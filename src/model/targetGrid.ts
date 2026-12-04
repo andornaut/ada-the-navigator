@@ -1,4 +1,4 @@
-import type { Vec } from "./types.ts";
+import type { Vec } from "../data/types.ts";
 import {
   periodicWorldGrid,
   worldCellAt,

@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
-import { SHIP_HEADINGS, type Vec } from "../model/index.ts";
+import { SHIP_HEADINGS } from "../model/index.ts";
 
 export interface ShipAsset {
   directionIndex?: number;

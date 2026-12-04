@@ -1,9 +1,9 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { worldActivateFlightRegion } from "../geography.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 
 interface HuntingPackContext {

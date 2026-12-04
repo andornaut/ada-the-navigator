@@ -5,6 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -29,7 +30,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { worldOreFieldInCell } from "./oreFields.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
-import type { FlightInput, FlightState, Vec } from "./types.ts";
+import type { FlightInput, FlightState } from "./types.ts";
 import { shipTuning } from "./upgrades.ts";
 import {
   CURRENT_FLIGHT_TOPOLOGY,

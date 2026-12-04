@@ -1,5 +1,5 @@
 import { LANCE_TELL } from "../../data/enemyCatalog.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
 import { magnitude } from "../../lib/index.ts";
 import { enemyFireLine, type FireIntent } from "../ai/index.ts";
@@ -17,7 +17,7 @@ import {
 import { BEAM_TIMING, type EnemyBeam } from "../enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { shipBody } from "../shipBody.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../world/index.ts";
 import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 

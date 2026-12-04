@@ -22,7 +22,7 @@ import {
 import { byPosition, GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
-import type { EnemyWeapon, GalaxyNumber } from "../data/types.ts";
+import type { EnemyWeapon, GalaxyNumber, Vec } from "../data/types.ts";
 import { WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
@@ -57,7 +57,6 @@ import type {
   FlightState,
   GalaxyProgress,
   SpaceObject,
-  Vec,
 } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 

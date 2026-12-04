@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import {
   createUnpopulatedFlight,
@@ -23,7 +23,6 @@ import {
   worldSpawnExclusions,
   worldSpawnSites,
 } from "./spawn/targets/index.ts";
-import type { Vec } from "./types.ts";
 import { periodicWorldGrid, worldCellAt, worldCellCenter, worldCellOrigin } from "./world/index.ts";
 
 /** A planned object as flight shows it: kind, archetype and position. */

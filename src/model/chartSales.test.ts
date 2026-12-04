@@ -7,7 +7,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { CHART_PRICES } from "../data/jobs.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { chartPrice, chartsQuestId } from "./chartSales.ts";
@@ -16,7 +16,6 @@ import { GameModel } from "./game/gameModel.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { Vec } from "./types.ts";
 
 const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
 const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");

@@ -5,7 +5,7 @@
  */
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { ENEMY_PERCEPTION } from "../../data/ranges.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import type { EnemyState } from "../ai/index.ts";
 import { scenerySilhouette, type Silhouette } from "../asteroids.ts";
 import { partsReach, worldParts } from "../convex.ts";
@@ -18,7 +18,7 @@ import {
   type RequiredWorldReservation,
 } from "../requiredWorldReservations.ts";
 import { SceneryFrames } from "../sceneryFrames.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { createHitResolution } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { createProjectileStep } from "./projectileStep.ts";

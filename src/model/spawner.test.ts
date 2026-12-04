@@ -9,6 +9,7 @@ import {
   spawnerStage,
   SWARM_GROUP_MINIMUM,
 } from "../data/spawnerCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -21,7 +22,7 @@ import {
   worldSpawnerStage,
 } from "./spawn/encounters/index.ts";
 import { spawnRules } from "./spawn/targets/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 function occupant(
   id: string,

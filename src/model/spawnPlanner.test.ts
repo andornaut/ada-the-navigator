@@ -1,6 +1,7 @@
 import { chanceRound, randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
+import type { Vec } from "../data/types.ts";
 import {
   clumpDepth,
   type EnemyTarget,
@@ -19,7 +20,6 @@ import {
   type SpawnRules,
   type SpawnSeeds,
 } from "./spawn/planner/index.ts";
-import type { Vec } from "./types.ts";
 import { periodicWorldGrid, worldCellKey } from "./world/index.ts";
 
 const CLUSTER = { radius: 300, share: 0.5, size: [1, 3] } as const;

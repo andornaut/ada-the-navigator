@@ -1,6 +1,7 @@
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import type { Vec } from "../data/types.ts";
 import { liveEnemy } from "./geography.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { flightWorldContext, type WorldContext } from "./world/index.ts";
 
 /** Canonical placement supplies site authority and geometry; recovery supplies no fallback. */

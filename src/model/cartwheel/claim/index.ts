@@ -2,10 +2,10 @@ import { ECONOMY } from "../../../data/economy.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
 import { TARGET_MARKER_RANGE } from "../../../data/targetMarkers.ts";
+import type { Vec } from "../../../data/types.ts";
 import { closestOnSegment } from "../../convex.ts";
 import { ORE_FIELD_CLEAR_RADIUS, type OreField, worldOreFieldsNear } from "../../oreFields.ts";
 import { type StationPlacementContext, worldStationsNear } from "../../stations/index.ts";
-import type { Vec } from "../../types.ts";
 import { worldDistance, worldPoint } from "../../world/index.ts";
 import { cartwheelRequiredSites } from "../sites/index.ts";
 

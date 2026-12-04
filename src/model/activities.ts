@@ -9,7 +9,7 @@ import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { questReward } from "../data/questRewards.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { settlementById, stationById, type StationSite } from "./stations/index.ts";
 import type {
@@ -18,7 +18,6 @@ import type {
   GameState,
   HeldActivity,
   JobTarget,
-  Vec,
 } from "./types.ts";
 import { type WorldContext, worldDelta, worldDistance, wrapPoint } from "./world/index.ts";
 

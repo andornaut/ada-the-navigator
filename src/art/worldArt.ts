@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { modulo } from "../lib/index.ts";
-import type { SpaceObject, Vec } from "../model/index.ts";
+import type { SpaceObject } from "../model/index.ts";
 
 // Art's looping world sheets: the holodisk pickup (art/holodisk.md) and the ammo pack
 // (art/weapons.md "Ammo pack") name their frames and loop through `loop` steps. The discovery

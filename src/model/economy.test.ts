@@ -23,6 +23,7 @@ import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { toScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -61,14 +62,7 @@ import {
   shopRowState,
   weaponName,
 } from "./shop.ts";
-import type {
-  EconomyState,
-  FlightEvent,
-  FlightInput,
-  FlightState,
-  SpaceObject,
-  Vec,
-} from "./types.ts";
+import type { EconomyState, FlightEvent, FlightInput, FlightState, SpaceObject } from "./types.ts";
 import { newEconomy, noLevels, shipTuning } from "./upgrades.ts";
 import { collectWeapon, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";

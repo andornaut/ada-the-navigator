@@ -12,6 +12,7 @@ import {
   TALK_RANGE,
 } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -33,7 +34,7 @@ import {
   worldRecordObjectRemoval,
   worldSyncFlightRegion,
 } from "./geography.ts";
-import type { FlightInput, FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightInput, FlightState, SpaceObject } from "./types.ts";
 import {
   flightEncounterSeed,
   flightWorldContext,

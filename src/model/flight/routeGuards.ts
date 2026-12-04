@@ -1,8 +1,8 @@
 import { HOLODISKS } from "../../data/holodisks.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { liveEnemy, retainedRouteBlocked } from "../geography.ts";
 import { routeGuardEvidence } from "../routeGuardEvidence.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 
 interface RouteGuardPackContext {
   combat: (flight: FlightState) => NonNullable<FlightState["combat"]>;

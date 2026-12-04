@@ -1,5 +1,5 @@
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING } from "../../data/enemyNavigation.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { modulo } from "../../lib/index.ts";
 import { type EnemyContext, minerNeedsPick, outlineEdge, type TracedEdge } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
@@ -8,7 +8,7 @@ import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { needleChannelContains } from "../needle/contact/index.ts";
 import type { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { INDUSTRIAL_HOME_RADIUS } from "../retaliatorNavigation.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDelta, worldDistance, worldPoint } from "../world/index.ts";
 import { sceneryBlocksFlightSegment, type SceneryResolution } from "./sceneryResolution.ts";
 

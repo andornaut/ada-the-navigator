@@ -1,7 +1,8 @@
+import type { Vec } from "../../data/types.ts";
 import { toScreen } from "../../lib/index.ts";
 import { scenerySilhouette } from "../asteroids.ts";
 import { inside } from "../convex.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, segmentDistance, worldDelta } from "../world/index.ts";
 
 /** Circle-to-frame coverage, including exact edge contact after projection and wrapping. */

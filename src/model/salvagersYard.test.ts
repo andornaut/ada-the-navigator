@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -10,7 +11,7 @@ import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";
-import type { FlightState, Vec } from "./types.ts";
+import type { FlightState } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 // Sunflower's third objective, "Take the workshop's tool kit to the salvagers": the yard exists

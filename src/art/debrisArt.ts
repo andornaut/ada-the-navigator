@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { fields, finite, positive } from "../lib/index.ts";
-import { debrisFrameIndex, debrisPieceIndex, type Vec } from "../model/index.ts";
+import { debrisFrameIndex, debrisPieceIndex } from "../model/index.ts";
 
 // Art's traveling debris (art/cartwheel-props.md, art/whirlpool.md "River debris"): one
 // `debris.json` layout per galaxy, each with one or more tumbling pieces.

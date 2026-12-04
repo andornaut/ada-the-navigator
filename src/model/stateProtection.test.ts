@@ -6,7 +6,7 @@ import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { seedLaunches } from "../testing/launchSeeds.ts";
@@ -27,7 +27,7 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { flightStationContext, type StationSite, worldStationInCell } from "./stations/index.ts";
-import type { FlightInput, FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightInput, FlightState, SpaceObject } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 /** An explicit grace, independent of the tuned value. */

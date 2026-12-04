@@ -1,5 +1,5 @@
 import type { ConversationLine } from "../data/conversations.ts";
-import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import type {
   DialogueChoice,
   DialogueState,
@@ -7,7 +7,6 @@ import type {
   FlightState,
   GalaxyProgress,
   UseAction,
-  Vec,
 } from "./types.ts";
 
 /** The active chapter's model data. Chapter hooks do not own home, saves or route unlocks. */

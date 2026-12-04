@@ -1,5 +1,5 @@
+import type { Vec } from "../data/types.ts";
 import type { Contact } from "./convex.ts";
-import type { Vec } from "./types.ts";
 
 /** First collision within an already detected movement segment, using its existing predicate. */
 export function impactEntry(touches: (point: Vec) => boolean, from: Vec, to: Vec): Vec {

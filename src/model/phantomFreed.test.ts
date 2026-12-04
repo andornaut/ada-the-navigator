@@ -5,6 +5,7 @@ import { INTERACTION_COPY } from "../data/conversations.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_COPY, PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
@@ -15,7 +16,7 @@ import { enemyPartOutline } from "./enemyBody.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { activateFlightRegion } from "./geography.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 

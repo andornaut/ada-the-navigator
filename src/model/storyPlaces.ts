@@ -1,7 +1,6 @@
 import { type ChapterStoryPlaces, STORY_PLACES, STORY_SPACING } from "../data/storyPlaces.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { dropRandom } from "./drops.ts";
-import type { Vec } from "./types.ts";
 import { type WorldContext, worldDistance } from "./world/index.ts";
 
 /** Candidate distances step this far inside the spacing range. */

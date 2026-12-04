@@ -5,6 +5,7 @@ import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -35,7 +36,7 @@ import { SHIP_HEADINGS } from "./nose.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { shipBody } from "./shipBody.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 
 const progress: GalaxyProgress = {
   charted: [],

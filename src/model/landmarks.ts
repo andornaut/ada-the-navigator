@@ -8,14 +8,14 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { flightDestinationSites } from "./destinationContext.ts";
 import { dropRandom } from "./drops.ts";
 import { worldOreFieldsNear } from "./oreFields.ts";
 import { LANDMARK_SEEDS, type LandmarkSite, retainedLandmarkSites } from "./retainedLandmarks.ts";
 import { settlementsNear, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, GalaxyProgress, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 export type { LandmarkSite } from "./retainedLandmarks.ts";
 

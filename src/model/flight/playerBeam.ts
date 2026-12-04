@@ -1,5 +1,5 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { BEAM, type WeaponDefinition } from "../../data/weaponCatalog.ts";
 import { magnitude } from "../../lib/index.ts";
 import { type Parts, rayCircle } from "../convex.ts";
@@ -7,7 +7,7 @@ import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { MINE_PARTS } from "../mineShape.ts";
 import { rockPassing } from "../rockPassage.ts";
 import { direction } from "../shipPhysics.ts";
-import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { beamPoint, outlineBeamStrike, sceneryEntry } from "./beamContact.ts";
 import { liveParts, partReach } from "./enemyHitGeometry.ts";

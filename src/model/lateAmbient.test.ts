@@ -5,7 +5,7 @@ import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
@@ -14,7 +14,6 @@ import { GameModel } from "./game/gameModel.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { lateEncounterCue } from "./lateEncounter.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { Vec } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const prelude = CONVERSATIONS.filter(({ id }) => id === "arrival:4" || id === "meeting:4:avi");

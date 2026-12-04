@@ -15,6 +15,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
+import type { CheatId } from "../../data/cheatCopy.ts";
 import {
   ARCHIE_NAMED,
   CONVERSATION_TUNING,
@@ -71,7 +72,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
-import type { ChapterContent, GalaxyNumber, GameContent, Weapon } from "../../data/types.ts";
+import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
 import {
   ACHIEVEMENT_TOTALS,
   type AchievementEvent,
@@ -109,7 +110,7 @@ import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartPrice, chartSaleLine, chartsQuestEntry } from "../chartSales.ts";
-import { applyEconomyCheat, type CheatId, economyCheatAvailable } from "../cheats.ts";
+import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
   heavyInSight,
@@ -346,7 +347,6 @@ import type {
   ShipState,
   SpaceObject,
   UseAction,
-  Vec,
 } from "../types.ts";
 import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
 import { shipTuning } from "../upgrades.ts";

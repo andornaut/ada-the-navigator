@@ -6,8 +6,7 @@ import {
   hasHostileStationSites,
   HOSTILE_STATION_PLACEMENT,
 } from "../../data/hostileStationPlacement.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
-import type { Vec } from "../types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import {
   nearestImage,
   periodicWorldGrid,

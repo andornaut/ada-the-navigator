@@ -1,7 +1,7 @@
 import weapons from "../../public/art/enemy-weapons.json" with { type: "json" };
+import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
 import type { Parts } from "./convex.ts";
-import type { Vec } from "./types.ts";
 
 // A mine's drawn silhouette (art/weapons.md "Mine"): Art's convex parts in logical px about the
 // mine's projected centre, screen axes with y down. They cover the union of the mine's spin

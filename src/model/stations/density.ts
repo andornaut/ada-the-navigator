@@ -1,8 +1,7 @@
 import type { EconomyCatalog } from "../../data/economy.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { retainedLandmarkSites } from "../retainedLandmarks.ts";
-import type { Vec } from "../types.ts";
 import {
   periodicWorldGrid,
   worldCellCenter,

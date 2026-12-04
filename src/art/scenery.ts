@@ -1,4 +1,4 @@
-import type { Vec } from "../model/index.ts";
+import type { Vec } from "../data/types.ts";
 
 interface SceneryDetail {
   readonly kind: "faceted-rock" | "ribbed-bulkhead" | "panel-mass";

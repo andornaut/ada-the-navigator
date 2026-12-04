@@ -8,7 +8,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { GameContent } from "../data/types.ts";
+import type { GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
@@ -27,7 +27,7 @@ import { worldSyncFlightRegion } from "./geography.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { ORE_FIELD_ROLE, worldOreFieldsNear } from "./oreFields.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 // These fixtures place no discovery caches, so a cache's own Penny line never takes a turn under

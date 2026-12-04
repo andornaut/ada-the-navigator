@@ -2,14 +2,14 @@ import { SCENERY_IMPACT_SECONDS, sceneryImpactDamage } from "../../data/collisio
 import { CONTENT } from "../../data/content.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { bounce, reflectDirection, worldSceneryBodyContact } from "../asteroids.ts";
 import { outlinesContact } from "../convex.ts";
 import { enemyHull } from "../enemyBody.ts";
 import { isNeedleRim, needleRimContact, needleRims } from "../needle/contact/index.ts";
 import { sceneryImpact } from "../sceneryImpact.ts";
 import { shipBody, shipCircleContact } from "../shipBody.ts";
-import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";

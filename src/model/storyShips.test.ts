@@ -12,10 +12,10 @@ import {
   STORY_SHIP_CRAFT,
   STORY_VIEW,
 } from "../data/storyShips.ts";
+import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
 import { ART_MANIFEST, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
 import { dockedSpot, drawnHeading, hubBay, hubWorn, storyShips } from "./storyShips.ts";
-import type { Vec } from "./types.ts";
 
 // Each craft's nose by heading, from the jets file Cartwheel's sidecars map names, or the core
 // map (the miner's).

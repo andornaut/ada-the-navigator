@@ -2,7 +2,7 @@ import { enemyActorAvailable, type EnemyActorKind } from "../../../data/enemyAct
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { HOSTILE_STATION_POLICY } from "../../../data/hostileStationPolicy.ts";
 import { SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
-import type { GameContent } from "../../../data/types.ts";
+import type { GameContent, Vec } from "../../../data/types.ts";
 import { partsReach, worldParts } from "../../convex.ts";
 import { enemyPhysicalBody } from "../../enemyBody.ts";
 import { escortPackId, liveEnemy } from "../../geography.ts";
@@ -11,7 +11,7 @@ import {
   worldFitsHostileStation,
   worldSpawnerStage,
 } from "../../spawn/encounters/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../../types.ts";
+import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDistance } from "../../world/index.ts";
 import { hostileStationPack, stationPopulationObjects } from "../population.ts";
 

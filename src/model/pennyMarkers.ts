@@ -1,8 +1,8 @@
 import type { JobType } from "../data/jobs.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
+import type { Vec } from "../data/types.ts";
 import type { ContextQuestDetails } from "./questObjectLinks.ts";
 import type { TargetSymbol } from "./targetMarkers.ts";
-import type { Vec } from "./types.ts";
 
 export type PennyCategory = "station" | "objective" | "discovery";
 

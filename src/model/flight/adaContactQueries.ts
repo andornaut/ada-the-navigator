@@ -1,7 +1,7 @@
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { outlinesContact, type Parts } from "../convex.ts";
 import { shipBody, shipTouches, shipTouchesScreenCircle } from "../shipBody.ts";
-import type { FlightState, Vec } from "../types.ts";
+import type { FlightState } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
 export function touchesAda(flight: FlightState, point: Vec, radius: number): boolean {

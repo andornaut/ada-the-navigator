@@ -4,6 +4,7 @@ import { COURIER } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { questReward } from "../data/questRewards.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { courierScoutTarget } from "./andromeda/courierRun.ts";
@@ -11,7 +12,7 @@ import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { retainedSettlementsNear } from "./stations/index.ts";
-import type { HeldActivity, Vec } from "./types.ts";
+import type { HeldActivity } from "./types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "./world/index.ts";
 
 function atHub() {

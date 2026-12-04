@@ -1,3 +1,4 @@
+import type { Vec } from "../data/types.ts";
 import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { escortPackId } from "./geography.ts";
 import type {
@@ -6,7 +7,6 @@ import type {
   GalaxyProgress,
   RequiredEncounterPlan,
   SpaceObject,
-  Vec,
 } from "./types.ts";
 
 /** Existing canonical coordinates always win over a later planning proposal. */

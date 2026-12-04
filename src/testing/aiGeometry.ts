@@ -1,9 +1,9 @@
+import type { Vec } from "../data/types.ts";
 import {
   closestOnSegment,
   type Parts,
   scenerySilhouette,
   type SpaceObject,
-  type Vec,
   worldParts,
 } from "../model/index.ts";
 

@@ -32,10 +32,6 @@ import type { FlightTopology } from "./world/index.ts";
 export type UseAction =
   "deliver" | "deposit" | "dock" | "salvage" | "scan" | "talk" | "tow" | "use";
 
-// CLEANUP (added 2026-11-26): Remove when the remaining model, scene, UI and test callers
-// import Vec from data/types.ts.
-export type { Vec };
-
 export interface FlightInput {
   /** Model-owned combat admission for authored phases. Withheld ships still move and collide. */
   admitEnemy?: (flight: FlightState, enemy: SpaceObject) => boolean;

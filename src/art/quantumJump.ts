@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { fields, finite, fraction, hexColour, modulo, nonEmptyText } from "../lib/index.ts";
-import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
+import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
 // Art's quantum jump effect (art/quantum-jump.md): the data, its step timeline, the warp ship's

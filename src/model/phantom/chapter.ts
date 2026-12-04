@@ -10,6 +10,7 @@ import {
   PHANTOM_TUNING as T,
 } from "../../data/phantom.ts";
 import { STORY_SPACING } from "../../data/storyPlaces.ts";
+import type { Vec } from "../../data/types.ts";
 import { distance } from "../../lib/index.ts";
 import { encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
@@ -34,7 +35,6 @@ import type {
   FlightState,
   GalaxyProgress,
   SpaceObject,
-  Vec,
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldPoint, wrapPoint } from "../world/index.ts";
 import { type PhantomAllySpec, rotatePhantomAllies } from "./allies/index.ts";

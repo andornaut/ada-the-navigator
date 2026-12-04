@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
+import type { Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   type Current,
@@ -17,7 +18,7 @@ import {
 } from "./currents.ts";
 import { createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
 import { stationsNear } from "./stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const grid = (galaxy: 1 | 2 | 3, span: number): Current[] => {

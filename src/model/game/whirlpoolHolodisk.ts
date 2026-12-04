@@ -1,8 +1,8 @@
 import type { ConversationLine } from "../../data/conversations.ts";
 import { holodiskInsertion } from "../../data/premiseCopy.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { pickupTouched } from "../flight/index.ts";
-import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "../types.ts";
 import { flightEncounterSeed } from "../world/index.ts";
 
 type HolodiskProgress = Readonly<Pick<GalaxyProgress, "holodisk" | "requiredSites" | "sounder">>;

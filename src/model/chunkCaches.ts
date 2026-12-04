@@ -1,8 +1,7 @@
 import type { AsteroidField, ChunkCatalog, ChunkTemplateId } from "../data/chunkCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import type { AsteroidShape } from "./asteroids.ts";
-import type { Vec } from "./types.ts";
 import { periodicWorldGrid, worldCell, worldCellOrigin, type WorldGrid } from "./world/index.ts";
 
 export interface ChunkCacheOptions {

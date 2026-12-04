@@ -4,8 +4,8 @@ import {
   hullDesignHome,
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
+import type { Vec } from "../data/types.ts";
 import { fields, headingIndex, readPoint } from "../lib/index.ts";
-import type { Vec } from "../model/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { type JetTriangle, jetTriangles, type ShipJets } from "./shipJets.ts";
 

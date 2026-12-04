@@ -1,6 +1,7 @@
 import { LIGHT_FIELD, type SpacePalette } from "../art/index.ts";
 import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import type { Vec } from "../data/types.ts";
 import { add, toScreen } from "../lib/index.ts";
 import { andromedaCourierMarkers } from "../model/andromeda/index.ts";
 import { CARTWHEEL_MINING_PATROL } from "../model/cartwheel/patrol/index.ts";
@@ -10,7 +11,6 @@ import {
   type FlightState,
   mantaEscortPhase,
   requiredFrigateEscortId,
-  type Vec,
 } from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
 import { drawEncounterRoute, visibleDistances } from "./scenePhantomBlockade.ts";

@@ -1,6 +1,6 @@
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import type { Vec } from "../data/types.ts";
 import { TargetGrid } from "./targetGrid.ts";
-import type { Vec } from "./types.ts";
 import type { WorldCellContext } from "./world/index.ts";
 
 /**

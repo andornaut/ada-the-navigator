@@ -1,4 +1,5 @@
-import type { FlightState, Vec } from "./types.ts";
+import type { Vec } from "../data/types.ts";
+import type { FlightState } from "./types.ts";
 
 /** Active and retained destination coordinates share one source for procedural exclusions. */
 export function flightDestinationSites(

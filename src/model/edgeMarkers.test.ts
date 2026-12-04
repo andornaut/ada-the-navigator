@@ -12,14 +12,14 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { displayMarkerFixtures, markerEdges, markerModel } from "../testing/markerModel.ts";
 import { logicalView, NO_INSETS, playView, safeGameArea } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
 import { edgeMarkerKind, edgePoint, GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 
 const { gap, range } = EDGE_MARKERS;
 // The heavy disc's dark-field inset, which the ray tests below use.

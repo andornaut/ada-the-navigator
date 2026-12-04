@@ -1,6 +1,7 @@
+import type { Vec } from "../data/types.ts";
 import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { headingIndex, modulo, toScreen } from "../lib/index.ts";
-import type { Vec, WeaponImpact } from "../model/index.ts";
+import type { WeaponImpact } from "../model/index.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in
 // logical px, for the scene to fill and stroke: solid shapes in opaque flat tones, tapers made by

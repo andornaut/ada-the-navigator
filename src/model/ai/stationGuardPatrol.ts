@@ -1,6 +1,6 @@
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
+import type { Vec } from "../../data/types.ts";
 import { direction } from "../shipPhysics.ts";
-import type { Vec } from "../types.ts";
 import { type WorldContext, worldDelta, worldDistance } from "../world/index.ts";
 
 export interface StationGuardAnchor {

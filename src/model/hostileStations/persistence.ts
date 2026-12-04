@@ -4,7 +4,7 @@ import {
   HOSTILE_STATION_PLACEMENT,
 } from "../../data/hostileStationPlacement.ts";
 import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { isRecord } from "../../lib/index.ts";
 import { enemyStardust } from "../drops.ts";
@@ -16,7 +16,6 @@ import type {
   HostileStationEncounterState,
   HostileStationSiteState,
   SpaceObject,
-  Vec,
 } from "../types.ts";
 import { wrappedDistance, wrapPoint } from "../world/index.ts";
 import { hostileStationPack } from "./population.ts";

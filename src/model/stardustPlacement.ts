@@ -1,6 +1,6 @@
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import type { EconomyCatalog } from "../data/economy.ts";
-import type { Vec } from "./types.ts";
+import type { Vec } from "../data/types.ts";
 
 export interface PickupObstacle {
   readonly x: number;

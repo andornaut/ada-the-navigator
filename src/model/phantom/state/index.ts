@@ -5,7 +5,7 @@ import {
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../../data/phantom.ts";
-import type { Vec } from "../../types.ts";
+import type { Vec } from "../../../data/types.ts";
 import type { PhantomAlly } from "../allies/index.ts";
 import { type PendingPhantomEncounter, validPendingPhantomEncounter } from "../pending/index.ts";
 

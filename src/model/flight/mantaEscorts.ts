@@ -1,6 +1,7 @@
 import { escortTuning } from "../../data/enemyCatalog.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
+import type { Vec } from "../../data/types.ts";
 import { worldFlowAt } from "../currents.ts";
 import {
   mantaEscortCourse,
@@ -8,7 +9,7 @@ import {
   type MantaEscortState,
 } from "../earlyEncounterPatterns.ts";
 import { direction } from "../shipPhysics.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { sceneryBlocksFlightSegment, type SceneryResolution } from "./sceneryResolution.ts";
 

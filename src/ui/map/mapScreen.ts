@@ -16,6 +16,7 @@ import { readMapArea } from "../../art/index.ts";
 import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import type { Vec } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   type LocalMap,
@@ -23,7 +24,6 @@ import {
   type MapPlaceType,
   placeType,
   shipHeading,
-  type Vec,
 } from "../../model/index.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, nearestImage } from "../../model/world/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";

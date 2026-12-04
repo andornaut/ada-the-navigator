@@ -13,7 +13,7 @@ import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
-import type { GalaxyNumber, GameContent } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -33,7 +33,7 @@ import { activateRequiredRoute, ensureDestination, ensureStation } from "./fligh
 import { GameModel } from "./game/gameModel.ts";
 import { activityTerms } from "./game/stationVisits.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, GameState, HeldActivity, Vec } from "./types.ts";
+import type { FlightState, GameState, HeldActivity } from "./types.ts";
 
 // Counts how often GameModel works out a place's activity terms (repeat badge offers).
 vi.mock("./game/stationVisits.ts", async (importOriginal) => {

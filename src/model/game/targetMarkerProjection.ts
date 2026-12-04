@@ -7,7 +7,7 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../../data/ranges.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import type { IndicatorTarget } from "../indicators.ts";
 import type { RevealedMapPlace } from "../map.ts";
@@ -23,7 +23,7 @@ import {
   type TargetResolution,
 } from "../targetMarkers.ts";
 import { placeTarget } from "../targetSensing.ts";
-import type { FlightState, GalaxyProgress, GameState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress, GameState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { explorationSites } from "./explorationOffers.ts";

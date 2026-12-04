@@ -1,8 +1,7 @@
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { cellUnit } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCell,

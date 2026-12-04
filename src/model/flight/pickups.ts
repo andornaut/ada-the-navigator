@@ -1,8 +1,8 @@
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { worldFlowAt } from "../currents.ts";
 import { carriesStardust } from "../drops.ts";
 import { pickupOutline } from "../pickupBody.ts";
-import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import type { ShipTuning } from "../upgrades.ts";
 import { canonicalPosition, flightWorldContext, worldDelta } from "../world/index.ts";
 import { pickupTouched } from "./adaContactQueries.ts";

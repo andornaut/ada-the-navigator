@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../data/needleCopy.ts";
+import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import {
@@ -38,7 +39,7 @@ import {
   readNeedleProgress,
   validNeedleFlight,
 } from "./needle/state/index.ts";
-import type { FlightState, GalaxyProgress, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress } from "./types.ts";
 const anchor = { x: 300, y: -800 };
 const course = (kind: NeedleCourse["kind"] = "eye") => createNeedleCourse({ anchor }, kind);
 const at = (gate: NeedleGate, along: number, across = 0): Vec => ({

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import {
   CHARTING_RADIUS,
@@ -15,7 +16,6 @@ import {
   recordFlownPath,
   validExploredRecord,
 } from "./explored.ts";
-import type { Vec } from "./types.ts";
 
 /** A flight along a polyline, recorded step by step as the model records it. */
 function fly(path: readonly Vec[], step = 40): string {

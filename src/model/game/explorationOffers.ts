@@ -2,7 +2,7 @@
  * Exploration offers: the stations that can post a lead, the lead an exploration site posts, and
  * admitting a site as Ada explores, as functions of content, progress and the flight.
  */
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { dropRandom } from "../drops.ts";
 import { commitExplorationOpportunity, type ExplorationSiteRegion } from "../explorationPacing.ts";
 import { admittedExplorationSites, type ExplorationSiteKind } from "../explorationState.ts";
@@ -16,7 +16,7 @@ import {
   type LeadJobType,
 } from "../jobs.ts";
 import { HUB_STATION, type StationSite } from "../stations/index.ts";
-import type { FlightState, GalaxyProgress, JobOffer, JobTarget, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress, JobOffer, JobTarget } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { stationSite } from "./stationVisits.ts";
 

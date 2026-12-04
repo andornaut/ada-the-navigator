@@ -1,10 +1,10 @@
 import { CONTENT } from "../../data/content.ts";
 import { NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
+import type { Vec } from "../../data/types.ts";
 import { add, dot, scale, subtract, toScreen } from "../../lib/index.ts";
 import { closestOnSegment, type Contact, partContact } from "../convex.ts";
 import { dropRandom } from "../drops.ts";
-import type { Vec } from "../types.ts";
 import type { NeedleProgress } from "./state/index.ts";
 export { type NeedleProgress, unfinishedNeedleCourse } from "./state/index.ts";
 

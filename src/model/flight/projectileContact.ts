@@ -1,11 +1,12 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
+import type { Vec } from "../../data/types.ts";
 import { MISSILE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
 import { type Silhouette, worldSceneryContact } from "../asteroids.ts";
 import { outlineContact } from "../convex.ts";
 import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
 import { impactEntry, impactSurface } from "../projectileImpact.ts";
 import { direction } from "../shipPhysics.ts";
-import type { FlightState, Shot, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, Shot, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
 export const shotRadius = (shot: Pick<Shot, "projectile">) =>

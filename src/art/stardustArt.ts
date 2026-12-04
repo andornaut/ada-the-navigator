@@ -1,6 +1,6 @@
 import STARDUST from "../../public/art/stardust.json" with { type: "json" };
+import type { Vec } from "../data/types.ts";
 import { fields, finitePair } from "../lib/index.ts";
-import type { Vec } from "../model/index.ts";
 import { loopFrame, loopPhase } from "./worldArt.ts";
 
 // Art's Stardust pickup (art/stardust.md): a 9x9 gem whose glint loops from a per-pickup phase,

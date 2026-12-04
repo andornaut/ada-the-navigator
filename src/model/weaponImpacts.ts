@@ -1,5 +1,4 @@
-import type { EnemyWeapon } from "../data/types.ts";
-import type { Vec } from "./types.ts";
+import type { EnemyWeapon, Vec } from "../data/types.ts";
 
 export type ImpactFamily =
   | "missile"

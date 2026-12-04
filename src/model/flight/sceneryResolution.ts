@@ -1,7 +1,8 @@
+import type { Vec } from "../../data/types.ts";
 import { type Silhouette, worldSceneryBlocksSegment } from "../asteroids.ts";
 import type { Contact } from "../convex.ts";
 import { rockPassing } from "../rockPassage.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import type { WorldContext } from "../world/index.ts";
 
 export interface SceneryResolution {

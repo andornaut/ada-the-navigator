@@ -1,8 +1,8 @@
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { weaponAt, type WeaponDefinition } from "../../data/weaponCatalog.ts";
 import { nosePoint } from "../nose.ts";
 import { planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
-import type { FlightEvent, FlightState, Shot, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { type ImpactFamily, impactFamily } from "../weaponImpacts.ts";
 import { ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
 

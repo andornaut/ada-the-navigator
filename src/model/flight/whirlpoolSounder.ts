@@ -1,7 +1,7 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
 import {
   escortPackId,
@@ -17,7 +17,6 @@ import type {
   GalaxyProgress,
   RequiredRoleEncounterPlan,
   SpaceObject,
-  Vec,
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import { wreckId } from "./destruction.ts";

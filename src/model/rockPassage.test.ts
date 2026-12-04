@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
+import type { Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
 import { explorationWreckId } from "./explorationWrecks.ts";
@@ -15,7 +16,6 @@ import type {
   GalaxyProgress,
   PassageSite,
   SpaceObject,
-  Vec,
 } from "./types.ts";
 
 const GAP = 20;

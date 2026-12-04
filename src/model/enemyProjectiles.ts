@@ -1,8 +1,8 @@
 import { enemyWeaponReach } from "../data/enemyCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { WEAPON_REACH, type WeaponDefinition } from "../data/weaponCatalog.ts";
 import type { FireIntent } from "./ai/index.ts";
 import { projectileReach } from "./playerProjectiles.ts";
-import type { Vec } from "./types.ts";
 
 export interface EnemyProjectileContext {
   readonly baseLifetime: number;

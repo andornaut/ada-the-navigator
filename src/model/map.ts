@@ -2,10 +2,10 @@ import { DESTINATIONS, type MapSymbol } from "../data/destinations.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { CHARTING_RADIUS, exploredCells, exploredPercent, insideExplored } from "./explored.ts";
 import type { StationPlacementContext } from "./stations/index.ts";
-import type { FlightState, Vec } from "./types.ts";
+import type { FlightState } from "./types.ts";
 
 // The pause menu's Map (gameplay/rules.md "Pause"): the current galaxy with Ada's position, the
 // explored area and every station, destination and landmark inside it, the places the current

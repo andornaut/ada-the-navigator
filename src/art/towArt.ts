@@ -1,6 +1,5 @@
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { fields, finite, headingIndex, positive } from "../lib/index.ts";
-import type { Vec } from "../model/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 import type { StationFrame } from "./stationArt.ts";
 

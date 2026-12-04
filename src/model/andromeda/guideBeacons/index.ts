@@ -1,6 +1,6 @@
 import { ECONOMY } from "../../../data/economy.ts";
+import type { Vec } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
-import type { Vec } from "../../types.ts";
 import { settlementsNear } from "../places/index.ts";
 
 const SPACING = 2000;

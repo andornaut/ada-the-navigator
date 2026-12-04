@@ -10,7 +10,7 @@ import {
   type JobType,
 } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { dropRandom } from "./drops.ts";
 import { type LandmarkSite, landmarkSites } from "./landmarks.ts";
@@ -22,7 +22,6 @@ import type {
   JobOffer,
   JobTarget,
   SpaceObject,
-  Vec,
 } from "./types.ts";
 import { type WorldContext, worldDistance, wrapPoint } from "./world/index.ts";
 

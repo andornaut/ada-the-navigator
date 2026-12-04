@@ -2,6 +2,7 @@
  * What each flight step hands the flight simulation besides Ada's input: which enemies a chapter
  * admits, the drawn points of interest rocks pass beneath, and the exploration pacing callback.
  */
+import type { Vec } from "../../data/types.ts";
 import { andromedaCourierActor } from "../andromeda/index.ts";
 import {
   advanceExplorationPacing,
@@ -12,7 +13,7 @@ import {
 import type { LandmarkSite } from "../landmarks.ts";
 import { phantomBlockadeAdmits } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
-import type { FlightInput, FlightState, GameState, Vec } from "../types.ts";
+import type { FlightInput, FlightState, GameState } from "../types.ts";
 import { visitedChunk } from "../visited.ts";
 import { explorationRoute } from "./routeUpkeep.ts";
 

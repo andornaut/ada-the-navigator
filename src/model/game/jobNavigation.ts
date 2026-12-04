@@ -1,5 +1,6 @@
 import { ECONOMY } from "../../data/economy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
+import type { Vec } from "../../data/types.ts";
 import { heldActivity } from "../activities.ts";
 import type { IndicatorTarget } from "../indicators.ts";
 import { nearestWorldSafePlace } from "../jobs.ts";
@@ -7,7 +8,7 @@ import { landmarkById, type LandmarkSite } from "../landmarks.ts";
 import type { MapContext } from "../map.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
-import type { FlightState, GameState, HeldJob, JobTarget, Vec } from "../types.ts";
+import type { FlightState, GameState, HeldJob, JobTarget } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 
 // Read these at the point each projection needs them, including after the model replaces its state.

@@ -5,6 +5,7 @@ import { type EnemyArchetype, enemyCatalog, type EnemyDefinition } from "../data
 import { retaliatorVariant } from "../data/enemyIdentity.ts";
 import { ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
+import type { Vec } from "../data/types.ts";
 import {
   createEnemy,
   edgeCourse,
@@ -20,7 +21,7 @@ import {
 } from "./ai/index.ts";
 import { ASTEROID_SHAPES, scenerySilhouette } from "./asteroids.ts";
 import { worldParts } from "./convex.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 const dt = 1 / 60;
 const floor = ENEMY_KEEP_MOVING.minimumShare;

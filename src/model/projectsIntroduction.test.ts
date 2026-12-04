@@ -12,14 +12,13 @@ import {
   projectsWelcomeKey,
 } from "../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { Vec } from "./types.ts";
 
 const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
 const ECONOMY_DOC = readFileSync(new URL("../../gameplay/economy.md", import.meta.url), "utf8");

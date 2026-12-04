@@ -1,7 +1,7 @@
 import type { EconomyCatalog } from "../../data/economy.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
+import type { Vec } from "../../data/types.ts";
 import { retainedLandmarkSites as landmarkSites } from "../retainedLandmarks.ts";
-import type { Vec } from "../types.ts";
 import { type WorldCellContext, wrapPoint } from "../world/index.ts";
 import {
   stationDistance as distance,

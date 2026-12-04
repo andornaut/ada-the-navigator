@@ -1,5 +1,5 @@
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { stepDebris } from "../ai/index.ts";
 import {
   placementRadius,
@@ -13,7 +13,7 @@ import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
 import { passableRock, rockPassing } from "../rockPassage.ts";
 import { ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
-import type { FlightEvent, FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import {
   canonicalPosition,
   flightWorldContext,

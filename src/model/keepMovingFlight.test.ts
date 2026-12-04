@@ -8,14 +8,14 @@ import { PHANTOM_FLAGSHIP_ID, retaliatorVariant } from "../data/enemyIdentity.ts
 import { ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../data/phantom.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const dt = SIMULATION_STEP_SECONDS;

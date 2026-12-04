@@ -7,7 +7,7 @@ import { enemyCatalog, enemyDefinition, heavyLoadout } from "../data/enemyCatalo
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
@@ -23,7 +23,7 @@ import {
 } from "./flight/index.ts";
 import { pickupOutline } from "./pickupBody.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightInput, SpaceObject, Vec } from "./types.ts";
+import type { FlightInput, SpaceObject } from "./types.ts";
 import {
   flightWorldContext,
   periodicWorldGrid,

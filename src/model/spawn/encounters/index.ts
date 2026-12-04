@@ -13,7 +13,8 @@ import {
   type SpawnerStage,
   spawnerStageAtDistance,
 } from "../../../data/spawnerCatalog.ts";
-import type { SpaceObject, Vec } from "../../types.ts";
+import type { Vec } from "../../../data/types.ts";
+import type { SpaceObject } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 
 /** Station hostility is authoritative caller context, never inferred from a friendly station. */

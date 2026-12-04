@@ -8,8 +8,8 @@ import {
 } from "@andornaut/game-kit/runtime/random";
 
 import type { AsteroidSize, CrystalFlag } from "../../../data/asteroidCatalog.ts";
+import type { Vec } from "../../../data/types.ts";
 import { type PlacedCrystals, placedRockCrystals } from "../../asteroids.ts";
-import type { Vec } from "../../types.ts";
 import {
   nearestImage,
   periodicWorldGrid,

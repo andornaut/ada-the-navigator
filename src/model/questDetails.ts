@@ -5,12 +5,12 @@ import type { JobType } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import { questReward } from "../data/questRewards.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { questItemDestination } from "./indicators.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
 import { fill } from "./shop.ts";
-import type { GalaxyProgress, HeldJob, OptionalTask, Vec } from "./types.ts";
+import type { GalaxyProgress, HeldJob, OptionalTask } from "./types.ts";
 
 export function storyQuestId(galaxy: GalaxyNumber, stage: number): string {
   return `story:${galaxy}:${stage}`;

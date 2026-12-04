@@ -2,10 +2,10 @@ import WHALES from "../../../../public/art/friendly-whales.json" with { type: "j
 import { CALF } from "../../../data/activities.ts";
 import { enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
-import type { GalaxyNumber } from "../../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
 import { hardpointOffset } from "../../ai/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../../types.ts";
+import type { FlightState, SpaceObject } from "../../types.ts";
 export interface PhantomAllySpec {
   id: string;
   galaxy: GalaxyNumber;

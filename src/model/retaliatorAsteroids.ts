@@ -1,6 +1,7 @@
+import type { Vec } from "../data/types.ts";
 import { placementRadius, sceneryShape } from "./asteroids.ts";
 import type { RetaliatorAsteroid } from "./retaliatorNavigation.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCellAt,

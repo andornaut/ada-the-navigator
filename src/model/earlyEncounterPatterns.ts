@@ -1,7 +1,7 @@
 import { LANCE_TELL } from "../data/enemyCatalog.ts";
 import { HEAVY_SIGNATURES } from "../data/enemySignatures.ts";
+import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 import { type WorldContext, worldDelta } from "./world/index.ts";
 
 export type HammerTutorialPhase = "ready" | "telling" | "complete";

@@ -14,8 +14,9 @@ import {
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/index.ts";
+import type { FlightState, SpaceObject } from "../model/index.ts";
 import {
   activePhantomSong,
   type PhantomAlly,

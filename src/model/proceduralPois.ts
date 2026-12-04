@@ -1,10 +1,9 @@
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { dropRandom } from "./drops.ts";
 import { retainedLandmarkSites as landmarkSites } from "./retainedLandmarks.ts";
-import type { Vec } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCell,

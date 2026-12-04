@@ -12,7 +12,7 @@ import {
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
 import { PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -29,7 +29,7 @@ import {
 } from "./conversations.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const { cooldownSeconds, pennyIntervalSeconds, pennyRange, quietSeconds } = CONVERSATION_TUNING;

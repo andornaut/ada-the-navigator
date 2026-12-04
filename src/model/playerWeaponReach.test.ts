@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import type { Weapon } from "../data/types.ts";
+import type { Vec, Weapon } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { activeBeamFlashes, createFlight, stepFlight } from "./flight/index.ts";
 import { nosePoint } from "./nose.ts";
 import { planPlayerVolley } from "./playerProjectiles.ts";
-import type { Vec } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };

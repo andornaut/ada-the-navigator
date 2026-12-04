@@ -1,8 +1,8 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
+import type { Vec } from "../data/types.ts";
 import { finite, headingIndex } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 
 /**
  * Art's ship-nose.json, version 1 (art/ship.md): the hull top's forward tip in frame px for

@@ -3,7 +3,7 @@
  * whale's debris and the authored route's legs, as functions of content, state and the flight.
  */
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { earlyRequiredDestination, galaxyRoute } from "../campaignState.ts";
 import {
@@ -18,7 +18,7 @@ import {
   syncFlightRegion,
 } from "../flight/index.ts";
 import type { RevealedMapPlace } from "../map.ts";
-import type { FlightState, GameState, Vec } from "../types.ts";
+import type { FlightState, GameState } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { holodiskWaypoint } from "./whirlpoolHolodisk.ts";

@@ -1,13 +1,7 @@
 import { CURRENTS } from "../data/galaxyFeatures.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { fields, finite, modulo, positive, readPoint } from "../lib/index.ts";
-import {
-  type Current,
-  currentsNear,
-  nearestOnCurrent,
-  pointOnCurrent,
-  type Vec,
-} from "../model/index.ts";
+import { type Current, currentsNear, nearestOnCurrent, pointOnCurrent } from "../model/index.ts";
 import { type PlacedProjectArt, readPlacedProject } from "./projectArt.ts";
 
 // Whirlpool's two community-project world changes (art/whirlpool.md "Project world changes"),

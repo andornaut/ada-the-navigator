@@ -5,7 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { STORY_PLACES, STORY_SPACING } from "../data/storyPlaces.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -14,7 +14,7 @@ import { needleCourses } from "./needle/geometry.ts";
 import { phantomFlagshipPoint } from "./phantom/chapter.ts";
 import { stationsNear } from "./stations/index.ts";
 import { spacedStoryChapter, storyPlaceCandidates } from "./storyPlaces.ts";
-import type { FlightState, Vec } from "./types.ts";
+import type { FlightState } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const SEEDS = 32;

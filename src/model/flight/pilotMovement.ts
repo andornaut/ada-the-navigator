@@ -1,11 +1,11 @@
 import { ECONOMY } from "../../data/economy.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
 import { worldFlowAt } from "../currents.ts";
 import { needleRims } from "../needle/contact/index.ts";
 import { stepShipMotion, turnToward } from "../shipPhysics.ts";
-import type { FlightEvent, FlightInput, FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightInput, FlightState, SpaceObject } from "../types.ts";
 import { shipTuning } from "../upgrades.ts";
 import { markVisited, visitedChunk } from "../visited.ts";
 import {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -15,7 +15,7 @@ import {
   stepFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import type { FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };

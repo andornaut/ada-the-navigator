@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { fields, finite, readPoint } from "../lib/index.ts";
-import { readShipHeadingContract, SHIP_HEADINGS, type Vec } from "../model/index.ts";
+import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import {
   AUTHORED_JET_LENGTH,
   type JetProfile,

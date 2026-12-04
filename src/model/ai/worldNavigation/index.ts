@@ -1,6 +1,7 @@
 import type { EnemyDefinition } from "../../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../../data/enemyNavigation.ts";
 import type { RoutePosition } from "../../../data/galaxies.ts";
+import type { Vec } from "../../../data/types.ts";
 import { modulo } from "../../../lib/index.ts";
 import {
   sceneryBound,
@@ -20,7 +21,7 @@ import {
   worldParts,
 } from "../../convex.ts";
 import { enemyHullByFacing } from "../../enemyBody.ts";
-import type { SpaceObject, Vec } from "../../types.ts";
+import type { SpaceObject } from "../../types.ts";
 import { type WorldContext, worldDistance, worldPoint } from "../../world/index.ts";
 import type { EnemyState } from "../enemyAi.ts";
 import type { NavigationPose, NavigationQuery } from "../navigationQuery.ts";

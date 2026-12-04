@@ -1,5 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import { fields, finite, finitePair, modulo } from "../lib/index.ts";
-import { type Current, streakFrame, type Vec } from "../model/index.ts";
+import { type Current, streakFrame } from "../model/index.ts";
 
 // Art's Whirlpool current streaks (art/whirlpool.md "Current streaks", "Ordered darts"): filled
 // darts on the world plane, drawn at runtime from currents.json.

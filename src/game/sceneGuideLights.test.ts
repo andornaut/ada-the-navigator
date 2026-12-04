@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readGalaxyStationArt, readWhirlpoolProjects } from "../art/index.ts";
 import { ECONOMY } from "../data/economy.ts";
+import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { guideBeaconSlots } from "../model/andromeda/guideBeacons/index.ts";
 import { settlementsNear } from "../model/andromeda/places/index.ts";
 import { needleCourses } from "../model/needle/index.ts";
-import type { FlightState, GalaxyProgress, Vec } from "../model/types.ts";
+import type { FlightState, GalaxyProgress } from "../model/types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../model/world/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 import { andromedaSettlementVariant } from "./sceneAndromeda.ts";

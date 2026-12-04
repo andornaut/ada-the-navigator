@@ -1,7 +1,7 @@
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
+import type { Vec } from "../data/types.ts";
 import { CHARTING_RADIUS, GALAXY_SIDE } from "../data/world.ts";
 import { modulo } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 import { wrapCoordinate } from "./world/index.ts";
 
 // A galaxy's explored area (gameplay/rules.md "Pause"): every point within the reveal radius of

@@ -7,7 +7,8 @@ import {
   ENEMY_MARKER_KINDS,
 } from "../data/edgeMarkers.ts";
 import { SCREEN } from "../data/screen.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { Vec } from "../data/types.ts";
+import type { SpaceObject } from "./types.ts";
 
 // Shared kind metadata, isometric projection and safe edge anchors. Knowledge and lifetime
 // are owned by the unified target registry.

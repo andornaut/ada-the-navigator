@@ -4,6 +4,7 @@
  */
 import type { JobType } from "../../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import type { Vec } from "../../data/types.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
 import type { IndicatorTarget } from "../indicators.ts";
 import { landmarkById, landmarkLabel } from "../landmarks.ts";
@@ -16,7 +17,7 @@ import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { leadIssuer, taskQuestId } from "../questDetails.ts";
 import { stationWords } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
-import type { FlightState, GalaxyProgress, GameState, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
 
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */

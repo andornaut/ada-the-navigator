@@ -45,7 +45,7 @@ import {
   staticShipJets,
   TELEPORT_DISTANCE,
 } from "../art/index.ts";
-import { CHEAT_COPY } from "../data/cheatCopy.ts";
+import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -58,8 +58,6 @@ import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
-  CHEAT_IDS,
-  type CheatId,
   fill,
   type FlightState,
   gainSnapshot,

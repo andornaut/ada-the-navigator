@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES, spawnerStage } from "../data/spawnerCatalog.ts";
+import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
@@ -13,7 +14,7 @@ import {
   worldHostileStationPopulationRefusal,
   worldLocalCap,
 } from "./spawn/encounters/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 const policy = SPAWNER_POLICIES[6];
 const stage = spawnerStage(6, 0);

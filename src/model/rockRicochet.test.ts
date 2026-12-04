@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import type { RockRicochet } from "../data/types.ts";
+import type { RockRicochet, Vec } from "../data/types.ts";
 import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import {
@@ -11,7 +11,7 @@ import {
   rockMass,
   rocksContact,
 } from "./rockRicochet.ts";
-import type { FlightInput, FlightState, GalaxyProgress, SpaceObject, Vec } from "./types.ts";
+import type { FlightInput, FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 import { worldDelta, wrapCoordinate } from "./world/index.ts";
 
 const RULES = CONTENT.tuning.flight.rockRicochet;

@@ -5,7 +5,7 @@
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { BUILT } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { exploredStations } from "../exploredStations.ts";
@@ -34,7 +34,7 @@ import {
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
 import { flightStationContext } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
-import type { FlightState, GalaxyProgress, GameState, JobOffer, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 
 /** What a marker's task colouring reads from GameModel. */

@@ -14,7 +14,7 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_TUNING } from "../../data/phantom.ts";
 import { PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
 import { magnitude } from "../../lib/index.ts";
 import {
@@ -55,7 +55,7 @@ import { activePhantomSong, phantomSongSpeed } from "../phantom/allies/index.ts"
 import { questGuardAnchor, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { worldRegionalEngagementAdmissions } from "../spawn/encounters/index.ts";
-import type { FlightEvent, FlightInput, FlightState, Shot, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightInput, FlightState, Shot, SpaceObject } from "../types.ts";
 import { impactFamily } from "../weaponImpacts.ts";
 import {
   canonicalPosition,

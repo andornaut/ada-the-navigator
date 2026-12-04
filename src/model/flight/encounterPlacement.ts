@@ -14,7 +14,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { TARGET_MARKER_RANGE } from "../../data/targetMarkers.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { settlementsNear } from "../andromeda/places/index.ts";
 import { selectCartwheelClaimField } from "../cartwheel/claim/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
@@ -35,7 +35,7 @@ import {
   type StationPlacementContext,
 } from "../stations/formation/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import { visitedChunk } from "../visited.ts";
 import {
   canonicalPosition,

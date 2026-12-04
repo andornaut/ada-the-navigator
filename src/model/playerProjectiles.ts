@@ -1,6 +1,6 @@
+import type { Vec } from "../data/types.ts";
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
 import { fromScreen, positive, rotate, toScreen } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 
 export interface VolleyContext {
   readonly aim: Vec;

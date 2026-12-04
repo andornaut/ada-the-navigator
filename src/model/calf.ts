@@ -1,10 +1,10 @@
 import { CALF } from "../data/activities.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { flowAt, inCurrent } from "./currents.ts";
 import { dropRandom } from "./drops.ts";
-import type { GuidedCalf, Vec } from "./types.ts";
+import type { GuidedCalf } from "./types.ts";
 
 // Guide a calf (gameplay/quests.md "Repeatable activities"): a whale calf waits at a seeded spot
 // across a current from its family, follows Ada while she stays close, drifts with currents and

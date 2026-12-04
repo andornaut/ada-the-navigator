@@ -1,13 +1,13 @@
 import { FLAGSHIP_SURRENDER_HP } from "../../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { damageEnemy, enemyDefeated } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { rockPassing } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
-import type { FlightEvent, FlightState, Shot, SpaceObject, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";

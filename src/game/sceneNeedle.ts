@@ -1,7 +1,8 @@
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
 import { NEEDLE } from "../data/needle.ts";
+import type { Vec } from "../data/types.ts";
 import { modulo, toScreen } from "../lib/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../model/index.ts";
+import type { FlightState, SpaceObject } from "../model/index.ts";
 import {
   activeNeedleCourses,
   type NeedleCourse,

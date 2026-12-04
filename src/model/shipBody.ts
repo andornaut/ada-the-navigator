@@ -1,3 +1,4 @@
+import type { Vec } from "../data/types.ts";
 import {
   type Contact,
   type Parts,
@@ -8,7 +9,6 @@ import {
   worldParts,
 } from "./convex.ts";
 import { SHIP_HEADINGS, shipHeading, shipSilhouette } from "./nose.ts";
-import type { Vec } from "./types.ts";
 
 /**
  * Ada's ship as drawn (art/ship.md "Collision"): the silhouette of the heading frame her facing

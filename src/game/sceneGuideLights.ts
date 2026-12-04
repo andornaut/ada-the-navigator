@@ -12,13 +12,14 @@ import {
 } from "../art/index.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { Vec } from "../data/types.ts";
 import {
   guideBeaconCell,
   guideBeaconCellKey,
   guideBeaconSlotAt,
   spareGuideBeacon,
 } from "../model/andromeda/guideBeacons/index.ts";
-import { type FlightState, pointOnCurrent, type Vec } from "../model/index.ts";
+import { type FlightState, pointOnCurrent } from "../model/index.ts";
 import { type NeedleCourse, needleCourses } from "../model/needle/index.ts";
 import { flightWorldContext } from "../model/world/index.ts";
 import { keylineSprite } from "./sceneHud.ts";

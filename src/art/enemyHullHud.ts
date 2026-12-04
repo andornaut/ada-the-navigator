@@ -8,9 +8,10 @@ import {
 import type { EnemyActorKind } from "../data/enemyActors.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
+import type { Vec } from "../data/types.ts";
 import { COLOURS } from "../data/uiColours.ts";
 import type { EnemyState } from "../model/ai/index.ts";
-import type { Parts, Vec } from "../model/index.ts";
+import type { Parts } from "../model/index.ts";
 
 const COMPACT_HULLS = new Set<EnemyActorKind>(["platform", "frigate", "capital", "hostileStation"]);
 const NAMED_BOSSES = new Set<string>([

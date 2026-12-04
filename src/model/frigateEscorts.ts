@@ -2,9 +2,9 @@ import { enemyDefinition, escortTuning, FRIGATE_ESCORT_COUNT } from "../data/ene
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 
 export const FRIGATE_ESCORT_ROLE = "frigateEscort";
 

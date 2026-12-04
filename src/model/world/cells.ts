@@ -1,4 +1,4 @@
-import type { Vec } from "../types.ts";
+import type { Vec } from "../../data/types.ts";
 import { canonicalCell, wrapCoordinate, wrapPoint } from "./geometry.ts";
 
 /** Absence explicitly preserves a legacy flight's unbounded placement grids. */

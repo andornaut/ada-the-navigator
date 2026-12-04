@@ -2,11 +2,11 @@ import { ECONOMY } from "../data/economy.ts";
 import { AMBIENT_PACK_PREFIX, ordinaryHeavy } from "../data/enemyIdentity.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
-import type { GameContent } from "../data/types.ts";
+import type { GameContent, Vec } from "../data/types.ts";
 import { enemyDefeated } from "./ai/index.ts";
 import { markerActorTracked } from "./markerKnowledge.ts";
 import { stationGuardSite, worldStationById } from "./stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 import { chunkCoordinates } from "./visited.ts";
 import {
   periodicWorldGrid,

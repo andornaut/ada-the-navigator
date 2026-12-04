@@ -7,10 +7,9 @@ import {
   landmarkNameKey,
   type SharedLandmarkKind,
 } from "../data/jobs.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { dropRandom } from "./drops.ts";
 import { worldLegacyStationsNear } from "./stations/primary/index.ts";
-import type { Vec } from "./types.ts";
 
 // Each galaxy's landmarks (gameplay/quests.md "Landmarks"): nebulae, wrecks and beacons placed by
 // the galaxy's seed, so they stay in the same places on every flight like stations. Flying close

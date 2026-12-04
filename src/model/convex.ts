@@ -1,5 +1,5 @@
+import type { Vec } from "../data/types.ts";
 import { distance, fromScreen, toScreen } from "../lib/index.ts";
-import type { Vec } from "./types.ts";
 
 /** A drawn outline as convex parts, which may overlap slightly at their seams. */
 export type Parts = readonly (readonly Vec[])[];

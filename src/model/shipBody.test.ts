@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import art from "../../public/art/ship-nose.json";
 import { CONTENT } from "../data/content.ts";
+import type { Vec } from "../data/types.ts";
 import { worldParts } from "./convex.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { readShipNose, SHIP_HEADINGS, shipSilhouette } from "./nose.ts";
 import { SHIP_REACH, shipBody, shipTouches } from "./shipBody.ts";
-import type { FlightState, Vec } from "./types.ts";
+import type { FlightState } from "./types.ts";
 
 const facingOf = (heading: number): Vec => ({
   x: Math.cos((heading * Math.PI * 2) / SHIP_HEADINGS),

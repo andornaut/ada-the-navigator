@@ -4,8 +4,9 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { LIGHT_FIELD } from "../art/index.ts";
 import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
+import type { Vec } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { gameAreaPoint, type PennyMarker, type Vec } from "../model/index.ts";
+import { gameAreaPoint, type PennyMarker } from "../model/index.ts";
 import {
   ADA_ACTION_HOLD_MS,
   assertAdaActionBindings,

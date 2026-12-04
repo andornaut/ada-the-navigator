@@ -5,7 +5,7 @@ import { DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { activateCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
@@ -41,7 +41,7 @@ import {
   worldStationById,
   worldStationsNear,
 } from "./stations/index.ts";
-import type { GameState, Vec } from "./types.ts";
+import type { GameState } from "./types.ts";
 import { wrappedDistance } from "./world/index.ts";
 
 // A first flight in galaxy one with nothing discovered.

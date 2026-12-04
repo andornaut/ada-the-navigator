@@ -15,7 +15,7 @@ import {
   SPAWN_AREA_CHUNKS,
   SPAWN_TARGETS,
 } from "../data/spawnTargets.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import {
   ACCEPTANCE,
@@ -36,7 +36,6 @@ import {
   worldSpawnSites,
 } from "./spawn/targets/index.ts";
 import { worldStationsNear } from "./stations/index.ts";
-import type { Vec } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCellAt,

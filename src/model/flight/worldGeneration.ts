@@ -19,7 +19,7 @@ import { LANDMARK_TUNING } from "../../data/jobs.ts";
 import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { courierSpawnExclusions } from "../andromeda/courierAmbush/index.ts";
 import { ASTEROID_SHAPES, placementRadius } from "../asteroids.ts";
 import {
@@ -76,7 +76,7 @@ import {
 } from "../spawn/targets/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
-import type { FlightState, SpaceObject, Vec } from "../types.ts";
+import type { FlightState, SpaceObject } from "../types.ts";
 import {
   flightEncounterSeed,
   flightWorldContext,

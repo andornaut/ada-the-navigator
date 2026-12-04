@@ -1,5 +1,5 @@
 import { NEEDLE } from "../../../data/needle.ts";
-import type { Vec } from "../../types.ts";
+import type { Vec } from "../../../data/types.ts";
 
 export type NeedleApproach = "show" | "feedback" | "independent";
 export interface NeedleProgress {

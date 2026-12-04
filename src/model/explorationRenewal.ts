@@ -1,7 +1,6 @@
 import { encounterQuiet } from "../data/enemyCatalog.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { ACTIVE_CHUNK_RADIUS } from "./geography.ts";
-import type { Vec } from "./types.ts";
 import {
   periodicWorldGrid,
   worldCellAt,

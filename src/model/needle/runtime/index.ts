@@ -3,11 +3,12 @@ import type { ConversationLine } from "../../../data/conversations.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import { isNeedleCourseStart, NEEDLE, NEEDLE_PLACES } from "../../../data/needle.ts";
 import { NEEDLE_COPY, NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../../data/needleCopy.ts";
+import type { Vec } from "../../../data/types.ts";
 import type { CapitalBossProgress } from "../../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../../chapterProtocol.ts";
 import { ensureDestination, ensureDestinationAt, spawnChapterEnemy } from "../../flight/index.ts";
 import { worldActivateFlightRegion } from "../../geography.ts";
-import type { DialogueChoice, DialogueState, UseAction, Vec } from "../../types.ts";
+import type { DialogueChoice, DialogueState, UseAction } from "../../types.ts";
 import { shipTuning } from "../../upgrades.ts";
 import { flightWorldContext, worldDistance, worldPoint, wrapPoint } from "../../world/index.ts";
 import {

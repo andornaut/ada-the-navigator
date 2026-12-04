@@ -1,5 +1,6 @@
 import { ENEMY_AVOIDANCE } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import type { Vec } from "../data/types.ts";
 import type { StationGuardAnchor } from "./ai/index.ts";
 import { partsReach, worldParts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
@@ -10,7 +11,7 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import type { LegacyGuardHomePorts } from "./legacyGuardHomes.ts";
 import { stationFormationClear, type StationPlacementContext } from "./stations/formation/index.ts";
 import { stationGuardSite } from "./stations/index.ts";
-import type { SpaceObject, Vec } from "./types.ts";
+import type { SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDelta, worldDistance } from "./world/index.ts";
 
 /** A read-only projection of surviving actors onto their existing formation stations. */

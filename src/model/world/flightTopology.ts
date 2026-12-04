@@ -1,5 +1,6 @@
+import type { Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
-import type { FlightState, Vec } from "../types.ts";
+import type { FlightState } from "../types.ts";
 import type { WorldContext } from "./contacts.ts";
 import { wrapPoint } from "./geometry.ts";
 

@@ -1,11 +1,12 @@
 import { destinationDrawn } from "../data/destinations.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { type DrawnRect, POI_ART } from "../data/poiArt.ts";
+import type { Vec } from "../data/types.ts";
 import { placementRadius } from "./asteroids.ts";
 import { hull, outlineContact, type Parts } from "./convex.ts";
 import { enemyPhysicalBody } from "./enemyBody.ts";
 import { explorationWreckSite } from "./explorationWrecks.ts";
-import type { FlightState, PassageSite, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, PassageSite, SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "./world/index.ts";
 
 export type { PassageSite } from "./types.ts";

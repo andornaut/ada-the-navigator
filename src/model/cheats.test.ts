@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { CHEAT_IDS } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
-import { CHEAT_AMOUNT, CHEAT_IDS } from "./cheats.ts";
+import { CHEAT_AMOUNT } from "./cheats.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 

@@ -1,5 +1,6 @@
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import type { Vec } from "../../data/types.ts";
 import {
   INDICATOR_SOURCES,
   type IndicatorTarget,
@@ -7,7 +8,7 @@ import {
   questItemDestination,
 } from "../indicators.ts";
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
-import type { FlightState, GalaxyProgress, Vec } from "../types.ts";
+import type { FlightState, GalaxyProgress } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 
 interface FlightIndicatorReads {

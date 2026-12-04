@@ -1,11 +1,11 @@
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { outlineContact, type Parts } from "../convex.ts";
 import { worldRecordObjectRemoval } from "../geography.ts";
 import { impactSurface } from "../projectileImpact.ts";
 import { rockPassing } from "../rockPassage.ts";
 import { shipBody } from "../shipBody.ts";
-import type { FlightEvent, FlightState, Shot, Vec } from "../types.ts";
+import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { canonicalPosition, flightWorldContext } from "../world/index.ts";
 import { blastCoversAda, touchesAda } from "./adaContactQueries.ts";
 import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";

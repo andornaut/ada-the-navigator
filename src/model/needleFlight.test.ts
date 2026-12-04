@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { enemyCatalog, enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import { BUILT, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -29,7 +29,7 @@ import {
 } from "./needle/index.ts";
 import { newProgress } from "./progress.ts";
 import { direction } from "./shipPhysics.ts";
-import type { FlightInput, SpaceObject, Vec } from "./types.ts";
+import type { FlightInput, SpaceObject } from "./types.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 

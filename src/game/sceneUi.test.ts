@@ -4,14 +4,14 @@ import { createContext, runInContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { CHEAT_COPY } from "../data/cheatCopy.ts";
+import { CHEAT_COPY, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { lineDuration } from "../data/conversations.ts";
 import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
-import { CHEAT_AMOUNT, type CheatId } from "../model/cheats.ts";
+import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";

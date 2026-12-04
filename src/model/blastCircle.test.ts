@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import type { Vec } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -11,7 +12,7 @@ import { type Parts, screenOutlineContact } from "./convex.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { activeBlastFlashes, createFlight, stepFlight } from "./flight/index.ts";
 import { shipTouchesScreenCircle } from "./shipBody.ts";
-import type { FlightState, GalaxyProgress, Shot, SpaceObject, Vec } from "./types.ts";
+import type { FlightState, GalaxyProgress, Shot, SpaceObject } from "./types.ts";
 import {
   CURRENT_FLIGHT_TOPOLOGY,
   flightWorldContext,

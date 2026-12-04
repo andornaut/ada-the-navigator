@@ -1,4 +1,5 @@
-import type { FlightState, Vec } from "../types.ts";
+import type { Vec } from "../../data/types.ts";
+import type { FlightState } from "../types.ts";
 
 /** A ring burst's emission at its hull, view-only and never saved. */
 export interface RingEmission {
