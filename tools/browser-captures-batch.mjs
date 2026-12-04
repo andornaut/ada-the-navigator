@@ -57,6 +57,7 @@ const [
   { PLATFORM_SIGNATURE },
   { exploreAround },
   { STATION_KEEPER_COPY },
+  { stationShop },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -96,6 +97,7 @@ const [
   import(new URL("../src/data/enemySignatures.ts", import.meta.url)),
   import(new URL("../src/testing/explored.ts", import.meta.url)),
   import(new URL("../src/data/stationCopy.ts", import.meta.url)),
+  import(new URL("../src/model/stations/commerce/index.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
@@ -6163,15 +6165,10 @@ export function batchCaptures(ctx) {
     await inTurn(views, ({ insets, viewport }) =>
       inTurn(balances, async ([balance, stardust]) => {
         const hub = shopStockHub(stardust);
-        const { economy, flight, stationRestock } = hub.state;
+        const { economy, flight } = hub.state;
         const shieldLevel = balance === "low" ? 3 : 2;
         economy.levels.shield = shieldLevel - 1;
         flight.levels.shield = shieldLevel - 1;
-        economy.levels.weapons.rapidMissile = 2;
-        flight.levels.weapons.rapidMissile = 2;
-        const stock = stationRestock.stations[JSON.stringify([2, "hub"])];
-        stock["weapons:0"] = { item: { kind: "weaponUpgrade", weapon: "laser" } };
-        stock["weapons:1"] = { item: { kind: "weapon", weapon: "rapidMissile" } };
         const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
         const page = await openView(shot, viewport, true, hub);
         if (insets) {
@@ -6193,18 +6190,12 @@ export function batchCaptures(ctx) {
             state: row.dataset.state,
           })),
         );
-        for (const [item, level] of [
-          [{ kind: "track", track: "shield" }, shieldLevel],
-          [{ kind: "weaponUpgrade", weapon: "laser" }, 2],
-          [{ kind: "weaponUpgrade", weapon: "rapidMissile" }, 3],
-        ]) {
-          const row = rows.find((entry) => entry.item === JSON.stringify(item));
-          assert.ok(row, `${shot}: ${JSON.stringify(item)} is in stock`);
-          assert.equal(row.level, `Level ${level}`);
-          assert.equal(row.pips, level);
-          if (balance === "low" && level === 3) {
-            assert.equal(row.state, "unaffordable");
-          }
+        const shield = rows.find((entry) => entry.item === '{"kind":"track","track":"shield"}');
+        assert.ok(shield, `${shot}: Shield is in stock`);
+        assert.equal(shield.level, `Level ${shieldLevel}`);
+        assert.equal(shield.pips, shieldLevel);
+        if (balance === "low") {
+          assert.equal(shield.state, "unaffordable");
         }
         assert.ok(
           rows
@@ -6243,6 +6234,40 @@ export function batchCaptures(ctx) {
         await page.emulateMedia({ forcedColors: "none" });
       }),
     );
+
+    // Named stations sell Equipment. Visit a normal Weapons station for the two weapon tiers.
+    const model = flightModel(2);
+    const { economy, flight } = model.state;
+    const station = stationsNear(ECONOMY, 2, 40000, flight.player).find(
+      (site) => stationShop(2, site.id)[0] === "weapons",
+    );
+    assert.ok(station, "Find a Weapons station");
+    model.state.progress[2].stations = [station.id];
+    ensureStation(CONTENT, station.id, flight);
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    flight.player = { x: station.x, y: station.y };
+    economy.stardust = 0;
+    economy.ownedWeapons = ["rapidMissile"];
+    flight.ownedWeapons = ["rapidMissile"];
+    economy.levels.weapons.rapidMissile = 2;
+    flight.levels.weapons.rapidMissile = 2;
+    model.interact();
+    assert.equal(model.state.docked, station.id, "Dock at the Weapons station");
+    const page = await openView("shop-weapon-tiers", { height: 360, width: 720 }, true, model);
+    await page.locator('[data-station] [data-action="open-shop"]:visible').click();
+    for (const [weapon, tier] of [
+      ["laser", 2],
+      ["rapidMissile", 3],
+    ]) {
+      const item = JSON.stringify({ kind: "weaponUpgrade", weapon });
+      const row = page.locator(`[data-shop-stock] .ada-shop-row[data-item='${item}']`);
+      await row.waitFor();
+      assert.equal(await row.getAttribute("data-state"), "unaffordable");
+      assert.equal(await row.locator(".ada-shop-level").textContent(), `Level ${tier}`);
+      assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
+    }
+    await ctx.pageShot("shop-weapon-tiers.png");
   }
 
   async function hudDiscs() {
