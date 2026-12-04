@@ -4478,7 +4478,8 @@ try {
   // at its first page, at 1280x720 and at 844x390 with the phone insets. The storybook keeps the
   // run's strips, its tallest panel's top on each background as laid out, in the background's
   // data-strips; the story camera must hold every page's subject box inside its strip with 2
-  // logical px to spare above and below. The boarding run that Ada's room page's named action
+  // logical px to spare above and below. Runs alike to the panel and the camera are measured once,
+  // the proof listing the runs each covers. The boarding run that Ada's room page's named action
   // starts needs no run of its own: the room's own run holds that page, and every room variant
   // shares the room's box.
   const [
@@ -4540,17 +4541,39 @@ try {
       });
   const desktopView = { height: 720, width: 1280 };
   const viewBeforeStrips = page.viewportSize();
+  // Each run as the panel and the camera see it: its pages with each background as its strip,
+  // subject box and canvas. Runs alike in that measure alike, so one is measured for all (the
+  // room variants' room and boarding runs share the room's copy, strip and box).
+  const runLook = (pages) =>
+    JSON.stringify(
+      pages.map(({ background: key, ...rest }) => ({
+        ...rest,
+        canvas: canvasSizes[key] ?? STORY_BACKGROUND,
+        strip: stripOf(key),
+        subject: subjectBoxes[key] ?? subjectBoxes[anchorOf(key)] ?? null,
+      })),
+    );
+  const heldRuns = new Map();
+  for (const reference of storyReferences()) {
+    const first = resolveStoryScene(STORY_CONTEXT, reference)?.pages[0]?.id;
+    assert.ok(first, `The story reference ${JSON.stringify(reference)} has a first page`);
+    const held = heldStorySave({ page: first, reference });
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.parse(held));
+    model.continueGame();
+    const pages = model.storyView.run.pages;
+    const look = runLook(pages);
+    const name = JSON.stringify(reference);
+    const alike = heldRuns.get(look);
+    if (alike) {
+      alike.covers.push(name);
+    } else {
+      heldRuns.set(look, { covers: [], held, name, pages });
+    }
+  }
   const stripRuns = [];
-  await storyReferences().reduce(
-    (prior, reference, index) =>
+  await [...heldRuns.values()].reduce(
+    (prior, { covers, held, name, pages }, index) =>
       prior.then(async () => {
-        const first = resolveStoryScene(STORY_CONTEXT, reference)?.pages[0]?.id;
-        assert.ok(first, `The story reference ${JSON.stringify(reference)} has a first page`);
-        const held = heldStorySave({ page: first, reference });
-        const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.parse(held));
-        model.continueGame();
-        const pages = model.storyView.run.pages;
-        const name = JSON.stringify(reference);
         await page.setViewportSize(desktopView);
         await seedOnce(held, `ada-browser.story-strips-${index}.v1`);
         await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
@@ -4564,6 +4587,7 @@ try {
         const phone = await readStrips();
         await restore();
         stripRuns.push({
+          covers,
           desktop,
           misfits: [
             ...stripMisfits(`${name} at 1280x720`, pages, desktop),
