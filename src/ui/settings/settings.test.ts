@@ -1022,6 +1022,8 @@ it("keeps a disabled switch row's setting on its disabled frame and never toggle
   control.show(true);
   expect(row.attributes.get("aria-checked")).toBe("true");
   expect(row.attributes.get("aria-disabled")).toBe("true");
+  // Tab and the arrow keys step only controls with a tab index of 0 or more, so they skip it.
+  expect(row.attributes.get("tabindex")).toBe("-1");
   expect(toggle.dataset.tag).toBe("on-disabled");
   row.click();
   expect(run).not.toHaveBeenCalled();
@@ -1031,27 +1033,31 @@ it("keeps a disabled switch row's setting on its disabled frame and never toggle
   disabled = false;
   control.show(false);
   expect(row.attributes.get("aria-disabled")).toBe("false");
+  expect(row.attributes.get("tabindex")).toBe("0");
   expect(toggle.dataset.tag).toBe("off");
   row.click();
   expect(run).toHaveBeenCalledOnce();
   control.dispose();
 });
 
-it("masks a disabled switch row's icon in the Disabled mark and keeps only its focus cue", () => {
-  const selector = ".ada-row[role=switch][aria-disabled=true] > .ada-icon{";
-  const start = modal.MODAL_STYLE.indexOf(selector);
-  expect(start).toBeGreaterThanOrEqual(0);
-  const rule = modal.MODAL_STYLE.slice(start, modal.MODAL_STYLE.indexOf("}", start));
-  expect(rule).toContain(`background:${modal.TEXT_TOKENS.disabledLabel}`);
+it("draws a disabled switch row in the disabled label colour, with no focus or press cue", () => {
+  const rule = (selector: string) => {
+    const start = modal.MODAL_STYLE.indexOf(`${selector}{`);
+    expect(start, selector).toBeGreaterThanOrEqual(0);
+    return modal.MODAL_STYLE.slice(start, modal.MODAL_STYLE.indexOf("}", start));
+  };
+  const disabled = ".ada-row[role=switch][aria-disabled=true]";
   expect(modal.TEXT_TOKENS.disabledLabel).toBe("#9a96ad");
-  expect(rule).toContain("mask:var(--setting-icon) center");
-  // The focus face shows on a disabled row; the press face and the icon's ink do not.
-  const focus = ".ada-row[role=switch]:not(:disabled):is(";
-  const enabled = ".ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(";
-  expect(modal.MODAL_STYLE).toContain(
-    `${focus}\n  :focus-visible,:not([aria-disabled=true]):active\n){\n  outline:none;`,
-  );
-  expect(modal.MODAL_STYLE).toContain(
-    `${enabled}\n  :focus-visible,:active\n) > .ada-icon{\n  filter:brightness(0)`,
-  );
+  // The title and the state inherit the row's colour; the note inherits it too.
+  expect(rule(disabled)).toContain(`color:${modal.TEXT_TOKENS.disabledLabel}`);
+  expect(rule(`${disabled} .ada-setting-note`)).toContain("color:inherit");
+  const icon = rule(`${disabled} > .ada-icon`);
+  expect(icon).toContain(`background:${modal.TEXT_TOKENS.disabledLabel}`);
+  expect(icon).toContain("mask:var(--setting-icon) center");
+  // Keyboard focus skips a disabled row, so the focus and press cue are for enabled rows alone.
+  const cue =
+    ".ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(\n  :focus-visible,:active\n)";
+  expect(rule(cue)).toContain("outline:none;");
+  expect(rule(`${cue} > .ada-icon`)).toContain("filter:brightness(0)");
+  expect(modal.MODAL_STYLE).not.toContain(":not([aria-disabled=true]):active");
 });

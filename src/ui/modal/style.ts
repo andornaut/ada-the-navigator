@@ -68,12 +68,8 @@ const SWITCH_FRAME_STYLE = Object.entries(SWITCH_FRAME)
   )
   .join("\n");
 
-// A switch row's focus and press cue; a disabled row takes the focus cue alone.
-const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled):is(
-  :focus-visible,:not([aria-disabled=true]):active
-)`;
-// The cue on an enabled switch row only, which inks its icon.
-const SWITCH_ENABLED_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
+// A switch row's focus and press cue. A disabled row takes neither: keyboard focus skips it.
+const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
   :focus-visible,:active
 )`;
 
@@ -670,12 +666,22 @@ ${UI_SCOPE} .ada-icon{
   )} no-repeat;
   image-rendering:pixelated
 }
-/* A disabled switch row masks its icon in the Disabled mark (art/polish-handoff.md). */
+/* A disabled switch row draws its title, note and state in the disabled label colour and masks
+   its icon in it (art/controls.md "Disabled", art/polish-handoff.md). */
+${UI_SCOPE} .ada-row[role=switch][aria-disabled=true]{
+  color:${TEXT_TOKENS.disabledLabel}
+}
+${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-setting-note{
+  color:inherit
+}
 ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
   background:${TEXT_TOKENS.disabledLabel};
   mask:var(--setting-icon) center / ${units(CONTROL_ROW.icon)} ${units(CONTROL_ROW.icon)} no-repeat
 }
 @media (forced-colors:active){
+  ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true]{
+    color:GrayText
+  }
   ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
     background:GrayText;
     forced-color-adjust:none
@@ -734,7 +740,6 @@ ${UI_SCOPE} .ada-cheat-resource-icon{
   background-repeat:no-repeat
 }
 
-/* A disabled row keeps the focus face but shows no press, and its icon keeps the Disabled mark. */
 ${SWITCH_CUE}{
   outline:none;
   --ada-switch-cue-ink:${TEXT_TOKENS.buttonLabel};
@@ -745,11 +750,11 @@ ${SWITCH_CUE}{
 ${SWITCH_CUE} .ada-setting-note{
   color:inherit
 }
-${SWITCH_ENABLED_CUE} > .ada-icon{
+${SWITCH_CUE} > .ada-icon{
   filter:brightness(0)
 }
 @media (forced-colors:active){
-  ${SWITCH_ENABLED_CUE} > .ada-icon{
+  ${SWITCH_CUE} > .ada-icon{
     filter:none
   }
   ${SWITCH_CUE}{

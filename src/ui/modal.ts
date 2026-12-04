@@ -208,27 +208,30 @@ export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;
 
 export type SwitchTag = keyof typeof SWITCH_FRAME;
 
-// The ui-switch tag and ARIA state a row shows for its setting: a disabled row keeps its setting
-// on its disabled frame (art/polish-handoff.md).
+// The ui-switch tag, ARIA state and tab index a row shows for its setting: a disabled row keeps its
+// setting on its disabled frame (art/polish-handoff.md) and leaves keyboard focus (tab index -1),
+// so Tab and the arrow keys skip it.
 export function switchState(
   on: boolean,
   disabled = false,
 ): {
   readonly ariaChecked: string;
   readonly ariaDisabled: string;
+  readonly tabIndex: string;
   readonly tag: SwitchTag;
 } {
   const tag = on ? "on" : "off";
   return {
     ariaChecked: String(on),
     ariaDisabled: String(disabled),
+    tabIndex: disabled ? "-1" : "0",
     tag: disabled ? `${tag}-disabled` : tag,
   };
 }
 
 // A control row: one switch button at least a control row high holding icon, label, optional note and switch, so the
-// whole row is the press target. show sets its state. While `disabled` holds, the row keeps focus
-// but never toggles, and shows its setting on the disabled frame with its icon in the Disabled mark.
+// whole row is the press target. show sets its state. While `disabled` holds, keyboard focus skips
+// the row, it never toggles, and it shows its setting on the disabled frame in the disabled colour.
 export function createSwitchRow(options: {
   readonly align?: "top" | "center";
   readonly current: () => boolean;
@@ -293,6 +296,7 @@ export function createSwitchRow(options: {
       const state = switchState(on, options.disabled?.() ?? false);
       row.setAttribute("aria-checked", state.ariaChecked);
       row.setAttribute("aria-disabled", state.ariaDisabled);
+      row.setAttribute("tabindex", state.tabIndex);
       toggle.dataset.tag = state.tag;
     },
   };

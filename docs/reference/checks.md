@@ -468,11 +468,12 @@ Projects and Exchange, Enter opening each page, Escape returning to the welcome
 with focus on the service, Escape on the welcome undocking and Escape in
 flight opening Pause. Each saves its results as `<set>.json` and fails on any
 miss. `switch-disabled` opens Settings from the start screen's Menu, marks
-Sound and Reduced motion disabled as a disabled switch row does, and saves
-Settings at 1280x720 and 720x360 with Sound focused. It fails unless each
-disabled row shows its switch's disabled frame and its icon as a `#9a96ad`
-mask, focused Sound shows the row's focus face without a ring, and each
-enabled row keeps its own frame and icon.
+Sound (on) and Reduced motion (off) disabled as a disabled switch row does, and
+saves Settings at 1280x720 and 720x360 at rest and with Aim, an enabled
+neighbour, focused. It fails unless each disabled row shows its switch's
+disabled frame, its title, note and state in `#9a96ad` and its icon as a
+`#9a96ad` mask, Tab, ArrowDown and ArrowUp from Aim never reach a disabled row,
+and each enabled row keeps its own frame, colours and icon.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at

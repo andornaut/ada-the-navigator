@@ -70,10 +70,12 @@ describe("Settings control rows", () => {
     [true, "on", "true", "0 0"],
     [false, "off", "false", `${units(-CONTROL_ROW.switch.width)} 0`],
   ])("shows a setting %s with the switch's %s frame", (on, tag, ariaChecked, position) => {
-    expect(switchState(on)).toEqual({ ariaChecked, ariaDisabled: "false", tag });
+    expect(switchState(on)).toEqual({ ariaChecked, ariaDisabled: "false", tabIndex: "0", tag });
+    // A disabled row leaves keyboard focus, so Tab and the arrow keys skip it.
     expect(switchState(on, true)).toEqual({
       ariaChecked,
       ariaDisabled: "true",
+      tabIndex: "-1",
       tag: `${tag}-disabled`,
     });
     const sheet = json("sprites/ui-switch.json") as {

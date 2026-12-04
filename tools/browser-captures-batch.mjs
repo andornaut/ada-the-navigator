@@ -6709,77 +6709,126 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
-  // Disabled switch rows (art/polish-handoff.md): no Settings switch is disabled in play, so the
-  // set marks Sound (on) and Reduced motion (off) as createSwitchRow does for a disabled row
-  // (aria-disabled and the -disabled frame tag) and saves Settings at 1280x720 and 720x360, with
-  // Sound focused by keyboard. It fails unless each disabled switch shows its disabled frame and
-  // its icon draws as a #9a96ad mask, focused Sound shows the row's focus face and no ring, and
-  // the enabled rows keep their own frames and icon images.
+  // Disabled switch rows (art/controls.md "Disabled", art/polish-handoff.md): no Settings switch
+  // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as createSwitchRow's
+  // show does for a disabled row (aria-disabled, tab index -1 and the -disabled frame tag). At
+  // 1280x720 and 720x360 it saves Settings at rest and with Aim, an enabled neighbour, focused by
+  // keyboard. It fails unless each disabled row shows its disabled frame, its title, note and
+  // state in #9a96ad and its icon as a #9a96ad mask; Tab, ArrowDown and ArrowUp from Aim never
+  // reach a disabled row; and the enabled rows keep their own frames, colours and icons.
   async function switchDisabled() {
+    const DISABLED = ["sound", "reducedMotion"];
+    const MARK = "rgb(154, 150, 173)";
+    const settings = '[data-dialog="settings"]';
     const results = [];
     const page = await ctx.openHome(canonical(flightModel(1), "switch-disabled"));
     await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
     await openWith(page, "menu", '[data-dialog="menu"]');
-    await openWith(page, "menu-settings", '[data-dialog="settings"]');
-    await page.evaluate(() => {
-      for (const setting of ["sound", "reducedMotion"]) {
-        const row = document.querySelector(`[data-dialog="settings"] [data-setting="${setting}"]`);
-        const toggle = row?.querySelector(".ada-switch");
-        if (row && toggle) {
-          row.setAttribute("aria-disabled", "true");
-          toggle.dataset.tag = `${row.getAttribute("aria-checked") === "true" ? "on" : "off"}-disabled`;
+    await openWith(page, "menu-settings", settings);
+    await page.evaluate(
+      ({ dialog, rows }) => {
+        for (const setting of rows) {
+          const row = document.querySelector(`${dialog} [data-setting="${setting}"]`);
+          const toggle = row?.querySelector(".ada-switch");
+          if (row && toggle) {
+            row.setAttribute("aria-disabled", "true");
+            row.setAttribute("tabindex", "-1");
+            toggle.dataset.tag = `${row.getAttribute("aria-checked") === "true" ? "on" : "off"}-disabled`;
+          }
         }
-      }
-    });
+      },
+      { dialog: settings, rows: DISABLED },
+    );
+    const focusName = () =>
+      page.evaluate(() => {
+        const active = document.activeElement;
+        return active?.dataset?.setting ?? active?.dataset?.action ?? active?.tagName ?? "none";
+      });
+    /** The focus each of `count` presses of `key` reaches from Aim. */
+    const walk = async (key, count) => {
+      await page.locator(`${settings} [data-setting="aim"]`).focus();
+      const step = async (left, seen) => {
+        if (left === 0) {
+          return seen;
+        }
+        await page.keyboard.press(key);
+        return step(left - 1, [...seen, await focusName()]);
+      };
+      return step(count, []);
+    };
+    const rows = () =>
+      page.evaluate(
+        (dialog) =>
+          [...document.querySelectorAll(`${dialog} .ada-row[role=switch]`)].map((row) => {
+            const icon = getComputedStyle(row.querySelector(".ada-icon"));
+            const toggle = row.querySelector(".ada-switch");
+            const colour = (selector) => {
+              const part = row.querySelector(selector);
+              return part ? getComputedStyle(part).color : null;
+            };
+            return {
+              background: icon.backgroundColor,
+              disabled: row.getAttribute("aria-disabled") === "true",
+              focused: row === document.activeElement,
+              image: icon.backgroundImage,
+              mask: icon.maskImage || icon.webkitMaskImage,
+              note: colour(".ada-setting-note"),
+              setting: row.dataset.setting,
+              state: colour(".ada-setting-state"),
+              tag: toggle.dataset.tag,
+              title: colour(".ada-setting-text > span:first-child"),
+            };
+          }),
+        settings,
+      );
     await inTurn(FOCUS_VIEWS, async ({ name, viewport }) => {
       await page.setViewportSize(viewport);
       await page.waitForTimeout(300);
-      await page.keyboard.press("Shift");
-      await page.locator('[data-dialog="settings"] [data-setting="sound"]').focus();
+      await page.evaluate(() => document.activeElement?.blur?.());
       await page.waitForTimeout(200);
-      await ctx.pageShot(`switch-disabled-${name}.png`);
-      results.push({
-        rows: await page.evaluate(() =>
-          [...document.querySelectorAll('[data-dialog="settings"] .ada-row[role=switch]')].map(
-            (row) => {
-              const icon = getComputedStyle(row.querySelector(".ada-icon"));
-              const toggle = row.querySelector(".ada-switch");
-              const face = getComputedStyle(row);
-              return {
-                background: icon.backgroundColor,
-                disabled: row.getAttribute("aria-disabled") === "true",
-                face: face.backgroundColor,
-                focused: row === document.activeElement && row.matches(":focus-visible"),
-                image: icon.backgroundImage,
-                mask: icon.maskImage || icon.webkitMaskImage,
-                outline: face.outlineStyle,
-                position: getComputedStyle(toggle).backgroundPosition,
-                setting: row.dataset.setting,
-                tag: toggle.dataset.tag,
-              };
-            },
-          ),
-        ),
-        view: name,
-      });
+      await ctx.pageShot(`switch-disabled-${name}-rest.png`);
+      const rest = await rows();
+      const presses = await page.evaluate(
+        (dialog) => document.querySelectorAll(`${dialog} button, ${dialog} [tabindex]`).length,
+        settings,
+      );
+      const walks = {
+        ArrowDown: await walk("ArrowDown", presses),
+        ArrowUp: await walk("ArrowUp", presses),
+        Tab: await walk("Tab", presses),
+      };
+      await page.keyboard.press("Shift");
+      await page.locator(`${settings} [data-setting="aim"]`).focus();
+      await page.waitForTimeout(200);
+      await ctx.pageShot(`switch-disabled-${name}-aim-focused.png`);
+      results.push({ focused: await rows(), rest, view: name, walks });
     });
     save("switch-disabled.json", results);
-    for (const { rows, view } of results) {
-      for (const row of rows) {
+    for (const { focused, rest, view, walks } of results) {
+      for (const [key, reached] of Object.entries(walks)) {
+        for (const setting of DISABLED) {
+          assert.ok(!reached.includes(setting), `${key} from Aim at ${view} skips ${setting}`);
+        }
+      }
+      assert.ok(
+        focused.some((row) => row.setting === "aim" && row.focused),
+        `Aim holds keyboard focus at ${view}`,
+      );
+      for (const row of rest) {
         const where = `${row.setting} at ${view}`;
-        assert.equal(row.focused, row.setting === "sound", `${where} holds keyboard focus`);
         if (row.disabled) {
           assert.match(row.tag, /-disabled$/u, `${where} shows its disabled frame`);
-          assert.equal(row.background, "rgb(154, 150, 173)", `${where} masks its icon in #9a96ad`);
+          for (const part of ["title", "note", "state"]) {
+            if (row[part] !== null) {
+              assert.equal(row[part], MARK, `${where} draws its ${part} in #9a96ad`);
+            }
+          }
+          assert.equal(row.background, MARK, `${where} masks its icon in #9a96ad`);
           assert.equal(row.image, "none", `${where} draws no icon image under the mask`);
           assert.match(row.mask, /^url\(/u, `${where} masks with its icon`);
-          if (row.focused) {
-            // Keyboard focus keeps the switch row's face cue rather than a ring.
-            assert.equal(row.outline, "none", `${where} draws no focus ring`);
-            assert.notEqual(row.face, "rgba(0, 0, 0, 0)", `${where} shows the focus face`);
-          }
         } else {
           assert.doesNotMatch(row.tag, /-disabled$/u, `${where} keeps its own frame`);
+          assert.notEqual(row.title, MARK, `${where} keeps its title colour`);
           assert.match(row.image, /^url\(/u, `${where} draws its icon image`);
         }
       }
