@@ -913,6 +913,7 @@ function constructedStation(
       controls,
       dispose: vi.fn(),
       fit: vi.fn(),
+      setControls: (buttons: InstanceType<typeof Node>[]) => controls.replaceChildren(...buttons),
       showLine: vi.fn(),
       title,
     };

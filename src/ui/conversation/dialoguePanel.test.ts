@@ -23,16 +23,38 @@ import {
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
 import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
 
-it("keeps dialogue Previous left and Next right in one row with a 16 logical pixel gap", () => {
+// The shared action footer arranges its faces in layout, which these fixtures lack: its element
+// holds each face, and fit and dispose do nothing.
+vi.mock("../actionFooter.ts", () => ({
+  createActionFooter: (document: Document, options: { readonly className: string }) => {
+    const element = document.createElement("div");
+    element.className = `ada-action-footer ${options.className}`;
+    return { dispose() {}, element, fit() {} };
+  },
+  createFooterFace: (button: HTMLElement) => {
+    const face = button.ownerDocument.createElement("div");
+    face.className = "ada-footer-face";
+    face.append(button);
+    return face;
+  },
+}));
+
+it("puts dialogue paging on the shared action footer at the column's bottom", () => {
   const row = DIALOGUE_PANEL_STYLE.match(/\.ada-dialogue-controls\{([^}]+)\}/u)?.[1];
-  expect(row).toContain("display:flex");
-  // art/layout.md "Modals" footer rule: paging buttons keep their edges, one or both shown.
-  expect(row).toContain("justify-content:space-between");
-  expect(row).toContain("column-gap:calc(var(--ada-unit) * 16px)");
-  expect(row).not.toContain("flex-wrap");
-  const next = DIALOGUE_PANEL_STYLE.match(/\.ada-dialogue-controls > \.ada-primary\{([^}]+)\}/u);
-  expect(next?.[1]).toContain("margin-left:auto");
+  expect(row?.trim()).toBe("margin-top:auto");
+  // The action footer pins Previous and Next to the edges (src/ui/actionFooter.ts).
+  expect(DIALOGUE_PANEL_STYLE).not.toContain("space-between");
 });
+
+// The paging footer's buttons in screen order, each on its own face.
+function pagingRow(parent: Element) {
+  const row = parent.all().find((node) => node.className.includes("ada-dialogue-controls"))!;
+  return {
+    get children() {
+      return row.all().filter((node) => node.tag === "button");
+    },
+  };
+}
 
 class Element {
   getBoundingClientRect() {
@@ -541,9 +563,7 @@ describe("shared Earth and space dialogue presentation", () => {
       text: "",
       title: "Rivet",
     });
-    const navigation = parent
-      .all()
-      .find((node) => node.className.includes("ada-dialogue-controls"))!;
+    const navigation = pagingRow(parent);
     const buttons = () => parent.all().filter((node) => node.tag === "button");
     expect(buttons().filter((node) => node.textContent === CONTENT.labels.skip)).toHaveLength(1);
     expect(buttons().filter((node) => node.textContent === "Close")).toHaveLength(0);
@@ -591,9 +611,7 @@ describe("shared Earth and space dialogue presentation", () => {
       text: "",
       title: "Rivet",
     });
-    const navigation = parent
-      .all()
-      .find((node) => node.className.includes("ada-dialogue-controls"))!;
+    const navigation = pagingRow(parent);
     navigation.children[0]!.click();
     const resume = parent.all().find((node) => node.textContent === "Discuss the repairs")!;
     resume.click();

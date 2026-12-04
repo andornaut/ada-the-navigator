@@ -204,7 +204,7 @@ export const INTERACTION_STYLE = `${DIALOGUE_PANEL_STYLE}
   max-height:${interactionHeight(panelTopWithoutSkip)}
 }
 .ada-controls .ada-interaction-modal .ada-dialogue-panel[data-choice-page]
-  :is(.ada-story-choice-column,.ada-story-choices,.ada-dialogue-controls){
+  :is(.ada-story-choice-column,.ada-story-choices){
   row-gap:${units(SPACING.gap)}
 }
 .ada-controls .ada-interaction-modal .ada-dialogue-panel[data-choice-page] .ada-story-choices{
@@ -590,12 +590,12 @@ export function createInteractionCard(
     hide();
     disposePageActions();
     card.choices.replaceChildren();
-    card.controls.replaceChildren();
+    card.setControls([]);
   };
   const isPrimary = (button: Element) => button.className.split(" ").includes("ada-primary");
   // The controls row's primary button, if it has one.
   const controlsPrimary = (): HTMLButtonElement | null =>
-    ([...card.controls.children] as HTMLButtonElement[]).find(isPrimary) ?? null;
+    [...card.controls.querySelectorAll("button")].find(isPrimary) ?? null;
   // Focus starts on the first choice, else the controls' primary, else their first.
   const defaultFocus = (): HTMLButtonElement | null =>
     card.choices.querySelector<HTMLButtonElement>("button") ??
@@ -689,7 +689,7 @@ export function createInteractionCard(
       invalidatePressScope(parent);
       disposePageActions();
       card.choices.replaceChildren(...choices);
-      card.controls.replaceChildren(...controls);
+      card.setControls(controls);
       if (modal.isConnected) {
         for (const button of [...choices, ...controls]) {
           assertAdaActionBindings(button);

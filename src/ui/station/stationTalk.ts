@@ -24,7 +24,10 @@ export interface StationTalkVisit {
 /** A pane of the station card. It uses the enclosing station's modal, root and visit. */
 export function createStationTalk(
   actionRoot: HTMLElement,
-  card: Pick<ReturnType<typeof createDialoguePanel>, "choices" | "controls" | "fit" | "showLine">,
+  card: Pick<
+    ReturnType<typeof createDialoguePanel>,
+    "choices" | "controls" | "fit" | "setControls" | "showLine"
+  >,
   readVisit: () => StationTalkVisit | null,
   canUse: (button: HTMLButtonElement) => boolean,
   audit: (scope: HTMLElement) => void,
@@ -42,7 +45,7 @@ export function createStationTalk(
     actions = [];
     primary = undefined;
     card.choices.replaceChildren();
-    card.controls.replaceChildren();
+    card.setControls([]);
   };
   const reset = () => {
     state.setDocked(undefined);
@@ -72,6 +75,8 @@ export function createStationTalk(
   };
   const draw = (visit: StationTalkVisit) => {
     clearActions();
+    // Previous and Next, on the panel's paging footer.
+    const navigation: HTMLButtonElement[] = [];
     const add = (
       label: string,
       run: () => void,
@@ -118,7 +123,11 @@ export function createStationTalk(
       if (enabled && (emphasized || primary === undefined)) {
         primary = button;
       }
-      (kind === "choice" ? card.choices : card.controls).append(button);
+      if (kind === "choice") {
+        card.choices.append(button);
+      } else {
+        navigation.push(button);
+      }
     };
     const choose = (id: string) =>
       state.choose(id, () => {
@@ -161,6 +170,7 @@ export function createStationTalk(
         );
       }
     }
+    card.setControls(navigation);
     invalidatePressScope(actionRoot);
     audit(card.choices);
     audit(card.controls);

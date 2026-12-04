@@ -1,5 +1,6 @@
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {
   type DialoguePanelContainer,
   type DialoguePanelNative,
@@ -7,15 +8,7 @@ import {
   dialoguePanelTree,
 } from "../dialoguePanelTree.ts";
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
-import {
-  BUTTON_GAP,
-  font,
-  SPACING,
-  STORY_PANEL,
-  TEXT_TOKENS,
-  TYPE,
-  units,
-} from "../layout/index.ts";
+import { font, SPACING, STORY_PANEL, TEXT_TOKENS, TYPE, units } from "../layout/index.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import {
   STORY_PORTRAITS,
@@ -42,20 +35,9 @@ export const DIALOGUE_PANEL_STYLE = `
 .ada-controls .ada-station-talk .ada-story-choices{
   gap:${units(SPACING.gap)}
 }
-/* Paging buttons keep their edges (art/layout.md "Modals" footer rule): Previous at the left and
-   Next, the primary, at the right, whether one or both show. */
+/* The paging row is the shared action footer, at the column's bottom. */
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls{
-  display:flex;
-  flex:none;
-  justify-content:space-between;
-  column-gap:${units(BUTTON_GAP)};
   margin-top:auto
-}
-.ada-controls .ada-dialogue-panel .ada-dialogue-controls > .ada-button{
-  min-width:0
-}
-.ada-controls .ada-dialogue-panel .ada-dialogue-controls > .ada-primary{
-  margin-left:auto
 }
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls[hidden],
 .ada-controls .ada-dialogue-panel .ada-story-choices[hidden]{
@@ -128,8 +110,24 @@ export function createDialoguePanel(options: {
   column.className = "ada-story-choice-column";
   const choices = document.createElement("div");
   choices.className = "ada-story-choices";
-  const controls = document.createElement("div");
-  controls.className = "ada-dialogue-controls";
+  // Paging buttons keep their edges whether one or both show: Previous at the left, Next, the
+  // primary, at the right.
+  const footer = createActionFooter(
+    document,
+    {
+      className: "ada-dialogue-controls",
+      shown: () => card.isConnected && !footer.element.hidden,
+    },
+    () =>
+      [...footer.element.children].map((face): FooterAction => {
+        const button = face.querySelector("button")!;
+        const primary = button.getAttribute("data-ui-button-role") === "primary";
+        return primary
+          ? { button, edge: "end", role: "primary" }
+          : { button, edge: "start", role: "secondary" };
+      }),
+  );
+  const controls = footer.element;
   const { close } = options;
   const containers: Readonly<Record<DialoguePanelContainer, HTMLElement>> = {
     body,
@@ -182,10 +180,14 @@ export function createDialoguePanel(options: {
     if (disposed || !card.isConnected) {
       return;
     }
+    for (const face of controls.children) {
+      (face as HTMLElement).hidden = face.querySelector("button")!.hidden;
+    }
     controls.hidden = !Array.from(controls.children).some(
       (child) => !(child as HTMLElement).hidden,
     );
     choices.hidden = !Array.from(choices.children).some((child) => !(child as HTMLElement).hidden);
+    footer.fit();
     const scrolls = copy.scrollHeight > copy.clientHeight + 1;
     copy.classList.toggle("ada-story-scrolls", scrolls);
     copy.tabIndex = scrolls ? 0 : -1;
@@ -203,10 +205,15 @@ export function createDialoguePanel(options: {
       disposed = true;
       selectPortraitCrop(face, undefined);
       view?.removeEventListener(VIEW_SCALE_EVENT, fit);
+      footer.dispose();
       arrangement.dispose();
     },
     fit,
     frame,
+    /** Replaces the paging buttons, each on its own footer face; fit places them. */
+    setControls(buttons: readonly HTMLElement[]): void {
+      controls.replaceChildren(...buttons.map((button) => createFooterFace(button)));
+    },
     showLine(name: DialogueSpeaker | undefined, text: string): void {
       const displayName =
         typeof name === "object" ? name.displayName : storySpeakerName(name ?? "");

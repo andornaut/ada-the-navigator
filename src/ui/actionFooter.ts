@@ -1,4 +1,4 @@
-import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import { ACTION_GAPS, type ActionEdge } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 
@@ -8,6 +8,8 @@ import type { ButtonRole } from "./modal.ts";
 /** One footer action: its native button, whose parent is its face in the footer. */
 export interface FooterAction {
   readonly button: HTMLElement;
+  /** A paging action's pinned edge, whatever the count: Previous at the start, Next at the end. */
+  readonly edge?: ActionEdge;
   readonly role: ButtonRole;
 }
 
@@ -41,10 +43,10 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
 
 /**
  * A card footer on the Game Kit action group: secondary actions at the left, the primary at the
- * right, and a sole action or a pair of two without a middle slot centred, each face as wide as
- * its button and the standard gap apart.
- * The footer is as wide as its row, so the card body centres it; with a middle slot it fills its
- * parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
+ * right, and a sole action or a pair of two without a middle slot or a pinned edge centred, each
+ * face as wide as its button and the standard gap apart.
+ * The footer is as wide as its row, so the card body centres it; with a middle slot or a pinned
+ * edge it fills its parent, the slot centred between the pinned edges. A row wider than the footer's parent stacks
  * the faces at one width. Press areas are the faces. The caller appends each button's face to
  * element and Kit moves the faces into screen order, which focus follows; the footer follows view
  * resizes, and the caller fits it when it shows.
@@ -79,6 +81,11 @@ export function createActionFooter(
     const parent = element.parentElement;
     const room = parent ? Math.floor(parent.clientWidth / readViewUnit(parent)) : row;
     const middle = options.middle?.();
+    // A middle slot or a shown pinned edge fills the parent; otherwise the footer is as wide as
+    // its row.
+    const fills =
+      middle !== undefined ||
+      current.some(({ edge }, index) => edge !== undefined && !faces[index]!.hidden);
     group.arrange(
       {
         gap: "standard",
@@ -86,11 +93,12 @@ export function createActionFooter(
         press: { margin: 0 },
         variant: "footer",
         // A face wider than the room overflows it rather than failing the layout.
-        width: middle
-          ? Math.max(widest, middle.size.width, room)
+        width: fills
+          ? Math.max(widest, middle?.size.width ?? 0, room)
           : Math.max(widest, Math.min(row, room)),
       },
-      current.map(({ role }, index) => ({
+      current.map(({ edge, role }, index) => ({
+        ...(edge === undefined ? {} : { edge }),
         element: faces[index]!,
         role,
         // A hidden action measures nothing and takes no space, but Kit still checks its size.
