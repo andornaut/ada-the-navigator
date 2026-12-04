@@ -536,7 +536,8 @@ excluded rather than trimmed, and admission never raises the cap.
 Every heavy has one escort type: an ambient frigate brings two `fighter`
 escorts, an ambient capital three `interceptor` escorts, a hostile station two
 `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime))
-and a platform one `retaliator` worker ([Platforms](#platforms)). One ambient
+and a platform one `retaliator` worker, or two `swarm` drones in Phantom
+([Platforms](#platforms)). One ambient
 frigate formation counts as three hulls and a frigate pair as six; an ambient
 capital formation counts as four. An ambient capital uses its galaxy's `capital` hull HP, weapons and
 `siege` behaviour, drawn with the previous galaxy's boss hull so it never
@@ -707,20 +708,21 @@ group whose anchor lies within half the
 
 ### Platforms
 
-A `platform` is a fixed guard for a work site: an environmental wreck in
-Needle or an ore field in Cartwheel. It uses `stationary`, like a hostile
-station.
+A `platform` is a fixed guard: for a work site, an environmental wreck in
+Needle or an ore field in Cartwheel, and in Phantom for a wreck, as part of
+Archie's defence grid. It uses `stationary`, like a hostile station.
 
 - **Placement:** each time a guarded site loads, an unseeded draw gives it a
   platform at its edge with a 40% chance, so an unguarded site is always
   nearby.
-- **Worker:** each platform has one `retaliator` worker of the site's body: a
-  Mining Freighter tracing the ore field's rocks, or a Cargo Hauler patrolling
-  the wreck. The worker ignores Ada until she hits it. The platform and worker
-  are placed and despawn together, and a destroyed worker is not replaced
-  within a flight. Its hull is one drawn frame
-  that never rotates and has no thrust jets.
-- **Hull and mounts:** two turrets and the position's platform hull HP
+- **Escort:** in Needle and Cartwheel, each platform has one `retaliator`
+  worker of the site's body: a Mining Freighter tracing the ore field's rocks,
+  or a Cargo Hauler patrolling the wreck. The worker ignores Ada until she hits
+  it. In Phantom, which has no retaliators, each platform has two `swarm`
+  drones instead. A platform and its escort are placed and despawn together,
+  and a destroyed escort is not replaced within a flight.
+- **Hull and mounts:** one drawn frame that never rotates and has no thrust
+  jets; two turrets, three in Phantom, and the position's platform hull HP
   ([Difficulty](#difficulty)). The drawn geometry supplies the hit outline,
   mounts and muzzles ([Hulls](#hulls)).
 - **Fire:** each turret aims independently with `aimTurnSeconds` and fires
@@ -737,15 +739,18 @@ station.
 
 Phantom's drones are Archie's home guard: heavier, and they chase.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                     |
-| ------------- | ------------ | ----: | -----: | ---------------------------------------------- |
-| `swarm`       | Pack         |   2–8 |   0.18 | `swarm`; packs `flee` after losses             |
-| `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale            |
-| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                       |
-| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                     |
-| `capital`     | Solo         |     1 |  0.038 | `siege`; outer region only; three interceptors |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                           |
+| ------------- | ------------ | ----: | -----: | ---------------------------------------------------- |
+| `swarm`       | Pack         |   2–8 |   0.18 | `swarm`; packs `flee` after losses                   |
+| `fighter`     | Home guard   |     4 |   0.25 | `chase`; a group shares pack morale                  |
+| `interceptor` | Pair         |     2 |   0.15 | `strafe`                                             |
+| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                           |
+| `capital`     | Solo         |     1 |  0.038 | `siege`; outer region only; three interceptors       |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; two swarm drones; placed, not weighted |
 
-Phantom has no retaliators: Archie's home guard flies only attack ships.
+Phantom has no retaliators: Archie's home guard flies only attack ships. Each
+time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its
+edge with a 40% chance, with three turrets and two `swarm` drones.
 
 Blockades and the finale's waves draw from this roster (see
 [the version one rules](rules.md#galaxy-six-phantom-the-finale)). Once the
