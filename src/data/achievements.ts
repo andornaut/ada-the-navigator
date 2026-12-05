@@ -31,7 +31,8 @@ export type AchievementGoal =
   | { readonly kind: "ammo" }
   | { readonly kind: "defeats"; readonly need: number }
   | { readonly kind: "secondWind" }
-  | { readonly kind: "emergencyReturns"; readonly need: number };
+  | { readonly kind: "emergencyReturns"; readonly need: number }
+  | { readonly kind: "oreCollected"; readonly need: number };
 
 export interface Achievement {
   readonly astra: string;
@@ -54,20 +55,20 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "New Navigator",
   },
   {
-    astra: "Same chapter, a little different this time. I like that about stories.",
-    condition: "See a different choice play out in an Earth chapter replay.",
-    counted: false,
-    goal: { kind: "differentReplay" },
-    id: "aDifferentWay",
-    name: "A Different Way",
-  },
-  {
     astra: "The fighting’s over. Let’s get you and Penny home.",
     condition: "Complete Phantom’s final story quest.",
     counted: false,
     goal: { kind: "homeAgain" },
     id: "homeAgain",
     name: "Home Again",
+  },
+  {
+    astra: "Same chapter, a little different this time. I like that about stories.",
+    condition: "See a different choice play out in an Earth chapter replay.",
+    counted: false,
+    goal: { kind: "differentReplay" },
+    id: "aDifferentWay",
+    name: "A Different Way",
   },
   {
     astra: "Captain on the chart, then off the chart. Nice flying, Ada.",
@@ -228,6 +229,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "emergencyReturns", need: 25 },
     id: "stillFlying",
     name: "Still Flying",
+  },
+  {
+    astra: "Five thousand ore. Penny, that’s more rocks than you’ve brought home.",
+    condition: "Collect 5,000 ore over Ada’s lifetime.",
+    counted: true,
+    goal: { kind: "oreCollected", need: 5_000 },
+    id: "oreAndAway",
+    name: "Master Miner",
   },
 ];
 

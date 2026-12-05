@@ -50,9 +50,10 @@ export function stepPickup(
   if (!pickupTouched(content, flight, object, object.radius, pickupOutline(object))) {
     return;
   }
+  const ore = object.role === "cargo" ? (object.amount ?? 1) : undefined;
   const fieldOre =
     flight.galaxy === 2 &&
-    object.role === "cargo" &&
+    ore !== undefined &&
     worldOreFieldsNear(
       flightWorldContext(flight),
       flight.galaxy,
@@ -63,12 +64,13 @@ export function stepPickup(
   events.push({
     ...(fieldOre ? { fieldOre: true } : {}),
     id: object.id,
+    ...(ore === undefined ? {} : { ore }),
     type: "collected",
     x: object.x,
     y: object.y,
   });
-  if (object.role === "cargo") {
-    flight.cargo += object.amount ?? 1;
+  if (ore !== undefined) {
+    flight.cargo += ore;
     object.hp = 0;
   } else if (carriesStardust(object)) {
     events.push({ amount: object.amount ?? 0, type: "stardust" });

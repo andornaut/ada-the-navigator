@@ -233,6 +233,8 @@ function achievementState(value: unknown): boolean {
             Number.isInteger(percent) &&
             Number(percent) <= 100,
         ))) &&
+    (value.oreCollected === undefined ||
+      (nonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
     (value.emergencyReturns === undefined ||
       (nonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
     (value.pendingHomeCelebrations === undefined ||

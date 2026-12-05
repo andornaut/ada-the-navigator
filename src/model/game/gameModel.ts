@@ -4493,10 +4493,16 @@ export class GameModel {
     }));
     // Apply durable outcomes from the entire physics step before a depletion can end the flight.
     let defeated: Set<string> | undefined;
+    let oreCollected = 0;
     for (const event of events) {
       if (event.type === "enemyDestroyed") {
         (defeated ??= new Set()).add(event.id);
+      } else if (event.type === "collected") {
+        oreCollected += event.ore ?? 0;
       }
+    }
+    if (oreCollected > 0) {
+      this.recordAchievement({ amount: oreCollected, kind: "oreCollected" });
     }
     if (defeated) {
       recordCombatDefeats(this.state.achievements, defeated.size);

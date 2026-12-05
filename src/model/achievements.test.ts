@@ -41,11 +41,11 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 23 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 23).map(({ id }) => id)).toEqual([
+  it("lists the 24 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 24).map(({ id }) => id)).toEqual([
       "newNavigator",
-      "aDifferentWay",
       "homeAgain",
+      "aDifferentWay",
       "captainsChallenge",
       "clearSkies",
       "cartographer",
@@ -66,10 +66,11 @@ describe("Gameplay's achievements", () => {
       "veteranNavigator",
       "secondWind",
       "stillFlying",
+      "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(28);
+    expect(ACHIEVEMENTS).toHaveLength(29);
     expect(
-      ACHIEVEMENTS.slice(23).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(24).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -127,6 +128,7 @@ describe("Gameplay's achievements", () => {
       "seasonedPilot",
       "veteranNavigator",
       "stillFlying",
+      "oreAndAway",
       "builder:sunflower",
       "builder:whirlpool",
       "builder:needle",
@@ -463,6 +465,34 @@ describe("collections and helping", () => {
       "Friends Everywhere",
     ]);
   });
+});
+
+it("credits the exact real ore pickup and ignores cargo from a legacy hold or cheat", () => {
+  const initial = launched();
+  initial.state.flight!.cargo = 1_000;
+  const model = relaunch(CONTENT, initial.save());
+  expect(view(model, "Master Miner").progress).toEqual({ have: 0, need: 5_000 });
+  expect(model.cheat("addOre")).toBe(true);
+  expect(view(model, "Master Miner").progress?.have).toBe(0);
+  model.state.achievements.oreCollected = 4_995;
+  const flight = model.state.flight!;
+  const { x, y } = flight.player;
+  const cargo = flight.cargo;
+  flight.objects = [
+    { amount: 5, hp: 1, id: "ore-proof", kind: "pickup", radius: 10, role: "cargo", x, y },
+  ];
+  model.step(0.01, idle);
+  expect(flight.cargo).toBe(cargo + 5);
+  expect(model.flightEvents).toContainEqual(
+    expect.objectContaining({ id: "ore-proof", ore: 5, type: "collected" }),
+  );
+  expect(view(model, "Master Miner").unlocked).toBe(true);
+  model.step(0.01, idle);
+  expect(model.state.achievements.oreCollected).toBe(5_000);
+  flight.cargo = 0;
+  const resumed = relaunch(CONTENT, rewindCampaign(model.saveDocument()));
+  expect(resumed.state.achievements.oreCollected).toBe(5_000);
+  expect(view(resumed, "Master Miner").unlocked).toBe(true);
 });
 
 describe("earned loadout and combat milestones", () => {
