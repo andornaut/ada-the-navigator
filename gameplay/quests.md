@@ -73,11 +73,8 @@ description with the bold job type, then a middle dot and the existing body
 when present. For example, a row titled “Deliver seeds to the station” can
 show “**Delivery** · They’re waiting for it.” Keep the existing job icon.
 
-Use the same type labels in Good Neighbor. Show one checkbox per type in
-Survey, Hunt, Delivery, Rescue order, then a “Help in at least two galaxies”
-checkbox. Both delivery distances use Delivery and check the same box. Apply
-these labels only to station jobs, including
-posted leads and held jobs.
+Both delivery distances use the Delivery label. Apply the four type labels
+only to station jobs, including posted leads and held jobs.
 
 - **Survey**: chart one uncharted landmark for Astra's map (see
   [Landmarks](#landmarks)). The indicator marks the landmark, and charting
@@ -1114,35 +1111,35 @@ Open the Achievements card from Menu or Pause and return to the same
 parent. Achievements and their progress survive Restart. None depends on
 a missable dialogue choice.
 
-| Name                | Condition                                                                  |
-| ------------------- | -------------------------------------------------------------------------- |
-| New Navigator       | Finish the prologue.                                                       |
-| Home Again          | Complete Phantom’s final story quest.                                      |
-| Captain’s Challenge | Defeat an optional named captain in combat.                                |
-| Clear Skies         | Defeat all four optional named captains in combat.                         |
-| Cartographer        | Chart every landmark in one galaxy.                                        |
-| Astra's Atlas       | Chart every landmark in all six galaxies.                                  |
-| Full Circle         | Reach 100% mapped in any galaxy.                                           |
-| Six Full Circles    | Reach 100% mapped in all six galaxies.                                     |
-| Helping Hand        | Complete a station job.                                                    |
-| Local Regular       | Complete five station jobs in one galaxy.                                  |
-| Good Neighbor       | Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies. |
-| Friends Everywhere  | Make every optional ally: quest and project allies.                        |
-| Good Cause          | Fund a community project.                                                  |
-| Full Palette        | Own every ship paint.                                                      |
-| Fully Armed         | Upgrade one weapon to its final level.                                     |
-| Complete Arsenal    | Upgrade every weapon to its final level.                                   |
-| Shipshape           | Upgrade one piece of equipment to its final level.                         |
-| Full Refit          | Upgrade every piece of equipment to its final level.                       |
-| Full Magazine       | Hold 9,999 ammo for one weapon.                                            |
-| Seasoned Pilot      | Defeat 100 enemies.                                                        |
-| Veteran Navigator   | Defeat 1,000 enemies.                                                      |
+| Name                | Condition                                                     |
+| ------------------- | ------------------------------------------------------------- |
+| New Navigator       | Finish the prologue.                                          |
+| Home Again          | Complete Phantom’s final story quest.                         |
+| Captain’s Challenge | Defeat an optional named captain in combat.                   |
+| Clear Skies         | Defeat all four optional named captains in combat.            |
+| Cartographer        | Chart every landmark in one galaxy.                           |
+| Astra's Atlas       | Chart every landmark in all six galaxies.                     |
+| Full Circle         | Reach 100% mapped in any galaxy.                              |
+| Six Full Circles    | Reach 100% mapped in all six galaxies.                        |
+| Helping Hand        | Complete a station job.                                       |
+| Reliable Hand       | Complete 10 station jobs.                                     |
+| Back for More       | Complete three different repeatable activities.               |
+| Friends Everywhere  | Make every optional ally: quest and project allies.           |
+| Full Palette        | Own every ship paint.                                         |
+| Fully Armed         | Upgrade one weapon to its final level.                        |
+| Complete Arsenal    | Upgrade every weapon to its final level.                      |
+| Shipshape           | Upgrade one piece of equipment to its final level.            |
+| Full Refit          | Upgrade every piece of equipment to its final level.          |
+| Full Magazine       | Hold 9,999 ammo for one weapon.                               |
+| Seasoned Pilot      | Defeat 100 enemies.                                           |
+| Veteran Navigator   | Defeat 1,000 enemies.                                         |
+| Second Wind         | Recharge from 10% shields or lower to full during one flight. |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
 count distinct funded projects. Phantom has no community projects or funding
-badge. Good Cause marks the first funded project. Each project retains its
-thank-you, world change and optional finale ally.
+badge. Each project retains its thank-you, world change and optional finale
+ally, including the first project Ada funds.
 
 Friends Everywhere counts the distinct allies in the eligible finale roster,
 from fully funded projects and the first completion of activities that supply
@@ -1151,9 +1148,9 @@ appear at once.
 Home Again celebrates Phantom’s final quest. After Archie surrenders and the
 player finishes the aftermath conversation, play Astra’s line and the rose
 trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
-Breaker, Community Builder and the five earlier chapter-completion badges
-are retired. Keep any earned IDs as history, separate from current catalog
-totals.
+Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular and
+the five earlier chapter-completion badges are retired. Keep any earned IDs as history,
+separate from current catalog totals.
 
 Captain’s Challenge accepts a combat victory over any optional named captain:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
@@ -1166,15 +1163,17 @@ once. Keep earned victories through Continue and campaign rewind. Backfill
 verified combat victories from existing saves silently where the encounter
 outcome is recorded.
 
-Local Regular counts completed station jobs in one galaxy. Good Neighbor
-requires all four station-job types and qualifying turn-ins in at least two
-different galaxies. Record the type and galaxy of each successful turn-in.
-Repeating a type in a second galaxy satisfies the galaxy requirement but
-does not fill another type checkbox. Short and long delivery are the same
-type. Count repeat station-job offers. Exclude chapter activities and community
-projects. Preserve any already-earned Good Neighbor badge. Initialize new
-progress from verifiable historical completions only. An aggregate count
-cannot identify their types or galaxies.
+Reliable Hand counts 10 successful station-job turn-ins across any galaxies,
+including repeat offers. Use the lifetime station-job count. Chapter quests,
+community projects and repeatable activities contribute nothing.
+
+Back for More counts three distinct repeatable activity IDs. A route or
+payload variation on the same activity still counts once. For example, Thread
+the needle, a Mining contract and a Dock repair run satisfy it. Count actual
+completions and keep their IDs as lifetime progress through Continue and
+campaign rewind. Backfill from a saved first-completion flag when the galaxy
+identifies the activity. An aggregate repeatable activity count alone cannot
+identify which activities were completed.
 
 Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
@@ -1213,6 +1212,12 @@ breakage and story advances alone contribute nothing. Keep counts through
 Save and Continue and campaign rewind. Repeated defeats of newly spawned
 enemies count.
 
+Second Wind starts when Ada survives damage with 10% or less of her current
+maximum shields. Unlock it if ordinary shield recharge brings her back to
+full in that flight. Continue preserves the attempt. Shield failure, a
+return to Earth or a new galaxy flight ends the attempt. A full shield from
+launching or changing equipment does not complete it.
+
 ### Unlock feedback
 
 Above the shield, show the trophy icon and “Achievement unlocked: {name}”.
@@ -1240,10 +1245,9 @@ Preserve urgent dialogue priority.
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
 | Helping Hand        | That's your first station job finished.                                    |
-| Local Regular       | Five jobs in one galaxy. Think they’ve learned our names yet?              |
-| Good Neighbor       | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag.       |
+| Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
+| Back for More       | Three different runs. Penny packs for all of them now.                     |
 | Friends Everywhere  | Every ally is ready to answer our call.                                    |
-| Good Cause          | Your first community project is ready.                                     |
 | Full Palette        | Every paint scheme is ready to wear.                                       |
 | Fully Armed         | That weapon is as tuned as it gets. Ready when you are.                    |
 | Complete Arsenal    | Every weapon at its best. Good thing you only need one trigger.            |
@@ -1252,6 +1256,7 @@ Preserve urgent dialogue priority.
 | Full Magazine       | The ammo locker’s full. I checked twice.                                   |
 | Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
+| Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
 
 | Achievement       | Condition                              | Astra                                                                                            |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -1273,29 +1278,28 @@ The card lists every achievement in catalog order. Locked entries show their
 name and condition in muted grey with a grey badge. Unlocked entries show
 an ink name and a coloured badge. Show one progress format on a locked entry
 with tracked progress. Use “{have} of {need}” for counts and “{percent}% mapped”
-for Full Circle. Use the job-type and galaxy checkboxes for Good Neighbor. Counts
-are lifetime progress and survive Restart. A landmark, project, ally or paint
+for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
-| Name               | Counts                                                                      |
-| ------------------ | --------------------------------------------------------------------------- |
-| Cartographer       | Landmarks ever charted in the galaxy with the most                          |
-| Astra's Atlas      | Landmarks ever charted across all six galaxies                              |
-| Full Circle        | Highest percentage mapped in any galaxy, of 100                             |
-| Six Full Circles   | Galaxies ever 100% mapped, of 6                                             |
-| Local Regular      | Completed station jobs in the galaxy with the most, of 5                    |
-| Clear Skies        | Distinct optional captains defeated, of 4                                   |
-| Good Neighbor      | All 4 station-job types and at least 2 galaxies with completed station jobs |
-| Friends Everywhere | Optional allies ever made                                                   |
-| Galaxy Builder     | Community projects ever funded in that galaxy                               |
-| Full Palette       | Ship paints ever owned, Classic included                                    |
-| Fully Armed        | Highest level on any owned weapon, of the final level                       |
-| Complete Arsenal   | Distinct weapons ever maxed, of 6                                           |
-| Shipshape          | Highest level on any equipment track, of the final level                    |
-| Full Refit         | Distinct equipment tracks ever maxed, of 3                                  |
-| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap                  |
-| Seasoned Pilot     | Lifetime enemy defeats, of 100                                              |
-| Veteran Navigator  | Lifetime enemy defeats, of 1,000                                            |
+| Name               | Counts                                                     |
+| ------------------ | ---------------------------------------------------------- |
+| Cartographer       | Landmarks ever charted in the galaxy with the most         |
+| Astra's Atlas      | Landmarks ever charted across all six galaxies             |
+| Full Circle        | Highest percentage mapped in any galaxy, of 100            |
+| Six Full Circles   | Galaxies ever 100% mapped, of 6                            |
+| Reliable Hand      | Lifetime completed station jobs, of 10                     |
+| Back for More      | Distinct completed repeatable activities, of 3             |
+| Clear Skies        | Distinct optional captains defeated, of 4                  |
+| Friends Everywhere | Optional allies ever made                                  |
+| Galaxy Builder     | Community projects ever funded in that galaxy              |
+| Full Palette       | Ship paints ever owned, Classic included                   |
+| Fully Armed        | Highest level on any owned weapon, of the final level      |
+| Complete Arsenal   | Distinct weapons ever maxed, of 6                          |
+| Shipshape          | Highest level on any equipment track, of the final level   |
+| Full Refit         | Distinct equipment tracks ever maxed, of 3                 |
+| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap |
+| Seasoned Pilot     | Lifetime enemy defeats, of 100                             |
+| Veteran Navigator  | Lifetime enemy defeats, of 1,000                           |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
