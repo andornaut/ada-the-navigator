@@ -1845,18 +1845,21 @@ the display time in the table, or
 until the box (tab included) is tapped. Tapping the box dismisses the whole
 conversation and skips its remaining lines, for every in-flight line: Ada's,
 Astra's and Penny's lines, drone warnings and the Admiral's broadcasts. The box
-takes the press even where it overlaps the Use disc. First-flight lessons follow
-the same timing. Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
+takes the press even where it overlaps the Use disc. Use one reading-time
+calculation for all timed dialogue, including first-flight lessons, discovery
+lines, warnings and quest dialogue. A line's fade, if present, is included in
+its display time. Talk and story pages advance through their own controls.
+Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
 a time, with a cooldown between ordinary conversations. Hints are always on.
 
-| Value                              | Setting                                           | Used by                            |
-| ---------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position                |
-| #181425 at 0.55 alpha              | Panel ink and alpha                               | Speech and notice panel            |
-| 3 seconds plus 30 ms per character | Display time of each speech line, or until tapped | Speech lines, first-flight lessons |
-| 2                                  | Maximum wrapped lines per speech line             | Speech lines                       |
-| 1 to 3                             | Lines per conversation                            | Conversations                      |
-| 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration    |
+| Value                              | Setting                                           | Used by                         |
+| ---------------------------------- | ------------------------------------------------- | ------------------------------- |
+| 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position             |
+| #181425 at 0.55 alpha              | Panel ink and alpha                               | Speech and notice panel         |
+| 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped | All timed dialogue              |
+| 2                                  | Maximum wrapped lines per speech line             | Speech lines                    |
+| 1 to 3                             | Lines per conversation                            | Conversations                   |
+| 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration |
 
 Conversations come from data, each with a trigger and a priority: warnings
 (including the Admiral's broadcasts), then notices, then first-flight lessons, then

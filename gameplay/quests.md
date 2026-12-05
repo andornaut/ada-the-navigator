@@ -833,11 +833,11 @@ time below. Task-completion receipts use the task text's reading time, which
 includes the fade. All receipts use the same fade time. Both motion settings use
 the same placement and timing.
 
-| Receipt                                 | Timing                                                 |
-| --------------------------------------- | ------------------------------------------------------ |
-| Ordinary scan and quest-completion hold | 2 seconds at full opacity                              |
-| Task-completion reading time            | 3 seconds plus 30 ms per character, including the fade |
-| Fade, all receipts                      | 500 ms                                                 |
+| Receipt                                 | Timing                                                                        |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| Ordinary scan and quest-completion hold | 2 seconds at full opacity                                                     |
+| Task-completion reading time            | [Shared reading time](rules.md#astra-and-penny-in-flight), including the fade |
+| Fade, all receipts                      | 500 ms                                                                        |
 
 ### Quest details through contextual Use
 
