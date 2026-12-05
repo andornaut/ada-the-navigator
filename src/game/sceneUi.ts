@@ -527,9 +527,14 @@ export function buildScene(scene: UiContext): void {
     !newer &&
     !scene.emergencyReturn.active;
   let disposeArrival: (() => void) | undefined;
+  let blockContinueInput = false;
   partial.push(() => disposeArrival?.());
   // The source stays covered through the model transaction and the first usable destination draw.
-  const jumpThen = (action: () => boolean | void, prepare?: () => void): void => {
+  const jumpThen = (
+    action: () => boolean | void,
+    prepare?: () => void,
+    continuing = false,
+  ): void => {
     if (!jumpAvailable()) {
       return;
     }
@@ -545,9 +550,11 @@ export function buildScene(scene: UiContext): void {
     let cancelDraw: (() => void) | undefined;
     let destinationDrawn = false;
     disposeArrival = () => {
+      blockContinueInput = false;
       cancelDraw?.();
       loads?.dispose();
     };
+    blockContinueInput = continuing;
     scene.jumping = true;
     if (loads && prepare) {
       loads.queue(prepare);
@@ -649,7 +656,27 @@ export function buildScene(scene: UiContext): void {
     }
   };
   scene.shell = new StoryShell({
-    continueGame: () => apply(() => scene.model.continueGame()),
+    continueGame: () => {
+      if (scene.jumping) {
+        return;
+      }
+      const galaxy = scene.model.continueFlightGalaxy;
+      if (galaxy === undefined || scene.galaxyLoads.has(galaxy)) {
+        apply(() => scene.model.continueGame());
+        return;
+      }
+      jumpThen(
+        () => {
+          if (scene.model.continueFlightGalaxy !== galaxy) {
+            return false;
+          }
+          scene.model.continueGame();
+          return scene.model.state.mode === "space";
+        },
+        () => loadGalaxyArt(scene, galaxy),
+        true,
+      );
+    },
     // A tap on a notice dismisses it without touching flight input.
     dismissNotice: () => {
       scene.model.dismissNotice();
@@ -1467,16 +1494,17 @@ export function buildScene(scene: UiContext): void {
     scene.controls.reset();
     flushScene(scene);
   };
-  partial.push(registerForegroundBlock(document, () => scene.emergencyReturn.active));
+  const transitionInputBlocked = () => scene.emergencyReturn.active || blockContinueInput;
+  partial.push(registerForegroundBlock(document, transitionInputBlocked));
   const blockReturnInput = (event: Event): void => {
-    if (scene.emergencyReturn.active) {
+    if (transitionInputBlocked()) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
   };
   const unregisterReturn = scene.controls.registerBack({
     back: () => undefined,
-    isOpen: () => scene.emergencyReturn.active,
+    isOpen: transitionInputBlocked,
   });
   for (const type of ["keydown", "pointerdown", "click"]) {
     window.addEventListener(type, blockReturnInput, true);

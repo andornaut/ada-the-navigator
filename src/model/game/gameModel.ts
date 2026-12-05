@@ -2101,6 +2101,21 @@ export class GameModel {
   get canContinue(): boolean {
     return this.state.started || this.heldStory !== null;
   }
+  /** The saved galaxy only when Continue directly restores open flight. */
+  get continueFlightGalaxy(): GalaxyNumber | undefined {
+    const held = this.heldFlight;
+    if (
+      this.screen === "start" &&
+      this.canContinue &&
+      !this.heldStory &&
+      held?.mode === "space" &&
+      !held.docked &&
+      !held.dialogue
+    ) {
+      return held.flight?.galaxy;
+    }
+    return undefined;
+  }
   private get storySceneContext() {
     return {
       canReplay: (galaxy: GalaxyNumber) => canReplayEarthChapter(this.content, this.state, galaxy),

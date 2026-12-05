@@ -331,6 +331,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
         }
       },
       arrivalLoads: () => ({ dispose, pending, queue: (work: () => void) => work() }),
+      blockContinueInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
       endJump: () => {
@@ -388,6 +389,7 @@ it.each([false, true])(
       .mockReturnValue(cancelDraw);
     const scene = {
       afterFlightDraw,
+      emergencyReturn: { active: false },
       entryCurrent: () => true,
       model,
       quantum: { play },
@@ -398,32 +400,42 @@ it.each([false, true])(
     const prepare = vi.fn();
     const preloadTravelArt = vi.fn();
     const readGalaxyArt = vi.fn();
-    const run = runInContext(
-      callback("jumpThen"),
-      createContext({
-        apply: (action: () => void) => action(),
-        arrivalLoads: () => ({
-          dispose,
-          pending: () => pending,
-          queue: (work: () => void) => work(),
-          requested: true,
-        }),
-        coverShip: vi.fn(),
-        disposeArrival: undefined,
-        endJump: vi.fn(),
-        jumpAvailable: () => true,
-        jumpScene: () => source,
-        newer: false,
-        preloadTravelArt,
-        readGalaxyArt,
-        requiredReady: () => true,
-        scene,
+    const fields = createContext({
+      apply: (action: () => void) => action(),
+      arrivalLoads: () => ({
+        dispose,
+        pending: () => pending,
+        queue: (work: () => void) => work(),
+        requested: true,
       }),
-    ) as (commit: () => boolean, prepare: () => void) => void;
-    run(() => {
-      model.state.flight = destination;
-      return true;
-    }, prepare);
+      blockContinueInput: false,
+      coverShip: vi.fn(),
+      disposeArrival: undefined,
+      endJump: vi.fn(),
+      jumpAvailable: () => true,
+      jumpScene: () => source,
+      newer: false,
+      preloadTravelArt,
+      readGalaxyArt,
+      requiredReady: () => true,
+      scene,
+    });
+    const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
+    const run = runInContext(callback("jumpThen"), fields) as (
+      commit: () => boolean,
+      prepare: () => void,
+      continuing: boolean,
+    ) => void;
+    expect(blocked()).toBe(false);
+    run(
+      () => {
+        model.state.flight = destination;
+        return true;
+      },
+      prepare,
+      true,
+    );
+    expect(blocked()).toBe(true);
     expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
@@ -454,8 +466,67 @@ it.each([false, true])(
     expect(options.arrivalReady?.()).toBe(true);
 
     options.onDone();
+    expect(blocked()).toBe(false);
     expect(cancelDraw).toHaveBeenCalledOnce();
     expect(dispose).toHaveBeenCalledOnce();
+  },
+);
+
+it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
+  "only plays the Continue warp for an open cold flight (%s)",
+  (kind) => {
+    const live = flight();
+    if (kind === "docked") {
+      live.state.docked = "station";
+    } else if (kind === "dialogue") {
+      live.state.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };
+    } else if (kind === "story" || kind === "home") {
+      live.returnHome();
+    }
+    live.backToTitle();
+    const saved = live.saveDocument();
+    if (kind === "home") {
+      delete saved.pendingStory;
+    }
+    const model =
+      kind === "cold" || kind === "warm" || kind === "home"
+        ? new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved)
+        : live;
+    const scene = {
+      galaxyLoads: new Set(kind === "warm" ? [1] : []),
+      jumping: false,
+      model,
+    };
+    const apply = vi.fn((work: () => void) => work());
+    const jumpThen =
+      vi.fn<(action: () => boolean, prepare: () => void, continuing: boolean) => void>();
+    const loadGalaxyArt = vi.fn();
+    const resume = runInContext(
+      callback("continueGame"),
+      createContext({ apply, jumpThen, loadGalaxyArt, scene }),
+    ) as () => void;
+    if (kind === "cold") {
+      const saved = model.saveDocument();
+      resume();
+      expect(model.saveDocument()).toEqual(saved);
+      expect(apply).not.toHaveBeenCalled();
+      const [commit, prepare, continuing] = jumpThen.mock.calls[0]!;
+      expect(continuing).toBe(true);
+      prepare();
+      expect(loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(scene, 1);
+      scene.jumping = true;
+      resume();
+      expect(jumpThen).toHaveBeenCalledOnce();
+      expect(commit()).toBe(true);
+      expect(model.state.flight?.player).toEqual(saved.flight?.player);
+      expect(model.continueFlightGalaxy).toBeUndefined();
+    } else {
+      expect(model.continueFlightGalaxy).toBe(kind === "warm" ? 1 : undefined);
+      resume();
+      expect(apply).toHaveBeenCalledOnce();
+      expect(jumpThen).not.toHaveBeenCalled();
+      expect(loadGalaxyArt).not.toHaveBeenCalled();
+    }
   },
 );
 
@@ -1343,6 +1414,7 @@ function cheatScene(model: GameModel) {
     emergencyReturn: { active: false },
     entropy: vi.fn(() => 173),
     entryCurrent: () => true,
+    galaxyLoads: new Set<number>(),
     held: undefined as unknown,
     model,
     savingUnavailable: false,
@@ -1445,7 +1517,10 @@ it("commits the stored campaign with its cheat grants and only then hands off", 
 });
 
 it("checks for updates when Continue leaves Start and when play returns to it", async () => {
-  const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, flight().save()));
+  const model = flight();
+  model.backToTitle();
+  const f = cheatScene(model);
+  f.scene.galaxyLoads.add(1);
   const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
   const resume = runInContext(callback("continueGame"), f.context) as () => void;
   const check = f.context.requestUpdateCheck;
