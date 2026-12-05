@@ -240,6 +240,49 @@ describe("Needle contextual Use and automatic guidance", () => {
     },
   );
 
+  it("keeps ring four after a fast attempt at the bend and accepts a coasting retry after Continue", () => {
+    let model = launch(173);
+    Object.assign(model.state.progress[4].needle!, {
+      approach: "independent",
+      briefed: true,
+      eyeLit: 4,
+      met: true,
+      practiceLit: NEEDLE.practiceGates,
+    });
+    const gate = needleCourses(model.state.flight!)!.eye.gates[4]!;
+    const approach = () => {
+      const flight = model.state.flight!;
+      flight.player = {
+        x: gate.point.x - gate.tangent.x * 85,
+        y: gate.point.y - gate.tangent.y * 85,
+      };
+      flight.velocity = { x: gate.tangent.x * 175, y: gate.tangent.y * 175 };
+      worldSyncFlightRegion(flightWorldContext(flight), CONTENT, flight);
+      model.dismissNotice();
+    };
+    const lit = () => model.state.progress[4].needle!.eyeLit;
+    approach();
+    for (let frame = 0; frame < 48; frame++) {
+      model.step(SIMULATION_STEP_SECONDS, { ...idle, move: gate.tangent, throttle: 1 });
+    }
+    const flight = model.state.flight!;
+    const delta = worldDelta(flightWorldContext(flight), gate.point, flight.player);
+    expect(delta.x * gate.tangent.x + delta.y * gate.tangent.y).toBeGreaterThan(0);
+    expect(lit()).toBe(4);
+    expect(model.conversation?.text).toBe(NEEDLE_LEARNING.tooFast);
+
+    model = relaunch(CONTENT, model.save());
+    expect(lit()).toBe(4);
+    expect(model.state.flight!.needle?.eyeBend).toBe(true);
+    expect(needleCourses(model.state.flight!)!.eye.gates[4]).toEqual(gate);
+    approach();
+    for (let frame = 0; frame < 120 && lit() === 4; frame++) {
+      model.step(SIMULATION_STEP_SECONDS, idle);
+    }
+    expect(lit()).toBe(5);
+    expect(model.state.progress[4].holodisk).toBe(false);
+  });
+
   it("opens collection once the last Eye gate is lit and awards the disk only on Continue", () => {
     const model = completeEye(173);
     const progress = model.state.progress[4];

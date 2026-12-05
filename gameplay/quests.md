@@ -931,8 +931,8 @@ activity in a galaxy, never both. An accepted activity, its galaxy and its progr
 flights like a job; a supply run's carried item uses the job carried-item slot.
 It pays at completion with the job completion notice alone, with no lore line,
 and is offered again when Ada returns. The supply run uses the delivery payouts
-above, and the Mining contract pays its full ore shipment directly. The other
-existing activities keep their fixed payouts, calculated from their saved base as
+above. The Mining contract and Dock repair run pay their listed amounts directly.
+The other activities keep their fixed payouts, calculated from their saved base as
 `2 * ceil(2 * base / 25) * 25`.
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
@@ -960,8 +960,9 @@ existing activities keep their fixed payouts, calculated from their saved base a
   repeat arrow, in place of a job type's icon; its title is the activity's name.
   Its detail line is its goal: "Carry
   supplies to a station.", "Guide a whale calf home.", "Light the gates of a
-  practice channel.", "Fly a parcel with Pip." or "Deposit 30 ore at the
-  hub."
+  practice channel.", "Fly a parcel with Pip.", "Deliver 100 ore to the
+  hub." or "Deliver repair parts to {destination}." Older saved Mining
+  contracts keep their quoted ore target.
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
 
@@ -972,6 +973,7 @@ existing activities keep their fixed payouts, calculated from their saved base a
 | Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |        200 |
 | Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |        700 |
 | Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one shipment.                                  |        100 |
+| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |        150 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
@@ -984,6 +986,14 @@ existing activities keep their fixed payouts, calculated from their saved base a
   surplus ore and can accept the next contract from the hub. Ordinary Exchange
   still costs 2 ore per Stardust. Legacy accepted contracts keep their quoted
   target, progress and payout.
+- **Dock repair run**: after Phantom's chapter, Talk at a freed settlement to
+  accept a crate of repair parts for another known freed settlement. The
+  offer says “The dock at {destination} needs repair parts. Can you take a
+  crate over?” Choose the nearest other eligible settlement and keep that
+  destination for the accepted run. Use the carried-item slot, job tracking,
+  and delivery rules for travel and replacement. Use (Deliver) at the
+  destination to hand over the parts and pay 150 Stardust once. It can be
+  offered again on a later visit. The run leaves the finale's outcome intact.
 - **Guide a calf**: the calf waits at a spot chosen by the galaxy seed and a
   count of guides, saved relative to the family, at the calf distance
   with the straight line to the family crossing a current. If no spot

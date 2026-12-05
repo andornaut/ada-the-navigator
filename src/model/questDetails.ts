@@ -1,4 +1,4 @@
-import { MINING_CONTRACT_DEPOSITS, SUPPLY_ITEMS } from "../data/activities.ts";
+import { MINING_CONTRACT_DEPOSITS } from "../data/activities.ts";
 import type { MapSymbol } from "../data/destinations.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
@@ -6,6 +6,7 @@ import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import { taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { activityDeliveryItem } from "./activities.ts";
 import { questItemDestination } from "./indicators.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
@@ -212,6 +213,7 @@ export function questDetails(
   let jobDetails: RoutedQuestDetails | undefined;
   if (task) {
     const reward = text("jobReward", { amount: taskReward(task) });
+    const activityItem = task.kind === "activity" ? activityDeliveryItem(task) : undefined;
     if (task.kind === "job") {
       const key = {
         delivery: "questDeliveryDetail",
@@ -284,24 +286,20 @@ export function questDetails(
           source: visible(task.station),
         };
       }
-    } else if (task.id === "supplyRun") {
-      const item = SUPPLY_ITEMS[task.place];
-      if (item !== undefined) {
-        jobDetails = {
-          // Sentence names, as in the objective; only the endpoint lines withhold unmapped places.
-          description: text("questSupplyDetail", {
-            destination: context.placeLabel(task.target?.id ?? ""),
-            item,
-            source: context.placeLabel(task.place),
-          }),
-          destination: task.target ? visible(task.target.id) : null,
-          nextStep: carrying(carriedItemName(item), task.carrying === true),
-          objectives: delivery(carriedItemName(item), task.carrying === true),
-          progress: count(Number(task.carrying === true), 1),
-          reward,
-          source: visible(task.place),
-        };
-      }
+    } else if (activityItem !== undefined) {
+      jobDetails = {
+        description: text("questSupplyDetail", {
+          destination: context.placeLabel(task.target?.id ?? ""),
+          item: activityItem,
+          source: context.placeLabel(task.place),
+        }),
+        destination: task.target ? visible(task.target.id) : null,
+        nextStep: carrying(carriedItemName(activityItem), task.carrying === true),
+        objectives: delivery(carriedItemName(activityItem), task.carrying === true),
+        progress: count(Number(task.carrying === true), 1),
+        reward,
+        source: visible(task.place),
+      };
     } else if (task.id === "miningContract" && task.shipmentOre !== undefined) {
       const have = Math.min(flight.cargo, task.shipmentOre);
       const progress = count(have, task.shipmentOre);

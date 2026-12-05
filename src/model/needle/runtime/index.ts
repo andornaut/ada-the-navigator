@@ -138,7 +138,7 @@ export function initNeedle(context: ChapterContext): void {
   let state = stateOf(context);
   if (!state) {
     const loom = ensureDestination(context.content, "elderLoom", context.flight);
-    state = { anchor: { x: loom.x, y: loom.y }, chatter: [], exitPackPlaced: false };
+    state = { anchor: { x: loom.x, y: loom.y }, chatter: [], exitPackPlaced: false, eyeBend: true };
     context.flight.needle = state;
   }
   const layout = needleCourses(context.flight)!;

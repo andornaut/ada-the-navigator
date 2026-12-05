@@ -426,6 +426,8 @@ export const CONTENT: GameContent = {
     deposit: "Deposit",
     detailMaxed: "Fully upgraded.",
     dock: "Dock",
+    dockRepairGoal: "Deliver repair parts to {destination}.",
+    dockRepairOffer: "The dock at {destination} needs repair parts. Can you take a crate over?",
     donate: "Donate",
     donateTitle: "Donate to {name}?",
     elderLoom: "Elder Loom",

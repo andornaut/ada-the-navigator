@@ -147,8 +147,8 @@ function jobTarget(context: JobNavigationContext, f: FlightState): IndicatorTarg
   return mark(held.target);
 }
 /**
- * Where the activity sends Ada now: a supply run's destination, or its issuing outpost to
- * replace a lost item; the hub for a mining contract; the calf until it follows, then the family.
+ * Where the activity sends Ada now: the delivery destination or issuer for a replacement,
+ * the hub for a mining contract, or the calf until it follows and then the family.
  */
 function activityTarget(context: JobNavigationContext, f: FlightState): IndicatorTarget | null {
   const activity = heldActivity(f.galaxy, context.state());
@@ -167,10 +167,12 @@ function activityTarget(context: JobNavigationContext, f: FlightState): Indicato
         ? mark(family, "family")
         : null;
   }
-  // A supply run's item goes to its station; a lost one is replaced at the issuing outpost.
-  if (activity.id === "supplyRun" && activity.carrying && activity.target) {
+  // The cargo goes to the accepted destination. A missing item sends Ada back to the issuer.
+  if (activity.carrying && activity.target) {
     const site =
-      worldStationById(flightStationContext(f), ECONOMY, f.galaxy, activity.target.id) ??
+      (activity.id === "dockRepairRun"
+        ? place(activity.target.id)
+        : worldStationById(flightStationContext(f), ECONOMY, f.galaxy, activity.target.id)) ??
       activity.target;
     return mark(site, activity.target.id);
   }

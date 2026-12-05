@@ -21,7 +21,8 @@ export interface JobRow {
 
 interface JobBoardViewContext {
   readonly activity:
-    (TaskReward & Readonly<{ held: boolean; id: string; shipmentOre?: number }>) | null;
+    | (TaskReward & Readonly<{ detail?: string; held: boolean; id: string; shipmentOre?: number }>)
+    | null;
   readonly busy: boolean;
   readonly galaxy: GalaxyNumber;
   readonly held: JobOffer | undefined;
@@ -47,11 +48,12 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     ? [
         {
           detail:
-            activity.id === "miningContract"
+            activity.detail ??
+            (activity.id === "miningContract"
               ? activity.shipmentOre === undefined
                 ? label("contractGoal")
                 : fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
-              : label(ACTIVITIES[galaxy]?.goal ?? ""),
+              : label(ACTIVITIES[galaxy]?.goal ?? "")),
           id: activity.id,
           kind: "activity",
           reward: taskReward(activity),

@@ -2,10 +2,10 @@ import { CONTENT } from "../../data/content.ts";
 import { NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import type { Vec } from "../../data/types.ts";
-import { add, dot, scale, subtract, toScreen } from "../../lib/index.ts";
+import { add, dot, rotate, scale, subtract, toScreen } from "../../lib/index.ts";
 import { closestOnSegment, type Contact, partContact } from "../convex.ts";
 import { dropRandom } from "../drops.ts";
-import type { NeedleProgress } from "./state/index.ts";
+import type { NeedleFlight, NeedleProgress } from "./state/index.ts";
 export { type NeedleProgress, unfinishedNeedleCourse } from "./state/index.ts";
 
 export interface NeedleGate {
@@ -63,15 +63,37 @@ function longCourse(offset: Vec, kind: "eye" | "activity"): NeedleCourse {
     width: NEEDLE.eye.width,
   };
 }
-/** Translation preserves Art's authored bends, gate angles and reachable exit layout. */
+/** Turn the entrance and its rings together. The exit keeps its authored alignment. */
+function bendEye(course: NeedleCourse): NeedleCourse {
+  const { degrees, pivotPathIndex } = NEEDLE.eyeBend;
+  const pivot = course.path[pivotPathIndex]!;
+  const angle = (degrees * Math.PI) / 180;
+  const pivotAlong = (pivotPathIndex * NEEDLE.eye.length) / (NEEDLE.eye.path.length - 1);
+  const bend = (position: Vec) => add(pivot, rotate(angle, subtract(position, pivot)));
+  return {
+    ...course,
+    gates: course.gates.map((gate, index) =>
+      (NEEDLE.eye.gates[index]?.along ?? Infinity) < pivotAlong
+        ? { point: bend(gate.point), tangent: rotate(angle, gate.tangent) }
+        : gate,
+    ),
+    path: course.path.map((position, index) =>
+      index < pivotPathIndex ? bend(position) : position,
+    ),
+  };
+}
+
+/** Practice and the repeatable activity retain their authored layout. */
 export function createNeedleCourse(
   context: {
     readonly anchor: Vec;
+    readonly eyeBend?: boolean;
     readonly seed?: number;
   },
   kind: NeedleCourse["kind"],
 ): NeedleCourse {
   const practice = kind === "practice";
+  const bent = kind === "eye" && context.eyeBend !== false;
   const next = dropRandom(context.seed ?? 0, "needle:activity");
   const translation =
     kind === "activity"
@@ -81,10 +103,15 @@ export function createNeedleCourse(
         }
       : practice
         ? NEEDLE.practiceOffset
-        : NEEDLE.eyeOffset;
+        : bent
+          ? NEEDLE.eyeBend.offset
+          : NEEDLE.eyeOffset;
   const offset = add(context.anchor, translation);
   if (kind !== "practice") {
     const course = longCourse(offset, kind);
+    if (bent) {
+      return bendEye(course);
+    }
     const arrival = CONTENT.tuning.flight.arrivalCalm;
     const shoulder = NEEDLE.gate.rim.outer;
     // Keep the race on the original side of Loom while leaving room outside the launch exclusion.
@@ -383,7 +410,7 @@ export function needleDebris(
 
 interface NeedleCourseSource {
   readonly seed: number;
-  readonly needle?: { readonly anchor: Vec };
+  readonly needle?: Readonly<Pick<NeedleFlight, "anchor" | "eyeBend">>;
 }
 const courses = new WeakMap<
   object,
@@ -407,7 +434,7 @@ export function needleCourses(flight: NeedleCourseSource): {
   if (!held) {
     held = {
       activity: createNeedleCourse({ anchor: state.anchor, seed: flight.seed }, "activity"),
-      eye: createNeedleCourse({ anchor: state.anchor }, "eye"),
+      eye: createNeedleCourse({ anchor: state.anchor, eyeBend: state.eyeBend === true }, "eye"),
       practice: createNeedleCourse({ anchor: state.anchor }, "practice"),
     };
     courses.set(state, held);

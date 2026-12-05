@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../data/needleCopy.ts";
+import { STORY_SPACING } from "../data/storyPlaces.ts";
 import type { Vec } from "../data/types.ts";
 import { toScreen } from "../lib/index.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -53,7 +54,7 @@ const pass = (gate: NeedleGate, speed: number, across = 0) => ({
   velocity: { x: speed, y: 0 },
 });
 describe("Needle course geometry", () => {
-  it("keeps Practice at its original spacing and widens both ten-ring courses by 30%", () => {
+  it("keeps Practice and the ten-ring activity at their original spacings", () => {
     expect(course("practice").gates.map(({ point }) => point)).toEqual(
       NEEDLE.eye.gates.slice(0, 4).map(({ point: [x, y] }) => ({
         x: anchor.x + NEEDLE.practiceOffset.x + x!,
@@ -62,19 +63,17 @@ describe("Needle course geometry", () => {
     );
     const activity = createNeedleCourse({ anchor, seed: 42 }, "activity");
     const authored = NEEDLE.eye.gates;
-    for (const layout of [course("eye"), activity]) {
-      expect(layout.gates).toHaveLength(10);
-      for (let index = 1; index < layout.gates.length; index++) {
-        const original = Math.min(index, authored.length - 1);
-        const [x, y] = authored[original]!.point;
-        const [previousX, previousY] = authored[original - 1]!.point;
-        const { point: a } = layout.gates[index - 1]!;
-        const { point: b } = layout.gates[index]!;
-        expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(
-          Math.hypot(x! - previousX!, y! - previousY!) * 1.3,
-          9,
-        );
-      }
+    expect(activity.gates).toHaveLength(10);
+    for (let index = 1; index < activity.gates.length; index++) {
+      const original = Math.min(index, authored.length - 1);
+      const [x, y] = authored[original]!.point;
+      const [previousX, previousY] = authored[original - 1]!.point;
+      const { point: a } = activity.gates[index - 1]!;
+      const { point: b } = activity.gates[index]!;
+      expect(Math.hypot(b.x - a.x, b.y - a.y)).toBeCloseTo(
+        Math.hypot(x! - previousX!, y! - previousY!) * 1.3,
+        9,
+      );
     }
     expect(activity).toEqual(createNeedleCourse({ anchor, seed: 42 }, "activity"));
     expect(activity.path).not.toEqual(createNeedleCourse({ anchor, seed: 43 }, "activity").path);
@@ -125,11 +124,21 @@ describe("Needle course geometry", () => {
     // No spread: the eyelid positions do not depend on the seed.
     expect(eyelids(7).map(({ x, y }) => ({ x, y }))).toEqual(pieces.map(({ x, y }) => ({ x, y })));
   });
-  it("keeps the authored Eye entry and carries the disk and exit patrol beyond the ten rings", () => {
+  it("shortens the transfer, keeps story spacing and carries the disk and patrol past the Eye", () => {
     const eye = course();
-    const start = { x: anchor.x + NEEDLE.eyeOffset.x, y: anchor.y + NEEDLE.eyeOffset.y };
-    expect(eye.path[0]).toEqual(start);
+    const legacy = createNeedleCourse({ anchor, eyeBend: false }, "eye");
+    const practice = course("practice");
+    const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
+    const entry = eye.path[0]!;
+    expect(distance(entry, anchor)).toBeGreaterThanOrEqual(STORY_SPACING.least);
+    expect(distance(entry, practice.path[0]!)).toBeGreaterThanOrEqual(STORY_SPACING.least);
+    expect(distance(entry, practice.path.at(-1)!)).toBeLessThan(
+      distance(legacy.path[0]!, practice.path.at(-1)!) * 0.75,
+    );
     expect(eye.gates).toHaveLength(10);
+    for (const gate of eye.gates) {
+      expect(inNeedleChannel({}, eye, gate.point)).toBe(true);
+    }
     const last = eye.gates.at(-1)!;
     const beyond = (point: Vec) =>
       (point.x - last.point.x) * last.tangent.x + (point.y - last.point.y) * last.tangent.y;
@@ -139,6 +148,31 @@ describe("Needle course geometry", () => {
     expect(eye.width).toBe(150);
     expect(inNeedleChannel({}, eye, eye.pack)).toBe(false);
     expect(inNeedleChannel({}, eye, eye.holodisk)).toBe(true);
+  });
+  it("turns the corridor visibly and makes a straight run past ring four miss ring five", () => {
+    const eye = course();
+    const index = NEEDLE.eyeBend.pivotPathIndex;
+    const before = eye.path[index - 1]!;
+    const pivot = eye.path[index]!;
+    const after = eye.path[index + 1]!;
+    const incoming = toScreen({ x: pivot.x - before.x, y: pivot.y - before.y });
+    const outgoing = toScreen({ x: after.x - pivot.x, y: after.y - pivot.y });
+    expect(incoming.x).toBeLessThan(0);
+    expect(outgoing.x).toBeGreaterThan(0);
+    const last = eye.gates[3]!;
+    const next = eye.gates[4]!;
+    const straight = { ...pass(next, 60), from: last.point, to: at(last, 450) };
+    expect(stepNeedleCourse(straight, eye, 4)).toEqual({ lit: 4, missed: false, passed: [] });
+    expect(stepNeedleCourse(pass(next, 120), eye, 4)).toEqual({
+      lit: 4,
+      missed: true,
+      passed: [],
+    });
+    expect(stepNeedleCourse(pass(next, 60), eye, 4)).toEqual({
+      lit: 5,
+      missed: false,
+      passed: [4],
+    });
   });
   it("uses four practice gates in the wider separate channel", () => {
     const practice = course("practice");

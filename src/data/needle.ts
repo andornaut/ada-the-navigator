@@ -11,11 +11,14 @@ export const NEEDLE = {
   debrisRadius: 10,
   exitPackRadius: 110,
   eye: EYE,
+  /** Turn the entry leg about an authored point between rings four and five. */
+  eyeBend: {
+    degrees: 48,
+    offset: { x: 5750, y: 1650 },
+    pivotPathIndex: 28,
+  },
   eyeGates: EYE.gates.length + 2,
-  /**
-   * The Eye's entry stands a story leg from Practice and at least the story spacing from Loom
-   * and Practice (gameplay/rules.md), keeping the courses separate.
-   */
+  /** Kept for flights already saved with the original Eye. */
   eyeOffset: { x: 5000, y: -5000 },
   fastFraction: 0.75,
   gate: GATES,

@@ -61,6 +61,11 @@ export function projectTaskObjective(
       item: SUPPLY_ITEMS[activity.place] ?? "",
     });
   }
+  if (activity?.id === "dockRepairRun") {
+    return fill(context.label("dockRepairGoal"), {
+      destination: context.placeLabel(activity.target?.id ?? ""),
+    });
+  }
   if (activity?.id === "miningContract" && activity.shipmentOre !== undefined) {
     const cargo = state.flight?.galaxy === galaxy ? state.flight.cargo : 0;
     return fill(context.label("contractShipmentObjective"), {

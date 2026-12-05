@@ -60,6 +60,8 @@ export interface NeedleFlight {
   chatter: NeedleCue[];
   exitPackPlaced: boolean;
   exitWarned?: boolean;
+  /** Older flights retain their original gates and persistent debris layout. */
+  eyeBend?: true;
   /** The current course can be started with zero cleared gates, including across Continue. */
   startedCourse?: StoryCourse;
 }
@@ -111,6 +113,7 @@ export function validNeedleFlight(value: unknown): value is NeedleFlight {
         ) &&
         new Set(state.activityPatrol.tried).size === state.activityPatrol.tried.length)) &&
     typeof state.exitPackPlaced === "boolean" &&
+    (state.eyeBend === undefined || state.eyeBend === true) &&
     (state.exitWarned === undefined || typeof state.exitWarned === "boolean") &&
     (state.guidance === undefined || point(state.guidance)) &&
     (state.startedCourse === undefined ||

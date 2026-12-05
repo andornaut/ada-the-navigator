@@ -315,7 +315,7 @@ describe("repeatable activities", () => {
     ).toBe(false);
   });
 
-  it("pays the approved rewards across the five repeatable activities, excluding Phantom", () => {
+  it("pays the approved rewards across the repeatable activities", () => {
     expect(ACTIVITY_REWARDS).toEqual({ 2: 105, 3: 50, 4: 165, 5: 180 });
     expect(ACTIVITIES[3]?.reward).toBe(105);
     expect(ACTIVITIES[2]?.reward).toBe(100);
@@ -330,7 +330,7 @@ describe("repeatable activities", () => {
       places: { pip: "activityPip" },
       reward: 165,
     });
-    expect(ACTIVITIES[6]).toBeUndefined();
+    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 150 });
   });
 
   it.each(OFFERS)(

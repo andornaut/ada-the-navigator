@@ -4,9 +4,16 @@
  */
 import { MINING_CONTRACT_SHIPMENT } from "../../data/activities.ts";
 import { ECONOMY } from "../../data/economy.ts";
+import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent } from "../../data/types.ts";
-import { type ActivityTerms, chapterComplete, placeActivity, supplyTerms } from "../activities.ts";
+import {
+  type ActivityTerms,
+  chapterComplete,
+  placeActivity,
+  repairSettlementAvailable,
+  supplyTerms,
+} from "../activities.ts";
 import { courierTerms } from "../andromeda/index.ts";
 import { calfStart } from "../calf.ts";
 import {
@@ -16,6 +23,7 @@ import {
   worldStationById,
 } from "../stations/index.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
+import { flightWorldContext, worldDistance } from "../world/index.ts";
 
 const SUNFLOWER_OUTPOSTS: ReadonlySet<string> = new Set(["growers", "salvagers", "workshop"]);
 
@@ -75,6 +83,15 @@ export function storyCardDue(state: GameState, place: string): boolean {
   }
 }
 
+function activityPlace(progress: GalaxyProgress, flight: FlightState, id: string) {
+  return (
+    flight.objects.find((object) => object.id === id) ??
+    flight.world.notables[id] ??
+    progress.requiredSites?.[id] ??
+    stationSite(flight, id)
+  );
+}
+
 /** The terms of the activity a place offers, worked out from its object, planned site or station. */
 export function activityTerms(
   content: GameContent,
@@ -82,12 +99,9 @@ export function activityTerms(
   f: FlightState,
   place: string,
 ): ActivityTerms | null {
-  const activity = placeActivity(f.galaxy, state.progress[f.galaxy], place);
-  // A place away from Ada is still worked out, from its retained object or planned site.
-  const at =
-    [...f.objects, ...Object.values(f.world.notables)].find((o) => o?.id === place) ??
-    state.progress[f.galaxy].requiredSites?.[place] ??
-    stationSite(f, place);
+  const progress = state.progress[f.galaxy];
+  const activity = placeActivity(f.galaxy, progress, place);
+  const at = activity && activityPlace(progress, f, place);
   if (!activity || !at) {
     return null;
   }
@@ -97,6 +111,17 @@ export function activityTerms(
   if (activity.id === "supplyRun") {
     const stations = state.progress[f.galaxy].stations.flatMap((id) => stationSite(f, id) ?? []);
     return supplyTerms(f.galaxy, stations, at);
+  }
+  if (activity.id === "dockRepairRun") {
+    const world = flightWorldContext(f);
+    const [target] = PHANTOM_DESTINATIONS.flatMap((id) => {
+      const point =
+        id !== place && repairSettlementAvailable(progress, id)
+          ? activityPlace(progress, f, id)
+          : null;
+      return point ? [{ id, x: point.x, y: point.y }] : [];
+    }).sort((a, b) => worldDistance(world, at, a) - worldDistance(world, at, b));
+    return target ? { reward: activity.reward!, rewardIsFinal: true, target } : null;
   }
   if (activity.id === "guideCalf") {
     const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);

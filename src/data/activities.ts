@@ -1,11 +1,12 @@
 import type { RoutePosition } from "./galaxies.ts";
+import { PHANTOM_DESTINATIONS } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 // Repeatable activities (gameplay/quests.md "Repeatable activities"): once a galaxy's chapter is
 // complete, its story places offer one through Talk. Rewards are provisional tuning.
 
 export type ActivityId =
-  "courierRun" | "guideCalf" | "miningContract" | "supplyRun" | "threadNeedle";
+  "courierRun" | "dockRepairRun" | "guideCalf" | "miningContract" | "supplyRun" | "threadNeedle";
 
 export interface ActivityDefinition {
   /** The board row's detail line: the goal's label key. */
@@ -32,7 +33,9 @@ export const MINING_CONTRACT_DEPOSITS = 30;
 /** Each new Cartwheel contract requires a single shipment and pays one Stardust per ore. */
 export const MINING_CONTRACT_SHIPMENT = 100;
 
-/** Each galaxy's activity; Phantom has none yet. */
+export const DOCK_REPAIR_REWARD = 150;
+
+/** Each galaxy's repeatable activity. */
 export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinition>>> = {
   1: {
     goal: "supplyGoal",
@@ -72,6 +75,13 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     name: "Courier run",
     places: { pip: "activityPip" },
     reward: ACTIVITY_REWARDS[4]!,
+  },
+  6: {
+    goal: "dockRepairGoal",
+    id: "dockRepairRun",
+    name: "Dock repair run",
+    places: Object.fromEntries(PHANTOM_DESTINATIONS.map((id) => [id, "dockRepairOffer"])),
+    reward: DOCK_REPAIR_REWARD,
   },
 };
 

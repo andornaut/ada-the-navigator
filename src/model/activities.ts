@@ -3,12 +3,15 @@ import {
   ACTIVITY_REWARDS,
   type ActivityDefinition,
   COURIER,
+  DOCK_REPAIR_REWARD,
   MINING_CONTRACT_DEPOSITS,
+  SUPPLY_ITEMS,
 } from "../data/activities.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { type TaskReward, taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -44,7 +47,30 @@ export function chapterComplete(progress: ChapterProgress): boolean {
 }
 
 /** The progress that tells a chapter complete. */
-type ChapterProgress = Pick<GalaxyProgress, "holodisk" | "questComplete">;
+type ChapterProgress = Pick<GalaxyProgress, "holodisk" | "questComplete"> &
+  Partial<Pick<GalaxyProgress, "known" | "phantom" | "resolved">>;
+
+/** Both ends of a repair run must be known, freed settlements after the finale. */
+export function repairSettlementAvailable(progress: ChapterProgress, id: string): boolean {
+  return Boolean(
+    chapterComplete(progress) &&
+    (progress.phantom?.aftermathComplete ||
+      (progress.resolved && !progress.phantom?.surrenderAftermathDue)) &&
+    Object.hasOwn(ACTIVITIES[6]!.places, id) &&
+    progress.phantom?.freed.includes(id) &&
+    progress.known?.includes(id),
+  );
+}
+
+/** The item carried by a delivery activity. */
+export function activityDeliveryItem(
+  activity: Pick<HeldActivity, "id" | "place">,
+): string | undefined {
+  if (activity.id === "dockRepairRun") {
+    return "a crate of repair parts";
+  }
+  return activity.id === "supplyRun" ? SUPPLY_ITEMS[activity.place] : undefined;
+}
 
 /** The activity a story place gives once its galaxy's chapter is complete, if any. */
 export function placeActivity(
@@ -53,7 +79,10 @@ export function placeActivity(
   place: string,
 ): ActivityDefinition | undefined {
   const activity = ACTIVITIES[galaxy];
-  return activity && chapterComplete(progress) && Object.hasOwn(activity.places, place)
+  return activity &&
+    chapterComplete(progress) &&
+    Object.hasOwn(activity.places, place) &&
+    (activity.id !== "dockRepairRun" || repairSettlementAvailable(progress, place))
     ? activity
     : undefined;
 }
@@ -130,6 +159,15 @@ export function acceptActivity(
   if (!activity || (activity.id === "courierRun" && (!terms.start || !terms.target))) {
     return false;
   }
+  const carrying = activityDeliveryItem({ id: activity.id, place }) !== undefined;
+  if (
+    activity.id === "dockRepairRun" &&
+    (!terms.target ||
+      terms.target.id === place ||
+      !repairSettlementAvailable(progress, terms.target.id))
+  ) {
+    return false;
+  }
   book.tasks[galaxy] = {
     id: activity.id,
     kind: "activity",
@@ -145,8 +183,7 @@ export function acceptActivity(
     ...(activity.id === "courierRun"
       ? { courier: courierAtStart(terms.start!, terms.courierApproach) }
       : {}),
-    // A supply run's item loads at once into the job carried-item slot.
-    ...(activity.id === "supplyRun" ? { carrying: true } : {}),
+    ...(carrying ? { carrying: true } : {}),
     ...(terms.start ? { start: { ...terms.start } } : {}),
     ...(terms.target ? { target: { ...terms.target } } : {}),
   };
@@ -291,6 +328,9 @@ function validActivityReward(
   if (shipmentOre !== undefined) {
     return false;
   }
+  if (activity.id === "dockRepairRun") {
+    return rewardIsFinal === true && reward === DOCK_REPAIR_REWARD;
+  }
   if (activity.id === "supplyRun") {
     const current = byPosition(JOB_REWARDS, galaxy);
     return rewardIsFinal
@@ -316,11 +356,16 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
         ? vector(value.target) &&
           typeof (value.target as JobTarget).id === "string" &&
           (value.target as JobTarget).id.length > 0
-        : value.target === undefined) &&
+        : activity.id === "dockRepairRun"
+          ? vector(value.target) &&
+            PHANTOM_DESTINATIONS.some(
+              (id) => id === (value.target as JobTarget).id && id !== value.place,
+            )
+          : value.target === undefined) &&
     (activity.id === "miningContract" && value.shipmentOre === undefined
       ? Number.isSafeInteger(value.deposited) && (value.deposited as number) >= 0
       : value.deposited === undefined) &&
-    (activity.id === "supplyRun"
+    (activityDeliveryItem({ id: activity.id, place: value.place }) !== undefined
       ? typeof value.carrying === "boolean"
       : value.carrying === undefined) &&
     (activity.id === "guideCalf" || activity.id === "courierRun"

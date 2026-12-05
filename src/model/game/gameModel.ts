@@ -88,6 +88,7 @@ import {
 } from "../achievements.ts";
 import {
   acceptActivity,
+  activityDeliveryItem,
   type ActivityTerms,
   chapterComplete,
   completeActivity,
@@ -95,6 +96,7 @@ import {
   dropActivity,
   heldActivity,
   placeActivity,
+  repairSettlementAvailable,
   resetCourier,
 } from "../activities.ts";
 import {
@@ -2393,6 +2395,12 @@ export class GameModel {
       return undefined;
     }
     const { flight, progress } = context;
+    if (this.activityDeliveryDue(flight, id)) {
+      return "deliver";
+    }
+    if (flight.galaxy === 6 && repairSettlementAvailable(progress, id)) {
+      return this.talkOffered(flight, id) ? "talk" : undefined;
+    }
     const action = chapterRuntime(flight.galaxy)?.action?.(context, id);
     if (action) {
       return action;
@@ -2418,7 +2426,7 @@ export class GameModel {
       return hubSceneDue(this.state) ? undefined : "dock";
     }
     if (progress.stations.includes(id)) {
-      return this.supplyDue(id) ? "deliver" : "dock";
+      return "dock";
     }
     if (flight.galaxy === 1 && id === questItemDestination(progress)) {
       return "deliver";
@@ -3356,11 +3364,16 @@ export class GameModel {
   private get hubSceneCoversFlightDialogue(): boolean {
     return this.state.flight?.storyScene?.lineDue === true && !readyHubDockingScene(this.state);
   }
-  /** Whether a carried supply run is bound for this station, so Use delivers it there. */
-  private supplyDue(id: string): boolean {
-    const f = this.state.flight;
-    const activity = f && heldActivity(f.galaxy, this.state);
-    return activity?.id === "supplyRun" && activity.carrying === true && activity.target?.id === id;
+  /** Whether Use can hand over the activity's cargo at its accepted destination. */
+  private activityDeliveryDue(flight: FlightState, id: string): boolean {
+    const activity = heldActivity(flight.galaxy, this.state);
+    if (!activity?.carrying || activity.target?.id !== id) {
+      return false;
+    }
+    const progress = this.state.progress[flight.galaxy];
+    return activity.id === "dockRepairRun"
+      ? repairSettlementAvailable(progress, id)
+      : activity.id === "supplyRun" && id !== HUB_STATION && progress.stations.includes(id);
   }
   private dialoguePanel(context: string, text: string, title = this.chapter.name): DialogueState {
     return {
@@ -3403,7 +3416,7 @@ export class GameModel {
    * Talk at a story place once its galaxy's chapter is complete (gameplay/quests.md "Repeatable
    * activities"): with the slot empty, its activity line with Accept and Not now; while a job or
    * another place's activity holds the slot, the same line with Accept refused; while its own
-   * activity is active, that activity's objective with Drop, replacing a supply run's lost item.
+   * activity is active, that activity's objective with Drop and replacement cargo.
    * Else its story card, if one is due (storyCardDue).
    */
   private talkAt(place: string, key: string): void {
@@ -3420,7 +3433,7 @@ export class GameModel {
       : [];
     const held = heldActivity(f.galaxy, this.state);
     if (held?.place === place) {
-      if (held.id === "supplyRun") {
+      if (activityDeliveryItem(held) !== undefined) {
         held.carrying = true;
       }
       this.state.dialogue = {
@@ -3463,6 +3476,11 @@ export class GameModel {
       };
       return;
     }
+    const line = this.label(activity.places[place]!);
+    const wording =
+      activity.id === "dockRepairRun"
+        ? fill(line, { destination: this.placeLabelIn(f.galaxy, terms.target!.id) })
+        : line;
     this.state.dialogue = {
       choices: [
         { id: "take", label: this.label("activityTake"), ...(busy ? { refused: true } : {}) },
@@ -3472,11 +3490,9 @@ export class GameModel {
       context: `activity:${place}`,
       presentation: { category: "job" },
       text:
-        this.label(activity.places[place]!) +
-        (activity.id === "supplyRun"
-          ? `
-
-${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
+        wording +
+        (activityDeliveryItem({ id: activity.id, place }) !== undefined
+          ? `\n\n${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
           : ""),
       title: speaker,
     };
@@ -3533,6 +3549,9 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
       chapterComplete(progress),
       task ? [task.kind, task.id, task.kind === "activity" ? task.place : task.station] : null,
       progress.stations.length,
+      f.galaxy === 6
+        ? PHANTOM_DESTINATIONS.filter((id) => repairSettlementAvailable(progress, id))
+        : null,
     ]);
     const cached = this.offeredPlaces.get(f);
     if (cached?.key === key) {
@@ -5123,16 +5142,16 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
       this.talk.beforeInteraction(NEEDLE_PRELUDE);
       return;
     }
+    if (action === "deliver" && this.activityDeliveryDue(f, id)) {
+      this.finishActivity(f.galaxy);
+      this.jobCompletionPanel();
+      return;
+    }
     if (chapterContext && this.useChapterPlace(chapterContext, id)) {
       return;
     }
     if (id !== HUB_STATION && this.current.stations.includes(id)) {
-      if (this.supplyDue(id)) {
-        this.finishActivity(f.galaxy);
-        this.jobCompletionPanel();
-      } else {
-        this.dock(id, f);
-      }
+      this.dock(id, f);
       return;
     }
     const destination = f.objects.find(
@@ -5374,7 +5393,15 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
     const featured = activity ?? this.boardActivity(f, site.id);
     return dockedJobRows(
       {
-        activity: featured ? { ...featured, held: Boolean(activity) } : null,
+        activity: featured
+          ? {
+              ...featured,
+              ...(activity?.id === "dockRepairRun"
+                ? { detail: this.taskObjective(f.galaxy) ?? this.label("dockRepairGoal") }
+                : {}),
+              held: Boolean(activity),
+            }
+          : null,
         busy,
         galaxy: f.galaxy,
         held,
@@ -5805,7 +5832,7 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
   get towing(): boolean {
     return this.state.mode === "space" && Boolean(this.state.flight?.tow);
   }
-  /** A delivery's or a supply run's item is aboard in flight: Travel here refuses, as towing. */
+  /** Carrying a delivery item locks Travel while Ada is in flight. */
   get carrying(): boolean {
     if (this.state.mode !== "space" || !this.state.flight) {
       return false;
@@ -5813,7 +5840,7 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
     const activity = this.activity;
     return Boolean(
       (this.held?.type === "delivery" && this.held.carrying) ||
-      (activity?.id === "supplyRun" && activity.carrying),
+      (activity?.carrying && activityDeliveryItem(activity) !== undefined),
     );
   }
   /** Find an eligible place within both Ada's interaction range and the craft's reach. */

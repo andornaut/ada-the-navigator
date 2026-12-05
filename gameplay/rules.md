@@ -116,6 +116,31 @@ and asks Ada to be her navigator. Ada straps Penny in and chooses Sunflower. The
 prologue plays once. Later, Ada boards from her room with "Pick up the rock." and
 a brief boarding line, then chooses a galaxy.
 
+### Main quest pacing
+
+Target 6 to 8 minutes for a first play of each main space quest, from galaxy
+arrival to holodisk recovery. Count required flight, exploration, combat,
+objectives and dialogue. Record Earth opening and resolution separately.
+Phantom may run longer with its blockades, fleet battle and flagship.
+
+Spend the time on the chapter's central activity. Keep existing story
+consequences, progress and recoverable mistakes. Let players finish faster
+through skilled play. Normal map travel stays available under its own rules.
+
+| Chapter   | Pacing change                                                                                                                                                                                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Give the final spare-parts delivery a choice of approach with different navigation demands. Both paths end at the Workshop and retain its required guard and handoff.                                           |
+| Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                      |
+| Needle    | Keep practice at four rings. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Reduce the empty transfer between courses and preserve the last cleared ring on a mistake. |
+| Andromeda | Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover.                          |
+| Cartwheel | Keep the approved 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                     |
+| Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                       |
+
+Check a normal first-play route in each galaxy with gear available at that
+point. Record time per stage, map jumps, retries and optional detours so travel,
+combat and objective time can be compared. Use measured play to tune leg
+length or activity before adding more mandatory steps.
+
 ### Dialogue navigation
 
 On Earth and in space, Next advances a linear page with a single forward choice.

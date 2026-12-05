@@ -1,6 +1,5 @@
-import { SUPPLY_ITEMS } from "../../data/activities.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
-import { heldActivity } from "../activities.ts";
+import { activityDeliveryItem, heldActivity } from "../activities.ts";
 import { heldJob } from "../jobs.ts";
 import { type QuestEntry, taskQuestId } from "../questDetails.ts";
 import type { Aboard, GameState, ShipItemFact } from "../types.ts";
@@ -25,8 +24,9 @@ export function aboard(state: CargoState): Aboard | null {
     return { kind: "carrying", name: carriedItemName(held.item) };
   }
   const activity = heldActivity(state.selectedGalaxy, state);
-  if (activity?.id === "supplyRun" && activity.carrying) {
-    return { kind: "carrying", name: carriedItemName(SUPPLY_ITEMS[activity.place] ?? "") };
+  const activityItem = activity?.carrying ? activityDeliveryItem(activity) : undefined;
+  if (activityItem !== undefined) {
+    return { kind: "carrying", name: carriedItemName(activityItem) };
   }
   const story = state.progress[state.selectedGalaxy].questItem;
   if (story !== null && STORY_ITEM_NAMES[story] !== undefined) {
@@ -67,8 +67,8 @@ export function shipItemFacts(
     carrying.push(fact(id, carriedItemName(held.item), id));
   }
   const activity = heldActivity(galaxy, state);
-  if (activity?.id === "supplyRun" && activity.carrying) {
-    const item = SUPPLY_ITEMS[activity.place];
+  if (activity?.carrying) {
+    const item = activityDeliveryItem(activity);
     if (item !== undefined) {
       const id = taskQuestId(galaxy, activity);
       carrying.push(fact(id, carriedItemName(item), id));
