@@ -5,6 +5,7 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
 import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
@@ -23,6 +24,7 @@ import {
   inCurrentView,
 } from "../actions/index.ts";
 import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index.ts";
+import { setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
 import {
   type ItemDetail,
@@ -454,7 +456,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     panel.showLine(
       welcome.speaker,
       payout
-        ? { icons: [{ end: payout[1], icon: "stardust", start: payout[0] }], text: welcome.text }
+        ? authoredDialogue(
+            welcome.text.slice(0, payout[0]),
+            { icon: "stardust", text: `+${welcome.text.slice(payout[0], payout[1])}` },
+            welcome.text.slice(payout[1]),
+          ).inlineText
         : welcome.text,
     );
   };
@@ -1123,7 +1129,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const amount = document.createElement("span");
     amount.className = "ada-confirm-stardust-amount";
     amount.setAttribute("aria-hidden", "true");
-    amount.textContent = `${label}: ${value}`;
+    setDialogueText(
+      amount,
+      authoredDialogue(`${label}: `, { icon: "stardust", text: String(value) }).inlineText,
+    );
     const spoken = document.createElement("span");
     spoken.className = "ada-confirm-stardust-spoken";
     spoken.textContent = `${label}: ${spokenAmount}`;

@@ -28,7 +28,10 @@ export type QuestsBodyData =
         readonly step: QuestObjective;
       }[];
       readonly route?: readonly QuestEndpointBody[];
-      readonly reward?: { readonly name: string | undefined; readonly text: string | undefined };
+      readonly reward?: {
+        readonly name: string | undefined;
+        readonly text: DialogueText | undefined;
+      };
     }
   | {
       readonly mode: "list";
@@ -61,7 +64,7 @@ export type QuestsBodySchema = {
       readonly badge?: string;
       readonly className: string;
       readonly name?: string | undefined;
-      readonly text?: string | undefined;
+      readonly text?: DialogueText | undefined;
     };
     slots: "content";
   };

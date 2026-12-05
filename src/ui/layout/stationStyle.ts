@@ -396,12 +396,26 @@ ${EXCHANGE_DISABLED}:focus-visible{
 .ada-controls .ada-balance,
 .ada-controls .ada-confirm-price,
 .ada-controls .ada-confirm-stardust-amount{
+  font:${font(TYPE.label)};
+  color:${TEXT_TOKENS.label}
+}
+.ada-controls .ada-balance,
+.ada-controls .ada-confirm-price{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:${units(BALANCE.markGap)};
-  font:${font(TYPE.label)};
-  color:${TEXT_TOKENS.label}
+  gap:${units(BALANCE.markGap)}
+}
+.ada-controls .ada-confirm-stardust-amount{
+  display:block;
+  text-align:center
+}
+.ada-controls .ada-confirm-stardust-amount .ada-dialogue-inline > img{
+  width:${units(BALANCE.icon)};
+  height:${units(BALANCE.icon)};
+  margin-inline-end:${units(BALANCE.markGap)};
+  vertical-align:middle;
+  image-rendering:pixelated
 }
 .ada-controls .ada-balance{
   height:${units(BALANCE.line)}
@@ -410,8 +424,7 @@ ${EXCHANGE_DISABLED}:focus-visible{
   font:${font(CONFIRM_ITEM.price.text)}
 }
 .ada-controls .ada-balance::before,
-.ada-controls .ada-confirm-price::before,
-.ada-controls .ada-confirm-stardust-amount::after{
+.ada-controls .ada-confirm-price::before{
   content:"";
   flex:none;
   width:${units(BALANCE.icon)};

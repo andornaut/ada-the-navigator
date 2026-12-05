@@ -8,6 +8,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
@@ -28,6 +29,7 @@ import {
 } from "../actions/actionBinding.ts";
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
+import { setDialogueText } from "../dialogueText.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
@@ -250,9 +252,16 @@ function strictStation() {
     get isConnected(): boolean {
       return this.parentElement?.isConnected ?? this.connected;
     }
-    append(...nodes: Node[]) {
+    append(...nodes: (Node | string)[]) {
       for (const node of nodes) {
-        this.insertBefore(node, null);
+        if (typeof node === "string") {
+          const text = new Node("#text", false);
+          text.nodeType = 3;
+          text.text = node;
+          this.insertBefore(text, null);
+        } else {
+          this.insertBefore(node, null);
+        }
       }
     }
     insertBefore(node: Node, before: Node | null) {
@@ -271,7 +280,8 @@ function strictStation() {
       }
       this.parentElement = null;
     }
-    replaceChildren(...nodes: Node[]) {
+    replaceChildren(...nodes: (Node | string)[]) {
+      this.text = "";
       for (const child of [...this.children]) {
         child.remove();
       }
@@ -885,6 +895,7 @@ function constructedStation(
     TASK_COLORS,
     assertAdaActionBindings,
     assertAdaActionMetadata,
+    authoredDialogue,
     bindAdaAction,
     bindListDragGuard,
     createActionFooter: actionFooter,
@@ -926,6 +937,7 @@ function constructedStation(
     refuse: vi.fn(),
     renderItemDetailHeader,
     setButtonRole,
+    setDialogueText,
     setFooterAction: (intent: string, row: InstanceType<typeof Node>) => {
       row.dataset.footerAction = intent;
     },
@@ -1002,6 +1014,9 @@ it("publishes both hidden Station roots with their permanent actions bound", () 
       append(...nodes);
       observed(
         nodes.map((root) => {
+          if (typeof root === "string") {
+            throw Error("Station root must be an element");
+          }
           const unbound = root.querySelectorAll("button").flatMap((element) => {
             try {
               assertAdaActionMetadata(element as unknown as HTMLElement);
@@ -1058,9 +1073,9 @@ it("releases both Station roots and permanent bindings after a failed live-root 
       vi.spyOn(root, "append").mockImplementation((...nodes) => {
         append(...nodes);
         published(nodes.length);
-        controls = nodes.flatMap((node) =>
-          node.querySelectorAll("button"),
-        ) as unknown as HTMLElement[];
+        controls = nodes
+          .filter((node) => typeof node !== "string")
+          .flatMap((node) => node.querySelectorAll("button")) as unknown as HTMLElement[];
       });
     }),
   ).toThrow("no live action root");
@@ -1409,6 +1424,10 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
     [`${f.labels.questReward}: 10`, "true"],
     [`${f.labels.questReward}: 10 Stardust`, null],
   ]);
+  const rewardPart = reward.querySelector(".ada-dialogue-inline")!;
+  expect(rewardPart.textContent).toBe("10");
+  expect(rewardPart.querySelectorAll("img")).toHaveLength(1);
+  expect(rewardPart.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
   expect(detail.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const close = f.action("confirm-cancel-x");
   expect(close.classList.contains("ui-standard-button")).toBe(true);
@@ -1680,6 +1699,8 @@ function expectContribution(detail: StationFixtureNode, visible: number): void {
   const [amount, spoken] = lines[0]!.children;
   expect(amount?.textContent).toBe(`Contribution: ${visible}`);
   expect(amount?.getAttribute("aria-hidden")).toBe("true");
+  expect(amount?.querySelector(".ada-dialogue-inline")?.textContent).toBe(String(visible));
+  expect(amount?.querySelectorAll("img")).toHaveLength(1);
   expect(spoken?.textContent).toBe(`Contribution: ${visible} Stardust`);
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
 }
