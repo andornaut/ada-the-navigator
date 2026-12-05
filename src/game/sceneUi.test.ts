@@ -325,7 +325,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     });
     const preloadTravelArt = vi.fn();
     const fields = createContext({
-      activeArrival: undefined,
       apply: (doAction: () => void) => {
         if (requiredReady()) {
           doAction();
@@ -333,6 +332,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       },
       arrivalLoads: () => ({ dispose, pending, queue: (work: () => void) => work() }),
       coverShip: vi.fn(),
+      disposeArrival: undefined,
       endJump: () => {
         scene.jumping = false;
       },
@@ -370,6 +370,92 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     expect(dispose).toHaveBeenCalledOnce();
     expect(scene.galaxies.show).toHaveBeenCalledExactlyOnceWith(null);
     expect(scene.jumping).toBe(false);
+  },
+);
+
+it.each([false, true])(
+  "queues arrival art before the switch and waits for the destination render (reduced motion %s)",
+  (reducedMotion) => {
+    const model = flight();
+    const source = { center: { x: 0, y: 0 }, heading: null, specks: [] };
+    const firstFlight = model.state.flight!;
+    const destination = { ...firstFlight, player: { x: 10, y: 20 } };
+    const play = vi.fn<(options: JumpPlay) => void>();
+    const cancelDraw = vi.fn();
+    const dispose = vi.fn();
+    const afterFlightDraw = vi
+      .fn<(flight: typeof destination, ready: () => void) => () => void>()
+      .mockReturnValue(cancelDraw);
+    const scene = {
+      afterFlightDraw,
+      entryCurrent: () => true,
+      model,
+      quantum: { play },
+      reducedMotion,
+      settingsOpen: false,
+    };
+    let pending = true;
+    const prepare = vi.fn();
+    const preloadTravelArt = vi.fn();
+    const readGalaxyArt = vi.fn();
+    const run = runInContext(
+      callback("jumpThen"),
+      createContext({
+        apply: (action: () => void) => action(),
+        arrivalLoads: () => ({
+          dispose,
+          pending: () => pending,
+          queue: (work: () => void) => work(),
+          requested: true,
+        }),
+        coverShip: vi.fn(),
+        disposeArrival: undefined,
+        endJump: vi.fn(),
+        jumpAvailable: () => true,
+        jumpScene: () => source,
+        newer: false,
+        preloadTravelArt,
+        readGalaxyArt,
+        requiredReady: () => true,
+        scene,
+      }),
+    ) as (commit: () => boolean, prepare: () => void) => void;
+    run(() => {
+      model.state.flight = destination;
+      return true;
+    }, prepare);
+    expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
+    expect(model.state.flight).toBe(firstFlight);
+    const options = play.mock.calls[0]![0];
+    expect(options.reducedMotion).toBe(reducedMotion);
+    options.onSwitch();
+    expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
+      scene,
+      destination,
+      destination.player,
+    );
+    expect(options.arrivalReady?.()).toBe(false);
+    expect(afterFlightDraw).not.toHaveBeenCalled();
+
+    pending = false;
+    preloadTravelArt.mockImplementationOnce(() => {
+      pending = true;
+    });
+    expect(options.arrivalReady?.()).toBe(false);
+    expect(readGalaxyArt).toHaveBeenCalledExactlyOnceWith(scene);
+    expect(afterFlightDraw).not.toHaveBeenCalled();
+
+    pending = false;
+    expect(options.arrivalReady?.()).toBe(false);
+    expect(options.arrivalReady?.()).toBe(false);
+    expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
+    const [, rendered] = afterFlightDraw.mock.calls[0]!;
+    rendered();
+    expect(options.arrivalReady?.()).toBe(true);
+
+    options.onDone();
+    expect(cancelDraw).toHaveBeenCalledOnce();
+    expect(dispose).toHaveBeenCalledOnce();
   },
 );
 
@@ -1132,6 +1218,7 @@ describe("galaxy map UI navigation", () => {
     expect(model.galaxyMapOpen).toBe(false);
     expect(ui.controls.focusGalaxies).not.toHaveBeenCalled();
     expect(ui.jumpThen).toHaveBeenCalledOnce();
+    expect(ui.loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(ui.scene, 3);
   });
 });
 

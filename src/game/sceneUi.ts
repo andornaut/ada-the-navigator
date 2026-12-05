@@ -192,6 +192,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     GameScene,
     | "aboardArt"
     | "add"
+    | "afterFlightDraw"
     | "ammoPackArt"
     | "asteroidArt"
     | "backdropRules"
@@ -525,8 +526,8 @@ export function buildScene(scene: UiContext): void {
     requiredReady() &&
     !newer &&
     !scene.emergencyReturn.active;
-  let activeArrival: ReturnType<typeof arrivalLoads> | undefined;
-  partial.push(() => activeArrival?.dispose());
+  let disposeArrival: (() => void) | undefined;
+  partial.push(() => disposeArrival?.());
   // The source stays covered through the model transaction and the first usable destination draw.
   const jumpThen = (action: () => boolean | void, prepare?: () => void): void => {
     if (!jumpAvailable()) {
@@ -540,9 +541,13 @@ export function buildScene(scene: UiContext): void {
       return;
     }
     const loads = prepare && arrivalLoads(scene);
-    activeArrival = loads;
     let destinationFlight: FlightState | undefined;
-    let readyFrame: number | undefined;
+    let cancelDraw: (() => void) | undefined;
+    let destinationDrawn = false;
+    disposeArrival = () => {
+      cancelDraw?.();
+      loads?.dispose();
+    };
     scene.jumping = true;
     if (loads && prepare) {
       loads.queue(prepare);
@@ -553,6 +558,8 @@ export function buildScene(scene: UiContext): void {
         !destinationFlight ||
         scene.model !== sourceModel ||
         scene.model.state.flight !== destinationFlight ||
+        scene.model.state.mode !== "space" ||
+        scene.model.storyView ||
         !scene.entryCurrent() ||
         !requiredReady() ||
         scene.settingsOpen ||
@@ -563,7 +570,7 @@ export function buildScene(scene: UiContext): void {
       if (loads.pending()) {
         return false;
       }
-      if (readyFrame === undefined) {
+      if (!cancelDraw) {
         // Publish the destination package even if unrelated work delays the loader's COMPLETE.
         if (loads.requested) {
           readGalaxyArt(scene);
@@ -573,9 +580,12 @@ export function buildScene(scene: UiContext): void {
         if (loads.pending()) {
           return false;
         }
-        readyFrame = scene.game.loop.frame;
+        // Wait for the first actual render of this flight after publishing arrival art.
+        cancelDraw = scene.afterFlightDraw(flight, () => {
+          destinationDrawn = true;
+        });
       }
-      return scene.game.loop.frame > readyFrame;
+      return destinationDrawn;
     };
     scene.quantum.play({
       ...(loads ? { arrivalReady } : {}),
@@ -583,8 +593,8 @@ export function buildScene(scene: UiContext): void {
       emergency: false,
       onCover: () => coverShip(scene),
       onDone: () => {
-        loads?.dispose();
-        activeArrival = undefined;
+        disposeArrival?.();
+        disposeArrival = undefined;
         endJump(scene);
         if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
           // A refused or cancelled switch leaves the map open. Restore its hidden actions.
