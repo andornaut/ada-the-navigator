@@ -33,7 +33,7 @@ function sunflower(): GameModel {
  * Makes a station at least the delivery minimum from every outpost known, for their supply runs,
  * the nearest such station to the workshop.
  */
-function knowSupplyStation(model: GameModel): void {
+function knowSupplyStation(model: GameModel) {
   const flight = model.state.flight!;
   const outposts = OUTPOSTS.map((id) => besideSunflowerPlace(model, id));
   const workshop = outposts[OUTPOSTS.indexOf("workshop")]!;
@@ -43,6 +43,7 @@ function knowSupplyStation(model: GameModel): void {
     .filter((site) => outposts.every((outpost) => gap(outpost, site) >= JOB_TUNING.delivery.min))
     .sort((a, b) => gap(workshop, a) - gap(workshop, b))[0]!;
   model.state.progress[1].stations = [station.id];
+  return station;
 }
 
 describe("Sunflower's story cards", () => {
@@ -75,9 +76,11 @@ describe("Sunflower's story cards", () => {
         expect(STORY_CARDS, id).not.toContain(model.state.dialogue?.context);
       }
     }
-    knowSupplyStation(model);
+    const station = knowSupplyStation(model);
     for (const id of OUTPOSTS) {
-      besideSunflowerPlace(model, id);
+      const issuer = besideSunflowerPlace(model, id);
+      const distance = Math.hypot(station.x - issuer.x, station.y - issuer.y);
+      const quote = distance >= JOB_TUNING.delivery.longFrom ? 150 : 100;
       expect(model.contextAction, id).toBe("talk");
       model.interact();
       const card = model.state.dialogue;
@@ -88,7 +91,7 @@ describe("Sunflower's story cards", () => {
           { id: "skip", label: CONTENT.labels.activitySkip },
         ],
         context: `activity:${id}`,
-        text: CONTENT.labels[ACTIVITIES[1]!.places[id]!],
+        text: `${CONTENT.labels[ACTIVITIES[1]!.places[id]!]}\n\n${quote} Stardust`,
       });
       model.choose("skip");
     }
