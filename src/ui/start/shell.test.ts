@@ -138,15 +138,19 @@ class Element extends EventTarget {
     return this.text + this.children.map((child) => child.textContent).join("");
   }
   set textContent(value: string) {
+    this.replaceChildren();
     this.text = value;
   }
   type = "";
   setAttribute(name: string, value: string): void {
     this.attributes.set(name, value);
   }
-  append(...nodes: Element[]): void {
+  append(...nodes: (Element | string)[]): void {
     for (const node of nodes) {
-      this.insertBefore(node, null);
+      this.insertBefore(
+        typeof node === "string" ? Object.assign(new Element(), { textContent: node }) : node,
+        null,
+      );
     }
   }
   prepend(...nodes: Element[]): void {
@@ -154,7 +158,8 @@ class Element extends EventTarget {
       this.insertBefore(node, this.firstChild);
     }
   }
-  replaceChildren(...nodes: Element[]): void {
+  replaceChildren(...nodes: (Element | string)[]): void {
+    this.text = "";
     for (const node of [...this.children]) {
       node.remove();
     }
@@ -473,6 +478,31 @@ it("hides a notice waiting under a card or story moment until it shows again", (
   shell.render(model.state, "space", true, 1);
   expect(status.style.visibility).toBe("");
   expect(status.style.opacity).toBe("");
+});
+
+it("renders a current decorated payout once and removes its icon when the notice changes", () => {
+  const { model, shell } = setup();
+  const status = host.children.find((node) => node.id === "game-status")!;
+  const text = "Charts sold: +20 Stardust";
+  const inline = { icons: [{ end: 16, icon: "stardust", start: 14 }], text } as const;
+  model.state.notice = text;
+  shell.render(model.state, "space", true, 0, inline);
+  const contents = status.children[0]!;
+  const amount = contents.children[1]!;
+  expect(status.textContent).toBe(text);
+  expect(amount.textContent).toBe("20");
+  expect(
+    amount.children.find(({ tagName }) => tagName === "IMG")?.getAttribute("aria-hidden"),
+  ).toBe("true");
+  expect(status.style.visibility).toBe("hidden");
+  shell.render(model.state, "space", true, 0.5, inline);
+  expect(status.children[0]).toBe(contents);
+  expect(status.style.opacity).toBe("0.5");
+  expect(status.style.visibility).toBe("");
+  model.state.notice = "A different notice";
+  shell.render(model.state, "space", true, 1, inline);
+  expect(status.textContent).toBe("A different notice");
+  expect(status.children).toEqual([]);
 });
 
 it("checks notice reconciliation against the actual live App root", () => {

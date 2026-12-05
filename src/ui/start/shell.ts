@@ -3,6 +3,7 @@ import type { RequiredUpdateState } from "@andornaut/game-kit/runtime/web/pwa/do
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { CONTENT } from "../../data/content.ts";
+import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import type { Screen } from "../../model/game/index.ts";
 import type { GameState } from "../../model/index.ts";
@@ -11,6 +12,7 @@ import {
   assertAdaActionMetadata,
   bindAdaAction,
 } from "../actions/index.ts";
+import { matchingDialogueText, setDialogueText } from "../conversation/dialogueText.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createStartScreen } from "./startScreen.ts";
@@ -27,6 +29,7 @@ export class StoryShell {
   private readonly savingStatus = document.createElement("div");
   private readonly status = document.createElement("div");
   private signature = "";
+  private noticeInline: Exclude<DialogueText, string> | undefined;
   private disposed = false;
   private readonly noticeAction: ReturnType<typeof bindAdaAction>;
   // A newer save's forced update, while it runs: Start stays closed.
@@ -71,12 +74,21 @@ export class StoryShell {
     }
   }
 
-  render(state: GameState, screen: Screen, canContinue = state.started, noticeOpacity = 1): void {
+  render(
+    state: GameState,
+    screen: Screen,
+    canContinue = state.started,
+    noticeOpacity = 1,
+    inlineText?: DialogueText,
+  ): void {
     const { flight } = state;
     this.status.dataset.mode = state.mode;
     this.status.dataset.x = String(flight?.player.x ?? 0);
     this.status.dataset.y = String(flight?.player.y ?? 0);
-    const noticeChanged = this.status.textContent !== state.notice;
+    const content = matchingDialogueText(state.notice, inlineText);
+    const noticeInline = typeof content === "string" ? undefined : content;
+    const noticeChanged =
+      this.status.textContent !== state.notice || this.noticeInline !== noticeInline;
     const opacity = noticeOpacity === 1 ? "" : String(noticeOpacity);
     if (this.status.style.opacity !== opacity) {
       this.status.style.opacity = opacity;
@@ -87,7 +99,14 @@ export class StoryShell {
       this.status.style.visibility = visibility;
     }
     if (noticeChanged) {
-      this.status.textContent = state.notice;
+      this.noticeInline = noticeInline;
+      if (noticeInline) {
+        const text = this.status.ownerDocument.createElement("span");
+        setDialogueText(text, noticeInline);
+        this.status.replaceChildren(text);
+      } else {
+        this.status.textContent = state.notice;
+      }
       assertAdaActionMetadata(this.status);
       if (this.status.isConnected) {
         assertAdaActionBindings(this.status);

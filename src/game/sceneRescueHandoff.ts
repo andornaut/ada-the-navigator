@@ -2,7 +2,7 @@ import { CONTENT } from "../data/content.ts";
 import { lineDuration, SPEAKERS } from "../data/conversations.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { RescueHandoff } from "../model/game/index.ts";
-import { fill, type FlightState } from "../model/index.ts";
+import { fill, fillDialogueSlot, type FlightState } from "../model/index.ts";
 import type { ConversationLineView } from "../ui/conversation/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
 
@@ -40,7 +40,13 @@ export function rescueHandoffLine(
       : handoff.galaxy === 1 && quest.itemText === "the seed pod"
         ? "rescueSeedPodThanks"
         : "rescueThanks";
-  const text = fill(CONTENT.labels[key] ?? "", { craft: quest.itemText });
+  const inlineText = fillDialogueSlot(
+    CONTENT.labels[key] ?? "",
+    { craft: quest.itemText },
+    "craft",
+    "towing",
+  );
+  const text = typeof inlineText === "string" ? inlineText : inlineText.text;
   display.receiptAt ??= flight.time;
   const elapsed = flight.time - display.receiptAt;
   if (elapsed >= lineDuration(text)) {
@@ -48,6 +54,7 @@ export function rescueHandoffLine(
   }
   return {
     elapsed,
+    inlineText,
     key: `rescue:${quest.id}:${started}`,
     mood: "neutral",
     name,

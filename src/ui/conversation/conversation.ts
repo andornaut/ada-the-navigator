@@ -14,6 +14,7 @@ import {
 import { CONTENT } from "../../data/content.ts";
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
 import { conversationWording, type Mood, type Speaker } from "../../data/conversations.ts";
+import type { DialogueText } from "../../data/dialogueText.ts";
 import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
@@ -46,6 +47,7 @@ import {
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
+import { matchingDialogueText, setDialogueText } from "./dialogueText.ts";
 export {
   AWAITING_TAB,
   COMPACT_PORTRAITS,
@@ -87,6 +89,7 @@ export interface ConversationLineView {
   readonly elapsed: number;
   /** Changes with each line. */
   readonly key: string;
+  readonly inlineText?: DialogueText;
   readonly mood: Mood;
   readonly name: string;
   /** Whether Archie's tab reads his name. */
@@ -551,7 +554,15 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
           name.textContent = line.name;
           // Keyboard wording is words alone; touch wording follows each named control with its icon.
           const wording = conversationWording(line, desktop);
-          if (desktop && !wording.includes("{useIcon}")) {
+          const inline = matchingDialogueText(wording, line.inlineText);
+          const labelsOnly = desktop && !wording.includes("{useIcon}");
+          if (typeof inline !== "string") {
+            setDialogueText(words, inline, (text) =>
+              labelsOnly
+                ? [controlHelpText(CONTROL_WORDS, text, true)]
+                : createControlHelp(document, CONTROL_WORDS, text, true),
+            );
+          } else if (labelsOnly) {
             words.textContent = controlHelpText(CONTROL_WORDS, wording, true);
           } else {
             words.replaceChildren(...createControlHelp(document, CONTROL_WORDS, wording, true));
@@ -815,7 +826,11 @@ export function createInteractionCard(
     card.card.toggleAttribute("data-topic-page", state.topicExitLabel !== undefined);
     card.card.toggleAttribute("data-choice-page", state.atChoice || state.topics.length > 0);
     const line = state.line;
-    card.showLine(presentation?.speaker ?? line?.speaker, line?.text ?? "", presentation?.category);
+    card.showLine(
+      presentation?.speaker ?? line?.speaker,
+      matchingDialogueText(line?.text ?? "", line?.inlineText),
+      presentation?.category,
+    );
     skip.hidden = !state.canSkip;
     if (reveal) {
       modal.hidden = false;

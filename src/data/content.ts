@@ -757,7 +757,7 @@ export const CONTENT: GameContent = {
     requiresWeapon: "Requires {weapon}",
     rescueAbout: "Its engine stopped. Towing makes you slow.",
     rescueAstraThanks: "We brought {craft} to safety.",
-    rescueSeedPodThanks: "You brought the seed pod back! We can get planting.",
+    rescueSeedPodThanks: "You brought {craft} back! We can get planting.",
     rescueThanks: "Thanks for bringing {craft} to safety.",
     rescueTitle: "Tow {craft} to safety",
     restart: "Restart",

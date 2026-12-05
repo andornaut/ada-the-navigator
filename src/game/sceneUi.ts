@@ -1998,7 +1998,13 @@ export function refreshScene(scene: UiContext, covered = false): void {
   });
   scene.controls.setAchievements(scene.model.achievements);
   const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
-  scene.shell.render(state, screen, continuation.canContinue, continuation.textNoticeOpacity);
+  scene.shell.render(
+    state,
+    screen,
+    continuation.canContinue,
+    continuation.textNoticeOpacity,
+    continuation.noticeInlineText,
+  );
   const interactionPanel = screen === "space" && state.dialogue?.text ? state.dialogue : null;
   const interactionGalaxy = state.flight?.galaxy ?? state.selectedGalaxy;
   interactionCards.get(scene)?.show(

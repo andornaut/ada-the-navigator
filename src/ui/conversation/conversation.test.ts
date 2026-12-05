@@ -201,7 +201,14 @@ class ConversationElement extends EventTarget {
   disabled = false;
   hidden = false;
   type = "";
-  textContent = "";
+  private text = "";
+  get textContent(): string {
+    return this.text + this.children.map((child) => child.textContent).join("");
+  }
+  set textContent(text: string) {
+    this.replaceChildren();
+    this.text = text;
+  }
   readonly dataset: Record<string, string> = {};
   readonly style: Record<string, string> = {};
   readonly attributes = new Map<string, string>();
@@ -218,14 +225,19 @@ class ConversationElement extends EventTarget {
   get isConnected(): boolean {
     return this === (document.body as unknown) || (this.parentElement?.isConnected ?? false);
   }
-  append(...children: ConversationElement[]) {
-    for (const child of children) {
+  append(...children: (ConversationElement | string)[]) {
+    for (const value of children) {
+      const child =
+        typeof value === "string"
+          ? Object.assign(new ConversationElement("#text"), { textContent: value })
+          : value;
       child.remove();
       child.parentElement = this;
       this.children.push(child);
     }
   }
-  replaceChildren(...children: ConversationElement[]) {
+  replaceChildren(...children: (ConversationElement | string)[]) {
+    this.text = "";
     for (const child of [...this.children]) {
       child.remove();
     }
@@ -308,6 +320,9 @@ function conversationDocument(host?: ConversationElement) {
       const node = new ConversationElement(tag);
       created.push(node);
       return node;
+    },
+    createTextNode(text: string) {
+      return Object.assign(new ConversationElement("#text"), { textContent: text });
     },
     defaultView: Object.assign(new EventTarget(), {
       HTMLElement: ConversationElement,
@@ -467,6 +482,42 @@ describe("conversation dismiss publication", () => {
       }
       box.render(publicationLine, true, true);
       expect(button.dataset.quest).toBeUndefined();
+    } finally {
+      box.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("expands controls outside marked words and ignores offsets on different desktop copy", () => {
+    const { created } = conversationDocument();
+    const box = createConversationBox(vi.fn());
+    try {
+      const button = created.find((element) => element.tag === "button")!;
+      const words = button.children[1]!.children[0]!;
+      const text = "Press {use} to claim +20 Stardust.";
+      const line = {
+        ...publicationLine,
+        desktop: "Press E to claim a reward.",
+        inlineText: {
+          icons: [{ end: 24, icon: "stardust", start: 21 }],
+          text,
+        },
+        text,
+      } as const;
+      box.render(line, false, true);
+      const control = words.children.find(({ className }) => className === "ada-control-help");
+      const amount = words.children.find(({ className }) => className === "ada-dialogue-inline");
+      expect(control?.children[1]?.dataset.control).toBe("use");
+      expect(amount?.textContent).toBe("+20");
+      expect(amount?.children.find(({ tag }) => tag === "img")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+      expect(words.textContent).toBe("Press Use to claim +20 Stardust.");
+      box.render({ ...line, elapsed: 1 }, false, true);
+      expect(words.children).toContain(amount);
+      box.render(line, true, true);
+      expect(words.textContent).toBe(line.desktop);
+      expect(words.children).toEqual([]);
     } finally {
       box.dispose();
       vi.unstubAllGlobals();

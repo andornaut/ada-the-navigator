@@ -24,10 +24,23 @@ export const DIALOGUE_TEXT_STYLE = `
 }
 `;
 
+/** Offsets describe the original text and cannot be applied to a different wording. */
+export function matchingDialogueText(text: string, inline?: DialogueText): DialogueText {
+  return typeof inline === "object" && inline.text === text && inline.icons.length ? inline : text;
+}
+
 /** Each valid ordered range keeps its words and adjacent decorative icon together. */
-export function setDialogueText(element: HTMLElement, content: DialogueText): void {
+export function setDialogueText(
+  element: HTMLElement,
+  content: DialogueText,
+  renderRun?: (text: string) => readonly (Node | string)[],
+): void {
   if (typeof content === "string") {
-    element.textContent = content;
+    if (renderRun) {
+      element.replaceChildren(...renderRun(content));
+    } else {
+      element.textContent = content;
+    }
     return;
   }
   const { icons, text } = content;
@@ -51,8 +64,10 @@ export function setDialogueText(element: HTMLElement, content: DialogueText): vo
     image.alt = "";
     image.setAttribute("aria-hidden", "true");
     word.append(image, text.slice(start, end));
-    nodes.push(text.slice(offset, start), word);
+    const gap = text.slice(offset, start);
+    nodes.push(...(renderRun ? renderRun(gap) : [gap]), word);
     offset = end;
   }
-  element.replaceChildren(...nodes, text.slice(offset));
+  const tail = text.slice(offset);
+  element.replaceChildren(...nodes, ...(renderRun ? renderRun(tail) : [tail]));
 }
