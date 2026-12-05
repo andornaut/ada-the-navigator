@@ -383,6 +383,19 @@ export function buildScene(scene: UiContext): void {
                 .filter(Boolean)
                 .join(" · "),
               title: point.label ?? kind,
+              tracking: {
+                label: () => {
+                  const action = scene.model.markerPointTracking(marker);
+                  return action ? trackingLabel(action.kind, action.tracked) : null;
+                },
+                toggle: () => {
+                  if (!scene.model.toggleMarkerPointTracking(marker)) {
+                    return false;
+                  }
+                  renderConversation(scene, true);
+                  return true;
+                },
+              },
             },
             origin,
           );

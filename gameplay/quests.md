@@ -790,6 +790,12 @@ On screen apply the existing above-target highlight. A signal keeps its question
 mark and “Unknown signal” label until ordinary discovery identifies it. Tracking
 a signal neither identifies it nor advances its quest or map progress.
 
+A flight marker's own details also offer tracking. A marker with linked quest
+details uses the existing task action. Point details use the Other slot and
+show Track, Track station when identified as a station, or Stop tracking. The
+card stays open and updates the action in place. An unknown signal keeps its
+name, icon and disclosure state when tracking changes.
+
 ### Task category colours
 
 [Shared task colours](../docs/work/ada-0341.md) are approved work. An eligible

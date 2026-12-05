@@ -35,3 +35,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0525 | Match the Local Map action colors                                            | [ada-0525.md](../work/ada-0525.md) |
 | ada-0527 | Shorten the Local Map travel label                                           | [ada-0527.md](../work/ada-0527.md) |
 | ada-0532 | Keep station jobs and projects in place when selected                        | [ada-0532.md](../work/ada-0532.md) |
+| ada-0533 | Track and untrack points from flight marker details                          | [ada-0533.md](../work/ada-0533.md) |
