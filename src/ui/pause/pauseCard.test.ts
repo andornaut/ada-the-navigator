@@ -173,9 +173,9 @@ class FakeElement {
     );
     return node;
   }
-  append(...nodes: FakeElement[]): void {
+  append(...nodes: (FakeElement | string)[]): void {
     for (const node of nodes) {
-      this.insertBefore(node, null);
+      this.insertBefore(typeof node === "string" ? PAGE.createTextNode(node) : node, null);
     }
   }
   prepend(...nodes: FakeElement[]): void {
@@ -276,7 +276,7 @@ class FakeElement {
   removeAttribute(name: string): void {
     this.attributes.delete(name);
   }
-  replaceChildren(...nodes: FakeElement[]): void {
+  replaceChildren(...nodes: (FakeElement | string)[]): void {
     for (const node of [...this.childNodes]) {
       node.remove();
     }
@@ -799,7 +799,10 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
   });
   vi.spyOn(root, "append").mockImplementation((...nodes) => {
     append(...nodes);
-    const screen = nodes[0]!;
+    const [screen] = nodes;
+    if (!(screen instanceof FakeElement)) {
+      throw Error("Map root must be an element");
+    }
     expect(screen.isConnected).toBe(true);
     const controls = screen
       .querySelectorAll("button")
@@ -884,7 +887,11 @@ it("rolls back Local Map attachment when its connected action root audit fails",
   let close: FakeElement | null = null;
   vi.spyOn(root, "append").mockImplementation((...nodes) => {
     append(...nodes);
-    close = nodes[0]!.querySelector('[data-action="map-close"]');
+    const [screen] = nodes;
+    if (!(screen instanceof FakeElement)) {
+      throw Error("Map root must be an element");
+    }
+    close = screen.querySelector('[data-action="map-close"]');
   });
   expect(() => standaloneMap(root)).toThrow("no live action root");
   expect(root.children).toEqual([]);
@@ -1953,8 +1960,13 @@ it("rejects attached Ship rows outside an owning root before parent focus", () =
     ...nodes
   ) {
     original.apply(this, nodes);
-    if (nodes.length === 1 && nodes[0]?.matches(".ada-ship-sections")) {
-      outside.append(nodes[0]);
+    const [section] = nodes;
+    if (
+      nodes.length === 1 &&
+      section instanceof FakeElement &&
+      section.matches(".ada-ship-sections")
+    ) {
+      outside.append(section);
     }
   });
   expect(() => shipButton.click()).toThrow("no live action root");
