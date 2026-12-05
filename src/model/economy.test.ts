@@ -1965,7 +1965,7 @@ describe("shop purchases", () => {
     const name = (item: Parameters<typeof itemName>[2]) => itemName(ECONOMY, labels, item);
     expect(name({ kind: "weaponUpgrade", weapon: "laser" })).toBe("Laser upgrade");
     expect(name({ kind: "track", track: "shield" })).toBe("Shield");
-    expect(name({ kind: "track", track: "engine" })).toBe("Engine tuning");
+    expect(name({ kind: "track", track: "engine" })).toBe("Engine");
     expect(name({ kind: "track", track: "tractor" })).toBe("Tractor beam");
     expect(Object.keys(ECONOMY.paints).map((scheme) => name({ kind: "paint", scheme }))).toEqual([
       "Amber paint",

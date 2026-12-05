@@ -427,7 +427,7 @@ export const CONTENT: GameContent = {
     donateTitle: "Donate to {name}?",
     elderLoom: "Elder Loom",
     engine: "Engine",
-    engineTuning: "Engine tuning",
+    engineTuning: "Engine",
     equipment: "Equipment",
     exit: "Exit",
     galaxies: "Galaxies",
