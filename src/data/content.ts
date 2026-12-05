@@ -370,10 +370,9 @@ export const CONTENT: GameContent = {
     aboutRapidMissile: "Quick missiles with a small blast.",
     aboutScattershot: "A shotgun spread, strongest up close.",
     achievement: "Achievement unlocked: {name}",
-    achievementProgress: "{have} of {need}",
+    achievementProgress: "{have}/{need}",
     achievements: "Achievements",
     achievementsPage: "{page}/{pages}",
-    achievementsSummary: "{percent}% unlocked",
     activityBusy: "Finish your activity first.",
     activityDrop: "Drop this activity?",
     activityFamily:

@@ -718,12 +718,10 @@ export function buildScene(scene: UiContext): void {
     },
     achievements: {
       close: CONTENT.labels.close ?? "",
-      mapped: CONTENT.labels.mapPercent ?? "",
       next: CONTENT.labels.next ?? "",
       page: CONTENT.labels.achievementsPage ?? "",
       previous: CONTENT.labels.previous ?? "",
       progress: CONTENT.labels.achievementProgress ?? "",
-      summary: CONTENT.labels.achievementsSummary ?? "",
       title: CONTENT.labels.achievements ?? "",
     },
     cheats: {
@@ -1998,7 +1996,7 @@ export function refreshScene(scene: UiContext, covered = false): void {
     stardust: state.economy.stardust,
     towing: scene.model.towing,
   });
-  scene.controls.setAchievements(scene.model.achievements, scene.model.achievementUnlockedPercent);
+  scene.controls.setAchievements(scene.model.achievements);
   const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
   scene.shell.render(
     state,

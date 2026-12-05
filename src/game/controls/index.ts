@@ -229,7 +229,7 @@ export interface Controls {
   reset(): void;
   sample(frame?: DesktopFrame): ControlSample;
   // The Achievements card's entries.
-  setAchievements(entries: readonly AchievementEntry[], unlockedPercent: number): void;
+  setAchievements(entries: readonly AchievementEntry[]): void;
   // What Use does here and its name, or undefined with nothing in reach.
   setContext(context: UseContext | undefined): void;
   // Plays the refusal cue on the Use disc; a repeat while it plays restarts it.
@@ -1185,7 +1185,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         sample,
       );
     },
-    setAchievements: (entries, percent) => achievements.setEntries(entries, percent),
+    setAchievements: (entries) => achievements.setEntries(entries),
     setContext(next) {
       state.setUseAvailable(next !== undefined);
       if (
