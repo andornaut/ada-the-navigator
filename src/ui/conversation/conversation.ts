@@ -107,7 +107,8 @@ export interface ConversationLineView {
   };
 }
 
-const { name: label, padding, panel, portrait, tab, text, textGap } = CONVERSATION_BOX;
+const { name: label, padding, panel, portrait, tab, text } = CONVERSATION_BOX;
+const textInset = 12;
 
 // Each speaker's compact portrait sheet (art/conversation.md) and its frames. Astra and
 // Archie loop their speaking frames while their line shows, Archie's unknown set until his
@@ -247,11 +248,12 @@ export const CONVERSATION_STYLE = `
 .ada-conversation{${CONVERSATION_SLOT};
   background:${FLIGHT_PANEL_BACKGROUND};
   z-index:5;
-  padding:${units(padding)};
-  gap:${units(textGap)};
+  height:auto;
+  padding:${units(padding)} ${units(textInset)};
+  gap:${units(textInset)};
   margin:0;
   border:0;
-  min-height:0;
+  min-height:${units(CONVERSATION_BOX.height)};
   border-radius:0;
   overflow:visible;
   text-align:left;
@@ -262,15 +264,6 @@ export const CONVERSATION_STYLE = `
 
 .ada-conversation[data-emergency]{
   z-index:${EMERGENCY_RETURN.layers.dialogue}
-}
-
-/* A wrapped receipt and its payout both stay readable beneath the overhanging speaker tab. */
-.ada-conversation:has(.ada-conversation-reward:not([hidden])){
-  height:auto;
-  min-height:${units(CONVERSATION_BOX.height)}
-}
-.ada-conversation:has(.ada-conversation-reward:not([hidden])) .ada-conversation-text{
-  padding-top:${units(tab.height - tab.overhang - padding)}
 }
 
 .ada-conversation-quest-icon,
@@ -345,8 +338,7 @@ export const CONVERSATION_STYLE = `
 }
 ${PORTRAIT_RULES}
 
-/* A gap from the frame, and a gap from the far edge: the padding plus the rest of the gap. A
-   speaker without a drawn portrait has no frame: its text keeps that gap from both ends. */
+/* Keep the portrait's own shorter inset and measure speech from the outer panel edge. */
 .ada-conversation-text{
   flex:1;
   min-width:0;
@@ -354,32 +346,22 @@ ${PORTRAIT_RULES}
   display:flex;
   flex-direction:column;
   justify-content:center;
-  margin-right:${units(textGap - padding)}
-}
-
-.ada-conversation[data-side="right"] .ada-conversation-text{
-  margin-right:0;
-  margin-left:${units(textGap - padding)}
+  padding-block:${units(textInset - padding)}
 }
 
 .ada-conversation-line{
   margin:0;
   font:${font(text)};
   white-space:normal;
-  overflow-wrap:break-word;
-  overflow:hidden;
-  max-height:${units(CONVERSATION_BOX.lines * text.lineHeight)};
-  display:-webkit-box;
-  -webkit-box-orient:vertical;
-  -webkit-line-clamp:${CONVERSATION_BOX.lines}
+  overflow-wrap:break-word
 }
 
 /* The tab overhangs the panel's top at its left end, just past Ada's left portrait frame or
-   tab.inset in for every other speaker; a press on it is a press on the box. */
+   aligned with the first text column; a press on it is a press on the box. */
 .ada-conversation-name{
   position:absolute;
   top:${units(-tab.overhang)};
-  left:${units(padding + portrait.frame + textGap)};
+  left:${units(textInset + portrait.frame + textInset)};
   box-sizing:border-box;
   height:${units(tab.height)};
   padding:0 ${units(tab.labelInset - tab.edge)};
@@ -392,7 +374,7 @@ ${PORTRAIT_RULES}
 }
 
 .ada-conversation[data-side="right"] .ada-conversation-name{
-  left:${units(tab.inset)}
+  left:${units(textInset)}
 }
 
 ${TAB_RULES}
