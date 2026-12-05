@@ -377,7 +377,7 @@ export const ECONOMY: EconomyCatalog = {
   },
   // The tractor beam's pull radius and speed by level, alike for every pickup.
   tractorRadius: { base: 60, levels: [90, 120] },
-  tractorSpeed: { base: 120, levels: [160, 200] },
+  tractorSpeed: { base: 150, levels: [175, 200] },
   upgradeDropChance: { heavy: 0.2, small: 0.0025 },
   upgradeDropWeights: {
     categories: { engine: 1, shield: 1, tractor: 1, weapons: 1 },

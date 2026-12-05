@@ -1158,8 +1158,8 @@ describe("discovery caches", () => {
       y: 0,
     });
     stepFlight(CONTENT, 0.1, idle, value);
-    // The base pull: 120 a second from within 60.
-    expect(value.objects[0]!.x).toBeCloseTo(60 - 12, 6);
+    // The base pull: 150 a second from within 60.
+    expect(value.objects[0]!.x).toBeCloseTo(60 - 15, 6);
     expect(gained(stepFlight(CONTENT, 1, idle, value))).toBe(ECONOMY.discoveryStardust);
     expect(value.weapon).toBe("laser");
     expect(value.ownedWeapons).toEqual([]);
@@ -1169,8 +1169,8 @@ describe("discovery caches", () => {
 describe("tractor beam and pickup reach", () => {
   /** The tractor beam's pull radius and speed at each level: alike for every pickup kind. */
   const TRACTOR = [
-    [1, 60, 120],
-    [2, 90, 160],
+    [1, 60, 150],
+    [2, 90, 175],
     [3, 120, 200],
   ] as const;
   const KINDS = [
@@ -1406,22 +1406,33 @@ describe("tractor beam and pickup reach", () => {
     expect(pickupTouched(CONTENT, value, at(high + 1), pickupRadius, HUNT_GLINT)).toBe(false);
   });
 
-  it.each(TRACTOR)("tractor level %i has pull radius %i and speed %i", (level, radius, speed) => {
-    const levels = { ...noLevels(), tractor: level };
-    expect(shipTuning(ECONOMY, CONTENT, levels)).toMatchObject({
-      tractorRadius: radius,
-      tractorSpeed: speed,
-    });
-    const value = flight();
-    value.levels = levels;
-    value.objects.push(stardust("inside", radius - 1, 0), stardust("outside", 0, radius + 1));
-    stepFlight(CONTENT, 0.05, idle, value);
-    expect(value.objects.find((object) => object.id === "inside")!.x).toBeCloseTo(
-      radius - 1 - speed * 0.05,
-      6,
-    );
-    expect(value.objects.find((object) => object.id === "outside")!.y).toBe(radius + 1);
-  });
+  it.each(TRACTOR)(
+    "keeps tractor level %i at radius %i and speed %i across engine levels and ship motion",
+    (level, radius, speed) => {
+      for (const [engine, velocityX] of [
+        [1, 0],
+        [3, 0],
+        [1, 50],
+      ] as const) {
+        const levels = { ...noLevels(), engine, tractor: level };
+        expect(shipTuning(ECONOMY, CONTENT, levels)).toMatchObject({
+          tractorRadius: radius,
+          tractorSpeed: speed,
+        });
+        const value = flight();
+        value.levels = levels;
+        value.velocity = { x: velocityX, y: 0 };
+        value.objects.push(stardust("inside", radius - 1, 0), stardust("outside", 0, radius + 1));
+        stepFlight(CONTENT, 0.05, idle, value);
+        expect(value.player.x > 0).toBe(velocityX > 0);
+        expect(value.objects.find((object) => object.id === "inside")!.x).toBeCloseTo(
+          radius - 1 - speed * 0.05,
+          6,
+        );
+        expect(value.objects.find((object) => object.id === "outside")!.y).toBe(radius + 1);
+      }
+    },
+  );
 
   it("does not change pickup reach with tractor levels: a higher level pulls from farther", () => {
     const value = flight();

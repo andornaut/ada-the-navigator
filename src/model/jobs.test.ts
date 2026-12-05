@@ -1038,8 +1038,8 @@ describe("jobs in play", () => {
   });
 
   it.each([
-    [1, 60, 120],
-    [2, 90, 160],
+    [1, 60, 150],
+    [2, 90, 175],
     [3, 120, 200],
   ])(
     "pulls a lost item at tractor level %i from within %i at %i a second, as every pickup",
