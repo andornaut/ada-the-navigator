@@ -53,3 +53,4 @@ prices and pacing.
 | ada-0526 | Name the central procedural station Iris Station                                       | [ada-0526.md](../work/ada-0526.md) |
 | ada-0528 | Keep the disabled button face during refusal feedback                                  | [ada-0528.md](../work/ada-0528.md) |
 | ada-0530 | Remove the Next level label from Shop item details                                     | [ada-0530.md](../work/ada-0530.md) |
+| ada-0551 | Protect existing Cartwheel funding when project prices rise                            | [ada-0551.md](../work/ada-0551.md) |

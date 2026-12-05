@@ -48,3 +48,6 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0547 | Offer two Sunflower spare-parts approaches                                   | [ada-0547.md](../work/ada-0547.md) |
 | ada-0549 | Move Andromeda's ambush to the parts return and make relighting explicit     | [ada-0549.md](../work/ada-0549.md) |
 | ada-0550 | Offer Cartwheel mining choices and a flown final approach                    | [ada-0550.md](../work/ada-0550.md) |
+| ada-0552 | Expand job and campaign achievements                                         | [ada-0552.md](../work/ada-0552.md) |
+| ada-0554 | Award exploration badges for complete map coverage                           | [ada-0554.md](../work/ada-0554.md) |
+| ada-0555 | Award equipment and combat achievement milestones                            | [ada-0555.md](../work/ada-0555.md) |
