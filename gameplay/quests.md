@@ -1146,12 +1146,13 @@ the same accent on the notice border and trophy badge. Reuse the shared timed
 dialogue duration. Astra describes what Ada accomplished. The notice carries
 the achievement name.
 
-After a project, allow the keeper's thank-you to finish before celebrating.
-An achievement earned at home or under a covered flight surface waits for
-flight. Read one unlock at a time and preserve urgent dialogue priority.
-Related unlocks from one event may share an Astra line while each name gets
-its own notice. Show the galaxy funding badge first when its last project
-also unlocks Community Builder.
+When a project is fully funded, play the keeper's thank-you first. Keep every
+achievement triggered by that contribution queued until the thank-you finishes
+or the player dismisses it. Then show Astra's achievement line and the matching
+rose trophy notice together. Present one unlock at a time. If the final
+project earns both a galaxy Builder badge and Community Builder, show the
+galaxy badge first. An achievement earned at home or under a covered flight
+surface waits for flight. Preserve urgent dialogue priority.
 
 | Achievement        | Astra                                                           |
 | ------------------ | --------------------------------------------------------------- |
@@ -1174,11 +1175,11 @@ also unlocks Community Builder.
 
 | Achievement       | Condition                              | Astra                                                         |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------- |
-| Sunflower Builder | Fully fund every project in Sunflower. | The growers, workshop and salvagers all have what they need.  |
-| Whirlpool Builder | Fully fund every project in Whirlpool. | The whale families have safer routes and a light to rest by.  |
-| Needle Builder    | Fully fund every project in Needle.    | The next pilots have somewhere to learn, practice and rest.   |
-| Andromeda Builder | Fully fund every project in Andromeda. | The couriers have a school, a spare light and notes to share. |
-| Cartwheel Builder | Fully fund every project in Cartwheel. | The hub is repaired, and another berth is open.               |
+| Sunflower Builder | Fully fund every project in Sunflower. | The growers, tinkerers and salvagers are all set. Even the spare parts have a home.  |
+| Whirlpool Builder | Fully fund every project in Whirlpool. | Safer routes, a little light to rest by. I hope the whale calves give it a goodnight song.  |
+| Needle Builder    | Fully fund every project in Needle.    | Needle’s young pilots have a place to practice and a place to nap afterward. Both are important.   |
+| Andromeda Builder | Fully fund every project in Andromeda. | A school, a spare light and notes to share. Andromeda’s couriers are cleared for homework. |
+| Cartwheel Builder | Fully fund every project in Cartwheel. | The hub is fixed, and there’s room for one more ship. A little elbow room goes a long way.               |
 
 ### Achievements card
 

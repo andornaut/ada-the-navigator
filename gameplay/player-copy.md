@@ -31,6 +31,10 @@ In-flight chatter and drone/Admiral broadcasts remain in the small conversation
 box with touch dismissal. Automatic gate and battle reactions below stay chatter;
 their presence in a chapter does not turn them into Use interactions.
 
+Keep dialogue warm, playful and specific to the speaker. Use small observations,
+affection and gentle jokes when they fit. Give urgent instructions plainly
+and let serious moments land.
+
 Each quest step gets roughly the essential lines plus the optional topics
 given in the limits table. Runtime keys use galaxy IDs, not chapter
 order: Sunflower 1, Cartwheel 2, Whirlpool 3, Needle 4, Andromeda 5 and
