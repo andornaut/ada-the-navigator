@@ -1,5 +1,6 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
+import type { DialogueText } from "../../data/dialogueText.ts";
 import type { QuestEntry, QuestObjective } from "../../model/index.ts";
 import type { questRoute } from "./questsScreen.ts";
 
@@ -19,7 +20,7 @@ export type QuestsBodyData =
       readonly text: string;
       /** A tracked quest's badge face, beside its title. */
       readonly trackedFace?: string;
-      readonly description?: string;
+      readonly description?: DialogueText;
       readonly objectives: readonly {
         /** The face of the chip a map symbol draws on; null for a bare inventory icon. */
         readonly chipFace: string | null;
@@ -51,7 +52,7 @@ export type QuestsBodySchema = {
     };
     slots: never;
   };
-  paragraph: { props: { readonly className?: string; readonly text: string }; slots: never };
+  paragraph: { props: { readonly className?: string; readonly text: DialogueText }; slots: never };
   quest: { props: { readonly entry: QuestEntry }; slots: never };
   route: { props: { readonly endpoints: readonly QuestEndpointBody[] }; slots: never };
   section: {

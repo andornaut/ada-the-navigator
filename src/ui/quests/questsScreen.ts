@@ -22,6 +22,7 @@ import {
   inCurrentView,
 } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
+import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createKitCard } from "../kitCard.ts";
 import {
   COLOURS,
@@ -408,7 +409,7 @@ export function createQuestsScreen(
         text: line.text,
         ...(face ? { trackedFace: face } : {}),
         ...(line.description && line.description !== line.text
-          ? { description: line.description }
+          ? { description: matchingDialogueText(line.description, line.inlineDescription) }
           : {}),
         objectives: questChecklist(entry).map((step) => ({
           chipFace: questObjectiveFace(entry, step),
@@ -562,7 +563,7 @@ export function createQuestsScreen(
               if (initial.className) {
                 text.className = initial.className;
               }
-              text.textContent = initial.text;
+              setDialogueText(text, initial.text);
               return { dispose() {}, element: text, slots: {}, update() {} };
             },
             slots: [],

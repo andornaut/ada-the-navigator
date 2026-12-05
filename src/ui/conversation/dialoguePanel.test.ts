@@ -162,7 +162,9 @@ class Element {
   append(...nodes: (Element | string)[]) {
     for (const node of nodes) {
       this.insertBefore(
-        typeof node === "string" ? Object.assign(new Element("#text"), { textContent: node }) : node,
+        typeof node === "string"
+          ? Object.assign(new Element("#text"), { textContent: node })
+          : node,
         null,
       );
     }
