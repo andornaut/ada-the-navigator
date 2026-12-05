@@ -18,7 +18,7 @@ if (NAMED_STATIONS.length > CELL_WORDS.length) {
 }
 
 /**
- * A station's two label words: a cell's column word then its row word, from its canonical cell in
+ * A station's label words: a cell's column word then its row word, from its canonical cell in
  * the galaxy's periodic station grid, or a named station's NAMED_WORD and its own word. Labels are
  * unique within a galaxy and stable; they repeat across galaxies.
  */
@@ -38,10 +38,10 @@ export function stationWords(id: string): string {
   if (column === undefined || row === undefined) {
     throw new RangeError(`No station words reach ${JSON.stringify(id)}`);
   }
-  return `${column} ${row}`;
+  return column === "Iris" && row === "Iris" ? column : `${column} ${row}`;
 }
 
-/** A station's display name: its two label words and "Station", one title row at 24 px. */
+/** A station's display name: its label words and "Station", one title row at 24 px. */
 export function stationDisplayName(id: string): string {
   return `${stationWords(id)} Station`;
 }

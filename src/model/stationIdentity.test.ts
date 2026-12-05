@@ -104,16 +104,21 @@ describe("procedural station identity labels", () => {
   });
 
   it.each([
-    ["station:0,0", "Iris Iris"],
+    ["station:0,0", "Iris"],
+    ["station:0,1", "Iris Juniper"],
+    ["station:1,0", "Juniper Iris"],
+    ["station:-7,-7", "Amber Amber"],
     ["station:-1,2", "Haven Kite"],
     ["station:-7,7", "Amber Pebble"],
     [HUB_STATION, "Glimmer Amber"],
   ])("gives %s its stable label", (id, expected) => {
     expect(stationWords(id)).toBe(expected);
+    expect(stationDisplayName(id)).toBe(`${expected} Station`);
   });
 
   it("names a cell by its canonical cell in the periodic grid", () => {
     expect(stationWords("station:8,0")).toBe(stationWords("station:-7,0"));
+    expect(stationDisplayName(`station:${PERIOD},${-PERIOD}`)).toBe("Iris Station");
     expect(() => stationWords("station:-0,0")).toThrow(RangeError);
     expect(() => stationWords("station:future:0,0")).toThrow(RangeError);
   });

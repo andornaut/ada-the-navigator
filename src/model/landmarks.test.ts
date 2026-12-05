@@ -74,6 +74,6 @@ describe("landmark identity labels", () => {
   });
 
   it("keeps the station word code for stations", () => {
-    expect(stationWords("station:0,0")).toBe("Iris Iris");
+    expect(stationWords("station:0,0")).toBe("Iris");
   });
 });
