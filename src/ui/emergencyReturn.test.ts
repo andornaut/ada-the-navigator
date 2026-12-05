@@ -8,6 +8,7 @@ import { CONTENT } from "../data/content.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import { sceneFit, viewShift } from "../game/camera/index.ts";
+import { FlightFrameClock } from "../game/flightFrameClock.ts";
 import { requiredReady } from "../loading/required.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
@@ -84,13 +85,16 @@ function setup(quantum = true) {
       sample,
       setEnabled: vi.fn(),
     },
-    displayedFlight: null,
+    displayedFlight: flight,
     draw: vi.fn(),
     emergencyReturn: new EmergencyReturn(),
     entryCurrent: () => true,
     feedback: { advance: vi.fn() },
     feedbackSound: { play: vi.fn() },
     flightClock: 0,
+    flightFrameClock: new FlightFrameClock(),
+    flightLive: true,
+    game: { loop: { rawDelta: 0 } },
     holdSource: false,
     jumping: false,
     model,
@@ -143,6 +147,7 @@ function setup(quantum = true) {
     window: {},
   });
   Object.assign(scene, {
+    canStepFlight: runInContext(projectionCode("canStepFlight"), context),
     project: runInContext(projectionCode("project"), context),
     projectLayer: runInContext(projectionCode("projectLayer"), context),
   });
@@ -155,6 +160,7 @@ function setup(quantum = true) {
     flushScene,
     frame: (ms = 31.25) => {
       time += ms;
+      scene.game.loop.rawDelta = ms;
       frame.call(scene, time, ms);
     },
     model,
@@ -166,6 +172,28 @@ function setup(quantum = true) {
   };
 }
 describe("emergency return presentation", () => {
+  it("skips drawing to catch up and ignores elapsed time from a hidden interval", () => {
+    const { document, flight, frame, scene, setRendering } = setup();
+    flight.shots = [];
+    flight.shield = scene.model.shieldMax;
+    const started = flight.time;
+    frame(300);
+    expect(flight.time - started).toBeCloseTo(0.2);
+    expect(scene.draw).not.toHaveBeenCalled();
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, false);
+    frame(10);
+    expect(flight.time - started).toBeCloseTo(0.31);
+    expect(scene.draw).toHaveBeenCalledOnce();
+
+    document.hidden = true;
+    frame(60000);
+    document.hidden = false;
+    frame(60000);
+    expect(flight.time - started).toBeCloseTo(0.31);
+    frame(20);
+    expect(flight.time - started).toBeCloseTo(0.33);
+  });
+
   it("snapshots specks only for the confirmed return, never during ordinary flight or its held presentation", () => {
     const { flight, frame, scene, snapshotSource } = setup();
     const incoming = flight.shots[0]!;
@@ -423,7 +451,7 @@ describe("storybook pages over the flight", () => {
     expect(scene.draw).not.toHaveBeenCalled();
     // The box settles once as the page covers it, then is left under the page.
     expect(renderConversation).toHaveBeenCalledOnce();
-    expect(setRendering).toHaveBeenLastCalledWith(undefined, false);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, false);
     // The page itself, its story clock and the save keep running; the hidden HUD does not.
     expect(refreshScene).toHaveBeenCalledTimes(2);
     expect(refreshScene).toHaveBeenLastCalledWith(scene, true);
@@ -433,7 +461,7 @@ describe("storybook pages over the flight", () => {
     frame();
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledTimes(2);
-    expect(setRendering).toHaveBeenLastCalledWith(undefined, true);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
     expect(refreshScene).toHaveBeenLastCalledWith(scene, false);
   });
 
@@ -447,6 +475,6 @@ describe("storybook pages over the flight", () => {
     frame();
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledOnce();
-    expect(setRendering).toHaveBeenLastCalledWith(undefined, true);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
   });
 });
