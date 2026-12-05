@@ -12,7 +12,7 @@ import {
   recordChapterAchievementFacts,
   unlockAchievements,
 } from "../achievements.ts";
-import type { ConversationDirector } from "../conversations.ts";
+import type { ConversationDirector } from "../conversations/flight/index.ts";
 import type { GameState } from "../types.ts";
 
 type CelebrationState = Pick<
