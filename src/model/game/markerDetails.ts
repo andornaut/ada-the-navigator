@@ -7,6 +7,7 @@ import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, wrappedDistance } from "..
 
 interface MarkerDetailContext {
   readonly label: (key: string) => string;
+  readonly placeName?: (id: string) => string | undefined;
   readonly quests: () => readonly QuestEntry[];
   readonly scannableSites: () => readonly LandmarkSite[];
   readonly task: () => Readonly<OptionalTask> | undefined;
@@ -55,7 +56,9 @@ export function projectMarkerDetails(
     category === "discovery" ? context.scannableSites().find((site) => site.id === id) : undefined;
   const label = site
     ? landmarkLabel(context.label, site)
-    : context.label(id) ||
+    : context.placeName?.(id) ||
+      context.label(id) ||
+      (marker.trackedLabel !== context.label("station") ? marker.trackedLabel : undefined) ||
       (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
       (category === "station" ? context.label("station") : "") ||
       (id.startsWith("settlement:") ? context.label("settlement") : "");

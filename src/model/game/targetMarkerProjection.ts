@@ -336,6 +336,9 @@ export function projectTargetMarkers(
   return {
     known: knownIds,
     markers,
+    questTracks: new Map(
+      tracked.flatMap(({ id, questId }) => (questId ? [[id, questId] as const] : [])),
+    ),
     storyTargets: tasks.storyTargets,
     waypoints: new Map(
       tracked.flatMap(({ questId, waypoint }) =>

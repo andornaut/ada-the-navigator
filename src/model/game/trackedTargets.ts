@@ -146,11 +146,12 @@ function trackedPlace(
 ): TrackedTrackTarget | undefined {
   if (known.has(id) || model.markerPoint(f, id)?.known) {
     const site = landmarkById(f.galaxy, id);
-    const label = model.current().stations.includes(id)
-      ? shortStationName(id)
-      : site
-        ? landmarkLabel((key) => model.label(key), site)
-        : model.destinationLabel(id);
+    const label =
+      id.startsWith("station:") || model.current().stations.includes(id)
+        ? shortStationName(id)
+        : site
+          ? landmarkLabel((key) => model.label(key), site)
+          : model.destinationLabel(id);
     return { id, label };
   }
   // A step's named place is explicitly revealed: marked at any distance, before it is placed too.

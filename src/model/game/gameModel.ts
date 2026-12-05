@@ -720,7 +720,13 @@ export class GameModel {
       area: Rect;
       flight: FlightState;
       /** A live point this projection stopped tracking while its Details modal was open. */
-      stoppedPoint?: { readonly id: string; readonly identified: boolean };
+      stoppedPoint?: {
+        readonly id: string;
+        readonly identified: boolean;
+        readonly questId?: string;
+      };
+      /** Quest slots whose targets supplied the displayed highlights. */
+      questTracks: ReadonlyMap<string, string>;
       /** Each tracked waypoint's quest, by the waypoint's id. */
       waypoints: ReadonlyMap<string, string>;
     }
@@ -1827,7 +1833,14 @@ export class GameModel {
     const station = worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
     if (station) {
       const { x, y } = station;
-      return { id, kind: "station", label: this.label("station"), symbol: "station", x, y };
+      return {
+        id,
+        kind: "station",
+        label: this.keeperStationName(f.galaxy, id),
+        symbol: "station",
+        x,
+        y,
+      };
     }
     const site = this.scannableSite(f, id);
     if (!site) {
@@ -1844,8 +1857,12 @@ export class GameModel {
     if (!f || this.screen !== "space") {
       return [];
     }
-    const { markers, waypoints } = this.projectTargetMarkers(f, area, options.readOnly);
-    const view = { area: { ...area }, flight: f, waypoints };
+    const { markers, questTracks, waypoints } = this.projectTargetMarkers(
+      f,
+      area,
+      options.readOnly,
+    );
+    const view = { area: { ...area }, flight: f, questTracks, waypoints };
     for (const marker of markers) {
       this.markerViews.set(marker, view);
     }
@@ -1931,23 +1948,38 @@ export class GameModel {
     return this.markerPointTrack(marker)?.action ?? null;
   }
 
-  /** Toggle the manual track without changing quest tracking or recording a discovery. */
+  /** Toggle the displayed track without recording a discovery. */
   toggleMarkerPointTracking(marker: PennyMarker): boolean {
     const track = this.markerPointTrack(marker);
     if (!track) {
       return false;
     }
-    const { action, flight, id, view } = track;
+    const { action, flight, id, questId, view } = track;
     if (action.tracked) {
-      delete flight.trackedOther;
+      if (questId && !this.stopTrackingQuest(questId)) {
+        return false;
+      }
+      // The two tracks may guide to the same object. Leave other destinations alone.
+      if (flight.trackedOther?.id === id) {
+        delete flight.trackedOther;
+      }
       if (this.markerPoint(flight, id)) {
         this.markerViews.set(marker, {
           ...view,
-          stoppedPoint: { id, identified: marker.identified },
+          stoppedPoint: { id, identified: marker.identified, ...(questId && { questId }) },
         });
       }
     } else {
-      flight.trackedOther = { id };
+      if (questId === chartsQuestId(flight.galaxy)) {
+        // The modal still refers to the original station, even if Ada is now nearer another.
+        this.setJobTrack(flight, questId, id);
+      } else if (questId) {
+        if (!this.startQuestTrack(flight, questId, action.kind === "station" ? id : undefined)) {
+          return false;
+        }
+      } else {
+        flight.trackedOther = { id };
+      }
       delete view.stoppedPoint;
     }
     return true;
@@ -1959,8 +1991,20 @@ export class GameModel {
     if (!live || live.details.kind !== "point") {
       return null;
     }
-    const { current, details, flight, view } = live;
-    const tracked = flight.trackedOther?.id === current.id;
+    const { current, details, flight, questId: liveQuest, view } = live;
+    const questId = view.questTracks.get(current.id);
+    if (questId !== liveQuest) {
+      const sameStoppedQuest =
+        questId !== undefined && liveQuest === undefined && view.stoppedPoint?.questId === questId;
+      const stoppedSlot =
+        questId === this.storyQuest(flight.galaxy)
+          ? flight.storyUntracked
+          : flight.trackedJob === null;
+      if (!sameStoppedQuest || !stoppedSlot || !this.canTrackQuest(questId)) {
+        return null;
+      }
+    }
+    const tracked = questId ? liveQuest === questId : flight.trackedOther?.id === current.id;
     if (!tracked && !this.markerPoint(flight, current.id)) {
       return null;
     }
@@ -1969,7 +2013,7 @@ export class GameModel {
       identified && (symbol === "station" || symbol === "hostileStation")
         ? ("station" as const)
         : ("other" as const);
-    return { action: { kind, tracked }, flight, id: current.id, view };
+    return { action: { kind, tracked }, flight, id: current.id, questId, view };
   }
 
   private liveMarkerDetails(
@@ -1988,16 +2032,25 @@ export class GameModel {
     ) {
       return null;
     }
-    const { known, markers, storyTargets, waypoints } = this.projectTargetMarkers(
+    const { known, markers, questTracks, storyTargets, waypoints } = this.projectTargetMarkers(
       flight,
       view.area,
       true,
     );
     let current: PennyMarker | undefined = markers.find(({ id }) => id === marker.id);
+    const questId = questTracks.get(marker.id);
+    const stoppedChart =
+      options.allowTrackedLabelChange &&
+      marker.identified &&
+      view.stoppedPoint?.questId === chartsQuestId(flight.galaxy) &&
+      flight.trackedJob === null &&
+      questId === undefined &&
+      this.canTrackQuest(view.stoppedPoint.questId) &&
+      stationSite(flight, marker.id) !== null;
     // Stopping a distant point can remove its edge marker while the same Details modal is open.
     // Only that marker's own successful Stop can admit an unprojected physical point here.
     if (
-      !current &&
+      (!current || (stoppedChart && !current.identified)) &&
       options.allowTrackedLabelChange &&
       view.stoppedPoint?.id === marker.id &&
       view.stoppedPoint.identified === marker.identified &&
@@ -2006,7 +2059,10 @@ export class GameModel {
     ) {
       const point = this.markerPoint(flight, marker.id);
       if (point) {
-        current = { ...point, identified: point.known || known.has(point.id) };
+        current = {
+          ...point,
+          identified: Boolean(stoppedChart || point.known || known.has(point.id)),
+        };
       }
     }
     if (
@@ -2019,6 +2075,8 @@ export class GameModel {
     const details = projectMarkerDetails(
       {
         label: (key) => this.label(key),
+        placeName: (id) =>
+          stationSite(flight, id) ? this.keeperStationName(flight.galaxy, id) : undefined,
         quests: () => this.quests,
         scannableSites: () => this.scannableSites(flight),
         task: () => this.state.tasks[flight.galaxy],
@@ -2027,7 +2085,7 @@ export class GameModel {
       { known, storyTargets, waypoints },
       current,
     );
-    return { current, details, flight, view };
+    return { current, details, flight, questId, view };
   }
 
   /** Retained presentation facade; all targets now use the same registry. */
@@ -5836,21 +5894,21 @@ export class GameModel {
    * Puts a quest on the job track. The chart sale row takes the station it guides to now and holds
    * it until the charts sell (quests.md "Chart sales").
    */
-  private setJobTrack(f: FlightState, id: string, projectStation?: string): void {
+  private setJobTrack(f: FlightState, id: string, station?: string): void {
     f.trackedJob = id;
-    if (projectStation) {
-      f.projectTrackStation = projectStation;
+    const charts = id === chartsQuestId(f.galaxy);
+    if (station && !charts) {
+      f.projectTrackStation = station;
     } else {
       delete f.projectTrackStation;
     }
-    const station =
-      id === chartsQuestId(f.galaxy)
-        ? nearestChartStation(this.state.progress[f.galaxy].stations, f)
-        : null;
-    if (station === null) {
+    const chartStation = charts
+      ? (station ?? nearestChartStation(this.state.progress[f.galaxy].stations, f))
+      : null;
+    if (chartStation === null) {
       delete f.chartStation;
     } else {
-      f.chartStation = station;
+      f.chartStation = chartStation;
     }
   }
   /** Ends the job track with its quest; a stop holds. */

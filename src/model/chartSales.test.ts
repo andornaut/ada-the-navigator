@@ -12,10 +12,16 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsQuestId } from "./chartSales.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
+import {
+  flightStationContext,
+  stationDisplayName,
+  worldStationById,
+  worldStationsNear,
+} from "./stations/index.ts";
 
 const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
 const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
@@ -194,6 +200,84 @@ describe("chart sales", () => {
       "Sell 2 charts in Sunflower",
     );
   });
+
+  it.each(["discovered", "chart-only"] as const)(
+    "stops and restores the %s Iris chart target from the same edge modal",
+    (visibility) => {
+      const model = flying();
+      const flight = model.state.flight!;
+      const progress = model.state.progress[1];
+      const iris = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:0,0")!;
+      const chart = chartsQuestId(1);
+      const chartSite = landmarkSites(1)[0]!;
+      if (visibility === "discovered") {
+        progress.stations.push(iris.id);
+      }
+      scan(model, chartSite.id);
+      expect(model.isTrackedQuest(chart)).toBe(true);
+      if (visibility === "chart-only") {
+        // Choose the chart station from beside Iris with the actual Quest track action.
+        expect(model.stopTrackingQuest(chart)).toBe(true);
+        at(model, iris);
+        expect(model.trackQuest(chart)).toBe(true);
+        expect(progress.stations).not.toContain(iris.id);
+      }
+      expect(flight.chartStation).toBe(iris.id);
+      at(model, { x: iris.x + 8600, y: iris.y });
+      const markerAtIris = () =>
+        model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === iris.id);
+      const marker = markerAtIris()!;
+      expect(marker.trackedLabel).toBe("Iris Station");
+      expect(model.markerDetails(marker)).toMatchObject({
+        kind: "point",
+        point: { identified: true, label: "Iris Station" },
+      });
+      expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: true });
+      const stale = markerAtIris()!;
+      const other = "growers";
+      if (visibility === "discovered") {
+        flight.trackedOther = { id: iris.id };
+      } else {
+        flight.trackedOther = { id: other };
+      }
+      const tracks = model.trackedQuestIds.filter((id) => id !== chart);
+      const knowledge = structuredClone(progress.markerKnowledge);
+      expect(model.toggleMarkerPointTracking(marker)).toBe(true);
+      expect(flight.trackedJob).toBeNull();
+      expect(flight.chartStation).toBeUndefined();
+      expect(flight.trackedOther).toEqual(visibility === "chart-only" ? { id: other } : undefined);
+      expect(model.trackedQuestIds).toEqual(tracks);
+      expect(markerAtIris()?.trackedLabel).toBeUndefined();
+      expect(model.markerPointTracking(stale)).toBeNull();
+      expect(model.toggleMarkerPointTracking(stale)).toBe(false);
+      const resumed = relaunch(CONTENT, model.save());
+      expect(resumed.isTrackedQuest(chart)).toBe(false);
+
+      const otherStation = worldStationsNear(
+        flightStationContext(flight),
+        ECONOMY,
+        1,
+        40_000,
+        flight.player,
+      ).find(
+        ({ id, x, y }) =>
+          id !== iris.id && Math.hypot(x - flight.player.x, y - flight.player.y) < 8600,
+      )!;
+      expect(otherStation).toBeDefined();
+      if (!progress.stations.includes(otherStation.id)) {
+        progress.stations.push(otherStation.id);
+      }
+      expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: false });
+      expect(model.toggleMarkerPointTracking(marker)).toBe(true);
+      expect(model.isTrackedQuest(chart)).toBe(true);
+      expect(flight.chartStation).toBe(iris.id);
+      expect(restoreSave(model.save())?.flight?.chartStation).toBe(iris.id);
+      expect(markerAtIris()?.trackedLabel).toBe("Iris Station");
+      expect(progress.stations.includes(iris.id)).toBe(visibility === "discovered");
+      expect(progress.markerKnowledge).toEqual(knowledge);
+      expect(progress.unsoldCharts).toEqual([chartSite.id]);
+    },
+  );
 
   it("repeats the docking instruction at an unsold Petal Seed Trail Acorn after Continue", () => {
     const model = flying();
