@@ -15,11 +15,14 @@ import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";
+import { projectMarkerDetails } from "../model/game/markerDetails.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "../model/itemGains.ts";
+import type { PennyMarker } from "../model/pennyMarkers.ts";
 import { weaponName } from "../model/shop.ts";
 import { flightStationContext, worldStationsNear } from "../model/stations/index.ts";
 import type { GameSave } from "../model/types.ts";
 import { UPGRADE_WEAPONS } from "../model/weapons.ts";
+import { CURRENT_FLIGHT_TOPOLOGY } from "../model/world/index.ts";
 import { createAdaSaves, SAVE_KEYS, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -27,11 +30,13 @@ import type { CheatAction } from "../ui/cheatActions.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
 import { VIEW_HOST_ID } from "../ui/layout/core/css.ts";
 import { NO_INSETS, safeGameArea } from "../ui/layout/core/playView.ts";
+import { mapDistance, mapScreenLabels } from "../ui/map/index.ts";
 import { createCoveredPaint } from "../ui/modalScenePaint.ts";
 import { navigationEntry } from "../ui/navigationEntry.ts";
 import { BOX_OCCUPANT, boxOccupant } from "../ui/notice.ts";
 import { galaxiesAvailable } from "../ui/pause.ts";
 import type { PauseState } from "../ui/pause/index.ts";
+import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
 
@@ -88,6 +93,59 @@ it("keeps the visible emergency jump source at flight scale until the covered sw
   expect(zoom()).toBe(0.35);
   scene.model.storyView.page.background = "adaRoom";
   expect(zoom()).toBeNull();
+});
+
+it("opens point cards with the short wrapped distance and only the disclosed identity", () => {
+  const point = {
+    category: "station",
+    id: "station:0,0",
+    identified: true,
+    known: true,
+    symbol: "station",
+    x: -89_990,
+    y: 0,
+  } as const;
+  const openMarkerDetails = vi.fn();
+  const origin = {};
+  for (const topology of [CURRENT_FLIGHT_TOPOLOGY, undefined]) {
+    const flight = {
+      galaxy: 1 as const,
+      player: { x: 89_990, y: 0 },
+      ...(topology && { topology }),
+    };
+    const scene = {
+      controls: { openMarkerDetails },
+      model: {
+        markerDetails: (marker: PennyMarker) =>
+          projectMarkerDetails(
+            {
+              label: (key) => (key === point.id ? "Iris Station" : ""),
+              quests: () => [],
+              scannableSites: () => [],
+              task: () => undefined,
+            },
+            flight,
+            { known: new Set(), storyTargets: [], waypoints: new Map() },
+            marker,
+          ),
+        state: { flight },
+      },
+    };
+    const open = runInContext(
+      callback("open"),
+      createContext({ mapDistance, mapLabels: mapScreenLabels(CONTENT.labels), markerName, scene }),
+    );
+    open(point, origin);
+    expect(openMarkerDetails).toHaveBeenLastCalledWith(
+      expect.objectContaining({ description: "Station · 222 km", title: "Iris Station" }),
+      origin,
+    );
+    open({ ...point, identified: false }, origin);
+    expect(openMarkerDetails).toHaveBeenLastCalledWith(
+      expect.objectContaining({ description: "222 km", title: "Unknown signal" }),
+      origin,
+    );
+  }
 });
 
 function controlArgument(name: string): string {

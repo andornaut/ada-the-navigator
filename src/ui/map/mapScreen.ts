@@ -26,7 +26,7 @@ import {
   placeType,
   shipHeading,
 } from "../../model/index.ts";
-import { CURRENT_FLIGHT_TOPOLOGY, nearestImage } from "../../model/world/index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, wrappedDistance } from "../../model/world/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
@@ -133,9 +133,8 @@ export interface MapScreenLabels {
   /** The recentre tool's accessible label. */
   readonly centerOnAda: string;
   readonly close: string;
-  /** "{distance} light-years", and the distance that rounds to 1. */
+  /** "{distance} km". */
   readonly distance: string;
-  readonly distanceOne: string;
   /** "Job: {objective}", under the held job's target's type line. */
   readonly jobObjective: string;
   readonly jobsProjects: string;
@@ -211,7 +210,6 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     centerOnAda: label("mapCenterOnAda"),
     close: label("close"),
     distance: label("mapDistance"),
-    distanceOne: label("mapDistanceOne"),
     galaxies: label("galaxies"),
     jobObjective: label("jobObjective"),
     jobsProjects: label("jobsProjects"),
@@ -295,25 +293,24 @@ export interface MapScreenOptions {
   readonly reducedMotion: () => boolean;
 }
 
-/**
- * A distance in world units as the type line's light-years of 1000 units: one decimal below 10,
- * whole numbers from 10, en-US grouping, and the singular when it rounds to 1.
- */
+/** Format a measured world distance, with one million kilometers per half galaxy side. */
 export function mapDistance(
-  labels: Pick<MapScreenLabels, "distance" | "distanceOne">,
+  labels: Pick<MapScreenLabels, "distance">,
   units: number,
+  worldSide = CURRENT_FLIGHT_TOPOLOGY.side,
 ): string {
-  const tenths = Math.round(units / 100);
-  if (tenths === 10) {
-    return labels.distanceOne;
-  }
+  const km = (units / (worldSide / 2)) * 1_000_000;
+  const whole = Math.round(km);
+  const tenthsK = Math.round(km / 100);
+  const wholeK = Math.round(km / 1000);
   const value =
-    tenths < 100
-      ? (tenths / 10).toLocaleString("en-US", {
-          maximumFractionDigits: 1,
-          minimumFractionDigits: 1,
-        })
-      : Math.round(units / 1000).toLocaleString("en-US");
+    whole < 1000
+      ? String(whole)
+      : tenthsK < 1000
+        ? `${tenthsK / 10}K`
+        : wholeK < 1000
+          ? `${wholeK}K`
+          : `${Math.round(km / 100_000) / 10}M`;
   return labels.distance.replace("{distance}", value);
 }
 
@@ -325,23 +322,18 @@ export function mapDistance(
 export function placeLines(
   labels: Pick<
     MapScreenLabels,
-    | "distance"
-    | "distanceOne"
-    | "jobObjective"
-    | "jobsProjects"
-    | "optionalEncounter"
-    | "typeLine"
-    | "types"
+    "distance" | "jobObjective" | "jobsProjects" | "optionalEncounter" | "typeLine" | "types"
   >,
   from: Vec,
   job: string | null,
+  worldSide: number,
   place: MapPlace,
 ): string[] {
   const type = placeType(place);
   if (type === null) {
     return [];
   }
-  const distance = mapDistance(labels, Math.hypot(place.x - from.x, place.y - from.y));
+  const distance = mapDistance(labels, wrappedDistance(worldSide, from, place), worldSide);
   // An unidentified place shows its distance alone: its kind stays undisclosed, as its `?` chip.
   if (!place.identified) {
     return [distance];
@@ -1562,11 +1554,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (!state) {
       return [];
     }
-    // Distances run the short way, across the seam where it is nearer.
-    return placeLines(labels, state.map.player, state.job, {
-      ...place,
-      ...nearestImage(worldSide(), state.map.player, place).point,
-    });
+    return placeLines(labels, state.map.player, state.job, worldSide(), place);
   };
   // The panel shows for a selected place, with nothing mapped, or for a reason alone.
   const panelShown = () =>

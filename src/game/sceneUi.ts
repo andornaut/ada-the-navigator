@@ -378,7 +378,7 @@ export function buildScene(scene: UiContext): void {
             {
               description: [
                 point.label && point.label !== kind ? kind : "",
-                mapDistance(mapLabels, point.distance),
+                mapDistance(mapLabels, point.distance, scene.model.state.flight?.topology?.side),
               ]
                 .filter(Boolean)
                 .join(" · "),

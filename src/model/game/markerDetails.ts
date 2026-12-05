@@ -3,7 +3,7 @@ import type { MarkerDetails, PennyMarker } from "../pennyMarkers.ts";
 import type { QuestEntry } from "../questDetails.ts";
 import { questsForObject } from "../questObjectLinks.ts";
 import type { FlightState, OptionalTask } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, wrappedDistance } from "../world/index.ts";
 
 interface MarkerDetailContext {
   readonly label: (key: string) => string;
@@ -26,7 +26,9 @@ export function projectMarkerDetails(
 ): MarkerDetails {
   const { known, storyTargets, waypoints } = projection;
   const { category, id, identified, symbol } = marker;
-  const distance = worldDistance(flightWorldContext(flight), flight.player, marker);
+  // Point cards use the same chart fallback as the Local Map, including for legacy flights.
+  const side = flightWorldContext(flight).worldSide ?? CURRENT_FLIGHT_TOPOLOGY.side;
+  const distance = wrappedDistance(side, flight.player, marker);
   if (!identified) {
     return { kind: "point", point: { category, distance, identified, symbol } };
   }

@@ -6,6 +6,7 @@ import { CONTENT } from "../../data/content.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { GALAXY_SIDE } from "../../data/world.ts";
 import type { MapPlace } from "../../model/map.ts";
 import { MAP_SYMBOL } from "./layout/mapScreen.ts";
 import {
@@ -45,7 +46,7 @@ describe("explored places and posted leads on the map", () => {
     expect(existsSync(new URL(`../../../public${uiIconUrl("map-unknown")}`, import.meta.url))).toBe(
       true,
     );
-    expect(placeLines(LABELS, ADA, null, unknown)).toEqual([mapDistance(LABELS, 400)]);
+    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, unknown)).toEqual(["4.4K km"]);
     expect(placeName(unknown)).toBe(UNKNOWN_SIGNAL);
     expect(placeName(place("growers"))).toBe("growers");
     // A task tint shows on the unknown face as on its edge marker.
@@ -69,56 +70,74 @@ describe("explored places and posted leads on the map", () => {
 });
 
 describe("map distances", () => {
-  it("read light-years of 1000 world units: one decimal below 10, whole from 10", () => {
-    // In world units, so each boundary is exact.
-    const at = (units: number) => mapDistance(LABELS, units);
-    expect(at(400)).toBe("0.4 light-years");
-    expect(at(940)).toBe("0.9 light-years");
-    expect(at(950)).toBe("1 light-year");
-    expect(at(1000)).toBe("1 light-year");
-    expect(at(1050)).toBe("1.1 light-years");
-    expect(at(9940)).toBe("9.9 light-years");
-    expect(at(9950)).toBe("10 light-years");
-    expect(at(10000)).toBe("10 light-years");
-    expect(at(12400)).toBe("12 light-years");
-    expect(at(1_000_000)).toBe("1,000 light-years");
+  it("uses the active side and the nearest wrapped image in the Local Map type line", () => {
+    expect(mapDistance(LABELS, 90_000)).toBe("1M km");
+    expect(mapDistance(LABELS, Math.hypot(90_000, 90_000))).toBe("1.4M km");
+    expect(placeLines(LABELS, ADA, null, 2_000, place("station", { x: 1_000 }))).toEqual([
+      "Station · 1M km",
+    ]);
+    const from = { x: 89_990, y: 0 };
+    const station = place("station", { x: -89_990 });
+    expect(placeLines(LABELS, from, null, GALAXY_SIDE, station)).toEqual(["Station · 222 km"]);
+    expect(placeLines(LABELS, from, null, GALAXY_SIDE, { ...station, identified: false })).toEqual([
+      "222 km",
+    ]);
+  });
+
+  it("rounds each compact band, promoting when rounding reaches the next one", () => {
+    // With this side, one world unit is one kilometer.
+    const at = (km: number) => mapDistance(LABELS, km, 2_000_000);
+    expect(
+      [300, 999.4, 999.5, 4_404, 99_949, 99_950, 133_499, 999_499, 999_500, 1_380_000].map(at),
+    ).toEqual([
+      "300 km",
+      "999 km",
+      "1K km",
+      "4.4K km",
+      "99.9K km",
+      "100K km",
+      "133K km",
+      "999K km",
+      "1M km",
+      "1.4M km",
+    ]);
   });
 });
 
 describe("map place type lines", () => {
   it("follow the type line with the job line on the held job's target only", () => {
     const target = place("station", { job: true, x: 0, y: 12000 });
-    expect(placeLines(LABELS, ADA, "Deliver a seed pod", target)).toEqual([
-      "Station · 12 light-years",
+    expect(placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, target)).toEqual([
+      "Station · 133K km",
       "Job: Deliver a seed pod",
     ]);
-    expect(placeLines(LABELS, ADA, "Deliver a seed pod", place("station"))).toEqual([
-      "Station · 0.4 light-years",
+    expect(placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, place("station"))).toEqual([
+      "Station · 4.4K km",
     ]);
     // A job's own spot is named by the job: it has no type line and no second job line.
     const spot = place("job", { job: true, kind: "job", label: "Find a lost toolbox" });
-    expect(placeLines(LABELS, ADA, "Find a lost toolbox", spot)).toEqual([]);
+    expect(placeLines(LABELS, ADA, "Find a lost toolbox", GALAXY_SIDE, spot)).toEqual([]);
   });
 
   it("labels a pending lead and an optional boss without replacing the place name", () => {
     const lead = place("station", { pendingJobLead: true });
-    expect(placeLines(LABELS, ADA, null, lead)).toEqual([
-      "Station · 0.4 light-years",
+    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, lead)).toEqual([
+      "Station · 4.4K km",
       "Jobs & Projects",
     ]);
     expect(chipFace(lead)).toBe("#feae34");
-    expect(placeLines(LABELS, ADA, "Deliver a seed pod", { ...lead, job: true })).toEqual([
-      "Station · 0.4 light-years",
-      "Job: Deliver a seed pod · Jobs & Projects",
-    ]);
+    expect(
+      placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, { ...lead, job: true }),
+    ).toEqual(["Station · 4.4K km", "Job: Deliver a seed pod · Jobs & Projects"]);
     expect(
       placeLines(
         LABELS,
         ADA,
         null,
+        GALAXY_SIDE,
         place("destination", { label: "Crossbow", optionalEncounter: true }),
       ),
-    ).toEqual(["Story place · 0.4 light-years", "Optional encounter: Crossbow"]);
+    ).toEqual(["Story place · 4.4K km", "Optional encounter: Crossbow"]);
   });
 });
 

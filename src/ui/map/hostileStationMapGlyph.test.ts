@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { HOSTILE_STATION_COPY } from "../../data/hostileStationCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { GALAXY_SIDE } from "../../data/world.ts";
 import type { HostileStationMapStatus, KnownHostileStationMapPlace } from "../../model/map.ts";
 import { MAP_GLYPHS } from "./layout/mapScreen.ts";
 import { createMapPresentationRevision } from "./mapRenderQueue.ts";
@@ -49,10 +50,10 @@ it("presents canonical identified rows without granting services in any current 
     };
     expect(row.label).toBe("Hostile station");
     expect(chipGlyph(row)).toBe("map-hostile-station");
-    expect(placeLines(labels, { x: 0, y: 0 }, null, row)).toEqual([
+    expect(placeLines(labels, { x: 0, y: 0 }, null, GALAXY_SIDE, row)).toEqual([
       labels.typeLine
         .replace("{type}", labels.types.station)
-        .replace("{distance}", labels.distance.replace("{distance}", "0.5")),
+        .replace("{distance}", labels.distance.replace("{distance}", "5.6K")),
     ]);
     for (const inDanger of [false, true]) {
       expect(travelState(inDanger, true, true, row).offered).toBe(false);
