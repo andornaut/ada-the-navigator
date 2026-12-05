@@ -421,6 +421,9 @@ it.each([false, true])(
       scene,
     });
     const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
+    fields.transitionInputBlocked = blocked;
+    const blockInput = runInContext(callback("blockReturnInput"), fields);
+    const input = { preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() };
     const run = runInContext(callback("jumpThen"), fields) as (
       commit: () => boolean,
       prepare: () => void,
@@ -436,6 +439,7 @@ it.each([false, true])(
       true,
     );
     expect(blocked()).toBe(true);
+    blockInput(input);
     expect(prepare.mock.invocationCallOrder[0]).toBeLessThan(play.mock.invocationCallOrder[0]!);
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
@@ -467,6 +471,9 @@ it.each([false, true])(
 
     options.onDone();
     expect(blocked()).toBe(false);
+    blockInput(input);
+    expect(input.preventDefault).toHaveBeenCalledOnce();
+    expect(input.stopImmediatePropagation).toHaveBeenCalledOnce();
     expect(cancelDraw).toHaveBeenCalledOnce();
     expect(dispose).toHaveBeenCalledOnce();
   },
