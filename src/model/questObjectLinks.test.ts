@@ -192,7 +192,7 @@ describe("contextual Use quest fallback", () => {
     expect(model.contextQuestDetails).toBeNull();
   });
 
-  it("answers the same charted landmark only when Use is pressed and preserves the real Scan", () => {
+  it("answers a charted landmark on Use when the chart no longer has a sale step", () => {
     const { model, site } = landmarkContext();
     delete model.state.tasks[1];
     const expected = LANDMARK_SCAN_COPY.outcomeRemembered.replace(
@@ -205,6 +205,10 @@ describe("contextual Use quest fallback", () => {
     expect(model.drainScanOutcomes()).toMatchObject([{ target: { id: site.id } }]);
     expect(model.state.progress[1].charted).toEqual([site.id]);
     expect(model.state.notice).not.toBe(expected);
+    // A sold chart remains charted and has no follow-up instruction.
+    delete model.state.progress[1].unsoldCharts;
+    delete model.state.flight!.trackedJob;
+    delete model.state.flight!.chartStation;
     expect(model.useTarget).toEqual({ action: "use", id: site.id });
 
     const progress = structuredClone(model.state.progress[1]);
