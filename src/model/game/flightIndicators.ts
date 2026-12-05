@@ -10,11 +10,12 @@ import {
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
 
 interface FlightIndicatorReads {
   readonly hasChapter: boolean;
   readonly progress: Readonly<
-    Pick<GalaxyProgress, "holodisk" | "known" | "questItem" | "stations">
+    Pick<GalaxyProgress, "holodisk" | "known" | "questItem" | "stage" | "stations">
   >;
   readonly storyObjective: string | null;
   chapterWaypoint(): Vec | null;
@@ -37,6 +38,7 @@ export function projectFlightIndicators(
     reads.hasChapter && objective
       ? (f.objects.find((object) => object.id === objective) ?? f.world.notables[objective])
       : null;
+  const song = whirlpoolSongWaypoint(f, reads.progress);
   const waypoint = reads.hasChapter ? reads.chapterWaypoint() : null;
   // The flight's world geometry, so the station source reads the flight's own station layout.
   const marked = indicatorTargets(INDICATOR_SOURCES, {
@@ -53,9 +55,11 @@ export function projectFlightIndicators(
             ...worldPoint(flightWorldContext(f), f.player, needle.point),
           },
         }
-      : point
-        ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
-        : {}),
+      : song
+        ? { objectivePoint: { ...song, id: WHIRLPOOL_SONG_TARGET } }
+        : point
+          ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
+          : {}),
     progress: reads.progress,
     questItem: questItemDestination(reads.progress),
   });

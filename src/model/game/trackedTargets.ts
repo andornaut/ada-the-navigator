@@ -20,6 +20,7 @@ import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
+import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
 
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */
 type TrackedTrackTarget = Omit<TrackedTarget, "category"> & { readonly waypoint?: PennyPoint };
@@ -212,6 +213,10 @@ function storyTrackTarget(
   if (needle) {
     const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : model.label(needle.id);
     return trackedWaypoint(needle.id, needle.point, "destination", label);
+  }
+  const song = whirlpoolSongWaypoint(f, model.current());
+  if (song) {
+    return trackedWaypoint(WHIRLPOOL_SONG_TARGET, song, "destination", "Follow the song");
   }
   const id = storyTargets[1] ?? storyTargets[0];
   const place = id ? trackedPlace(model, f, known, revealed, id) : undefined;
