@@ -3847,7 +3847,7 @@ export function batchCaptures(ctx) {
     assert.equal(focused.color, idleColors.color, "Keyboard focus keeps the shared dark label");
     assert.notEqual(
       focused.backgroundImage,
-      idle.backgroundImage,
+      idleColors.backgroundImage,
       "The face still indicates focus",
     );
     await questOnMap.focus();
@@ -3855,31 +3855,33 @@ export function batchCaptures(ctx) {
     await closeMap();
     await page.waitForTimeout(500);
     await ctx.pageShot("salvagers-yard-5-marker.png");
-    // Where the tracked label overlaps the HUD, the HUD draws on top (art/layout.md "Edge markers").
+    // Compare actual hit targets. A transparent full-screen HUD wrapper is not an overlap.
     const stacking = await page.evaluate(() => {
       const label = document.querySelector(".ada-penny-tracked");
       if (!label) {
         return null;
       }
       const box = label.getBoundingClientRect();
-      const hud = [...document.querySelectorAll(".ada-controls *")].find((node) => {
-        const other = node.getBoundingClientRect();
-        return (
-          other.width > 0 &&
-          other.left < box.right &&
-          other.right > box.left &&
-          other.top < box.bottom &&
-          other.bottom > box.top
-        );
-      });
-      if (!hud) {
-        return { overlap: false };
+      const controls = document.querySelectorAll(
+        ".ada-controls button, .ada-controls [role=button]",
+      );
+      for (const hud of controls) {
+        const other = hud.getBoundingClientRect();
+        const left = Math.max(box.left, other.left);
+        const right = Math.min(box.right, other.right);
+        const top = Math.max(box.top, other.top);
+        const bottom = Math.min(box.bottom, other.bottom);
+        if (left >= right || top >= bottom) {
+          continue;
+        }
+        const hits = document.elementsFromPoint((left + right) / 2, (top + bottom) / 2);
+        const badge = hits.findIndex((element) => label.contains(element));
+        const control = hits.findIndex((element) => hud.contains(element));
+        if (badge >= 0 && control >= 0 && badge < control) {
+          return { overlap: true, underHud: false };
+        }
       }
-      const other = hud.getBoundingClientRect();
-      const x = (Math.max(box.left, other.left) + Math.min(box.right, other.right)) / 2;
-      const y = (Math.max(box.top, other.top) + Math.min(box.bottom, other.bottom)) / 2;
-      const top = document.elementFromPoint(x, y);
-      return { overlap: true, underHud: !label.contains(top) };
+      return { overlap: false };
     });
     assert.ok(
       stacking === null || !stacking.overlap || stacking.underHud,
