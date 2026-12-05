@@ -1129,7 +1129,6 @@ a missable dialogue choice.
 | Good Neighbor      | Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies. |
 | Friends Everywhere | Make every optional ally: quest and project allies. |
 | Good Cause         | Fund a community project.                           |
-| Community Builder  | Fund every community project.                       |
 | Full Palette       | Own every ship paint.                               |
 | Fully Armed         | Upgrade one weapon to its final level.               |
 | Complete Arsenal    | Upgrade every weapon to its final level.             |
@@ -1142,9 +1141,8 @@ a missable dialogue choice.
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
 count distinct funded projects. Phantom has no community projects or funding
-badge. Good Cause and Community Builder mark the first and final milestones
-across the game. Each project retains its thank-you, world change and optional
-finale ally.
+badge. Good Cause marks the first funded project. Each project retains its
+thank-you, world change and optional finale ally.
 
 Friends Everywhere counts the distinct allies in the eligible finale roster,
 from fully funded projects and the first completion of activities that supply
@@ -1152,9 +1150,10 @@ an ally. Count eligibility even before the finale or when only some allies can
 appear at once.
 Home Again celebrates Phantom’s final quest. After Archie surrenders and the
 player finishes the aftermath conversation, play Astra’s line and the rose
-trophy notice when flight returns. Good Nose, Smooth Flight, Blockade Breaker
-and the five earlier chapter-completion badges are retired. Keep any earned
-IDs as history, separate from current catalog totals.
+trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
+Breaker, Community Builder and the five earlier chapter-completion badges
+are retired. Keep any earned IDs as history, separate from current catalog
+totals.
 
 Captain’s Challenge accepts a combat victory over any optional named captain:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
@@ -1226,10 +1225,9 @@ the achievement name.
 When a project is fully funded, play the keeper's thank-you first. Keep every
 achievement triggered by that contribution queued until the thank-you finishes
 or the player dismisses it. Then show Astra's achievement line and the matching
-rose trophy notice together. Present one unlock at a time. If the final
-project earns both a galaxy Builder badge and Community Builder, show the
-galaxy badge first. An achievement earned at home or under a covered flight
-surface waits for flight. Preserve urgent dialogue priority.
+rose trophy notice together. Present one unlock at a time. An achievement
+earned at home or under a covered flight surface waits for flight.
+Preserve urgent dialogue priority.
 
 | Achievement        | Astra                                                           |
 | ------------------ | --------------------------------------------------------------- |
@@ -1246,7 +1244,6 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Good Neighbor      | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag. |
 | Friends Everywhere | Every ally is ready to answer our call.                         |
 | Good Cause         | Your first community project is ready.                          |
-| Community Builder  | Every community project is funded.                              |
 | Full Palette       | Every paint scheme is ready to wear.                            |
 | Fully Armed        | That weapon is as tuned as it gets. Ready when you are.    |
 | Complete Arsenal   | Every weapon at its best. Good thing you only need one trigger. |
@@ -1290,7 +1287,6 @@ counts once however often Restart lets Ada repeat it.
 | Clear Skies        | Distinct optional captains defeated, of 4                   |
 | Good Neighbor      | All 4 station-job types and at least 2 galaxies with completed station jobs |
 | Friends Everywhere | Optional allies ever made                                    |
-| Community Builder  | Community projects ever funded                               |
 | Galaxy Builder     | Community projects ever funded in that galaxy                |
 | Full Palette       | Ship paints ever owned, Classic included                     |
 | Fully Armed        | Highest level on any owned weapon, of the final level       |
