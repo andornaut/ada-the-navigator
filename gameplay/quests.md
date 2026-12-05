@@ -171,6 +171,33 @@ the actual earned reward in the same notice. Stardust uses its star icon and
 “+{amount} Stardust”. Other rewards use their own icon and label. Keep the
 reward row for completion notices that award something.
 
+### Guidance after a task step
+
+When a story quest, station job, repeatable activity or community project
+advances to a new actionable objective, update its existing tracker as soon
+as the step commits. Queue a short Astra instruction in the same task
+dialogue style. Show it only after the dialogue acknowledging that step
+finishes or the player dismisses it. Keep the acknowledgement and follow-up
+as separate lines. If the step has no acknowledgement, give Astra a short
+line confirming what Ada did before the instruction. If existing dialogue
+already gives the instruction, use it as the follow-up instead of repeating
+it. Warnings retain their existing priority.
+
+Resolve the next action, named destination and carried or towed item from
+the same current objective that supplies automatic tracking. Respect the
+existing tracking opt-out. Confirm that the step and destination are still
+current when the line is about to show. Show the instruction once per
+committed transition, including through Continue. Do not repeat it when the
+player reopens details, re-enters range or idles on the same step. Skip
+obsolete instructions if the objective changes again. Announce objective
+changes within a multi-step task, not routine partial progress toward an
+unchanged objective.
+
+If the task is complete, show its thanks, reward and completion notice.
+Only give a next instruction if the progression actually starts a new
+objective. For a search, refer to the known search area and keep hidden
+targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-step-lines).
+
 ### Optional quest guidance
 
 - After a job lead is posted, mark the known issuing station on the local map

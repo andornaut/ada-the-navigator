@@ -1001,6 +1001,29 @@ Objectives, in order:
 
 Objective 6 completes automatically.
 
+## Astra’s next-step lines
+
+After the step acknowledgement, use one short line from this set when it
+fits the actual next objective. Fill the destination with its recognized
+map name in sentence form. Fill the item with its normal name in the
+sentence. Use the existing action label only when that action is available
+at the destination. Reuse an authored Astra instruction that already fits.
+
+| Next objective       | Astra                                                              |
+| -------------------- | ------------------------------------------------------------------ |
+| Deliver carried cargo | Let’s take {item} to {destination}. Use {action} when we get there. |
+| Hand over a tow      | Let’s tow {item} to {destination}. Use Deliver when we get there.  |
+| Speak to a contact   | Let’s go to {destination} and talk to {contact}.                    |
+| Scan a known target  | Let’s go to {destination} and scan {target}.                        |
+| Search an area       | Let’s check the marked search area. Penny can help us look.        |
+| Visit or reach a place | Next stop, {destination}.                                       |
+
+For example, after “Tow line attached. We’ll be slow and heavy,” Astra says
+“Let’s tow the seed pod to {destination}. Use Deliver when we get there.”
+The destination is the eligible station or outpost the rescue guidance is
+pointing to. An ordinary completed Survey pays out as usual. It needs a
+handoff line only if it actually advances to a handoff objective.
+
 ## Repeated mechanical Use briefs
 
 PARTY is Astra when the interaction has no person to address. Show Astra's
