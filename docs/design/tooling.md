@@ -61,3 +61,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0439 | Shrink the playable galaxy chart to 180,000 units                         | [ada-0439.md](../work/ada-0439.md) |
 | ada-0498 | Share duplicated helpers and finish the remaining layer moves             | [ada-0498.md](../work/ada-0498.md) |
 | ada-0531 | Prune the routine test suite                                              | [ada-0531.md](../work/ada-0531.md) |
+| ada-0560 | Refine source layout and cooperating interfaces                           | [ada-0560.md](../work/ada-0560.md) |
