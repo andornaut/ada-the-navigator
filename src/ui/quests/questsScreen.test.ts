@@ -213,15 +213,21 @@ class QuestNode extends EventTarget {
     this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, node);
     return node;
   }
-  append(...nodes: QuestNode[]) {
+  append(...nodes: (QuestNode | string)[]) {
     for (const node of nodes) {
-      this.insertBefore(node, null);
+      this.insertBefore(
+        typeof node === "string"
+          ? Object.assign(new QuestNode("#text"), { textContent: node })
+          : node,
+        null,
+      );
     }
   }
   prepend(node: QuestNode) {
     this.insertBefore(node, this.firstElementChild);
   }
-  replaceChildren(...nodes: QuestNode[]) {
+  replaceChildren(...nodes: (QuestNode | string)[]) {
+    this.text = "";
     for (const node of [...this.children]) {
       node.remove();
     }
@@ -548,6 +554,28 @@ it("tracks in place, then Back returns to the same list page and row", () => {
   expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
   expect(producer.reveal.mock.lastCall?.[0].focus).toBe(row());
   expect(onClose).not.toHaveBeenCalled();
+  screen.dispose();
+});
+
+it("keeps a named delivery item inline in the existing description and the reward separate", () => {
+  const { root, screen } = screenFixture(true);
+  const description = "Take the maps to Rivet.";
+  const inlineDescription = {
+    icons: [{ end: 13, icon: "cargo", start: 9 }],
+    text: description,
+  } as const;
+  const job: QuestEntry = {
+    ...trackableJob,
+    line: { ...trackableJob.line, description, inlineDescription, reward: "90 Stardust" },
+  };
+  screen.setState([job], [], 1);
+  screen.open(job.id, "flight");
+  const prose = root.querySelector(".ada-quest-description");
+  const item = prose?.querySelector(".ada-dialogue-inline");
+  expect(prose?.textContent).toBe(description);
+  expect(item?.textContent).toBe("maps");
+  expect(item?.querySelector("img")?.src).toBe(uiIconUrl("icon-cargo-20"));
+  expect(root.querySelector(".ada-quest-reward")?.textContent).toContain("90 Stardust");
   screen.dispose();
 });
 
