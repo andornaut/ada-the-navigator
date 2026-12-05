@@ -33,3 +33,4 @@ explicit answer.
 | ada-0548 | Put Stardust and cargo icons inline in dialogue              | [ada-0548.md](../work/ada-0548.md) |
 | ada-0553 | Label station jobs by their shared category                  | [ada-0553.md](../work/ada-0553.md) |
 | ada-0558 | Format Stardust amounts consistently in dialogue and details | [ada-0558.md](../work/ada-0558.md) |
+| ada-0559 | Format Ore amounts consistently in named text                | [ada-0559.md](../work/ada-0559.md) |
