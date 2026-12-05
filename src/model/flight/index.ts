@@ -152,6 +152,7 @@ export {
   OFFSCREEN_STEP_SECONDS,
   questGuardPlacementContext,
 } from "./flightShared.ts";
+export { oreFieldClear } from "./placement.ts";
 export {
   activateRequiredRoute,
   activateRequiredWhirlpoolRoute,

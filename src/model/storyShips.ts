@@ -7,6 +7,7 @@ import {
 } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
+import { type CartwheelApproach, cartwheelApproachElapsed } from "./cartwheel/approach/index.ts";
 import { fundedProjects, type ProjectProgress } from "./projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
@@ -28,6 +29,7 @@ export interface StorySceneState {
   at: number;
   id: StorySceneId;
   lineDue: boolean;
+  approach?: CartwheelApproach;
   talkPage?: CartwheelDockingTalkPage;
 }
 
@@ -138,8 +140,9 @@ export function storyShips(
   time: number,
 ): StoryShip[] {
   const data = CARTWHEEL_STORY_SHIPS;
+  const elapsed = scene ? cartwheelApproachElapsed(scene, time) : -1;
   const playing =
-    scene && time >= scene.at && time < scene.at + data.scenes[scene.id].duration
+    scene && elapsed >= 0 && elapsed < data.scenes[scene.id].duration
       ? data.scenes[scene.id]
       : undefined;
   const ships: StoryShip[] = [];
@@ -153,7 +156,7 @@ export function storyShips(
         ? dockingPath(docking, id, scripted)
         : scripted;
     if (path) {
-      const { heading, point, thrust } = along(path, time - scene!.at);
+      const { heading, point, thrust } = along(path, elapsed);
       place(id, point, heading, thrust);
     } else if (id !== "blocker" && progress.stage < STAGE_DOCKED) {
       const hold = data.hold[id];

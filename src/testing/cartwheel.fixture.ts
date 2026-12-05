@@ -1,9 +1,11 @@
 import type { GameContent } from "../data/types.ts";
+import { cartwheelApproachWaypoint } from "../model/cartwheel/approach/index.ts";
 import { hit } from "../model/flight/hitResolution.ts";
 import type { GameModel } from "../model/game/gameModel.ts";
 import { stationPopulationObjects } from "../model/hostileStations/index.ts";
 import { HUB_STATION } from "../model/stations/index.ts";
 import type { SpaceObject } from "../model/types.ts";
+import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -52,4 +54,22 @@ export function completeCartwheelHubIntroductionFixture(model: GameModel): void 
   }
   model.chooseStationTalk(intro, "continue");
   model.undock();
+}
+
+/** Test support: fly to the current approach waypoint using ordinary movement inputs. */
+export function flyCartwheelApproachFixture(model: GameModel): void {
+  const flight = model.state.flight!;
+  const phase = flight.storyScene?.approach?.phase;
+  const world = flightWorldContext(flight);
+  for (let frame = 0; frame < 360; frame++) {
+    const target = cartwheelApproachWaypoint(flight);
+    if (!target || flight.storyScene?.approach?.phase !== phase) {
+      return;
+    }
+    const delta = worldDelta(world, flight.player, target);
+    const distance = Math.hypot(delta.x, delta.y);
+    const move = distance > 0 ? { x: delta.x / distance, y: delta.y / distance } : idle.move;
+    model.step(1 / 60, { ...idle, move, throttle: 0.45 });
+  }
+  throw new Error(`Cartwheel did not reach the ${phase} approach waypoint`);
 }

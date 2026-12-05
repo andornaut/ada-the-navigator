@@ -87,6 +87,7 @@ import {
   UPGRADE_WEAPONS,
   type UpgradeLevels,
   validActivity,
+  validCartwheelApproach,
   validExplorationSites,
   validExplorationState,
   validExploredRecord,
@@ -1846,6 +1847,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           typeof f.storyScene.lineDue === "boolean" &&
           typeof f.storyScene.id === "string" &&
           Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, f.storyScene.id) &&
+          (f.storyScene.approach === undefined ||
+            (f.galaxy === 2 &&
+              f.storyScene.id === "docking" &&
+              validCartwheelApproach(f.storyScene.approach) &&
+              (f.storyScene.lineDue || f.storyScene.approach.phase === "arrived"))) &&
           (f.storyScene.talkPage === undefined ||
             (f.galaxy === 2 &&
               f.storyScene.id === "docking" &&
@@ -1853,7 +1859,10 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
               isCartwheelDockingTalkPage(f.storyScene.talkPage) &&
               typeof f.time === "number" &&
               Number.isFinite(f.time) &&
-              f.time >= Number(f.storyScene.at) + CARTWHEEL_STORY_SHIPS.scenes.docking.duration))
+              (isRecord(f.storyScene.approach)
+                ? f.storyScene.approach.phase === "arrived"
+                : f.time >=
+                  Number(f.storyScene.at) + CARTWHEEL_STORY_SHIPS.scenes.docking.duration)))
         )
       ) {
         return null;

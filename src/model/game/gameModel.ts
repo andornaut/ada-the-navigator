@@ -120,6 +120,12 @@ import {
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import {
+  cartwheelApproachPending,
+  startCartwheelApproach,
+  stepCartwheelApproach,
+} from "../cartwheel/approach/index.ts";
+import { cartwheelMiningChoices } from "../cartwheel/mining/index.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartPrice, chartSaleLine, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
@@ -1778,7 +1784,7 @@ export class GameModel {
         y: relay.y,
       });
     }
-    return places;
+    return [...places, ...cartwheelMiningChoices(this.content, f, progress)];
   }
 
   /** A named place's entry: a story destination, before it is placed too, a station or a landmark. */
@@ -2262,6 +2268,10 @@ export class GameModel {
   }
   /** The index of a galaxy's current story objective in its chapter's objectives. */
   private objectiveIndex(galaxy: GalaxyNumber): number {
+    const flight = this.state.flight;
+    if (galaxy === 2 && flight?.galaxy === galaxy && cartwheelApproachPending(flight)) {
+      return 4;
+    }
     const context = galaxy === this.state.selectedGalaxy ? this.chapterContext() : undefined;
     const chapterIndex =
       context && chapterRuntime(context.flight.galaxy)?.objectiveIndex?.(context);
@@ -4680,6 +4690,7 @@ export class GameModel {
     }
     if (f.galaxy === 2) {
       this.cueCapitalBoss(2);
+      stepCartwheelApproach(f);
       const scene = f.storyScene;
       const blocked = CARTWHEEL_STORY_SHIPS.scenes.blocked;
       if (
@@ -5414,7 +5425,7 @@ export class GameModel {
           f.storyScene = { at: f.time, id: "blocked", lineDue: true };
         } else if (p.stage === 4 && p.deposited >= c) {
           p.stage = 5;
-          f.storyScene = { at: f.time, id: "docking", lineDue: true };
+          f.storyScene = startCartwheelApproach(f.time);
           this.complete();
         }
         if (p.stage === 2 && p.deposited >= b) {

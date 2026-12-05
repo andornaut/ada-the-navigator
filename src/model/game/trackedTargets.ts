@@ -2,10 +2,15 @@
  * Tracked quest targets (gameplay/quests.md "Tracked quest objective"): where the story and job
  * tracks send Ada, as places, revealed places or waypoints, read from GameModel through a context.
  */
+import { CAST } from "../../data/cast.ts";
 import type { JobType } from "../../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { Vec } from "../../data/types.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
+import {
+  CARTWHEEL_APPROACH_TARGET,
+  cartwheelApproachWaypoint,
+} from "../cartwheel/approach/index.ts";
 import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
 import { landmarkById, landmarkLabel } from "../landmarks.ts";
 import type { RevealedMapPlace } from "../map.ts";
@@ -213,6 +218,12 @@ function storyTrackTarget(
   if (needle) {
     const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : model.label(needle.id);
     return trackedWaypoint(needle.id, needle.point, "destination", label);
+  }
+  const approach = cartwheelApproachWaypoint(f);
+  if (approach) {
+    const label =
+      f.storyScene?.approach?.phase === "meet" ? CAST.mica.name : model.destinationLabel("hub");
+    return trackedWaypoint(CARTWHEEL_APPROACH_TARGET, approach, "destination", label);
   }
   const song = whirlpoolSongWaypoint(f, model.current());
   if (song) {

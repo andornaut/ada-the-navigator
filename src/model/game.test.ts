@@ -10,7 +10,10 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
-import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
+import {
+  completeCartwheelHubIntroductionFixture,
+  flyCartwheelApproachFixture,
+} from "../testing/cartwheel.fixture.ts";
 import { playOpening, readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
@@ -281,9 +284,14 @@ function recoverHolodisk(model: GameModel) {
     // Dock waits for the docking scene and its line, then the hub's shop sells the holodisk.
     const flight = model.state.flight!;
     if (flight.storyScene?.lineDue) {
-      flight.storyScene.at =
-        flight.time - CARTWHEEL_STORY_SHIPS.scenes[flight.storyScene.id].duration;
-      model.step(0.01, idle);
+      if (flight.storyScene.approach) {
+        flyCartwheelApproachFixture(model);
+        flyCartwheelApproachFixture(model);
+      } else {
+        flight.storyScene.at =
+          flight.time - CARTWHEEL_STORY_SHIPS.scenes[flight.storyScene.id].duration;
+        model.step(0.01, idle);
+      }
       for (let line = 0; line < 10 && model.state.dialogue; line++) {
         model.choose("continue");
       }
@@ -784,6 +792,7 @@ it("finishes the mounted chapters in route order and resumes each terminal state
     CONTENT.tuning.miningMilestones[2] - model.state.progress[2].deposited;
   talk(model, "hub");
   expect(model.state.flight!.storyScene).toEqual({
+    approach: { fraction: 0, phase: "meet" },
     at: model.state.flight!.time,
     id: "docking",
     lineDue: true,

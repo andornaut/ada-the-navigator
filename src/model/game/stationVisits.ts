@@ -48,7 +48,9 @@ export function readyHubDockingScene(state: GameState): FlightState["storyScene"
   return flight?.galaxy === 2 &&
     scene?.id === "docking" &&
     scene.lineDue &&
-    flight.time >= scene.at + CARTWHEEL_STORY_SHIPS.scenes.docking.duration
+    (scene.approach
+      ? scene.approach.phase === "arrived"
+      : flight.time >= scene.at + CARTWHEEL_STORY_SHIPS.scenes.docking.duration)
     ? scene
     : undefined;
 }

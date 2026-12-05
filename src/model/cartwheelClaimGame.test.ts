@@ -13,6 +13,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
   completeCartwheelHubIntroductionFixture,
+  flyCartwheelApproachFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
@@ -455,9 +456,14 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
 
   const scene = flight.storyScene!;
   const { duration } = CARTWHEEL_STORY_SHIPS.scenes.docking;
-  expect(scene).toEqual({ at: flight.time, id: "docking", lineDue: true });
+  expect(scene).toEqual({
+    approach: { fraction: 0, phase: "meet" },
+    at: flight.time,
+    id: "docking",
+    lineDue: true,
+  });
   const money = model.state.economy.stardust;
-  flight.time = scene.at + duration / 2;
+  flight.time = scene.at + duration;
   model.step(0.001, idle);
   expect(model.contextAction).toBeUndefined();
   model.interact();
@@ -467,6 +473,32 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   flight = model.state.flight!;
   expect(flight.storyScene).toEqual(scene);
   expect(model.contextAction).toBeUndefined();
+  expect(model.objective).toBe(CONTENT.chapters[2]!.objectives[4]);
+  expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+    text: CONTENT.chapters[2]!.objectives[4],
+  });
+
+  const approach = relaunch(CONTENT, model.save());
+  const staged = approach.state.flight!;
+  expect(staged.storyScene?.approach?.phase).toBe("meet");
+  const initialGuide = approach.indicatorTargets.find(({ id }) => id === "cartwheel:approach");
+  expect(initialGuide).toBeDefined();
+  flyCartwheelApproachFixture(approach);
+  expect(staged.storyScene?.approach?.phase).toBe("return");
+  expect(approach.indicatorTargets.find(({ id }) => id === "cartwheel:approach")).not.toEqual(
+    initialGuide,
+  );
+  const returning = relaunch(CONTENT, approach.save());
+  expect(returning.state.flight?.storyScene).toEqual(staged.storyScene);
+  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[4]);
+  flyCartwheelApproachFixture(returning);
+  expect(returning.state.flight?.storyScene?.approach).toEqual({ phase: "arrived" });
+  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[5]);
+  expect(returning.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+    text: CONTENT.chapters[2]!.objectives[5],
+  });
+  expect(returning.contextAction).toBe("talk");
+
   flight.dangerFor = 0;
   model.returnHome();
   expect(model.state.progress[2].replayScene).toBe("docking");
