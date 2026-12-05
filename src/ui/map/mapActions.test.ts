@@ -39,21 +39,21 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 );
-function actual(name: string): string {
+function actual(name: string, input = source): string {
   let found: ts.Node | undefined;
   const visit = (node: ts.Node) => {
     if (
       !["chip", "screen"].includes(name) &&
       ts.isVariableDeclaration(node) &&
-      node.name.getText(source) === name
+      node.name.getText(input) === name
     ) {
       found = node.initializer;
     }
     if (
       name === "screen" &&
       ts.isCallExpression(node) &&
-      node.expression.getText(source) === "registerAction" &&
-      node.arguments[1]?.getText(source) === name
+      node.expression.getText(input) === "registerAction" &&
+      node.arguments[1]?.getText(input) === name
     ) {
       found = node;
     }
@@ -63,36 +63,36 @@ function actual(name: string): string {
       ts.isObjectBindingPattern(node.name) &&
       node.name.elements.some(
         ({ name, propertyName }) =>
-          name.getText(source) === "chip" && propertyName?.getText(source) === "button",
+          name.getText(input) === "chip" && propertyName?.getText(input) === "button",
       ) &&
       node.initializer &&
       ts.isCallExpression(node.initializer) &&
-      node.initializer.expression.getText(source) === "createMapButton"
+      node.initializer.expression.getText(input) === "createMapButton"
     ) {
       found = node.initializer;
     }
     if (
       ["close", "dispose"].includes(name) &&
       ts.isMethodDeclaration(node) &&
-      node.name.getText(source) === name
+      node.name.getText(input) === name
     ) {
       found = node;
     }
     if (
       ["pointerdown", "pointermove", "wheel"].includes(name) &&
       ts.isCallExpression(node) &&
-      node.expression.getText(source) === "screen.addEventListener" &&
-      node.arguments[0]?.getText(source) === JSON.stringify(name)
+      node.expression.getText(input) === "screen.addEventListener" &&
+      node.arguments[0]?.getText(input) === JSON.stringify(name)
     ) {
       found = node;
     }
     ts.forEachChild(node, visit);
   };
-  visit(source);
+  visit(input);
   if (!found) {
     throw new Error(`Missing actual Map action ${name}`);
   }
-  return found.getText(source);
+  return found.getText(input);
 }
 it("measures and paints header ink with its computed font when shorthand is empty", () => {
   let computed = {
@@ -127,8 +127,14 @@ it("measures and paints header ink with its computed font when shorthand is empt
     pixels: (value: number) => `${value}px`,
     textMeasure: measure,
   });
+  const headerSource = ts.createSourceFile(
+    "mapHeader.ts",
+    readFileSync(new URL("./mapHeader.ts", import.meta.url), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
   const measureInk = runInContext(
-    ts.transpileModule(`(${actual("measureInk")})`, {
+    ts.transpileModule(`(${actual("measureInk", headerSource)})`, {
       compilerOptions: { target: ts.ScriptTarget.ES2023 },
     }).outputText,
     context,
