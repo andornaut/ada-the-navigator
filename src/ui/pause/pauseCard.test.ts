@@ -772,9 +772,10 @@ it.each([
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     const travel = button(map, "map-travel");
     const quest = button(map, "map-quest");
-    // Travel here, then Quest, each on its own face in the place's action footer.
-    const faces = travel.parentElement!.parentElement!.children;
-    expect(faces.map((face) => face.children[0])).toEqual([travel, quest]);
+    const track = button(map, "map-track");
+    const actions = map.querySelector(".ada-map-place-actions")!;
+    expect(actions.children).toEqual([travel, quest, track]);
+    expect(track.hidden).toBe(true);
     expect(travel.hidden).toBe(!travelOffered);
     expect(quest.hidden).toBe(false);
     expect(quest.getAttribute("aria-label")).toBe(count === 1 ? "Quest: Bring food" : "Quest");
@@ -864,7 +865,7 @@ it.each(["map-zoomIn", "map-travel"])(
   },
 );
 
-it("publishes the hidden Local Map field and its nine chrome nodes already bound", () => {
+it("publishes the hidden Local Map field and all ten chrome nodes already bound", () => {
   const root = mountedRoot();
   const append = root.append.bind(root);
   const registered = new Set<HTMLElement>();
@@ -912,6 +913,7 @@ it("publishes the hidden Local Map field and its nine chrome nodes already bound
         "map-quest",
         "map-quests",
         "map-recentre",
+        "map-track",
         "map-travel",
         "map-zoomIn",
         "map-zoomOut",
@@ -946,11 +948,11 @@ it("rejects a missing Map chrome binding before publication and releases owned b
   });
   expect(() => standaloneMap(root)).toThrow("no registered action binding");
   expect(append).not.toHaveBeenCalled();
-  expect(disposals).toHaveLength(9);
+  expect(disposals).toHaveLength(10);
   for (const dispose of disposals) {
     expect(dispose).toHaveBeenCalledOnce();
   }
-  expect(buttons).toHaveLength(8);
+  expect(buttons).toHaveLength(9);
   for (const element of buttons) {
     expect(() => actionBinding.assertAdaActionMetadata(element)).toThrow(
       "no registered action binding",
