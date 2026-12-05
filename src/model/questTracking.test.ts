@@ -13,6 +13,7 @@ import { createFlight, ensureDestinationAt, ensureStation } from "./flight/index
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import type { MapPlace } from "./map.ts";
+import { markerKnowledgeStore } from "./markerBindings.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
 import { flightWorldContext, worldPoint } from "./world/index.ts";
@@ -184,6 +185,87 @@ function mapPlace(model: GameModel, id: string): MapPlace {
   expect(place, id).toBeDefined();
   return place!;
 }
+
+describe("edge marker point tracking", () => {
+  it("toggles the same unknown marker twice outside the explored map and leaves quest tracks alone", () => {
+    const { flight, growers, model, progress, salvagers, workshop } = fixture();
+    progress.known = progress.known.filter((id) => id !== growers.id);
+    progress.explored = "";
+    growers.y = 2000;
+    const knowledge = markerKnowledgeStore(progress, flight, (id) => id === growers.id);
+    knowledge.set(growers.id, "sensed");
+    model.state.tasks[1] = delivery(salvagers);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    const questTracks = model.trackedQuestIds;
+
+    const markers = () => model.targetMarkers(GAME_AREA, { readOnly: true });
+    const marker = markers().find(({ id }) => id === growers.id)!;
+    expect(marker).toMatchObject({ identified: false });
+    expect(model.map?.places.some(({ id }) => id === growers.id)).toBe(false);
+    expect(model.markerPointTracking(marker)).toEqual({ kind: "other", tracked: false });
+    expect(model.markerPointTracking({ ...marker })).toBeNull();
+    expect(model.toggleMarkerPointTracking({ ...marker })).toBe(false);
+    const before = structuredClone(progress);
+    expect(model.toggleMarkerPointTracking(marker)).toBe(true);
+    expect(flight.trackedOther).toEqual({ id: growers.id });
+    expect(model.markerPointTracking(marker)).toEqual({ kind: "other", tracked: true });
+    expect(markers().find(({ id }) => id === growers.id)).toMatchObject({
+      identified: false,
+      symbol: "destination",
+      trackedLabel: "Unknown signal",
+    });
+
+    flight.player = { x: growers.x, y: growers.y - 5 };
+    expect(markers().find(({ id }) => id === growers.id)).toMatchObject({
+      identified: false,
+      onScreen: true,
+      trackedLabel: "Unknown signal",
+    });
+    expect(model.toggleMarkerPointTracking(marker)).toBe(true);
+    expect(flight.trackedOther).toBeUndefined();
+    expect(markers().some(({ id }) => id === growers.id)).toBe(false);
+    expect(model.trackedQuestIds).toEqual(questTracks);
+    expect(questTracks).toEqual(["story:1:1", "job:1:delivery"]);
+    expect(markers().find(({ id }) => id === workshop.id)?.taskCategory).toBe("story");
+    expect(progress).toEqual(before);
+  });
+
+  it("revalidates the flight, marker disclosure, quests and live target before changing the track", () => {
+    const { flight, growers, model, progress, salvagers } = fixture();
+    progress.known = progress.known.filter((id) => id !== growers.id);
+    growers.y = 2000;
+    markerKnowledgeStore(progress, flight, (id) => id === growers.id).set(growers.id, "sensed");
+    const findMarker = () =>
+      model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === growers.id)!;
+    const original = findMarker();
+    expect(model.markerPointTracking(original)).toEqual({ kind: "other", tracked: false });
+    growers.y = TARGET_MARKER_RANGE + 1;
+    expect(model.toggleMarkerPointTracking(original)).toBe(false);
+    growers.y = 2000;
+    expect(model.toggleMarkerPointTracking(original)).toBe(true);
+    growers.hp = 0;
+    expect(model.markerPointTracking(original)).toBeNull();
+    expect(model.toggleMarkerPointTracking(original)).toBe(false);
+    growers.hp = 1;
+
+    model.markerTargetDisplayed(growers.id);
+    expect(model.toggleMarkerPointTracking(original)).toBe(false);
+    const identified = findMarker();
+    expect(model.markerPointTracking(identified)).toEqual({ kind: "other", tracked: true });
+    model.state.tasks[1] = delivery(salvagers);
+    expect(model.markerDetails(identified)).toMatchObject({ kind: "quest" });
+    expect(model.markerPointTracking(identified)).toBeNull();
+    expect(model.toggleMarkerPointTracking(identified)).toBe(false);
+    expect(flight.trackedOther).toEqual({ id: growers.id });
+
+    delete model.state.tasks[1];
+    model.returnHome();
+    model.startGalaxy(1);
+    expect(model.state.flight).not.toBe(flight);
+    expect(model.state.flight?.trackedOther).toBeUndefined();
+    expect(model.toggleMarkerPointTracking(identified)).toBe(false);
+  });
+});
 
 describe("Map tracking", () => {
   it("keeps a signal in Other after identification, and toggles the three slots independently", () => {

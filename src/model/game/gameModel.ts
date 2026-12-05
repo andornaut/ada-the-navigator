@@ -1736,6 +1736,54 @@ export class GameModel {
 
   /** Resolve a displayed flight marker against current world and quest state without updating it. */
   markerDetails(marker: PennyMarker): MarkerDetails | null {
+    return this.liveMarkerDetails(marker)?.details ?? null;
+  }
+
+  /** The displayed point's tracking action, available while its disclosure stays current. */
+  markerPointTracking(
+    marker: PennyMarker,
+  ): { readonly kind: "station" | "other"; readonly tracked: boolean } | null {
+    return this.markerPointTrack(marker)?.action ?? null;
+  }
+
+  /** Toggle the manual track without changing quest tracking or recording a discovery. */
+  toggleMarkerPointTracking(marker: PennyMarker): boolean {
+    const track = this.markerPointTrack(marker);
+    if (!track) {
+      return false;
+    }
+    const { action, flight, id } = track;
+    if (action.tracked) {
+      delete flight.trackedOther;
+    } else {
+      flight.trackedOther = { id };
+    }
+    return true;
+  }
+
+  private markerPointTrack(marker: PennyMarker) {
+    // The same modal can toggle again after its own action adds or removes an edge label.
+    const live = this.liveMarkerDetails(marker, { allowTrackedLabelChange: true });
+    if (!live || live.details.kind !== "point") {
+      return null;
+    }
+    const { current, details, flight } = live;
+    const tracked = flight.trackedOther?.id === current.id;
+    if (!tracked && !this.markerPoint(flight, current.id)) {
+      return null;
+    }
+    const { identified, symbol } = details.point;
+    const kind =
+      identified && (symbol === "station" || symbol === "hostileStation")
+        ? ("station" as const)
+        : ("other" as const);
+    return { action: { kind, tracked }, flight, id: current.id };
+  }
+
+  private liveMarkerDetails(
+    marker: PennyMarker,
+    options: { readonly allowTrackedLabelChange?: true } = {},
+  ) {
     const view = this.markerViews.get(marker);
     const flight = this.state.flight;
     if (
@@ -1757,11 +1805,11 @@ export class GameModel {
     if (
       !current ||
       current.identified !== marker.identified ||
-      current.trackedLabel !== marker.trackedLabel
+      (!options.allowTrackedLabelChange && current.trackedLabel !== marker.trackedLabel)
     ) {
       return null;
     }
-    return projectMarkerDetails(
+    const details = projectMarkerDetails(
       {
         label: (key) => this.label(key),
         quests: () => this.quests,
@@ -1772,6 +1820,7 @@ export class GameModel {
       { known, storyTargets, waypoints },
       current,
     );
+    return { current, details, flight };
   }
 
   /** Retained presentation facade; all targets now use the same registry. */
