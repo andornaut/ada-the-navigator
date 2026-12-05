@@ -108,7 +108,7 @@ export function shopItemDetail(
           ? [current, labels.detailMaxed ?? ""]
           : offered === undefined
             ? [current, ...overview]
-            : [current, labels.detailNextLevel ?? "", ...effect],
+            : [current, ...effect],
       level: offered ?? level.current,
       name,
     };

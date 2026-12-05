@@ -109,7 +109,7 @@ describe("shop rows on the station view", () => {
       price: 900,
     } as const;
     expect(shopItemDetail(ECONOMY, labels, shield)).toEqual({
-      description: ["Level 2 of 4", "Next level", "A bigger shield that refills faster."],
+      description: ["Level 2 of 4", "A bigger shield that refills faster."],
       level: 3,
       name: "Shield",
     });
@@ -196,7 +196,7 @@ describe("shop rows on the station view", () => {
     for (const level of [1, 2, 3]) {
       economy.levels.weapons.multiLaser = level;
       expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, upgrade, 5))).toEqual({
-        description: [`Level ${level} of 4`, "Next level", "Two more bolts."],
+        description: [`Level ${level} of 4`, "Two more bolts."],
         level: level + 1,
         name: "Multi-Laser",
       });
@@ -212,7 +212,7 @@ describe("shop rows on the station view", () => {
     expect(early.description).not.toContain("Fully upgraded.");
     const available = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 5));
     expect(available).toMatchObject({
-      description: ["Level 3 of 4", "Next level", "Raises top speed and shortens acceleration."],
+      description: ["Level 3 of 4", "Raises top speed and shortens acceleration."],
       level: 4,
     });
     economy.levels.engine = 4;

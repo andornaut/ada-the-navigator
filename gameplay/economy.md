@@ -615,7 +615,7 @@ applicable.
 
 An upgrade card shows the upgrade's shop name (`weaponUpgrade`, `shield`,
 `engineTuning` or `tractorBeam`), Ada's current level as `level`, then
-`detailNextLevel` and what the next level adds, from the table below. At the
+what the next level adds, from the table below. At the
 maximum level, it shows `detailMaxed` instead.
 
 | Upgrade       | Level 2 adds                           | Level 3 adds    |
@@ -801,7 +801,6 @@ The shield shop row reuses the existing `shield` label.
 | `engineTuning`       | Engine                                                                    |
 | `tractorBeam`        | Tractor beam                                                              |
 | `shipPaint`          | Ship paint                                                                |
-| `detailNextLevel`    | Next level                                                                |
 | `detailMaxed`        | Fully upgraded.                                                           |
 | `detailUnlimited`    | Unlimited                                                                 |
 | `detailIncludesAmmo` | Comes with 3 ammo packs.                                                  |
