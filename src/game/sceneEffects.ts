@@ -1,8 +1,16 @@
 // Stardust zips and rock breaks.
 // Functions over the scene's EffectsContext.
-import type { Scene } from "phaser";
+import { Math as PhaserMath, type Scene } from "phaser";
 
-import { drawnRockId, playDepth, reducedAt, rockArt, zipAt } from "../art/index.ts";
+import {
+  drawnRockId,
+  playDepth,
+  QUEST_CONSTELLATION,
+  questConstellation,
+  reducedAt,
+  rockArt,
+  zipAt,
+} from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { rockFrame } from "../model/index.ts";
 import type { GameScene } from "./scene.ts";
@@ -192,4 +200,28 @@ export function drawRockBreaks(scene: EffectsContext): void {
     keylineSprite(scene, "asteroid", `break:${rock.id}`, rock.sprite);
     return true;
   });
+}
+
+/** Paint beside Ada in the same projected space as the other flight effects. */
+export function drawQuestConstellation(
+  ink: GameScene["overlay"],
+  pivot: GameScene["ship"],
+  age: number,
+): void {
+  const frame = questConstellation(age, pivot);
+  if (!frame) {
+    return;
+  }
+  const { cream, gold, ink: edge } = QUEST_CONSTELLATION;
+  const { alpha, path, stars } = frame;
+  if (path.length > 1) {
+    const points = path.map(({ x, y }) => new PhaserMath.Vector2(x, y));
+    ink.lineStyle(2.8, edge, alpha).strokePoints(points);
+    ink.lineStyle(1.2, gold, alpha).strokePoints(points);
+  }
+  for (const star of stars) {
+    const points = star.map(({ x, y }) => new PhaserMath.Vector2(x, y));
+    ink.lineStyle(1.4, edge, alpha).strokePoints(points, true);
+    ink.fillStyle(cream, alpha).fillPoints(points, true);
+  }
 }

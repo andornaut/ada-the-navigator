@@ -691,6 +691,7 @@ export class GameModel {
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
   private rescueHandoffs: RescueHandoff[] = [];
+  private questCompletions: FlightState[] = [];
   state: GameState;
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
@@ -2721,6 +2722,16 @@ export class GameModel {
     return outcomes;
   }
 
+  /** Newly completed non-rescue quests, for the local flight presentation only. */
+  drainQuestCompletions(flight: FlightState | null): number {
+    if (this.questCompletions.length === 0) {
+      return 0;
+    }
+    const count = this.questCompletions.filter((owner) => owner === flight).length;
+    this.questCompletions.length = 0;
+    return count;
+  }
+
   /** Paid rescue handoffs are transient and leave the model exactly once. */
   drainRescueHandoffs(): readonly RescueHandoff[] {
     const handoffs = this.rescueHandoffs;
@@ -4000,6 +4011,10 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
     this.showScene(scene);
   }
   private complete(): void {
+    const flight = this.state.flight;
+    if (flight && !this.current.questComplete) {
+      this.questCompletions.push(flight);
+    }
     this.current.questComplete = true;
     if (this.current.holodisk) {
       this.notify(this.label("chapterComplete"), "reading");
@@ -5926,6 +5941,10 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
   }
   private notifyJobCompletion(galaxy: GalaxyNumber, giver: string | undefined, text: string): void {
     this.notify(text, "reading");
+    const flight = this.state.flight;
+    if (flight?.galaxy === galaxy) {
+      this.questCompletions.push(flight);
+    }
     this.jobCompletion = {
       clock: this.noticeClock,
       contact: giver
@@ -6212,6 +6231,8 @@ ${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
         this.reconcileScannedSurvey(flight, "remembered");
         this.clearRemovedTracking(flight);
       }
+      // Restoring legacy outcomes does not celebrate them again.
+      this.questCompletions = [];
       if (this.resumeHeldStory()) {
         return;
       }

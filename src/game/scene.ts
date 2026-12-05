@@ -189,7 +189,13 @@ import {
   drawBackdropLayers,
 } from "./sceneBackdrop.ts";
 import { drawEarlyEncounters } from "./sceneEarlyEncounters.ts";
-import { drawRockBreaks, drawZips, startRockBreaks, startZips } from "./sceneEffects.ts";
+import {
+  drawQuestConstellation,
+  drawRockBreaks,
+  drawZips,
+  startRockBreaks,
+  startZips,
+} from "./sceneEffects.ts";
 import { drawEffect, drawEnemyWeapons, enemyWeaponsView } from "./sceneEnemies.ts";
 import { ForwardJetComposition } from "./sceneForwardJets.ts";
 import { createGuideLights } from "./sceneGuideLights.ts";
@@ -224,6 +230,7 @@ import {
   flushScene,
   observeFeedback,
   observeWeaponEquip,
+  questConstellationAge,
   refreshScene,
   renderConversation,
 } from "./sceneUi.ts";
@@ -1463,6 +1470,10 @@ export class GameScene extends Scene {
     // Use the visible source sprite to draw Ada's hull keyline before the compositor replaces it.
     if (composed) {
       this.ship.setVisible(false);
+    }
+    const constellationAge = questConstellationAge(this);
+    if (constellationAge !== undefined) {
+      drawQuestConstellation(this.overlay, this.ship, constellationAge);
     }
     drawUseCallout(this, flight);
   }

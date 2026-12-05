@@ -21,6 +21,7 @@ import {
   HOLODISK_FRAMES,
   lightGalaxy,
   markerHue,
+  QUEST_CONSTELLATION,
   RASTER_SCALE_EVENT,
   readAboardArt,
   readBeaconArt,
@@ -161,6 +162,9 @@ const scanViews = new WeakMap<
   object,
   {
     equipFlight?: FlightState;
+    questFlight?: FlightState;
+    questPending?: number;
+    questStarted?: number;
     view: ReturnType<typeof createScanFeedbackView>;
     state: GameModel["state"];
     time: number | undefined;
@@ -1440,6 +1444,7 @@ export function buildScene(scene: UiContext): void {
     if (scan) {
       scan.time = undefined;
       scan.view.renderEquip(true, scene.time.now);
+      scan.view.renderQuestCompletion(false);
     }
     pauseNetworkPlayClock(scene);
     scene.controls.reset();
@@ -1591,6 +1596,26 @@ function visibleRescueHandoff(scene: UiContext) {
     : null;
 }
 
+/** The flight overlay draws only while the completion label's flight is current and uncovered. */
+export function questConstellationAge(scene: UiContext): number | undefined {
+  const scan = scanViews.get(scene);
+  const { dialogue, docked, flight, mode } = scene.model.state;
+  return scan?.questStarted !== undefined &&
+    flight === scan.questFlight &&
+    mode === "space" &&
+    !dialogue &&
+    !docked &&
+    scene.enabled &&
+    !scene.settingsOpen &&
+    !scene.controls.navigationCovered() &&
+    !scene.jumping &&
+    !scene.startShown &&
+    !scene.reducedMotion &&
+    !document.hidden
+    ? scene.time.now - scan.questStarted
+    : undefined;
+}
+
 /** The conversation box, in the desktop wording without a coarse pointer. */
 export function renderConversation(scene: UiContext, refreshTracking = false): void {
   const emergency = scene.emergencyReturn.line;
@@ -1674,6 +1699,37 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     scan.time = scanCovered ? undefined : now;
     scan.view.render({ covered: scanCovered, time: now }, elapsed);
     scan.view.renderEquip(scanCovered, now, line?.key);
+    if (flight !== scan.questFlight) {
+      delete scan.questStarted;
+      delete scan.questPending;
+      if (flight) {
+        scan.questFlight = flight;
+      } else {
+        delete scan.questFlight;
+      }
+    }
+    const questCompletions = scene.model.drainQuestCompletions(flight);
+    if (questCompletions) {
+      scan.questPending = (scan.questPending ?? 0) + questCompletions;
+    }
+    const rescue = scene.rescueHandoff;
+    if (
+      !scanCovered &&
+      rescue &&
+      !rescue.celebrated &&
+      line?.key === `rescue:${rescue.handoff.quest.id}:${rescue.started}`
+    ) {
+      rescue.celebrated = true;
+      scan.questPending = (scan.questPending ?? 0) + 1;
+    }
+    if (scan.questStarted !== undefined && now - scan.questStarted >= QUEST_CONSTELLATION.labelMs) {
+      delete scan.questStarted;
+    }
+    if (!scanCovered && scan.questStarted === undefined && scan.questPending) {
+      scan.questPending--;
+      scan.questStarted = now;
+    }
+    scan.view.renderQuestCompletion(!scanCovered && scan.questStarted !== undefined, line?.key);
   }
   const penny = pennyLayers.get(scene);
   if (!penny) {

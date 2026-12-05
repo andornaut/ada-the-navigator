@@ -63,6 +63,17 @@ function createShortFlightPanel(parent: HTMLElement, className: string) {
 export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElement) {
   const panel = createShortFlightPanel(parent, "ada-scan-feedback");
   const equip = createShortFlightPanel(parent, "ada-weapon-equip-notice");
+  const completion = createShortFlightPanel(parent, "ada-quest-complete");
+  completion.textContent = "Quest complete";
+  Object.assign(completion.style, {
+    backgroundColor: "#181425",
+    color: "#fff3d1",
+    font: font(TYPE.label),
+    fontWeight: "700",
+    justifyContent: "center",
+  });
+  completion.style.setProperty("--notice-accent", "#fee096");
+  let completionLine: string | undefined;
   const icon = () => {
     const node = parent.ownerDocument.createElement("span");
     node.setAttribute("aria-hidden", "true");
@@ -137,7 +148,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
     controls.querySelectorAll<HTMLElement>('[data-control$="-joystick"],.ada-use'),
   );
   const fit = (): void => {
-    if (panel.hidden && equip.hidden) {
+    if (panel.hidden && equip.hidden && completion.hidden) {
       return;
     }
     const unit = readViewUnit(parent);
@@ -160,7 +171,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       top,
     });
     const maxWidth = `min(${units(CONVERSATION_BOX.maxWidth)}, ${SAFE_NOTICE_WIDTH}, ${pixels(width)})`;
-    for (const notice of [panel, equip]) {
+    for (const notice of [panel, equip, completion]) {
       if (notice.style.maxWidth !== maxWidth) {
         notice.style.maxWidth = maxWidth;
       }
@@ -200,11 +211,25 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       equipNeedsFit = false;
     }
     if (!panel.hidden) {
-      place(panel, bottom - box(panel).height);
+      const scanTop = bottom - box(panel).height;
+      place(panel, scanTop);
+      bottom = scanTop - stackGap;
+    }
+    if (!completion.hidden) {
+      const labelTop = bottom - box(completion).height;
+      const line = completionLine ? parent.querySelector<HTMLElement>(".ada-conversation") : null;
+      const lineBox = line && !line.hidden ? box(line) : null;
+      const overlapsLine =
+        lineBox &&
+        lineBox.height > 0 &&
+        labelTop < lineBox.y + lineBox.height &&
+        bottom > lineBox.y;
+      completion.style.visibility = labelTop < top || overlapsLine ? "hidden" : "";
+      place(completion, labelTop);
     }
   };
   const resize = new ResizeObserver(fit);
-  for (const node of [parent, shield, ...touch, panel, equip]) {
+  for (const node of [parent, shield, ...touch, panel, equip, completion]) {
     if (node) {
       resize.observe(node);
     }
@@ -219,6 +244,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       queue.reset();
       panel.remove();
       equip.remove();
+      completion.remove();
     },
     enqueue(outcomes: readonly ScanOutcome[]): void {
       queue.enqueue(outcomes);
@@ -292,12 +318,25 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
         equip.style.opacity = nextOpacity;
       }
     },
+    renderQuestCompletion(show: boolean, nextLine?: string): void {
+      if (!show) {
+        hide(completion);
+        completionLine = undefined;
+      } else if (completion.hidden || nextLine !== completionLine) {
+        completionLine = nextLine;
+        completion.hidden = false;
+        completion.style.display = "flex";
+        fit();
+      }
+    },
     reset(): void {
       queue.reset();
       panel.hidden = true;
       panel.style.display = "none";
       panel.replaceChildren();
       current = undefined;
+      completionLine = undefined;
+      hide(completion);
       clearEquip();
     },
   };

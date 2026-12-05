@@ -22,6 +22,7 @@ it("retains production scan receipts under cover without screen or target measur
     enqueue: vi.fn(),
     render: vi.fn(),
     renderEquip: vi.fn(),
+    renderQuestCompletion: vi.fn(),
     reset: vi.fn(),
   };
   const state = { flight: { galaxy: 1, player: { x: 0, y: 0 } }, mode: "space", notice: "" };
@@ -34,7 +35,12 @@ it("retains production scan receipts under cover without screen or target measur
     conversationBox: { render: vi.fn() },
     emergencyReturn: {},
     enabled: true,
-    model: { drainScanOutcomes: drain, state, targetMarkers: () => [] },
+    model: {
+      drainQuestCompletions: () => 0,
+      drainScanOutcomes: drain,
+      state,
+      targetMarkers: () => [],
+    },
     reducedMotion: false,
     settingsOpen: true,
     time: { now: 20 },
@@ -67,6 +73,7 @@ it("retains production scan receipts under cover without screen or target measur
   expect(querySelectorAll).not.toHaveBeenCalled();
   expect(drain).toHaveBeenCalledOnce();
   expect(view.enqueue).toHaveBeenCalledWith([receipt]);
+  expect(view.renderQuestCompletion).toHaveBeenCalledWith(false, undefined);
   const first = view.render.mock.calls[0]!;
   expect(first[0].covered).toBe(true);
   expect(view.renderEquip).toHaveBeenLastCalledWith(true, 20, undefined);

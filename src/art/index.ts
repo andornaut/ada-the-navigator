@@ -274,6 +274,7 @@ export {
   tunnelScale,
   warpPoseSize,
 } from "./quantumJump.ts";
+export { QUEST_CONSTELLATION, questConstellation } from "./questConstellation.ts";
 export { RockFrames } from "./rockFrames.ts";
 export {
   type GalaxyMapArt,

@@ -15,6 +15,7 @@ export interface RescueHandoffDisplay {
   readonly handoff: RescueHandoff;
   readonly flight: FlightState;
   readonly started: number;
+  celebrated?: boolean;
   receiptAt?: number;
   dismissed?: boolean;
 }
