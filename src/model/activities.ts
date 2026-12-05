@@ -179,7 +179,7 @@ export function acceptActivity(
         ? { deposited: 0 }
         : { shipmentOre: terms.shipmentOre }
       : {}),
-    ...(activity.id === "threadNeedle" ? { cleanRun: true, lit: 0, noSpeedRejection: true } : {}),
+    ...(activity.id === "threadNeedle" ? { cleanRun: true, lit: 0 } : {}),
     ...(activity.id === "courierRun"
       ? { courier: courierAtStart(terms.start!, terms.courierApproach) }
       : {}),
@@ -378,8 +378,6 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
       : value.lit === undefined) &&
     (value.cleanRun === undefined ||
       (activity.id === "threadNeedle" && typeof value.cleanRun === "boolean")) &&
-    (value.noSpeedRejection === undefined ||
-      (activity.id === "threadNeedle" && typeof value.noSpeedRejection === "boolean")) &&
     (activity.id === "courierRun" ? validCourier(value) : value.courier === undefined)
   );
 }

@@ -8,6 +8,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
+import { OPTIONAL_CAPTAINS } from "../data/capitalCaptains.ts";
 import { CONTENT } from "../data/content.ts";
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY, upgradeLevelCap, type UpgradeTrack } from "../data/economy.ts";
@@ -224,6 +225,12 @@ function achievementState(value: unknown): boolean {
     ["captainDefeated", "smoothFlight", "homeAgain"].every(
       (key) => value[key] === undefined || value[key] === true,
     ) &&
+    (value.defeatedCaptains === undefined ||
+      (Array.isArray(value.defeatedCaptains) &&
+        new Set(value.defeatedCaptains).size === value.defeatedCaptains.length &&
+        value.defeatedCaptains.every((id) =>
+          OPTIONAL_CAPTAINS.some((captain) => captain === id),
+        ))) &&
     typeof value.blockade === "boolean" &&
     (value.brokenBlockades === undefined ||
       (Array.isArray(value.brokenBlockades) &&

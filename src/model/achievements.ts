@@ -1,6 +1,7 @@
 import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 
 import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
+import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import {
@@ -8,8 +9,6 @@ import {
   STATION_JOB_CHECKLIST_ORDER,
   STATION_JOB_TYPE_LABELS,
 } from "../data/jobs.ts";
-import { NEEDLE } from "../data/needle.ts";
-import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -25,7 +24,7 @@ import type { GameState } from "./types.ts";
 export interface AchievementView {
   readonly checklist?: readonly {
     readonly checked: boolean;
-    readonly id: JobType;
+    readonly id: JobType | "twoGalaxies";
     readonly label: string;
   }[];
   readonly condition: string;
@@ -43,22 +42,20 @@ export interface AchievementState {
   charted: Record<string, string[]>;
   jobs: number;
   stationJobs?: Partial<Record<GalaxyNumber, { count: number; types: JobType[] }>>;
+  /** Legacy one-captain fact, with no encounter identity. */
   captainDefeated?: true;
-  smoothFlight?: true;
+  defeatedCaptains?: OptionalCaptain[];
   homeAgain?: true;
   activities: number;
   allies: string[];
   projects: string[];
-  /** Kept for old saves. Only the actual settlement ids prove blockade completion. */
+  /** Retired achievement facts, retained for old saves. */
   blockade: boolean;
   brokenBlockades?: string[];
   /** Ship paints ever owned, Classic included. */
   paints: string[];
-  /** Points Penny sensed that Ada has not reached yet, as `penny:{galaxy}:{point}` instances. */
   sensed: string[];
-  /** The points found in this world, each counted once; Restart starts the list anew. */
   found: string[];
-  /** Penny finds counted, which Restart keeps. */
   finds: number;
 }
 
@@ -145,24 +142,25 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
   }
 }
 
-/** The named optional captains and the recorded endings of these chapter challenges. */
+/** Records combat outcomes on the four named optional encounters, and the final quest. */
 export function recordChapterAchievementFacts(
   achievements: AchievementState,
   progress: AchievementGame["progress"],
 ): void {
-  if (
-    [progress[1].capitalBoss, progress[4].capitalBoss, progress[5].redact, progress[2].claim].some(
-      (boss) => boss?.phase === "resolved" && boss.outcome === "defeated",
-    )
-  ) {
-    achievements.captainDefeated = true;
-  }
-  const practice = progress[4].needle;
-  if (
-    practice?.practiceNoSpeedRejection === true &&
-    practice.practiceLit === NEEDLE.practiceGates
-  ) {
-    achievements.smoothFlight = true;
+  const encounters = {
+    captainCadence: progress[4].capitalBoss,
+    captainClaim: progress[2].claim,
+    captainRedact: progress[5].redact,
+    captainTally: progress[1].capitalBoss,
+  };
+  for (const captain of OPTIONAL_CAPTAINS) {
+    const boss = encounters[captain];
+    if (boss?.phase === "resolved" && boss.outcome === "defeated") {
+      const defeated = (achievements.defeatedCaptains ??= []);
+      if (!defeated.includes(captain)) {
+        defeated.push(captain);
+      }
+    }
   }
   const phantom = progress[6];
   if (phantom.questComplete && phantom.holodisk && phantom.phantom?.aftermathComplete) {
@@ -203,65 +201,17 @@ export function recordCampaignAchievementFacts(
   }
 }
 
-export function recordBrokenBlockades(
-  achievements: AchievementState,
-  broken: readonly string[] | undefined,
-): void {
-  if (!broken?.length) {
-    return;
-  }
-  for (const id of PHANTOM_DESTINATIONS) {
-    if (broken.includes(id)) {
-      addOnce((achievements.brokenBlockades ??= []), id);
-    }
-  }
-}
-
 const knownCount = (values: readonly string[], ids: ReadonlySet<string>): number =>
   new Set(values.filter((id) => ids.has(id))).size;
-
-/** Penny sensed these points; each counts as a find once Ada reaches it. */
-export function recordSensed(achievements: AchievementState, instances: readonly string[]): void {
-  for (const instance of instances) {
-    if (!achievements.found.includes(instance)) {
-      addOnce(achievements.sensed, instance);
-    }
-  }
-}
-
-/**
- * Moves every sensed point of the galaxy within range of Ada to the finds. A point's object
- * must be in the flight to be reached; one that is not stays sensed.
- */
-export function reachSensed(
-  range: number,
-  galaxy: GalaxyNumber,
-  points: readonly { readonly id: string; readonly x: number; readonly y: number }[],
-  player: { readonly x: number; readonly y: number },
-  achievements: AchievementState,
-): void {
-  const prefix = `penny:${galaxy}:`;
-  achievements.sensed = achievements.sensed.filter((instance) => {
-    if (!instance.startsWith(prefix)) {
-      return true;
-    }
-    const point = points.find(({ id }) => id === instance.slice(prefix.length));
-    if (!point || Math.hypot(point.x - player.x, point.y - player.y) > range) {
-      return true;
-    }
-    if (!achievements.found.includes(instance)) {
-      achievements.found.push(instance);
-      achievements.finds++;
-    }
-    return false;
-  });
-}
 
 const charted = (achievements: AchievementState, galaxy: number): number =>
   achievements.charted[galaxy]?.length ?? 0;
 
 const completedJobType = (achievements: AchievementState, type: JobType): boolean =>
   Object.values(achievements.stationJobs ?? {}).some(({ types }) => types.includes(type));
+
+const jobsInTwoGalaxies = (achievements: AchievementState): boolean =>
+  Object.values(achievements.stationJobs ?? {}).filter(({ count }) => count > 0).length >= 2;
 
 /** An achievement's count toward it; a need of zero means its system is not built yet. */
 export function achievementProgress(
@@ -312,14 +262,19 @@ export function achievementProgress(
       };
     case "jobTypes":
       return {
-        have: STATION_JOB_CHECKLIST_ORDER.filter((type) => completedJobType(achievements, type))
-          .length,
-        need: STATION_JOB_CHECKLIST_ORDER.length,
+        have:
+          STATION_JOB_CHECKLIST_ORDER.filter((type) => completedJobType(achievements, type))
+            .length + Number(jobsInTwoGalaxies(achievements)),
+        need: STATION_JOB_CHECKLIST_ORDER.length + 1,
       };
     case "captain":
-      return { have: Number(achievements.captainDefeated === true), need: 1 };
-    case "smoothFlight":
-      return { have: Number(achievements.smoothFlight === true), need: 1 };
+      return {
+        have: Math.max(
+          goal.need === 1 ? Number(achievements.captainDefeated === true) : 0,
+          OPTIONAL_CAPTAINS.filter((id) => achievements.defeatedCaptains?.includes(id)).length,
+        ),
+        need: goal.need,
+      };
     case "homeAgain":
       return { have: Number(achievements.homeAgain === true), need: 1 };
     case "allies":
@@ -331,20 +286,12 @@ export function achievementProgress(
     case "projects":
       return {
         have: knownCount(achievements.projects, PROJECT_IDS),
-        need: totals.projects > 0 ? (goal.need ?? totals.projects) : 0,
+        need: totals.projects > 0 ? goal.need : 0,
       };
-    case "pennyFinds":
-      return { have: achievements.finds, need: goal.need };
     case "paints":
       return { have: achievements.paints.length, need: totals.paints };
-    case "blockade":
-      return {
-        have: PHANTOM_DESTINATIONS.filter((id) => achievements.brokenBlockades?.includes(id))
-          .length,
-        need: PHANTOM_DESTINATIONS.length,
-      };
     default:
-      // The prologue and chapters unlock when reached; a locked one has nothing counted yet.
+      // The prologue unlocks when reached and has no progress count.
       return { have: 0, need: 1 };
   }
 }
@@ -355,11 +302,18 @@ export function achievementViews(state: Readonly<AchievementState>): readonly Ac
     const progress = achievementProgress(ACHIEVEMENT_TOTALS, goal, state);
     return {
       ...(goal.kind === "jobTypes" && {
-        checklist: STATION_JOB_CHECKLIST_ORDER.map((type) => ({
-          checked: completedJobType(state, type),
-          id: type,
-          label: STATION_JOB_TYPE_LABELS[type],
-        })),
+        checklist: [
+          ...STATION_JOB_CHECKLIST_ORDER.map((type) => ({
+            checked: completedJobType(state, type),
+            id: type,
+            label: STATION_JOB_TYPE_LABELS[type],
+          })),
+          {
+            checked: jobsInTwoGalaxies(state),
+            id: "twoGalaxies" as const,
+            label: "Help in at least two galaxies",
+          },
+        ],
       }),
       condition,
       id,
@@ -368,6 +322,12 @@ export function achievementViews(state: Readonly<AchievementState>): readonly Ac
       unlocked,
     };
   });
+}
+
+export function achievementUnlockedPercent(state: Readonly<AchievementState>): number {
+  const unlocked = new Set(state.unlocked);
+  const count = ACHIEVEMENTS.filter(({ id }) => unlocked.has(id)).length;
+  return ACHIEVEMENTS.length === 0 ? 0 : Math.floor((100 * count) / ACHIEVEMENTS.length);
 }
 
 interface AchievementFacts {
@@ -386,13 +346,8 @@ const counted = {
 
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   allies: counted,
-  blockade: counted,
   builder: counted,
   captain: counted,
-  chapter: {
-    holds: ({ game }, goal) => game.progress[goal.galaxy].resolved,
-    scopes: ["game"],
-  },
   chartAll: counted,
   chartOne: {
     // Any one galaxy fully charted, not only the one the card counts.
@@ -407,13 +362,11 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   jobs: counted,
   localJobs: counted,
   paints: counted,
-  pennyFinds: counted,
   projects: counted,
   prologue: {
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
-  smoothFlight: counted,
 });
 
 const entriesFor = (catalog: readonly Achievement[]) =>

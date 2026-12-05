@@ -5,8 +5,6 @@ import type { GalaxyNumber } from "./types.ts";
 
 export type AchievementGoal =
   | { readonly kind: "prologue" }
-  | { readonly kind: "chapter"; readonly galaxy: GalaxyNumber }
-  | { readonly kind: "blockade" }
   /** Landmarks charted in the galaxy with the most charted, of that galaxy's landmarks. */
   | { readonly kind: "chartOne" }
   /** Landmarks charted across all six galaxies, of all their landmarks. */
@@ -14,13 +12,11 @@ export type AchievementGoal =
   | { readonly kind: "jobs"; readonly need: number }
   | { readonly kind: "localJobs"; readonly need: number }
   | { readonly kind: "jobTypes" }
-  | { readonly kind: "captain" }
-  | { readonly kind: "smoothFlight" }
+  | { readonly kind: "captain"; readonly need: number }
   | { readonly kind: "homeAgain" }
   | { readonly kind: "allies" }
   | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
-  | { readonly kind: "projects"; readonly need?: number }
-  | { readonly kind: "pennyFinds"; readonly need: number }
+  | { readonly kind: "projects"; readonly need: number }
   /** Ship paints owned, Classic included, of every paint. */
   | { readonly kind: "paints" };
 
@@ -45,54 +41,6 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "New Navigator",
   },
   {
-    astra: "The outposts can share food, tools and parts now.",
-    condition: "Complete the Sunflower chapter.",
-    counted: false,
-    goal: { galaxy: 1, kind: "chapter" },
-    id: "gardenBegins",
-    name: "The Garden Begins",
-  },
-  {
-    astra: "The whale and its family are together again.",
-    condition: "Complete the Whirlpool chapter.",
-    counted: false,
-    goal: { galaxy: 3, kind: "chapter" },
-    id: "timeToExplore",
-    name: "Time to Explore",
-  },
-  {
-    astra: "You found your rhythm through the Eye.",
-    condition: "Complete the Needle chapter.",
-    counted: false,
-    goal: { galaxy: 4, kind: "chapter" },
-    id: "steadyHands",
-    name: "Steady Hands",
-  },
-  {
-    astra: "Pip told the settlers, and together you lit the beacon again.",
-    condition: "Complete the Andromeda chapter.",
-    counted: false,
-    goal: { galaxy: 5, kind: "chapter" },
-    id: "truthTeller",
-    name: "Truth Teller",
-  },
-  {
-    astra: "Mica and the other miners can dock together now.",
-    condition: "Complete the Cartwheel chapter.",
-    counted: false,
-    goal: { galaxy: 2, kind: "chapter" },
-    id: "roomForEveryone",
-    name: "Room for Everyone",
-  },
-  {
-    astra: "All three blockades are clear. Ships can reach the settlements.",
-    condition: "Clear all three blockades in Phantom.",
-    counted: false,
-    goal: { kind: "blockade" },
-    id: "blockadeBreaker",
-    name: "Blockade Breaker",
-  },
-  {
     astra: "The fighting’s over. Let’s get you and Penny home.",
     condition: "Complete Phantom’s final story quest.",
     counted: false,
@@ -104,17 +52,17 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     astra: "Captain on the chart, then off the chart. Nice flying, Ada.",
     condition: "Defeat an optional named captain in combat.",
     counted: false,
-    goal: { kind: "captain" },
+    goal: { kind: "captain", need: 1 },
     id: "captainsChallenge",
     name: "Captain’s Challenge",
   },
   {
-    astra: "Four paws on the floor the whole way. I think Penny approves.",
-    condition: "Clear a Needle course without a speed rejection.",
-    counted: false,
-    goal: { kind: "smoothFlight" },
-    id: "smoothFlight",
-    name: "Smooth Flight",
+    astra: "Four captains down. Penny, you can come out from under the seat now.",
+    condition: "Defeat all four optional named captains in combat.",
+    counted: true,
+    goal: { kind: "captain", need: 4 },
+    id: "clearSkies",
+    name: "Clear Skies",
   },
   {
     astra: "You charted every landmark in this galaxy.",
@@ -150,7 +98,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag.",
-    condition: "Complete a survey, hunt, delivery and rescue job.",
+    condition: "Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies.",
     counted: true,
     goal: { kind: "jobTypes" },
     id: "goodNeighbor",
@@ -171,22 +119,6 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "projects", need: 1 },
     id: "goodCause",
     name: "Good Cause",
-  },
-  {
-    astra: "Every community project is funded.",
-    condition: "Fund every community project.",
-    counted: true,
-    goal: { kind: "projects" },
-    id: "communityBuilder",
-    name: "Community Builder",
-  },
-  {
-    astra: "Penny's nose led us to ten discoveries.",
-    condition: "Reach 10 things Penny sensed.",
-    counted: true,
-    goal: { kind: "pennyFinds", need: 10 },
-    id: "goodNose",
-    name: "Good Nose",
   },
   {
     astra: "Every paint scheme is ready to wear.",
@@ -220,6 +152,3 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     };
   }),
 ];
-
-/** A Penny find: a point she sensed that Ada then reaches within this many world units. */
-export const PENNY_FIND_RANGE = 160;

@@ -1,7 +1,7 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { type Achievement, ACHIEVEMENTS, PENNY_FIND_RANGE } from "../../data/achievements.ts";
+import { type Achievement, ACHIEVEMENTS } from "../../data/achievements.ts";
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
@@ -83,15 +83,13 @@ import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../
 import {
   ACHIEVEMENT_TOTALS,
   type AchievementEvent,
+  achievementUnlockedPercent,
   type AchievementView,
   achievementViews,
-  reachSensed,
   recordAchievement,
-  recordBrokenBlockades,
   recordCampaignAchievementFacts,
   recordChapterAchievementFacts,
   recordSavedAchievementFacts,
-  recordSensed,
   unlockAchievements,
 } from "../achievements.ts";
 import {
@@ -943,7 +941,6 @@ export class GameModel {
     // Saved facts restore lifetime progress without queueing new celebrations.
     recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
     recordSavedAchievementFacts(this.state.achievements, this.state.progress);
-    recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
     this.talk = new ConversationDirector(
       [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
@@ -3794,7 +3791,6 @@ export class GameModel {
     if (held?.id === "threadNeedle") {
       held.lit = 0;
       held.cleanRun = true;
-      held.noSpeedRejection = true;
       if (f?.galaxy === galaxy) {
         setNeedleActivity(f, false);
         retireNeedleActivityPatrols(this.content, f);
@@ -4377,8 +4373,6 @@ export class GameModel {
       this.current.sounder?.phase === "active" &&
       capitalBossActor(f, WHIRLPOOL_CAPITAL_BOSS.id)?.enemy?.archetype === "capital";
 
-    // Before the step, so a sensed target that leaves this step still counts as reached.
-    reachSensed(PENNY_FIND_RANGE, f.galaxy, f.objects, f.player, this.state.achievements);
     const previousFreshDistance = f.freshDistance;
     const flownFrom = { ...f.player };
     const travel: ExplorationTravel = {};
@@ -4586,9 +4580,6 @@ export class GameModel {
           this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
         }
         if (course.finished) {
-          if (course.noSpeedRejection) {
-            this.state.achievements.smoothFlight = true;
-          }
           this.finishActivity(
             f.galaxy,
             course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
@@ -4822,7 +4813,6 @@ export class GameModel {
       this.showPhantomAftermath();
     }
     const sensed = this.talk.takeSensed();
-    recordSensed(this.state.achievements, sensed);
     const prefix = `penny:${f.galaxy}:`;
     for (const instance of sensed) {
       if (instance.startsWith(prefix)) {
@@ -6539,8 +6529,7 @@ export class GameModel {
     if (this.screen !== "start") {
       return;
     }
-    // Achievements and their counts survive Restart. Penny's sensed and found points belong to
-    // the old world, so finds in the new one count again.
+    // Lifetime achievements survive Restart; retired Penny point IDs belong to the old world.
     const achievements = { ...this.state.achievements, found: [], sensed: [] };
     this.state = { ...newGameState(), achievements };
     this.rescueHandoffs = [];
@@ -6992,7 +6981,6 @@ export class GameModel {
   /** Unlocks every achievement now reached, queueing its celebration for flight. */
   private syncAchievements(fundedProject?: string): void {
     recordChapterAchievementFacts(this.state.achievements, this.state.progress);
-    recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     const unlocked = unlockAchievements(
       ACHIEVEMENTS,
       ACHIEVEMENT_TOTALS,
@@ -7041,6 +7029,9 @@ export class GameModel {
       recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
     }
     this.syncAchievements(event.kind === "projectFunded" ? event.id : undefined);
+  }
+  get achievementUnlockedPercent(): number {
+    return achievementUnlockedPercent(this.state.achievements);
   }
   /** The Achievements card's entries, in Gameplay's table order. */
   get achievements(): readonly AchievementView[] {

@@ -231,9 +231,6 @@ export function stepNeedle(context: ChapterContext, _seconds: number, previous: 
     lit,
   );
   progress[litKey] = attempt.lit;
-  if (kind === "practice" && attempt.missed) {
-    progress.practiceNoSpeedRejection = false;
-  }
   if (attempt.lit === course.gates.length) {
     delete state.startedCourse;
   } else if (attempt.missed || attempt.passed.length) {
@@ -337,9 +334,6 @@ export function chooseNeedle(
     ["show", "feedback", "independent"].includes(choice) &&
     progress.met
   ) {
-    if (!progress.briefed) {
-      progress.practiceNoSpeedRejection = true;
-    }
     progress.approach = choice as NeedleApproach;
     progress.briefed = true;
     const state = stateOf(context)!;

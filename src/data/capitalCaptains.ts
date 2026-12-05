@@ -12,3 +12,11 @@ export type CapitalCaptain = keyof typeof CAPITAL_CAPTAINS;
 export function isCapitalCaptain(speaker: string): speaker is CapitalCaptain {
   return Object.hasOwn(CAPITAL_CAPTAINS, speaker);
 }
+
+export const OPTIONAL_CAPTAINS = [
+  "captainTally",
+  "captainCadence",
+  "captainRedact",
+  "captainClaim",
+] as const;
+export type OptionalCaptain = (typeof OPTIONAL_CAPTAINS)[number];

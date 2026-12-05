@@ -456,7 +456,7 @@ describe("donating at a station", () => {
     expect(model.donationRequest("salvageBeacons")).toEqual({ kind: "refused" });
     model.state.economy.stardust = 1000;
     expect(model.donate("salvageBeacons")).toMatchObject({ funded: true, kind: "paid" });
-    // A funded project counts toward Good Cause and Community Builder.
+    // A funded project counts toward Good Cause.
     expect(model.state.achievements.projects).toEqual(["salvageBeacons"]);
     expect(model.state.achievements.unlocked).toContain("goodCause");
     expect(model.achievements.find(({ id }) => id === "builder:sunflower")).toMatchObject({
@@ -553,7 +553,7 @@ describe("donating at a station", () => {
     expect(model.conversation?.elapsed).toBeCloseTo(heard + 0.25);
     expect(model.achievementNotice).toBeUndefined();
     model.dismissConversation();
-    for (const name of ["Sunflower Builder", "Friends Everywhere", "Community Builder"]) {
+    for (const name of ["Sunflower Builder", "Friends Everywhere"]) {
       model.step(0.05, idle);
       expect(model.achievementNotice).toEqual({ name });
       expect(model.conversation).toMatchObject({ achievement: true, speaker: "astra" });

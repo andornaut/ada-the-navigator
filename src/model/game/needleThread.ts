@@ -19,7 +19,6 @@ export interface NeedleThreadStep {
   readonly finished: boolean;
   /** Whether Ada passed a ring too fast to light it. */
   readonly missed: boolean;
-  readonly noSpeedRejection: boolean;
 }
 
 /**
@@ -51,12 +50,6 @@ export function stepNeedleThread(
     thread.lit!,
   );
   thread.lit = attempt.lit;
-  if (attempt.missed) {
-    thread.noSpeedRejection = false;
-  } else if (thread.noSpeedRejection === undefined && thread.cleanRun === true) {
-    // A legacy run still eligible for its old clean bonus has no speed rejection.
-    thread.noSpeedRejection = true;
-  }
   if (thread.cleanRun && (attempt.missed || attempt.outOfOrder)) {
     thread.cleanRun = false;
   }
@@ -64,6 +57,5 @@ export function stepNeedleThread(
     cleanRun: thread.cleanRun === true,
     finished: thread.lit === layout.activity.gates.length,
     missed: attempt.missed,
-    noSpeedRejection: thread.noSpeedRejection === true,
   };
 }
