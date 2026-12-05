@@ -5,6 +5,7 @@ import { type Achievement, ACHIEVEMENTS, PENNY_FIND_RANGE } from "../../data/ach
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
+  ANDROMEDA_CONVERSATIONS,
   ANDROMEDA_LANE_COURIER,
   ANDROMEDA_PIP_USE_LINES,
   ANDROMEDA_PLACES,
@@ -2607,12 +2608,21 @@ export class GameModel {
   }
   /** The Use action's name, the disc's accessible name. */
   get contextLabel(): string | undefined {
-    const action = this.contextAction;
-    return action === undefined ? undefined : this.useLabel(action);
+    const offer = this.contextOffer();
+    return offer.action === undefined ? undefined : this.useLabel(offer);
   }
 
-  private useLabel(action: UseAction): string {
-    return action === "scan" ? LANDMARK_SCAN_COPY.action : this.label(action);
+  private useLabel(offer: ContextOffer & { readonly action: UseAction }): string {
+    if (
+      offer.kind === "place" &&
+      offer.id === ANDROMEDA_PLACES.beacon &&
+      offer.action === "deliver" &&
+      this.state.selectedGalaxy === 5 &&
+      this.current.stage === 5
+    ) {
+      return ANDROMEDA_CONVERSATIONS.repaired.topicExit.label;
+    }
+    return offer.action === "scan" ? LANDMARK_SCAN_COPY.action : this.label(offer.action);
   }
 
   /** The action and its quest glyph come from the same admitted Use offer. */
@@ -2628,7 +2638,7 @@ export class GameModel {
       return undefined;
     }
     const { action } = offer;
-    const use = { action, label: this.useLabel(action) };
+    const use = { action, label: this.useLabel(offer) };
     const held = this.held;
     if (
       held &&
@@ -4412,10 +4422,11 @@ export class GameModel {
       if (f.galaxy === 5) {
         const warning = takeAndromedaCourierWarning(f);
         if (warning) {
+          const stage = this.current.stage;
           this.talk.encounterCue(
             "chapter:encounter:andromedaCourier",
             warning,
-            () => this.state.flight === f && this.current.stage === 4,
+            () => this.state.flight === f && this.current.stage === stage,
           );
         }
       }

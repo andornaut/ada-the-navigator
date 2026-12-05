@@ -27,8 +27,7 @@ export type CourierAmbushState =
 export type LegIdentity = { readonly station: string; readonly settlement: string };
 
 /** Store beside the retained story endpoints. Undefined is the only unattempted state. */
-export type CourierAmbushAttempt = LegIdentity &
-  (
+export type CourierAmbushAttempt = LegIdentity & { readonly leg?: "parts" } & (
     | { readonly state: { readonly phase: "skipped" } }
     | { readonly plan: CourierAmbushPlan; readonly state: CourierAmbushState }
   );
@@ -78,6 +77,7 @@ export function validCourierAmbushAttempt(value: unknown): value is CourierAmbus
     !value.station ||
     typeof value.settlement !== "string" ||
     !value.settlement ||
+    (value.leg !== undefined && value.leg !== "parts") ||
     !isRecord(value.state)
   ) {
     return false;

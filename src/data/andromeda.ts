@@ -267,6 +267,10 @@ export function andromedaConversation(
   progress: { readonly stage: number },
   id: AndromedaConversationId,
 ): AndromedaConversation {
+  if (id === "repaired" && progress.stage === 6) {
+    const { lines, party, questions } = ANDROMEDA_CONVERSATIONS.repaired;
+    return { lines: lines.slice(2), party, questions };
+  }
   const entry = ANDROMEDA_CONVERSATIONS[id];
   return id === "confession" && progress.stage === 1
     ? { ...entry, lines: [...ANDROMEDA_CONFESSION_WITHOUT_INSPECTION, ...entry.lines.slice(2)] }

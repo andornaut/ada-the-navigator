@@ -175,11 +175,11 @@ describe("Andromeda chapter runtime", () => {
     finish(context, useAndromeda(context, settlement.id));
     expect(context.progress.questItem).toBe(ANDROMEDA_PARTS);
     expect(context.progress.stage).toBe(5);
-    const initial = useAndromeda(context, "darkBeacon")!;
-    expect(context.progress.questComplete).toBe(false);
     expect(context.progress.questItem).toBe(ANDROMEDA_PARTS);
-    const result = finish(context, initial);
-    expect(result).toEqual({ complete: true });
+    const initial = useAndromeda(context, "darkBeacon")!;
+    expect(initial.complete).toBe(true);
+    expect(initial.dialogue?.text).toContain(ANDROMEDA_CONVERSATIONS.repaired.lines[2].text);
+    expect(finish(context, initial)).toEqual({});
     expect(context.progress.questItem).toBeNull();
     expect(context.progress.stage).toBe(6);
     expect(context.progress.questComplete).toBe(false);

@@ -139,7 +139,11 @@ it("reads only the sites bound by Pip's actual owns-up choice and leaves deliver
   expect(parts?.context).toBe("andromeda:parts");
   chooseAndromeda(context, parts!, "continue");
   expect(progress).toMatchObject({ questItem: "beaconParts", stage: 5 });
-  expect(courierAmbushLeg(flight, progress)).toBeUndefined();
+  expect(courierAmbushLeg(flight, progress)).toMatchObject({
+    beacon: progress.requiredSites?.darkBeacon,
+    settlement: actual!.settlement,
+    station: actual!.station,
+  });
 });
 
 function blocker(id: string, x: number, y: number): SpaceObject {

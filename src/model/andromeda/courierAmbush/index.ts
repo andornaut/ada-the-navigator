@@ -1,3 +1,4 @@
+import { ANDROMEDA_PLACES } from "../../../data/andromeda.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import { enemyActorDefinition } from "../../../data/enemyActorDefinition.ts";
 import { classSpacingRadius, spacingRadius } from "../../../data/enemySpacing.ts";
@@ -62,21 +63,28 @@ interface CourierAmbushPlacement extends WorldContext {
 /** Author geometry from the retained chapter leg before admitting any actor. */
 export function planCourierAmbush(
   context: CourierAmbushPlacement,
-  leg: { readonly station: Vec; readonly settlement: Vec },
+  leg: { readonly beacon?: Vec; readonly station: Vec; readonly settlement: Vec },
 ): CourierAmbushPlan | null {
-  const { settlement, station } = leg;
-  const delta = worldDelta(context, station, settlement);
+  const from = leg.beacon ? leg.settlement : leg.station;
+  const to = leg.beacon ?? leg.settlement;
+  const delta = worldDelta(context, from, to);
   const length = Math.hypot(delta.x, delta.y);
+  // The return leg crosses the settlers' station neighbourhood near its midpoint.
+  const centre = leg.beacon ? (2 * length) / 3 : length / 2;
   const spacing = context.memberSpacing ?? MEMBER_SPACING;
-  if (!Number.isFinite(length) || length / 2 < WARNING_OFFSET || !Number.isFinite(spacing)) {
+  if (
+    !Number.isFinite(length) ||
+    Math.min(centre, length - centre) < WARNING_OFFSET ||
+    !Number.isFinite(spacing)
+  ) {
     return null;
   }
   const forward = { x: delta.x / length, y: delta.y / length };
   const at = (along: number, lateral = 0): Vec => {
-    const distance = length / 2 + along;
+    const distance = centre + along;
     const point = {
-      x: station.x + forward.x * distance - forward.y * lateral,
-      y: station.y + forward.y * distance + forward.x * lateral,
+      x: from.x + forward.x * distance - forward.y * lateral,
+      y: from.y + forward.y * distance + forward.x * lateral,
     };
     return context.worldSide === undefined ? point : wrapPoint(context.worldSide, point);
   };
@@ -148,7 +156,11 @@ export function releasedCourierPairs(state: CourierAmbushState): 0 | 1 | 2 {
 }
 
 export const COURIER_AMBUSH_ID = "andromeda:courier-ambush";
-const STAGE = 4;
+export const COURIER_PARTS_STAGE = 5;
+
+export function courierAttemptStage(attempt: CourierAmbushAttempt | undefined): number {
+  return attempt && !attempt.leg ? 4 : COURIER_PARTS_STAGE;
+}
 const GALAXY = 5;
 const FIGHTERS = [
   [`${COURIER_AMBUSH_ID}:fighter:0`, `${COURIER_AMBUSH_ID}:fighter:1`],
@@ -157,6 +169,7 @@ const FIGHTERS = [
 const PACKS = [`${COURIER_AMBUSH_ID}:pair:0`, `${COURIER_AMBUSH_ID}:pair:1`] as const;
 
 export interface CourierAmbushLeg {
+  readonly beacon?: Vec;
   readonly station: Vec & { readonly id: string };
   readonly settlement: Vec & { readonly id: string };
 }
@@ -164,9 +177,12 @@ export interface CourierAmbushLeg {
 /** Read the actual chapter sites, including dormant positions, without selecting another route. */
 export function courierAmbushLeg(
   flight: FlightState,
-  progress: Pick<GalaxyProgress, "andromeda" | "stage">,
+  progress: Pick<GalaxyProgress, "andromeda" | "requiredSites" | "stage">,
 ): CourierAmbushLeg | undefined {
-  if (flight.galaxy !== GALAXY || progress.stage !== STAGE) {
+  if (
+    flight.galaxy !== GALAXY ||
+    (progress.stage !== 4 && progress.stage !== COURIER_PARTS_STAGE)
+  ) {
     return undefined;
   }
   const { settlement, station } = progress.andromeda ?? {};
@@ -181,11 +197,22 @@ export function courierAmbushLeg(
     flight.objects.find((object) => object.id === settlement && object.kind === "destination") ??
     flight.world.notables[settlement] ??
     settlementById(ECONOMY, settlement);
-  return from && to ? { settlement: to, station: from } : undefined;
+  if (!from || !to) {
+    return undefined;
+  }
+  if (progress.stage === COURIER_PARTS_STAGE) {
+    const id = ANDROMEDA_PLACES.beacon;
+    const beacon =
+      progress.requiredSites?.[id] ??
+      flight.objects.find((object) => object.id === id && object.kind === "destination") ??
+      flight.world.notables[id];
+    return beacon ? { beacon, settlement: to, station: from } : undefined;
+  }
+  return { settlement: to, station: from };
 }
 
 interface CourierAmbushAdmission extends StationPlacementContext {
-  /** The stage-4 story targets have already been resolved from the retained IDs. */
+  /** The story targets have already been resolved from the retained IDs. */
   readonly stage: number;
   /** Check both pairs and the escape against planned geometry beyond represented objects. */
   readonly plannedClear: (plan: CourierAmbushPlan) => boolean;
@@ -347,10 +374,19 @@ export function admitCourierAmbush(
   retained: CourierAmbushAttempt | undefined,
 ): CourierAmbushAllocation | null {
   const { flight } = context;
-  if (retained || flight.galaxy !== GALAXY || context.stage !== STAGE || !leg) {
+  if (
+    retained ||
+    flight.galaxy !== GALAXY ||
+    !leg ||
+    context.stage !== (leg.beacon ? COURIER_PARTS_STAGE : 4)
+  ) {
     return null;
   }
-  const identity = { settlement: leg.settlement.id, station: leg.station.id };
+  const identity = {
+    ...(leg.beacon ? { leg: "parts" as const } : {}),
+    settlement: leg.settlement.id,
+    station: leg.station.id,
+  };
   const skipped = { actors: [], attempt: { ...identity, state: { phase: "skipped" } } } as const;
   const world = hostileStationContext(flight);
   const position = ROUTE_POSITION[GALAXY];
@@ -539,13 +575,13 @@ export function advanceCourierAmbush(
   if (!("plan" in attempt) || attempt.state.phase === "ended") {
     return { attempt, warning: false };
   }
-  const state =
-    stage === STAGE
-      ? stepCourierAmbush(context, attempt.plan, attempt.state)
-      : { phase: "ended" as const };
+  const due = stage === courierAttemptStage(attempt);
+  const state = due
+    ? stepCourierAmbush(context, attempt.plan, attempt.state)
+    : { phase: "ended" as const };
   return {
     attempt: state === attempt.state ? attempt : { ...attempt, state },
-    warning: stage === STAGE && attempt.state.phase === "armed" && state.phase !== "armed",
+    warning: due && attempt.state.phase === "armed" && state.phase !== "armed",
   };
 }
 

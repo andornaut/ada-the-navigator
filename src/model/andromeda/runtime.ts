@@ -37,6 +37,7 @@ import {
   courierAmbushRepresented,
   courierAmbushTerrainCovered,
   courierAmbushWarningActive,
+  courierAttemptStage,
   evictCourierAmbient,
   planCourierAmbush,
   setCourierSpawnReservation,
@@ -247,7 +248,8 @@ export function useAndromeda(
     return { dialogue: dialogue(context, "parts") };
   }
   if (destination === ANDROMEDA_PLACES.beacon && relevant(progress, "repaired")) {
-    return { dialogue: dialogue(context, "repaired") };
+    const result = progress.stage === 5 ? finishAndPrepare(context, "repaired") : {};
+    return { ...result, dialogue: dialogue(context, "repaired") };
   }
   if (destination === ANDROMEDA_PLACES.pip && relevant(progress, "holodisk")) {
     return { dialogue: dialogue(context, "holodisk") };
@@ -281,18 +283,23 @@ function finish(context: ChapterContext, id: AndromedaConversationId): ChapterRe
       }
       remember(progress).settlement = nearestSettlement(ECONOMY, station).id;
       progress.stage = 4;
+      break;
+    }
+    case "parts": {
+      progress.questItem = ANDROMEDA_PARTS;
+      progress.stage = 5;
+      const prior = andromedaCourierAttempt(progress);
+      if (prior && !prior.leg) {
+        finishCourierAmbush(context);
+      }
       reserveAndromedaCourier(context);
       break;
     }
-    case "parts":
-      progress.questItem = ANDROMEDA_PARTS;
-      progress.stage = 5;
-      finishCourierAmbush(context);
-      break;
     case "repaired":
       if (progress.stage === 5) {
         progress.questItem = null;
         progress.stage = 6;
+        finishCourierAmbush(context);
         return { complete: true };
       }
       break;
@@ -357,7 +364,10 @@ export function takeAndromedaCourierWarning(flight: FlightState) {
   return courierWarnings.delete(flight)
     ? {
         speaker: "astra" as const,
-        text: "Fighters on both sides. Keep going toward the settlement.",
+        text:
+          attemptFor(flight)?.leg === "parts"
+            ? "Fighters on both sides."
+            : "Fighters on both sides. Keep going toward the settlement.",
       }
     : undefined;
 }
@@ -390,12 +400,23 @@ function finishCourierAmbush({ flight, progress }: ChapterContext): void {
   setCourierSpawnReservation(flight, undefined);
 }
 
+/** Old pending attempts keep their original leg and can only be spent once. */
+function courierStepDue(
+  progress: GalaxyProgress,
+  attempt: CourierAmbushAttempt | undefined,
+): boolean {
+  return (
+    progress.stage === courierAttemptStage(attempt) &&
+    (progress.stage === 4 || progress.questItem === ANDROMEDA_PARTS)
+  );
+}
+
 function reserveAndromedaCourier(context: ChapterContext): void {
   const { content, flight, progress } = context;
-  if (progress.stage !== 4) {
+  const attempt = andromedaCourierAttempt(progress);
+  if (!courierStepDue(progress, attempt)) {
     return;
   }
-  const attempt = andromedaCourierAttempt(progress);
   if (attempt) {
     if ("plan" in attempt && attempt.state.phase !== "ended") {
       setCourierSpawnReservation(flight, attempt.plan);
@@ -407,7 +428,7 @@ function reserveAndromedaCourier(context: ChapterContext): void {
     return;
   }
   // Test the ordinary allocation and existing objects before protecting future seeded space. Ada
-  // takes the leg at its station, so seeded content where she has never flown can already be
+  // commits the leg at its origin, so seeded content where she has never flown can already be
   // placed near the footprint: the reservation clears it, as unloading would.
   const placement = questGuardPlacementContext(content, flight);
   const candidate = admitCourierAmbush(
@@ -443,12 +464,12 @@ function mountAndromeda(context: ChapterContext): void {
 
 function stepCourierAmbushLeg(context: ChapterContext, seconds: number, previous: Vec): void {
   const { content, flight, progress } = context;
-  if (progress.stage !== 4) {
+  let attempt = andromedaCourierAttempt(progress);
+  if (!courierStepDue(progress, attempt)) {
     return;
   }
   courierProgress.set(flight, progress);
   const clock = { ...flightWorldContext(flight), player: flight.player, previous, seconds };
-  let attempt = andromedaCourierAttempt(progress);
   if (attempt?.state.phase === "ended" || attempt?.state.phase === "skipped") {
     return;
   }
