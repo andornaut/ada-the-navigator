@@ -1,4 +1,5 @@
 import { DESTINATIONS, type MapSymbol } from "../data/destinations.ts";
+import type { DialogueText } from "../data/dialogueText.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
@@ -159,6 +160,8 @@ export interface QuestDetails {
   readonly requirements?: readonly QuestRequirement[];
   readonly destination?: string | null;
   readonly description?: string;
+  /** Decorative spans for the exact description, when its template names a carried item. */
+  readonly inlineDescription?: Exclude<DialogueText, string>;
   readonly nextStep?: string;
   readonly progress?: string;
   readonly outcome?: string;

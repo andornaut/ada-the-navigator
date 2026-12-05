@@ -1,5 +1,6 @@
 import { MINING_CONTRACT_DEPOSITS } from "../data/activities.ts";
 import type { MapSymbol } from "../data/destinations.ts";
+import type { DialogueText } from "../data/dialogueText.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
@@ -11,6 +12,7 @@ import { questItemDestination } from "./indicators.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
 import { fill } from "./shop.ts";
+import { fillDialogueSlot } from "./taskDialogue.ts";
 import type { GalaxyProgress, HeldJob, OptionalTask } from "./types.ts";
 
 export function storyQuestId(galaxy: GalaxyNumber, stage: number): string {
@@ -100,6 +102,28 @@ export interface QuestDetailSnapshot {
 /** Destination is distinct from the map's current-step target while cargo awaits collection. */
 export type RoutedQuestDetails = QuestDetails & QuestObjectiveFacts;
 
+function descriptionFields(
+  description: DialogueText,
+): Pick<QuestDetails, "description" | "inlineDescription"> {
+  return typeof description === "string"
+    ? { description }
+    : { description: description.text, inlineDescription: description };
+}
+
+/** Mark the item only in the stage's authored clause, leaving other occurrences alone. */
+function storyCargoDescription(description: string, clause: string, item: string): DialogueText {
+  const authored = fill(clause, { item });
+  const start = description.indexOf(authored);
+  if (start < 0 || start !== description.lastIndexOf(authored)) {
+    return description;
+  }
+  const nounStart = start + clause.indexOf("{item}");
+  return {
+    icons: [{ end: nounStart + item.length, icon: "cargo", start: nounStart }],
+    text: description,
+  };
+}
+
 /** Presentation only: no economy, task, progress or fog mutation. */
 export function questDetails(
   context: QuestDetailContext,
@@ -138,15 +162,35 @@ export function questDetails(
     if (context.galaxy === 1) {
       // These are the three exchanges performed by interact, including replacement cargo.
       const exchange = [
-        { item: "food", key: "questFoodDetail", source: "growers" },
-        { item: "toolkit", key: "questToolkitDetail", source: "workshop" },
-        { item: "parts", key: "questSparePartsDetail", source: "salvagers" },
+        {
+          clause: "Take their {item} to the workshop",
+          item: "food",
+          key: "questFoodDetail",
+          noun: "food",
+          source: "growers",
+        },
+        {
+          clause: "Take its {item} to the salvagers",
+          item: "toolkit",
+          key: "questToolkitDetail",
+          noun: "tool kit",
+          source: "workshop",
+        },
+        {
+          clause: "have {item} to spare",
+          item: "parts",
+          key: "questSparePartsDetail",
+          noun: "parts",
+          source: "salvagers",
+        },
       ][progress.stage - 1];
       if (exchange) {
         const carried = progress.questItem === exchange.item;
         const destination = questItemDestination({ questItem: exchange.item });
         storyDetails = {
-          description: text(exchange.key),
+          ...descriptionFields(
+            storyCargoDescription(context.label(exchange.key), exchange.clause, exchange.noun),
+          ),
           destination: destination === null ? null : visible(destination),
           nextStep: carrying(STORY_ITEM_NAMES[exchange.item]!, carried),
           objectives: [
@@ -223,18 +267,25 @@ export function questDetails(
       }[task.type];
       const landmark =
         task.type === "survey" ? landmarkById(context.galaxy, task.target.id) : undefined;
+      const template = context.label(key);
+      const values = {
+        craft: task.item.replace(/^(?:a|an)\s+/iu, ""),
+        item: task.item,
+        landmark: landmark ? landmarkLabel(context.label, landmark) : context.label("questExplore"),
+        // The sentence name, as in the title; only the endpoint lines withhold unmapped places.
+        place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
+      };
       const description =
-        text(key, {
-          craft: task.item.replace(/^(?:a|an)\s+/iu, ""),
-          item: task.item,
-          landmark: landmark
-            ? landmarkLabel(context.label, landmark)
-            : context.label("questExplore"),
-          // The sentence name, as in the title; only the endpoint lines withhold unmapped places.
-          place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
-        }) || context.jobText(task).detail;
+        task.type === "survey"
+          ? fill(template, values)
+          : fillDialogueSlot(
+              template,
+              values,
+              task.type === "rescue" ? "craft" : "item",
+              task.type === "rescue" ? "towing" : "cargo",
+            );
       jobDetails = {
-        description,
+        ...descriptionFields(description || context.jobText(task).detail),
         ...(task.type === "rescue"
           ? {
               requirements: [
@@ -288,11 +339,18 @@ export function questDetails(
       }
     } else if (activityItem !== undefined) {
       jobDetails = {
-        description: text("questSupplyDetail", {
-          destination: context.placeLabel(task.target?.id ?? ""),
-          item: activityItem,
-          source: context.placeLabel(task.place),
-        }),
+        ...descriptionFields(
+          fillDialogueSlot(
+            context.label("questSupplyDetail"),
+            {
+              destination: context.placeLabel(task.target?.id ?? ""),
+              item: activityItem,
+              source: context.placeLabel(task.place),
+            },
+            "item",
+            "cargo",
+          ),
+        ),
         destination: task.target ? visible(task.target.id) : null,
         nextStep: carrying(carriedItemName(activityItem), task.carrying === true),
         objectives: delivery(carriedItemName(activityItem), task.carrying === true),

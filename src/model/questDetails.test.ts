@@ -92,14 +92,24 @@ describe("story quest facts", () => {
     const model = flight();
     const p = model.state.progress[1];
     Object.assign(p, { introduced: true, questItem: null, stage: 1 });
-    for (const [source, destination, item, detail] of [
-      ["growers", "workshop", "food", "questFoodDetail"],
-      ["workshop", "salvagers", "toolkit", "questToolkitDetail"],
-      ["salvagers", "workshop", "parts", "questSparePartsDetail"],
+    for (const [source, destination, item, detail, noun] of [
+      ["growers", "workshop", "food", "questFoodDetail", "food"],
+      ["workshop", "salvagers", "toolkit", "questToolkitDetail", "tool kit"],
+      ["salvagers", "workshop", "parts", "questSparePartsDetail", "parts"],
     ] as const) {
       const collecting = questDetails(context(), snapshot(model)).storyDetails!;
       expect(collecting.nextStep).toMatch(/^collect:/u);
       expect(collecting.description).toBe(label(detail));
+      const start = collecting.description!.lastIndexOf(noun);
+      expect(collecting.inlineDescription).toEqual({
+        icons: [{ end: start + noun.length, icon: "cargo", start }],
+        text: collecting.description,
+      });
+      const unrelated = questDetails(
+        { ...context(), label: (key) => (key === detail ? `Here is some ${noun}.` : label(key)) },
+        snapshot(model),
+      ).storyDetails!;
+      expect(unrelated.inlineDescription).toBeUndefined();
       expect(collecting.progress).toBe("0/1");
       expect(collecting).not.toHaveProperty("reward");
       expect(collecting).not.toHaveProperty("outcome");
@@ -183,6 +193,16 @@ describe("accepted optional task facts", () => {
       const view = questDetails(context(), state).jobDetails!;
       expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
       expect(view.description).not.toMatch(/[{}]/u);
+      if (type === "survey") {
+        expect(view.inlineDescription).toBeUndefined();
+      } else {
+        expect(view.inlineDescription).toEqual({
+          icons: [
+            { end: task.item.length, icon: type === "rescue" ? "towing" : "cargo", start: 0 },
+          ],
+          text: view.description,
+        });
+      }
       if (type !== "delivery") {
         expect(view).not.toHaveProperty("nextStep");
         expect(view).not.toHaveProperty("source");
@@ -211,6 +231,14 @@ describe("accepted optional task facts", () => {
     });
     expect(placeLabel.mock.calls).toEqual([[task.target.id]]);
     expect(collecting.description).toBe(`seeds|sentence:${task.target.id}`);
+    const duplicate = questDetails(
+      { ...context(), placeLabel: () => task.item },
+      snapshot(model, task),
+    ).jobDetails!;
+    expect(duplicate.inlineDescription).toEqual({
+      icons: [{ end: 5, icon: "cargo", start: 0 }],
+      text: "seeds|seeds",
+    });
     model.state.progress[1].stations.push(task.station, task.target.id);
     const delivering = questDetails(
       context(),
@@ -238,6 +266,10 @@ describe("accepted optional task facts", () => {
     expect(view.description).toBe(
       `${SUPPLY_ITEMS[task.place]}|known:${task.place}|known:${task.target.id}`,
     );
+    expect(view.inlineDescription).toEqual({
+      icons: [{ end: SUPPLY_ITEMS[task.place]!.length, icon: "cargo", start: 0 }],
+      text: view.description,
+    });
     expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
     expect(view.destination).toBeNull();
     expect(view.nextStep).toBe("deliver:Repaired tools");
@@ -289,6 +321,10 @@ describe("rescue description articles", () => {
     const before = structuredClone(task);
     const details = questDetails(context(), { ...snapshot(model), task });
     expect(details.jobDetails?.description).toBe(expected);
+    expect(details.jobDetails?.inlineDescription).toEqual({
+      icons: [{ end: expected.length, icon: "towing", start: 0 }],
+      text: expected,
+    });
     expect(task).toEqual(before);
   });
 });
