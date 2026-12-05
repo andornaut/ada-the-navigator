@@ -867,6 +867,15 @@ export function holodiskHandoverCopy(party: string): InteractionCopy {
   };
 }
 
+export const SUNFLOWER_APPROACH_COPY = {
+  direct: "Go straight to the workshop",
+  directGuidance: "Straight to the workshop with the parts.",
+  growers: "Go past the growers",
+  growersGuidance: "We'll pass the growers first, then head to the workshop.",
+  growersPassed: "There's the growers' outpost. Next stop, the workshop.",
+  question: "Which way will you fly?",
+} as const;
+
 export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
   ...Object.fromEntries(
     Object.entries(NEEDLE_COPY).map(([key, copy]) => [

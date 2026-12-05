@@ -25,6 +25,7 @@ import {
   type NoticeRank,
   type Speaker,
   SPEAKERS,
+  SUNFLOWER_APPROACH_COPY,
 } from "../data/conversations.ts";
 import { BUILT } from "../data/galaxies.ts";
 import {
@@ -622,13 +623,13 @@ export class ConversationDirector {
   }
 
   /** Event feedback is transient and deduplicated while its exact authored line is pending. */
-  chapterCue(line: ConversationLine): void {
+  chapterCue(line: ConversationLine, relevant?: () => boolean): void {
     const galaxy = this.galaxy;
     if (galaxy === null) {
       return;
     }
     const id = `chapter:cue:${galaxy}:${line.speaker}:${line.text}`;
-    this.eventCue([line], id);
+    this.eventCue([line], id, false, "always", relevant ? { relevant } : undefined);
   }
 
   /** A stable authored event retries until exposed, then uses the existing saved seen list. */
@@ -1778,6 +1779,16 @@ export function interactionCopy(
       ? undefined
       : (INTERACTION_COPY[`${galaxy}.${copyContext}`] ?? INTERACTION_COPY[copyContext]);
   if (authored) {
+    if (
+      galaxy === 1 &&
+      panel.context === "salvager" &&
+      panel.choices.some(({ id }) => id === "viaGrowers")
+    ) {
+      return {
+        ...authored,
+        lines: [...authored.lines, { speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question }],
+      };
+    }
     if (panel.context === "holodiskLead") {
       return { ...authored, lines: authored.lines.slice(0, 2), topics: [] };
     }

@@ -6,7 +6,7 @@ import type { JobType } from "../../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { Vec } from "../../data/types.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
-import type { IndicatorTarget } from "../indicators.ts";
+import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
 import { landmarkById, landmarkLabel } from "../landmarks.ts";
 import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
@@ -218,7 +218,7 @@ function storyTrackTarget(
   if (song) {
     return trackedWaypoint(WHIRLPOOL_SONG_TARGET, song, "destination", "Follow the song");
   }
-  const id = storyTargets[1] ?? storyTargets[0];
+  const id = sunflowerApproachWaypoint(model.current()) ?? storyTargets[1] ?? storyTargets[0];
   const place = id ? trackedPlace(model, f, known, revealed, id) : undefined;
   if (place) {
     return place;

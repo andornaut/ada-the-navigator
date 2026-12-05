@@ -1584,6 +1584,14 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       }
       if (
         !isRecord(p) ||
+        (p.sunflowerViaGrowers !== undefined &&
+          (id !== 1 ||
+            p.sunflowerViaGrowers !== true ||
+            p.questComplete !== false ||
+            p.stage !== 3 ||
+            p.questItem !== "parts" ||
+            !Array.isArray(p.known) ||
+            !p.known.includes("growers"))) ||
         !validBossProgress(id, p) ||
         !validRedactProgress(id, p) ||
         !validClaimProgress(id, p) ||

@@ -28,6 +28,7 @@ import {
   type Mood,
   type NoticeRank,
   SPEAKERS,
+  SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
 import { deliveryDestination, DESTINATIONS, type MapSymbol } from "../../data/destinations.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
@@ -454,6 +455,7 @@ import {
   advanceRequiredRoute,
   ensureRequiredApproaches,
   ensureWhaleDebris,
+  passSunflowerWaypoint,
 } from "./routeUpkeep.ts";
 import { type HeldFlight, saveSnapshot } from "./saveSnapshot.ts";
 import { aboard, shipItemFacts } from "./shipCargo.ts";
@@ -3666,6 +3668,25 @@ export class GameModel {
     );
     this.recordAchievement({ kind: "activityCompleted" });
   }
+  private sunflowerApproachCue(flight: FlightState, text: string, viaGrowers: boolean): void {
+    this.talk.chapterCue(
+      { speaker: "astra", text },
+      () =>
+        this.state.flight === flight &&
+        this.state.progress[1].questItem === "parts" &&
+        Boolean(this.state.progress[1].sunflowerViaGrowers) === viaGrowers,
+    );
+  }
+  private sunflowerApproachChoice(): void {
+    this.exchange("salvager");
+    const dialogue = this.state.dialogue;
+    if (dialogue && this.current.known.includes("growers")) {
+      dialogue.choices = [
+        { id: "continue", label: SUNFLOWER_APPROACH_COPY.direct },
+        { id: "viaGrowers", label: SUNFLOWER_APPROACH_COPY.growers },
+      ];
+    }
+  }
   private exchange(key: string): void {
     const entry = this.chapter.dialogue[key];
     if (!entry) {
@@ -4649,6 +4670,9 @@ export class GameModel {
       }
       return;
     }
+    if (passSunflowerWaypoint(this.content, this.current, f)) {
+      this.sunflowerApproachCue(f, SUNFLOWER_APPROACH_COPY.growersPassed, false);
+    }
     advanceRequiredRoute(
       this.content,
       (flight) => this.revealedPlaces(flight),
@@ -5199,11 +5223,12 @@ export class GameModel {
       } else if (id === "salvagers" && p.stage === 2 && p.questItem === "toolkit") {
         p.stage = 3;
         p.questItem = "parts";
-        this.exchange("salvager");
+        this.sunflowerApproachChoice();
       } else if (id === "salvagers" && p.stage === 3) {
         p.questItem = "parts";
-        this.exchange("salvager");
+        this.sunflowerApproachChoice();
       } else if (id === "workshop" && p.stage === 3 && p.questItem === "parts") {
+        delete p.sunflowerViaGrowers;
         p.stage = 4;
         p.questItem = null;
         this.complete();
@@ -6185,6 +6210,24 @@ export class GameModel {
         this.panel(dialogue.context, entry.optional, entry.speaker, dialogue.presentation);
       }
       return;
+    }
+    const flight = this.state.flight;
+    if (
+      dialogue.context === "salvager" &&
+      flight?.galaxy === 1 &&
+      this.current.stage === 3 &&
+      this.current.questItem === "parts"
+    ) {
+      if (id === "viaGrowers" && this.current.known.includes("growers")) {
+        this.current.sunflowerViaGrowers = true;
+        this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.growersGuidance, true);
+      } else if (
+        id === "continue" &&
+        dialogue.choices.some((choice) => choice.id === "viaGrowers")
+      ) {
+        delete this.current.sunflowerViaGrowers;
+        this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.directGuidance, false);
+      }
     }
     if (dialogue.context === "activity:courier" && (id === "scout" || id === "escort")) {
       this.takeActivity(ANDROMEDA_PLACES.pip, id);

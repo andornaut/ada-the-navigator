@@ -6,6 +6,7 @@ import {
   type IndicatorTarget,
   indicatorTargets,
   questItemDestination,
+  sunflowerApproachWaypoint,
 } from "../indicators.ts";
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
@@ -15,7 +16,10 @@ import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.
 interface FlightIndicatorReads {
   readonly hasChapter: boolean;
   readonly progress: Readonly<
-    Pick<GalaxyProgress, "holodisk" | "known" | "questItem" | "stage" | "stations">
+    Pick<
+      GalaxyProgress,
+      "holodisk" | "known" | "questItem" | "stage" | "stations" | "sunflowerViaGrowers"
+    >
   >;
   readonly storyObjective: string | null;
   chapterWaypoint(): Vec | null;
@@ -61,7 +65,7 @@ export function projectFlightIndicators(
           ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
           : {}),
     progress: reads.progress,
-    questItem: questItemDestination(reads.progress),
+    questItem: sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(reads.progress),
   });
   const whirlpoolDisk = reads.whirlpoolDiskWaypoint();
   if (whirlpoolDisk && !marked.some((target) => target.id === "holodisk")) {

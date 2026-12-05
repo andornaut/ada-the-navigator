@@ -313,6 +313,8 @@ export interface GalaxyGeography {
 }
 
 export interface GalaxyProgress {
+  /** The spare-parts approach still guides Ada to the Growers before the Workshop. */
+  sunflowerViaGrowers?: true;
   capitalBoss?: CapitalBossProgress;
   claim?: CartwheelClaimProgress;
   sounder?: RequiredCapitalBossProgress;

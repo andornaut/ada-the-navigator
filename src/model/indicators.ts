@@ -120,6 +120,13 @@ export function questItemDestination(progress: Pick<GalaxyProgress, "questItem">
   return progress.questItem === null ? null : (QUEST_ITEM_DESTINATIONS[progress.questItem] ?? null);
 }
 
+/** The optional first leg is guidance; the parts are still delivered to the Workshop. */
+export function sunflowerApproachWaypoint(
+  progress: Pick<GalaxyProgress, "sunflowerViaGrowers">,
+): "growers" | null {
+  return progress.sunflowerViaGrowers ? "growers" : null;
+}
+
 /**
  * The destination the current objective sends Ada to: the galaxy's first outpost until she is
  * introduced, then each stage's place; none once only the holodisk (its own kind) or the return
@@ -129,7 +136,7 @@ export function objectiveDestination(
   galaxy: GalaxyNumber,
   progress: Pick<
     GalaxyProgress,
-    "holodisk" | "introduced" | "questComplete" | "questItem" | "stage"
+    "holodisk" | "introduced" | "questComplete" | "questItem" | "stage" | "sunflowerViaGrowers"
   >,
   minerReady: boolean,
 ): string | null {
@@ -152,7 +159,7 @@ export function objectiveDestination(
       "growers",
       questItem === "food" ? "workshop" : "growers",
       questItem === "toolkit" ? "salvagers" : "workshop",
-      questItem === "parts" ? "workshop" : "salvagers",
+      questItem === "parts" ? (sunflowerApproachWaypoint(progress) ?? "workshop") : "salvagers",
     ],
     2: ["hub", "hub", minerReady ? "miner" : "hub", "visitors", "hub"],
     3: ["whale", "whale", "whale", "family", "whale"],

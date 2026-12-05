@@ -17,11 +17,36 @@ import {
   settleRouteEncounters,
   syncFlightRegion,
 } from "../flight/index.ts";
+import { sunflowerApproachWaypoint } from "../indicators.ts";
 import type { RevealedMapPlace } from "../map.ts";
-import type { FlightState, GameState } from "../types.ts";
-import { flightWorldContext, worldDelta } from "../world/index.ts";
+import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
+import { flightWorldContext, worldDelta, worldDistance } from "../world/index.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { holodiskWaypoint } from "./whirlpoolHolodisk.ts";
+
+/** Advances the optional fly-by at normal approach range, without stopping or using the outpost. */
+export function passSunflowerWaypoint(
+  content: GameContent,
+  progress: GalaxyProgress,
+  flight: FlightState,
+): boolean {
+  const waypoint = sunflowerApproachWaypoint(progress);
+  if (flight.galaxy !== 1 || !waypoint) {
+    return false;
+  }
+  const point =
+    flight.objects.find((object) => object.kind === "destination" && object.id === waypoint) ??
+    flight.world.notables[waypoint] ??
+    progress.requiredSites?.[waypoint];
+  if (
+    !point ||
+    worldDistance(flightWorldContext(flight), flight.player, point) > content.tuning.approachRadius
+  ) {
+    return false;
+  }
+  delete progress.sunflowerViaGrowers;
+  return true;
+}
 
 /**
  * The authored route's placed legs from flight entry, projected in the ship's chart.
