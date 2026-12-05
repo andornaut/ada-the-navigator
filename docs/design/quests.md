@@ -30,3 +30,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0504 | Keep Quest Details open when tracking changes                                | [ada-0504.md](../work/ada-0504.md) |
 | ada-0509 | Hand off rescue tows explicitly and show quest feedback                      | [ada-0509.md](../work/ada-0509.md) |
 | ada-0514 | Open and update quest tracking from flight labels                            | [ada-0514.md](../work/ada-0514.md) |
+| ada-0515 | Keep quest tracking presses stable and label in-world tracked markers        | [ada-0515.md](../work/ada-0515.md) |
