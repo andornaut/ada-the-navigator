@@ -4975,7 +4975,7 @@ try {
       Math.hypot(dx, dy) <= scatterRange + noseReach + 0.001,
       "Actual scatter particles must remain inside the 125 world-unit range from the nose",
     );
-    assert.ok(shot.damage > 0 && shot.damage < CONTENT.tuning.flight.playerShotDamage);
+    assert.equal(shot.damage, 1, "Each Scattershot pellet deals one damage");
   }
   await page.waitForFunction(
     (key) =>
