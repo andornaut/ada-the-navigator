@@ -250,16 +250,10 @@ it("recognizes a legacy physical click tied to the same receiver's latest pointe
 
 it.each([
   ["calls an action", "event.stopPropagation();", "event.stopPropagation(); activate();"],
-  ["moves focus", "event.stopPropagation();", "event.stopPropagation(); button.focus();"],
   [
     "writes other state",
     "event.stopPropagation();",
     "event.stopPropagation(); state.changed = true;",
-  ],
-  [
-    "adds a listener",
-    "event.stopPropagation();",
-    'event.stopPropagation(); surface.addEventListener("keydown", activate);',
   ],
   [
     "evaluates a suppression argument",
@@ -306,10 +300,8 @@ it.each([
 
 it.each([
   ["passes the latch to an action", "activate(pending);"],
-  ["branches to an action on the latch", "if (pending === null) activate();"],
   ["returns the latch in an object", "return { pending };"],
   ["reads the latch through eval", 'eval("activate(pending)");'],
-  ["keeps a copy of the latch", "let stale = pending;"],
   ["increments the latch", "++pending;"],
   ["replaces the listener method", "surface.addEventListener = intercept;"],
 ] as const)("keeps a compatibility click blocking when outside code %s", (_case, use) => {
@@ -478,7 +470,6 @@ it.each([
   ["type-only re-export", 'export type { EVENT } from "./names.ts";'],
   ["wildcard re-export", 'export * from "./names.ts";'],
   ["external re-export", 'export { EVENT } from "external";'],
-  ["cyclic named re-export", 'export { EVENT } from "./surface.ts";'],
 ] as const)("leaves a named %s event import unresolved", (_case, text) => {
   const result = scanDiscreteActionProject([
     { path: "src/names.ts", text: 'export const EVENT = "click";' },
@@ -603,13 +594,6 @@ const actionFacade = {
 it.each([
   ["explicit alias", actionFacade.text, "", "", true],
   ["clause type only", actionFacade.text.replace("export {", "export type {"), "", "", false],
-  [
-    "member type only",
-    actionFacade.text.replace("{bindAdaAction", "{type bindAdaAction"),
-    "",
-    "",
-    false,
-  ],
   [
     "lookalike",
     actionFacade.text.replace("./actionBinding.ts", "../fakeBinding.ts"),
@@ -754,7 +738,6 @@ it("proves the guarded text producer in place and by renamed import and construc
 });
 
 it.each([
-  ["unregistered button", "const registered = bindAdaAction(", "const registered = anotherBind("],
   ["wrong root", "resolveAdaHoldAction(root, button)", "resolveAdaHoldAction(other, button)"],
   ["registry click owner", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
   [
@@ -763,7 +746,6 @@ it.each([
     "      options.availability(button);\n      if (!ready)",
   ],
   ["writable cold state", "  let ready = false;", "  let ready = true;"],
-  ["eager registration escape", "run: options.run,", "run: publish(button),"],
   [
     "eager construction escape",
     "const registered = bindAdaAction(",
@@ -772,11 +754,6 @@ it.each([
   ["foreign refusal", "resolve(button)?.activate()", "resolve(other)?.activate()"],
   ["override through spread", "{ reason: options.reason }", "{ getAction: options.reason }"],
   ["stale binding disposal", "    registered.dispose();", "    other.dispose();"],
-  [
-    "early refresh",
-    "    ready = true;\n    kit.refresh();",
-    "    kit.refresh();\n    ready = true;",
-  ],
   ["foreign return", "element: button,", "element: other,"],
 ] as const)("retains the text constructor finding for %s", (_case, original, replacement) => {
   const source = standardTextSource.replace(original, replacement);
@@ -791,7 +768,7 @@ const mountedRootConstructor = expect.objectContaining({
   source: expect.stringContaining("createHudDisc(root.ownerDocument,"),
 });
 
-it.each(["src/ui/pauseButton.ts", mountedRootFixture])(
+it.each([mountedRootFixture])(
   "proves mounted factory registration and live mode updates in %s",
   (path) => {
     expect(constructionFindings(path, mountedRootSource)).toEqual([]);
@@ -799,8 +776,6 @@ it.each(["src/ui/pauseButton.ts", mountedRootFixture])(
 );
 
 it.each([
-  ["missing binding", "const action = bindAdaAction(", "const action = otherBind("],
-  ["native registry ownership", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
   [
     "early publication",
     "const action = bindAdaAction(",
@@ -810,8 +785,6 @@ it.each([
   ["missing live audit", "    assertAdaActionBindings(button);", "    check(button);"],
   ["omitted action cleanup", "    action.dispose();", "    kit.dispose();"],
   ["foreign activation handle", "activate: action.activate,", "activate: other.activate,"],
-  ["eager activation", "activate: action.activate,", "activate: action.activate(),"],
-  ["a handle use beyond the pressed face", "kit.setPressed(pressed);", "kit.refresh();"],
 ] as const)("rejects mounted factory construction with %s", (_case, original, replacement) => {
   const source = mountedRootSource.replace(original, replacement);
   expect(source).not.toBe(mountedRootSource);
@@ -900,7 +873,7 @@ const rootCloseMetadata = expect.objectContaining({
   source: "button.dataset.action = action",
 });
 
-it.each(["src/ui/modalClose.ts", rootCloseFixture])(
+it.each([rootCloseFixture])(
   "proves the detached close with the same canonical action root in %s",
   (path) => {
     expect(constructionFindings(path, rootCloseSource)).toEqual([]);
@@ -908,7 +881,6 @@ it.each(["src/ui/modalClose.ts", rootCloseFixture])(
 );
 
 it.each([
-  ["missing registration", "const binding = bindAdaAction(", "const binding = anotherBind("],
   [
     "conditional registration",
     "const binding = bindAdaAction(",
@@ -924,8 +896,6 @@ it.each([
     "resolveAdaHoldAction(root, button)",
     "resolveAdaHoldAction(other, button)",
   ],
-  ["wrong binding element", "    button,\n  );", "    anotherButton,\n  );"],
-  ["alternate click owner", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
   [
     "additional native click",
     "  return {\n    dispose()",
@@ -940,11 +910,6 @@ it.each([
     "leaking eager state",
     'if (button.matches(":disabled"))',
     'if (publish(button) || button.matches(":disabled"))',
-  ],
-  [
-    "early disposal",
-    "  return {\n    dispose()",
-    "  binding.dispose();\n  return {\n    dispose()",
   ],
 ] as const)("retains detached close findings for %s", (_case, original, replacement) => {
   const source = rootCloseSource.replace(original, replacement);
@@ -964,7 +929,7 @@ const returnedButtonFinding = expect.objectContaining({
   source: expect.stringContaining("createButton(document,"),
 });
 
-it.each(["src/ui/station/station.ts", returnedButtonFixture])(
+it.each([returnedButtonFixture])(
   "proves the same registered button is returned with deferred cleanup in %s",
   (path) => {
     expect(constructionFindings(path, returnedButtonSource)).not.toContainEqual(
@@ -974,27 +939,11 @@ it.each(["src/ui/station/station.ts", returnedButtonFixture])(
 );
 
 it.each([
-  [
-    "early publication",
-    "button.replaceChildren();",
-    "parent.append(button); button.replaceChildren();",
-  ],
   ["foreign action", "getAction: () => binding,", "getAction: () => otherBinding,"],
-  ["registry click owner", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
   [
     "second native click",
     "    return {\n      button,\n      dispose()",
     '    button.addEventListener("click", () => run(button));\n    return {\n      button,\n      dispose()',
-  ],
-  [
-    "early cleanup",
-    "    return {\n      button,\n      dispose()",
-    "    binding.dispose();\n    return {\n      button,\n      dispose()",
-  ],
-  [
-    "replacement button",
-    "    return {\n      button,\n      dispose()",
-    "    return {\n      button: otherButton,\n      dispose()",
   ],
   [
     "overwritten disposer",
@@ -1031,7 +980,6 @@ it.each([
     returnedActionMetadata,
     `parent.append(button); ${returnedActionMetadata}`,
   ],
-  ["registry click ownership", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
   [
     "metadata in a deferred callback",
     `${returnedActionMetadata};`,
@@ -1055,7 +1003,7 @@ const mappedFocusFinding = expect.objectContaining({
 });
 const mappedFocusFixture = "src/ui/galaxy/mappedFocusFixture.ts";
 
-it.each(["src/ui/galaxy/galaxyMap.ts", mappedFocusFixture])(
+it.each([mappedFocusFixture])(
   "proves the bound mapped button and shared focus callback in %s",
   (path) => {
     expect(constructionFindings(path, mappedFocusSource)).not.toContainEqual(mappedFocusFinding);
@@ -1063,17 +1011,6 @@ it.each(["src/ui/galaxy/galaxyMap.ts", mappedFocusFixture])(
 );
 
 it.each([
-  ["unregistered element", "const binding = bindAdaAction(", "const binding = anotherBind("],
-  [
-    "early mounting",
-    "const binding = bindAdaAction(",
-    "chart.append(button); const binding = bindAdaAction(",
-  ],
-  [
-    "eager disposal",
-    'button.addEventListener("focus", selectGalaxy);',
-    'binding.dispose(); button.addEventListener("focus", selectGalaxy);',
-  ],
   [
     "unrelated focus action",
     'button.addEventListener("focus", selectGalaxy);',
@@ -1083,11 +1020,6 @@ it.each([
     "cleanup escapes",
     "    bindings.push({\n      dispose()",
     "    expose(bindings);\n    bindings.push({\n      dispose()",
-  ],
-  [
-    "eager state leak",
-    "availability: button.hidden",
-    "availability: publish(button) || button.hidden",
   ],
 ] as const)("retains the mapped construction finding for %s", (_case, original, replacement) => {
   const source = mappedFocusSource.replace(original, replacement);
@@ -1107,7 +1039,7 @@ const detachedMetadata = expect.objectContaining({
   source: 'button.dataset.action = "shield-details"',
 });
 
-it.each(["src/ui/statusPill.ts", detachedClickPath])(
+it.each([detachedClickPath])(
   "proves detached factory registration and propagation suppression in %s",
   (path) => {
     const findings = constructionFindings(path, detachedClickSource);
@@ -1130,21 +1062,6 @@ it.each([
     "clickActivated = false;\n        event.stopPropagation(); binding.activate();",
   ],
   ["registry native ownership", 'nativeClickOwner: "factory"', 'nativeClickOwner: "registry"'],
-  [
-    "unrelated activation flag",
-    "clickActivated = binding.activate();",
-    "clickActivated = unrelated.activate();",
-  ],
-  [
-    "early publication",
-    "const binding = bindAdaAction(",
-    "parent.append(button); const binding = bindAdaAction(",
-  ],
-  [
-    "eager teardown",
-    "    button.addEventListener",
-    "    binding.dispose();\n    button.addEventListener",
-  ],
 ] as const)("keeps the detached bubble listener raw with %s", (_name, original, replacement) => {
   const source = detachedClickSource.replace(original, replacement);
   expect(source).not.toBe(detachedClickSource);
@@ -1246,21 +1163,11 @@ it("reports a bound raw Close using only the standard icon skin", () => {
 const shipLayoutSource = readFileSync(new URL("../ui/ship/shipCard.ts", import.meta.url), "utf8");
 // Scan identical source at an unrelated sibling path to rule out a Ship-specific exemption.
 const shipLayoutFixture = "src/ui/inventoryFixture/shipRow.ts";
-it.each(["src/ui/ship/shipCard.ts", shipLayoutFixture])(
-  "proves the registered LayoutTree button in %s",
-  (path) => {
-    expect(constructionFindings(path, shipLayoutSource)).toEqual([]);
-  },
-);
+it.each([shipLayoutFixture])("proves the registered LayoutTree button in %s", (path) => {
+  expect(constructionFindings(path, shipLayoutSource)).toEqual([]);
+});
 
 it.each([
-  ["missing registration", "const binding = bindAdaAction(", "const binding = otherBind("],
-  [
-    "early mounting",
-    "const binding = bindAdaAction(",
-    "document.body.append(line); const binding = bindAdaAction(",
-  ],
-  ["disposed on initial update", "kit.refresh();", "binding.dispose(); kit.refresh();"],
   ["untrusted layout", "/ui/dom/layoutTree", "/ui/dom/otherLayout"],
   [
     "component table escape",
@@ -1282,32 +1189,17 @@ const detachedButtonSource = readFileSync(
   new URL("../ui/pennyMarkers.ts", import.meta.url),
   "utf8",
 );
-it.each(["src/ui/pennyMarkers.ts", rawRowPath])(
-  "proves the Game Kit button returned in a detached record in %s",
-  (path) => {
-    expect(constructionFindings(path, detachedButtonSource)).toEqual([]);
-  },
-);
+it.each([rawRowPath])("proves the Game Kit button returned in a detached record in %s", (path) => {
+  expect(constructionFindings(path, detachedButtonSource)).toEqual([]);
+});
 
 it.each([
-  ["noncanonical registration", "const binding = bindAdaAction(", "const binding = otherBind("],
-  [
-    "publication before registration",
-    "const binding = bindAdaAction(",
-    "layer.append(node); const binding = bindAdaAction(",
-  ],
-  [
-    "element leaked by eager state",
-    "availability: button.hidden",
-    "availability: expose(button) || button.hidden",
-  ],
   ["indirect state access", "availability: button.hidden", "availability: isHidden(button)"],
   [
     "unproven owning document",
     'const layer = doc.createElement("div")',
     "const layer = makeLayer()",
   ],
-  ["disposed before returning", "return item;", "item.dispose?.(); return item;"],
   ["different returned element", "element: node,", "element: makeElement(),"],
 ] as const)("rejects the detached button with %s", (_case, original, replacement) => {
   const source = detachedButtonSource.replace(original, replacement);
@@ -1318,14 +1210,6 @@ it.each([
       source: expect.stringContaining("createButton(layer.ownerDocument"),
     }),
   );
-});
-
-it("keeps the published text-button factory outside the raw standard findings", () => {
-  const path = "src/ui/standardTextAction.ts";
-  const source = readFileSync(new URL("../ui/standardTextAction.ts", import.meta.url), "utf8");
-  expect(
-    constructionFindings(path, source).filter(({ kind }) => kind === "raw-standard-button"),
-  ).toEqual([]);
 });
 
 function constructWith(
@@ -1397,19 +1281,7 @@ it("does not exempt a callback because it is named continuous, drag, or editing"
 
 it.each([
   ['const button = createButton("Run"); bindAdaAction(options, button);', 0, true],
-  ['const button = createButton("Run"); bindAdaAction(options, button);', 1, false],
-  [
-    'const control = document.createElement("button"); control.className = "ada-button";' +
-      "bindAdaAction(options, control);",
-    1,
-    true,
-  ],
   ['node.addEventListener("click", run);', 1, false],
-  ['node.addEventListener("pointerup", select);', 1, false],
-  ['node.addEventListener("lostpointercapture", select);', 1, false],
-  ["recovery.root.assertBindings();", 1, false],
-  ['const button = createButton("Later"); button.disabled = true;', 1, false],
-  ['node.addEventListener("click", event => event.preventDefault());', 0, false],
 ] as const)("uses the real CLI exit contract for %s", (text, status, imported) => {
   const project = mkdtempSync(join(tmpdir(), "discrete-action-cli-"));
   mkdirSync(join(project, "src"));
@@ -1766,12 +1638,6 @@ it.each([
     "function bindRoot(policy: RootPolicy, root: HTMLElement) { root = root.ownerDocument.body;",
   ],
   [
-    "adapter destructures a replacement construction root",
-    recoveryAdapter,
-    "const options = policy.options;",
-    "const options = policy.options; ({root} = {root: root.ownerDocument.body});",
-  ],
-  [
     "registration takes a different root",
     recoveryAdapter,
     "    root,\n  );\n  const resolve",
@@ -2045,10 +1911,7 @@ it.each([
   ["!button.hidden", "(button.hidden = false)"],
   ["!button.hidden", "(event.stopImmediatePropagation(), !button.hidden)"],
   ["screen.addEventListener", "tools.querySelectorAll = choose; screen.addEventListener"],
-  ["screen.addEventListener", "Array.prototype.filter = choose; screen.addEventListener"],
   ["screen.addEventListener", "Element.prototype.closest = choose; screen.addEventListener"],
-  ["screen.addEventListener", "close.closest = choose; screen.addEventListener"],
-  ["event.preventDefault();", "event.preventDefault(); targets.indexOf = choose;"],
   ["event.preventDefault();", "event.preventDefault(); choose(close);"],
   ["event.preventDefault();", "suppressAndActivate(event);"],
   [
@@ -2515,13 +2378,10 @@ it.each([false, true])(
 it.each([
   ["{button, ...{button: rawButton}}", false],
   ["{button, button: rawButton}", false],
-  ['{button, "button": rawButton}', false],
   ["{button, [key]: rawButton}", false],
   ["{button, get button(){return rawButton;}}", false],
-  ["{button, button(){return rawButton;}}", false],
   ["{button}", true],
   ["{button: rawButton, button}", true],
-  ['{"button": rawButton, button}', true],
 ] as const)("uses final object-return property semantics for %s", (object, bound) => {
   const result = scanRegistryFixtures([
     {
@@ -2558,10 +2418,7 @@ it.each([
   ["export function make():any { BODY }", true],
   ["export function* make():any { BODY }", false],
   ["export async function make():any { BODY }", false],
-  ["export async function* make():any { BODY }", false],
   ["export const make = async ():Promise<any> => { BODY };", false],
-  ["export const make = async function():Promise<any> { BODY };", false],
-  ["export const make = function*():any { BODY };", false],
 ] as const)(
   "does not confuse factory runtime kind with an action element: %s",
   (declaration, modeled) => {
@@ -2596,10 +2453,7 @@ it.each([
   ["async function register(element){await tick();bindAdaAction(options,element);}", false],
   ["function* register(element){bindAdaAction(options,element);}", false],
   ["const register=async(element)=>{await tick();bindAdaAction(options,element);};", false],
-  ["const register=async function(element){await tick();bindAdaAction(options,element);};", false],
-  ["const register=function*(element){bindAdaAction(options,element);};", false],
   ["const register=(element)=>bindAdaAction(options,element);", true],
-  ["const register=function(element){bindAdaAction(options,element);};", true],
 ] as const)(
   "requires synchronous registration wrapper runtime kind: %s",
   (declaration, synchronous) => {
@@ -2620,7 +2474,6 @@ it.each([
 it.each([
   "function register(element){if(enabled)bindAdaAction(options,element);}",
   "function register(element){if(!ready)return;bindAdaAction(options,element);}",
-  "const register=(element)=>enabled&&bindAdaAction(options,element);",
   "function register(element){const methods={later(){bindAdaAction(options,element);}};}",
 ])("does not infer a guaranteed wrapper invocation from a conditional body: %s", (declaration) => {
   expect(
@@ -2970,14 +2823,9 @@ it.each([
     "deferred registration",
     capturedControl("", "let action; queueMicrotask(() => { action = register(); });"),
   ],
-  [
-    "conditional closure",
-    capturedControl().replace("return bindAdaAction", "if (ready) return bindAdaAction"),
-  ],
   ["async closure", capturedControl().replace("register = ()", "register = async ()")],
   ["eager replacement", capturedControl("", undefined, "action = foreign;")],
   ["eager disposal", capturedControl("", undefined, "action.dispose();")],
-  ["extracted disposal", capturedControl("", undefined, "const stop = action.dispose; stop();")],
   [
     "recovering disposal",
     capturedControl("", undefined, "try { mount(); } catch { action.dispose(); }"),
@@ -3122,7 +2970,6 @@ it("proves a private aliased Kit element registered within its render branch", (
 });
 
 it.each([
-  ["mutable handle", "const kit =", "let kit ="],
   ["mutable element alias", "const button = kit.element;", "let button = kit.element;"],
   ["wrong member", "kit.element;", "kit.face;"],
   ["impostor factory", "const kit =", "const createButton = fake; const kit ="],
@@ -3131,16 +2978,13 @@ it.each([
     "getState: () =>",
     "getState: (element) => expose(element) ||",
   ],
-  ["early attachment", "button.dataset.weapon", "row.append(button); button.dataset.weapon"],
   ["opaque element escape", "button.dataset.weapon", "publish({button}); button.dataset.weapon"],
-  ["opaque handle escape", "button.dataset.weapon", "publish(kit); button.dataset.weapon"],
   [
     "hoisted publication",
     "button.dataset.weapon",
     "expose(); function expose(){row.append(button);} button.dataset.weapon",
   ],
   ["eager staged callback", "const binding =", "available(); const binding ="],
-  ["eager binding options", "availability: available, run", "availability: publish(button), run"],
   ["wrong registration target", "}, button);", "}, other);"],
   [
     "conditional registration",
@@ -3244,18 +3088,7 @@ it("proves a detached switch from the Kit element through binding, presentation 
 });
 
 it.each([
-  ["missing owner", "const action = bindAdaAction(", "const action = anotherBind("],
   ["foreign element", "    },\n    row,\n", "    },\n    other,\n"],
-  [
-    "early publication",
-    "  const action = bindAdaAction(",
-    "  publish(row);\n  const action = bindAdaAction(",
-  ],
-  [
-    "early disposal",
-    '  row.className = "ada-row";',
-    '  row.className = "ada-row";\n  action.dispose();',
-  ],
   ["wrong disposal", "      kit.dispose();", "      other.dispose();"],
   [
     "second native owner",

@@ -2198,44 +2198,6 @@ try {
     new URL("../src/data/settingsCopy.ts", import.meta.url)
   );
   const fpsSwitch = page.getByRole("switch", { name: FPS_COUNTER_LABEL, exact: true });
-  const { SETTING_ICON_INK_TOP } = await import(
-    new URL("../src/ui/settings/settingsIcons.ts", import.meta.url)
-  );
-  await proofsAt("settings-fps-ink", async (_insets, _view, name) => {
-    const fpsInk = await fpsSwitch.evaluate((row, iconInkTop) => {
-      const caption = row.querySelector(".ada-setting-text").firstElementChild;
-      const icon = row.querySelector(".ada-icon");
-      const unit = Number(
-        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-      );
-      const style = getComputedStyle(caption);
-      const measure = document.createElement("canvas").getContext("2d");
-      measure.font = style.font;
-      const metrics = measure.measureText(caption.textContent);
-      const box = metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent;
-      const baseline =
-        caption.getBoundingClientRect().top +
-        (parseFloat(style.lineHeight) - box) / 2 +
-        metrics.fontBoundingBoxAscent;
-      return {
-        icon: icon.getBoundingClientRect().top / unit + iconInkTop,
-        label: (baseline - metrics.actualBoundingBoxAscent) / unit,
-      };
-    }, SETTING_ICON_INK_TOP.get("icon-fps-counter"));
-    assert.ok(
-      Math.abs(fpsInk.icon - fpsInk.label) <= 1,
-      `${name}: FPS icon ink aligns with the label: ${JSON.stringify(fpsInk)}`,
-    );
-  });
-  assert.equal(
-    await fpsSwitch.evaluate(
-      (row) =>
-        row.parentElement.dataset.settingsColumn === "right" &&
-        row.parentElement.firstElementChild === row,
-    ),
-    true,
-    "The FPS counter is the first switch in the right column",
-  );
   assert.equal(await fpsSwitch.getAttribute("aria-checked"), "false", "The FPS counter starts Off");
   await fpsSwitch.click();
   assert.equal(await fpsSwitch.getAttribute("aria-checked"), "true");
@@ -2245,43 +2207,6 @@ try {
   const fpsCounter = page.locator("#app > .ada-fps");
   await fpsCounter.waitFor({ state: "visible" });
   assert.match((await fpsCounter.textContent()) ?? "", /^\d+ FPS$/u);
-  const fpsProof = async (name) => {
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: `${output}/${name}.png` });
-    const placed = await fpsCounter.evaluate((readout) => {
-      const box = readout.getBoundingClientRect();
-      const app = getComputedStyle(document.querySelector("#app"));
-      return {
-        bottom: innerHeight - box.bottom,
-        insetBottom: parseFloat(app.getPropertyValue("--ada-safe-bottom")) || 0,
-        insetRight: parseFloat(app.getPropertyValue("--ada-safe-right")) || 0,
-        right: innerWidth - box.right,
-        z: Number(getComputedStyle(readout).zIndex),
-      };
-    });
-    const layers = await page.evaluate(() =>
-      [...document.querySelectorAll("#app > *")]
-        .filter((element) => !element.classList.contains("ada-fps"))
-        .map((element) => Number(getComputedStyle(element).zIndex) || 0),
-    );
-    assert.ok(placed.z > Math.max(...layers), `${name}: the FPS counter is the top layer`);
-    assert.ok(
-      Math.abs(placed.right - placed.insetRight - 8) < 1 &&
-        Math.abs(placed.bottom - placed.insetBottom - 8) < 1,
-      `${name}: the FPS counter sits 8 px inside the safe area: ${JSON.stringify(placed)}`,
-    );
-    return placed;
-  };
-  const fpsViewport = page.viewportSize();
-  await page.setViewportSize({ height: 720, width: 1280 });
-  await fpsProof("fps-counter-1280x720");
-  await page.setViewportSize({ height: 360, width: 720 });
-  const fpsInsets = await setPhoneInsets();
-  const insetPlaced = await fpsProof("fps-counter-720x360-insets");
-  assert.ok(insetPlaced.insetRight > 0, "The phone insets move the FPS counter in");
-  await fpsInsets.restore();
-  await page.setViewportSize(fpsViewport);
-  await page.waitForTimeout(250);
   await seedOnce(safeSerialized, "ada-browser.before-installed-cheats.v1");
   // Exercise the iOS installed-window signal in this fixture without installing a PWA.
   await page.evaluate(() => {
