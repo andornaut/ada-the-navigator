@@ -1009,14 +1009,14 @@ map name in sentence form. Fill the item with its normal name in the
 sentence. Use the existing action label only when that action is available
 at the destination. Reuse an authored Astra instruction that already fits.
 
-| Next objective       | Astra                                                              |
-| -------------------- | ------------------------------------------------------------------ |
-| Deliver carried cargo | Let’s take {item} to {destination}. Use {action} when we get there. |
-| Hand over a tow      | Let’s tow {item} to {destination}. Use Deliver when we get there.  |
-| Speak to a contact   | Let’s go to {destination} and talk to {contact}.                    |
-| Scan a known target  | Let’s go to {destination} and scan {target}.                        |
-| Search an area       | Let’s check the marked search area. Penny can help us look.        |
-| Visit or reach a place | Next stop, {destination}.                                       |
+| Next objective         | Astra                                                               |
+| ---------------------- | ------------------------------------------------------------------- |
+| Deliver carried cargo  | Let’s take {item} to {destination}. Use {action} when we get there. |
+| Hand over a tow        | Let’s tow {item} to {destination}. Use Deliver when we get there.   |
+| Speak to a contact     | Let’s go to {destination} and talk to {contact}.                    |
+| Scan a known target    | Let’s go to {destination} and scan {target}.                        |
+| Search an area         | Let’s check the marked search area. Penny can help us look.         |
+| Visit or reach a place | Next stop, {destination}.                                           |
 
 For example, after “Tow line attached. We’ll be slow and heavy,” Astra says
 “Let’s tow the seed pod to {destination}. Use Deliver when we get there.”
