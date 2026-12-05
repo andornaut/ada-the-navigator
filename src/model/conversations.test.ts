@@ -2143,4 +2143,42 @@ describe("Use copy resolution", () => {
     expect(first.lines[0]?.text).toBe("You listened when we needed help. Now listen to us.");
     expect(last.lines[0]?.text).toContain("A shining disk");
   });
+  it("preserves authored item spans through renamed, sliced and conditional story copies", () => {
+    const read = (galaxy: GalaxyNumber, context: string) =>
+      interactionCopy(
+        { galaxy, progress: { stage: 1 } },
+        { choices: [{ id: "continue", label: "Continue" }], context, text: "", title: "Astra" },
+      );
+    const spans = (
+      line: Pick<import("../data/conversations.ts").InteractionLine, "inlineText" | "text">,
+    ) => {
+      const decorated = line.inlineText;
+      expect(typeof decorated).toBe("object");
+      if (!decorated || typeof decorated === "string") {
+        throw new Error("Expected authored dialogue spans");
+      }
+      expect(decorated.text).toBe(line.text);
+      return decorated.icons.map(({ end, icon, start }) => [line.text.slice(start, end), icon]);
+    };
+    expect(spans(read(1, "salvager").lines[0]!)).toEqual([
+      ["tool kit", "cargo"],
+      ["spare parts", "cargo"],
+    ]);
+    expect(read(1, "grower").lines[0]!.inlineText).toBeUndefined();
+    expect(spans(read(2, "hub").lines[2]!)).toEqual([["ore", "ore"]]);
+    expect(read(3, "holodiskLead").lines.every((line) => !line.inlineText)).toBe(true);
+    const song = read(3, "holodiskLeadSong");
+    expect(spans(song.lines[0]!)).toEqual([["shining disk", "holodisk"]]);
+    expect(song.lines[1]!.id).toBe("follow-song");
+    expect(spans(read(4, "needle.collect").lines[0]!)).toEqual([["holodisk", "holodisk"]]);
+    expect(
+      spans(read(5, "andromeda:confession").lines.find(({ text }) => text.includes("shiny"))!),
+    ).toEqual([["disk", "holodisk"]]);
+    const parts = read(5, "andromeda:parts");
+    expect(spans(parts.lines[1]!)).toEqual([["beacon parts", "cargo"]]);
+    expect(spans(read(6, "phantom.flagshipSalvage").lines[0]!)).toEqual([["holodisk", "holodisk"]]);
+    expect(
+      spans(CONVERSATIONS.find(({ id }) => id === "chapter:phantom:flagshipSurrender")!.lines[0]!),
+    ).toEqual([["disk", "holodisk"]]);
+  });
 });

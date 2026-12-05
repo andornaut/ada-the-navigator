@@ -1,8 +1,16 @@
+import { authoredDialogue } from "./authoredDialogue.ts";
 import type { InteractionTopicReturn } from "./conversations.ts";
+import type { DialogueText } from "./dialogueText.ts";
 import { carriedItemName } from "./itemNames.ts";
 import type { ChapterContent } from "./types.ts";
 
 /** Andromeda's approved chapter, keyed by stable galaxy id 5. */
+const BEACON_PARTS_DELIVERY = authoredDialogue(
+  "Bring ",
+  { icon: "cargo", text: "beacon parts" },
+  " to the dark beacon.",
+);
+
 export const ANDROMEDA_CHAPTER: ChapterContent = {
   closing: [
     "Ada and Grandma replant every seedling together. 'Accidents happen,' Grandma says.",
@@ -16,7 +24,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Talk with Pip.",
     "Follow Pip to the settlers’ station.",
     "Follow Pip to the outpost to pick up the beacon parts.",
-    "Bring beacon parts to the dark beacon.",
+    BEACON_PARTS_DELIVERY.text,
     "Take the holodisk from Pip.",
     "Go home to Earth when ready.",
   ],
@@ -46,6 +54,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
 };
 
 export interface AndromedaLine {
+  readonly inlineText?: DialogueText;
   readonly id?: string;
   readonly speaker?: string;
   readonly text: string;
@@ -104,7 +113,11 @@ export const ANDROMEDA_CONVERSATIONS = {
       { speaker: "Pip", text: "I've been too scared to tell anyone." },
       {
         speaker: "Pip",
-        text: "There's something else. I found this disk floating by the beacon. It's so strange and shiny. I kept it.",
+        ...authoredDialogue(
+          "There's something else. I found this ",
+          { icon: "holodisk", text: "disk" },
+          " floating by the beacon. It's so strange and shiny. I kept it.",
+        ),
       },
       {
         speaker: "Ada",
@@ -176,7 +189,11 @@ export const ANDROMEDA_CONVERSATIONS = {
       { speaker: "Wick", text: "Now, who can help us fix it?" },
       {
         speaker: "Pip",
-        text: "I can help! Spare beacon parts are kept at the settlement. Let's go get them.",
+        ...authoredDialogue(
+          "I can help! ",
+          { icon: "cargo", text: "Spare beacon parts" },
+          " are kept at the settlement. Let's go get them.",
+        ),
       },
     ],
     party: "Wick",
@@ -199,12 +216,18 @@ export const ANDROMEDA_CONVERSATIONS = {
     topicExit: { label: "Talk about fixing the beacon", target: "wick-responds" },
   },
   parts: {
-    lines: [{ text: carriedItemName("beacon parts") }, { text: ANDROMEDA_CHAPTER.objectives[5]! }],
+    lines: [
+      authoredDialogue({ icon: "cargo", text: carriedItemName("beacon parts") }),
+      BEACON_PARTS_DELIVERY,
+    ],
     party: "Astra",
   },
   repaired: {
     lines: [
-      { speaker: "Ada", text: "We brought the beacon parts." },
+      {
+        speaker: "Ada",
+        ...authoredDialogue("We brought the ", { icon: "cargo", text: "beacon parts" }, "."),
+      },
       { id: "fix-beacon", speaker: "Pip", text: "Let's fix the beacon." },
       { speaker: "Wick", text: "There. The beacon is lit again, and ships can find their way." },
       { speaker: "Ada", text: "I can see its light!" },

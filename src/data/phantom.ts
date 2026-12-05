@@ -1,9 +1,11 @@
+import { authoredDialogue } from "./authoredDialogue.ts";
 import type {
   ConversationLine,
   InteractionCopy,
   InteractionTopicReturn,
   Mood,
 } from "./conversations.ts";
+import type { DialogueText } from "./dialogueText.ts";
 import { PREMISE } from "./premiseCopy.ts";
 import type { ChapterContent, PremiseLine } from "./types.ts";
 export const PHANTOM_DESTINATIONS = [
@@ -90,6 +92,7 @@ export const PHANTOM_CLOSING: readonly PremiseLine[] = [
 ];
 export interface PhantomLine extends Required<PremiseLine> {
   readonly id?: string;
+  readonly inlineText?: DialogueText;
   readonly mood?: Mood;
 }
 export interface PhantomCopy {
@@ -169,7 +172,14 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   },
   flagshipSalvage: {
     lines: [
-      line("astra", "The last holodisk is here. I can bring it aboard."),
+      {
+        speaker: "astra",
+        ...authoredDialogue(
+          "The last ",
+          { icon: "holodisk", text: "holodisk" },
+          " is here. I can bring it aboard.",
+        ),
+      },
       { ...line("ada", "Let's get your memory back."), id: "recover-memory" },
     ],
     topicExit: { label: "Bring the holodisk aboard", target: "recover-memory" },
@@ -189,7 +199,14 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
     ],
   },
   flagshipStandDown: { lines: [line("ada", "Archie, stand down. This is over.")] },
-  flagshipSurrender: { lines: [line("archie", "All right. Take the disk.")] },
+  flagshipSurrender: {
+    lines: [
+      {
+        speaker: "archie",
+        ...authoredDialogue("All right. Take the ", { icon: "holodisk", text: "disk" }, "."),
+      },
+    ],
+  },
   phantomSettlement1: {
     lines: [
       line("blurbs", "Blub! The drones are gone!"),

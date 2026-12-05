@@ -1,3 +1,4 @@
+import { authoredDialogue } from "./authoredDialogue.ts";
 import type { InteractionCopy } from "./conversations.ts";
 import type { ChapterContent } from "./types.ts";
 export const NEEDLE_CHAPTER: ChapterContent = {
@@ -40,7 +41,11 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
         speaker: "loom",
         text: "Welcome to Needle, young pilot. Our channels are narrow, and they cannot be rushed.",
       },
-      { id: "looking-for-disk", speaker: "ada", text: "I'm looking for a shining disk." },
+      {
+        id: "looking-for-disk",
+        speaker: "ada",
+        ...authoredDialogue("I'm looking for a ", { icon: "holodisk", text: "shining disk" }, "."),
+      },
       { speaker: "loom", text: "It drifted into the Eye, our narrowest channel." },
       { speaker: "ada", text: "How do I reach it?" },
     ],
@@ -67,13 +72,25 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
     ],
   },
   collect: {
-    lines: [{ speaker: "astra", text: "Collect the holodisk." }],
+    lines: [
+      {
+        speaker: "astra",
+        ...authoredDialogue("Collect the ", { icon: "holodisk", text: "holodisk" }, "."),
+      },
+    ],
     party: "astra",
     topics: [],
   },
   practice: {
     lines: [
-      { speaker: "loom", text: "To reach the disk you must thread every gate, slowly." },
+      {
+        speaker: "loom",
+        ...authoredDialogue(
+          "To reach the ",
+          { icon: "holodisk", text: "disk" },
+          " you must thread every gate, slowly.",
+        ),
+      },
       { id: "shorter-course", speaker: "ada", text: "Can I try a shorter channel first?" },
       {
         speaker: "loom",

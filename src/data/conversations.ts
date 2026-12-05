@@ -1,5 +1,7 @@
+import { authoredDialogue } from "./authoredDialogue.ts";
 import { CAPITAL_CAPTAINS, type CapitalCaptain } from "./capitalCaptains.ts";
 import { CONTROL_WORDS, controlHelpParts } from "./controlWords.ts";
+import type { DialogueText } from "./dialogueText.ts";
 import { GALAXY_NUMBERS } from "./galaxies.ts";
 import { JOB_LORE } from "./jobs.ts";
 import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
@@ -101,6 +103,7 @@ export type JobMoment = "searchEntered" | "towAttached";
 export type Mood = "happy" | "neutral" | "upset";
 
 export interface ConversationLine {
+  readonly inlineText?: DialogueText;
   readonly speaker: Speaker;
   /** The touch wording, and every device's when no desktop wording is given. */
   readonly text: string;
@@ -812,6 +815,7 @@ function displayChapterSpeaker(speaker: string): string {
 
 /** Approved Use exchanges, keyed by existing runtime galaxy and dialogue context. */
 export interface InteractionLine {
+  readonly inlineText?: DialogueText;
   readonly id?: string;
   readonly speaker: string;
   readonly text: string;
@@ -844,7 +848,11 @@ export function holodiskHandoverCopy(party: string): InteractionCopy {
   return {
     lines: [
       { speaker: party, text: "We found this drifting near our outposts." },
-      { id: "ask-astra", speaker: "Ada", text: "Astra, is that your holodisk?" },
+      {
+        id: "ask-astra",
+        speaker: "Ada",
+        ...authoredDialogue("Astra, is that your ", { icon: "holodisk", text: "holodisk" }, "?"),
+      },
       { speaker: "Astra", text: "Yes. A piece of my memory." },
       { speaker: party, text: "Take it. And thank you." },
     ],
@@ -903,8 +911,9 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       .map(([key, copy]): [string, InteractionCopy] => [
         `6.phantom.${key}`,
         {
-          lines: copy.lines.map(({ id, speaker, text }) => ({
+          lines: copy.lines.map(({ id, inlineText, speaker, text }) => ({
             ...(id && { id }),
+            ...(inlineText && { inlineText }),
             speaker: displayChapterSpeaker(speaker),
             text,
           })),
@@ -920,9 +929,10 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
           topics: (copy.topics ?? []).map((topic) => ({
             id: topic.id,
             label: topic.question,
-            lines: topic.lines.map((line) => ({
-              speaker: displayChapterSpeaker(line.speaker),
-              text: line.text,
+            lines: topic.lines.map(({ inlineText, speaker, text }) => ({
+              ...(inlineText && { inlineText }),
+              speaker: displayChapterSpeaker(speaker),
+              text,
             })),
             returnTo: topic.returnTo,
           })),
@@ -933,7 +943,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Ada",
-        text: "Here are the spare parts.",
+        ...authoredDialogue("Here are the ", { icon: "cargo", text: "spare parts" }, "."),
       },
       {
         id: "repairs",
@@ -989,11 +999,15 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Clover",
-        text: "There's a workshop out here somewhere. Would you take them some food and ask for help?",
+        ...authoredDialogue(
+          "There's a workshop out here somewhere. Would you take them some ",
+          { icon: "cargo", text: "food" },
+          " and ask for help?",
+        ),
       },
       {
         speaker: "Ada",
-        text: "I'll take the food and ask.",
+        ...authoredDialogue("I'll take the ", { icon: "cargo", text: "food" }, " and ask."),
       },
     ],
     party: "Clover",
@@ -1027,7 +1041,13 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Ada",
-        text: "The workshop sent this tool kit. They need spare parts.",
+        ...authoredDialogue(
+          "The workshop sent this ",
+          { icon: "cargo", text: "tool kit" },
+          ". They need ",
+          { icon: "cargo", text: "spare parts" },
+          ".",
+        ),
       },
       {
         id: "spare-parts",
@@ -1036,11 +1056,19 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Ada",
-        text: "The growers have food. I brought some to the workshop.",
+        ...authoredDialogue(
+          "The growers have ",
+          { icon: "cargo", text: "food" },
+          ". I brought some to the workshop.",
+        ),
       },
       {
         speaker: "Patch",
-        text: "Take these parts to the workshop. We'll contact the growers.",
+        ...authoredDialogue(
+          "Take these ",
+          { icon: "cargo", text: "parts" },
+          " to the workshop. We'll contact the growers.",
+        ),
       },
     ],
     party: "Patch",
@@ -1074,7 +1102,10 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     lines: [
       {
         speaker: "Ada",
-        text: "Food from the growers. Their equipment needs repairs.",
+        ...authoredDialogue(
+          { icon: "cargo", text: "Food" },
+          " from the growers. Their equipment needs repairs.",
+        ),
       },
       {
         id: "repair",
@@ -1087,7 +1118,11 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Rivet",
-        text: "The salvagers might have what we need. Take them this tool kit.",
+        ...authoredDialogue(
+          "The salvagers might have what we need. Take them this ",
+          { icon: "cargo", text: "tool kit" },
+          ".",
+        ),
       },
     ],
     party: "Rivet",
@@ -1177,7 +1212,11 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Quartz",
-        text: "Shoot asteroids and collect the ore they release. Bring it here to deposit it.",
+        ...authoredDialogue(
+          "Shoot asteroids and collect the ",
+          { icon: "ore", text: "ore" },
+          " they release. Bring it here to deposit it.",
+        ),
       },
       {
         speaker: "Ada",
@@ -1415,11 +1454,15 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Whale family",
-        text: "A shining disk drifts on the current ahead. Drones guard it. Follow our song.",
+        ...authoredDialogue(
+          "A ",
+          { icon: "holodisk", text: "shining disk" },
+          " drifts on the current ahead. Drones guard it. Follow our song.",
+        ),
       },
       {
         speaker: "Ada",
-        text: "Astra's holodisk! We'll follow.",
+        ...authoredDialogue("Astra's ", { icon: "holodisk", text: "holodisk" }, "! We'll follow."),
       },
     ],
     party: "Whale family",
@@ -1460,12 +1503,16 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Whale family",
-        text: "A shining disk drifts on the current ahead. Drones guard it. Follow our song.",
+        ...authoredDialogue(
+          "A ",
+          { icon: "holodisk", text: "shining disk" },
+          " drifts on the current ahead. Drones guard it. Follow our song.",
+        ),
       },
       {
         id: "follow-song",
         speaker: "Ada",
-        text: "Astra's holodisk! We'll follow.",
+        ...authoredDialogue("Astra's ", { icon: "holodisk", text: "holodisk" }, "! We'll follow."),
       },
     ],
     party: "Whale family",
