@@ -1136,7 +1136,7 @@ a missable dialogue choice.
 | Veteran Navigator   | Defeat 1,000 enemies.                                         |
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
 | Still Flying        | Make 25 emergency returns after shield failure.               |
-| Ore and Away        | Collect 5,000 ore over Ada’s lifetime.                        |
+| Master Miner        | Collect 5,000 ore over Ada’s lifetime.                        |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
@@ -1237,7 +1237,7 @@ campaign rewind. Start from zero when an older save has no recorded count.
 The 25th emergency return earns the badge. Play its Astra line and rose
 notice when Ada next resumes flight, after the emergency story has finished.
 
-Ore and Away counts the amount credited from ore pickups in flight. A
+Master Miner counts the amount credited from ore pickups in flight. A
 five-ore chunk adds five. Bought ore, cheat grants and transfers of already
 held ore do not count. Spending, depositing or losing ore leaves the lifetime
 total intact. Preserve the total through Continue and campaign rewind. An
@@ -1284,7 +1284,7 @@ Preserve urgent dialogue priority.
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
 | Still Flying        | Twenty-five emergency jumps. Penny still takes the good seat.              |
-| Ore and Away        | Five thousand ore. Penny, that’s more rocks than you’ve brought home.      |
+| Master Miner        | Five thousand ore. Penny, that’s more rocks than you’ve brought home.      |
 
 | Achievement       | Condition                              | Astra                                                                                            |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -1329,7 +1329,7 @@ counts once however often Restart lets Ada repeat it.
 | Seasoned Pilot     | Lifetime enemy defeats, of 100                             |
 | Veteran Navigator  | Lifetime enemy defeats, of 1,000                           |
 | Still Flying       | Lifetime shield-failure emergency returns, of 25           |
-| Ore and Away       | Lifetime ore collected from pickups, of 5,000              |
+| Master Miner       | Lifetime ore collected from pickups, of 5,000              |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
