@@ -15,6 +15,7 @@ export type EnemyOnlyWeapon = "chargedLance" | "mineLayer" | "ringBurst";
 /** Any weapon an enemy fires: the shared weapons and the enemy-only ones. */
 export type EnemyWeapon = Weapon | EnemyOnlyWeapon;
 /** A weapon level; level 1 is the base and levels 2 and 3 are bought or reached by position. */
+/** Equipped enemy tier. Ada's combat levels are defined by the weapon catalogue. */
 export type WeaponLevel = 1 | 2 | 3;
 
 /**

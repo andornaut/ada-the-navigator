@@ -3,6 +3,7 @@ import { weightedPick } from "@andornaut/game-kit/runtime/random";
 import {
   type EconomyCatalog,
   unlockedWeapons,
+  upgradeLevelCap,
   type UpgradeTrack,
   type UpgradeWeapon,
 } from "../data/economy.ts";
@@ -48,13 +49,15 @@ export function chooseUpgrade(
   const owned = (weapon: Weapon) => weapon === "laser" || economy.ownedWeapons.includes(weapon);
   // Only Laser and the weapons the galaxy unlocks drop, at their weights among themselves.
   const unlocked = unlockedWeapons(position);
+  const cap = upgradeLevelCap(position);
   const steps = (["laser", ...unlocked] as const).filter(
     (weapon) =>
       !owned(weapon) ||
-      economy.levels.weapons[weapon] < catalog.weaponUpgradePrices[weapon].length + 1,
+      economy.levels.weapons[weapon] <
+        Math.min(cap, catalog.weaponUpgradePrices[weapon].length + 1),
   );
   const tracks = SHIP_TRACKS.filter(
-    (track) => economy.levels[track] < catalog.trackPrices[track].length + 1,
+    (track) => economy.levels[track] < Math.min(cap, catalog.trackPrices[track].length + 1),
   );
   const pool: (readonly [() => UpgradeGift, number])[] = [
     ...(steps.length

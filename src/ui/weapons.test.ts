@@ -57,8 +57,8 @@ describe("HUD weapon levels", () => {
     WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`));
 
   it("pips a level in lavender at 1, then its upgrade tier's orange and purple", () => {
-    expect(LEVEL_PIPS).toEqual({ 1: "#b8b3c9", 2: "#ff8f1f", 3: "#a66bff" });
-    for (const level of [1, 2, 3] as const) {
+    expect(LEVEL_PIPS).toEqual({ 1: "#b8b3c9", 2: "#ff8f1f", 3: "#a66bff", 4: "#a66bff" });
+    for (const level of [1, 2, 3, 4] as const) {
       expect(rule(`.ada-weapon[data-level="${level}"] .ada-pips > span`)).toContain(
         `background:${LEVEL_PIPS[level]}`,
       );

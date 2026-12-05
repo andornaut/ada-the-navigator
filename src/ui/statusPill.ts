@@ -81,7 +81,7 @@ export const STATUS_TIMING = {
 
 export interface ShieldInput {
   readonly capacity: number;
-  /** Shield level, 1 to 3, which sets the bar's length. */
+  /** Shield level, 1 through 4, which sets the bar's length. */
   readonly level: number;
   // Whether the shield is regenerating: the recharge delay has passed and it is below capacity.
   readonly recharging: boolean;
@@ -525,7 +525,7 @@ export interface StatusView {
   /** What Ada carries or tows and its spoken label, such as "Carrying: a crate", or null. */
   readonly aboard: { readonly kind: StatusAboardKind; readonly label: string } | null;
   readonly capacity: number;
-  /** Shield level, 1 to 3, which sets the shield bar's length. */
+  /** Shield level, 1 through 4, which sets the shield bar's length. */
   readonly level: number;
   // Whether the field under the HUD is light, which outlines the shield icon and bar.
   readonly lightField: boolean;

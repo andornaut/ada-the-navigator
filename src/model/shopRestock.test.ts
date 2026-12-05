@@ -68,6 +68,38 @@ describe("shop stock purchases", () => {
     });
   });
 
+  it("blocks a level-four offer before Cartwheel and freezes the purchased level in Cartwheel", () => {
+    const { economy, visit } = shop();
+    const laser = { kind: "weaponUpgrade", weapon: "laser" } as const;
+    economy.levels.weapons.laser = 3;
+    const balance = economy.stardust;
+    expect(buy(ECONOMY, laser, economy, visit)).toEqual({ kind: "refused", reason: "notForSale" });
+    expect(economy.stardust).toBe(balance);
+    expect(visit.state.stations).toEqual({});
+    const cartwheel: StationShopVisit = { ...visit, galaxy: 2 };
+    expect(requestPurchase(ECONOMY, economy, laser, cartwheel)).toEqual({
+      kind: "confirm",
+      left: balance - 1200,
+      price: 1200,
+    });
+    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 1200 });
+    expect(stationShopRows(ECONOMY, economy, visit.stock, "weapons", cartwheel)[1]).toMatchObject({
+      item: laser,
+      level: { current: 4, max: 4 },
+      purchased: true,
+    });
+    expect(stationShopRows(ECONOMY, economy, visit.stock, "weapons", visit)[1]).toMatchObject({
+      item: laser,
+      level: { current: 4, max: 4 },
+      owned: true,
+      price: null,
+    });
+    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({
+      kind: "refused",
+      reason: "notForSale",
+    });
+  });
+
   it("rotates a persisted slot at 300 flight seconds only when docking, without duplicating stock", () => {
     const { economy, visit } = shop();
     const engine = { kind: "track", track: "engine" } as const;

@@ -45,6 +45,9 @@ describe("status pill shield bar", () => {
     expect(
       new ShieldBar().update({ ...full, capacity: 180, level: 3, shield: 180 }, 0, false).fill,
     ).toBe(236);
+    expect(
+      new ShieldBar().update({ ...full, capacity: 25, level: 4, shield: 25 }, 0, false).fill,
+    ).toBe(296);
     expect(new ShieldBar().update({ ...full, shield: 50 }, 0, false).fill).toBe(58);
   });
 

@@ -3,7 +3,7 @@
 Stardust is the game's one currency. It is shimmering dust released by destroyed
 ships and asteroids, and friendly stations trade in it. Hostile stations offer
 neither Dock nor shops. Identified hostile sites follow the usual Local Map
-Travel here rules. Stardust and purchases persist
+Local Map travel rules. Stardust and purchases persist
 across flights with story progress. All amounts, prices and rates are provisional
 tuning toward one typical income per route position, Stardust per minute
 without jobs as the pacing simulation measures it:
@@ -61,6 +61,7 @@ Ada's top speed with the corresponding engine tier:
 |                  1 |                        60 |                                 150 |
 |                  2 |                        90 |                                 175 |
 |                  3 |                       120 |                                 200 |
+|                  4 |                       150 |                                 225 |
 
 A destroyed ship breaks apart in a short effect.
 Each whole-number Stardust payout in the listed range is equally likely.
@@ -414,10 +415,12 @@ card over Projects.
 
 Weapons unlock along the route, one per galaxy. The galaxy Ada is in sets what
 its shops sell and what its upgrade drops give: the weapons unlocked there and
-their levels in shops that sell Weapons, and their ammunition in shops that sell
-Ammo. Laser and its levels are in every galaxy's Weapons stock. Back in an
-earlier galaxy, only that galaxy's weapons, levels and ammunition are sold, and
-only its weapons and levels drop. Ammo packs are the exception: they drop for
+their available upgrades in shops that sell Weapons, and their ammunition in
+shops that sell Ammo. Laser upgrades are eligible in every galaxy up to the
+local level cap for new upgrades. Level 4 weapon and equipment upgrades become
+available in Cartwheel and remain available in Phantom. The same local gate
+applies to purchases and upgrade pickups. Ada keeps and can use a level 4
+upgrade when she returns to an earlier galaxy. Ammo packs drop for
 every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 
 | Position | Galaxy    | Unlocks       |
@@ -431,31 +434,37 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 
 ### Prices
 
-| Item           | Effect                                                                                                                                               | Prices            |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Multi-Laser    | Owned weapon                                                                                                                                         | 400               |
-| Rapid Missile  | Owned weapon                                                                                                                                         | 500               |
-| Heavy Missile  | Owned weapon                                                                                                                                         | 600               |
-| Scattershot    | Owned weapon                                                                                                                                         | 800               |
-| Phaser         | Owned weapon                                                                                                                                         | 1000              |
-| Weapon upgrade | Per weapon, Laser included: levels 2 and 3, each about ×1.5 effective output (×1.2 to 1.33 for Rapid Missile and Multi-Laser)                        | See below         |
-| Shield         | Levels 2 and 3: capacity 15, then 20. Refill takes up to 20 s once recharge begins, at every level with enough ore.                                  | 450, 900          |
-| Engine tuning  | Levels 2 and 3: top speeds 200 and 225. Reach 90% speed in 0.80 and 0.65 s. Both coast about 120 units from top speed. See [Ships](ships.md#values). | 180, 360          |
-| Tractor beam   | Levels 2 and 3: pull radius 90, then 120; pull speed 175, then 200                                                                                   | 120, 240          |
-| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                                                                         | By purchase order |
+| Item           | Effect                                                                                     | Prices            |
+| -------------- | ------------------------------------------------------------------------------------------ | ----------------- |
+| Multi-Laser    | Owned weapon                                                                               | 400               |
+| Rapid Missile  | Owned weapon                                                                               | 500               |
+| Heavy Missile  | Owned weapon                                                                               | 600               |
+| Scattershot    | Owned weapon                                                                               | 800               |
+| Phaser         | Owned weapon                                                                               | 1000              |
+| Weapon upgrade | Raises the weapon one level. See [Rules](rules.md#flight-and-combat) for the stat changes. | See below         |
+| Shield         | Adds 5 HP. Refill takes up to 20 s once recharge begins, at every level with enough ore.   | See below         |
+| Engine tuning  | Raises top speed and shortens acceleration. See [Ships](ships.md#values).                  | See below         |
+| Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                        | See below         |
+| Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free               | By purchase order |
 
-Weapon upgrades cost 25% more for each later weapon in weapon order, compounded
-from Laser's and rounded up to the next 100. Each weapon's purchase price
-matches its level 2 upgrade:
+Each weapon or equipment upgrade costs twice the price of its previous upgrade.
+Level 2 prices are the starting point. For weapons, the level 2 price starts at
+300 for Laser, increases by 25% for each later weapon in order and rounds up to
+the next 100. Apply rounding only to level 2, then double this price for level 3
+and double again for level 4. An unowned weapon's purchase price equals its
+level 2 upgrade price.
 
-| Weapon        | Level 2 | Level 3 |
-| ------------- | ------: | ------: |
-| Laser         |     300 |     600 |
-| Multi-Laser   |     400 |     800 |
-| Rapid Missile |     500 |    1000 |
-| Heavy Missile |     600 |    1200 |
-| Scattershot   |     800 |    1500 |
-| Phaser        |    1000 |    1900 |
+| Upgrade       | Level 2 | Level 3 | Level 4 |
+| ------------- | ------: | ------: | ------: |
+| Laser         |     300 |     600 |    1200 |
+| Multi-Laser   |     400 |     800 |    1600 |
+| Rapid Missile |     500 |    1000 |    2000 |
+| Heavy Missile |     600 |    1200 |    2400 |
+| Scattershot   |     800 |    1600 |    3200 |
+| Phaser        |    1000 |    2000 |    4000 |
+| Shield        |     450 |     900 |    1800 |
+| Engine tuning |     220 |     440 |     880 |
+| Tractor beam  |     190 |     380 |     760 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
@@ -570,8 +579,8 @@ close X, an outside tap, Back and Escape close it and resume play.
 
 Shop rows use the same action for a tap or a hold.
 
-A weapon card's header shows its canonical weapon glyph and existing compact
-name: level 1 has no suffix, and levels 2 and 3 use `[2]` and `[3]`. The body
+A weapon card's header shows its canonical weapon glyph and compact name.
+Level 1 has no suffix. Levels 2 through 4 use `[2]`, `[3]` and `[4]`. The body
 contains only the description lines below, with no separate level or ammunition
 text. Below the description, a separate quantity row shows the weapon's actual
 ammunition icon beside its current count. Laser uses its own canonical glyph
@@ -597,29 +606,29 @@ applicable.
 
 | Weapon        | Card lines                                                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Laser         | "Fires one laser bolt at a time." "Each level fires faster and hits harder."                                                |
-| Multi-Laser   | "Fires a fan of {count} laser bolts." "Each level adds a bolt."                                                             |
-| Rapid Missile | "Fires small missiles quickly." "Explodes on impact or after a short distance." "Each level fires faster."                  |
+| Laser         | "Fires one laser bolt at a time." "Each level hits harder and its bolts travel faster."                                     |
+| Multi-Laser   | "Fires a fan of {count} laser bolts." "Each level adds two bolts."                                                          |
+| Rapid Missile | "Fires small missiles quickly." "Explodes on impact or after a short distance." "Each level fires faster and hits harder."  |
 | Heavy Missile | "Fires slowly but hits hard." "Explodes on impact or after a short distance, with a large blast." "Each level hits harder." |
-| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds pellets that hit harder."                               |
+| Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                        |
 | Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level hits harder."                |
 
 An upgrade card shows the upgrade's shop name (`weaponUpgrade`, `shield`,
 `engineTuning` or `tractorBeam`), Ada's current level as `level`, then
-`detailNextLevel` and what the next level adds, from the table below. At level 3
-it shows `detailMaxed` instead.
+`detailNextLevel` and what the next level adds, from the table below. At the
+maximum level, it shows `detailMaxed` instead.
 
-| Upgrade       | Level 2 adds                           | Level 3 adds                         |
-| ------------- | -------------------------------------- | ------------------------------------ |
-| Laser         | "Fires faster and hits harder."        | Same as level 2                      |
-| Multi-Laser   | "One more bolt."                       | Same as level 2                      |
-| Rapid Missile | "Fires faster."                        | Same as level 2                      |
-| Heavy Missile | "Hits harder."                         | Same as level 2                      |
-| Scattershot   | "Three more pellets that hit harder."  | "Four more pellets that hit harder." |
-| Phaser        | "Hits harder."                         | Same as level 2                      |
-| Shield        | "A bigger shield that refills faster." | Same as level 2                      |
-| Engine tuning | "Fly faster and turn more quickly."    | Same as level 2                      |
-| Tractor beam  | "Pulls from farther away, and faster." | Same as level 2                      |
+| Upgrade       | Level 2 adds                           | Level 3 adds    |
+| ------------- | -------------------------------------- | --------------- |
+| Laser         | "Bolts travel faster and hit harder."  | Same as level 2 |
+| Multi-Laser   | "Two more bolts."                      | Same as level 2 |
+| Rapid Missile | "Fires faster and hits harder."        | Same as level 2 |
+| Heavy Missile | "Hits harder."                         | Same as level 2 |
+| Scattershot   | "Three more pellets and faster fire."  | Same as level 2 |
+| Phaser        | "Hits harder."                         | Same as level 2 |
+| Shield        | "A bigger shield that refills faster." | Same as level 2 |
+| Engine tuning | "Fly faster and turn more quickly."    | Same as level 2 |
+| Tractor beam  | "Pulls from farther away, and faster." | Same as level 2 |
 
 ## Donations
 

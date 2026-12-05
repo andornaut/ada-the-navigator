@@ -728,7 +728,7 @@ describe("integrated combat", () => {
       [
         [7, 3, 1],
         [9, 4, 1],
-        [11, 5, 2],
+        [11, 4, 2],
       ] as const
     )[profile.level - 1]!;
     target.enemy!.facing = { x: -1, y: 0 };

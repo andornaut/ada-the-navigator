@@ -85,6 +85,35 @@ describe("save boundary", () => {
     Reflect.deleteProperty(parent as object, path.at(-1)!);
     expect(restoreSave(saved)).toBeNull();
   });
+  it("preserves level-four weapons and equipment in the flight and stored loadout", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    playOpening(model);
+    model.state.economy.levels.weapons.laser = 4;
+    model.state.flight!.levels.weapons.laser = 4;
+    for (const levels of [model.state.economy.levels, model.state.flight!.levels]) {
+      Object.assign(levels, { engine: 4, shield: 4, tractor: 4 });
+    }
+    model.state.flight!.shield = 25;
+    const saved = model.save();
+    const restored = relaunch(CONTENT, saved);
+    expect(restored.state.economy.levels.weapons.laser).toBe(4);
+    expect(restored.state.flight?.levels.weapons.laser).toBe(4);
+    expect(restored.state.flight?.shield).toBe(25);
+    expect(restored.state.flight?.levels).toMatchObject({ engine: 4, shield: 4, tractor: 4 });
+    expect(restored.state.economy.levels).toMatchObject({ engine: 4, shield: 4, tractor: 4 });
+    for (const scope of ["economy", "flight"] as const) {
+      for (const level of [0, 4.5, 5]) {
+        const bad = JSON.parse(saved);
+        bad[scope].levels.weapons.laser = level;
+        expect(restoreSave(bad)).toBeNull();
+      }
+      const bad = JSON.parse(saved);
+      bad[scope].levels.shield = 5;
+      expect(restoreSave(bad)).toBeNull();
+    }
+  });
+
   it("rejects a flight's single ammunition count", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
@@ -390,6 +419,15 @@ describe("combat save boundary", () => {
     const missile = { ...bolt, blast: 30, projectile: "missile" };
     expect(restoreSave(withShot(missile))).not.toBeNull();
     expect(restoreSave(withShot({ ...missile, fan }))).toBeNull();
+  });
+
+  it("retains level-three enemy equipment and rejects level four", () => {
+    const snapshot = combatSnapshot();
+    const enemy = snapshot.flight.objects[0]!.enemy!;
+    enemy.weaponLevel = 3;
+    expect(restoreSave(snapshot)?.flight?.objects[0]?.enemy?.weaponLevel).toBe(3);
+    Object.assign(enemy, { weaponLevel: 4 });
+    expect(restoreSave(snapshot)).toBeNull();
   });
 
   it("rejects a saved heavy whose hardpoints are another position's mounts", () => {

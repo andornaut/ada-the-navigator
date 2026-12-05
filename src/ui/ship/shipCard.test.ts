@@ -53,11 +53,11 @@ describe("Ship card", () => {
       VIEW,
     );
     expect(sections.equipment[0].slice(0, 3).map((row) => row.level)).toEqual([
-      "Level 2 of 3",
-      "Level 1 of 3",
-      "Level 3 of 3",
+      "Level 2 of 4",
+      "Level 1 of 4",
+      "Level 3 of 4",
     ]);
-    expect(sections.equipment[1][0]!.level).toBe("Level 2 of 3");
+    expect(sections.equipment[1][0]!.level).toBe("Level 2 of 4");
     expect(sections.cargo[2]).toMatchObject({ count: "3 of 6", label: "Holodisks" });
   });
 
@@ -196,9 +196,9 @@ describe("Ship card", () => {
     const [left, right] = shipSections(LABELS, VIEW).equipment;
     expect(labels(left)).toEqual(["Engine", LABELS.shield, LABELS.tractorBeam, "Sky blue paint"]);
     expect(left.map((row) => row.level)).toEqual([
-      "Level 2 of 3",
-      "Level 1 of 3",
-      "Level 3 of 3",
+      "Level 2 of 4",
+      "Level 1 of 4",
+      "Level 3 of 4",
       undefined,
     ]);
     expect(left.map(({ icon }) => icon)).toEqual([
@@ -207,7 +207,7 @@ describe("Ship card", () => {
       { vector: uiIconUrl("icon-shop-tractor-beam") },
       { vector: uiIconUrl("icon-shop-ship-paint") },
     ]);
-    expect(right.map((row) => row.level)).toEqual(["Level 2 of 3", "Level 1 of 3"]);
+    expect(right.map((row) => row.level)).toEqual(["Level 2 of 4", "Level 1 of 4"]);
     expect(right.map((row) => "mask" in row.icon)).toEqual([true, true]);
   });
 
@@ -408,7 +408,7 @@ describe("Ship sections rendering", () => {
     expect(paint.children[0]!.attributes.get("aria-hidden")).toBe("true");
   });
 
-  it.each([1, 2, 3])(
+  it.each([1, 2, 3, 4])(
     "shows compact level %s names, full accessible levels and separate ammunition",
     (level) => {
       const root = rendered(
@@ -430,9 +430,9 @@ describe("Ship sections rendering", () => {
       ]);
       expect(rowText(weapon)).toEqual([`Rapid Missile${suffix}`, "42"]);
       for (const row of [...equipment.slice(0, 3), weapon]) {
-        expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 3`);
+        expect(row.attributes.get("aria-label")).toContain(`Level ${level} of 4`);
         expect(row.dataset.level).toBe(String(level));
-        expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 3/);
+        expect(rowText(row).join(" ")).not.toMatch(/Level|LVL|of 4/);
       }
     },
   );

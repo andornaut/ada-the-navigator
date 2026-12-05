@@ -39,7 +39,7 @@ import { refuse } from "./refusal.ts";
 
 export interface WeaponChoice {
   readonly id: Weapon;
-  /** The weapon's level, 1 to 3, shown by pips at levels 2 and 3. */
+  /** The weapon's level, shown by pips after the base level. */
   readonly level: number;
   readonly selected: boolean;
   /** Shots left; null for Laser, which shows no count. */
@@ -159,6 +159,7 @@ export const LEVEL_PIPS = {
   1: COLOURS.supporting,
   2: UPGRADE_TIER_COLOURS[2],
   3: UPGRADE_TIER_COLOURS[3],
+  4: UPGRADE_TIER_COLOURS[3],
 } as const;
 
 // One HUD disc button's chrome: a target that is its press area, a smooth disc centred in it, and
@@ -470,7 +471,7 @@ ${PRESSED_WEAPON}{
     border-color:HighlightText
   }
 }
-/* Levels 2 and 3 show two or three pips centred on the bottom ring stroke; level 1 has none. */
+/* Each upgraded level has its pip count centred on the bottom ring stroke. */
 .ada-controls .ada-pips{
   position:absolute;
   left:50%;
@@ -489,7 +490,7 @@ ${PRESSED_WEAPON}{
   border-radius:50%;
   box-shadow:0 0 0 ${units(pip.outline)} ${INK}
 }
-${([1, 2, 3] as const)
+${([1, 2, 3, 4] as const)
   .map(
     (level) => `.ada-controls .ada-weapon[data-level="${level}"] .ada-pips > span{
   background:${LEVEL_PIPS[level]}

@@ -628,7 +628,7 @@ describe("economy save", () => {
   it.each([
     ["negative Stardust", (save: GameState) => (save.economy.stardust = -1)],
     ["fractional Stardust", (save: GameState) => (save.economy.stardust = 1.5)],
-    ["a level past the last", (save: GameState) => (save.economy.levels.tractor = 4)],
+    ["a level past the last", (save: GameState) => (save.economy.levels.tractor = 5)],
     ["a level below the base", (save: GameState) => (save.economy.levels.shield = 0)],
     ["an unknown paint", (save: GameState) => save.economy.paints.push("gold")],
     ["a paint not owned", (save: GameState) => (save.economy.paint = "iris")],

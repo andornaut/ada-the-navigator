@@ -1,6 +1,6 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
-import type { RoutePosition } from "./galaxies.ts";
+import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import {
   STATION_DISCOVERY_RADIUS,
   STATION_EXCLUSION_RADIUS,
@@ -127,14 +127,14 @@ export interface EconomyCatalog {
   weaponUpgradePrices: Readonly<Record<Weapon, readonly number[]>>;
   trackPrices: Readonly<Record<UpgradeTrack, readonly number[]>>;
   /**
-   * Ada's speed and independent response times at engine levels 2 and 3. Level 1 uses
+   * Ada's speed and independent response times at engine levels 2 through 4. Level 1 uses
    * her base ship physics.
    */
-  engineLevels: Readonly<Record<keyof ShipPhysics, readonly [number, number]>>;
+  engineLevels: Readonly<Record<keyof ShipPhysics, readonly [number, number, number]>>;
   /**
    * The Shield capacity at levels 2 and 3. Shared recharge timing comes from content tuning.
    */
-  shieldLevels: { readonly capacity: readonly [number, number] };
+  shieldLevels: { readonly capacity: readonly [number, number, number] };
   /** Maximum-capacity fraction funded per whole ore and the ore-free recharge floor. */
   shieldRecharge: Readonly<{ capacityPerOre: number; freeCapacity: number }>;
   tractorRadius: LeveledValue;
@@ -207,8 +207,18 @@ export function unlockedWeapons(position: RoutePosition): UpgradeWeapon[] {
     .flatMap((at) => WEAPON_UNLOCKS[at] ?? []);
 }
 
-/** Laser's level 2 and 3 upgrade prices, from which every weapon's derive. */
-export const LASER_UPGRADE_PRICES = [300, 600] as const;
+/** The highest new weapon or equipment level offered at a route position. */
+export function upgradeLevelCap(position: RoutePosition): 3 | 4 {
+  return position >= ROUTE_POSITION[2] ? 4 : 3;
+}
+
+/** Price levels 2 through 4 from the authored level 2 price. */
+function tierPrices(base: number): readonly [number, number, number] {
+  return [base, 2 * base, 4 * base];
+}
+
+/** Laser's upgrade prices, starting from the level 2 base used for every weapon. */
+export const LASER_UPGRADE_PRICES = tierPrices(300);
 /** The units in one world ammo pickup. */
 export function worldAmmoPack(
   catalog: Pick<EconomyCatalog, "ammo">,
@@ -221,23 +231,23 @@ export function worldAmmoPack(
 export const UPGRADE_PRICE_STEP = 1.25;
 
 /**
- * Weapon upgrade prices (gameplay/economy.md "Prices"): Laser's, then `step` times more for each
- * later weapon in weapon order, compounded, each rounded up to the next 100.
+ * Round each weapon's level 2 price up to the next 100 after compounding from Laser's base.
+ * Each later level doubles that weapon's preceding price.
  */
 export function weaponUpgradePrices(
-  laser: readonly number[],
+  laserBase: number,
   step: number,
-): Record<Weapon, number[]> {
+): Record<Weapon, readonly number[]> {
   const order: Weapon[] = ["laser", ...unlockedWeapons(6)];
-  return Object.fromEntries(
+  return Object.fromEntries<readonly number[]>(
     order.map((weapon, index) => [
       weapon,
-      laser.map((price) => Math.ceil((price * step ** index) / 100) * 100),
+      tierPrices(Math.ceil((laserBase * step ** index) / 100) * 100),
     ]),
-  ) as Record<Weapon, number[]>;
+  ) as Record<Weapon, readonly number[]>;
 }
 
-const UPGRADE_PRICES = weaponUpgradePrices(LASER_UPGRADE_PRICES, UPGRADE_PRICE_STEP);
+const UPGRADE_PRICES = weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP);
 const SHOP_AMMO_PACK = {
   heavyMissile: 75,
   multiLaser: 90,
@@ -322,14 +332,14 @@ export const ECONOMY: EconomyCatalog = {
     },
   },
   discoveryStardust: 4,
-  // Time to 90% is 0.80 / 0.65 s. Continuous coasting to 1% travels 120 world units
-  // at either top speed (gameplay/ships.md).
+  // Time to 90% is 0.80 / 0.65 / 0.50 s. Coasting from top speed to the 1% rest threshold
+  // travels 120 world units at every level (gameplay/ships.md).
   engineLevels: {
-    accelerationSeconds: [0.8 / Math.log(10), 0.65 / Math.log(10)],
-    aimTurnSeconds: [0.07, 0.06],
-    brakingSeconds: [120 / (0.99 * 200), 120 / (0.99 * 225)],
-    maxSpeed: [200, 225],
-    turnSeconds: [0.14, 0.12],
+    accelerationSeconds: [0.8 / Math.log(10), 0.65 / Math.log(10), 0.5 / Math.log(10)],
+    aimTurnSeconds: [0.07, 0.06, 0.06],
+    brakingSeconds: [120 / (0.99 * 200), 120 / (0.99 * 225), 120 / (0.99 * 250)],
+    maxSpeed: [200, 225, 250],
+    turnSeconds: [0.14, 0.12, 0.12],
   },
   paintOrder: ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"],
   paintPrices: [1500, 2000, 2500, 3000, 3500],
@@ -342,8 +352,8 @@ export const ECONOMY: EconomyCatalog = {
     seafoam: { label: "paintSeafoam", top: "#282d36" },
   },
   rockRelease: { releaseSeconds: 0.24, spread: 7.68 },
-  // Shield levels 2 and 3 add capacity. All levels share the content's recharge timing.
-  shieldLevels: { capacity: [15, 20] },
+  // Shield upgrades add capacity. All levels share the content's recharge timing.
+  shieldLevels: { capacity: [15, 20, 25] },
   shieldRecharge: { capacityPerOre: 0.02, freeCapacity: 0.1 },
   stardustPickupGap: 2,
   stardustPickupRadius: 5,
@@ -371,13 +381,13 @@ export const ECONOMY: EconomyCatalog = {
     radius: 60,
   },
   trackPrices: {
-    engine: [180, 360],
-    shield: [450, 900],
-    tractor: [120, 240],
+    engine: tierPrices(220),
+    shield: tierPrices(450),
+    tractor: tierPrices(190),
   },
   // The tractor beam's pull radius and speed by level, alike for every pickup.
-  tractorRadius: { base: 60, levels: [90, 120] },
-  tractorSpeed: { base: 150, levels: [175, 200] },
+  tractorRadius: { base: 60, levels: [90, 120, 150] },
+  tractorSpeed: { base: 150, levels: [175, 200, 225] },
   upgradeDropChance: { heavy: 0.2, small: 0.0025 },
   upgradeDropWeights: {
     categories: { engine: 1, shield: 1, tractor: 1, weapons: 1 },

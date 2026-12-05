@@ -8,8 +8,8 @@ export const WEAPON_DETAIL_LINES = {
     "Explodes on impact or after a short distance, with a large blast.",
     "Each level hits harder.",
   ],
-  laser: ["Fires one laser bolt at a time.", "Each level fires faster and hits harder."],
-  multiLaser: ["Fires a fan of {count} laser bolts.", "Each level adds a bolt."],
+  laser: ["Fires one laser bolt at a time.", "Each level hits harder and its bolts travel faster."],
+  multiLaser: ["Fires a fan of {count} laser bolts.", "Each level adds two bolts."],
   phaser: [
     "Fires an instant beam through targets in its path.",
     "Fires slowly but hits hard.",
@@ -18,12 +18,22 @@ export const WEAPON_DETAIL_LINES = {
   rapidMissile: [
     "Fires small missiles quickly.",
     "Explodes on impact or after a short distance.",
-    "Each level fires faster.",
+    "Each level fires faster and hits harder.",
   ],
   scattershot: [
     "Fires {count} short-range pellets in three rows.",
-    "Each level adds pellets that hit harder.",
+    "Each level adds three pellets and fires faster.",
   ],
+} as const satisfies Readonly<Record<Weapon, readonly string[]>>;
+
+/** What the next weapon level adds, for the upgrade detail card. */
+export const WEAPON_UPGRADE_LINES = {
+  heavyMissile: ["Hits harder."],
+  laser: ["Bolts travel faster and hit harder."],
+  multiLaser: ["Two more bolts."],
+  phaser: ["Hits harder."],
+  rapidMissile: ["Fires faster and hits harder."],
+  scattershot: ["Three more pellets and faster fire."],
 } as const satisfies Readonly<Record<Weapon, readonly string[]>>;
 
 export const WEAPON_DETAIL_LABELS = {

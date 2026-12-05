@@ -10,7 +10,7 @@ import {
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { deliveryDestination } from "../data/destinations.ts";
-import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
+import { ECONOMY, upgradeLevelCap, type UpgradeTrack } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { enemyActorAvailable, isEnemyActorKind } from "../data/enemyActors.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
@@ -32,8 +32,8 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { GalaxyNumber, GameContent, Vec, Weapon, WeaponLevel } from "../data/types.ts";
-import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
+import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
+import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { finite, isRecord, nonnegative } from "../lib/index.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
@@ -994,9 +994,9 @@ function weaponOwnership(value: unknown, selected: unknown): boolean {
   );
 }
 
-/** Levels run from 1, the base, to one more than the number of priced levels. */
-function boundedLevel(value: unknown, prices: number): boolean {
-  return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= prices + 1;
+/** An installed level is a whole number from the base through its supported maximum. */
+function boundedLevel(value: unknown, max: number): boolean {
+  return Number.isInteger(value) && Number(value) >= 1 && Number(value) <= max;
 }
 /** Every upgrade weapon's shots left, each a whole number, none negative. */
 function ammoCounts(value: unknown): value is AmmoCounts {
@@ -1014,13 +1014,10 @@ function upgradeLevels(value: unknown): value is UpgradeLevels {
     isRecord(value.weapons) &&
     Object.keys(value.weapons).length === Object.keys(WEAPON_CATALOG).length &&
     Object.keys(WEAPON_CATALOG).every((weapon) =>
-      boundedLevel(
-        (value.weapons as Record<string, unknown>)[weapon],
-        ECONOMY.weaponUpgradePrices[weapon as Weapon].length,
-      ),
+      boundedLevel((value.weapons as Record<string, unknown>)[weapon], WEAPON_LEVEL_COUNT),
     ) &&
     (Object.keys(ECONOMY.trackPrices) as UpgradeTrack[]).every((track) =>
-      boundedLevel(value[track], ECONOMY.trackPrices[track].length),
+      boundedLevel(value[track], ECONOMY.trackPrices[track].length + 1),
     )
   );
 }
@@ -1131,6 +1128,7 @@ function purchasedStock(
   economy: EconomyState,
   item: StationOffer,
   flightSeconds: number,
+  galaxy: GalaxyNumber,
   value: unknown,
 ): boolean {
   if (value === undefined) {
@@ -1156,13 +1154,15 @@ function purchasedStock(
       ? [ECONOMY.trackPrices[item.track], economy.levels[item.track]]
       : [ECONOMY.weaponUpgradePrices[item.weapon], economy.levels.weapons[item.weapon]];
   const level = value.level;
+  const localMax = Math.min(prices.length + 1, upgradeLevelCap(ROUTE_POSITION[galaxy]));
   return (
     isRecord(level) &&
     Object.keys(level).length === 2 &&
-    level.max === prices.length + 1 &&
+    (level.max === 3 || level.max === localMax) &&
     finite(level.current) &&
     Number.isInteger(level.current) &&
     level.current >= 2 &&
+    level.current <= level.max &&
     level.current <= installed &&
     (item.kind === "track" || item.weapon === "laser" || economy.ownedWeapons.includes(item.weapon))
   );
@@ -1222,7 +1222,7 @@ function validStationRestock(
         index < 0 ||
         index >= stock[category].length ||
         slot !== `${category}:${index}` ||
-        !purchasedStock(economy, item, flightSeconds, entry.purchased)
+        !purchasedStock(economy, item, flightSeconds, galaxy, entry.purchased)
       ) {
         return false;
       }

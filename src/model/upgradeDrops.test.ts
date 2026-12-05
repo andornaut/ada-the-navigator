@@ -39,19 +39,41 @@ function shares(economy: EconomyState, draws = 60000): Map<string, number> {
   return new Map([...counts].map(([key, count]) => [key, count / draws]));
 }
 /** Every weapon owned and at its last level, and every track maxed. */
-function maxed(): EconomyState {
+function maxed(level = 4): EconomyState {
   const economy = newEconomy(ECONOMY);
   economy.ownedWeapons = [...UPGRADE_WEAPONS];
   for (const weapon of ALL_WEAPONS) {
-    economy.levels.weapons[weapon] = 3;
+    economy.levels.weapons[weapon] = level;
   }
-  economy.levels.shield = 3;
-  economy.levels.engine = 3;
-  economy.levels.tractor = 3;
+  economy.levels.shield = level;
+  economy.levels.engine = level;
+  economy.levels.tractor = level;
   return economy;
 }
 
 describe("upgrade drop selection", () => {
+  it.each([5, 6] as const)(
+    "opens new level four gifts starting at route position %i",
+    (position) => {
+      const economy = maxed();
+      economy.levels.weapons.laser = 3;
+      expect(chooseUpgrade(ECONOMY, economy, 4, () => 0)?.kind).toBe("ammo");
+      expect(chooseUpgrade(ECONOMY, economy, position, () => 0)).toEqual({
+        kind: "weaponLevel",
+        level: 4,
+        weapon: "laser",
+      });
+      economy.levels.weapons.laser = 4;
+      economy.levels.shield = 3;
+      expect(chooseUpgrade(ECONOMY, economy, 4, () => 0)?.kind).toBe("ammo");
+      expect(chooseUpgrade(ECONOMY, economy, position, () => 0)).toEqual({
+        kind: "track",
+        level: 4,
+        track: "shield",
+      });
+    },
+  );
+
   it("weighs Weapons, Shield, Engine tuning and Tractor beam equally, with paint excluded", () => {
     const share = shares(newEconomy(ECONOMY));
     const category = (prefix: string) =>
@@ -105,11 +127,11 @@ describe("upgrade drop selection", () => {
 
   it("drops what has nothing left from the pool and keeps the others' relative weights", () => {
     const economy = newEconomy(ECONOMY);
-    economy.levels.shield = 3;
-    economy.levels.engine = 3;
-    economy.levels.weapons.laser = 3;
+    economy.levels.shield = 4;
+    economy.levels.engine = 4;
+    economy.levels.weapons.laser = 4;
     economy.ownedWeapons = ["multiLaser"];
-    economy.levels.weapons.multiLaser = 3;
+    economy.levels.weapons.multiLaser = 4;
     const share = shares(economy);
     expect(share.has("track:shield")).toBe(false);
     expect(share.has("track:engine")).toBe(false);
@@ -128,8 +150,8 @@ describe("upgrade drop selection", () => {
   it("gives only a usable step: never an owned weapon itself, a maxed level or an owned paint", () => {
     const economy = newEconomy(ECONOMY);
     economy.ownedWeapons = ["rapidMissile"];
-    economy.levels.weapons.rapidMissile = 3;
-    economy.levels.tractor = 3;
+    economy.levels.weapons.rapidMissile = 4;
+    economy.levels.tractor = 4;
     economy.paints.push("cobalt");
     for (let index = 0; index < 4000; index++) {
       const gift = chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(9, `u:${index}`));
@@ -283,18 +305,22 @@ describe("ammo pack drops", () => {
 
 describe("collecting an upgrade pickup", () => {
   const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-  /** A Sunflower flight with only `gift` left to give, and an upgrade pickup on Ada. */
-  function onlyLeft(gift: "shield" | "multiLaser"): {
+  /** Launch with one eligible upgrade left and place its pickup on Ada. */
+  function onlyLeft(
+    gift: "shield" | "multiLaser",
+    galaxy: 1 | 2 = 1,
+  ): {
     gains: readonly ItemGain[];
     model: GameModel;
   } {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.startGalaxy(1);
+    model.state.unlocked = [1, 2];
+    model.startGalaxy(galaxy);
     playOpening(model);
     const flight = model.state.flight!;
-    const full = maxed();
+    const full = maxed(galaxy === 2 ? 4 : 3);
     if (gift === "shield") {
-      full.levels.shield = 1;
+      full.levels.shield = galaxy === 2 ? 3 : 1;
     } else {
       full.ownedWeapons = full.ownedWeapons.filter((weapon) => weapon !== "multiLaser");
       full.levels.weapons.multiLaser = 1;
@@ -311,6 +337,14 @@ describe("collecting an upgrade pickup", () => {
     const gains = itemGains(false, before, gainSnapshot(model.state.economy.paints, model.ship));
     return { gains, model };
   }
+
+  it("installs a level-four upgrade immediately when collected in Cartwheel", () => {
+    const { gains, model } = onlyLeft("shield", 2);
+    expect(model.state.flight?.galaxy).toBe(2);
+    expect(model.state.flight?.levels.shield).toBe(4);
+    expect(model.state.economy.levels.shield).toBe(4);
+    expect(gains).toEqual([{ kind: "level", level: 4, track: "shield" }]);
+  });
 
   it("gives the one level left to both the economy and the flight, an item notice's gain", () => {
     const { gains, model } = onlyLeft("shield");

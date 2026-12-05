@@ -1,10 +1,11 @@
 import {
   type EconomyCatalog,
   unlockedWeapons,
+  upgradeLevelCap,
   type UpgradeTrack,
   type UpgradeWeapon,
 } from "../data/economy.ts";
-import type { RoutePosition } from "../data/galaxies.ts";
+import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import type { Weapon } from "../data/types.ts";
 import {
   readStationStockEntry,
@@ -83,12 +84,17 @@ function weaponOwned(economy: EconomyState, weapon: Weapon): boolean {
   return weapon === "laser" || economy.ownedWeapons.includes(weapon);
 }
 
-export function shopRow(catalog: EconomyCatalog, economy: EconomyState, item: ShopItem): ShopRow {
+export function shopRow(
+  catalog: EconomyCatalog,
+  economy: EconomyState,
+  item: ShopItem,
+  position: RoutePosition = 1,
+): ShopRow {
   const table = prices(catalog, item);
   if (table) {
     // Level 1 is the base; the table prices levels 2 and up.
     const current = level(economy, item);
-    const max = table.length + 1;
+    const max = Math.max(current, Math.min(table.length + 1, upgradeLevelCap(position)));
     const maxed = current >= max;
     const forSale = item.kind !== "weaponUpgrade" || weaponOwned(economy, item.weapon);
     return {
@@ -205,7 +211,7 @@ export function shopRows(
           ...SHIP_TRACKS.map((track): ShopItem => ({ kind: "track", track })),
           ...catalog.paintOrder.map((scheme): ShopItem => ({ kind: "paint", scheme })),
         ];
-  return items.map((item) => shopRow(catalog, economy, item));
+  return items.map((item) => shopRow(catalog, economy, item, position));
 }
 
 export interface StationStock {
@@ -308,6 +314,7 @@ export function stationShopRows(
   stock: StationStock,
   category: StationStockCategory,
   visit?: StationRestockVisit,
+  position: RoutePosition = visit ? ROUTE_POSITION[visit.galaxy] : 1,
 ): ShopRow[] {
   return stockEntries(stock, category, visit).map(({ entry: { item, purchased } }) => {
     if (purchased) {
@@ -320,7 +327,7 @@ export function stationShopRows(
         purchased: true,
       };
     }
-    const row = shopRow(catalog, economy, currentOffer(economy, item));
+    const row = shopRow(catalog, economy, currentOffer(economy, item), position);
     return item.kind === "ammo" && !weaponOwned(economy, item.weapon)
       ? { ...row, requiresWeapon: item.weapon }
       : row;
@@ -353,7 +360,7 @@ export function restockStationShop(
       const replacement = candidates[category].find(
         (item) =>
           !displayed.has(offerIdentity(item)) &&
-          shopRow(catalog, economy, currentOffer(economy, item)).price !== null,
+          shopRow(catalog, economy, currentOffer(economy, item), position).price !== null,
       );
       if (replacement) {
         displayed.delete(offerIdentity(entry.item));
@@ -409,6 +416,7 @@ export function requestPurchase(
   economy: EconomyState,
   item: ShopItem,
   visit?: StationShopVisit,
+  position: RoutePosition = visit ? ROUTE_POSITION[visit.galaxy] : 1,
 ): PurchaseRequest {
   if (visit && purchaseSlot(economy, item, visit) === undefined) {
     return { kind: "refused", reason: "notForSale" };
@@ -416,7 +424,7 @@ export function requestPurchase(
   if (item.kind === "ammo" && economy.ammo[item.weapon] >= catalog.ammo.capacity) {
     return { kind: "refused", reason: "notForSale" };
   }
-  const { price } = shopRow(catalog, economy, item);
+  const { price } = shopRow(catalog, economy, item, position);
   if (price === null) {
     return { kind: "refused", reason: "notForSale" };
   }
@@ -464,7 +472,7 @@ export function buy(
       item,
       purchased: {
         availableAfter: visit.state.flightSeconds + STATION_RESTOCK_SECONDS,
-        level: shopRow(catalog, economy, item).level,
+        level: shopRow(catalog, economy, item, ROUTE_POSITION[visit.galaxy]).level,
       },
     });
   }

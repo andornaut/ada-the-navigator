@@ -117,7 +117,7 @@ const ahead = (distance: number) => nose.x + distance;
 const playerRange = WEAPON_REACH.ada.phaser;
 
 describe("Phaser hitscan beam", () => {
-  // A retaliator sturdy enough to survive a level 3 beam, so each hit shows in its hit points.
+  // A retaliator sturdy enough to survive any beam, so each hit shows in its hit points.
   const STURDY = 30;
   const sturdy = (id: string, x: number, y: number) => retaliator(id, x, y, STURDY);
 
@@ -162,6 +162,7 @@ describe("Phaser hitscan beam", () => {
     [1, playerRange, 4],
     [2, playerRange, 6],
     [3, playerRange, 8],
+    [4, playerRange, 10],
   ])("reaches %i: range %f from the nose, damage %f", (level, range, damage) => {
     // The farthest hull the beam's end still reaches within its half-width.
     const end = { x: ahead(range), y: nose.y };
@@ -171,7 +172,7 @@ describe("Phaser hitscan beam", () => {
     expect(hp(struck, "near")).toBe(STURDY - damage);
     expect(hp(struck, "enemy")).toBe(STURDY - damage);
     expect(hp(beam([sturdy("enemy", edge + 1, nose.y)], level), "enemy")).toBe(STURDY);
-    // Only level 3 exceeds a retaliator's own 8 hit points.
+    // Levels 3 and 4 deplete a retaliator's own 8 hit points.
     expect(alive(beam([retaliator("enemy", edge, nose.y)], level), "enemy")).toBe(level < 3);
   });
 
@@ -412,6 +413,7 @@ describe("integrated weapon projectiles", () => {
     [1, 5],
     [2, 7],
     [3, 9],
+    [4, 11],
   ])(
     "deals a level %i Heavy Missile's %i damage once to each target in its blast",
     (level, damage) => {
@@ -477,7 +479,7 @@ describe("integrated weapon projectiles", () => {
     expect(wreck?.blasted).toBeUndefined();
   });
 
-  it("passes fractional scatter damage through the canonical collision path", () => {
+  it("passes one damage per scatter pellet through the canonical collision path", () => {
     const { flight } = launched("scattershot");
     flight.facing = { x: 1, y: 0 };
     stepFlight(CONTENT, 0.001, { ...idle, aim: { x: 1, y: 0 }, viewportWidth: 720 }, flight);
@@ -488,7 +490,7 @@ describe("integrated weapon projectiles", () => {
     flight.fireCooldown = 100;
     flight.objects = [{ hp: 3, id: "target", kind: "rock", radius: 4, x: 30, y: 0 }];
     stepFlight(CONTENT, 0.1, idle, flight);
-    expect(flight.objects[0]!.hp).toBeCloseTo(3 - 0.8);
+    expect(flight.objects[0]!.hp).toBe(2);
     expect(flight.shots).toHaveLength(0);
   });
 
@@ -511,46 +513,66 @@ describe("integrated weapon projectiles", () => {
     }
   });
 
-  it("finishes a last-shell level-three volley on the flight clock after Continue", () => {
-    const { flight, model } = launched("scattershot");
-    flight.ammo.scattershot = 1;
-    flight.levels.weapons.scattershot = 3;
-    stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
-    expect(flight.weapon).toBe("laser");
-    expect(flight.ammo.scattershot).toBe(0);
-    expect(flight.fireCooldown).toBeCloseTo(1, 12);
-    expect(flight.shots).toHaveLength(11);
-    const saved = model.save();
-    const restored = relaunch(CONTENT, saved);
-    const resumed = restored.state.flight!;
-    const queued = resumed.pendingPellets!;
-    expect(queued).toEqual(flight.pendingPellets);
-    expect(queued).toHaveLength(7);
-    const middle = queued.slice(0, 5).map(({ shot }) => shot);
-    const final = queued.slice(5).map(({ shot }) => shot);
+  it.each([
+    [3, 1, 11, 4, 2],
+    [4, 0.9, 13, 5, 2],
+  ])(
+    "finishes a last-shell level %i volley on the flight clock after Continue",
+    (level, interval, first, second, third) => {
+      const { flight, model } = launched("scattershot");
+      flight.ammo.scattershot = 1;
+      flight.levels.weapons.scattershot = level;
+      stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
+      expect(flight.weapon).toBe("laser");
+      expect(flight.ammo.scattershot).toBe(0);
+      expect(flight.fireCooldown).toBeCloseTo(interval, 12);
+      expect(flight.shots).toHaveLength(first);
+      expect(flight.shots.every((shot) => shot.damage === 1)).toBe(true);
+      const saved = model.save();
+      const restored = relaunch(CONTENT, saved);
+      const resumed = restored.state.flight!;
+      expect(resumed.levels.weapons.scattershot).toBe(level);
+      const queued = resumed.pendingPellets!;
+      expect(queued).toEqual(flight.pendingPellets);
+      expect(queued).toHaveLength(second + third);
+      const middle = queued.slice(0, second).map(({ shot }) => shot);
+      const final = queued.slice(second).map(({ shot }) => shot);
 
-    for (const [dt, count] of [
-      [0.049, 11],
-      [0.001, 16],
-      [0.059, 16],
-      [0.001, 18],
-    ] as const) {
-      stepFlight(CONTENT, dt, idle, flight);
-      stepFlight(CONTENT, dt, idle, resumed);
-      expect(resumed.shots).toHaveLength(count);
-      expect(restored.save()).toBe(model.save());
-      if (count === 16 && dt === 0.001) {
-        expect(resumed.shots.slice(11)).toEqual(middle);
-        expect(middle.every((shot) => shot.life === shot.fade?.initialLife)).toBe(true);
+      for (const [dt, count] of [
+        [0.049, first],
+        [0.001, first + second],
+        [0.059, first + second],
+        [0.001, first + second + third],
+      ] as const) {
+        stepFlight(CONTENT, dt, idle, flight);
+        stepFlight(CONTENT, dt, idle, resumed);
+        expect(resumed.shots).toHaveLength(count);
+        expect(restored.save()).toBe(model.save());
       }
+      expect(resumed.shots.slice(first, first + second)).toEqual(middle);
+      expect(resumed.shots.slice(first + second)).toEqual(final);
+      expect(final.every((shot) => shot.life === shot.fade?.initialLife)).toBe(true);
+      expect(resumed.shots.every((shot) => shot.effectFamily === "pellet")).toBe(true);
+      expect(resumed.pendingPellets).toBeUndefined();
+      const invalid = JSON.parse(saved);
+      invalid.flight.pendingPellets[0].delay = -1;
+      expect(restoreSave(invalid)).toBeNull();
+    },
+  );
+
+  it("preserves the damage and cooldown of an already fired legacy Scattershot volley", () => {
+    const { flight, model } = launched("scattershot");
+    stepFlight(CONTENT, 0.01, right, flight);
+    flight.fireCooldown = 1;
+    for (const shot of [...flight.shots, ...flight.pendingPellets!.map(({ shot }) => shot)]) {
+      shot.damage = 0.8;
     }
-    expect(resumed.shots.slice(16)).toEqual(final);
-    expect(final.every((shot) => shot.life === shot.fade?.initialLife)).toBe(true);
-    expect(resumed.shots.every((shot) => shot.effectFamily === "pellet")).toBe(true);
+    const resumed = relaunch(CONTENT, model.save()).state.flight!;
+    expect(resumed.fireCooldown).toBe(1);
+    expect(resumed.pendingPellets).toEqual(flight.pendingPellets);
+    stepFlight(CONTENT, 0.12, idle, resumed);
     expect(resumed.pendingPellets).toBeUndefined();
-    const invalid = JSON.parse(saved);
-    invalid.flight.pendingPellets[0].delay = -1;
-    expect(restoreSave(invalid)).toBeNull();
+    expect(resumed.shots.map(({ damage }) => damage)).toEqual(Array(11).fill(0.8));
   });
 
   it("restores active fading shots exactly and preserves their future after the viewport changes", () => {

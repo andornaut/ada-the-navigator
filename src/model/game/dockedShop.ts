@@ -42,7 +42,7 @@ export function dockedShopSupply(
   const station = { galaxy, stationId: id };
   const state = docked.stationRestock;
   const visit = state && { ...station, state, stock };
-  return { categories, holodisk, station, stock, visit };
+  return { categories, holodisk, position, station, stock, visit };
 }
 
 type DockedShopSupply = NonNullable<ReturnType<typeof dockedShopSupply>>;
@@ -54,9 +54,9 @@ export function dockedShopOffers(supply: DockedShopSupply, item: ShopItem): bool
 }
 
 export function dockedShopGroups(economy: EconomyState, supply: DockedShopSupply) {
-  const { categories, holodisk, stock, visit } = supply;
+  const { categories, holodisk, position, stock, visit } = supply;
   const group = (category: StationStockCategory) => {
-    const rows = stationShopRows(ECONOMY, economy, stock, category, visit);
+    const rows = stationShopRows(ECONOMY, economy, stock, category, visit, position);
     if (category === "equipment" && holodisk) {
       rows.unshift(holodisk);
     }

@@ -119,7 +119,9 @@ describe("enemy weapon damage", () => {
     expect(levels.map((level) => fireDamageRatio({ level, weapon: "phaser" }))).toEqual([4, 6, 8]);
     expect(fireDamageRatio({ level: 1, weapon: "rapidMissile" })).toBe(2);
     expect(fireDamageRatio({ level: 1, weapon: "multiLaser" })).toBe(0.7);
-    expect(fireDamageRatio({ level: 1, weapon: "scattershot" })).toBeCloseTo(0.8, 9);
+    expect(levels.map((level) => fireDamageRatio({ level, weapon: "scattershot" }))).toEqual([
+      1, 1, 1,
+    ]);
   });
 });
 

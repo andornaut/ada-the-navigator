@@ -419,17 +419,35 @@ describe("Cartwheel mining patrol flight", () => {
       lateralLimit: number;
       move: Vec;
       startShield: number;
+      throttle: number;
       world: ReturnType<typeof flightWorldContext>;
     };
     let along = 0;
     let steps = 0;
     const dt = 0.15;
+    // Keep this seeded crossing at its original cruise speed. Moving rocks can cross the lane.
+    const cruiseSpeed = 225;
     // Each stage flies on from where the previous stage stopped, up to step `limit` of 60. The
     // early steps pass the patrol and cost the most, so their stages are shorter.
     const fly = (limit: number) => {
-      const { distance, entry, flight, lastBump, lateralLimit, move, startShield, world } = lane;
+      const {
+        distance,
+        entry,
+        flight,
+        lastBump,
+        lateralLimit,
+        move,
+        startShield,
+        throttle,
+        world,
+      } = lane;
       for (; steps < limit && along < distance; steps++) {
-        const frame = stepFlight(CONTENT, dt, { ...idle, cartwheelHubKnown: true, move }, flight);
+        const frame = stepFlight(
+          CONTENT,
+          dt,
+          { ...idle, cartwheelHubKnown: true, move, throttle },
+          flight,
+        );
         const point = worldPoint(world, entry, flight.player);
         along = move.x * (point.x - entry.x) + move.y * (point.y - entry.y);
         expect(Math.abs(move.x * (point.y - entry.y) - move.y * (point.x - entry.x))).toBeLessThan(
@@ -454,8 +472,9 @@ describe("Cartwheel mining patrol flight", () => {
       expect(cartwheelPatrolAdmits(flight, { id: actors[0]! })).toBe(true);
       flight.player = { ...entry };
       const move = { x: (end.x - entry.x) / distance, y: (end.y - entry.y) / distance };
-      const speed = shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed;
-      flight.velocity = { x: move.x * speed, y: move.y * speed };
+      const topSpeed = shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed;
+      expect(topSpeed).toBeGreaterThanOrEqual(cruiseSpeed);
+      flight.velocity = { x: move.x * cruiseSpeed, y: move.y * cruiseSpeed };
       flight.facing = move;
       lane = {
         actors,
@@ -463,11 +482,11 @@ describe("Cartwheel mining patrol flight", () => {
         entry,
         flight,
         lastBump: flight.lastBump,
-        // stepFlight still integrates collisions at 60 Hz. Leave a full step of cruise
-        // distance inside each sampled edge of the lane.
-        lateralLimit: CARTWHEEL_MINING_PATROL.bypassWidth / 2 - speed * dt,
+        // Reserve a full probe step at top speed inside each sampled edge of the lane.
+        lateralLimit: CARTWHEEL_MINING_PATROL.bypassWidth / 2 - topSpeed * dt,
         move,
         startShield: flight.shield,
+        throttle: cruiseSpeed / topSpeed,
         world,
       };
       fly(5);

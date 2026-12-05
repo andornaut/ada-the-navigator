@@ -1172,6 +1172,7 @@ describe("tractor beam and pickup reach", () => {
     [1, 60, 150],
     [2, 90, 175],
     [3, 120, 200],
+    [4, 150, 225],
   ] as const;
   const KINDS = [
     ["Stardust gem", { amount: 1, radius: ECONOMY.stardustPickupRadius, role: "stardust" }],
@@ -1467,6 +1468,7 @@ describe("upgrade effects", () => {
     [1, 10, 20, 20, 175, 0.41258, 0.69264, 0.08, 0.16],
     [2, 15, 20, 20, 200, 0.34744, 0.60606, 0.07, 0.14],
     [3, 20, 20, 20, 225, 0.28229, 0.53872, 0.06, 0.12],
+    [4, 25, 20, 20, 250, 0.21715, 0.48485, 0.06, 0.12],
   ])(
     "applies shield, recharge and engine level %i",
     (level, shield, delay, fill, speed, acceleration, braking, aimTurn, turn) => {
@@ -1490,14 +1492,15 @@ describe("upgrade effects", () => {
     [2, 9, 16],
     [2.9, 9, 16],
     [3, 7, 12],
-    [99, 7, 12],
+    [4, 5, 8],
+    [99, 5, 8],
   ])("uses independent engine timings and clamps level %i", (level, acceleration, braking) => {
     const catalog = {
       ...ECONOMY,
       engineLevels: {
         ...ECONOMY.engineLevels,
-        accelerationSeconds: [9, 7],
-        brakingSeconds: [16, 12],
+        accelerationSeconds: [9, 7, 5],
+        brakingSeconds: [16, 12, 8],
       } as const,
     };
     const content = {
@@ -1512,7 +1515,7 @@ describe("upgrade effects", () => {
     expect(tuning.physics.brakingSeconds).toBe(braking);
   });
 
-  it.each([1, 2, 3])("fires Ada's level 1 Laser at 500 at engine level %i", (level) => {
+  it.each([1, 2, 3, 4])("fires Ada's level 1 Laser at 500 at engine level %i", (level) => {
     const value = flight();
     value.levels.engine = level;
     stepFlight(CONTENT, 1 / 60, { ...idle, aim: { x: 1, y: 0 } }, value);
@@ -1605,7 +1608,7 @@ describe("upgrade effects", () => {
 
   it("raises Ada's top speed and acceleration with engine tuning", () => {
     const right = { ...idle, move: { x: 1, y: 0 } };
-    for (const level of [1, 3]) {
+    for (const level of [1, 3, 4]) {
       const value = flight();
       value.levels.engine = level;
       stepFlight(CONTENT, 0.2, right, value);
@@ -1619,7 +1622,7 @@ describe("upgrade effects", () => {
   });
 
   it("keeps enemy movement tied to Ada's base speed when engines are tuned", () => {
-    const runs = [1, 3].map((level) => {
+    const runs = [1, 4].map((level) => {
       const value = flight(91);
       value.levels.engine = level;
       value.objects.push(enemy("interceptor", "chaser", 260, 0));
@@ -1680,7 +1683,7 @@ describe("shop purchases", () => {
       {
         inUse: false,
         item: { kind: "weaponUpgrade", weapon: "laser" },
-        level: { current: 1, max: 3 },
+        level: { current: 1, max: 4 },
         owned: false,
         price: 300,
       },
@@ -1736,37 +1739,40 @@ describe("shop purchases", () => {
   it.each([
     [{ kind: "weaponUpgrade", weapon: "laser" }, [300, 600]],
     [{ kind: "track", track: "shield" }, [450, 900]],
-    [{ kind: "track", track: "engine" }, [180, 360]],
-    [{ kind: "track", track: "tractor" }, [120, 240]],
-  ] as const)("prices levels 2 and 3 of %j and stops at level 3", (item, prices) => {
-    const economy = rich();
-    let spent = 0;
-    const tab = item.kind === "track" ? "ship" : "weapons";
-    prices.forEach((price, index) => {
-      expect(shopRows(ECONOMY, economy, PHANTOM, tab)).toContainEqual({
+    [{ kind: "track", track: "engine" }, [220, 440]],
+    [{ kind: "track", track: "tractor" }, [190, 380]],
+  ] as const)(
+    "prices levels 2 and 3 of %j and stops at level 3 in early galaxies",
+    (item, prices) => {
+      const economy = rich();
+      let spent = 0;
+      const tab = item.kind === "track" ? "ship" : "weapons";
+      prices.forEach((price, index) => {
+        expect(shopRows(ECONOMY, economy, 1, tab)).toContainEqual({
+          inUse: false,
+          item,
+          level: { current: index + 1, max: 3 },
+          owned: false,
+          price,
+        });
+        expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price });
+        spent += price;
+      });
+      expect(shopRows(ECONOMY, economy, 1, tab)).toContainEqual({
         inUse: false,
         item,
-        level: { current: index + 1, max: 3 },
-        owned: false,
-        price,
+        level: { current: 3, max: 3 },
+        owned: true,
+        price: null,
       });
-      expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price });
-      spent += price;
-    });
-    expect(shopRows(ECONOMY, economy, PHANTOM, tab)).toContainEqual({
-      inUse: false,
-      item,
-      level: { current: 3, max: 3 },
-      owned: true,
-      price: null,
-    });
-    expect(economy.stardust).toBe(5000 - spent);
-    expect(requestPurchase(ECONOMY, economy, item)).toEqual({
-      kind: "refused",
-      reason: "notForSale",
-    });
-    expect(buy(ECONOMY, item, economy)).toEqual({ kind: "refused", reason: "notForSale" });
-  });
+      expect(economy.stardust).toBe(5000 - spent);
+      expect(requestPurchase(ECONOMY, economy, item)).toEqual({
+        kind: "refused",
+        reason: "notForSale",
+      });
+      expect(buy(ECONOMY, item, economy)).toEqual({ kind: "refused", reason: "notForSale" });
+    },
+  );
 
   it("confirms with the balance left after, and refuses what Ada cannot afford", () => {
     const economy = rich(450);
@@ -1922,6 +1928,8 @@ describe("shop purchases", () => {
       "unaffordable",
     ]);
     economy.levels.tractor = 3;
+    expect(states("ship")[2]).toBe("unaffordable");
+    economy.levels.tractor = 4;
     expect(states("ship")[2]).toBe("owned");
   });
 
@@ -1957,18 +1965,23 @@ describe("shop purchases", () => {
     ]);
   });
 
-  it("derives upgrade prices from Laser's, 25% more per later weapon, rounded up to 100", () => {
-    expect(weaponUpgradePrices(LASER_UPGRADE_PRICES, UPGRADE_PRICE_STEP)).toEqual({
-      heavyMissile: [600, 1200],
-      laser: [300, 600],
-      multiLaser: [400, 800],
-      phaser: [1000, 1900],
-      rapidMissile: [500, 1000],
-      scattershot: [800, 1500],
+  it("rounds only the level 2 weapon prices, then doubles for each later tier", () => {
+    expect(weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP)).toEqual({
+      heavyMissile: [600, 1200, 2400],
+      laser: [300, 600, 1200],
+      multiLaser: [400, 800, 1600],
+      phaser: [1000, 2000, 4000],
+      rapidMissile: [500, 1000, 2000],
+      scattershot: [800, 1600, 3200],
     });
     expect(ECONOMY.weaponUpgradePrices).toEqual(
-      weaponUpgradePrices(LASER_UPGRADE_PRICES, UPGRADE_PRICE_STEP),
+      weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP),
     );
+    expect(ECONOMY.trackPrices).toEqual({
+      engine: [220, 440, 880],
+      shield: [450, 900, 1800],
+      tractor: [190, 380, 760],
+    });
   });
 
   it("names items and fills confirm strings from the player strings", () => {

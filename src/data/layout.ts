@@ -276,7 +276,7 @@ export const HUD_BUTTON = {
 // ring's ink outline; the conversation box's top sits clearance below its bottom.
 export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 43 } as const;
 
-// A weapon disc's level marks: no pip at level 1, two or three at levels 2 and 3. Pip centres
+// A weapon disc's level marks: no pip at level 1, one per level thereafter. Pip centres
 // sit on the lower annulus stroke's centre, derived from the canonical disc and annulus.
 export const HUD_WEAPON_LEVEL = {
   below: (HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2,
@@ -358,7 +358,7 @@ export const CONTROLS_BOTTOM = 40;
 export const STICK_AREA_MARGIN = 8;
 
 // The shield pill (art/layout.md "Shield pill"): one PILL at the bottom centre holding the 20
-// shield icon, an icon gap and the bar, whose length follows Shield level: 120, 180 or 240 by 12
+// shield icon, an icon gap and the bar, whose length follows Shield level: 120, 180, 240 or 300 by 12
 // (a 1 rim, 1 ink, then the fill area 4 shorter by 8 at inset 2). Its padding is measured to
 // drawn pixels: the icon's drawn pixels span x 3 to 17 in its 20 box, so padding.left 5 and
 // iconGap 3 leave 8 and 6 to them, and padding.right 8 follows the bar; the pill is the bar plus
@@ -366,7 +366,7 @@ export const STICK_AREA_MARGIN = 8;
 // bar grows both ways; its drawn bottom sits on the HUD rect's bottom edge, HUD_EDGE above the
 // game area's bottom as the pause disc's drawn top sits HUD_EDGE below its top, on touch and
 // desktop.
-export const SHIELD_BARS = [120, 180, 240] as const;
+export const SHIELD_BARS = [120, 180, 240, 300] as const;
 
 export const SHIELD_PILL = {
   bar: { height: 12, inset: 2, rim: 1 },

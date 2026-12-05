@@ -1,6 +1,9 @@
 import type { EconomyCatalog, UpgradeTrack } from "../data/economy.ts";
-import { EQUIPMENT_DESCRIPTIONS } from "../data/equipmentDetails.ts";
-import { weaponDetailLines } from "../data/weaponDetails.ts";
+import {
+  EQUIPMENT_DESCRIPTIONS,
+  EQUIPMENT_UPGRADE_DESCRIPTIONS,
+} from "../data/equipmentDetails.ts";
+import { WEAPON_UPGRADE_LINES, weaponDetailLines } from "../data/weaponDetails.ts";
 import { ammoGlyphPath } from "../data/weaponGlyphs.ts";
 import {
   fill,
@@ -68,24 +71,51 @@ export function shopItemDetail(
       quantity: packCount(catalog, labels, item.weapon),
     };
   }
-  if (item.kind === "weapon" || item.kind === "weaponUpgrade") {
+  if (item.kind === "weapon") {
     return {
+      description: weaponDetailLines(item.weapon, 1),
       name: weaponName(labels, item.weapon),
-      ...(offered === undefined ? {} : { level: offered }),
+    };
+  }
+  if (level && (item.kind === "weaponUpgrade" || item.kind === "track")) {
+    const prices =
+      item.kind === "weaponUpgrade"
+        ? catalog.weaponUpgradePrices[item.weapon]
+        : catalog.trackPrices[item.track];
+    const max = prices.length + 1;
+    const current = fill(labels.level ?? "", { level: level.current, max });
+    const name =
+      item.kind === "weaponUpgrade"
+        ? weaponName(labels, item.weapon)
+        : item.track === "engine"
+          ? (labels.engine ?? itemName(catalog, labels, item))
+          : itemName(catalog, labels, item);
+    const effect =
+      item.kind === "weaponUpgrade"
+        ? WEAPON_UPGRADE_LINES[item.weapon]
+        : [
+            item.track === "engine" && offered === 4
+              ? EQUIPMENT_UPGRADE_DESCRIPTIONS.engineLevelFour
+              : EQUIPMENT_UPGRADE_DESCRIPTIONS[item.track],
+          ];
+    const overview =
+      item.kind === "weaponUpgrade"
+        ? weaponDetailLines(item.weapon, level.current)
+        : [EQUIPMENT_DESCRIPTIONS[item.track]];
+    return {
       description:
-        item.kind === "weaponUpgrade" && item.weapon === "multiLaser" && offered !== undefined
-          ? ["One more bolt."]
-          : weaponDetailLines(item.weapon, offered ?? level?.current ?? 1),
+        level.current >= max
+          ? [current, labels.detailMaxed ?? ""]
+          : offered === undefined
+            ? [current, ...overview]
+            : [current, labels.detailNextLevel ?? "", ...effect],
+      level: offered ?? level.current,
+      name,
     };
   }
   return {
-    name:
-      item.kind === "track" && item.track === "engine"
-        ? (labels.engine ?? itemName(catalog, labels, item))
-        : itemName(catalog, labels, item),
-    ...(offered === undefined ? {} : { level: offered }),
-    description:
-      item.kind === "track" ? EQUIPMENT_DESCRIPTIONS[item.track] : itemAbout(catalog, labels, item),
+    description: itemAbout(catalog, labels, item),
+    name: itemName(catalog, labels, item),
   };
 }
 

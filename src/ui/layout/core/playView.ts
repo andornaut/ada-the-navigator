@@ -292,7 +292,7 @@ export function controlsBottom(insets: Insets, view: Size): number {
   );
 }
 
-/** The shield bar's length at Shield level `level`, 1 to 3 (outside that, the nearest). */
+/** The shield bar's length at Shield level `level`, clamped to the available range. */
 export function shieldBarWidth(level: number): number {
   return SHIELD_BARS[Math.min(SHIELD_BARS.length, Math.max(1, Math.round(level))) - 1]!;
 }

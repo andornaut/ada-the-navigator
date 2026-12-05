@@ -15,11 +15,13 @@ const context: VolleyContext = {
 describe("pure player projectile volleys", () => {
   it.each([
     ["rapidMissile", 1, 0.5, 500 / 600, 2, 30],
-    ["rapidMissile", 2, 0.4, 600 / 600, 2, 30],
-    ["rapidMissile", 3, 0.3, 700 / 600, 2, 30],
+    ["rapidMissile", 2, 0.4, 600 / 600, 2.25, 30],
+    ["rapidMissile", 3, 0.3, 700 / 600, 2.5, 30],
+    ["rapidMissile", 4, 0.2, 800 / 600, 2.75, 30],
     ["heavyMissile", 1, 2, 400 / 600, 5, 60],
     ["heavyMissile", 2, 2, 400 / 600, 7, 60],
     ["heavyMissile", 3, 2, 400 / 600, 9, 60],
+    ["heavyMissile", 4, 2, 400 / 600, 11, 60],
   ] as const)(
     "plans one straight %s at level %i with interval %f, speed x%f, damage x%f and blast %i",
     (weapon, level, interval, speed, damage, blast) => {
@@ -41,7 +43,7 @@ describe("pure player projectile volleys", () => {
   );
 
   it("marks each Multi-Laser bolt with its volley's count and fire point, and nothing else", () => {
-    for (const level of [0, 1, 2] as const) {
+    for (const level of [0, 1, 2, 3] as const) {
       const bolts = planPlayerVolley(WEAPON_CATALOG.multiLaser[level], context).projectiles;
       expect(bolts.map(({ fan }) => fan)).toEqual(
         bolts.map(() => ({ count: bolts.length, origin: context.origin })),
@@ -65,16 +67,21 @@ describe("pure player projectile volleys", () => {
 
   it.each([
     [1, [-8, 0, 8], [[-30, -20, -10, 0, 10, 20, 30], [-15, 0, 15], [0]]],
-    [
-      2,
-      [-8, -8 / 3, 8 / 3, 8],
-      [[-30, -22.5, -15, -7.5, 0, 7.5, 15, 22.5, 30], [-15, -5, 5, 15], [0]],
-    ],
+    [2, [-8, -4, 0, 4, 8], [[-30, -22.5, -15, -7.5, 0, 7.5, 15, 22.5, 30], [-15, -5, 5, 15], [0]]],
     [
       3,
-      [-8, -4, 0, 4, 8],
+      [-8, -16 / 3, -8 / 3, 0, 8 / 3, 16 / 3, 8],
       [
         [-30, -24, -18, -12, -6, 0, 6, 12, 18, 24, 30],
+        [-15, -5, 5, 15],
+        [-4, 4],
+      ],
+    ],
+    [
+      4,
+      [-8, -6, -4, -2, 0, 2, 4, 6, 8],
+      [
+        [-30, -25, -20, -15, -10, -5, 0, 5, 10, 15, 20, 25, 30],
         [-15, -7.5, 0, 7.5, 15],
         [-4, 4],
       ],
@@ -91,7 +98,7 @@ describe("pure player projectile volleys", () => {
       expect(volley.projectiles.map((shot) => shot.delay ?? 0)).toEqual(
         rows.flatMap((row, index) => row.map(() => [0, 0.06, 0.12][index])),
       );
-      // Every level reaches the same 125 world units; levels add only dots.
+      // Every level reaches the same 125 world units.
       expect(scatter.rangeWorld).toBe(125);
     },
   );
@@ -154,7 +161,7 @@ describe("pure player projectile volleys", () => {
           const dx = shot.velocity.x * shot.life;
           const dy = shot.velocity.y * shot.life;
           expect(Math.hypot(dx, dy)).toBeCloseTo(125);
-          expect(shot.damage).toBeCloseTo(context.baseDamage * 0.8);
+          expect(shot.damage).toBeCloseTo(context.baseDamage);
           expect(shot.projectile).toBe("dot");
           expect(shot.fade?.projectedRange).toBe(125);
         }

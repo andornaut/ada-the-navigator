@@ -1257,24 +1257,26 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   power-ups, gives its upgrade on collection (see
   [Economy](economy.md#earning-stardust)). A new weapon from it is equipped at
   once. Ada keeps her other owned weapons.
-- Every weapon and the shield have three levels. The shield's capacity is in
+- Ada's weapons have four levels. The shield's capacity is in
   the shield table below. Weapons grow only along these dimensions, with values
   in the weapon table below:
-  - Laser: damage, fire rate and bolt speed.
+  - Laser: damage and bolt speed increase at a fixed fire interval.
   - Multi-Laser: a fan of bolts evenly spaced across a fixed angle, with more
-    bolts at each level. The wider coverage makes small targets easier
+    bolts at each level and one along the aim line. Damage per bolt drops as
+    bolt count rises. The denser coverage makes small targets easier
     to hit, so the volleys fire less often than Laser shots. Its bolts are
     slower than Laser's at the same level.
-  - Rapid Missile: quick straight missiles with a small blast and fixed damage
-    at every level. Levels increase its fire rate and missile speed.
+  - Rapid Missile: quick straight missiles with a small blast. Levels increase
+    its damage, fire rate and missile speed.
   - Heavy Missile: one slow straight missile with a large blast, at one fire
     interval at every level. Damage rises with level. Rapid Missile remains
     faster at every level.
   - Scattershot: the close-range weapon, a shotgun of visual dots across a fixed arc, one
     volley per fire interval. Its range is fixed on every device, and levels add
-    dots. Up
+    three dots per level. Up
     close every dot hits; toward its range the spread covers more area but fewer
-    dots hit. Each pellet's damage rises with level. Dots do not apply
+    dots hit. Each pellet deals one damage, and the interval between volleys
+    decreases per level. Dots do not apply
     damage over time.
   - Phaser: a long-range hitscan beam that reaches its full weapon reach
     through ships, obstacles and mines. Each eligible
@@ -1284,14 +1286,14 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     The beam fires once per fire interval and its damage rises with level.
     Normal target eligibility and protection still apply.
 
-  | Weapon        | Fire interval, levels 1 to 3 (s) | Damage, levels 1 to 3                     | Projectile speed, levels 1 to 3 | Shape and size                                                          |
-  | ------------- | -------------------------------- | ----------------------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
-  | Laser         | 0.30, 0.25, 0.20                 | 1, 1.25, 1.5 times Laser damage           | 500, 600, 700                   | Single bolt                                                             |
-  | Multi-Laser   | 0.40 at every level              | 0.7 times base Laser damage per bolt      | 400 at every level              | 3, 4, 5 bolts evenly across a fixed 16 degrees (-8, 0 and 8 at level 1) |
-  | Rapid Missile | 0.50, 0.40, 0.30                 | 2 at every level                          | 500, 600, 700                   | Blast radius 30; full collision width 12 (radius 6)                     |
-  | Heavy Missile | 2.0 at every level               | 5, 7, 9                                   | 400 at every level              | Blast radius 60; full collision width 12 (radius 6)                     |
-  | Scattershot   | 1.0 at every level               | 0.8, 1, 1.2 times Laser damage per pellet | 600 at every level              | 7, 9, 11 dots across -30 to 30 degrees; range 125                       |
-  | Phaser        | 2.0 at every level               | 4, 6, 8                                   | Hitscan                         | Full hit width 12 (radius 6)                                            |
+  | Weapon        | Fire interval, levels 1 to 4 (s) | Damage per hit, levels 1 to 4   | Projectile speed, levels 1 to 4 | Shape and size                                      |
+  | ------------- | -------------------------------- | ------------------------------- | ------------------------------- | --------------------------------------------------- |
+  | Laser         | 0.30                             | 1, 1.25, 1.50, 1.75             | 500, 600, 700, 800              | Single bolt                                         |
+  | Multi-Laser   | 0.40                             | 0.70, 0.65, 0.60, 0.55 per bolt | 400                             | 3, 5, 7, 9 bolts across ±8°                         |
+  | Rapid Missile | 0.50, 0.40, 0.30, 0.20           | 2, 2.25, 2.50, 2.75             | 500, 600, 700, 800              | Blast radius 30; full collision width 12 (radius 6) |
+  | Heavy Missile | 2.00                             | 5, 7, 9, 11                     | 400                             | Blast radius 60; full collision width 12 (radius 6) |
+  | Scattershot   | 1.20, 1.10, 1.00, 0.90           | 1 per pellet                    | 600                             | 11, 14, 17, 20 pellets; range 125                   |
+  | Phaser        | 2.00                             | 4, 6, 8, 10 per target          | Hitscan                         | Full hit width 12 (radius 6)                        |
 
 - Rapid and Heavy Missiles have the collision width in the weapon table. Phaser
   also has the hit width there, with its visible beam scaled from that same
@@ -1362,7 +1364,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Scattershot fires one volley per fire interval with three rows, at the row
   gap in the table below. The rows fire the pellet counts by level in that
   table. The first row spreads and the second spreads as listed. The third
-  fires along the aim line at levels 1 and 2 and at the listed angle at level 3. One shell
+  fires along the aim line at levels 1 and 2 and spreads at levels 3 and 4. One shell
   pays for all three rows. A volley already fired completes if the player
   switches weapons or spends the last shell and automatically equips Laser.
   Ada and enemy capitals share the row pattern and per-pellet damage under
@@ -1375,9 +1377,10 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 60 ms         | Gap between the three rows of a volley         | Scattershot |
   | 7 / 3 / 1     | Pellets in rows one to three at level 1        | Scattershot |
   | 9 / 4 / 1     | Pellets in rows one to three at level 2        | Scattershot |
-  | 11 / 5 / 2    | Pellets in rows one to three at level 3        | Scattershot |
+  | 11 / 4 / 2    | Pellets in rows one to three at level 3        | Scattershot |
+  | 13 / 5 / 2    | Pellets in rows one to three at level 4        | Scattershot |
   | ±30° and ±15° | Spread of the first and second rows            | Scattershot |
-  | ±4°           | Spread of the third row at level 3             | Scattershot |
+  | ±4°           | Spread of the third row at levels 3 and 4      | Scattershot |
   | 100           | Pellet travel, weapon-relative world units     | Scattershot |
   | 65%           | Share of that range after which a pellet fades | Scattershot |
 
@@ -1388,9 +1391,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   weapons take everywhere they are listed (shop weapon and ammunition rows and
   the Ship card); only owned
   weapons show an icon. Each icon shows its weapon's level: at level 1 it looks
-  as it does today; at levels 2 and 3 its ring turns orange, then purple, and one
-  to three pips under the icon give the level, so it never relies on colour alone.
-  Orange and purple mark level 2 and level 3 the same way on the jets. Switching preserves
+  uses its base appearance. Level 2 has an orange ring. Levels 3 and 4 have
+  purple rings, with the number of pips under the icon distinguishing the tiers.
+  Switching preserves
   ownership of the other weapons. In flight, Ada can immediately switch to Laser
   or any owned weapon with ammo, including in combat and between consecutive taps.
 - Pressing and holding a weapon icon pauses play and opens that weapon's detail
@@ -1462,8 +1465,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
   | Value                  | Setting                                                             | Used by                               |
   | ---------------------- | ------------------------------------------------------------------- | ------------------------------------- |
-  | 10, 15, 20             | Shield capacity (HP) at levels 1, 2 and 3                           | Shield                                |
-  | 120, 180, 240          | Shield bar length (logical pixels) at levels 1, 2 and 3             | Shield bar                            |
+  | 10, 15, 20, 25         | Shield capacity (HP) at levels 1, 2, 3 and 4                        | Shield                                |
+  | 120, 180, 240, 300     | Shield bar length (logical pixels) at levels 1, 2, 3 and 4          | Shield bar                            |
   | 20 seconds             | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
   | 5%                     | Maximum shield capacity restored per second once recharge begins    | Every level                           |
   | about 20 seconds       | Full refill time with enough ore                                    | Every level                           |

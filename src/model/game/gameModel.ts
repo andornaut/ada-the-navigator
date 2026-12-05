@@ -2862,7 +2862,7 @@ export class GameModel {
     if (!onSale(this.shopPosition, item)) {
       return { kind: "refused", reason: "notForSale" };
     }
-    return requestPurchase(ECONOMY, this.state.economy, item, supply.visit);
+    return requestPurchase(ECONOMY, this.state.economy, item, supply.visit, supply.position);
   }
   /**
    * Purchases happen only while docked. Buying the hub's holodisk closes the station card and

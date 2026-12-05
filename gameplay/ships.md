@@ -93,6 +93,7 @@ Ada's values by engine level:
 | 1            | 175       | 0.95                  | 120                    | 3.19                    | 0.08             | 0.16          |
 | 2            | 200       | 0.80                  | 120                    | 2.79                    | 0.07             | 0.14          |
 | 3            | 225       | 0.65                  | 120                    | 2.48                    | 0.06             | 0.12          |
+| 4            | 250       | 0.50                  | 120                    | 2.23                    | 0.06             | 0.12          |
 
 Top speed is in world units per second. Time to 90% speed is from rest with full
 throttle in a straight line. Releasing movement from full speed coasts the

@@ -422,6 +422,8 @@ export const CONTENT: GameContent = {
     deliveryAbout: "They're waiting for it.",
     deliveryTitle: "Deliver {item} to {place}",
     deposit: "Deposit",
+    detailMaxed: "Fully upgraded.",
+    detailNextLevel: "Next level",
     dock: "Dock",
     donate: "Donate",
     donateTitle: "Donate to {name}?",

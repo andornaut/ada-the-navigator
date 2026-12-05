@@ -114,8 +114,9 @@ describe("flight boundaries", () => {
 
   it.each([
     [1, [-8, 0, 8]],
-    [2, [-8, -8 / 3, 8 / 3, 8]],
-    [3, [-8, -4, 0, 4, 8]],
+    [2, [-8, -4, 0, 4, 8]],
+    [3, [-8, -16 / 3, -8 / 3, 0, 8 / 3, 16 / 3, 8]],
+    [4, [-8, -6, -4, -2, 0, 2, 4, 6, 8]],
   ] as const)(
     "fires a full level %i fan in authored order with one ammo left, then switches to Laser",
     (level, angles) => {
@@ -147,14 +148,19 @@ describe("flight boundaries", () => {
     },
   );
 
-  it.each([1, 2, 3])("spends one unit for a full level %i fan", (level) => {
+  it.each([
+    [1, 3],
+    [2, 5],
+    [3, 7],
+    [4, 9],
+  ])("spends one unit for a level %i fan of %i bolts", (level, count) => {
     const flight = empty();
     flight.player = { x: 100, y: 100 };
     flight.weapon = "multiLaser";
     flight.levels.weapons.multiLaser = level;
     flight.ammo.multiLaser = 10;
     stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
-    expect(flight.shots).toHaveLength(level + 2);
+    expect(flight.shots).toHaveLength(count);
     expect(flight.ammo.multiLaser).toBe(9);
     expect(flight.weapon).toBe("multiLaser");
   });
