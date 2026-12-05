@@ -19,6 +19,7 @@ import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
+import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import {
   activityOfferName,
   type DialogueState,
@@ -70,7 +71,7 @@ import {
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
-import { CONVERSATION_SLOT, FLIGHT_PANEL_BACKGROUND } from "../notice.ts";
+import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, FLIGHT_PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -80,6 +81,7 @@ import { createStandardTextAction } from "../standardTextAction.ts";
 // panel and the name tab are one press area: a tap or click moves to the next line.
 
 export interface ConversationLineView {
+  readonly achievement?: true;
   readonly discoveryFadeEnd?: number;
   /** Seconds the line has shown. */
   readonly elapsed: number;
@@ -382,6 +384,30 @@ ${PORTRAIT_RULES}
 }
 
 ${TAB_RULES}
+
+.ada-conversation[data-achievement]{
+  box-shadow:inset 0 0 0 ${units(FRAME_LINE)} ${UNLISTED_COLOURS.achievementAccent}
+}
+
+.ada-conversation[data-achievement]:not(:focus-visible){
+  background:${UNLISTED_COLOURS.achievementPanel}d9;
+  color:${UNLISTED_COLOURS.achievementText}
+}
+
+.ada-conversation[data-achievement] .ada-conversation-name{
+  background:${UNLISTED_COLOURS.achievementAccent}
+}
+
+.ada-conversation[data-achievement] .ada-conversation-name::before{
+  content:"";
+  display:inline-block;
+  width:1em;
+  height:1em;
+  margin-inline-end:${units(SPACING.markGap)};
+  vertical-align:-0.12em;
+  background:currentColor;
+  mask:${ACHIEVEMENT_TROPHY_MASK}
+}
 ${INTERACTION_STYLE}
 `;
 
@@ -496,10 +522,11 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         lineKey = nextLine;
         action = register();
       }
-      const key = line ? `${line.key}:${desktop}:${line.name}` : "";
+      const key = line ? `${line.key}:${desktop}:${line.name}:${line.achievement === true}` : "";
       if (key !== shown) {
         shown = key;
         root.hidden = line === null;
+        root.toggleAttribute("data-achievement", line?.achievement === true);
         root.toggleAttribute("data-emergency", line?.key === EMERGENCY_RETURN.key);
         if (line?.quest) {
           root.dataset.quest = line.quest.category;

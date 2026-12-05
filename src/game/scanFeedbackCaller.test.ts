@@ -21,6 +21,7 @@ it("retains production scan receipts under cover without screen or target measur
     clearEquip: vi.fn(),
     enqueue: vi.fn(),
     render: vi.fn(),
+    renderAchievement: vi.fn(),
     renderEquip: vi.fn(),
     renderQuestCompletion: vi.fn(),
     reset: vi.fn(),
@@ -36,6 +37,8 @@ it("retains production scan receipts under cover without screen or target measur
     emergencyReturn: {},
     enabled: true,
     model: {
+      achievementNotice: undefined as undefined | { name: string },
+      conversation: null as null | { achievement: true; key: string },
       drainQuestCompletions: () => 0,
       drainScanOutcomes: drain,
       state,
@@ -95,4 +98,15 @@ it("retains production scan receipts under cover without screen or target measur
   render(scene);
   expect(view.reset).toHaveBeenCalledOnce();
   expect(scan.equipFlight).toBeUndefined();
+  const key = "achievement:cartographer";
+  const line = { achievement: true, key } as const;
+  scene.model.conversation = line;
+  scene.model.achievementNotice = { name: "Cartographer" };
+  render(scene);
+  expect(scene.conversationBox.render).toHaveBeenLastCalledWith(line, true, false);
+  expect(view.renderAchievement).toHaveBeenLastCalledWith("Cartographer", key);
+  scene.settingsOpen = true;
+  render(scene);
+  expect(scene.conversationBox.render).toHaveBeenLastCalledWith(null, true, false);
+  expect(view.renderAchievement).toHaveBeenLastCalledWith(undefined, undefined);
 });

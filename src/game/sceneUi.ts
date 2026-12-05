@@ -133,6 +133,7 @@ import {
   storyPageView,
   trackingLabel,
 } from "../ui/index.ts";
+import type { ConversationLineView } from "../ui/conversation/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
@@ -1446,6 +1447,7 @@ export function buildScene(scene: UiContext): void {
       scan.time = undefined;
       scan.view.renderEquip(true, scene.time.now);
       scan.view.renderQuestCompletion(false);
+      scan.view.renderAchievement(undefined);
     }
     pauseNetworkPlayClock(scene);
     scene.controls.reset();
@@ -1625,10 +1627,14 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   const sceneCovered = !emergency && (Boolean(dialogue) || Boolean(docked));
   let paint = coveredScenePaint.get(scene);
   if (!paint) {
-    paint = { conversation: createCoveredPaint(), markers: createCoveredPaint() };
+    paint = {
+      conversation: createCoveredPaint(),
+      markers: createCoveredPaint(),
+    };
     coveredScenePaint.set(scene, paint);
   }
-  const line =
+  const scan = scanViews.get(scene);
+  let line: ConversationLineView | null =
     emergency ??
     paint.conversation(
       scene.model.state.flight ?? scene.model.state,
@@ -1637,6 +1643,20 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       () => [(scene.rescueHandoff && visibleRescueHandoff(scene)) ?? scene.model.conversation],
     )[0] ??
     null;
+  const flightFeedbackCovered =
+    Boolean(scan || line?.achievement) &&
+    (covered ||
+      Boolean(emergency) ||
+      scene.controls.navigationCovered() ||
+      scene.jumping ||
+      scene.startShown ||
+      !scene.enabled ||
+      document.hidden ||
+      scene.model.state.mode !== "space" ||
+      !scene.model.state.flight);
+  if (line?.achievement && flightFeedbackCovered) {
+    line = null;
+  }
   scene.conversationBox.render(line, !coarsePointer(window), scene.reducedMotion);
   // UI covers retain the scene box beneath their scrim; actual interaction replaces it.
   const showsLine = line !== null && !sceneCovered;
@@ -1670,7 +1690,6 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   const area = safeGameArea(insets, view);
   const state = scene.model.state;
   const flight = state.flight;
-  const scan = scanViews.get(scene);
   if (scan) {
     if (scan.state !== state) {
       scan.view.reset();
@@ -1685,16 +1704,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       delete scan.equipFlight;
     }
     scan.view.enqueue(scene.model.drainScanOutcomes());
-    const scanCovered =
-      covered ||
-      Boolean(emergency) ||
-      scene.controls.navigationCovered() ||
-      scene.jumping ||
-      scene.startShown ||
-      !scene.enabled ||
-      document.hidden ||
-      scene.model.state.mode !== "space" ||
-      !flight;
+    const scanCovered = flightFeedbackCovered;
     const now = scene.time.now;
     const elapsed = scanCovered || scan.time === undefined ? 0 : Math.max(0, now - scan.time);
     scan.time = scanCovered ? undefined : now;
@@ -1731,6 +1741,10 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       scan.questStarted = now;
     }
     scan.view.renderQuestCompletion(!scanCovered && scan.questStarted !== undefined, line?.key);
+    scan.view.renderAchievement(
+      line?.achievement ? scene.model.achievementNotice?.name : undefined,
+      line?.key,
+    );
   }
   const penny = pennyLayers.get(scene);
   if (!penny) {

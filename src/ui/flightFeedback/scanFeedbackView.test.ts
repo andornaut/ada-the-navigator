@@ -115,6 +115,7 @@ function setup() {
     node.offsetHeight = 38;
   }
   return {
+    achievement: parent.children[3]!,
     disconnect,
     equip: parent.children[1]!,
     observed,
@@ -319,4 +320,29 @@ describe("equipped weapon notice", () => {
     view.dispose();
     expect(equip.removed).toBe(true);
   });
+});
+
+it("reuses one rose achievement notice above the shield and clears it when the line yields", () => {
+  const { achievement, parent, shield, view } = setup();
+  const [badge, label] = achievement.children;
+  expect(achievement.hidden).toBe(true);
+  view.renderAchievement("Greenhouse Ring", "achievement:project:greenhouseRing");
+  expect(achievement.hidden).toBe(false);
+  expect(achievement.style.top).toBe(lowerTop);
+  expect(achievement.style.pointerEvents).toBe("none");
+  expect(badge?.attributes.get("aria-hidden")).toBe("true");
+  expect(badge?.children[0]?.style.mask).toContain("#achievements");
+  expect(label?.children.map((part) => part.textContent)).toEqual([
+    "Achievement unlocked: ",
+    "Greenhouse Ring",
+  ]);
+  shield.offsetTop = 310;
+  parent.ownerDocument.defaultView.dispatchEvent(new Event(VIEW_SCALE_EVENT));
+  expect(achievement.style.top).toBe(`${310 - SPACING.gap - 38}px`);
+  view.renderAchievement("Good Cause", "achievement:goodCause");
+  expect(label?.children[1]?.textContent).toBe("Good Cause");
+  view.renderAchievement(undefined);
+  expect(achievement.hidden).toBe(true);
+  view.dispose();
+  expect(achievement.removed).toBe(true);
 });

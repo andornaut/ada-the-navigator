@@ -84,6 +84,11 @@ export const COLOURS = {
 } as const;
 
 export const UNLISTED_COLOURS = {
+  /** Astra's unlock tab, the trophy badge and both achievement feedback rims. */
+  achievementAccent: "#efa6c4",
+  /** Achievement speech and notice ground. */
+  achievementPanel: "#33243b",
+  achievementText: "#fff1f7",
   /** The hit flash. */
   alertRed: "#FF6B6B",
   /** The controls overlay's inherited text colour. */

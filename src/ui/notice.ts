@@ -1,3 +1,4 @@
+import { uiIconUrl } from "../data/uiIconUrl.ts";
 import {
   COLOURS,
   CONVERSATION_BOX,
@@ -50,6 +51,7 @@ const backgroundAt = (alpha: number): string =>
 // The in-flight speech and game notice share one panel. Station and save surfaces retain theirs.
 export const PANEL_BACKGROUND = backgroundAt(panel.alpha);
 export const FLIGHT_PANEL_BACKGROUND = backgroundAt(0.55);
+export const ACHIEVEMENT_TROPHY_MASK = `url('${uiIconUrl("achievements")}') center / contain no-repeat`;
 
 // The conversation box's slot, shared by the box and notices.
 export const CONVERSATION_SLOT = `

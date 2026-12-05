@@ -19,6 +19,7 @@ import {
 } from "../layout/index.ts";
 import { measureFrame, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
+import { ACHIEVEMENT_TROPHY_MASK } from "../notice.ts";
 import { STATUS_COLOURS } from "../statusPill.ts";
 import {
   type ScanFeedbackContent,
@@ -75,6 +76,43 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
   });
   completion.style.setProperty("--notice-accent", UNLISTED_COLOURS.questCompletionRim);
   let completionLine: string | undefined;
+  const achievement = createShortFlightPanel(parent, "ada-achievement-unlock");
+  const trophy = parent.ownerDocument.createElement("span");
+  trophy.setAttribute("aria-hidden", "true");
+  Object.assign(trophy.style, {
+    alignItems: "center",
+    background: UNLISTED_COLOURS.achievementAccent,
+    borderRadius: "50%",
+    display: "flex",
+    flex: "none",
+    height: units(ITEM_NOTICE.icon),
+    justifyContent: "center",
+    width: units(ITEM_NOTICE.icon),
+  });
+  const glyph = parent.ownerDocument.createElement("span");
+  Object.assign(glyph.style, {
+    background: COLOURS.ink,
+    height: "75%",
+    mask: ACHIEVEMENT_TROPHY_MASK,
+    width: "75%",
+  });
+  trophy.append(glyph);
+  const achievementLabel = parent.ownerDocument.createElement("span");
+  const achievementName = parent.ownerDocument.createElement("strong");
+  const achievementPrefix = parent.ownerDocument.createElement("span");
+  achievementPrefix.textContent = "Achievement unlocked: ";
+  achievementLabel.append(achievementPrefix, achievementName);
+  Object.assign(achievementLabel.style, {
+    minWidth: "0",
+    overflowWrap: "anywhere",
+  });
+  achievement.append(trophy, achievementLabel);
+  Object.assign(achievement.style, {
+    backgroundColor: UNLISTED_COLOURS.achievementPanel,
+    color: UNLISTED_COLOURS.achievementText,
+  });
+  achievement.style.setProperty("--notice-accent", UNLISTED_COLOURS.achievementAccent);
+  let achievementLine: string | undefined;
   const icon = () => {
     const node = parent.ownerDocument.createElement("span");
     node.setAttribute("aria-hidden", "true");
@@ -149,7 +187,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
     controls.querySelectorAll<HTMLElement>('[data-control$="-joystick"],.ada-use'),
   );
   const fit = (): void => {
-    if (panel.hidden && equip.hidden && completion.hidden) {
+    if (panel.hidden && equip.hidden && completion.hidden && achievement.hidden) {
       return;
     }
     const unit = readViewUnit(parent);
@@ -172,7 +210,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       top,
     });
     const maxWidth = `min(${units(CONVERSATION_BOX.maxWidth)}, ${SAFE_NOTICE_WIDTH}, ${pixels(width)})`;
-    for (const notice of [panel, equip, completion]) {
+    for (const notice of [panel, equip, completion, achievement]) {
       if (notice.style.maxWidth !== maxWidth) {
         notice.style.maxWidth = maxWidth;
       }
@@ -216,21 +254,30 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       place(panel, scanTop);
       bottom = scanTop - stackGap;
     }
-    if (!completion.hidden) {
-      const labelTop = bottom - box(completion).height;
-      const line = completionLine ? parent.querySelector<HTMLElement>(".ada-conversation") : null;
+    const placeLabel = (label: HTMLElement, shownLine: string | undefined) => {
+      if (label.hidden) {
+        return;
+      }
+      const labelTop = bottom - box(label).height;
+      const line = shownLine ? parent.querySelector<HTMLElement>(".ada-conversation") : null;
       const lineBox = line && !line.hidden ? box(line) : null;
       const overlapsLine =
         lineBox &&
         lineBox.height > 0 &&
         labelTop < lineBox.y + lineBox.height &&
         bottom > lineBox.y;
-      completion.style.visibility = labelTop < top || overlapsLine ? "hidden" : "";
-      place(completion, labelTop);
-    }
+      const obscured = labelTop < top || overlapsLine;
+      label.style.visibility = obscured ? "hidden" : "";
+      place(label, labelTop);
+      if (!obscured) {
+        bottom = labelTop - stackGap;
+      }
+    };
+    placeLabel(completion, completionLine);
+    placeLabel(achievement, achievementLine);
   };
   const resize = new ResizeObserver(fit);
-  for (const node of [parent, shield, ...touch, panel, equip, completion]) {
+  for (const node of [parent, shield, ...touch, panel, equip, completion, achievement]) {
     if (node) {
       resize.observe(node);
     }
@@ -246,6 +293,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       panel.remove();
       equip.remove();
       completion.remove();
+      achievement.remove();
     },
     enqueue(outcomes: readonly ScanOutcome[]): void {
       queue.enqueue(outcomes);
@@ -319,10 +367,30 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
         equip.style.opacity = nextOpacity;
       }
     },
+    renderAchievement(name: string | undefined, nextLine?: string): void {
+      if (name === undefined) {
+        hide(achievement);
+        achievementLine = undefined;
+      } else if (
+        achievement.hidden ||
+        nextLine !== achievementLine ||
+        name !== achievementName.textContent
+      ) {
+        achievementLine = nextLine;
+        achievementName.textContent = name;
+        achievement.hidden = false;
+        achievement.style.display = "flex";
+        fit();
+      }
+    },
     renderQuestCompletion(show: boolean, nextLine?: string): void {
       if (!show) {
+        const refit = !completion.hidden && !achievement.hidden;
         hide(completion);
         completionLine = undefined;
+        if (refit) {
+          fit();
+        }
       } else if (completion.hidden || nextLine !== completionLine) {
         completionLine = nextLine;
         completion.hidden = false;
@@ -338,6 +406,8 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       current = undefined;
       completionLine = undefined;
       hide(completion);
+      hide(achievement);
+      achievementLine = undefined;
       clearEquip();
     },
   };

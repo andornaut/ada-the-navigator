@@ -866,6 +866,7 @@ export class GameScene extends Scene {
           input,
           (details) => this.controls.openContextQuests(details),
           !coarsePointer(window),
+          !this.enabled || this.controls.navigationCovered(),
         );
         const [handoff] = this.model.drainRescueHandoffs();
         if (handoff) {
