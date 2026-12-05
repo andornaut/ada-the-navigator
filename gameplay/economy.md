@@ -53,12 +53,13 @@ holodisk and a hunt job's lost item) within its pull radius toward her at its
 pull speed, all kinds alike. A pickup collects within the collection distance
 of Ada's drawn ship, the one pickup rule (see [Rules](rules.md)). The pickup and
 drop values table below gives that distance. Pull radius and pull speed rise
-with tractor beam level:
+with tractor beam level. Each tier's pull speed is 25 units per second below
+Ada's top speed with the corresponding engine tier:
 
 | Tractor beam level | Pull radius (world units) | Pull speed (world units per second) |
 | -----------------: | ------------------------: | ----------------------------------: |
-|                  1 |                        60 |                                 120 |
-|                  2 |                        90 |                                 160 |
+|                  1 |                        60 |                                 150 |
+|                  2 |                        90 |                                 175 |
 |                  3 |                       120 |                                 200 |
 
 A destroyed ship breaks apart in a short effect.
@@ -442,7 +443,7 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 | Weapon upgrade | Per weapon, Laser included: levels 2 and 3, each about ×1.5 effective output (×1.2 to 1.33 for Rapid Missile and Multi-Laser)                        | See below         |
 | Shield         | Levels 2 and 3: capacity 15, then 20. Refill takes up to 20 s once recharge begins, at every level with enough ore.                                  | 450, 900          |
 | Engine tuning  | Levels 2 and 3: top speeds 200 and 225. Reach 90% speed in 0.80 and 0.65 s. Both coast about 120 units from top speed. See [Ships](ships.md#values). | 180, 360          |
-| Tractor beam   | Levels 2 and 3: pull radius 90, then 120; pull speed 160, then 200                                                                                   | 120, 240          |
+| Tractor beam   | Levels 2 and 3: pull radius 90, then 120; pull speed 175, then 200                                                                                   | 120, 240          |
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free                                                                         | By purchase order |
 
 Weapon upgrades cost 25% more for each later weapon in weapon order, compounded
