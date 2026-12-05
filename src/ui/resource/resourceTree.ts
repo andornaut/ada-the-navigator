@@ -3,7 +3,8 @@ import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { CONTENT } from "../../data/content.ts";
 import type { AdaLayoutSchema } from "../layoutTree.ts";
 
-export type ResourceAction = "close-resource" | "resource-quests" | "dismiss-resource";
+export type ResourceAction =
+  "close-resource" | "resource-quests" | "resource-track" | "dismiss-resource";
 
 export interface ResourceFooterData {
   readonly closeLabel: string;
@@ -13,6 +14,7 @@ export interface ResourceFooterData {
 /** The optional contextual action precedes the primary dismissal; callbacks remain caller-owned. */
 export function resourceFooterTree(
   data: ResourceFooterData,
+  trackingLabel: string | null = null,
 ): readonly LayoutNode<AdaLayoutSchema<ResourceAction>>[] {
   return [
     ...(data.questsLabel === undefined
@@ -25,6 +27,20 @@ export function resourceFooterTree(
             props: {
               actionId: "resource-quests" as const,
               label: data.questsLabel,
+              role: "secondary" as const,
+            },
+          },
+        ]),
+    ...(trackingLabel === null
+      ? []
+      : [
+          {
+            component: "button" as const,
+            key: "track",
+            kind: "component" as const,
+            props: {
+              actionId: "resource-track" as const,
+              label: trackingLabel,
               role: "secondary" as const,
             },
           },
@@ -49,7 +65,10 @@ export type ResourceLayoutSchema = AdaLayoutSchema<ResourceAction> & {
 };
 
 /** The caller's native card/content port keeps its existing nodes and icon ownership. */
-export function resourceTree(data: ResourceLayoutData): LayoutNode<ResourceLayoutSchema> {
+export function resourceTree(
+  data: ResourceLayoutData,
+  trackingLabel: string | null = null,
+): LayoutNode<ResourceLayoutSchema> {
   return {
     component: "resource",
     key: "resource",
@@ -57,10 +76,10 @@ export function resourceTree(data: ResourceLayoutData): LayoutNode<ResourceLayou
     props: data,
     slots: {
       // Keep the hidden contextual button keyed across openings, as the native card does.
-      footer: resourceFooterTree({
-        ...data,
-        questsLabel: data.questsLabel ?? CONTENT.labels.quests!,
-      }),
+      footer: resourceFooterTree(
+        { ...data, questsLabel: data.questsLabel ?? CONTENT.labels.quests! },
+        trackingLabel,
+      ),
     },
   };
 }

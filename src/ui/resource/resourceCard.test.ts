@@ -380,6 +380,99 @@ it("shows canonical supplied content and secondary Quests before primary Close w
   resource.dispose();
 });
 
+it("routes Track and Stop tracking through the same focused action and drops it on unrelated reopen", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const root = attachedActionRoot();
+  const host = root as unknown as HTMLElement;
+  const origin = new fixture.Node();
+  root.append(origin);
+  const onOpenChange = vi.fn();
+  const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange });
+  let tracked = false;
+  const toggle = vi.fn(() => {
+    tracked = !tracked;
+    return true;
+  });
+  detail.open("Unknown signal", "A distant signal", origin as unknown as HTMLElement, {
+    tracking: { label: () => (tracked ? "Stop tracking" : "Track"), toggle },
+  });
+  const footer = detailParts()[2]!;
+  const track = footer.querySelector('[data-action="resource-track"]')!;
+  const dismiss = footer.querySelector('[data-action="dismiss-resource"]')!;
+  expect(footer.querySelectorAll("button").filter((button) => !button.hidden)).toEqual([
+    track,
+    dismiss,
+  ]);
+  expect(track.getAttribute("data-ui-button-role")).toBe("secondary");
+  expect(track.textContent).toBe("Track");
+  track.focus();
+  const action = resolveAdaHoldAction(host, track)!;
+  const press = rootPressGuard(host).gate.capture();
+  const title = fixture.card.title.children[0];
+
+  track.dispatchEvent(new Event("click"));
+  expect(toggle).toHaveBeenCalledOnce();
+  expect(track.textContent).toBe("Stop tracking");
+  expect(footer.querySelector('[data-action="resource-track"]')).toBe(track);
+  expect(document.activeElement).toBe(track);
+  expect(track.focus).toHaveBeenCalledOnce();
+  expect(fixture.card.title.children[0]).toBe(title);
+  expect(onOpenChange.mock.calls).toEqual([[true]]);
+  expect(press()).toBe(true);
+
+  action.activate();
+  expect(toggle).toHaveBeenCalledTimes(2);
+  expect(track.textContent).toBe("Track");
+  expect(document.activeElement).toBe(track);
+  dismiss.dispatchEvent(new Event("click"));
+  expect(document.activeElement).toBe(origin);
+  expect(press()).toBe(false);
+
+  detail.open("Ore", "An unrelated resource", origin as unknown as HTMLElement);
+  expect(footer.querySelector('[data-action="resource-track"]')).toBeNull();
+  expect(action.available()).toBe(false);
+  action.activate();
+  expect(toggle).toHaveBeenCalledTimes(2);
+  expect(onOpenChange.mock.calls).toEqual([[true], [false], [true]]);
+  detail.dispose();
+});
+
+it("uses the live label after a rejected toggle and removes a stale action before toggling again", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const host = attachedActionRoot() as unknown as HTMLElement;
+  const onOpenChange = vi.fn();
+  const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange });
+  let label: string | null = "Track";
+  const toggle = vi.fn(() => false);
+  detail.open("Unknown signal", "A distant signal", new fixture.Node() as unknown as HTMLElement, {
+    tracking: { label: () => label, toggle },
+  });
+  const footer = detailParts()[2]!;
+  const track = footer.querySelector('[data-action="resource-track"]')!;
+  track.focus();
+
+  label = "Stop tracking";
+  track.dispatchEvent(new Event("click"));
+  expect(toggle).toHaveBeenCalledOnce();
+  expect(track.textContent).toBe("Stop tracking");
+  expect(document.activeElement).toBe(track);
+
+  label = null;
+  track.dispatchEvent(new Event("click"));
+  expect(toggle).toHaveBeenCalledOnce();
+  expect(footer.querySelector('[data-action="resource-track"]')).toBeNull();
+  expect(resolveAdaHoldAction(host, track)).toBeNull();
+  expect(detail.isOpen()).toBe(true);
+  expect(onOpenChange.mock.calls).toEqual([[true]]);
+  detail.dispose();
+});
+
 it("shows current resource quantities including zero separately and updates them on reopening", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>

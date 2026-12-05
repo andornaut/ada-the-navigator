@@ -208,7 +208,16 @@ export interface Controls {
   openSettings(): void;
   openContextQuests(context: ContextQuestDetails): boolean;
   openMarkerDetails(
-    details: ContextQuestDetails | { readonly title: string; readonly description: string },
+    details:
+      | ContextQuestDetails
+      | {
+          readonly title: string;
+          readonly description: string;
+          readonly tracking?: {
+            readonly label: () => string | null;
+            readonly toggle: () => boolean;
+          };
+        },
     origin: HTMLElement,
   ): void;
   /** The DOM layer that holds the controls and modal cards. */
@@ -1136,7 +1145,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if ("quests" in details) {
         pause.openContextQuests(details);
       } else {
-        resource.open(details.title, details.description, origin);
+        resource.open(
+          details.title,
+          details.description,
+          origin,
+          details.tracking ? { tracking: details.tracking } : undefined,
+        );
       }
     },
     openSettings: () => {

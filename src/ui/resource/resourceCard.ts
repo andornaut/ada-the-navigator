@@ -27,6 +27,7 @@ export interface ResourceDetails {
   readonly count?: number;
   readonly quantity?: string;
   readonly quests?: { readonly label: string; readonly onOpen: () => void };
+  readonly tracking?: { readonly label: () => string | null; readonly toggle: () => boolean };
 }
 
 /** Resource descriptions share the standard modal frame and pause lifecycle. */
@@ -64,11 +65,15 @@ export function createResourceCard(
   let quantityIcon: HTMLElement | undefined;
   let returnFocus: HTMLElement | null = null;
   let openQuests: (() => void) | undefined;
+  let tracking: ResourceDetails["tracking"];
+  let trackingLabel: string | null = null;
+  let data: ResourceLayoutData = { closeLabel: dismissLabel, description: "", title: "" };
   const close = () => {
     if (modal.hidden) {
       return;
     }
     visible = false;
+    tracking = undefined;
     modal.hidden = true;
     leaveView?.();
     leaveView = undefined;
@@ -79,7 +84,10 @@ export function createResourceCard(
     returnFocus = null;
   };
   const availability = (action: ResourceAction): ControlAvailability =>
-    disposed || !visible || (action === "resource-quests" && !openQuests)
+    disposed ||
+    !visible ||
+    (action === "resource-quests" && !openQuests) ||
+    (action === "resource-track" && trackingLabel === null)
       ? { kind: "omitted" }
       : { kind: "available" };
   const showQuests = () => {
@@ -90,16 +98,43 @@ export function createResourceCard(
     returnFocus = null;
     close();
   };
+  const toggleTracking = () => {
+    const port = tracking;
+    const current = data;
+    if (!port) {
+      return;
+    }
+    // A marker may disappear after its action has been presented.
+    const label = port.label();
+    if (label !== null) {
+      port.toggle();
+    }
+    if (disposed || !visible || tracking !== port || data !== current) {
+      return;
+    }
+    const next = label === null ? null : port.label();
+    if (next !== trackingLabel) {
+      trackingLabel = next;
+      mounted.update(resourceTree(data, trackingLabel));
+      card.fit();
+    }
+  };
   const ports = createAdaLayoutPorts<ResourceAction>({
     actionRoot: root,
     actions: new Map([
       ["close-resource", close],
       ["dismiss-resource", close],
       ["resource-quests", showQuests],
+      ["resource-track", toggleTracking],
     ]),
     availability,
   });
+  let rendered: ResourceLayoutData | undefined;
   const renderContent = (data: ResourceLayoutData) => {
+    if (rendered === data) {
+      return;
+    }
+    rendered = data;
     renderItemDetailHeader(card.title, data.title, headerIcon);
     renderItemDetailDescription(description, data.description);
     renderDetailQuantity(quantity, quantityIcon, data.quantity, data.title);
@@ -123,7 +158,7 @@ export function createResourceCard(
       },
       host: modal,
     },
-    resourceTree({ closeLabel: dismissLabel, description: "", title: "" }),
+    resourceTree(data),
   );
   assertAdaActionMetadata(modal);
   const dismiss = actions.querySelector<HTMLButtonElement>('[data-action="dismiss-resource"]')!;
@@ -138,6 +173,7 @@ export function createResourceCard(
       modal.remove();
       returnFocus = null;
       openQuests = undefined;
+      tracking = undefined;
     },
     isOpen: () => !modal.hidden,
     open(title: string, text: string, origin: HTMLElement, details: ResourceDetails = {}) {
@@ -150,16 +186,17 @@ export function createResourceCard(
       const amount =
         details.quantity ?? (details.count === undefined ? undefined : detailCount(details.count));
       openQuests = details.quests?.onOpen;
+      tracking = details.tracking;
+      trackingLabel = tracking?.label() ?? null;
       visible = true;
-      mounted.update(
-        resourceTree({
-          closeLabel: dismissLabel,
-          description: text,
-          title,
-          ...(amount === undefined ? {} : { quantity: amount }),
-          ...(details.quests ? { questsLabel: details.quests.label } : {}),
-        }),
-      );
+      data = {
+        closeLabel: dismissLabel,
+        description: text,
+        title,
+        ...(amount === undefined ? {} : { quantity: amount }),
+        ...(details.quests ? { questsLabel: details.quests.label } : {}),
+      };
+      mounted.update(resourceTree(data, trackingLabel));
       assertAdaActionMetadata(modal);
       assertAdaActionBindings(modal);
       modal.hidden = false;
