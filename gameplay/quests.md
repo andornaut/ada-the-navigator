@@ -1140,6 +1140,13 @@ count and starts a new list of found points.
 | Community Builder  | Fund every community project.                       |
 | Good Nose          | Reach 10 things Penny sensed.                       |
 | Full Palette       | Own every ship paint.                               |
+| Fully Armed         | Upgrade one weapon to its final level.               |
+| Complete Arsenal    | Upgrade every weapon to its final level.             |
+| Shipshape           | Upgrade one piece of equipment to its final level.   |
+| Full Refit          | Upgrade every piece of equipment to its final level. |
+| Full Magazine       | Hold 9,999 ammo for one weapon.                      |
+| Seasoned Pilot      | Defeat 100 enemies.                                  |
+| Veteran Navigator   | Defeat 1,000 enemies.                                |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
@@ -1189,6 +1196,27 @@ qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 campaign rewinds.
 
+The upgrade achievements use the final catalog level, currently Level 4,
+even when earlier galaxies cap their shop offers at Level 3. The weapon
+roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
+and Phaser. The equipment tracks are Engine, Shield and Tractor beam. Paint
+has its own collection achievement. Count earned maxima by distinct weapon
+or equipment track. Full Magazine uses the shared ammo capacity, currently
+9,999, for any one owned weapon with finite ammo. Firing after reaching the
+cap leaves the unlock earned.
+
+Award upgrade and ammo milestones through normal purchases and gains, using
+the live loadout for in-flight gains. Direct cheat grants do not count as
+earned maxima. Backfill from verifiable earned facts where available.
+
+Seasoned Pilot and Veteran Navigator count combat defeats across all six
+galaxies. Start from the sum of existing saved enemy destruction counts and
+add actual new defeats, including Archie’s surrender once in its encounter.
+Count an actor only once per encounter. Despawn, unloading, asteroid
+breakage and story advances alone contribute nothing. Keep counts through
+Save and Continue and campaign rewind. Repeated defeats of newly spawned
+enemies count.
+
 ### Unlock feedback
 
 Above the shield, show the trophy icon and “Achievement unlocked: {name}”.
@@ -1230,6 +1258,13 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Community Builder  | Every community project is funded.                              |
 | Good Nose          | Penny's nose led us to ten discoveries.                         |
 | Full Palette       | Every paint scheme is ready to wear.                            |
+| Fully Armed        | That weapon is as tuned as it gets. Ready when you are.    |
+| Complete Arsenal   | Every weapon at its best. Good thing you only need one trigger. |
+| Shipshape          | That’s the last upgrade for this part. I can hear it humming. |
+| Full Refit         | Engines, shields, tractor beam. All set. Penny inspected the seats. |
+| Full Magazine      | The ammo locker’s full. I checked twice.                    |
+| Seasoned Pilot     | A hundred enemies down. You’ve gotten good at keeping us safe. |
+| Veteran Navigator  | A thousand enemies down. I still remember the first time we flew together. |
 
 | Achievement       | Condition                              | Astra                                                                                            |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -1261,6 +1296,13 @@ however often Restart lets Ada repeat it:
 | Galaxy Builder     | Community projects ever funded in that galaxy                |
 | Good Nose          | Penny finds ever made, of 10                                 |
 | Full Palette       | Ship paints ever owned, Classic included                     |
+| Fully Armed        | Highest level on any owned weapon, of the final level       |
+| Complete Arsenal   | Distinct weapons ever maxed, of 6                            |
+| Shipshape          | Highest level on any equipment track, of the final level    |
+| Full Refit         | Distinct equipment tracks ever maxed, of 3                   |
+| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap  |
+| Seasoned Pilot     | Lifetime enemy defeats, of 100                               |
+| Veteran Navigator  | Lifetime enemy defeats, of 1,000                             |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
