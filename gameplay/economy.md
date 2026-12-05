@@ -680,8 +680,9 @@ individual project.
 
 Unlocked projects appear in the right Community projects pane of
 Jobs & Projects, with Jobs on the left. The project pane lists only this
-galaxy's projects in table order. It shows the effect until Ada contributes,
-then `{paid} of {price}` and the remaining cost. Completed projects show Funded.
+galaxy's projects in table order. A contribution updates its row in place.
+The row shows the effect until Ada contributes, then `{paid} of {price}` and the
+remaining cost. Completed projects show Funded in the same position.
 
 Activating a row opens a donation confirmation with the project's description
 and the contribution amount. The donation pays

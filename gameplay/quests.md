@@ -36,8 +36,10 @@ the Station welcome.
   allows. Short and long deliveries count as one type. A posted
   [exploration lead](#exploration-leads) is an extra offer beyond the ordinary
   offers.
-- The Jobs pane shows at most its row count, in this order: the held job, the
-  hub activity, a posted lead, then ordinary offers by slot. An offer that does not
+- The Jobs pane shows at most its row count. It lists the hub activity, a
+  posted lead, and then ordinary offers by slot. Accepting or dropping a job
+  on its issuing board updates that row in place. A held job from another
+  station appears first so it can always be reached. An offer that does not
   fit stays on the board and shows when a row frees up. Projects use their own
   pane and take no Jobs rows.
 - The job row opens details with the job icon, title, objective, Reward with
@@ -45,9 +47,9 @@ the Station welcome.
   can add context for the actual job type. Preserve objective facts.
 - Ada holds at most one station job per galaxy. An unavailable Accept
   preserves the refusal text “Finish or drop your current job first.”
-- The held job shows at the top of every board in its galaxy, marked Active,
-  with Drop. Drop asks "Drop this job?" with Drop and Cancel. Dropping loses the
-  job's progress and returns it to the board that offered it.
+- The held job is marked Active, with Drop, on every board in its galaxy.
+  Drop asks "Drop this job?" with Drop and Cancel. Dropping loses the job's
+  progress and returns it to the board that offered it.
 - Untaken offers other than posted leads re-roll at the start of each new
   flight. A slot refills with a new job from the pool when its job is completed.
   When every landmark in a galaxy is charted, its boards stop offering surveys.
@@ -937,9 +939,9 @@ galaxy's supply run pays the final delivery rewards. Stored base rewards use the
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
   refuses with "Finish your activity first." The activity shows at the top of
-  every board in its galaxy, marked Active, with Drop, as a held job does; Talk
-  at its offering place also offers Drop. Drop asks "Drop this activity?" and
-  loses its progress.
+  every board in its galaxy, marked Active, with Drop. At the hub it keeps its
+  offer position. Talk at its offering place also offers Drop. Drop asks
+  "Drop this activity?" and loses its progress.
 - While a job holds the slot, Talk plays the activity line, and Accept refuses
   with "Finish or drop your current job first."
 - The Quests list shows an active activity under "Station jobs".
