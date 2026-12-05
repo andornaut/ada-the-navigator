@@ -1114,29 +1114,29 @@ Open the Achievements card from Menu or Pause and return to the same
 parent. Achievements and their progress survive Restart. None depends on
 a missable dialogue choice.
 
-| Name               | Condition                                           |
-| ------------------ | --------------------------------------------------- |
-| New Navigator      | Finish the prologue.                                |
-| Home Again         | Complete Phantom’s final story quest.               |
-| Captain’s Challenge | Defeat an optional named captain in combat.        |
-| Clear Skies         | Defeat all four optional named captains in combat. |
-| Cartographer       | Chart every landmark in one galaxy.                 |
-| Astra's Atlas      | Chart every landmark in all six galaxies.           |
-| Full Circle        | Reach 100% mapped in any galaxy.                     |
-| Six Full Circles   | Reach 100% mapped in all six galaxies.               |
-| Helping Hand       | Complete a station job.                             |
-| Local Regular      | Complete five station jobs in one galaxy.           |
-| Good Neighbor      | Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies. |
-| Friends Everywhere | Make every optional ally: quest and project allies. |
-| Good Cause         | Fund a community project.                           |
-| Full Palette       | Own every ship paint.                               |
-| Fully Armed         | Upgrade one weapon to its final level.               |
-| Complete Arsenal    | Upgrade every weapon to its final level.             |
-| Shipshape           | Upgrade one piece of equipment to its final level.   |
-| Full Refit          | Upgrade every piece of equipment to its final level. |
-| Full Magazine       | Hold 9,999 ammo for one weapon.                      |
-| Seasoned Pilot      | Defeat 100 enemies.                                  |
-| Veteran Navigator   | Defeat 1,000 enemies.                                |
+| Name                | Condition                                                                  |
+| ------------------- | -------------------------------------------------------------------------- |
+| New Navigator       | Finish the prologue.                                                       |
+| Home Again          | Complete Phantom’s final story quest.                                      |
+| Captain’s Challenge | Defeat an optional named captain in combat.                                |
+| Clear Skies         | Defeat all four optional named captains in combat.                         |
+| Cartographer        | Chart every landmark in one galaxy.                                        |
+| Astra's Atlas       | Chart every landmark in all six galaxies.                                  |
+| Full Circle         | Reach 100% mapped in any galaxy.                                           |
+| Six Full Circles    | Reach 100% mapped in all six galaxies.                                     |
+| Helping Hand        | Complete a station job.                                                    |
+| Local Regular       | Complete five station jobs in one galaxy.                                  |
+| Good Neighbor       | Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies. |
+| Friends Everywhere  | Make every optional ally: quest and project allies.                        |
+| Good Cause          | Fund a community project.                                                  |
+| Full Palette        | Own every ship paint.                                                      |
+| Fully Armed         | Upgrade one weapon to its final level.                                     |
+| Complete Arsenal    | Upgrade every weapon to its final level.                                   |
+| Shipshape           | Upgrade one piece of equipment to its final level.                         |
+| Full Refit          | Upgrade every piece of equipment to its final level.                       |
+| Full Magazine       | Hold 9,999 ammo for one weapon.                                            |
+| Seasoned Pilot      | Defeat 100 enemies.                                                        |
+| Veteran Navigator   | Defeat 1,000 enemies.                                                      |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
@@ -1229,29 +1229,29 @@ rose trophy notice together. Present one unlock at a time. An achievement
 earned at home or under a covered flight surface waits for flight.
 Preserve urgent dialogue priority.
 
-| Achievement        | Astra                                                           |
-| ------------------ | --------------------------------------------------------------- |
-| New Navigator      | Ready, Navigator? We've got a lot of sky to explore.            |
-| Home Again         | The fighting’s over. Let’s get you and Penny home.             |
-| Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.   |
-| Clear Skies        | Four captains down. Penny, you can come out from under the seat now. |
-| Cartographer       | You charted every landmark in this galaxy.                      |
-| Astra's Atlas      | You've charted every landmark in all six galaxies.              |
-| Full Circle        | No blank spots left on this chart. Penny, you can stop looking now. |
-| Six Full Circles   | Six maps filled in. I think that calls for six treats, Penny.      |
-| Helping Hand       | That's your first station job finished.                         |
-| Local Regular      | Five jobs in one galaxy. Think they’ve learned our names yet?  |
-| Good Neighbor      | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag. |
-| Friends Everywhere | Every ally is ready to answer our call.                         |
-| Good Cause         | Your first community project is ready.                          |
-| Full Palette       | Every paint scheme is ready to wear.                            |
-| Fully Armed        | That weapon is as tuned as it gets. Ready when you are.    |
-| Complete Arsenal   | Every weapon at its best. Good thing you only need one trigger. |
-| Shipshape          | That’s the last upgrade for this part. I can hear it humming. |
-| Full Refit         | Engines, shields, tractor beam. All set. Penny inspected the seats. |
-| Full Magazine      | The ammo locker’s full. I checked twice.                    |
-| Seasoned Pilot     | A hundred enemies down. You’ve gotten good at keeping us safe. |
-| Veteran Navigator  | A thousand enemies down. I still remember the first time we flew together. |
+| Achievement         | Astra                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| New Navigator       | Ready, Navigator? We've got a lot of sky to explore.                       |
+| Home Again          | The fighting’s over. Let’s get you and Penny home.                         |
+| Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.                |
+| Clear Skies         | Four captains down. Penny, you can come out from under the seat now.       |
+| Cartographer        | You charted every landmark in this galaxy.                                 |
+| Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
+| Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
+| Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
+| Helping Hand        | That's your first station job finished.                                    |
+| Local Regular       | Five jobs in one galaxy. Think they’ve learned our names yet?              |
+| Good Neighbor       | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag.       |
+| Friends Everywhere  | Every ally is ready to answer our call.                                    |
+| Good Cause          | Your first community project is ready.                                     |
+| Full Palette        | Every paint scheme is ready to wear.                                       |
+| Fully Armed         | That weapon is as tuned as it gets. Ready when you are.                    |
+| Complete Arsenal    | Every weapon at its best. Good thing you only need one trigger.            |
+| Shipshape           | That’s the last upgrade for this part. I can hear it humming.              |
+| Full Refit          | Engines, shields, tractor beam. All set. Penny inspected the seats.        |
+| Full Magazine       | The ammo locker’s full. I checked twice.                                   |
+| Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
+| Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 
 | Achievement       | Condition                              | Astra                                                                                            |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -1277,25 +1277,25 @@ for Full Circle. Use the job-type and galaxy checkboxes for Good Neighbor. Count
 are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
-| Name               | Counts                                                       |
-| ------------------ | ------------------------------------------------------------ |
-| Cartographer       | Landmarks ever charted in the galaxy with the most           |
-| Astra's Atlas      | Landmarks ever charted across all six galaxies               |
-| Full Circle        | Highest percentage mapped in any galaxy, of 100             |
-| Six Full Circles   | Galaxies ever 100% mapped, of 6                               |
-| Local Regular      | Completed station jobs in the galaxy with the most, of 5     |
-| Clear Skies        | Distinct optional captains defeated, of 4                   |
+| Name               | Counts                                                                      |
+| ------------------ | --------------------------------------------------------------------------- |
+| Cartographer       | Landmarks ever charted in the galaxy with the most                          |
+| Astra's Atlas      | Landmarks ever charted across all six galaxies                              |
+| Full Circle        | Highest percentage mapped in any galaxy, of 100                             |
+| Six Full Circles   | Galaxies ever 100% mapped, of 6                                             |
+| Local Regular      | Completed station jobs in the galaxy with the most, of 5                    |
+| Clear Skies        | Distinct optional captains defeated, of 4                                   |
 | Good Neighbor      | All 4 station-job types and at least 2 galaxies with completed station jobs |
-| Friends Everywhere | Optional allies ever made                                    |
-| Galaxy Builder     | Community projects ever funded in that galaxy                |
-| Full Palette       | Ship paints ever owned, Classic included                     |
-| Fully Armed        | Highest level on any owned weapon, of the final level       |
-| Complete Arsenal   | Distinct weapons ever maxed, of 6                            |
-| Shipshape          | Highest level on any equipment track, of the final level    |
-| Full Refit         | Distinct equipment tracks ever maxed, of 3                   |
-| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap  |
-| Seasoned Pilot     | Lifetime enemy defeats, of 100                               |
-| Veteran Navigator  | Lifetime enemy defeats, of 1,000                             |
+| Friends Everywhere | Optional allies ever made                                                   |
+| Galaxy Builder     | Community projects ever funded in that galaxy                               |
+| Full Palette       | Ship paints ever owned, Classic included                                    |
+| Fully Armed        | Highest level on any owned weapon, of the final level                       |
+| Complete Arsenal   | Distinct weapons ever maxed, of 6                                           |
+| Shipshape          | Highest level on any equipment track, of the final level                    |
+| Full Refit         | Distinct equipment tracks ever maxed, of 3                                  |
+| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap                  |
+| Seasoned Pilot     | Lifetime enemy defeats, of 100                                              |
+| Veteran Navigator  | Lifetime enemy defeats, of 1,000                                            |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
@@ -1307,5 +1307,5 @@ other action at its left edge.
 | `achievements`        | Achievements                 |
 | `achievement`         | Achievement unlocked: {name} |
 | `achievementProgress` | {have} of {need}             |
-| `achievementsSummary` | {percent}% unlocked           |
+| `achievementsSummary` | {percent}% unlocked          |
 | `achievementsPage`    | {page}/{pages}               |
