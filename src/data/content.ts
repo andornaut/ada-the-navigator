@@ -1,4 +1,5 @@
 import { ANDROMEDA_CHAPTER } from "./andromeda.ts";
+import { STATION_JOB_TYPE_LABELS } from "./jobs.ts";
 import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
 import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
@@ -479,6 +480,10 @@ export const CONTENT: GameContent = {
     jobDropTitle: "Drop this job?",
     jobObjective: "Job: {objective}",
     jobReward: "{amount} Stardust",
+    jobTypeDelivery: STATION_JOB_TYPE_LABELS.delivery,
+    jobTypeHunt: STATION_JOB_TYPE_LABELS.hunt,
+    jobTypeRescue: STATION_JOB_TYPE_LABELS.rescue,
+    jobTypeSurvey: STATION_JOB_TYPE_LABELS.survey,
     jobs: "Jobs",
     jobsProjects: "Jobs & Projects",
     jobsRewards: "Rewards",
