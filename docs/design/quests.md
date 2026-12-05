@@ -51,3 +51,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0552 | Expand job and campaign achievements                                         | [ada-0552.md](../work/ada-0552.md) |
 | ada-0554 | Award exploration badges for complete map coverage                           | [ada-0554.md](../work/ada-0554.md) |
 | ada-0555 | Award equipment and combat achievement milestones                            | [ada-0555.md](../work/ada-0555.md) |
+| ada-0557 | Award 100 Stardust for completed Phantom finales                             | [ada-0557.md](../work/ada-0557.md) |

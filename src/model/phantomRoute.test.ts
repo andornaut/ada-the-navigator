@@ -11,7 +11,8 @@ import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { enemyHull } from "./enemyBody.ts";
-import { ensureDestination, ensureStation, stepFlight } from "./flight/index.ts";
+import { ensureDestination, ensureStation, salvage, stepFlight } from "./flight/index.ts";
+import { rewindCampaign } from "./game/campaignRewind.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { activateFlightRegion } from "./geography.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -91,6 +92,61 @@ function reload(model: GameModel): GameModel {
   return relaunch(CONTENT, saved);
 }
 
+function admitPriorChapters(initial: ReturnType<typeof newGameState>): void {
+  initial.unlocked = [...GALAXY_NUMBERS];
+  for (const id of GALAXY_NUMBERS.filter((id) => id !== 6)) {
+    Object.assign(initial.progress[id], {
+      holodisk: true,
+      introduced: true,
+      opened: true,
+      questComplete: true,
+      resolved: true,
+    });
+  }
+}
+
+function reachFlagship(initialModel: GameModel): GameModel {
+  let model = initialModel;
+  model.startGalaxy(6);
+  expect(model.state.flight?.phantom?.phase).toBe("blockades");
+  expect(model.canTeleport(PHANTOM_FLAGSHIP)).toBe(false);
+  for (const id of PHANTOM_DESTINATIONS) {
+    const guards = [...model.state.flight!.phantom!.blockades[id]!];
+    for (const guard of guards) {
+      defeat(model, guard);
+    }
+    expect(model.state.progress[6].phantom!.broken).toContain(id);
+    const destination = ensureDestination(CONTENT, id, model.state.flight!);
+    travel(model, destination);
+    model.interact();
+    expect(model.state.dialogue?.context).toBe(`phantom.${id}`);
+    model.choose("continue");
+    expect(model.state.progress[6].phantom!.freed).toContain(id);
+    model = reload(model);
+  }
+  const flagshipMarker = model.map!.places.find(({ id }) => id === PHANTOM_FLAGSHIP)!;
+  expect(flagshipMarker.travel).toBe(false);
+  model.state.flight!.dangerFor = 0;
+  const balance = model.state.economy.stardust;
+  const departure = { ...model.state.flight!.player };
+  expect(model.teleport(PHANTOM_FLAGSHIP)).toBe(false);
+  expect(model.state.flight!.player).toEqual(departure);
+  expect(model.state.economy.stardust).toBe(balance);
+  placePlayer(model, flagshipMarker);
+  expect(model.state.progress[6].holodisk).toBe(false);
+  expect(model.state.dialogue).toBeNull();
+  model.step(0.000001, idle);
+  for (let wave = 1; wave <= PHANTOM_TUNING.waves; wave++) {
+    expect(model.state.flight!.phantom!.wave).toBe(wave);
+    expect(model.state.flight!.phantom!.phase).toBe("waves");
+    for (const id of [...model.state.flight!.phantom!.enemyIds]) {
+      defeat(model, id);
+    }
+  }
+  expect(model.state.flight!.phantom!.phase).toBe("flagship");
+  return model;
+}
+
 describe("Phantom full route under test-only chapter admission, not production readiness", () => {
   it("earns the final disk, completes the aftermath, meets the Admiral and resolves Earth across reload", () => {
     const roster = [...BUILT];
@@ -100,58 +156,13 @@ describe("Phantom full route under test-only chapter admission, not production r
       // Initial precondition only: these five chapters are not exercised by this test.
       const initial = newGameState();
       initial.started = initial.prologueSeen = true;
-      initial.unlocked = [...GALAXY_NUMBERS];
-      for (const id of GALAXY_NUMBERS.filter((id) => id !== 6)) {
-        Object.assign(initial.progress[id], {
-          holodisk: true,
-          introduced: true,
-          opened: true,
-          questComplete: true,
-          resolved: true,
-        });
-      }
+      admitPriorChapters(initial);
       expect(restoreSave(JSON.stringify(initial))).not.toBeNull();
       let model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.stringify(initial));
       model.continueGame();
       readStory(model);
       expect(model.state.progress[6].opened).toBe(true);
-      model.startGalaxy(6);
-      expect(model.state.flight?.phantom?.phase).toBe("blockades");
-      expect(model.canTeleport(PHANTOM_FLAGSHIP)).toBe(false);
-      for (const id of PHANTOM_DESTINATIONS) {
-        const guards = [...model.state.flight!.phantom!.blockades[id]!];
-        for (const guard of guards) {
-          defeat(model, guard);
-        }
-        expect(model.state.progress[6].phantom!.broken).toContain(id);
-        const destination = ensureDestination(CONTENT, id, model.state.flight!);
-        travel(model, destination);
-        model.interact();
-        expect(model.state.dialogue?.context).toBe(`phantom.${id}`);
-        model.choose("continue");
-        expect(model.state.progress[6].phantom!.freed).toContain(id);
-        model = reload(model);
-      }
-      const flagshipMarker = model.map!.places.find(({ id }) => id === PHANTOM_FLAGSHIP)!;
-      expect(flagshipMarker.travel).toBe(false);
-      model.state.flight!.dangerFor = 0;
-      model.state.economy.stardust = 50;
-      const departure = { ...model.state.flight!.player };
-      expect(model.teleport(PHANTOM_FLAGSHIP)).toBe(false);
-      expect(model.state.flight!.player).toEqual(departure);
-      expect(model.state.economy.stardust).toBe(50);
-      placePlayer(model, flagshipMarker);
-      expect(model.state.progress[6].holodisk).toBe(false);
-      expect(model.state.dialogue).toBeNull();
-      model.step(0.000001, idle);
-      for (let wave = 1; wave <= PHANTOM_TUNING.waves; wave++) {
-        expect(model.state.flight!.phantom!.wave).toBe(wave);
-        expect(model.state.flight!.phantom!.phase).toBe("waves");
-        for (const id of [...model.state.flight!.phantom!.enemyIds]) {
-          defeat(model, id);
-        }
-      }
-      expect(model.state.flight!.phantom!.phase).toBe("flagship");
+      model = reachFlagship(model);
       const flagship = represented(model, PHANTOM_FLAGSHIP)!;
       const definition = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP);
       expect(flagship.hp).toBe(definition.hp);
@@ -163,6 +174,19 @@ describe("Phantom full route under test-only chapter admission, not production r
       expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
       const before = model.state.economy.stardust;
       const defeats = model.state.achievements.defeats!;
+      const legacy = reload(model);
+      const legacyFlight = legacy.state.flight!;
+      const legacyFlagship = represented(legacy, PHANTOM_FLAGSHIP)!;
+      legacyFlight.player = { x: legacyFlagship.x, y: legacyFlagship.y };
+      legacyFlagship.enemy!.disabled = true;
+      const existing = new Set(legacyFlight.objects);
+      expect(salvage(CONTENT, legacyFlight)).toBe(true);
+      const legacyDrops = legacyFlight.objects.filter(
+        (object) => !existing.has(object) && object.role === "stardust",
+      );
+      expect(legacyDrops.reduce((sum, object) => sum + (object.amount ?? 0), 0)).toBe(50);
+      expect(salvage(CONTENT, legacyFlight)).toBe(false);
+
       // Save immediately after physics latches surrender, before the model can consume its event.
       const pending = reload(model);
       const pendingFlight = pending.state.flight!;
@@ -178,11 +202,15 @@ describe("Phantom full route under test-only chapter admission, not production r
         holodisk: true,
         questComplete: true,
       });
-      expect(restoredLatch.state.economy.stardust).toBe(before + 50);
+      expect(restoredLatch.state.economy.stardust).toBe(before + 100);
       expect(restoredLatch.state.achievements.defeats).toBe(defeats + 1);
       expect(restoredLatch.state.dialogue).toBeNull();
+      // Model a save that already collected the previous 50-Stardust award.
+      const previouslyPaid = structuredClone(restoredLatch.saveDocument());
+      previouslyPaid.economy.stardust = before + 50;
+      expect(relaunch(CONTENT, previouslyPaid).state.economy.stardust).toBe(before + 50);
       const settled = reload(restoredLatch);
-      expect(settled.state.economy.stardust).toBe(before + 50);
+      expect(settled.state.economy.stardust).toBe(before + 100);
       expect(settled.state.achievements.defeats).toBe(defeats + 1);
 
       hitEnemy(model, flagship, definition.hp * 2);
@@ -199,7 +227,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       };
       expect(model.bossHud()).toMatchObject(surrenderHud);
       expect(model.state.achievements.defeats).toBe(defeats + 1);
-      expect(model.state.economy.stardust).toBe(before + 50);
+      expect(model.state.economy.stardust).toBe(before + 100);
       expect(model.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
       expect(model.state.dialogue).toBeNull();
       expect(model.screen).toBe("space");
@@ -218,7 +246,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       const resumed = represented(model, PHANTOM_FLAGSHIP)!;
       expect(resumed.enemy).toMatchObject({ hp: 16, surrendered: true });
       expect(model.bossHud()).toMatchObject(surrenderHud);
-      expect(model.state.economy.stardust).toBe(before + 50);
+      expect(model.state.economy.stardust).toBe(before + 100);
       hitEnemy(model, resumed, definition.hp * 2);
       expect(resumed.hp).toBe(16);
       expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
@@ -242,7 +270,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       expect(model.state.progress[6].phantom!.aftermathComplete).toBe(true);
       expect(model.bossHud()).toBeNull();
       model = reload(model);
-      expect(model.state.economy.stardust).toBe(before + 50);
+      expect(model.state.economy.stardust).toBe(before + 100);
       expect(model.state.dialogue).toBeNull();
       const site = worldStationsNear(
         flightStationContext(model.state.flight!),
@@ -269,6 +297,43 @@ describe("Phantom full route under test-only chapter admission, not production r
       expect(model.state.progress[6].resolved).toBe(true);
       const final = restoreSave(model.save());
       expect(final?.progress[6]).toEqual(model.state.progress[6]);
+
+      model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, final);
+      model.continueGame();
+      expect(model.roomPage).toBe(true);
+      model.storyChoose(0);
+      const replay = model.storyView!.choices.findIndex(
+        ({ label }) => label === CONTENT.chapters[6]!.name,
+      );
+      expect(replay).toBeGreaterThanOrEqual(0);
+      model.storyChoose(replay);
+      model.storySkip();
+      expect(model.roomPage).toBe(true);
+      expect(model.state.economy.stardust).toBe(before + 100);
+      model.startGalaxy(6);
+      model.step(0.000001, idle);
+      expect(model.state.flight).toMatchObject({ galaxy: 6, phantom: { phase: "salvaged" } });
+      expect(model.state.progress[6].holodisk).toBe(true);
+      expect(model.state.economy.stardust).toBe(before + 100);
+
+      const rewound = rewindCampaign(final!);
+      expect(rewound.economy.stardust).toBe(before + 100);
+      expect(rewound.progress[6].holodisk).toBe(false);
+      expect(rewound.unlocked).toEqual([1]);
+      // As above, stage only the five earlier chapters and play the fresh Phantom route.
+      admitPriorChapters(rewound);
+      let next = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewound);
+      next.continueGame();
+      readStory(next);
+      next = reachFlagship(next);
+      const nextFlagship = represented(next, PHANTOM_FLAGSHIP)!;
+      travel(next, { x: nextFlagship.x + 300, y: nextFlagship.y });
+      clearPhantomTraffic(next.state.flight!);
+      const beforeRewoundSurrender = next.state.economy.stardust;
+      hitEnemy(next, nextFlagship, definition.hp * 2);
+      expect(next.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
+      expect(next.state.economy.stardust).toBe(beforeRewoundSurrender + 100);
+      expect(reload(next).state.economy.stardust).toBe(beforeRewoundSurrender + 100);
     } finally {
       built.clear();
       for (const id of roster) {

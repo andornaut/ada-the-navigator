@@ -950,7 +950,7 @@ holodisk outcome and sixth memory line, then play the map-and-docks exchange.
 
 | Surrender award | Value             |
 | --------------- | ----------------- |
-| Stardust        | 50 (exactly once) |
+| Stardust        | 100 (once per surrender) |
 
 ### Phantom copy anchor: map and docks: PARTY Admiral Archie
 

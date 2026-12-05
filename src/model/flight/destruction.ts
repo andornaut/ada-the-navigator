@@ -276,7 +276,7 @@ function claimSalvage(
     object,
     ECONOMY.destruction[enemy.archetype].spread,
     next,
-    object.id === PHANTOM_FLAGSHIP ? PHANTOM_TUNING.salvageStardust : drop.stardust,
+    object.id === PHANTOM_FLAGSHIP ? PHANTOM_TUNING.legacySalvageStardust : drop.stardust,
     { at: flight.time, from: { x: object.x, y: object.y } },
     flight,
   );
