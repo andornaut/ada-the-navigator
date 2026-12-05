@@ -1266,10 +1266,11 @@ surface waits for flight. Preserve urgent dialogue priority.
 
 ### Achievements card
 
-Show “{have} of {need} achievements unlocked” under the Achievements title
-on every page. Count current catalog entries across all pages and derive the
-total from that same catalog. Retired badge IDs and duplicate unlock records
-do not affect the count.
+Show “{percent}% unlocked” under the Achievements title on every page. Divide
+the number of distinct unlocked entries by the full current catalog size and
+round down to a whole percentage. Reserve 100% for a completed catalog and
+use 0% if the catalog is empty. Exclude retired badge IDs and duplicate unlock
+records.
 
 The card lists every achievement in catalog order. Locked entries show their
 name and condition in muted grey with a grey badge. Unlocked entries show
@@ -1310,5 +1311,5 @@ other action at its left edge.
 | `achievements`        | Achievements                 |
 | `achievement`         | Achievement unlocked: {name} |
 | `achievementProgress` | {have} of {need}             |
-| `achievementsSummary` | {have} of {need} achievements unlocked |
+| `achievementsSummary` | {percent}% unlocked           |
 | `achievementsPage`    | {page}/{pages}               |
