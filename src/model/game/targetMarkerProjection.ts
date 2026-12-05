@@ -256,9 +256,10 @@ export function projectTargetMarkers(
       place(null, false, id);
       return { state: "removed" };
     }
-    const waypoint = tracked.find((target) => target.id === id)?.waypoint;
+    const trackedTarget = tracked.find((target) => target.id === id);
+    const waypoint = trackedTarget?.waypoint;
     // Course flags stay physical places. Their flight guidance comes from the active course step.
-    if (!waypoint && f.galaxy === 4 && isNeedleCourseStart(id)) {
+    if (!trackedTarget && f.galaxy === 4 && isNeedleCourseStart(id)) {
       place(null, vanished(id), id);
       return { state: "unresolved" };
     }
@@ -313,6 +314,9 @@ export function projectTargetMarkers(
       // edge markers"): the lead badge on an identified issuer, the repeat badge on an offering
       // place whose activity is offered or active.
       const lead = marker.identified && model.postedLeadIssuer(f.galaxy, marker.id);
+      if (!marker.identified && marker.trackedLabel !== undefined) {
+        return [{ ...marker, category: "objective" as const, known: false }];
+      }
       return [
         {
           ...point,
@@ -334,7 +338,9 @@ export function projectTargetMarkers(
     markers,
     storyTargets: tasks.storyTargets,
     waypoints: new Map(
-      tracked.flatMap(({ questId, waypoint }) => (waypoint ? [[waypoint.id, questId]] : [])),
+      tracked.flatMap(({ questId, waypoint }) =>
+        questId && waypoint ? [[waypoint.id, questId] as const] : [],
+      ),
     ),
   };
 }

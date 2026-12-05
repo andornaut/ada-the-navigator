@@ -204,8 +204,11 @@ import {
   destinationSymbol,
   type LocalMap,
   type MapContext,
+  type MapPlace,
+  type MapTracking,
   type RevealedMapPlace,
   stationForMapDestination,
+  UNKNOWN_SIGNAL_LABEL,
 } from "../map.ts";
 import { markerKnowledgeStore } from "../markerBindings.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
@@ -321,6 +324,7 @@ import {
   type TargetKnowledgeStore,
   TargetMarkerRegistry,
   type TargetObjectResolution,
+  type TrackedTarget,
 } from "../targetMarkers.ts";
 import {
   firstIndex,
@@ -421,7 +425,12 @@ import {
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText, projectPlaceLabel } from "./jobText.ts";
-import { type LocalMapContext, projectLocalMap } from "./localMapProjection.ts";
+import {
+  type LocalMapContext,
+  type MapTrackingLink,
+  mapTrackingWaypoint,
+  projectLocalMap,
+} from "./localMapProjection.ts";
 import { projectMarkerDetails } from "./markerDetails.ts";
 import type { MarkerSensingContext } from "./markerSensing.ts";
 import { stepNeedleThread } from "./needleThread.ts";
@@ -466,7 +475,7 @@ import {
   scanLeadAvailable,
   type TargetMarkerContext,
 } from "./targetMarkerProjection.ts";
-import type { TrackedTargetContext } from "./trackedTargets.ts";
+import { shortStationName, type TrackedTargetContext } from "./trackedTargets.ts";
 import {
   floatingHolodisk,
   holodiskTouched,
@@ -664,6 +673,7 @@ export class GameModel {
   private readonly encounterDraw = () => (this.entropy() >>> 0) / 2 ** 32;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
   private readonly scanLeads = new WeakMap<FlightState, ScanActionLead & { origin: Vec }>();
+  private readonly mapPlaceFlights = new WeakMap<MapPlace, FlightState>();
   private readonly markerViews = new WeakMap<
     PennyMarker,
     {
@@ -784,7 +794,9 @@ export class GameModel {
       destinationLabel: (id) => this.destinationLabel(id),
       jobTrack: (flight) => this.jobTrack(flight),
       label: (key) => this.label(key),
+      manualTrack: (flight, revealed) => this.manualTrack(flight, revealed),
       markerPoint: (flight, id) => this.markerPoint(flight, id),
+      projectSite: (flight, id) => this.projectTrackSite(flight, id),
       state: () => this.state,
       storyTrack: (flight) => this.storyTrack(flight),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
@@ -813,6 +825,7 @@ export class GameModel {
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
       trackedQuestIds: () => this.trackedQuestIds,
+      trackingLinks: (flight, place) => this.mapTrackingLinks(flight, place),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
     };
     this.markerProjection = {
@@ -2930,6 +2943,11 @@ export class GameModel {
     if (result.kind === "paid") {
       economy.stardust -= result.amount;
       if (result.funded) {
+        const flight = this.state.flight;
+        if (flight?.trackedJob === id) {
+          delete flight.trackedJob;
+          delete flight.projectTrackStation;
+        }
         this.undock();
         this.talk.thank(id);
         this.recordAchievement({ id, kind: "projectFunded" });
@@ -4073,6 +4091,7 @@ export class GameModel {
       f,
       pacingActive ? explorationPacer(this.state, f, travel, cellOf) : undefined,
     );
+    this.clearRemovedTracking(f);
     if (this.state.stationRestock) {
       advanceStationRestock(this.state.stationRestock, f.time - flightTimeBeforeStep);
     }
@@ -4550,7 +4569,211 @@ export class GameModel {
     if (!f || this.state.mode !== "space") {
       return null;
     }
-    return this.inProjection(f, () => projectLocalMap(this.localMap, f));
+    const map = this.inProjection(f, () => projectLocalMap(this.localMap, f));
+    for (const place of map.places) {
+      this.mapPlaceFlights.set(place, f);
+    }
+    return map;
+  }
+
+  /** The selected place's tracking action, using its projected disclosure. */
+  mapTracking(place: MapPlace): MapTracking | null {
+    const flight = this.trackingFlight;
+    return flight ? this.mapTrackingAction(flight, place) : null;
+  }
+
+  /** Revalidate a single action or filtered chooser selection against the live map. */
+  toggleMapTracking(place: MapPlace, questId?: string): boolean {
+    const flight = this.trackingFlight;
+    if (!flight || this.mapPlaceFlights.get(place) !== flight) {
+      return false;
+    }
+    const current = this.map?.places.find(({ id }) => id === place.id);
+    if (
+      !current ||
+      place.identified !== current.identified ||
+      this.targetObject(flight, current.id).state === "removed"
+    ) {
+      return false;
+    }
+    const previous = this.mapTrackingAction(flight, place);
+    const action = this.mapTrackingAction(flight, current);
+    if (
+      !action ||
+      previous?.kind !== action.kind ||
+      previous.questIds?.length !== action.questIds?.length ||
+      previous.questIds?.some((id, index) => id !== action.questIds?.[index])
+    ) {
+      return false;
+    }
+    if (action.questIds) {
+      const id = questId ?? (action.questIds.length === 1 ? action.questIds[0] : undefined);
+      if (!id || !action.questIds.includes(id)) {
+        return false;
+      }
+      return this.isTrackedQuest(id)
+        ? this.stopTrackingQuest(id)
+        : this.startQuestTrack(flight, id, current.kind === "station" ? current.id : undefined);
+    }
+    if (questId !== undefined) {
+      return false;
+    }
+    if (action.tracked) {
+      delete flight.trackedOther;
+    } else {
+      const point = this.markerPoint(flight, current.id);
+      flight.trackedOther = {
+        id: current.id,
+        ...(current.identified &&
+        (!point ||
+          current.optionalEncounter ||
+          current.kind === "holodisk" ||
+          current.kind === "hostileStation")
+          ? { waypoint: true }
+          : {}),
+      };
+    }
+    return true;
+  }
+
+  private mapTrackingAction(f: FlightState, place: MapPlace): MapTracking | null {
+    if (place.hostileStationStatus === "removed") {
+      return null;
+    }
+    if (f.trackedOther?.id === place.id) {
+      return { kind: "other", tracked: true };
+    }
+    const questIds = place.identified
+      ? (place.trackingLinks ?? place.questLinks)?.map(({ id }) => id)
+      : undefined;
+    const first = questIds?.[0];
+    if (questIds && first) {
+      return {
+        kind:
+          questIds.length > 1
+            ? "other"
+            : first === this.storyQuest(f.galaxy)
+              ? "story"
+              : this.trackableProject(f.galaxy, first)
+                ? "project"
+                : "job",
+        questIds,
+        tracked: questIds.length === 1 && this.isTrackedQuest(first),
+      };
+    }
+    return {
+      kind:
+        place.identified && (place.symbol === "station" || place.symbol === "hostileStation")
+          ? "station"
+          : "other",
+      tracked: false,
+    };
+  }
+
+  private mapTrackingLinks(f: FlightState, place: MapPlace): readonly MapTrackingLink[] {
+    if (!place.identified) {
+      return [];
+    }
+    const links: MapTrackingLink[] = [];
+    if (place.pendingJobLead) {
+      links.push({
+        id: leadQuestId(f.galaxy, place.id),
+        label: this.label("questLeadPosted").replace("{station}", place.label),
+      });
+    }
+    if (place.id === chartTrackStation(this.jobTrack(f), f)) {
+      const id = chartsQuestId(f.galaxy);
+      const charts = chartsQuestEntry(
+        (key) => this.label(key),
+        f.galaxy,
+        this.state.progress[f.galaxy].unsoldCharts ?? [],
+      );
+      if (charts) {
+        links.push({ id, label: charts.line.text });
+      }
+    }
+    if (this.projectsUnlocked(f.galaxy)) {
+      for (const { id, name, site } of galaxyProjects(f.galaxy)) {
+        if (
+          (site === place.id || (site === "station" && place.kind === "station")) &&
+          this.projectTrackSite(f, id, place.kind === "station" ? place.id : undefined)
+        ) {
+          links.push({ id, label: name, ...(site === "station" ? {} : { details: true }) });
+        }
+      }
+    }
+    return links;
+  }
+
+  /** Read guidance from a retained world point or a currently admitted Map waypoint. */
+  private manualTrack(
+    f: FlightState,
+    revealed: readonly RevealedMapPlace[],
+  ): (TrackedTarget & { waypoint?: PennyPoint }) | undefined {
+    const id = f.trackedOther?.id;
+    if (!id || this.targetObject(f, id).state === "removed") {
+      return undefined;
+    }
+    const point = this.markerPoint(f, id);
+    const named = revealed.find((place) => place.id === id);
+    const known = point?.known || this.markerStore(f).get(id) === "identified";
+    const mapped =
+      f.trackedOther?.waypoint &&
+      (!point || point.symbol === "hostileStation" || (!known && !named))
+        ? mapTrackingWaypoint(this.localMap, f, id)
+        : undefined;
+    if (!point && !mapped && !named) {
+      return undefined;
+    }
+    const site = this.scannableSite(f, id);
+    const label =
+      named?.label ??
+      mapped?.label ??
+      (!known
+        ? UNKNOWN_SIGNAL_LABEL
+        : site
+          ? "opportunity" in site
+            ? this.label(site.name)
+            : landmarkLabel((key) => this.label(key), site)
+          : point?.symbol === "station"
+            ? shortStationName(id)
+            : id === "holodisk"
+              ? this.label("mapHolodiskWaypoint")
+              : this.destinationLabel(id));
+    const waypoint = named ?? mapped;
+    return {
+      category: "generic",
+      id,
+      label,
+      manual: true,
+      ...(waypoint ? { revealed: true } : {}),
+      ...(!point && waypoint
+        ? {
+            waypoint: {
+              category: "objective",
+              id,
+              known: true,
+              symbol: waypoint.symbol,
+              x: waypoint.x,
+              y: waypoint.y,
+            },
+          }
+        : {}),
+    };
+  }
+
+  private clearRemovedTracking(f: FlightState): void {
+    const other = f.trackedOther;
+    if (
+      other &&
+      (this.targetObject(f, other.id).state === "removed" ||
+        (other.waypoint &&
+          !this.markerPoint(f, other.id) &&
+          !mapTrackingWaypoint(this.localMap, f, other.id) &&
+          !this.revealedPlaces(f).some(({ id }) => id === other.id)))
+    ) {
+      delete f.trackedOther;
+    }
   }
 
   /** Whether a station's board holds a posted lead Ada has not taken (gameplay/quests.md). */
@@ -4770,7 +4993,9 @@ export class GameModel {
       if (
         charts.length === 1 &&
         tracked !== null &&
-        (tracked === undefined || !this.jobTrackQuests(flight.galaxy).includes(tracked))
+        (tracked === undefined ||
+          (!this.jobTrackQuests(flight.galaxy).includes(tracked) &&
+            !this.projectTrackSite(flight, tracked)))
       ) {
         this.setJobTrack(flight, chartsQuestId(flight.galaxy));
       }
@@ -5085,8 +5310,13 @@ export class GameModel {
    * Puts a quest on the job track. The chart sale row takes the station it guides to now and holds
    * it until the charts sell (quests.md "Chart sales").
    */
-  private setJobTrack(f: FlightState, id: string): void {
+  private setJobTrack(f: FlightState, id: string, projectStation?: string): void {
     f.trackedJob = id;
+    if (projectStation) {
+      f.projectTrackStation = projectStation;
+    } else {
+      delete f.projectTrackStation;
+    }
     const station =
       id === chartsQuestId(f.galaxy)
         ? nearestChartStation(this.state.progress[f.galaxy].stations, f)
@@ -5152,10 +5382,49 @@ export class GameModel {
       ? storyQuestId(galaxy, progress.stage)
       : null;
   }
-  /**
-   * The galaxy's active quests on the job track: the held job or activity, then posted leads, then
-   * the unsold charts' row.
-   */
+  /** The galaxy's unlocked, outstanding project with this id. */
+  private trackableProject(galaxy: GalaxyNumber, id: string) {
+    const progress = this.state.progress[galaxy];
+    return this.projectsUnlocked(galaxy)
+      ? galaxyProjects(galaxy).find(
+          (project) => project.id === id && (progress.donated[id] ?? 0) < project.cost,
+        )
+      : undefined;
+  }
+
+  private projectTrackSite(f: FlightState, id: string, station?: string): string | null {
+    const project = this.trackableProject(f.galaxy, id);
+    if (!project) {
+      return null;
+    }
+    const known = (site: string) => {
+      const point = this.markerPoint(f, site);
+      return (
+        (point && (point.known || this.markerStore(f).get(site) === "identified")) ||
+        (this.held?.type !== "hunt" &&
+          this.jobMapTarget(f)?.id === site &&
+          this.revealedPlace(f, site) !== null)
+      );
+    };
+    if (project.site !== "station") {
+      return known(project.site) ? project.site : null;
+    }
+    const preferred = station ?? (f.trackedJob === id ? f.projectTrackStation : undefined);
+    if (preferred) {
+      return known(preferred) ? preferred : null;
+    }
+    const docked = this.state.docked;
+    if (docked && known(docked)) {
+      return docked;
+    }
+    const progress = this.state.progress[f.galaxy];
+    const stations = [
+      ...new Set([...progress.stations, ...Object.keys(progress.markerKnowledge ?? {})]),
+    ].filter((id) => stationSite(f, id) && known(id));
+    return stations.length ? nearestChartStation(stations, f) : null;
+  }
+
+  /** Jobs, activities, leads and chart sales on the job side of the shared slot. */
   private jobTrackQuests(galaxy: GalaxyNumber): string[] {
     const task = this.state.tasks[galaxy];
     return [
@@ -5173,7 +5442,10 @@ export class GameModel {
     if (tracked === null) {
       return null;
     }
-    if (tracked !== undefined && this.jobTrackQuests(f.galaxy).includes(tracked)) {
+    if (
+      tracked !== undefined &&
+      (this.jobTrackQuests(f.galaxy).includes(tracked) || this.projectTrackSite(f, tracked))
+    ) {
       return tracked;
     }
     const activity = heldActivity(f.galaxy, this.state);
@@ -5201,19 +5473,27 @@ export class GameModel {
     return Boolean(
       f &&
       !this.isTrackedQuest(id) &&
-      (id === this.storyQuest(f.galaxy) || this.jobTrackQuests(f.galaxy).includes(id)),
+      (id === this.storyQuest(f.galaxy) ||
+        this.jobTrackQuests(f.galaxy).includes(id) ||
+        this.projectTrackSite(f, id)),
     );
   }
   /** Tracks a quest on its track, replacing that track's quest; an already tracked one stays. */
   trackQuest(id: string): boolean {
     const f = this.trackingFlight;
-    if (!f || (!this.canTrackQuest(id) && !this.isTrackedQuest(id))) {
+    return f ? this.startQuestTrack(f, id) : false;
+  }
+
+  private startQuestTrack(f: FlightState, id: string, station?: string): boolean {
+    const projectSite = this.projectTrackSite(f, id, station);
+    if (!projectSite && !this.canTrackQuest(id) && !this.isTrackedQuest(id)) {
       return false;
     }
     if (id === this.storyQuest(f.galaxy)) {
       delete f.storyUntracked;
     } else if (f.trackedJob !== id) {
-      this.setJobTrack(f, id);
+      const project = this.trackableProject(f.galaxy, id);
+      this.setJobTrack(f, id, project?.site === "station" ? (projectSite ?? undefined) : undefined);
     }
     return true;
   }
@@ -5228,6 +5508,7 @@ export class GameModel {
     } else {
       f.trackedJob = null;
       delete f.chartStation;
+      delete f.projectTrackStation;
     }
     return true;
   }
@@ -5294,8 +5575,10 @@ export class GameModel {
       ) as Record<GalaxyNumber, GalaxyProgress>,
     );
     const label = (key: string) => this.label(key);
+    const flight = this.trackingFlight;
     return [
       ...entries,
+      ...(flight ? this.projectQuestEntries(flight) : []),
       ...GALAXY_NUMBERS.flatMap((galaxy) => this.leadEntries(galaxy)),
       ...GALAXY_NUMBERS.flatMap(
         (galaxy) =>
@@ -5303,6 +5586,34 @@ export class GameModel {
       ),
     ];
   }
+  /** Project entries for known sites, also available to the Map's filtered chooser. */
+  private projectQuestEntries(f: FlightState): QuestEntry[] {
+    if (!this.projectsUnlocked(f.galaxy)) {
+      return [];
+    }
+    return galaxyProjects(f.galaxy).flatMap(({ copy, id, name }) => {
+      const site = this.projectTrackSite(f, id);
+      if (!site) {
+        return [];
+      }
+      const label = this.placeLabel(site);
+      return [
+        {
+          galaxy: f.galaxy,
+          id,
+          line: {
+            description: this.label(`projectAbout${copy}`),
+            kind: "job",
+            target: site,
+            text: name,
+          },
+          locations: [{ id: site, label }],
+          project: true,
+        },
+      ];
+    });
+  }
+
   /** Each untaken posted lead's Quests row: "Lead posted at {station}.", tracking its issuer. */
   private leadEntries(galaxy: GalaxyNumber): QuestEntry[] {
     return this.postedLeadIssuers(galaxy).map((issuer) => {
@@ -5797,6 +6108,7 @@ export class GameModel {
       if (flight) {
         this.restoreCourierPosition(flight);
         this.reconcileScannedSurvey(flight, "remembered");
+        this.clearRemovedTracking(flight);
       }
       if (this.resumeHeldStory()) {
         return;

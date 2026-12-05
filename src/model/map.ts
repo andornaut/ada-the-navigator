@@ -90,6 +90,15 @@ export function placeType(place: Pick<MapPlace, "symbol">): MapPlaceType | null 
 
 export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unresolved";
 
+/** A tracking action based on the current map's disclosure. */
+export interface MapTracking {
+  readonly kind: "story" | "job" | "project" | "station" | "other";
+  readonly tracked: boolean;
+  readonly questIds?: readonly string[];
+}
+
+export const UNKNOWN_SIGNAL_LABEL = "Unknown signal";
+
 /** A place the map shows. Discovered friendly stations offer Travel here. */
 export interface MapPlace {
   readonly hostileStationStatus?: HostileStationMapStatus;
@@ -117,6 +126,8 @@ export interface MapPlace {
   readonly repeatable?: true;
   readonly symbol: MapSymbol;
   readonly taskCategory?: TaskCategory;
+  /** Known choices for Track, independent of the place's Quest action. */
+  readonly trackingLinks?: readonly { readonly id: string; readonly label: string }[];
   readonly travel: boolean;
   readonly x: number;
   readonly y: number;

@@ -97,8 +97,10 @@ export interface TargetMarker extends Vec {
   readonly onScreen?: boolean;
 }
 export interface TrackedTarget {
-  /** Its track's task tint: the story track's, or the job track's. */
-  readonly category: "job" | "story";
+  /** Its track's task tint, or generic for a manual map point. */
+  readonly category: TaskCategory;
+  /** Can guide to a sensed point without disclosing it. */
+  readonly manual?: true;
   readonly id: string;
   readonly label: string;
   /** A route briefing can disclose a waypoint without identifying a world object. */
@@ -247,7 +249,12 @@ export class TargetMarkerRegistry {
       const known = store.get(id);
       const trackedTarget = context.tracked?.find((target) => target.id === id);
       const tracked =
-        trackedTarget && (known === "identified" || seen || disclosed || trackedTarget.revealed)
+        trackedTarget &&
+        (known === "identified" ||
+          seen ||
+          disclosed ||
+          trackedTarget.revealed ||
+          trackedTarget.manual)
           ? trackedTarget
           : undefined;
       if (!known && !sensed && !disclosed && !seen && !tracked) {
@@ -299,10 +306,13 @@ export class TargetMarkerRegistry {
       if (onScreen && !tracked && !scanLead) {
         continue;
       }
+      const identified = Boolean(
+        (tracked && (!tracked.manual || tracked.revealed)) || knowledge === "identified",
+      );
       entry.marker = {
         id,
-        identified: Boolean(tracked || knowledge === "identified"),
-        symbol: resolution.symbol,
+        identified,
+        symbol: tracked?.manual && !identified ? "destination" : resolution.symbol,
         // A tracked highlight takes its track's tint (gameplay/quests.md "Tracked quest objective").
         ...(tracked
           ? { taskCategory: tracked.category }

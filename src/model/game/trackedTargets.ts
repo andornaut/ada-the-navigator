@@ -18,14 +18,14 @@ import { leadIssuer, taskQuestId } from "../questDetails.ts";
 import { stationWords } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
-import { flightWorldContext } from "../world/index.ts";
+import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 
 /** A track's target, before its track's tint: a world object or a waypoint it guides to. */
 type TrackedTrackTarget = Omit<TrackedTarget, "category"> & { readonly waypoint?: PennyPoint };
 /** A tracked target with its track's tint and the quest it tracks. */
-export type TrackedQuestTarget = TrackedTarget & {
-  readonly questId: string;
+type ProjectedTrackedTarget = TrackedTarget & {
+  readonly questId?: string;
   readonly waypoint?: PennyPoint;
 };
 
@@ -37,6 +37,11 @@ export interface TrackedTargetContext {
   readonly destinationLabel: (id: string) => string;
   readonly jobTrack: (flight: FlightState) => string | null;
   readonly label: (key: string) => string;
+  readonly manualTrack: (
+    flight: FlightState,
+    revealed: readonly RevealedMapPlace[],
+  ) => ProjectedTrackedTarget | undefined;
+  readonly projectSite: (flight: FlightState, id: string) => string | null;
   readonly markerPoint: (flight: FlightState, id: string) => PennyPoint | null;
   readonly state: () => GameState;
   readonly storyTrack: (flight: FlightState) => string | null;
@@ -49,8 +54,7 @@ export const shortStationName = (id: string): string =>
 
 /**
  * Each track's tracked target in the current galaxy (gameplay/quests.md "Tracked quest
- * objective"): the story track's, then the job track's. Both tracks on one place draw one
- * highlight, in the story tint.
+ * objective"), in priority order. A shared physical target draws one highlight.
  */
 export function trackedMarkers(
   model: TrackedTargetContext,
@@ -60,19 +64,42 @@ export function trackedMarkers(
   job: IndicatorTarget | null,
   needle: NeedleTrackedObjective | null,
   revealed: readonly RevealedMapPlace[],
-): TrackedQuestTarget[] {
+): ProjectedTrackedTarget[] {
   const story = model.storyTrack(f);
   const jobQuest = model.jobTrack(f);
-  const targets: TrackedQuestTarget[] = [];
+  const targets: ProjectedTrackedTarget[] = [];
   const storyTarget =
     story === null ? undefined : storyTrackTarget(model, f, known, storyTargets, needle, revealed);
   if (storyTarget && story !== null) {
     targets.push({ ...storyTarget, category: "story", questId: story });
   }
+  const project = jobQuest === null ? null : model.projectSite(f, jobQuest);
   const jobTarget =
-    jobQuest === null ? undefined : jobTrackTarget(model, f, jobQuest, known, job, revealed);
-  if (jobTarget && jobQuest !== null && jobTarget.id !== storyTarget?.id) {
-    targets.push({ ...jobTarget, category: "job", questId: jobQuest });
+    jobQuest === null
+      ? undefined
+      : project
+        ? trackedPlace(model, f, known, revealed, project)
+        : jobTrackTarget(model, f, jobQuest, known, job, revealed);
+  const add = (target: ProjectedTrackedTarget) => {
+    const position = target.waypoint ?? model.markerPoint(f, target.id);
+    if (
+      !targets.some((prior) => {
+        if (prior.id === target.id) {
+          return true;
+        }
+        const other = prior.waypoint ?? model.markerPoint(f, prior.id);
+        return position && other && worldDistance(flightWorldContext(f), position, other) === 0;
+      })
+    ) {
+      targets.push(target);
+    }
+  };
+  if (jobTarget && jobQuest !== null) {
+    add({ ...jobTarget, category: project ? "project" : "job", questId: jobQuest });
+  }
+  const manual = model.manualTrack(f, revealed);
+  if (manual) {
+    add(manual);
   }
   return targets;
 }
@@ -109,7 +136,7 @@ function trackedPlace(
   revealed: readonly RevealedMapPlace[],
   id: string,
 ): TrackedTrackTarget | undefined {
-  if (known.has(id)) {
+  if (known.has(id) || model.markerPoint(f, id)?.known) {
     const site = landmarkById(f.galaxy, id);
     const label = model.current().stations.includes(id)
       ? shortStationName(id)

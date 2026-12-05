@@ -231,9 +231,13 @@ export interface FlightState {
   markerActors?: { encounterSeed: number; knowledge: TargetKnowledgeRecord };
   /**
    * The job track this visit (gameplay/quests.md "Tracked quest objective"): the quest id of the
-   * job, activity or posted lead Ada tracks, or null once she stopped tracking; absent, none.
+   * job, project, activity or posted lead Ada tracks, or null once she stopped tracking.
    */
   trackedJob?: string | null;
+  /** The known station selected for a project offered at multiple stations. */
+  projectTrackStation?: string;
+  /** A map selection for this visit, stored by identity without disclosing it. */
+  trackedOther?: { id: string; waypoint?: true };
   /**
    * The station the job track's chart sale row guides to (gameplay/quests.md "Chart sales"),
    * chosen when tracking starts and held until the charts sell.

@@ -19,6 +19,7 @@ import {
   type LocalMap,
   localMap,
   type MapContext,
+  type MapPlace,
   type RevealedMapPlace,
   withinChartingRadius,
 } from "../map.ts";
@@ -47,6 +48,13 @@ export interface MarkerTaskContext {
   readonly state: () => GameState;
 }
 
+/** An additional Track choice. Concrete project sites also offer Quest Details. */
+export interface MapTrackingLink {
+  readonly id: string;
+  readonly label: string;
+  readonly details?: true;
+}
+
 /** What the Local Map reads from GameModel. */
 export interface LocalMapContext extends MarkerTaskContext {
   readonly chapterContext: () => PhantomContext | undefined;
@@ -70,6 +78,7 @@ export interface LocalMapContext extends MarkerTaskContext {
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
   readonly trackedQuestIds: () => readonly string[];
+  readonly trackingLinks: (flight: FlightState, place: MapPlace) => readonly MapTrackingLink[];
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
 
@@ -185,12 +194,11 @@ function mapAreaPlaces(
   return [...places.values()];
 }
 
-/** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
-export function projectLocalMap(context: LocalMapContext, f: FlightState): LocalMap {
-  const landmarks = landmarkSites(f.galaxy);
-  const revealed = context.revealedPlaces(f);
-  const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
-  const objective = context.objectiveId(f.galaxy);
+/** The current authored Map waypoint, which can exist before its actor is loaded. */
+function mapChapterWaypoint(
+  context: LocalMapContext,
+  f: FlightState,
+): MapContext["chapterWaypoint"] {
   const chapter = context.chapterContext();
   const waypoint = chapter && f.galaxy === 6 ? phantomWaypoint(chapter) : null;
   const boss = f.galaxy === 1 ? context.current().capitalBoss : undefined;
@@ -249,21 +257,46 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
           symbol: "destination" as const,
         }
       : otherWaypoint;
+  return waypoint
+    ? {
+        ...waypoint,
+        id: PHANTOM_FLAGSHIP,
+        label: context.label(PHANTOM_FLAGSHIP),
+        objective: !context.current().questComplete,
+        symbol: "destination",
+      }
+    : optionalBossWaypoint;
+}
+
+/** A mapped point without a corresponding ordinary flight marker. */
+export function mapTrackingWaypoint(
+  context: LocalMapContext,
+  f: FlightState,
+  id: string,
+): (Vec & Pick<MapPlace, "label" | "symbol">) | undefined {
+  const waypoint = mapChapterWaypoint(context, f);
+  if (waypoint?.id === id) {
+    return { ...waypoint, symbol: waypoint.symbol ?? "holodisk" };
+  }
+  const job = context.jobMapTarget(f);
+  if (job?.id === id) {
+    return { ...job, symbol: "job" };
+  }
+  return hostileStationMapPlaces(f, context.current()).find(
+    (place) => place.id === id && place.hostileStationStatus !== "removed",
+  );
+}
+
+/** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
+export function projectLocalMap(context: LocalMapContext, f: FlightState): LocalMap {
+  const landmarks = landmarkSites(f.galaxy);
+  const revealed = context.revealedPlaces(f);
+  const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
+  const objective = context.objectiveId(f.galaxy);
+  const chapterWaypoint = mapChapterWaypoint(context, f);
   const map = localMap({
     ...flightStationContext(f),
-    ...(waypoint
-      ? {
-          chapterWaypoint: {
-            ...waypoint,
-            id: PHANTOM_FLAGSHIP,
-            label: context.label(PHANTOM_FLAGSHIP),
-            objective: !context.current().questComplete,
-            symbol: "destination" as const,
-          },
-        }
-      : optionalBossWaypoint
-        ? { chapterWaypoint: optionalBossWaypoint }
-        : {}),
+    ...(chapterWaypoint ? { chapterWaypoint } : {}),
     areaPlaces: mapAreaPlaces(context, f, labels, objective),
     canTravelToStation: (id) => canTravelToStation(f, context.state().progress[f.galaxy], id),
     explored: context.current().explored,
@@ -323,7 +356,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
       ...context.current().known,
       ...context.current().stations,
       ...context.current().charted,
-      ...map.places.filter(({ kind }) => kind === "holodisk").map(({ id }) => id),
+      ...map.places.filter(({ identified }) => identified).map(({ id }) => id),
       ...revealed.map(({ id }) => id),
     ]),
     map.quests.flatMap((line) =>
@@ -361,7 +394,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
         place.objective || place.kind === "holodisk",
         place.job,
       );
-      return {
+      const projected = {
         ...place,
         ...(pendingJobLead
           ? { label: context.keeperStationName(f.galaxy, place.id), pendingJobLead: true as const }
@@ -376,6 +409,19 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
           : (pendingJobLead || place.id === chartStation) && category === "generic"
             ? "job"
             : category,
+      } satisfies MapPlace;
+      const trackingLinks = context.trackingLinks(f, projected);
+      const details = trackingLinks.flatMap(({ details, id, label }) =>
+        details ? [{ id, label }] : [],
+      );
+      const trackOnly = trackingLinks.flatMap(({ details, id, label }) =>
+        details ? [] : [{ id, label }],
+      );
+      const linked = [...questLinks, ...details];
+      return {
+        ...projected,
+        ...(details.length ? { questLinks: linked } : {}),
+        ...(trackOnly.length ? { trackingLinks: [...linked, ...trackOnly] } : {}),
       };
     }),
   };

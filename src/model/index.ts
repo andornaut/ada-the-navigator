@@ -91,7 +91,9 @@ export {
   type LocalMap,
   type MapPlace,
   type MapPlaceType,
+  type MapTracking,
   placeType,
+  UNKNOWN_SIGNAL_LABEL,
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";

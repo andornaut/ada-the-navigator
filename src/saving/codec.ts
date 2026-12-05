@@ -1739,6 +1739,14 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         ].every((k) => nonnegative(f[k])) ||
         !rechargeState(f) ||
         (f.trackedJob !== undefined && f.trackedJob !== null && typeof f.trackedJob !== "string") ||
+        (f.projectTrackStation !== undefined && typeof f.projectTrackStation !== "string") ||
+        (f.trackedOther !== undefined &&
+          !(
+            isRecord(f.trackedOther) &&
+            typeof f.trackedOther.id === "string" &&
+            f.trackedOther.id.length > 0 &&
+            (f.trackedOther.waypoint === undefined || f.trackedOther.waypoint === true)
+          )) ||
         (f.chartStation !== undefined && typeof f.chartStation !== "string") ||
         (f.storyUntracked !== undefined && f.storyUntracked !== true) ||
         !Number.isSafeInteger(f.cargo) ||

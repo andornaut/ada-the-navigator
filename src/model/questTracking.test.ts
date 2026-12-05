@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { galaxyProjects } from "../data/projects.ts";
+import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -9,8 +11,11 @@ import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight, ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { landmarkSites } from "./landmarks.ts";
+import type { MapPlace } from "./map.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
+import { flightWorldContext, worldPoint } from "./world/index.ts";
 
 /**
  * A Sunflower flight on the food step, the workshop it names known and far to the west, and a
@@ -171,5 +176,204 @@ describe("quest tracking", () => {
     resumed.startGalaxy(1);
     expect(resumed.state.tasks[1]).toBeDefined();
     expect(resumed.trackedQuestIds).toEqual(["story:1:1"]);
+  });
+});
+
+function mapPlace(model: GameModel, id: string): MapPlace {
+  const place = model.map?.places.find((entry) => entry.id === id);
+  expect(place, id).toBeDefined();
+  return place!;
+}
+
+describe("Map tracking", () => {
+  it("keeps a signal in Other after identification, and toggles the three slots independently", () => {
+    const { flight, growers, model, progress, salvagers, workshop } = fixture();
+    progress.known = progress.known.filter((id) => id !== growers.id);
+    exploreAround(progress, [growers, salvagers, workshop]);
+    model.state.tasks[1] = delivery(salvagers);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+
+    const unknown = mapPlace(model, growers.id);
+    expect(unknown.identified).toBe(false);
+    expect(model.mapTracking(unknown)).toEqual({ kind: "other", tracked: false });
+    const before = model.saveDocument();
+    expect(model.toggleMapTracking(unknown)).toBe(true);
+    expect(model.state.progress[1].markerKnowledge).toEqual(before.progress[1].markerKnowledge);
+    expect(Math.hypot(growers.x - flight.player.x, growers.y - flight.player.y)).toBeGreaterThan(
+      TARGET_MARKER_RANGE,
+    );
+    expect(model.targetMarkers(GAME_AREA, { readOnly: true })).toContainEqual(
+      expect.objectContaining({
+        id: growers.id,
+        identified: false,
+        onScreen: false,
+        symbol: "destination",
+        taskCategory: "generic",
+        trackedLabel: "Unknown signal",
+      }),
+    );
+    expect(tracked(model)).toEqual([
+      { id: workshop.id, taskCategory: "story" },
+      { id: salvagers.id, taskCategory: "job" },
+      { id: growers.id, taskCategory: "generic" },
+    ]);
+
+    model.markerTargetDisplayed(growers.id);
+    const identified = mapPlace(model, growers.id);
+    expect(identified).toMatchObject({ identified: true, symbol: "growers" });
+    expect(identified.questLinks?.map(({ id }) => id)).toEqual(["job:1:delivery"]);
+    expect(model.mapTracking(identified)).toEqual({ kind: "other", tracked: true });
+    expect(model.toggleMapTracking(unknown)).toBe(false);
+    expect(model.targetMarkers(GAME_AREA)).toContainEqual(
+      expect.objectContaining({
+        id: growers.id,
+        identified: true,
+        symbol: "growers",
+        trackedLabel: identified.label,
+      }),
+    );
+
+    expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
+    expect(tracked(model)).toEqual([
+      { id: salvagers.id, taskCategory: "job" },
+      { id: growers.id, taskCategory: "generic" },
+    ]);
+    expect(model.toggleMapTracking(mapPlace(model, salvagers.id))).toBe(true);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
+    expect(model.toggleMapTracking(identified)).toBe(true);
+    expect(model.mapTracking(mapPlace(model, growers.id))).toMatchObject({ kind: "job" });
+    expect(flight.trackedOther).toBeUndefined();
+    expect(flight.storyUntracked).toBe(true);
+    expect(flight.trackedJob).toBeNull();
+    expect(model.state.tasks[1]).toMatchObject({ id: "delivery" });
+  });
+
+  it("keeps one highlight when discovery makes an Other point a tracked quest target", () => {
+    const { model, progress, workshop } = fixture();
+    // Before the story is introduced, this is an ordinary unknown signal.
+    progress.introduced = false;
+    progress.known = progress.known.filter((id) => id !== workshop.id);
+    exploreAround(progress, [workshop]);
+    expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
+    progress.introduced = true;
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
+    expect(model.mapTracking(mapPlace(model, workshop.id))).toEqual({
+      kind: "other",
+      tracked: true,
+    });
+    expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
+  });
+
+  it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit empty", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.prologueSeen = true;
+    model.startGalaxy(1);
+    const flight = model.state.flight!;
+    const progress = model.state.progress[1];
+    const side = flightWorldContext(flight).worldSide!;
+    const site = landmarkSites(1)[0]!;
+    flight.player = { x: site.x - side + 8000, y: site.y };
+    exploreAround(progress, [site]);
+    expect(model.toggleMapTracking(mapPlace(model, site.id))).toBe(true);
+    const original = model.save();
+    const stored = restoreSave(original);
+    expect(stored?.flight?.trackedOther).toEqual({ id: site.id });
+    const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, original);
+    continued.continueGame();
+    const resumed = continued.state.flight!;
+    const image = worldPoint(flightWorldContext(resumed), resumed.player, site);
+    expect(continued.targetMarkers(GAME_AREA)).toContainEqual(
+      expect.objectContaining({ id: site.id, trackedLabel: "Unknown signal", ...image }),
+    );
+    resumed.player = { x: image.x + 10, y: image.y };
+    expect(continued.targetMarkers(GAME_AREA, { readOnly: true })).toContainEqual(
+      expect.objectContaining({ id: site.id, onScreen: true, trackedLabel: "Unknown signal" }),
+    );
+    resumed.world.notables[site.id] = null;
+    continued.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    expect(continued.state.flight?.trackedOther).toBeUndefined();
+    expect(continued.targetMarkers(GAME_AREA)).not.toContainEqual(
+      expect.objectContaining({ id: site.id, trackedLabel: "Unknown signal" }),
+    );
+
+    const departing = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, original);
+    departing.continueGame();
+    departing.returnHome();
+    departing.startGalaxy(1);
+    expect(departing.state.flight?.trackedOther).toBeUndefined();
+    const bad = JSON.parse(original);
+    bad.flight.trackedOther = { id: "" };
+    expect(restoreSave(bad)).toBeNull();
+  });
+
+  it("offers known projects through the filtered choices and shares the job slot", () => {
+    const { flight, growers, model, progress, salvagers } = fixture();
+    const project = galaxyProjects(1).find(({ site }) => site === growers.id)!;
+    progress.resolved = true;
+    exploreAround(progress, [growers, salvagers]);
+    model.state.tasks[1] = delivery(salvagers);
+    expect(model.mapTracking(mapPlace(model, growers.id))).toEqual({
+      kind: "other",
+      questIds: ["job:1:delivery", project.id],
+      tracked: false,
+    });
+    expect(mapPlace(model, growers.id).questLinks?.map(({ id }) => id)).toEqual([
+      "job:1:delivery",
+      project.id,
+    ]);
+    expect(model.toggleMapTracking(mapPlace(model, growers.id))).toBe(false);
+    expect(model.quests).toContainEqual(expect.objectContaining({ id: project.id, project: true }));
+    expect(model.canTrackQuest(project.id)).toBe(true);
+    expect(model.toggleMapTracking(mapPlace(model, growers.id), "workshopCrane")).toBe(false);
+    expect(model.toggleMapTracking(mapPlace(model, growers.id), project.id)).toBe(true);
+    expect(model.isTrackedQuest(project.id)).toBe(true);
+    expect(flight.trackedJob).toBe(project.id);
+    expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "project" }]);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+    expect(model.canTrackQuest(project.id)).toBe(true);
+    expect(model.trackQuest(project.id)).toBe(true);
+    expect(model.stopTrackingQuest(project.id)).toBe(true);
+    progress.donated[project.id] = project.cost;
+    expect(model.canTrackQuest(project.id)).toBe(false);
+  });
+
+  it("uses the selected known station for a project without adding a generic Quest link", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const flight = createFlight(CONTENT, 4, 7, { known: [] });
+    Object.assign(model.state, { flight, mode: "space", selectedGalaxy: 4 });
+    const progress = model.state.progress[4];
+    const [near, far] = worldStationsNear(flightStationContext(flight), ECONOMY, 4, 40_000, {
+      x: 0,
+      y: 0,
+    });
+    const project = "loomHall";
+    flight.player = { x: near!.x, y: near!.y };
+    exploreAround(progress, [near!, far!]);
+    progress.stations.push(near!.id);
+    model.markerTargetDisplayed(far!.id);
+    expect(model.mapTracking(mapPlace(model, far!.id))).toEqual({
+      kind: "station",
+      tracked: false,
+    });
+
+    progress.resolved = true;
+    const selected = mapPlace(model, far!.id);
+    expect(selected.questLinks).toBeUndefined();
+    expect(model.mapTracking(selected)).toEqual({
+      kind: "project",
+      questIds: [project],
+      tracked: false,
+    });
+    expect(model.quests).toContainEqual(expect.objectContaining({ id: project }));
+    expect(model.toggleMapTracking(selected, project)).toBe(true);
+    expect(flight.projectTrackStation).toBe(far!.id);
+    expect(tracked(model)).toEqual([{ id: far!.id, taskCategory: "project" }]);
+
+    progress.donated[project] = galaxyProjects(4).find(({ id }) => id === project)!.cost;
+    expect(model.toggleMapTracking(selected, project)).toBe(false);
+    expect(model.isTrackedQuest(project)).toBe(false);
+    expect(flight.trackedOther).toBeUndefined();
   });
 });
