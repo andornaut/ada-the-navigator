@@ -1,11 +1,11 @@
-import type { Vec } from "../../data/types.ts";
-import { BEAM } from "../../data/weaponCatalog.ts";
-import { sceneryBound, type Silhouette, worldSceneryContact } from "../asteroids.ts";
-import { outlineContact, type Parts, partsReach, rayCircle, worldParts } from "../convex.ts";
-import { impactSurface } from "../projectileImpact.ts";
-import { coveredContact } from "../rockPassage.ts";
-import type { FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldPoint } from "../world/index.ts";
+import type { Vec } from "../../../data/types.ts";
+import { BEAM } from "../../../data/weaponCatalog.ts";
+import { sceneryBound, type Silhouette, worldSceneryContact } from "../../asteroids.ts";
+import { outlineContact, type Parts, partsReach, rayCircle, worldParts } from "../../convex.ts";
+import { impactSurface } from "../../projectileImpact.ts";
+import { coveredContact } from "../../rockPassage.ts";
+import type { FlightState, SpaceObject } from "../../types.ts";
+import { flightWorldContext, worldPoint } from "../../world/index.ts";
 
 export function beamPoint(origin: Vec, direction: Vec, at: number): Vec {
   return { x: origin.x + direction.x * at, y: origin.y + direction.y * at };
@@ -41,8 +41,8 @@ export function sceneryEntry(
   range: number,
   frame: number,
   drawn: Silhouette | null,
+  halfWidth: number,
   object: SpaceObject,
-  halfWidth: number = BEAM.halfWidth,
 ): number | null {
   const imageObject = flight.topology
     ? { ...object, ...worldPoint(flightWorldContext(flight), origin, object) }

@@ -16,11 +16,11 @@ type Strike = (
 interface WeaponReleaseContact {
   readonly fireBeam: (
     content: GameContent,
+    flight: FlightState,
+    events: FlightEvent[],
     definition: WeaponDefinition,
     aim: Vec,
     origin: Vec,
-    flight: FlightState,
-    events: FlightEvent[],
   ) => void;
   readonly strike: Strike;
 }
@@ -48,7 +48,7 @@ export function firePlayerWeapon(
   // Every shot and beam leaves the ship's nose for its heading; ranges run from there.
   const origin = nosePoint(flight.facing, flight.player);
   if (definition.projectileKind === "beam") {
-    contact.fireBeam(content, definition, aim, origin, flight, events);
+    contact.fireBeam(content, flight, events, definition, aim, origin);
     flight.fireCooldown += definition.intervalSeconds;
     return;
   }

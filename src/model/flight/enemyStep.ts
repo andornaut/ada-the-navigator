@@ -64,9 +64,9 @@ import {
   worldDistance,
   worldPoint,
 } from "../world/index.ts";
+import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
 import { crossbowAttack } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
-import { chargeEnemyBeam, rememberEarlyLance } from "./enemyBeams.ts";
 import {
   bounceShips,
   combat,
@@ -734,12 +734,12 @@ export function enemies(
       const shared = enemyOnly(fire.weapon) ? null : weaponAt(fire.weapon, fire.level);
       if (fire.projectile === "beam") {
         const beam = chargeEnemyBeam(
+          flight,
           amount,
           enemyWeaponReach(fire.weapon) ?? 0,
           before,
-          fire,
           object.id,
-          flight,
+          fire,
         );
         if (
           beam &&

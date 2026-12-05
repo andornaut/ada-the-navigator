@@ -11,7 +11,7 @@ import { fanHeading } from "../playerProjectiles.ts";
 import { direction } from "../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
-import { projectedLength } from "./enemyBeams.ts";
+import { projectedLength } from "./beams/enemyBeams.ts";
 import { shotRadius } from "./projectileContact.ts";
 
 export function crossbowFrame(flight: FlightState, actor: SpaceObject, elapsed: number) {

@@ -49,12 +49,13 @@ import {
   worldPoint,
 } from "../world/index.ts";
 import { touchesAda } from "./adaContactQueries.ts";
-import { sceneryEntry } from "./beamContact.ts";
+import { sceneryEntry } from "./beams/beamContact.ts";
+import { restoreEarlyLance, stepEnemyBeams } from "./beams/enemyBeams.ts";
+import { fireBeam } from "./beams/playerBeam.ts";
 import { crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
-import { restoreEarlyLance, stepEnemyBeams } from "./enemyBeams.ts";
 import { movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
 import { hit } from "./hitResolution.ts";
 import {
@@ -71,7 +72,6 @@ import {
 import { stepMines } from "./mines.ts";
 import { stepPickup } from "./pickups.ts";
 import { flightChunkKey, type FreshTravel, movePilot } from "./pilotMovement.ts";
-import { fireBeam } from "./playerBeam.ts";
 import { stepRingEmissions } from "./ringEmissions.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult } from "./routeGuards.ts";
@@ -178,9 +178,9 @@ export { wreckId };
 export type { EnemyBeam } from "../enemyBeamState.ts";
 export { explorationWreckId, explorationWreckSite } from "../explorationWrecks.ts";
 export { pickupTouched } from "./adaContactQueries.ts";
+export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, undockFlight } from "./berth.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
-export { activeEnemyBeams } from "./enemyBeams.ts";
 export {
   arrivalGraceActive,
   beginArrivalGrace,
@@ -794,10 +794,10 @@ export function activeCrossbowSector(flight: FlightState) {
 
 /** How far along a line from `origin` the first live obstacle stops it, within `range`. */
 function obstacleStop(
+  flight: FlightState,
   origin: Vec,
   direction: Vec,
   range: number,
-  flight: FlightState,
   halfWidth: number = BEAM.halfWidth,
 ): number {
   let stop = range;
@@ -810,8 +810,8 @@ function obstacleStop(
         stop,
         frameOf(flight, object),
         drawnOf(flight, object),
-        object,
         halfWidth,
+        object,
       );
       stop = entry === null ? stop : Math.min(stop, entry);
     }
@@ -933,7 +933,7 @@ export function stepFlight(
     }
     restoreEarlyLance(flight, earlyOwner);
     if (flight.phantom?.phase !== "salvaged") {
-      stepEnemyBeams(enemyBeamContact, content, slice, viewportWidth, flight);
+      stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth);
       stepRingEmissions(slice, flight);
     }
     const earlyTiming = earlyOwner?.enemy?.earlyEncounter;

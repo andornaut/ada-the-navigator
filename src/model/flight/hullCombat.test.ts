@@ -14,9 +14,9 @@ import { createEnemy, damageEnemy, enemyEffects } from "../ai/index.ts";
 import { dropRandom, enemyStardust, rollEnemyDrop, rollHeavyDefeatUpgrade } from "../drops.ts";
 import { GameModel } from "../game/gameModel.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
+import { fireBeam } from "./beams/playerBeam.ts";
 import { createHitResolution, hit } from "./hitResolution.ts";
 import { bounceShips, stepFlight, wreckId } from "./index.ts";
-import { fireBeam } from "./playerBeam.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -109,7 +109,7 @@ it("shares the surrender guard across beam, area damage, and successive pellets"
   const definition = weaponAt("phaser", 1);
   const beamDamage = CONTENT.tuning.flight.playerShotDamage * definition.damageRatio;
   flagship.hp = flagship.enemy!.hp = FLAGSHIP_SURRENDER_HP + beamDamage + 2;
-  fireBeam({ hit, scenery }, CONTENT, definition, { x: 1, y: 0 }, origin, flight, events);
+  fireBeam({ hit, scenery }, CONTENT, flight, events, definition, { x: 1, y: 0 }, origin);
   expect(flagship.hp).toBe(FLAGSHIP_SURRENDER_HP + 2);
   blast(CONTENT, 1, 100, flagship, null, flight, events);
   expect(flagship.hp).toBe(FLAGSHIP_SURRENDER_HP + 1);

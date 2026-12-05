@@ -1,19 +1,19 @@
-import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import type { GameContent, Vec } from "../../data/types.ts";
-import { BEAM, type WeaponDefinition } from "../../data/weaponCatalog.ts";
-import { magnitude } from "../../lib/index.ts";
-import { type Parts, rayCircle } from "../convex.ts";
-import { enemyHull, enemyPartOutline } from "../enemyBody.ts";
-import { MINE_PARTS } from "../mineShape.ts";
-import { direction } from "../shipPhysics.ts";
-import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { ROUTE_POSITION } from "../../../data/galaxies.ts";
+import type { GameContent, Vec } from "../../../data/types.ts";
+import { BEAM, type WeaponDefinition } from "../../../data/weaponCatalog.ts";
+import { magnitude } from "../../../lib/index.ts";
+import { type Parts, rayCircle } from "../../convex.ts";
+import { enemyHull, enemyPartOutline } from "../../enemyBody.ts";
+import { MINE_PARTS } from "../../mineShape.ts";
+import { direction } from "../../shipPhysics.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
+import { flightWorldContext, worldPoint } from "../../world/index.ts";
+import { liveParts, partReach } from "../enemyHitGeometry.ts";
+import { recordBeamFlash } from "../impactFeedback.ts";
+import { armed } from "../mines.ts";
+import { projectileContact } from "../projectileContact.ts";
+import type { SceneryResolution } from "../sceneryResolution.ts";
 import { beamPoint, outlineBeamStrike, sceneryEntry } from "./beamContact.ts";
-import { liveParts, partReach } from "./enemyHitGeometry.ts";
-import { recordBeamFlash } from "./impactFeedback.ts";
-import { armed } from "./mines.ts";
-import { projectileContact } from "./projectileContact.ts";
-import type { SceneryResolution } from "./sceneryResolution.ts";
 
 interface PlayerBeamContact {
   readonly hit: (
@@ -30,11 +30,11 @@ interface PlayerBeamContact {
 export function fireBeam(
   { hit, scenery: projectileScenery }: PlayerBeamContact,
   content: GameContent,
+  flight: FlightState,
+  events: FlightEvent[],
   definition: WeaponDefinition,
   aim: Vec,
   origin: Vec,
-  flight: FlightState,
-  events: FlightEvent[],
 ): void {
   const { drawnOf, frameOf, kinds: SCENERY } = projectileScenery;
   const span = magnitude(aim);
@@ -73,6 +73,7 @@ export function fireBeam(
         range,
         frameOf(flight, object),
         drawnOf(flight, object),
+        halfWidth,
         object,
       );
       if (at !== null) {

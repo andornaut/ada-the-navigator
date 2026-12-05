@@ -1,24 +1,24 @@
-import { LANCE_TELL } from "../../data/enemyCatalog.ts";
-import type { GameContent, Vec } from "../../data/types.ts";
-import { BEAM, LANCE_HIT_RADIUS } from "../../data/weaponCatalog.ts";
-import { magnitude } from "../../lib/index.ts";
-import { enemyFireLine, type FireIntent } from "../ai/index.ts";
+import { LANCE_TELL } from "../../../data/enemyCatalog.ts";
+import type { GameContent, Vec } from "../../../data/types.ts";
+import { BEAM, LANCE_HIT_RADIUS } from "../../../data/weaponCatalog.ts";
+import { magnitude } from "../../../lib/index.ts";
+import { enemyFireLine, type FireIntent } from "../../ai/index.ts";
 import {
   advanceHammerTutorial,
   authoredLanceAction,
   crossbowAllowsAttack,
   type CrossbowSector,
-} from "../earlyEncounterPatterns.ts";
+} from "../../earlyEncounterPatterns.ts";
 import {
   EARLY_LANCE_MOUNT,
   EARLY_LANCE_SECONDS,
   pendingEarlyLance,
-} from "../earlyEncounterRuntime.ts";
-import { BEAM_TIMING, type EnemyBeam } from "../enemyBeamState.ts";
-import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
-import { shipBody } from "../shipBody.ts";
-import type { FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldDelta, worldPoint } from "../world/index.ts";
+} from "../../earlyEncounterRuntime.ts";
+import { BEAM_TIMING, type EnemyBeam } from "../../enemyBeamState.ts";
+import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
+import { shipBody } from "../../shipBody.ts";
+import type { FlightState, SpaceObject } from "../../types.ts";
+import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
 import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 
 /** A unit world heading's length on screen. */
@@ -93,10 +93,10 @@ interface EnemyBeamContact {
   ) => CrossbowSector | undefined;
   readonly damage: (amount: number, flight: FlightState) => void;
   readonly obstacleStop: (
+    flight: FlightState,
     origin: Vec,
     direction: Vec,
     range: number,
-    flight: FlightState,
     halfWidth: number,
   ) => number;
   readonly touchesAda: (flight: FlightState, point: Vec, radius: number) => boolean;
@@ -107,12 +107,12 @@ interface EnemyBeamContact {
  * toward the tell. `ship` is where the ship was when it fired.
  */
 export function chargeEnemyBeam(
+  flight: FlightState,
   damage: number,
   range: number,
   ship: Vec,
-  fire: Pick<FireIntent, "aim" | "delay" | "hardpointId" | "origin" | "volley" | "weapon">,
   ownerId: string,
-  flight: FlightState,
+  fire: Pick<FireIntent, "aim" | "delay" | "hardpointId" | "origin" | "volley" | "weapon">,
 ): EnemyBeam | undefined {
   const span = magnitude(fire.aim);
   const kind = fire.weapon === "chargedLance" ? "lance" : "phaser";
@@ -172,7 +172,7 @@ function followEnemyBeam(
 }
 
 /** Whether a lance's ship and mount can still fire it: alive, armed and powered. */
-function lanceHolds(beam: EnemyBeam, flight: FlightState): SpaceObject | undefined {
+function lanceHolds(flight: FlightState, beam: EnemyBeam): SpaceObject | undefined {
   const owner = flight.objects.find((object) => object.id === beam.ownerId);
   const enemy = owner?.enemy;
   return owner &&
@@ -194,9 +194,9 @@ function lanceHolds(beam: EnemyBeam, flight: FlightState): SpaceObject | undefin
 export function stepEnemyBeams(
   contact: EnemyBeamContact,
   content: GameContent,
+  flight: FlightState,
   dt: number,
   viewportWidth: number,
-  flight: FlightState,
 ): void {
   const beams = flight.enemyBeams;
   if (!beams) {
@@ -212,7 +212,7 @@ export function stepEnemyBeams(
       continue;
     }
     if (beam.kind === "lance") {
-      const owner = lanceHolds(beam, flight);
+      const owner = lanceHolds(flight, beam);
       if (!owner) {
         const retained = beam.authored
           ? (flight.objects.find(({ id }) => id === beam.ownerId) ??
@@ -278,7 +278,7 @@ export function stepEnemyBeams(
     const halfWidth = beam.kind === "lance" ? LANCE_HIT_RADIUS : BEAM.halfWidth;
     const stop =
       beam.kind === "lance"
-        ? contact.obstacleStop(beam.muzzle, beam.direction, beam.range, flight, halfWidth)
+        ? contact.obstacleStop(flight, beam.muzzle, beam.direction, beam.range, halfWidth)
         : beam.range;
     let reach = stop;
     if (beam.age >= BEAM_TIMING[beam.kind].fires) {
