@@ -1115,6 +1115,7 @@ a missable dialogue choice.
 | ------------------- | ------------------------------------------------------------- |
 | New Navigator       | Finish the prologue.                                          |
 | Home Again          | Complete Phantom’s final story quest.                         |
+| A Different Way     | See a different choice play out in an Earth chapter replay.   |
 | Captain’s Challenge | Defeat an optional named captain in combat.                   |
 | Clear Skies         | Defeat all four optional named captains in combat.            |
 | Cartographer        | Chart every landmark in one galaxy.                           |
@@ -1134,6 +1135,8 @@ a missable dialogue choice.
 | Seasoned Pilot      | Defeat 100 enemies.                                           |
 | Veteran Navigator   | Defeat 1,000 enemies.                                         |
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
+| Still Flying        | Make 25 emergency returns after shield failure.               |
+| Ore and Away        | Collect 5,000 ore over Ada’s lifetime.                        |
 
 Each galaxy with community projects has one achievement for fully funding all
 of them. Use stable galaxy IDs, route order and the local project catalog to
@@ -1151,6 +1154,15 @@ trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
 Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular and
 the five earlier chapter-completion badges are retired. Keep any earned IDs as history,
 separate from current catalog totals.
+
+A Different Way uses Replay chapter in Ada’s room. Choose a different
+opening or resolution branch from the same choice’s previously saved answer,
+then advance through that branch. Compare against the saved answer before
+the existing choice handler replaces it. A first answer to a previously
+unanswered choice does not qualify. Continue preserves a changed branch in
+progress. Leaving or skipping the replay before advancing through that
+branch does not qualify. The badge unlocks once and its Astra line and rose
+notice wait for the next flight.
 
 Captain’s Challenge accepts a combat victory over any optional named captain:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
@@ -1218,6 +1230,19 @@ full in that flight. Continue preserves the attempt. Shield failure, a
 return to Earth or a new galaxy flight ends the attempt. A full shield from
 launching or changing equipment does not complete it.
 
+Still Flying counts one emergency return when shield depletion ends Ada’s
+flight. Voluntary returns to Earth, low shields and resuming the emergency
+scene do not add to the count. Keep the lifetime total through Continue and
+campaign rewind. Start from zero when an older save has no recorded count.
+The 25th emergency return earns the badge. Play its Astra line and rose
+notice when Ada next resumes flight, after the emergency story has finished.
+
+Ore and Away counts the amount credited from ore pickups in flight. A
+five-ore chunk adds five. Bought ore, cheat grants and transfers of already
+held ore do not count. Spending, depositing or losing ore leaves the lifetime
+total intact. Preserve the total through Continue and campaign rewind. An
+older save without a pickup total starts at zero.
+
 ### Unlock feedback
 
 Above the shield, show the trophy icon and “Achievement unlocked: {name}”.
@@ -1238,6 +1263,7 @@ Preserve urgent dialogue priority.
 | ------------------- | -------------------------------------------------------------------------- |
 | New Navigator       | Ready, Navigator? We've got a lot of sky to explore.                       |
 | Home Again          | The fighting’s over. Let’s get you and Penny home.                         |
+| A Different Way     | Same chapter, a little different this time. I like that about stories.     |
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.                |
 | Clear Skies         | Four captains down. Penny, you can come out from under the seat now.       |
 | Cartographer        | You charted every landmark in this galaxy.                                 |
@@ -1257,6 +1283,8 @@ Preserve urgent dialogue priority.
 | Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
+| Still Flying        | Twenty-five emergency jumps. Penny still takes the good seat.              |
+| Ore and Away        | Five thousand ore. Penny, that’s more rocks than you’ve brought home.      |
 
 | Achievement       | Condition                              | Astra                                                                                            |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -1300,6 +1328,8 @@ counts once however often Restart lets Ada repeat it.
 | Full Magazine      | Highest ammo balance for any one finite weapon, of the cap |
 | Seasoned Pilot     | Lifetime enemy defeats, of 100                             |
 | Veteran Navigator  | Lifetime enemy defeats, of 1,000                           |
+| Still Flying       | Lifetime shield-failure emergency returns, of 25           |
+| Ore and Away       | Lifetime ore collected from pickups, of 5,000              |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
