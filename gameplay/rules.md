@@ -580,8 +580,9 @@ support and refusal to normalize bullying. Do not resolve this by a duel.
 
 The space station is a busy mining collection hub with adequate docking capacity.
 Ada shoots asteroids for ore, collects pieces on contact into the cargo hold,
-returns and deposits them. Three story milestones fall at the cumulative
-deposits in the Cartwheel table below (provisional); partial loads count.
+returns and deposits them. Three story milestones use the cumulative ore
+deposits in the table below. Partial loads count. Existing saves keep their
+deposited ore, reached story steps and any already-completed chapter.
 
 During returns, Ada observes a pilot deliberately blocking another miner's docking
 approach. She speaks with that miner and other regular visitors, establishes that
@@ -627,10 +628,10 @@ replays when Ada next reaches the hub. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
-| Value        | Setting                                         | Used by                |
-| ------------ | ----------------------------------------------- | ---------------------- |
-| 10, 20, 30   | Cumulative ore deposit milestones (provisional) | The three story scenes |
-| 500 Stardust | Holodisk price at the hub's shop (provisional)  | Hub shop               |
+| Value         | Setting                                        | Used by                |
+| ------------- | ---------------------------------------------- | ---------------------- |
+| 100, 150, 200 | Cumulative ore deposit milestones              | The three story scenes |
+| 500 Stardust  | Holodisk price at the hub's shop (provisional) | Hub shop               |
 
 Player text calls the pieces "ore". Every static rock is an ordinary asteroid,
 and its contents are decided when it is destroyed by the size-based asteroid
