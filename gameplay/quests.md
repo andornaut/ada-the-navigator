@@ -1118,6 +1118,7 @@ a missable dialogue choice.
 | New Navigator      | Finish the prologue.                                |
 | Home Again         | Complete Phantom’s final story quest.               |
 | Captain’s Challenge | Defeat an optional named captain in combat.        |
+| Clear Skies         | Defeat all four optional named captains in combat. |
 | Cartographer       | Chart every landmark in one galaxy.                 |
 | Astra's Atlas      | Chart every landmark in all six galaxies.           |
 | Full Circle        | Reach 100% mapped in any galaxy.                     |
@@ -1158,6 +1159,12 @@ Captain’s Challenge accepts a combat victory over any optional named captain:
 Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
 Cartwheel. Sounder in Whirlpool and Archie in Phantom are required
 encounters and do not count.
+
+Clear Skies uses the same roster and counts four distinct optional captain
+victories across the campaign. Repeat victories over the same captain count
+once. Keep earned victories through Continue and campaign rewind. Backfill
+verified combat victories from existing saves silently where the encounter
+outcome is recorded.
 
 Local Regular counts completed station jobs in one galaxy. Good Neighbor
 counts four distinct station-job types across the campaign. Short and long
@@ -1226,6 +1233,7 @@ surface waits for flight. Preserve urgent dialogue priority.
 | New Navigator      | Ready, Navigator? We've got a lot of sky to explore.            |
 | Home Again         | The fighting’s over. Let’s get you and Penny home.             |
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.   |
+| Clear Skies        | Four captains down. Penny, you can come out from under the seat now. |
 | Cartographer       | You charted every landmark in this galaxy.                      |
 | Astra's Atlas      | You've charted every landmark in all six galaxies.              |
 | Full Circle        | No blank spots left on this chart. Penny, you can stop looking now. |
@@ -1275,6 +1283,7 @@ counts once however often Restart lets Ada repeat it.
 | Full Circle        | Highest percentage mapped in any galaxy, of 100             |
 | Six Full Circles   | Galaxies ever 100% mapped, of 6                               |
 | Local Regular      | Completed station jobs in the galaxy with the most, of 5     |
+| Clear Skies        | Distinct optional captains defeated, of 4                   |
 | Good Neighbor      | Distinct completed station-job types, of 4                   |
 | Friends Everywhere | Optional allies ever made                                    |
 | Community Builder  | Community projects ever funded                               |
