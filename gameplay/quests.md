@@ -692,8 +692,18 @@ Merge same-target contributors before layout; removing one contributor retains
 the marker when another still qualifies. Distinct targets retain their entries
 and identities even when their markers overlap.
 
-Place each displayed marker center on the projected Ada-to-target bearing at
-its near-edge intersection in the centered game area of the table's width.
+When an on-screen marker and the object-anchored Use callout refer to the
+same stable target ID, hide the duplicate pin art while the callout is visible.
+Show the tracked name above the callout with a consistent gap. Preserve the
+marker’s target, action and accessible name through fades and with reduced
+motion. When Ada leaves Use range, restore the eligible pin.
+
+When the callout and marker refer to different on-screen targets, keep the
+callout anchored. If they overlap, move only the overlapping marker by the
+minimum distance that clears the callout. Preserve its direction and target.
+
+Place each off-screen marker center on the projected Ada-to-target bearing
+at its near-edge intersection in the centered game area of the table's width.
 Use the actual wrapped target position and rendered projection. Bearing accuracy
 has priority over HUD, dialogue or marker separation: temporary overlap is
 allowed. Do not move the marker tangentially along an edge or inward to avoid
