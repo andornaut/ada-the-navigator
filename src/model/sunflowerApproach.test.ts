@@ -58,6 +58,46 @@ function flyApproach(model: GameModel, point: Vec, range: number) {
 }
 
 describe("Sunflower spare-parts approaches", () => {
+  it("acknowledges an earlier quest step before giving the current direction", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.seenConversations.push(
+      "lesson:move",
+      "lesson:aim",
+      "lesson:dock",
+      "lesson:stardust",
+    );
+    model.startGalaxy(1);
+    playOpening(model);
+    useAtSunflowerPlace(model, "growers");
+    readCards(model);
+    useAtSunflowerPlace(model, "workshop");
+    readCards(model);
+    besideSunflowerPlace(model, "salvagers");
+    model.step(0.05, idle);
+
+    const resumed = relaunch(CONTENT, model.save());
+    besideSunflowerPlace(resumed, "growers");
+    resumed.step(0.05, idle);
+    resumed.dismissNotice();
+    expect(resumed.contextLabel).toBe("Repeat next step");
+    const before = resumed.save();
+    resumed.interact();
+    expect(resumed.save()).toBe(before);
+    for (let frame = 0; frame < 20; frame++) {
+      resumed.step(0.05, idle);
+      if (resumed.conversation?.quest) {
+        break;
+      }
+      resumed.dismissNotice();
+      resumed.dismissConversation();
+    }
+    expect(resumed.conversation).toMatchObject({
+      quest: { category: "story" },
+      speaker: "astra",
+      text: expect.stringMatching(/^We’ve taken care of that part\. Let’s take .+ salvagers/u),
+    });
+  });
+
   it("flies both choices to the same Workshop handoff, including a continued Growers fly-by", () => {
     const offered = withParts();
     const pending = relaunch(CONTENT, offered.save());

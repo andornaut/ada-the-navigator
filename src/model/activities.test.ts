@@ -946,7 +946,7 @@ describe("Guide a calf", () => {
       after.interact();
       expect(after.save()).toBe(beforeReplay);
       after.step(0.05, idle);
-      expect(after.conversation?.text).toBe(instruction);
+      expect(after.conversation?.text).toBe(`The calf’s already following us. ${instruction}`);
       expect(afterFlight.taskGuidance?.pending).toEqual([]);
     },
   );

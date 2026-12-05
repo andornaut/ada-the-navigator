@@ -196,8 +196,9 @@ A deliberate Use on a completed step’s object can repeat the current
 instruction for its ongoing task. For example, Use on a scanned item asks
 Astra what to do next even after Scan is no longer offered. Real actions
 retain priority. If the repeated interaction has its own dialogue, let it
-finish before the reminder. Replay only the current instruction. It gives
-no second acknowledgement, scan, progress, reward or tracking change.
+finish before the reminder. Astra briefly confirms what Ada already did and
+gives the current instruction in the same dialogue. The reminder grants no
+scan, progress, reward or tracking change.
 While an identical instruction is pending or visible, keep one copy.
 An unsold chart links its scanned landmark to the chart-sale step, including
 after Continue. Repeating it leaves tracking as set and ends when that chart

@@ -1027,6 +1027,11 @@ handoff line only if it actually advances to a handoff objective.
 On deliberate Use at an unsold chart's landmark, name the tracked station for
 the sale, or say “a station” if no destination is tracked.
 
+When Ada asks for a reminder at a completed step, Astra starts with “We’ve
+already scanned this spot,” “The tow line’s already attached,” or “The calf’s
+already following us” when applicable. Otherwise she says “We’ve taken care
+of that part.” She follows with the current instruction in the same dialogue.
+
 ## Repeated mechanical Use briefs
 
 PARTY is Astra when the interaction has no person to address. Show Astra's

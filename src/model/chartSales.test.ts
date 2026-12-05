@@ -220,7 +220,7 @@ describe("chart sales", () => {
     expect(resumed.conversation).toMatchObject({
       quest: { category: "job" },
       speaker: "astra",
-      text: `Let’s dock at ${stationDisplayName(station.id)} to sell our charts.`,
+      text: `We’ve already scanned this spot. Let’s dock at ${stationDisplayName(station.id)} to sell our charts.`,
     });
 
     resumed.dismissConversation();

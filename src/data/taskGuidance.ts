@@ -9,3 +9,10 @@ export const TASK_GUIDANCE_COPY = {
   tow: "Let’s tow {item} to {destination}. Use Deliver when we get there.",
   visit: "Next stop, {destination}.",
 } as const;
+
+export const TASK_REPEAT_ACKNOWLEDGEMENT = {
+  calf: "The calf’s already following us.",
+  done: "We’ve taken care of that part.",
+  scan: "We’ve already scanned this spot.",
+  tow: "The tow line’s already attached.",
+} as const;

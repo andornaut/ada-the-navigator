@@ -79,7 +79,7 @@ import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
-import { TASK_GUIDANCE_COPY } from "../../data/taskGuidance.ts";
+import { TASK_GUIDANCE_COPY, TASK_REPEAT_ACKNOWLEDGEMENT } from "../../data/taskGuidance.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
 import {
   type AchievementEvent,
@@ -6545,6 +6545,10 @@ export class GameModel {
       readonly onFirstShowing?: () => void;
     } = {},
   ): void {
+    const text =
+      completedObject === undefined
+        ? guidance.text
+        : `${this.repeatTaskAcknowledgement(completedObject)} ${guidance.text}`;
     this.talk.taskGuidanceCue(
       {
         category: guidance.category,
@@ -6563,8 +6567,21 @@ export class GameModel {
           );
         },
       },
-      guidance.text,
+      text,
     );
+  }
+
+  private repeatTaskAcknowledgement(object: string): string {
+    if (this.scannedSite(object)) {
+      return TASK_REPEAT_ACKNOWLEDGEMENT.scan;
+    }
+    if (object === this.rescueCraftId()) {
+      return TASK_REPEAT_ACKNOWLEDGEMENT.tow;
+    }
+    if (object === "activity:calf") {
+      return TASK_REPEAT_ACKNOWLEDGEMENT.calf;
+    }
+    return TASK_REPEAT_ACKNOWLEDGEMENT.done;
   }
 
   private taskGuidanceId({ key, task }: TaskGuidance): string {

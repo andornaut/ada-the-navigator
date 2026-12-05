@@ -985,7 +985,7 @@ describe("jobs in play", () => {
     expect(after.contextLabel).toBe("Repeat next step");
     after.interact();
     after.step(0.05, idle);
-    expect(after.conversation?.text).toBe(instruction);
+    expect(after.conversation?.text).toBe(`The tow line’s already attached. ${instruction}`);
     expect(afterFlight.trackedJob).toBe(tracked);
     expect(after.state.tasks[1]).toEqual(task);
     expect(after.state.economy.stardust).toBe(stardust);
