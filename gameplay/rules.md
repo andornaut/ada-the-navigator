@@ -1420,7 +1420,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   aboard, the shield recharges free only up to the table's free capacity; above that it
   stops until Ada has ore. Asteroids yield ore in every galaxy, and Cartwheel's
   ore fields make it richest,
-  and Cartwheel's hub deposits remain for the story and the Mining contract.
+  and Cartwheel's hub deposits remain for the story and any saved, accepted
+  Mining contract.
   Stardust is never at risk. See [Economy](economy.md#earning-stardust).
 - Ada is in battle while an enemy that is chasing or attacking her is inside the
   battle square: centred on Ada, reaching the battle square half-extent in the combat table along each

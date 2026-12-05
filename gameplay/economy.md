@@ -313,16 +313,11 @@ shield already above that threshold.
 | Ore that funds a full bar          |                                50 |
 | Free recharge limit without ore    |                   10% of capacity |
 
-Ore deposited at the mining hub
-still counts toward its story goal and an accepted Mining contract. Deposited
-ore is no longer aboard to fuel recharge.
+Ore deposited at the mining hub counts toward its story goal and any Mining
+contract already accepted in a save. Deposited ore is no longer aboard to fuel
+recharge. Use Exchange to sell ore for Stardust.
 
-All existing Stardust quest-completion payouts use
-`questReward(base) = ceil(2 * base / 25) * 25`, including station jobs and
-repeatable activities. Use the same final amount in offers, details, completion
-notices and payment, preserving saved base values and already paid balances.
-This does not change ordinary drops, discovery caches, prices, Exchange,
-donations or nonquest achievement bonuses. See [Quests](quests.md#rewards).
+See [Quests](quests.md#rewards) for job payouts and the rules for saved tasks.
 
 ## Stations
 

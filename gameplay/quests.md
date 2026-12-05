@@ -175,29 +175,18 @@ reward row for completion notices that award something.
 ### Rewards
 
 A job pays Stardust and a lore line, on top of ordinary earnings from asteroids
-and drones met on the way. All existing Stardust quest-completion rewards use
-`questReward(base) = 2 * ceil(2 * base / 25) * 25`: double the payout after
-the existing calculation and rounding. This covers station jobs, repeatable activities and any
-existing story-quest Stardust payout. The finale's fixed 50 Stardust remains
-separate from job rewards. Ordinary drops, discovery caches, shop prices,
-Exchange, donations and nonquest achievement bonuses keep their own rules.
-Pacing, kill-time and ore-income simulations remain deferred; [Economy](economy.md)
-records the approved job-assisted pacing.
+and drones met on the way. Each job type pays the same in every galaxy where
+it is offered. These are final amounts, shown at offer and paid on completion.
+Saved accepted tasks keep their quoted payout; unaccepted offers use the
+current table. Preserve paid balances and once-only completion guards.
 
-Keep saved job and activity rewards in base units, including existing saves.
-Offer rows, accepted-task details, completion notices and the actual credited
-amount must use the same canonical transform exactly once. Preserve already
-paid balances and existing completion guards; do not multiply stored base
-values on reload or pay a completed task again. Final payouts follow route
-position below.
-
-| Job             | Typical minutes | Position 1 | Position 2 | Positions 3 to 5 | Position 6 |
-| --------------- | --------------: | ---------: | ---------: | ---------------: | ---------: |
-| Survey          |               2 |        150 |        200 |              250 |        250 |
-| Lost-item hunt  |               3 |        200 |        250 |              400 |          – |
-| Delivery, short |               3 |        200 |        250 |              400 |          – |
-| Delivery, long  |               4 |        300 |        450 |              600 |          – |
-| Rescue and tow  |               4 |        300 |        450 |              600 |        600 |
+| Job             | Typical minutes | Stardust |
+| --------------- | --------------: | -------: |
+| Survey          |               2 |       75 |
+| Lost-item hunt  |               3 |      100 |
+| Delivery, short |               3 |      100 |
+| Delivery, long  |               4 |      150 |
+| Rescue and tow  |               4 |      150 |
 
 Short and long deliveries split at the distances in the
 [Job types](#job-types) table. Phantom boards offer only surveys and rescue and
@@ -935,17 +924,15 @@ station access and gesture guards. Inspect the centred quest icon. See the
 ## Repeatable activities
 
 Once a galaxy's chapter is complete, its story places offer a repeatable
-activity through Talk, with Accept and Not now. The mining hub is a station, so
-its mining contract is offered instead as a row at the top of the hub's job
-board, with the activity icon, its name, its goal, its reward and Accept. An activity takes the galaxy's
+activity through Talk, with Accept and Not now. An activity takes the galaxy's
 one optional task slot, shared with station jobs, so Ada holds a job or an
 activity in a galaxy, never both. An accepted activity, its galaxy and its progress persist across
 flights like a job; a supply run's carried item uses the job carried-item slot.
 It pays at completion with the job completion notice alone, with no lore line,
-and is offered again on the next Talk. Phantom has no repeatable activity yet.
-Final activity rewards follow route position, as in the table below; the first
-galaxy's supply run pays the final delivery rewards. Stored base rewards use the same one-time
-`questReward` transform defined above.
+and is offered again on the next Talk. Cartwheel and Phantom offer no
+repeatable activity. The supply run uses the delivery payouts above. Other
+activities keep their fixed payouts, calculated from their saved base as
+`2 * ceil(2 * base / 25) * 25`.
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
   refuses with "Finish your activity first." The activity shows at the top of
@@ -979,21 +966,19 @@ galaxy's supply run pays the final delivery rewards. Stored base rewards use the
 
 | Galaxy    | Activity          | Offered by          | Goal                                                              |     Reward |
 | --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ---------: |
-| Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | 200 or 300 |
+| Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | 100 or 150 |
 | Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |        450 |
 | Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |        200 |
 | Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |        700 |
-| Cartwheel | Mining contract   | The hub             | Deposit 30 ore at the hub; partial loads count.                   |        750 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
   minimum distance away. With no qualifying station, the outpost makes no offer. The
   items are fresh food, repaired tools and spare parts. Talk at the issuing
   outpost to replace a lost item.
-- **Mining contract**: counts only deposits made after accepting, from 0; the
-  hub's story deposit total keeps counting alongside. Only a limited share of
-  ore fields have a platform guarding them, so unguarded ore is always
-  available.
+- A saved, already accepted Cartwheel Mining contract can finish at its
+  quoted payout. The hub offers no new contract. Its story deposits and
+  ordinary Exchange remain available.
 - **Guide a calf**: the calf waits at a spot chosen by the galaxy seed and a
   count of guides, saved relative to the family, at the calf distance
   with the straight line to the family crossing a current. If no spot
