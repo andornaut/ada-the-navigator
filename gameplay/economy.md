@@ -645,18 +645,17 @@ the projects reopens both, as it does the funded thank-you lines. The copy is in
 held-task access follow their existing rules. A funded project visibly changes
 the galaxy, plays its thank-you line, counts toward achievements and makes one
 ally who joins the Phantom finale (see [Ships](ships.md#finale-allies)).
-Projects give no combat power outside the finale. The first table below gives
-each galaxy's project count, and the second lists the total cost of each
-individual project.
+Projects give no combat power outside the finale. The combined Stardust cost rises
+with each galaxy that offers projects.
 
-| Galaxy    | Projects |
-| --------- | -------: |
-| Sunflower |        3 |
-| Whirlpool |        3 |
-| Needle    |        3 |
-| Andromeda |        3 |
-| Cartwheel |        2 |
-| Phantom   |        0 |
+| Galaxy    | Projects | Total Stardust |
+| --------- | -------: | -------------: |
+| Sunflower |        3 |            790 |
+| Whirlpool |        3 |          1,125 |
+| Needle    |        3 |          1,250 |
+| Andromeda |        3 |          1,375 |
+| Cartwheel |        2 |          1,500 |
+| Phantom   |        0 |              0 |
 
 | Project            | Galaxy    | Price | Speaker      | Thank-you line                                                                         | World change                                                 | Ally in the finale                           |
 | ------------------ | --------- | ----: | ------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------- |
@@ -672,14 +671,17 @@ individual project.
 | Courier school     | Andromeda |   525 | Pip          | "Now every new courier learns to slow down and speak up. Thanks, Ada."                 | A small training dock beside the settlers' station           | A courier ship using `escort`                |
 | Spare beacon       | Andromeda |   450 | Settler      | "If a beacon ever goes dark again, this one will light the way."                       | A spare guide beacon beside the relit one                    | A beacon tender using `escort`               |
 | Route exchange     | Andromeda |   400 | Pip          | "Someone left a note about a turn they missed. It saved the next pilot the same trip." | Lit route-note rack at the courier settlement                | Courier runner using `escort`                |
-| Second docking bay | Cartwheel |   600 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
-| Hub repairs        | Cartwheel |   450 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
+| Second docking bay | Cartwheel |   850 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
+| Hub repairs        | Cartwheel |   650 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
 Unlocked projects appear in the right Community projects pane of
 Jobs & Projects, with Jobs on the left. The project pane lists only this
 galaxy's projects in table order. A contribution updates its row in place.
 The row shows the effect until Ada contributes, then `{paid} of {price}` and the
 remaining cost. Completed projects show Funded in the same position.
+On saves created before Cartwheel's price increase, keep previously completed
+projects funded. Apply existing partial donations at face value toward the
+new price.
 
 Activating a row opens a donation confirmation with the project's description
 and the contribution amount. The donation pays
