@@ -1118,11 +1118,12 @@ a missable dialogue choice.
 | A Different Way     | See a different choice play out in an Earth chapter replay.   |
 | Captain’s Challenge | Defeat an optional named captain in combat.                   |
 | Clear Skies         | Defeat all four optional named captains in combat.            |
+| Stronghold Breaker  | Defeat 10 distinct hostile stations.                          |
 | Cartographer        | Chart every landmark in one galaxy.                           |
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Six Full Circles    | Reach 100% mapped in all six galaxies.                        |
-| Port of Call        | Dock at 10 different stations.                                |
+| Port of Call        | Dock at 20 different stations.                                |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
@@ -1176,6 +1177,14 @@ once. Keep earned victories through Continue and campaign rewind. Backfill
 verified combat victories from existing saves silently where the encounter
 outcome is recorded.
 
+Stronghold Breaker counts actual destruction of hostile station hulls at ten
+distinct seeded sites across Andromeda, Cartwheel and Phantom. Record the
+stable geographic site ID at the authoritative defeat, including when loot
+replaces a Stardust payout. Defenders, friendly stations, discovering or
+unloading a site and destroying another encounter at a site already credited
+do not add progress. Keep credited sites through Continue and campaign rewind.
+Backfill only recorded authoritative defeats.
+
 Reliable Hand counts 10 successful station-job turn-ins across any galaxies,
 including repeat offers. Use the lifetime station-job count. Chapter quests,
 community projects and repeatable activities contribute nothing.
@@ -1204,7 +1213,7 @@ qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 campaign rewinds.
 
-Port of Call counts successful dockings at ten distinct friendly stations
+Port of Call counts successful dockings at twenty distinct friendly stations
 across any galaxies. Identify a station by its galaxy and stable station ID.
 Count each station once. Map discovery, a jump to the station without
 docking, and an unsuccessful Dock attempt contribute nothing. Preserve
@@ -1274,11 +1283,12 @@ Preserve urgent dialogue priority.
 | A Different Way     | Same chapter, a little different this time. I like that about stories.     |
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.                |
 | Clear Skies         | Four captains down. Penny, you can come out from under the seat now.       |
+| Stronghold Breaker  | Ten hostile stations offline. Penny, you can stop barking at the map.      |
 | Cartographer        | You charted every landmark in this galaxy.                                 |
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
-| Port of Call        | Ten stations. Penny’s already picked her favorite welcome mat.             |
+| Port of Call        | Twenty stations. Penny’s already picked her favorite welcome mat.          |
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
 | Back for More       | Three different runs. Penny packs for all of them now.                     |
@@ -1324,10 +1334,11 @@ counts once however often Restart lets Ada repeat it.
 | Astra's Atlas      | Landmarks ever charted across all six galaxies             |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100            |
 | Six Full Circles   | Galaxies ever 100% mapped, of 6                            |
-| Port of Call       | Distinct stations Ada has docked at, of 10                 |
+| Port of Call       | Distinct stations Ada has docked at, of 20                 |
 | Reliable Hand      | Lifetime completed station jobs, of 10                     |
 | Back for More      | Distinct completed repeatable activities, of 3             |
 | Clear Skies        | Distinct optional captains defeated, of 4                  |
+| Stronghold Breaker | Distinct hostile station sites defeated, of 10             |
 | Friends Everywhere | Optional allies ever made                                  |
 | Galaxy Builder     | Community projects ever funded in that galaxy              |
 | Full Palette       | Ship paints ever owned, Classic included                   |
