@@ -40,7 +40,7 @@ import {
   rerollBoards,
   stationBoard,
 } from "./jobs.ts";
-import { stationKeeperPersonalName } from "./keepers.ts";
+import { stationKeeperPersonalName, worldStationKeeper } from "./keepers.ts";
 import { chartLandmarks, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { taskQuestId } from "./questDetails.ts";
@@ -726,12 +726,30 @@ describe("jobs in play", () => {
     expect(model.state.flight!.trackedJob).toBeUndefined();
     expect(model.state.economy.stardust).toBe(stardust + questReward(held.reward));
     expect(model.state.notice).toBe(`Job complete: +${questReward(held.reward)} Stardust`);
+    const portrait = worldStationKeeper(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      1,
+      held.station,
+    )?.key;
+    expect(portrait).toBeDefined();
+    // The scan receipt keeps priority. The issuing keeper shows when it is dismissed.
+    expect(model.conversation?.text).toMatch(/^Scan complete:/u);
+    model.dismissConversation();
+    expect(model.conversation).toMatchObject({
+      name: stationKeeperPersonalName(1, held.station),
+      portrait,
+      quest: { category: "job" },
+      text: model.state.notice,
+    });
+    expect(model.textNoticeOpacity).toBe(0);
     const board = model.state.jobs.boards[1]![held.station]!;
     expect(board).toHaveLength(3);
     expect(board.some(({ id }) => id === held.id)).toBe(false);
     // The lore line waits under the notice, then shows after the new place's reaction, which was
     // asked for first; a world's drone warning and Penny may each come before both.
-    model.dismissNotice();
+    model.dismissConversation();
+    expect(model.state.notice).toBe("");
     const heard = listen(model, held.target, 120, "jobLore:1:0");
     expect(heard).toContain("jobLore:1:0");
     const discovery = heard.findIndex((instance) =>
@@ -926,7 +944,11 @@ describe("jobs in play", () => {
 
     expect(resumed.drainRescueHandoffs()).toEqual([
       {
-        contact: { name: stationKeeperPersonalName(1, station.id), speaker: "station" },
+        contact: {
+          name: stationKeeperPersonalName(1, station.id),
+          portrait: worldStationKeeper(flightStationContext(flight), ECONOMY, 1, station.id)?.key,
+          speaker: "station",
+        },
         craft: { ...departure, id: held.target.id || `job:${held.id}`, item: held.item },
         galaxy: 1,
         quest: {

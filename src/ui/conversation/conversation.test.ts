@@ -701,6 +701,23 @@ describe("conversation dismiss publication", () => {
     }
   });
 
+  it("uses the task category and clears it when regular dialogue replaces a task line", () => {
+    const { created } = conversationDocument();
+    const box = createConversationBox(vi.fn());
+    try {
+      const button = created.find((element) => element.tag === "button")!;
+      for (const category of ["story", "job", "project"] as const) {
+        box.render({ ...publicationLine, key: category, quest: { category } }, true, true);
+        expect(button.dataset.quest).toBe(category);
+      }
+      box.render(publicationLine, true, true);
+      expect(button.dataset.quest).toBeUndefined();
+    } finally {
+      box.dispose();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("keeps a no-host conversation detached and unavailable", () => {
     const { created, doc } = conversationDocument();
     const dismissed = vi.fn();

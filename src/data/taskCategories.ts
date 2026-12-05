@@ -7,3 +7,4 @@ export const TASK_COLORS = {
 } as const;
 
 export type TaskCategory = keyof typeof TASK_COLORS;
+export type DialogueCategory = Exclude<TaskCategory, "generic">;

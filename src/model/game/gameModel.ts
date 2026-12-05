@@ -15,6 +15,7 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
+import { CAST, type CastKey } from "../../data/cast.ts";
 import type { CheatId } from "../../data/cheatCopy.ts";
 import {
   ARCHIE_NAMED,
@@ -72,6 +73,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
+import type { DialogueCategory } from "../../data/taskCategories.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
 import {
   ACHIEVEMENT_TOTALS,
@@ -581,6 +583,8 @@ const NO_OFFER: ContextOffer = { kind: "none" };
 
 /** The conversation line the box shows, with its speaker's name tab and portrait side. */
 export interface ConversationView {
+  readonly opacity?: number;
+  readonly portrait?: CastKey;
   /** Flight seconds at which the final discovery line finishes fading. */
   readonly discoveryFadeEnd?: number;
   /** Seconds the line has shown, which times a speaking loop. */
@@ -596,7 +600,7 @@ export interface ConversationView {
   readonly speaker: keyof typeof SPEAKERS;
   readonly text: string;
   readonly desktop?: string;
-  readonly quest?: { readonly icon?: string };
+  readonly quest?: { readonly category: DialogueCategory; readonly icon?: string };
 }
 
 export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
@@ -605,7 +609,11 @@ export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
 export interface RescueHandoff {
   readonly galaxy: GalaxyNumber;
   readonly recipient: Readonly<JobTarget>;
-  readonly contact: { readonly name: string; readonly speaker: keyof typeof SPEAKERS };
+  readonly contact: {
+    readonly name: string;
+    readonly portrait?: CastKey;
+    readonly speaker: keyof typeof SPEAKERS;
+  };
   readonly craft: Readonly<JobTarget> & { readonly item: string };
   readonly quest: {
     readonly id: string;
@@ -694,6 +702,15 @@ export class GameModel {
   private readonly entropy: Entropy;
   private readonly talk: ConversationDirector;
   private pickupFeedback: PickupFeedback[] = [];
+  private jobCompletion:
+    | {
+        readonly clock: object;
+        readonly text: string;
+        readonly contact: RescueHandoff["contact"];
+        readonly sequence: number;
+      }
+    | undefined;
+  private completionSequence = 0;
   private noticeClock = { elapsedMs: 0, ...visualNoticeTiming("brief", "") };
   /** The showing game notice's rank: a press refusal's, or an ordinary notice's. */
   private noticeRank: NoticeRank = "notice";
@@ -932,6 +949,7 @@ export class GameModel {
   }
   /** A tap on a game notice dismisses it at once; lines waiting under it resume. */
   dismissNotice(): void {
+    this.jobCompletion = undefined;
     this.state.notice = "";
   }
   /**
@@ -945,6 +963,15 @@ export class GameModel {
     }
     const { elapsedMs, fadeMs, holdMs } = this.noticeClock;
     return Math.max(0, 1 - Math.max(0, elapsedMs - holdMs) / fadeMs);
+  }
+  private get completionNotice() {
+    const completion = this.jobCompletion;
+    return completion?.clock === this.noticeClock && completion.text === this.state.notice
+      ? completion
+      : undefined;
+  }
+  get textNoticeOpacity(): number {
+    return this.completionNotice ? 0 : this.noticeOpacity;
   }
   private get noticeShowing(): boolean {
     return this.state.notice !== "";
@@ -988,7 +1015,24 @@ export class GameModel {
       });
     }
     if (this.noticeShowing && !this.talk.showsOver(this.noticeRank)) {
-      return null;
+      const completion = this.completionNotice;
+      if (!completion) {
+        return null;
+      }
+      const { name, portrait, speaker } = completion.contact;
+      return {
+        ...(portrait === undefined ? {} : { portrait }),
+        elapsed: this.noticeClock.elapsedMs / 1000,
+        key: `job-completion:${completion.sequence}`,
+        mood: "neutral",
+        name,
+        named: speaker === "archie" && name === ARCHIE_NAMED.name,
+        opacity: this.noticeOpacity,
+        quest: { category: "job" },
+        side: SPEAKERS[speaker].side,
+        speaker,
+        text: completion.text,
+      };
     }
     const showing = this.talk.showing;
     if (!showing) {
@@ -998,11 +1042,14 @@ export class GameModel {
     const name = speakerName(this.state.progress, speaker);
     const { discoveryFadeEnd } = showing;
     const trigger = showing.conversation.trigger.kind;
-    const quest =
-      trigger === "job" ||
-      trigger === "jobLore" ||
-      trigger === "funded" ||
-      (trigger === "chapter" && showing.instance.startsWith("chapter:cue:"));
+    const category: DialogueCategory | undefined =
+      trigger === "job" || trigger === "jobLore"
+        ? "job"
+        : trigger === "funded" || trigger === "projects"
+          ? "project"
+          : trigger === "chapter" && showing.instance.startsWith("chapter:cue:")
+            ? "story"
+            : undefined;
     return {
       ...(discoveryFadeEnd === undefined ? {} : { discoveryFadeEnd }),
       ...(desktop === undefined ? {} : { desktop }),
@@ -1011,7 +1058,7 @@ export class GameModel {
       mood,
       name,
       named: speaker === "archie" && name === ARCHIE_NAMED.name,
-      ...(quest ? { quest: {} } : {}),
+      ...(category ? { quest: { category } } : {}),
       side: SPEAKERS[speaker].side,
       speaker,
       text,
@@ -1720,6 +1767,10 @@ export class GameModel {
   }
   /** A tap on the conversation box dismisses the whole conversation, skipping its remaining lines. */
   dismissConversation(): void {
+    if (this.completionNotice && !this.talk.showsOver(this.noticeRank)) {
+      this.dismissNotice();
+      return;
+    }
     this.talk.skip();
     this.flushNeedleTalk();
   }
@@ -1930,7 +1981,10 @@ export class GameModel {
       }
     }
     if (result.dialogue) {
-      this.state.dialogue = result.dialogue;
+      this.state.dialogue = {
+        ...result.dialogue,
+        presentation: result.dialogue.presentation ?? { category: "story" },
+      };
     }
     if (result.holodisk && !this.current.holodisk) {
       this.recoverHolodisk();
@@ -3205,8 +3259,34 @@ export class GameModel {
       title,
     };
   }
-  private panel(context: string, text: string, title?: string): void {
+  private panel(
+    context: string,
+    text: string,
+    title?: string,
+    presentation?: DialogueState["presentation"],
+  ): void {
     this.state.dialogue = this.dialoguePanel(context, text, title);
+    if (presentation) {
+      this.state.dialogue.presentation = presentation;
+    }
+  }
+  private jobCompletionPanel(): void {
+    const contact = this.completionNotice?.contact;
+    if (!contact) {
+      return;
+    }
+    const { name, portrait, speaker } = contact;
+    this.panel("deliver", this.state.notice, name, {
+      category: "job",
+      speaker: {
+        displayName: name,
+        portraitName: portrait
+          ? CAST[portrait].name
+          : speaker === "archie"
+            ? name
+            : SPEAKERS[speaker].name,
+      },
+    });
   }
   /**
    * Talk at a story place once its galaxy's chapter is complete (gameplay/quests.md "Repeatable
@@ -3239,6 +3319,7 @@ export class GameModel {
           ...extraChoices,
         ],
         context: `activityActive:${place}`,
+        presentation: { category: "job" },
         text: this.jobObjective ?? "",
         title: speaker,
       };
@@ -3264,6 +3345,7 @@ export class GameModel {
           { id: "skip", label: this.label("activitySkip") },
         ],
         context: "activity:courier",
+        presentation: { category: "job" },
         text: this.label("activityPipChoice"),
         title: speaker,
       };
@@ -3276,6 +3358,7 @@ export class GameModel {
         ...extraChoices,
       ],
       context: `activity:${place}`,
+      presentation: { category: "job" },
       text: this.label(activity.places[place]!),
       title: speaker,
     };
@@ -3417,6 +3500,7 @@ export class GameModel {
   }
   /** Pays the held activity with the job completion notice and frees the galaxy's slot. */
   private finishActivity(galaxy: GalaxyNumber, completionNote?: string): void {
+    const giver = heldActivity(galaxy, this.state)?.place;
     const reward = completeActivity(galaxy, this.state);
     if (!reward) {
       return;
@@ -3424,7 +3508,11 @@ export class GameModel {
     this.state.progress[galaxy].activityCompleted = true;
     this.state.economy.stardust += reward;
     const notice = fill(this.label("jobComplete"), { amount: reward });
-    this.notify(completionNote ? `${notice} ${completionNote}` : notice);
+    this.notifyJobCompletion(
+      galaxy,
+      giver,
+      completionNote ? `${notice} ${completionNote}` : notice,
+    );
     this.recordAchievement({ kind: "activityCompleted" });
   }
   private exchange(key: string): void {
@@ -3432,7 +3520,7 @@ export class GameModel {
     if (!entry) {
       return;
     }
-    this.panel(key, entry.text, entry.speaker);
+    this.panel(key, entry.text, entry.speaker, { category: "story" });
     const flight = this.state.flight;
     if (
       flight?.galaxy === 3 &&
@@ -3862,7 +3950,9 @@ export class GameModel {
       return;
     }
     if (giver) {
-      this.panel("holodiskHandover", this.content.premise.holodisk.handover, giver);
+      this.panel("holodiskHandover", this.content.premise.holodisk.handover, giver, {
+        category: "story",
+      });
     } else {
       this.holodiskMoment();
     }
@@ -4708,7 +4798,7 @@ export class GameModel {
     if (id !== HUB_STATION && this.current.stations.includes(id)) {
       if (this.supplyDue(id)) {
         this.finishActivity(f.galaxy);
-        this.panel("deliver", this.state.notice, "Astra");
+        this.jobCompletionPanel();
       } else {
         this.dock(id, f);
       }
@@ -5319,13 +5409,17 @@ export class GameModel {
     return nearestWorldSafePlace(world, recipients, f.player);
   }
 
-  private rescueContact(galaxy: GalaxyNumber, id: string): RescueHandoff["contact"] {
+  private taskContact(galaxy: GalaxyNumber, id: string): RescueHandoff["contact"] {
     const keeper = keeperAt(this.state, galaxy, id);
     if (keeper?.key === "archie") {
       return { name: speakerName(this.state.progress, "archie"), speaker: "archie" };
     }
     if (keeper) {
-      return { name: stationKeeperPersonalName(galaxy, id), speaker: "station" };
+      return {
+        name: stationKeeperPersonalName(galaxy, id),
+        portrait: keeper.key,
+        speaker: "station",
+      };
     }
     const authored = this.chapterFor(galaxy).dialogue[dialogueKeys[id] ?? id]?.speaker;
     if (!authored) {
@@ -5335,7 +5429,8 @@ export class GameModel {
       (Object.keys(SPEAKERS) as (keyof typeof SPEAKERS)[]).find(
         (key) => SPEAKERS[key].name === authored,
       ) ?? "station";
-    return { name: authored, speaker };
+    const portrait = (Object.keys(CAST) as CastKey[]).find((key) => CAST[key].name === authored);
+    return { name: authored, ...(portrait === undefined ? {} : { portrait }), speaker };
   }
 
   private deliverRescue(flight: FlightState, recipient: JobTarget): void {
@@ -5355,7 +5450,7 @@ export class GameModel {
       itemText: held.item.replace(/^(?:an?) /u, "the "),
       name: this.jobTextIn(flight.galaxy, held).title,
     });
-    const contact = Object.freeze(this.rescueContact(flight.galaxy, recipient.id));
+    const contact = Object.freeze(this.taskContact(flight.galaxy, recipient.id));
     const amount = this.finishJob(flight);
     if (amount !== undefined) {
       this.rescueHandoffs.push(
@@ -5407,14 +5502,23 @@ export class GameModel {
       const tow = CONVERSATIONS.find(
         ({ trigger }) => trigger.kind === "job" && trigger.moment === "towAttached",
       );
-      this.panel("tow", tow?.lines[0]?.text ?? this.label("tow"), "Astra");
+      this.panel("tow", tow?.lines[0]?.text ?? this.label("tow"), "Astra", { category: "job" });
     } else {
-      const party =
-        this.chapter.dialogue[dialogueKeys[held.target.id] ?? held.target.id]?.speaker ?? "Astra";
       this.finishJob(f);
-      this.panel("deliver", this.state.notice, party);
+      this.jobCompletionPanel();
     }
     return true;
+  }
+  private notifyJobCompletion(galaxy: GalaxyNumber, giver: string | undefined, text: string): void {
+    this.notify(text);
+    this.jobCompletion = {
+      clock: this.noticeClock,
+      contact: giver
+        ? this.taskContact(galaxy, giver)
+        : { name: SPEAKERS.astra.name, speaker: "astra" },
+      sequence: ++this.completionSequence,
+      text,
+    };
   }
   /** Pays the held job and refills its board slot. Rescue acknowledgement follows the handoff. */
   private finishJob(flight: FlightState): number | undefined {
@@ -5430,7 +5534,11 @@ export class GameModel {
     delete flight.tow;
     this.state.economy.stardust += reward;
     if (held.type !== "rescue") {
-      this.notify(fill(this.label("jobComplete"), { amount: reward }));
+      this.notifyJobCompletion(
+        flight.galaxy,
+        held.station,
+        fill(this.label("jobComplete"), { amount: reward }),
+      );
       this.jobMoments.push("jobComplete");
     }
     this.recordAchievement({ kind: "jobCompleted" });
@@ -5596,7 +5704,7 @@ export class GameModel {
     if (id === "optional") {
       const entry = this.chapter.dialogue[dialogue.context];
       if (entry?.optional) {
-        this.panel(dialogue.context, entry.optional, entry.speaker);
+        this.panel(dialogue.context, entry.optional, entry.speaker, dialogue.presentation);
       }
       return;
     }

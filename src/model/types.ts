@@ -5,6 +5,7 @@ import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import type { StorySceneId } from "../data/storyShips.ts";
+import type { DialogueCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec, Weapon } from "../data/types.ts";
 import type { AchievementState } from "./achievements.ts";
 import type { EnemyState } from "./ai/index.ts";
@@ -498,6 +499,10 @@ export interface DialogueChoice {
   refused?: boolean;
 }
 export interface DialogueState {
+  presentation?: {
+    readonly category: DialogueCategory;
+    readonly speaker?: { readonly displayName: string; readonly portraitName: string };
+  };
   title: string;
   text: string;
   choices: DialogueChoice[];

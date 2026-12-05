@@ -1,5 +1,7 @@
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import { type DialogueCategory, TASK_COLORS } from "../../data/taskCategories.ts";
+import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {
   type DialoguePanelContainer,
@@ -8,7 +10,15 @@ import {
   dialoguePanelTree,
 } from "../dialoguePanelTree.ts";
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
-import { font, SPACING, STORY_PANEL, TEXT_TOKENS, TYPE, units } from "../layout/index.ts";
+import {
+  font,
+  FRAME_LINE,
+  SPACING,
+  STORY_PANEL,
+  TEXT_TOKENS,
+  TYPE,
+  units,
+} from "../layout/index.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import {
   STORY_PORTRAITS,
@@ -18,6 +28,15 @@ import {
 } from "../story/index.ts";
 
 export const DIALOGUE_PANEL_STYLE = `
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="story"]{--ada-dialogue-accent:${TASK_COLORS.story}}
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="job"]{--ada-dialogue-accent:${TASK_COLORS.job}}
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="project"]{--ada-dialogue-accent:${TASK_COLORS.project}}
+.ada-conversation:where([data-quest]),
+.ada-controls .ada-dialogue-panel[data-quest]{
+  background:color-mix(in srgb, var(--ada-dialogue-accent) 21%, ${UNLISTED_COLOURS.panelFace});
+  outline:${units(FRAME_LINE)} solid var(--ada-dialogue-accent);
+  outline-offset:${units(-FRAME_LINE)}
+}
 .ada-controls .ada-dialogue-frame{
   position:absolute;
   inset:0;
@@ -214,7 +233,12 @@ export function createDialoguePanel(options: {
     setControls(buttons: readonly HTMLElement[]): void {
       controls.replaceChildren(...buttons.map((button) => createFooterFace(button)));
     },
-    showLine(name: DialogueSpeaker | undefined, text: string): void {
+    showLine(name: DialogueSpeaker | undefined, text: string, category?: DialogueCategory): void {
+      if (category) {
+        card.dataset.quest = category;
+      } else {
+        delete card.dataset.quest;
+      }
       const displayName =
         typeof name === "object" ? name.displayName : storySpeakerName(name ?? "");
       const portraitName = typeof name === "object" ? name.portraitName : name;

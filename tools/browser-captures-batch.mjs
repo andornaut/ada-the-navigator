@@ -3847,6 +3847,60 @@ export function batchCaptures(ctx) {
     );
   }
 
+  async function jobCompletionDialogue() {
+    const model = flightModel(1);
+    const { flight, progress } = model.state;
+    const [issuer] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      40000,
+      flight.player,
+    );
+    assert.ok(issuer, "A station issues the survey");
+    ensureStation(CONTENT, issuer.id, flight);
+    model.state.docked = issuer.id;
+    const survey = model.jobBoard().find(({ type }) => type === "survey");
+    assert.ok(survey, "The station posts a survey");
+    assert.equal(model.acceptJob(survey.id), "accepted");
+    const target = model.state.tasks[1].target;
+    model.undock();
+    progress[1].stage = 1;
+    beside(flight, target, { x: 72, y: 0 });
+    withoutEnemies(flight);
+    flight.dangerFor = 0;
+    await open(canonical(model, "job-completion-dialogue"), {
+      frozen: false,
+      viewport: { height: 360, width: 800 },
+    });
+    const page = ctx.page();
+    const scan = page.locator('.ada-use[data-use="scan"]');
+    await scan.click();
+    const receipt = page.locator(".ada-conversation:visible").filter({ hasText: "Scan complete:" });
+    const completion = page.locator('.ada-conversation[data-quest="job"]:visible').filter({
+      hasText: /^Job complete:/u,
+    });
+    await receipt.or(completion).waitFor();
+    if (await receipt.isVisible()) {
+      await receipt.click();
+    }
+    await completion.waitFor();
+    await completion.locator(".ada-conversation-portrait").waitFor();
+    await page.waitForFunction(() => {
+      const portrait = document.querySelector(
+        '.ada-conversation[data-quest="job"] .ada-conversation-portrait',
+      );
+      return portrait && getComputedStyle(portrait).backgroundImage.startsWith("url(");
+    });
+    assert.equal(
+      await completion.evaluate((box) => getComputedStyle(box).outlineColor),
+      "rgb(254, 174, 52)",
+    );
+    await ctx.pageShot("job-completion-dialogue.png");
+    await completion.click();
+    await completion.waitFor({ state: "hidden" });
+  }
+
   async function rescueDelivery() {
     const model = flightModel(1, { unlocked: [1] });
     const { flight, progress } = model.state;
@@ -3910,7 +3964,7 @@ export function batchCaptures(ctx) {
           await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
         }
         await page.clock.runFor(92);
-        const receipt = page.locator(".ada-conversation[data-quest]:visible");
+        const receipt = page.locator('.ada-conversation[data-quest="job"]:visible');
         assert.equal(await receipt.count(), 0, "The receipt waits for the craft effect");
         await ctx.pageShot(`rescue-delivery-${name}-effect.png`);
         await page.clock.runFor(950);
@@ -3928,6 +3982,10 @@ export function batchCaptures(ctx) {
           `+${handoff.reward.amount} Stardust`,
         );
         assert.equal(await receipt.locator(".ada-conversation-quest-icon").count(), 1);
+        assert.equal(
+          await receipt.evaluate((box) => getComputedStyle(box).outlineColor),
+          "rgb(254, 174, 52)",
+        );
         await page.locator('.ada-use[data-use="dock"]').waitFor({ state: "visible" });
         await ctx.pageShot(`rescue-delivery-${name}-receipt.png`);
       },
@@ -5478,7 +5536,7 @@ export function batchCaptures(ctx) {
     const lines = [`Message from ${name}.`, ...message, "Count me in!"];
     await inTurn([...lines.entries()], async ([index, text]) => {
       await page
-        .locator(".ada-conversation:not([hidden])")
+        .locator('.ada-conversation[data-quest="project"]:not([hidden])')
         .filter({ hasText: text })
         .waitFor({ state: "visible", timeout: 60_000 });
       await ctx.pageShot(`${shot}-${index + 1}.png`);
@@ -8349,6 +8407,7 @@ export function batchCaptures(ctx) {
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
     "rescue-delivery": rescueDelivery,
+    "job-completion-dialogue": jobCompletionDialogue,
     "asteroid-clumps": () => asteroidClumps(),
     "asteroid-density": asteroidDensity,
     backdrops,

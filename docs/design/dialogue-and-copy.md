@@ -24,3 +24,4 @@ explicit answer.
 | ada-0370 | Shorten ordinary in-flight speech and lighten its panel     | [ada-0370.md](../work/ada-0370.md) |
 | ada-0460 | Make point-of-interest dialogue respond to explicit Use     | [ada-0460.md](../work/ada-0460.md) |
 | ada-0470 | Answer Use at Pip on the follow legs                        | [ada-0470.md](../work/ada-0470.md) |
+| ada-0516 | Give task dialogue distinct colors and portraits            | [ada-0516.md](../work/ada-0516.md) |

@@ -350,14 +350,21 @@ describe("donating at a station", () => {
     expect(model.state.docked).toBeNull();
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const thanks = sunflower.find(({ id }) => id === "salvageBeacons")!.thanks;
-    const shown: string[] = [];
+    let acknowledgement: GameModel["conversation"] = null;
     for (let t = 0; t < CONVERSATION_TUNING.cooldownSeconds * 4; t += 0.5) {
       model.step(0.5, idle);
-      if (model.conversation) {
-        shown.push(model.conversation.text);
+      const line = model.conversation;
+      if (line?.text === thanks) {
+        acknowledgement = line;
+        break;
       }
     }
-    expect(shown).toContain(thanks);
+    expect(acknowledgement).toMatchObject({
+      name: "Patch",
+      quest: { category: "project" },
+      speaker: "salvager",
+      text: thanks,
+    });
   });
 
   it("keeps donations and reveals across a save", () => {

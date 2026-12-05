@@ -15,6 +15,7 @@ import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
+import { stationKeeperPersonalName } from "./keepers.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
@@ -172,7 +173,15 @@ describe("mechanical outcome retention", () => {
     const before = model.state.economy.stardust;
     model.interact();
     const panel = model.state.dialogue;
-    expect(panel).toMatchObject({ context: "deliver", title: "Astra" });
+    const keeperName = stationKeeperPersonalName(1, issuer!.id);
+    expect(panel).toMatchObject({
+      context: "deliver",
+      presentation: {
+        category: "job",
+        speaker: { displayName: keeperName, portraitName: expect.any(String) },
+      },
+      title: keeperName,
+    });
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.state.economy.stardust).toBe(before + questReward(reward));
     model.closeInteraction();

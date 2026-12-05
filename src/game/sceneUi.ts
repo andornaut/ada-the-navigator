@@ -1578,7 +1578,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   // UI covers retain the scene box beneath their scrim; actual interaction replaces it.
   const showsLine = line !== null && !sceneCovered;
   // A notice waits hidden under a card, a station or a story moment (GameModel.noticeOpacity).
-  const showsNotice = notice !== "" && !sceneCovered && scene.model.noticeOpacity > 0;
+  const showsNotice = notice !== "" && !sceneCovered && scene.model.textNoticeOpacity > 0;
   const networkPlay = showNetworkPlay(
     scene,
     !showsLine &&
@@ -1889,7 +1889,7 @@ export function refreshScene(scene: UiContext, covered = false): void {
   });
   scene.controls.setAchievements(scene.model.achievements);
   const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
-  scene.shell.render(state, screen, continuation.canContinue, continuation.noticeOpacity);
+  scene.shell.render(state, screen, continuation.canContinue, continuation.textNoticeOpacity);
   const interactionPanel = screen === "space" && state.dialogue?.text ? state.dialogue : null;
   const interactionGalaxy = state.flight?.galaxy ?? state.selectedGalaxy;
   interactionCards.get(scene)?.show(

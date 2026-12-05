@@ -31,7 +31,7 @@ export function rescueHandoffLine(
   if (display.dismissed || flight.time - started < rescueHandoffSeconds(reducedMotion)) {
     return null;
   }
-  const { name, speaker } = handoff.contact;
+  const { name, portrait, speaker } = handoff.contact;
   const { quest, reward } = handoff;
   const key =
     speaker === "astra"
@@ -51,7 +51,9 @@ export function rescueHandoffLine(
     mood: "neutral",
     name,
     named: true,
+    ...(portrait === undefined ? {} : { portrait }),
     quest: {
+      category: "job",
       icon: uiIconUrl(chipGlyph(quest.icon)!),
       ...(reward.amount > 0
         ? {

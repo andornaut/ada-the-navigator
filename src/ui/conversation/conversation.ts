@@ -4,7 +4,13 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
 import { isCapitalCaptain } from "../../data/capitalCaptains.ts";
-import { castPortrait, type CastPortraitSheet, SPEAKER_CAST } from "../../data/cast.ts";
+import {
+  castFrames,
+  type CastKey,
+  castPortrait,
+  type CastPortraitSheet,
+  SPEAKER_CAST,
+} from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
 import type { Mood, Speaker } from "../../data/conversations.ts";
@@ -12,8 +18,7 @@ import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { TASK_COLORS } from "../../data/taskCategories.ts";
-import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
+import type { DialogueCategory } from "../../data/taskCategories.ts";
 import {
   activityOfferName,
   type DialogueState,
@@ -88,7 +93,10 @@ export interface ConversationLineView {
   readonly speaker: Speaker;
   readonly text: string;
   readonly desktop?: string;
+  readonly opacity?: number;
+  readonly portrait?: CastKey;
   readonly quest?: {
+    readonly category: DialogueCategory;
     readonly icon?: string;
     readonly reward?: { readonly icon: string; readonly label: string };
   };
@@ -249,12 +257,6 @@ export const CONVERSATION_STYLE = `
 
 .ada-conversation[data-emergency]{
   z-index:${EMERGENCY_RETURN.layers.dialogue}
-}
-
-.ada-conversation[data-quest]{
-  background:${UNLISTED_COLOURS.panelFace};
-  outline:${units(FRAME_LINE)} solid ${TASK_COLORS.story};
-  outline-offset:${units(-FRAME_LINE)}
 }
 
 .ada-conversation-quest-icon,
@@ -476,6 +478,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
   }
   let shown = "";
   let shownFrame = -1;
+  let keeperFrame: number | undefined;
   return {
     dispose: () => {
       disposed = true;
@@ -498,7 +501,11 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         shown = key;
         root.hidden = line === null;
         root.toggleAttribute("data-emergency", line?.key === EMERGENCY_RETURN.key);
-        root.toggleAttribute("data-quest", line?.quest !== undefined);
+        if (line?.quest) {
+          root.dataset.quest = line.quest.category;
+        } else {
+          delete root.dataset.quest;
+        }
         const earned = line?.quest?.reward;
         reward.hidden = earned === undefined;
         reward.replaceChildren();
@@ -508,7 +515,12 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
           root.toggleAttribute("data-named", line.named);
           root.toggleAttribute("data-transmission", isCapitalCaptain(line.speaker));
           face.dataset.speaker = line.speaker;
-          selectPortraitCrop(face, CAST_COMPACT[line.speaker]);
+          const keeper = line.portrait ? castPortrait(line.portrait, true) : undefined;
+          keeperFrame = line.portrait ? castFrames(line.portrait).neutral : undefined;
+          face.style.background = keeper
+            ? portraitBackground(keeper, portrait.art, keeperFrame)
+            : "";
+          selectPortraitCrop(face, keeper ?? CAST_COMPACT[line.speaker]);
           name.textContent = line.name;
           // Keyboard wording is words alone; touch wording follows each named control with its icon.
           if (desktop && !line.text.includes("{useIcon}")) {
@@ -537,7 +549,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         }
         shownFrame = -1;
       }
-      let opacity = "";
+      let opacity = line?.opacity === undefined || line.opacity === 1 ? "" : String(line.opacity);
       if (line?.discoveryFadeEnd !== undefined) {
         const fade = (reducedMotion ? NOTICE_TIMING.reducedFadeMs : NOTICE_TIMING.fadeMs) / 1000;
         const remaining = line.discoveryFadeEnd - line.elapsed;
@@ -546,7 +558,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
       if (root.style.opacity !== opacity) {
         root.style.opacity = opacity;
       }
-      const frame = line ? portraitFrame(reducedMotion, line) : -1;
+      const frame = line ? (keeperFrame ?? portraitFrame(reducedMotion, line)) : -1;
       if (frame !== shownFrame) {
         shownFrame = frame;
         face.dataset.frame = String(frame);
@@ -634,6 +646,7 @@ export function createInteractionCard(
   let leaveView: (() => void) | undefined;
   let returnFocus: HTMLElement | null = null;
   let signature = "";
+  let presentation: DialogueState["presentation"];
   let checkedAttached = false;
   const hide = () => {
     modal.hidden = true;
@@ -774,7 +787,7 @@ export function createInteractionCard(
     card.card.toggleAttribute("data-topic-page", state.topicExitLabel !== undefined);
     card.card.toggleAttribute("data-choice-page", state.atChoice || state.topics.length > 0);
     const line = state.line;
-    card.showLine(line?.speaker, line?.text ?? "");
+    card.showLine(presentation?.speaker ?? line?.speaker, line?.text ?? "", presentation?.category);
     skip.hidden = !state.canSkip;
     if (reveal) {
       modal.hidden = false;
@@ -841,6 +854,7 @@ export function createInteractionCard(
         }
       }
       context = nextContext;
+      presentation = panel.presentation;
       const copy = interactionCopy(context, panel);
       state.show(copy, panel);
       const next = JSON.stringify(panel);
