@@ -60,12 +60,16 @@ import type { Asset } from "./sceneShared.ts";
 
 const m1 = ASTEROID_ART.asteroids.find(({ id }) => id === "asteroid-m1")!;
 const claim = GALAXY_FAMILIES.find(({ family }) => family === "claim")!;
-const source = ts.createSourceFile(
-  "sceneAssets.ts",
-  readFileSync(new URL("./sceneAssets.ts", import.meta.url), "utf8"),
-  ts.ScriptTarget.Latest,
-  true,
-);
+function readSource(file: string): ts.SourceFile {
+  return ts.createSourceFile(
+    file,
+    readFileSync(new URL(file, import.meta.url), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+}
+const source = readSource("./sceneAssets.ts");
+const rockSheets = readSource("./sceneAssets/rockSheets.ts");
 const names = new Set([
   "PHANTOM_CRAFT_JETS_KEY",
   "PHANTOM_CRAFT_JETS_PATH",
@@ -102,21 +106,25 @@ const names = new Set([
   "readEnemyArt",
   "replaceImage",
   "rockTexture",
-  "queueRockSheetFrame",
   "queueRockSvg",
+  "rockSheetPorts",
 ]);
-const code = source.statements
-  .filter((node) => {
-    if (ts.isFunctionDeclaration(node)) {
-      return names.has(node.name?.text ?? "");
-    }
-    return (
-      ts.isVariableStatement(node) &&
-      node.declarationList.declarations.some(({ name }) => names.has(name.getText(source)))
-    );
-  })
-  .map((node) => node.getText(source).replace(/^export /u, ""))
-  .join("\n");
+const code = [
+  ...rockSheets.statements
+    .filter((node) => !ts.isImportDeclaration(node))
+    .map((node) => node.getText(rockSheets).replace(/^export /u, "")),
+  ...source.statements
+    .filter((node) => {
+      if (ts.isFunctionDeclaration(node)) {
+        return names.has(node.name?.text ?? "");
+      }
+      return (
+        ts.isVariableStatement(node) &&
+        node.declarationList.declarations.some(({ name }) => names.has(name.getText(source)))
+      );
+    })
+    .map((node) => node.getText(source).replace(/^export /u, "")),
+].join("\n");
 
 function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
   const events = new EventEmitter();
@@ -185,6 +193,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     textures: { exists: (key: string) => textures.has(key) },
   };
   const context = createContext({
+    ASTEROID_ART,
     ENEMY_HEADINGS,
     GALAXY_FAMILIES,
     GALAXY_ID,
@@ -214,7 +223,6 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     galaxyTowKey,
     hullDesign,
     hullDesignClass,
-    loadingRockSheets: new WeakMap(),
     materialShipHeading: () => undefined,
     mergeEnemyAssets,
     queueBackdrop: backdrop,
@@ -225,12 +233,6 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     readShards,
     readShipJets,
     readSidecars,
-    rockSheetFrames: new Map(
-      m1.frames.map(({ file }, index) => [
-        file,
-        { id: `asteroid-m1-${index}`, path: m1.svgSheet, ...m1.frame },
-      ]),
-    ),
     vectorRaster,
     vectorSheetKey,
     vectorSheetSource: extract,
@@ -867,6 +869,8 @@ describe("deferred core capital sheets", () => {
     f.events.emit(`filecomplete-xml-${key}`, key, "xml", document);
     expect(f.extract).toHaveBeenCalledExactlyOnceWith(document, path, {
       id: "asteroid-m1-0",
+      intrinsicHeight: m1.frame.height,
+      intrinsicWidth: m1.frame.width,
       path,
       ...m1.frame,
     });
@@ -879,6 +883,43 @@ describe("deferred core capital sheets", () => {
       scale: ASTEROID_ART.displayScale,
     });
     expect(f.xml).toHaveBeenCalledOnce();
+  });
+
+  it("tracks rock frame descendants of an arrival and shares one XML request", () => {
+    const f = fixture();
+    const { load } = f.scene;
+    const queued = (type: string, key: string) => {
+      const file = { key, type };
+      load.list.add(file);
+      f.events.emit("addfile", key, type, load, file);
+      return file;
+    };
+    f.xml.mockImplementation((key: string) => queued("xml", key));
+    f.loadRaster.mockImplementation((key: string) => queued("svg", key));
+
+    const arrival = f.arrivalLoads(f.scene);
+    const first = m1.frames[0]!.file;
+    const next = m1.frames[1]!.file;
+    const path = m1.svgSheet!;
+    const key = vectorSheetKey(path);
+    arrival.queue(() => {
+      f.rockTexture(f.scene, first);
+      f.rockTexture(f.scene, next);
+    });
+    expect(f.xml).toHaveBeenCalledExactlyOnceWith(key, path);
+    expect(arrival.pending()).toBe(true);
+    load.list.delete([...load.list].find((file) => file.key === key)!);
+    const unrelated = queued("svg", "unrelated");
+    f.events.emit(`filecomplete-xml-${key}`, key, "xml", {});
+    expect(f.loadRaster.mock.calls.map(([file]) => file)).toEqual([first, next]);
+    expect(arrival.pending()).toBe(true);
+    for (const file of load.list) {
+      if (file !== unrelated) {
+        load.list.delete(file);
+      }
+    }
+    expect(arrival.pending()).toBe(false);
+    arrival.dispose();
   });
 
   it("reuses cached XML, deduplicates requests and publishes the whole set after late file success", () => {

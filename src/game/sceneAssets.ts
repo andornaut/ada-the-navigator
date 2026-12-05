@@ -100,6 +100,7 @@ import {
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
+import { queueRockSheetFrame, rockSheetKey } from "./sceneAssets/rockSheets.ts";
 import type { Asset } from "./sceneShared.ts";
 
 interface MaterialCache {
@@ -629,9 +630,9 @@ export function preloadTravelArt(
     for (const { file } of art.frames) {
       if (!scene.textures.exists(file)) {
         rockFiles.add(file);
-        const frame = rockSheetFrames.get(file);
-        if (frame) {
-          rockFiles.add(vectorSheetKey(frame.path));
+        const key = rockSheetKey(file);
+        if (key) {
+          rockFiles.add(key);
         }
       }
     }
@@ -1034,87 +1035,12 @@ export function readGalaxyArt(scene: AssetsContext): void {
     (linkedPhantom ? readMarloArt(whaleData, whaleFrames) : undefined);
 }
 
-interface RockSheetFrame {
-  readonly path: string;
-  readonly id: string;
-  readonly width: number;
-  readonly height: number;
-  readonly intrinsicWidth: number;
-  readonly intrinsicHeight: number;
-}
-
-const rockSheetFrames = new Map<string, RockSheetFrame>();
-function registerRockSheets(rocks: readonly AsteroidArt[], intrinsicScale: number): void {
-  for (const rock of rocks) {
-    const path = rock.svgSheet;
-    if (!path) {
-      continue;
-    }
-    const { height, width } = rock.frame;
-    rock.frames.forEach(({ file }, index) => {
-      rockSheetFrames.set(file, {
-        height,
-        id: `${rock.id}-${index}`,
-        intrinsicHeight: height * intrinsicScale,
-        intrinsicWidth: width * intrinsicScale,
-        path,
-        width,
-      });
-    });
-  }
-}
-registerRockSheets([...ASTEROID_ART.asteroids, ...ASTEROID_ART.crystals.rocks], 1);
-
 function queueRockSvg(scene: AssetsContext, file: string, path: string): void {
   const factor = scene.asteroidArt.displayScale;
   queueSvg(scene, { key: file, path, size: (scale) => ({ scale: scale * factor }) });
 }
 
-const loadingRockSheets = new WeakMap<AssetsContext, Map<string, string[]>>();
-
-function queueRockSheetFrame(scene: AssetsContext, file: string, frame: RockSheetFrame): void {
-  const { path } = frame;
-  const key = vectorSheetKey(path);
-  const queueFrame = (logicalFile: string, xml: Document): void => {
-    try {
-      const source = vectorSheetSource(xml, path, rockSheetFrames.get(logicalFile)!);
-      queueRockSvg(scene, logicalFile, source);
-    } catch (error) {
-      // Malformed optional art keeps the same fallback as a missing individual rock frame.
-      console.warn(error);
-    }
-  };
-  const xml = scene.cache.xml.get(key) as Document | undefined;
-  if (xml) {
-    queueFrame(file, xml);
-    scene.rockQueued = true;
-    return;
-  }
-  let loading = loadingRockSheets.get(scene);
-  if (!loading) {
-    loading = new Map();
-    loadingRockSheets.set(scene, loading);
-  }
-  const pending = loading.get(path);
-  if (pending) {
-    pending.push(file);
-    return;
-  }
-  const requested = [file];
-  loading.set(path, requested);
-  // The loader's existing automatic retry repeats the XML request with the same key.
-  scene.load.once(
-    `filecomplete-xml-${key}`,
-    followArrivalLoad(scene, (_key: string, _type: string, source: Document) => {
-      loading.delete(path);
-      for (const logicalFile of requested) {
-        queueFrame(logicalFile, source);
-      }
-    }),
-  );
-  scene.load.xml(key, path);
-  scene.rockQueued = true;
-}
+const rockSheetPorts = { followArrivalLoad, queueRockSvg };
 
 /** Whether a rock or backdrop SVG is ready; a missing one is queued for the next load. */
 export function rockTexture(scene: AssetsContext, file: string): boolean {
@@ -1123,10 +1049,7 @@ export function rockTexture(scene: AssetsContext, file: string): boolean {
   }
   if (!scene.rockRequests.has(file) && scene.asteroidArt) {
     scene.rockRequests.add(file);
-    const frame = rockSheetFrames.get(file);
-    if (frame) {
-      queueRockSheetFrame(scene, file, frame);
-    } else {
+    if (!queueRockSheetFrame(scene, rockSheetPorts, file)) {
       queueRockSvg(scene, file, file);
       scene.rockQueued = true;
     }
