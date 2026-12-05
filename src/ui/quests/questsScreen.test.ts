@@ -598,8 +598,8 @@ it("offers Track job for an untracked active job and Stop tracking for a tracked
 
 it("tracks the chosen project through the selected map place without replacing the button", () => {
   const project: QuestEntry = {
-    ...trackableJob,
-    id: "greenhouse-ring",
+    ...entry,
+    id: "greenhouseRing",
     line: { kind: "job", target: "station", text: "Greenhouse ring" },
     project: true,
   };
@@ -613,6 +613,7 @@ it("tracks the chosen project through the selected map place without replacing t
   screen.setState([entry, project], [], 1);
   screen.openContext({ quests: [entry, project], targetId: "station", toggleTracking });
   const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === project.id);
+  expect(row?.querySelectorAll("img")[0]?.src).toBe(uiIconUrl("icon-project-greenhouse-ring"));
   clickQuestAction(row!);
   const button = trackButton(root)!;
   expect(button.textContent).toBe("Track project");

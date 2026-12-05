@@ -5,6 +5,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
 import type { MapSymbol } from "../../data/destinations.ts";
+import { galaxyProjects } from "../../data/projects.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -160,6 +161,12 @@ export function questContextIcon(
   }
   const [entry] = context.quests;
   if (context.quests.length === 1 && entry) {
+    if (entry.project) {
+      const icon = galaxyProjects(entry.galaxy).find(({ id }) => id === entry.id)?.icon;
+      if (icon) {
+        return uiIconUrl(icon);
+      }
+    }
     if (entry.jobType) {
       return uiIconUrl(chipGlyph({ jobType: entry.jobType, symbol: "job" })!);
     }
