@@ -770,58 +770,58 @@ Pickup gain ticks read "+" then the gain in the same format as the count
 
 The shield shop row reuses the existing `shield` label.
 
-| Key                  | Text                                                                      |
-| -------------------- | ------------------------------------------------------------------------- |
-| `stardust`           | Stardust                                                                  |
-| `stardustAmount`     | {amount} Stardust                                                         |
-| `station`            | Station                                                                   |
-| `shop`               | Shop                                                                      |
-| `shopWeapons`        | Weapons                                                                   |
-| `shopShip`           | Ship                                                                      |
-| `owned`              | Owned                                                                     |
-| `level`              | Level {level} of {max}                                                    |
-| `confirmTitle`       | Buy {name}?                                                               |
-| `confirmLeft`        | {amount} left after                                                       |
-| `confirmBuy`         | Buy                                                                       |
-| `confirmCancel`      | Cancel                                                                    |
-| `projects`           | Projects                                                                  |
-| `donate`             | Donate                                                                    |
-| `jobsRewards`        | Rewards |
-| `projectContributions`   | Donations |
-| `projectContribution`    | Donation |
-| `questReward`          | Reward |
-| `jobsEarnStardust`   | Jobs, earn Stardust |
-| `projectsSpendStardust` | Community projects, spend Stardust |
-| `donateAmount`       | Donate {amount} Stardust |
-| `projectFunded`      | Funded                                                                    |
-| `ammoPack`           | {weapon} ammo                                                             |
-| `ammoPackCount`      | ×{count}                                                                  |
-| `outOfAmmo`          | Out of ammo.                                                              |
-| `weaponAmmoLabel`    | {weapon}, {count} left                                                    |
-| `projectProgress`    | {paid} of {price}                                                         |
-| `donateTitle`        | Donate to {name}?                                                         |
-| `undock`             | Undock                                                                    |
-| `stationWelcome`     | Welcome aboard. Trade your Stardust, or take a job.                       |
-| `inUse`              | In use                                                                    |
-| `paintClassic`       | Classic paint                                                             |
-| `paintCobalt`        | Cobalt paint                                                              |
-| `paintSeafoam`       | Obsidian paint                                                            |
-| `paintGraphite`      | Crimson paint                                                             |
-| `paintIris`          | Iris paint                                                                |
-| `paintAmber`         | Amber paint                                                               |
-| `aboutHeavyMissile`  | One slow missile with a big blast.                                        |
-| `aboutRapidMissile`  | Quick missiles with a small blast.                                        |
-| `aboutMultiLaser`    | A fan of laser bolts that grows with each level.                          |
-| `aboutScattershot`   | A wide spread, strongest up close.                                        |
-| `aboutPhaser`        | An instant beam that pierces targets in its path.                         |
-| `jumpHome`           | Astra jumped you back to Earth to recharge. Your story progress is saved. |
-| `engineTuning`       | Engine                                                                    |
-| `tractorBeam`        | Tractor beam                                                              |
-| `shipPaint`          | Ship paint                                                                |
-| `detailMaxed`        | Fully upgraded.                                                           |
-| `detailUnlimited`    | Unlimited                                                                 |
-| `detailIncludesAmmo` | Comes with 3 ammo packs.                                                  |
-| `detailClose`        | Close                                                                     |
+| Key                     | Text                                                                      |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `stardust`              | Stardust                                                                  |
+| `stardustAmount`        | {amount} Stardust                                                         |
+| `station`               | Station                                                                   |
+| `shop`                  | Shop                                                                      |
+| `shopWeapons`           | Weapons                                                                   |
+| `shopShip`              | Ship                                                                      |
+| `owned`                 | Owned                                                                     |
+| `level`                 | Level {level} of {max}                                                    |
+| `confirmTitle`          | Buy {name}?                                                               |
+| `confirmLeft`           | {amount} left after                                                       |
+| `confirmBuy`            | Buy                                                                       |
+| `confirmCancel`         | Cancel                                                                    |
+| `projects`              | Projects                                                                  |
+| `donate`                | Donate                                                                    |
+| `jobsRewards`           | Rewards                                                                   |
+| `projectContributions`  | Donations                                                                 |
+| `projectContribution`   | Donation                                                                  |
+| `questReward`           | Reward                                                                    |
+| `jobsEarnStardust`      | Jobs, earn Stardust                                                       |
+| `projectsSpendStardust` | Community projects, spend Stardust                                        |
+| `donateAmount`          | Donate {amount} Stardust                                                  |
+| `projectFunded`         | Funded                                                                    |
+| `ammoPack`              | {weapon} ammo                                                             |
+| `ammoPackCount`         | ×{count}                                                                  |
+| `outOfAmmo`             | Out of ammo.                                                              |
+| `weaponAmmoLabel`       | {weapon}, {count} left                                                    |
+| `projectProgress`       | {paid} of {price}                                                         |
+| `donateTitle`           | Donate to {name}?                                                         |
+| `undock`                | Undock                                                                    |
+| `stationWelcome`        | Welcome aboard. Trade your Stardust, or take a job.                       |
+| `inUse`                 | In use                                                                    |
+| `paintClassic`          | Classic paint                                                             |
+| `paintCobalt`           | Cobalt paint                                                              |
+| `paintSeafoam`          | Obsidian paint                                                            |
+| `paintGraphite`         | Crimson paint                                                             |
+| `paintIris`             | Iris paint                                                                |
+| `paintAmber`            | Amber paint                                                               |
+| `aboutHeavyMissile`     | One slow missile with a big blast.                                        |
+| `aboutRapidMissile`     | Quick missiles with a small blast.                                        |
+| `aboutMultiLaser`       | A fan of laser bolts that grows with each level.                          |
+| `aboutScattershot`      | A wide spread, strongest up close.                                        |
+| `aboutPhaser`           | An instant beam that pierces targets in its path.                         |
+| `jumpHome`              | Astra jumped you back to Earth to recharge. Your story progress is saved. |
+| `engineTuning`          | Engine                                                                    |
+| `tractorBeam`           | Tractor beam                                                              |
+| `shipPaint`             | Ship paint                                                                |
+| `detailMaxed`           | Fully upgraded.                                                           |
+| `detailUnlimited`       | Unlimited                                                                 |
+| `detailIncludesAmmo`    | Comes with 3 ammo packs.                                                  |
+| `detailClose`           | Close                                                                     |
 
 ## Exchange
 

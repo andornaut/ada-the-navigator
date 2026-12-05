@@ -637,20 +637,33 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   jobsPanes.className = "ada-station-panes";
   const jobsPane = document.createElement("section");
   const projectsPane = document.createElement("section");
-  const contributionLabel = CONTENT.labels.projectContribution ?? "";
-  const stardustLabel = CONTENT.labels.stardust ?? "";
-  for (const [pane, label, term, category] of [
-    [jobsPane, labels.jobs, CONTENT.labels.jobsRewards ?? "", "job"],
-    [projectsPane, labels.communityProjects, CONTENT.labels.projectContributions ?? "", "project"],
+  const donationLabel = CONTENT.labels.projectContribution ?? "";
+  for (const [pane, label, term, direction, spoken, category] of [
+    [
+      jobsPane,
+      labels.jobs,
+      CONTENT.labels.jobsRewards,
+      "+",
+      CONTENT.labels.jobsEarnStardust,
+      "job",
+    ],
+    [
+      projectsPane,
+      labels.communityProjects,
+      CONTENT.labels.projectContributions,
+      "−",
+      CONTENT.labels.projectsSpendStardust,
+      "project",
+    ],
   ] as const) {
     const heading = document.createElement("h3");
     heading.textContent = label;
     heading.style.color = TASK_COLORS[category];
-    heading.setAttribute("aria-label", `${label} (${term} ${stardustLabel})`);
+    heading.setAttribute("aria-label", spoken ?? label);
     const hint = document.createElement("span");
     hint.className = "ada-station-pane-hint";
     hint.setAttribute("aria-hidden", "true");
-    hint.textContent = term;
+    hint.textContent = `${term} ${direction}`;
     heading.append(hint);
     pane.append(heading);
   }
@@ -1087,11 +1100,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     action: string,
     options: {
       readonly item?: { readonly name: string; readonly icon: HTMLElement };
+      readonly donation?: number;
       readonly reason?: string;
       readonly size?: CardSize;
     } = {},
   ): void => {
-    const { item, reason, size = "small" } = options;
+    const { donation, item, reason, size = "small" } = options;
     confirmCard.frame.dataset.cardSize = size;
     confirmationRefusal = reason;
     confirmCard.frame.hidden = false;
@@ -1108,7 +1122,20 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmCard.title.textContent = title;
     }
     confirmCard.frame.setAttribute("aria-label", title);
-    buyAction.setLabel(action);
+    if (donation !== undefined && donation > 0) {
+      const template = CONTENT.labels.donateAmount ?? "";
+      const text = fill(template, { amount: donation });
+      buyAction.setLabel(text);
+      const label = buy.querySelector<HTMLElement>(".ui-control-label");
+      if (label) {
+        setDialogueText(label, {
+          icons: [{ end: text.length, icon: "stardust", start: template.indexOf("{amount}") }],
+          text,
+        });
+      }
+    } else {
+      buyAction.setLabel(action);
+    }
     const content = [...parts];
     if (reason) {
       const notice = prose("ada-confirm-about ada-confirm-reason", reason);
@@ -1140,9 +1167,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     line.append(amount, spoken);
     return line;
   };
-  const contributionLine = (value: number): HTMLDivElement =>
+  const donationLine = (value: number): HTMLDivElement =>
     stardustLine(
-      contributionLabel,
+      donationLabel,
       value,
       fill(CONTENT.labels.stardustAmount ?? "", { amount: value }),
     );
@@ -1177,7 +1204,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     if (request.price !== null) {
       if (catalog === "projects") {
-        parts.push(contributionLine(request.price));
+        parts.push(donationLine(request.price));
       } else {
         const price = document.createElement("div");
         price.className = "ada-confirm-price";
@@ -1187,6 +1214,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       }
     }
     showConfirmation(request.title, parts, request.action, {
+      ...(catalog === "projects" && request.kind === "confirm" ? { donation: request.price } : {}),
       ...(detail
         ? {
             item: {
@@ -1234,9 +1262,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const parts = [
       well(row.glyph, { large: true }),
       prose("ada-confirm-about", row.projectDetails ?? row.level),
-      contributionLine(noStardust ? 0 : (row.price ?? 0)),
+      donationLine(noStardust ? 0 : (row.price ?? 0)),
     ];
-    showConfirmation(row.name, parts, labels.jobAccept, {
+    showConfirmation(row.name, parts, CONTENT.labels.donate ?? "", {
       reason: noStardust
         ? "You have 0 Stardust. Any amount helps when you return."
         : (row.reason ?? CONTENT.labels.projectUnavailable!),

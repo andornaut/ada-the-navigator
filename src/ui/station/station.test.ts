@@ -1720,28 +1720,28 @@ it("uses one standard native click for footer and confirmation actions", () => {
   expect(f.buy).toHaveBeenCalledOnce();
 });
 
-it("gives each board heading one spoken Stardust hint", () => {
+it("gives the board headings opposite visual directions and explicit spoken cues", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
   const hints = f.native.get("jobs-back")!.body.querySelectorAll(".ada-station-pane-hint");
   expect(hints.map((hint) => hint.parentElement?.getAttribute("aria-label"))).toEqual([
-    `${f.labels.jobs} (Rewards Stardust)`,
-    `${f.labels.communityProjects} (Contributions Stardust)`,
+    "Jobs, earn Stardust",
+    "Community projects, spend Stardust",
   ]);
-  expect(hints.map((hint) => hint.textContent)).toEqual(["Rewards", "Contributions"]);
+  expect(hints.map((hint) => hint.textContent)).toEqual(["Rewards +", "Donations −"]);
   expect(hints.map((hint) => hint.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
 });
 
-function expectContribution(detail: StationFixtureNode, visible: number): void {
+function expectDonation(detail: StationFixtureNode, visible: number): void {
   const lines = detail.querySelectorAll(".ada-confirm-stardust");
   expect(lines).toHaveLength(1);
   const [amount, spoken] = lines[0]!.children;
-  expect(amount?.textContent).toBe(`Contribution: ${visible}`);
+  expect(amount?.textContent).toBe(`Donation: ${visible}`);
   expect(amount?.getAttribute("aria-hidden")).toBe("true");
   expect(amount?.querySelector(".ada-dialogue-inline")?.textContent).toBe(String(visible));
   expect(amount?.querySelectorAll("img")).toHaveLength(1);
-  expect(spoken?.textContent).toBe(`Contribution: ${visible} Stardust`);
+  expect(spoken?.textContent).toBe(`Donation: ${visible} Stardust`);
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
 }
 
@@ -1838,7 +1838,7 @@ it("opens Jobs and Projects and can donate at a station with Projects", () => {
   expect(projects.parentElement?.hidden).toBe(false);
   f.request.mockReturnValue({
     about: "Restore the orchard.",
-    action: f.labels.jobAccept,
+    action: "Donate",
     kind: "confirm",
     price: 10,
     title: "Orchard",
@@ -1849,25 +1849,33 @@ it("opens Jobs and Projects and can donate at a station with Projects", () => {
   expect(confirmation.body.querySelector(".ada-confirm-about")?.textContent).toBe(
     "Restore the orchard.",
   );
-  expectContribution(confirmation.body, 10);
+  expectDonation(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
-  expect(f.action("confirm-buy").textContent).toBe(f.labels.jobAccept);
-  f.activate(f.action("confirm-buy"));
+  const button = f.action("confirm-buy");
+  const phrase = button.querySelector(".ada-dialogue-inline");
+  expect(button.textContent).toBe("Donate 10 Stardust");
+  expect(phrase?.textContent).toBe("10 Stardust");
+  expect(phrase?.querySelectorAll("img")).toHaveLength(1);
+  expect(phrase?.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+  f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
 });
 
-it("labels a guarded project contribution without authorizing its purchase", () => {
+it("labels a zero donation without authorizing payment", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
+  f.balance.mockReturnValue({ ore: 25, stardust: 0 });
   f.request.mockReturnValue({ kind: "refused" });
   f.activate(row);
   const confirmation = f.native.get("confirm-cancel-x")!;
-  expectContribution(confirmation.body, 10);
+  expectDonation(confirmation.body, 0);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const accept = f.action("confirm-buy");
+  expect(accept.textContent).toBe("Donate");
+  expect(accept.querySelector("img")).toBeNull();
   expect(accept.getAttribute("aria-disabled")).toBe("true");
   f.activate(accept);
   expect(f.context.refuse.mock.calls[0]?.[0]).toBe(accept);

@@ -1109,7 +1109,7 @@ export function buildScene(scene: UiContext): void {
           ? { kind: "refused" }
           : {
               about: label(`projectAbout${view.copy}`),
-              action: label("jobAccept"),
+              action: label("donate"),
               kind: "confirm",
               price: donation.amount,
               title: fill(label("donateTitle"), { name: view.name }),
