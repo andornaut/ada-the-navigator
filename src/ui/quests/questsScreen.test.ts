@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -369,7 +371,9 @@ it("releases the permanent Quests binding if attachment throws after insertion",
       const append = root.append.bind(root);
       vi.spyOn(root, "append").mockImplementation((...nodes) => {
         append(...nodes);
-        close = nodes[0]!.querySelectorAll("button")[0] as unknown as HTMLElement;
+        const [frame] = nodes;
+        assert(frame instanceof QuestNode);
+        close = frame.querySelectorAll("button")[0] as unknown as HTMLElement;
         actionBinding.assertAdaActionMetadata(close);
         throw Error("attachment failed");
       });
