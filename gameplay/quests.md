@@ -1142,7 +1142,6 @@ rules.
 | Complete Arsenal    | Upgrade every weapon to its final level.                      |
 | Shipshape           | Upgrade one piece of equipment to its final level.            |
 | Full Refit          | Upgrade every piece of equipment to its final level.          |
-| Full Magazine       | Hold 9,999 ammo for one weapon.                               |
 | Seasoned Pilot      | Defeat 100 enemies.                                           |
 | Veteran Navigator   | Defeat 1,000 enemies.                                         |
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
@@ -1162,9 +1161,9 @@ appear at once.
 Home Again celebrates Phantom’s final quest. After Archie surrenders and the
 player finishes the aftermath conversation, play Astra’s line and the rose
 trophy notice when flight returns. Good Nose, Smooth Flight, Blockade
-Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular and
-the five earlier chapter-completion badges are retired. Keep any earned IDs as history,
-separate from current catalog totals.
+Breaker, Community Builder, Good Neighbor, Good Cause, Local Regular, Full
+Magazine and the five earlier chapter-completion badges are retired. Keep
+any earned IDs as history, separate from current catalog totals.
 
 A Different Way uses Replay chapter in Ada’s room. Choose a different
 opening or resolution branch from the same choice’s previously saved answer,
@@ -1235,13 +1234,11 @@ even when earlier galaxies cap their shop offers at Level 3. The weapon
 roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
 and Phaser. The equipment tracks are Engine, Shield and Tractor beam. Paint
 has its own collection achievement. Count earned maxima by distinct weapon
-or equipment track. Full Magazine uses the shared ammo capacity, currently
-9,999, for any one owned weapon with finite ammo. Firing after reaching the
-cap leaves the unlock earned.
+or equipment track.
 
-Award upgrade and ammo milestones through normal purchases and gains, using
-the live loadout for in-flight gains. Direct cheat grants do not count as
-earned maxima. Backfill from verifiable earned facts where available.
+Award upgrade milestones through normal purchases and gains, using the live
+loadout for in-flight gains. Direct cheat grants do not count as earned
+maxima. Backfill from verifiable earned facts where available.
 
 Seasoned Pilot and Veteran Navigator count combat defeats across all six
 galaxies. Start from the sum of existing saved enemy destruction counts and
@@ -1308,7 +1305,6 @@ Preserve urgent dialogue priority.
 | Complete Arsenal    | Every weapon at its best. Good thing you only need one trigger.            |
 | Shipshape           | That’s the last upgrade for this part. I can hear it humming.              |
 | Full Refit          | Engines, shields, tractor beam. All set. Penny inspected the seats.        |
-| Full Magazine       | The ammo locker’s full. I checked twice.                                   |
 | Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
@@ -1338,29 +1334,28 @@ with tracked progress. Use “{have} of {need}” for counts and “{percent}% m
 for Full Circle. Counts are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
-| Name               | Counts                                                     |
-| ------------------ | ---------------------------------------------------------- |
-| Cartographer       | Landmarks ever charted in the galaxy with the most         |
-| Astra's Atlas      | Landmarks ever charted across all six galaxies             |
-| Full Circle        | Highest percentage mapped in any galaxy, of 100            |
-| Six Full Circles   | Galaxies ever 100% mapped, of 6                            |
-| Port of Call       | Distinct stations Ada has docked at, of 20                 |
-| Reliable Hand      | Lifetime completed station jobs, of 10                     |
-| Back for More      | Distinct completed repeatable activities, of 3             |
-| Clear Skies        | Distinct optional captains defeated, of 4                  |
-| Stronghold Breaker | Distinct hostile station sites defeated, of 10             |
-| Friends Everywhere | Optional allies ever made                                  |
-| Galaxy Builder     | Community projects ever funded in that galaxy              |
-| Full Palette       | Ship paints ever owned, Classic included                   |
-| Fully Armed        | Highest level on any owned weapon, of the final level      |
-| Complete Arsenal   | Distinct weapons ever maxed, of 6                          |
-| Shipshape          | Highest level on any equipment track, of the final level   |
-| Full Refit         | Distinct equipment tracks ever maxed, of 3                 |
-| Full Magazine      | Highest ammo balance for any one finite weapon, of the cap |
-| Seasoned Pilot     | Lifetime enemy defeats, of 100                             |
-| Veteran Navigator  | Lifetime enemy defeats, of 1,000                           |
-| Still Flying       | Lifetime shield-failure emergency returns, of 25           |
-| Master Miner       | Lifetime ore collected from pickups, of 5,000              |
+| Name               | Counts                                                   |
+| ------------------ | -------------------------------------------------------- |
+| Cartographer       | Landmarks ever charted in the galaxy with the most       |
+| Astra's Atlas      | Landmarks ever charted across all six galaxies           |
+| Full Circle        | Highest percentage mapped in any galaxy, of 100          |
+| Six Full Circles   | Galaxies ever 100% mapped, of 6                          |
+| Port of Call       | Distinct stations Ada has docked at, of 20               |
+| Reliable Hand      | Lifetime completed station jobs, of 10                   |
+| Back for More      | Distinct completed repeatable activities, of 3           |
+| Clear Skies        | Distinct optional captains defeated, of 4                |
+| Stronghold Breaker | Distinct hostile station sites defeated, of 10           |
+| Friends Everywhere | Optional allies ever made                                |
+| Galaxy Builder     | Community projects ever funded in that galaxy            |
+| Full Palette       | Ship paints ever owned, Classic included                 |
+| Fully Armed        | Highest level on any owned weapon, of the final level    |
+| Complete Arsenal   | Distinct weapons ever maxed, of 6                        |
+| Shipshape          | Highest level on any equipment track, of the final level |
+| Full Refit         | Distinct equipment tracks ever maxed, of 3               |
+| Seasoned Pilot     | Lifetime enemy defeats, of 100                           |
+| Veteran Navigator  | Lifetime enemy defeats, of 1,000                         |
+| Still Flying       | Lifetime shield-failure emergency returns, of 25         |
+| Master Miner       | Lifetime ore collected from pickups, of 5,000            |
 
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
