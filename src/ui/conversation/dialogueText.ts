@@ -19,7 +19,7 @@ export const DIALOGUE_TEXT_STYLE = `
   display:inline-block;
   width:${units(INLINE_CONTROL.icon)};
   height:${units(INLINE_CONTROL.icon)};
-  margin-inline-start:${units(INLINE_CONTROL.gap)};
+  margin-inline-end:${units(INLINE_CONTROL.gap)};
   vertical-align:-0.15em
 }
 `;
@@ -50,7 +50,7 @@ export function setDialogueText(element: HTMLElement, content: DialogueText): vo
     image.src = uiIconUrl(ICONS[icon]);
     image.alt = "";
     image.setAttribute("aria-hidden", "true");
-    word.append(text.slice(start, end), image);
+    word.append(image, text.slice(start, end));
     nodes.push(text.slice(offset, start), word);
     offset = end;
   }

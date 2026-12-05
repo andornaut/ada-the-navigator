@@ -276,7 +276,7 @@ describe("chart sales", () => {
     const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
     const plural = model.dockWelcome()!;
     expect(plural.line).toContain(`Come on in. ${receipt} `);
-    expect(plural.line.slice(...plural.chartPayout!)).toBe("100");
+    expect(plural.line.slice(...plural.chartPayout!)).toBe("100 Stardust");
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(plural);
     expect(model.state.notice).toBe("Charts sold: +100 Stardust");
     // The notice waits under the Station welcome and shows once it closes.
@@ -296,7 +296,7 @@ describe("chart sales", () => {
     expect(singular.line).toContain(
       `Good to see you again. You charted ${name}! Here's 50 Stardust for that chart.`,
     );
-    expect(singular.line.slice(...singular.chartPayout!)).toBe("50");
+    expect(singular.line.slice(...singular.chartPayout!)).toBe("50 Stardust");
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(singular);
     model.undock();
     const after = model.state.economy.stardust;

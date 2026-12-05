@@ -25,7 +25,7 @@ export interface StationKeeperContext extends StationPlacementContext {
 
 /** What the station card's keeper block shows: the keeper and the docking's line on show. */
 export interface StationGreeting {
-  /** Text range of a chart receipt's payout amount in the joined welcome. */
+  /** Text range of a chart receipt's amount and currency in the joined welcome. */
   readonly chartPayout?: readonly [start: number, end: number];
   readonly displayName: string;
   /** How many lines this docking shows: three the first time, then one. */

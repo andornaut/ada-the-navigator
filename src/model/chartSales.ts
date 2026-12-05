@@ -32,10 +32,10 @@ const chartSalePatterns = Object.values(STATION_KEEPER_COPY.charts).map(
   (template) =>
     new RegExp(
       `^${template
-        .split(/(\{\w+\})/u)
+        .split(/(\{amount\} Stardust|\{\w+\})/u)
         .map((part) => {
-          if (part === "{amount}") {
-            return "(?<amount>[1-9]\\d*)";
+          if (part === "{amount} Stardust") {
+            return "(?<payout>[1-9]\\d* Stardust)";
           }
           if (part === "{count}") {
             return "[1-9]\\d*";
@@ -50,12 +50,12 @@ const chartSalePatterns = Object.values(STATION_KEEPER_COPY.charts).map(
     ),
 );
 
-/** Find the amount in a saved keeper receipt using the same authored templates as the sale. */
-export function chartSaleAmountRange(
+/** Find the currency phrase in a saved keeper receipt using the sale's authored templates. */
+export function chartSalePayoutRange(
   line: string,
 ): readonly [start: number, end: number] | undefined {
   for (const pattern of chartSalePatterns) {
-    const range = pattern.exec(line)?.indices?.groups?.amount;
+    const range = pattern.exec(line)?.indices?.groups?.payout;
     if (range) {
       return range;
     }
