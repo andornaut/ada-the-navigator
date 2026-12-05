@@ -49,6 +49,7 @@ import { taskQuestId } from "./questDetails.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
 import {
   flightStationContext,
+  stationDisplayName,
   stationsNear,
   worldStationById,
   worldStationsNear,
@@ -939,6 +940,56 @@ describe("jobs in play", () => {
       started: false,
       tasks: {},
     });
+  });
+
+  it("keeps the named rescue instruction across Continue during the tow acknowledgement", () => {
+    const { model, station } = docked();
+    model.state.progress[1].stations.push(station.id);
+    const held = take(model, "rescue");
+    flyTo(model, held.target, use);
+    expect(model.state.dialogue?.context).toBe("tow");
+    expect(model.conversation).toBeNull();
+
+    const resumed = relaunch(CONTENT, model.save());
+    const flight = resumed.state.flight!;
+    expect(resumed.state.dialogue?.context).toBe("tow");
+    expect(resumed.conversation).toBeNull();
+    expect(flight.taskGuidance?.pending).toHaveLength(1);
+    const task = structuredClone(resumed.state.tasks[1]);
+    const tracked = flight.trackedJob;
+    const stardust = resumed.state.economy.stardust;
+    calm(flight);
+
+    resumed.choose("continue");
+    resumed.step(0.05, idle);
+    const item = carriedItemName(held.item).toLowerCase();
+    const destination = stationDisplayName(station.id);
+    const instruction = `Let’s tow the ${item} to ${destination}. Use Deliver when we get there.`;
+    expect(resumed.conversation).toMatchObject({
+      quest: { category: "job" },
+      speaker: "astra",
+      text: instruction,
+    });
+    const key = resumed.conversation!.key;
+    expect(flight.taskGuidance?.pending).toEqual([]);
+    expect(resumed.contextLabel).toBe("Repeat next step");
+    resumed.interact();
+    resumed.step(0.05, idle);
+    expect(resumed.conversation?.key).toBe(key);
+
+    const after = relaunch(CONTENT, resumed.save());
+    const afterFlight = after.state.flight!;
+    calm(afterFlight);
+    after.step(0.05, idle);
+    expect(after.conversation?.text).not.toBe(instruction);
+    expect(after.contextLabel).toBe("Repeat next step");
+    after.interact();
+    after.step(0.05, idle);
+    expect(after.conversation?.text).toBe(instruction);
+    expect(afterFlight.trackedJob).toBe(tracked);
+    expect(after.state.tasks[1]).toEqual(task);
+    expect(after.state.economy.stardust).toBe(stardust);
+    expect(after.drainRescueHandoffs()).toEqual([]);
   });
 
   it("offers Deliver only with both ranges and pays once across Continue", () => {

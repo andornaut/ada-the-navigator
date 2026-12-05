@@ -75,7 +75,9 @@ export function trackedMarkers(
   const jobQuest = model.jobTrack(f);
   const targets: ProjectedTrackedTarget[] = [];
   const storyTarget =
-    story === null ? undefined : storyTrackTarget(model, f, known, storyTargets, needle, revealed);
+    story === null
+      ? undefined
+      : storyTrackTarget(model, f, known, storyTargets, needle, () => revealed);
   if (storyTarget && story !== null) {
     targets.push({ ...storyTarget, category: "story", questId: story });
   }
@@ -84,7 +86,7 @@ export function trackedMarkers(
     jobQuest === null
       ? undefined
       : project
-        ? trackedPlace(model, f, known, revealed, project)
+        ? trackedPlace(model, f, known, () => revealed, project)
         : jobTrackTarget(model, f, jobQuest, known, job, revealed);
   const add = (target: ProjectedTrackedTarget) => {
     const position = target.waypoint ?? model.markerPoint(f, target.id);
@@ -139,7 +141,7 @@ function trackedPlace(
   model: TrackedTargetContext,
   f: FlightState,
   known: Pick<ReadonlySet<string>, "has">,
-  revealed: readonly RevealedMapPlace[],
+  revealed: () => readonly RevealedMapPlace[],
   id: string,
 ): TrackedTrackTarget | undefined {
   if (known.has(id) || model.markerPoint(f, id)?.known) {
@@ -152,7 +154,7 @@ function trackedPlace(
     return { id, label };
   }
   // A step's named place is explicitly revealed: marked at any distance, before it is placed too.
-  const place = revealed.find((entry) => entry.id === id);
+  const place = revealed().find((entry) => entry.id === id);
   if (place) {
     return model.markerPoint(f, place.id)
       ? { id: place.id, label: place.label, revealed: true }
@@ -178,7 +180,7 @@ function jobTrackTarget(
   // A tracked chart sale marks its held station, revealed until Ada discovers it.
   const chartStation = chartTrackStation(quest, f);
   if (chartStation !== null) {
-    return trackedPlace(model, f, known, revealed, chartStation);
+    return trackedPlace(model, f, known, () => revealed, chartStation);
   }
   const task = model.state().tasks[f.galaxy];
   if (!task || taskQuestId(f.galaxy, task) !== quest) {
@@ -203,17 +205,17 @@ function jobTrackTarget(
   if (task.kind === "job" && task.type === "rescue" && !f.tow && job) {
     return trackedWaypoint(job.id, job, "job", task.item, task.type);
   }
-  return job ? trackedPlace(model, f, known, revealed, job.id) : undefined;
+  return job ? trackedPlace(model, f, known, () => revealed, job.id) : undefined;
 }
 
 /** Where the story track's step sends Ada, the Needle's course guidance included. */
-function storyTrackTarget(
+export function storyTrackTarget(
   model: TrackedTargetContext,
   f: FlightState,
   known: Pick<ReadonlySet<string>, "has">,
   storyTargets: readonly string[],
   needle: NeedleTrackedObjective | null,
-  revealed: readonly RevealedMapPlace[],
+  revealed: () => readonly RevealedMapPlace[],
 ): TrackedTrackTarget | undefined {
   if (needle) {
     const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : model.label(needle.id);
@@ -230,6 +232,7 @@ function storyTrackTarget(
     return trackedWaypoint(WHIRLPOOL_SONG_TARGET, song, "destination", "Follow the song");
   }
   const id = sunflowerApproachWaypoint(model.current()) ?? storyTargets[1] ?? storyTargets[0];
+
   const place = id ? trackedPlace(model, f, known, revealed, id) : undefined;
   if (place) {
     return place;

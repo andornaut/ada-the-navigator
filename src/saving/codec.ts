@@ -1011,6 +1011,28 @@ function upgradeLevels(value: unknown): value is UpgradeLevels {
 }
 
 /** Optional prototype fields preserve ordinary saves without a migration. */
+function validTaskGuidance(value: unknown): boolean {
+  const identity = (value: unknown): value is string =>
+    typeof value === "string" && value.length > 0;
+  return (
+    isRecord(value) &&
+    Array.isArray(value.completed) &&
+    value.completed.every(
+      (entry: unknown) => isRecord(entry) && identity(entry.object) && identity(entry.task),
+    ) &&
+    Array.isArray(value.pending) &&
+    value.pending.every(
+      (entry: unknown) =>
+        isRecord(entry) &&
+        identity(entry.key) &&
+        identity(entry.task) &&
+        (entry.confirmation === undefined ||
+          entry.confirmation === "pending" ||
+          entry.confirmation === "shown"),
+    )
+  );
+}
+
 function rechargeState(value: Record<string, unknown>): boolean {
   return (
     (value.shieldRechargeCredit === undefined ||
@@ -1614,6 +1636,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       if (
         !isRecord(f) ||
         !validFlightTopology(f.topology) ||
+        (f.taskGuidance !== undefined && !validTaskGuidance(f.taskGuidance)) ||
         (f.exploration !== undefined &&
           !validExplorationState(
             {

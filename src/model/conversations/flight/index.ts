@@ -23,6 +23,7 @@ import {
   poiDiscoveryPool,
   type PoiLoreCue,
 } from "../../../data/poiDiscoveryLore.ts";
+import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import type { PhantomChatter } from "../../phantom/index.ts";
 import { holodisksHeld } from "../../progress.ts";
@@ -125,6 +126,7 @@ export interface ConversationEligibilityFacts {
 
 export interface ShowingConversation {
   readonly achievement?: true;
+  readonly taskCategory?: DialogueCategory;
   readonly discoveryFadeEnd?: number;
   readonly conversation: Conversation;
   /** Seconds the current line has shown. */
@@ -146,6 +148,7 @@ function fadesAfterLine(conversation: Conversation, index: number): boolean {
 type Holds = (facts: ConversationFacts) => boolean;
 
 interface Request {
+  readonly taskCategory?: DialogueCategory;
   readonly achievement?: { readonly name: string; readonly finished: () => void };
   readonly conversation: Conversation;
   /** Its trigger, re-checked whenever it could show; a request whose trigger lapsed is dropped. */
@@ -437,6 +440,7 @@ export class ConversationDirector {
           instance: active.instance,
           line,
           lineIndex: active.line,
+          ...(active.taskCategory ? { taskCategory: active.taskCategory } : {}),
         }
       : null;
   }
@@ -629,6 +633,34 @@ export class ConversationDirector {
     presentation?: Pick<Request, "onFirstShowing" | "relevant">,
   ): void {
     this.eventCue([line], id, false, "never", presentation);
+  }
+
+  /** Task guidance waits behind warnings and acknowledgement receipts. */
+  taskGuidanceCue(
+    presentation: Pick<Request, "onFirstShowing" | "relevant"> & {
+      readonly category: DialogueCategory;
+      readonly id: string;
+    },
+    text: string,
+  ): void {
+    const galaxy = this.galaxy;
+    if (galaxy !== null) {
+      const { category, id, ...hooks } = presentation;
+      this.enqueue({
+        conversation: {
+          id,
+          lines: [{ speaker: "astra", text }],
+          priority: "lore",
+          repeat: "always",
+          trigger: { galaxy, id, kind: "chapter" },
+        },
+        holds: always,
+        instance: id,
+        optional: "chapterArrival",
+        taskCategory: category,
+        ...hooks,
+      });
+    }
   }
 
   /** A one-time live combat instruction can interrupt ordinary battle chatter. */

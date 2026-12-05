@@ -115,7 +115,7 @@ export function jobMapTarget(context: JobNavigationContext, f: FlightState): Map
     : null;
 }
 /** Where the held job sends Ada now, for the indicator and the Map. */
-function jobTarget(context: JobNavigationContext, f: FlightState): IndicatorTarget | null {
+export function jobTarget(context: JobNavigationContext, f: FlightState): IndicatorTarget | null {
   const held = context.held();
   if (!held) {
     return activityTarget(context, f);

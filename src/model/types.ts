@@ -199,7 +199,19 @@ export interface HostileStationEncounterState {
   defenderIds: [string, string];
   rewarded: boolean;
 }
+export interface TaskGuidanceReceipt {
+  readonly key: string;
+  readonly task: string;
+  confirmation?: "pending" | "shown";
+}
+
+export interface FlightTaskGuidance {
+  completed: { readonly object: string; readonly task: string }[];
+  pending: TaskGuidanceReceipt[];
+}
+
 export interface FlightState {
+  taskGuidance?: FlightTaskGuidance;
   /** The selected welcome for the current docking, kept across Continue. */
   stationWelcome?: { readonly station: string; readonly lines: readonly string[] };
   cartwheelMiningPatrol?: CartwheelMiningPatrol;

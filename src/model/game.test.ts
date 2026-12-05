@@ -615,6 +615,27 @@ describe("story and persistence", () => {
     expect(resumed.state.progress[1].questItem).toBe("food");
     expect(resumed.state.dialogue).toBeNull();
   });
+  it("uses the Grower's existing delivery instruction without queuing a second line", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    arrive(model, "growers");
+    model.interact();
+    expect(model.state.dialogue).toMatchObject({
+      context: "grower",
+      text: expect.stringContaining("Would you take them some food and ask for help?"),
+    });
+    const receipts = model.state.flight!.taskGuidance;
+    expect(receipts?.completed).toContainEqual({ object: "growers", task: "story:1" });
+    expect(receipts?.pending).toEqual([]);
+
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.dialogue?.context).toBe("grower");
+    resumed.choose("continue");
+    resumed.step(0.05, idle);
+    expect(resumed.state.flight!.taskGuidance?.pending).toEqual([]);
+    expect(resumed.conversation?.text).not.toMatch(/^Let’s take the food/u);
+  });
+
   it("completes the delivery chain at the workshop and converges both responses at home", () => {
     for (const choice of [0, 1]) {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

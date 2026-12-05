@@ -7,7 +7,7 @@ import {
   MINING_CONTRACT_DEPOSITS,
 } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
-import { lineDuration } from "../data/conversations.ts";
+import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
@@ -876,6 +876,42 @@ describe("Guide a calf", () => {
     expect(calfStart(3, FAMILY, 0)).toEqual(calfStart(3, FAMILY, 0));
     // With no current to cross, no spot qualifies and the family makes no offer.
     expect(calfStart(1, { x: 0, y: 0 }, 0)).toBeNull();
+  });
+
+  it("confirms the calf's first following step before the return instruction", () => {
+    const { flight, model } = atFamily();
+    model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
+    model.interact();
+    model.choose("take");
+    model.step(0.05, idle);
+    const calf = flight.calf!;
+    flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+    flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
+    model.step(0.05, idle);
+
+    expect(calf.following).toBe(true);
+    expect(model.conversation).toMatchObject({ speaker: "astra", text: "That step is done." });
+    expect(flight.taskGuidance?.pending[0]?.confirmation).toBe("shown");
+    model.step(0.05, idle);
+    expect(model.conversation?.text).toBe("That step is done.");
+    model.dismissConversation();
+    model.step(0.05, idle);
+    expect(model.conversation).toMatchObject({
+      quest: { category: "job" },
+      speaker: "astra",
+      text: "Next stop, the whale family.",
+    });
+    expect(flight.taskGuidance?.pending).toEqual([]);
+
+    model.dismissConversation();
+    flight.player = { x: calf.x + CALF.release + 10, y: calf.y };
+    model.step(0.05, idle);
+    expect(calf.following).toBe(false);
+    flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
+    model.step(0.05, idle);
+    expect(calf.following).toBe(true);
+    expect(flight.taskGuidance?.pending).toEqual([]);
+    expect(model.conversation?.text).not.toBe("That step is done.");
   });
 
   it("waits with its pack, follows Ada from 160 to 340, and completes home with the family", () => {

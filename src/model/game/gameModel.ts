@@ -46,6 +46,7 @@ import {
   unlockedBy,
 } from "../../data/galaxies.ts";
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
+import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
@@ -78,6 +79,7 @@ import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
+import { TASK_GUIDANCE_COPY } from "../../data/taskGuidance.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
 import {
   type AchievementEvent,
@@ -439,6 +441,7 @@ import {
   jobMapTarget,
   type JobNavigationContext,
   type JobScenery,
+  jobTarget,
   lostItemNear,
   projectJobScenery,
 } from "./jobNavigation.ts";
@@ -494,7 +497,13 @@ import {
   scanLeadAvailable,
   type TargetMarkerContext,
 } from "./targetMarkerProjection.ts";
-import { shortStationName, type TrackedTargetContext } from "./trackedTargets.ts";
+import {
+  commitTaskGuidance,
+  repeatTaskGuidance,
+  type TaskGuidance,
+  taskGuidance,
+} from "./taskGuidance.ts";
+import { shortStationName, storyTrackTarget, type TrackedTargetContext } from "./trackedTargets.ts";
 import {
   floatingHolodisk,
   holodiskTouched,
@@ -606,7 +615,13 @@ type ContextOffer =
       readonly scan: ScanTarget;
     }
   | { readonly action: UseAction; readonly id: string; readonly kind: "place" }
-  | { readonly action: "use"; readonly id: string; readonly kind: "hint" };
+  | { readonly action: "use"; readonly id: string; readonly kind: "hint" }
+  | {
+      readonly action: "use";
+      readonly id: string;
+      readonly kind: "guidance";
+      readonly guidance: TaskGuidance;
+    };
 const NO_OFFER: ContextOffer = { kind: "none" };
 
 /** The conversation line the box shows, with its speaker's name tab and portrait side. */
@@ -1118,13 +1133,14 @@ export class GameModel {
     const { discoveryFadeEnd } = showing;
     const trigger = showing.conversation.trigger.kind;
     const category: DialogueCategory | undefined =
-      trigger === "job" || trigger === "jobLore"
+      showing.taskCategory ??
+      (trigger === "job" || trigger === "jobLore"
         ? "job"
         : trigger === "funded" || trigger === "projects"
           ? "project"
           : trigger === "chapter" && showing.instance.startsWith("chapter:cue:")
             ? "story"
-            : undefined;
+            : undefined);
     return {
       ...(showing.achievement ? { achievement: true as const } : {}),
       ...(discoveryFadeEnd === undefined ? {} : { discoveryFadeEnd }),
@@ -2550,9 +2566,10 @@ export class GameModel {
 
   private availablePlaceAction(id: string): UseAction | undefined {
     const context = this.chapterContext();
-    if (!context) {
-      return undefined;
-    }
+    return context && this.placeAction(context, id);
+  }
+
+  private placeAction(context: PhantomContext, id: string): UseAction | undefined {
     const { flight, progress } = context;
     if (this.activityDeliveryDue(flight, id)) {
       return "deliver";
@@ -2623,6 +2640,41 @@ export class GameModel {
     return nearest;
   }
 
+  private taskGuidanceAt(
+    flight: FlightState,
+    id: string,
+  ): Extract<ContextOffer, { kind: "guidance" }> | undefined {
+    const receipts = flight.taskGuidance;
+    if (!receipts?.completed.some(({ object }) => object === id)) {
+      return undefined;
+    }
+    const guidance = repeatTaskGuidance(this.currentTaskGuidance(flight), receipts, id);
+    return guidance ? { action: "use", guidance, id, kind: "guidance" } : undefined;
+  }
+
+  private guidanceOffer(flight: FlightState, hint: string | undefined): ContextOffer | undefined {
+    if (
+      !flight.taskGuidance?.completed.length ||
+      this.screen !== "space" ||
+      this.state.docked ||
+      this.state.dialogue
+    ) {
+      return undefined;
+    }
+    const craft = this.rescueCraftId();
+    if (
+      craft &&
+      flight.tow &&
+      worldDistance(flightWorldContext(flight), flight.player, flight.tow) <= JOB_TUNING.tow.attach
+    ) {
+      return (
+        this.taskGuidanceAt(flight, craft) ??
+        (hint !== undefined ? this.taskGuidanceAt(flight, hint) : undefined)
+      );
+    }
+    return hint !== undefined ? this.taskGuidanceAt(flight, hint) : undefined;
+  }
+
   private contextOffer(): ContextOffer {
     const flight = this.state.flight;
     const place = this.nearest();
@@ -2631,9 +2683,12 @@ export class GameModel {
       return offer;
     }
     const id = this.useHintTarget(place);
-    return id !== undefined && !this.inRangeQuestDetails(flight, id)
-      ? { action: "use", id, kind: "hint" }
-      : offer;
+    return (
+      this.guidanceOffer(flight, id) ??
+      (id !== undefined && !this.inRangeQuestDetails(flight, id)
+        ? { action: "use", id, kind: "hint" }
+        : offer)
+    );
   }
 
   get contextAction(): UseAction | undefined {
@@ -2711,7 +2766,16 @@ export class GameModel {
       : { action, id };
   }
   private readonly contextQuestLookup: ContextQuestLookup = {
-    hasAvailableAction: (place) => this.availableContextOffer(place).action !== undefined,
+    hasAvailableAction: (place) => {
+      if (this.availableContextOffer(place).action !== undefined) {
+        return true;
+      }
+      const flight = this.state.flight;
+      return Boolean(
+        flight?.taskGuidance?.completed.length &&
+        this.guidanceOffer(flight, this.useHintTarget(place)),
+      );
+    },
     hasSuspendedInteraction: () => this.suspendedInRange(),
     hintTarget: (place) => this.useHintTarget(place),
     inRange: (flight, hint) => this.inRangeQuestDetails(flight, hint),
@@ -2753,6 +2817,9 @@ export class GameModel {
   }
 
   private useLabel(offer: ContextOffer & { readonly action: UseAction }): string {
+    if (offer.kind === "guidance") {
+      return TASK_GUIDANCE_COPY.repeat;
+    }
     if (
       offer.kind === "place" &&
       offer.id === ANDROMEDA_PLACES.beacon &&
@@ -3381,12 +3448,22 @@ export class GameModel {
       }
       return;
     }
-    const result =
-      flight &&
-      chooseAndromeda({ content: this.content, flight, progress: this.current }, panel, id);
-    if (result) {
-      this.stationTalkVisit = null;
-      this.applyChapterResult(result);
+    if (flight) {
+      this.withTaskGuidance(
+        flight,
+        { acknowledged: true, object: this.state.docked ?? undefined },
+        () => {
+          const result = chooseAndromeda(
+            { content: this.content, flight, progress: this.current },
+            panel,
+            id,
+          );
+          if (result) {
+            this.stationTalkVisit = null;
+            this.applyChapterResult(result);
+          }
+        },
+      );
     }
   }
 
@@ -4579,7 +4656,9 @@ export class GameModel {
         }
       }
       if (event.type === "debrisCleared" && whaleDebrisCleared(this.current, f)) {
-        this.current.stage = 2;
+        this.withTaskGuidance(f, {}, () => {
+          this.current.stage = 2;
+        });
       }
     }
     // However the hub became known, it is one of Cartwheel's discovered stations.
@@ -4766,6 +4845,7 @@ export class GameModel {
     if (!achievementPresentationCovered) {
       this.achievementCelebrations.offer(this.talk);
     }
+    this.offerTaskGuidance(f);
     this.talk.step(dt, held, {
       achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
@@ -5265,21 +5345,43 @@ export class GameModel {
       return;
     }
     const offer = this.contextOffer();
+    const flight = this.state.flight;
     switch (offer.kind) {
       case "reopen":
         this.reopenInteraction();
         return;
       case "job":
-        this.useJob(offer.id);
+        if (offer.action === "tow") {
+          this.withTaskGuidance(flight, { object: this.rescueCraftId() }, () =>
+            this.useJob(offer.id),
+          );
+        } else {
+          this.useJob(offer.id);
+        }
         return;
       case "rescueDelivery":
         this.deliverRescue(this.state.flight, offer.recipient);
         return;
       case "scan":
-        this.useScan(this.state.flight, offer.scan);
+        this.withTaskGuidance(flight, { acknowledged: true, object: offer.id }, () => {
+          this.useScan(flight, offer.scan);
+        });
         return;
       case "place":
-        this.usePlace(this.state.flight, offer.id, offer.action);
+        this.withTaskGuidance(flight, { object: offer.id }, () => {
+          this.usePlace(flight, offer.id, offer.action);
+        });
+        return;
+      case "guidance":
+        if (
+          flight.taskGuidance?.pending.some(
+            ({ key, task }) => task === offer.guidance.task && key === offer.guidance.key,
+          )
+        ) {
+          this.offerTaskGuidance(flight);
+        } else {
+          this.queueTaskGuidance(flight, offer.guidance);
+        }
         return;
       case "hint":
         this.showUseHint(offer.id);
@@ -6197,6 +6299,291 @@ export class GameModel {
     }
     return null;
   }
+  private rescueCraftId(): string | undefined {
+    const held = this.held;
+    return held?.type === "rescue" ? held.target.id || `job:${held.id}` : undefined;
+  }
+
+  private currentTaskGuidance(flight: FlightState): TaskGuidance[] {
+    const progress = this.current;
+    const guidance: TaskGuidance[] = [];
+    const story = this.storyTaskGuidance(flight);
+    if (story) {
+      guidance.push(story);
+    }
+    const held = this.state.tasks[flight.galaxy];
+    if (!held) {
+      return guidance;
+    }
+    const task = taskQuestId(flight.galaxy, held);
+    if (held.kind === "job" && held.type === "hunt") {
+      guidance.push(taskGuidance(task, "search", `job:${held.id}`));
+      return guidance;
+    }
+    const next = jobTarget(this.jobNavigation, flight);
+    if (!next) {
+      return guidance;
+    }
+    const { id } = next;
+    const known = progress.known.includes(id) || progress.stations.includes(id);
+    if (held.kind === "job" && held.type === "rescue" && flight.tow) {
+      guidance.push(
+        taskGuidance(task, "tow", id, {
+          destination: this.guidancePlaceLabel(flight.galaxy, id),
+          item: `the ${carriedItemName(held.item).toLowerCase()}`,
+        }),
+      );
+    } else if (
+      held.kind === "job" &&
+      held.type === "survey" &&
+      !this.scannedSite(id) &&
+      this.markerStore(flight).get(id) === "identified"
+    ) {
+      const site = landmarkById(flight.galaxy, id);
+      if (site) {
+        const name = landmarkLabel((key) => this.label(key), site);
+        const destination = `the ${name}`;
+        guidance.push(taskGuidance(task, "scan", id, { destination, target: destination }));
+      }
+    } else if (known) {
+      const destination = this.guidancePlaceLabel(flight.galaxy, id);
+      const item =
+        held.kind === "job" && held.type === "delivery" && held.carrying
+          ? held.item
+          : held.kind === "activity" && held.carrying
+            ? activityDeliveryItem(held)
+            : undefined;
+      if (item) {
+        guidance.push(
+          taskGuidance(task, "deliver", id, {
+            action: this.label("deliver"),
+            destination,
+            item: `the ${carriedItemName(item).toLowerCase()}`,
+          }),
+        );
+      } else {
+        guidance.push(taskGuidance(task, "visit", id, { destination }));
+      }
+    }
+    return guidance;
+  }
+
+  private storyTaskGuidance(flight: FlightState): TaskGuidance | undefined {
+    const progress = this.current;
+    // Phantom’s objective lazily initializes its progress. Guidance is a reader only.
+    if (
+      progress.resolved ||
+      (flight.galaxy === 3 && progress.introduced && progress.stage === 1) ||
+      (flight.galaxy === 6 && !progress.phantom)
+    ) {
+      return undefined;
+    }
+    const context = { content: this.content, flight, progress };
+    const runtime = chapterRuntime(flight.galaxy);
+    const objective = runtime?.objective
+      ? runtime.objective(context)
+      : objectiveDestination(
+          flight.galaxy,
+          progress,
+          progress.deposited >= this.content.tuning.miningMilestones[1],
+        );
+    const itemTarget = questItemDestination(progress);
+    const needle = this.needleMarkerObjective(flight);
+    const tracked = storyTrackTarget(
+      this.trackedTargets,
+      flight,
+      { has: (id) => progress.known.includes(id) || progress.stations.includes(id) },
+      [objective, itemTarget].filter((id): id is string => id !== null),
+      needle,
+      () =>
+        UNNAMED_OBJECTIVES[flight.galaxy].includes(this.objectiveIndex(flight.galaxy)) ||
+        !progress.introduced
+          ? []
+          : [objective, itemTarget].flatMap((id) => {
+              const place = id ? this.revealedPlace(flight, id) : null;
+              return place ?? [];
+            }),
+    );
+    // Rings, approaches, the song and the floating holodisk already have authored guidance.
+    if (!tracked || needle || (tracked.id !== objective && tracked.id !== itemTarget)) {
+      return undefined;
+    }
+    const target = tracked.id;
+    if (this.protectedUsePlace(flight, target)) {
+      return undefined;
+    }
+    const task = `story:${flight.galaxy}`;
+    const destination = this.guidancePlaceLabel(flight.galaxy, target);
+    const action = this.placeAction(context, target);
+    const item = progress.questItem ? STORY_ITEM_NAMES[progress.questItem] : undefined;
+    if (item && itemTarget === target && action === "deliver") {
+      return taskGuidance(task, "deliver", target, {
+        action: this.useLabel({ action, id: target, kind: "place" }),
+        destination,
+        item: `the ${item.toLowerCase()}`,
+      });
+    }
+    if (action === "talk") {
+      const contact = this.taskContact(flight.galaxy, target);
+      if (contact.speaker !== "astra") {
+        return taskGuidance(task, "talk", target, { contact: contact.name, destination });
+      }
+    }
+    // Interactions without a matching line (such as Deposit) retain their own authored copy.
+    return action === "dock" || (!action && tracked.waypoint)
+      ? taskGuidance(task, "visit", target, { destination })
+      : undefined;
+  }
+
+  private guidancePlaceLabel(galaxy: GalaxyNumber, id: string): string {
+    return id.startsWith("station:")
+      ? this.keeperStationName(galaxy, id)
+      : this.placeLabelIn(galaxy, id);
+  }
+
+  private withTaskGuidance(
+    flight: FlightState,
+    source: {
+      readonly acknowledged?: boolean;
+      readonly object?: string | undefined;
+      readonly instruction?: { readonly task: string; readonly target: string };
+    },
+    commit: () => void,
+  ): void {
+    const previous = this.currentTaskGuidance(flight);
+    const heldBefore = this.state.tasks[flight.galaxy];
+    const dialogue = this.state.dialogue;
+    commit();
+    if (this.state.flight !== flight) {
+      return;
+    }
+    const held = this.state.tasks[flight.galaxy];
+    if (held && held.id !== heldBefore?.id && flight.taskGuidance) {
+      const task = taskQuestId(flight.galaxy, held);
+      flight.taskGuidance.completed = flight.taskGuidance.completed.filter(
+        (link) => link.task !== task,
+      );
+      flight.taskGuidance.pending = flight.taskGuidance.pending.filter(
+        (receipt) => receipt.task !== task,
+      );
+    }
+    const current = this.currentTaskGuidance(flight);
+    const shown = this.state.dialogue;
+    // These authored exchanges explicitly name the carried item and its destination.
+    const authored =
+      shown && shown !== dialogue
+        ? ({ grower: "workshop", salvager: "workshop", workshop: "salvagers" } as const)[
+            shown.context as "grower" | "workshop" | "salvager"
+          ]
+        : undefined;
+    const instruction =
+      source.instruction ??
+      (flight.galaxy === 1 && authored ? { target: authored, task: "story:1" } : undefined);
+    this.recordTaskGuidance(
+      flight,
+      {
+        ...source,
+        acknowledged: Boolean(source.acknowledged || (shown && shown !== dialogue)),
+        ...(instruction ? { instruction } : {}),
+      },
+      previous,
+      current,
+    );
+  }
+
+  private recordTaskGuidance(
+    flight: FlightState,
+    source: {
+      readonly acknowledged?: boolean;
+      readonly instruction?: { readonly task: string; readonly target: string };
+      readonly object?: string | undefined;
+    },
+    previous: readonly TaskGuidance[],
+    current: readonly TaskGuidance[],
+  ): void {
+    const receipts = flight.taskGuidance ?? { completed: [], pending: [] };
+    const held = this.state.tasks[flight.galaxy];
+    const activeTasks = new Set([
+      ...(this.current.resolved ? [] : [`story:${flight.galaxy}`]),
+      ...(held ? [taskQuestId(flight.galaxy, held)] : []),
+    ]);
+    commitTaskGuidance(receipts, previous, current, {
+      acknowledged: source.acknowledged ?? false,
+      activeTasks,
+      ...(source.instruction ? { instruction: source.instruction } : {}),
+      ...(source.object !== undefined ? { object: source.object } : {}),
+    });
+    if (receipts.completed.length || receipts.pending.length) {
+      flight.taskGuidance = receipts;
+    } else {
+      delete flight.taskGuidance;
+    }
+  }
+
+  private queueTaskGuidance(
+    flight: FlightState,
+    guidance: TaskGuidance,
+    onFirstShowing?: () => void,
+  ): void {
+    this.talk.taskGuidanceCue(
+      {
+        category: guidance.category,
+        id: this.taskGuidanceId(guidance),
+        ...(onFirstShowing ? { onFirstShowing } : {}),
+        relevant: () =>
+          this.state.flight === flight &&
+          this.currentTaskGuidance(flight).some(
+            ({ key, task }) => key === guidance.key && task === guidance.task,
+          ),
+      },
+      guidance.text,
+    );
+  }
+
+  private taskGuidanceId({ key, task }: TaskGuidance): string {
+    return `task:guidance:${task}:${key}`;
+  }
+
+  private offerTaskGuidance(flight: FlightState): void {
+    const receipts = flight.taskGuidance;
+    if (
+      !receipts?.pending.length ||
+      this.screen !== "space" ||
+      this.state.dialogue ||
+      this.state.docked
+    ) {
+      return;
+    }
+    const current = this.currentTaskGuidance(flight);
+    receipts.pending = receipts.pending.filter(({ key, task }) =>
+      current.some((next) => next.key === key && next.task === task),
+    );
+    const next = receipts.pending[0];
+    const guidance =
+      next && current.find(({ key, task }) => key === next.key && task === next.task);
+    if (!next || !guidance) {
+      return;
+    }
+    const confirmationId = `${this.taskGuidanceId(guidance)}:confirmation`;
+    if (next.confirmation === "pending") {
+      this.talk.taskGuidanceCue(
+        {
+          category: guidance.category,
+          id: confirmationId,
+          onFirstShowing: () => {
+            next.confirmation = "shown";
+          },
+          relevant: () => this.state.flight === flight && receipts.pending.includes(next),
+        },
+        TASK_GUIDANCE_COPY.confirm,
+      );
+    } else if (!this.talk.pending(confirmationId)) {
+      this.queueTaskGuidance(flight, guidance, () => {
+        receipts.pending = receipts.pending.filter((receipt) => receipt !== next);
+      });
+    }
+  }
+
   /** Use for the held job: attaches the tow line or delivers to a station or an outpost. */
   private useJob(place: string | undefined): boolean {
     const use = this.jobUse(place);
@@ -6327,10 +6714,27 @@ export class GameModel {
         f,
       );
     }
-    stepCalf(f.galaxy, this.content.tuning.physics, dt, f.player, f.calf);
-    if (calfHome(family, f.calf)) {
+    const calf = f.calf;
+    const following = calf.following;
+    stepCalf(f.galaxy, this.content.tuning.physics, dt, f.player, calf);
+    if (calfHome(family, calf)) {
       delete f.calf;
       this.finishActivity(f.galaxy);
+    } else if (!following && calf.following) {
+      const task = taskQuestId(f.galaxy, activity);
+      if (
+        !f.taskGuidance?.completed.some(
+          (link) => link.object === "activity:calf" && link.task === task,
+        )
+      ) {
+        const current = this.currentTaskGuidance(f);
+        this.recordTaskGuidance(
+          f,
+          { object: "activity:calf" },
+          current.filter((next) => next.task !== task),
+          current,
+        );
+      }
     }
   }
   private restoreCourierPosition(flight: FlightState, newFlight = false): void {
@@ -6386,6 +6790,32 @@ export class GameModel {
     return projectJobScenery(this.jobNavigation, this.state);
   }
   choose(id: string): void {
+    const dialogue = this.state.dialogue;
+    const flight = this.state.flight;
+    if (flight && dialogue?.choices.some((choice) => choice.id === id && !choice.refused)) {
+      const salvageRoute = flight.galaxy === 1 && dialogue.context === "salvager";
+      this.withTaskGuidance(
+        flight,
+        {
+          acknowledged: true,
+          ...(salvageRoute
+            ? {
+                instruction: {
+                  target: id === "viaGrowers" ? "growers" : "workshop",
+                  task: "story:1",
+                },
+                object: "salvagers",
+              }
+            : {}),
+        },
+        () => this.chooseInteraction(id),
+      );
+    } else {
+      this.chooseInteraction(id);
+    }
+  }
+
+  private chooseInteraction(id: string): void {
     const dialogue = this.state.dialogue;
     if (!dialogue) {
       return;
