@@ -1283,8 +1283,10 @@ separate damage, so no cue tells Ada to target a mount.
 
 ## Greeters
 
-Normal Dock opens the Station welcome. It shows the keeper paragraph and the
-services available at that station. See [Stations](economy.md#stations).
+Normal Dock opens the Station welcome. It shows the keeper's greeting and one
+or two short lines of local flavor, together on one screen with the station
+services. The ordinary welcome has no Next or Previous. See
+[Stations](economy.md#stations).
 
 ### Ordinary station welcome
 
@@ -1323,17 +1325,37 @@ station with no specialty line, such as the Cartwheel hub:
 
 ### Recognition after helping a galaxy
 
-On a normal Dock, use one recognition line when Ada has completed the
-galaxy's main space quest or fully funded one of its projects. The keeper may
-recognize Ada on her first visit to their station. Replace the ordinary welcome
-or return line with recognition, keeping the existing chart sale, projects
-introduction and specialty lines. Keep required story Talk exchanges in their
-existing order. A contribution below the funding target earns no recognition.
+The keeper may recognize Ada on her first visit to their station. Keep one
+short salutation, followed by a line about the local story, a fully funded
+local project or a completed local station job. A second flavor line can
+mention a different eligible topic or a service. If the visit has a chart
+receipt or projects introduction, give that news the available space first.
+Keep required story Talk exchanges in their existing order.
 
-Choose once per docking from the lines for completed story and funded projects
-in the current galaxy. Use a station-specific, seeded order across visits so
-the lines vary and avoid immediate repetition while multiple choices are
-available. Preserve the selected greeting across service tabs and Continue.
+Choose once per docking from the lines eligible in the current galaxy. Use
+a station-specific, seeded order across visits so the lines vary and avoid
+immediate repetition while multiple choices are available. Preserve the
+selected greeting across service tabs and Continue. Partial contributions
+offer no project recognition. Accepting, dropping or abandoning a job offers
+no job recognition.
+
+Record the kind of the last station job Ada completed in each galaxy. Use
+that fact for job recognition there. For earlier saves, only use job-specific
+copy when the galaxy and kind can be established. Where Ada has no known local
+completion, invite her to look at a board the station currently offers. A
+projects invitation requires unlocked community projects at that station.
+
+| Completed station job | Line                                                      | Alternate                                                  |
+| --------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| Survey                | That survey helped us update the local chart.             | We've been using your survey to show pilots where to look. |
+| Delivery              | We heard your delivery made it through.                   | The crew at the other end sends their thanks.              |
+| Rescue and tow        | Word got back that you brought a stranded crew to safety. | The rescue crews were glad to hear you got there in time.  |
+| Lost-item hunt        | The person who lost that item came by to thank us.        | Word is Penny has a good nose for missing things.          |
+
+| Available board    | Invitation                                               | Alternate                                                  |
+| ------------------ | -------------------------------------------------------- | ---------------------------------------------------------- |
+| Jobs               | If you have time, take a look at the job board.          | Someone on the board could use a pilot who knows the area. |
+| Community projects | Have a look at what we're building on the project board. | If you're staying a while, come see what we're funding.    |
 
 | Galaxy    | After its main space quest                                         | Alternate                                                         |
 | --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
