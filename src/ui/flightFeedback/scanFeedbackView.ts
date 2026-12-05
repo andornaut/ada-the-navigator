@@ -1,3 +1,4 @@
+import { CONTENT } from "../../data/content.ts";
 import { CONVERSATION_BOX, SHIELD_PILL } from "../../data/layout.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import type { Weapon } from "../../data/types.ts";
@@ -99,9 +100,12 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
   trophy.append(glyph);
   const achievementLabel = parent.ownerDocument.createElement("span");
   const achievementName = parent.ownerDocument.createElement("strong");
+  const [beforeName = "", afterName = ""] = (CONTENT.labels.achievement ?? "").split("{name}");
   const achievementPrefix = parent.ownerDocument.createElement("span");
-  achievementPrefix.textContent = "Achievement unlocked: ";
-  achievementLabel.append(achievementPrefix, achievementName);
+  const achievementSuffix = parent.ownerDocument.createElement("span");
+  achievementPrefix.textContent = beforeName;
+  achievementSuffix.textContent = afterName;
+  achievementLabel.append(achievementPrefix, achievementName, achievementSuffix);
   Object.assign(achievementLabel.style, {
     minWidth: "0",
     overflowWrap: "anywhere",

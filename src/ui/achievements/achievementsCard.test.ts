@@ -15,11 +15,12 @@ import {
 } from "./achievementsCard.ts";
 
 describe("Achievements card", () => {
-  it("pages the 14 entries six to a page, in Gameplay's order", () => {
+  it("pages the 30 entries six to a page, in Gameplay's order", () => {
     expect(ACHIEVEMENTS_PER_PAGE).toBe(6);
-    expect(achievementPages(ACHIEVEMENTS.length)).toBe(3);
-    const pages = [0, 1, 2].map((page) => achievementPage(ACHIEVEMENTS, page));
-    expect(pages.map((entries) => entries.length)).toEqual([6, 6, 2]);
+    expect(ACHIEVEMENTS).toHaveLength(30);
+    expect(achievementPages(ACHIEVEMENTS.length)).toBe(5);
+    const pages = [0, 1, 2, 3, 4].map((page) => achievementPage(ACHIEVEMENTS, page));
+    expect(pages.map((entries) => entries.length)).toEqual([6, 6, 6, 6, 6]);
     expect(pages.flat()).toEqual(ACHIEVEMENTS);
     expect(achievementPages(0)).toBe(1);
   });

@@ -335,6 +335,7 @@ it("reuses one rose achievement notice above the shield and clears it when the l
   expect(label?.children.map((part) => part.textContent)).toEqual([
     "Achievement unlocked: ",
     "Greenhouse Ring",
+    "",
   ]);
   shield.offsetTop = 310;
   parent.ownerDocument.defaultView.dispatchEvent(new Event(VIEW_SCALE_EVENT));
