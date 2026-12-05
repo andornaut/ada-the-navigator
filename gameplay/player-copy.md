@@ -1321,6 +1321,46 @@ station with no specialty line, such as the Cartwheel hub:
 - Several: "You've been charting! Here's {amount} Stardust for your {count} new
   charts."
 
+### Recognition after helping a galaxy
+
+On a normal Dock, use one recognition line when Ada has completed the
+galaxy's main space quest or fully funded one of its projects. The keeper may
+recognize Ada on her first visit to their station. Replace the ordinary welcome
+or return line with recognition, keeping the existing chart sale, projects
+introduction and specialty lines. Keep required story Talk exchanges in their
+existing order. A contribution below the funding target earns no recognition.
+
+Choose once per docking from the lines for completed story and funded projects
+in the current galaxy. Use a station-specific, seeded order across visits so
+the lines vary and avoid immediate repetition while multiple choices are
+available. Preserve the selected greeting across service tabs and Continue.
+
+| Galaxy    | After its main space quest                                         | Alternate                                                         |
+| --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Sunflower | Good to see you, Ada. The outposts trade every day now.            | We saved you a berth. You're always welcome in Sunflower.         |
+| Whirlpool | Word travels on the currents. The family is together again.        | Ada! The calves have been following the grown-ups everywhere.     |
+| Needle    | Welcome back. We tell new pilots about your run through the Eye.   | Come tie up, Ada. Even a good pilot needs a rest.                 |
+| Andromeda | We can see the guide lights from here again. Good to see you, Ada. | Pip still tells the new couriers about the day you went with him. |
+| Cartwheel | Ada! Mica came in with the others this morning.                    | Glad you're back. There’s a berth waiting for you, too.           |
+| Phantom   | The supply ships are coming through again. Welcome back, Ada.      | We leave a dock light on for you now.                             |
+
+| Funded project     | Greeting                                                     | Alternate                                                      |
+| ------------------ | ------------------------------------------------------------ | -------------------------------------------------------------- |
+| Greenhouse ring    | The growers sent over more food than we could eat.           | We traded for fresh greens this morning, right off the ring.   |
+| Workshop crane     | That crane lifted a whole hauler yesterday.                  | The workshop is taking on jobs we used to send away.           |
+| Salvage beacons    | One of the new lights led us straight to a missing crate.    | The salvage crews make it home earlier with those lights.      |
+| Nursery beacon     | The calves have settled down by their light.                 | The nursery is easy to spot even from the far current now.     |
+| Current-map buoys  | The new buoys gave us a quiet ride in this morning.          | Travelers can follow the current without asking for a guide.   |
+| Quiet crossing     | We waited for three calves to cross before leaving today.    | The young ones are taking their time at the crossing now.      |
+| Channel lights     | We watched the late practice run from here last night.       | Young pilots are staying for one more run after dark.          |
+| Loom hall          | The new hall is full of first-time pilots.                   | You can hear the students laughing when they miss a gate.      |
+| Practice berth     | A pilot took a break at the new berth, then cleared the run. | We stopped at the new berth to watch the lesson this morning.  |
+| Courier school     | Pip sent out a new courier on their first route today.       | The new couriers know where to ask for help before they leave. |
+| Spare beacon       | The backup light came on during yesterday's repair.          | There's a spare light waiting if we ever need it again.        |
+| Route exchange     | A courier's note saved me a trip down the wrong lane.        | Check the route rack if you get a chance. It's filling up.     |
+| Second docking bay | We unloaded two crews at once this morning.                  | Mica has company at the dock every day now.                    |
+| Hub repairs        | You can see the hub lights from the ore fields again.        | We finished the morning shift without a single power cut.      |
+
 ### Projects introduction
 
 On the first docking in a galaxy after its projects unlock
