@@ -67,19 +67,24 @@ describe("conversation box style", () => {
     const sided = [...css].filter(([selector]) => selector.includes('[data-side="right"]'));
     expect(sided.map(([selector]) => selector)).toEqual([
       '.ada-conversation[data-side="right"]',
-      '.ada-conversation[data-side="right"] .ada-conversation-text',
       '.ada-conversation[data-side="right"] .ada-conversation-name',
     ]);
     expect(css.get(".ada-conversation")).toContain("text-align:left");
     expect(CONVERSATION_STYLE).not.toMatch(/text-align:\s*right|flex-end/u);
   });
 
-  it("wraps a line to at most two body lines centred on the panel", () => {
+  it("grows for wrapped speech and centers short lines within the portrait minimum", () => {
+    const panel = css.get(".ada-conversation") ?? "";
+    const text = css.get(".ada-conversation-text") ?? "";
     const line = css.get(".ada-conversation-line") ?? "";
+    expect(panel).toContain("height:auto");
+    expect(panel).toContain(`min-height:${squash(units(60))}`);
+    expect(panel).toContain(`padding:${squash(`${units(4)} ${units(12)}`)}`);
+    expect(panel).toContain(`gap:${squash(units(12))}`);
+    expect(text).toContain("justify-content:center");
+    expect(text).toContain(`padding-block:${squash(units(8))}`);
     expect(line).toContain("white-space:normal");
-    expect(line).toContain("-webkit-line-clamp:2");
-    expect(line).toContain(`max-height:${squash(units(40))}`);
-    expect(css.get(".ada-conversation-text")).toContain("justify-content:center");
+    expect(line).not.toMatch(/clamp|max-height|overflow:hidden/u);
   });
 
   it("uses the two native compact crops without sampling their separator row", () => {
