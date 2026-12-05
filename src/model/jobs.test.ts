@@ -25,6 +25,8 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { chartPrice } from "./chartSales.ts";
+import { interactionCopy } from "./conversations.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
@@ -635,6 +637,40 @@ describe("tow handling", () => {
 });
 
 describe("jobs in play", () => {
+  it("continues a paid chart receipt with its icon and clears it when dismissed", () => {
+    const { model, station } = docked();
+    const site = landmarkSites(1)[0]!;
+    Object.assign(model.state.progress[1], { charted: [site.id], unsoldCharts: [site.id] });
+    model.undock();
+    flyTo(model, { x: station.x + 100, y: station.y });
+    const before = model.state.economy.stardust;
+    expect(model.contextAction).toBe("dock");
+    model.interact();
+    const amount = chartPrice(1);
+    const text = `Charts sold: +${amount} Stardust`;
+    expect(model.state.economy.stardust).toBe(before + amount);
+    expect(model.state.notice).toBe(text);
+    expect(model.noticeInlineText).toEqual({
+      icons: [{ end: text.length, icon: "stardust", start: "Charts sold: ".length }],
+      text,
+    });
+    expect(model.saveDocument().notice).toBe(text);
+    const restored = relaunch(CONTENT, model.save());
+    expect(restored.noticeInlineText).toEqual(model.noticeInlineText);
+    expect(restored.state.economy.stardust).toBe(before + amount);
+    restored.undock();
+    expect(restored.textNoticeOpacity).toBeGreaterThan(0);
+    flyTo(restored, { x: station.x + 100, y: station.y });
+    restored.interact();
+    expect(restored.state.economy.stardust).toBe(before + amount);
+    model.dismissNotice();
+    expect(model.noticeInlineText).toBeUndefined();
+    model.undock();
+    model.interact();
+    expect(model.state.economy.stardust).toBe(before + amount);
+    expect(model.noticeInlineText).toBeUndefined();
+  });
+
   it("forgets only a successfully dropped hunt's synthetic marker without a render read", () => {
     const { flight, model } = docked();
     const held = take(model, "hunt");
@@ -738,7 +774,13 @@ describe("jobs in play", () => {
     // The scan receipt keeps priority. The issuing keeper shows when it is dismissed.
     expect(model.conversation?.text).toMatch(/^Scan complete:/u);
     model.dismissConversation();
+    const start = "Job complete: ".length;
+    expect(model.noticeInlineText).toEqual({
+      icons: [{ end: model.state.notice.length, icon: "stardust", start }],
+      text: model.state.notice,
+    });
     expect(model.conversation).toMatchObject({
+      inlineText: model.noticeInlineText,
       name: stationKeeperPersonalName(1, held.station),
       portrait,
       quest: { category: "job" },
@@ -1111,6 +1153,13 @@ describe("jobs in play", () => {
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.state.economy.stardust).toBe(stardust + questReward(15));
     expect(model.state.dialogue?.context).toBe("deliver");
+    const serialized = model.save();
+    const resumed = relaunch(CONTENT, serialized);
+    const panel = resumed.state.dialogue!;
+    expect(typeof panel.text).toBe("string");
+    expect(interactionCopy(1, panel).lines[0]?.inlineText).toEqual(model.noticeInlineText);
+    expect(resumed.state.economy.stardust).toBe(model.state.economy.stardust);
+    expect(resumed.state.tasks[1]).toBeUndefined();
     model.choose("continue");
     expect(model.contextAction).toBe("dock");
   });

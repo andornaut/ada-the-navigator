@@ -28,6 +28,7 @@ import {
   validActivity,
 } from "./activities.ts";
 import { calfRouteMidpoint, calfStart, crossesCurrent } from "./calf.ts";
+import { interactionCopy } from "./conversations.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -702,6 +703,14 @@ describe("repeatable activities", () => {
     const length = Math.hypot(site.x - growers.x, site.y - growers.y);
     const reward = length >= JOB_TUNING.delivery.longFrom ? 150 : 100;
     expect(model.state.dialogue?.text).toContain(`${reward} Stardust`);
+    const offer = interactionCopy(1, model.state.dialogue!).lines[0]!.inlineText;
+    expect(
+      typeof offer === "object" &&
+        offer.icons.map(({ end, icon, start }) => [offer.text.slice(start, end), icon]),
+    ).toEqual([
+      ["Fresh food", "cargo"],
+      [`${reward} Stardust`, "stardust"],
+    ]);
     model.choose("take");
     expect(heldActivity(1, model.state)).toMatchObject({
       carrying: true,

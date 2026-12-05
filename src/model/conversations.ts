@@ -40,6 +40,7 @@ import { phantomSettlementCopy } from "./phantom/authored/index.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
 import type { ScanOutcome } from "./scanOutcomes.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
+import { taskPanelInlineText } from "./taskDialogue.ts";
 import type { DialogueChoice, FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 import { nearestImage } from "./world/index.ts";
 
@@ -1759,7 +1760,7 @@ export type InteractionContext =
 export function interactionCopy(
   context: InteractionContext,
   panel: import("./types.ts").DialogueState,
-): import("../data/conversations.ts").InteractionCopy {
+): InteractionCopy {
   const galaxy = typeof context === "number" ? context : context.galaxy;
   const chapter = /^andromeda:([A-Za-z]+)$/u.exec(panel.context)?.[1];
   if (
@@ -1839,8 +1840,15 @@ export function interactionCopy(
   const known = ["Ada", "Astra", "Penny", ...Object.values(CAST).map(({ name }) => name)].includes(
     name,
   );
+  const inlineText = taskPanelInlineText(galaxy, panel);
   return {
-    lines: [{ speaker: narration ? "" : known ? name : "Astra", text: panel.text }],
+    lines: [
+      {
+        ...(inlineText ? { inlineText } : {}),
+        speaker: narration ? "" : known ? name : "Astra",
+        text: panel.text,
+      },
+    ],
     party: narration ? (galaxy === 3 ? "Marlo" : "Jasper") : known ? name : "Astra",
     topics: [],
   };

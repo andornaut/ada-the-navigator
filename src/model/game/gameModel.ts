@@ -33,6 +33,7 @@ import {
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
 import { deliveryDestination, DESTINATIONS, type MapSymbol } from "../../data/destinations.ts";
+import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_RATES } from "../../data/exchange.ts";
 import {
@@ -342,6 +343,7 @@ import {
   siteIndexesNear,
   type TargetSensing,
 } from "../targetSensing.ts";
+import { payoutDialogue, savedPayoutText } from "../taskDialogue.ts";
 import type {
   Aboard,
   CourierApproach,
@@ -620,6 +622,7 @@ export interface ConversationView {
   readonly side: "left" | "right";
   readonly speaker: keyof typeof SPEAKERS;
   readonly text: string;
+  readonly inlineText?: DialogueText;
   readonly desktop?: string;
   readonly quest?: { readonly category: DialogueCategory; readonly icon?: string };
 }
@@ -740,7 +743,10 @@ export class GameModel {
       }
     | undefined;
   private completionSequence = 0;
-  private noticeClock = { elapsedMs: 0, ...visualNoticeTiming("brief", "") };
+  private noticeClock: ReturnType<typeof visualNoticeTiming> & {
+    elapsedMs: number;
+    readonly inlineText?: Exclude<DialogueText, string>;
+  } = { elapsedMs: 0, ...visualNoticeTiming("brief", "") };
   /** The showing game notice's rank: a press refusal's, or an ordinary notice's. */
   private noticeRank: NoticeRank = "notice";
   /** Held-job moments since the last flight step, for the conversation director. */
@@ -969,13 +975,18 @@ export class GameModel {
    * receipt interrupts a notice, which resumes at the same point in its hold or fade.
    */
   private notify(
-    text: string,
+    line: DialogueText,
     timing: "brief" | "reading" = "brief",
     rank: NoticeRank = "notice",
   ): void {
+    const text = typeof line === "string" ? line : line.text;
     this.state.notice = text;
     this.noticeRank = rank;
-    this.noticeClock = { elapsedMs: 0, ...visualNoticeTiming(timing, text) };
+    this.noticeClock = {
+      elapsedMs: 0,
+      ...visualNoticeTiming(timing, text),
+      ...(typeof line === "string" ? {} : { inlineText: line }),
+    };
   }
   /**
    * The notice answering Ada's own refused press (Dock, Travel here, Galaxies or any other
@@ -1007,6 +1018,11 @@ export class GameModel {
     return completion?.clock === this.noticeClock && completion.text === this.state.notice
       ? completion
       : undefined;
+  }
+  /** The live notice's decoration belongs to its current clock and unchanged text. */
+  get noticeInlineText(): DialogueText | undefined {
+    const marked = this.noticeClock.inlineText;
+    return marked?.text === this.state.notice ? marked : undefined;
   }
   get textNoticeOpacity(): number {
     return this.completionNotice ? 0 : this.noticeOpacity;
@@ -1074,7 +1090,9 @@ export class GameModel {
         return null;
       }
       const { name, portrait, speaker } = completion.contact;
+      const inlineText = this.noticeInlineText;
       return {
+        ...(inlineText ? { inlineText } : {}),
         ...(portrait === undefined ? {} : { portrait }),
         elapsed: this.noticeClock.elapsedMs / 1000,
         key: `job-completion:${completion.sequence}`,
@@ -1092,7 +1110,7 @@ export class GameModel {
     if (!showing || (showing.achievement && this.achievementPresentationCovered)) {
       return null;
     }
-    const { desktop, mood = "neutral", speaker, text } = showing.line;
+    const { desktop, inlineText, mood = "neutral", speaker, text } = showing.line;
     const name = speakerName(this.state.progress, speaker);
     const { discoveryFadeEnd } = showing;
     const trigger = showing.conversation.trigger.kind;
@@ -1108,6 +1126,10 @@ export class GameModel {
       ...(showing.achievement ? { achievement: true as const } : {}),
       ...(discoveryFadeEnd === undefined ? {} : { discoveryFadeEnd }),
       ...(desktop === undefined ? {} : { desktop }),
+      ...(inlineText !== undefined &&
+      (typeof inlineText === "string" ? inlineText : inlineText.text) === text
+        ? { inlineText }
+        : {}),
       elapsed: showing.elapsed,
       key: `${showing.instance}:${showing.lineIndex}`,
       mood,
@@ -3490,7 +3512,7 @@ export class GameModel {
     const sale = this.sellCharts(f.galaxy);
     this.greet(f.galaxy, id, sale?.line);
     if (sale) {
-      this.notify(fill(this.label("chartsSold"), { amount: sale.amount }));
+      this.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
     }
     const held = this.held;
     if (held?.type === "delivery" && held.station === id) {
@@ -3781,12 +3803,7 @@ export class GameModel {
     }
     this.state.progress[galaxy].activityCompleted = true;
     this.state.economy.stardust += reward;
-    const notice = fill(this.label("jobComplete"), { amount: reward });
-    this.notifyJobCompletion(
-      galaxy,
-      giver,
-      completionNote ? `${notice} ${completionNote}` : notice,
-    );
+    this.notifyJobCompletion(galaxy, giver, reward, completionNote);
     this.recordAchievement({ kind: "activityCompleted" });
   }
   private sunflowerApproachCue(flight: FlightState, text: string, viaGrowers: boolean): void {
@@ -6143,8 +6160,18 @@ export class GameModel {
     }
     return true;
   }
-  private notifyJobCompletion(galaxy: GalaxyNumber, giver: string | undefined, text: string): void {
-    this.notify(text, "reading");
+  private notifyJobCompletion(
+    galaxy: GalaxyNumber,
+    giver: string | undefined,
+    amount: number,
+    completionNote?: string,
+  ): void {
+    const line = payoutDialogue(this.label("jobComplete"), amount);
+    const suffix = completionNote ? ` ${completionNote}` : "";
+    this.notify(
+      typeof line === "string" ? line + suffix : { ...line, text: line.text + suffix },
+      "reading",
+    );
     const flight = this.state.flight;
     if (flight?.galaxy === galaxy) {
       this.questCompletions.push(flight);
@@ -6155,7 +6182,7 @@ export class GameModel {
         ? this.taskContact(galaxy, giver)
         : { name: SPEAKERS.astra.name, speaker: "astra" },
       sequence: ++this.completionSequence,
-      text,
+      text: this.state.notice,
     };
   }
   /** Pays the held job and refills its board slot. Rescue acknowledgement follows the handoff. */
@@ -6173,11 +6200,7 @@ export class GameModel {
     delete flight.tow;
     this.state.economy.stardust += reward;
     if (held.type !== "rescue") {
-      this.notifyJobCompletion(
-        flight.galaxy,
-        held.station,
-        fill(this.label("jobComplete"), { amount: reward }),
-      );
+      this.notifyJobCompletion(flight.galaxy, held.station, reward);
       this.jobMoments.push("jobComplete");
     }
     this.recordAchievement({ kind: "jobCompleted" });
@@ -6424,6 +6447,12 @@ export class GameModel {
     if (this.heldFlight) {
       Object.assign(this.state, this.heldFlight);
       this.heldFlight = null;
+      if (this.noticeInlineText === undefined) {
+        const inlineText = savedPayoutText(this.label("chartsSold"), this.state.notice);
+        if (inlineText) {
+          this.noticeClock = { ...this.noticeClock, inlineText };
+        }
+      }
       this.stationTalkVisit = null;
       const { docked, flight } = this.state;
       if (flight) {

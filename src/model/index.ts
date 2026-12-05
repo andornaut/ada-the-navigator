@@ -156,6 +156,7 @@ export {
   storyShips,
 } from "./storyShips.ts";
 export { type TargetMarker } from "./targetMarkers.ts";
+export { fillDialogueSlot } from "./taskDialogue.ts";
 export {
   type Aboard,
   type AmmoCounts,
