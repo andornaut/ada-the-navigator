@@ -130,11 +130,11 @@ it("queues the same object once but retains distinct equally worded outcomes wit
   expect(seen.some((id) => id.startsWith("chapter:cue:scan:"))).toBe(false);
 });
 
-it("keeps the existing spoken scan receipt duration when ordinary speech is shorter", () => {
+it("times spoken scan receipts from their displayed text, including literal braces", () => {
   const { talk } = director();
   talk.scanOutcome(outcome());
   const text = talk.showing!.line.text;
-  const end = 5 + 0.05 * text.length;
+  const end = 3 + 0.05 * text.length;
   talk.step(end - 0.01, null, calm);
   expect(talk.showing?.line.text).toBe(text);
   talk.step(0.01, null, calm);

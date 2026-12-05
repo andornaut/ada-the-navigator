@@ -281,7 +281,7 @@ describe("in-flight conversations", () => {
     expect(CONVERSATION_TUNING).toMatchObject({
       cooldownSeconds: 20,
       lineSeconds: 3,
-      noticeSeconds: 5,
+      lineSecondsPerCharacter: 0.05,
       pennyIntervalSeconds: 60,
       pennyRange: TARGET_MARKER_RANGE,
       quietSeconds: 60,

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATIONS } from "../data/conversations.ts";
+import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { carriedItemName } from "../data/itemNames.ts";
@@ -743,6 +743,16 @@ describe("jobs in play", () => {
       text: model.state.notice,
     });
     expect(model.textNoticeOpacity).toBe(0);
+    const completionText = model.state.notice;
+    const readingTime = lineDuration(completionText);
+    const fadeStart = readingTime - 0.5;
+    for (let i = 0; i < Math.round(fadeStart / 0.05); i++) {
+      model.step(0.05, idle);
+    }
+    expect(model.conversation).toMatchObject({ opacity: 1, text: completionText });
+    model.step(0.05, idle);
+    expect(model.conversation?.text).toBe(completionText);
+    expect(model.conversation?.opacity).toBeCloseTo(0.9);
     const board = model.state.jobs.boards[1]![held.station]!;
     expect(board).toHaveLength(3);
     expect(board.some(({ id }) => id === held.id)).toBe(false);

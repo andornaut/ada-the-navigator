@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { lineDuration, noticeDuration } from "../data/conversations.ts";
+import { lineDuration } from "../data/conversations.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, seedLaunches, supportEntropy } from "../testing/launch.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
@@ -111,11 +111,9 @@ describe("reviewed rules", () => {
     },
   );
 
-  it("uses a shorter base time for ordinary speech while preserving notice time", () => {
+  it("allows three seconds plus fifty milliseconds for every displayed character", () => {
     expect(lineDuration("")).toBe(3);
-    expect(lineDuration("x".repeat(40))).toBeCloseTo(4.2, 9);
-    expect(noticeDuration("")).toBe(5);
-    expect(noticeDuration("x".repeat(40))).toBeCloseTo(7, 9);
+    expect(lineDuration("x".repeat(40))).toBe(5);
   });
 
   it("places Cartwheel's story milestones at 10, 20 and 30 ore", () => {

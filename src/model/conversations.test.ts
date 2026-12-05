@@ -4,6 +4,7 @@ import { ANDROMEDA_CONVERSATIONS } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import {
   CONVERSATION_TUNING,
+  conversationLineDuration,
   CONVERSATIONS,
   INTERACTION_COPY,
   type InteractionTopic,
@@ -76,8 +77,9 @@ function run(talk: ConversationDirector, seconds: number, facts: Partial<Convers
     void talk.showing;
   }
 }
-/** How long the line now showing shows unless tapped: 3 s plus 30 ms a character. */
-const lineTime = (talk: ConversationDirector) => lineDuration(talk.showing!.line.text);
+/** How long the line now showing shows unless tapped: 3 s plus 50 ms a character. */
+const lineTime = (talk: ConversationDirector) =>
+  conversationLineDuration(talk.showing!.line, false);
 /** Whole 0.05 s steps that cover seconds. */
 const lineSteps = (seconds: number) => Math.ceil(seconds / 0.05 - 1e-6);
 const showing = (talk: ConversationDirector) =>
@@ -218,17 +220,52 @@ describe("conversation schedule", () => {
     expect(talk.showing?.line).toEqual(line);
   });
 
-  it("dwells and fades a one-line discovery on the same flight clock", () => {
+  it.each([8, 40, 100])(
+    "times an ordinary or notice-priority line with %s characters",
+    (length) => {
+      const line = { speaker: "astra", text: "x".repeat(length) } as const;
+      for (const notice of [false, true]) {
+        const talk = new ConversationDirector([], [], inOrder);
+        talk.beginFlight(1);
+        if (notice) {
+          talk.useAnswer(line);
+        } else {
+          talk.poiArrival("station", line, {});
+          run(talk, 0.05);
+        }
+        expect(talk.showing?.line).toEqual(line);
+        run(talk, 3 + length / 20 - 0.05);
+        expect(talk.showing?.line).toEqual(line);
+        run(talk, 0.05);
+        expect(talk.showing).toBeNull();
+      }
+    },
+  );
+
+  it.each([false, true])(
+    "times the first lesson from its displayed wording (desktop %s)",
+    (desktop) => {
+      const { talk } = director(1);
+      const facts = { desktopDialogue: desktop };
+      run(talk, 0.05, facts);
+      expect(showing(talk)).toBe("lesson:move:0");
+      const wording = desktop ? "Move with WASD or the arrow keys." : "Fly with the left stick.";
+      run(talk, 3 + wording.length / 20 - 0.05, facts);
+      expect(showing(talk)).toBe("lesson:move:0");
+      run(talk, 0.05, facts);
+      expect(showing(talk)).not.toBe("lesson:move:0");
+    },
+  );
+
+  it("dwells and fades a one-line discovery within the same reading time", () => {
     const mapped = CONVERSATIONS.find(({ trigger }) => trigger.kind === "mapped")!;
-    const single = { ...mapped, lines: mapped.lines.slice(0, 1) };
+    const single = { ...mapped, lines: [{ speaker: "astra", text: "x".repeat(40) } as const] };
     const talk = new ConversationDirector([single], [], inOrder);
     talk.beginFlight(1);
     run(talk, 0.05, { newlyMapped: ["test:charted"] });
-    expect(talk.showing?.discoveryFadeEnd).toBe(3.3);
-    run(talk, 3);
-    expect(talk.showing?.elapsed).toBeCloseTo(3, 8);
-    run(talk, 0.25);
-    expect(talk.showing?.elapsed).toBeCloseTo(3.25, 8);
+    expect(talk.showing?.discoveryFadeEnd).toBe(5);
+    run(talk, 4.95);
+    expect(talk.showing?.elapsed).toBeCloseTo(4.95, 8);
     run(talk, 0.05);
     expect(talk.showing).toBeNull();
   });
@@ -957,19 +994,20 @@ describe("conversations in the game", () => {
     const first = model.conversation!;
     expect(first?.key).toBe(`${prefix}:0`);
     expect(first.discoveryFadeEnd).toBeUndefined();
-    for (let i = 0; i < lineSteps(2.95); i++) {
+    for (let i = 0; i < lineSteps(lineDuration(first.text) - 0.05); i++) {
       model.step(0.05, idle);
     }
     expect(model.conversation?.key).toBe(first.key);
     model.step(0.05, idle);
     const last = model.conversation!;
     expect(last?.key).toBe(`${prefix}:1`);
-    expect(last.discoveryFadeEnd).toBe(3.3);
-    for (let i = 0; i < lineSteps(3.2); i++) {
+    const end = lineDuration(last.text);
+    expect(last.discoveryFadeEnd).toBe(end);
+    for (let i = 0; i < lineSteps(end - 0.1); i++) {
       model.step(0.05, idle);
     }
     const beforeCover = model.conversation!;
-    expect(beforeCover.elapsed).toBeCloseTo(3.2, 8);
+    expect(beforeCover.elapsed).toBeCloseTo(end - 0.1, 8);
     model.state.dialogue = { choices: [], context: "test", text: "", title: "" };
     model.step(0.05, idle);
     expect(model.conversation).toBeNull();
@@ -1191,7 +1229,11 @@ describe("conversations in the game", () => {
     expect(model.conversation).toBeNull();
     model.state.dialogue = null;
     expect(model.conversation).toMatchObject({ elapsed, key });
-    for (let i = 0, steps = lineSteps(lineDuration(model.conversation!.text)); i < steps; i++) {
+    for (
+      let i = 0, steps = lineSteps(conversationLineDuration(before!, false) - elapsed);
+      i < steps;
+      i++
+    ) {
       model.step(0.05, idle);
     }
     expect(model.conversation?.key).not.toBe(key);

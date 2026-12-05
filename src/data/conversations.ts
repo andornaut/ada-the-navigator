@@ -1,4 +1,5 @@
 import { CAPITAL_CAPTAINS, type CapitalCaptain } from "./capitalCaptains.ts";
+import { CONTROL_WORDS, controlHelpParts } from "./controlWords.ts";
 import { GALAXY_NUMBERS } from "./galaxies.ts";
 import { JOB_LORE } from "./jobs.ts";
 import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
@@ -161,29 +162,45 @@ export const SPEAKERS: Readonly<
 /** Archie's name tab once the third holodisk is inserted, from whichever galaxy. */
 export const ARCHIE_NAMED = { holodisks: 3, name: "Admiral Archie" } as const;
 
-/** Seconds an ordinary in-flight speech line shows unless dismissed. */
+/** Seconds a displayed in-flight dialogue line shows unless dismissed. */
 export function lineDuration(text: string): number {
   return (
     CONVERSATION_TUNING.lineSeconds + CONVERSATION_TUNING.lineSecondsPerCharacter * text.length
   );
 }
 
-/** Seconds a game or network notice shows while it owns the slot. */
-export function noticeDuration(text: string): number {
-  return (
-    CONVERSATION_TUNING.noticeSeconds + CONVERSATION_TUNING.noticeSecondsPerCharacter * text.length
+/** The authored variant used by both the renderer and the flight clock. */
+export function conversationWording(
+  line: Pick<ConversationLine, "desktop" | "text">,
+  desktop: boolean,
+): string {
+  return desktop && !line.text.includes("{useIcon}") ? (line.desktop ?? line.text) : line.text;
+}
+
+/** Inline labels count as words. An icon without a drawn label contributes no characters. */
+export function conversationLineDuration(line: ConversationLine, desktop: boolean): number {
+  const wording = conversationWording(line, desktop);
+  return lineDuration(
+    wording.includes("{")
+      ? controlHelpParts(wording, true)
+          .map((part) =>
+            part.kind === "text"
+              ? part.text
+              : part.kind === "control"
+                ? CONTROL_WORDS[part.control]
+                : "",
+          )
+          .join("")
+      : wording,
   );
 }
 
-/** Provisional timing and ranges, to be tuned through playtesting. */
 export const CONVERSATION_TUNING = {
   /** Seconds between ordinary conversations; warnings bypass it. */
   cooldownSeconds: 20,
-  /** Seconds each line shows unless tapped, plus lineSecondsPerCharacter per character. */
+  /** Seconds each line shows, plus the reading time for its characters. */
   lineSeconds: 3,
-  lineSecondsPerCharacter: 0.03,
-  noticeSeconds: 5,
-  noticeSecondsPerCharacter: 0.05,
+  lineSecondsPerCharacter: 0.05,
   /** Seconds after Penny senses something before she can again; points found meanwhile pass. */
   pennyIntervalSeconds: 60,
   /** An undiscovered point of interest within this many world units, even off screen. */

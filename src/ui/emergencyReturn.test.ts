@@ -113,6 +113,7 @@ function setup(quantum = true) {
   const context = createContext({
     OVERNIGHT_SLEEP: { seconds: 1 },
     SCREEN,
+    coarsePointer: () => false,
     coverShip: vi.fn(),
     direction,
     document,
@@ -139,6 +140,7 @@ function setup(quantum = true) {
     startZips: vi.fn(),
     storyCoversScene,
     viewShift,
+    window: {},
   });
   Object.assign(scene, {
     project: runInContext(projectionCode("project"), context),

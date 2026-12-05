@@ -12,6 +12,7 @@ import {
   type Conversation,
   CONVERSATION_TUNING,
   type ConversationLine,
+  conversationLineDuration,
   CONVERSATIONS,
   type EncounterCue,
   holodiskHandoverCopy,
@@ -21,14 +22,11 @@ import {
   type InteractionTopic,
   type JobMoment,
   type Lesson,
-  lineDuration,
-  noticeDuration,
   type NoticeRank,
   type Speaker,
   SPEAKERS,
 } from "../data/conversations.ts";
 import { BUILT } from "../data/galaxies.ts";
-import { NOTICE_TIMING } from "../data/noticeTiming.ts";
 import {
   type PoiApproachKind,
   poiApproachPool,
@@ -75,6 +73,7 @@ export interface ConversationFacts {
   /** A Scan added an unsold chart since the last step: Astra's chart hint plays once a save. */
   readonly chartedForSale?: boolean;
   readonly collectedStardust: boolean;
+  readonly desktopDialogue?: boolean;
   readonly docked: boolean;
   /** First-meeting cues this step, in the current galaxy. */
   readonly encounters: readonly EncounterCue[];
@@ -142,15 +141,11 @@ export interface ShowingConversation {
   readonly lineIndex: number;
 }
 
-const DISCOVERY_DWELL_SECONDS = 3;
-const DISCOVERY_END_SECONDS = DISCOVERY_DWELL_SECONDS + NOTICE_TIMING.fadeMs / 1000;
-
-function discoveryLineTiming(conversation: Conversation, index: number) {
+function fadesAfterLine(conversation: Conversation, index: number): boolean {
   const { lines, trigger } = conversation;
-  if (trigger.kind !== "mapped" && trigger.kind !== "stationMapped") {
-    return undefined;
-  }
-  return index === lines.length - 1 ? DISCOVERY_END_SECONDS : DISCOVERY_DWELL_SECONDS;
+  return (
+    (trigger.kind === "mapped" || trigger.kind === "stationMapped") && index === lines.length - 1
+  );
 }
 
 /** Whether a request's trigger still holds in this step's facts. */
@@ -435,10 +430,12 @@ export class ConversationDirector {
         this.seen.push(`poi:heard:${active.instance}`);
       }
     }
-    const discoveryEnd = active && discoveryLineTiming(active.conversation, active.line);
+    const desktop = this.latestFacts?.desktopDialogue ?? false;
     return active && line
       ? {
-          ...(discoveryEnd === DISCOVERY_END_SECONDS ? { discoveryFadeEnd: discoveryEnd } : {}),
+          ...(fadesAfterLine(active.conversation, active.line)
+            ? { discoveryFadeEnd: conversationLineDuration(line, desktop) }
+            : {}),
           conversation: active.conversation,
           elapsed: active.elapsed,
           instance: active.instance,
@@ -813,11 +810,12 @@ export class ConversationDirector {
     if (this.active) {
       this.active.elapsed += dt;
       const { conversation, line } = this.active;
-      const text = conversation.lines[line]?.text ?? "";
-      const duration =
-        discoveryLineTiming(conversation, line) ??
-        (this.active.notice ? noticeDuration(text) : lineDuration(text));
-      if (this.active.elapsed >= duration - EPSILON) {
+      const current = conversation.lines[line];
+      if (
+        current &&
+        this.active.elapsed >=
+          conversationLineDuration(current, facts.desktopDialogue ?? false) - EPSILON
+      ) {
         this.nextLine();
       }
     } else {

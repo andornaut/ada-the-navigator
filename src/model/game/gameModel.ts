@@ -4008,6 +4008,7 @@ export class GameModel {
     dt: number,
     input: FlightInput,
     openQuestDetails?: (details: ContextQuestDetails) => void,
+    desktopDialogue = false,
   ): void {
     this.flightEvents = [];
     const f = this.state.flight;
@@ -4389,6 +4390,7 @@ export class GameModel {
       capitalInSight: heavyInSight("capital", SCREEN, f, NAMED_CAPITAL_IDS[f.galaxy]),
       chartedForSale,
       collectedStardust: events.some((event) => event.type === "stardust"),
+      desktopDialogue,
       docked: this.dockedThisFlight,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
@@ -5510,7 +5512,7 @@ export class GameModel {
     return true;
   }
   private notifyJobCompletion(galaxy: GalaxyNumber, giver: string | undefined, text: string): void {
-    this.notify(text);
+    this.notify(text, "reading");
     this.jobCompletion = {
       clock: this.noticeClock,
       contact: giver

@@ -1,17 +1,14 @@
+import { controlHelpParts, type ControlWords, type HelpControl } from "../../data/controlWords.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { units } from "../layout/index.ts";
 import { INLINE_CONTROL } from "../layoutDom/index.ts";
+
+export { controlHelpParts } from "../../data/controlWords.ts";
 
 // Text with inline control icons (gameplay/rules.md, art/settings-icons.md "Inline controls"):
 // each {move}, {aim} or {use} token in player copy becomes the control's name, then Art's 16 by 16
 // icon of the control. The name stays for screen readers; the icon is decorative. The game expands
 // tokens in the page; the landing page's build expands the same tokens into markup.
-
-export type HelpControl = "aim" | "move" | "use";
-export const HELP_CONTROLS: readonly HelpControl[] = ["move", "aim", "use"];
-
-/** Each control's name, written before its icon. */
-export type ControlWords = Readonly<Record<HelpControl, string>>;
 
 /** Each control's existing art key. */
 export const CONTROL_ICONS: Readonly<Record<HelpControl, string>> = {
@@ -42,47 +39,25 @@ export const CONTROL_HELP_STYLE = `
 }
 `;
 
-export type ControlHelpPart =
-  | { readonly kind: "text"; readonly text: string }
-  | { readonly control: HelpControl; readonly kind: "control" | "controlIcon" };
-
-const isControl = (token: string): token is HelpControl =>
-  (HELP_CONTROLS as readonly string[]).includes(token);
-
-/** Text's runs and control tokens, in order; an unknown token throws. */
-export function controlHelpParts(text: string): readonly ControlHelpPart[] {
-  const parts: ControlHelpPart[] = [];
-  let start = 0;
-  for (const match of text.matchAll(/\{([^{}]+)\}/gu)) {
-    if (match.index > start) {
-      parts.push({ kind: "text", text: text.slice(start, match.index) });
-    }
-    const control = match[1]!;
-    if (control === "useIcon") {
-      parts.push({ control: "use", kind: "controlIcon" });
-    } else if (isControl(control)) {
-      parts.push({ control, kind: "control" });
-    } else {
-      throw new Error(`Unknown control help token ${control}`);
-    }
-    start = match.index + match[0].length;
-  }
-  if (start < text.length) {
-    parts.push({ kind: "text", text: text.slice(start) });
-  }
-  return parts;
-}
-
 /** Text with each token as its control's name alone: keyboard wording and plain text. */
-export function controlHelpText(words: ControlWords, text: string): string {
-  return controlHelpParts(text)
+export function controlHelpText(
+  words: ControlWords,
+  text: string,
+  allowLiteralTokens = false,
+): string {
+  return controlHelpParts(text, allowLiteralTokens)
     .map((part) => (part.kind === "text" ? part.text : words[part.control]))
     .join("");
 }
 
 /** Text's runs and controls as nodes: text, and each control's name then its icon. */
-export function createControlHelp(document: Document, words: ControlWords, text: string): Node[] {
-  return controlHelpParts(text).map((part) => {
+export function createControlHelp(
+  document: Document,
+  words: ControlWords,
+  text: string,
+  allowLiteralTokens = false,
+): Node[] {
+  return controlHelpParts(text, allowLiteralTokens).map((part) => {
     if (part.kind === "text") {
       return document.createTextNode(part.text);
     }

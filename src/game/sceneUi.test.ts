@@ -391,8 +391,10 @@ describe("in-flight weapon selection", () => {
     const scan = { state, view: { equip } };
     const context = createContext({
       CONTENT,
+      coarsePointer: () => false,
       scanViews: new Map([[scene, scan]]),
       weaponName,
+      window: {},
     });
     context.observeWeaponEquip = runInContext(callback("observeWeaponEquip"), context);
     const sceneSource = ts.createSourceFile(

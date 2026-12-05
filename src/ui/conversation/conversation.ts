@@ -13,7 +13,7 @@ import {
 } from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
-import type { Mood, Speaker } from "../../data/conversations.ts";
+import { conversationWording, type Mood, type Speaker } from "../../data/conversations.ts";
 import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
@@ -523,10 +523,11 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
           selectPortraitCrop(face, keeper ?? CAST_COMPACT[line.speaker]);
           name.textContent = line.name;
           // Keyboard wording is words alone; touch wording follows each named control with its icon.
-          if (desktop && !line.text.includes("{useIcon}")) {
-            words.textContent = line.desktop ?? controlHelpText(CONTROL_WORDS, line.text);
+          const wording = conversationWording(line, desktop);
+          if (desktop && !wording.includes("{useIcon}")) {
+            words.textContent = controlHelpText(CONTROL_WORDS, wording, true);
           } else {
-            words.replaceChildren(...createControlHelp(document, CONTROL_WORDS, line.text));
+            words.replaceChildren(...createControlHelp(document, CONTROL_WORDS, wording, true));
           }
           const questIcon = line.quest?.icon;
           if (questIcon) {

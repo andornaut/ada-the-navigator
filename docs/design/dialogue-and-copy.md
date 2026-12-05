@@ -26,3 +26,4 @@ explicit answer.
 | ada-0470 | Answer Use at Pip on the follow legs                        | [ada-0470.md](../work/ada-0470.md) |
 | ada-0516 | Give task dialogue distinct colors and portraits            | [ada-0516.md](../work/ada-0516.md) |
 | ada-0517 | Put task icons beside dialogue speaker names                | [ada-0517.md](../work/ada-0517.md) |
+| ada-0520 | Use one reading time for timed in-flight dialogue           | [ada-0520.md](../work/ada-0520.md) |

@@ -116,6 +116,7 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
+import { coarsePointer } from "../input/index.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
 import { requiredReady, type WaitedLoad, waitedProgress } from "../loading/index.ts";
 import {
@@ -853,8 +854,11 @@ export class GameScene extends Scene {
       // Sampling handles current Quest Details. Use can find a new winner after flight moves.
       if (!this.settingsOpen) {
         const previousWeapon = flight.weapon;
-        this.model.step(Math.min(milliseconds / 1000, 0.05), input, (details) =>
-          this.controls.openContextQuests(details),
+        this.model.step(
+          Math.min(milliseconds / 1000, 0.05),
+          input,
+          (details) => this.controls.openContextQuests(details),
+          !coarsePointer(window),
         );
         const [handoff] = this.model.drainRescueHandoffs();
         if (handoff) {
