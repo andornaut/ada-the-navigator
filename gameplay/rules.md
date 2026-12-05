@@ -1124,7 +1124,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   reveal and the percentage within the table's accuracy of the exact area. The
   explored area persists per galaxy (see
   [What each event keeps](#what-each-event-keeps)). Only a discovered friendly
-  station offers "Travel here". A quest hub qualifies if it is also a friendly
+  station offers "Travel". A quest hub qualifies if it is also a friendly
   station. Other markers keep their map details and any linked Quest action.
   Travel moves Ada to the station. It leaves
   quest and interaction gates in force and grants no loot. The button shows
@@ -1135,7 +1135,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Travel here is unavailable while Ada tows a craft or carries a job or activity
   item, and refuses with the shared refusal feedback.
   Selecting a known place with current linked quests shows "Quest" to the right
-  of "Travel here", or by itself when "Travel here" is absent. Quest stays
+  of "Travel", or by itself when "Travel" is absent. Quest stays
   available when travel is blocked. One linked quest opens its details directly.
   Several open a chooser filtered to that place. Returning to the map with
   Back or X restores the selected place, map viewport and focus on Quest. The local

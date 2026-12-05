@@ -80,7 +80,7 @@ describe("Paused card", () => {
     expect(CONTENT.labels.travelEmpty).toBe("No destinations mapped yet.");
     expect(CONTENT.labels.map).toBe("Map");
     expect(CONTENT.labels.mapPercent).toBe("{percent}% mapped");
-    expect(CONTENT.labels.travelHere).toBe("Travel here");
+    expect(CONTENT.labels.travelHere).toBe("Travel");
     expect(CONTENT.labels.travel).toBeUndefined();
     expect(CONTENT.labels.destinations).toBeUndefined();
     expect(JSON.stringify(CONTENT)).not.toContain("Toronto");

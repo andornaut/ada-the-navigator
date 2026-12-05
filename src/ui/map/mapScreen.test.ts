@@ -156,7 +156,7 @@ describe("map screen strings", () => {
   it("documents the Local Map actions and the shared Quests list copy", () => {
     expect(LABELS.galaxies).toBe("Galaxies");
     expect(COPY).toContain(
-      `Local map: Map; {percent}% mapped; Travel here; ${LABELS.galaxies}; ${LABELS.quests}.`,
+      `Local map: Map; {percent}% mapped; Travel; ${LABELS.galaxies}; ${LABELS.quests}.`,
     );
     expect(COPY).toContain(
       `Quests list: ${LABELS.quests}; ${LABELS.questsStoryHeading}; ${LABELS.questsJobsHeading}; ` +
@@ -266,7 +266,7 @@ describe("map place type lines", () => {
 });
 
 describe("map screen place panel", () => {
-  it("offers Travel here when the map grants it, with danger, towing, then carrying taking precedence", () => {
+  it("offers Travel when the map grants it, with danger, towing, then carrying taking precedence", () => {
     expect(travelState(false, false, false, null)).toEqual({ offered: false, reason: null });
     expect(travelState(false, false, false, { travel: true })).toEqual({
       offered: true,
@@ -295,7 +295,7 @@ describe("map screen place panel", () => {
     });
   });
 
-  it("gives the danger reason for every selection and none, and towing only beside Travel here", () => {
+  it("gives the danger reason for every selection and none, and towing only beside Travel", () => {
     expect(travelState(true, false, false, null)).toEqual({ offered: false, reason: "danger" });
     expect(travelState(true, true, false, { travel: false })).toEqual({
       offered: false,

@@ -377,7 +377,7 @@ it("keeps the actual travel refusal and rechecks travel eligibility for click an
   const state = { stardust: MAP_JUMP_COST };
   Object.assign(f.context, {
     canAffordMapJump,
-    labels: { travelHere: "Travel here" },
+    labels: { travelHere: "Travel" },
     options: { onTravel, reducedMotion: () => true },
     refuse,
     selectedPlace: () => ({ id: "station" }),
@@ -463,7 +463,7 @@ it("never invokes an unavailable standard action outside its current live view",
   const run = vi.fn();
   const refuse = vi.fn();
   const availability = vi.fn(() => ({ kind: "unavailable" as const, reason: "Danger" }));
-  const action = createStandardTextAction(root, "Travel here", {
+  const action = createStandardTextAction(root, "Travel", {
     availability,
     current: () => current && inCurrentView(root, action.element),
     refuse,

@@ -33,3 +33,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0515 | Keep quest tracking presses stable and label in-world tracked markers        | [ada-0515.md](../work/ada-0515.md) |
 | ada-0522 | Track destinations from the Local Map                                        | [ada-0522.md](../work/ada-0522.md) |
 | ada-0525 | Match the Local Map action colors                                            | [ada-0525.md](../work/ada-0525.md) |
+| ada-0527 | Shorten the Local Map travel label                                           | [ada-0527.md](../work/ada-0527.md) |

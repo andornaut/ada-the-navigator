@@ -706,7 +706,7 @@ it("keeps the Local Map tools named, registered once and revoked when the map cl
   }
 });
 
-it("keeps the priced Travel here button visible and disabled below 50 Stardust", () => {
+it("keeps the priced Travel button visible and disabled below 50 Stardust", () => {
   mapMeasurement();
   const { map, root } = standaloneMap();
   try {
@@ -716,8 +716,8 @@ it("keeps the priced Travel here button visible and disabled below 50 Stardust",
     const travel = root.querySelector('[data-action="map-travel"]')!;
     expect(travel.hidden).toBe(false);
     expect(travel.matches(":disabled")).toBe(true);
-    expect(travel.getAttribute("aria-label")).toBe("Travel here, 50 Stardust");
-    expect(travel.querySelector(".ui-control-label")?.textContent).toBe("Travel here");
+    expect(travel.getAttribute("aria-label")).toBe("Travel, 50 Stardust");
+    expect(travel.querySelector(".ui-control-label")?.textContent).toBe("Travel");
     expect(travel.querySelector(".ada-map-travel-cost")?.textContent).toBe("50");
     map.setState(mapState([STATION]));
     expect(root.querySelector('[data-action="map-travel"]')).toBe(travel);
