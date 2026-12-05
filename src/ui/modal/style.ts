@@ -95,7 +95,7 @@ export const STANDARD_CARD_TEXT_BUTTON = `
 `;
 const STANDARD_TEXT_FOCUS = `${UI_SCOPE} :is(
   ${STANDARD_CARD_TEXT_BUTTON},
-  :is(.ada-map-navigation,.ada-ship-back,[data-dialog=conversation])
+  :is(.ada-map-navigation,.ada-map-place-actions,.ada-ship-back,[data-dialog=conversation])
     .ada-button.ui-standard-button:not(:where(.ada-compact))
 ):focus-visible`;
 export const SETTINGS_INSTALL_BUTTON =
@@ -451,7 +451,8 @@ ${UI_SCOPE} .ada-button[aria-disabled="true"]:active{
   cursor:default
 }
 
-${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation) .ada-button.ui-standard-button:not(.ada-primary){
+${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation,.ada-map-place-actions)
+  .ada-button.ui-standard-button:not(.ada-primary){
   --ui-button-focus-fill:${BUTTON_FACE.secondary}
 }
 

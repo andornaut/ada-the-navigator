@@ -3814,6 +3814,20 @@ export function batchCaptures(ctx) {
     );
     const stopOnMap = map.getByRole("button", { exact: true, name: "Stop tracking" });
     await stopOnMap.waitFor();
+    const questOnMap = map.locator('[data-action="map-quest"]');
+    const buttonColors = (locator) =>
+      locator.evaluate((element) => {
+        const face = element.querySelector(".ui-button-face");
+        const { backgroundColor, backgroundImage } = getComputedStyle(element);
+        return {
+          backgroundColor,
+          backgroundImage,
+          color: getComputedStyle(face ?? element).color,
+        };
+      });
+    const idleColors = await buttonColors(stopOnMap);
+    assert.deepEqual(idleColors, await buttonColors(questOnMap));
+    await ctx.pageShot("salvagers-yard-4-map-yard-selected.png");
     const trackingButton = await stopOnMap.elementHandle();
     assert.ok(trackingButton);
     await tap(stopOnMap);
@@ -3828,7 +3842,16 @@ export function batchCaptures(ctx) {
     await trackOnMap.press("Enter");
     await stopOnMap.waitFor();
     await trackingButton.dispose();
-    await ctx.pageShot("salvagers-yard-4-map-yard-selected.png");
+    const focused = await buttonColors(stopOnMap);
+    assert.equal(await stopOnMap.evaluate((button) => button.matches(":focus-visible")), true);
+    assert.equal(focused.color, idleColors.color, "Keyboard focus keeps the shared dark label");
+    assert.notEqual(
+      focused.backgroundImage,
+      idle.backgroundImage,
+      "The face still indicates focus",
+    );
+    await questOnMap.focus();
+    assert.deepEqual(focused, await buttonColors(questOnMap));
     await closeMap();
     await page.waitForTimeout(500);
     await ctx.pageShot("salvagers-yard-5-marker.png");

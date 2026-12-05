@@ -56,7 +56,6 @@ import {
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
 import {
-  BUTTON_SLICE,
   CARD_SLICE,
   frameBoxIn,
   framePoint,
@@ -65,7 +64,7 @@ import {
   turnOf,
   VIEW_SCALE_EVENT,
 } from "../layoutDom/index.ts";
-import { BUTTON_FACE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
+import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
 import { refuse } from "../refusal.ts";
@@ -618,31 +617,6 @@ ${chipBadgeStyle({
   right:${safeEdge("right", SPACING.pageInset)};
   bottom:${safeEdge("bottom", SPACING.pageInset)};
   pointer-events:auto
-}
-/* The selected-place button uses the footer's secondary face and keeps the refusal label cue. */
-.ada-controls .ada-map-screen .ui-standard-button[data-action="map-travel"]:focus-visible{
-  outline:none;
-  box-shadow:none
-}
-.ada-controls .ada-map-screen .ui-standard-button[data-action="map-travel"]:focus-visible:not([aria-disabled]){
-  background-color:${BUTTON_FACE.secondary};
-  background-image:linear-gradient(${TEXT_TOKENS.label},${TEXT_TOKENS.label});
-  background-clip:padding-box;
-  border-image-slice:${BUTTON_SLICE.top} ${BUTTON_SLICE.right} ${BUTTON_SLICE.bottom} ${BUTTON_SLICE.left};
-  color:${TEXT_TOKENS.buttonLabel}
-}
-.ada-controls .ada-map-screen .ui-standard-button[aria-disabled=true]:focus-visible{
-  background-color:${BUTTON_FACE.disabled};
-  color:var(--ada-unavailable-focus-ink);
-  forced-color-adjust:auto
-}
-@media (forced-colors:active){
-  .ada-controls .ada-map-screen .ui-standard-button[data-action="map-travel"]:focus-visible:not([aria-disabled]){
-    forced-color-adjust:none;
-    background-color:ButtonFace;
-    background-image:linear-gradient(Highlight,Highlight);
-    color:HighlightText
-  }
 }
 .ada-controls .ada-map-header{
   position:absolute;

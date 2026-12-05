@@ -134,7 +134,7 @@ describe("modal buttons", () => {
   it("uses one in-face cue for standard modal controls and preserves the refusal face", () => {
     const focus = `${UI_SCOPE} :is(
   ${STANDARD_CARD_TEXT_BUTTON},
-  :is(.ada-map-navigation,.ada-ship-back,[data-dialog=conversation])
+  :is(.ada-map-navigation,.ada-map-place-actions,.ada-ship-back,[data-dialog=conversation])
     .ada-button.ui-standard-button:not(:where(.ada-compact))
 ):focus-visible`;
     expect(MODAL_STYLE).toContain(`${focus},`);
