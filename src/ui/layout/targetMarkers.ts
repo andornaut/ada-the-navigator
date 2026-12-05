@@ -51,6 +51,44 @@ const bounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
+/** Clear a distinct Use callout without moving the marker down onto its own target. */
+export function clearWorldMarkerUse(
+  {
+    area,
+    callout,
+    extent,
+    label,
+  }: {
+    readonly area: Rect;
+    readonly callout: Rect;
+    readonly extent: TargetMarkerExtent;
+    readonly label?: Rect | undefined;
+  },
+  at: Vec,
+): Vec {
+  const pin = bounds(extent, at);
+  const ink = label ? [pin, label] : [pin];
+  if (!ink.some((box) => overlaps(box, callout))) {
+    return at;
+  }
+  const shifts = ink
+    .flatMap((box) => [
+      { x: callout.x - box.x - box.width, y: 0 },
+      { x: callout.x + callout.width - box.x, y: 0 },
+      { x: 0, y: callout.y - box.y - box.height },
+    ])
+    .filter(({ y }) => y <= 0)
+    .sort((a, b) => Math.abs(a.x || a.y) - Math.abs(b.x || b.y));
+  const fits = (box: Rect, shift: Vec): boolean =>
+    box.x + shift.x >= Math.min(box.x, area.x) &&
+    box.y + shift.y >= Math.min(box.y, area.y) &&
+    box.x + box.width + shift.x <= Math.max(box.x + box.width, area.x + area.width) &&
+    box.y + box.height + shift.y <= Math.max(box.y + box.height, area.y + area.height) &&
+    !overlaps({ ...box, x: box.x + shift.x, y: box.y + shift.y }, callout);
+  const shift = shifts.find((step) => ink.every((box) => fits(box, step)));
+  return shift ? { x: at.x + shift.x, y: at.y + shift.y } : at;
+}
+
 /** A corner shared by two edges uses the top or bottom edge. */
 function contactedEdge(rect: Rect, at: Vec): NonNullable<TargetMarkerPlacement["edge"]> {
   const x = at.x - rect.x;

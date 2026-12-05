@@ -409,6 +409,56 @@ it("binds a marker before publication and rolls back a failed append", () => {
   ui.destroy();
 });
 
+it.each([undefined, "Tracked station"])(
+  "keeps a same-ID Use marker bound with label %s",
+  (trackedLabel) => {
+    const open = vi.fn();
+    const { layer, ui } = interactiveMarkerLayer({ available: () => true, open });
+    const area = { height: 360, width: 720, x: 0, y: 0 };
+    const player = { x: 0, y: 0 };
+    const target = {
+      ...marker,
+      identified: true,
+      onScreen: true,
+      ...(trackedLabel ? { trackedLabel } : {}),
+      x: 25,
+      y: 0,
+    };
+    ui.place(player, area, undefined, [target]);
+    const node = layer.children[0]!;
+    const before = { left: node.style.left, top: node.style.top };
+    const pill = node.children[5];
+    ui.place(
+      player,
+      area,
+      {
+        color: "black",
+        light: false,
+        useCallout: {
+          bounds: { height: 30, width: 26, x: 372, y: 140 },
+          id: target.id,
+        },
+      },
+      [target],
+    );
+    expect(layer.children).toEqual([node]);
+    expect(node.getAttribute("data-use-callout")).not.toBeNull();
+    expect([node.style.left, node.style.top]).toEqual(["371px", "141px"]);
+    expect(node.children[5]).toBe(pill);
+    if (pill) {
+      expect(pill.style.top).toBe("-5px");
+      expect(pill.children[1]?.textContent).toBe(trackedLabel);
+    }
+    node.dispatchEvent(new Event("click"));
+    expect(open).toHaveBeenCalledExactlyOnceWith(target, node);
+    ui.place(player, area, undefined, [target]);
+    expect(node.getAttribute("data-use-callout")).toBeNull();
+    expect(node.style).toMatchObject(before);
+    expect(pill?.style.top ?? "").toBe("");
+    ui.destroy();
+  },
+);
+
 it("omits a POI button and its label while the artwork reaches the top", () => {
   const open = vi.fn();
   const shown = vi.fn();

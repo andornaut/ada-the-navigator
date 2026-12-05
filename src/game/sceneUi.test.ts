@@ -526,6 +526,7 @@ describe("conversation exposure under covering cards", () => {
     const render = vi.fn();
     const scene = {
       boxOccupant: null as string | null,
+      calloutState: { id: "use-target" },
       controls: { layout: () => ({ insets: NO_INSETS, view: SCREEN }) },
       conversationBox: { render },
       emergencyReturn: { line: emergency ? returning : null },
@@ -663,6 +664,10 @@ describe("conversation exposure under covering cards", () => {
       ui.scene.useCallout.getBounds.mock.results[0]?.value,
     ]);
     expect(ui.scene.useCallout.getBounds).toHaveBeenCalledOnce();
+    expect(ui.place.mock.lastCall?.[2].useCallout).toEqual({
+      bounds: ui.scene.useCallout.getBounds.mock.results[0]?.value,
+      id: "use-target",
+    });
   });
 
   it("skips Use callout bounds for edge markers and invisible callouts", () => {

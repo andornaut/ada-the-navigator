@@ -141,6 +141,7 @@ export {
   type SubjectBand,
 } from "./storyPage.ts";
 export {
+  clearWorldMarkerUse,
   layoutTargetMarkers,
   type PresentedTargetMarker,
   type TargetMarkerExtent,

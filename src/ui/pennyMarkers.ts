@@ -15,6 +15,7 @@ import {
 } from "./actions/index.ts";
 import {
   chipBadgeExtent,
+  clearWorldMarkerUse,
   COLOURS,
   font,
   layoutTargetMarkers,
@@ -93,6 +94,9 @@ font:${font(TYPE.label)};
 white-space:nowrap;pointer-events:none}
 .ada-penny-tracked[data-world]{left:50%;bottom:calc(100% + ${units(TRACKED.gap)});translate:-50% 0}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
+.ada-penny-marker[data-use-callout]>:not(.ada-penny-tracked){visibility:hidden}
+.ada-penny-marker[data-use-callout]>.ada-penny-tracked{bottom:auto;translate:-50% -100%}
+button.ada-penny-marker[data-use-callout]:focus-visible{outline:1px solid ${COLOURS.cream}}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
@@ -198,6 +202,7 @@ interface DirectionStyle {
   readonly markerShown?: (marker: PennyMarker) => void;
   readonly reducedMotion?: boolean;
   readonly threat?: string;
+  readonly useCallout?: { readonly id: string; readonly bounds: Rect } | undefined;
 }
 interface MarkerActions {
   readonly available: () => boolean;
@@ -610,12 +615,23 @@ export function createPennyMarkerLayer(
           node.hidden = hidden;
         }
       }
-      for (const { at, crowded, target } of placements) {
-        const { element: node } = nodes.get(target.id)!;
-        node.dataset.crowded = String(crowded);
-        const paint = paintSizes.get(target.id)!;
+      const use = style.useCallout;
+      const setPosition = (id: string, at: Vec): void => {
+        const { element: node } = nodes.get(id)!;
+        const paint = paintSizes.get(id)!;
         node.style.left = pixels(areaLeft + (at.x - paint.width / 2) * unit);
         node.style.top = pixels(areaTop + (at.y - paint.height / 2) * unit);
+      };
+      for (const { at, crowded, target } of placements) {
+        const { element: node } = nodes.get(target.id)!;
+        const callout =
+          target.identified && target.onScreen && target.id === use?.id ? use.bounds : undefined;
+        node.dataset.crowded = String(crowded);
+        node.toggleAttribute("data-use-callout", callout !== undefined);
+        setPosition(
+          target.id,
+          callout ? { x: callout.x + callout.width / 2, y: callout.y + callout.height / 2 } : at,
+        );
         if (acknowledge) {
           style.markerShown?.(target);
         }
@@ -652,11 +668,14 @@ export function createPennyMarkerLayer(
           pill.hidden = false;
         }
         if (trackedAt.target.onScreen) {
-          if (pill.dataset.world === undefined) {
-            pill.dataset.world = "";
-            pill.style.left = "";
-            pill.style.top = "";
-          }
+          pill.dataset.world = "";
+          pill.style.left = "";
+          const callout =
+            trackedAt.target.identified && use?.id === entry.id ? use.bounds : undefined;
+          const paint = paintSizes.get(entry.id)!;
+          pill.style.top = callout
+            ? pixels((paint.height / 2 - callout.height / 2 - TRACKED.gap) * unit)
+            : "";
           continue;
         }
         delete pill.dataset.world;
@@ -680,6 +699,30 @@ export function createPennyMarkerLayer(
           const markerSize = paintSizes.get(id)!;
           pill.style.left = pixels((placed.x - at.x + markerSize.width / 2) * unit);
           pill.style.top = pixels((placed.y - at.y + markerSize.height / 2) * unit);
+        }
+      }
+      if (use) {
+        for (const { at, target } of placements) {
+          if (!target.identified || !target.onScreen || target.id === use.id) {
+            continue;
+          }
+          const pill = labelled.has(target.id) ? trackedLabels.get(target.id)?.pill : undefined;
+          const box = pill ? frameRect(turn, layerBounds, pill.getBoundingClientRect()) : undefined;
+          const label = box
+            ? {
+                height: box.height / unit,
+                width: box.width / unit,
+                x: (box.x - areaLeft) / unit,
+                y: (box.y - areaTop) / unit,
+              }
+            : undefined;
+          const next = clearWorldMarkerUse(
+            { area, callout: use.bounds, extent: extents.get(target.id)!, label },
+            at,
+          );
+          if (next !== at) {
+            setPosition(target.id, next);
+          }
         }
       }
       for (const [id, { pill }] of trackedLabels) {

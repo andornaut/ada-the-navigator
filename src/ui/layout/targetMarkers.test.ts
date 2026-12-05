@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { EDGE_MARKERS } from "../../data/edgeMarkers.ts";
 import type { TargetMarker } from "../../model/targetMarkers.ts";
-import { layoutTargetMarkers, type TargetMarkerExtent } from "./targetMarkers.ts";
+import {
+  clearWorldMarkerUse,
+  layoutTargetMarkers,
+  type TargetMarkerExtent,
+} from "./targetMarkers.ts";
 const size = { height: 24, width: 24 };
 const context = {
   area: { height: 360, width: 720, x: 0, y: 0 },
@@ -277,4 +281,28 @@ it("clears the visible POI art with the marker's full ink extent and keeps the s
   expect(layoutTargetMarkers(noRoom, [edge])).toEqual(
     layoutTargetMarkers({ ...style, artTops: undefined }, [edge]),
   );
+});
+
+it("shifts only actual Use overlap and clears the nearest side without moving the pin down", () => {
+  const use = {
+    area: context.area,
+    callout: { height: 30, width: 26, x: 100, y: 100 },
+    extent: size,
+  };
+  const touching = { x: 88, y: 112 };
+  expect(clearWorldMarkerUse(use, touching)).toBe(touching);
+  expect(clearWorldMarkerUse(use, { x: 90, y: 112 })).toEqual({ x: 88, y: 112 });
+  expect(clearWorldMarkerUse(use, { x: 111, y: 90 })).toEqual({ x: 111, y: 88 });
+});
+
+it("clears a distinct callout intersecting the label alone and moves its pin with it", () => {
+  const use = {
+    area: context.area,
+    callout: { height: 20, width: 26, x: 140, y: 100 },
+    extent: size,
+  };
+  const at = { x: 100, y: 142 };
+  const label = { height: 20, width: 88, x: 56, y: 100 };
+  expect(clearWorldMarkerUse({ ...use, label }, at)).toEqual({ x: 96, y: 142 });
+  expect(clearWorldMarkerUse(use, at)).toBe(at);
 });

@@ -1,5 +1,6 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
+import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { Scale, type Scene, Scenes } from "phaser";
 
@@ -204,6 +205,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "cameras"
     | "children"
     | "bossHud"
+    | "calloutState"
     | "controls"
     | "conversationBox"
     | "coreAssetIds"
@@ -1766,13 +1768,16 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   // the Use callout, which are already drawn in the same logical game coordinates.
   const blocked =
     markers.length > 0 ? markerFootprints(document, document.getElementById(VIEW_HOST_ID)) : [];
+  let useCallout: { id: string; bounds: Rect } | undefined;
   if (markers.some((marker) => marker.onScreen)) {
     if (scene.ship.visible) {
       blocked.push(scene.ship.getBounds());
     }
     const callout = scene.useCallout;
     if (callout?.visible && callout.alpha > 0) {
-      blocked.push(callout.getBounds());
+      const bounds = callout.getBounds();
+      blocked.push(bounds);
+      useCallout = { bounds, id: scene.calloutState.id };
     }
   }
   penny.place(
@@ -1794,6 +1799,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         : {}),
       reducedMotion: scene.reducedMotion,
       threat: `#${scene.palette.threat.toString(16).padStart(6, "0")}`,
+      useCallout,
     },
     markers,
   );
