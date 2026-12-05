@@ -128,9 +128,12 @@ inner width, left-aligned ([Shop panes](layout.md#shop-panes)).
 
 The pane grid matches a two-pane Shop, with Jobs on the left and Community
 projects on the right. The Jobs pane shows at most four rows without
-pagination: the held job, the hub activity, the posted lead, then offers by
-slot. Offers past the cap wait on the board, and unfunded projects take no
-Jobs rows. Completed jobs replenish through the Gameplay board.
+pagination. The issuing board keeps the hub activity, the posted lead, then
+ordinary offers by slot, with the affected row updated in place on accept
+or drop. A held job from another station appears first so Drop is reachable.
+Offers past the cap wait on the board, and unfunded projects take no Jobs
+rows. Completed jobs replenish through the Gameplay board. Projects stay in
+Gameplay table order as their rows update on contribution and funding.
 
 The Jobs heading pairs its category colour with Rewards and the Stardust
 icon. Community projects pairs its category colour with Contributions and
