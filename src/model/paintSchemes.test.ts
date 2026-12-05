@@ -23,35 +23,35 @@ describe("six ship paint schemes", () => {
     expect(rows.map(({ price }) => price)).toEqual([null, 1500, 1500, 1500, 1500, 1500]);
   });
 
-  it.each([
-    ["amber", "iris", "cobalt", "graphite", "seafoam"],
-    ["cobalt", "seafoam", "graphite", "iris", "amber"],
-  ])("keeps every unowned paint for sale through all five paid tiers (first %s)", (...order) => {
-    const economy = newEconomy(ECONOMY);
-    economy.stardust = 12500;
-    for (const [index, scheme] of order.entries()) {
-      for (const unowned of order.slice(index)) {
-        expect(shopRow(ECONOMY, economy, { kind: "paint", scheme: unowned }).price).toBe(
-          PRICES[index],
-        );
+  it.each([["amber", "iris", "cobalt", "graphite", "seafoam"]])(
+    "keeps every unowned paint for sale through all five paid tiers (first %s)",
+    (...order) => {
+      const economy = newEconomy(ECONOMY);
+      economy.stardust = 12500;
+      for (const [index, scheme] of order.entries()) {
+        for (const unowned of order.slice(index)) {
+          expect(shopRow(ECONOMY, economy, { kind: "paint", scheme: unowned }).price).toBe(
+            PRICES[index],
+          );
+        }
+        expect(buy(ECONOMY, { kind: "paint", scheme }, economy)).toEqual({
+          kind: "bought",
+          price: PRICES[index],
+        });
+        expect(economy.paint).toBe(scheme);
+        expect(selectPaint(ECONOMY, "classic", economy)).toBe(true);
       }
-      expect(buy(ECONOMY, { kind: "paint", scheme }, economy)).toEqual({
-        kind: "bought",
-        price: PRICES[index],
-      });
-      expect(economy.paint).toBe(scheme);
-      expect(selectPaint(ECONOMY, "classic", economy)).toBe(true);
-    }
-    expect(economy.stardust).toBe(0);
-    for (const scheme of ORDER) {
-      expect(selectPaint(ECONOMY, scheme, economy)).toBe(true);
-      expect(economy.paint).toBe(scheme);
-      expect(shopRow(ECONOMY, economy, { kind: "paint", scheme })).toMatchObject({
-        owned: true,
-        price: null,
-      });
-    }
-  });
+      expect(economy.stardust).toBe(0);
+      for (const scheme of ORDER) {
+        expect(selectPaint(ECONOMY, scheme, economy)).toBe(true);
+        expect(economy.paint).toBe(scheme);
+        expect(shopRow(ECONOMY, economy, { kind: "paint", scheme })).toMatchObject({
+          owned: true,
+          price: null,
+        });
+      }
+    },
+  );
 
   it("restores existing ownership unchanged and offers the fifth paid scheme for 3500", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

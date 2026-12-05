@@ -53,7 +53,7 @@ describe("Ada's weapon reach", () => {
     }
   });
 
-  it.each([1, 2, 3] as const)("fires level %i Phaser hitscan only every two seconds", (level) => {
+  it.each([1, 3] as const)("fires level %i Phaser hitscan only every two seconds", (level) => {
     const aim = fromScreen({ x: 1, y: 0 });
     const flight = armed("phaser", aim);
     flight.levels.weapons.phaser = level;

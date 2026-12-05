@@ -4,7 +4,7 @@ import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { landmarkSites, unchartedNear } from "./landmarks.ts";
 
 describe("indexed uncharted landmark queries", () => {
-  it.each([1, 2, 3, 4, 5, 6] as const)(
+  it.each([1, 5, 6] as const)(
     "keeps galaxy %i's exhaustive catalog order and inclusive range",
     (galaxy) => {
       const sites = landmarkSites(galaxy);

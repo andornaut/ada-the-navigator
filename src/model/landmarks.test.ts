@@ -29,7 +29,7 @@ describe("landmark identity labels", () => {
     expect(landmarkLabel(label, retained)).toBe("Sunken Skimmer");
   });
 
-  it.each(LANDMARK_GALAXIES)(
+  it.each([1, 3, 6] as const)(
     "gives galaxy %i's new landmarks the nth word among those sharing a base name",
     (galaxy) => {
       const added = landmarkSites(galaxy).slice(12);

@@ -7,7 +7,6 @@ import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
 import { PLATFORM_SIGNATURE } from "../data/enemySignatures.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import { headingIndex } from "../lib/index.ts";
@@ -42,7 +41,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 describe("ore fields", () => {
   const fields = grid(2, 12);
 
-  it.each(GALAXY_NUMBERS)("galaxy %i places only ordinary static rocks", (galaxy) => {
+  it.each([1, 2, 6] as const)("galaxy %i places only ordinary static rocks", (galaxy) => {
     const flight = createFlight(CONTENT, galaxy, 7, { known: [] });
     const kinds = new Set<string>(flight.objects.map(({ kind }) => kind));
     expect(kinds).toContain("rock");

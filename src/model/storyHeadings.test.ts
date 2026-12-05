@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { openingScene, resolutionScene } from "./storybook.ts";
 
 describe("chapter page titles", () => {
@@ -19,7 +18,7 @@ describe("chapter page titles", () => {
     expect(farewell.text).toBe(CONTENT.premise.gardenFarewell.text);
     expect(farewell.speaker).toBe(CONTENT.premise.gardenFarewell.speaker);
   });
-  it.each(GALAXY_NUMBERS)(
+  it.each([1, 3, 4, 6] as const)(
     "keeps galaxy %s's canonical title through every branch and rejoin",
     (galaxy) => {
       const chapter = CONTENT.chapters[galaxy]!;

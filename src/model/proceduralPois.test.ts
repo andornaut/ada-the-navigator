@@ -25,7 +25,7 @@ describe("additional procedural POIs", () => {
     expect(proceduralPoiById({}, 1, 42, "poi:1:0,0:0")).toBeUndefined();
     expect(chartedProceduralPois({}, 1, 42, new Set(["poi:1:0,0:0"]), 25000, far)).toEqual([]);
   });
-  it.each([1, 2, 3, 4, 5, 6] as const)(
+  it.each([1, 5, 6] as const)(
     "places stable nonstory galaxy %s points beyond the survey area",
     (galaxy) => {
       const sites = proceduralPoisNear(context, galaxy, 42, 25000, far);

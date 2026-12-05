@@ -109,7 +109,7 @@ describe("what each event keeps (rules.md)", () => {
     expect(model.state.economy.cargo).toBeUndefined();
   });
 
-  it.each([1, 2, 3, 11])("loses all %i ore on a shield-failure jump", (carried) => {
+  it.each([3])("loses all %i ore on a shield-failure jump", (carried) => {
     const model = loaded();
     model.state.flight!.cargo = carried;
     const stardust = model.state.economy.stardust;

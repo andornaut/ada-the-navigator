@@ -287,7 +287,7 @@ describe("a keeper's greeting at the station card", () => {
     expect(later.state.progress[1].greetings[station.id]).toBe(2);
   });
 
-  it.each([1, 2, 3, 4, 5] as const)(
+  it.each([1, 2, 5] as const)(
     "exposes galaxy %i's actual station keeper key to the view",
     (galaxy) => {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

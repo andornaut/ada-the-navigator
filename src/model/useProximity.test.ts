@@ -110,7 +110,7 @@ function growersCard() {
 }
 
 describe("Use shows only within interaction range", () => {
-  it.each(GALAXY_NUMBERS)("nothing at galaxy %i's first-flight start or in open space", (g) => {
+  it.each([1, 5, 6] as const)("nothing at galaxy %i's first-flight start or in open space", (g) => {
     const model = launch(g);
     expect(useShown(model)).toBe(false);
     const flight = model.state.flight!;

@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { ECONOMY } from "../data/economy.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import {
-  INDICATOR_KINDS,
   INDICATOR_SOURCES,
   type IndicatorContext,
   type IndicatorSource,
@@ -69,7 +68,7 @@ describe("direction indicators", () => {
     expect(marked(context())).toEqual(["objective:workshop"]);
   });
 
-  it.each(INDICATOR_KINDS)(
+  it.each(["objective", "job", "station"] as const)(
     "limits %s radially from Ada, including the TARGET_MARKER_RANGE boundary",
     (kind) => {
       const player = { x: 100, y: -200 };

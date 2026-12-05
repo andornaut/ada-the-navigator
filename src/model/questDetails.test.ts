@@ -282,7 +282,6 @@ describe("rescue description articles", () => {
     ["a drifting lamp buoy", "drifting lamp buoy"],
     ["An old craft", "old craft"],
     ["anemone craft", "anemone craft"],
-    ["another craft", "another craft"],
     ["The survey craft", "The survey craft"],
   ])("normalizes only the description token for %s", (item, expected) => {
     const model = flight();

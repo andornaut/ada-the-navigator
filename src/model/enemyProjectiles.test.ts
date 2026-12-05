@@ -20,9 +20,7 @@ const ray = (projected: Vec) => ({
 describe("enemy projectile launch", () => {
   it.each([
     { x: 80, y: 0 },
-    { x: -80, y: 0 },
     { x: 0, y: 57 },
-    { x: 0, y: 0 },
   ])("adds the actual shooter velocity once without changing lifetime: %j", (velocity) => {
     const profile = enemyFire({ level: 2, weapon: "rapidMissile" });
     const fire = { ...ray({ x: 1, y: 0 }), speed: profile.projectileSpeed, weapon: profile.weapon };

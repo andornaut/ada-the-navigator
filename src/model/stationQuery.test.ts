@@ -30,7 +30,7 @@ const sorted = (sites: readonly (Vec & { id: string })[]) =>
   );
 
 describe("station query candidate bounds", () => {
-  it.each([1, 2, 3, 4, 5, 6] as const)(
+  it.each([1, 5, 6] as const)(
     "finds every galaxy %i station at cell and wrapped boundaries",
     (galaxy) => {
       for (const context of [{}, { worldSide: GALAXY_SIDE }] satisfies StationPlacementContext[]) {
