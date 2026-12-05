@@ -4,11 +4,12 @@ import { galaxyCard } from "./storybook.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 /** Earned at Earth or on the way there, with a celebration due in the next flight. */
-export const HOME_ACHIEVEMENTS = ["stillFlying"] as const;
+export const HOME_ACHIEVEMENTS = ["aDifferentWay", "stillFlying"] as const;
 export type HomeAchievement = (typeof HOME_ACHIEVEMENTS)[number];
 
 export type AchievementGoal =
   | { readonly kind: "prologue" }
+  | { readonly kind: "differentReplay" }
   /** Landmarks charted in the galaxy with the most charted, of that galaxy's landmarks. */
   | { readonly kind: "chartOne" }
   /** Landmarks charted across all six galaxies, of all their landmarks. */
@@ -51,6 +52,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "prologue" },
     id: "newNavigator",
     name: "New Navigator",
+  },
+  {
+    astra: "Same chapter, a little different this time. I like that about stories.",
+    condition: "See a different choice play out in an Earth chapter replay.",
+    counted: false,
+    goal: { kind: "differentReplay" },
+    id: "aDifferentWay",
+    name: "A Different Way",
   },
   {
     astra: "The fighting’s over. Let’s get you and Penny home.",

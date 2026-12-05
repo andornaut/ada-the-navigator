@@ -557,7 +557,7 @@ export interface GameState {
 }
 /** The effective persisted model state, including suspended interaction and story continuation. */
 export interface GameSave extends GameState {
-  pendingStory?: { cursor: StoryCursor; slept: number } | undefined;
+  pendingStory?: { changedReplayFrom?: string; cursor: StoryCursor; slept: number } | undefined;
   depletionContinuation?: boolean | undefined;
   pendingInteraction?: { dialogue: DialogueState; galaxy: GalaxyNumber } | undefined;
 }

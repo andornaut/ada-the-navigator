@@ -793,6 +793,7 @@ export class GameModel {
     readonly panel: DialogueState;
   } | null = null;
   private story: StoryPosition | null = null;
+  private changedReplayFrom: string | undefined;
   private choosingReplay = false;
   private heldStory: { position: StoryPosition; slept: number } | null = null;
   private readonly emergencyReferences = new WeakMap<Scene, StorySceneReference>();
@@ -920,6 +921,7 @@ export class GameModel {
       );
       if (position) {
         this.heldStory = { position, slept: pendingStory.slept };
+        this.changedReplayFrom = pendingStory.changedReplayFrom;
       }
       delete (this.state as GameSave).pendingStory;
     }
@@ -4080,6 +4082,7 @@ export class GameModel {
       return;
     }
     this.depletionContinuation = false;
+    this.changedReplayFrom = undefined;
     this.state.selectedGalaxy = id;
     this.state.started = true;
     this.startShown = false;
@@ -6625,6 +6628,7 @@ export class GameModel {
     this.playedInterludes.clear();
     this.heldFlight = null;
     this.heldStory = null;
+    this.changedReplayFrom = undefined;
     this.unlockFlight = null;
     this.story = null;
     this.choosingReplay = false;
@@ -6642,7 +6646,12 @@ export class GameModel {
       !this.choosingReplay &&
       !currentPage(this.story).choices
     ) {
+      const changed = this.changedReplayFrom !== undefined;
+      this.changedReplayFrom = undefined;
       this.moveStory(advance(this.story));
+      if (changed) {
+        this.recordAchievement({ kind: "differentReplayAdvanced" });
+      }
     }
   }
   /** A choice page's choice, by its index. */
@@ -6682,6 +6691,9 @@ export class GameModel {
       (position.page === "opening" || position.page === "resolution")
     ) {
       const progress = this.state.progress[galaxy];
+      const previous = progress.earthChoices?.[position.page];
+      this.changedReplayFrom =
+        replayGalaxy !== undefined && previous !== choice.next ? previous : undefined;
       progress.earthChoices = { ...progress.earthChoices, [position.page]: choice.next };
     }
     this.moveStory(advance(position, index));
@@ -6702,6 +6714,7 @@ export class GameModel {
       if (this.story.scene.replayGalaxy !== undefined && previous.page === "room") {
         this.finishReplay(this.story);
       } else if (!currentPage(previous).sleep) {
+        this.changedReplayFrom = undefined;
         this.story = previous;
         this.showPage();
       }
@@ -6893,6 +6906,7 @@ export class GameModel {
     trail: readonly StoryStep[] = [],
     startsRun = trail.length === 0,
   ): void {
+    this.changedReplayFrom = undefined;
     this.story = storyStart(scene, trail);
     if (startsRun && !this.simulating) {
       this.playedInterludes.clear();
@@ -7169,6 +7183,7 @@ export class GameModel {
     this.pullLoadout();
     return saveSnapshot(
       {
+        changedReplayFrom: this.changedReplayFrom,
         depletionContinuation: this.depletionContinuation,
         emergency: (scene) => this.emergencyReferences.get(scene),
         heldFlight: this.heldFlight,

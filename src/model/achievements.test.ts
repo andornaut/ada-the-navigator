@@ -41,9 +41,10 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 22 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 22).map(({ id }) => id)).toEqual([
+  it("lists the 23 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 23).map(({ id }) => id)).toEqual([
       "newNavigator",
+      "aDifferentWay",
       "homeAgain",
       "captainsChallenge",
       "clearSkies",
@@ -66,9 +67,9 @@ describe("Gameplay's achievements", () => {
       "secondWind",
       "stillFlying",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(27);
+    expect(ACHIEVEMENTS).toHaveLength(28);
     expect(
-      ACHIEVEMENTS.slice(22).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(23).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,

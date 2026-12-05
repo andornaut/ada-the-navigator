@@ -6,6 +6,7 @@ import type { FlightState, GameSave, GameState } from "../types.ts";
 export type HeldFlight = Pick<GameState, "dialogue" | "docked" | "flight" | "mode" | "notice">;
 
 interface SaveSnapshotContext {
+  readonly changedReplayFrom: string | undefined;
   readonly depletionContinuation: boolean;
   readonly emergency: (scene: Scene) => StorySceneReference | undefined;
   readonly heldFlight: HeldFlight | null;
@@ -37,6 +38,9 @@ export function saveSnapshot(context: SaveSnapshotContext, state: GameState): Ga
     pendingInteraction: pendingInteraction ?? undefined,
     pendingStory: story
       ? {
+          ...(context.changedReplayFrom === undefined
+            ? {}
+            : { changedReplayFrom: context.changedReplayFrom }),
           cursor: storyCursor(
             { reference: (scene) => referenceStoryScene({ emergency }, scene) },
             story.position,

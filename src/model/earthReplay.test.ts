@@ -72,10 +72,44 @@ describe("optional Earth chapter replay", () => {
       opening: "opening:branch:1",
       resolution: "resolution:branch:1",
     };
+    before.achievements.differentReplay = true;
+    before.achievements.unlocked.push("aDifferentWay");
+    before.achievements.pendingHomeCelebrations = ["aDifferentWay"];
     expect(loaded.state).toEqual(before);
     expect(restoreSave(loaded.save())?.progress[1].earthChoices).toEqual(
       before.progress[1].earthChoices,
     );
+  });
+
+  it("requires advancing a changed saved branch and carries only the active choice through Continue", () => {
+    for (const leave of ["next", "skip", "previous", "same"] as const) {
+      const model = returnedToRoom();
+      model.state.progress[1].earthChoices = { opening: "opening:branch:0" };
+      enterReplay(model);
+      model.storyChoose(leave === "same" ? 0 : 1);
+      expect(model.state.achievements.unlocked).not.toContain("aDifferentWay");
+      const saved = model.saveDocument();
+      expect(saved.pendingStory?.changedReplayFrom).toBe(
+        leave === "same" ? undefined : "opening:branch:0",
+      );
+      if (leave !== "same") {
+        const bad = structuredClone(saved);
+        bad.pendingStory!.changedReplayFrom = "resolution:branch:0";
+        expect(restoreSave(bad)).toBeNull();
+      }
+      const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
+      loaded.continueGame();
+      if (leave === "skip") {
+        loaded.storySkip();
+      } else if (leave === "previous") {
+        loaded.storyPrevious();
+      } else {
+        loaded.storyNext();
+      }
+      expect(loaded.state.achievements.unlocked.includes("aDifferentWay")).toBe(leave === "next");
+      expect(loaded.saveDocument().pendingStory?.changedReplayFrom).toBeUndefined();
+      expect(loaded.achievementNotice).toBeUndefined();
+    }
   });
 
   it("skips an unanswered choice to the room without consuming waiting story", () => {

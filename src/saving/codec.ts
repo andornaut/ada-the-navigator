@@ -277,7 +277,7 @@ function achievementState(value: unknown): boolean {
         value.completedActivities.every((id) =>
           Object.values(ACTIVITIES).some((activity) => activity.id === id),
         ))) &&
-    ["captainDefeated", "smoothFlight", "homeAgain", "secondWind"].every(
+    ["captainDefeated", "smoothFlight", "homeAgain", "secondWind", "differentReplay"].every(
       (key) => value[key] === undefined || value[key] === true,
     ) &&
     (value.defeatedCaptains === undefined ||
@@ -2278,10 +2278,12 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       const pending = value.pendingStory;
       if (
         !isRecord(pending) ||
-        Reflect.ownKeys(pending).length !== 2 ||
         !Object.hasOwn(pending, "cursor") ||
         !Object.hasOwn(pending, "slept") ||
-        !["cursor", "slept"].every((key) => {
+        !Reflect.ownKeys(pending).every((key) => {
+          if (key !== "cursor" && key !== "slept" && key !== "changedReplayFrom") {
+            return false;
+          }
           const descriptor = Object.getOwnPropertyDescriptor(pending, key);
           return descriptor && "value" in descriptor && descriptor.enumerable;
         }) ||
@@ -2312,6 +2314,28 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       );
       if (!position || (!currentPage(position).sleep && pending.slept !== 0)) {
         return null;
+      }
+      if (Object.hasOwn(pending, "changedReplayFrom")) {
+        const previous = pending.changedReplayFrom;
+        const choice = position.trail.at(-1);
+        const galaxy = position.scene.replayGalaxy;
+        if (
+          typeof previous !== "string" ||
+          previous === position.page ||
+          galaxy === undefined ||
+          choice?.scene !== position.scene ||
+          (choice.page !== "opening" && choice.page !== "resolution") ||
+          state.progress[galaxy].earthChoices?.[choice.page] !== position.page
+        ) {
+          return null;
+        }
+        const choices = choice.scene.pages.find(({ id }) => id === choice.page)?.choices;
+        if (
+          !choices?.some(({ next }) => next === previous) ||
+          !choices.some(({ next }) => next === position.page)
+        ) {
+          return null;
+        }
       }
       const firstReplay = position.trail.findIndex(({ scene }) => scene.lead === "replay");
       if (position.scene.lead === "replay") {

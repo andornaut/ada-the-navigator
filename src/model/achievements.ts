@@ -56,6 +56,7 @@ export interface AchievementState {
   completedActivities?: ActivityId[];
   secondWind?: true;
   emergencyReturns?: number;
+  differentReplay?: true;
   pendingHomeCelebrations?: HomeAchievement[];
   allies: string[];
   projects: string[];
@@ -105,7 +106,8 @@ export type AchievementEvent =
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
   | { readonly id: string; readonly kind: "projectFunded" }
   | { readonly kind: "shieldRecoveredFromCritical" }
-  | { readonly kind: "emergencyReturn" };
+  | { readonly kind: "emergencyReturn" }
+  | { readonly kind: "differentReplayAdvanced" };
 
 /** The story progress the story achievements read when they are reached. */
 export type AchievementGame = Pick<GameState, "economy" | "progress" | "prologueSeen">;
@@ -140,6 +142,9 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       return;
     case "jobCompleted":
       achievements.jobs++;
+      return;
+    case "differentReplayAdvanced":
+      achievements.differentReplay = true;
       return;
     case "emergencyReturn":
       achievements.emergencyReturns = Math.min(
@@ -383,6 +388,8 @@ export function achievementProgress(
       return { have: achievements.jobs, need: goal.need };
     case "activities":
       return { have: achievements.completedActivities?.length ?? 0, need: goal.need };
+    case "differentReplay":
+      return { have: Number(achievements.differentReplay === true), need: 1 };
     case "emergencyReturns":
       return { have: achievements.emergencyReturns ?? 0, need: goal.need };
     case "secondWind":
@@ -461,6 +468,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     scopes: ["game"],
   },
   defeats: counted,
+  differentReplay: counted,
   emergencyReturns: counted,
   homeAgain: counted,
   jobs: counted,
