@@ -43,3 +43,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0539 | Tune first-play pacing across the six main space quests                      | [ada-0539.md](../work/ada-0539.md) |
 | ada-0540 | Give Needle a braking bend and shorten its course transfer                   | [ada-0540.md](../work/ada-0540.md) |
 | ada-0542 | Place in-world POI markers above their artwork                               | [ada-0542.md](../work/ada-0542.md) |
+| ada-0543 | Recognize achievement unlocks with Astra and rose feedback                   | [ada-0543.md](../work/ada-0543.md) |
