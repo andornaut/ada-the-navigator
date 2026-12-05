@@ -426,6 +426,36 @@ it("keeps the actual travel refusal and rechecks travel eligibility for click an
   f.click(0);
   expect(onTravel).toHaveBeenCalledOnce();
 });
+it("keeps the selected-place tracking binding across a toggle and refuses it when omitted", () => {
+  const f = fixture();
+  const place = { id: "station" };
+  const toggle = vi.fn();
+  const render = vi.fn(() => {
+    f.execute('shownTrackingLabel = "Stop tracking"; trackAction.setLabel(shownTrackingLabel);');
+  });
+  Object.assign(f.context, { placeTracking: { toggle }, render, selectedPlace: () => place });
+  const action = f.execute(
+    `let shownTrackingLabel = "Track station"; const trackAction = ${actual("trackAction")}; trackAction;`,
+  ) as ReturnType<typeof createStandardTextAction>;
+  cleanup.push(action.dispose);
+  f.attach(action.element);
+  const root = f.root as unknown as HTMLElement;
+  const binding = resolveAdaHoldAction(root, action.element);
+  expect(binding?.available()).toBe(true);
+
+  f.click(0);
+  expect(toggle).toHaveBeenCalledExactlyOnceWith(place);
+  expect(render).toHaveBeenCalledExactlyOnceWith(true);
+  binding!.activate();
+  expect(toggle).toHaveBeenCalledTimes(2);
+
+  f.execute("shownTrackingLabel = null;");
+  action.refresh();
+  expect(action.element.hidden).toBe(true);
+  f.click(0);
+  expect(toggle).toHaveBeenCalledTimes(2);
+});
+
 it("never invokes an unavailable standard action outside its current live view", () => {
   const f = fixture();
   const root = f.root as unknown as HTMLElement;

@@ -1,4 +1,5 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import {
   HIT_RULE,
@@ -283,6 +284,10 @@ export interface MapScreenOptions {
   /** Quests: the caller opens the shared Quests list (quests/questsScreen.ts) over the map. */
   readonly onQuests: () => void;
   readonly onPlaceQuest?: (place: MapPlace) => void;
+  readonly placeTracking?: {
+    label(place: MapPlace): string | null;
+    toggle(place: MapPlace): void;
+  };
   readonly labels: MapScreenLabels;
   readonly onClose: () => void;
   /** Galaxies: the galaxy map; refused in danger, never while towing (pause.ts galaxiesAvailable). */
@@ -822,6 +827,12 @@ ${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
   font:${font(TYPE.label)};
   color:${MAP_COLORS.cream}
 }
+.ada-controls .ada-map-place-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:${units(ACTION_GAPS.standard.stack)} ${units(ACTION_GAPS.standard.row)};
+  min-width:0
+}
 .ada-controls .ada-map-place-actions[hidden]{
   display:none
 }
@@ -1078,7 +1089,7 @@ function drawSearchArea(
 }
 
 export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
-  const { labels } = options;
+  const { labels, placeTracking } = options;
   const screen = document.createElement("div");
   screen.className = "ada-map-screen";
   screen.dataset.dialog = "map";
@@ -1092,6 +1103,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const places = () => state?.map.places ?? [];
   const selectedPlace = () => places().find(({ id }) => id === selected) ?? null;
   const selectedQuests = () => (options.onPlaceQuest ? (selectedPlace()?.questLinks ?? []) : []);
+  const trackingLabel = (place: MapPlace | null) =>
+    place === null ? null : (placeTracking?.label(place) ?? null);
   const travelNow = () =>
     travelState(
       state?.inDanger ?? false,
@@ -1360,23 +1373,27 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   quest.dataset.action = "map-quest";
   setButtonRole("secondary", quest);
   actionBindings.add(questAction);
-  // Travel here and Quest on the shared action footer.
-  const travelFace = createFooterFace(travel);
-  const questFace = createFooterFace(quest);
-  const placeFooter = createActionFooter(
-    document,
-    {
-      className: "ada-map-place-actions",
-      // The pair keeps one row and widens the panel, as its buttons never shrink.
-      room: () => Number.POSITIVE_INFINITY,
-      shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
+  let shownTrackingLabel: string | null = null;
+  const trackAction = createStandardTextAction(root, "Track", {
+    availability: () => ({ kind: shownTrackingLabel === null ? "omitted" : "available" }),
+    current: () => actionCurrent(trackAction.element),
+    run: () => {
+      const place = selectedPlace();
+      if (place && placeTracking) {
+        placeTracking.toggle(place);
+        if (!disposed && !screen.hidden) {
+          render(true);
+        }
+      }
     },
-    () => [
-      { button: travel, role: "secondary" },
-      { button: quest, role: "secondary" },
-    ],
-  );
-  const actions = placeFooter.element;
+  });
+  const track = trackAction.element;
+  track.dataset.action = "map-track";
+  setButtonRole("secondary", track);
+  actionBindings.add(trackAction);
+
+  const actions = document.createElement("div");
+  actions.className = "ada-map-place-actions";
   const empty = document.createElement("p");
   empty.className = "ada-map-empty";
   empty.textContent = labels.travelEmpty;
@@ -1395,8 +1412,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     detail1: detail[1]!,
     empty,
     name,
-    quest: questFace,
-    travel: travelFace,
+    quest,
+    track,
+    travel,
   };
   const panelLayout = mountLayout<MapPanelSchema>(
     {
@@ -1607,7 +1625,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       panelHeight(
         reason,
         place ? 1 + detailLines(place).length : 0,
-        offered || selectedQuests().length > 0,
+        offered || selectedQuests().length > 0 || shownTrackingLabel !== null,
       )
     );
   };
@@ -1889,15 +1907,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     }
     travelAction.refresh();
     const links = selectedQuests();
-    actions.hidden = !travelling.offered && !links.length;
+    const trackLabel = trackingLabel(place);
+    if (trackLabel !== null && trackLabel !== shownTrackingLabel) {
+      trackAction.setLabel(trackLabel);
+    }
+    shownTrackingLabel = trackLabel;
+    actions.hidden = !travelling.offered && !links.length && trackLabel === null;
     quest.setAttribute(
       "aria-label",
       links.length === 1 ? `${questLabel}: ${links[0]!.label}` : questLabel,
     );
     questAction.refresh();
-    travelFace.hidden = travel.hidden;
-    questFace.hidden = quest.hidden;
-    placeFooter.fit();
+    trackAction.refresh();
     reasons.danger.toggleAttribute("data-shown", travelling.reason === "danger");
     reasons.towing.toggleAttribute("data-shown", travelling.reason === "towing");
     reasons.carrying.toggleAttribute("data-shown", travelling.reason === "carrying");
@@ -2126,13 +2147,15 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     { passive: false },
   );
   // Keyboard order follows screen order, the close X last (art/map.md "Keyboard"): the tools left
-  // to right, the places in reading order, the Place panel while it scrolls, Travel here, the
+  // to right, the places in reading order, the Place panel while it scrolls, its actions, the
   // footer left to right, then the X. Tab and the arrow keys both step through it.
   const focusOrder = () => [
     ...tools.querySelectorAll<HTMLButtonElement>("button"),
     ...placesLayer.querySelectorAll<HTMLButtonElement>("button"),
     ...(panel.tabIndex === 0 ? [panel] : []),
     travel,
+    quest,
+    track,
     questsButton,
     galaxies,
     closeButton,
@@ -2194,7 +2217,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         layout.dispose();
       }
       panelLayout.dispose();
-      placeFooter.dispose();
       navigationFooter.dispose();
       shipMarker.dispose();
       screen.remove();
@@ -2273,13 +2295,15 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         presentation.clear();
         return;
       }
-      if (presentation.changed(mapPresentationContext(screen), next)) {
-        render();
+      const changed = presentation.changed(mapPresentationContext(screen), next);
+      const trackingChanged = trackingLabel(selectedPlace()) !== shownTrackingLabel;
+      if (changed || trackingChanged) {
+        render(trackingChanged);
       }
     },
   };
   try {
-    // The completed panel includes Travel even while hidden.
+    // The completed panel includes its actions even while hidden.
     assertAdaActionMetadata(screen);
     root.append(screen);
     checkedAttached = screen.isConnected;
