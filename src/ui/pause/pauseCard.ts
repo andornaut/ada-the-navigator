@@ -75,6 +75,7 @@ export interface PauseOptions {
   readonly onTravel: (destination: string) => void;
   readonly questTracking?: Parameters<typeof createQuestsScreen>[1]["tracking"];
   readonly mapTracking?: {
+    readonly choose: (place: MapPlace, id: string) => boolean;
     readonly label: (place: MapPlace) => string | null;
     readonly toggle: (place: MapPlace) => readonly string[] | undefined;
   };
@@ -596,7 +597,15 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     if (linked.length) {
       questRoot = "map";
       returnToPlace = mapScreen.questReturn();
-      quests.openContext({ quests: linked, targetId: place.id }, questParentDismissal);
+      const choose = questIds ? options.mapTracking?.choose : undefined;
+      quests.openContext(
+        {
+          quests: linked,
+          targetId: place.id,
+          ...(choose && { toggleTracking: (id) => choose(place, id) }),
+        },
+        questParentDismissal,
+      );
     }
   }
   function openQuests(opener: "map" | "quests" = "map"): void {

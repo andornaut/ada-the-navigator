@@ -27,7 +27,7 @@ export type QuestsBodyData =
         readonly step: QuestObjective;
       }[];
       readonly route?: readonly QuestEndpointBody[];
-      readonly reward: { readonly name: string | undefined; readonly text: string | undefined };
+      readonly reward?: { readonly name: string | undefined; readonly text: string | undefined };
     }
   | {
       readonly mode: "list";
@@ -115,14 +115,16 @@ export function questsBodyTree(
           })),
         },
       },
-      {
+    );
+    if (data.reward) {
+      content.push({
         component: "section",
         key: "reward",
         kind: "component",
         props: { className: "ada-quest-reward", ...data.reward },
         slots: { content: [] },
-      },
-    );
+      });
+    }
   } else if (data.mode === "flightLog") {
     content.push({
       component: "log",

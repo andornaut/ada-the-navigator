@@ -56,6 +56,9 @@ import {
 } from "./questsTree.ts";
 
 export type QuestOrigin = "flight" | "list" | "ship";
+
+const questCategory = (entry: QuestEntry) => (entry.project ? "project" : entry.line.kind);
+
 const FLIGHT_LOG_LABEL = "Flight log";
 
 interface LocatedEndpoint {
@@ -144,7 +147,7 @@ export function questObjectiveFace(entry: QuestEntry, objective: QuestObjective)
   }
   const location = objectiveLocation(entry, objective);
   return location?.symbol
-    ? chipFace({ job: false, symbol: location.symbol, taskCategory: entry.line.kind })
+    ? chipFace({ job: false, symbol: location.symbol, taskCategory: questCategory(entry) })
     : chipFace({ job: true, symbol: "job", taskCategory: "job" });
 }
 
@@ -234,6 +237,7 @@ export function createQuestsScreen(
   let flightLog: readonly QuestFlightLogEntry[] = [];
   let showingFlightLog = false;
   let contextEntries: readonly QuestEntry[] | null = null;
+  let toggleContextTracking: ((id: string) => boolean) | undefined;
   let places: readonly MapPlace[] = [];
   let selected: string | null = null;
   let renderedTrack: string | null = null;
@@ -268,6 +272,7 @@ export function createQuestsScreen(
   const hide = () => {
     release();
     contextEntries = null;
+    toggleContextTracking = undefined;
     showingFlightLog = false;
     suspended = undefined;
     pagedListHeight = 0;
@@ -279,7 +284,7 @@ export function createQuestsScreen(
     image.className = "ada-quest-icon ada-quest-chip";
     image.alt = "";
     const job = symbol === undefined && Boolean(entry.jobType);
-    const taskCategory = symbol === undefined ? entry.line.kind : category;
+    const taskCategory = symbol === undefined ? questCategory(entry) : category;
     const shape = {
       job,
       ...(job && entry.jobType ? { jobType: entry.jobType } : {}),
@@ -313,14 +318,14 @@ export function createQuestsScreen(
     }
     const stop = tracking.isTracked(entry.id);
     return stop || tracking.canTrack(entry.id)
-      ? { id: entry.id, label: trackingLabel(entry.line.kind, stop), stop }
+      ? { id: entry.id, label: trackingLabel(questCategory(entry), stop), stop }
       : null;
   };
   const trackKey = (action: ReturnType<typeof trackAction>) =>
     action && `${action.stop ? "stop" : "track"}:${action.id}`;
   /** A tracked quest's badge, in its task tint (gameplay/quests.md "Tracked quest objective"). */
   const trackedFace = (entry: QuestEntry): string | null =>
-    tracking?.isTracked(entry.id) ? TASK_COLORS[entry.line.kind] : null;
+    tracking?.isTracked(entry.id) ? TASK_COLORS[questCategory(entry)] : null;
   const back = () => {
     if (showingFlightLog) {
       showingFlightLog = false;
@@ -409,10 +414,14 @@ export function createQuestsScreen(
         endpoints.some(({ place }) => place !== null)
           ? { route: endpoints.map((endpoint) => ({ endpoint, entry })) }
           : {}),
-        reward: {
-          name: line.outcome && !line.reward ? labels.questOutcome : labels.questReward,
-          text: line.reward ?? line.outcome ?? labels.questStoryProgress,
-        },
+        ...(!entry.project || line.reward || line.outcome
+          ? {
+              reward: {
+                name: line.outcome && !line.reward ? labels.questOutcome : labels.questReward,
+                text: line.reward ?? line.outcome ?? labels.questStoryProgress,
+              },
+            }
+          : {}),
       };
       if (origin === "flight" && contextEntries === null) {
         other = { label: labels.questOtherQuests ?? "" };
@@ -446,7 +455,12 @@ export function createQuestsScreen(
         }
         groups.push({
           entries: group,
-          heading: (kind === "story" ? labels.questsStoryHeading : labels.questsJobsHeading) ?? "",
+          heading:
+            (kind === "story"
+              ? labels.questsStoryHeading
+              : group.some(({ project }) => project)
+                ? labels.jobsProjects
+                : labels.questsJobsHeading) ?? "",
         });
       }
       if (pages > 1) {
@@ -724,7 +738,11 @@ export function createQuestsScreen(
           !current ||
           current.id !== track.id ||
           trackKey(current) !== renderedTrack ||
-          !(current.stop ? tracking.stop(current.id) : tracking.track(current.id)) ||
+          !(toggleContextTracking
+            ? toggleContextTracking(current.id)
+            : current.stop
+              ? tracking.stop(current.id)
+              : tracking.track(current.id)) ||
           modal.hidden ||
           selected !== track.id
         ) {
@@ -947,6 +965,7 @@ export function createQuestsScreen(
     ): void {
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       contextEntries = null;
+      toggleContextTracking = undefined;
       showingFlightLog = false;
       suspended = undefined;
       selected = id;
@@ -955,7 +974,11 @@ export function createQuestsScreen(
     },
     /** Entries come from the canonical model getter; no object association is inferred here. */
     openContext(
-      context: { readonly targetId: string; readonly quests: readonly QuestEntry[] } | null,
+      context: {
+        readonly targetId: string;
+        readonly quests: readonly QuestEntry[];
+        readonly toggleTracking?: (id: string) => boolean;
+      } | null,
       dismissal?: Pick<QuestFooterData["dismiss"], "intent" | "label">,
     ): boolean {
       if (!context?.quests.length) {
@@ -964,6 +987,7 @@ export function createQuestsScreen(
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       suspended = undefined;
       contextEntries = [...context.quests];
+      toggleContextTracking = context.toggleTracking;
       showingFlightLog = false;
       selected = contextEntries.length === 1 ? contextEntries[0]!.id : null;
       origin = contextEntries.length === 1 ? "flight" : "list";

@@ -596,6 +596,41 @@ it("offers Track job for an untracked active job and Stop tracking for a tracked
   screen.dispose();
 });
 
+it("tracks the chosen project through the selected map place without replacing the button", () => {
+  const project: QuestEntry = {
+    ...trackableJob,
+    id: "greenhouse-ring",
+    line: { kind: "job", target: "station", text: "Greenhouse ring" },
+    project: true,
+  };
+  let tracked = false;
+  const toggleTracking = vi.fn(() => {
+    tracked = !tracked;
+    return true;
+  });
+  const tracking = { ...untracked(), isTracked: () => tracked };
+  const { root, screen } = screenFixture(true, undefined, tracking);
+  screen.setState([entry, project], [], 1);
+  screen.openContext({ quests: [entry, project], targetId: "station", toggleTracking });
+  const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === project.id);
+  clickQuestAction(row!);
+  const button = trackButton(root)!;
+  expect(button.textContent).toBe("Track project");
+  expect(root.querySelectorAll(".ada-quest-reward")).toHaveLength(0);
+  clickQuestAction(button);
+  expect(toggleTracking).toHaveBeenCalledExactlyOnceWith(project.id);
+  expect(tracking.track).not.toHaveBeenCalled();
+  expect(stopButton(root)).toBe(button);
+  const badge = root.querySelectorAll(".ada-tracked-badge")[0]!;
+  expect(badge.style.setProperty).toHaveBeenCalledWith("--tracked-face", TASK_COLORS.project);
+  clickQuestAction(button);
+  expect(toggleTracking).toHaveBeenCalledTimes(2);
+  expect(tracking.stop).not.toHaveBeenCalled();
+  expect(trackButton(root)).toBe(button);
+  expect(screen.isOpen()).toBe(true);
+  screen.dispose();
+});
+
 it("stops tracking through the footer and badges only a tracked quest's row and title", () => {
   let tracked = true;
   const stop = vi.fn(() => {

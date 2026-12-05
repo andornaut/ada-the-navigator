@@ -815,6 +815,29 @@ export function buildScene(scene: UiContext): void {
         shipRows: CONTENT.labels,
         title: CONTENT.labels.pauseTitle ?? "",
       },
+      mapTracking: {
+        choose: (place, id) => {
+          if (!scene.model.toggleMapTracking(place, id)) {
+            return false;
+          }
+          renderConversation(scene, true);
+          return true;
+        },
+        label: (place) => {
+          const action = scene.model.mapTracking(place);
+          return action ? trackingLabel(action.kind, action.tracked) : null;
+        },
+        toggle: (place) => {
+          const action = scene.model.mapTracking(place);
+          if (action?.questIds && action.questIds.length > 1) {
+            return action.questIds;
+          }
+          if (scene.model.toggleMapTracking(place)) {
+            renderConversation(scene, true);
+          }
+          return undefined;
+        },
+      },
       menuLabel: CONTENT.labels.menu ?? "Menu",
       // The start screen needs no quantum jump; it covers the flight at once.
       onBackToTitle: () => {
@@ -841,22 +864,6 @@ export function buildScene(scene: UiContext): void {
             },
           );
         }
-      },
-      mapTracking: {
-        label: (place) => {
-          const action = scene.model.mapTracking(place);
-          return action ? trackingLabel(action.kind, action.tracked) : null;
-        },
-        toggle: (place) => {
-          const action = scene.model.mapTracking(place);
-          if (action?.questIds && action.questIds.length > 1) {
-            return action.questIds;
-          }
-          if (scene.model.toggleMapTracking(place)) {
-            renderConversation(scene, true);
-          }
-          return undefined;
-        },
       },
       paint: {
         applyLabel: CONTENT.labels.shipPaintApply ?? "",
