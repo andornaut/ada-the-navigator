@@ -360,6 +360,11 @@ export interface GalaxyProgress {
   earthChoices?: { opening?: string; resolution?: string };
   /** Stardust paid toward each of the galaxy's community projects, by project id. */
   donated: Record<string, number>;
+  /** Cartwheel price revision, with projects fully paid before it took effect. */
+  cartwheelProjectPricing?: {
+    readonly version: 1;
+    readonly grandfathered?: readonly string[];
+  };
   /** Charted landmark ids (model/landmarks.ts). */
   charted: string[];
   /**

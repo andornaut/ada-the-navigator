@@ -256,6 +256,7 @@ import {
   donationRequest,
   type DonationResult,
   projectAllies,
+  projectFunded,
   projectsOffered,
   type ProjectView,
   projectViews,
@@ -5736,7 +5737,7 @@ export class GameModel {
     const progress = this.state.progress[galaxy];
     return this.projectsUnlocked(galaxy)
       ? galaxyProjects(galaxy).find(
-          (project) => project.id === id && (progress.donated[id] ?? 0) < project.cost,
+          (project) => project.id === id && !projectFunded(project, progress),
         )
       : undefined;
   }

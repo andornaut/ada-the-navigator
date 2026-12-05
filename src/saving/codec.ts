@@ -29,7 +29,7 @@ import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_TYPES, LANDMARK_TUNING } from "../data/jobs.ts";
 import { NEEDLE, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import { galaxyProjects } from "../data/projects.ts";
+import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
@@ -70,6 +70,7 @@ import {
   openingScene,
   persistentObject,
   type PersistentWorldState,
+  projectFunded,
   readStoryCursor,
   type RequiredEncounterPlan,
   requiredPlanConsistent,
@@ -1070,7 +1071,7 @@ function greetingCounts(galaxy: GalaxyNumber, value: unknown): boolean {
     )
   );
 }
-function donations(galaxy: GalaxyNumber, value: unknown): boolean {
+function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string, number> {
   return (
     isRecord(value) &&
     Object.entries(value).every(([id, paid]) => {
@@ -1084,16 +1085,50 @@ function donations(galaxy: GalaxyNumber, value: unknown): boolean {
     })
   );
 }
+/** A versioned record is Cartwheel-only and can credit only an exact, fully paid old price. */
+function validCartwheelProjectPricing(
+  galaxy: GalaxyNumber,
+  donated: Record<string, number>,
+  value: unknown,
+): value is GalaxyProgress["cartwheelProjectPricing"] {
+  if (value === undefined) {
+    return true;
+  }
+  if (
+    galaxy !== 2 ||
+    !isRecord(value) ||
+    value.version !== 1 ||
+    Object.keys(value).some((key) => key !== "version" && key !== "grandfathered")
+  ) {
+    return false;
+  }
+  const { grandfathered } = value;
+  return (
+    grandfathered === undefined ||
+    (Array.isArray(grandfathered) &&
+      new Set(grandfathered).size === grandfathered.length &&
+      grandfathered.every(
+        (id) =>
+          typeof id === "string" &&
+          Object.hasOwn(CARTWHEEL_PREVIOUS_PROJECT_COSTS, id) &&
+          donated[id] === CARTWHEEL_PREVIOUS_PROJECT_COSTS[id],
+      ))
+  );
+}
+
 /** Each revealed project appears once and is one of the galaxy's projects, fully paid. */
-function revealedProjects(galaxy: GalaxyNumber, donated: unknown, value: unknown): boolean {
-  const paid = isRecord(donated) ? donated : {};
+function revealedProjects(
+  galaxy: GalaxyNumber,
+  funding: Pick<GalaxyProgress, "cartwheelProjectPricing" | "donated">,
+  value: unknown,
+): boolean {
   return (
     strings(value) &&
     Array.isArray(value) &&
     new Set(value).size === value.length &&
     value.every((id) => {
       const project = galaxyProjects(galaxy).find((entry) => entry.id === id);
-      return project !== undefined && paid[id] === project.cost;
+      return project !== undefined && projectFunded(project, funding);
     })
   );
 }
@@ -1559,6 +1594,20 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     for (const id of GALAXY_NUMBERS) {
       const p = value.progress[id];
       if (
+        id === 2 &&
+        isRecord(p) &&
+        p.cartwheelProjectPricing === undefined &&
+        isRecord(p.donated)
+      ) {
+        const donated = p.donated;
+        const grandfathered = Object.entries(CARTWHEEL_PREVIOUS_PROJECT_COSTS)
+          .filter(([project, price]) => donated[project] === price)
+          .map(([project]) => project);
+        if (grandfathered.length > 0) {
+          p.cartwheelProjectPricing = { grandfathered, version: 1 };
+        }
+      }
+      if (
         id === 4 &&
         isRecord(p) &&
         isRecord(p.needle) &&
@@ -1652,12 +1701,22 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
         !stationIds(id as GalaxyNumber, p.stations) ||
         !donations(id as GalaxyNumber, p.donated) ||
+        !validCartwheelProjectPricing(id, p.donated, p.cartwheelProjectPricing) ||
         !greetingCounts(id as GalaxyNumber, p.greetings) ||
         (p.lastCompletedStationJob !== undefined &&
           !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
         !chartedIds(id as GalaxyNumber, p.charted) ||
         !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
-        !revealedProjects(id as GalaxyNumber, p.donated, p.revealed) ||
+        !revealedProjects(
+          id,
+          {
+            donated: p.donated,
+            ...(p.cartwheelProjectPricing
+              ? { cartwheelProjectPricing: p.cartwheelProjectPricing }
+              : {}),
+          },
+          p.revealed,
+        ) ||
         !validExploredRecord(p.explored) ||
         (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
         (p.guides !== undefined && !(Number.isSafeInteger(p.guides) && nonnegative(p.guides))) ||

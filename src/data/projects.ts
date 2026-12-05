@@ -22,6 +22,12 @@ export interface CommunityProject {
   readonly thanks: string;
 }
 
+/** Cartwheel amounts that fully funded projects before its prices increased. */
+export const CARTWHEEL_PREVIOUS_PROJECT_COSTS: Readonly<Record<string, number | undefined>> = {
+  dockingBay: 600,
+  hubRepairs: 450,
+};
+
 // Each galaxy's community projects (gameplay/economy.md "Donations"), with provisional costs.
 // Funding one plays its thank-you line, changes the world at its site, counts toward achievements
 // and makes one ally for the finale; none gives combat power outside it.
@@ -65,7 +71,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "chase",
       copy: "DockingBay",
-      cost: 600,
+      cost: 850,
       icon: "icon-project-docking-bay",
       id: "dockingBay",
       name: "Second docking bay",
@@ -76,7 +82,7 @@ export const PROJECTS: Readonly<Partial<Record<GalaxyNumber, readonly CommunityP
     {
       ally: "escort",
       copy: "HubRepairs",
-      cost: 450,
+      cost: 650,
       icon: "icon-project-hub-repairs",
       id: "hubRepairs",
       name: "Hub repairs",

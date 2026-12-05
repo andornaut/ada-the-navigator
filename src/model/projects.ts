@@ -1,4 +1,8 @@
-import type { CommunityProject, ProjectAlly } from "../data/projects.ts";
+import {
+  CARTWHEEL_PREVIOUS_PROJECT_COSTS,
+  type CommunityProject,
+  type ProjectAlly,
+} from "../data/projects.ts";
 import type { GalaxyProgress } from "./types.ts";
 
 // Community projects (gameplay/economy.md "Donations"): once a galaxy's chapter is complete, its
@@ -6,7 +10,8 @@ import type { GalaxyProgress } from "./types.ts";
 // flights. A funded project plays its thank-you line, changes the world at its site, counts
 // toward achievements and makes one ally for the finale. No project changes combat outside it.
 
-export type ProjectProgress = Pick<GalaxyProgress, "donated" | "resolved" | "revealed">;
+type ProjectFunding = Pick<GalaxyProgress, "cartwheelProjectPricing" | "donated">;
+export type ProjectProgress = ProjectFunding & Pick<GalaxyProgress, "resolved" | "revealed">;
 
 /** A funded project's world change at its site, and whether its reveal has played. */
 export interface WorldChange {
@@ -48,12 +53,27 @@ export function projectsOffered(progress: ProjectProgress): boolean {
   return progress.resolved;
 }
 
+/** The cost that Ada agreed to pay for an already funded Cartwheel project. */
+function fundedPrice(project: CommunityProject, progress: ProjectFunding): number {
+  const previous = CARTWHEEL_PREVIOUS_PROJECT_COSTS[project.id];
+  return previous !== undefined &&
+    progress.cartwheelProjectPricing?.grandfathered?.includes(project.id)
+    ? previous
+    : project.cost;
+}
+
+export function projectFunded(project: CommunityProject, progress: ProjectFunding): boolean {
+  return (progress.donated[project.id] ?? 0) >= fundedPrice(project, progress);
+}
+
 /** Each of a galaxy's projects with its progress. */
 export function projectViews(
   projects: readonly CommunityProject[],
   progress: ProjectProgress,
 ): ProjectView[] {
-  return projects.map(({ copy, cost, icon, id, name }) => {
+  return projects.map((project) => {
+    const { copy, icon, id, name } = project;
+    const cost = fundedPrice(project, progress);
     const paid = Math.min(cost, progress.donated[id] ?? 0);
     return { copy, cost, funded: paid >= cost, icon, id, name, paid, remaining: cost - paid };
   });
@@ -96,6 +116,9 @@ export function donate(
   if (request.kind === "refused") {
     return request;
   }
+  if (Object.hasOwn(CARTWHEEL_PREVIOUS_PROJECT_COSTS, id)) {
+    progress.cartwheelProjectPricing ??= { version: 1 };
+  }
   progress.donated[id] = (progress.donated[id] ?? 0) + request.amount;
   return { amount: request.amount, funded: request.stillNeeded === 0, kind: "paid" };
 }
@@ -105,12 +128,7 @@ export function fundedProjects(
   projects: readonly CommunityProject[],
   progress: ProjectProgress,
 ): CommunityProject[] {
-  const funded = new Set(
-    projectViews(projects, progress)
-      .filter((view) => view.funded)
-      .map(({ id }) => id),
-  );
-  return projects.filter(({ id }) => funded.has(id));
+  return projects.filter((project) => projectFunded(project, progress));
 }
 
 /** The galaxy's allies for the Phantom finale: one per funded project. */

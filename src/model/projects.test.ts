@@ -9,8 +9,8 @@ import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
 import { GALAXIES } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
-import { ensureStation } from "./flight/index.ts";
+import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import {
   donate,
@@ -23,7 +23,8 @@ import {
   worldChanges,
 } from "./projects.ts";
 import { stationShop } from "./stations/commerce/index.ts";
-import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import { flightStationContext, HUB_STATION, worldStationsNear } from "./stations/index.ts";
+import { hubBay, hubWorn } from "./storyShips.ts";
 
 // Gameplay's economy doc, with its line wrapping undone.
 const ECONOMY_DOC = readFileSync(new URL("../../gameplay/economy.md", import.meta.url), "utf8");
@@ -63,7 +64,7 @@ describe("community projects", () => {
     expect(route.map((galaxy) => galaxyProjects(galaxy).length)).toEqual([3, 3, 3, 3, 2, 0]);
     expect(
       route.map((galaxy) => galaxyProjects(galaxy).reduce((sum, project) => sum + project.cost, 0)),
-    ).toEqual([790, 1125, 1250, 1375, 1050, 0]);
+    ).toEqual([790, 1125, 1250, 1375, 1500, 0]);
   });
 
   it("uses the approved chapter speakers and Art's existing station and channel anchor semantics", () => {
@@ -256,6 +257,110 @@ function docked(stardust: number) {
   model.state.docked = "station:0,0";
   return model;
 }
+
+function dockedCartwheel(stardust: number) {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+  Object.assign(model.state.progress[2], {
+    holodisk: true,
+    introduced: true,
+    known: [HUB_STATION],
+    questComplete: true,
+    resolved: true,
+    stage: 5,
+    stations: [HUB_STATION],
+  });
+  model.startGalaxy(2);
+  playOpening(model);
+  const flight = model.state.flight!;
+  const hub = ensureDestination(CONTENT, HUB_STATION, flight);
+  flight.player = { x: hub.x + 100, y: hub.y };
+  model.state.dialogue = null;
+  model.state.economy.stardust = stardust;
+  model.interact();
+  expect(model.state.docked).toBe(HUB_STATION);
+  return model;
+}
+
+describe("Cartwheel's project price increase", () => {
+  it("restores both projects paid in full at their previous prices, with effects and Builder", () => {
+    const original = dockedCartwheel(500);
+    const legacy = original.saveDocument();
+    Object.assign(legacy.progress[2], {
+      donated: { dockingBay: 600, hubRepairs: 450 },
+      revealed: ["hubRepairs"],
+    });
+    const oldBytes = JSON.stringify(legacy);
+    const model = relaunch(CONTENT, oldBytes);
+    const progress = model.state.progress[2];
+    expect(model.state.docked).toBe(HUB_STATION);
+    expect(progress.donated).toEqual({ dockingBay: 600, hubRepairs: 450 });
+    expect(model.projects).toEqual([
+      expect.objectContaining({ funded: true, id: "dockingBay", paid: 600, remaining: 0 }),
+      expect.objectContaining({ funded: true, id: "hubRepairs", paid: 450, remaining: 0 }),
+    ]);
+    expect(hubBay(progress)).toBe(true);
+    expect(hubWorn(progress)).toBe(false);
+    expect(model.worldChanges(2)).toEqual([
+      { project: "dockingBay", revealed: false, site: "hub" },
+      { project: "hubRepairs", revealed: true, site: "hub" },
+    ]);
+    expect(model.allies(2)).toEqual([
+      { ally: "chase", project: "dockingBay" },
+      { ally: "escort", project: "hubRepairs" },
+    ]);
+    expect(model.achievements.find(({ id }) => id === "builder:cartwheel")?.unlocked).toBe(true);
+    expect(model.state.achievements.projects).toEqual(["dockingBay", "hubRepairs"]);
+    expect(model.achievementNotice).toBeUndefined();
+    for (const id of ["dockingBay", "hubRepairs"]) {
+      expect(model.donationRequest(id)).toEqual({ kind: "refused" });
+      expect(model.donate(id)).toEqual({ kind: "refused" });
+    }
+    expect(model.state.economy.stardust).toBe(500);
+    expect(JSON.stringify(legacy)).toBe(oldBytes);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  });
+
+  it.each([
+    ["dockingBay", 600, 850],
+    ["hubRepairs", 450, 650],
+  ] as const)(
+    "keeps a legacy partial credit and never mistakes a fresh partial %s at the old price for full",
+    (id, previous, price) => {
+      const legacy = dockedCartwheel(1).saveDocument();
+      legacy.progress[2].donated[id] = previous - 1;
+      const model = relaunch(CONTENT, JSON.stringify(legacy));
+      expect(model.donationRequest(id)).toMatchObject({
+        stillNeeded: price - previous,
+      });
+      expect(model.donate(id)).toEqual({ amount: 1, funded: false, kind: "paid" });
+      expect(model.state.progress[2].donated[id]).toBe(previous);
+      const saved = model.saveDocument();
+      expect(saved.progress[2].cartwheelProjectPricing?.version).toBe(1);
+      const invalid = structuredClone(saved);
+      invalid.progress[2].revealed.push(id);
+      expect(restoreSave(invalid)).toBeNull();
+      const resumed = relaunch(CONTENT, model.save());
+      expect(resumed.projects?.find((project) => project.id === id)).toMatchObject({
+        cost: price,
+        funded: false,
+        paid: previous,
+        remaining: price - previous,
+      });
+      expect(resumed.allies(2)).toEqual([]);
+      expect(resumed.achievements.find(({ id }) => id === "builder:cartwheel")?.progress).toEqual({
+        have: 0,
+        need: 2,
+      });
+      resumed.state.economy.stardust = 1000;
+      expect(resumed.donate(id)).toEqual({ amount: price - previous, funded: true, kind: "paid" });
+      expect(resumed.state.economy.stardust).toBe(1000 - (price - previous));
+      expect(resumed.state.progress[2].donated[id]).toBe(price);
+      expect(resumed.allies(2).map(({ project }) => project)).toEqual([id]);
+      expect(resumed.revealWorldChange(2, id)).toBe(true);
+    },
+  );
+});
 
 describe("donating at a station", () => {
   it("offers the docked galaxy's projects only once its chapter is complete, and only docked", () => {
