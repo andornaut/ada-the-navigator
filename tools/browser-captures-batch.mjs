@@ -6343,7 +6343,7 @@ export function batchCaptures(ctx) {
       phaser: 0,
       rapidMissile: ECONOMY.ammo.capacity,
     };
-    flight.levels = { ...flight.levels, engine: 3, shield: 1 };
+    flight.levels = { ...flight.levels, engine: 4, shield: 1 };
     Object.assign(economy, {
       ammo: { ...flight.ammo },
       levels: structuredClone(flight.levels),
@@ -6445,7 +6445,7 @@ export function batchCaptures(ctx) {
       inTurn(balances, async ([balance, stardust]) => {
         const hub = shopStockHub(stardust);
         const { economy, flight } = hub.state;
-        const shieldLevel = balance === "low" ? 3 : 2;
+        const shieldLevel = balance === "low" ? 4 : 2;
         economy.levels.shield = shieldLevel - 1;
         flight.levels.shield = shieldLevel - 1;
         const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
