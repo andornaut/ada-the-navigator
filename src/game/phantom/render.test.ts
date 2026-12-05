@@ -1,36 +1,36 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import phantomAllies from "../../public/art/phantom/allies.json";
-import phantomManifest from "../../public/art/phantom/manifest.json";
-import { finaleAllyCraft, readPhantomAllyArt } from "../art/phantomAllyArt.ts";
-import { enemyDefinition } from "../data/enemyCatalog.ts";
-import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
-import { galaxyProjects } from "../data/projects.ts";
-import { toScreen } from "../lib/index.ts";
-import { createEnemy } from "../model/ai/index.ts";
-import { phantomAllyRoster, rotatePhantomAllies } from "../model/phantom/allies/index.ts";
-import type { PhantomDeparture } from "../model/phantom/index.ts";
-import { projectAllies } from "../model/projects.ts";
-import type { SpaceObject } from "../model/types.ts";
-import type { ObjectsContext } from "./sceneObjects.ts";
+import phantomAllies from "../../../public/art/phantom/allies.json";
+import phantomManifest from "../../../public/art/phantom/manifest.json";
+import { finaleAllyCraft, readPhantomAllyArt } from "../../art/phantomAllyArt.ts";
+import { enemyDefinition } from "../../data/enemyCatalog.ts";
+import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import { galaxyProjects } from "../../data/projects.ts";
+import { toScreen } from "../../lib/index.ts";
+import { createEnemy } from "../../model/ai/index.ts";
+import { phantomAllyRoster, rotatePhantomAllies } from "../../model/phantom/allies/index.ts";
+import type { PhantomDeparture } from "../../model/phantom/index.ts";
+import { projectAllies } from "../../model/projects.ts";
+import type { SpaceObject } from "../../model/types.ts";
+import type { ObjectsContext } from "../sceneObjects.ts";
 import {
+  clearPhantomSong,
   drawPhantomAllies,
   drawPhantomFlagship,
   drawPhantomSettlement,
-  phantomAllyCraft,
-} from "./scenePhantom.ts";
-import { clearPhantomSong } from "./scenePhantomSong.ts";
+} from "./index.ts";
+import { phantomAllyCraft } from "./render.ts";
 const calls = vi.hoisted(() => ({
   enemy: vi.fn(),
   family: vi.fn(),
   outpost: vi.fn(),
   parts: vi.fn(),
 }));
-vi.mock("./sceneObjects.ts", () => ({ drawOutpost: calls.outpost, drawWhale: vi.fn() }));
-vi.mock("./sceneEnemies.ts", () => ({ drawEnemySprite: calls.enemy }));
-vi.mock("./sceneAssets.ts", () => ({ familyArt: calls.family, loadEnemyParts: calls.parts }));
-vi.mock("./sceneSprites.ts", () => ({ objectSprite: vi.fn() }));
-vi.mock("./sceneHud.ts", () => ({ drawCraftJets: vi.fn(), keylineSprite: vi.fn() }));
+vi.mock("../sceneObjects.ts", () => ({ drawOutpost: calls.outpost, drawWhale: vi.fn() }));
+vi.mock("../sceneEnemies.ts", () => ({ drawEnemySprite: calls.enemy }));
+vi.mock("../sceneAssets.ts", () => ({ familyArt: calls.family, loadEnemyParts: calls.parts }));
+vi.mock("../sceneSprites.ts", () => ({ objectSprite: vi.fn() }));
+vi.mock("../sceneHud.ts", () => ({ drawCraftJets: vi.fn(), keylineSprite: vi.fn() }));
 function scene(complete = false): ObjectsContext {
   return {
     galaxyManifests: new Map([[6, phantomManifest]]),

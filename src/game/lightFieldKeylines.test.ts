@@ -201,7 +201,7 @@ describe("light-field keyline kinds", () => {
       ["storyCraft", "./sceneAndromeda.ts", /keylineSprite\(scene, "storyCraft"/u],
       [
         "whale and storyCraft",
-        "./scenePhantom.ts",
+        "./phantom/render.ts",
         new RegExp(
           String.raw`keylineSprite\(\s*scene,\s*ally\.behavior === "whale" \? "whale" : "storyCraft",` +
             String.raw`\s*key,\s*sprite,\s*depth - 2e-6,\s*\)`,
@@ -219,7 +219,7 @@ describe("light-field keyline kinds", () => {
       expect(source(file), `${kind} in ${file}`).toMatch(pattern);
     }
     // Craft that draw jets join them to their keyline.
-    for (const file of ["./sceneEnemies.ts", "./sceneWorld.ts", "./scenePhantom.ts"]) {
+    for (const file of ["./sceneEnemies.ts", "./sceneWorld.ts", "./phantom/render.ts"]) {
       expect(source(file), file).toMatch(/drawCraftJets\(/u);
       expect(source(file), file).not.toMatch(/enemyJets\.fillTriangle/u);
     }

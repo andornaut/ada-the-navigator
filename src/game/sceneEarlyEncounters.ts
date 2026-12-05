@@ -1,4 +1,4 @@
-import { LIGHT_FIELD, type SpacePalette } from "../art/index.ts";
+import { LIGHT_FIELD } from "../art/index.ts";
 import { SUNFLOWER_CAPITAL_BOSS, WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
@@ -13,24 +13,19 @@ import {
   requiredFrigateEscortId,
 } from "../model/index.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../model/world/index.ts";
-import { drawEncounterRoute, visibleDistances } from "./scenePhantomBlockade.ts";
+import {
+  drawEncounterRoute,
+  type EncounterOverlay,
+  visibleDistances,
+} from "./sceneEncounterRoute.ts";
 
 interface Segment {
   readonly from: Vec;
   readonly to: Vec;
 }
 
-interface EarlyEncounterScene {
-  readonly overlay: {
-    lineBetween(x1: number, y1: number, x2: number, y2: number): unknown;
-    lineStyle(width: number, color: number, alpha?: number): unknown;
-  };
-  readonly palette: SpacePalette;
-  project(point: Vec): Vec;
-}
-
 function stroke(
-  scene: EarlyEncounterScene,
+  scene: EncounterOverlay,
   color: number,
   width: number,
   alpha: number,
@@ -54,7 +49,7 @@ function stroke(
 function visibleSegment({ from, to }: Segment): Segment[] {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const visible = visibleDistances(from, { x: dx, y: dy }, 1);
+  const visible = visibleDistances(0, from, { x: dx, y: dy }, 1);
   if (!visible || visible[0] >= visible[1] || (dx === 0 && dy === 0)) {
     return [];
   }
@@ -89,7 +84,7 @@ function dashes(from: Vec, direction: Vec, visible: readonly [number, number] | 
   return result;
 }
 
-function drawHammer(scene: EarlyEncounterScene, flight: FlightState): void {
+function drawHammer(scene: EncounterOverlay, flight: FlightState): void {
   const beam = activeEnemyBeams(flight).find(
     (entry) => entry.ownerId === SUNFLOWER_CAPITAL_BOSS.id && entry.authored && !entry.fired,
   );
@@ -121,7 +116,7 @@ function drawHammer(scene: EarlyEncounterScene, flight: FlightState): void {
   }
 }
 
-function drawManta(scene: EarlyEncounterScene, flight: FlightState): void {
+function drawManta(scene: EncounterOverlay, flight: FlightState): void {
   const leader = flight.objects.find(({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id);
   const state = leader?.enemy?.earlyEncounter;
   if (!leader || state?.kind !== "manta" || leader.enemy?.disabled || leader.hp <= 0) {
@@ -156,14 +151,14 @@ function drawManta(scene: EarlyEncounterScene, flight: FlightState): void {
   const direction = { x: dx / span, y: dy / span };
   const body =
     phase.kind === "approach"
-      ? dashes(from, direction, visibleDistances(from, direction, span))
+      ? dashes(from, direction, visibleDistances(0, from, direction, span))
       : visibleSegment({ from, to });
   stroke(scene, scene.palette.threat, 1.5, 0.85, [...body, ...arrow.flatMap(visibleSegment)]);
 }
 
 const ray = (angle: number): Vec => toScreen({ x: Math.cos(angle), y: Math.sin(angle) });
 
-function drawCrossbow(scene: EarlyEncounterScene, flight: FlightState): void {
+function drawCrossbow(scene: EncounterOverlay, flight: FlightState): void {
   const mark = activeCrossbowSector(flight);
   if (!mark) {
     return;
@@ -173,7 +168,7 @@ function drawCrossbow(scene: EarlyEncounterScene, flight: FlightState): void {
     const raw = ray(mark.bearing + offset);
     const span = Math.hypot(raw.x, raw.y);
     const direction = { x: raw.x / span, y: raw.y / span };
-    const visible = visibleDistances(origin, direction, Infinity);
+    const visible = visibleDistances(0, origin, direction, Infinity);
     if (!visible || visible[0] >= visible[1]) {
       return [];
     }
@@ -203,7 +198,7 @@ function drawCrossbow(scene: EarlyEncounterScene, flight: FlightState): void {
   ]);
 }
 
-function drawCartwheel(scene: EarlyEncounterScene, flight: FlightState): void {
+function drawCartwheel(scene: EncounterOverlay, flight: FlightState): void {
   const patrol = flight.cartwheelMiningPatrol;
   if (patrol?.warnedAt === undefined) {
     return;
@@ -227,7 +222,7 @@ function drawCartwheel(scene: EarlyEncounterScene, flight: FlightState): void {
   drawEncounterRoute(scene, flight.player, [start, worldPoint(world, start, exit)]);
 }
 
-function drawCourierEscape(scene: EarlyEncounterScene, flight: FlightState): void {
+function drawCourierEscape(scene: EncounterOverlay, flight: FlightState): void {
   const route = andromedaCourierMarkers(flight)?.escape;
   if (!route) {
     return;
@@ -238,7 +233,7 @@ function drawCourierEscape(scene: EarlyEncounterScene, flight: FlightState): voi
 }
 
 /** Existing overlay lifecycle clears these passive marks when no encounter supplies them. */
-export function drawEarlyEncounters(scene: EarlyEncounterScene, flight: FlightState): void {
+export function drawEarlyEncounters(scene: EncounterOverlay, flight: FlightState): void {
   switch (flight.galaxy) {
     case 1:
       drawHammer(scene, flight);

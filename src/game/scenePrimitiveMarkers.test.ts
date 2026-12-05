@@ -505,7 +505,7 @@ describe("emitted primitive marker geometry", () => {
   });
   it("does not acknowledge a missing-parts Phantom flagship that draws nothing", () => {
     const f = fixture();
-    const code = production("./scenePhantom.ts", ["drawPhantomFlagship"], f.globals);
+    const code = production("./phantom/render.ts", ["drawPhantomFlagship"], f.globals);
     expect(
       code.drawPhantomFlagship(f.scene, { ...f.target, enemy: {}, id: PHANTOM_FLAGSHIP }),
     ).toBe(false);

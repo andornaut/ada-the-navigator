@@ -1,11 +1,8 @@
 import { LIGHT_FIELD, type SpacePalette } from "../art/index.ts";
-import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
-import { phantomBlockadeSignal, type PhantomContext } from "../model/phantom/index.ts";
-import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 
-interface EncounterOverlay {
+export interface EncounterOverlay {
   readonly overlay: {
     lineBetween(x1: number, y1: number, x2: number, y2: number): unknown;
     lineStyle(width: number, colour: number, alpha?: number): unknown;
@@ -49,10 +46,10 @@ function warningMark(origin: Vec, site: Vec): Segment[] {
 
 /** Intersect a forward path with the viewport, optionally allowing room for its marks. */
 export function visibleDistances(
+  inset: number,
   from: Vec,
   direction: Vec,
   length: number,
-  inset = 0,
 ): readonly [number, number] | null {
   let start = 0;
   let end = length;
@@ -85,7 +82,7 @@ function withdrawalMarks(from: Vec, to: Vec): Segment[] {
   }
   const x = dx / length;
   const y = dy / length;
-  const visible = visibleDistances(from, { x, y }, length, EDGE_INSET);
+  const visible = visibleDistances(EDGE_INSET, from, { x, y }, length);
   if (!visible) {
     return [];
   }
@@ -124,13 +121,13 @@ function stroke(scene: EncounterOverlay, colour: number, segments: readonly Segm
 /** Mark verified route geometry, or point at its entrance while it is outside the view. */
 export function drawEncounterRoute(
   scene: EncounterOverlay,
-  player: Vec,
+  pointerFrom: Vec | undefined,
   [from, to]: Segment,
 ): void {
-  const projected = scene.project(player);
+  const projected = pointerFrom && scene.project(pointerFrom);
   const start = scene.project(from);
   const marks = withdrawalMarks(start, scene.project(to));
-  if (!marks.length) {
+  if (projected && !marks.length) {
     const tip = edgePoint(projected, start);
     const dx = tip.x - projected.x;
     const dy = tip.y - projected.y;
@@ -146,25 +143,8 @@ export function drawEncounterRoute(
   stroke(scene, scene.palette.active, marks);
 }
 
-/** Draw steady shapes on the existing world overlay, including with reduced motion. */
-export function drawPhantomBlockades(scene: EncounterOverlay, context: PhantomContext): void {
-  const flight = context.flight;
-  if (!flight.phantom?.blockadePhases) {
-    return;
-  }
-  const world = flightWorldContext(flight);
-  for (const id of PHANTOM_DESTINATIONS) {
-    const signal = phantomBlockadeSignal(context, id);
-    if (!signal) {
-      continue;
-    }
-    const site = worldPoint(world, flight.player, signal.site);
-    const origin = scene.project(site);
-    if (signal.phase === "warning") {
-      stroke(scene, scene.palette.threat, warningMark(scene.project(flight.player), origin));
-    } else {
-      const exit = scene.project(worldPoint(world, site, signal.withdrawal));
-      stroke(scene, scene.palette.active, withdrawalMarks(origin, exit));
-    }
-  }
+/** Mark a warning site, keeping its glyph within the view. */
+export function drawEncounterWarning(scene: EncounterOverlay, player: Vec, site: Vec): void {
+  const origin = scene.project(site);
+  stroke(scene, scene.palette.threat, warningMark(scene.project(player), origin));
 }

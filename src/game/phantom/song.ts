@@ -1,18 +1,18 @@
-import { type PhantomAllyArt, playDepth } from "../art/index.ts";
-import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
-import { enemyAssetKey } from "../data/enemyIdentity.ts";
-import { ROUTE_POSITION } from "../data/galaxies.ts";
-import type { Vec } from "../data/types.ts";
-import { toScreen } from "../lib/index.ts";
+import { type PhantomAllyArt, playDepth } from "../../art/index.ts";
+import { enemyActorLoadout } from "../../data/enemyActorDefinition.ts";
+import { enemyAssetKey } from "../../data/enemyIdentity.ts";
+import { ROUTE_POSITION } from "../../data/galaxies.ts";
+import type { Vec } from "../../data/types.ts";
+import { toScreen } from "../../lib/index.ts";
 import {
   enemyPhysicalBody,
   type FlightState,
   partsReach,
   type SpaceObject,
   worldParts,
-} from "../model/index.ts";
-import { type PhantomSong, phantomSongSpeed } from "../model/phantom/allies/index.ts";
-import type { ObjectsContext } from "./sceneObjects.ts";
+} from "../../model/index.ts";
+import { type PhantomSong, phantomSongSpeed } from "../../model/phantom/allies/index.ts";
+import type { ObjectsContext } from "../sceneObjects.ts";
 
 type SongContext = Pick<ObjectsContext, "add" | "project" | "reducedMotion">;
 type SongGraphics = ReturnType<SongContext["add"]["graphics"]>;

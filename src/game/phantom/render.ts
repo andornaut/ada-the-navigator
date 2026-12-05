@@ -1,4 +1,4 @@
-import jumpData from "../../public/art/quantum-jump.json" with { type: "json" };
+import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   enemyJetTriangles,
   finaleAllyCraft,
@@ -10,36 +10,36 @@ import {
   readPhantomAllyArt,
   readQuantumJump,
   selectEnemyFrame,
-} from "../art/index.ts";
-import { CONTENT } from "../data/content.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
-import type { Vec } from "../data/types.ts";
-import { headingIndex } from "../lib/index.ts";
-import type { FlightState, SpaceObject } from "../model/index.ts";
+} from "../../art/index.ts";
+import { CONTENT } from "../../data/content.ts";
+import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
+import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
+import type { Vec } from "../../data/types.ts";
+import { headingIndex } from "../../lib/index.ts";
+import type { FlightState, SpaceObject } from "../../model/index.ts";
 import {
   activePhantomSong,
   type PhantomAlly,
   type PhantomAllySpec,
   phantomSongSpeed,
   phantomWhaleKind,
-} from "../model/phantom/allies/index.ts";
-import type { PhantomDeparture, PhantomFlight } from "../model/phantom/index.ts";
-import { familyArt, loadEnemyParts } from "./sceneAssets.ts";
-import { drawEnemySprite } from "./sceneEnemies.ts";
-import { drawCraftJets, keylineSprite } from "./sceneHud.ts";
-import { drawOutpost, drawWhale, type ObjectsContext } from "./sceneObjects.ts";
-import { drawPhantomBlockades } from "./scenePhantomBlockade.ts";
+} from "../../model/phantom/allies/index.ts";
+import type { PhantomDeparture, PhantomFlight } from "../../model/phantom/index.ts";
+import { familyArt, loadEnemyParts } from "../sceneAssets.ts";
+import { drawEnemySprite } from "../sceneEnemies.ts";
+import { drawCraftJets, keylineSprite } from "../sceneHud.ts";
+import { drawOutpost, drawWhale, type ObjectsContext } from "../sceneObjects.ts";
+import type { Asset } from "../sceneShared.ts";
+import { objectSprite } from "../sceneSprites.ts";
 import {
   allyJumpDuration,
   type AllyPresentation,
   allyPresentation,
   drawStretchedAlly,
   paintAllyJump,
-} from "./scenePhantomJump.ts";
-import { drawPhantomSong } from "./scenePhantomSong.ts";
-import type { Asset } from "./sceneShared.ts";
-import { objectSprite } from "./sceneSprites.ts";
+} from "./allyJump.ts";
+import { drawPhantomBlockades } from "./blockades.ts";
+import { drawPhantomSong } from "./song.ts";
 const jump = readQuantumJump(jumpData)!;
 const stateOf = (flight: FlightState) =>
   (
@@ -73,7 +73,7 @@ export function phantomAllyCraft(ally: Pick<PhantomAllySpec, "galaxy" | "id">): 
   return undefined;
 }
 /** Both dock states use the same authored frame geometry and pivot. */
-export function phantomSettlementVariant(id: string): string | undefined {
+function phantomSettlementVariant(id: string): string | undefined {
   const index = PHANTOM_DESTINATIONS.findIndex((known) => known === id);
   return ["homes", "harbour", "signal"][index];
 }
@@ -175,8 +175,8 @@ function departureGalaxy(id: string): PhantomAllySpec["galaxy"] | undefined {
 function drawAuthoredDeparture(
   scene: ObjectsContext,
   art: PhantomAllyArt & { jump: NonNullable<PhantomAllyArt["jump"]> },
-  ally: PhantomDeparture,
   depthLimit: number,
+  ally: PhantomDeparture,
 ): void {
   const id = partKey(`phantomAlly:${ally.id}`, "departure");
   const at = scene.project(ally);
@@ -188,15 +188,15 @@ function drawAuthoredDeparture(
     }
     return;
   }
-  const view = allyPresentation(art.jump, "out", ally.age * 1000, scene.reducedMotion);
+  const view = allyPresentation(scene.reducedMotion, "out", ally.age * 1000, art.jump);
   if (!view) {
     return;
   }
   const depth = Math.min(playDepth(at.y), depthLimit);
   const present = (frame: Asset): boolean => {
-    paintAllyJump(scene, art.jump, view, at, id, frame, depth);
+    paintAllyJump(scene, art.jump, frame, depth, id, at, view);
     if (view.step?.stretch) {
-      drawStretchedAlly(scene, view, { at, depth, facing, id }, frame);
+      drawStretchedAlly(scene, frame, view, { at, depth, facing, id });
     } else {
       objectSprite(scene, id, frame.id)
         .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
@@ -225,10 +225,10 @@ function drawAuthoredDeparture(
 
 function drawAllyBody(
   scene: ObjectsContext,
-  ally: PhantomAlly,
   authored: PhantomAllyArt | undefined,
   visual: AllyPresentation,
   depthLimit: number,
+  ally: PhantomAlly,
 ): void {
   const id = `phantomAlly:${ally.id}`;
   const point = scene.project(ally);
@@ -250,7 +250,7 @@ function drawAllyBody(
     );
     scene.passes(sprite);
     if (authored?.jump) {
-      paintAllyJump(scene, authored.jump, visual, point, key, frame, depth);
+      paintAllyJump(scene, authored.jump, frame, depth, key, point, visual);
     }
   };
   if (ally.behavior === "whale") {
@@ -306,7 +306,7 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
   const jump = authored?.jump;
   for (const ally of state.departures ?? []) {
     if (jump && authored) {
-      drawAuthoredDeparture(scene, { ...authored, jump }, ally, depthLimit);
+      drawAuthoredDeparture(scene, { ...authored, jump }, depthLimit, ally);
     } else {
       drawAllyJump(
         scene,
@@ -318,15 +318,15 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
   }
   const delay =
     jump && state.allyTurn > 0 && state.departures?.length
-      ? allyJumpDuration(jump, scene.reducedMotion)
+      ? allyJumpDuration(scene.reducedMotion, jump)
       : 0;
   const song = activePhantomSong(state.allies);
   for (const ally of state.allies) {
     const visual = jump
-      ? allyPresentation(jump, "in", ally.jumpAge * 1000 - delay, scene.reducedMotion)
+      ? allyPresentation(scene.reducedMotion, "in", ally.jumpAge * 1000 - delay, jump)
       : { opacity: 1, zoom: 1 };
     if (visual) {
-      drawAllyBody(scene, ally, authored, visual, depthLimit);
+      drawAllyBody(scene, authored, visual, depthLimit, ally);
     }
     if (song?.center === ally) {
       if (authored?.song) {

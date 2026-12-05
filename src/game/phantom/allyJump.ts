@@ -1,16 +1,16 @@
-import jumpData from "../../public/art/quantum-jump.json" with { type: "json" };
+import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   type AllyJump,
   type AllyJumpStep,
   allyJumpStep,
   partKey,
   readQuantumJump,
-} from "../art/index.ts";
-import type { Vec } from "../data/types.ts";
-import { toScreen } from "../lib/index.ts";
-import type { ObjectsContext } from "./sceneObjects.ts";
-import type { Asset } from "./sceneShared.ts";
-import { objectSprite, whiteSilhouette } from "./sceneSprites.ts";
+} from "../../art/index.ts";
+import type { Vec } from "../../data/types.ts";
+import { toScreen } from "../../lib/index.ts";
+import type { ObjectsContext } from "../sceneObjects.ts";
+import type { Asset } from "../sceneShared.ts";
+import { objectSprite, whiteSilhouette } from "../sceneSprites.ts";
 
 const iris = readQuantumJump(jumpData)!.iris;
 type StretchGroup = ReturnType<ObjectsContext["add"]["container"]>;
@@ -21,15 +21,15 @@ export interface AllyPresentation {
   readonly step?: AllyJumpStep;
 }
 
-export function allyJumpDuration(jump: AllyJump, reducedMotion: boolean): number {
+export function allyJumpDuration(reducedMotion: boolean, jump: AllyJump): number {
   return reducedMotion ? jump.fadeMs : jump.out.reduce((duration, step) => duration + step.ms, 0);
 }
 
 export function allyPresentation(
-  jump: AllyJump,
+  reducedMotion: boolean,
   direction: "in" | "out",
   age: number,
-  reducedMotion: boolean,
+  jump: AllyJump,
 ): AllyPresentation | undefined {
   if (age < 0) {
     return undefined;
@@ -54,9 +54,9 @@ export function clearPhantomJump(scene: ObjectsContext): void {
 
 function drawJumpAsset(
   scene: ObjectsContext,
-  { at, depth, id, scale }: { at: Vec; depth: number; id: string; scale: number },
   texture: string,
   name: string,
+  { at, depth, id, scale }: { at: Vec; depth: number; id: string; scale: number },
 ): void {
   const asset = scene.manifest.assets.find((item) => item.id === texture);
   const frame = asset?.frames?.[name];
@@ -73,26 +73,26 @@ function drawJumpAsset(
 export function paintAllyJump(
   scene: ObjectsContext,
   jump: AllyJump,
-  view: AllyPresentation,
-  at: Vec,
-  id: string,
   frame: Asset,
   depth: number,
+  id: string,
+  at: Vec,
+  view: AllyPresentation,
 ): void {
   const step = view.step;
   if (!step) {
     return;
   }
   if (step.glow) {
-    drawJumpAsset(
-      scene,
-      { at, depth: depth - 3e-6, id, scale: frame.displayWidth! / jump.glowReference },
-      "quantum-jump-glow",
-      step.glow,
-    );
+    drawJumpAsset(scene, "quantum-jump-glow", step.glow, {
+      at,
+      depth: depth - 3e-6,
+      id,
+      scale: frame.displayWidth! / jump.glowReference,
+    });
   }
   if (step.star) {
-    drawJumpAsset(scene, { at, depth: depth + 1e-6, id, scale: 1 }, "quantum-jump-star", "jump");
+    drawJumpAsset(scene, "quantum-jump-star", "jump", { at, depth: depth + 1e-6, id, scale: 1 });
   }
   if (step.iris) {
     const radius = step.iris * frame.displayWidth!;
@@ -109,9 +109,9 @@ export function paintAllyJump(
 /** Rotate a parent and counter-rotate the art before stretching in the projected direction. */
 export function drawStretchedAlly(
   scene: ObjectsContext,
+  frame: Asset,
   view: AllyPresentation,
   state: { at: Vec; depth: number; facing: Vec; id: string },
-  frame: Asset,
 ): void {
   let groups = stretched.get(scene);
   if (!groups) {

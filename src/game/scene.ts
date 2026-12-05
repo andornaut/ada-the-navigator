@@ -163,6 +163,13 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
+import {
+  clearPhantomJump,
+  clearPhantomSong,
+  drawPhantomAllies,
+  drawPhantomFlagship,
+  drawPhantomSettlement,
+} from "./phantom/index.ts";
 import { setRendering } from "./renderLoop.ts";
 import { drawAndromeda } from "./sceneAndromeda.ts";
 import {
@@ -213,9 +220,6 @@ import {
 import { coverShip, endJump, jumpScene, spaceJumpScene } from "./sceneJump.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
-import { drawPhantomAllies, drawPhantomFlagship, drawPhantomSettlement } from "./scenePhantom.ts";
-import { clearPhantomJump } from "./scenePhantomJump.ts";
-import { clearPhantomSong } from "./scenePhantomSong.ts";
 import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
 import {
   ABOARD_KEY,

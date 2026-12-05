@@ -29,6 +29,7 @@ const ENCAPSULATED_AREAS = [
   "src/game/camera/",
   "src/game/chrome/",
   "src/game/controls/",
+  "src/game/phantom/",
   "src/game/",
   "src/input/",
   "src/lib/",
