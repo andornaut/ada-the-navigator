@@ -14,6 +14,7 @@ export interface StationDropData {
   readonly closeLabel: string;
   readonly dropLabel: string;
   readonly detail?: string;
+  readonly lead?: string;
   readonly subject: string;
   readonly title: string;
 }
@@ -43,14 +44,19 @@ export function stationDropTree(
           props: { className: "ada-card-note ada-confirm-about", text: data.subject },
         },
         ...(["detail", "brief"] as const).flatMap((key) => {
-          const text = data[key];
-          return text
+          const text = data[key] ?? "";
+          const lead = key === "detail" ? data.lead : undefined;
+          return text || lead
             ? [
                 {
                   component: "text" as const,
                   key,
                   kind: "component" as const,
-                  props: { className: "ada-card-note ada-confirm-about", text },
+                  props: {
+                    className: "ada-card-note ada-confirm-about",
+                    ...(lead ? { lead } : {}),
+                    text,
+                  },
                 },
               ]
             : [];

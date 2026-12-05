@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { STATION_JOB_CHECKLIST_ORDER, STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
 import { SPACING } from "../../data/layout.ts";
 import { COLOURS } from "../layout/core/colours.ts";
 import { units } from "../layout/core/css.ts";
@@ -19,6 +20,22 @@ const job: StationJob = {
   type: "delivery",
 };
 describe("native Jobs configuration", () => {
+  it("shares the checklist labels and leaves each objective and glyph in its existing slot", () => {
+    const categories = STATION_JOB_CHECKLIST_ORDER.map((type) => {
+      const row = stationJobRowTree(labels, { ...job, type });
+      const [well, name] = row.slots!.parts!;
+      expect(well).toMatchObject({ props: { glyphType: type } });
+      const lead = STATION_JOB_TYPE_LABELS[type];
+      expect(name).toMatchObject({ props: { detail: "Detail", lead, title: "Title" } });
+      expect(row.props.ariaLabel).toBe(`Title, ${lead} · Detail, 45 Stardust`);
+      return lead;
+    });
+    expect(categories).toEqual(["Survey", "Hunt", "Delivery", "Rescue"]);
+    expect(stationJobRowTree(labels, { ...job, detail: "" }).props.ariaLabel).toBe(
+      "Title, Delivery, 45 Stardust",
+    );
+  });
+
   it("leads only an activity's detail line with the Repeatable mark, its goal spoken in full", () => {
     for (const state of ["held", "busy", "offer"] as const) {
       const activity = stationJobRowTree(labels, { ...job, kind: "activity", state });
@@ -26,6 +43,9 @@ describe("native Jobs configuration", () => {
         props: { detail: "Detail", repeatable: "Repeatable", title: "Title" },
       });
       expect(activity.props.ariaLabel).toContain("Detail");
+      expect(activity.slots!.parts![1]).not.toMatchObject({
+        props: { lead: expect.anything() },
+      });
       const plain = stationJobRowTree(labels, { ...job, state });
       expect(plain.slots!.parts![1]).not.toMatchObject({
         props: { repeatable: expect.anything() },

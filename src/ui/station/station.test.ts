@@ -36,10 +36,11 @@ import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
+import { setProseText } from "../prose.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
-import { stationJobRowTree } from "./stationJobsTree.ts";
+import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
 import { stationMenuTree } from "./stationMenuTree.ts";
 import { stationShopRowTree } from "./stationShopTree.ts";
 import { createStationTalk, type StationTalkVisit } from "./stationTalk.ts";
@@ -809,7 +810,7 @@ function constructedStation(
       rewardText: "10 Stardust",
       state: "offer",
       title: "Job",
-      type: "freight",
+      type: "delivery",
     },
   ];
   const buy = vi.fn(),
@@ -928,10 +929,12 @@ function constructedStation(
     setFooterAction: (intent: string, row: InstanceType<typeof Node>) => {
       row.dataset.footerAction = intent;
     },
+    setProseText,
     setStationItemTitle: (_glyph: unknown, text: string, node: InstanceType<typeof Node>) => {
       node.textContent = text;
     },
     stationJobRowTree,
+    stationJobTypeLabel,
     stationMenuTree,
     stationShopRowTree,
     tierColour,
@@ -1383,16 +1386,21 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   const row = f.parent.querySelector('[data-job="job-1"]')!;
   expect(
     row.querySelectorAll(".ada-shop-name")[0]!.children.map((part) => part.textContent),
-  ).toEqual(["Job", "Detail"]);
+  ).toEqual(["Job", "Delivery · Detail"]);
+  const rowLead = row.querySelector(".ada-shop-level")!.children[0]!;
+  expect([rowLead.tagName, rowLead.textContent]).toEqual(["STRONG", "Delivery"]);
+  expect(row.getAttribute("aria-label")).toBe("Job, Delivery · Detail, 10 Stardust");
   f.activate(row);
   expect(f.acceptJob).not.toHaveBeenCalled();
   expect(f.native.get("confirm-cancel-x")!.title.textContent).toBe("Job");
   expect(f.action("confirm-buy").textContent).toBe(f.labels.jobAccept);
   const detail = f.native.get("confirm-cancel-x")!.body;
   expect(detail.children.slice(0, 2).map((part) => part.textContent)).toEqual([
-    "Detail",
+    "Delivery · Detail",
     "Keeper brief.",
   ]);
+  const offerLead = detail.children[0]!.children[0]!;
+  expect([offerLead.tagName, offerLead.textContent]).toEqual(["STRONG", "Delivery"]);
   const reward = detail.querySelector(".ada-confirm-stardust")!;
   expect(reward).not.toBeNull();
   expect(

@@ -8,7 +8,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { CONTENT } from "../../data/content.ts";
 import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
-import { JOB_TUNING } from "../../data/jobs.ts";
+import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { tierColour } from "../../data/upgradeTiers.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
@@ -37,13 +37,18 @@ import { readViewUnit } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
+import { setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
 import { mountStationDropDetails } from "./stationDropDetails.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
-import { type StationJobRowSchema, stationJobRowTree } from "./stationJobsTree.ts";
+import {
+  type StationJobRowSchema,
+  stationJobRowTree,
+  stationJobTypeLabel,
+} from "./stationJobsTree.ts";
 import {
   type StationMenuButton,
   type StationMenuSchema,
@@ -122,7 +127,7 @@ export interface StationJob {
   readonly rewardText: string;
   readonly state: "held" | "offer" | "busy";
   readonly title: string;
-  readonly type: string;
+  readonly type: JobType | "activity";
 }
 
 /**
@@ -259,11 +264,11 @@ function well(glyph: ItemGlyph, { large = false, tier = 1 } = {}): HTMLElement {
   return node;
 }
 
-function prose(className: string, text: string): HTMLParagraphElement {
+function prose(className: string, text: string, lead?: string): HTMLParagraphElement {
   const node = document.createElement("p");
   node.className = `ada-prose ada-card-note ${className}`;
   node.dataset.inkTop = "0";
-  node.textContent = text;
+  setProseText(node, text, lead);
   return node;
 }
 
@@ -942,7 +947,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                   detail.classList.add("ada-job-detail");
                   detail.append(mark, goal);
                 } else {
-                  detail.textContent = initial.detail;
+                  setProseText(detail, initial.detail, initial.lead);
                 }
                 name.append(title, detail);
                 return { dispose() {}, element: name, slots: {}, update() {} };
@@ -1187,7 +1192,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const openJob = (job: StationJob, origin: HTMLElement): void => {
     confirm = { job: job.id, origin };
-    const parts = [prose("ada-confirm-about", job.detail)];
+    const parts = [prose("ada-confirm-about", job.detail, stationJobTypeLabel(job))];
     if (job.brief) {
       parts.push(prose("ada-confirm-about", job.brief));
     }
@@ -1228,12 +1233,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     confirm = { drop: true };
     dropOrigin = origin;
     const title = job.kind === "activity" ? labels.activityDrop : labels.jobDropTitle;
+    const lead = stationJobTypeLabel(job);
     const data = {
       ...(job.brief ? { brief: job.brief } : {}),
       cancelLabel: labels.jobDropCancel,
       closeLabel: labels.close,
       detail: job.detail,
       dropLabel: labels.jobDrop,
+      ...(lead ? { lead } : {}),
       subject: job.title,
       title,
     };

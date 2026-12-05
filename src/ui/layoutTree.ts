@@ -18,7 +18,7 @@ import { type CardSize, SCROLL } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { type ButtonRole, setFooterAction } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
-import { createProse } from "./prose.ts";
+import { createProse, setProseText } from "./prose.ts";
 import { createStandardTextAction } from "./standardTextAction.ts";
 
 export interface AdaCardProps<A extends string> {
@@ -42,7 +42,10 @@ export interface AdaButtonProps<A extends string> {
 export type AdaLayoutSchema<A extends string> = {
   button: { props: AdaButtonProps<A>; slots: never };
   card: { props: AdaCardProps<A>; slots: "header" | "body" | "footer" };
-  text: { props: { readonly className?: string; readonly text: string }; slots: never };
+  text: {
+    props: { readonly className?: string; readonly lead?: string; readonly text: string };
+    slots: never;
+  };
 };
 
 /** Caller-owned DS bindings provide the shared reason placement, skin and sizing. */
@@ -199,7 +202,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
         const element = createProse(initial.text);
         const update = (next: AdaLayoutSchema<A>["text"]["props"]) => {
           element.className = ["ada-prose", next.className].filter(Boolean).join(" ");
-          element.textContent = next.text;
+          setProseText(element, next.text, next.lead);
         };
         update(initial);
         return { dispose() {}, element, slots: {}, update };
