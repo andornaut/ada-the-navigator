@@ -3874,8 +3874,11 @@ export function batchCaptures(ctx) {
       viewport: { height: 360, width: 800 },
     });
     const page = ctx.page();
-    const scan = page.locator('.ada-use[data-use="scan"]');
-    await scan.click();
+    await page.locator('.ada-use[data-use="scan"]').waitFor();
+    // Use is routed through the gameplay input surface rather than a direct DOM face click.
+    await page.keyboard.down("e");
+    await page.clock.runFor(70);
+    await page.keyboard.up("e");
     const receipt = page.locator(".ada-conversation:visible").filter({ hasText: "Scan complete:" });
     const completion = page.locator('.ada-conversation[data-quest="job"]:visible').filter({
       hasText: /^Job complete:/u,
