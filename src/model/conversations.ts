@@ -6,6 +6,7 @@ import {
   type AndromedaConversationId,
 } from "../data/andromeda.ts";
 import { CAST, SPEAKER_CAST } from "../data/cast.ts";
+import { contextualFlightQuips, flightQuipId } from "../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
   BOX_PRIORITIES,
@@ -75,6 +76,7 @@ export interface ConversationFacts {
   /** A Scan added an unsold chart since the last step: Astra's chart hint plays once a save. */
   readonly chartedForSale?: boolean;
   readonly collectedStardust: boolean;
+  readonly quietFlightQuip?: () => boolean;
   readonly desktopDialogue?: boolean;
   readonly docked: boolean;
   /** First-meeting cues this step, in the current galaxy. */
@@ -163,7 +165,7 @@ interface Request {
   readonly onFirstShowing?: () => void;
   /** Penny's point of interest; one waits at a time. */
   readonly point?: string;
-  readonly optional?: "reaction" | "approach" | "ambient" | "chapterArrival";
+  readonly optional?: "reaction" | "approach" | "ambient" | "chapterArrival" | "contextual";
   readonly relevant?: () => boolean;
   /** Where an interrupted conversation resumes. */
   readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
@@ -192,7 +194,13 @@ const rank = (
   }
   const base = BOX_PRIORITIES.indexOf(request.notice ? "notice" : request.conversation.priority);
   const optional =
-    request.optional === "approach" ? 0.25 : request.optional === "ambient" ? 0.5 : 0;
+    request.optional === "approach"
+      ? 0.25
+      : request.optional === "ambient"
+        ? 0.5
+        : request.optional === "contextual"
+          ? 0.75
+          : 0;
   return base + optional - (request.timedWarning ? 0.25 : 0);
 };
 
@@ -789,6 +797,26 @@ export class ConversationDirector {
     });
   }
 
+  /** A contextual exchange occupies one optional slot and uses the ordinary timed cooldown. */
+  contextualFlightQuip(relevant: () => boolean): void {
+    const galaxy = this.galaxy;
+    if (galaxy === null || this.seen.includes(flightQuipId(galaxy)) || !relevant()) {
+      return;
+    }
+    if (this.queue.some((request) => request.optional === "contextual")) {
+      return;
+    }
+    const variants = contextualFlightQuips(galaxy);
+    this.enqueue({
+      conversation: variants[0]!,
+      holds: (facts) => !facts.inDanger,
+      instance: flightQuipId(galaxy),
+      optional: "contextual",
+      relevant,
+      variants,
+    });
+  }
+
   /** Moves the active conversation to its next line early; after the last, the box closes. */
   advance(): void {
     if (this.active) {
@@ -868,6 +896,10 @@ export class ConversationDirector {
     }
     if (this.quietFor >= CONVERSATION_TUNING.quietSeconds - EPSILON) {
       this.quietFor = 0;
+      const quietFlightQuip = facts.quietFlightQuip;
+      if (quietFlightQuip && quietFlightQuip()) {
+        this.contextualFlightQuip(quietFlightQuip);
+      }
       const ambient = facts.poiAmbient?.();
       if (ambient && !this.seen.includes(ambient.id)) {
         this.enqueue({

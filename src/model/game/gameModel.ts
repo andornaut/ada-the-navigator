@@ -18,6 +18,7 @@ import {
 } from "../../data/capitalBosses.ts";
 import { CAST, type CastKey } from "../../data/cast.ts";
 import type { CheatId } from "../../data/cheatCopy.ts";
+import { flightQuipId } from "../../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
   CONVERSATION_TUNING,
@@ -48,7 +49,7 @@ import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
-import { isNeedleCourseStart } from "../../data/needle.ts";
+import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import {
@@ -399,6 +400,7 @@ import {
 } from "./capitalBossPlacement.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { chartTrackStation, nearestChartStation } from "./chartTrack.ts";
+import { followingCurrent, leftNeedlePractice } from "./contextualFlightQuips.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
@@ -660,6 +662,10 @@ const MARKER_OBJECT_KINDS: ReadonlySet<SpaceObject["kind"]> = new Set([
 ]);
 
 export class GameModel {
+  private readonly currentQuipRides = new WeakMap<
+    FlightState,
+    { id: string; seconds: number; x: number; y: number }
+  >();
   private readonly markerRegistry = new TargetMarkerRegistry();
   /**
    * What one marker or Map projection reads for each of its targets, derived once: the flight's
@@ -1414,6 +1420,95 @@ export class GameModel {
     );
   }
 
+  private flightQuipAllowed(flight: FlightState): boolean {
+    return (
+      this.state.flight === flight &&
+      this.screen === "space" &&
+      !this.state.dialogue &&
+      !this.state.docked &&
+      !this.inDanger &&
+      !this.hubSceneCoversFlightDialogue &&
+      this.suspendedInteraction?.galaxy !== flight.galaxy
+    );
+  }
+
+  private repairedBeaconQuip(flight: FlightState, point: Vec): void {
+    const world = flightWorldContext(flight);
+    this.talk.contextualFlightQuip(
+      () =>
+        this.flightQuipAllowed(flight) &&
+        this.current.stage >= 6 &&
+        worldDistance(world, flight.player, point) <= this.content.tuning.approachRadius,
+    );
+  }
+
+  private cueContextualFlight(
+    flight: FlightState,
+    previous: Vec,
+    events: readonly FlightEvent[],
+    seconds: number,
+  ): void {
+    if (this.state.seenConversations.includes(flightQuipId(flight.galaxy))) {
+      return;
+    }
+    const allowed = () => this.flightQuipAllowed(flight);
+    const progress = this.current;
+    if (flight.galaxy === 1) {
+      if (progress.questItem === "food") {
+        this.talk.contextualFlightQuip(() => allowed() && progress.questItem === "food");
+      }
+    } else if (flight.galaxy === 2) {
+      const collected = events.some((event) => event.type === "collected" && event.fieldOre);
+      if (progress.introduced && flight.cargo > 0 && collected) {
+        const deposited = progress.deposited;
+        this.talk.contextualFlightQuip(
+          () => allowed() && flight.cargo > 0 && progress.deposited === deposited,
+        );
+      }
+    } else if (flight.galaxy === 3) {
+      const qualified = () =>
+        allowed() && !this.calfAway && this.state.seenConversations.includes("current:first");
+      const id = qualified() ? followingCurrent(flight, previous) : undefined;
+      if (!id || this.talk.pending("current:first")) {
+        this.currentQuipRides.delete(flight);
+        return;
+      }
+      const previousRide = this.currentQuipRides.get(flight);
+      const ride =
+        previousRide?.id === id && previousRide.x === previous.x && previousRide.y === previous.y
+          ? previousRide
+          : { id, seconds: 0, x: previous.x, y: previous.y };
+      ride.x = flight.player.x;
+      ride.y = flight.player.y;
+      ride.seconds += seconds;
+      this.currentQuipRides.set(flight, ride);
+      if (ride.seconds >= 2) {
+        this.talk.contextualFlightQuip(
+          () =>
+            qualified() &&
+            this.currentQuipRides.get(flight) === ride &&
+            ride.x === flight.player.x &&
+            ride.y === flight.player.y,
+        );
+      }
+    } else if (flight.galaxy === 4) {
+      const qualified = () =>
+        allowed() &&
+        progress.needle?.practiceLit === NEEDLE.practiceGates &&
+        progress.needle.eyeLit === 0 &&
+        !flight.needle?.startedCourse &&
+        heldActivity(4, this.state)?.id !== "threadNeedle";
+      if (qualified() && leftNeedlePractice(flight, previous)) {
+        this.talk.contextualFlightQuip(qualified);
+      }
+    } else if (flight.galaxy === 5 && progress.stage >= 6 && allowed()) {
+      const beacon = flight.world.notables[ANDROMEDA_PLACES.beacon];
+      if (beacon) {
+        this.repairedBeaconQuip(flight, beacon);
+      }
+    }
+  }
+
   private cueMarkedPoiArrivals(flight: FlightState): void {
     const visits = this.poiVisits.get(flight);
     if (!visits?.size) {
@@ -1460,12 +1555,25 @@ export class GameModel {
         continue;
       }
       const point = currentPoint(id);
+      if (
+        point &&
+        flight.galaxy === 5 &&
+        id === ANDROMEDA_PLACES.beacon &&
+        this.current.stage >= 6
+      ) {
+        this.repairedBeaconQuip(flight, point);
+        continue;
+      }
       const line = point && this.poiArrivalLine(flight, id, point);
       if (!line) {
         continue;
       }
       const presentation = this.poiVisitPresentation(flight, id, () => {
-        if (!coversFlight() || worldDistance(world, flight.player, visit.point) > range) {
+        if (
+          !coversFlight() ||
+          (flight.galaxy === 5 && id === ANDROMEDA_PLACES.beacon && this.current.stage >= 6) ||
+          worldDistance(world, flight.player, visit.point) > range
+        ) {
           return false;
         }
         if (visit.heard) {
@@ -4546,6 +4654,7 @@ export class GameModel {
     });
     this.cueGrowersApproach(f);
     this.cueMarkedPoiArrivals(f);
+    this.cueContextualFlight(f, flownFrom, events, f.time - flightTimeBeforeStep);
     if (f.galaxy === 1 || f.galaxy === 3) {
       this.cueCapitalBoss(f.galaxy);
     }
@@ -4634,6 +4743,19 @@ export class GameModel {
         return covered ? [covered] : [];
       }),
       poiVisit: (id) => this.poiVisitPresentation(f, id),
+      ...(f.galaxy === 6
+        ? {
+            quietFlightQuip: () => {
+              const progress = this.current;
+              return (
+                this.flightQuipAllowed(f) &&
+                progress.questComplete &&
+                progress.holodisk &&
+                progress.phantom?.aftermathComplete === true
+              );
+            },
+          }
+        : {}),
       shieldFraction: this.shieldMax > 0 ? f.shield / this.shieldMax : 1,
       stardustInSight: f.objects.some(
         (object) => carriesStardust(object) && near(CONVERSATION_TUNING.stardustSightRange)(object),

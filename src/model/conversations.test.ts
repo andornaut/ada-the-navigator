@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ANDROMEDA_CONVERSATIONS } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
+import { flightQuipId } from "../data/contextualFlightQuips.ts";
 import {
   CONVERSATION_TUNING,
   conversationLineDuration,
@@ -98,6 +99,68 @@ const lessonsHeard = ["lesson:move", "lesson:aim", "lesson:stardust", "lesson:do
 const drones = { dronesNear: true, inDanger: true };
 // Galaxy one's quiet pool, heard, so a quiet minute brings no line.
 const quietHeard = ["quiet:1:lonely", "quiet:1:tail", "quiet:1:name"];
+
+describe("contextual flight exchanges", () => {
+  it.each([false, true])(
+    "times both lines and spends one saved pool ID (desktop=%s)",
+    (desktopDialogue) => {
+      const id = flightQuipId(1);
+      const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard]);
+      const facts = { desktopDialogue };
+      talk.contextualFlightQuip(() => true);
+      expect(heard).not.toContain(id);
+      run(talk, 0.05, facts);
+      expect(talk.showing).toMatchObject({ instance: id, lineIndex: 0 });
+      expect(heard.filter((key) => key === id)).toHaveLength(1);
+      const first = talk.showing!.line;
+      run(talk, conversationLineDuration(first, desktopDialogue) - 0.05, facts);
+      expect(talk.showing?.lineIndex).toBe(0);
+      run(talk, 0.05, facts);
+      expect(talk.showing).toMatchObject({ instance: id, lineIndex: 1 });
+      run(talk, conversationLineDuration(talk.showing!.line, desktopDialogue), facts);
+      expect(talk.showing).toBeNull();
+      const continued = director(1, heard);
+      continued.talk.contextualFlightQuip(() => true);
+      run(continued.talk, 0.05, facts);
+      expect(continued.talk.showing?.instance).not.toBe(id);
+    },
+  );
+
+  it("lets discovery and a chapter warning win, then drops an unheard stale subject", () => {
+    const id = flightQuipId(1);
+    const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard]);
+    let carrying = true;
+    talk.contextualFlightQuip(() => carrying);
+    run(talk, 0.05, { pennyPoints: ["new-poi"] });
+    expect(talk.showing?.line.text).toBe("Woof! Woof!");
+    talk.authoredCue("test:guidance", { speaker: "astra", text: "Quest guidance." });
+    run(talk, 0.05);
+    expect(talk.showing?.instance).toBe("test:guidance");
+    carrying = false;
+    tapThrough(talk);
+    run(talk, cooldownSeconds + 0.05);
+    expect(talk.showing).toBeNull();
+    expect(heard).not.toContain(id);
+  });
+
+  it("drops an interrupted second line if its subject expires", () => {
+    const id = flightQuipId(2);
+    const { heard, talk } = director(2, ["arrival:2", ...lessonsHeard]);
+    let held = true;
+    talk.contextualFlightQuip(() => held);
+    run(talk, 0.05);
+    expect(talk.showing?.instance).toBe(id);
+    talk.advance();
+    talk.authoredCue("test:warning", { speaker: "astra", text: "Warning." });
+    run(talk, 0.05);
+    expect(talk.showing?.instance).toBe("test:warning");
+    held = false;
+    talk.advance();
+    run(talk, cooldownSeconds + 0.05);
+    expect(talk.showing).toBeNull();
+    expect(heard.filter((key) => key === id)).toHaveLength(1);
+  });
+});
 
 describe("Phantom flight chatter", () => {
   it("resumes only Archie's pending surrender reply after Ada's displayed line", () => {

@@ -595,6 +595,6 @@ export type FlightEvent =
     }
   | { type: "discovered"; id: string }
   /** A pickup collected at contact, for the view's zip into the ship; it changes no state. */
-  | { type: "collected"; id: string; lostItem?: true; x: number; y: number }
+  | { type: "collected"; id: string; fieldOre?: true; lostItem?: true; x: number; y: number }
   /** Ada came within Talk range of a destination its guard still blocks, first time this flight. */
   | { id: string; type: "guardCue" };

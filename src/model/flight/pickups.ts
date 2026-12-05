@@ -1,11 +1,14 @@
+import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { worldFlowAt } from "../currents.ts";
 import { carriesStardust } from "../drops.ts";
+import { worldOreFieldsNear } from "../oreFields.ts";
 import { pickupOutline } from "../pickupBody.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import type { ShipTuning } from "../upgrades.ts";
 import { canonicalPosition, flightWorldContext, worldDelta } from "../world/index.ts";
 import { pickupTouched } from "./adaContactQueries.ts";
+import { claimedOreFields, oreFieldClear } from "./placement.ts";
 
 type TractorTuning = Pick<ShipTuning, "tractorRadius" | "tractorSpeed">;
 
@@ -47,8 +50,23 @@ export function stepPickup(
   if (!pickupTouched(content, flight, object, object.radius, pickupOutline(object))) {
     return;
   }
+  const fieldOre =
+    flight.galaxy === 2 &&
+    object.role === "cargo" &&
+    worldOreFieldsNear(
+      flightWorldContext(flight),
+      flight.galaxy,
+      ORE_FIELDS.diameter / 2,
+      object,
+    ).some((field) => field.id !== claimedOreFields.get(flight) && oreFieldClear(field, flight));
   // Collected at contact; the zip into the ship is the view's.
-  events.push({ id: object.id, type: "collected", x: object.x, y: object.y });
+  events.push({
+    ...(fieldOre ? { fieldOre: true } : {}),
+    id: object.id,
+    type: "collected",
+    x: object.x,
+    y: object.y,
+  });
   if (object.role === "cargo") {
     flight.cargo += object.amount ?? 1;
     object.hp = 0;
