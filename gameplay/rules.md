@@ -753,6 +753,9 @@ the column and row of the station's cell in the galaxy's 15 by 15 station grid
 Amber, Beacon, Comet, Dawn, Ember, Fern, Haven, Iris, Juniper, Kite, Lantern,
 Meadow, Nova, Orbit, Pebble.
 
+When both words are Iris, the label is “Iris Station”. Its station identity
+still comes from the same cell.
+
 Every such label fits one row of the station card title at its minimum size on
 the phone layout. Glimmer is reserved for named stations, such as Cartwheel's
 Glimmer Amber Station. A cell holds at most one station, so a label is unique
