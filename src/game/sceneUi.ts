@@ -94,6 +94,7 @@ import {
   updateOffer,
 } from "../pwa/index.ts";
 import { type CampaignSave, SAVE_RESTORE, saves } from "../saving/index.ts";
+import type { ConversationLineView } from "../ui/conversation/index.ts";
 import {
   aboardGalaxy,
   aboardLabel,
@@ -133,7 +134,6 @@ import {
   storyPageView,
   trackingLabel,
 } from "../ui/index.ts";
-import type { ConversationLineView } from "../ui/conversation/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";

@@ -329,6 +329,22 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
         panel.style.opacity = opacity;
       }
     },
+    renderAchievement(name: string | undefined, nextLine?: string): void {
+      if (name === undefined) {
+        hide(achievement);
+        achievementLine = undefined;
+      } else if (
+        achievement.hidden ||
+        nextLine !== achievementLine ||
+        name !== achievementName.textContent
+      ) {
+        achievementLine = nextLine;
+        achievementName.textContent = name;
+        achievement.hidden = false;
+        achievement.style.display = "flex";
+        fit();
+      }
+    },
     renderEquip(covered: boolean, time: number, nextLine?: string): void {
       if (!equipped) {
         return;
@@ -365,22 +381,6 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       const nextOpacity = String(1 - Math.max(0, equipped.elapsed - holdMs) / fadeMs);
       if (equip.style.opacity !== nextOpacity) {
         equip.style.opacity = nextOpacity;
-      }
-    },
-    renderAchievement(name: string | undefined, nextLine?: string): void {
-      if (name === undefined) {
-        hide(achievement);
-        achievementLine = undefined;
-      } else if (
-        achievement.hidden ||
-        nextLine !== achievementLine ||
-        name !== achievementName.textContent
-      ) {
-        achievementLine = nextLine;
-        achievementName.textContent = name;
-        achievement.hidden = false;
-        achievement.style.display = "flex";
-        fit();
       }
     },
     renderQuestCompletion(show: boolean, nextLine?: string): void {
