@@ -2,6 +2,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { type DialogueCategory, TASK_COLORS } from "../../data/taskCategories.ts";
 import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {
   type DialoguePanelContainer,
@@ -28,9 +29,29 @@ import {
 } from "../story/index.ts";
 
 export const DIALOGUE_PANEL_STYLE = `
-:is(.ada-conversation,.ada-dialogue-panel)[data-quest="story"]{--ada-dialogue-accent:${TASK_COLORS.story}}
-:is(.ada-conversation,.ada-dialogue-panel)[data-quest="job"]{--ada-dialogue-accent:${TASK_COLORS.job}}
-:is(.ada-conversation,.ada-dialogue-panel)[data-quest="project"]{--ada-dialogue-accent:${TASK_COLORS.project}}
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="story"]{
+  --ada-dialogue-accent:${TASK_COLORS.story};
+  --ada-dialogue-glyph:url('${uiIconUrl("map-destination")}')
+}
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="job"]{
+  --ada-dialogue-accent:${TASK_COLORS.job};
+  --ada-dialogue-glyph:url('${uiIconUrl("map-job")}')
+}
+:is(.ada-conversation,.ada-dialogue-panel)[data-quest="project"]{
+  --ada-dialogue-accent:${TASK_COLORS.project};
+  --ada-dialogue-glyph:url('${uiIconUrl("map-workshop")}')
+}
+.ada-conversation[data-quest] .ada-conversation-name::before,
+.ada-dialogue-panel[data-quest] .ada-story-tab::before{
+  content:"";
+  display:inline-block;
+  width:1em;
+  height:1em;
+  margin-inline-end:${units(SPACING.rowGap)};
+  vertical-align:-0.15em;
+  background:currentColor;
+  mask:var(--ada-dialogue-glyph) center / contain no-repeat
+}
 .ada-conversation:where([data-quest]),
 .ada-controls .ada-dialogue-panel[data-quest]{
   background:color-mix(in srgb, var(--ada-dialogue-accent) 21%, ${UNLISTED_COLOURS.panelFace});

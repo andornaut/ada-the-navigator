@@ -3786,6 +3786,7 @@ export function batchCaptures(ctx) {
     await tap(page.locator(".ada-use"));
     const card = page.locator('[data-dialog="conversation"]');
     await card.waitFor({ state: "visible" });
+    await expectDialogueBadgeIcon(card.locator(".ada-story-tab:visible"), "map-destination");
     await ctx.pageShot("salvagers-yard-2-workshop.png");
     // Each page's primary button reads on: Next through the lines, the topic page's exit to the
     // repair, then Next closes the exchange.
@@ -3847,6 +3848,16 @@ export function batchCaptures(ctx) {
     );
   }
 
+  async function expectDialogueBadgeIcon(badge, key) {
+    const expected = uiIconUrl(key);
+    const icon = await badge.evaluate((element) => {
+      const style = getComputedStyle(element, "::before");
+      return { image: style.maskImage, width: parseFloat(style.width) };
+    });
+    assert.ok(icon.image.includes(expected), `The speaker badge shows ${expected}`);
+    assert.ok(icon.width > 0, "The icon is visible beside the speaker's name");
+  }
+
   async function jobCompletionDialogue() {
     const model = flightModel(1);
     const { flight, progress } = model.state;
@@ -3885,9 +3896,11 @@ export function batchCaptures(ctx) {
     });
     await receipt.or(completion).waitFor();
     if (await receipt.isVisible()) {
+      await expectDialogueBadgeIcon(receipt.locator(".ada-conversation-name"), "map-destination");
       await receipt.click();
     }
     await completion.waitFor();
+    await expectDialogueBadgeIcon(completion.locator(".ada-conversation-name"), "map-job");
     await completion.locator(".ada-conversation-portrait").waitFor();
     await page.waitForFunction(() => {
       const portrait = document.querySelector(
@@ -5538,10 +5551,11 @@ export function batchCaptures(ctx) {
     const { lines: message, name } = PROJECT_INTRODUCTIONS[1];
     const lines = [`Message from ${name}.`, ...message, "Count me in!"];
     await inTurn([...lines.entries()], async ([index, text]) => {
-      await page
+      const line = page
         .locator('.ada-conversation[data-quest="project"]:not([hidden])')
-        .filter({ hasText: text })
-        .waitFor({ state: "visible", timeout: 60_000 });
+        .filter({ hasText: text });
+      await line.waitFor({ state: "visible", timeout: 60_000 });
+      await expectDialogueBadgeIcon(line.locator(".ada-conversation-name"), "map-workshop");
       await ctx.pageShot(`${shot}-${index + 1}.png`);
     });
   }
