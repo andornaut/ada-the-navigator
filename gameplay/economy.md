@@ -613,10 +613,9 @@ applicable.
 | Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                        |
 | Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level hits harder."                |
 
-An upgrade card shows the upgrade's shop name (`weaponUpgrade`, `shield`,
-`engineTuning` or `tractorBeam`), Ada's current level as `level`, then
-what the next level adds, from the table below. At the
-maximum level, it shows `detailMaxed` instead.
+An upgrade offer shows the shop name and offered level in the title, with
+the upgrade effect below. Details without an upgrade offer show Ada's current
+level. At the maximum level, the description includes `detailMaxed`.
 
 | Upgrade       | Level 2 adds                           | Level 3 adds    |
 | ------------- | -------------------------------------- | --------------- |
