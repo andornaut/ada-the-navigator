@@ -878,41 +878,78 @@ describe("Guide a calf", () => {
     expect(calfStart(1, { x: 0, y: 0 }, 0)).toBeNull();
   });
 
-  it("confirms the calf's first following step before the return instruction", () => {
-    const { flight, model } = atFamily();
-    model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
-    model.interact();
-    model.choose("take");
-    model.step(0.05, idle);
-    const calf = flight.calf!;
-    flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
-    flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
-    model.step(0.05, idle);
+  it.each(["dismiss", "finish"] as const)(
+    "restores the interrupted calf acknowledgement and can %s it before the instruction",
+    (ending) => {
+      const { flight, model } = atFamily();
+      model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
+      model.interact();
+      model.choose("take");
+      model.step(0.05, idle);
+      const calf = flight.calf!;
+      flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+      flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
+      model.step(0.05, idle);
 
-    expect(calf.following).toBe(true);
-    expect(model.conversation).toMatchObject({ speaker: "astra", text: "That step is done." });
-    expect(flight.taskGuidance?.pending[0]?.confirmation).toBe("shown");
-    model.step(0.05, idle);
-    expect(model.conversation?.text).toBe("That step is done.");
-    model.dismissConversation();
-    model.step(0.05, idle);
-    expect(model.conversation).toMatchObject({
-      quest: { category: "job" },
-      speaker: "astra",
-      text: "Next stop, the whale family.",
-    });
-    expect(flight.taskGuidance?.pending).toEqual([]);
+      const confirmation = "That step is done.";
+      const instruction = "Next stop, the whale family.";
+      expect(calf.following).toBe(true);
+      expect(model.conversation).toMatchObject({ speaker: "astra", text: confirmation });
+      model.step(0.05, idle);
+      expect(model.conversation?.elapsed).toBeGreaterThan(0);
+      expect(flight.taskGuidance?.pending[0]?.confirmation).toBe("pending");
 
-    model.dismissConversation();
-    flight.player = { x: calf.x + CALF.release + 10, y: calf.y };
-    model.step(0.05, idle);
-    expect(calf.following).toBe(false);
-    flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
-    model.step(0.05, idle);
-    expect(calf.following).toBe(true);
-    expect(flight.taskGuidance?.pending).toEqual([]);
-    expect(model.conversation?.text).not.toBe("That step is done.");
-  });
+      const resumed = relaunch(CONTENT, model.save());
+      const resumedFlight = resumed.state.flight!;
+      resumed.step(0.05, idle);
+      expect(resumed.conversation?.text).toBe(confirmation);
+      expect(resumedFlight.taskGuidance?.pending[0]?.confirmation).toBe("pending");
+      if (ending === "dismiss") {
+        resumed.dismissConversation();
+      } else {
+        const steps = Math.ceil(lineDuration(confirmation) / 0.05);
+        for (let step = 0; step < steps; step++) {
+          resumed.step(0.05, idle);
+        }
+      }
+      expect(resumedFlight.taskGuidance?.pending[0]?.confirmation).toBeUndefined();
+      resumed.step(0.05, idle);
+      expect(resumed.conversation).toMatchObject({
+        quest: { category: "job" },
+        speaker: "astra",
+        text: instruction,
+      });
+      expect(resumedFlight.taskGuidance?.pending).toEqual([]);
+
+      const after = relaunch(CONTENT, resumed.save());
+      const afterFlight = after.state.flight!;
+      const afterCalf = afterFlight.calf!;
+      after.step(0.05, idle);
+      expect(after.conversation?.text).not.toBe(instruction);
+      expect(afterCalf.following).toBe(true);
+      afterFlight.player = { x: afterCalf.x + CALF.release + 10, y: afterCalf.y };
+      after.step(0.05, idle);
+      expect(afterCalf.following).toBe(false);
+      afterFlight.player = { x: afterCalf.x + CALF.follow - 10, y: afterCalf.y };
+      after.step(0.05, idle);
+      expect(afterCalf.following).toBe(true);
+      expect(afterFlight.taskGuidance?.pending).toEqual([]);
+      expect(after.conversation?.text).not.toBe(confirmation);
+
+      const reach = CONTENT.tuning.talkRange;
+      afterFlight.player = { x: afterCalf.x + reach + 1, y: afterCalf.y };
+      expect(after.contextLabel).not.toBe("Repeat next step");
+      afterFlight.player = { x: afterCalf.x + reach - 1, y: afterCalf.y };
+      expect(after.useTarget).toEqual({ action: "use", id: "activity:calf" });
+
+      const beforeReplay = after.save();
+      after.interact();
+      expect(after.save()).toBe(beforeReplay);
+      after.step(0.05, idle);
+      expect(after.conversation?.text).toBe(instruction);
+      expect(afterFlight.taskGuidance?.pending).toEqual([]);
+    },
+  );
 
   it("waits with its pack, follows Ada from 160 to 340, and completes home with the family", () => {
     const { family, flight, model } = atFamily();

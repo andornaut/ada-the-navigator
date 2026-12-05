@@ -202,7 +202,7 @@ export interface HostileStationEncounterState {
 export interface TaskGuidanceReceipt {
   readonly key: string;
   readonly task: string;
-  confirmation?: "pending" | "shown";
+  confirmation?: "pending";
 }
 
 export interface FlightTaskGuidance {

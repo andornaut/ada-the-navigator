@@ -1026,9 +1026,7 @@ function validTaskGuidance(value: unknown): boolean {
         isRecord(entry) &&
         identity(entry.key) &&
         identity(entry.task) &&
-        (entry.confirmation === undefined ||
-          entry.confirmation === "pending" ||
-          entry.confirmation === "shown"),
+        (entry.confirmation === undefined || entry.confirmation === "pending"),
     )
   );
 }

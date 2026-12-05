@@ -154,6 +154,7 @@ interface Request {
   /** Its trigger, re-checked whenever it could show; a request whose trigger lapsed is dropped. */
   readonly holds: Holds;
   readonly instance: string;
+  readonly onFinished?: () => void;
   readonly onFirstShowing?: () => void;
   /** Penny's point of interest; one waits at a time. */
   readonly point?: string;
@@ -637,7 +638,7 @@ export class ConversationDirector {
 
   /** Task guidance waits behind warnings and acknowledgement receipts. */
   taskGuidanceCue(
-    presentation: Pick<Request, "onFirstShowing" | "relevant"> & {
+    presentation: Pick<Request, "onFinished" | "onFirstShowing" | "relevant"> & {
       readonly category: DialogueCategory;
       readonly id: string;
     },
@@ -1353,6 +1354,7 @@ export class ConversationDirector {
     }
     this.active = null;
     active.achievement?.finished();
+    active.onFinished?.();
     this.cooldown = CONVERSATION_TUNING.cooldownSeconds;
     this.quietFor = 0;
   }

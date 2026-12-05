@@ -2661,16 +2661,27 @@ export class GameModel {
     ) {
       return undefined;
     }
+    const world = flightWorldContext(flight);
     const craft = this.rescueCraftId();
     if (
       craft &&
       flight.tow &&
-      worldDistance(flightWorldContext(flight), flight.player, flight.tow) <= JOB_TUNING.tow.attach
+      worldDistance(world, flight.player, flight.tow) <= JOB_TUNING.tow.attach
     ) {
-      return (
-        this.taskGuidanceAt(flight, craft) ??
-        (hint !== undefined ? this.taskGuidanceAt(flight, hint) : undefined)
-      );
+      const offer = this.taskGuidanceAt(flight, craft);
+      if (offer) {
+        return offer;
+      }
+    }
+    if (
+      flight.calf?.following &&
+      this.activity?.id === "guideCalf" &&
+      worldDistance(world, flight.player, flight.calf) <= this.content.tuning.talkRange
+    ) {
+      const offer = this.taskGuidanceAt(flight, "activity:calf");
+      if (offer) {
+        return offer;
+      }
     }
     return hint !== undefined ? this.taskGuidanceAt(flight, hint) : undefined;
   }
@@ -6570,14 +6581,14 @@ export class GameModel {
         {
           category: guidance.category,
           id: confirmationId,
-          onFirstShowing: () => {
-            next.confirmation = "shown";
+          onFinished: () => {
+            delete next.confirmation;
           },
           relevant: () => this.state.flight === flight && receipts.pending.includes(next),
         },
         TASK_GUIDANCE_COPY.confirm,
       );
-    } else if (!this.talk.pending(confirmationId)) {
+    } else {
       this.queueTaskGuidance(flight, guidance, () => {
         receipts.pending = receipts.pending.filter((receipt) => receipt !== next);
       });
