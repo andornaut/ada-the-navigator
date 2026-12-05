@@ -39,9 +39,10 @@ the Station welcome.
 - The Jobs pane shows at most its row count. It lists the hub activity, a
   posted lead, and then ordinary offers by slot. Accepting or dropping a job
   on its issuing board updates that row in place. A held job from another
-  station appears first so it can always be reached. An offer that does not
-  fit stays on the board and shows when a row frees up. Projects use their own
-  pane and take no Jobs rows.
+  station appears first so it can always be reached. If a new lead would
+  push a held job out of view, the held job keeps the last visible slot.
+  An offer that does not fit stays on the board and shows when a row frees up.
+  Projects use their own pane and take no Jobs rows.
 - The job row opens details with the job icon, title, objective, Reward with
   its Stardust amount, Cancel and Accept. A short galaxy-specific brief
   can add context for the actual job type. Preserve objective facts.
