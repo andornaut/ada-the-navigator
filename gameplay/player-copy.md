@@ -1609,8 +1609,8 @@ or replay rewards.
 - Tracked edge label: the target's map name ("Comet Nova Station").
 - Map distance: use the shortest wrapped distance from Ada to the point. Scale
   kilometers so that half the galaxy's width equals 1,000,000 km. This is the
-  distance from the center to the wrap boundary along one axis. Show rounded
-  distances with the `km` suffix. Use this scale for navigation labels.
+  distance from the center to the wrap boundary along one axis. Use the same
+  format for identified places and unknown signals.
 - Unavailable in danger: Unavailable while you are in danger.
 - Shield depletion: Astra jumped you back to Earth to recharge. Your story progress is
   saved.
@@ -1647,6 +1647,17 @@ Exact values for the list above:
 | Shield `{delay}` (seconds)                 | 30                 |
 | Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
+
+| Map distance in kilometers | Display precision                | Example |
+| -------------------------: | -------------------------------- | ------- |
+|                Below 1,000 | Whole kilometers                 | 300 km  |
+|            1,000 to 99,999 | Thousands with up to one decimal | 4.4K km |
+|         100,000 to 999,999 | Whole thousands                  | 133K km |
+|          1,000,000 or more | Millions with up to one decimal  | 1.4M km |
+
+Round to the nearest displayed value. If rounding reaches the next band,
+use that band's precision and suffix. Omit a trailing decimal zero, as in
+“1M km”.
 
 ### Carried item names
 
