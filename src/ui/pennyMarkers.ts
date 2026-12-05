@@ -18,6 +18,7 @@ import {
   clearWorldMarkerUse,
   COLOURS,
   font,
+  FRAME_LINE,
   layoutTargetMarkers,
   PENNY_MARKER,
   pixels,
@@ -96,7 +97,7 @@ white-space:nowrap;pointer-events:none}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 .ada-penny-marker[data-use-callout]>:not(.ada-penny-tracked){visibility:hidden}
 .ada-penny-marker[data-use-callout]>.ada-penny-tracked{bottom:auto;translate:-50% -100%}
-button.ada-penny-marker[data-use-callout]:focus-visible{outline:1px solid ${COLOURS.cream}}
+button.ada-penny-marker[data-use-callout]:focus-visible{outline:${units(FRAME_LINE)} solid ${COLOURS.cream}}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
