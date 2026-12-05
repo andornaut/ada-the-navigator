@@ -155,6 +155,7 @@ it.each(["Restart", "rewind"] as const)(
       defeats: 59,
       differentReplay: true,
       dockedStations: { 1: [station.id] },
+      earnedPaints: [ECONOMY.defaultPaint, "iris"],
       earnedTrackLevels: { engine: 2 },
       earnedWeaponLevels: { laser: 3 },
       emergencyReturns: 7,

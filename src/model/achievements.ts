@@ -64,8 +64,10 @@ export interface AchievementState {
   /** Retired achievement facts, retained for old saves. */
   blockade: boolean;
   brokenBlockades?: string[];
-  /** Ship paints ever owned, Classic included. */
+  /** Unverified wardrobe history from older saves. */
   paints: string[];
+  /** Classic and paints with a verified purchase. */
+  earnedPaints?: string[];
   sensed: string[];
   found: string[];
   finds: number;
@@ -123,6 +125,7 @@ export function newAchievements(): AchievementState {
     allies: [],
     blockade: false,
     charted: {},
+    earnedPaints: [ECONOMY.defaultPaint],
     finds: 0,
     found: [],
     jobs: 0,
@@ -209,7 +212,7 @@ export function recordChapterAchievementFacts(
 /** A paint earned through a purchase or available from the start. */
 export function recordEarnedPaint(achievements: AchievementState, scheme: string): void {
   if (PAINTS.has(scheme)) {
-    addOnce(achievements.paints, scheme);
+    addOnce((achievements.earnedPaints ??= []), scheme);
   }
 }
 
@@ -431,7 +434,7 @@ export function achievementProgress(
       return { have: knownCount(achievements.projects, projects), need: projects.size };
     }
     case "paints":
-      return { have: knownCount(achievements.paints, PAINTS), need: totals.paints };
+      return { have: knownCount(achievements.earnedPaints ?? [], PAINTS), need: totals.paints };
     default:
       // The prologue unlocks when reached and has no progress count.
       return { have: 0, need: 1 };

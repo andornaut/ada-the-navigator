@@ -633,15 +633,34 @@ describe("shop through the model", () => {
       kind: "refused",
       reason: "notForSale",
     });
-    expect(cheated.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
+    expect(cheated.state.achievements.earnedPaints).toEqual([ECONOMY.defaultPaint]);
+    const oldPartial = structuredClone(model.saveDocument());
+    delete oldPartial.achievements.earnedPaints;
+    oldPartial.achievements.paints = ECONOMY.paintOrder.filter((scheme) => scheme !== "iris");
+    const mixed = relaunch(CONTENT, oldPartial);
+    expect(mixed.buy({ kind: "paint", scheme: "iris" })).toEqual({ kind: "bought", price: 1500 });
+    expect(mixed.state.achievements.unlocked).not.toContain("fullPalette");
+    expect(mixed.achievements.find(({ id }) => id === "fullPalette")?.progress).toEqual({
+      have: 2,
+      need: ECONOMY.paintOrder.length,
+    });
     expect(model.buy({ kind: "paint", scheme: "iris" })).toEqual({ kind: "bought", price: 1500 });
-    expect(model.state.achievements.paints).toEqual([ECONOMY.defaultPaint, "iris"]);
+    expect(model.state.achievements.earnedPaints).toEqual([ECONOMY.defaultPaint, "iris"]);
     const legacy = structuredClone(model.saveDocument());
-    legacy.achievements.paints = [ECONOMY.defaultPaint];
-    expect(relaunch(CONTENT, legacy).state.achievements.paints).toEqual([
+    delete legacy.achievements.earnedPaints;
+    legacy.achievements.paints = [...ECONOMY.paintOrder];
+    expect(relaunch(CONTENT, legacy).state.achievements.earnedPaints).toEqual([
       ECONOMY.defaultPaint,
       "iris",
     ]);
+
+    legacy.achievements.unlocked.push("fullPalette");
+    const historical = relaunch(CONTENT, legacy);
+    historical.backToTitle();
+    historical.restart();
+    expect(historical.state.achievements.unlocked).toContain("fullPalette");
+    expect(historical.state.achievements.earnedPaints).toEqual([ECONOMY.defaultPaint, "iris"]);
+    expect(historical.state.economy.paints).toEqual([ECONOMY.defaultPaint]);
 
     expect(model.selectPaint("classic")).toBe(true);
     expect(model.selectPaint("seafoam")).toBe(false);
@@ -669,7 +688,7 @@ describe("economy save", () => {
     model.state.progress[1].stations = [site.id];
     const restored = relaunch(CONTENT, model.save());
     expect(restored.state).toEqual(model.state);
-    expect(restored.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
+    expect(restored.state.achievements.earnedPaints).toEqual([ECONOMY.defaultPaint]);
     expect(restored.state.economy).toMatchObject({
       ownedWeapons: ["scattershot"],
       paint: "cobalt",

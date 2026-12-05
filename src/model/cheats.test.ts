@@ -166,7 +166,7 @@ describe("cheats", () => {
     expect(model.state.achievements.activities).toBe(activities + 1);
     expect(model.state.economy.paints).toEqual(ECONOMY.paintOrder);
     expect(model.state.achievements.unlocked).not.toContain("fullPalette");
-    expect(model.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
+    expect(model.state.achievements.earnedPaints).toEqual([ECONOMY.defaultPaint]);
     // The step explores and senses round Ada; neither is story progress.
     const flown = Object.fromEntries(
       Object.entries(model.state.progress).map(([galaxy, entry]) => [

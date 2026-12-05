@@ -221,6 +221,12 @@ function achievementState(value: unknown): boolean {
     ["unlocked", "allies", "projects", "paints", "sensed", "found"].every((key) =>
       strings(value[key]),
     ) &&
+    (value.earnedPaints === undefined ||
+      (Array.isArray(value.earnedPaints) &&
+        new Set(value.earnedPaints).size === value.earnedPaints.length &&
+        value.earnedPaints.every(
+          (scheme) => typeof scheme === "string" && Object.hasOwn(ECONOMY.paints, scheme),
+        ))) &&
     ["jobs", "activities", "finds"].every(
       (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
     ) &&

@@ -305,7 +305,7 @@ describe("collections and helping", () => {
   it("keeps unavailable totals locked even when their retained counters are positive", () => {
     const state = newAchievements();
     state.allies = ["friend"];
-    state.paints = ["classic"];
+    state.earnedPaints = ["classic"];
     const totals = { allies: 0, landmarks: {}, paints: 0 };
     const catalog = ACHIEVEMENTS.filter(({ goal }) =>
       ["allies", "paints", "chartOne", "chartAll"].includes(goal.kind),
@@ -741,8 +741,8 @@ describe("notices and persistence", () => {
     expect(model.state.achievements).toMatchObject({
       activities: 1,
       charted: { 1: ["nebula"] },
+      earnedPaints: [ECONOMY.defaultPaint, "iris"],
       jobs: 1,
-      paints: [ECONOMY.defaultPaint, "iris"],
       unlocked: [id("Helping Hand")],
     });
     expect(view(model, "Full Palette").progress?.have).toBe(2);
@@ -755,6 +755,11 @@ describe("notices and persistence", () => {
     expect(restoreSave(saved)?.achievements).toEqual(model.state.achievements);
     expect(restoreSave({ ...saved, achievements: { ...saved.achievements, jobs: -1 } })).toBeNull();
     expect(restoreSave({ ...saved, achievements: { unlocked: "x" } })).toBeNull();
+    for (const earnedPaints of [["unknown"], [ECONOMY.defaultPaint, ECONOMY.defaultPaint]]) {
+      expect(
+        restoreSave({ ...saved, achievements: { ...saved.achievements, earnedPaints } }),
+      ).toBeNull();
+    }
     for (const brokenBlockades of [
       ["unknown"],
       [PHANTOM_DESTINATIONS[0], PHANTOM_DESTINATIONS[0]],
