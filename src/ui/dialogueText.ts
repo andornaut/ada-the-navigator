@@ -24,6 +24,17 @@ export const DIALOGUE_TEXT_STYLE = `
 }
 `;
 
+/** A mining contract's named quantity, preserving the authored spelling and surrounding copy. */
+export function miningContractOreText(text: string): DialogueText {
+  const quantity = /\b\d+ [Oo]re\b/u.exec(text);
+  return quantity
+    ? {
+        icons: [{ end: quantity.index + quantity[0].length, icon: "ore", start: quantity.index }],
+        text,
+      }
+    : text;
+}
+
 /** Offsets describe the original text and cannot be applied to a different wording. */
 export function matchingDialogueText(text: string, inline?: DialogueText): DialogueText {
   return typeof inline === "object" && inline.text === text && inline.icons.length ? inline : text;

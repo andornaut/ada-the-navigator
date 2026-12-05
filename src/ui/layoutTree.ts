@@ -11,6 +11,7 @@ import {
   mountLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import type { DialogueText } from "../data/dialogueText.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "./actions/index.ts";
 import { presentAdaButtonContent } from "./buttonPresentation.ts";
 import { createKitCard, presentedFooterActions } from "./kitCard.ts";
@@ -43,7 +44,7 @@ export type AdaLayoutSchema<A extends string> = {
   button: { props: AdaButtonProps<A>; slots: never };
   card: { props: AdaCardProps<A>; slots: "header" | "body" | "footer" };
   text: {
-    props: { readonly className?: string; readonly lead?: string; readonly text: string };
+    props: { readonly className?: string; readonly lead?: string; readonly text: DialogueText };
     slots: never;
   };
 };
@@ -199,7 +200,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
     },
     text: {
       create(initial) {
-        const element = createProse(initial.text);
+        const element = createProse();
         const update = (next: AdaLayoutSchema<A>["text"]["props"]) => {
           element.className = ["ada-prose", next.className].filter(Boolean).join(" ");
           setProseText(element, next.text, next.lead);

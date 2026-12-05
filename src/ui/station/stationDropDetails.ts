@@ -3,6 +3,7 @@ import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/control
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
+import type { DialogueText } from "../../data/dialogueText.ts";
 import { applyAdaControlTheme } from "../buttonPresentation.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { type AdaLayoutSchema, mountAdaLayout } from "../layoutTree.ts";
@@ -13,7 +14,7 @@ export interface StationDropData {
   readonly cancelLabel: string;
   readonly closeLabel: string;
   readonly dropLabel: string;
-  readonly detail?: string;
+  readonly detail?: DialogueText;
   readonly lead?: string;
   readonly subject: string;
   readonly title: string;

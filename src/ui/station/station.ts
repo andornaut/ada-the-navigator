@@ -7,6 +7,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
+import type { DialogueText } from "../../data/dialogueText.ts";
 import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
@@ -24,7 +25,7 @@ import {
   inCurrentView,
 } from "../actions/index.ts";
 import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index.ts";
-import { setDialogueText } from "../dialogueText.ts";
+import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
 import {
   type ItemDetail,
@@ -266,7 +267,7 @@ function well(glyph: ItemGlyph, { large = false, tier = 1 } = {}): HTMLElement {
   return node;
 }
 
-function prose(className: string, text: string, lead?: string): HTMLParagraphElement {
+function prose(className: string, text: DialogueText, lead?: string): HTMLParagraphElement {
   const node = document.createElement("p");
   node.className = `ada-prose ada-card-note ${className}`;
   node.dataset.inkTop = "0";
@@ -1199,9 +1200,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     });
   };
 
+  const stationJobDetail = (job: StationJob): DialogueText =>
+    job.kind === "activity" && job.id === "miningContract"
+      ? miningContractOreText(job.detail)
+      : job.detail;
+
   const openJob = (job: StationJob, origin: HTMLElement): void => {
     confirm = { job: job.id, origin };
-    const parts = [prose("ada-confirm-about", job.detail, stationJobTypeLabel(job))];
+    const parts = [prose("ada-confirm-about", stationJobDetail(job), stationJobTypeLabel(job))];
     if (job.brief) {
       parts.push(prose("ada-confirm-about", job.brief));
     }
@@ -1247,7 +1253,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       ...(job.brief ? { brief: job.brief } : {}),
       cancelLabel: labels.jobDropCancel,
       closeLabel: labels.close,
-      detail: job.detail,
+      detail: stationJobDetail(job),
       dropLabel: labels.jobDrop,
       ...(lead ? { lead } : {}),
       subject: job.title,

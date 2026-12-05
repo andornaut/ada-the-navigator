@@ -593,6 +593,38 @@ it("keeps a named delivery item inline in the existing description and the rewar
   screen.dispose();
 });
 
+it.each([
+  "Deliver 100 ore in one shipment.",
+  "Collect ore and deposit it at the hub. Deposit 30 ore after accepting this contract to complete it.",
+])("keeps the named contract amount unsigned in Quest Details: %s", (description) => {
+  const { root, screen } = screenFixture(true);
+  const contract: QuestEntry = {
+    galaxy: 2,
+    id: "activity:2:miningContract",
+    line: {
+      description,
+      kind: "job",
+      objectives: [{ checked: false, label: description }],
+      target: null,
+      text: "Deliver ore to the hub: 5 of 100 aboard.",
+    },
+    locations: [],
+  };
+  screen.setState([contract], [], 2);
+  screen.open(contract.id, "flight");
+  const detail = root.querySelector(".ada-quest-description");
+  const objective = root.querySelector(".ada-quest-requirement");
+  expect(detail?.textContent).toBe(description);
+  for (const text of [detail, objective]) {
+    expect(text?.querySelectorAll(".ada-dialogue-inline")).toHaveLength(1);
+    const phrase = text?.querySelector(".ada-dialogue-inline");
+    expect(phrase?.textContent).toBe(description.startsWith("Deliver") ? "100 ore" : "30 ore");
+    expect(phrase?.querySelector("img")?.src).toBe(uiIconUrl("icon-ore-20"));
+    expect(phrase?.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+  }
+  screen.dispose();
+});
+
 it("rechecks tracking on a held action and keeps the flight detail open after success", () => {
   const canTrack = vi.fn(() => true);
   let tracked = false;

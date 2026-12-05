@@ -29,7 +29,7 @@ import {
 } from "../actions/actionBinding.ts";
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
-import { setDialogueText } from "../dialogueText.ts";
+import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
@@ -930,6 +930,7 @@ function constructedStation(
     inCurrentView,
     itemDetailName,
     itemDetailProse,
+    miningContractOreText,
     mountLayout,
     options,
     parent,
@@ -1392,6 +1393,45 @@ it("audits completed Jobs reconstruction before replacement-row focus", () => {
   expect(() => f.activate(f.action("confirm-buy"))).toThrow("no registered action binding");
   expect(f.acceptJob).toHaveBeenCalledExactlyOnceWith("job-1");
   expect(f.native.get("jobs-back")!.frame.hidden).toBe(true);
+});
+
+it("decorates the mining contract's unsigned amount in its offer", () => {
+  const detail = "Deliver 100 ore in one shipment.";
+  const job: stationSource.StationJob = {
+    detail,
+    id: "miningContract",
+    kind: "activity",
+    reward: 100,
+    rewardText: "100 Stardust",
+    state: "offer",
+    title: "Mining contract",
+    type: "activity",
+  };
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    () => [job],
+  );
+  const check = (text: StationFixtureNode | null) => {
+    expect(text?.textContent).toBe(detail);
+    const phrase = text?.querySelector(".ada-dialogue-inline");
+    expect(phrase?.textContent).toBe("100 ore");
+    expect(phrase?.querySelectorAll("img")).toHaveLength(1);
+    expect(phrase?.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+  };
+  f.station.setOpen(true);
+  f.activate(f.action("open-jobs"));
+  const row = f.parent.querySelector('[data-job="miningContract"]')!;
+  expect(row.getAttribute("aria-label")).toBe(`Mining contract, ${detail}, 100 Stardust`);
+  f.activate(row);
+  check(f.native.get("confirm-cancel-x")!.body.querySelector(".ada-confirm-about"));
 });
 
 it("opens unmutated Jobs details then accepts and focuses the same active row", () => {

@@ -1,3 +1,6 @@
+import type { DialogueText } from "../data/dialogueText.ts";
+import { setDialogueText } from "./dialogueText.ts";
+
 /** The production prose element shared by cards and typed layout ports. */
 export function createProse(text = ""): HTMLParagraphElement {
   const prose = document.createElement("p");
@@ -7,9 +10,9 @@ export function createProse(text = ""): HTMLParagraphElement {
 }
 
 /** Leads a text run with a semantic label and adds a separator when there is body copy. */
-export function setProseText(element: HTMLElement, text: string, lead?: string): void {
+export function setProseText(element: HTMLElement, text: DialogueText, lead?: string): void {
   if (!lead) {
-    element.textContent = text;
+    setDialogueText(element, text);
     return;
   }
   const document = element.ownerDocument;
@@ -20,6 +23,11 @@ export function setProseText(element: HTMLElement, text: string, lead?: string):
     return;
   }
   const body = document.createElement("span");
-  body.textContent = ` · ${text}`;
+  if (typeof text === "string") {
+    body.textContent = ` · ${text}`;
+  } else {
+    setDialogueText(body, text);
+    body.prepend(" · ");
+  }
   element.replaceChildren(label, body);
 }

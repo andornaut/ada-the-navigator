@@ -23,7 +23,7 @@ import {
   inCurrentView,
 } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
-import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
+import { matchingDialogueText, miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createKitCard } from "../kitCard.ts";
 import {
   COLOURS,
@@ -375,6 +375,7 @@ export function createQuestsScreen(
     bodyLayout?.dispose();
     const visibleEntries = contextEntries ?? entries;
     const entry = visibleEntries.find((entry) => entry.id === selected);
+    const miningContract = entry?.id === "activity:2:miningContract";
     if (!entry) {
       selected = null;
     }
@@ -410,7 +411,11 @@ export function createQuestsScreen(
         text: line.text,
         ...(face ? { trackedFace: face } : {}),
         ...(line.description && line.description !== line.text
-          ? { description: matchingDialogueText(line.description, line.inlineDescription) }
+          ? {
+              description: miningContract
+                ? miningContractOreText(line.description)
+                : matchingDialogueText(line.description, line.inlineDescription),
+            }
           : {}),
         objectives: questChecklist(entry).map((step) => ({
           chipFace: questObjectiveFace(entry, step),
@@ -549,7 +554,10 @@ export function createQuestsScreen(
                 row.append(image);
               }
               const text = document.createElement("span");
-              text.textContent = step.label;
+              setDialogueText(
+                text,
+                miningContract ? miningContractOreText(step.label) : step.label,
+              );
               row.append(text);
               if (step.count) {
                 const count = document.createElement("strong");
