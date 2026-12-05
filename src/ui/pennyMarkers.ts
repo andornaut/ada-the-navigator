@@ -241,57 +241,93 @@ function markerBearing(player: Vec, marker: PresentedPennyMarker): number {
   return Math.atan2(to.y - from.y, to.x - from.x);
 }
 
-/**
- * The top-left of the tracked label of `size` beside a marker centred at `at`: past `clearance`
- * on the marker's side toward `centre`, beside it from a side edge and below or above it from the
- * top or bottom edge.
- */
-export function trackedLabelPosition(
-  at: Vec,
-  centre: Vec,
-  size: { readonly height: number; readonly width: number },
-  clearance: number,
-): Vec {
-  const dx = centre.x - at.x;
-  const dy = centre.y - at.y;
-  if (Math.abs(dx) >= Math.abs(dy)) {
-    return {
-      x: dx >= 0 ? at.x + clearance : at.x - clearance - size.width,
-      y: at.y - size.height / 2,
-    };
-  }
-  return {
-    x: at.x - size.width / 2,
-    y: dy >= 0 ? at.y + clearance : at.y - clearance - size.height,
-  };
+type MarkerEdge = NonNullable<ReturnType<typeof layoutTargetMarkers>[number]["edge"]>;
+
+interface EdgeLabel {
+  readonly at: Vec;
+  readonly edge: MarkerEdge;
+  readonly extent: TargetMarkerExtent;
+  readonly id: string;
+  readonly size: Pick<Rect, "height" | "width">;
 }
 
-/**
- * A tracked label at `at` of `size`, moved clear of the labels already `placed`: each overlap
- * steps it one label height and `gap` further toward `centre`'s side, so two tracks' labels on
- * neighbouring markers stack rather than cover each other.
- */
-export function clearTrackedLabel(
-  placed: readonly (Vec & { readonly height: number; readonly width: number })[],
-  centre: Vec,
+const labelOverlaps = (a: Rect, b: Rect): boolean =>
+  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+/** Place measured labels along their contacted edges, without using HUD footprints. */
+export function layoutTrackedLabels(
+  area: Rect,
   gap: number,
-  at: Vec,
-  size: { readonly height: number; readonly width: number },
-): Vec {
-  const step = (centre.y >= at.y + size.height / 2 ? 1 : -1) * (size.height + gap);
-  const overlaps = (y: number) =>
-    placed.some(
-      (other) =>
-        at.x < other.x + other.width &&
-        other.x < at.x + size.width &&
-        y < other.y + other.height &&
-        other.y < y + size.height,
+  labels: readonly EdgeLabel[],
+): ReadonlyMap<string, Vec> {
+  const fits = (box: Rect): boolean =>
+    box.x >= area.x &&
+    box.y >= area.y &&
+    box.x + box.width <= area.x + area.width &&
+    box.y + box.height <= area.y + area.height;
+  const candidates = labels.map(({ at, edge, extent, id, size }) => {
+    const axis = edge === "top" || edge === "bottom" ? "x" : "y";
+    const across = axis === "x" ? "y" : "x";
+    const length = axis === "x" ? "width" : "height";
+    const depth = axis === "x" ? "height" : "width";
+    const centre = at[axis] + (extent.offset?.[axis] ?? 0);
+    const normal = Math.max(
+      area[across],
+      Math.min(area[across] + area[depth] - size[depth], at[across] - size[depth] / 2),
     );
-  let y = at.y;
-  for (let turn = 0; turn < placed.length && overlaps(y); turn++) {
-    y += step;
+    const low = { ...size, x: 0, y: 0 };
+    low[axis] = centre - extent[length] / 2 - gap - size[length];
+    low[across] = normal;
+    const high = { ...low, [axis]: centre + extent[length] / 2 + gap };
+    return {
+      at: at[axis],
+      edge,
+      high,
+      id,
+      low,
+      towardHigh: at[axis] <= area[axis] + area[length] / 2,
+    };
+  });
+  candidates.sort(
+    (a, b) => a.edge.localeCompare(b.edge) || a.at - b.at || a.id.localeCompare(b.id),
+  );
+
+  // Neighbours facing each other give way along their common edge before other edges are resolved.
+  for (const [index, first] of candidates.entries()) {
+    for (let offset = index + 1; offset < candidates.length; offset++) {
+      const second = candidates[offset]!;
+      if (first.edge !== second.edge) {
+        break;
+      }
+      if (
+        labelOverlaps(
+          first.towardHigh ? first.high : first.low,
+          second.towardHigh ? second.high : second.low,
+        ) &&
+        fits(first.low) &&
+        fits(second.high) &&
+        !labelOverlaps(first.low, second.high)
+      ) {
+        first.towardHigh = false;
+        second.towardHigh = true;
+      }
+    }
   }
-  return { x: at.x, y };
+
+  const placed = new Map<string, Rect>();
+  const occupied: Rect[] = [];
+  for (const { high, id, low, towardHigh } of candidates) {
+    const preferred = towardHigh ? high : low;
+    const opposite = towardHigh ? low : high;
+    for (const box of [preferred, opposite]) {
+      if (fits(box) && !occupied.some((other) => labelOverlaps(box, other))) {
+        placed.set(id, box);
+        occupied.push(box);
+        break;
+      }
+    }
+  }
+  return placed;
 }
 
 /** The map's glyphs and faces on every badge; the threat discs keep their own art. */
@@ -517,7 +553,8 @@ export function createPennyMarkerLayer(
       const areaLeft = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;
       const areaTop = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaTop)) || 0;
       const turn = turnOf(layer);
-      const grid = frameDeviceOrigin(turn, layer.getBoundingClientRect(), dpr);
+      const layerBounds = layer.getBoundingClientRect();
+      const grid = frameDeviceOrigin(turn, layerBounds, dpr);
       const extents = new Map<string, TargetMarkerExtent>();
       const paintSizes = new Map<
         string,
@@ -571,7 +608,7 @@ export function createPennyMarkerLayer(
       }
       // The label and chip share one action on screen and at the edge.
       const labelled = new Set<string>();
-      const placedLabels: (Vec & { height: number; width: number })[] = [];
+      const edgeLabels: EdgeLabel[] = [];
       for (const entry of tracked) {
         const trackedAt = placements.find(({ target }) => target.id === entry.id);
         if (!trackedAt) {
@@ -597,6 +634,9 @@ export function createPennyMarkerLayer(
         if (text.textContent !== entry.label) {
           text.textContent = entry.label;
         }
+        if (pill.hidden) {
+          pill.hidden = false;
+        }
         if (trackedAt.target.onScreen) {
           if (pill.dataset.world === undefined) {
             pill.dataset.world = "";
@@ -606,20 +646,27 @@ export function createPennyMarkerLayer(
           continue;
         }
         delete pill.dataset.world;
-        const box = frameRect(turn, layer.getBoundingClientRect(), pill.getBoundingClientRect());
-        const size = { height: box.height / unit, width: box.width / unit };
-        const centre = gameAreaPoint(player, player);
-        const placed = clearTrackedLabel(
-          placedLabels,
-          centre,
-          TRACKED.gap,
-          trackedLabelPosition(trackedAt.at, centre, size, RADIUS + TRACKED.gap),
-          size,
-        );
-        placedLabels.push({ ...placed, ...size });
-        const markerSize = paintSizes.get(entry.id)!;
-        pill.style.left = pixels((placed.x - trackedAt.at.x + markerSize.width / 2) * unit);
-        pill.style.top = pixels((placed.y - trackedAt.at.y + markerSize.height / 2) * unit);
+        if (trackedAt.edge) {
+          const box = frameRect(turn, layerBounds, pill.getBoundingClientRect());
+          edgeLabels.push({
+            at: trackedAt.at,
+            edge: trackedAt.edge,
+            extent: extents.get(entry.id)!,
+            id: entry.id,
+            size: { height: box.height / unit, width: box.width / unit },
+          });
+        }
+      }
+      const placedLabels = layoutTrackedLabels(area, TRACKED.gap, edgeLabels);
+      for (const { at, id } of edgeLabels) {
+        const { pill } = trackedLabels.get(id)!;
+        const placed = placedLabels.get(id);
+        pill.hidden = placed === undefined;
+        if (placed) {
+          const markerSize = paintSizes.get(id)!;
+          pill.style.left = pixels((placed.x - at.x + markerSize.width / 2) * unit);
+          pill.style.top = pixels((placed.y - at.y + markerSize.height / 2) * unit);
+        }
       }
       for (const [id, { pill }] of trackedLabels) {
         if (!labelled.has(id)) {

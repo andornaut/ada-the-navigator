@@ -66,6 +66,18 @@ function contact(
   expect(Math.min(...gaps)).toBeCloseTo(EDGE_MARKERS.gap, 8);
 }
 describe("displayed marker bearing", () => {
+  it("reports actual edge contact, using the horizontal edge at an exact corner tie", () => {
+    const [corner, nearTop] = layoutTargetMarkers(context, [
+      marker("corner", 65, -3405),
+      marker("near-top", 70, -3405),
+    ]);
+    expect(corner!.at).toEqual({ x: 707, y: 13 });
+    expect(corner!.edge).toBe("top");
+    expect(nearTop!.at.x).toBe(707);
+    expect(nearTop!.at.y).toBeGreaterThan(13);
+    expect(nearTop!.edge).toBe("right");
+  });
+
   it.each([
     { x: 0, y: 0 },
     { x: 12000, y: -8000 },

@@ -13,6 +13,7 @@ export interface PresentedTargetMarker extends TargetMarker {
 export interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
   readonly at: Vec;
   readonly crowded: boolean;
+  readonly edge?: "top" | "bottom" | "left" | "right";
   readonly target: T;
 }
 export interface TargetMarkerExtent {
@@ -47,6 +48,18 @@ const bounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
 });
 const overlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+
+/** A corner shared by two edges uses the top or bottom edge. */
+function contactedEdge(rect: Rect, at: Vec): NonNullable<TargetMarkerPlacement["edge"]> {
+  const x = at.x - rect.x;
+  const y = at.y - rect.y;
+  const horizontal = Math.min(y, rect.height - y);
+  const vertical = Math.min(x, rect.width - x);
+  if (horizontal <= vertical + EPSILON) {
+    return y <= rect.height / 2 ? "top" : "bottom";
+  }
+  return x <= rect.width / 2 ? "left" : "right";
+}
 /**
  * Every marker keeps its place, on its bearing at the edge or directly above an on-screen target,
  * and draws under the HUD; overlap is diagnostic only (gameplay/quests.md).
@@ -102,6 +115,6 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
       const box = bounds(size, at);
       const crowded = [...context.blocked, ...placed].some((other) => overlaps(box, other));
       placed.push(box);
-      return { at, crowded, target };
+      return { at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target };
     });
 }

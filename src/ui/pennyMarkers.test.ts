@@ -26,13 +26,12 @@ import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layo
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
 import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
 import {
-  clearTrackedLabel,
   createPennyMarkerLayer,
+  layoutTrackedLabels,
   PENNY_MARKERS_STYLE,
   pennyFace,
   pennyGlyph,
   pennyMarkerInkExtent,
-  trackedLabelPosition,
 } from "./pennyMarkers.ts";
 import { SETTINGS_STYLE } from "./settings/settings.ts";
 let viewUnit = 1;
@@ -147,37 +146,65 @@ describe("Penny's existing marker art", () => {
       }
     }
   });
-  it("places the tracked label beside its marker on the side toward Ada, clear of the chip", () => {
-    const size = { height: 24, width: 80 };
-    const centre = { x: 360, y: 180 };
-    // From the right edge the label sits to the chip's left; from the top, below it.
-    expect(trackedLabelPosition({ x: 700, y: 180 }, centre, size, 18)).toEqual({ x: 602, y: 168 });
-    expect(trackedLabelPosition({ x: 20, y: 180 }, centre, size, 18)).toEqual({ x: 38, y: 168 });
-    expect(trackedLabelPosition({ x: 360, y: 20 }, centre, size, 18)).toEqual({ x: 320, y: 38 });
-    expect(trackedLabelPosition({ x: 360, y: 340 }, centre, size, 18)).toEqual({
-      x: 320,
-      y: 298,
-    });
+});
+
+describe("tracked labels at the viewport edge", () => {
+  const area = { height: 360, width: 720, x: 0, y: 0 };
+  const label = (id: string, edge: "top" | "right" | "bottom" | "left", x: number, y: number) => ({
+    at: { x, y },
+    edge,
+    extent: { height: 28, width: 28 },
+    id,
+    size: { height: 24, width: 80 },
   });
-  it("stacks a second track's label clear of the first, toward Ada", () => {
-    const size = { height: 24, width: 80 };
-    const centre = { x: 360, y: 180 };
-    const first = { height: 24, width: 80, x: 320, y: 38 };
-    // Two labels below neighbouring top-edge markers: the second steps one label and gap down.
-    expect(clearTrackedLabel([first], centre, 8, { x: 340, y: 38 }, size)).toEqual({
-      x: 340,
-      y: 70,
-    });
-    // From the bottom edge it steps up; a clear label stays where it is.
-    const low = { height: 24, width: 80, x: 320, y: 298 };
-    expect(clearTrackedLabel([low], centre, 8, { x: 340, y: 298 }, size)).toEqual({
-      x: 340,
-      y: 266,
-    });
-    expect(clearTrackedLabel([first], centre, 8, { x: 500, y: 38 }, size)).toEqual({
-      x: 500,
-      y: 38,
-    });
+
+  it("mirrors horizontally on top and bottom and vertically on the sides at the actual midpoint", () => {
+    const position = (entry: ReturnType<typeof label>) =>
+      layoutTrackedLabels(area, 4, [entry]).get(entry.id);
+    expect(position(label("top-left", "top", 120, 16))).toMatchObject({ x: 138, y: 4 });
+    expect(position(label("bottom-right", "bottom", 650, 344))).toMatchObject({ x: 552, y: 332 });
+    expect(position(label("top-centre", "top", 360, 16))).toMatchObject({ x: 378, y: 4 });
+    expect(position(label("right-high", "right", 704, 179))).toMatchObject({ x: 640, y: 197 });
+    expect(position(label("left-low", "left", 16, 181))).toMatchObject({ x: 0, y: 139 });
+    expect(position(label("right-centre", "right", 704, 180))).toMatchObject({ x: 640, y: 198 });
+  });
+
+  it("mirrors colliding pairs outward on their edge and resolves tied positions by ID", () => {
+    const entries = [
+      label("right", "top", 390, 16),
+      label("left", "top", 330, 16),
+      label("higher", "left", 16, 140),
+      label("lower", "left", 16, 220),
+    ];
+    const placed = layoutTrackedLabels(area, 4, entries);
+    expect(placed.get("left")).toMatchObject({ x: 232 });
+    expect(placed.get("right")).toMatchObject({ x: 408 });
+    expect(placed.get("higher")).toMatchObject({ y: 98 });
+    expect(placed.get("lower")).toMatchObject({ y: 238 });
+    expect([...layoutTrackedLabels(area, 4, [...entries].reverse())]).toEqual([...placed]);
+    const ties = layoutTrackedLabels(area, 4, [
+      label("b", "bottom", 360, 344),
+      label("a", "bottom", 360, 344),
+    ]);
+    expect(ties.get("a")).toMatchObject({ x: 262 });
+    expect(ties.get("b")).toMatchObject({ x: 378 });
+  });
+
+  it("flips directly around another edge's label or hides when neither side fits", () => {
+    const placed = layoutTrackedLabels(area, 4, [
+      label("top", "top", 20, 24),
+      { ...label("left", "left", 15, 15), size: { height: 24, width: 320 } },
+      label("flip", "top", 380, 30),
+      label("right", "right", 716, 260),
+      label("bottom", "bottom", 530, 357),
+      { ...label("oversize", "top", 360, 16), size: { height: 24, width: 721 } },
+    ]);
+    expect(placed.get("left")).toMatchObject({ x: 0, y: 33 });
+    expect(placed.get("flip")).toMatchObject({ x: 398, y: 18 });
+    expect(placed.has("top")).toBe(false);
+    expect(placed.get("right")).toMatchObject({ x: 640, y: 218 });
+    expect(placed.get("bottom")).toMatchObject({ x: 432, y: 336 });
+    expect(placed.has("oversize")).toBe(false);
   });
 });
 class ElementFixture extends EventTarget {
@@ -844,7 +871,7 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(node.properties.get("--glyph")).toContain(uiIconUrl("map-station"));
   const edge = node.style.left;
   expect(node.pulses).toBe(1);
-  // Off screen, the quest badge and short label sit beside the chip, toward Ada, and follow it.
+  // The right edge midpoint puts the label below the chip. Moving lower flips it above.
   const tag = node.children[5]!;
   expect(tag.className).toBe("ada-penny-tracked");
   expect(tag.children.map(({ className }) => className)).toEqual(["ada-tracked-badge", ""]);
@@ -852,10 +879,17 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(tag.children[0]!.properties.get("--tracked-face")).toBe(
     node.properties.get("--marker-face"),
   );
-  expect(Number.parseFloat(tag.style.left)).toBeLessThan(0);
-  ui.place(player, area, undefined, [{ ...target, x: 1200, y: -800 }]);
+  expect(Number.parseFloat(tag.style.top)).toBeGreaterThan(28);
+  ui.place(player, area, { blocked: [area], color: "black", light: false }, [
+    { ...target, x: 1200, y: -800 },
+  ]);
   expect(node.children[5]).toBe(tag);
-  expect(tag.style.top).not.toBe("");
+  expect(Number.parseFloat(tag.style.top)).toBeLessThan(0);
+
+  // A far off-axis marker touching the top puts the label beside the chip.
+  ui.place(player, area, undefined, [{ ...target, x: -1500, y: -3000 }]);
+  expect(node.children[5]).toBe(tag);
+  expect(Number.parseFloat(tag.style.left)).toBeLessThan(0);
 
   const onScreen = { ...target, onScreen: true, x: 10, y: 0 };
   ui.place(player, area, undefined, [onScreen]);
