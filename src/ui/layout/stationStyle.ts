@@ -26,6 +26,7 @@ import { STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const TIER_PIP = HUD_WEAPON_LEVEL.pip;
+const PANE_HINT_GLYPH_GAP = 2;
 const CONFIRM_DISABLED = ".ada-controls [data-station-confirm] .ada-button[aria-disabled=true]";
 const EXCHANGE_AMOUNT = ".ada-controls .ada-exchange .ada-button.ada-exchange-amount";
 const EXCHANGE_DISABLED = `${EXCHANGE_AMOUNT}[aria-disabled="true"]`;
@@ -253,8 +254,8 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 }
 .ada-controls .ada-station-pane-hint::after{
   content:")";
-  padding-inline-start:${units(TYPE.count.size + SPACING.rowGap)};
-  background:url('${uiIconUrl("icon-stardust-20")}') ${units(SPACING.rowGap)} center /
+  padding-inline-start:${units(TYPE.count.size + PANE_HINT_GLYPH_GAP)};
+  background:url('${uiIconUrl("icon-stardust-20")}') ${units(PANE_HINT_GLYPH_GAP)} center /
     ${units(TYPE.count.size)} ${units(TYPE.count.size)} no-repeat;
   image-rendering:pixelated
 }
