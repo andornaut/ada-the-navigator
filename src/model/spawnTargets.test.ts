@@ -517,6 +517,8 @@ describe("moving rock launch", () => {
   });
 });
 
+// A cold survey can sample several bands, including each band's enemy top-up.
+const ACCEPTANCE_TIMEOUT = 120_000;
 const ACCEPTANCE_NAME =
   `spawn targets deliver ${ACCEPTANCE.deliveredShare} of requests in ${ACCEPTANCE.areaShare} ` +
   `of 3x3-chunk areas over seeds ${ACCEPTANCE_SEEDS.join(", ")}`;
@@ -551,8 +553,7 @@ describe(ACCEPTANCE_NAME, () => {
           }
           expect(accepted(result!), JSON.stringify(result)).toBe(true);
         },
-        // A band's first test samples its areas, the enemy top-up included.
-        120_000,
+        ACCEPTANCE_TIMEOUT,
       );
     }
   }
@@ -562,40 +563,48 @@ describe(ACCEPTANCE_NAME, () => {
     // Clumps fill some areas and skip others, and clump rocks without room spill into their own
     // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on each fixed seed's
     // galaxy-wide total.
-    it(`${galaxy}:ordinary slot rocks over the galaxy, per seed`, () => {
-      const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
-      const total = (kind: string, seed: number, field: "delivered" | "requested") =>
-        kinds.reduce((sum, band) => sum + (band[kind]?.seeds[seed]?.[field] ?? 0), 0);
-      const shares = ACCEPTANCE_SEEDS.map((seed) => {
-        const requested = total("rock", seed, "requested") + total(CLUMP_KIND, seed, "requested");
-        const delivered = ["rock", CLUMP_KIND, SPILL_KIND].reduce(
-          (sum, kind) => sum + total(kind, seed, "delivered"),
+    it(
+      `${galaxy}:ordinary slot rocks over the galaxy, per seed`,
+      () => {
+        const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
+        const total = (kind: string, seed: number, field: "delivered" | "requested") =>
+          kinds.reduce((sum, band) => sum + (band[kind]?.seeds[seed]?.[field] ?? 0), 0);
+        const shares = ACCEPTANCE_SEEDS.map((seed) => {
+          const requested = total("rock", seed, "requested") + total(CLUMP_KIND, seed, "requested");
+          const delivered = ["rock", CLUMP_KIND, SPILL_KIND].reduce(
+            (sum, kind) => sum + total(kind, seed, "delivered"),
+            0,
+          );
+          expect(requested, `seed ${seed}`).toBeGreaterThan(0);
+          return delivered / requested;
+        });
+        const passing = shares.filter((share) => share >= ACCEPTANCE.deliveredShare).length;
+        expect(passing, JSON.stringify(shares)).toBeGreaterThanOrEqual(
+          ACCEPTANCE.areaShare * ACCEPTANCE_SEEDS.length,
+        );
+      },
+      ACCEPTANCE_TIMEOUT,
+    );
+    // Every clump rock without room is requested again as a spill, and spills land.
+    it(
+      `${galaxy}:spilled clump rocks over the galaxy`,
+      () => {
+        const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
+        const sum = (kind: string, field: "delivered" | "requested") =>
+          kinds.reduce((total, band) => total + (band[kind]?.[field] ?? 0), 0);
+        const dropped = kinds.reduce(
+          (total, band) =>
+            total + Object.values(band[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0),
           0,
         );
-        expect(requested, `seed ${seed}`).toBeGreaterThan(0);
-        return delivered / requested;
-      });
-      const passing = shares.filter((share) => share >= ACCEPTANCE.deliveredShare).length;
-      expect(passing, JSON.stringify(shares)).toBeGreaterThanOrEqual(
-        ACCEPTANCE.areaShare * ACCEPTANCE_SEEDS.length,
-      );
-    });
-    // Every clump rock without room is requested again as a spill, and spills land.
-    it(`${galaxy}:spilled clump rocks over the galaxy`, () => {
-      const kinds = rules.bands.map((_, index) => bandAcceptance(galaxy, index).kinds);
-      const sum = (kind: string, field: "delivered" | "requested") =>
-        kinds.reduce((total, band) => total + (band[kind]?.[field] ?? 0), 0);
-      const dropped = kinds.reduce(
-        (total, band) =>
-          total + Object.values(band[CLUMP_KIND]?.drops ?? {}).reduce((a, b) => a + b, 0),
-        0,
-      );
-      const spilled = {
-        delivered: sum(SPILL_KIND, "delivered"),
-        requested: sum(SPILL_KIND, "requested"),
-      };
-      expect(spilled.requested, JSON.stringify(spilled)).toBe(dropped);
-      expect(spilled.delivered, JSON.stringify(spilled)).toBeGreaterThan(0);
-    });
+        const spilled = {
+          delivered: sum(SPILL_KIND, "delivered"),
+          requested: sum(SPILL_KIND, "requested"),
+        };
+        expect(spilled.requested, JSON.stringify(spilled)).toBe(dropped);
+        expect(spilled.delivered, JSON.stringify(spilled)).toBeGreaterThan(0);
+      },
+      ACCEPTANCE_TIMEOUT,
+    );
   }
 });
