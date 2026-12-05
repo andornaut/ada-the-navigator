@@ -924,14 +924,15 @@ station access and gesture guards. Inspect the centred quest icon. See the
 ## Repeatable activities
 
 Once a galaxy's chapter is complete, its story places offer a repeatable
-activity through Talk, with Accept and Not now. An activity takes the galaxy's
+activity through Talk, with Accept and Not now. Cartwheel's Mining contract
+appears on the mining hub's Jobs board. An activity takes the galaxy's
 one optional task slot, shared with station jobs, so Ada holds a job or an
 activity in a galaxy, never both. An accepted activity, its galaxy and its progress persist across
 flights like a job; a supply run's carried item uses the job carried-item slot.
 It pays at completion with the job completion notice alone, with no lore line,
-and is offered again on the next Talk. Cartwheel and Phantom offer no
-repeatable activity. The supply run uses the delivery payouts above. Other
-activities keep their fixed payouts, calculated from their saved base as
+and is offered again when Ada returns. The supply run uses the delivery payouts
+above, and the Mining contract pays its full ore shipment directly. The other
+existing activities keep their fixed payouts, calculated from their saved base as
 `2 * ceil(2 * base / 25) * 25`.
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
@@ -970,15 +971,19 @@ activities keep their fixed payouts, calculated from their saved base as
 | Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |        450 |
 | Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |        200 |
 | Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |        700 |
+| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one shipment.                                  |        100 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
   minimum distance away. With no qualifying station, the outpost makes no offer. The
   items are fresh food, repaired tools and spare parts. Talk at the issuing
   outpost to replace a lost item.
-- A saved, already accepted Cartwheel Mining contract can finish at its
-  quoted payout. The hub offers no new contract. Its story deposits and
-  ordinary Exchange remain available.
+- **Mining contract**: after Cartwheel's chapter, accept at the hub and deliver
+  one shipment of 100 ore using the contract's turn-in action. Each shipment
+  consumes 100 ore, pays 100 Stardust once, and completes the task. Ada keeps
+  surplus ore and can accept the next contract from the hub. Ordinary Exchange
+  still costs 2 ore per Stardust. Legacy accepted contracts keep their quoted
+  target, progress and payout.
 - **Guide a calf**: the calf waits at a spot chosen by the galaxy seed and a
   count of guides, saved relative to the family, at the calf distance
   with the straight line to the family crossing a current. If no spot

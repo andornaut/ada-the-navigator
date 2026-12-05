@@ -313,9 +313,11 @@ shield already above that threshold.
 | Ore that funds a full bar          |                                50 |
 | Free recharge limit without ore    |                   10% of capacity |
 
-Ore deposited at the mining hub counts toward its story goal and any Mining
-contract already accepted in a save. Deposited ore is no longer aboard to fuel
-recharge. Use Exchange to sell ore for Stardust.
+Ore deposited during the mining hub's story counts toward its story goal.
+After the chapter, the [Mining contract](quests.md#repeatable-activities) buys
+shipments at one Stardust per ore. Ordinary Exchange offers smaller amounts
+of Stardust at two ore each. Ore spent or deposited leaves the hold and cannot
+fuel recharge.
 
 See [Quests](quests.md#rewards) for job payouts and the rules for saved tasks.
 
