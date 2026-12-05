@@ -286,6 +286,19 @@ Optional topics:
 - "What do you salvage?" Patch: "Things people have lost or left behind. Plenty can be used again."
 - "Who will ask for food?" Patch: "We will. You've shown us who to ask."
 
+At the spare-parts handoff, Patch asks “Which way will you fly?” The two route
+choices lead to the same Workshop delivery. The route via the Growers guides
+Ada past the known outpost without requiring her to stop or talk there.
+
+| Choice                      | Astra's route guidance                                     |
+| --------------------------- | ---------------------------------------------------------- |
+| Go straight to the workshop | “Straight to the workshop with the parts.”                 |
+| Go past the growers         | “We'll pass the growers first, then head to the workshop.” |
+
+After passing the Growers, Astra says “There's the growers' outpost. Next stop,
+the workshop.” Both routes keep the Workshop guard and handoff. Normal map
+travel follows its existing rules.
+
 ### 1.deliveryComplete: PARTY Rivet
 
 - Ada: "Here are the spare parts."
