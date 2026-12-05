@@ -104,17 +104,22 @@ describe("Jobs pane rows", () => {
       ).map((row) => ({ ...row, rewardText: String(row.reward) })),
     ).map(({ id, state }) => `${id}:${state}`);
 
-  it("shows a full board's held job, activity, lead and first offer, in that order", () => {
+  it("keeps the fourth visible job in place on Accept and reachable off dock", () => {
+    const board = [slots[0]!, held, ...slots.slice(1), lead];
     expect(JOB_TUNING.paneRows).toBe(4);
-    expect(pane([...slots, lead, held])).toEqual([
-      "job:held:held",
+    expect(pane(board, { heldJob: null })).toEqual([
+      "miningContract:offer",
+      "lead:poi:wreck:offer",
+      "job:1:offer",
+      "job:held:offer",
+    ]);
+    expect(pane(board)).toEqual([
       "miningContract:busy",
       "lead:poi:wreck:busy",
       "job:1:busy",
-    ]);
-    expect(pane([...slots, lead, held], { activity: null, docked: false })).toEqual([
       "job:held:held",
     ]);
+    expect(pane(board, { activity: null, docked: false })).toEqual(["job:held:held"]);
   });
 });
 
