@@ -523,7 +523,7 @@ as in the table below. Chart prices are final amounts and do not use
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
 "Station jobs", with the Survey job icon. The row takes no task slot and has no
-Drop. It offers Track quest like any job, on the job track. Its target is the
+Drop. It offers “Track job” on the job track. Its target is the
 nearest station Ada has discovered, chosen when tracking starts and held until
 the charts sell; with no discovered station, tracking reveals the nearest
 station as a quest-revealed destination, shown on the map's fog with its edge
@@ -722,10 +722,14 @@ quest ends or Ada leaves its galaxy; the story track then moves to the next
 active story step. Each visit to a galaxy starts with no job tracked, the story
 track on the active story step and neither track stopped.
 
-Quest Details offers “Track quest” for an untracked active quest in the current
-galaxy, replacing that quest's track, and “Stop tracking” for a tracked one.
-Either returns to the Quests list. Stopping holds until Ada tracks or accepts a
-quest on that track, or leaves the galaxy.
+Details and local map tracking actions use the same label rule. An untracked
+story quest says “Track quest,” a job says “Track job,” and a community project
+says “Track project.” A tracked item always says “Stop tracking.” On the map,
+a station without a task action says “Track station”; other places and unknown
+signals say “Track.” Choose the label from the action's known target, without
+revealing its identity or type. Details retains its existing tracking return
+path. Stopping a quest track holds until Ada tracks or accepts a quest on that
+track, or leaves the galaxy.
 
 The tracked badge is the tracked highlight's own badge: the destination glyph
 on a disc in the quest's [task tint](#task-category-colours), story teal or job
