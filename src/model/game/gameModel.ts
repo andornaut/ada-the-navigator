@@ -89,6 +89,8 @@ import {
   recordAchievement,
   recordBrokenBlockades,
   recordCampaignAchievementFacts,
+  recordChapterAchievementFacts,
+  recordSavedAchievementFacts,
   recordSensed,
   unlockAchievements,
 } from "../achievements.ts";
@@ -940,6 +942,7 @@ export class GameModel {
     delete (this.state as GameSave).pendingInteraction;
     // Saved facts restore lifetime progress without queueing new celebrations.
     recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
+    recordSavedAchievementFacts(this.state.achievements, this.state.progress);
     recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
     this.talk = new ConversationDirector(
@@ -3791,6 +3794,7 @@ export class GameModel {
     if (held?.id === "threadNeedle") {
       held.lit = 0;
       held.cleanRun = true;
+      held.noSpeedRejection = true;
       if (f?.galaxy === galaxy) {
         setNeedleActivity(f, false);
         retireNeedleActivityPatrols(this.content, f);
@@ -4582,6 +4586,9 @@ export class GameModel {
           this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
         }
         if (course.finished) {
+          if (course.noSpeedRejection) {
+            this.state.achievements.smoothFlight = true;
+          }
           this.finishActivity(
             f.galaxy,
             course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
@@ -6204,7 +6211,8 @@ export class GameModel {
       return undefined;
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
-    if (this.held?.id !== held.id) {
+    const completed = this.held?.id !== held.id;
+    if (completed) {
       this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
       this.endJobTrack(flight, held);
       this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
@@ -6215,7 +6223,9 @@ export class GameModel {
       this.notifyJobCompletion(flight.galaxy, held.station, reward);
       this.jobMoments.push("jobComplete");
     }
-    this.recordAchievement({ kind: "jobCompleted" });
+    if (completed) {
+      this.recordAchievement({ galaxy: flight.galaxy, jobType: held.type, kind: "jobCompleted" });
+    }
     return reward;
   }
   /** One flight step of the held job: surveys, the tow line and the hunt. */
@@ -6364,6 +6374,7 @@ export class GameModel {
       this.current.phantom.aftermathComplete = true;
       delete this.current.phantom.surrenderAftermathDue;
       this.state.dialogue = null;
+      this.syncAchievements();
       return;
     }
     const context = this.chapterContext();
@@ -6980,6 +6991,7 @@ export class GameModel {
   }
   /** Unlocks every achievement now reached, queueing its celebration for flight. */
   private syncAchievements(fundedProject?: string): void {
+    recordChapterAchievementFacts(this.state.achievements, this.state.progress);
     recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     const unlocked = unlockAchievements(
       ACHIEVEMENTS,

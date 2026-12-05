@@ -48,6 +48,8 @@ export interface NeedleChapterProgress extends NeedleProgress {
   met: boolean;
   briefed: boolean;
   practiceThanked: boolean;
+  /** Absent where prior practice attempts did not record speed rejections. */
+  practiceNoSpeedRejection?: boolean;
 }
 export interface NeedleCue {
   speaker: "loom" | "ada" | "astra";
@@ -76,6 +78,8 @@ export function readNeedleChapterProgress(value: unknown): NeedleChapterProgress
     [record.met, record.briefed, record.practiceThanked].some(
       (flag) => typeof flag !== "boolean",
     ) ||
+    (record.practiceNoSpeedRejection !== undefined &&
+      (typeof record.practiceNoSpeedRejection !== "boolean" || !record.briefed)) ||
     (record.briefed && !record.met) ||
     record.briefed !== Boolean(record.approach) ||
     ((base.practiceLit || base.eyeLit) && !record.briefed) ||
@@ -87,6 +91,9 @@ export function readNeedleChapterProgress(value: unknown): NeedleChapterProgress
     ...base,
     briefed: record.briefed,
     met: record.met,
+    ...(record.practiceNoSpeedRejection === undefined
+      ? {}
+      : { practiceNoSpeedRejection: record.practiceNoSpeedRejection }),
     practiceThanked: record.practiceThanked,
   };
 }

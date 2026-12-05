@@ -282,6 +282,7 @@ describe("repeatable activities", () => {
       id: "threadNeedle",
       kind: "activity",
       lit: 0,
+      noSpeedRejection: true,
       place: "elderLoom",
       reward: 50,
     });

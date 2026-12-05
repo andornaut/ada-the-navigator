@@ -66,6 +66,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
     x: 556,
     y: 556,
     z: 500,
+    "’": 278,
   },
   regular: {
     " ": 278,
@@ -130,6 +131,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
     x: 500,
     y: 500,
     z: 500,
+    "’": 222,
   },
 };
 for (const digit of "0123456789") {

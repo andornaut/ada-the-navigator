@@ -460,6 +460,8 @@ export interface HeldActivity extends TaskReward {
   lit?: number;
   /** Clean-run eligibility, absent for attempts saved before rejected crossings were recorded. */
   cleanRun?: boolean;
+  /** Speed eligibility is independent of the existing clean-run order bonus. */
+  noSpeedRejection?: boolean;
   /** A legacy mining contract's resources deposited at the hub since accepting. */
   deposited?: number;
   /** A new mining contract's ore due in a single shipment. */

@@ -52,7 +52,9 @@ describe("Phantom aftermath completion", () => {
     model.state.progress[6].greetings["station:0,0"] = 2;
     model.choose("unoffered");
     expect(model.state.progress[6].phantom?.aftermathComplete).toBeUndefined();
+    expect(model.state.achievements.unlocked).not.toContain("homeAgain");
     model.choose("continue");
+    expect(model.state.achievements.unlocked).toContain("homeAgain");
     expect(model.state.progress[6].phantom?.aftermathComplete).toBe(true);
     expect(model.state.dialogue).toBeNull();
     const restored = restoreSave(model.saveDocument());

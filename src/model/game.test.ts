@@ -492,6 +492,7 @@ describe("Captain Tally in Sunflower", () => {
       outcome: "defeated",
       phase: "resolved",
     });
+    expect(model.state.achievements.unlocked).toContain("captainsChallenge");
     model.step(1 / 60, idle);
     expect(model.flightEvents).not.toContainEqual({ id, type: "enemyDestroyed" });
     model = relaunch(CONTENT, model.save());

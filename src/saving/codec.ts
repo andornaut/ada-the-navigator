@@ -192,6 +192,25 @@ const destinationIds: Record<number, readonly string[]> = {
   6: PHANTOM_DESTINATIONS,
 };
 /** Saved achievement counts and identities, including optional lifetime blockade ids. */
+function achievementStationJobs(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      Object.entries(value).every(
+        ([galaxy, local]) =>
+          GALAXY_NUMBERS.some((id) => galaxy === String(id)) &&
+          isRecord(local) &&
+          Number.isSafeInteger(local.count) &&
+          Number(local.count) > 0 &&
+          Array.isArray(local.types) &&
+          local.types.length > 0 &&
+          local.types.length <= Number(local.count) &&
+          new Set(local.types).size === local.types.length &&
+          local.types.every((type) => JOB_TYPES.some((job) => job === type)),
+      ))
+  );
+}
+
 function achievementState(value: unknown): boolean {
   return (
     isRecord(value) &&
@@ -200,6 +219,10 @@ function achievementState(value: unknown): boolean {
     ) &&
     ["jobs", "activities", "finds"].every(
       (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
+    ) &&
+    achievementStationJobs(value.stationJobs) &&
+    ["captainDefeated", "smoothFlight", "homeAgain"].every(
+      (key) => value[key] === undefined || value[key] === true,
     ) &&
     typeof value.blockade === "boolean" &&
     (value.brokenBlockades === undefined ||

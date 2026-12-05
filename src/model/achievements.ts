@@ -3,6 +3,12 @@ import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import {
+  type JobType,
+  STATION_JOB_CHECKLIST_ORDER,
+  STATION_JOB_TYPE_LABELS,
+} from "../data/jobs.ts";
+import { NEEDLE } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -17,6 +23,11 @@ import type { GameState } from "./types.ts";
 
 /** One entry on the Achievements card, in Gameplay's table order. */
 export interface AchievementView {
+  readonly checklist?: readonly {
+    readonly checked: boolean;
+    readonly id: JobType;
+    readonly label: string;
+  }[];
   readonly condition: string;
   readonly id: string;
   readonly name: string;
@@ -31,6 +42,10 @@ export interface AchievementState {
   /** Landmarks charted, by galaxy number, Phantom's included. */
   charted: Record<string, string[]>;
   jobs: number;
+  stationJobs?: Partial<Record<GalaxyNumber, { count: number; types: JobType[] }>>;
+  captainDefeated?: true;
+  smoothFlight?: true;
+  homeAgain?: true;
   activities: number;
   allies: string[];
   projects: string[];
@@ -77,7 +92,7 @@ export const ACHIEVEMENT_TOTALS: AchievementTotals = {
 /** What the game records as its repeatable activities, jobs and collections occur. */
 export type AchievementEvent =
   | { readonly kind: "activityCompleted" }
-  | { readonly kind: "jobCompleted" }
+  | { readonly kind: "jobCompleted"; readonly galaxy?: GalaxyNumber; readonly jobType?: JobType }
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
   | { readonly id: string; readonly kind: "projectFunded" };
 
@@ -113,12 +128,63 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       return;
     case "jobCompleted":
       achievements.jobs++;
+      if (event.galaxy !== undefined && event.jobType !== undefined) {
+        const jobs = (achievements.stationJobs ??= {});
+        const local = (jobs[event.galaxy] ??= { count: 0, types: [] });
+        local.count++;
+        if (!local.types.includes(event.jobType)) {
+          local.types.push(event.jobType);
+        }
+      }
       return;
     case "landmarkCharted":
       addOnce((achievements.charted[event.galaxy] ??= []), event.id);
       return;
     case "projectFunded":
       addOnce(achievements.projects, event.id);
+  }
+}
+
+/** The named optional captains and the recorded endings of these chapter challenges. */
+export function recordChapterAchievementFacts(
+  achievements: AchievementState,
+  progress: AchievementGame["progress"],
+): void {
+  if (
+    [progress[1].capitalBoss, progress[4].capitalBoss, progress[5].redact, progress[2].claim].some(
+      (boss) => boss?.phase === "resolved" && boss.outcome === "defeated",
+    )
+  ) {
+    achievements.captainDefeated = true;
+  }
+  const practice = progress[4].needle;
+  if (
+    practice?.practiceNoSpeedRejection === true &&
+    practice.practiceLit === NEEDLE.practiceGates
+  ) {
+    achievements.smoothFlight = true;
+  }
+  const phantom = progress[6];
+  if (phantom.questComplete && phantom.holodisk && phantom.phantom?.aftermathComplete) {
+    achievements.homeAgain = true;
+  }
+}
+
+/** Legacy station news proves one success and one type per galaxy, never the aggregate history. */
+export function recordSavedAchievementFacts(
+  achievements: AchievementState,
+  progress: AchievementGame["progress"],
+): void {
+  recordChapterAchievementFacts(achievements, progress);
+  for (const galaxy of GALAXY_NUMBERS) {
+    const type = progress[galaxy].lastCompletedStationJob;
+    if (type !== undefined) {
+      const jobs = (achievements.stationJobs ??= {});
+      const local = (jobs[galaxy] ??= { count: 1, types: [] });
+      if (!local.types.includes(type)) {
+        local.types.push(type);
+      }
+    }
   }
 }
 
@@ -194,6 +260,9 @@ export function reachSensed(
 const charted = (achievements: AchievementState, galaxy: number): number =>
   achievements.charted[galaxy]?.length ?? 0;
 
+const completedJobType = (achievements: AchievementState, type: JobType): boolean =>
+  Object.values(achievements.stationJobs ?? {}).some(({ types }) => types.includes(type));
+
 /** An achievement's count toward it; a need of zero means its system is not built yet. */
 export function achievementProgress(
   totals: AchievementTotals,
@@ -233,8 +302,26 @@ export function achievementProgress(
     }
     case "jobs":
       return { have: achievements.jobs, need: goal.need };
-    case "helps":
-      return { have: achievements.jobs + achievements.activities, need: goal.need };
+    case "localJobs":
+      return {
+        have: Math.max(
+          0,
+          ...Object.values(achievements.stationJobs ?? {}).map(({ count }) => count),
+        ),
+        need: goal.need,
+      };
+    case "jobTypes":
+      return {
+        have: STATION_JOB_CHECKLIST_ORDER.filter((type) => completedJobType(achievements, type))
+          .length,
+        need: STATION_JOB_CHECKLIST_ORDER.length,
+      };
+    case "captain":
+      return { have: Number(achievements.captainDefeated === true), need: 1 };
+    case "smoothFlight":
+      return { have: Number(achievements.smoothFlight === true), need: 1 };
+    case "homeAgain":
+      return { have: Number(achievements.homeAgain === true), need: 1 };
     case "allies":
       return { have: knownCount(achievements.allies, FINALE_ALLY_IDS), need: totals.allies };
     case "builder": {
@@ -267,6 +354,13 @@ export function achievementViews(state: Readonly<AchievementState>): readonly Ac
     const unlocked = state.unlocked.includes(id);
     const progress = achievementProgress(ACHIEVEMENT_TOTALS, goal, state);
     return {
+      ...(goal.kind === "jobTypes" && {
+        checklist: STATION_JOB_CHECKLIST_ORDER.map((type) => ({
+          checked: completedJobType(state, type),
+          id: type,
+          label: STATION_JOB_TYPE_LABELS[type],
+        })),
+      }),
       condition,
       id,
       name,
@@ -294,6 +388,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   allies: counted,
   blockade: counted,
   builder: counted,
+  captain: counted,
   chapter: {
     holds: ({ game }, goal) => game.progress[goal.galaxy].resolved,
     scopes: ["game"],
@@ -307,8 +402,10 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
       ),
     scopes: ["game"],
   },
-  helps: counted,
+  homeAgain: counted,
+  jobTypes: counted,
   jobs: counted,
+  localJobs: counted,
   paints: counted,
   pennyFinds: counted,
   projects: counted,
@@ -316,6 +413,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
+  smoothFlight: counted,
 });
 
 const entriesFor = (catalog: readonly Achievement[]) =>

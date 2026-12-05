@@ -12,8 +12,11 @@ export type AchievementGoal =
   /** Landmarks charted across all six galaxies, of all their landmarks. */
   | { readonly kind: "chartAll" }
   | { readonly kind: "jobs"; readonly need: number }
-  /** Station jobs and repeatable activities together. */
-  | { readonly kind: "helps"; readonly need: number }
+  | { readonly kind: "localJobs"; readonly need: number }
+  | { readonly kind: "jobTypes" }
+  | { readonly kind: "captain" }
+  | { readonly kind: "smoothFlight" }
+  | { readonly kind: "homeAgain" }
   | { readonly kind: "allies" }
   | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "projects"; readonly need?: number }
@@ -90,6 +93,30 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Blockade Breaker",
   },
   {
+    astra: "The fighting’s over. Let’s get you and Penny home.",
+    condition: "Complete Phantom’s final story quest.",
+    counted: false,
+    goal: { kind: "homeAgain" },
+    id: "homeAgain",
+    name: "Home Again",
+  },
+  {
+    astra: "Captain on the chart, then off the chart. Nice flying, Ada.",
+    condition: "Defeat an optional named captain in combat.",
+    counted: false,
+    goal: { kind: "captain" },
+    id: "captainsChallenge",
+    name: "Captain’s Challenge",
+  },
+  {
+    astra: "Four paws on the floor the whole way. I think Penny approves.",
+    condition: "Clear a Needle course without a speed rejection.",
+    counted: false,
+    goal: { kind: "smoothFlight" },
+    id: "smoothFlight",
+    name: "Smooth Flight",
+  },
+  {
     astra: "You charted every landmark in this galaxy.",
     condition: "Chart every landmark in one galaxy.",
     counted: true,
@@ -114,10 +141,18 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Helping Hand",
   },
   {
-    astra: "Twenty-five jobs done. A lot of people have counted on you.",
-    condition: "Complete 25 station jobs or repeatable activities.",
+    astra: "Five jobs in one galaxy. Think they’ve learned our names yet?",
+    condition: "Complete five station jobs in one galaxy.",
     counted: true,
-    goal: { kind: "helps", need: 25 },
+    goal: { kind: "localJobs", need: 5 },
+    id: "localRegular",
+    name: "Local Regular",
+  },
+  {
+    astra: "Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag.",
+    condition: "Complete a survey, hunt, delivery and rescue job.",
+    counted: true,
+    goal: { kind: "jobTypes" },
     id: "goodNeighbor",
     name: "Good Neighbor",
   },

@@ -661,6 +661,40 @@ describe("mounted Needle interactions", () => {
     expect(restoreSave(resumed.save())?.tasks[4]).toMatchObject({ lit: 6, reward: 50 });
   });
 
+  it.each([false, true])(
+    "records Practice speed eligibility through Continue, rejected=%s",
+    (rejected) => {
+      let model = launch(173);
+      learn(model);
+      model.choose("feedback");
+      const cross = (index: number, speed: number) => {
+        const flight = model.state.flight!;
+        const gate = needleCourses(flight)!.practice.gates[index]!;
+        flight.player = {
+          x: gate.point.x - gate.tangent.x * 0.1,
+          y: gate.point.y - gate.tangent.y * 0.1,
+        };
+        flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
+        model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
+      };
+      if (rejected) {
+        cross(0, 150);
+        expect(model.state.progress[4].needle?.practiceLit).toBe(0);
+      }
+      cross(0, 20);
+      model = relaunch(CONTENT, model.save());
+      expect(model.state.progress[4].needle).toMatchObject({
+        practiceLit: 1,
+        practiceNoSpeedRejection: !rejected,
+      });
+      for (let index = 1; index < NEEDLE.practiceGates; index++) {
+        cross(index, 20);
+      }
+      expect(model.state.progress[4].needle?.practiceLit).toBe(NEEDLE.practiceGates);
+      expect(model.state.achievements.unlocked.includes("smoothFlight")).toBe(!rejected);
+    },
+  );
+
   it.each(["clean", "speed", "order"] as const)(
     "handles %s crossings in the 10-ring race through Use and Continue",
     (run) => {
@@ -677,6 +711,7 @@ describe("mounted Needle interactions", () => {
         practiceLit: 4,
         practiceThanked: true,
       });
+      delete model.state.progress[4].needle!.practiceNoSpeedRejection;
       visit(model, "elderLoom");
       model.interact();
       model.choose("take");
@@ -766,7 +801,11 @@ describe("mounted Needle interactions", () => {
           const saved = model.save();
           expect(restoreSave(saved)).not.toBeNull();
           model = relaunch(CONTENT, saved);
-          expect(model.state.tasks[4]).toMatchObject({ cleanRun: run === "clean", lit: 7 });
+          expect(model.state.tasks[4]).toMatchObject({
+            cleanRun: run === "clean",
+            lit: 7,
+            noSpeedRejection: run !== "speed",
+          });
           expect(marker()).toMatchObject({ trackedLabel: "Ring 8" });
           expect(patrols()).toEqual(before);
         }
@@ -774,6 +813,7 @@ describe("mounted Needle interactions", () => {
       expect(admitted.size).toBe(4);
       expect(patrols()).toEqual([]);
       expect(model.state.tasks[4]).toBeUndefined();
+      expect(model.state.achievements.unlocked.includes("smoothFlight")).toBe(run !== "speed");
       expect(model.state.economy.stardust).toBe(reward);
       expect(model.state.notice).toBe(
         run === "clean"
