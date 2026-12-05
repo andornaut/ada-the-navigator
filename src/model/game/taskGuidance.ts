@@ -68,11 +68,11 @@ export function commitTaskGuidance(
 
 export function repeatTaskGuidance(
   current: readonly TaskGuidance[],
-  guidance: FlightTaskGuidance,
+  completed: FlightTaskGuidance["completed"],
   object: string,
 ): TaskGuidance | undefined {
   const linked = current.filter(({ task }) =>
-    guidance.completed.some((receipt) => receipt.object === object && receipt.task === task),
+    completed.some((receipt) => receipt.object === object && receipt.task === task),
   );
   return linked.length === 1 ? linked[0] : undefined;
 }

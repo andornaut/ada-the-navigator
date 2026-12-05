@@ -199,6 +199,9 @@ retain priority. If the repeated interaction has its own dialogue, let it
 finish before the reminder. Replay only the current instruction. It gives
 no second acknowledgement, scan, progress, reward or tracking change.
 While an identical instruction is pending or visible, keep one copy.
+An unsold chart links its scanned landmark to the chart-sale step, including
+after Continue. Repeating it leaves tracking as set and ends when that chart
+is sold or paid through a Survey.
 
 If the task is complete, show its thanks, reward and completion notice.
 Only give a next instruction if the progression actually starts a new

@@ -15,7 +15,7 @@ import { chartPrice, chartsQuestId } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 
 const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
 const COPY = readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8");
@@ -173,7 +173,7 @@ describe("chart sales", () => {
     expect(row()?.line.objectives).toEqual([
       { checked: false, label: "Sell 1 chart in Sunflower" },
     ]);
-    // The row links to no place, so the charted landmark keeps its own Use answer.
+    // The row has no single location, but the scanned landmark links to its sale instruction.
     expect(model.useTarget).toEqual({ action: "use", id: first!.id });
     expect(model.contextQuestDetails).toBeNull();
     scan(model, second!.id);
@@ -193,6 +193,42 @@ describe("chart sales", () => {
     expect(resumed.quests.find(({ id }) => id === chartsQuestId(1))?.line.text).toBe(
       "Sell 2 charts in Sunflower",
     );
+  });
+
+  it("repeats the docking instruction at an unsold Petal Seed Trail Acorn after Continue", () => {
+    const model = flying();
+    const station = nearestStation(model);
+    const acorn = landmarkSites(1).find(
+      (site) => landmarkLabel(label, site) === "Petal Seed Trail Acorn",
+    )!;
+    scan(model, acorn.id);
+    expect(model.state.flight!.chartStation).toBe(station.id);
+    expect(model.state.flight!.taskGuidance?.completed ?? []).toEqual([]);
+
+    const resumed = relaunch(CONTENT, model.save());
+    const use = () => {
+      at(resumed, acorn);
+      expect(resumed.useTarget).toEqual({ action: "use", id: acorn.id });
+      resumed.interact();
+    };
+    at(resumed, acorn);
+    const before = resumed.save();
+    expect(resumed.contextLabel).toBe("Repeat next step");
+    use();
+    expect(resumed.save()).toBe(before);
+    resumed.step(0.05, idle);
+    expect(resumed.conversation).toMatchObject({
+      quest: { category: "job" },
+      speaker: "astra",
+      text: `Let’s dock at ${stationDisplayName(station.id)} to sell our charts.`,
+    });
+
+    resumed.dismissConversation();
+    dock(resumed);
+    resumed.undock();
+    use();
+    expect(resumed.contextLabel).not.toBe("Repeat next step");
+    expect(resumed.state.notice).toContain("We've already scanned Petal Seed Trail Acorn.");
   });
 
   it("never sells a chart that completes the held survey", () => {

@@ -2644,21 +2644,27 @@ export class GameModel {
     flight: FlightState,
     id: string,
   ): Extract<ContextOffer, { kind: "guidance" }> | undefined {
-    const receipts = flight.taskGuidance;
-    if (!receipts?.completed.some(({ object }) => object === id)) {
-      return undefined;
+    let completed = flight.taskGuidance?.completed ?? [];
+    const current = completed.some(({ object }) => object === id)
+      ? this.currentTaskGuidance(flight)
+      : [];
+    // The unsold chart itself records the completed scan, including on older saves.
+    if (this.current.unsoldCharts?.includes(id)) {
+      const task = chartsQuestId(flight.galaxy);
+      const station = chartTrackStation(this.jobTrack(flight), flight);
+      current.push(
+        taskGuidance(task, "chart", station ?? task, {
+          destination: station ? this.keeperStationName(flight.galaxy, station) : "a station",
+        }),
+      );
+      completed = [...completed, { object: id, task }];
     }
-    const guidance = repeatTaskGuidance(this.currentTaskGuidance(flight), receipts, id);
+    const guidance = repeatTaskGuidance(current, completed, id);
     return guidance ? { action: "use", guidance, id, kind: "guidance" } : undefined;
   }
 
   private guidanceOffer(flight: FlightState, hint: string | undefined): ContextOffer | undefined {
-    if (
-      !flight.taskGuidance?.completed.length ||
-      this.screen !== "space" ||
-      this.state.docked ||
-      this.state.dialogue
-    ) {
+    if (this.screen !== "space" || this.state.docked || this.state.dialogue) {
       return undefined;
     }
     const world = flightWorldContext(flight);
@@ -2782,10 +2788,7 @@ export class GameModel {
         return true;
       }
       const flight = this.state.flight;
-      return Boolean(
-        flight?.taskGuidance?.completed.length &&
-        this.guidanceOffer(flight, this.useHintTarget(place)),
-      );
+      return Boolean(flight && this.guidanceOffer(flight, this.useHintTarget(place)));
     },
     hasSuspendedInteraction: () => this.suspendedInRange(),
     hintTarget: (place) => this.useHintTarget(place),
@@ -5391,7 +5394,7 @@ export class GameModel {
         ) {
           this.offerTaskGuidance(flight);
         } else {
-          this.queueTaskGuidance(flight, offer.guidance);
+          this.queueTaskGuidance(flight, offer.guidance, { completedObject: offer.id });
         }
         return;
       case "hint":
@@ -6534,18 +6537,31 @@ export class GameModel {
   private queueTaskGuidance(
     flight: FlightState,
     guidance: TaskGuidance,
-    onFirstShowing?: () => void,
+    {
+      completedObject,
+      onFirstShowing,
+    }: {
+      readonly completedObject?: string;
+      readonly onFirstShowing?: () => void;
+    } = {},
   ): void {
     this.talk.taskGuidanceCue(
       {
         category: guidance.category,
         id: this.taskGuidanceId(guidance),
         ...(onFirstShowing ? { onFirstShowing } : {}),
-        relevant: () =>
-          this.state.flight === flight &&
-          this.currentTaskGuidance(flight).some(
+        relevant: () => {
+          if (this.state.flight !== flight) {
+            return false;
+          }
+          if (completedObject !== undefined) {
+            const current = this.taskGuidanceAt(flight, completedObject)?.guidance;
+            return current?.key === guidance.key && current.task === guidance.task;
+          }
+          return this.currentTaskGuidance(flight).some(
             ({ key, task }) => key === guidance.key && task === guidance.task,
-          ),
+          );
+        },
       },
       guidance.text,
     );
@@ -6589,8 +6605,10 @@ export class GameModel {
         TASK_GUIDANCE_COPY.confirm,
       );
     } else {
-      this.queueTaskGuidance(flight, guidance, () => {
-        receipts.pending = receipts.pending.filter((receipt) => receipt !== next);
+      this.queueTaskGuidance(flight, guidance, {
+        onFirstShowing: () => {
+          receipts.pending = receipts.pending.filter((receipt) => receipt !== next);
+        },
       });
     }
   }

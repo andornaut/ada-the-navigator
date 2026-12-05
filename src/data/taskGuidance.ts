@@ -1,4 +1,5 @@
 export const TASK_GUIDANCE_COPY = {
+  chart: "Let’s dock at {destination} to sell our charts.",
   confirm: "That step is done.",
   deliver: "Let’s take {item} to {destination}. Use {action} when we get there.",
   repeat: "Repeat next step",

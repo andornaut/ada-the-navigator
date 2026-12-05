@@ -1015,6 +1015,7 @@ at the destination. Reuse an authored Astra instruction that already fits.
 | Hand over a tow        | Let’s tow {item} to {destination}. Use Deliver when we get there.   |
 | Speak to a contact     | Let’s go to {destination} and talk to {contact}.                    |
 | Scan a known target    | Let’s go to {destination} and scan {target}.                        |
+| Sell unsold charts     | Let’s dock at {destination} to sell our charts.                     |
 | Search an area         | Let’s check the marked search area. Penny can help us look.         |
 | Visit or reach a place | Next stop, {destination}.                                           |
 
@@ -1023,6 +1024,8 @@ For example, after “Tow line attached. We’ll be slow and heavy,” Astra say
 The destination is the eligible station or outpost the rescue guidance is
 pointing to. An ordinary completed Survey pays out as usual. It needs a
 handoff line only if it actually advances to a handoff objective.
+On deliberate Use at an unsold chart's landmark, name the tracked station for
+the sale, or say “a station” if no destination is tracked.
 
 ## Repeated mechanical Use briefs
 
