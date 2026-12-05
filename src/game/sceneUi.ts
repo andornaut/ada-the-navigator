@@ -868,7 +868,6 @@ export function buildScene(scene: UiContext): void {
           if (!scene.model.stopTrackingQuest(id)) {
             return false;
           }
-          flushScene(scene);
           renderConversation(scene, true);
           return true;
         },
@@ -876,7 +875,6 @@ export function buildScene(scene: UiContext): void {
           if (!scene.model.trackQuest(id)) {
             return false;
           }
-          flushScene(scene);
           renderConversation(scene, true);
           return true;
         },

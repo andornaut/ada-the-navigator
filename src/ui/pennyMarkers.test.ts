@@ -894,14 +894,15 @@ it("keeps one registry node across the tracked edge, world and label transitions
 
   const onScreen = { ...target, onScreen: true, x: 10, y: 0 };
   ui.place(player, area, undefined, [onScreen]);
-  // On screen the marker highlights its target with no label.
+  // The same label and action follow the marker into the world.
   expect(layer.children).toEqual([node]);
-  expect(node.children).toHaveLength(5);
+  expect(node.children[5]).toBe(tag);
   expect(node.style.left).not.toBe(edge);
   expect(node.pulses).toBe(1);
 
   ui.place(player, area, undefined, [{ ...onScreen, trackedLabel: "Ring 2" }]);
-  expect(node.children).toHaveLength(5);
+  expect(node.children[5]).toBe(tag);
+  expect(tag.children[1]!.textContent).toBe("Ring 2");
   expect(node.pulses).toBe(2);
   ui.place(player, area, { color: "black", light: true, reducedMotion: true }, [
     { ...onScreen, trackedLabel: "Ring 3" },

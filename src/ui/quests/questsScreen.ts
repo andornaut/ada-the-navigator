@@ -344,6 +344,9 @@ export function createQuestsScreen(
     } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
+    let objectiveText: HTMLParagraphElement | undefined;
+    let objectiveBadge: HTMLElement | undefined;
+    let updateTrackButton: ((stop: boolean) => void) | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
     const scrollTop = focus.track ? card.body.scrollTop : 0;
     renderedTrackButton = undefined;
@@ -693,8 +696,12 @@ export function createQuestsScreen(
               if (initial.text) {
                 const p = document.createElement("p");
                 p.textContent = initial.text;
+                if (initial.className === "ada-quest-objective") {
+                  objectiveText = p;
+                }
                 if (initial.badge) {
-                  p.append(createTrackedBadge(document, initial.badge));
+                  objectiveBadge = createTrackedBadge(document, initial.badge);
+                  p.append(objectiveBadge);
                 }
                 section.append(p);
               }
@@ -711,14 +718,37 @@ export function createQuestsScreen(
     renderedTrack = trackKey(track);
     if (tracking && track !== null) {
       footerActions.set("track", () => {
+        const current = trackAction();
         if (
-          trackKey(trackAction()) === trackKey(track) &&
-          (track.stop ? tracking.stop(track.id) : tracking.track(track.id)) &&
-          !modal.hidden &&
-          selected === track.id
+          !current ||
+          current.id !== track.id ||
+          trackKey(current) !== renderedTrack ||
+          !(current.stop ? tracking.stop(current.id) : tracking.track(current.id)) ||
+          modal.hidden ||
+          selected !== track.id
         ) {
-          render({ track: true });
+          return;
         }
+        const next = trackAction();
+        if (!next || !updateTrackButton || !renderedTrackButton) {
+          render({ track: true });
+          return;
+        }
+        // Keep the same registered button under the touch's native follow-up click.
+        // The root can then suppress that click for the gesture it already handled.
+        renderedTrack = trackKey(next);
+        updateTrackButton(next.stop);
+        const face = entry && trackedFace(entry);
+        if (face && !objectiveBadge) {
+          objectiveBadge = createTrackedBadge(document, face);
+          objectiveText?.append(objectiveBadge);
+        } else if (!face && objectiveBadge) {
+          objectiveBadge.remove();
+          objectiveBadge = undefined;
+        }
+        card.fit();
+        focusTarget(renderedTrackButton);
+        signature = stateSignature();
       });
     }
     const detailBack = showingFlightLog || (entry && origin === "list");
@@ -732,9 +762,10 @@ export function createQuestsScreen(
       ...(track === null
         ? {}
         : {
-            track: track.stop
-              ? { actionId: "quest-untrack", label: STOP_TRACKING_LABEL }
-              : { actionId: "quest-track", label: TRACK_QUEST_LABEL },
+            track: {
+              actionId: "quest-track",
+              label: track.stop ? STOP_TRACKING_LABEL : TRACK_QUEST_LABEL,
+            },
           }),
     };
     footerActions.set("dismiss", back);
@@ -755,7 +786,7 @@ export function createQuestsScreen(
               let props = initial;
               const action = createStandardTextAction(root, initial.label, {
                 availability: () =>
-                  initial.action === "track" && trackKey(trackAction()) !== trackKey(track)
+                  initial.action === "track" && trackKey(trackAction()) !== renderedTrack
                     ? { kind: "disabled" }
                     : { kind: "available" },
                 current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
@@ -773,6 +804,10 @@ export function createQuestsScreen(
               }
               if (initial.action === "track") {
                 renderedTrackButton = button;
+                updateTrackButton = (stop) => {
+                  action.setLabel(stop ? STOP_TRACKING_LABEL : TRACK_QUEST_LABEL);
+                  action.refresh();
+                };
                 if (focus.track) {
                   questFocus = button;
                 }

@@ -565,13 +565,13 @@ export function createPennyMarkerLayer(
           style.markerShown?.(target);
         }
       }
-      // Each tracked marker's quest badge and short target label sit beside its chip, on the
-      // side toward Ada, and follow it (gameplay/quests.md "Tracked quest objective").
+      // The current quest label follows its chip both in the world and at the edge. Both
+      // surfaces stay inside the marker's single shared action.
       const labelled = new Set<string>();
       const placedLabels: (Vec & { height: number; width: number })[] = [];
       for (const entry of tracked) {
         const trackedAt = placements.find(({ target }) => target.id === entry.id);
-        if (!trackedAt || trackedAt.target.onScreen) {
+        if (!trackedAt) {
           continue;
         }
         let parts = trackedLabels.get(entry.id);

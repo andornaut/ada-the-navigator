@@ -13,7 +13,7 @@ export interface QuestFooterData {
   readonly pager?: { readonly page: number; readonly pages: number };
   /** Track quest, or Stop tracking for a tracked quest. */
   readonly track?: {
-    readonly actionId: "quest-track" | "quest-untrack";
+    readonly actionId: "quest-track";
     readonly label: string;
   };
 }

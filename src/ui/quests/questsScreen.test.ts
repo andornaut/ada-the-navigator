@@ -543,9 +543,17 @@ const trackableJob: QuestEntry = {
   line: { kind: "job", target: null, text: "Survey the signal" },
 };
 const trackButton = (root: QuestNode) =>
-  root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-track");
+  root
+    .querySelectorAll("button")
+    .find(
+      (button) => button.dataset.action === "quest-track" && button.textContent === "Track quest",
+    );
 const stopButton = (root: QuestNode) =>
-  root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-untrack");
+  root
+    .querySelectorAll("button")
+    .find(
+      (button) => button.dataset.action === "quest-track" && button.textContent === "Stop tracking",
+    );
 const clickQuestAction = (button: QuestNode) =>
   button.dispatchEvent(new Event("click", { cancelable: true }));
 /** Tracking where nothing is tracked, every given quest trackable. */
@@ -662,9 +670,9 @@ it("tracks in place, then Back returns to the same list page and row", () => {
   body.scrollTop = 18;
   const reveals = producer.reveal.mock.calls.length;
   clickQuestAction(button);
-  clickQuestAction(button);
   expect(track).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
   expect(trackButton(root)).toBeUndefined();
+  expect(stopButton(root)).toBe(button);
   expect(stopButton(root)?.textContent).toBe("Stop tracking");
   expect(document.activeElement).toBe(stopButton(root));
   expect(body.scrollTop).toBe(18);

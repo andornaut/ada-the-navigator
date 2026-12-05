@@ -6899,7 +6899,7 @@ export function batchCaptures(ctx) {
     await quests.locator('[data-quest-id^="job:1:"]').first().click();
     await page.waitForTimeout(300);
     await ctx.pageShot("quest-tracking-3-job.png");
-    const track = page.locator('[data-action="quest-track"]:visible');
+    const track = page.getByRole("button", { exact: true, name: "Track quest" });
     if (await track.count()) {
       await track.first().click();
       await page.waitForTimeout(300);
@@ -6933,65 +6933,92 @@ export function batchCaptures(ctx) {
 
   async function questTrackingLabel() {
     const viewport = { height: 360, width: 800 };
-    const model = flightModel(1);
-    const { flight } = model.state;
-    const [issuer] = stationsNear(ECONOMY, 1, 40000, flight.player);
-    assert.ok(issuer, "A Sunflower station issues the tracked hunt");
-    // Use the right edge outside the shield and the flight stick.
-    const target = at(flight, { x: 2400, y: 180 });
-    model.state.tasks[1] = {
-      id: "capture-search",
-      item: "a watering can",
-      kind: "job",
-      reward: 200,
-      spot: { x: target.x + 100, y: target.y + 100 },
-      station: issuer.id,
-      target: { ...target, id: "" },
-      type: "hunt",
-    };
-    assert.equal(model.trackQuest("job:1:capture-search"), true);
-    withoutEnemies(flight);
-    flight.dangerFor = 0;
-    await open(canonical(model, "quest-tracking-label"), { frozen: false, viewport });
-    const page = ctx.page();
-    await page.clock.resume();
-    const marker = page.locator('[data-target="job:capture-search:search"]');
-    const label = marker.locator(".ada-penny-tracked");
-    const quests = page.locator('[data-dialog="quests"]');
-    const detail = quests.locator(".ada-quest-content");
-    const stop = quests.locator('[data-action="quest-untrack"]:visible');
-    const track = quests.locator('[data-action="quest-track"]:visible');
-    const close = quests.locator('[data-action="quest-close"]:visible');
+    await inTurn(["edge", "world"], async (placement) => {
+      const name = `quest-tracking-label-${placement}`;
+      const model = flightModel(1);
+      const { flight } = model.state;
+      const [issuer] = stationsNear(ECONOMY, 1, 40000, flight.player);
+      assert.ok(issuer, "A Sunflower station issues the tracked hunt");
+      // The second target must be in the play area, away from the HUD and both sticks.
+      const target = at(flight, placement === "edge" ? { x: 2400, y: 180 } : { x: 190, y: 30 });
+      model.state.tasks[1] = {
+        id: "capture-search",
+        item: "a watering can",
+        kind: "job",
+        reward: 200,
+        spot: { x: target.x + 100, y: target.y + 100 },
+        station: issuer.id,
+        target: { ...target, id: "" },
+        type: "hunt",
+      };
+      assert.equal(model.trackQuest("job:1:capture-search"), true);
+      withoutEnemies(flight);
+      flight.dangerFor = 0;
+      await open(canonical(model, name), { frozen: false, viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      const marker = page.locator('[data-target="job:capture-search:search"]');
+      const label = marker.locator(".ada-penny-tracked");
+      const quests = page.locator('[data-dialog="quests"]');
+      const detail = quests.locator(".ada-quest-content");
+      const stop = quests.getByRole("button", { exact: true, name: "Stop tracking" });
+      const track = quests.getByRole("button", { exact: true, name: "Track quest" });
+      const close = quests.locator('[data-action="quest-close"]:visible');
 
-    await label.waitFor();
-    assert.match(await label.textContent(), /Search area/u);
-    await marker.click({ timeout: 5000 });
-    await stop.waitFor();
-    const fromChip = await detail.textContent();
-    await close.click();
-    await quests.waitFor({ state: "hidden" });
-    const box = await label.boundingBox();
-    assert.ok(box, "The Search area label is on screen");
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-    await stop.waitFor();
-    assert.equal(await detail.textContent(), fromChip, "The chip and label open the same quest");
-    await ctx.pageShot("quest-tracking-label-tracked.png");
+      await label.waitFor();
+      assert.match(await label.textContent(), /Search area/u);
+      await marker.click({ timeout: 5000 });
+      await stop.waitFor();
+      const fromChip = await detail.textContent();
+      await close.click();
+      await quests.waitFor({ state: "hidden" });
+      const box = await label.boundingBox();
+      assert.ok(box, "The Search area label is on screen");
+      const hit = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      assert.equal(
+        await page.evaluate(
+          ({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".ada-penny-tracked")),
+          hit,
+        ),
+        true,
+        "The label centre receives the touch",
+      );
+      await page.touchscreen.tap(hit.x, hit.y);
+      await stop.waitFor();
+      assert.equal(await detail.textContent(), fromChip, "The chip and label open the same quest");
+      await ctx.pageShot(`${name}-tracked.png`);
+      const original = await stop.elementHandle();
+      assert.ok(original, "The tracking toggle uses an attached native button");
 
-    await stop.click();
-    await track.waitFor();
-    await label.waitFor({ state: "hidden" });
-    assert.ok(await detail.isVisible(), "Stopping tracking keeps details open");
-    await ctx.pageShot("quest-tracking-label-stopped.png");
-    await track.click();
-    await stop.waitFor();
-    await label.waitFor();
-    assert.ok(await detail.isVisible(), "Resuming tracking keeps details open");
-    await stop.click();
-    await track.waitFor();
-    await label.waitFor({ state: "hidden" });
-    await close.click();
-    await quests.waitFor({ state: "hidden" });
-    assert.equal(await marker.count(), 0, "The stopped search marker stays gone in flight");
+      const tapTracking = async (from, to, offset) => {
+        const bounds = await from.boundingBox();
+        assert.ok(bounds);
+        await page.touchscreen.tap(bounds.x + bounds.width * offset, bounds.y + bounds.height / 2);
+        await to.waitFor();
+        await page.waitForTimeout(60);
+        assert.ok(await to.isVisible(), "A follow-up native click must not toggle back");
+        assert.equal(await original.evaluate((node) => node.isConnected), true);
+        assert.ok(await detail.isVisible(), "Tracking keeps the details open");
+      };
+      await tapTracking(stop, track, 0.5);
+      await label.waitFor({ state: "hidden" });
+      await ctx.pageShot(`${name}-stopped.png`);
+      await tapTracking(track, stop, 0.08);
+      await label.waitFor();
+      await tapTracking(stop, track, 0.92);
+      await label.waitFor({ state: "hidden" });
+      await tapTracking(track, stop, 0.5);
+      await tapTracking(stop, track, 0.5);
+      await label.waitFor({ state: "hidden" });
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("ada-the-navigator.save") ?? "{}").flight?.trackedJob ===
+          null,
+      );
+      await close.click();
+      await quests.waitFor({ state: "hidden" });
+      assert.equal(await marker.count(), 0, "The stopped search marker stays gone in flight");
+    });
   }
 
   // Chart sales (gameplay/quests.md "Chart sales") at 720x360, Ada beside Sunflower's nearest
@@ -7080,12 +7107,12 @@ export function batchCaptures(ctx) {
     const quests = page.locator('[data-dialog="quests"]');
     await quests.waitFor({ state: "visible" });
     await quests.locator('[data-quest-id="charts:1"]').click();
-    const track = page.locator('[data-action="quest-track"]:visible');
+    const track = page.getByRole("button", { exact: true, name: "Track quest" });
     await track.waitFor();
     await page.waitForTimeout(300);
     await ctx.pageShot("chart-track-1-quest.png");
     const detail = quests.locator(".ada-quest-content");
-    const stop = page.locator('[data-action="quest-untrack"]:visible');
+    const stop = page.getByRole("button", { exact: true, name: "Stop tracking" });
     await track.click();
     await stop.waitFor();
     assert.equal(await detail.locator(".ada-tracked-badge").count(), 1);
