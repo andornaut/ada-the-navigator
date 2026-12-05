@@ -1109,25 +1109,15 @@ other places "the mining hub", "the whale family" or "the settlement". So:
 
 ## Achievements
 
-Achievements cover story, map charting, helping, donations, Penny's finds and
-collections. Open the Achievements card from Menu or Pause and return to the
-same parent. Achievements and their progress survive Restart. None depends on
-a missable dialogue choice. A Penny find is a point of interest Penny sensed that Ada then
-reaches within 160 world units, counted once per point. Restart keeps the find
-count and starts a new list of found points.
+Open the Achievements card from Menu or Pause and return to the same
+parent. Achievements and their progress survive Restart. None depends on
+a missable dialogue choice.
 
 | Name               | Condition                                           |
 | ------------------ | --------------------------------------------------- |
 | New Navigator      | Finish the prologue.                                |
-| The Garden Begins  | Complete the Sunflower chapter.                     |
-| Time to Explore    | Complete the Whirlpool chapter.                     |
-| Steady Hands       | Complete the Needle chapter.                        |
-| Truth Teller       | Complete the Andromeda chapter.                     |
-| Room for Everyone  | Complete the Cartwheel chapter.                     |
-| Blockade Breaker   | Clear all three blockades in Phantom.               |
 | Home Again         | Complete Phantom’s final story quest.               |
 | Captain’s Challenge | Defeat an optional named captain in combat.        |
-| Smooth Flight      | Clear a Needle course without a speed rejection.  |
 | Cartographer       | Chart every landmark in one galaxy.                 |
 | Astra's Atlas      | Chart every landmark in all six galaxies.           |
 | Full Circle        | Reach 100% mapped in any galaxy.                     |
@@ -1138,7 +1128,6 @@ count and starts a new list of found points.
 | Friends Everywhere | Make every optional ally: quest and project allies. |
 | Good Cause         | Fund a community project.                           |
 | Community Builder  | Fund every community project.                       |
-| Good Nose          | Reach 10 things Penny sensed.                       |
 | Full Palette       | Own every ship paint.                               |
 | Fully Armed         | Upgrade one weapon to its final level.               |
 | Complete Arsenal    | Upgrade every weapon to its final level.             |
@@ -1158,12 +1147,17 @@ finale ally.
 Friends Everywhere counts the distinct allies in the eligible finale roster,
 from fully funded projects and the first completion of activities that supply
 an ally. Count eligibility even before the finale or when only some allies can
-appear at once. Blockade Breaker checks the three persisted broken blockade IDs.
-Steady Hands and Truth Teller use the existing chapter completion condition.
-Home Again uses Phantom’s final quest completion after the surrender and
-aftermath. Captain’s Challenge uses a combat victory over a captain from an
-optional named encounter, such as Sunflower’s optional capital or Needle’s
-Cadence. Required bosses and the flagship cannot earn that badge.
+appear at once.
+Home Again celebrates Phantom’s final quest. After Archie surrenders and the
+player finishes the aftermath conversation, play Astra’s line and the rose
+trophy notice when flight returns. Good Nose, Smooth Flight, Blockade Breaker
+and the five earlier chapter-completion badges are retired. Keep any earned
+IDs as history, separate from current catalog totals.
+
+Captain’s Challenge accepts a combat victory over any optional named captain:
+Tally in Sunflower, Cadence in Needle, Redact in Andromeda or Claim in
+Cartwheel. Sounder in Whirlpool and Archie in Phantom are required
+encounters and do not count.
 
 Local Regular counts completed station jobs in one galaxy. Good Neighbor
 counts four distinct station-job types across the campaign. Short and long
@@ -1172,13 +1166,6 @@ turn-ins, including repeat offers, and exclude chapter activities and
 community projects. Preserve any already-earned Good Neighbor badge.
 Initialize new progress from verifiable historical completions only. An
 aggregate count cannot identify their types or galaxies.
-
-Smooth Flight uses the four-ring Practice Channel or Needle’s repeatable
-course. The run must finish with all gates accepted and zero speed rejections
-on attempted crossings. Approaching quickly and braking in time is valid.
-The repeatable course gives pilots another chance after they finish practice.
-Persist the run’s eligibility across Save and Continue. A new run starts clean.
-Grant credit for a past run only when its clean result was recorded.
 
 Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
@@ -1237,15 +1224,8 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Achievement        | Astra                                                           |
 | ------------------ | --------------------------------------------------------------- |
 | New Navigator      | Ready, Navigator? We've got a lot of sky to explore.            |
-| The Garden Begins  | The outposts can share food, tools and parts now.               |
-| Time to Explore    | The whale and its family are together again.                    |
-| Steady Hands       | You found your rhythm through the Eye.                          |
-| Truth Teller       | Pip told the settlers, and together you lit the beacon again.   |
-| Room for Everyone  | Mica and the other miners can dock together now.                |
-| Blockade Breaker   | All three blockades are clear. Ships can reach the settlements. |
 | Home Again         | The fighting’s over. Let’s get you and Penny home.             |
 | Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.   |
-| Smooth Flight      | Four paws on the floor the whole way. I think Penny approves. |
 | Cartographer       | You charted every landmark in this galaxy.                      |
 | Astra's Atlas      | You've charted every landmark in all six galaxies.              |
 | Full Circle        | No blank spots left on this chart. Penny, you can stop looking now. |
@@ -1256,7 +1236,6 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Friends Everywhere | Every ally is ready to answer our call.                         |
 | Good Cause         | Your first community project is ready.                          |
 | Community Builder  | Every community project is funded.                              |
-| Good Nose          | Penny's nose led us to ten discoveries.                         |
 | Full Palette       | Every paint scheme is ready to wear.                            |
 | Fully Armed        | That weapon is as tuned as it gets. Ready when you are.    |
 | Complete Arsenal   | Every weapon at its best. Good thing you only need one trigger. |
@@ -1276,12 +1255,18 @@ surface waits for flight. Preserve urgent dialogue priority.
 
 ### Achievements card
 
-The card lists every achievement in catalog order. A locked entry
-shows its full name and condition in muted grey with a grey badge; an unlocked
-entry has an ink name and a coloured badge, as in Chibi. A locked counted
-achievement also shows its progress as `{have}/{need}`. Every count is lifetime
-progress and survives Restart; a landmark, project, ally or paint counts once
-however often Restart lets Ada repeat it:
+Show “{have} of {need} achievements unlocked” under the Achievements title
+on every page. Count current catalog entries across all pages and derive the
+total from that same catalog. Retired badge IDs and duplicate unlock records
+do not affect the count.
+
+The card lists every achievement in catalog order. Locked entries show their
+name and condition in muted grey with a grey badge. Unlocked entries show
+an ink name and a coloured badge. Show one progress format on a locked entry
+with tracked progress. Use “{have} of {need}” for counts and “{percent}% mapped”
+for Full Circle. Use the four job-type checkboxes for Good Neighbor. Counts
+are lifetime progress and survive Restart. A landmark, project, ally or paint
+counts once however often Restart lets Ada repeat it.
 
 | Name               | Counts                                                       |
 | ------------------ | ------------------------------------------------------------ |
@@ -1294,7 +1279,6 @@ however often Restart lets Ada repeat it:
 | Friends Everywhere | Optional allies ever made                                    |
 | Community Builder  | Community projects ever funded                               |
 | Galaxy Builder     | Community projects ever funded in that galaxy                |
-| Good Nose          | Penny finds ever made, of 10                                 |
 | Full Palette       | Ship paints ever owned, Classic included                     |
 | Fully Armed        | Highest level on any owned weapon, of the final level       |
 | Complete Arsenal   | Distinct weapons ever maxed, of 6                            |
@@ -1313,5 +1297,6 @@ other action at its left edge.
 | --------------------- | ---------------------------- |
 | `achievements`        | Achievements                 |
 | `achievement`         | Achievement unlocked: {name} |
-| `achievementProgress` | {have}/{need}                |
+| `achievementProgress` | {have} of {need}             |
+| `achievementsSummary` | {have} of {need} achievements unlocked |
 | `achievementsPage`    | {page}/{pages}               |
