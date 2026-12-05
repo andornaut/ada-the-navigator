@@ -207,14 +207,18 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
     let bottom = Math.floor(
       Math.min(reservedTop, shieldBox?.height ? shieldBox.y : reservedTop) - stackGap,
     );
-    const width = shortNoticeWidth(touch.map(box), {
-      bottom,
-      center: host.width / 2,
-      gap: SPACING.rowGap * unit,
-      top,
-    });
-    const maxWidth = `min(${units(CONVERSATION_BOX.maxWidth)}, ${SAFE_NOTICE_WIDTH}, ${pixels(width)})`;
-    for (const notice of [panel, equip, completion, achievement]) {
+    const touchBoxes = touch.map(box);
+    const noticeMaxWidth = (slotTop: number, slotBottom: number) => {
+      const width = shortNoticeWidth(touchBoxes, {
+        bottom: slotBottom,
+        center: host.width / 2,
+        gap: SPACING.rowGap * unit,
+        top: slotTop,
+      });
+      return `min(${units(CONVERSATION_BOX.maxWidth)}, ${SAFE_NOTICE_WIDTH}, ${pixels(width)})`;
+    };
+    const maxWidth = noticeMaxWidth(top, bottom);
+    for (const notice of [panel, equip, completion]) {
       if (notice.style.maxWidth !== maxWidth) {
         notice.style.maxWidth = maxWidth;
       }
@@ -278,7 +282,14 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       }
     };
     placeLabel(completion, completionLine);
-    placeLabel(achievement, achievementLine);
+    if (!achievement.hidden) {
+      achievement.style.maxWidth = maxWidth;
+      // A wider panel can only shorten the measured badge. Keep the controls it could touch
+      // at its conservative wrapped height, even if the final label fits on one line.
+      const badgeTop = Math.max(top, bottom - box(achievement).height);
+      achievement.style.maxWidth = noticeMaxWidth(badgeTop, bottom);
+      placeLabel(achievement, achievementLine);
+    }
   };
   const resize = new ResizeObserver(fit);
   for (const node of [parent, shield, ...touch, panel, equip, completion, achievement]) {

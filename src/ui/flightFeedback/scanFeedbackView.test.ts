@@ -323,12 +323,20 @@ describe("equipped weapon notice", () => {
 });
 
 it("reuses one rose achievement notice above the shield and clears it when the line yields", () => {
-  const { achievement, parent, shield, view } = setup();
+  const { achievement, parent, resize, shield, touch, view } = setup();
+  touch.offsetLeft = 520;
+  touch.offsetWidth = 70;
+  touch.offsetTop = 195;
+  touch.offsetHeight = 70;
   const [badge, label] = achievement.children;
   expect(achievement.hidden).toBe(true);
   view.renderAchievement("Greenhouse Ring", "achievement:project:greenhouseRing");
   expect(achievement.hidden).toBe(false);
   expect(achievement.style.top).toBe(lowerTop);
+  expect(achievement.style.maxWidth).toContain("720px)");
+  touch.offsetTop = 235;
+  resize();
+  expect(achievement.style.maxWidth).toContain("312px)");
   expect(achievement.style.pointerEvents).toBe("none");
   expect(badge?.attributes.get("aria-hidden")).toBe("true");
   expect(badge?.children[0]?.style.mask).toContain("#achievements");
