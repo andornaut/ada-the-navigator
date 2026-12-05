@@ -1096,11 +1096,9 @@ other places "the mining hub", "the whale family" or "the settlement". So:
 ## Achievements
 
 Achievements cover story, map charting, helping, donations, Penny's finds and
-collections. The start screen has an Achievements button, immediately left
-of Settings, that opens an Achievements card, as in Chibi. Achievements and their progress
-survive Restart. None needs a missable dialogue choice. Unlocking one shows the
-notice "Achievement: {name}"; one earned at home is announced at the start of
-the next flight. A Penny find is a point of interest Penny sensed that Ada then
+collections. Open the Achievements card from Menu or Pause and return to the
+same parent. Achievements and their progress survive Restart. None depends on
+a missable dialogue choice. A Penny find is a point of interest Penny sensed that Ada then
 reaches within 160 world units, counted once per point. Restart keeps the find
 count and starts a new list of found points.
 
@@ -1112,7 +1110,7 @@ count and starts a new list of found points.
 | Steady Hands       | Complete the Needle chapter.                        |
 | Truth Teller       | Complete the Andromeda chapter.                     |
 | Room for Everyone  | Complete the Cartwheel chapter.                     |
-| Blockade Breaker   | Break Admiral Archie's blockade in Phantom.         |
+| Blockade Breaker   | Clear all three blockades in Phantom.               |
 | Cartographer       | Chart every landmark in one galaxy.                 |
 | Astra's Atlas      | Chart every landmark in all six galaxies.           |
 | Helping Hand       | Complete a station job.                             |
@@ -1123,7 +1121,43 @@ count and starts a new list of found points.
 | Good Nose          | Reach 10 things Penny sensed.                       |
 | Full Palette       | Own every ship paint.                               |
 
-The card lists every achievement in table order; none is hidden. A locked entry
+Add one achievement per community project, with the project's name and the
+condition “Fully fund {project}.” Derive these entries from the project catalog
+in galaxy and project order, using stable project identities. Unlock on full
+funding. Good Cause and Community Builder still mark the first and final
+project milestones. The project itself retains its thank-you, world change
+and optional finale ally.
+
+Friends Everywhere counts the distinct allies in the eligible finale roster,
+from fully funded projects and the first completion of activities that supply
+an ally. Count eligibility even before the finale or when only some allies can
+appear at once. Blockade Breaker checks the three persisted broken blockade IDs.
+Steady Hands and Truth Teller use the existing chapter completion condition.
+Backfill these achievements and individual project badges silently from
+recorded save facts. Preserve existing unlocks and lifetime counts.
+
+### Unlock feedback
+
+Above the shield, show the trophy icon and “Achievement unlocked: {name}”.
+Astra speaks in the usual in-flight dialogue position. Put the trophy in the
+speaker badge and use a rose accent (`#efa6c4`) with a dark plum panel. Use
+the same accent on the notice border and trophy badge. Reuse the shared timed
+dialogue duration. Astra describes what Ada accomplished. The notice carries
+the achievement name.
+
+After a project, allow the keeper's thank-you to finish before celebrating.
+An achievement earned at home or under a covered flight surface waits for
+flight. Read one unlock at a time and preserve urgent dialogue priority.
+Related unlocks from one event may share an Astra line while each name gets
+its own notice. Show the project achievement first when its funding also
+unlocks Good Cause or Community Builder.
+
+- Greenhouse Ring: Astra says “The growers have room to share their harvest now.”
+- Cartographer: Astra says “You charted every landmark in this galaxy.”
+
+### Achievements card
+
+The card lists every achievement in catalog order. A locked entry
 shows its full name and condition in muted grey with a grey badge; an unlocked
 entry has an ink name and a coloured badge, as in Chibi. A locked counted
 achievement also shows its progress as `{have}/{need}`. Every count is lifetime
@@ -1143,11 +1177,11 @@ however often Restart lets Ada repeat it:
 The other achievements show no count. When the list is longer than the card, it
 pages with Previous, the page count and Next centred as one group on the
 footer's full row; a primary action in that row sits at its right edge and any
-other action at its left edge. Achievements is not on the pause card.
+other action at its left edge.
 
-| Key                   | Text                |
-| --------------------- | ------------------- |
-| `achievements`        | Achievements        |
-| `achievement`         | Achievement: {name} |
-| `achievementProgress` | {have}/{need}       |
-| `achievementsPage`    | {page}/{pages}      |
+| Key                   | Text                         |
+| --------------------- | ---------------------------- |
+| `achievements`        | Achievements                 |
+| `achievement`         | Achievement unlocked: {name} |
+| `achievementProgress` | {have}/{need}                |
+| `achievementsPage`    | {page}/{pages}               |
