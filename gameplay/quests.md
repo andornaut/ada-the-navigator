@@ -1125,10 +1125,14 @@ count and starts a new list of found points.
 | Truth Teller       | Complete the Andromeda chapter.                     |
 | Room for Everyone  | Complete the Cartwheel chapter.                     |
 | Blockade Breaker   | Clear all three blockades in Phantom.               |
+| Home Again         | Complete Phantom’s final story quest.               |
+| Captain’s Challenge | Defeat an optional named captain in combat.        |
+| Smooth Flight      | Clear a Needle course without a speed rejection.  |
 | Cartographer       | Chart every landmark in one galaxy.                 |
 | Astra's Atlas      | Chart every landmark in all six galaxies.           |
 | Helping Hand       | Complete a station job.                             |
-| Good Neighbor      | Complete 25 station jobs or repeatable activities.  |
+| Local Regular      | Complete five station jobs in one galaxy.           |
+| Good Neighbor      | Complete a survey, hunt, delivery and rescue job.   |
 | Friends Everywhere | Make every optional ally: quest and project allies. |
 | Good Cause         | Fund a community project.                           |
 | Community Builder  | Fund every community project.                       |
@@ -1147,6 +1151,26 @@ from fully funded projects and the first completion of activities that supply
 an ally. Count eligibility even before the finale or when only some allies can
 appear at once. Blockade Breaker checks the three persisted broken blockade IDs.
 Steady Hands and Truth Teller use the existing chapter completion condition.
+Home Again uses Phantom’s final quest completion after the surrender and
+aftermath. Captain’s Challenge uses a combat victory over a captain from an
+optional named encounter, such as Sunflower’s optional capital or Needle’s
+Cadence. Required bosses and the flagship cannot earn that badge.
+
+Local Regular counts completed station jobs in one galaxy. Good Neighbor
+counts four distinct station-job types across the campaign. Short and long
+delivery are the same type for this achievement. Count successful
+turn-ins, including repeat offers, and exclude chapter activities and
+community projects. Preserve any already-earned Good Neighbor badge.
+Initialize new progress from verifiable historical completions only. An
+aggregate count cannot identify their types or galaxies.
+
+Smooth Flight uses the four-ring Practice Channel or Needle’s repeatable
+course. The run must finish with all gates accepted and zero speed rejections
+on attempted crossings. Approaching quickly and braking in time is valid.
+The repeatable course gives pilots another chance after they finish practice.
+Persist the run’s eligibility across Save and Continue. A new run starts clean.
+Grant credit for a past run only when its clean result was recorded.
+
 Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
 project unlock IDs stay earned in save history and are omitted from the card.
@@ -1177,10 +1201,14 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Truth Teller       | Pip told the settlers, and together you lit the beacon again.   |
 | Room for Everyone  | Mica and the other miners can dock together now.                |
 | Blockade Breaker   | All three blockades are clear. Ships can reach the settlements. |
+| Home Again         | The fighting’s over. Let’s get you and Penny home.             |
+| Captain’s Challenge | Captain on the chart, then off the chart. Nice flying, Ada.   |
+| Smooth Flight      | Four paws on the floor the whole way. I think Penny approves. |
 | Cartographer       | You charted every landmark in this galaxy.                      |
 | Astra's Atlas      | You've charted every landmark in all six galaxies.              |
 | Helping Hand       | That's your first station job finished.                         |
-| Good Neighbor      | Twenty-five jobs done. A lot of people have counted on you.     |
+| Local Regular      | Five jobs in one galaxy. Think they’ve learned our names yet?  |
+| Good Neighbor      | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag. |
 | Friends Everywhere | Every ally is ready to answer our call.                         |
 | Good Cause         | Your first community project is ready.                          |
 | Community Builder  | Every community project is funded.                              |
@@ -1208,7 +1236,8 @@ however often Restart lets Ada repeat it:
 | ------------------ | ------------------------------------------------------------ |
 | Cartographer       | Landmarks ever charted in the galaxy with the most           |
 | Astra's Atlas      | Landmarks ever charted across all six galaxies               |
-| Good Neighbor      | Station jobs and repeatable activities ever completed, of 25 |
+| Local Regular      | Completed station jobs in the galaxy with the most, of 5     |
+| Good Neighbor      | Distinct completed station-job types, of 4                   |
 | Friends Everywhere | Optional allies ever made                                    |
 | Community Builder  | Community projects ever funded                               |
 | Galaxy Builder     | Community projects ever funded in that galaxy                |
