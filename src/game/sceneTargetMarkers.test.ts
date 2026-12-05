@@ -5,7 +5,14 @@ import { CONTENT } from "../data/content.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { acknowledgeCacheSprite, acknowledgeTargetDraws } from "./sceneTargetMarkers.ts";
+import {
+  acknowledgeCacheSprite,
+  acknowledgePrimitiveTarget,
+  acknowledgeTargetDraws,
+  beginPoiArtFrame,
+  poiArtTops,
+  recordPoiArtTop,
+} from "./sceneTargetMarkers.ts";
 
 function fixture() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -141,4 +148,44 @@ describe("actual target render acknowledgment", () => {
       expect(f.displayed).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("current POI art top", () => {
+  it("combines the highest emitted layer and discards stale frames", () => {
+    const scene = {};
+    const flight = {};
+    beginPoiArtFrame(scene, flight);
+    recordPoiArtTop(scene, "seed-cloud", 156.75);
+    recordPoiArtTop(scene, "seed-cloud", 172.55);
+    recordPoiArtTop(scene, "missing", Infinity);
+    expect(poiArtTops(scene, flight)?.get("seed-cloud")).toBe(156.75);
+    expect(poiArtTops(scene, flight)?.has("missing")).toBe(false);
+    expect(poiArtTops(scene, {})).toBeUndefined();
+    beginPoiArtFrame(scene, flight);
+    recordPoiArtTop(scene, "seed-cloud", 172.55);
+    expect(poiArtTops(scene, flight)?.get("seed-cloud")).toBe(172.55);
+  });
+
+  it("uses the primitive's stroke top and keeps knowledge acknowledgment independently covered", () => {
+    const { context, displayed } = fixture();
+    const flight = context.model.state.flight!;
+    beginPoiArtFrame(context, flight);
+    context.settingsOpen = true;
+    acknowledgePrimitiveTarget(
+      context,
+      { alpha: 1, visible: true },
+      {
+        center: { x: 360, y: 180 },
+        filled: false,
+        height: 36,
+        kind: "ellipse",
+        strokeWidth: 1,
+        width: 36,
+      },
+      "landmark:1:30",
+      true,
+    );
+    expect(poiArtTops(context, flight)?.get("landmark:1:30")).toBe(161.5);
+    expect(displayed).not.toHaveBeenCalled();
+  });
 });

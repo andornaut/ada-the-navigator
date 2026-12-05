@@ -5,6 +5,34 @@ import { explorationWreckSite } from "../model/flight/index.ts";
 import type { GameModel } from "../model/game/index.ts";
 import { edgeMarkerKind } from "../model/index.ts";
 
+const poiArtFrames = new WeakMap<object, { flight: object; tops: Map<string, number> }>();
+
+/** Discard the previous draw before any of this frame's world art is placed. */
+export function beginPoiArtFrame(scene: object, flight: object | null): void {
+  if (!flight) {
+    poiArtFrames.delete(scene);
+    return;
+  }
+  const tops = poiArtFrames.get(scene)?.tops ?? new Map<string, number>();
+  tops.clear();
+  poiArtFrames.set(scene, { flight, tops });
+}
+
+export function poiArtTops(
+  scene: object,
+  flight: object | null,
+): ReadonlyMap<string, number> | undefined {
+  const frame = poiArtFrames.get(scene);
+  return flight && frame?.flight === flight ? frame.tops : undefined;
+}
+
+export function recordPoiArtTop(scene: object, id: string, top: number): void {
+  const tops = poiArtFrames.get(scene)?.tops;
+  if (tops && Number.isFinite(top)) {
+    tops.set(id, Math.min(tops.get(id) ?? Infinity, top));
+  }
+}
+
 interface DrawnTarget {
   readonly alpha: number;
   readonly visible: boolean;
@@ -319,14 +347,42 @@ function primitiveDisplayed(
   );
 }
 
+function primitiveTop(shape: PrimitiveTargetShape): number {
+  const half = (shape.strokeWidth ?? 0) / 2;
+  if (shape.kind === "ellipse") {
+    return shape.center.y - shape.height / 2 - half;
+  }
+  let top = Infinity;
+  const count = shape.closed ? shape.points.length : shape.points.length - 1;
+  for (let i = 0; i < count; i++) {
+    const a = shape.points[i]!;
+    const b = shape.points[(i + 1) % shape.points.length]!;
+    const dx = b.x - a.x;
+    const length = Math.hypot(dx, b.y - a.y);
+    if (length > 0) {
+      top = Math.min(top, Math.min(a.y, b.y) - (half * Math.abs(dx)) / length);
+    }
+  }
+  return top;
+}
+
 /** Called only after the named target's existing primitive draw command has executed. */
 export function acknowledgePrimitiveTarget(
   context: PrimitiveDrawContext,
   ink: DrawVisibility,
   shape: PrimitiveTargetShape,
   id: string,
+  landmark = false,
 ): void {
-  if (primitiveDisplayed(context, ink, shape)) {
+  const site = poiArtFrames.has(context) && (landmark ? id : explorationWreckSite(id));
+  const acknowledge = context.model.state.flight && targetDrawVisible(context);
+  if ((!site && !acknowledge) || !visibleInk(ink) || !primitiveTargetInView(shape)) {
+    return;
+  }
+  if (site) {
+    recordPoiArtTop(context, site, primitiveTop(shape));
+  }
+  if (acknowledge) {
     context.model.markerTargetDisplayed(id);
   }
 }

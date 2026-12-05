@@ -260,3 +260,21 @@ describe("tracked objective placement", () => {
     );
   });
 });
+
+it("clears the visible POI art with the marker's full ink extent and keeps the same edge ray", () => {
+  const target = { ...marker("seed-cloud", -20, 40), onScreen: true, symbol: "seedCloud" } as const;
+  const style = {
+    ...context,
+    artTops: new Map([[target.id, 164]]),
+    extent: () => ({ height: 32, offset: { x: 0, y: 3 }, width: 24 }),
+  };
+  const [world] = layoutTargetMarkers(style, [target]);
+  expect(world?.at).toEqual({ x: 300, y: 141 });
+  expect(world?.edge).toBeUndefined();
+  const noRoom = { ...style, artTops: new Map([[target.id, 15]]) };
+  expect(layoutTargetMarkers(noRoom, [target])).toEqual([]);
+  const edge = { ...target, onScreen: false };
+  expect(layoutTargetMarkers(noRoom, [edge])).toEqual(
+    layoutTargetMarkers({ ...style, artTops: undefined }, [edge]),
+  );
+});

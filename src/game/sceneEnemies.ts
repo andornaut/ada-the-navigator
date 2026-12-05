@@ -37,7 +37,12 @@ import { hullPosition } from "../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { enemySpeedFraction } from "../model/ai/index.ts";
-import { activeEnemyBeams, activeRingEmissions, type EnemyBeam } from "../model/flight/index.ts";
+import {
+  activeEnemyBeams,
+  activeRingEmissions,
+  type EnemyBeam,
+  explorationWreckSite,
+} from "../model/flight/index.ts";
 import {
   enemyEquipmentDefinition,
   enemyHull,
@@ -53,6 +58,7 @@ import {
   keylineReach,
   keylineSilhouette,
   keylineSprite,
+  recordPoiSpriteTop,
 } from "./sceneHud.ts";
 import type { Asset } from "./sceneShared.ts";
 import { drawTaper, groupTexture, objectSprite } from "./sceneSprites.ts";
@@ -333,6 +339,7 @@ export function drawEnemySprite(
     return;
   }
   const depth = playDepth(point.y);
+  const wreckSite = explorationWreckSite(id);
   const drawn: { displayHeight: number; frame: Textures.Frame; originY: number; y: number }[] = [];
   sprites.forEach((part, index) => {
     const key = part.hardpoint === null ? id : partKey(id, `${part.layer}:${part.hardpoint}`);
@@ -344,6 +351,9 @@ export function drawEnemySprite(
       .setDepth(depth + index * 1e-7);
     // Every part's keyline shares one slot beneath the whole craft, so they join as one shape.
     keylineSprite(scene, enemy.archetype, key, sprite, depth - 2e-6);
+    if (wreckSite) {
+      recordPoiSpriteTop(scene, wreckSite, sprite, keylineReach(scene, enemy.archetype));
+    }
     drawn.push(sprite);
     const hp = part.hardpoint === null ? undefined : state(part.hardpoint)?.hp;
     if (hp !== undefined && scene.hitFlashes.observe(key, hp, scene.time.now)) {
@@ -427,8 +437,22 @@ export function drawSalvaged(
     texels,
   );
   group.clear();
+  const wreckSite = explorationWreckSite(id);
   const stamps = sprites.map((part) => {
     const frame = scene.textures.getFrame(part.frame.id);
+    if (wreckSite) {
+      recordPoiSpriteTop(
+        scene,
+        wreckSite,
+        {
+          displayHeight: part.frame.displayHeight!,
+          frame,
+          originY: part.frame.pivot.y,
+          y: point.y + part.offset.y,
+        },
+        grow,
+      );
+    }
     return {
       config: {
         originX: part.frame.pivot.x,

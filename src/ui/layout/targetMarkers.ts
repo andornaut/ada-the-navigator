@@ -23,6 +23,8 @@ export interface TargetMarkerExtent {
 }
 export interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
   readonly area: Rect;
+  /** Top of the target's visible world artwork in logical game coordinates, by target id. */
+  readonly artTops?: ReadonlyMap<string, number> | undefined;
   /** Actual HUD and dialogue footprints, in the same logical coordinates as area. */
   readonly blocked: readonly Rect[];
   /** Rendered visible bounds, including an emitted outline, in current logical units. */
@@ -88,7 +90,7 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
   const centre = gameAreaPoint(context.player, context.player);
   return [...markers]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map((target) => {
+    .flatMap((target) => {
       const size = context.extent(target);
       if (!(size.width > 0 && size.height > 0) || !Number.isFinite(size.width + size.height)) {
         throw new RangeError("Invalid visible target marker extent");
@@ -102,19 +104,21 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
       };
       const destination = gameAreaPoint(context.player, target);
       const inWorld = target.identified && target.onScreen === true;
+      const artTop = inWorld ? context.artTops?.get(target.id) : undefined;
+      const above = (artTop ?? destination.y) - context.gap - size.height / 2 - offset.y;
+      // Clamping this pin to the upper edge would put its ink back over the artwork.
+      if (artTop !== undefined && above < rect.y) {
+        return [];
+      }
       const at = inWorld
         ? {
             x: clamp(rect.x, rect.x + rect.width, destination.x),
-            y: clamp(
-              rect.y,
-              rect.y + rect.height,
-              destination.y - context.gap - size.height / 2 - offset.y,
-            ),
+            y: clamp(rect.y, rect.y + rect.height, above),
           }
         : edgePoint(rect, 0, centre, destination);
       const box = bounds(size, at);
       const crowded = [...context.blocked, ...placed].some((other) => overlaps(box, other));
       placed.push(box);
-      return { at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target };
+      return [{ at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target }];
     });
 }

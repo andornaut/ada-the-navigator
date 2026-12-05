@@ -26,6 +26,7 @@ import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/inde
 import { createUseCallout } from "./chrome/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture } from "./sceneAssets.ts";
+import { recordPoiArtTop } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
 export type HudContext = Partial<Pick<GameScene, "fieldLight">> &
@@ -220,6 +221,23 @@ export function frameTop(
   const fraction = row / height;
   scene.frameTops.set(key, fraction);
   return fraction;
+}
+
+/** The placed POI frame's visible ink and the reach of its keyline, when drawn. */
+export function recordPoiSpriteTop(
+  scene: Pick<HudContext, "frameTops">,
+  id: string,
+  sprite: Pick<GameObjects.Image, "displayHeight" | "frame" | "originY" | "y">,
+  keyline: number,
+): void {
+  const { displayHeight, frame, originY, y } = sprite;
+  const rowAt = (fraction: number) =>
+    fraction < 1
+      ? y + (fraction - originY - 0.5 / Math.max(1, frame.cutHeight)) * displayHeight
+      : Infinity;
+  const ink = rowAt(frameTop(scene, frame, 1 / 255));
+  const outline = keyline > 0 ? rowAt(frameTop(scene, frame)) - keyline : Infinity;
+  recordPoiArtTop(scene, id, Math.min(ink, outline));
 }
 
 /**

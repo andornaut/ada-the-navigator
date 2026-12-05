@@ -224,7 +224,7 @@ import {
   screenToWorld,
   TITLE_SCREEN_KEY,
 } from "./sceneShared.ts";
-import { acknowledgeTargetDraws } from "./sceneTargetMarkers.ts";
+import { acknowledgeTargetDraws, beginPoiArtFrame } from "./sceneTargetMarkers.ts";
 import {
   buildScene,
   flushScene,
@@ -1190,6 +1190,7 @@ export class GameScene extends Scene {
       this.needleFlight = flight ?? undefined;
     }
     this.ink.clear();
+    beginPoiArtFrame(this, flight);
     this.destinationPlaceholderTops.clear();
     clearPhantomSong(this);
     clearPhantomJump(this);

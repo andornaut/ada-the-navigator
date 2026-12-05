@@ -157,6 +157,7 @@ import {
 import { coverShip, endJump, jumpScene } from "./sceneJump.ts";
 import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
+import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 const scanViews = new WeakMap<
   object,
@@ -1762,6 +1763,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     flight?.player ?? { x: 0, y: 0 },
     area,
     {
+      artTops: poiArtTops(scene, flight),
       blocked,
       color: `#${scene.palette.pointOfInterest.toString(16).padStart(6, "0")}`,
       light: scene.light,

@@ -54,7 +54,14 @@ import {
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { drawAndromedaLaneCourier } from "./sceneAndromeda.ts";
-import { drawCraftJets, drawPulse, keylineEdges, keylineSprite } from "./sceneHud.ts";
+import {
+  drawCraftJets,
+  drawPulse,
+  keylineEdges,
+  keylineReach,
+  keylineSprite,
+  recordPoiSpriteTop,
+} from "./sceneHud.ts";
 import {
   GLIDE_SECONDS,
   REDUCED_FADE_SECONDS,
@@ -495,6 +502,7 @@ export function drawJobs(scene: WorldContext): void {
             width: width!,
           },
           key,
+          true,
         );
       }
     } else if (landmark.kind === "wreck") {
@@ -513,6 +521,7 @@ export function drawJobs(scene: WorldContext): void {
         scene.ink,
         { closed: true, filled: false, kind: "path", points: hull, strokeWidth: 2 },
         key,
+        true,
       );
     } else {
       scene.ink.fillStyle(scene.palette.pointOfInterest, 0.9);
@@ -522,6 +531,7 @@ export function drawJobs(scene: WorldContext): void {
         scene.ink,
         { center: point, filled: true, height: 8, kind: "ellipse", width: 8 },
         key,
+        true,
       );
       scene.ink.lineStyle(1, scene.palette.pointOfInterest, 0.7 - pulse * 0.5);
       scene.ink.strokeCircle(point.x, point.y, 10 + pulse * 18);
@@ -537,6 +547,7 @@ export function drawJobs(scene: WorldContext): void {
           width: 2 * (10 + pulse * 18),
         },
         key,
+        true,
       );
     }
     if (!scene.settingsOpen) {
@@ -695,6 +706,12 @@ export function drawLandmarkLayer(
   if (style.keyline) {
     keylineSprite(scene, style.keyline, key, sprite);
   }
+  recordPoiSpriteTop(
+    scene,
+    spriteOwner(key),
+    sprite,
+    style.keyline ? keylineReach(scene, style.keyline) : 0,
+  );
 }
 
 /**

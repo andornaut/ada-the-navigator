@@ -39,6 +39,7 @@ import type { PauseState } from "../ui/pause/index.ts";
 import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
+import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 // Execute production UI wiring against the real model without loading Phaser's DOM.
 const source = ts.createSourceFile(
@@ -560,6 +561,7 @@ describe("conversation exposure under covering cards", () => {
       document,
       markerFootprints: footprints,
       pennyLayers,
+      poiArtTops,
       safeGameArea,
       scanViews: new WeakMap(),
       showNetworkPlay: networkPlay,

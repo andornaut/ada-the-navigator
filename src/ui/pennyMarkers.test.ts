@@ -409,6 +409,52 @@ it("binds a marker before publication and rolls back a failed append", () => {
   ui.destroy();
 });
 
+it("omits a POI button and its label while the artwork reaches the top", () => {
+  const open = vi.fn();
+  const shown = vi.fn();
+  const { layer, root, ui } = interactiveMarkerLayer({ available: () => true, open });
+  const target = {
+    ...marker,
+    identified: true,
+    onScreen: true,
+    symbol: "seedCloud",
+    trackedLabel: "Petal Seed Trail Acorn",
+    x: -10,
+    y: -10,
+  } as const;
+  const place = (artTop: number) =>
+    ui.place(
+      { x: 0, y: 0 },
+      { height: 360, width: 720, x: 0, y: 0 },
+      {
+        artTops: new Map([[target.id, artTop]]),
+        color: "white",
+        light: false,
+        markerShown: shown,
+      },
+      [target],
+    );
+  place(100);
+  const button = layer.children[0]!;
+  const held = resolveAdaHoldAction(root as unknown as HTMLElement, button);
+  expect(held?.available()).toBe(true);
+  place(10);
+  expect(button.hidden).toBe(true);
+  expect(PENNY_MARKERS_STYLE).toContain(".ada-penny-marker[hidden]{display:none}");
+  expect(button.children).toHaveLength(5);
+  expect(shown).toHaveBeenCalledTimes(1);
+  expect(held?.available()).toBe(false);
+  button.dispatchEvent(new Event("click"));
+  held?.activate();
+  expect(open).not.toHaveBeenCalled();
+  place(100);
+  expect(layer.children).toEqual([button]);
+  expect(button.hidden).toBe(false);
+  button.dispatchEvent(new Event("click"));
+  expect(open).toHaveBeenCalledExactlyOnceWith(target, button);
+  ui.destroy();
+});
+
 it("activates the latest marker once and gates hidden, unavailable, and removed entries", () => {
   const open = vi.fn();
   let available = true;

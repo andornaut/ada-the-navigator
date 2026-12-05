@@ -50,6 +50,7 @@ export const PENNY_MARKERS_STYLE = `
 .ada-penny-marker{position:absolute;box-sizing:border-box;width:${units(SIZE)};
 height:${units(SIZE)};border:0;border-radius:50%;display:grid;place-items:center;
 color:${MAP_COLORS.ink};background:none;forced-color-adjust:none}
+.ada-penny-marker[hidden]{display:none}
 button.ada-penny-marker{appearance:none;padding:0;overflow:visible;pointer-events:auto;cursor:pointer}
 button.ada-penny-marker:focus-visible{outline:none}
 .ada-penny-shape{position:absolute;left:${units(RADIUS - PENNY_MARKER.pointer.apex)};
@@ -189,6 +190,7 @@ function chipBadges(marker: PennyMarker): { lead: boolean; repeat: boolean } {
 type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen" | "trackedLabel">;
 
 interface DirectionStyle {
+  readonly artTops?: ReadonlyMap<string, number> | undefined;
   readonly blocked?: readonly Rect[];
   readonly color: string;
   /** Whether the field draws foreground edges, so each enemy marker draws over its outline. */
@@ -384,7 +386,7 @@ export function createPennyMarkerLayer(
           availability: () => ({ kind: "available" }),
           run: () => open(item.marker, node),
         },
-        current: () => available(),
+        current: () => !node.hidden && available(),
         nativeClickOwner: "factory",
         slopPx: () => SCROLL.dragThreshold * readViewUnit(node),
       },
@@ -588,6 +590,7 @@ export function createPennyMarkerLayer(
       const placements = layoutTargetMarkers(
         {
           area,
+          artTops: style.artTops,
           blocked: style.blocked ?? [],
           extent: (target) => extents.get(target.id)!,
           gap: SPACING.rowGap,
@@ -599,6 +602,14 @@ export function createPennyMarkerLayer(
         },
         markers,
       );
+      const placedIds = new Set(placements.map(({ target }) => target.id));
+      for (const marker of markers) {
+        const node = nodes.get(marker.id)!.element;
+        const hidden = !placedIds.has(marker.id);
+        if (node.hidden !== hidden) {
+          node.hidden = hidden;
+        }
+      }
       for (const { at, crowded, target } of placements) {
         const { element: node } = nodes.get(target.id)!;
         node.dataset.crowded = String(crowded);
