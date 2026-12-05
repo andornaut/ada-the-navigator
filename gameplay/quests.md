@@ -1130,6 +1130,8 @@ count and starts a new list of found points.
 | Smooth Flight      | Clear a Needle course without a speed rejection.  |
 | Cartographer       | Chart every landmark in one galaxy.                 |
 | Astra's Atlas      | Chart every landmark in all six galaxies.           |
+| Full Circle        | Reach 100% mapped in any galaxy.                     |
+| Six Full Circles   | Reach 100% mapped in all six galaxies.               |
 | Helping Hand       | Complete a station job.                             |
 | Local Regular      | Complete five station jobs in one galaxy.           |
 | Good Neighbor      | Complete a survey, hunt, delivery and rescue job.   |
@@ -1175,6 +1177,18 @@ Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
 project unlock IDs stay earned in save history and are omitted from the card.
 
+Full Circle and Six Full Circles use the local Map’s “% mapped” measure.
+It counts the explored area within the 25,000-world-unit charting circle
+around each galaxy’s center. Exactly 100% is required in each qualifying
+galaxy. Discovering or scanning landmarks has its own achievements,
+Cartographer and Astra’s Atlas.
+
+Full Circle shows the highest mapped percentage in any galaxy. Six Full
+Circles counts how many galaxies have reached 100%, out of six. Record each
+qualifying galaxy once as lifetime achievement progress. Use saved map
+coverage to backfill qualifying galaxies silently and preserve credit across
+campaign rewinds.
+
 ### Unlock feedback
 
 Above the shield, show the trophy icon and “Achievement unlocked: {name}”.
@@ -1206,6 +1220,8 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Smooth Flight      | Four paws on the floor the whole way. I think Penny approves. |
 | Cartographer       | You charted every landmark in this galaxy.                      |
 | Astra's Atlas      | You've charted every landmark in all six galaxies.              |
+| Full Circle        | No blank spots left on this chart. Penny, you can stop looking now. |
+| Six Full Circles   | Six maps filled in. I think that calls for six treats, Penny.      |
 | Helping Hand       | That's your first station job finished.                         |
 | Local Regular      | Five jobs in one galaxy. Think they’ve learned our names yet?  |
 | Good Neighbor      | Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag. |
@@ -1236,6 +1252,8 @@ however often Restart lets Ada repeat it:
 | ------------------ | ------------------------------------------------------------ |
 | Cartographer       | Landmarks ever charted in the galaxy with the most           |
 | Astra's Atlas      | Landmarks ever charted across all six galaxies               |
+| Full Circle        | Highest percentage mapped in any galaxy, of 100             |
+| Six Full Circles   | Galaxies ever 100% mapped, of 6                               |
 | Local Regular      | Completed station jobs in the galaxy with the most, of 5     |
 | Good Neighbor      | Distinct completed station-job types, of 4                   |
 | Friends Everywhere | Optional allies ever made                                    |
