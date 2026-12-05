@@ -159,9 +159,12 @@ class Element {
       (this.listeners.get(type) ?? []).filter((listener) => listener !== callback),
     );
   }
-  append(...nodes: Element[]) {
+  append(...nodes: (Element | string)[]) {
     for (const node of nodes) {
-      this.insertBefore(node, null);
+      this.insertBefore(
+        typeof node === "string" ? Object.assign(new Element("#text"), { textContent: node }) : node,
+        null,
+      );
     }
   }
   readonly setPointerCapture = vi.fn();
@@ -212,7 +215,8 @@ class Element {
     }
     this.parent = null;
   }
-  replaceChildren(...nodes: Element[]) {
+  replaceChildren(...nodes: (Element | string)[]) {
+    this.#text = "";
     for (const child of [...this.children]) {
       child.remove();
     }
