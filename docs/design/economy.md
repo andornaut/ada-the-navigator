@@ -48,3 +48,4 @@ prices and pacing.
 | ada-0518 | Name the shop engine upgrade Engine                                                    | [ada-0518.md](../work/ada-0518.md) |
 | ada-0519 | Center Shop descriptions and put ammo quantities in titles                             | [ada-0519.md](../work/ada-0519.md) |
 | ada-0521 | Use plain weapon names on Shop upgrade offers                                          | [ada-0521.md](../work/ada-0521.md) |
+| ada-0524 | Increase tractor beam pull speed by equipment tier                                     | [ada-0524.md](../work/ada-0524.md) |
