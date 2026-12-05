@@ -9,7 +9,7 @@ import {
   type JobRewardKind,
   type JobType,
 } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
+import { taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { dropRandom } from "./drops.ts";
@@ -248,7 +248,7 @@ export function explorationLeadOffer(
   } else {
     target = huntTarget(context, next, station, { allowFallback: true, world });
   }
-  return target && { ...target, id, reward, station: station.id, type };
+  return target && { ...target, id, reward, rewardIsFinal: true, station: station.id, type };
 }
 
 /** A new discovery replaces the untaken lead. A held lead keeps its original drop state. */
@@ -292,12 +292,23 @@ function makeOffer(
         ...target,
         id: `job:${made}`,
         reward,
+        rewardIsFinal: true,
         station: station.id,
         type,
       };
     }
   }
   return null;
+}
+
+/** Reprice an unaccepted legacy posting without changing its slot, target, or identity. */
+function priceOffer(galaxy: GalaxyNumber, station: StationSite, offer: JobOffer): JobOffer {
+  const reward = byPosition(JOB_REWARDS, galaxy)[
+    rewardKind(offer.type, distance(offer.target, station))
+  ];
+  return offer.rewardIsFinal || reward === undefined
+    ? offer
+    : { ...offer, reward, rewardIsFinal: true };
 }
 
 /**
@@ -330,6 +341,8 @@ export function stationBoard(
       } else {
         board.splice(slot--, 1);
       }
+    } else if (offer.id !== held?.id || offer.station !== held.station) {
+      board[slot] = priceOffer(context.galaxy, station, offer);
     }
   }
   const ordinary = board.filter((offer) => !isPostedLead(offer));
@@ -401,6 +414,7 @@ export function acceptJob(
   station: string,
   id: string,
   book: JobBook,
+  issuer?: StationSite,
 ): "accepted" | "busy" | "missing" {
   const offer = book.jobs.boards[galaxy]?.[station]?.find((entry) => entry.id === id);
   if (!offer) {
@@ -411,7 +425,7 @@ export function acceptJob(
   }
   // A delivery's item loads at once into the job's own carried-item slot.
   book.tasks[galaxy] = {
-    ...structuredClone(offer),
+    ...structuredClone(issuer ? priceOffer(galaxy, issuer, offer) : offer),
     kind: "job",
     ...(offer.type === "delivery" ? { carrying: true } : {}),
   };
@@ -465,7 +479,7 @@ export function completeJob(
       board.splice(slot, 1);
     }
   }
-  return questReward(held.reward);
+  return taskReward(held);
 }
 
 /**

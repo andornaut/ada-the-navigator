@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
@@ -56,7 +55,7 @@ it("remembers a real scan across Continue and pays an explicitly accepted later 
   const beforeReward = resumed.state.economy.stardust;
   expect(resumed.acceptJob(offer.id)).toBe("accepted");
   expect(resumed.state.tasks[1]).toBeUndefined();
-  expect(resumed.state.economy.stardust - beforeReward).toBe(questReward(offer.reward));
+  expect(resumed.state.economy.stardust - beforeReward).toBe(75);
   const outcomes = resumed.drainScanOutcomes();
   expect(outcomes).toHaveLength(1);
   expect(outcomes[0]).toMatchObject({
@@ -79,7 +78,7 @@ it("remembers a real scan across Continue and pays an explicitly accepted later 
   expect(Object.isFrozen(outcomes[0]!.target)).toBe(true);
   expect(Object.isFrozen(outcomes[0]!.completions[0]!.quest.icon)).toBe(true);
   expect(resumed.acceptJob(offer.id)).toBe("missing");
-  expect(resumed.state.economy.stardust - beforeReward).toBe(questReward(offer.reward));
+  expect(resumed.state.economy.stardust - beforeReward).toBe(75);
   expect(resumed.drainScanOutcomes()).toEqual([]);
   const again = relaunch(CONTENT, resumed.save());
   expect(again.state.economy.stardust).toBe(resumed.state.economy.stardust);
@@ -96,7 +95,7 @@ it("reports actual full survey completion on a live scan and keeps ordinary scan
   const before = model.state.economy.stardust;
   scan(model, offer.target.id);
   expect(model.state.tasks[1]).toBeUndefined();
-  expect(model.state.economy.stardust - before).toBe(questReward(offer.reward));
+  expect(model.state.economy.stardust - before).toBe(75);
   const site = landmarkById(1, offer.target.id)!;
   const [outcome] = model.drainScanOutcomes();
   expect(outcome).toMatchObject({
@@ -130,7 +129,7 @@ it("matches only the accepted target ID and does not complete, accept or replace
   expect(model.state.tasks[1]?.id).toBe(offer.id);
   scan(model, offer.target.id);
   expect(model.state.tasks[1]).toBeUndefined();
-  expect(model.state.economy.stardust - before).toBe(questReward(offer.reward));
+  expect(model.state.economy.stardust - before).toBe(75);
 });
 
 it("reconciles an accepted saved survey immediately on Continue and never pays it again", () => {
@@ -140,7 +139,7 @@ it("reconciles an accepted saved survey immediately on Continue and never pays i
   const before = model.state.economy.stardust;
   const resumed = relaunch(CONTENT, model.save());
   expect(resumed.state.tasks[1]).toBeUndefined();
-  expect(resumed.state.economy.stardust - before).toBe(questReward(offer.reward));
+  expect(resumed.state.economy.stardust - before).toBe(75);
   expect(resumed.drainScanOutcomes()).toMatchObject([
     { completions: [{ kind: "quest" }], source: "remembered", targetId: offer.target.id },
   ]);

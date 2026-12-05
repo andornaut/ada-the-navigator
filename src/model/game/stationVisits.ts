@@ -2,6 +2,7 @@
  * What a station or place visit is due to show: Cartwheel's hub introduction and docking scene, a
  * place's story card and the activity it offers, as functions of content and state.
  */
+import { MINING_CONTRACT_SHIPMENT } from "../../data/activities.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent } from "../../data/types.ts";
@@ -101,7 +102,9 @@ export function activityTerms(
     const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);
     return start ? { reward: activity.reward!, start } : null;
   }
-  return { reward: activity.reward! };
+  return activity.id === "miningContract"
+    ? { reward: activity.reward!, rewardIsFinal: true, shipmentOre: MINING_CONTRACT_SHIPMENT }
+    : { reward: activity.reward! };
 }
 
 /**

@@ -98,7 +98,7 @@ describe("activity completion eligibility and run lifecycle", () => {
   it("records the galaxy's actual activity completion once and preserves it after dropping a later run", () => {
     const model = atHub();
     expect(model.state.progress[2].activityCompleted).toBeUndefined();
-    model.state.flight!.cargo = 30;
+    model.state.flight!.cargo = 100;
     model.interact();
     expect(model.state.progress[2].activityCompleted).toBe(true);
     expect(model.state.progress[1].activityCompleted).toBeUndefined();

@@ -17,7 +17,6 @@ import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -333,20 +332,18 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
       const without = runSeed(config, seed);
       expect(without.runs[0]!.stardust.jobs).toBe(0);
       const withJobs = runSeed({ ...config, behaviour: { ...behaviour, jobs: true } }, seed);
-      // Sunflower completion payouts use the canonical conversion of catalog base rewards.
+      // Sunflower completion payouts use the current final prices.
       const rewards = JOB_REWARDS[1]!;
       const flight = withJobs.runs[0]!;
       const fixed =
-        questReward(rewards.survey!) * (flight.jobs.survey ?? 0) +
-        questReward(rewards.hunt!) * (flight.jobs.hunt ?? 0) +
-        questReward(rewards.rescue!) * (flight.jobs.rescue ?? 0);
+        rewards.survey! * (flight.jobs.survey ?? 0) +
+        rewards.hunt! * (flight.jobs.hunt ?? 0) +
+        rewards.rescue! * (flight.jobs.rescue ?? 0);
       const deliveries = flight.jobs.delivery ?? 0;
       expect(flight.stardust.jobs).toBeGreaterThanOrEqual(
-        fixed + questReward(rewards.deliveryShort!) * deliveries,
+        fixed + rewards.deliveryShort! * deliveries,
       );
-      expect(flight.stardust.jobs).toBeLessThanOrEqual(
-        fixed + questReward(rewards.deliveryLong!) * deliveries,
-      );
+      expect(flight.stardust.jobs).toBeLessThanOrEqual(fixed + rewards.deliveryLong! * deliveries);
       samples.set(seed, { withJobs, without });
     });
 

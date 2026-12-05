@@ -4,6 +4,7 @@ import type { UpgradeWeapon } from "../data/economy.ts";
 import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
+import type { TaskReward } from "../data/questRewards.ts";
 import type { StorySceneId } from "../data/storyShips.ts";
 import type { DialogueCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec, Weapon } from "../data/types.ts";
@@ -377,12 +378,11 @@ export interface JobTarget extends Vec {
   id: string;
 }
 /** A station job on offer (gameplay/quests.md "Station jobs"); its targets are fixed when made. */
-export interface JobOffer {
+export interface JobOffer extends TaskReward {
   id: string;
   type: JobType;
   /** The issuing station. */
   station: string;
-  reward: number;
   /** The pool item it names: a delivery's cargo, a stranded craft or a lost item. */
   item: string;
   /**
@@ -433,12 +433,11 @@ export interface HeldJob extends JobOffer {
 /** An accepted repeatable activity (data/activities.ts) and how far it has come. */
 export type CourierApproach = "scout" | "escort";
 
-export interface HeldActivity {
+export interface HeldActivity extends TaskReward {
   kind: "activity";
   id: ActivityId;
   /** The story place that offered it. */
   place: string;
-  reward: number;
   /** A courier escort resumes at its saved position with its one patrol. */
   courier?: {
     approach?: CourierApproach;
@@ -450,8 +449,10 @@ export interface HeldActivity {
   lit?: number;
   /** Clean-run eligibility, absent for attempts saved before rejected crossings were recorded. */
   cleanRun?: boolean;
-  /** A mining contract's resources deposited at the hub since accepting. */
+  /** A legacy mining contract's resources deposited at the hub since accepting. */
   deposited?: number;
+  /** A new mining contract's ore due in a single shipment. */
+  shipmentOre?: number;
   /** A supply run's item is aboard; a lost one is replaced through Talk at the issuer. */
   carrying?: boolean;
   /** The calf's start offset or the courier's route origin. */

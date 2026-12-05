@@ -76,13 +76,15 @@ describe("tuning by route position", () => {
       expect(byPosition(table, 5)).toBe(byPosition(table, 3));
       expect(byPosition(table, 6)).toBe(byPosition(table, 2));
     }
-    // Job rewards are Gameplay's per position, every galaxy having stations: positions 3 to 5
-    // pay alike, and Phantom only surveys and rescues.
-    expect([3, 4, 5].map((position) => JOB_REWARDS[position as RoutePosition])).toEqual([
-      { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-      { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-      { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
+    // The same final job prices apply in every eligible galaxy.
+    const full = { deliveryLong: 150, deliveryShort: 100, hunt: 100, rescue: 150, survey: 75 };
+    expect([1, 2, 3, 4, 5].map((position) => JOB_REWARDS[position as RoutePosition])).toEqual([
+      full,
+      full,
+      full,
+      full,
+      full,
     ]);
-    expect(JOB_REWARDS[6]).toEqual({ rescue: 150, survey: 60 });
+    expect(JOB_REWARDS[6]).toEqual({ rescue: 150, survey: 75 });
   });
 });

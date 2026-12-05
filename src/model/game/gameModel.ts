@@ -68,6 +68,7 @@ import {
   projectsWelcomeKey,
 } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
+import { taskReward } from "../../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
@@ -87,6 +88,7 @@ import {
 } from "../achievements.ts";
 import {
   acceptActivity,
+  type ActivityTerms,
   chapterComplete,
   completeActivity,
   contractDeposit,
@@ -2399,7 +2401,14 @@ export class GameModel {
       if (flight.galaxy === 2 && hubIntroductionDue(this.current)) {
         return !hubSceneDue(this.state) || readyHubDockingScene(this.state) ? "talk" : undefined;
       }
-      if (flight.cargo > 0) {
+      const contract = heldActivity(flight.galaxy, this.state);
+      const heldContract = contract?.id === "miningContract";
+      const shipment = heldContract ? contract.shipmentOre : undefined;
+      const deposit =
+        shipment === undefined
+          ? flight.cargo > 0 && (!chapterComplete(progress) || heldContract)
+          : flight.cargo >= shipment;
+      if (deposit) {
         return "deposit";
       }
       if (readyHubDockingScene(this.state)) {
@@ -3418,7 +3427,8 @@ export class GameModel {
     }
     // No offer without its terms: a calf start for the family where it is this flight, or a
     // known station far enough for a supply run.
-    if (!activityTerms(this.content, this.state, f, place)) {
+    const terms = activityTerms(this.content, this.state, f, place);
+    if (!terms) {
       if (activity.id === "courierRun") {
         this.state.dialogue = this.courierUnavailableDialogue();
       } else {
@@ -3450,7 +3460,13 @@ export class GameModel {
       ],
       context: `activity:${place}`,
       presentation: { category: "job" },
-      text: this.label(activity.places[place]!),
+      text:
+        this.label(activity.places[place]!) +
+        (activity.id === "supplyRun"
+          ? `
+
+${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
+          : ""),
       title: speaker,
     };
   }
@@ -5148,7 +5164,16 @@ export class GameModel {
     } else if (f.galaxy === 2) {
       if (id === HUB_STATION && (action === "dock" || action === "talk")) {
         this.dock(id, f);
-      } else if (id === HUB_STATION) {
+      } else if (id === HUB_STATION && action === "deposit") {
+        const held = heldActivity(f.galaxy, this.state);
+        const shipment = held?.id === "miningContract" ? held.shipmentOre : undefined;
+        if (shipment !== undefined) {
+          if (f.cargo >= shipment) {
+            f.cargo -= shipment;
+            this.finishActivity(f.galaxy);
+          }
+          return;
+        }
         const load = f.cargo;
         p.deposited += load;
         f.cargo = 0;
@@ -5334,9 +5359,7 @@ export class GameModel {
     const featured = activity ?? this.boardActivity(f, site.id);
     return dockedJobRows(
       {
-        activity: featured
-          ? { held: Boolean(activity), id: featured.id, reward: featured.reward }
-          : null,
+        activity: featured ? { ...featured, held: Boolean(activity) } : null,
         busy,
         galaxy: f.galaxy,
         held,
@@ -5365,7 +5388,13 @@ export class GameModel {
       this.takeActivity(station);
       return heldActivity(f.galaxy, this.state) ? "accepted" : "missing";
     }
-    const accepted = acceptJob(f.galaxy, station, id, this.state);
+    const accepted = acceptJob(
+      f.galaxy,
+      station,
+      id,
+      this.state,
+      stationSite(f, station) ?? undefined,
+    );
     if (accepted === "accepted") {
       this.trackAccepted(f);
       this.reconcileScannedSurvey(f, "remembered");
@@ -5410,10 +5439,10 @@ export class GameModel {
    * The galaxy's activity a docked station offers on its board, with its reward: the hub's
    * mining contract once the chapter is complete. Null at any other station.
    */
-  private boardActivity(f: FlightState, station: string): { id: string; reward: number } | null {
+  private boardActivity(f: FlightState, station: string): (ActivityTerms & { id: string }) | null {
     const activity = placeActivity(f.galaxy, this.current, station);
     const terms = activity && activityTerms(this.content, this.state, f, station);
-    return activity && terms ? { id: activity.id, reward: terms.reward } : null;
+    return activity && terms ? { ...terms, id: activity.id } : null;
   }
   /**
    * Drops the task in the galaxy's slot: an activity, losing its progress, or the held job, whose

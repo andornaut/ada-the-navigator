@@ -318,7 +318,7 @@ describe("repeatable activities", () => {
   it("pays the approved rewards across the five repeatable activities, excluding Phantom", () => {
     expect(ACTIVITY_REWARDS).toEqual({ 2: 105, 3: 50, 4: 165, 5: 180 });
     expect(ACTIVITIES[3]?.reward).toBe(105);
-    expect(ACTIVITIES[2]?.reward).toBe(180);
+    expect(ACTIVITIES[2]?.reward).toBe(100);
     expect(ACTIVITIES[1]?.reward).toBeUndefined();
     expect(ACTIVITIES[4]).toMatchObject({
       id: "threadNeedle",
@@ -343,9 +343,12 @@ describe("repeatable activities", () => {
           { id: "take", label: "Accept" },
           { id: "skip", label: "Not now" },
         ],
-        text: line,
+        text: galaxy === 1 ? expect.stringContaining(line) : line,
         title: speaker,
       });
+      if (galaxy === 1) {
+        expect(model.state.dialogue?.text).toMatch(/\n\n(?:100|150) Stardust$/u);
+      }
       expect(model.state.dialogue).not.toBeNull();
       model.choose("take");
       expect(model.state.dialogue).toBeNull();
@@ -548,9 +551,9 @@ describe("repeatable activities", () => {
       expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
       expect(rows[0]).toMatchObject({
-        detail: "Deposit 30 ore at the hub.",
+        detail: "Deliver 100 ore in one shipment.",
         kind: "activity",
-        reward: 750,
+        reward: 100,
         state: "held",
         title: "Mining contract",
       });
@@ -586,53 +589,98 @@ describe("repeatable activities", () => {
     expect(model.jobObjective).toBe("Deposit ore at the hub: 9 of 30.");
   });
 
-  it("drops the mining contract from the hub's board, losing its progress", () => {
+  it("drops the mining contract from the hub's board without spending cargo", () => {
     const model = atPlace(2, "hub");
     takeContract(model);
-    heldActivity(2, model.state)!.deposited = 9;
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 9 of 30.");
+    model.state.flight!.cargo = 9;
+    expect(model.jobObjective).toBe("Deliver ore to the hub: 9 of 100 aboard.");
     model.interact();
     expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "held" });
     expect(model.dropJob()).toBe(true);
     expect(model.state.tasks[2]).toBeUndefined();
+    expect(model.state.flight!.cargo).toBe(9);
     expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "offer" });
   });
 
-  it("counts only hub deposits made after accepting the mining contract, and pays at 30", () => {
+  it("takes a full 100-ore shipment once after Continue, keeps surplus and offers another contract", () => {
     const model = atPlace(2, "hub");
     const flight = model.state.flight!;
-    flight.cargo = 12;
-    model.interact();
-    // Acknowledge the deposit before opening the station's contract board.
-    expect(model.state.dialogue?.context).toBe("deposit");
-    expect(model.state.dialogue).not.toBeNull();
-    model.choose("continue");
+    const story = model.state.progress[2].deposited;
+    flight.cargo = 99;
+    expect(model.contextAction).toBe("dock");
     takeContract(model);
-    expect(heldActivity(2, model.state)?.deposited).toBe(0);
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 0 of 30.");
+    expect(heldActivity(2, model.state)).toEqual({
+      id: "miningContract",
+      kind: "activity",
+      place: "hub",
+      reward: 100,
+      rewardIsFinal: true,
+      shipmentOre: 100,
+    });
+    expect(model.jobObjective).toBe("Deliver ore to the hub: 99 of 100 aboard.");
+    expect(model.contextAction).toBe("dock");
+    model.interact();
+    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", reward: 100, state: "held" });
+    expect(flight.cargo).toBe(99);
+    model.undock();
+    flight.cargo = 137;
+
+    const resumed = relaunch(CONTENT, model.save());
+    const before = resumed.state.economy.stardust;
+    expect(resumed.quests.find(({ id }) => id.includes("miningContract"))?.line.reward).toBe(
+      "100 Stardust",
+    );
+    expect(resumed.contextAction).toBe("deposit");
+    resumed.interact();
+    expect(resumed.state.flight?.cargo).toBe(37);
+    expect(resumed.state.tasks[2]).toBeUndefined();
+    expect(resumed.state.progress[2].deposited).toBe(story);
+    expect(resumed.state.economy.stardust).toBe(before + 100);
+    expect(resumed.state.notice).toBe("Job complete: +100 Stardust");
+    expect(resumed.contextAction).toBe("dock");
+    resumed.interact();
+    expect(resumed.state.economy.stardust).toBe(before + 100);
+    expect(resumed.jobBoard()[0]).toMatchObject({
+      id: "miningContract",
+      reward: 100,
+      state: "offer",
+    });
+    expect(resumed.acceptJob("miningContract")).toBe("accepted");
+    expect(resumed.state.flight?.cargo).toBe(37);
+
+    const next = relaunch(CONTENT, resumed.save());
+    expect(next.state.economy.stardust).toBe(before + 100);
+    expect(next.state.tasks[2]).toEqual(resumed.state.tasks[2]);
+  });
+
+  it("continues an accepted legacy 30-ore contract with its partial progress and original payout", () => {
+    const game = atPlace(2, "hub");
+    const legacy = {
+      deposited: 12,
+      id: "miningContract",
+      kind: "activity",
+      place: "hub",
+      reward: 180,
+    } as const;
+    game.state.tasks[2] = legacy;
+    const model = relaunch(CONTENT, game.save());
+    const flight = model.state.flight!;
+    expect(heldActivity(2, model.state)).toEqual(legacy);
+    expect(model.jobObjective).toBe("Deposit ore at the hub: 12 of 30.");
     const before = model.state.economy.stardust;
     const story = model.state.progress[2].deposited;
-    const count = model.state.achievements.activities;
-    // Partial loads count, and the story's total keeps counting alongside.
-    for (const load of [12, 12]) {
-      flight.cargo = load;
-      model.interact();
-      model.state.dialogue = null;
-    }
+    flight.cargo = 12;
+    expect(model.contextAction).toBe("deposit");
+    model.interact();
     expect(heldActivity(2, model.state)?.deposited).toBe(24);
-    expect(model.state.progress[2].deposited).toBe(story + 24);
     expect(model.state.economy.stardust).toBe(before);
+    model.choose("continue");
     flight.cargo = MINING_CONTRACT_DEPOSITS - 24;
     model.interact();
+    expect(model.state.progress[2].deposited).toBe(story + 18);
     expect(model.state.tasks[2]).toBeUndefined();
     expect(model.state.economy.stardust).toBe(before + questReward(180));
     expect(model.state.notice).toBe("Job complete: +750 Stardust");
-    expect(model.state.achievements.activities).toBe(count + 1);
-    // Acknowledge the deposit, then open the board again.
-    expect(model.state.dialogue).not.toBeNull();
-    model.choose("continue");
-    model.interact();
-    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "offer" });
   });
 
   it("sends a supply run to the nearest known station 3000 away, paying the delivery reward", () => {
@@ -651,13 +699,15 @@ describe("repeatable activities", () => {
     model.state.progress[1].stations = [site.id, ...others.map(({ id }) => id)];
     model.interact();
     expect(model.state.dialogue).not.toBeNull();
-    model.choose("take");
     const length = Math.hypot(site.x - growers.x, site.y - growers.y);
-    const reward = length >= JOB_TUNING.delivery.longFrom ? 75 : 45;
+    const reward = length >= JOB_TUNING.delivery.longFrom ? 150 : 100;
+    expect(model.state.dialogue?.text).toContain(`${reward} Stardust`);
+    model.choose("take");
     expect(heldActivity(1, model.state)).toMatchObject({
       carrying: true,
       place: "growers",
       reward,
+      rewardIsFinal: true,
       target: { id: site.id, x: site.x, y: site.y },
     });
     expect(model.jobObjective).toBe("Carry fresh food to the station.");
@@ -698,8 +748,8 @@ describe("repeatable activities", () => {
     model.choose("continue");
     expect(model.contextAction).toBe("dock");
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(before + questReward(reward));
-    expect(model.state.notice).toBe(`Job complete: +${questReward(reward)} Stardust`);
+    expect(model.state.economy.stardust).toBe(before + reward);
+    expect(model.state.notice).toBe(`Job complete: +${reward} Stardust`);
   });
 
   it("offers the supply run once the holodisk is in, before Ada goes home", () => {

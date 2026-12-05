@@ -19,13 +19,18 @@ export interface ActivityDefinition {
   readonly reward?: number;
 }
 
-/** Fixed activity pay by route position; Sunflower uses delivery pay, Phantom has no activity. */
+/** Activity base rewards by route position, including the legacy Cartwheel contract. */
 export const ACTIVITY_REWARDS: Readonly<Partial<Record<RoutePosition, number>>> = {
   2: 105,
   3: 50,
   4: 165,
   5: 180,
 };
+
+/** The cumulative goal of an already accepted legacy Cartwheel contract. */
+export const MINING_CONTRACT_DEPOSITS = 30;
+/** Each new Cartwheel contract requires a single shipment and pays one Stardust per ore. */
+export const MINING_CONTRACT_SHIPMENT = 100;
 
 /** Each galaxy's activity; Phantom has none yet. */
 export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinition>>> = {
@@ -40,12 +45,12 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     },
   },
   2: {
-    goal: "contractGoal",
+    goal: "contractShipmentGoal",
     id: "miningContract",
     name: "Mining contract",
     // The hub is a station: its board offers the contract, with no Talk line.
     places: { hub: "" },
-    reward: ACTIVITY_REWARDS[5]!,
+    reward: MINING_CONTRACT_SHIPMENT,
   },
   3: {
     goal: "calfGoal",
@@ -69,9 +74,6 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     reward: ACTIVITY_REWARDS[4]!,
   },
 };
-
-/** The mining contract's goal: resources deposited at the hub after accepting. */
-export const MINING_CONTRACT_DEPOSITS = 30;
 
 /** Optional courier run, distinct from Pip's chapter accompaniment. */
 export const COURIER = {

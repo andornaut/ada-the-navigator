@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward } from "../data/questRewards.ts";
+import { questReward, taskReward } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { completeActivity, validActivity } from "./activities.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { type BoardContext, completeJob, stationBoard } from "./jobs.ts";
+import { acceptJob, type BoardContext, completeJob, stationBoard } from "./jobs.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { HeldJob } from "./types.ts";
@@ -20,17 +20,48 @@ const context: BoardContext = {
 };
 
 describe("saved quest reward boundaries", () => {
-  it("keeps saved offered rewards in base units before accepting and paying", () => {
+  it("reprices unaccepted legacy offers in their slots and saves a new final quote", () => {
     const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     game.state.economy.stardust = 175;
     const station = stationsNear(ECONOMY, 1, 20000, { x: 0, y: 0 })[0]!;
-    const offered = stationBoard(context, game.state, station);
-    expect(offered).toHaveLength(3);
+    const legacy = [
+      {
+        id: "old-survey",
+        item: "",
+        reward: 30,
+        station: station.id,
+        target: landmarkSites(1)[0]!,
+        type: "survey",
+      },
+      {
+        id: "lead:poi:1:0,0:0",
+        item: "a seed pod",
+        reward: 75,
+        station: station.id,
+        target: { id: "", x: station.x + 3000, y: station.y },
+        type: "rescue",
+      },
+    ] as const;
+    game.state.jobs.boards[1] = { [station.id]: [...legacy] };
     const restored = restoreSave(game.save())!;
-    expect(restored).not.toBeNull();
-    expect(restored.jobs).toEqual(game.state.jobs);
+    expect(restored.jobs.boards[1]?.[station.id]).toEqual(legacy);
     expect(restored.tasks[1]).toBeUndefined();
     expect(restored.economy).toEqual(game.state.economy);
+
+    const offered = stationBoard(context, restored, station);
+    expect(offered[0]).toEqual({ ...legacy[0], reward: 75, rewardIsFinal: true });
+    expect(offered.at(-1)).toEqual({ ...legacy[1], reward: 150, rewardIsFinal: true });
+    expect(acceptJob(1, station.id, legacy[0].id, restored, station)).toBe("accepted");
+    const accepted = restoreSave(JSON.stringify(restored))!;
+    expect(accepted.tasks[1]).toEqual({
+      ...legacy[0],
+      kind: "job",
+      reward: 75,
+      rewardIsFinal: true,
+    });
+    expect(taskReward(accepted.tasks[1]!)).toBe(75);
+    expect(completeJob(context, null, accepted)).toBe(75);
+    expect(completeJob(context, null, accepted)).toBe(0);
   });
 
   it("retains legacy supply base and pays its displayed reward once", () => {

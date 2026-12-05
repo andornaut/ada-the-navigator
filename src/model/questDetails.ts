@@ -4,7 +4,7 @@ import { carriedItemName, STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
-import { questReward } from "../data/questRewards.ts";
+import { taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { questItemDestination } from "./indicators.ts";
 import { landmarkById, landmarkLabel } from "./landmarks.ts";
@@ -211,7 +211,7 @@ export function questDetails(
   }
   let jobDetails: RoutedQuestDetails | undefined;
   if (task) {
-    const reward = text("jobReward", { amount: questReward(task.reward) });
+    const reward = text("jobReward", { amount: taskReward(task) });
     if (task.kind === "job") {
       const key = {
         delivery: "questDeliveryDetail",
@@ -302,6 +302,24 @@ export function questDetails(
           source: visible(task.place),
         };
       }
+    } else if (task.id === "miningContract" && task.shipmentOre !== undefined) {
+      const have = Math.min(flight.cargo, task.shipmentOre);
+      const progress = count(have, task.shipmentOre);
+      const description = text("contractShipmentGoal", { need: task.shipmentOre });
+      jobDetails = {
+        description,
+        objectives: [
+          {
+            checked: have === task.shipmentOre,
+            count: progress,
+            label: context.label("questOreAboard"),
+          },
+          { checked: false, label: description, location: task.place },
+        ],
+        progress,
+        requirements: [{ count: progress, label: context.label("questOreAboard") }],
+        reward,
+      };
     } else if (task.id === "miningContract") {
       jobDetails = {
         description: text("questMiningDetail", { required: MINING_CONTRACT_DEPOSITS }),

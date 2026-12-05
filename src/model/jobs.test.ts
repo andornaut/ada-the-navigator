@@ -17,7 +17,7 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
+import { questReward, taskReward } from "../data/questRewards.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -139,7 +139,7 @@ function take(model: GameModel, type: HeldJob["type"]): HeldJob {
   const offer = model.jobBoard().find((row) => row.type === type);
   expect(offer).toBeDefined();
   expect(model.acceptJob(offer!.id)).toBe("accepted");
-  expect(offer!.reward).toBe(questReward(model.state.tasks[1]!.reward));
+  expect(offer!.reward).toBe(taskReward(model.state.tasks[1]!));
   expect(model.jobBoard().find(({ id }) => id === offer!.id)?.reward).toBe(offer!.reward);
   model.undock();
   return structuredClone(model.state.tasks[1] as HeldJob);
@@ -314,13 +314,14 @@ describe("landmarks", () => {
 
 describe("job boards", () => {
   it("pays the exact approved reward table by route position", () => {
+    const full = { deliveryLong: 150, deliveryShort: 100, hunt: 100, rescue: 150, survey: 75 };
     expect(JOB_REWARDS).toEqual({
-      1: { deliveryLong: 75, deliveryShort: 45, hunt: 45, rescue: 75, survey: 30 },
-      2: { deliveryLong: 105, deliveryShort: 60, hunt: 60, rescue: 105, survey: 45 },
-      3: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-      4: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-      5: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-      6: { rescue: 150, survey: 60 },
+      1: full,
+      2: full,
+      3: full,
+      4: full,
+      5: full,
+      6: { rescue: 150, survey: 75 },
     });
   });
 
@@ -568,7 +569,7 @@ describe("job boards", () => {
     expect(dropJob(1, book)).toBe(true);
     expect(book.jobs.boards[1]![station.id]).toEqual([second]);
     expect(acceptJob(1, station.id, second.id, book)).toBe("accepted");
-    expect(completeJob(contextAt, station, book)).toBe(questReward(second.reward));
+    expect(completeJob(contextAt, station, book)).toBe(taskReward(second));
     expect(book.jobs.boards[1]![station.id]).toEqual([]);
   });
 
@@ -578,7 +579,7 @@ describe("job boards", () => {
     const board = stationBoard(context(), book, station);
     const taken = board[1]!;
     acceptJob(1, station.id, taken.id, book);
-    expect(completeJob(context(), station, book)).toBe(questReward(taken.reward));
+    expect(completeJob(context(), station, book)).toBe(taskReward(taken));
     expect(book.tasks[1]).toBeUndefined();
     const after = stationBoard(context(), book, station);
     expect(after).toHaveLength(3);
@@ -723,8 +724,8 @@ describe("jobs in play", () => {
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.trackedQuestIds).toEqual(["story:1:1"]);
     expect(model.state.flight!.trackedJob).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(stardust + questReward(held.reward));
-    expect(model.state.notice).toBe(`Job complete: +${questReward(held.reward)} Stardust`);
+    expect(model.state.economy.stardust).toBe(stardust + taskReward(held));
+    expect(model.state.notice).toBe(`Job complete: +${taskReward(held)} Stardust`);
     const portrait = worldStationKeeper(
       flightStationContext(model.state.flight!),
       ECONOMY,
@@ -935,7 +936,7 @@ describe("jobs in play", () => {
     expect(resumed.useTarget).toEqual({ action: "deliver", id: station.id });
     expect(resumed.contextLabel).toBe("Deliver");
     resumed.interact();
-    const reward = questReward(held.reward);
+    const reward = taskReward(held);
     expect(resumed.state.tasks[1]).toBeUndefined();
     expect(pending.tow).toBeUndefined();
     expect(resumed.state.economy.stardust).toBe(stardust + reward);
@@ -999,7 +1000,7 @@ describe("jobs in play", () => {
         craft: { x: GALAXY_SIDE / 2 - 380, y: 0 },
         quest: { id: taskQuestId(1, held) },
         recipient: { id: outpost.id, x: outpost.x, y: outpost.y },
-        reward: { amount: questReward(held.reward) },
+        reward: { amount: taskReward(held) },
       },
     ]);
   });
@@ -1033,7 +1034,7 @@ describe("jobs in play", () => {
       x: spot.x,
       y: spot.y,
     });
-    expect(model.state.economy.stardust).toBe(stardust + questReward(held.reward));
+    expect(model.state.economy.stardust).toBe(stardust + taskReward(held));
   });
 
   it.each([

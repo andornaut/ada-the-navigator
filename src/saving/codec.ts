@@ -1281,6 +1281,7 @@ function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
     typeof value.station !== "string" ||
     !namesSavedStation(ECONOMY, galaxy, value.station) ||
     !nonnegative(value.reward) ||
+    (value.rewardIsFinal !== undefined && value.rewardIsFinal !== true) ||
     typeof value.item !== "string" ||
     !isRecord(value.target) ||
     !vector(value.target) ||

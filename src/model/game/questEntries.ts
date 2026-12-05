@@ -61,6 +61,13 @@ export function projectTaskObjective(
       item: SUPPLY_ITEMS[activity.place] ?? "",
     });
   }
+  if (activity?.id === "miningContract" && activity.shipmentOre !== undefined) {
+    const cargo = state.flight?.galaxy === galaxy ? state.flight.cargo : 0;
+    return fill(context.label("contractShipmentObjective"), {
+      have: Math.min(cargo, activity.shipmentOre),
+      need: activity.shipmentOre,
+    });
+  }
   if (activity?.id === "miningContract") {
     return fill(context.label("contractObjective"), {
       have: activity.deposited ?? 0,

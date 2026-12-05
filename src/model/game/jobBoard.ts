@@ -1,8 +1,9 @@
 import { ACTIVITIES } from "../../data/activities.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
-import { questReward } from "../../data/questRewards.ts";
+import { type TaskReward, taskReward } from "../../data/questRewards.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { isPostedLead } from "../jobs.ts";
+import { fill } from "../shop.ts";
 import type { JobOffer } from "../types.ts";
 
 /** A job board row: the held job (Active, with Drop) or an offer, refused while Ada is busy. */
@@ -19,7 +20,8 @@ export interface JobRow {
 }
 
 interface JobBoardViewContext {
-  readonly activity: Readonly<{ held: boolean; id: string; reward: number }> | null;
+  readonly activity:
+    (TaskReward & Readonly<{ held: boolean; id: string; shipmentOre?: number }>) | null;
   readonly busy: boolean;
   readonly galaxy: GalaxyNumber;
   readonly held: JobOffer | undefined;
@@ -37,17 +39,22 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     ...jobText(job),
     id: job.id,
     kind: "job",
-    reward: questReward(job.reward),
+    reward: taskReward(job),
     state,
     type: job.type,
   });
   const activityRow: JobRow[] = activity
     ? [
         {
-          detail: label(ACTIVITIES[galaxy]?.goal ?? ""),
+          detail:
+            activity.id === "miningContract"
+              ? activity.shipmentOre === undefined
+                ? label("contractGoal")
+                : fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
+              : label(ACTIVITIES[galaxy]?.goal ?? ""),
           id: activity.id,
           kind: "activity",
-          reward: questReward(activity.reward),
+          reward: taskReward(activity),
           state: activity.held ? "held" : busy ? "busy" : "offer",
           title: ACTIVITIES[galaxy]?.name ?? "",
           type: "activity",

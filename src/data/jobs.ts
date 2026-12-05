@@ -45,20 +45,25 @@ export const JOB_TUNING = {
   },
 } as const;
 
-/**
- * Stardust per job by route position (quests.md "Rewards"); a placeholder reads the built galaxy
- * before it.
- */
+/** Final Stardust per job where offered (quests.md "Rewards"). */
+const STATION_JOB_REWARDS = {
+  deliveryLong: 150,
+  deliveryShort: 100,
+  hunt: 100,
+  rescue: 150,
+  survey: 75,
+} as const;
+
 export const JOB_REWARDS: Readonly<
   Partial<Record<RoutePosition, Readonly<Partial<Record<JobRewardKind, number>>>>>
 > = {
-  1: { deliveryLong: 75, deliveryShort: 45, hunt: 45, rescue: 75, survey: 30 },
-  2: { deliveryLong: 105, deliveryShort: 60, hunt: 60, rescue: 105, survey: 45 },
-  3: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-  4: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
-  5: { deliveryLong: 150, deliveryShort: 90, hunt: 90, rescue: 150, survey: 60 },
+  1: STATION_JOB_REWARDS,
+  2: STATION_JOB_REWARDS,
+  3: STATION_JOB_REWARDS,
+  4: STATION_JOB_REWARDS,
+  5: STATION_JOB_REWARDS,
   // Phantom's boards offer only surveys and rescues.
-  6: { rescue: 150, survey: 60 },
+  6: { rescue: STATION_JOB_REWARDS.rescue, survey: STATION_JOB_REWARDS.survey },
 };
 
 /**

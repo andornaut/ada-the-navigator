@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
@@ -166,10 +165,10 @@ describe("the mining hub as a station", () => {
     expect(model.state.docked).toBe(HUB_STATION);
     const board = model.jobBoard();
     expect(board[0]).toEqual({
-      detail: "Deposit 30 ore at the hub.",
+      detail: "Deliver 100 ore in one shipment.",
       id: "miningContract",
       kind: "activity",
-      reward: questReward(ACTIVITIES[2]!.reward!),
+      reward: 100,
       state: "offer",
       title: "Mining contract",
       type: "activity",

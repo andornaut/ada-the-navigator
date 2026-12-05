@@ -1,5 +1,6 @@
 import {
   ACTIVITIES,
+  ACTIVITY_REWARDS,
   type ActivityDefinition,
   COURIER,
   MINING_CONTRACT_DEPOSITS,
@@ -8,7 +9,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
-import { questReward } from "../data/questRewards.ts";
+import { type TaskReward, taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { settlementById, stationById, type StationSite } from "./stations/index.ts";
@@ -86,8 +87,8 @@ export function activityOfferName(galaxy: number, context: string): string | nul
 }
 
 /** What one run of an activity is fixed with when accepted: its reward and targets. */
-export interface ActivityTerms {
-  readonly reward: number;
+export interface ActivityTerms extends TaskReward {
+  readonly shipmentOre?: number;
   readonly courierApproach?: CourierApproach;
   /** A calf's or optional courier's start. */
   readonly start?: Vec;
@@ -114,7 +115,7 @@ export function supplyTerms(
   if (!site || reward === undefined) {
     return null;
   }
-  return { reward, target: { id: site.id, x: site.x, y: site.y } };
+  return { reward, rewardIsFinal: true, target: { id: site.id, x: site.x, y: site.y } };
 }
 
 /** Accepts the place's activity into the empty slot on its terms; false when it is not on offer. */
@@ -134,7 +135,12 @@ export function acceptActivity(
     kind: "activity",
     place,
     reward: terms.reward,
-    ...(activity.id === "miningContract" ? { deposited: 0 } : {}),
+    ...(terms.rewardIsFinal ? { rewardIsFinal: true } : {}),
+    ...(activity.id === "miningContract"
+      ? terms.shipmentOre === undefined
+        ? { deposited: 0 }
+        : { shipmentOre: terms.shipmentOre }
+      : {}),
     ...(activity.id === "threadNeedle" ? { cleanRun: true, lit: 0 } : {}),
     ...(activity.id === "courierRun"
       ? { courier: courierAtStart(terms.start!, terms.courierApproach) }
@@ -163,7 +169,7 @@ export function completeActivity(galaxy: GalaxyNumber, book: Tasks): number {
     return 0;
   }
   delete book.tasks[galaxy];
-  return questReward(held.reward);
+  return taskReward(held);
 }
 
 /**
@@ -172,7 +178,7 @@ export function completeActivity(galaxy: GalaxyNumber, book: Tasks): number {
  */
 export function contractDeposit(galaxy: GalaxyNumber, book: Tasks, amount: number): boolean {
   const held = heldActivity(galaxy, book);
-  if (held?.id !== "miningContract" || amount <= 0) {
+  if (held?.id !== "miningContract" || held.shipmentOre !== undefined || amount <= 0) {
     return false;
   }
   held.deposited = (held.deposited ?? 0) + amount;
@@ -265,6 +271,35 @@ function validCourier(value: Record<string, unknown>): boolean {
   );
 }
 
+function validActivityReward(
+  galaxy: GalaxyNumber,
+  activity: ActivityDefinition,
+  value: Record<string, unknown>,
+): boolean {
+  const { reward, rewardIsFinal, shipmentOre } = value;
+  if (rewardIsFinal !== undefined && rewardIsFinal !== true) {
+    return false;
+  }
+  if (activity.id === "miningContract") {
+    return rewardIsFinal
+      ? typeof shipmentOre === "number" &&
+          Number.isSafeInteger(shipmentOre) &&
+          shipmentOre > 0 &&
+          shipmentOre === reward
+      : shipmentOre === undefined && reward === ACTIVITY_REWARDS[5];
+  }
+  if (shipmentOre !== undefined) {
+    return false;
+  }
+  if (activity.id === "supplyRun") {
+    const current = byPosition(JOB_REWARDS, galaxy);
+    return rewardIsFinal
+      ? reward === current.deliveryShort || reward === current.deliveryLong
+      : reward === 45 || reward === 75;
+  }
+  return rewardIsFinal === undefined && reward === activity.reward;
+}
+
 /** Whether a saved activity is the galaxy's, offered by one of its places, with its reward. */
 export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknown>): boolean {
   const activity = ACTIVITIES[galaxy];
@@ -273,20 +308,16 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
     value.id === activity.id &&
     typeof value.place === "string" &&
     Object.hasOwn(activity.places, value.place) &&
+    validActivityReward(galaxy, activity, value) &&
     (activity.id === "supplyRun"
-      ? (value.reward === byPosition(JOB_REWARDS, galaxy).deliveryShort ||
-          value.reward === byPosition(JOB_REWARDS, galaxy).deliveryLong) &&
-        typeof value.target === "object" &&
-        value.target !== null &&
-        vector(value.target) &&
+      ? vector(value.target) &&
         stationById(ECONOMY, galaxy, String((value.target as JobTarget).id)) !== null
       : activity.id === "courierRun"
-        ? value.reward === activity.reward &&
-          vector(value.target) &&
+        ? vector(value.target) &&
           typeof (value.target as JobTarget).id === "string" &&
           (value.target as JobTarget).id.length > 0
-        : value.reward === activity.reward && value.target === undefined) &&
-    (activity.id === "miningContract"
+        : value.target === undefined) &&
+    (activity.id === "miningContract" && value.shipmentOre === undefined
       ? Number.isSafeInteger(value.deposited) && (value.deposited as number) >= 0
       : value.deposited === undefined) &&
     (activity.id === "supplyRun"
