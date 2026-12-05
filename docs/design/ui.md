@@ -124,3 +124,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0506 | Match weapon HUD and Local Map selection rings                                  | [ada-0506.md](../work/ada-0506.md) |
 | ada-0508 | Restrict Local Map travel to discovered friendly stations                       | [ada-0508.md](../work/ada-0508.md) |
 | ada-0535 | Show compact kilometer distances on navigation cards                            | [ada-0535.md](../work/ada-0535.md) |
+| ada-0541 | Show a constellation when a quest completes                                     | [ada-0541.md](../work/ada-0541.md) |
