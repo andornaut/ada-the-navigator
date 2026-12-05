@@ -264,6 +264,15 @@ export const CONVERSATION_STYLE = `
   z-index:${EMERGENCY_RETURN.layers.dialogue}
 }
 
+/* A wrapped receipt and its payout both stay readable beneath the overhanging speaker tab. */
+.ada-conversation:has(.ada-conversation-reward:not([hidden])){
+  height:auto;
+  min-height:${units(CONVERSATION_BOX.height)}
+}
+.ada-conversation:has(.ada-conversation-reward:not([hidden])) .ada-conversation-text{
+  padding-top:${units(tab.height - tab.overhang - padding)}
+}
+
 .ada-conversation-quest-icon,
 .ada-conversation-reward img{
   width:1em;
