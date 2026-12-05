@@ -754,9 +754,12 @@ loaded near Ada. For a search step, guide to its known search area when
 available. Hidden items remain undisclosed. The tracked highlight uses the
 same registry entry, real location icon and wrapped bearing as ordinary
 guidance. Add a quest badge and a short target label at the edge while it is
-off screen. Move the highlight above the target while it is on screen. It
-stays directly above the target and draws under the HUD, like edge markers; it
-never moves to avoid HUD overlap.
+off screen. Place the label along the edge on the side with more room. Use
+left and right along the top and bottom edges, with ties going right. Use
+above and below along the side edges, with ties going below. When two labels
+on an edge conflict, try pointing them away from one another while keeping
+the labels inside the view. Markers and labels draw below the HUD. Move the
+highlight directly above the target while it is on screen.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 

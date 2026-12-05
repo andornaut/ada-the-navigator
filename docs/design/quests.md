@@ -36,3 +36,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0527 | Shorten the Local Map travel label                                           | [ada-0527.md](../work/ada-0527.md) |
 | ada-0532 | Keep station jobs and projects in place when selected                        | [ada-0532.md](../work/ada-0532.md) |
 | ada-0533 | Track and untrack points from flight marker details                          | [ada-0533.md](../work/ada-0533.md) |
+| ada-0534 | Stabilize tracked badges along viewport edges                                | [ada-0534.md](../work/ada-0534.md) |
