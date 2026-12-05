@@ -1152,8 +1152,41 @@ Related unlocks from one event may share an Astra line while each name gets
 its own notice. Show the project achievement first when its funding also
 unlocks Good Cause or Community Builder.
 
-- Greenhouse Ring: Astra says “The growers have room to share their harvest now.”
-- Cartographer: Astra says “You charted every landmark in this galaxy.”
+| Achievement        | Astra                                                           |
+| ------------------ | --------------------------------------------------------------- |
+| New Navigator      | Ready, Navigator? We've got a lot of sky to explore.            |
+| The Garden Begins  | The outposts can share food, tools and parts now.               |
+| Time to Explore    | The whale and its family are together again.                    |
+| Steady Hands       | You found your rhythm through the Eye.                          |
+| Truth Teller       | Pip told the settlers, and together you lit the beacon again.   |
+| Room for Everyone  | Mica and the other miners can dock together now.                |
+| Blockade Breaker   | All three blockades are clear. Ships can reach the settlements. |
+| Cartographer       | You charted every landmark in this galaxy.                      |
+| Astra's Atlas      | You've charted every landmark in all six galaxies.              |
+| Helping Hand       | That's your first station job finished.                         |
+| Good Neighbor      | Twenty-five jobs done. A lot of people have counted on you.     |
+| Friends Everywhere | Every ally is ready to answer our call.                         |
+| Good Cause         | Your first community project is ready.                          |
+| Community Builder  | Every community project is funded.                              |
+| Good Nose          | Penny's nose led us to ten discoveries.                         |
+| Full Palette       | Every paint scheme is ready to wear.                            |
+
+| Project            | Astra                                                       |
+| ------------------ | ----------------------------------------------------------- |
+| Greenhouse ring    | The growers have room to share their harvest now.           |
+| Workshop crane     | The workshop can lift whole ships now.                      |
+| Salvage beacons    | Those lights will guide the salvagers back to lost cargo.   |
+| Nursery beacon     | The calves have a quiet light to gather around.             |
+| Current-map buoys  | Travelers can see where the current will take them.         |
+| Quiet crossing     | The young whales have room to cross.                        |
+| Channel lights     | Pilots can see the practice channel even in the dark.       |
+| Loom hall          | Elder Loom has a place for the next group of pilots.        |
+| Practice berth     | A pilot who needs a break has somewhere to land.            |
+| Courier school     | Pip has a place to teach the next couriers.                 |
+| Spare beacon       | The settlers have a light ready if another beacon goes out. |
+| Route exchange     | Couriers can leave each other notes before they fly.        |
+| Second docking bay | Another berth is open. Miners can come in together.         |
+| Hub repairs        | The mining hub is lit and ready for arrivals.               |
 
 ### Achievements card
 
