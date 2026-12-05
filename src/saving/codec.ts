@@ -198,7 +198,6 @@ const destinationIds: Record<number, readonly string[]> = {
 function achievementQuantities(
   value: unknown,
   maximum: (id: string) => number | undefined,
-  minimum: number,
 ): boolean {
   return (
     value === undefined ||
@@ -209,7 +208,7 @@ function achievementQuantities(
           max !== undefined &&
           finite(count) &&
           Number.isInteger(count) &&
-          count >= minimum &&
+          count >= 1 &&
           count <= max
         );
       }))
@@ -264,30 +263,15 @@ function achievementState(value: unknown): boolean {
         ))) &&
     (value.defeats === undefined ||
       (nonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
-    (value.highestAmmo === undefined ||
-      (nonnegative(value.highestAmmo) &&
-        Number.isInteger(value.highestAmmo) &&
-        Number(value.highestAmmo) <= ECONOMY.ammo.capacity)) &&
-    achievementQuantities(
-      value.earnedAmmo,
-      (id) => (UPGRADE_WEAPONS.some((weapon) => weapon === id) ? ECONOMY.ammo.capacity : undefined),
-      0,
+    achievementQuantities(value.earnedTrackLevels, (id) =>
+      Object.hasOwn(ECONOMY.trackPrices, id)
+        ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1
+        : undefined,
     ) &&
-    achievementQuantities(
-      value.earnedTrackLevels,
-      (id) =>
-        Object.hasOwn(ECONOMY.trackPrices, id)
-          ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1
-          : undefined,
-      1,
-    ) &&
-    achievementQuantities(
-      value.earnedWeaponLevels,
-      (id) =>
-        Object.hasOwn(ECONOMY.weaponUpgradePrices, id)
-          ? ECONOMY.weaponUpgradePrices[id as Weapon].length + 1
-          : undefined,
-      1,
+    achievementQuantities(value.earnedWeaponLevels, (id) =>
+      Object.hasOwn(ECONOMY.weaponUpgradePrices, id)
+        ? ECONOMY.weaponUpgradePrices[id as Weapon].length + 1
+        : undefined,
     ) &&
     (value.completedActivities === undefined ||
       (Array.isArray(value.completedActivities) &&

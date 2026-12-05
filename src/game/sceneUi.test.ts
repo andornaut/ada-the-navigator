@@ -1409,7 +1409,7 @@ describe("cheats on the real save", () => {
     }
   });
 
-  it("earns and saves an achievement a cheat reaches", async () => {
+  it("saves the cheated wardrobe without earning Full Palette", async () => {
     const model = flight();
     model.state.economy.paints = [...ECONOMY.paintOrder.slice(0, 1)];
     const f = cheatScene(model);
@@ -1417,7 +1417,8 @@ describe("cheats on the real save", () => {
     f.cheat("unlockAllEquipment").run();
     f.apply(() => model.recordAchievement({ kind: "jobCompleted" }));
     await f.settle();
-    expect(f.stored().achievements.unlocked).toContain("fullPalette");
+    expect(f.stored().economy.paints).toEqual(ECONOMY.paintOrder);
+    expect(f.stored().achievements.unlocked).not.toContain("fullPalette");
     expect(f.stored().achievements.jobs).toBe(1);
   });
 

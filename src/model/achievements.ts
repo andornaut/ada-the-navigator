@@ -8,7 +8,7 @@ import {
 } from "../data/achievements.ts";
 import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
-import { ECONOMY, type UpgradeTrack, type UpgradeWeapon } from "../data/economy.ts";
+import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
@@ -18,7 +18,7 @@ import { landmarkSites } from "./landmarks.ts";
 import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
-import type { AmmoCounts, FlightState, GameState } from "./types.ts";
+import type { FlightState, GameState } from "./types.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 // Achievements (gameplay/quests.md "Achievements"). They and their progress survive Restart, so
@@ -49,9 +49,6 @@ export interface AchievementState {
   defeats?: number;
   earnedTrackLevels?: Partial<Record<UpgradeTrack, number>>;
   earnedWeaponLevels?: Partial<Record<Weapon, number>>;
-  /** Current ammo from known normal-play gains, excluding cheat grants and unverified balances. */
-  earnedAmmo?: Partial<AmmoCounts>;
-  highestAmmo?: number;
   homeAgain?: true;
   activities: number;
   completedActivities?: ActivityId[];
@@ -87,6 +84,7 @@ export interface AchievementTotals {
 
 const WEAPONS = ["laser", ...UPGRADE_WEAPONS] as const;
 const TRACKS = Object.keys(ECONOMY.trackPrices) as UpgradeTrack[];
+const PAINTS = new Set(Object.keys(ECONOMY.paints));
 const weaponFinalLevel = (weapon: Weapon): number => ECONOMY.weaponUpgradePrices[weapon].length + 1;
 const trackFinalLevel = (track: UpgradeTrack): number => ECONOMY.trackPrices[track].length + 1;
 
@@ -117,7 +115,7 @@ export type AchievementEvent =
   | { readonly kind: "hostileStationDefeated"; readonly id: string };
 
 /** The story progress the story achievements read when they are reached. */
-export type AchievementGame = Pick<GameState, "economy" | "progress" | "prologueSeen">;
+export type AchievementGame = Pick<GameState, "progress" | "prologueSeen">;
 
 export function newAchievements(): AchievementState {
   return {
@@ -128,7 +126,7 @@ export function newAchievements(): AchievementState {
     finds: 0,
     found: [],
     jobs: 0,
-    paints: [],
+    paints: [ECONOMY.defaultPaint],
     projects: [],
     sensed: [],
     unlocked: [],
@@ -208,6 +206,13 @@ export function recordChapterAchievementFacts(
   }
 }
 
+/** A paint earned through a purchase or available from the start. */
+export function recordEarnedPaint(achievements: AchievementState, scheme: string): void {
+  if (PAINTS.has(scheme)) {
+    addOnce(achievements.paints, scheme);
+  }
+}
+
 /** Called only after a successful purchase or world upgrade changes the live loadout. */
 export function recordEarnedUpgrade(
   achievements: AchievementState,
@@ -222,38 +227,6 @@ export function recordEarnedUpgrade(
     const { track } = upgrade;
     const earned = (achievements.earnedTrackLevels ??= {});
     earned[track] = Math.max(earned[track] ?? 1, level);
-  }
-}
-
-/** Only actual ammo credited by an owned weapon's normal purchase or pickup contributes. */
-export function recordEarnedAmmoGain(
-  achievements: AchievementState,
-  weapon: UpgradeWeapon,
-  before: number,
-  after: number,
-): void {
-  if (after <= before || achievements.highestAmmo === ECONOMY.ammo.capacity) {
-    return;
-  }
-  const ammo = (achievements.earnedAmmo ??= {});
-  const balance = Math.min(ammo[weapon] ?? 0, before) + (after - before);
-  ammo[weapon] = balance;
-  achievements.highestAmmo = Math.max(achievements.highestAmmo ?? 0, balance);
-}
-
-export function recordEarnedAmmoSpend(
-  ammo: Partial<AmmoCounts>,
-  before: Readonly<AmmoCounts>,
-  after: Readonly<AmmoCounts>,
-): void {
-  for (const weapon of UPGRADE_WEAPONS) {
-    const earned = ammo[weapon];
-    if (earned && after[weapon] < before[weapon]) {
-      ammo[weapon] = Math.max(
-        0,
-        Math.min(earned, before[weapon]) - (before[weapon] - after[weapon]),
-      );
-    }
   }
 }
 
@@ -285,6 +258,8 @@ export function recordSavedAchievementFacts(
   restock?: StationRestockState,
   flight?: FlightState | null,
 ): void {
+  recordCampaignAchievementFacts(achievements, progress);
+  recordEarnedPaint(achievements, ECONOMY.defaultPaint);
   recordChapterAchievementFacts(achievements, progress);
   if (achievements.defeats === undefined) {
     const historical = GALAXY_NUMBERS.reduce(
@@ -299,6 +274,8 @@ export function recordSavedAchievementFacts(
       const item = entry?.item;
       if (level !== undefined && (item?.kind === "weaponUpgrade" || item?.kind === "track")) {
         recordEarnedUpgrade(achievements, item, level);
+      } else if (entry?.purchased && item?.kind === "paint") {
+        recordEarnedPaint(achievements, item.scheme);
       }
     }
   }
@@ -308,6 +285,9 @@ export function recordSavedAchievementFacts(
     }
   }
   for (const galaxy of GALAXY_NUMBERS) {
+    for (const id of progress[galaxy].charted) {
+      recordAchievement(achievements, { galaxy, id, kind: "landmarkCharted" });
+    }
     for (const [id, visits] of Object.entries(progress[galaxy].greetings)) {
       if (visits > 0) {
         recordAchievement(achievements, { galaxy, id, kind: "dockedStation" });
@@ -410,8 +390,6 @@ export function achievementProgress(
         ).length,
         need: TRACKS.length,
       };
-    case "ammo":
-      return { have: achievements.highestAmmo ?? 0, need: ECONOMY.ammo.capacity };
     case "defeats":
       return { have: achievements.defeats ?? 0, need: goal.need };
     case "jobs":
@@ -453,7 +431,7 @@ export function achievementProgress(
       return { have: knownCount(achievements.projects, projects), need: projects.size };
     }
     case "paints":
-      return { have: achievements.paints.length, need: totals.paints };
+      return { have: knownCount(achievements.paints, PAINTS), need: totals.paints };
     default:
       // The prologue unlocks when reached and has no progress count.
       return { have: 0, need: 1 };
@@ -497,7 +475,6 @@ const counted = {
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   activities: counted,
   allies: counted,
-  ammo: counted,
   builder: counted,
   captain: counted,
   chartAll: counted,
@@ -536,8 +513,7 @@ const entriesFor = (catalog: readonly Achievement[]) =>
 const campaignEntries = entriesFor(ACHIEVEMENTS);
 
 /**
- * Brings the counts up to date with the game (paints owned) and unlocks every achievement now
- * reached, returning the newly unlocked ones in card order.
+ * Unlocks every achievement now reached, returning the newly unlocked ones in card order.
  */
 export function unlockAchievements(
   catalog: readonly Achievement[],
@@ -545,9 +521,6 @@ export function unlockAchievements(
   achievements: AchievementState,
   game: AchievementGame,
 ): Achievement[] {
-  for (const paint of game.economy.paints) {
-    addOnce(achievements.paints, paint);
-  }
   const ids = newlyEarned(
     achievementJudge,
     catalog === ACHIEVEMENTS ? campaignEntries : entriesFor(catalog),
@@ -558,4 +531,14 @@ export function unlockAchievements(
   const unlocked = ids.map((id) => catalog.find((achievement) => achievement.id === id)!);
   achievements.unlocked.push(...unlocked.map(({ id }) => id));
   return unlocked;
+}
+
+/** Records evidence before its campaign state is cleared or a saved campaign resumes. */
+export function reconcileCampaignAchievements(
+  game: Pick<GameState, "achievements" | "progress" | "prologueSeen" | "stationRestock">,
+  flight: FlightState | null,
+): void {
+  const { achievements, progress, stationRestock } = game;
+  recordSavedAchievementFacts(achievements, progress, stationRestock, flight);
+  unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, achievements, game);
 }

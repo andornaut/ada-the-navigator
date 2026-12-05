@@ -91,15 +91,14 @@ import {
   achievementUnlockedPercent,
   type AchievementView,
   achievementViews,
+  reconcileCampaignAchievements,
   recordAchievement,
   recordCampaignAchievementFacts,
   recordChapterAchievementFacts,
   recordCombatDefeats,
-  recordEarnedAmmoGain,
-  recordEarnedAmmoSpend,
+  recordEarnedPaint,
   recordEarnedUpgrade,
   recordMappedCoverage,
-  recordSavedAchievementFacts,
   unlockAchievements,
 } from "../achievements.ts";
 import {
@@ -951,20 +950,8 @@ export class GameModel {
     delete (this.state as GameSave).depletionContinuation;
     delete (this.state as GameSave).pendingInteraction;
     // Saved facts restore lifetime progress without queueing new celebrations.
-    recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
-    recordSavedAchievementFacts(
-      this.state.achievements,
-      this.state.progress,
-      this.state.stationRestock,
-      this.state.flight,
-    );
-    unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
-    for (const id of this.state.achievements.pendingFlightCelebrations ?? []) {
-      const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
-      if (achievement) {
-        this.achievementUnlocks.push({ achievement });
-      }
-    }
+    reconcileCampaignAchievements(this.state, this.state.flight);
+    this.restorePendingAchievementCelebrations();
     this.talk = new ConversationDirector(
       [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
       this.state.seenConversations,
@@ -2909,12 +2896,6 @@ export class GameModel {
     const added = this.state.economy.ammo[weapon] - before;
     this.pushLoadout();
     if (added > 0) {
-      recordEarnedAmmoGain(
-        this.state.achievements,
-        weapon,
-        before,
-        this.state.economy.ammo[weapon],
-      );
       this.pickupFeedback.push({ added, kind: "ammo", weapon });
     }
   }
@@ -3067,9 +3048,7 @@ export class GameModel {
       return;
     }
     if (gift.kind === "weapon") {
-      const before = flight.ammo[gift.weapon];
       collectWeapon(gift.weapon, flight);
-      recordEarnedAmmoGain(this.state.achievements, gift.weapon, before, flight.ammo[gift.weapon]);
       this.pullLoadout();
     } else if (gift.kind === "ammo") {
       this.grantPickupAmmo(gift.weapon);
@@ -3204,8 +3183,6 @@ export class GameModel {
       stock: supply.stock,
     };
     const economy = this.state.economy;
-    const beforeAmmo =
-      item.kind === "ammo" || item.kind === "weapon" ? economy.ammo[item.weapon] : 0;
     const result = buy(ECONOMY, item, economy, visit);
     if (result.kind === "bought") {
       this.state.stationRestock = visit.state;
@@ -3215,13 +3192,8 @@ export class GameModel {
             ? economy.levels.weapons[item.weapon]
             : economy.levels[item.track];
         recordEarnedUpgrade(this.state.achievements, item, level);
-      } else if (item.kind === "ammo" || item.kind === "weapon") {
-        recordEarnedAmmoGain(
-          this.state.achievements,
-          item.weapon,
-          beforeAmmo,
-          economy.ammo[item.weapon],
-        );
+      } else if (item.kind === "paint") {
+        recordEarnedPaint(this.state.achievements, item.scheme);
       }
     }
     this.pushLoadout();
@@ -4458,11 +4430,6 @@ export class GameModel {
         : {}),
     };
     offerEncounterRandom(f, this.encounterDraw);
-    const earnedAmmo =
-      this.state.achievements.highestAmmo === ECONOMY.ammo.capacity
-        ? undefined
-        : this.state.achievements.earnedAmmo;
-    const ammoBeforeStep = earnedAmmo && { ...f.ammo };
     const events = stepFlight(
       this.content,
       dt,
@@ -4470,9 +4437,6 @@ export class GameModel {
       f,
       pacingActive ? explorationPacer(this.state, f, travel, cellOf) : undefined,
     );
-    if (earnedAmmo && ammoBeforeStep) {
-      recordEarnedAmmoSpend(earnedAmmo, ammoBeforeStep, f.ammo);
-    }
     this.clearRemovedTracking(f);
     if (this.state.stationRestock) {
       advanceStationRestock(this.state.stationRestock, f.time - flightTimeBeforeStep);
@@ -6628,10 +6592,17 @@ export class GameModel {
     if (this.screen !== "start") {
       return;
     }
-    // Lifetime achievements survive Restart; retired Penny point IDs belong to the old world.
-    const achievements = { ...this.state.achievements, found: [], sensed: [] };
-    delete achievements.earnedAmmo;
+    const achievements = structuredClone(this.state.achievements);
+    reconcileCampaignAchievements(
+      { ...this.state, achievements },
+      this.heldFlight?.flight ?? this.state.flight,
+    );
+    // Retired Penny point IDs belong to the old campaign.
+    achievements.found = [];
+    achievements.sensed = [];
     this.state = { ...newGameState(), achievements };
+    this.achievementUnlocks.length = 0;
+    this.restorePendingAchievementCelebrations();
     this.rescueHandoffs = [];
     this.suspendedInteraction = null;
     this.pickupFeedback = [];
@@ -7088,6 +7059,14 @@ export class GameModel {
       this.state.prologueSeen = true;
     }
     this.syncAchievements();
+  }
+  private restorePendingAchievementCelebrations(): void {
+    for (const id of this.state.achievements.pendingFlightCelebrations ?? []) {
+      const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
+      if (achievement) {
+        this.achievementUnlocks.push({ achievement });
+      }
+    }
   }
   /** Unlocks every achievement now reached, queueing its celebration for flight. */
   private syncAchievements(fundedProject?: string): void {

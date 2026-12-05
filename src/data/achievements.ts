@@ -28,7 +28,6 @@ export type AchievementGoal =
   | { readonly kind: "weaponsMaxed" }
   | { readonly kind: "trackLevel" }
   | { readonly kind: "tracksMaxed" }
-  | { readonly kind: "ammo" }
   | { readonly kind: "defeats"; readonly need: number }
   | { readonly kind: "secondWind" }
   | { readonly kind: "emergencyReturns"; readonly need: number }
@@ -207,14 +206,6 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "tracksMaxed" },
     id: "fullRefit",
     name: "Full Refit",
-  },
-  {
-    astra: "The ammo locker’s full. I checked twice.",
-    condition: "Hold 9,999 ammo for one weapon.",
-    counted: true,
-    goal: { kind: "ammo" },
-    id: "fullMagazine",
-    name: "Full Magazine",
   },
   {
     astra: "A hundred enemies down. You’ve gotten good at keeping us safe.",

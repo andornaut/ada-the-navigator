@@ -164,8 +164,9 @@ describe("cheats", () => {
     model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(model.state.achievements.jobs).toBe(jobs + 1);
     expect(model.state.achievements.activities).toBe(activities + 1);
-    // Every paint the equipment cheat grants counts toward the paints achievement.
-    expect(model.state.achievements.unlocked).toContain("fullPalette");
+    expect(model.state.economy.paints).toEqual(ECONOMY.paintOrder);
+    expect(model.state.achievements.unlocked).not.toContain("fullPalette");
+    expect(model.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
     // The step explores and senses round Ada; neither is story progress.
     const flown = Object.fromEntries(
       Object.entries(model.state.progress).map(([galaxy, entry]) => [

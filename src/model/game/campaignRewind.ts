@@ -2,7 +2,7 @@ import { CONVERSATIONS } from "../../data/conversations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
 import type { GameContent } from "../../data/types.ts";
-import { recordSavedAchievementFacts } from "../achievements.ts";
+import { reconcileCampaignAchievements } from "../achievements.ts";
 import { newProgress } from "../progress.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import type { GalaxyProgress, GameSave } from "../types.ts";
@@ -57,12 +57,7 @@ export function rewindCampaign(saved: GameSave): GameSave {
     next.progress[galaxy] = rewindProgress(saved.progress[galaxy]);
   }
   const copy = structuredClone(next);
-  recordSavedAchievementFacts(
-    copy.achievements,
-    saved.progress,
-    saved.stationRestock,
-    saved.flight,
-  );
+  reconcileCampaignAchievements({ ...saved, achievements: copy.achievements }, saved.flight);
   return copy;
 }
 

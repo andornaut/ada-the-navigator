@@ -15,6 +15,7 @@ import {
   newAchievements,
   recordAchievement,
   recordCampaignAchievementFacts,
+  recordEarnedPaint,
   recordEarnedUpgrade,
   recordSavedAchievementFacts,
   unlockAchievements,
@@ -42,8 +43,8 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 26 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 26).map(({ id }) => id)).toEqual([
+  it("lists the 25 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 25).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
@@ -64,16 +65,15 @@ describe("Gameplay's achievements", () => {
       "completeArsenal",
       "shipshape",
       "fullRefit",
-      "fullMagazine",
       "seasonedPilot",
       "veteranNavigator",
       "secondWind",
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(31);
+    expect(ACHIEVEMENTS).toHaveLength(30);
     expect(
-      ACHIEVEMENTS.slice(26).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(25).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -96,6 +96,7 @@ describe("Gameplay's achievements", () => {
     history.push(
       "steadyHands",
       "communityBuilder",
+      "fullMagazine",
       "blockadeBreaker",
       "project:greenhouseRing",
       "goodCause",
@@ -129,7 +130,6 @@ describe("Gameplay's achievements", () => {
       "completeArsenal",
       "shipshape",
       "fullRefit",
-      "fullMagazine",
       "seasonedPilot",
       "veteranNavigator",
       "stillFlying",
@@ -320,7 +320,9 @@ describe("collections and helping", () => {
       have: 1,
       need: Object.keys(ECONOMY.paints).length,
     });
-    model.state.economy.paints = Object.keys(ECONOMY.paints);
+    for (const scheme of Object.keys(ECONOMY.paints)) {
+      recordEarnedPaint(model.state.achievements, scheme);
+    }
     model.recordAchievement({ kind: "jobCompleted" });
     expect(unlocked(model)).toContain(id("Full Palette"));
     expect(view(model, "Full Palette").progress).toBeUndefined();
@@ -596,10 +598,6 @@ describe("earned loadout and combat milestones", () => {
         need: 6,
       });
       expect(view(continued, "Full Refit").progress).toEqual({ have: 0, need: 3 });
-      expect(view(continued, "Full Magazine").progress).toEqual({
-        have: 0,
-        need: ECONOMY.ammo.capacity,
-      });
     }
   });
 
@@ -627,43 +625,6 @@ describe("earned loadout and combat milestones", () => {
     continued.restart();
     for (const name of ["Fully Armed", "Complete Arsenal", "Shipshape", "Full Refit"]) {
       expect(view(continued, name).unlocked).toBe(true);
-    }
-  });
-
-  it("qualifies a real world pack at the earned ammo cap and rejects a cheated top-up", () => {
-    for (const cheated of [false, true]) {
-      const source = launched();
-      const flight = source.state.flight!;
-      const { capacity } = ECONOMY.ammo;
-      source.state.dialogue = null;
-      flight.ownedWeapons = ["multiLaser"];
-      flight.ammo.multiLaser = capacity - 1;
-      if (cheated) {
-        expect(source.cheat("unlockAllWeapons")).toBe(true);
-        flight.ownedWeapons = ["multiLaser"];
-        flight.ammo.multiLaser--;
-      } else {
-        source.state.achievements.earnedAmmo = { multiLaser: capacity - 1 };
-        source.state.achievements.highestAmmo = capacity - 1;
-      }
-      const model = relaunch(CONTENT, source.save());
-      const current = model.state.flight!;
-      const { x, y } = current.player;
-      current.objects = [
-        { ammoPack: true, hp: 1, id: "ammo-proof", kind: "pickup", radius: 10, x, y },
-      ];
-      model.step(1 / 60, idle);
-      expect(model.flightEvents).toContainEqual({ id: "ammo-proof", type: "ammoCollected" });
-      expect(current.ammo.multiLaser).toBe(capacity);
-      expect(view(model, "Full Magazine").unlocked).toBe(!cheated);
-      expect(model.state.achievements.highestAmmo).toBe(cheated ? 1 : capacity);
-      expect(model.selectWeapon("multiLaser")).toBe(true);
-      model.step(1 / 60, { ...idle, aim: { x: 1, y: 0 }, fire: true });
-      expect(current.ammo.multiLaser).toBeLessThan(capacity);
-      expect(view(model, "Full Magazine").unlocked).toBe(!cheated);
-      if (cheated) {
-        expect(model.state.achievements.earnedAmmo?.multiLaser).toBe(0);
-      }
     }
   });
 
@@ -772,7 +733,7 @@ describe("notices and persistence", () => {
     model.state.started = true;
     model.recordAchievement({ kind: "jobCompleted" });
     model.recordAchievement({ galaxy: 1, id: "nebula", kind: "landmarkCharted" });
-    model.state.economy.paints.push("iris");
+    recordEarnedPaint(model.state.achievements, "iris");
     model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
     model.restart();
     expect(model.state.started).toBe(false);

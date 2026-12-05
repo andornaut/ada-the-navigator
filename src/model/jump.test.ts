@@ -627,7 +627,22 @@ describe("shop through the model", () => {
       scheme: "iris",
     });
     model.state.economy.stardust = 1500;
+    const cheated = relaunch(CONTENT, model.save());
+    expect(cheated.cheat("unlockAllEquipment")).toBe(true);
+    expect(cheated.buy({ kind: "paint", scheme: "iris" })).toEqual({
+      kind: "refused",
+      reason: "notForSale",
+    });
+    expect(cheated.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
     expect(model.buy({ kind: "paint", scheme: "iris" })).toEqual({ kind: "bought", price: 1500 });
+    expect(model.state.achievements.paints).toEqual([ECONOMY.defaultPaint, "iris"]);
+    const legacy = structuredClone(model.saveDocument());
+    legacy.achievements.paints = [ECONOMY.defaultPaint];
+    expect(relaunch(CONTENT, legacy).state.achievements.paints).toEqual([
+      ECONOMY.defaultPaint,
+      "iris",
+    ]);
+
     expect(model.selectPaint("classic")).toBe(true);
     expect(model.selectPaint("seafoam")).toBe(false);
     expect(restoreSave(model.save())?.economy).toMatchObject({
@@ -653,11 +668,8 @@ describe("economy save", () => {
     const site = anyStation();
     model.state.progress[1].stations = [site.id];
     const restored = relaunch(CONTENT, model.save());
-    // The restored game also counts the paint set above toward Full Palette.
-    expect(restored.state).toEqual({
-      ...model.state,
-      achievements: { ...model.state.achievements, paints: [ECONOMY.defaultPaint, "cobalt"] },
-    });
+    expect(restored.state).toEqual(model.state);
+    expect(restored.state.achievements.paints).toEqual([ECONOMY.defaultPaint]);
     expect(restored.state.economy).toMatchObject({
       ownedWeapons: ["scattershot"],
       paint: "cobalt",

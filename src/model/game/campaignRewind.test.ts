@@ -1,10 +1,14 @@
 import { expect, it } from "vitest";
 
+import { ACHIEVEMENTS } from "../../data/achievements.ts";
 import { CONTENT } from "../../data/content.ts";
-import { inspectAdaSave, SAVE_RESTORE } from "../../saving/index.ts";
+import { ECONOMY } from "../../data/economy.ts";
+import { galaxyProjects } from "../../data/projects.ts";
+import { inspectAdaSave, restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
-import { NO_EXPLORED, recordFlownPath } from "../explored.ts";
+import { exploredPercent, NO_EXPLORED, recordFlownPath } from "../explored.ts";
 import { landmarkSites } from "../landmarks.ts";
+import { flightStationContext, worldStationsNear } from "../stations/index.ts";
 import { openRewoundCampaign, rewindCampaign } from "./campaignRewind.ts";
 import { GameModel } from "./gameModel.ts";
 
@@ -53,7 +57,12 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
 
   const rewind = rewindCampaign(save);
   expect(rewind).toMatchObject({
-    achievements: save.achievements,
+    achievements: {
+      ...save.achievements,
+      allies: ["project:1:greenhouseRing"],
+      charted: { 1: progress.charted },
+      mapped: { 1: exploredPercent(progress.explored) },
+    },
     dialogue: null,
     docked: null,
     economy: { ...save.economy, cargo: 67 },
@@ -119,3 +128,140 @@ it("persists the new Sunflower Earth opening and reloads it through Continue", (
   expect(resumed.storyView?.page).toEqual(next.storyView?.page);
   expect(resumed.state.unlocked).toEqual([1]);
 });
+
+const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+
+it.each(["Restart", "rewind"] as const)(
+  "preserves the lifetime ledger through %s and actual Continue",
+  (route) => {
+    const before = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    before.startGalaxy(1);
+    const source = before.saveDocument();
+    const flight = source.flight!;
+    const station = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      30_000,
+      flight.player,
+    )[0]!;
+    const ids = ACHIEVEMENTS.map(({ id }) => id);
+    Object.assign(source.achievements, {
+      activities: 14,
+      allies: ["pip"],
+      charted: { 1: [landmarkSites(1)[0]!.id] },
+      completedActivities: ["threadNeedle", "dockRepairRun"],
+      defeatedCaptains: ["captainTally"],
+      defeats: 59,
+      differentReplay: true,
+      dockedStations: { 1: [station.id] },
+      earnedTrackLevels: { engine: 2 },
+      earnedWeaponLevels: { laser: 3 },
+      emergencyReturns: 7,
+      homeAgain: true,
+      hostileStationsDefeated: ["hostile-station:andromeda:173:-1,-2:0"],
+      jobs: 3,
+      mapped: { 1: 42, 3: 100 },
+      oreCollected: 431,
+      paints: [ECONOMY.defaultPaint, "iris"],
+      pendingFlightCelebrations: ["aDifferentWay"],
+      projects: [galaxyProjects(1)[0]!.id],
+      secondWind: true,
+      unlocked: [...ids, "fullMagazine"],
+    });
+    flight.shield = 0.5;
+    flight.secondWindPending = true;
+    source.economy.stardust = 500;
+    const expected = structuredClone(source.achievements);
+    expect(restoreSave(source)).not.toBeNull();
+
+    const reset =
+      route === "rewind"
+        ? openRewoundCampaign(CONTENT, supportEntropy, SAVE_RESTORE, source)
+        : new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, source);
+    if (route === "Restart") {
+      expect(reset.screen).toBe("start");
+      reset.restart();
+      expect(reset.canContinue).toBe(false);
+      expect(reset.state.economy.stardust).toBe(0);
+      reset.start();
+    } else {
+      expect(reset.state.economy.stardust).toBe(500);
+    }
+    expect(reset.state.flight).toBeNull();
+    expect(reset.state.achievements).toEqual(expected);
+
+    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, reset.save());
+    expect(resumed.canContinue).toBe(true);
+    resumed.continueGame();
+    expect(resumed.state.achievements).toEqual(expected);
+    expect(resumed.achievements).toHaveLength(30);
+    expect(resumed.achievementUnlockedPercent).toBe(100);
+    expect(resumed.achievementNotice).toBeUndefined();
+    resumed.startGalaxy(1);
+    expect(resumed.state.flight?.secondWindPending).toBeUndefined();
+  },
+);
+
+it.each(["Restart", "rewind"] as const)(
+  "credits saved evidence once before %s clears the source",
+  (route) => {
+    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    old.startGalaxy(1);
+    const legacy = old.saveDocument();
+    delete legacy.achievements.defeats;
+    const site = landmarkSites(1)[0]!;
+    const project = galaxyProjects(1)[0]!;
+    legacy.progress[1].charted = [site.id];
+    legacy.progress[1].activityCompleted = true;
+    legacy.progress[1].destroyedEnemies = 11;
+    legacy.progress[1].donated[project.id] = project.cost;
+    legacy.progress[1].donated[galaxyProjects(1)[1]!.id] = 1;
+    const firstMap = recordFlownPath(NO_EXPLORED, { x: 0, y: 0 }, { x: 0, y: 0 });
+    legacy.progress[1].explored = firstMap;
+    legacy.economy.paints = [...ECONOMY.paintOrder];
+    expect(restoreSave(legacy)).not.toBeNull();
+
+    const reset =
+      route === "rewind"
+        ? openRewoundCampaign(CONTENT, supportEntropy, SAVE_RESTORE, legacy)
+        : new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, legacy);
+    if (route === "Restart") {
+      reset.restart();
+      expect(reset.state.progress[1].explored).toBe(NO_EXPLORED);
+      reset.start();
+    } else {
+      expect(reset.state.progress[1].explored).toBe(firstMap);
+    }
+    expect(reset.state.progress[1].donated).toEqual({});
+    expect(reset.state.progress[1].activityCompleted).toBeUndefined();
+    const expected = structuredClone(reset.state.achievements);
+    expect(expected).toMatchObject({
+      charted: { 1: [site.id] },
+      completedActivities: ["supplyRun"],
+      defeats: 11,
+      mapped: { 1: exploredPercent(firstMap) },
+      paints: [ECONOMY.defaultPaint],
+      projects: [project.id],
+    });
+    expect(expected.allies).toContain(`project:1:${project.id}`);
+    expect(expected.unlocked).not.toContain("fullPalette");
+
+    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, reset.save());
+    resumed.continueGame();
+    expect(resumed.state.achievements).toEqual(expected);
+    if (route === "Restart") {
+      resumed.startGalaxy(1);
+      const flight = resumed.state.flight!;
+      flight.player = { x: 10_000, y: 0 };
+      flight.velocity = { x: 0, y: 0 };
+      flight.objects = [];
+      resumed.step(0.01, idle);
+      expect(resumed.map?.mapped).toBe(exploredPercent(firstMap));
+      expect(resumed.achievements.find(({ id }) => id === "fullCircle")?.progress).toEqual({
+        have: exploredPercent(firstMap),
+        need: 100,
+      });
+    }
+  },
+);
