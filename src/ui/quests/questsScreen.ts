@@ -4,6 +4,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
+import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
@@ -426,7 +427,10 @@ export function createQuestsScreen(
           ? {
               reward: {
                 name: line.outcome && !line.reward ? labels.questOutcome : labels.questReward,
-                text: line.reward ?? line.outcome ?? labels.questStoryProgress,
+                text:
+                  line.reward && /^\d+ Stardust$/u.test(line.reward)
+                    ? authoredDialogue({ icon: "stardust", text: line.reward }).inlineText
+                    : (line.reward ?? line.outcome ?? labels.questStoryProgress),
               },
             }
           : {}),
@@ -718,7 +722,7 @@ export function createQuestsScreen(
               }
               if (initial.text) {
                 const p = document.createElement("p");
-                p.textContent = initial.text;
+                setDialogueText(p, initial.text);
                 if (initial.className === "ada-quest-objective") {
                   objectiveText = p;
                 }

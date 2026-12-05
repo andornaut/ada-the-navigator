@@ -579,7 +579,17 @@ it("keeps a named delivery item inline in the existing description and the rewar
   expect(prose?.textContent).toBe(description);
   expect(item?.textContent).toBe("maps");
   expect(item?.querySelector("img")?.src).toBe(uiIconUrl("icon-cargo-20"));
-  expect(root.querySelector(".ada-quest-reward")?.textContent).toContain("90 Stardust");
+  const reward = root.querySelector(".ada-quest-reward")?.querySelector("p");
+  expect(reward?.textContent).toBe("90 Stardust");
+  expect(reward?.querySelectorAll("img")).toHaveLength(1);
+  expect(reward?.querySelector("img")?.src).toBe(uiIconUrl("icon-stardust-20"));
+  expect(reward?.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+
+  screen.setState([{ ...job, line: { ...job.line, reward: "Story progress" } }], [], 1);
+  expect(root.querySelector(".ada-quest-reward")?.querySelector("p")?.textContent).toBe(
+    "Story progress",
+  );
+  expect(root.querySelector(".ada-quest-reward")?.querySelector("img")).toBeNull();
   screen.dispose();
 });
 
