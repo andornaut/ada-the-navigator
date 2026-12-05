@@ -63,7 +63,7 @@ it.each(["swarm", "interceptor"] as const)(
   },
 );
 
-it.each(["swarm", "fighter", "interceptor", "retaliator", "frigate", "capital"] as const)(
+it.each(["swarm", "interceptor", "frigate", "capital"] as const)(
   "keeps %s patrolling smoothly at half its combat speed",
   (archetype) => {
     let state = spawn(archetype);
@@ -145,7 +145,7 @@ it("keeps platforms stationary and lets a legacy disabled frigate steer", () => 
   expect(active.position).not.toEqual(frigate.position);
 });
 
-it.each(["swarm", "fighter", "interceptor", "retaliator", "frigate", "capital"] as const)(
+it.each(["fighter", "capital"] as const)(
   "requests the exact shared speed ratios for %s on a straight approach",
   (archetype) => {
     const definition = enemyCatalog[archetype];

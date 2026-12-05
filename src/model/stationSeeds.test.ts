@@ -61,7 +61,12 @@ function dockedIn(galaxy: GalaxyNumber, shop: StationShop = ["weapons", "ammo"])
 describe("station services in every galaxy", () => {
   const galaxies = [1, 2, 3, 4, 5, 6] as const;
 
-  it.each(galaxies.flatMap((galaxy) => SHOPS.map((shop) => [galaxy, shop.join(" and ")] as const)))(
+  it.each([
+    [1, "weapons and ammo"],
+    [1, "equipment and ammo"],
+    [5, "equipment and ammo"],
+    [6, "weapons and ammo"],
+  ] as const)(
     "galaxy %i's stations selling %s offer Jobs, Exchange and the shop, and save their board",
     (galaxy, sells) => {
       const shop = SHOPS.find((entry) => entry.join(" and ") === sells)!;

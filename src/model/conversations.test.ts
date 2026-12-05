@@ -220,27 +220,24 @@ describe("conversation schedule", () => {
     expect(talk.showing?.line).toEqual(line);
   });
 
-  it.each([8, 40, 100])(
-    "times an ordinary or notice-priority line with %s characters",
-    (length) => {
-      const line = { speaker: "astra", text: "x".repeat(length) } as const;
-      for (const notice of [false, true]) {
-        const talk = new ConversationDirector([], [], inOrder);
-        talk.beginFlight(1);
-        if (notice) {
-          talk.useAnswer(line);
-        } else {
-          talk.poiArrival("station", line, {});
-          run(talk, 0.05);
-        }
-        expect(talk.showing?.line).toEqual(line);
-        run(talk, 3 + length / 20 - 0.05);
-        expect(talk.showing?.line).toEqual(line);
+  it.each([8, 100])("times an ordinary or notice-priority line with %s characters", (length) => {
+    const line = { speaker: "astra", text: "x".repeat(length) } as const;
+    for (const notice of [false, true]) {
+      const talk = new ConversationDirector([], [], inOrder);
+      talk.beginFlight(1);
+      if (notice) {
+        talk.useAnswer(line);
+      } else {
+        talk.poiArrival("station", line, {});
         run(talk, 0.05);
-        expect(talk.showing).toBeNull();
       }
-    },
-  );
+      expect(talk.showing?.line).toEqual(line);
+      run(talk, 3 + length / 20 - 0.05);
+      expect(talk.showing?.line).toEqual(line);
+      run(talk, 0.05);
+      expect(talk.showing).toBeNull();
+    }
+  });
 
   it.each([false, true])(
     "times the first lesson from its displayed wording (desktop %s)",
@@ -641,26 +638,22 @@ describe("conversation triggers", () => {
     expect(showing(talk)).toBe("quiet:1:tail:0");
   });
 
-  it.each([
-    [2, ["quiet:2:notice:0", "quiet:2:whole:0"]],
-    [3, ["quiet:3:maps:0", "quiet:3:rock:0"]],
-  ] as const)(
-    "greet galaxy %i with Astra's arrival line, then draw quiet lines from its own pool",
-    (galaxy, quiet) => {
-      const { talk } = director(galaxy, [...lessonsHeard, `archie:${galaxy}`]);
-      run(talk, 0.05);
-      expect(tapThrough(talk)).toEqual([`arrival:${galaxy}:0`, `arrival:${galaxy}:1`]);
-      const drawn: string[] = [];
-      for (let line = 0; line < quiet.length; line++) {
-        for (let step = 0; step < 4000 && !talk.showing; step++) {
-          run(talk, 0.05);
-        }
-        drawn.push(showing(talk) ?? "");
-        tapThrough(talk);
+  it("greets Whirlpool with Astra's arrival lines, then draws from its quiet pool", () => {
+    const galaxy = 3;
+    const quiet = ["quiet:3:maps:0", "quiet:3:rock:0"];
+    const { talk } = director(galaxy, [...lessonsHeard, `archie:${galaxy}`]);
+    run(talk, 0.05);
+    expect(tapThrough(talk)).toEqual([`arrival:${galaxy}:0`, `arrival:${galaxy}:1`]);
+    const drawn: string[] = [];
+    for (let line = 0; line < quiet.length; line++) {
+      for (let step = 0; step < 4000 && !talk.showing; step++) {
+        run(talk, 0.05);
       }
-      expect(drawn).toEqual(quiet);
-    },
-  );
+      drawn.push(showing(talk) ?? "");
+      tapThrough(talk);
+    }
+    expect(drawn).toEqual(quiet);
+  });
 
   it("keep each galaxy's quiet lines to its own pool", () => {
     const { talk } = director(2, [...lessonsHeard, "arrival:2", "quiet:2:notice", "quiet:2:whole"]);

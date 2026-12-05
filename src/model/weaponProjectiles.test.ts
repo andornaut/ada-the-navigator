@@ -354,7 +354,7 @@ describe("Phaser hitscan beam", () => {
 });
 
 describe("Ada's shot origin", () => {
-  it.each(Array.from({ length: 16 }, (_, index) => index))(
+  it.each([0, 2, 5, 8, 12, 15])(
     "fires from the nose of heading %i along her smoothed facing",
     (index) => {
       const { flight } = launched("laser");

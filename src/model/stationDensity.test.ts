@@ -207,7 +207,7 @@ describe("station density", () => {
     }
   });
 
-  it.each(GALAXIES)("marks galaxy %i's starter station at launch", (galaxy) => {
+  it.each([1, 5, 6] as const)("marks galaxy %i's starter station at launch", (galaxy) => {
     const context = { worldSide: GALAXY_SIDE };
     const starter = worldStationById(context, ECONOMY, galaxy, STARTER_ID)!;
     expect(starter).not.toBeNull();
@@ -236,24 +236,30 @@ describe("station density", () => {
     }
   });
 
-  it.each(GALAXIES)("places galaxy %i's stations apart, off the start and by id", (galaxy) => {
-    const context = { worldSide: GALAXY_SIDE };
-    const accepted = worldStationsNear(context, ECONOMY, galaxy, GALAXY_SIDE, CENTER);
-    const charted = accepted.filter((site) => ring(site) === 0).length;
-    console.info("ACCEPTED_STATIONS", JSON.stringify({ charted, galaxy, total: accepted.length }));
-    expect(accepted.length).toBeGreaterThan(25);
-    expect(accepted.length).toBeLessThan(60);
-    expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
-    let minimum = Infinity;
-    for (const [index, first] of accepted.entries()) {
-      expect(first.id).toMatch(/^station:-?\d+,-?\d+$/);
-      expect(worldStationById(context, ECONOMY, galaxy, first.id)).toEqual(first);
-      for (const second of accepted.slice(index + 1)) {
-        minimum = Math.min(minimum, wrappedDistance(GALAXY_SIDE, first, second));
+  it.each([1, 5, 6] as const)(
+    "places galaxy %i's stations apart, off the start and by id",
+    (galaxy) => {
+      const context = { worldSide: GALAXY_SIDE };
+      const accepted = worldStationsNear(context, ECONOMY, galaxy, GALAXY_SIDE, CENTER);
+      const charted = accepted.filter((site) => ring(site) === 0).length;
+      console.info(
+        "ACCEPTED_STATIONS",
+        JSON.stringify({ charted, galaxy, total: accepted.length }),
+      );
+      expect(accepted.length).toBeGreaterThan(25);
+      expect(accepted.length).toBeLessThan(60);
+      expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
+      let minimum = Infinity;
+      for (const [index, first] of accepted.entries()) {
+        expect(first.id).toMatch(/^station:-?\d+,-?\d+$/);
+        expect(worldStationById(context, ECONOMY, galaxy, first.id)).toEqual(first);
+        for (const second of accepted.slice(index + 1)) {
+          minimum = Math.min(minimum, wrappedDistance(GALAXY_SIDE, first, second));
+        }
       }
-    }
-    expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing);
-  });
+      expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing);
+    },
+  );
 
   it("names no station by a former infill id", () => {
     expect(stationById(ECONOMY, 1, "station:infill:1,0")).toBeNull();

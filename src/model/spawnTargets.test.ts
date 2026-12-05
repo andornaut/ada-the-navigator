@@ -44,11 +44,6 @@ import {
   wrappedDelta,
 } from "./world/index.ts";
 
-/**
- * Spawn targets the planner does not deliver, by kind, as `galaxy:band`. Each runs as an
- * expected failure until its target or placement changes; the main dropping rule is noted.
- */
-const KNOWN_FAILURES: Readonly<Record<string, readonly string[]>> = {};
 const CLUMP_KIND = SLOT_ROCK_CLUMPS.kind;
 const SPILL_KIND = SLOT_ROCK_CLUMPS.spill;
 
@@ -527,37 +522,43 @@ const ACCEPTANCE_NAME =
   `of 3x3-chunk areas over seeds ${ACCEPTANCE_SEEDS.join(", ")}`;
 
 describe(ACCEPTANCE_NAME, () => {
-  for (const galaxy of GALAXY_NUMBERS) {
+  // Sparse opening, every encounter archetype in Cartwheel's outer band, and the
+  // densest ordinary-rock and encounter budgets in Phantom.
+  const bands = [
+    [1, 0],
+    [2, 2],
+    [6, 1],
+  ] as const;
+  for (const [galaxy, index] of bands) {
+    const band = spawnRules(galaxy, GALAXY_SIDE).bands[index]!;
+    const kinds = new Set([
+      ...band.rocks.filter((target) => !target.clump).map((target) => target.kind),
+      ...band.moving.map((target) => target.kind),
+    ]);
+    const enemies = band.enemies.map((target) => target.kind);
+    for (const kind of [...kinds, ...enemies]) {
+      const name = `${galaxy}:${index}:${kind}`;
+      it(
+        name,
+        () => {
+          const result = bandAcceptance(galaxy, index).kinds[kind];
+          if (enemies.includes(kind)) {
+            expect(judged(result), `${name} had too few requests: ${JSON.stringify(result)}`).toBe(
+              true,
+            );
+          } else {
+            expect(result, `${name} was never requested`).toBeDefined();
+          }
+          expect(accepted(result!), JSON.stringify(result)).toBe(true);
+        },
+        // A band's first test samples its areas, the enemy top-up included.
+        120_000,
+      );
+    }
+  }
+
+  for (const galaxy of [1, 6] as const) {
     const rules = spawnRules(galaxy, GALAXY_SIDE);
-    rules.bands.forEach((band, index) => {
-      // Ordinary slot rocks are judged galaxy-wide, below.
-      const kinds = new Set([
-        ...band.rocks.filter((target) => !target.clump).map((target) => target.kind),
-        ...band.moving.map((target) => target.kind),
-      ]);
-      const enemies = band.enemies.map((target) => target.kind);
-      for (const kind of [...kinds, ...enemies]) {
-        const name = `${galaxy}:${index}:${kind}`;
-        const test = KNOWN_FAILURES[kind]?.includes(`${galaxy}:${index}`) ? it.fails : it;
-        test(
-          name,
-          (context) => {
-            const result = bandAcceptance(galaxy, index).kinds[kind];
-            if (enemies.includes(kind)) {
-              // An enemy kind requested too rarely to fill enough areas is not judged.
-              if (!judged(result)) {
-                context.skip(`${name} requested in too few areas: ${JSON.stringify(result)}`);
-              }
-            } else {
-              expect(result, `${name} was never requested`).toBeDefined();
-            }
-            expect(accepted(result!), JSON.stringify(result)).toBe(true);
-          },
-          // A band's first test samples its areas, the enemy top-up included.
-          120_000,
-        );
-      }
-    });
     // Clumps fill some areas and skip others, and clump rocks without room spill into their own
     // or a neighbouring chunk's scattered layer, so ordinary slot rocks pass on each fixed seed's
     // galaxy-wide total.

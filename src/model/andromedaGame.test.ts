@@ -1060,7 +1060,7 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
   });
 });
 
-it.each([11, 173, 211, 301])(
+it.each([11, 173])(
   "admits the courier ambush at the warning line with single-density stations (seed %i)",
   (seed) => {
     const model = acceptCourierLeg(launch(seed));

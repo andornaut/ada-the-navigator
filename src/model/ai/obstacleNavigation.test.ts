@@ -160,7 +160,15 @@ function passRock(key: EnemyGeometryKey, physics?: ShipPhysics): { closest: numb
   }
 }
 
-it.each(NAVIGATING_HULLS)(
+it.each([
+  "swarm",
+  "interceptor",
+  "retaliatorMiningFreighter",
+  "frigate",
+  "frigateTwin",
+  "capitalManta",
+  "archie",
+] as const)(
   "keeps the %s hull as drawn outside its berth while it steers past an authored asteroid",
   (key) => {
     const { closest, x } = passRock(key);

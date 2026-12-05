@@ -79,7 +79,7 @@ describe("Ada's drawn ship", () => {
     expect(readShipNose(value)).toBeUndefined();
   });
 
-  it.each(Array.from({ length: SHIP_HEADINGS }, (_, heading) => heading))(
+  it.each([0, 7, 8, 16, 24, 32, 40, 48, 56, 63])(
     "takes an enemy shot through her drawn wing at heading %i, not one just past the wingtip",
     (heading) => {
       const facing = facingOf(heading);

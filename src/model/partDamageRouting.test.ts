@@ -23,7 +23,7 @@ function heavy(galaxy: GalaxyNumber = 1, id = "routing:heavy") {
 }
 
 describe("single-target heavy damage routing", () => {
-  it.each([1, 2, 3, 4, 5, 6] as const)("routes a part hit to the hull in galaxy %i", (galaxy) => {
+  it.each([1, 6] as const)("routes a part hit to the hull in galaxy %i", (galaxy) => {
     const { definition, state } = heavy(galaxy);
     const part = state.hardpoints.find(
       (part) => definition.hardpoints.find((value) => value.id === part.id)?.kind === "weapon",

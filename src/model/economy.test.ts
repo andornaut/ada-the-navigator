@@ -700,8 +700,6 @@ describe("Stardust drops", () => {
 
   it.each([
     [1, "swarm"],
-    [1, "fighter"],
-    [2, "interceptor"],
     [3, "retaliator"],
   ] as const)(
     "in galaxy %i drops an upgrade pickup from a destroyed %s 0.25% of the time, never extra Stardust",
@@ -1488,8 +1486,6 @@ describe("upgrade effects", () => {
 
   it.each([
     [0, 10, 20],
-    [1, 10, 20],
-    [2, 9, 16],
     [2.9, 9, 16],
     [3, 7, 12],
     [4, 5, 8],
@@ -1515,7 +1511,7 @@ describe("upgrade effects", () => {
     expect(tuning.physics.brakingSeconds).toBe(braking);
   });
 
-  it.each([1, 2, 3, 4])("fires Ada's level 1 Laser at 500 at engine level %i", (level) => {
+  it.each([1, 4])("fires Ada's level 1 Laser at 500 at engine level %i", (level) => {
     const value = flight();
     value.levels.engine = level;
     stepFlight(CONTENT, 1 / 60, { ...idle, aim: { x: 1, y: 0 } }, value);

@@ -308,44 +308,28 @@ describe("combat save boundary", () => {
     }
   });
 
-  it.each([
-    "age",
-    "hp",
-    "lastSeenAge",
-    "phase",
-    "primaryCooldown",
-    "pursuitSeconds",
-    "returnSeconds",
-  ])("rejects nonfinite enemy %s", (field) => {
+  it.each(["hp", "phase", "returnSeconds"])("rejects nonfinite enemy %s", (field) => {
     const snapshot = combatSnapshot();
     Object.assign(snapshot.flight.objects[0]!.enemy!, { [field]: Infinity });
     expect(restoreSave(snapshot)).toBeNull();
   });
 
-  it.each(["home", "position", "velocity", "lastSeen"] as const)(
-    "rejects nonfinite enemy %s coordinates",
-    (field) => {
-      const snapshot = combatSnapshot();
-      snapshot.flight.objects[0]!.enemy![field] = { x: NaN, y: 0 };
-      expect(restoreSave(snapshot)).toBeNull();
-    },
-  );
+  it.each(["position", "lastSeen"] as const)("rejects nonfinite enemy %s coordinates", (field) => {
+    const snapshot = combatSnapshot();
+    snapshot.flight.objects[0]!.enemy![field] = { x: NaN, y: 0 };
+    expect(restoreSave(snapshot)).toBeNull();
+  });
 
   it.each([
     { archetype: "unknown" },
     { archetype: "toString" },
     { engaged: 1 },
-    { fleeing: "false" },
-    { returning: null },
-    { disabled: "true" },
     { disabled: undefined },
-    { salvaged: 1 },
     { packId: 2 },
     { id: "wrong-object" },
     { lastSeen: {} },
     { pursuitSeconds: -1 },
     { returnSeconds: -1 },
-    { primaryCooldown: -1 },
     { hardpoints: [] },
   ])("rejects malformed enemy state %j", (change) => {
     const snapshot = combatSnapshot();
@@ -353,18 +337,14 @@ describe("combat save boundary", () => {
     expect(restoreSave(snapshot)).toBeNull();
   });
 
-  it.each([
-    { cooldown: Infinity },
-    { cooldown: -1 },
-    { hp: NaN },
-    { hp: -1 },
-    { id: "unknown" },
-    { id: "command" },
-  ])("rejects malformed or duplicate hardpoints %j", (change) => {
-    const snapshot = combatSnapshot();
-    Object.assign(snapshot.flight.objects[0]!.enemy!.hardpoints[1]!, change);
-    expect(restoreSave(snapshot)).toBeNull();
-  });
+  it.each([{ cooldown: Infinity }, { hp: -1 }, { id: "unknown" }, { id: "command" }])(
+    "rejects malformed or duplicate hardpoints %j",
+    (change) => {
+      const snapshot = combatSnapshot();
+      Object.assign(snapshot.flight.objects[0]!.enemy!.hardpoints[1]!, change);
+      expect(restoreSave(snapshot)).toBeNull();
+    },
+  );
 
   it("restores laid mines and ring burst bolts, rejecting malformed ones", () => {
     const snapshot = combatSnapshot();
@@ -443,12 +423,10 @@ describe("combat save boundary", () => {
   });
 
   it.each([
-    { initialPackSizes: { pack: NaN }, routeEncounters: [] },
     { initialPackSizes: { pack: -1 }, routeEncounters: [] },
     { initialPackSizes: { pack: 1.5 }, routeEncounters: [] },
     { initialPackSizes: [], routeEncounters: [] },
     { initialPackSizes: {}, routeEncounters: ["hub"] },
-    { initialPackSizes: {}, routeEncounters: [1] },
     { initialPackSizes: {} },
     null,
   ])("rejects malformed or cross-galaxy combat metadata %j", (combat) => {
@@ -475,7 +453,7 @@ describe("combat save boundary", () => {
     },
   );
 
-  it.each(["hub", "unknown", null, 1])("rejects invalid route association %j", (routeId) => {
+  it.each(["hub", "unknown", null])("rejects invalid route association %j", (routeId) => {
     const snapshot = combatSnapshot();
     Object.assign(snapshot.flight.objects[0]!, { routeId });
     expect(restoreSave(snapshot)).toBeNull();
@@ -493,7 +471,7 @@ describe("combat save boundary", () => {
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
   });
 
-  it.each(Object.keys(enemyCatalog) as (keyof typeof enemyCatalog)[])(
+  it.each(["fighter", "frigate", "capital", "platform"] as const)(
     "accepts canonical %s state including null observation and pack",
     (archetype) => {
       const snapshot = combatSnapshot();

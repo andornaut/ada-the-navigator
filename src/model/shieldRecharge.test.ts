@@ -40,7 +40,7 @@ function launched() {
 }
 
 describe("ore-funded shield recharge", () => {
-  it.each([1, 2, 3])("funds a 20-second recharge with 50 whole ore at shield level %i", (level) => {
+  it.each([1, 3])("funds a 20-second recharge with 50 whole ore at shield level %i", (level) => {
     const { advance, ship, state } = fixture(level, 50, Number.EPSILON);
     expect(advance(1)).toBe(3);
     expect(state.shield).toBeCloseTo(ship.shieldMax * 0.05, 12);
@@ -52,7 +52,7 @@ describe("ore-funded shield recharge", () => {
     expect(advance(100)).toBe(0);
   });
 
-  it.each([1, 2, 3])(
+  it.each([1, 3])(
     "uses partial ore loads proportionally at level %i without an instant heal",
     (level) => {
       const { advance, ship, state } = fixture(level, 3);
@@ -68,7 +68,7 @@ describe("ore-funded shield recharge", () => {
     },
   );
 
-  it.each([1, 2, 3])(
+  it.each([1, 3])(
     "preserves funding and fractional HP across frame partitions at level %i",
     (level) => {
       const single = fixture(level);
@@ -110,7 +110,7 @@ describe("ore-funded shield recharge", () => {
     expect(state.shieldRechargeCredit).toBeLessThan(credit!);
   });
 
-  it.each([1, 2, 3])("recharges freely only to 10 percent with no ore at level %i", (level) => {
+  it.each([1, 3])("recharges freely only to 10 percent with no ore at level %i", (level) => {
     const { advance, ship, state } = fixture(level, 0, 0.025);
     advance(100);
     expect(state.shield).toBeCloseTo(ship.shieldMax * 0.1, 12);

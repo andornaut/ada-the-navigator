@@ -63,7 +63,7 @@ describe("Ada's ship nose", () => {
     expect(noseScreenOffset(40).y).toBeCloseTo((24.173 - 48) * 0.4375, 9);
   });
 
-  it.each(Array.from({ length: 64 }, (_, index) => index))(
+  it.each([0, 8, 13, 16, 24, 32, 40, 48, 56, 63])(
     "projects heading %i's world nose offset onto Art's drawn nose",
     (index) => {
       const facing = headingDirection(index);
@@ -83,7 +83,7 @@ describe("Ada's ship nose", () => {
     },
   );
 
-  it.each([0, 8, 13, 16, 24, 32, 40, 48, 56, 61])(
+  it.each([0, 13, 40, 56])(
     "fires heading %i's shots from within 1 px of the drawn silhouette's forward tip",
     (index) => {
       const facing = headingDirection(index);

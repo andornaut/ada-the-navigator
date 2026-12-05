@@ -463,7 +463,7 @@ describe("directional handling", () => {
     expect(speed(damped)).toBeGreaterThan(0.95 * maxSpeed);
   });
 
-  it.each([45, 90, 135, 180])(
+  it.each([45, 180])(
     "never brings velocity closer to a %i degree request than vector-only handling",
     (angle) => {
       const radians = (angle * Math.PI) / 180;

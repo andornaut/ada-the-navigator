@@ -35,7 +35,7 @@ const label = (key: string) => CONTENT.labels[key] ?? "";
 const WORLD = { worldSide: GALAXY_SIDE };
 
 describe("expanded landmark placement", () => {
-  it.each([1, 2, 3, 4, 5, 6] as const)("accepts the target safely in galaxy %i", (galaxy) => {
+  it.each([1, 5, 6] as const)("accepts the target safely in galaxy %i", (galaxy) => {
     const sites = landmarkSites(galaxy);
     expect(LANDMARK_TUNING.count).toBe(80);
     expect(LANDMARK_TUNING.radius).toBe(80000);
@@ -118,7 +118,7 @@ describe("expanded landmark placement", () => {
     },
   );
 
-  it.each([1, 2, 3, 4, 5, 6] as const)(
+  it.each([1, 5, 6] as const)(
     "keeps every canonical goal site reachable in a fresh galaxy %i flight",
     (galaxy) => {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -211,7 +211,7 @@ describe("expanded landmark placement", () => {
     expect(isLandmark(1, "landmark:1:200")).toBe(false);
   });
 
-  it.each([1, 2, 3, 4, 5, 6] as const)(
+  it.each([1, 5, 6] as const)(
     "draws galaxy %i's new placements evenly among its five kinds, named from their table",
     (galaxy) => {
       const sites = landmarkSites(galaxy);

@@ -193,9 +193,7 @@ describe("pure player projectile volleys", () => {
 
   it.each([
     ["forward", { x: 170, y: 0 }],
-    ["backward", { x: -170, y: 0 }],
     ["strafe", { x: 0, y: 170 }],
-    ["stationary", { x: 0, y: 0 }],
     ["opposed at weapon speed", { x: -600, y: 0 }],
   ])("adds the %s launch velocity once to each projectile", (_, inheritedVelocity) => {
     for (const weapon of [

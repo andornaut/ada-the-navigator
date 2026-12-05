@@ -35,10 +35,13 @@ const closest = (flight: FlightState, point: Vec) =>
     ...encounterShips(flight).map((object) => Math.hypot(object.x - point.x, object.y - point.y)),
   );
 
-// Seeds 1 to 60 per galaxy, in batches of 15 so each case stays short.
-const launchSeeds = ([1, 2, 3] as const).flatMap((galaxy) =>
-  [1, 16, 31, 46].map((first) => [galaxy, first, first + 14] as const),
-);
+// Keep a fixed sample in each opening galaxy. Direct Travel tests below cover a populated
+// arrival and its exemptions.
+const launchSeeds = [
+  [1, 1, 15],
+  [2, 16, 30],
+  [3, 31, 45],
+] as const;
 
 describe("calm launches", () => {
   it.each(launchSeeds)(

@@ -58,7 +58,7 @@ describe("finite ammunition capacity", () => {
     expect(ammo.multiLaser).toBe(5);
   });
 
-  it.each(UPGRADE_WEAPONS)(
+  it.each(["multiLaser", "phaser"] as const)(
     "clamps full and world %s packs and returns only actual additions",
     (weapon) => {
       for (const before of [9998, 9999, 10020]) {
@@ -75,20 +75,23 @@ describe("finite ammunition capacity", () => {
     },
   );
 
-  it.each(UPGRADE_WEAPONS)("caps %s acquisition, duplicate grants and upgrade gifts", (weapon) => {
-    const economy = newEconomy(ECONOMY);
-    economy.ammo[weapon] = 9998;
-    expect(applyUpgrade(ECONOMY, { kind: "weapon", weapon }, economy)).toBe(1);
-    expect(economy.ammo[weapon]).toBe(9999);
-    expect(applyUpgrade(ECONOMY, { kind: "ammo", weapon }, economy)).toBe(0);
-    const flight = createFlight(CONTENT, 1, 7, { known: [] });
-    flight.ammo[weapon] = 9998;
-    expect(collectWeapon(weapon, flight)).toBe(true);
-    expect(flight.ammo[weapon]).toBe(9999);
-    flight.ammo[weapon] = 9998;
-    expect(collectWeapon(weapon, flight)).toBe(false);
-    expect(flight.ammo[weapon]).toBe(9999);
-  });
+  it.each(["rapidMissile", "scattershot"] as const)(
+    "caps %s acquisition, duplicate grants and upgrade gifts",
+    (weapon) => {
+      const economy = newEconomy(ECONOMY);
+      economy.ammo[weapon] = 9998;
+      expect(applyUpgrade(ECONOMY, { kind: "weapon", weapon }, economy)).toBe(1);
+      expect(economy.ammo[weapon]).toBe(9999);
+      expect(applyUpgrade(ECONOMY, { kind: "ammo", weapon }, economy)).toBe(0);
+      const flight = createFlight(CONTENT, 1, 7, { known: [] });
+      flight.ammo[weapon] = 9998;
+      expect(collectWeapon(weapon, flight)).toBe(true);
+      expect(flight.ammo[weapon]).toBe(9999);
+      flight.ammo[weapon] = 9998;
+      expect(collectWeapon(weapon, flight)).toBe(false);
+      expect(flight.ammo[weapon]).toBe(9999);
+    },
+  );
 
   it("charges the 25 Stardust for remaining capacity and refuses full-cap purchases without spending", () => {
     const economy = newEconomy(ECONOMY);

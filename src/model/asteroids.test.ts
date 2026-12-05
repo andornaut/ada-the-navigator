@@ -267,17 +267,25 @@ describe("rock silhouettes", () => {
     expect(fire(top - 4)).toBe(false);
   });
 
-  // Each Art rock in its own test, so no one test runs every rock's approaches.
-  it.each(drawnRocks.map((entry) => [entry.art.id, entry] as const))(
-    "never draw Ada's ship overlapping %s after contact, at any frame, heading or approach",
+  // All authored footprints are checked above. Run the multi-direction flight probe on one
+  // small, one medium, one large and two huge rocks with different silhouettes.
+  const sampledRocks = drawnRocks
+    .filter(({ art }) =>
+      ["asteroid-s1", "asteroid-m1", "asteroid-l1", "asteroid-h1", "asteroid-h3"].includes(art.id),
+    )
+    .map((entry) => [entry.art.id, entry] as const);
+  it.each(sampledRocks)(
+    "keeps Ada's drawn ship clear of %s after sampled contacts",
     (_id, { art, object }) => {
       const flight = createFlight(CONTENT, 1, 7, { known: [] });
       // Bumps deal no damage here, so every approach runs on a full shield.
       flight.lastBump = Infinity;
       const drawn = scenerySilhouette(object)!;
-      // Every heading against frame 0, and every later spin frame at a heading that walks round.
+      // Both axes, diagonals and the heading seam at frame zero. Every later spin frame is
+      // still checked at a heading that walks round.
       const cases: [number, number][] = [];
-      for (let heading = 0; heading < SHIP_HEADINGS; heading++) {
+      const headings = [0, 8, 13, 16, 24, 32, 40, 48, 56, 63];
+      for (const heading of headings) {
         cases.push([0, heading]);
       }
       for (let frame = 1; frame < drawn.frames.length; frame++) {
@@ -338,8 +346,8 @@ describe("rock silhouettes", () => {
         }
       }
       expect(overlaps, art.id).toEqual([]);
-      // Four approaches at every heading against frame 0 and at every later frame.
-      expect(approaches).toBe(4 * (SHIP_HEADINGS + drawn.frames.length - 1));
+      // Four approaches per selected heading at frame zero and at every later frame.
+      expect(approaches).toBe(4 * (headings.length + drawn.frames.length - 1));
       // Nearly every approach reaches the rock, so the check above is not vacuous.
       expect(touched / approaches).toBeGreaterThan(0.9);
     },

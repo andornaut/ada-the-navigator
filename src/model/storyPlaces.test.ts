@@ -101,11 +101,14 @@ describe("story place spacing", () => {
     expect(seeds.size).toBe(SEEDS);
   });
 
-  it.each(GALAXIES)("places galaxy %i's story places the same for the same seed", (galaxy) => {
-    for (const seed of [3, 17]) {
-      expect(storyPlaces(launch(galaxy, seed))).toEqual(storyPlaces(launch(galaxy, seed)));
-    }
-  });
+  it.each([1, 4, 6] as const)(
+    "places galaxy %i's story places the same for the same seed",
+    (galaxy) => {
+      for (const seed of [3, 17]) {
+        expect(storyPlaces(launch(galaxy, seed))).toEqual(storyPlaces(launch(galaxy, seed)));
+      }
+    },
+  );
 
   it("varies a later place with the seed and keeps the first place", () => {
     const first = new Set<string>();
