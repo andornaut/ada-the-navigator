@@ -9,6 +9,14 @@ import type { GalaxyNumber } from "./types.ts";
 export type JobType = "survey" | "delivery" | "rescue" | "hunt";
 /** The order a board draws types in, and the rewards table's rows. */
 export const JOB_TYPES: readonly JobType[] = ["survey", "delivery", "rescue", "hunt"];
+/** Player-facing labels shared by Station details and the Good Neighbor checklist. */
+export const STATION_JOB_TYPE_LABELS = {
+  delivery: "Delivery",
+  hunt: "Hunt",
+  rescue: "Rescue",
+  survey: "Survey",
+} as const satisfies Readonly<Record<JobType, string>>;
+export const STATION_JOB_CHECKLIST_ORDER = ["survey", "hunt", "delivery", "rescue"] as const;
 /** A rewards row: a delivery pays by its length. */
 export type JobRewardKind = "survey" | "hunt" | "deliveryShort" | "deliveryLong" | "rescue";
 
