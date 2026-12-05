@@ -1,6 +1,7 @@
 import { CONVERSATION_BOX, SHIELD_PILL } from "../../data/layout.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import type { Weapon } from "../../data/types.ts";
+import { COLOURS, UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import type { ScanOutcome } from "../../model/index.ts";
@@ -66,13 +67,13 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
   const completion = createShortFlightPanel(parent, "ada-quest-complete");
   completion.textContent = "Quest complete";
   Object.assign(completion.style, {
-    backgroundColor: "#181425",
-    color: "#fff3d1",
+    backgroundColor: COLOURS.ink,
+    color: UNLISTED_COLOURS.questCompletionText,
     font: font(TYPE.label),
     fontWeight: "700",
     justifyContent: "center",
   });
-  completion.style.setProperty("--notice-accent", "#fee096");
+  completion.style.setProperty("--notice-accent", UNLISTED_COLOURS.questCompletionRim);
   let completionLine: string | undefined;
   const icon = () => {
     const node = parent.ownerDocument.createElement("span");

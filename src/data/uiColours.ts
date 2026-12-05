@@ -118,6 +118,10 @@ export const UNLISTED_COLOURS = {
   pageText: "#ededed",
   /** The quest detail and exchange row ground. */
   panelFace: "#302e42",
+  /** The quest-completion label's gold rim. */
+  questCompletionRim: "#fee096",
+  /** The quest-completion label's cream text. */
+  questCompletionText: "#fff3d1",
   /** The quest detail's border and column rule. */
   questDetailEdge: "#777186",
   /** The quest route panel's border. */
