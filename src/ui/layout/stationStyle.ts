@@ -27,6 +27,12 @@ import { STATION_FOOTER } from "./stationCard.ts";
 const { bottom, left, right, top } = BUTTON_SLICE;
 const TIER_PIP = HUD_WEAPON_LEVEL.pip;
 const CONFIRM_DISABLED = ".ada-controls [data-station-confirm] .ada-button[aria-disabled=true]";
+const EXCHANGE_AMOUNT = ".ada-controls .ada-exchange .ada-button.ada-exchange-amount";
+const EXCHANGE_DISABLED = `${EXCHANGE_AMOUNT}[aria-disabled="true"]`;
+const EXCHANGE_ENABLED_FOCUS = `${EXCHANGE_AMOUNT}:focus-visible:where(
+  :not(:disabled,.ada-unavailable,[aria-disabled=true])
+)`;
+
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
 const ROW_SIDE = `calc(${units(SHOP_ROW.inset)} - ${slice(left)})`;
@@ -342,13 +348,13 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   justify-content:center;
   gap:${units(BALANCE.markGap)}
 }
-.ada-controls .ada-exchange .ada-button.ada-exchange-amount[aria-disabled="true"]{
+${EXCHANGE_DISABLED}{
   color:${TEXT_TOKENS.label};
   background:${UNLISTED_COLOURS.unavailableFace};
   border-color:${UNLISTED_COLOURS.unavailableFace};
   border-image-source:none
 }
-.ada-controls .ada-exchange .ada-button.ada-exchange-amount:focus-visible{
+${EXCHANGE_ENABLED_FOCUS}{
   --ada-exchange-focus-face:${TEXT_TOKENS.label};
   color:${TEXT_TOKENS.buttonLabel};
   background-image:linear-gradient(var(--ada-exchange-focus-face),var(--ada-exchange-focus-face)),none;
@@ -357,26 +363,24 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   outline:none;
   box-shadow:none
 }
-.ada-controls .ada-exchange .ada-button.ada-exchange-amount[aria-disabled="true"]:focus-visible{
+${EXCHANGE_DISABLED}:focus-visible{
   color:${TEXT_TOKENS.title};
-  background:${COLOURS.secondaryLip};
-  border-color:transparent
+  text-decoration:underline
 }
 @media (forced-colors:active){
-  .ada-controls .ada-exchange .ada-button.ada-exchange-amount[aria-disabled="true"]:not(:focus-visible){
+  ${EXCHANGE_DISABLED}{
     color:GrayText;
     background:ButtonFace;
     border-color:ButtonFace
   }
-  .ada-controls .ada-exchange .ada-button.ada-exchange-amount:focus-visible{
+  ${EXCHANGE_ENABLED_FOCUS}{
     forced-color-adjust:none;
     --ada-exchange-focus-face:Highlight;
     color:HighlightText;
     background-color:ButtonFace
   }
-  .ada-controls .ada-exchange .ada-button.ada-exchange-amount[aria-disabled="true"]:focus-visible{
-    color:ButtonText;
-    background:color-mix(in srgb,ButtonFace 75%,ButtonText)
+  ${EXCHANGE_DISABLED}:focus-visible{
+    color:ButtonText
   }
 }
 .ada-controls .ada-exchange-icon{

@@ -6024,11 +6024,19 @@ export function batchCaptures(ctx) {
       "rgb(255, 154, 145)",
     );
     assert.equal(await button.getAttribute("aria-disabled"), "true");
+    const facePaint = () =>
+      button.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          background: style.backgroundColor,
+          fill: style.backgroundImage,
+          frame: style.borderImageSource,
+          padding: style.padding,
+        };
+      });
+    const idleFace = await facePaint();
     const disabledFace = COLOURS.disabledFace.match(/[\da-f]{2}/gu).map((c) => parseInt(c, 16));
-    assert.equal(
-      await button.evaluate((node) => getComputedStyle(node).backgroundColor),
-      `rgb(${disabledFace.join(", ")})`,
-    );
+    assert.equal(idleFace.background, `rgb(${disabledFace.join(", ")})`);
     const label = button.locator(".ui-control-label");
     const labelColour = () => label.evaluate((node) => getComputedStyle(node).color);
     const rgb = (hex) =>
@@ -6040,10 +6048,20 @@ export function batchCaptures(ctx) {
     await button.focus();
     assert.equal(await button.evaluate((node) => node.matches(":focus-visible")), true);
     assert.equal(await labelColour(), rgb(COLOURS.disabledLabel));
+    assert.deepEqual(await facePaint(), idleFace, "Keyboard focus keeps the disabled face");
     const bounds = await button.boundingBox();
     assert.ok(bounds);
     await pauseClock(page);
-    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    assert.equal(await button.evaluate((node) => node.matches(":active")), true);
+    assert.deepEqual(
+      await facePaint(),
+      idleFace,
+      "Pointer down keeps the disabled face and insets",
+    );
+    await page.mouse.up();
+    assert.deepEqual(await facePaint(), idleFace, "The refusal flash keeps the disabled face");
     assert.notEqual(await button.getAttribute("data-ui-refusal-shake"), null);
     assert.equal(await labelColour(), rgb(COLOURS.refusalRed));
     await page.clock.runFor(400);

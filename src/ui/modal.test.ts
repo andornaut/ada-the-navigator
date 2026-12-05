@@ -259,7 +259,13 @@ describe("modal buttons", () => {
     expect(TEXT_BUTTON.height - TEXT_BUTTON.topEdge - TEXT_BUTTON.lipHeight).toBe(44);
     expect(button).toContain(padding(2, 2));
     // Pressed: the face sinks 2 over the lip, from 4 to 48, centred at 26.
-    expect(rule(`${UI_SCOPE} .ada-button:active:not(:disabled)`)).toContain(padding(4, 0));
+    const enabled = `:where(
+  :not(:disabled,.ada-unavailable,[aria-disabled=true])
+)`;
+    expect(rule(`${UI_SCOPE} .ada-button:active${enabled}`)).toContain(padding(4, 0));
+    expect(rule(`${UI_SCOPE} .ada-button.ada-primary:active${enabled}`)).toContain(
+      "border-image-source:var(--ui-button-primary-pressed)",
+    );
     // Disabled and unavailable: the flat face over the full 48, centred at 24, as the normal.
     expect(rule(`${UI_SCOPE} .ada-button:disabled`)).toContain(padding(2, 2));
     expect(rule(`${UI_SCOPE} .ada-button[aria-disabled="true"]:active`)).toContain(padding(2, 2));

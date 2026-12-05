@@ -414,11 +414,11 @@ ${UI_SCOPE} .ada-button.ada-primary{
   border-color:${BUTTON_FACE.primary} ${BUTTON_FACE.primary} ${COLOURS.primaryLip};
   border-image-source:var(--ui-button-primary-normal)
 }
-${UI_SCOPE} .ada-button:active:not(:disabled){
+${UI_SCOPE} .ada-button:active${ENABLED_TEXT_CONTROL}{
   padding:${SUNK_PADDING};
   border-image-source:var(--ui-button-pressed)
 }
-${UI_SCOPE} .ada-button.ada-primary:active:not(:disabled){
+${UI_SCOPE} .ada-button.ada-primary:active${ENABLED_TEXT_CONTROL}{
   border-image-source:var(--ui-button-primary-pressed)
 }
 ${UI_SCOPE} .ada-button:disabled{
@@ -467,6 +467,8 @@ ${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation,.ada-map-place-actions)
 }
 
 /* Keep the cue on the native painted face when the control has a separate face element. */
+${UI_SCOPE} .ui-standard-button.ada-button:focus-visible:where(.ada-unavailable,[aria-disabled=true])
+  > .ui-button-face,
 ${CARD_BUTTON_FOCUS} > .ui-button-face,
 ${STANDARD_TEXT_FOCUS} > .ui-button-face{
   background-color:transparent;
