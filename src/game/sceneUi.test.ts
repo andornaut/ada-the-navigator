@@ -1042,7 +1042,7 @@ describe("held story Continue caller", () => {
         state: model.state,
       }),
     );
-    expect(render).toHaveBeenCalledWith(model.state, "start", true, 0.5);
+    expect(render).toHaveBeenCalledWith(model.state, "start", true, 0.5, undefined);
     expect(model.state.started).toBe(false);
   });
 });
