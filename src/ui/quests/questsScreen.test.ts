@@ -190,6 +190,7 @@ class QuestNode extends EventTarget {
   };
   attached = false;
   className = "";
+  src = "";
   disabled = false;
   hidden = false;
   focus = vi.fn(() => {
