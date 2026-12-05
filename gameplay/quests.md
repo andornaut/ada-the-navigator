@@ -68,6 +68,16 @@ layout regeneration like stations. Restart clears jobs and boards.
 
 ### Job types
 
+Keep the objective as the title on station job rows and job details. Start the
+description with the bold job type, then a middle dot and the existing body
+when present. For example, a row titled “Deliver seeds to the station” can
+show “**Delivery** · They’re waiting for it.” Keep the existing job icon.
+
+Use the same type labels in Good Neighbor. Show one checkbox per type in
+Survey, Hunt, Delivery, Rescue order. Both delivery distances use Delivery
+and check the same box. Apply these labels only to station jobs, including
+posted leads and held jobs.
+
 - **Survey**: chart one uncharted landmark for Astra's map (see
   [Landmarks](#landmarks)). The indicator marks the landmark, and charting
   it completes the job. A valid accepted quest immediately credits its already
@@ -229,6 +239,10 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
 | `jobBoardIntro`       | People here could use some help.            |
 | `jobObjective`        | Job: {objective}                            |
 | `job`                 | Job                                         |
+| `jobTypeSurvey`       | Survey                                      |
+| `jobTypeHunt`         | Hunt                                        |
+| `jobTypeDelivery`     | Delivery                                    |
+| `jobTypeRescue`       | Rescue                                      |
 | `jobAccept`           | Accept                                      |
 | `jobActive`           | Active                                      |
 | `jobDrop`             | Drop                                        |
