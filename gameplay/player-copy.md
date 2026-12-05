@@ -1290,18 +1290,18 @@ services. The ordinary welcome has no Next or Previous. See
 
 ### Ordinary station welcome
 
-The approved successor copy uses one paragraph on first docking. Start with
-"Come on in.", then add the galaxy’s flavor and the station’s specialty line,
-chosen from what its shop sells.
+On first docking, start with “Come on in.” and use one line of galaxy flavor.
+When space permits, add the station's specialty line from what its shop sells.
+The galaxy flavor can also appear on later visits.
 
-| Galaxy    | Flavor                                      |
-| --------- | ------------------------------------------- |
-| Sunflower | We hum while we work.                       |
-| Whirlpool | The currents are calmer by the docks.       |
-| Needle    | Take your time. There’s no hurry here.      |
-| Andromeda | We leave a light on for travelers.          |
-| Cartwheel | Mind the dust. It gets into everything.     |
-| Phantom   | It’s quiet here. You can catch your breath. |
+| Galaxy    | Flavor                                      | Alternate                                              | Alternate                                            |
+| --------- | ------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| Sunflower | We hum while we work.                       | I'm keeping an eye on the growers' next harvest.       | We see a lot of tool kits coming through here.       |
+| Whirlpool | The currents are calmer by the docks.       | We get used to hearing the whales from here.           | I like watching the debris go by from inside.        |
+| Needle    | Take your time. There’s no hurry here.      | The first slow turn is the hardest one.                | New pilots practice their braking right out there.   |
+| Andromeda | We leave a light on for travelers.          | There’s usually a courier passing through.             | The settlers know which beacons to follow home.      |
+| Cartwheel | Mind the dust. It gets into everything.     | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.    |
+| Phantom   | It’s quiet here. You can catch your breath. | The haze makes the dock lights easy to pick out.       | Take a minute before you head back into the shadows. |
 
 | Shop sells      | Line                         |
 | --------------- | ---------------------------- |
