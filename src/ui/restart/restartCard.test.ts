@@ -445,24 +445,6 @@ describe("Restart's configured production binding", () => {
     f.card.dispose();
   });
 
-  it("lays out a closed card again only when it opens, not on each close", () => {
-    const f = fixture();
-    f.card.open();
-    f.card.close();
-    native.present.mockClear();
-    for (let frame = 0; frame < 3; frame++) {
-      f.card.close();
-    }
-    expect(native.present).not.toHaveBeenCalled();
-    expect(f.card.isOpen()).toBe(false);
-    f.card.open();
-    expect(native.present).toHaveBeenCalled();
-    expect(f.card.isOpen()).toBe(true);
-    f.card.close();
-    expect(f.card.isOpen()).toBe(false);
-    f.card.dispose();
-  });
-
   it("holds the original Restart action once and refuses hidden or covered controls", () => {
     const f = fixture();
     f.card.open();

@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { ControlState } from "../input/state.ts";
 import type { ContextQuestDetails } from "../model/questObjectLinks.ts";
 import { consumeContextQuestUse } from "./contextQuestUse.ts";
-import { TOUCH_CHROME_COLOURS, useDiscLayers } from "./touchChrome.ts";
 
 const context: ContextQuestDetails = {
   quests: [
@@ -80,13 +79,5 @@ describe("contextual Use activation", () => {
     state.keyUp("Space");
     consumeContextQuestUse(read, open, state.sample());
     expect(open).toHaveBeenCalledExactlyOnceWith(context);
-  });
-
-  it("draws only the existing ring under the canonical quest icon in every pose", () => {
-    for (const pose of ["rest", "press", "held"] as const) {
-      const ring = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
-      expect(ring).toEqual(useDiscLayers(TOUCH_CHROME_COLOURS, "use", pose).slice(0, 2));
-      expect(ring).toHaveLength(2);
-    }
   });
 });

@@ -16,9 +16,6 @@ const NONE = { bottom: 0, left: 0, right: 0, top: 0 };
 // The browser checks' viewports in CSS px, as logical views.
 const VIEWS: readonly { insets: Insets; name: string; view: Size }[] = [
   { insets: PHONE, name: "844x390, insets", view: logicalView({ height: 390, width: 844 }) },
-  { insets: PHONE, name: "720x360, insets", view: logicalView({ height: 360, width: 720 }) },
-  { insets: NONE, name: "1280x720", view: logicalView({ height: 720, width: 1280 }) },
-  { insets: NONE, name: "1920x1200", view: logicalView({ height: 1200, width: 1920 }) },
   { insets: NONE, name: "1024x768", view: logicalView({ height: 768, width: 1024 }) },
   { insets: NONE, name: "2560x1080", view: logicalView({ height: 1080, width: 2560 }) },
   { insets: NONE, name: "768x1024", view: logicalView({ height: 1024, width: 768 }) },

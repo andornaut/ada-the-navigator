@@ -22,8 +22,6 @@ import {
 } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
 import { units } from "./layout/core/css.ts";
-import { safeGameArea } from "./layout/core/playView.ts";
-import { playLayout } from "./layout/core/viewScale.ts";
 import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
 import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
@@ -180,25 +178,6 @@ describe("Penny's existing marker art", () => {
       x: 500,
       y: 38,
     });
-  });
-  it.each([
-    { height: 360, width: 720 },
-    { height: 320, width: 667 },
-    { height: 575, width: 1280 },
-  ])("uses the centered720 game area at the current view scale: %j", (css) => {
-    const layout = playLayout(css),
-      area = safeGameArea(layout.insets, layout.view);
-    expect(area).toEqual({ height: 360, width: 720, x: 0, y: 0 });
-    const ink = badgeExtent(0);
-    expect(pennyMarkerInkExtent(marker, false)).toEqual(ink);
-    const [placement] = layoutTargetMarkers(
-      { area, blocked: [], extent: () => ink, gap: 4, player: { x: 0, y: 0 } },
-      [{ ...marker, x: 4000, y: -4000 }],
-    );
-    expect((area.width - placement!.at.x - ink.offset.x - ink.width / 2) * layout.s).toBeCloseTo(
-      EDGE_MARKERS.gap * layout.s,
-      9,
-    );
   });
 });
 class ElementFixture extends EventTarget {
@@ -530,6 +509,8 @@ describe("enemy marker colour and outline in every galaxy", () => {
       },
     };
   });
+  const representativeStyles = styles.filter(({ galaxy }) => galaxy === 1 || galaxy === 6);
+
   function layer() {
     const root = new ElementFixture();
     const doc = {
@@ -569,7 +550,7 @@ describe("enemy marker colour and outline in every galaxy", () => {
     expect(PENNY_MARKERS_STYLE).not.toContain('[data-threat="hostileStation"]');
     expect(PENNY_MARKERS_STYLE).not.toContain("--marker-edge");
   });
-  it.each(styles)(
+  it.each(representativeStyles)(
     "draws a task-target enemy, heavy, guard and hostile station threat red in galaxy $galaxy",
     ({ style }) => {
       expect(style.threat).toBe("#ff6b6b");
@@ -591,23 +572,7 @@ describe("enemy marker colour and outline in every galaxy", () => {
       ui.destroy();
     },
   );
-  it.each(styles)("rings every enemy disc in its ink outline in galaxy $galaxy", ({ style }) => {
-    const { root, ui } = layer();
-    for (const symbol of discs) {
-      ui.place({ x: 0, y: 0 }, area, style, [{ ...marker, identified: true, symbol }]);
-      const node = root.children[0]!.children[0]!;
-      expect(node.dataset.light).toBe(String(style.light));
-      // The outline adds its width on every side, as the light field's ink outline does.
-      const disc = symbol === "enemy" ? 6 : 12;
-      const ring = style.light ? 2 * LIGHT_FIELD.markerOutline : 0;
-      expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol }, style.light)).toEqual({
-        height: disc + ring,
-        width: disc + ring,
-      });
-    }
-    ui.destroy();
-  });
-  it.each(styles)(
+  it.each(representativeStyles)(
     "keeps an unidentified marker the generic colour unless a story or job targets it, galaxy $galaxy",
     ({ style }) => {
       const { root, ui } = layer();

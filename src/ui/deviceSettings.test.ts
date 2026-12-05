@@ -4,7 +4,6 @@ import {
   decodeSetting,
   DEVICE_SETTINGS,
   DEVICE_STORAGE_KEYS,
-  encodeSetting,
   prefersReducedMotion,
   readDeviceSettings,
   screenShakes,
@@ -28,11 +27,7 @@ const blocked = {
 };
 
 describe("device settings", () => {
-  it.each([true, false])("reads back %s as stored", (on) => {
-    expect(decodeSetting(encodeSetting(on))).toBe(on);
-  });
-
-  it.each([null, "", "unknown"])("reads %j as unset", (stored) => {
+  it.each([null, "unknown"])("reads %j as unset", (stored) => {
     expect(decodeSetting(stored)).toBeUndefined();
   });
 

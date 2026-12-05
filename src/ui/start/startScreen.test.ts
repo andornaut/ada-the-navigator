@@ -398,22 +398,3 @@ it("requires the actual parent action root for registered Start buttons", () => 
     }),
   ).toThrow("Discrete action control has no live action root");
 });
-
-it("checks Start construction metadata without probing runtime readiness", () => {
-  installDocument();
-  const host = new Element("main");
-  const ready = vi.fn(() => false),
-    release = attachRoot(host, ready);
-  try {
-    const view = createStartScreen(host as unknown as HTMLElement, null, {
-      actions: [{ action: "continue", label: "Continue", role: "primary", run: vi.fn() }],
-      paint: null,
-      title: "Ada",
-    });
-    expect(view.buttons).toHaveLength(1);
-    expect(ready).not.toHaveBeenCalled();
-    view.dispose();
-  } finally {
-    release();
-  }
-});

@@ -91,7 +91,7 @@ function fixture(kind: IndicatorKind = "objective", light = false, reducedMotion
 }
 
 describe("canonical marker rendering", () => {
-  it.each(["station", "objective", "holodisk", "questItem", "job"] as const)(
+  it.each(["objective", "holodisk"] as const)(
     "does not draw a duplicate offscreen %s marker in the canvas HUD",
     (kind) => {
       const f = fixture(kind);

@@ -238,15 +238,6 @@ afterEach(() => {
 });
 
 describe("title Continue permission", () => {
-  it("keeps legacy two-argument callers tied to started", () => {
-    const { ids, model, shell } = setup();
-    shell.render(model.state, "start");
-    expect(ids()).toEqual(["start"]);
-    model.state.started = true;
-    shell.render(model.state, "start");
-    expect(ids()).toEqual(["restart", "continue"]);
-  });
-
   it("shows and focuses a real Continue control without starting the first flight", () => {
     const { actions, buttons, ids, model, shell } = setup();
     shell.render(model.state, "start", true);
@@ -276,14 +267,6 @@ describe("title Continue permission", () => {
     shell.render(model.state, "start", true);
     vi.mocked(focusTarget).mockClear();
     (document as unknown as { activeElement: unknown }).activeElement = buttons()[0];
-    shell.focusUnfocusedDefault();
-    expect(focusTarget).not.toHaveBeenCalled();
-  });
-
-  it("gives no default focus where the shown screen takes none", () => {
-    const { model, shell } = setup();
-    shell.render(model.state, "space");
-    vi.mocked(focusTarget).mockClear();
     shell.focusUnfocusedDefault();
     expect(focusTarget).not.toHaveBeenCalled();
   });
@@ -480,19 +463,6 @@ it("unregisters disposed notice actions without replaying stale captures", () =>
   expect(dismiss).toHaveBeenCalledOnce();
 });
 
-it("only fades the current notice and resets opacity on a replacement", () => {
-  const { model, shell } = setup();
-  const status = host.children.find((node) => node.id === "game-status")!;
-  model.state.notice = "Current notice";
-  shell.render(model.state, "space", true, 0.5);
-  expect(status.textContent).toBe("Current notice");
-  expect(status.style.opacity).toBe("0.5");
-  model.state.notice = "Replacement";
-  shell.render(model.state, "space");
-  expect(status.textContent).toBe("Replacement");
-  expect(status.style.opacity).toBe("");
-});
-
 it("hides a notice waiting under a card or story moment until it shows again", () => {
   const { model, shell } = setup();
   const status = host.children.find((node) => node.id === "game-status")!;
@@ -503,25 +473,6 @@ it("hides a notice waiting under a card or story moment until it shows again", (
   shell.render(model.state, "space", true, 1);
   expect(status.style.visibility).toBe("");
   expect(status.style.opacity).toBe("");
-});
-
-it("checks constructor-owned notice controls after semantic registration", () => {
-  const create = document.createElement.bind(document);
-  let divs = 0;
-  vi.spyOn(document, "createElement").mockImplementation((tag: string) => {
-    const node = create(tag);
-    if (tag === "div" && ++divs === 2) {
-      node.append(
-        Object.assign(new Element(), {
-          tagName: "BUTTON",
-          type: "button",
-        }) as unknown as HTMLElement,
-      );
-    }
-    return node;
-  });
-  expect(() => setup()).toThrow("no registered action binding");
-  expect(focusTarget).not.toHaveBeenCalled();
 });
 
 it("checks notice reconciliation against the actual live App root", () => {

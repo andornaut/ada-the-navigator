@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from "vitest";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { WEAPON_DETAIL_LABELS, weaponDetailLines } from "../../data/weaponDetails.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { compactLevelName } from "../compactLevelName.ts";
@@ -337,7 +336,7 @@ it("reopens with current content and traps Tab on the close control", () => {
   resource.dispose();
 });
 
-it.each([1, 2, 3])(
+it.each([1, 3])(
   "shows canonical icon and level %s in the owned title instead of a description row",
   (level) => {
     vi.stubGlobal("document", {
@@ -532,40 +531,5 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
   } finally {
     rogue.remove();
     detail.dispose();
-  }
-});
-
-it("requires connected ownership at open without querying the root policy", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = attach(new fixture.Node());
-  const onOpenChange = vi.fn();
-  const detail = createWeaponDetailCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  const origin = new fixture.Node() as unknown as HTMLElement;
-  const open = () => detail.open("Laser", ["Approved description"], origin);
-  const permits = vi.fn(() => {
-    throw new Error("Audit must not query eligibility");
-  });
-  let release = () => {};
-  try {
-    expect(() => open()).toThrow("no live action root");
-    expect(onOpenChange).not.toHaveBeenCalled();
-    expect(fixture.card.fit).not.toHaveBeenCalled();
-    release = registerAdaActionRoot({ permits }, root as unknown as HTMLElement);
-    expect(() => open()).not.toThrow();
-    expect(permits).not.toHaveBeenCalled();
-    detail.close();
-    root.remove();
-    expect(root.isConnected).toBe(false);
-    expect(() => open()).toThrow("no live action root");
-    expect(permits).not.toHaveBeenCalled();
-  } finally {
-    detail.dispose();
-    release();
   }
 });

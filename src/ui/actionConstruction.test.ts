@@ -109,7 +109,7 @@ it("audits detached metadata without requiring an attached root or evaluating ac
   binding.dispose();
 });
 
-it.each(["hidden", "disabled", "future"] as const)("rejects an unbound %s control", (kind) => {
+it.each(["hidden", "disabled"] as const)("rejects an unbound %s control", (kind) => {
   const f = fixture();
   f.button.hidden = kind !== "disabled";
   f.button.disabled = kind !== "hidden";

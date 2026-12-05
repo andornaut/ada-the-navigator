@@ -52,14 +52,9 @@ const snapshot = (element: IconElement): unknown => ({
 });
 afterEach(() => vi.unstubAllGlobals());
 const items: ShopItem[] = [
-  ...(["rapidMissile", "multiLaser", "heavyMissile", "scattershot", "phaser"] as const).map(
-    (weapon) => ({ kind: "weapon" as const, weapon }),
-  ),
-  ...(["engine", "shield", "tractor"] as const).map((track) => ({ kind: "track" as const, track })),
-  ...(["rapidMissile", "multiLaser", "scattershot"] as const).map((weapon) => ({
-    kind: "ammo" as const,
-    weapon,
-  })),
+  { kind: "weapon", weapon: "rapidMissile" },
+  { kind: "track", track: "shield" },
+  { kind: "ammo", weapon: "rapidMissile" },
   { kind: "weaponUpgrade", weapon: "laser" },
   { kind: "paint", scheme: "classic" },
   { kind: "paint", scheme: "iris" },

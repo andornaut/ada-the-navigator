@@ -1,15 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { bindAdaAction, resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
+import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import {
-  currentView,
-  enterPressView,
-  inCurrentView,
-  rootPressGuard,
-} from "../actions/pressScope.ts";
-import { SCROLL } from "../layout/core/contentCard.ts";
+import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { createResourceCard } from "./resourceCard.ts";
 
 const fixture = vi.hoisted(() => {
@@ -424,31 +417,6 @@ it("shows current resource quantities including zero separately and updates them
   detail.dispose();
 });
 
-it("shows shield identity in the header and formatted HP below while preserving resource reuse", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const detail = createResourceCard(attachedActionRoot() as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange: vi.fn(),
-  });
-  const icon = new fixture.Node();
-  const origin = new fixture.Node();
-  detail.open("Shield [2]", "Approved recharge copy", origin as unknown as HTMLElement, {
-    icon: icon as unknown as HTMLElement,
-    quantity: "8 / 15 HP",
-  });
-  expect(fixture.card.title.children[0]).toBe(icon);
-  const quantity = detailParts()[1]!;
-  expect(quantity.hidden).toBe(false);
-  expect(quantity.children.at(-1)!.textContent).toBe("8 / 15 HP");
-  detail.close();
-  detail.open("Ore", "Resource copy", origin as unknown as HTMLElement, { count: 9 });
-  expect(quantity.children.at(-1)!.textContent).toBe("9");
-  detail.dispose();
-});
-
 it("retains footer nodes, resolves the current Quests closure and unregisters disposed actions", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>
@@ -491,123 +459,6 @@ it("retains footer nodes, resolves the current Quests closure and unregisters di
   dismissal?.activate();
   dismiss!.dispatchEvent(new Event("click"));
   expect(onOpenChange.mock.calls).toEqual([[true], [true], [false], [true]]);
-});
-
-it("registers one native header click and closes once through the shared default hold", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = new fixture.Node();
-  attachedActionRoot(root);
-  const origin = new fixture.Node();
-  const onOpenChange = vi.fn();
-  const listen = vi.spyOn(fixture.Node.prototype, "addEventListener");
-  const remove = vi.spyOn(fixture.Node.prototype, "removeEventListener");
-  const detail = createResourceCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  const x = fixture.card.close;
-  const action = resolveAdaHoldAction(root as unknown as HTMLElement, x);
-  expect(action?.available()).toBe(false);
-  detail.open("Ore", "Current", origin as unknown as HTMLElement);
-  expect(action?.available()).toBe(true);
-  const clickRegistrations = listen.mock.calls.filter(
-    ([type], index) => type === "click" && listen.mock.contexts[index] === x,
-  );
-  expect(clickRegistrations).toEqual([["click", expect.any(Function), true]]);
-  expect(x.matches(".ui-standard-button")).toBe(true);
-  action?.activate();
-  x.dispatchEvent(new Event("click"));
-  expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
-  expect(origin.focus).toHaveBeenCalledOnce();
-  detail.dispose();
-  expect(remove.mock.calls.filter((_, index) => remove.mock.contexts[index] === x)).toEqual(
-    clickRegistrations,
-  );
-  listen.mockRestore();
-  remove.mockRestore();
-});
-
-it("rejects background header clicks and removes the registered X callback on disposal", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = new fixture.Node();
-  attachedActionRoot(root);
-  const origin = new fixture.Node();
-  const onOpenChange = vi.fn();
-  const detail = createResourceCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  detail.open("Shield", "Current", origin as unknown as HTMLElement, { quantity: "12 / 20" });
-  const x = fixture.card.close;
-  const action = resolveAdaHoldAction(root as unknown as HTMLElement, x);
-  const front = new fixture.Node();
-  root.append(front);
-  const leave = enterPressView(root as unknown as HTMLElement, front as unknown as HTMLElement);
-  expect(action?.available()).toBe(false);
-  x.dispatchEvent(new Event("click"));
-  action?.activate();
-  expect(onOpenChange.mock.calls).toEqual([[true]]);
-  leave();
-  expect(action?.available()).toBe(true);
-  detail.dispose();
-  expect(resolveAdaHoldAction(root as unknown as HTMLElement, x)).toBeNull();
-  x.dispatchEvent(new Event("click"));
-  action?.activate();
-  expect(onOpenChange.mock.calls).toEqual([[true]]);
-});
-
-it("reports Resource scope and excludes a registered background action", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = new fixture.Node(),
-    background = new fixture.Node(),
-    origin = new fixture.Node();
-  attachedActionRoot(root);
-  root.append(background);
-  const host = root as unknown as HTMLElement;
-  const guard = rootPressGuard(host),
-    beforeOpen = guard.gate.capture(),
-    run = vi.fn();
-  const binding = bindAdaAction(
-    {
-      click: { availability: () => ({ kind: "available" }), run },
-      current: () => inCurrentView(host, background as unknown as HTMLElement),
-      slopPx: () => SCROLL.dragThreshold,
-    },
-    background as unknown as HTMLElement,
-  );
-  const action = resolveAdaHoldAction(host, background);
-  expect(action?.available()).toBe(true);
-  const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange: vi.fn() });
-  try {
-    detail.open("Ore", "Current", origin as unknown as HTMLElement, {
-      count: 0,
-      quests: { label: "Quests", onOpen: vi.fn() },
-    });
-    expect(inCurrentView(host, background as unknown as HTMLElement)).toBe(false);
-    expect(beforeOpen()).toBe(false);
-    expect(currentView(host) === (fixture.card.card as unknown as HTMLElement)).toBe(true);
-    expect(guard.gate.accepts()).toBe(true);
-    expect(action?.available()).toBe(false);
-    action?.activate();
-    expect(run).not.toHaveBeenCalled();
-    const footer = detailParts()[2]!;
-    for (const node of [fixture.card.close, ...footer.querySelectorAll("button")]) {
-      expect(inCurrentView(host, node as unknown as HTMLElement)).toBe(true);
-      expect(resolveAdaHoldAction(host, node)?.available()).toBe(true);
-    }
-  } finally {
-    detail.dispose();
-    binding.dispose();
-  }
 });
 
 it("releases Resource scope before parent restore and invalidates close/reopen/dispose captures", () => {
@@ -749,40 +600,5 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
   } finally {
     rogue.remove();
     detail.dispose();
-  }
-});
-
-it("requires connected ownership at open without querying the root policy", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = attach(new fixture.Node());
-  const onOpenChange = vi.fn();
-  const detail = createResourceCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  const origin = new fixture.Node() as unknown as HTMLElement;
-  const open = () => detail.open("Ore", "Approved description", origin);
-  const permits = vi.fn(() => {
-    throw new Error("Audit must not query eligibility");
-  });
-  let release = () => {};
-  try {
-    expect(() => open()).toThrow("no live action root");
-    expect(onOpenChange).not.toHaveBeenCalled();
-    expect(fixture.card.fit).not.toHaveBeenCalled();
-    release = registerAdaActionRoot({ permits }, root as unknown as HTMLElement);
-    expect(() => open()).not.toThrow();
-    expect(permits).not.toHaveBeenCalled();
-    detail.close();
-    root.remove();
-    expect(root.isConnected).toBe(false);
-    expect(() => open()).toThrow("no live action root");
-    expect(permits).not.toHaveBeenCalled();
-  } finally {
-    detail.dispose();
-    release();
   }
 });

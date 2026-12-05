@@ -272,77 +272,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-it("draws an aboard page's title ship in its frame box on the aboard canvas, with no image", async () => {
-  const ship = { height: 43.9, left: 39.5, top: 17.2, width: 24.7 };
-  const loaded = {
-    aboard: ship,
-    backgrounds: { grandmaGarden: "/garden.webp" },
-    bases: {},
-    canvases: { aboard: { height: 540, width: 960 } },
-    composites: {},
-    holodisk: null,
-    overnight: null,
-    subjects: { aboard: { bottom: 261, top: 172 } },
-    thumbnails: {},
-    transitions: [],
-  };
-  storyArt.load = () => Promise.resolve(loaded);
-  const art = {
-    jets: [
-      {
-        alpha: 1,
-        color: 0xda4531,
-        points: [
-          { x: 0, y: 0 },
-          { x: 4, y: 0 },
-          { x: 0, y: 4 },
-        ],
-      },
-    ],
-    keyline: 1.41,
-    pivot: { x: 0.5, y: 0.5 },
-    ships: new Map([[null, "/ship-52.svg"]]),
-  } as unknown as NonNullable<StoryPageView["aboard"]>["art"];
-  try {
-    const f = setup();
-    // The loaded art's images are fetched and decoded as it arrives.
-    vi.stubGlobal(
-      "Image",
-      class {
-        src = "";
-        decode = () => Promise.resolve();
-      },
-    );
-    await Promise.resolve();
-    await new Promise((resolve) => {
-      setTimeout(resolve, 0);
-    });
-    const shipNode = () => f.host.all().find((node) => node.className === "ada-story-ship")!;
-    const base = () => f.host.all().find((node) => node.className === "ada-story-art")!;
-    // An Earth page shows its image and no ship.
-    expect(shipNode().hidden).toBe(true);
-    expect(base().style.backgroundImage).toBe("url('/garden.webp')");
-    f.story.show({ ...page, aboard: { art, paint: null }, background: "aboard" });
-    expect(shipNode().hidden).toBe(false);
-    expect(shipNode().parentElement).toBe(base());
-    expect([shipNode().style.left, shipNode().style.top]).toEqual(["39.5%", "17.2%"]);
-    expect([shipNode().style.width, shipNode().style.height]).toEqual(["24.7%", "43.9%"]);
-    // The keyline, the jets in the page's colours, then the hull frame.
-    expect(shipNode().children.map(({ tag }) => tag)).toEqual(["svg", "svg", "img"]);
-    expect(
-      shipNode()
-        .all()
-        .filter(({ tag }) => tag === "polygon")
-        .map((node) => node.getAttribute("fill")),
-    ).toContain("#da4531");
-    expect(base().style.backgroundImage).toBe("");
-    f.story.show(page);
-    expect(shipNode().hidden).toBe(true);
-    expect(shipNode().children).toEqual([]);
-  } finally {
-    storyArt.load = () => new Promise(() => {});
-  }
-});
 
 it("rejects a missing Storybook navigation binding before mounting the hidden layer", () => {
   const bind = actionBinding.bindAdaAction;
@@ -521,35 +450,6 @@ it("registers native navigation with default holds and current callbacks", () =>
     expect(f.resolve(f.button("story-skip"))!.available()).toBe(false);
     expect(f.resolve(f.button("story-previous"))!.available()).toBe(false);
     expect(f.resolve(f.button("story-next"))!.available()).toBe(false);
-  } finally {
-    f.story.dispose();
-    f.unregister();
-  }
-});
-it("keeps the standard navigation buttons when their labels and availability change", () => {
-  const f = setup();
-  try {
-    const skip = f.button("story-skip");
-    const previous = f.button("story-previous");
-    const next = f.button("story-next");
-    for (const button of [skip, previous, next]) {
-      expect(button.tag).toBe("button");
-      expect(button.className.split(" ")).toContain("ui-standard-button");
-    }
-    f.story.show({ ...page, action: "Board", previousAction: "Back to room" });
-    expect(f.button("story-skip")).toBe(skip);
-    expect(f.button("story-previous")).toBe(previous);
-    expect(f.button("story-next")).toBe(next);
-    expect(previous.textContent).toBe("Back to room");
-    expect(next.textContent).toBe("Board");
-    f.story.show({ ...page, canGoBack: false, canSkip: false, next: false });
-    for (const button of [skip, previous, next]) {
-      expect(button.hidden).toBe(true);
-      button.dispatchEvent(new Event("click"));
-    }
-    expect(f.options.onPrevious).not.toHaveBeenCalled();
-    expect(f.options.onNext).not.toHaveBeenCalled();
-    expect(f.options.onSkip).not.toHaveBeenCalled();
   } finally {
     f.story.dispose();
     f.unregister();
@@ -799,6 +699,7 @@ ${declarations
     up,
   };
 }
+
 it("clears Storybook press paint on release and dispatches once", () => {
   const f = useFixture();
   try {

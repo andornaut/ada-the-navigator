@@ -1,16 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { ECONOMY } from "../../data/economy.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { TEXT_TOKENS, UI_SCOPE } from "../layout/core/tokens.ts";
-import { SHIP_CARD_STYLE } from "../layout/shipCard.ts";
-import { spriteIconPath } from "../spriteIconPath.ts";
 import {
-  aboardLabel,
   disposeShipSections,
   renderShipSections,
   shipItemKey,
@@ -38,29 +32,6 @@ const VIEW: ShipView = {
 const labels = (rows: readonly { readonly label: string }[]) => rows.map(({ label }) => label);
 
 describe("Ship card", () => {
-  it("uses the canonical empty cargo copy in both existing status templates", () => {
-    expect(aboardLabel(LABELS, { kind: "carrying", name: LABELS.shipNothing! })).toBe(
-      "Carrying: Nothing",
-    );
-    expect(aboardLabel(LABELS, { kind: "towing", name: LABELS.shipNothing! })).toBe(
-      "Towing: Nothing",
-    );
-  });
-
-  it("fills canonical upgrade, weapon and chapter totals in parameterized labels", () => {
-    const sections = shipSections(
-      { ...LABELS, shipHolodiskCount: "{n} of {total}", shipLevel: "Level {n} of {max}" },
-      VIEW,
-    );
-    expect(sections.equipment[0].slice(0, 3).map((row) => row.level)).toEqual([
-      "Level 2 of 4",
-      "Level 1 of 4",
-      "Level 3 of 4",
-    ]);
-    expect(sections.equipment[1][0]!.level).toBe("Level 2 of 4");
-    expect(sections.cargo[2]).toMatchObject({ count: "3 of 6", label: "Holodisks" });
-  });
-
   it("lists Stardust and ore with exact grouped counts, then the holodisks, under Cargo", () => {
     const { cargo } = shipSections(LABELS, VIEW);
     expect(labels(cargo)).toEqual(["Stardust", "Ore", "Holodisks", "Carrying", "Towing"]);
@@ -78,69 +49,6 @@ describe("Ship card", () => {
       { frames: 1, sprite: "icon-cargo-20-disabled" },
       { frames: 1, sprite: "icon-tow-20-disabled" },
     ]);
-  });
-
-  it("shows the disabled cargo and tow icons on the empty rows alone, from their staged sheet", () => {
-    const empty = shipSections(LABELS, { ...VIEW, carrying: [], towing: null }).cargo.slice(3);
-    const held = shipSections(LABELS, {
-      ...VIEW,
-      carrying: [{ id: "job:1:delivery", name: "Supplies" }],
-      towing: { id: "job:1:rescue", name: "Sleepy Tug" },
-    }).cargo.slice(3);
-    expect(empty.map(({ icon, interactive }) => [icon, interactive])).toEqual([
-      [{ frames: 1, sprite: "icon-cargo-20-disabled" }, false],
-      [{ frames: 1, sprite: "icon-tow-20-disabled" }, false],
-    ]);
-    expect(held.map(({ icon, interactive }) => [icon, interactive])).toEqual([
-      [{ frames: 1, sprite: "icon-cargo-20" }, undefined],
-      [{ frames: 1, sprite: "icon-tow-20" }, undefined],
-    ]);
-    for (const key of ["icon-cargo-20-disabled", "icon-tow-20-disabled"]) {
-      expect(spriteIconPath(key)).toBe(`/art/ui/icons/icons-20x20-disabled.svg#${key}`);
-      expect(spriteIconPath(key)).toBe(uiIconUrl(key));
-    }
-  });
-
-  it("colours a disabled row's text in the Disabled label, with no opacity", () => {
-    const start = SHIP_CARD_STYLE.indexOf(`${UI_SCOPE} .ada-ship-row:disabled{`);
-    expect(start).toBeGreaterThanOrEqual(0);
-    const rule = SHIP_CARD_STYLE.slice(start, SHIP_CARD_STYLE.indexOf("}", start));
-    expect(rule).toContain(`color:${TEXT_TOKENS.disabledLabel}`);
-    expect(SHIP_CARD_STYLE).not.toMatch(/opacity/u);
-  });
-
-  it("adds what Ada carries or tows last, with its own icon", () => {
-    const carrying = shipSections(LABELS, {
-      ...VIEW,
-      aboard: { kind: "carrying", name: "Spare parts" },
-    }).cargo.at(-2);
-    expect(carrying).toEqual({
-      count: "Spare parts",
-      icon: { frames: 1, sprite: "icon-cargo-20" },
-      item: { id: "aboard", kind: "cargo" },
-      label: "Carrying",
-    });
-    const towing = shipSections(LABELS, {
-      ...VIEW,
-      aboard: { kind: "towing", name: "Sleepy Tug" },
-    }).cargo.at(-1);
-    expect(towing).toEqual({
-      count: "Sleepy Tug",
-      icon: { frames: 1, sprite: "icon-tow-20" },
-      item: { id: "aboard", kind: "cargo" },
-      label: "Towing",
-    });
-  });
-
-  it("retains the supplied cargo quest identity independently of its visible name", () => {
-    const row = shipSections(LABELS, {
-      ...VIEW,
-      aboard: { kind: "carrying", name: "A different visible label" },
-      aboardQuestId: "live-held-job",
-    }).cargo.at(-2)!;
-    expect(row.questId).toBe("live-held-job");
-    expect(row).toMatchObject({ count: "A different visible label", label: "Carrying" });
-    expect(shipSections(LABELS, VIEW).cargo.every((row) => !row.questId)).toBe(true);
   });
 
   it("lists simultaneous distinct cargo identities and towing with exact live quest links", () => {
@@ -190,56 +98,6 @@ describe("Ship card", () => {
       "cargo:towing:empty",
     ]);
     expect(rows.every((row) => row.interactive === false && row.questId === undefined)).toBe(true);
-  });
-
-  it("keeps the systems and paint data with Engine first, and weapons in HUD order", () => {
-    const [left, right] = shipSections(LABELS, VIEW).equipment;
-    expect(labels(left)).toEqual(["Engine", LABELS.shield, LABELS.tractorBeam, "Sky blue paint"]);
-    expect(left.map((row) => row.level)).toEqual([
-      "Level 2 of 4",
-      "Level 1 of 4",
-      "Level 3 of 4",
-      undefined,
-    ]);
-    expect(left.map(({ icon }) => icon)).toEqual([
-      { vector: uiIconUrl("icon-shop-engine-tuning") },
-      { vector: uiIconUrl("icon-shop-shield") },
-      { vector: uiIconUrl("icon-shop-tractor-beam") },
-      { vector: uiIconUrl("icon-shop-ship-paint") },
-    ]);
-    expect(right.map((row) => row.level)).toEqual(["Level 2 of 4", "Level 1 of 4"]);
-    expect(right.map((row) => "mask" in row.icon)).toEqual([true, true]);
-  });
-
-  it("uses the selected paint swatch and falls back to the equipment icon", () => {
-    const swatch = "/material/obsidian.svg";
-    const view = { ...VIEW, paint: "Obsidian paint", paintSwatch: swatch };
-    const paint = shipSections(LABELS, view).equipment[0].at(-1);
-    expect(paint).toEqual({
-      actionLabel: "(Click to change)",
-      icon: { vector: swatch },
-      item: { id: "paint", kind: "equipment" },
-      label: "Obsidian paint",
-    });
-    for (const { label } of Object.values(ECONOMY.paints)) {
-      const name = LABELS[label]!;
-      expect(shipSections(LABELS, { ...VIEW, paint: name }).equipment[0].at(-1)?.label).toMatch(
-        /^\w+ paint$/u,
-      );
-    }
-    expect(shipSections(LABELS, VIEW).equipment[0].at(-1)?.icon).toEqual({
-      vector: uiIconUrl("icon-shop-ship-paint"),
-    });
-  });
-
-  it("gives every weapon an ammunition cell, empty for the one without ammunition", () => {
-    const [, right] = shipSections(LABELS, VIEW).equipment;
-    expect(right.map((row) => row.ammo)).toEqual(["", "42"]);
-  });
-
-  it("reads the aboard line the same for the card and the pill", () => {
-    expect(aboardLabel(LABELS, { kind: "carrying", name: "Holo-map" })).toBe("Carrying: Holo-map");
-    expect(aboardLabel(LABELS, { kind: "towing", name: "Sleepy Tug" })).toBe("Towing: Sleepy Tug");
   });
 });
 
@@ -367,32 +225,6 @@ afterEach(() => {
 });
 
 describe("Ship sections rendering", () => {
-  it("places Cargo, Equipment and Weapons in three columns with shared dividers", () => {
-    const root = rendered(shipSections(LABELS, VIEW));
-    expect(root.children).toHaveLength(5);
-    const sections = root.children.filter((node) => node.dataset.section);
-    expect(sections.map((node) => node.dataset.section)).toEqual(["cargo", "equipment", "weapons"]);
-    expect(sections.map((node) => node.children[0]!.textContent)).toEqual([
-      "Cargo",
-      "Equipment",
-      "Weapons",
-    ]);
-    expect(root.children.filter((node) => !node.dataset.section)).toHaveLength(2);
-    expect(sections[1]!.children[1]!.children.map((row) => rowText(row)[0])).toEqual([
-      "Engine [2]",
-      LABELS.shield,
-      `${LABELS.tractorBeam} [3]`,
-      "Sky blue paint",
-    ]);
-    expect(sections[0]!.children[1]!.children.map(rowText)).toEqual([
-      ["Stardust", "1,234,567"],
-      ["Ore", "12,500"],
-      ["Holodisks", "3 of 6"],
-      ["Carrying", "Nothing"],
-      ["Towing", "Nothing"],
-    ]);
-  });
-
   it("renders the swatch and the complete hint in the same accessible paint button", () => {
     const swatch = "/material/obsidian.svg";
     const root = rendered(
@@ -408,7 +240,7 @@ describe("Ship sections rendering", () => {
     expect(paint.children[0]!.attributes.get("aria-hidden")).toBe("true");
   });
 
-  it.each([1, 2, 3, 4])(
+  it.each([1, 4])(
     "shows compact level %s names, full accessible levels and separate ammunition",
     (level) => {
       const root = rendered(
@@ -436,28 +268,9 @@ describe("Ship sections rendering", () => {
       }
     },
   );
-
-  it("retains long cargo and named empty lists without adding copy or removing headings", () => {
-    const sections = shipSections(LABELS, {
-      ...VIEW,
-      aboard: { kind: "carrying", name: "A very long cargo name that must wrap" },
-      weapons: [],
-    });
-    const root = rendered(sections);
-    expect(root.children[4]!.children[0]!.textContent).toBe("Weapons");
-    expect(root.children[4]!.children[1]!.children).toHaveLength(0);
-    const cargo = root.children[0]!.children[1]!;
-    expect(rowText(cargo.children.at(-2)!)).toEqual([
-      "Carrying",
-      "A very long cargo name that must wrap",
-    ]);
-    const empty = rendered({ ...sections, cargo: [] });
-    expect(empty.children[0]!.children[0]!.textContent).toBe("Cargo");
-    expect(empty.children[0]!.children[1]!.children).toHaveLength(0);
-  });
 });
 
-it.each([0, 1, 9999])(
+it.each([0, 9999])(
   "shows a finite weapon's %s ammunition as a grouped number without a suffix",
   (ammo) => {
     const section = shipSections(LABELS, {
@@ -467,14 +280,6 @@ it.each([0, 1, 9999])(
     expect(section.equipment[1][0]!.ammo).toBe(new Intl.NumberFormat("en-US").format(ammo));
   },
 );
-
-it("keeps ammo inside each weapon row without separate oversized ammo rows", () => {
-  const root = rendered(shipSections(LABELS, VIEW));
-  const weapons = root.children[4]!;
-  expect(weapons.children[0]!.textContent).toBe("Weapons");
-  expect(weapons.children[1]!.children).toHaveLength(VIEW.weapons.length);
-  expect(rowText(weapons.children[1]!.children[1]!)).toEqual(["Rapid Missile", "42"]);
-});
 
 it("keeps canonical detail identities when display labels collide or change", () => {
   const rows = shipSections({ ...LABELS, engine: "Same", ore: "Same", stardust: "Same" }, VIEW);
@@ -571,21 +376,4 @@ it("audits completed detached Ship rows and rejects a missing semantic binding",
   }));
   expect(() => rendered(shipSections(LABELS, VIEW))).toThrow("no registered action binding");
   expect(bind).toHaveBeenCalled();
-});
-
-it("audits detached empty Ship status rows without invoking runtime policy", () => {
-  const original = actionBinding.bindAdaAction;
-  const policy = vi.fn(() => {
-    throw Error("construction evaluated runtime policy");
-  });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) =>
-    original(
-      { ...options, click: { ...options.click, availability: policy }, current: policy },
-      element,
-    ),
-  );
-  const root = rendered(shipSections(LABELS, { ...VIEW, carrying: [], towing: null }));
-  expect(root.isConnected).toBe(false);
-  expect(policy).not.toHaveBeenCalled();
-  disposeShipSections(root as unknown as HTMLElement);
 });

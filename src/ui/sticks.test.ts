@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
 import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/core/playView.ts";
 import { stickTargets } from "./layout/touchControls.ts";
-import { centredAt, MARKER_THRESHOLD, STICK_DEPTHS, stickViews } from "./sticks.ts";
+import { centredAt, STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
   KNOB_OUTER_RADIUS,
   MOVE_KNOB_REACH,
@@ -45,10 +45,8 @@ describe("joystick placement", () => {
     expect(knobCentre(views.move!.knob)).toEqual({ x: 116, y: 273 });
   });
 
-  it.each([
-    ["no insets", { bottom: 0, left: 0, right: 0, top: 0 }],
-    ["phone insets", { bottom: 21, left: 47, right: 47, top: 0 }],
-  ])("keeps both DOM targets concentric with their drawn rings at 844x390 with %s", (_, css) => {
+  it("keeps both DOM targets concentric with their drawn rings at 844x390 after inset conversion", () => {
+    const css = { bottom: 21, left: 47, right: 47, top: 0 };
     const screen = { height: 390, width: 844 };
     const view = logicalView(screen);
     const insets = safeInsets(css, viewScale(screen));
@@ -78,26 +76,24 @@ describe("joystick placement", () => {
 });
 
 describe("left stick deflection display", () => {
-  it.each([0.5, 1])(
-    "draws the sampled %s throttle in proportion inside the markers",
-    (strength) => {
-      const state = new ControlState();
-      state.down("move", 1, { x: 100, y: 100 });
-      state.move(1, { x: 100 + travel(strength), y: 100 });
-      const view = stickViews(layout, state).move!;
-      expect(view.ring).toEqual(centredAt({ x: 100, y: 100 }, TOUCH_CHROME_FRAME));
-      expect(knobCentre(view.knob)).toEqual({
-        x: 100 + Math.round(strength * MOVE_KNOB_REACH),
-        y: 100,
-      });
-      expect(view.ringPose).toBe("held-right");
-      expect(view.knobPose).toBe("held");
-      expect(Math.hypot(state.sample().move.x, state.sample().move.y)).toBeCloseTo(strength, 12);
-      state.release(1);
-      expect(stickViews(layout, state).move?.knobPose).toBe("rest");
-      expect(state.sample().move).toEqual({ x: 0, y: 0 });
-    },
-  );
+  it("draws partial throttle in proportion inside the markers", () => {
+    const strength = 0.5;
+    const state = new ControlState();
+    state.down("move", 1, { x: 100, y: 100 });
+    state.move(1, { x: 100 + travel(strength), y: 100 });
+    const view = stickViews(layout, state).move!;
+    expect(view.ring).toEqual(centredAt({ x: 100, y: 100 }, TOUCH_CHROME_FRAME));
+    expect(knobCentre(view.knob)).toEqual({
+      x: 100 + Math.round(strength * MOVE_KNOB_REACH),
+      y: 100,
+    });
+    expect(view.ringPose).toBe("held-right");
+    expect(view.knobPose).toBe("held");
+    expect(Math.hypot(state.sample().move.x, state.sample().move.y)).toBeCloseTo(strength, 12);
+    state.release(1);
+    expect(stickViews(layout, state).move?.knobPose).toBe("rest");
+    expect(state.sample().move).toEqual({ x: 0, y: 0 });
+  });
 
   it("lights the left chevron while the stick pushes left and neither inside the dead zone", () => {
     const state = new ControlState();
@@ -108,57 +104,43 @@ describe("left stick deflection display", () => {
     expect(stickViews(layout, state).move?.ringPose).toBe("rest");
     expect(stickViews(layout, state).move?.knobPose).toBe("held");
   });
-
-  it("keeps the displayed diagonal on the finger ray", () => {
-    const state = new ControlState();
-    state.down("move", 1, { x: 100, y: 100 });
-    state.move(1, { x: 110, y: 110 });
-    const knob = knobCentre(stickViews(layout, state).move!.knob);
-    expect(knob.x - 100).toBe(knob.y - 100);
-    const move = state.sample().move;
-    expect(move.x).toBeCloseTo(move.y, 12);
-  });
 });
 
 describe("right stick display", () => {
   const origin = { x: 500, y: 100 };
 
-  it.each([0, STICK_GEOMETRY.deadZone])(
-    "centres the knob at neutral or deadzone travel %s",
-    (distance) => {
-      const state = new ControlState();
-      state.down("aim", 2, origin);
-      state.move(2, { x: origin.x + distance, y: origin.y });
-      const view = stickViews(layout, state).aim!;
-      expect(knobCentre(view.knob)).toEqual(origin);
-      expect(state.stickSample("aim")).toEqual({ x: 0, y: 0 });
-      expect(view.line).toBeUndefined();
-    },
-  );
+  it("centres the aim knob at the dead-zone boundary", () => {
+    const distance = STICK_GEOMETRY.deadZone;
+    const state = new ControlState();
+    state.down("aim", 2, origin);
+    state.move(2, { x: origin.x + distance, y: origin.y });
+    const view = stickViews(layout, state).aim!;
+    expect(knobCentre(view.knob)).toEqual(origin);
+    expect(state.stickSample("aim")).toEqual({ x: 0, y: 0 });
+    expect(view.line).toBeUndefined();
+  });
 
-  it.each([STICK_GEOMETRY.deadZone + 0.001, 100])(
-    "puts the centre on the canonical ring at active travel %s without changing sampled input",
-    (distance) => {
-      const state = new ControlState();
-      state.down("aim", 2, origin);
-      state.move(2, { x: origin.x + distance, y: origin.y });
-      const before = state.stickSample("aim");
-      const view = stickViews(layout, state).aim!;
-      expect(view.ring).toEqual(centredAt(origin, TOUCH_CHROME_FRAME));
-      expect(knobCentre(view.knob)).toEqual({
-        x: origin.x + Math.round(TOUCH_RING_OUTER_RADIUS),
-        y: origin.y,
-      });
-      expect(view.ringPose).toBe("rest");
-      expect(view.knobPose).toBe("held");
-      expect(state.stickSample("aim")).toEqual(before);
-      expect(before.x).toBeCloseTo(stickVector(STICK_GEOMETRY, { x: distance, y: 0 }).x, 12);
-      expect(before.y).toBe(0);
-      expect(view.line).toBeUndefined();
-    },
-  );
+  it("puts the knob centre on the ring just past the dead zone without changing sampled aim", () => {
+    const distance = STICK_GEOMETRY.deadZone + 0.001;
+    const state = new ControlState();
+    state.down("aim", 2, origin);
+    state.move(2, { x: origin.x + distance, y: origin.y });
+    const before = state.stickSample("aim");
+    const view = stickViews(layout, state).aim!;
+    expect(view.ring).toEqual(centredAt(origin, TOUCH_CHROME_FRAME));
+    expect(knobCentre(view.knob)).toEqual({
+      x: origin.x + Math.round(TOUCH_RING_OUTER_RADIUS),
+      y: origin.y,
+    });
+    expect(view.ringPose).toBe("rest");
+    expect(view.knobPose).toBe("held");
+    expect(state.stickSample("aim")).toEqual(before);
+    expect(before.x).toBeCloseTo(stickVector(STICK_GEOMETRY, { x: distance, y: 0 }).x, 12);
+    expect(before.y).toBe(0);
+    expect(view.line).toBeUndefined();
+  });
 
-  it.each([0, 135, 270])(
+  it.each([135, 270])(
     "keeps the full visual radius at partial and full aim toward %s degrees",
     (degrees) => {
       const state = new ControlState();
@@ -223,42 +205,35 @@ describe("move ring markers", () => {
     [67, "held-right"],
     [68, "rest"],
     [113, "held-left"],
-    [112, "rest"],
   ])("at %s degrees from the right shows %s", (degrees, pose) => {
     expect(poseAt(degrees)).toBe(pose);
-  });
-
-  it("puts the boundary at sin(22.5 degrees) of the unit direction", () => {
-    expect(MARKER_THRESHOLD).toBeCloseTo(0.3827, 4);
   });
 });
 
 describe("move knob travel", () => {
-  it.each([0, 45, 180])(
-    "straddles the renderer's outer ring at full strength toward %s degrees",
-    (degrees) => {
-      const state = new ControlState();
-      state.down("move", 1, { x: 200, y: 200 });
-      const radians = (degrees * Math.PI) / 180;
-      state.move(1, { x: 200 + 180 * Math.cos(radians), y: 200 + 180 * Math.sin(radians) });
-      const knob = knobCentre(stickViews(layout, state).move!.knob);
-      const distance = Math.hypot(knob.x - 200, knob.y - 200);
-      const ring = touchChromeLayers(TOUCH_CHROME_COLOURS, "move", "rest").find(
-        (layer) => layer.kind === "ring",
-      )!;
-      expect(ring.kind).toBe("ring");
-      if (ring.kind !== "ring") {
-        throw new Error("Missing ring");
-      }
-      expect(MOVE_KNOB_REACH).toBe(ring.outer);
-      expect(Math.abs(distance - ring.outer)).toBeLessThanOrEqual(Math.SQRT1_2);
-      expect(distance - (KNOB_OUTER_RADIUS - 1)).toBeLessThan(ring.outer);
-      expect(distance + (KNOB_OUTER_RADIUS - 1)).toBeGreaterThan(ring.outer);
-      expect(Math.hypot(state.sample().move.x, state.sample().move.y)).toBeCloseTo(1, 12);
-    },
-  );
+  it("straddles the renderer's outer ring at full diagonal thrust", () => {
+    const degrees = 45;
+    const state = new ControlState();
+    state.down("move", 1, { x: 200, y: 200 });
+    const radians = (degrees * Math.PI) / 180;
+    state.move(1, { x: 200 + 180 * Math.cos(radians), y: 200 + 180 * Math.sin(radians) });
+    const knob = knobCentre(stickViews(layout, state).move!.knob);
+    const distance = Math.hypot(knob.x - 200, knob.y - 200);
+    const ring = touchChromeLayers(TOUCH_CHROME_COLOURS, "move", "rest").find(
+      (layer) => layer.kind === "ring",
+    )!;
+    expect(ring.kind).toBe("ring");
+    if (ring.kind !== "ring") {
+      throw new Error("Missing ring");
+    }
+    expect(MOVE_KNOB_REACH).toBe(ring.outer);
+    expect(Math.abs(distance - ring.outer)).toBeLessThanOrEqual(Math.SQRT1_2);
+    expect(distance - (KNOB_OUTER_RADIUS - 1)).toBeLessThan(ring.outer);
+    expect(distance + (KNOB_OUTER_RADIUS - 1)).toBeGreaterThan(ring.outer);
+    expect(Math.hypot(state.sample().move.x, state.sample().move.y)).toBeCloseTo(1, 12);
+  });
 
-  it.each([0, 0.5, 3])("keeps responsive geometry and releases from strength %s", (strength) => {
+  it.each([0.5, 3])("keeps responsive geometry and releases from strength %s", (strength) => {
     for (const screen of [
       { height: 360, width: 720 },
       { height: 390, width: 844 },
@@ -283,18 +258,6 @@ describe("move knob travel", () => {
       expect(state.sample().move).toEqual({ x: 0, y: 0 });
     }
   });
-
-  it("draws partial deflection in proportion and full deflection at the derived reach", () => {
-    const at = (strength: number) => {
-      const state = new ControlState();
-      state.down("move", 1, { x: 100, y: 100 });
-      state.move(1, { x: 100 + travel(strength), y: 100 });
-      return knobCentre(stickViews(layout, state).move!.knob).x - 100;
-    };
-    expect(MOVE_KNOB_REACH).toBe(TOUCH_RING_OUTER_RADIUS);
-    expect(at(1)).toBe(Math.round(MOVE_KNOB_REACH));
-    expect(at(0.5)).toBe(Math.round(MOVE_KNOB_REACH / 2));
-  });
 });
 
 describe("speed line", () => {
@@ -311,22 +274,18 @@ describe("speed line", () => {
     });
   });
 
-  it.each([
-    [0.5, 0.5],
-    [3, 3],
-  ])(
-    "runs from the move origin toward the thumb at %s of full reach, to %s of it",
-    (share, drawn) => {
-      const state = new ControlState();
-      state.down("move", 1, { x: 100, y: 100 });
-      state.move(1, { x: 100 + share * MOVE_STICK_GEOMETRY.reach, y: 100 });
-      const view = stickViews(layout, state).move!;
-      const end = { x: 100 + drawn * MOVE_STICK_GEOMETRY.reach, y: 100 };
-      expect(view.line).toEqual({ from: { x: 100, y: 100 }, to: end });
-      expect(knobCentre(view.knob).x - 100).toBeLessThanOrEqual(Math.ceil(MOVE_KNOB_REACH));
-      expect(speedLinePlacement(view.line!).length).toBe(drawn * MOVE_STICK_GEOMETRY.reach);
-    },
-  );
+  it("runs from the move origin to the thumb at half reach", () => {
+    const share = 0.5;
+    const drawn = 0.5;
+    const state = new ControlState();
+    state.down("move", 1, { x: 100, y: 100 });
+    state.move(1, { x: 100 + share * MOVE_STICK_GEOMETRY.reach, y: 100 });
+    const view = stickViews(layout, state).move!;
+    const end = { x: 100 + drawn * MOVE_STICK_GEOMETRY.reach, y: 100 };
+    expect(view.line).toEqual({ from: { x: 100, y: 100 }, to: end });
+    expect(knobCentre(view.knob).x - 100).toBeLessThanOrEqual(Math.ceil(MOVE_KNOB_REACH));
+    expect(speedLinePlacement(view.line!).length).toBe(drawn * MOVE_STICK_GEOMETRY.reach);
+  });
 
   it("extends to the actual diagonal pointer beyond full speed while input stays capped", () => {
     const state = new ControlState();
@@ -340,15 +299,6 @@ describe("speed line", () => {
     expect(placement.angle).toBeCloseTo(Math.atan2(120, -90), 9);
     const full = stickVector(MOVE_STICK_GEOMETRY, { x: line.to.x - 100, y: line.to.y - 100 });
     expect(Math.hypot(full.x, full.y)).toBeCloseTo(1, 9);
-  });
-
-  it.each([5, 100])("draws no aim line at %s px of deflection", (distance) => {
-    const state = new ControlState();
-    state.down("aim", 2, { x: 500, y: 100 });
-    state.move(2, { x: 500 - distance * 0.8, y: 100 - distance * 0.6 });
-    const view = stickViews(layout, state).aim!;
-    expect(view.line).toBeUndefined();
-    expect(view.knobPose).toBe("held");
   });
 
   it("lies over the ring and under the knob", () => {

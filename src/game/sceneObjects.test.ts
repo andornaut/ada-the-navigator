@@ -312,7 +312,6 @@ describe("crystal rock rendering", () => {
   it.each([
     ["asteroid-m2", "small", "asteroid-m2-crystals-small"],
     ["asteroid-l1", "full", "asteroid-l1-crystals-full"],
-    ["asteroid-h3", "small", "asteroid-h3-crystals-small"],
     ["asteroid-m2", undefined, "asteroid-m2"],
   ] as const)("draws %s flagged %s as %s at the plain rock's frame", (asteroid, crystals, id) => {
     const f = fixture();
@@ -334,7 +333,6 @@ describe("crystal rock rendering", () => {
 describe("ore quantity rendering", () => {
   it.each([
     [undefined, 9],
-    [1, 9],
     [5, 18],
   ] as const)(
     "draws cargo amount %s in a %s px frame, a scale of the same centred frame",

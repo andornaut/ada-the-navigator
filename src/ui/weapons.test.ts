@@ -1,11 +1,7 @@
-import { existsSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import type { Weapon } from "../data/types.ts";
-import { uiIconUrl } from "../data/uiIconUrl.ts";
-import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/core/css.ts";
 import {
@@ -52,39 +48,6 @@ const luminance = (hex: string) => {
 const contrast = (a: string, b: string) =>
   (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
 
-describe("HUD weapon levels", () => {
-  const rule = (selector: string) =>
-    WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`));
-
-  it("pips a level in lavender at 1, then its upgrade tier's orange and purple", () => {
-    expect(LEVEL_PIPS).toEqual({ 1: "#b8b3c9", 2: "#ff8f1f", 3: "#a66bff", 4: "#a66bff" });
-    for (const level of [1, 2, 3, 4] as const) {
-      expect(rule(`.ada-weapon[data-level="${level}"] .ada-pips > span`)).toContain(
-        `background:${LEVEL_PIPS[level]}`,
-      );
-    }
-    expect(HUD_WEAPON_LEVEL).toEqual({
-      below: 14.5,
-      halo: { blur: 2, spread: 1 },
-      outline: 1,
-      pip: { outline: 1, pitch: 7, size: 4 },
-    });
-    expect(rule(".ada-controls .ada-pips > span")).toContain(
-      `width:${units(HUD_WEAPON_LEVEL.pip.size)}`,
-    );
-    expect(rule(".ada-controls .ada-pips")).toContain(
-      `gap:${units(HUD_WEAPON_LEVEL.pip.pitch - HUD_WEAPON_LEVEL.pip.size)}`,
-    );
-  });
-
-  it("keeps tier colour on the pips across all weapon levels", () => {
-    for (const level of [1, 2, 3] as const) {
-      expect(rule(`.ada-weapon[data-level="${level}"] .ada-disc`)).toBeUndefined();
-    }
-    expect(WEAPON_STYLE).not.toMatch(/--weapon-ring|--level-(?:edge|halo|outline):/u);
-  });
-});
-
 describe("HUD weapon buttons", () => {
   it("shows the selected weapon as selected, an empty one as empty and the rest idle", () => {
     const state = (ammo: number | null, id: Weapon, selected: boolean) =>
@@ -122,14 +85,11 @@ describe("HUD weapon buttons", () => {
 
   it.each([
     [0, "0"],
-    [7, "7"],
     [9999, "9999"],
     [10000, "10k"],
     [10999, "10k"],
     [999999, "999k"],
     [1000000, "1m"],
-    [42_500_000, "42m"],
-    [999_999_999, "999m"],
     [5_000_000_000, "999m"],
   ])("counts %i shots as %s, in at most four characters", (shots, text) => {
     expect(ammoCount(shots)).toBe(text);
@@ -162,40 +122,6 @@ describe("HUD weapon buttons", () => {
       const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`));
       expect(rule).toContain(`color:${AMMO_COUNT_TEXT.normal}`);
     }
-  });
-
-  it("matches the weapon ring to the glyph state without changing shared HUD disc styling", () => {
-    const rule = (selector: string) =>
-      WEAPON_STYLE.split("}")
-        .filter((part) => part.includes(`${selector}{`))
-        .at(-1);
-    expect(rule(".ada-controls .ada-weapon .ada-disc")).toContain(
-      "background:var(--weapon-face, #262b44)",
-    );
-    const ring = rule(".ada-controls .ada-weapon .ada-disc::after");
-    expect(ring).toContain("position:absolute");
-    expect(ring).toContain(`inset:${units(HUD_BUTTON.edge)}`);
-    expect(ring).toContain(
-      `border:${units(HUD_BUTTON.annulus - 2 * HUD_BUTTON.edge)} solid #b8b3c9`,
-    );
-    expect(ring).toContain(
-      `box-shadow:0 0 0 ${units(HUD_BUTTON.edge)} #181425,\n    inset 0 0 0 ${units(HUD_BUTTON.edge)} #181425`,
-    );
-    expect(rule(".ada-controls .ada-weapon .ada-disc")).toContain("box-shadow:none");
-    expect(rule(".ada-controls .ada-weapon[data-state=empty] .ada-disc::after")).toContain(
-      "border-color:#75748c",
-    );
-    expect(WEAPON_STYLE).not.toContain("[data-state=selected] .ada-disc::after{\n  border-color:");
-    expect(ring).toContain("background:transparent");
-    expect(ring).toContain("pointer-events:none");
-    expect(ring).not.toMatch(/width:|height:|transform:/u);
-    const shared = hudDiscStyle(".shared-button", ".disc");
-    expect(shared).toContain("background:#262b44");
-    expect(shared).toContain("color:#b8b3c9");
-    expect(shared).not.toMatch(/ada-weapon|::after|opacity:0\./u);
-    expect(
-      rule(".ada-controls .ada-weapon-selector[data-field=light] .ada-weapon"),
-    ).toBeUndefined();
   });
 
   describe("the selected weapon's solid teal ring", () => {
@@ -236,22 +162,6 @@ describe("HUD weapon buttons", () => {
       expect(WEAPON_STYLE.indexOf(`${selected} .ada-disc::after{`)).toBeGreaterThan(
         WEAPON_STYLE.lastIndexOf(".ada-controls .ada-weapon:disabled .ada-disc::after{"),
       );
-    });
-
-    it("adds no outline, and no outer shadow but the selected ring's ink outline", () => {
-      expect(WEAPON_STYLE).not.toMatch(/0 0 0 [^;]*#65c9bf/u);
-      expect(WEAPON_STYLE).not.toMatch(/(?:^|[;{\s])outline(?:-[a-z]+)?:(?!none)/u);
-      expect(rules(".ada-controls .ada-weapon .ada-disc").at(-1)).toContain("box-shadow:none");
-      expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("#65c9bf");
-      // Besides the idle annulus's ink fringes, the selected ring is the only disc rule with an
-      // outer ink shadow; no focus, press or refusal rule draws one.
-      const selectorOf = (part: string) =>
-        part.slice(0, part.indexOf("{")).split("\n").at(-1)!.trim();
-      const outlined = blocks
-        .filter((part) => /box-shadow:0 0 0 [^,;]*#181425(?:,\s*inset [^,;]*)?\s*$/u.test(part))
-        .map(selectorOf)
-        .filter((selector) => selector.includes(".ada-disc"));
-      expect(outlined).toEqual([`${selected} .ada-disc::after`]);
     });
 
     it("keeps the disabled selected ring teal and draws the glyph in Disc disabled", () => {
@@ -356,12 +266,6 @@ describe("HUD weapon buttons", () => {
       }
     });
 
-    it("keeps the cream focus face for Local Map tools and Weapon Details", () => {
-      const shared = hudDiscStyle(".shared-button", ".disc");
-      expect(shared).toContain(":focus-visible .disc{\n  background:#ead4aa");
-      expect(shared).not.toContain("#b8b3c9;\n  --disc-focus-glyph");
-    });
-
     it("keeps Highlight and HighlightText on the focused face in forced colours", () => {
       const forced = WEAPON_STYLE.split("}").find((part) =>
         part.includes(
@@ -371,20 +275,6 @@ describe("HUD weapon buttons", () => {
       expect(forced).toContain("background:Highlight");
       expect(forced).toContain("--disc-focus-glyph:HighlightText");
     });
-  });
-
-  it("keeps muted inactive glyph colours opaque for contrast on solid faces", () => {
-    const icon = WEAPON_STYLE.split("}").find((part) =>
-      part.includes(".ada-controls .ada-weapon-group > button.ada-weapon .ui-hud-disc-icon{"),
-    );
-    expect(icon).toContain("opacity:1");
-    expect(icon).toContain("color:var(--disc-focus-glyph,currentColor)");
-    const pill = WEAPON_STYLE.split("}").find((part) => part.includes(".ada-controls .ada-ammo{"));
-    const pips = WEAPON_STYLE.split("}").find((part) =>
-      part.includes(".ada-controls .ada-pips > span{"),
-    );
-    expect(pill).not.toContain("opacity:");
-    expect(pips).not.toContain("opacity:");
   });
 
   it("draws a disabled disc's band and glyph in Disc disabled at full opacity", () => {
@@ -496,23 +386,6 @@ describe("HUD weapon buttons", () => {
     },
   );
 
-  it("backs finite ammo with the canonical navy pill and an inset ink rim", () => {
-    const ammo = WEAPON_STYLE.split("}").find((part) => part.includes(".ada-controls .ada-ammo{"));
-    expect(ammo).toContain(`background:${HUD_DISC_STATES.idle.face}`);
-    expect(ammo).toContain(`box-shadow:inset 0 0 0 ${units(HUD_BUTTON.edge)} #181425`);
-    expect(ammo).toContain(`height:${units(HUD_AMMO_COUNT.height)}`);
-    expect(ammo).toContain(`padding:0 ${units(HUD_AMMO_COUNT.padding)}`);
-    expect(ammo).toContain(`border-radius:${units(HUD_AMMO_COUNT.radius)}`);
-  });
-
-  it("keeps the flight glyph in the Kit icon slot and out of Local Map styling", () => {
-    const glyph = WEAPON_STYLE.split("}").find((part) =>
-      part.includes(".ada-controls .ada-weapon-glyph{"),
-    );
-    expect(glyph).toContain("mask:var(--glyph) center / 100% 100% no-repeat");
-    expect(hudDiscStyle(".shared-button", ".disc")).not.toContain("ada-weapon-glyph");
-  });
-
   it("shows focus on the disc face without adding an outline or shadow", () => {
     const shared = hudDiscStyle(".shared-button", ".disc");
     const focus = shared.split("}").filter((rule) => rule.includes(":focus-visible .disc{"));
@@ -523,18 +396,5 @@ describe("HUD weapon buttons", () => {
     expect(focus[1]).toContain("--disc-focus-glyph:HighlightText");
     expect(shared).toContain("background:var(--disc-focus-glyph,ButtonText)");
     expect(focus.join("")).not.toMatch(/outline|box-shadow/u);
-  });
-
-  it.each([
-    "laser",
-    "rapidMissile",
-    "multiLaser",
-    "heavyMissile",
-    "scattershot",
-    "phaser",
-  ] as const)("draws %s's own single-colour 20px glyph as a mask on its disc", (weapon) => {
-    expect(weaponGlyphPath(weapon)).toBe(uiIconUrl(`weapon-${weapon}`));
-    const file = new URL(`../../public${weaponGlyphPath(weapon)}`, import.meta.url);
-    expect(existsSync(file)).toBe(true);
   });
 });

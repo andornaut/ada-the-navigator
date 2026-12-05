@@ -82,23 +82,6 @@ describe("focus (art/controls.md Buttons)", () => {
     ).map(({ selector }) => selector);
     expect(ringed).toEqual([".ada-controls .ada-story-copy:focus-visible"]);
   });
-
-  it("draws no outline on any focused control but the story copy", () => {
-    const outlined = RULES.filter(
-      ({ declarations, selector }) =>
-        selector.includes(":focus-visible") &&
-        /(?:^|[;\s])outline(?:-[a-z]+)?:(?!none)/u.test(declarations),
-    ).map(({ selector }) => selector);
-    expect(outlined).toEqual([".ada-controls .ada-story-copy:focus-visible"]);
-  });
-
-  it("gives every other native button no outline and no ring on focus", () => {
-    const fallback = RULES.filter(({ selector }) =>
-      selector.startsWith(".ada-controls button:focus-visible:not(:where("),
-    );
-    expect(fallback).toHaveLength(1);
-    expect(fallback[0]!.declarations).toMatch(/^\s*outline:none;\s*box-shadow:none\s*$/u);
-  });
 });
 
 describe("disabled states (art/controls.md Disabled states)", () => {

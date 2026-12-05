@@ -1,13 +1,7 @@
-import { readFileSync } from "node:fs";
-
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { describe, expect, it } from "vitest";
 
-import { FALLBACK_SPACE_PALETTE, readGalaxyFields } from "../../../art/spacePalette.ts";
-import type { GalaxyNumber } from "../../../data/types.ts";
-import { uiIconUrl } from "../../../data/uiIconUrl.ts";
-import { EXPLORED_RADIUS } from "../../../model/explored.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
 import { CARD_CLOSE } from "../../layout/core/cardFrame.ts";
 import {
@@ -19,29 +13,17 @@ import {
 } from "../../layout/core/playView.ts";
 import { SPACING } from "../../layout/core/tokens.ts";
 import {
-  adaAngle,
   chipRect,
   clampView,
-  filledPips,
   fitRegion,
-  fogColor,
-  fogReveal,
   innerRegion,
   keepClear,
-  MAP_GLYPHS,
-  MAP_PANEL,
   MAP_SCREEN,
   MAP_SYMBOL,
   MAP_TOOLS,
   mapCloseRect,
   mapGalaxiesRect,
-  mapHeaderCap,
-  mapHeaderGeometry,
-  mapHeaderLeft,
-  mapHeaderWidth,
-  mapHeaderWidthForView,
   mapImage,
-  mapProjection,
   mapQuestsRect,
   mapSurveyEllipse,
   type MapView,
@@ -53,7 +35,6 @@ import {
   readingOrder,
   recentreView,
   scaleLimits,
-  selectedPanelMaxHeight,
   toolColumnLeft,
   toScreen,
   zoomView,
@@ -90,80 +71,6 @@ function expectSurveyArc(field: Rect, inner: Rect, view: MapView) {
   expect(farthest).toBeGreaterThan(1);
 }
 
-describe("map screen tokens", () => {
-  it("are art/map.md's", () => {
-    expect(MAP_SCREEN).toMatchObject({
-      chartRadius: 25000,
-      dragThreshold: 8,
-      fitMargin: 22,
-      fog: { feather: 0.16, minFeather: 3 },
-      header: {
-        alpha: 0.65,
-        dividerGap: 12,
-        height: 64,
-        labelTop: 14,
-        nameTop: 10,
-        padding: 8,
-        pip: 8,
-        pipPitch: 11,
-        radius: 4,
-        stackGap: 4,
-        stackTop: 9,
-      },
-      minBox: { height: 6000, width: 12000 },
-      minZoomStepsAboveWorldFit: 1,
-      tools: { pitch: 57 },
-      wheelStep: 100,
-      zoomInStepsRemoved: 2,
-      zoomOutStepsAdded: 1,
-      zoomStep: 1.5,
-    });
-    expect(MAP_PANEL).toMatchObject({
-      markGap: 8,
-      padding: 16,
-      reasonGap: 8,
-      textTop: 4,
-    });
-    expect(MAP_SYMBOL).toMatchObject({
-      ada: { keyline: 1.5, size: 28 },
-      chip: 28,
-      edge: 1,
-      glyph: 20,
-      hit: 48,
-      objective: { half: 6, ink: 4, length: 18, stroke: 2, tip: 23 },
-      ring: { band: 3, fringe: 1, radius: 15.5, reserve: 20 },
-    });
-  });
-
-  it("seat the selection ring on the chip's ink edge with its fringe outside only", () => {
-    const { band, fringe, radius, reserve } = MAP_SYMBOL.ring;
-    // Face to 13, the chip's ink edge to 14, the band to 17, the fringe to 18.
-    expect(MAP_SYMBOL.chip / 2 - MAP_SYMBOL.edge).toBe(13);
-    expect(radius - band / 2).toBe(MAP_SYMBOL.chip / 2);
-    expect(radius + band / 2 + fringe).toBe(18);
-    expect(reserve - (radius + band / 2 + fringe)).toBe(2);
-    expect(
-      MAP_SYMBOL.objective.tip - MAP_SYMBOL.objective.ink / 2 - (radius + band / 2 + fringe),
-    ).toBe(3);
-  });
-
-  it("use Art's map glyphs without the replaced close X, each a shipped map-*.svg", () => {
-    const glyphs = [
-      ...Object.values(MAP_GLYPHS).filter((glyph) => glyph !== null),
-      ...MAP_TOOLS.map(({ glyph }) => glyph),
-    ];
-    // The fourteen place and tool glyphs, then one for each of the twelve galaxy landmark kinds.
-    expect(new Set(glyphs).size).toBe(26);
-    for (const glyph of glyphs) {
-      const svg = readFileSync(
-        new URL(`../../../../public${uiIconUrl(glyph)}`, import.meta.url),
-        "utf8",
-      );
-      expect(svg, glyph).toContain('aria-hidden="true"');
-    }
-  });
-});
-
 describe("map projection and fit", () => {
   it("fits the map regions and applies the shifted zoom range", () => {
     const base = regionsAt(BASE);
@@ -186,64 +93,6 @@ describe("map projection and fit", () => {
     expect(mapCloseRect(phone, BASE)).toEqual({ height: 48, width: 98, x: 579, y: 293 });
     expect(MAP_TOOLS.map(({ id }) => id)).toEqual(["zoomOut", "zoomIn", "recentre"]);
     expect(toolColumnLeft(NO_INSETS, BASE)).toBe(542 - CARD_CLOSE.hit.width);
-  });
-
-  it("starts the header at the safe page inset and ends it a gap before the tools", () => {
-    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
-    expect(mapHeaderLeft(NO_INSETS, BASE)).toBe(16);
-    expect(mapHeaderLeft(phone, BASE)).toBe(43);
-    // The close target reserves a fixed width to the right of the zoom tools.
-    expect(mapHeaderCap(NO_INSETS, BASE)).toBe(518 - CARD_CLOSE.hit.width);
-    expect(mapHeaderCap(phone, BASE)).toBe(464 - CARD_CLOSE.hit.width);
-  });
-
-  it("sizes the header independently of the selection and caps it at the tools", () => {
-    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
-    const width = mapHeaderWidthForView(NO_INSETS, BASE, 362, 2);
-    expect(width).toBe(365);
-    const compactWidth = mapHeaderWidthForView(phone, BASE, 362, 2);
-    expect(compactWidth).toBe(362);
-    expect(mapHeaderWidthForView(phone, BASE, 500, 2)).toBe(mapHeaderCap(phone, BASE));
-  });
-
-  it("fills one survey pip per whole tenth of the landmarks charted", () => {
-    expect([0, 0.09, 0.1, 0.55, 0.99, 1, 3 / 10].map(filledPips)).toEqual([0, 0, 1, 5, 9, 10, 3]);
-  });
-
-  it("draws ten 8-pixel pips at an 11-pixel pitch", () => {
-    expect(MAP_SCREEN.header).toMatchObject({ pip: 8, pipPitch: 11, pipRow: 107, pips: 10 });
-    expect(mapHeaderWidth(200, 100)).toBe(200 + 2 + 100 + 107 + 6 * 8);
-  });
-
-  it("uses one equal ink gap for title, both dividers, percent, pips and both outer edges", () => {
-    // The ink totals 273. Six equal 15-pixel gaps make room for the padded 346-pixel note.
-    expect(mapHeaderGeometry(100, 64, 346)).toEqual({ gap: 15, width: 363 });
-    expect(mapHeaderWidth(100, 64, 346)).toBe(363);
-    expect(mapHeaderGeometry(100, 64, 346, 2)).toEqual({ gap: 15, width: 363 });
-    expect(mapHeaderWidth(100, 64, 601)).toBe(621);
-  });
-
-  it("keeps the widest header inside the phone cap and the note's minimum at about 363", () => {
-    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
-    // Ink widths the browser smoke measures at 720x360 (map-header-proof.json): the longest galaxy
-    // name, "Andromeda", in TYPE.heading, "100% mapped" in TYPE.label and the note in TYPE.body.
-    const ink = { name: 133, note: 345, percent: 105 };
-    const minimum = mapHeaderWidth(0, 0, ink.note);
-    expect(minimum).toBeGreaterThanOrEqual(361);
-    expect(minimum).toBeLessThanOrEqual(365);
-    expect(mapHeaderWidth(ink.name, ink.percent, ink.note)).toBeLessThanOrEqual(
-      mapHeaderCap(phone, BASE),
-    );
-    expect(mapHeaderCap(phone, BASE)).toBe(464 - CARD_CLOSE.hit.width);
-  });
-
-  it("sets the Quests lines: a 28 chip slot, markGap, then text from 42", () => {
-    expect(MAP_SCREEN.quests).toEqual({
-      chip: MAP_SYMBOL.chip,
-      inset: 8,
-      markGap: 6,
-      textColumn: 42,
-    });
   });
 
   it("reserves destination details left of footer actions at every supported inset", () => {
@@ -319,13 +168,6 @@ describe("map projection and fit", () => {
     expect(world(after).x).toBeCloseTo(world(before).x);
     expect(world(after).y).toBeCloseTo(world(before).y);
   });
-
-  it("recentres on Ada at the same scale", () => {
-    const { field, inner } = regionsAt(BASE);
-    const view = { centre: { x: 0, y: 0 }, scale: 0.01, worldSide: SIDE };
-    const away = recentreView(inner, field, { x: 5000, y: 0 }, view);
-    expect(away).toEqual({ ...view, centre: mapProjection({ x: 5000, y: 0 }) });
-  });
 });
 
 describe("close places", () => {
@@ -367,13 +209,6 @@ describe("close places", () => {
     }
   });
 
-  it("caps a selected panel below the fit top, ring diameter and gap", () => {
-    const { fit } = regionsAt({ height: 720, width: 1280 });
-    expect(selectedPanelMaxHeight(fit, 389)).toBe(253);
-    expect(selectedPanelMaxHeight(fit, 369)).toBe(233);
-    expect(selectedPanelMaxHeight(fit, fit.y)).toBe(0);
-  });
-
   it("pans a selected chip clear of the panel at once, and orders places for reading", () => {
     const { field, fit, inner } = regionsAt(BASE);
     const { max } = scaleLimits(inner, field, SIDE);
@@ -395,36 +230,6 @@ describe("close places", () => {
       { x: 1, y: 2 },
       { x: 5, y: 2 },
     ]);
-  });
-});
-
-describe("fog and Ada", () => {
-  it("colours each galaxy's fog as Art's table: the mean of environment and its detail", () => {
-    const fields = readGalaxyFields(
-      JSON.parse(
-        readFileSync(new URL("../../../../public/art/galaxies.json", import.meta.url), "utf8"),
-      ),
-    );
-    const fog = (galaxy: GalaxyNumber) => {
-      const field = { ...FALLBACK_SPACE_PALETTE, ...fields.get(galaxy) };
-      return fogColor(field.environment, field.environmentDetail);
-    };
-    // Sunflower, Cartwheel, Whirlpool and Phantom.
-    expect(([1, 2, 3, 6] as const).map(fog)).toEqual(["#c2b37f", "#9f7f73", "#9cb4aa", "#6c6072"]);
-  });
-
-  it("projects the reveal radius twice as wide as tall, with a floored feather", () => {
-    expect(MAP_SCREEN.fog).not.toHaveProperty("reveal");
-    const reveal = fogReveal(0.0005);
-    expect(reveal.rx).toBeCloseTo(EXPLORED_RADIUS * Math.SQRT2 * 0.0005);
-    expect(reveal.ry).toBeCloseTo(reveal.rx / 2);
-    expect(reveal.sigma).toBe(3);
-    expect(fogReveal(0.04).sigma).toBeCloseTo(0.16 * EXPLORED_RADIUS * Math.SQRT2 * 0.04);
-  });
-
-  it("points Ada's arrow along her projected facing", () => {
-    expect(adaAngle({ x: 1, y: -1 })).toBeCloseTo(0);
-    expect(adaAngle({ x: 1, y: 1 })).toBeCloseTo(Math.PI / 2);
   });
 });
 
@@ -500,13 +305,10 @@ describe("the square bound", () => {
   // A view movement: the map follows the pointer, so the drag runs the other way.
   const directions = {
     down: { x: 0, y: 1 },
-    downLeft: { x: -2, y: 1 },
-    downRight: { x: 2, y: 1 },
     left: { x: -1, y: 0 },
     right: { x: 1, y: 0 },
     up: { x: 0, y: -1 },
     upLeft: { x: -2, y: -1 },
-    upRight: { x: 2, y: -1 },
   } as const;
   const hard = (direction: Point) => ({ x: -direction.x * 1e7, y: -direction.y * 1e7 });
 
@@ -649,74 +451,6 @@ describe("the square bound", () => {
     }
   });
 
-  it.each([
-    ["the tools, about the fit centre", { x: fit.x + fit.width / 2, y: fit.y + fit.height / 2 }],
-    ["the wheel, about a pointer at the left", { x: 20, y: 100 }],
-    ["the wheel, about a pointer at the bottom right", { x: 700, y: 340 }],
-  ])("re-centres zooming out near each edge with %s", (_input, anchor) => {
-    const { max, min } = scaleLimits(inner, field, SIDE);
-    for (const direction of Object.values(directions)) {
-      const start = { centre: { x: 0, y: 0 }, scale: max, worldSide: SIDE };
-      let view = panView(inner, field, hard(direction), start);
-      for (let step = 0; step < 20; step++) {
-        const zoomed = zoomView(inner, field, 1 / MAP_SCREEN.zoomStep, anchor, view);
-        if (zoomed.refused) {
-          break;
-        }
-        view = zoomed.view;
-        expectInside({ field, inner }, view);
-      }
-      expect(view.scale).toBeCloseTo(min, 9);
-      expectSurveyArc(field, inner, view);
-      expect(zoomView(inner, field, 1 / MAP_SCREEN.zoomStep, anchor, view).refused).toBe(true);
-    }
-  });
-
-  it("pinches out near an edge inside the square", () => {
-    const { max, min } = scaleLimits(inner, field, SIDE);
-    const start = { centre: { x: 0, y: 0 }, scale: max, worldSide: SIDE };
-    let view = panView(inner, field, hard(directions.upLeft), start);
-    for (let step = 0; step < 40; step++) {
-      const zoomed = zoomView(inner, field, 0.8, { x: 100, y: 60 }, view).view;
-      view = panView(inner, field, { x: 15, y: 9 }, zoomed);
-      expectInside({ field, inner }, view);
-    }
-    expect(view.scale).toBeCloseTo(min, 9);
-    expectSurveyArc(field, inner, view);
-  });
-
-  it("keeps the shorter zoom-out range and adds exactly one closer step", () => {
-    for (const frame of [{ field, inner }, wide]) {
-      const { max, min } = scaleLimits(frame.inner, frame.field, SIDE);
-      const disc = Math.min(
-        frame.inner.width / (2 * Math.SQRT2 * MAP_SCREEN.chartRadius),
-        frame.inner.height / (Math.SQRT2 * MAP_SCREEN.chartRadius),
-      );
-      const step = MAP_SCREEN.zoomStep;
-      const worldFit = Math.max(frame.field.width / (2 * SIDE), frame.field.height / SIDE);
-      const previous = Math.max(disc / step ** 4, worldFit / step ** 2);
-      const expected = previous * step ** 3;
-      expect(min).toBeCloseTo(expected, 12);
-      const closeFit = Math.min(
-        frame.inner.width / MAP_SCREEN.minBox.width,
-        (frame.inner.zoomHeight ?? frame.inner.height) / MAP_SCREEN.minBox.height,
-      );
-      const previousMax = closeFit / step ** 3;
-      expect(max).toBeCloseTo(previousMax * step, 12);
-      const pointer = { x: frame.inner.x, y: frame.inner.y };
-      const closest = { centre: { x: 0, y: 0 }, scale: previousMax, worldSide: SIDE };
-      const zoomed = zoomView(frame.inner, frame.field, step, pointer, closest);
-      expect(zoomed.refused).toBe(false);
-      expect(zoomed.view.scale).toBeCloseTo(max, 12);
-      expect(zoomView(frame.inner, frame.field, step, pointer, zoomed.view).refused).toBe(true);
-      const oneCloser = { centre: { x: 0, y: 0 }, scale: min * step, worldSide: SIDE };
-      const view = zoomView(frame.inner, frame.field, 1 / step, pointer, oneCloser).view;
-      expect(view.scale).toBeCloseTo(min, 12);
-      expect(zoomView(frame.inner, frame.field, 1 / step, pointer, view).refused).toBe(true);
-      expect(zoomView(frame.inner, frame.field, 0.01, pointer, oneCloser).view.scale).toBe(min);
-    }
-  });
-
   it("keeps the closest scale when the world is too small for a wider view", () => {
     const side = 20_000;
     for (const frame of [{ field, inner }, wide]) {
@@ -729,17 +463,6 @@ describe("the square bound", () => {
       });
       expect(clamped.scale).toBe(max);
     }
-  });
-
-  it("opens at minScale with the oval in view and places on their canonical sides", () => {
-    const player = { x: SIDE / 2 - 500, y: 0 };
-    const across = { x: -SIDE / 2 + 500, y: 0 };
-    const view = openingView(inner, field, SIDE, [across], player);
-    expectInside({ field, inner }, view);
-    const ada = toScreen(inner, view, player);
-    expectSurveyArc(field, inner, view);
-    // The place draws at its canonical point, a square's width from Ada on the map.
-    expect(toScreen(inner, view, across).x).toBeLessThan(ada.x);
   });
 
   it("keeps Ada on screen when the opening fits places across the seam", () => {

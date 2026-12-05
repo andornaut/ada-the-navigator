@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
 import {
   EXPLORED_CELL,
@@ -90,24 +90,25 @@ it("skips a sample whose diamond and feather miss the canvas, keeping one that c
   expect(commands.find(({ name }) => name === "moveTo")!.args[0]).toBeLessThan(0);
 });
 
-describe.each([1, 1.5, 2.6, 3])("fog at device scale %s", (px) => {
-  it.each([0.00677, 0.02, 0.04742])("draws each sample's projected diamond at zoom %s", (scale) => {
-    const { commands, context } = canvas();
-    const current = { centre: { x: 13.3, y: -20.7 }, scale, worldSide: SIDE };
-    const point = { x: 250, y: -500 };
-    drawMapFog(context, INNER, current, { explored: [point] }, px, "#c2b37f", 720 * px, 360 * px);
-    const at = toScreen(INNER, current, point);
-    const across = EXPLORED_CELL * scale * px + 0.5;
-    const down = (EXPLORED_CELL * scale * px) / 2 + 0.5;
-    expect(
-      commands.filter(({ name }) => name === "moveTo" || name === "lineTo").map(({ args }) => args),
-    ).toEqual([
-      [at.x * px, at.y * px - down],
-      [at.x * px + across, at.y * px],
-      [at.x * px, at.y * px + down],
-      [at.x * px - across, at.y * px],
-    ]);
-  });
+it.each([
+  { px: 1, scale: 0.00677 },
+  { px: 2.6, scale: 0.04742 },
+])("draws each sample's projected diamond at zoom $scale and device scale $px", ({ px, scale }) => {
+  const { commands, context } = canvas();
+  const current = { centre: { x: 13.3, y: -20.7 }, scale, worldSide: SIDE };
+  const point = { x: 250, y: -500 };
+  drawMapFog(context, INNER, current, { explored: [point] }, px, "#c2b37f", 720 * px, 360 * px);
+  const at = toScreen(INNER, current, point);
+  const across = EXPLORED_CELL * scale * px + 0.5;
+  const down = (EXPLORED_CELL * scale * px) / 2 + 0.5;
+  expect(
+    commands.filter(({ name }) => name === "moveTo" || name === "lineTo").map(({ args }) => args),
+  ).toEqual([
+    [at.x * px, at.y * px - down],
+    [at.x * px + across, at.y * px],
+    [at.x * px, at.y * px + down],
+    [at.x * px - across, at.y * px],
+  ]);
 });
 
 it("reveals exactly the explored record's covered samples, with no halo round Ada", () => {

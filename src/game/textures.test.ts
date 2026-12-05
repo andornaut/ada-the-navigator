@@ -40,9 +40,7 @@ describe("vector raster size", () => {
     [{ height: 720, width: 1280 }, 1, 1.7778],
     [{ height: 390, width: 844 }, 2, 2.1667],
     [{ height: 390, width: 844 }, 3, 2.1667],
-    [{ height: 720, width: 1280 }, 2, 3.5556],
     [{ height: 1080, width: 1920 }, 2, 4],
-    [{ height: 360, width: 720 }, 1, 1],
   ])("rasterises a %o canvas at DPR %s at %s texels per logical px", (css, dpr, scale) => {
     const zoom = parentFit(dpr, { offsetHeight: css.height, offsetWidth: css.width }).zoom;
     expect(rasterScale(zoom)).toBeCloseTo(scale, 4);

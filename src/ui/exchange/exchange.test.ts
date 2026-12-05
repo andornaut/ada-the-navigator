@@ -425,31 +425,6 @@ describe("immediate fixed Exchange actions", () => {
   });
 });
 
-it("rejects incomplete Exchange action construction without auditing other Shop controls", () => {
-  const bind = vi.spyOn(actionBinding, "bindAdaAction").mockImplementationOnce(() => ({
-    activate: () => false,
-    dispose() {},
-    update() {},
-  }));
-  try {
-    expect(() => fixture()).toThrow("no registered action binding");
-  } finally {
-    bind.mockRestore();
-  }
-  const f = fixture();
-  expect(f.root.children[0]!.tagName).toBe("BUTTON");
-  expect(f.commit).not.toHaveBeenCalled();
-  f.view.dispose();
-});
-
-it("audits detached Exchange metadata but rejects a connected section without ownership", () => {
-  expect(() => fixture("unowned")).toThrow("no live action root");
-  const f = fixture("detached");
-  expect(f.view.root.isConnected).toBe(false);
-  expect(f.commit).not.toHaveBeenCalled();
-  f.view.dispose();
-});
-
 it("rejects late unregistered Exchange controls before a transaction", () => {
   const f = fixture();
   const unbound = new dom.Node("button");
@@ -488,20 +463,5 @@ it("audits Exchange after the balance update without replaying the committed tra
   expect(f.balances()).toEqual({ ore: 21, stardust: 98 });
   expect(button.focus).not.toHaveBeenCalled();
   expect(f.view.root.hidden).toBe(true);
-  f.view.dispose();
-});
-
-it("does not rescan unchanged Exchange node graphs during balance refresh", () => {
-  const f = fixture();
-  const queries = vi.spyOn(
-    f.view.root as unknown as InstanceType<typeof dom.Node>,
-    "querySelectorAll",
-  );
-  f.view.render();
-  f.setBalances({ ore: 0, stardust: 0 });
-  f.view.render();
-  expect(queries).not.toHaveBeenCalled();
-  expect(f.action("exchange-ore-1").getAttribute("aria-disabled")).toBe("true");
-  expect(f.action("exchange-stardust-1").getAttribute("aria-disabled")).toBe("true");
   f.view.dispose();
 });

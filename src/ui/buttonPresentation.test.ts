@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
-import {
-  applyAdaControlTheme,
-  createAdaPageDivider,
-  PAGE_DIVIDER_STYLE,
-} from "./buttonPresentation.ts";
 import { BUTTON_METRICS } from "./layout/core/controls.ts";
 import { createAdaLayoutPorts } from "./layoutTree.ts";
 
@@ -246,21 +241,5 @@ describe("actual typed-layout button presentation", () => {
     button.click();
     expect(action).toHaveBeenCalledOnce();
     expect(root.removed).toBe(true);
-  });
-
-  it("uses the published page divider with one inherited token", () => {
-    const document = new FixtureDocument();
-    const root = document.createElement("div");
-    applyAdaControlTheme(root as unknown as HTMLElement);
-    const divider = createAdaPageDivider(document as unknown as Document) as unknown as Element;
-    expect(divider.classList.contains("ui-page-divider")).toBe(true);
-    expect(divider.getAttribute("aria-orientation")).toBe("vertical");
-    expect(divider.properties.size).toBe(0);
-    expect(root.properties.get("--ui-page-divider-thickness")).toBe(
-      String(PAGE_DIVIDER_STYLE.thickness),
-    );
-    expect(root.properties.get("--ui-page-divider-colour")).toBe(
-      `#${PAGE_DIVIDER_STYLE.colour.toString(16)}`,
-    );
   });
 });

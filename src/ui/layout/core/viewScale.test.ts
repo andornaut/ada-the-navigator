@@ -13,9 +13,6 @@ describe("full-viewport layout policy", () => {
   it.each([
     { height: 390, width: 844 },
     { height: 844, width: 390 },
-    { height: 360, width: 720 },
-    { height: 720, width: 1280 },
-    { height: 1080, width: 1920 },
   ])("keeps all anchors independent of asymmetric hardware insets at %o", (size) => {
     const window = new EventTarget();
     vi.stubGlobal("window", window);

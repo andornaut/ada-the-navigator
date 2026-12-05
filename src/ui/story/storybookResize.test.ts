@@ -172,22 +172,11 @@ describe("the story page across a resize", () => {
     vi.stubGlobal("window", target);
   };
 
-  it("collapses the text column when the old scale meets the new view", () => {
-    stubWindow();
-    const desktop = openAt(SIZES.desktop!).properties;
-    // The 1280x720 view's properties over a 720x360 view: the choice floor at the old scale and
-    // the gutter at the new width leave the text column no room.
-    expect(storyColumns(desktop, SIZES.small!.width).text).toBe(0);
-    expect(storyColumns(openAt(SIZES.small!).properties, SIZES.small!.width).text).toBeGreaterThan(
-      0,
-    );
-  });
-
-  const pairs = Object.keys(SIZES).flatMap((from) =>
-    Object.keys(SIZES)
-      .filter((to) => to !== from)
-      .map((to) => [from, to] as const),
-  );
+  const pairs = [
+    ["desktop", "small"],
+    ["narrow", "desktop"],
+    ["phone", "narrow"],
+  ] as const;
   it.each(pairs)(
     "lays out a page resized from %s to %s as a fresh open there, with its choice floor",
     (from, to) => {

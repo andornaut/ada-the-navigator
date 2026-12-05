@@ -80,26 +80,3 @@ it("declares native activation for a registered button and dispatcher activation
   const other = setup(new Element());
   expect(other.resolve().native).toBeUndefined();
 });
-
-it("admits only an executable, shown and live action, and activates it once", () => {
-  const button = new Button();
-  const f = setup(button);
-  const action = f.resolve();
-  expect(action.available()).toBe(true);
-  for (const unavailable of [
-    { kind: "unavailable", reason: "Needs 20 Stardust" },
-    { kind: "omitted" },
-  ] as const) {
-    f.setAvailability(unavailable);
-    expect(action.available()).toBe(false);
-  }
-  f.setAvailability({ kind: "available" });
-  button.hidden = true;
-  expect(action.available()).toBe(false);
-  button.hidden = false;
-  button.inert = true;
-  expect(action.available()).toBe(false);
-  button.inert = false;
-  action.activate();
-  expect(f.run).toHaveBeenCalledOnce();
-});

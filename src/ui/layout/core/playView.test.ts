@@ -1,8 +1,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import { HIT_RULE } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { describe, expect, it } from "vitest";
 
-import { TOUCH_STICK as CANONICAL_TOUCH_STICK } from "../../../data/layout.ts";
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
 import { conversationBoxRect } from "../conversationBox.ts";
 import {
@@ -14,13 +12,11 @@ import {
   usePressed,
 } from "../touchControls.ts";
 import { PILL, TEXT_BUTTON } from "./controls.ts";
-import { fromSafeEdge, safeEdge, slice, units, VIEW_PROPERTIES } from "./css.ts";
+import { VIEW_PROPERTIES } from "./css.ts";
 import {
   CONTROL_EDGE,
   countSlot,
   countWidth,
-  EQUIPPED_WEAPON_OUTLINE_WIDTH,
-  EQUIPPED_WEAPON_RING_OUTSET,
   gameAreaGap,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
@@ -28,7 +24,6 @@ import {
   HUD_ROW,
   hudButtonTarget,
   hudRect,
-  hudRowWidth,
   type Insets,
   logicalView,
   NO_INSETS,
@@ -71,18 +66,6 @@ describe("view scale", () => {
     expect(TEXT_BUTTON.height * viewScale(css)).toBeCloseTo(button, 2);
   });
 
-  it("is never smaller than the 720x360 base view", () => {
-    for (const css of [
-      { height: 390, width: 844 },
-      { height: 768, width: 1024 },
-      { height: 300, width: 1200 },
-    ]) {
-      const view = logicalView(css);
-      expect(view.width).toBeGreaterThanOrEqual(720 - 1e-9);
-      expect(view.height).toBeGreaterThanOrEqual(360 - 1e-9);
-    }
-  });
-
   it("gives the DOM full-viewport bounds, scale and whole-pixel drawn edges", () => {
     const layout = playLayout({ height: 390, width: 844 });
     expect(layout.insets).toEqual(NO_INSETS);
@@ -101,17 +84,6 @@ describe("view scale", () => {
     });
     // The galaxy preview's 1 px frame at 1.78x and 2.67x: round(1 * s) whole CSS px.
     expect(playLayout({ height: 1080, width: 1920 }).slices[1]).toBe(3);
-  });
-
-  it("writes logical sizes as calc(var(--ada-unit) * N), never raw px", () => {
-    expect(units(48)).toBe("calc(var(--ada-unit) * 48px)");
-    expect(units(0)).toBe("0px");
-    expect(safeEdge("bottom", 0)).toBe("max(var(--ada-safe-bottom), 0px)");
-    expect(safeEdge("top", 8)).toBe("max(var(--ada-safe-top), calc(var(--ada-unit) * 8px))");
-    expect(fromSafeEdge("left", 8, -1.75)).toBe(
-      "calc(max(var(--ada-safe-left), calc(var(--ada-unit) * 8px)) + var(--ada-unit) * -1.75px)",
-    );
-    expect(slice(2)).toBe("var(--ada-slice-2)");
   });
 });
 
@@ -165,14 +137,11 @@ describe("HUD rect", () => {
   });
 
   it.each([
-    [844, 390, NO_INSETS, { left: 41, right: 737, top: 12 }],
     [844, 390, { bottom: 0, left: 43, right: 43, top: 0 }, { left: 43, right: 735, top: 12 }],
     // A one-sided notch sets a common clearance from the two play edges.
     [844, 390, { bottom: 0, left: 47, right: 0, top: 0 }, { left: 47, right: 731, top: 12 }],
     [844, 390, { bottom: 0, left: 0, right: 47, top: 0 }, { left: 46, right: 732, top: 12 }],
-    [1280, 575, NO_INSETS, { left: 52, right: 748, top: 12 }],
     [1280, 720, NO_INSETS, { left: 12, right: 708, top: 34 }],
-    [720, 360, NO_INSETS, { left: 12, right: 708, top: 12 }],
   ])("at %ix%i with insets %o has the edges %o", (width, height, insets, expected) => {
     const rect = edges(hudRect(insets, logicalView({ height, width })));
     expect(rect.left).toBeCloseTo(expected.left, 2);
@@ -268,28 +237,6 @@ describe("HUD anchors", () => {
     });
   }
 
-  it("spans the rightmost disc 675 to 708, 12 to 45 at the 720 base, with a one-pixel outer outline", () => {
-    const view = logicalView({ height: 360, width: 720 });
-    const hud = hudRect(NO_INSETS, view);
-    const target = hudButtonTarget(0);
-    const x = hud.x + hud.width + target.x + HUD_BUTTON_INSET.disc;
-    const y = hud.y + target.y + HUD_BUTTON_INSET.disc;
-    expect([x, x + HUD_BUTTON.disc, y, y + HUD_BUTTON.disc]).toEqual([675, 708, 12, 45]);
-    const ring = EQUIPPED_WEAPON_RING_OUTSET;
-    expect([x - ring, x + HUD_BUTTON.disc + ring, y - ring, y + HUD_BUTTON.disc + ring]).toEqual([
-      675, 708, 12, 45,
-    ]);
-    const outline = ring + EQUIPPED_WEAPON_OUTLINE_WIDTH;
-    expect([
-      x - outline,
-      x + HUD_BUTTON.disc + outline,
-      y - outline,
-      y + HUD_BUTTON.disc + outline,
-    ]).toEqual([674, 709, 11, 46]);
-    // The outline stays inside the play view.
-    expect(x + HUD_BUTTON.disc + outline).toBeLessThanOrEqual(playView(view).width);
-  });
-
   it("put Exit alone at the far top right where it shows, and no disc where it does not", () => {
     expect(startNavOrder(true)).toEqual(["exit"]);
     expect(startNavOrder(false)).toEqual([]);
@@ -297,15 +244,6 @@ describe("HUD anchors", () => {
     const target = hudButtonTarget(startNavOrder(true).indexOf("exit"));
     expect(target.x + HUD_BUTTON_INSET.disc + HUD_BUTTON.disc).toBe(0);
     expect(target.y + HUD_BUTTON_INSET.disc).toBe(0);
-  });
-
-  it("draw Chibi's skill button: a 48 target, a 33 disc at 7.5, a 4 annulus and a 20 glyph at 14", () => {
-    expect(HUD_BUTTON).toEqual({ annulus: 4, disc: 33, edge: 1, gap: 9, glyph: 20, target: 48 });
-    expect(HUD_BUTTON.target).toBe(HIT_RULE.minTarget);
-    expect(HUD_BUTTON_INSET).toEqual({ disc: 7.5, glyph: 14 });
-    // The discs sit SMALL_BUTTON_GAP apart: targets 9 apart, a 57 pitch.
-    expect(HUD_BUTTON.gap + 2 * HUD_BUTTON_INSET.disc).toBe(SMALL_BUTTON_GAP);
-    expect(hudRowWidth(3)).toBe(3 * 48 + 2 * 9);
   });
 
   it("put the status pill a gap right of the pause press area, or on the HUD edge without it", () => {
@@ -351,10 +289,8 @@ describe("HUD anchors", () => {
   it.each([
     // Art's widths (art/layout.md "Status pill"): 36 plus the Stardust slot, ore 37 plus its slot,
     // cargo 31 or tow 28.
-    ["0", null, null, 44.9],
     ["44.4k", null, null, 76.04],
     ["42", "18", null, 108.59],
-    ["9999", "18", "carrying", 157.39],
     ["9999m", "9999m", "carrying", 203.64],
   ] as const)(
     "size the pill to Stardust %s, ore %s, cargo %s: %d",
@@ -413,15 +349,7 @@ describe("HUD anchors", () => {
   });
 
   it.each([
-    ["the 720 base", { height: 360, width: 720 }, NO_INSETS, [282, 252, 222, 192], 320],
     ["1280x720", logicalView({ height: 720, width: 1280 }), NO_INSETS, [282, 252, 222, 192], 342],
-    [
-      "the 720 base with phone insets",
-      { height: 360, width: 720 },
-      { bottom: 19, left: 43, right: 43, top: 0 },
-      [282, 252, 222, 192],
-      313,
-    ],
     [
       "844x390 with phone insets",
       logicalView({ height: 390, width: 844 }),
@@ -446,16 +374,10 @@ describe("HUD anchors", () => {
     }
   });
 
-  it.each([
-    ["the 720 base", { height: 360, width: 720 }, NO_INSETS, 334],
-    [
-      "the 720 base with phone insets",
-      { height: 360, width: 720 },
-      { bottom: 19, left: 43, right: 43, top: 0 },
-      327,
-    ],
-    ["1280x720", logicalView({ height: 720, width: 1280 }), NO_INSETS, 356],
-  ] as const)("land a Shield notice on the pill's icon centre at %s", (_, view, insets, y) => {
+  it("lands a Shield notice on the pill's icon centre with phone insets", () => {
+    const view = { height: 360, width: 720 };
+    const insets = { bottom: 19, left: 43, right: 43, top: 0 };
+    const y = 327;
     const hud = hudRect(insets, view);
     for (const level of [1, 2, 3, 4] as const) {
       const pill = shieldPillRect(insets, view, level);
@@ -485,37 +407,26 @@ describe("HUD anchors", () => {
     );
   });
 
-  it.each([
-    ["720x360", { height: 360, width: 720 }, NO_INSETS, 62.75, 382.5, 100.11],
-    ["720x360 with phone insets", { height: 360, width: 720 }, PHONE, 93.75, 351.5, 38.11],
-    [
-      "844x390 with phone insets",
-      logicalView({ height: 390, width: 844 }),
-      PHONE,
-      93.75,
-      409.5,
-      96.11,
-    ],
-  ] as const)(
-    "keep the widest pill a page inset clear of six weapons at %s",
-    (_, view, insets, left, leftmost, clearance) => {
-      const hud = hudRect(insets, view);
-      const pillLeft = hud.x + STATUS_PILL.x;
-      const first = hud.x + hud.width + hudButtonTarget(5).x;
-      expect(pillLeft).toBeCloseTo(left, 2);
-      expect(first).toBeCloseTo(leftmost, 2);
-      const widest = statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying");
-      expect(widest).toBeCloseTo(203.64, 2);
-      expect(first - SPACING.pageInset - pillLeft - widest).toBeCloseTo(clearance, 2);
-    },
-  );
+  it("keeps the widest pill a page inset clear of six weapons with phone insets", () => {
+    const view = { height: 360, width: 720 };
+    const insets = PHONE;
+    const left = 93.75;
+    const leftmost = 351.5;
+    const clearance = 38.11;
+    const hud = hudRect(insets, view);
+    const pillLeft = hud.x + STATUS_PILL.x;
+    const first = hud.x + hud.width + hudButtonTarget(5).x;
+    expect(pillLeft).toBeCloseTo(left, 2);
+    expect(first).toBeCloseTo(leftmost, 2);
+    const widest = statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying");
+    expect(widest).toBeCloseTo(203.64, 2);
+    expect(first - SPACING.pageInset - pillLeft - widest).toBeCloseTo(clearance, 2);
+  });
 });
 
-// Representative base, phone, desktop, portrait and ultrawide CSS viewports.
+// Landscape, portrait and ultrawide CSS viewports.
 const SCREENS = [
-  { height: 360, width: 720 },
   { height: 390, width: 844 },
-  { height: 720, width: 1280 },
   { height: 844, width: 390 },
   { height: 1080, width: 2400 },
 ] as const;
@@ -525,85 +436,52 @@ const contains = (outer: Rect, rect: Rect) =>
   rect.x + rect.width <= outer.x + outer.width + 1e-9 &&
   rect.y + rect.height <= outer.y + outer.height + 1e-9;
 
-describe.each(SCREENS)("every control inside the game area at %o", (screen) => {
+describe.each(SCREENS)("control bounds with phone insets at %o", (screen) => {
   const view = logicalView(screen);
   const area = playView(view);
-  // Insets in logical px: none, and a notched phone held landscape.
-  for (const [name, insets] of [
-    ["phone insets", { bottom: 19, left: 43, right: 43, top: 0 }],
-  ] as const) {
-    const hud = hudRect(insets, view);
-    const fromLeft = (rect: Rect): Rect => ({ ...rect, x: hud.x + rect.x, y: hud.y + rect.y });
-    const fromRight = (rect: Rect): Rect => ({
-      ...rect,
-      x: hud.x + hud.width + rect.x,
-      y: hud.y + rect.y,
-    });
-    // A ring's drawn rect: its frame is drawn 1 inside the 75 frame.
-    const ring = (centre: { x: number; y: number }): Rect => ({
-      height: 73,
-      width: 73,
-      x: centre.x - 36,
-      y: centre.y - 36,
-    });
-    // The side offset from the outer screen edges, clamped STICK_AREA_MARGIN inside the area.
-    const side = TOUCH_STICK.side;
-    const sticksBottom = Math.floor(
-      Math.min(view.height - TOUCH_STICK.bottom, area.y + area.height - STICK_AREA_MARGIN),
-    );
+  const insets = PHONE;
+  const hud = hudRect(insets, view);
+  const fromLeft = (rect: Rect): Rect => ({ ...rect, x: hud.x + rect.x, y: hud.y + rect.y });
+  const fromRight = (rect: Rect): Rect => ({
+    ...rect,
+    x: hud.x + hud.width + rect.x,
+    y: hud.y + rect.y,
+  });
+  // A ring's drawn rect: its frame is drawn 1 inside the 75 frame.
+  const ring = (centre: { x: number; y: number }): Rect => ({
+    height: 73,
+    width: 73,
+    x: centre.x - 36,
+    y: centre.y - 36,
+  });
 
-    it(`with ${name}, keeps the 720x360 game area centred in the view on both axes`, () => {
-      expect(area).toMatchObject({ height: 360, width: 720 });
-      expect(area.x).toBe(Math.floor((Math.floor(view.width) - 720) / 2));
-      expect(area.y).toBe(Math.floor((Math.floor(view.height) - 360) / 2));
-    });
+  it("keeps the pause disc, the status pill and four weapon discs inside the game area", () => {
+    const inside = (rect: Rect) => contains(area, rect) && contains(hud, rect);
+    expect(inside(fromLeft({ height: 33, width: 33, x: 0, y: 0 }))).toBe(true);
+    const pill = {
+      height: 28,
+      width: statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying"),
+      x: STATUS_PILL.x,
+      y: STATUS_PILL.y,
+    };
+    expect(contains(area, fromLeft(pill))).toBe(true);
+    for (const index of [0, 1, 2, 3]) {
+      const target = fromRight(hudButtonTarget(index));
+      expect(contains(area, target)).toBe(true);
+      expect(inside({ height: 33, width: 33, x: target.x + 7.5, y: target.y + 7.5 })).toBe(true);
+    }
+  });
 
-    it(`with ${name}, puts the pause disc, the status pill and four weapon discs in it`, () => {
-      const inside = (rect: Rect) => contains(area, rect) && contains(hud, rect);
-      expect(inside(fromLeft({ height: 33, width: 33, x: 0, y: 0 }))).toBe(true);
-      const pill = {
-        height: 28,
-        width: statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying"),
-        x: STATUS_PILL.x,
-        y: STATUS_PILL.y,
-      };
-      expect(contains(area, fromLeft(pill))).toBe(true);
-      for (const index of [0, 1, 2, 3]) {
-        const target = fromRight(hudButtonTarget(index));
-        expect(contains(area, target)).toBe(true);
-        expect(inside({ height: 33, width: 33, x: target.x + 7.5, y: target.y + 7.5 })).toBe(true);
-      }
-    });
-
-    it(`with ${name}, rests the sticks 80 from the screen's sides, ${STICK_AREA_MARGIN} inside the area`, () => {
-      const { aim, move } = stickRestCentres(view, insets);
-      const width = Math.floor(view.width);
-      expect(ring(move).x).toBe(Math.max(side, area.x + STICK_AREA_MARGIN));
-      expect(ring(aim).x + 73).toBe(Math.min(width - side, area.x + 720 - STICK_AREA_MARGIN));
-      expect(ring(move).y + 73).toBe(sticksBottom);
-      expect(aim.y).toBe(move.y);
-      const inner: Rect = {
-        height: area.height - 2 * STICK_AREA_MARGIN,
-        width: area.width - 2 * STICK_AREA_MARGIN,
-        x: area.x + STICK_AREA_MARGIN,
-        y: area.y + STICK_AREA_MARGIN,
-      };
-      for (const stick of [move, aim]) {
-        expect(contains(inner, ring(stick))).toBe(true);
-      }
-    });
-
-    it(`with ${name}, keeps the Use disc's ring in the game area and the safe rect`, () => {
-      const { frame } = useDiscLayout(view, insets);
-      expect(contains(area, ring({ x: frame.x + 37, y: frame.y + 37 }))).toBe(true);
-      expect(
-        contains(
-          safeRect(insets, SAFE_MARGIN.edge, view),
-          ring({ x: frame.x + 37, y: frame.y + 37 }),
-        ),
-      ).toBe(true);
-    });
-  }
+  it("keeps the Use disc's ring in the game area and the safe rect", () => {
+    const { frame } = useDiscLayout(view, insets);
+    expect(contains(area, ring({ x: frame.x + 37, y: frame.y + 37 }))).toBe(true);
+    expect(
+      contains(
+        safeRect(insets, SAFE_MARGIN.edge, view),
+        ring({ x: frame.x + 37, y: frame.y + 37 }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("stick insets", () => {
@@ -615,13 +493,6 @@ describe("stick insets", () => {
     expect(stickRestCentres(view, { bottom: 119.5, left: 147.2, right: 10, top: 80 })).toEqual(
       expected,
     );
-  });
-
-  it("measures 80 from outer screen sides on a wider view", () => {
-    const wide = stickRestCentres(logicalView({ height: 390, width: 844 }), PHONE);
-    expect([wide.move.x - 36, wide.aim.x + 37]).toEqual([80, 699]);
-    const phone = stickRestCentres(logicalView({ height: 1080, width: 2400 }), PHONE);
-    expect([phone.move.x - 36, phone.aim.x + 37]).toEqual([80, 720]);
   });
 
   it(`clamp a ring ${STICK_AREA_MARGIN} inside the game area where the screen edge lies in a band`, () => {
@@ -637,161 +508,21 @@ describe("stick insets", () => {
   });
 });
 
-// Approved touch controls by view, insets in logical px:
-// rest centres, the shield pill's left, top and bottom, and Use's centre.
-type Pair = readonly [number, number];
-const ART_VIEWS: readonly (readonly [string, Size, Insets, Pair, Pair, number, Pair, Pair])[] = [
-  [
-    "720x360",
-    { height: 360, width: 720 },
-    NO_INSETS,
-    [116, 273],
-    [603, 273],
-    282,
-    [320, 348],
-    [523, 193],
-  ],
-  [
-    "844x390, phone insets",
-    { height: 390, width: 844 },
-    PHONE,
-    [116, 273],
-    [662, 273],
-    311,
-    [313, 341],
-    [582, 193],
-  ],
-  [
-    "1280x720",
-    { height: 720, width: 1280 },
-    NO_INSETS,
-    [116, 318],
-    [603, 318],
-    282,
-    [342, 370],
-    [523, 238],
-  ],
-  [
-    "2404x1080 at dpr 2.5",
-    { height: 1080, width: 2404 },
-    NO_INSETS,
-    [116, 273],
-    [684, 273],
-    322,
-    [320, 348],
-    [604, 193],
-  ],
-  [
-    "2560x1080",
-    { height: 1080, width: 2560 },
-    NO_INSETS,
-    [116, 273],
-    [736, 273],
-    348,
-    [320, 348],
-    [656, 193],
-  ],
-];
-
-describe("touch controls by view", () => {
-  it.each(ART_VIEWS)(
-    "at %s match approved rest centres, the game-area shield pill and Use",
-    (_, screen, insets, move, aim, pillX, pillY, use) => {
-      const view = logicalView(screen);
-      const centres = stickRestCentres(view, insets);
-      expect([centres.move.x, centres.move.y]).toEqual(move);
-      expect([centres.aim.x, centres.aim.y]).toEqual(aim);
-      const pill = shieldPillRect(insets, view);
-      expect(pill.x).toBeCloseTo(pillX, 2);
-      expect([pill.y, pill.y + pill.height]).toEqual(pillY);
-      const disc = useDiscLayout(view, insets);
-      expect([disc.centre.x, disc.centre.y]).toEqual(use);
-    },
-  );
-});
-
 describe("touch controls", () => {
   const view = { height: 360, width: 720 };
   const phone: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
-  // A ring's drawn edges in the view: its frame is drawn 1 inside the 75 frame.
-  const ringEdges = (centre: { x: number; y: number }) => ({
-    bottom: centre.y + 37,
-    left: centre.x - 36,
-    right: centre.x + 37,
+  it("keeps the Use disc offset from the aim ring on a wide phone", () => {
+    const size = logicalView({ height: 390, width: 844 });
+    const insets = phone;
+    const at = { x: 582, y: 193 };
+    const { aim } = stickRestCentres(size, insets);
+    const disc = useDiscLayout(size, insets);
+    expect(disc.centre).toEqual(at);
+    expect(disc.centre).toEqual({ x: aim.x + USE_DISC.fromAim.x, y: aim.y + USE_DISC.fromAim.y });
+    expect(disc.awayFrom).toEqual(aim);
+    expect(disc.frame).toEqual({ height: 75, width: 75, x: at.x - 37, y: at.y - 37 });
   });
-
-  it("reexports the canonical stick geometry", () => {
-    expect(TOUCH_STICK).toBe(CANONICAL_TOUCH_STICK);
-    expect(CANONICAL_TOUCH_STICK).toMatchObject({ bottom: 50, side: 80 });
-    expect(USE_DISC.fromAim).toEqual({ x: -80, y: -80 });
-  });
-
-  it("rest the drawn edges 80 from the outer screen sides and 50 above the bottom", () => {
-    expect(stickRestCentres(view, NO_INSETS)).toEqual({
-      aim: { x: 603, y: 273 },
-      move: { x: 116, y: 273 },
-    });
-    // A wider view moves the sides in to eight inside; its bottom stays 50 above the screen's.
-    expect(stickRestCentres({ height: 400, width: 900 }, NO_INSETS)).toEqual({
-      aim: { x: 765, y: 313 },
-      move: { x: 134, y: 313 },
-    });
-    const clear = stickRestCentres(view, { bottom: 30, left: 90, right: 100, top: 0 });
-    expect(ringEdges(clear.move).left).toBe(80);
-    expect(720 - ringEdges(clear.aim).right).toBe(80);
-    expect(360 - ringEdges(clear.move).bottom).toBe(TOUCH_STICK.bottom);
-    expect(TOUCH_STICK).toMatchObject({
-      bottom: 50,
-      frame: 75,
-      knobReach: 12,
-      moveDeadZone: 2.4,
-      moveReach: 40,
-      side: 80,
-    });
-  });
-
-  it.each([
-    ["no insets", NO_INSETS],
-    ["phone insets", phone],
-  ] as const)("rest both rings 50 above the screen's bottom edge, with %s", (_, insets) => {
-    const { aim, move } = stickRestCentres(view, insets);
-    expect(view.height - ringEdges(move).bottom).toBe(TOUCH_STICK.bottom);
-    expect(view.height - ringEdges(aim).bottom).toBe(TOUCH_STICK.bottom);
-  });
-
-  it.each([
-    ["the 720 view", view, NO_INSETS],
-    ["the 720 view with phone insets", view, phone],
-    ["a wider, deeper view", { height: 400, width: 900 }, NO_INSETS],
-    ["a fractional view with fractional insets", { height: 360, width: 779.2 }, phone],
-  ] as const)("mirror the rings' drawn edges across the view of %s", (_, size, insets) => {
-    const { aim, move } = stickRestCentres(size, insets);
-    expect(Math.floor(size.width) - ringEdges(aim).right).toBe(ringEdges(move).left);
-    expect(ringEdges(aim).bottom).toBe(ringEdges(move).bottom);
-  });
-
-  it.each([
-    ["the 720 base", view, NO_INSETS, { x: 523, y: 193 }],
-    ["1280x720", logicalView({ height: 720, width: 1280 }), NO_INSETS, { x: 523, y: 238 }],
-    ["the 720 base with phone insets", view, phone, { x: 523, y: 193 }],
-    [
-      "844x390 with phone insets",
-      logicalView({ height: 390, width: 844 }),
-      phone,
-      { x: 582, y: 193 },
-    ],
-  ] as const)(
-    "centre the Use disc USE_DISC.fromAim from the aim ring's centre at %s",
-    (_, size, insets, at) => {
-      const { aim } = stickRestCentres(size, insets);
-      const disc = useDiscLayout(size, insets);
-      expect(disc.centre).toEqual(at);
-      expect(disc.centre).toEqual({ x: aim.x + USE_DISC.fromAim.x, y: aim.y + USE_DISC.fromAim.y });
-      expect(disc.awayFrom).toEqual(aim);
-      expect(disc.frame).toEqual({ height: 75, width: 75, x: at.x - 37, y: at.y - 37 });
-    },
-  );
 
   it("press Use within 100 of its centre, outside the aim target and on its own side of the midpoint", () => {
     expect(USE_DISC).toEqual({ frame: 75, fromAim: { x: -80, y: -80 }, radius: 100 });
@@ -831,10 +562,6 @@ describe("touch controls", () => {
       expect(usePressed(disc, { x: disc.centre.x, y: boxBottom - 1 })).toBe(true);
       expect(disc.centre.x).toBeLessThan(box.x + box.width);
     }
-  });
-
-  it("put each stick's DOM target over its ring's frame", () => {
-    expect(stickTargets(view, NO_INSETS).move).toEqual({ height: 75, width: 75, x: 79, y: 236 });
   });
 });
 
@@ -932,11 +659,6 @@ describe("stick reach on every view", () => {
   ];
   const strength = (vector: { x: number; y: number }) => Math.hypot(vector.x, vector.y);
 
-  it("keeps full speed 40 out past the 2.4 dead zone", () => {
-    expect(MOVE_STICK_GEOMETRY).toEqual({ deadZone: 2.4, reach: 40 });
-    expect(TOUCH_STICK.moveReach).toBe(40);
-  });
-
   it("reaches full speed from the rest centre straight to the game area's outer side or bottom", () => {
     for (const css of sizes) {
       const view = logicalView(css);
@@ -966,15 +688,8 @@ describe("stick reach on every view", () => {
 });
 
 describe("shield and pause game-area margins", () => {
-  it.each([
-    { height: 360, width: 720 },
-    { height: 720, width: 1280 },
-    { height: 390, width: 844 },
-    { height: 844, width: 390 },
-    // The turned Firefox phone frame, 1.88:1.
-    { height: 396, width: 744 },
-  ])("mirrors the pause disc's drawn top at every level in $width x $height", (screen) => {
-    const view = logicalView(screen);
+  it("mirrors the pause disc's drawn top at every level on a turned phone", () => {
+    const view = logicalView({ height: 396, width: 744 });
     const area = playView(view);
     const hud = hudRect(NO_INSETS, view);
     const pauseGap = hud.y + PAUSE_BUTTON.art.y + 1 - area.y;

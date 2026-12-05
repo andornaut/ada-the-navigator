@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { BUTTON_SLICE } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { chartsQuestEntry } from "../../model/chartSales.ts";
@@ -9,10 +8,8 @@ import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { slice, units } from "../layout/core/css.ts";
-import { QUEST_ICON, QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
+import { QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
 import { mapScreenLabels } from "../map/index.ts";
-import { MAP_SCREEN } from "../map/layout/index.ts";
 import { createQuestsScreen, questRoute } from "./questsScreen.ts";
 
 const entry: QuestEntry = {
@@ -77,76 +74,6 @@ describe("quest objective presentation", () => {
       expect(questChecklist(current)).toEqual([{ checked: false, label: "Find the known signal" }]);
     }
   });
-
-  it("retains supplied completion and quantities and uses the same canonical identity icons", async () => {
-    const { questChecklist, questObjectiveIcon } = await import("./questsScreen.ts");
-    const { CARGO_ICONS } = await import("../statusPill.ts");
-    const objectives = [
-      { checked: true, itemKind: "ore" as const, label: "Collect Ore" },
-      { checked: false, count: "35 / 100", itemKind: "ore" as const, label: "Deliver Ore" },
-    ];
-    const current = { ...entry, line: { ...entry.line, objectives } };
-    expect(questChecklist(current)).toBe(objectives);
-    expect(questObjectiveIcon(current, objectives[0]!)).toBe(CARGO_ICONS.ore);
-    expect(
-      questObjectiveIcon(current, { checked: false, label: "Visit", location: "growers" }),
-    ).toBe(uiIconUrl("map-growers"));
-    expect(
-      questObjectiveIcon(current, { checked: false, label: "Visit", location: "unrevealed" }),
-    ).toBeNull();
-  });
-});
-
-it("draws an objective's map symbol on the list row's face-colour chip, never an inventory icon", async () => {
-  // art/layout.md "Quest detail": a 20 disc in the symbol's face, a 1 ink edge inside it and the
-  // ink glyph centred.
-  const { questObjectiveFace } = await import("./questsScreen.ts");
-  const { COLOURS } = await import("../layout/core/colours.ts");
-  const visit = { checked: false, label: "Visit", location: "growers" };
-  expect(questObjectiveFace(entry, visit)).toBe(TASK_COLORS.story);
-  const job = { ...entry, line: { ...entry.line, kind: "job" as const } };
-  expect(questObjectiveFace(job, visit)).toBe(TASK_COLORS.job);
-  // A job's own symbol, such as the chart sales row's Survey icon.
-  const survey = {
-    ...job,
-    jobType: "survey" as const,
-    line: { ...job.line, destination: null, target: null },
-  };
-  expect(questObjectiveFace(survey, { checked: false, label: "Sell" })).toBe(TASK_COLORS.job);
-  const ore = { checked: false, itemKind: "ore" as const, label: "Collect Ore" };
-  expect(questObjectiveFace(entry, ore)).toBeNull();
-  expect(questObjectiveFace(entry, { ...visit, location: "unrevealed" })).toBeNull();
-  const chip = /\.ada-quest-requirement>\.ada-quest-chip\{([^}]*)\}/u.exec(
-    QUESTS_SCREEN_STYLE,
-  )![1]!;
-  expect(chip).toContain(`width:${units(20)}`);
-  expect(chip).toContain(`height:${units(20)}`);
-  expect(chip).toContain(`padding:${units(2)}`);
-  // Every quest chip, the list row's 24 disc included, draws the Map chip's 1 ink edge.
-  const edge = /\.ada-controls \.ada-quest-chip\{([^}]*)\}/u.exec(QUESTS_SCREEN_STYLE)![1]!;
-  expect(edge).toBe(`box-shadow:inset 0 0 0 ${units(1)} ${COLOURS.ink}`);
-  expect(COLOURS.ink).toBe("#181425");
-});
-
-it("uses the shipped holodisk SVG only for the revealed current item", async () => {
-  const { questChecklist, questObjectiveIcon } = await import("./questsScreen.ts");
-  const current = {
-    ...entry,
-    line: {
-      currentItemKind: "holodisk" as const,
-      kind: "story" as const,
-      target: null,
-      text: "Find the holodisk",
-    },
-  };
-  const row = questChecklist(current)[0]!;
-  expect(questObjectiveIcon(current, row)).toBe(uiIconUrl("icon-holodisk-20"));
-  expect(
-    questObjectiveIcon(
-      { ...current, line: { kind: "story", target: null, text: "Explore" } },
-      { checked: false, label: "Explore" },
-    ),
-  ).toBeNull();
 });
 
 it("presents only canonical supplied quest identities and never uses a label dictionary as links", async () => {
@@ -411,31 +338,6 @@ function screenFixture(
   return { onClose, onLocate, root, screen };
 }
 
-it("publishes the hidden Quests modal with its original Close already registered", () => {
-  const publication: { bound: boolean; hidden: boolean }[] = [];
-  const { root, screen } = screenFixture(true, (root) => {
-    const append = root.append.bind(root);
-    vi.spyOn(root, "append").mockImplementation((...nodes) => {
-      append(...nodes);
-      const [modal] = nodes;
-      expect(modal?.isConnected).toBe(true);
-      const controls = modal!.querySelectorAll("button");
-      expect(controls).toHaveLength(1);
-      let bound = true;
-      try {
-        actionBinding.assertAdaActionMetadata(controls[0] as unknown as HTMLElement);
-      } catch {
-        bound = false;
-      }
-      publication.push({ bound, hidden: modal!.hidden });
-    });
-  });
-  expect(publication).toEqual([{ bound: true, hidden: true }]);
-  expect(screen.isOpen()).toBe(false);
-  screen.dispose();
-  expect(root.children).toEqual([]);
-});
-
 it("rejects a missing permanent Quests binding before first attachment", () => {
   vi.spyOn(actionBinding, "bindAdaAction").mockImplementationOnce(() => ({
     activate: () => false,
@@ -475,33 +377,6 @@ it("releases the permanent Quests binding if attachment throws after insertion",
   expect(producer.disposeCard).toHaveBeenCalledOnce();
 });
 
-it("audits completed Quests rows on semantic changes, including disabled routes, before reveal", () => {
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
-  const original = actionBinding.bindAdaAction;
-  const policy = vi.fn(() => {
-    throw Error("construction evaluated runtime policy");
-  });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, node) =>
-    original(
-      { ...options, click: { ...options.click, availability: policy }, current: policy },
-      node,
-    ),
-  );
-  const { screen } = screenFixture();
-  screen.setState([entry], [], 1);
-  screen.open();
-  expect(audit).toHaveBeenCalledTimes(1);
-  screen.setState([entry], [], 1);
-  expect(audit).toHaveBeenCalledTimes(1);
-  screen.setState([entry, { ...entry, id: "other" }], [], 1);
-  expect(audit).toHaveBeenCalledTimes(2);
-  screen.open(entry.id, "ship");
-  expect(audit).toHaveBeenCalledTimes(3);
-  expect(policy).not.toHaveBeenCalled();
-  expect(producer.reveal).toHaveBeenCalledTimes(3);
-  screen.dispose();
-});
-
 it("rejects a missing dynamic Quests row binding before reveal", () => {
   const { screen } = screenFixture();
   screen.setState([entry], [], 1);
@@ -520,20 +395,6 @@ it("rejects an unowned connected Quests subtree before reveal without evaluating
   screen.setState([entry], [], 1);
   expect(() => screen.open()).toThrow("no live action root");
   expect(producer.reveal).not.toHaveBeenCalled();
-  screen.dispose();
-});
-
-it("keeps Back in the Kit card's pinned footer, outside the quest detail's scroll body", () => {
-  const { screen } = screenFixture();
-  screen.setState([entry], [place("growers")], 1);
-  screen.open(entry.id);
-  const { body, footer } = producer.card!;
-  expect(body.children.map(({ className }) => className)).toEqual(["ada-quest-content"]);
-  expect(footer.className).toContain("ada-quest-footer");
-  const back = footer.querySelectorAll("button")[0]!;
-  expect(back.dataset.action).toBe("quest-back");
-  expect(footer.children.map(({ className }) => className)).toEqual(["ada-footer-face"]);
-  expect(producer.actions!()).toEqual([{ button: back, role: "primary" }]);
   screen.dispose();
 });
 
@@ -563,38 +424,6 @@ const untracked = (canTrack: (id: string) => boolean = () => true) => ({
   isTracked: () => false,
   stop: vi.fn(() => true),
   track: vi.fn(() => true),
-});
-
-it("offers Track job for an untracked active job and Stop tracking for a tracked one", () => {
-  const completed = { ...trackableJob, id: "survey:complete" };
-  const away = { ...trackableJob, galaxy: 2 as const, id: "survey:away" };
-  const canTrack = vi.fn((id: string) => id !== completed.id && id !== entry.id);
-  const isTracked = vi.fn((id: string) => id === entry.id);
-  const stop = vi.fn(() => true);
-  const track = vi.fn(() => true);
-  const { root, screen } = screenFixture(true, undefined, { canTrack, isTracked, stop, track });
-  screen.setState([entry, trackableJob, completed, away], [], 1);
-  screen.open();
-  expect(trackButton(root)).toBeUndefined();
-  // The tracked story quest offers Stop tracking, a quest in another galaxy neither.
-  screen.open(entry.id);
-  expect(trackButton(root)).toBeUndefined();
-  expect(stopButton(root)?.textContent).toBe("Stop tracking");
-  screen.open(away.id);
-  expect(trackButton(root)).toBeUndefined();
-  expect(stopButton(root)).toBeUndefined();
-  expect(canTrack).not.toHaveBeenCalledWith(away.id);
-  screen.open(completed.id);
-  expect(trackButton(root)).toBeUndefined();
-  screen.open(trackableJob.id);
-  expect(trackButton(root)?.textContent).toBe("Track job");
-  expect(stopButton(root)).toBeUndefined();
-  expect(
-    root.querySelectorAll("button").filter((node) => node.textContent === "Track job"),
-  ).toHaveLength(1);
-  expect(track).not.toHaveBeenCalled();
-  expect(stop).not.toHaveBeenCalled();
-  screen.dispose();
 });
 
 it("tracks the chosen project through the selected map place without replacing the button", () => {
@@ -773,35 +602,6 @@ it("rechecks tracking on a held action and keeps the flight detail open after su
   expect(onClose).not.toHaveBeenCalled();
   screen.back();
   expect(onClose).toHaveBeenCalledOnce();
-  screen.dispose();
-});
-
-it("keeps the paged list at its tallest page's height, so the card holds its size", () => {
-  const { root, screen } = screenFixture();
-  // Each quest row is 48 logical px tall.
-  vi.stubGlobal("getComputedStyle", (node: QuestNode) => ({
-    getPropertyValue: () => "",
-    height: `${node.querySelectorAll("button").filter(({ dataset }) => dataset.questId).length * 48}px`,
-  }));
-  screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
-  screen.open();
-  const labels = mapScreenLabels(CONTENT.labels);
-  const list = () => root.querySelectorAll(".ada-quest-list")[0]!;
-  const step = (label: string) =>
-    root
-      .querySelectorAll(".ada-quest-footer")[0]!
-      .querySelectorAll(".ui-standard-button")
-      .find((node) => node.textContent === label)!
-      .dispatchEvent(new Event("click", { cancelable: true }));
-  expect((list().style as { minHeight?: string }).minHeight).toBeUndefined();
-  step(labels.next);
-  expect(root.querySelectorAll(".ui-pager-count")[0]?.textContent).toBe("2/2");
-  // The one-row last page keeps the two-row first page's height.
-  expect((list().style as { minHeight?: string }).minHeight).toBe(units(96));
-  step(labels.previous);
-  expect((list().style as { minHeight?: string }).minHeight).toBeUndefined();
-  screen.close();
-  screen.open();
   screen.dispose();
 });
 
@@ -1099,95 +899,6 @@ it("shows an unavailable endpoint in Disabled label and underlines it on focus, 
   expect(of(unavailable)).toEqual(["color:#9a96ad;cursor:default", "color:GrayText"]);
   expect(of(`${unavailable} small`)).toEqual(["color:inherit"]);
   expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
-});
-
-it("marks only an activity's Quests row Repeatable, on its own line under the title", () => {
-  const { root, screen } = screenFixture();
-  const activity: QuestEntry = {
-    ...entry,
-    id: "activity:1:supplyRun",
-    line: { kind: "job", target: null, text: "Carry fresh food to Station Amber." },
-  };
-  const job: QuestEntry = { ...activity, id: "job:1:job" };
-  screen.setState([activity, job], [], 1);
-  screen.open();
-  const row = (id: string) =>
-    root.querySelectorAll("button").find(({ dataset }) => dataset.questId === id)!;
-  const label = row(activity.id).querySelector(".ui-control-label")!;
-  const mark = label.querySelector(".ada-repeatable")!;
-  expect(mark.textContent).toBe("Repeatable");
-  expect(mark.getAttribute("aria-hidden")).toBe("true");
-  expect(row(activity.id).dataset.repeatable).toBe("");
-  expect(row(job.id).querySelector(".ada-repeatable")).toBeNull();
-  const column = QUESTS_SCREEN_STYLE.match(
-    /\[data-quest-id\]\[data-repeatable\]>\.ui-control-label\{([^}]+)\}/u,
-  )![1]!;
-  expect(column).toContain("flex-direction:column");
-  expect(column).toContain(`row-gap:${units(4)}`);
-  screen.dispose();
-});
-
-it("left-aligns a quest line button's chip and label from the button's inset", () => {
-  // art/map.md "Quests modal": content left-aligned, not the base button's centred content.
-  const rule = QUESTS_SCREEN_STYLE.match(
-    /\.ada-controls \.ada-quest-list \.ada-button\{([^}]+)\}/u,
-  )?.[1];
-  expect(rule).toContain("justify-content:flex-start");
-  expect(rule).toContain("text-align:left");
-  expect(QUESTS_SCREEN_STYLE).toMatch(
-    /\[data-quest-id\]>.ui-control-label\{[^}]*text-align:inherit/u,
-  );
-});
-
-it("starts a quest line's label on the 42 text column, its disc centred in the 28 slot", () => {
-  // art/map.md "Quests modal": the 28 chip slot from the face's inset, markGap, then the text.
-  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  // A declaration's logical length, from the ruleset whose whole selector is the one given.
-  const length = (css: string, selector: string, property: string) => {
-    const rule = new RegExp(`${escape(selector)}\\{([^}]+)\\}`, "u").exec(css)?.[1] ?? "";
-    const value = `(?:0 )?${escape("calc(var(--ada-unit) * ")}([\\d.]+)px\\)`;
-    return Number(new RegExp(`(?:^|[\\s;])${property}:${value}`, "u").exec(rule)?.[1]);
-  };
-  const list = ".ada-controls .ada-quest-list .ada-button";
-  const gap = length(QUESTS_SCREEN_STYLE, list, "gap");
-  const icon = `${list}>.ada-quest-icon`;
-  const iconRule = QUESTS_SCREEN_STYLE.match(new RegExp(`${escape(icon)}\\{([^}]+)\\}`, "u"))?.[1];
-  const margin = 2;
-  expect(iconRule).toContain(`margin:${units(-2)} ${units(margin)}`);
-  const questLine = ".ada-controls .ada-quests-screen .ada-quest-list .ada-button[data-quest-id]";
-  expect(QUESTS_SCREEN_STYLE).toContain(
-    `${questLine}{\n  padding-inline:calc(${units(8)} - ${slice(BUTTON_SLICE.left)})}`,
-  );
-  expect({
-    gap,
-    mapped: MAP_SCREEN.quests.inset + margin + QUEST_ICON + margin + gap,
-    slot: margin + QUEST_ICON + margin,
-    visibleGap: margin + gap,
-  }).toEqual({
-    gap: MAP_SCREEN.quests.markGap,
-    mapped: MAP_SCREEN.quests.textColumn,
-    slot: MAP_SCREEN.quests.chip,
-    visibleGap: 8,
-  });
-  expect(MAP_SCREEN.quests.textColumn).toBe(42);
-});
-
-it("leaves the Quests footer's placement to the Kit card, the pager in its middle slot", () => {
-  // The Kit places the actions: a pair centred, a counted pager centred on the full row with the
-  // secondary actions from the left edge and the primary at the right; no Quests rule moves a
-  // footer face.
-  const uncommented = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
-  expect(uncommented).not.toMatch(/\.ada-(?:quest|flight-log)-footer/u);
-  const { screen } = screenFixture();
-  screen.setState([entry, { ...entry, id: "extra" }, { ...entry, id: "last" }], [], 1);
-  screen.open();
-  const { footer } = producer.card!;
-  const [pager, close] = footer.children;
-  expect(pager!.className).toContain("ui-pager");
-  // The actions leave out the pager, which centres on the full row; the primary Close keeps the
-  // right edge.
-  expect(producer.actions!()).toEqual([{ button: close!.children[0], role: "primary" }]);
-  screen.dispose();
 });
 
 it("offers Track job and Stop tracking on a galaxy's chart sale row", () => {

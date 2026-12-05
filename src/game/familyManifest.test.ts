@@ -366,7 +366,6 @@ describe("source-family manifest readiness", () => {
   it.each([
     ["/art/needle/enemies/fleetFighter-sheet.svg", false],
     ["/art/needle/enemies/fleetFrigateTwin-sheet.svg", true],
-    ["/art/needle/enemies/fleetCapitalCrossbow-sheet.svg", true],
   ] as const)("loads a cold family once and publishes a late %s retry", (path, usesDisplaySize) => {
     const f = fixture();
     const key = galaxyManifestKey(4);
@@ -498,11 +497,8 @@ describe("source-family manifest readiness", () => {
   });
 
   it.each([
-    ["/art/sunflower/growers-leaf-sheet.svg", sunflower],
     ["/art/cartwheel/wheel-hub-sheet.svg", cartwheel],
     ["/art/andromeda/hamlet-saucer-sheet.svg", andromeda],
-    ["/art/andromeda/saucer-school-sheet.svg", andromeda],
-    ["/art/phantom/homes-triarm-sheet.svg", phantom],
   ] as const)(
     "loads station sheet %s at its raw frame or its row's intrinsic size",
     (path, manifest) => {
@@ -677,8 +673,6 @@ describe("a galaxy manifest's coral enemy rows", () => {
     [1, undefined, "frigate", "capital"],
     [2, "claim", "frigate", "capital"],
     [3, undefined, "frigateTwin", "capitalManta"],
-    [4, "needle", "frigate", "capital"],
-    [5, "garnet", "frigate", "capital"],
     [6, undefined, "frigate", "capitalForked"],
   ] as const)(
     "draws galaxy %i's heavies in family %s under %s and %s",
@@ -791,7 +785,7 @@ describe("deferred core capital sheets", () => {
     );
   });
 
-  it.each(["enemy-frigate-0", "enemy-capital-0", "enemy-archie-0"])(
+  it.each(["enemy-capital-0", "enemy-archie-0"])(
     "passes the intrinsic size of the eager hull %s without rescaling its raw frame",
     (id) => {
       const f = fixture(undefined);

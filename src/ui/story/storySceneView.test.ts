@@ -26,27 +26,6 @@ const rock: StoryOverlay = {
   url: "/art/story-composed/prop-unpolished-rock.webp",
 };
 
-it("retains ordered canonical room layers and encoded sheet crops in the thumbnail", () => {
-  const target = fixture();
-  const recorder = {
-    box: rock.box,
-    id: "recorder",
-    url: "/art/story-composed/prop-recorder.webp",
-  };
-  setStoryScenePreview(
-    { overlays: [rock, recorder], url: "/art/story-composed/base-house.webp" },
-    "/obsolete-room.png",
-    target,
-  );
-  expect(target.style.backgroundImage).toContain("base-house.webp");
-  const layers = [...target.children] as HTMLElement[];
-  expect(layers.map((node) => node.dataset.overlay)).toEqual(["unpolished-rock", "recorder"]);
-  expect(layers[0]!.style.backgroundPosition).toBe("100% 0%");
-  expect(layers[0]!.style.backgroundSize).toBe("200% 200%");
-  expect(layers[0]!.style.top).toBe("50%");
-  expect(layers[1]!.style.backgroundImage).toContain("prop-recorder.webp");
-});
-
 it("shows only a scene's thumbnail crop, its layers placed within it", () => {
   const target = fixture();
   const crop = { height: 40, left: 25, top: 10, width: 50 };

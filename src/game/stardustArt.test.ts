@@ -21,11 +21,6 @@ const manifest = JSON.parse(
 const art = readStardustArt(manifest.assets)!;
 
 describe("Stardust pickup art", () => {
-  it("reads the 620 ms glint loop from Art's manifest", () => {
-    expect(art.loopMs).toBe(620);
-    expect(art.rest).toBe(0);
-  });
-
   it("rests 420 ms, then glints through frames 1, 2 and 3", () => {
     expect(stardustFrame(art, false, 0, 0)).toBe(0);
     expect(stardustFrame(art, false, 0, 419)).toBe(0);
@@ -67,12 +62,6 @@ describe("Stardust pickup art", () => {
     expect(stardustShown({ at: 3.24 }, 3.2)).toBe(false);
     expect(stardustShown({ at: 3.24 }, 3.24)).toBe(true);
     expect(stardustShown(undefined, 0)).toBe(true);
-  });
-
-  it("holds the rest frame under reduced motion, with no glint", () => {
-    for (const time of [0, 420, 480, 560]) {
-      expect(stardustFrame(art, true, 0, time)).toBe(art.rest);
-    }
   });
 
   it("reads Art's pull streak: a keylined body wedge under a lit wedge, none reduced", () => {

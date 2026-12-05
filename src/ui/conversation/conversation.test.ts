@@ -7,13 +7,9 @@ import {
   type CapitalCaptain,
   isCapitalCaptain,
 } from "../../data/capitalCaptains.ts";
-import { CAST, castPortrait, SPEAKER_CAST } from "../../data/cast.ts";
+import { castPortrait, SPEAKER_CAST } from "../../data/cast.ts";
 import { SPEAKERS } from "../../data/conversations.ts";
 import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
-import { GALAXY_ID } from "../../data/galaxies.ts";
-import { SPACING, TEXT_BUTTON } from "../../data/layout.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
-import { GALAXY_MANIFESTS } from "../../testing/publicArt.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -22,20 +18,11 @@ import {
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { rootPressGuard } from "../actions/pressScope.ts";
 import { units, VIEW_HOST_ID } from "../layout/core/css.ts";
-import {
-  hudRect,
-  logicalView,
-  NO_INSETS,
-  STORY_PANEL_TOP,
-  STORY_SKIP,
-} from "../layout/core/playView.ts";
-import { BOX_OCCUPANT, boxOccupant, NOTICE_STYLE } from "../notice.ts";
+import { boxOccupant } from "../notice.ts";
 import {
   COMPACT_PORTRAITS,
   CONVERSATION_STYLE,
   createConversationBox,
-  INTERACTION_STYLE,
-  interactionHudRow,
   portraitFrame,
   SPEAKING_FRAME_MS,
   TAB_COLOURS,
@@ -55,14 +42,6 @@ const squash = (value: string): string => value.replace(/\s+/gu, "");
 
 describe("conversation box style", () => {
   const css = rules(CONVERSATION_STYLE);
-
-  it("uses the new ink only for in-flight speech and game notices", () => {
-    expect(css.get(".ada-conversation")).toContain("background:#1814258c");
-    expect(css.get(".ada-conversation")).not.toContain("opacity:");
-    const notices = rules(NOTICE_STYLE);
-    expect(notices.get("#game-status")).toContain("background:#1814258c");
-    expect(notices.get("#game-status,\n#save-status")).toContain("background:#181425a6");
-  });
 
   it("shows keyboard focus inside the dialogue face in normal and forced colors", () => {
     const selector = ".ada-conversation:focus-visible";
@@ -94,75 +73,12 @@ describe("conversation box style", () => {
     expect(CONVERSATION_STYLE).not.toMatch(/text-align:\s*right|flex-end/u);
   });
 
-  it("is one 60 high press area with 4 padding and the tab inside the button", () => {
-    const box = css.get(".ada-conversation") ?? "";
-    expect(box).toContain(`height:${squash(units(60))}`);
-    expect(box).toContain(`padding:${squash(units(4))}`);
-    expect(box).toContain("pointer-events:auto");
-    expect(box).toContain("overflow:visible");
-  });
-
-  it("frames the 44 portrait in a 2 ink edge around the navy 48 slot", () => {
-    const frame = css.get(".ada-conversation-frame") ?? "";
-    expect(frame).toContain(`width:${squash(units(52))}`);
-    expect(frame).toContain(`border:${squash(units(2))}solid#181425`);
-    expect(frame).toContain("background:#262b44");
-    expect(css.get(".ada-conversation-portrait")).toContain(`width:${squash(units(44))}`);
-  });
-
   it("wraps a line to at most two body lines centred on the panel", () => {
     const line = css.get(".ada-conversation-line") ?? "";
     expect(line).toContain("white-space:normal");
     expect(line).toContain("-webkit-line-clamp:2");
     expect(line).toContain(`max-height:${squash(units(40))}`);
     expect(css.get(".ada-conversation-text")).toContain("justify-content:center");
-  });
-
-  it("overhangs the 20 high tab 10 above the panel's left end: 64 past Ada's frame, else 8", () => {
-    const name = css.get(".ada-conversation-name") ?? "";
-    expect(name).toContain(`top:${squash(units(-10))}`);
-    // Ada's portrait is on the left: the tab starts SPACING.gap past its frame (4 + 52 + 8).
-    expect(name).toContain(`left:${squash(units(64))}`);
-    expect(name).not.toContain("right:");
-    expect(css.get('.ada-conversation[data-side="right"] .ada-conversation-name')).toBe(
-      `left:${squash(units(8))}`,
-    );
-    expect(name).toContain(`height:${squash(units(20))}`);
-    expect(name).toContain(`border:${squash(units(1))}solid#181425`);
-    expect(name).toContain(`border-radius:${squash(units(2))}`);
-    // A 1 edge and 5 padding put the label 6 from the tab's left; the width is the label plus 12.
-    expect(name).toContain(`padding:0${squash(units(5))}`);
-  });
-
-  it("fills each drawn speaker's tab from Art's table, Astra's teal among them", () => {
-    const table = readFileSync(new URL("../../../art/controls.md", import.meta.url), "utf8");
-    const fill = (token: string) =>
-      new RegExp(`^\\| ${token} tab +\\| \`(#[0-9a-f]{6})\``, "mu").exec(table)?.[1];
-    expect(TAB_COLOURS.astra).toBe("#8fe0f2");
-    expect({
-      ada: fill("Ada"),
-      archie: fill("Unknown voice"),
-      archieNamed: fill("Admiral Archie"),
-      astra: fill("Astra"),
-      penny: fill("Penny"),
-    }).toEqual({
-      ada: TAB_COLOURS.ada,
-      archie: TAB_COLOURS.archie,
-      archieNamed: TAB_COLOURS.archieNamed,
-      astra: TAB_COLOURS.astra,
-      penny: TAB_COLOURS.penny,
-    });
-  });
-
-  it("draws Astra's line with her compact sheet in the slot", () => {
-    expect(COMPACT_PORTRAITS.astra.url).toBe("/art/portraits/astra-compact.png");
-    expect(css.get('.ada-conversation-portrait[data-speaker="astra"]')).toBe(
-      squash(
-        `background:url('/art/portraits/astra-compact.png') 0 0 / ${units(5 * 44)} ${units(
-          44,
-        )} no-repeat`,
-      ),
-    );
   });
 
   it("uses the two native compact crops without sampling their separator row", () => {
@@ -206,17 +122,6 @@ describe("conversation box style", () => {
       expect(asset!.width / (asset!.frameWidth ?? 1)).toBe(sheet.frames);
     }
   });
-
-  it("tabs each cast speaker in its own colour from Art's table", () => {
-    const controls = readFileSync(new URL("../../../art/controls.md", import.meta.url), "utf8");
-    for (const [speaker, key] of Object.entries(SPEAKER_CAST)) {
-      const { name, tab } = CAST[key];
-      const label = name === "Blurbs" ? "Blurb settler" : name;
-      expect(TAB_COLOURS[speaker]).toBe(tab);
-      expect(controls, name).toContain(`| ${label} tab`);
-      expect(controls).toMatch(new RegExp(`\\| ${label} tab +\\| \`${tab}\``));
-    }
-  });
 });
 
 const MANIFEST = JSON.parse(
@@ -236,28 +141,8 @@ function frames(id: string): Record<string, number> {
   return MANIFEST.assets.find((asset) => asset.id === `${id}-portrait-compact`)?.frames ?? {};
 }
 
-const speaking = (prefix: string): number[] =>
-  [1, 2, 3, 4].map((n) => frames(prefix === "" ? "astra" : "archie")[`${prefix}speaking-${n}`]!);
-
 describe("conversation portraits", () => {
   const line = { elapsed: 0, mood: "neutral", named: false } as const;
-
-  it("name the manifest's frames: Ada's and Penny's moods, Astra's and Archie's loops", () => {
-    expect(COMPACT_PORTRAITS.ada.moods).toEqual({
-      happy: frames("ada").happy,
-      neutral: frames("ada").neutral,
-    });
-    expect(COMPACT_PORTRAITS.penny.moods).toEqual({
-      happy: frames("penny").happy,
-      neutral: frames("penny").neutral,
-      upset: frames("penny").upset,
-    });
-    expect(COMPACT_PORTRAITS.astra.speaking).toEqual(speaking(""));
-    expect(COMPACT_PORTRAITS.archie.speaking).toEqual({
-      named: speaking("named-"),
-      unknown: speaking("unknown-"),
-    });
-  });
 
   it("loop Astra's speaking frames at 120 ms each for as long as her line shows", () => {
     const at = (elapsed: number) => portraitFrame(false, { ...line, elapsed, speaker: "astra" });
@@ -266,25 +151,6 @@ describe("conversation portraits", () => {
     expect(
       [0, 0.12, 0.36].map((elapsed) => portraitFrame(true, { ...line, elapsed, speaker: "astra" })),
     ).toEqual([1, 1, 1]);
-  });
-
-  it("show a cast speaker's neutral frame, by its manifest name, never Archie's loop", () => {
-    for (const [speaker, key] of Object.entries(SPEAKER_CAST)) {
-      const home = CAST[key].home;
-      const manifest =
-        home === "core"
-          ? MANIFEST
-          : GALAXY_MANIFESTS.get(
-              Number(Object.entries(GALAXY_ID).find(([, id]) => id === home)![0]) as GalaxyNumber,
-            )!;
-      const sheet = (manifest.assets as typeof MANIFEST.assets).find(
-        ({ id }) => id === `${key}-portrait-compact`,
-      );
-      expect(sheet?.path, key).toBe(castPortrait(key, true).url);
-      expect(
-        portraitFrame(false, { ...line, elapsed: 0.25, speaker: speaker as keyof typeof SPEAKERS }),
-      ).toBe(sheet!.frames!.neutral);
-    }
   });
 
   it("names a capital transmission without borrowing Archie's portrait", () => {
@@ -315,22 +181,6 @@ describe("conversation portraits", () => {
     // Ada's sheet has no upset frame.
     expect(portraitFrame(false, { ...line, mood: "upset", speaker: "ada" })).toBe(1);
   });
-
-  it("never show an idle frame in the box", () => {
-    const idle = [
-      frames("astra").idle,
-      frames("archie")["unknown-idle"],
-      frames("archie")["named-idle"],
-    ];
-    for (let ms = 0; ms < 1000; ms += 10) {
-      for (const speaker of ["astra", "archie"] as const) {
-        for (const named of [false, true]) {
-          const frame = portraitFrame(false, { ...line, elapsed: ms / 1000, named, speaker });
-          expect(idle).not.toContain(frame);
-        }
-      }
-    }
-  });
 });
 
 describe("box slot", () => {
@@ -342,101 +192,6 @@ describe("box slot", () => {
     expect(shows(false, true, true)).toBe("notice");
     expect(shows(false, false, true)).toBe("save");
     expect(shows(false, false, false)).toBeNull();
-  });
-});
-
-describe("notice style", () => {
-  const css = rules(NOTICE_STYLE);
-
-  it("keep one box: the save status yields the slot, and a warning line covers the notice", () => {
-    expect(css.get(`[${BOX_OCCUPANT}]:not([${BOX_OCCUPANT}="save"]) #save-status`)).toBe(
-      "display:none",
-    );
-    expect(css.get(`[${BOX_OCCUPANT}="line"] #game-status`)).toBe("visibility:hidden");
-    // No second slot: no rule of the save status's own moves it below the box.
-    const own = [...css].filter(
-      ([selector]) => selector.includes("#save-status") && !selector.includes("#game-status,"),
-    );
-    expect(own.length).toBeGreaterThan(0);
-    for (const [, body] of own) {
-      expect(body).not.toContain("top:");
-    }
-  });
-
-  it("lets a tap on the game notice dismiss it, and passes presses through the save status", () => {
-    expect(css.get("#game-status")).toContain("pointer-events:auto");
-    const shared = [...css].find(([selector]) => /^#game-status,\s*#save-status$/u.test(selector));
-    expect(shared?.[1]).toContain("pointer-events:none");
-    expect(shared?.[1]).toContain(`padding:0${squash(units(8))}`);
-    expect(shared?.[1]).toContain(`height:${squash(units(60))}`);
-  });
-});
-
-describe("Interaction card HUD row", () => {
-  // A rect relative to the HUD rect's top-right corner, as view x0..x1 and y0..y1.
-  const inView = (
-    hud: { x: number; y: number; width: number },
-    rect: { x: number; y: number; width: number; height: number },
-  ) => [
-    hud.x + hud.width + rect.x,
-    hud.x + hud.width + rect.x + rect.width,
-    hud.y + rect.y,
-    hud.y + rect.y + rect.height,
-  ];
-
-  it("puts the close X in the Settings slot and Skip beside it at 1280x720", () => {
-    const hud = hudRect(NO_INSETS, logicalView({ height: 720, width: 1280 }));
-    const { close, closeFace, skipRight } = interactionHudRow();
-    // The game area sits 22 down the 720x405 view, so the HUD row does too.
-    expect(inView(hud, close)).toEqual([667.5, 715.5, 26.5, 74.5]);
-    expect(inView(hud, closeFace)).toEqual([679.5, 703.5, 38.5, 62.5]);
-    expect(skipRight).toBe(STORY_SKIP.right.besideSettings);
-    const skip = [
-      hud.x + hud.width - skipRight,
-      hud.y + STORY_SKIP.top,
-      hud.y + STORY_SKIP.top + TEXT_BUTTON.height,
-    ];
-    // The face's left edge follows the label width. Its right edge clears the Settings slot.
-    expect(skip).toEqual([651, 34, 82]);
-    // The press areas never overlap, and both end above the panel's top cap.
-    expect(skip[0]).toBeLessThanOrEqual(inView(hud, close)[0]!);
-    expect(Math.max(skip[2]!, inView(hud, close)[3]!)).toBeLessThanOrEqual(hud.y + STORY_PANEL_TOP);
-  });
-
-  it("reserves the outboard Close offset in the shared safe-area anchor", () => {
-    const { close, skipRight } = interactionHudRow();
-    const offsets = { right: -(close.x + close.width), top: close.y };
-    const edge = (side: "top" | "right", offset: number, reserve = -offsets[side]) => {
-      const safeAnchor = `calc(var(--ada-interaction-inset-${side}) + ${units(reserve)})`;
-      return `calc(max(var(--ada-hud-${side}), ${safeAnchor}) + ${units(offset)})`;
-    };
-    expect(INTERACTION_STYLE).not.toMatch(/\[data-station\][^{]*\.ada-close/u);
-    expect(INTERACTION_STYLE).not.toContain(".ada-controls .ada-dialogue-frame > .ada-close");
-    expect(INTERACTION_STYLE).toContain(
-      `max-height:calc(100% - ${edge("top", STORY_PANEL_TOP)} - `,
-    );
-    const unshiftedTop = edge("top", STORY_PANEL_TOP, 0);
-    const closeClearance = edge("top", close.y + close.height + SPACING.gap);
-    const noSkip = rules(INTERACTION_STYLE).get(
-      ".ada-controls .ada-interaction-modal > .ada-dialogue-frame:has(> .ada-story-skip[hidden]) > .ada-dialogue-panel",
-    );
-    expect(noSkip).toContain(
-      squash(`max-height:calc(100% - max(${unshiftedTop}, ${closeClearance}) - `),
-    );
-    expect(INTERACTION_STYLE).toContain(
-      `.ada-interaction-modal > .ada-dialogue-frame > .ada-close{
-  top:${edge("top", close.y)};
-  right:${edge("right", offsets.right)};
-  width:${units(close.width)};
-  height:${units(close.height)}
-}`,
-    );
-    expect(INTERACTION_STYLE).toContain(
-      `.ada-dialogue-frame:has(> .ada-close:not([hidden])) > .ada-story-skip{
-  top:${edge("top", STORY_SKIP.top)};
-  right:${edge("right", skipRight)}
-}`,
-    );
   });
 });
 

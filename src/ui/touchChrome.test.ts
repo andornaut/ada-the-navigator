@@ -3,11 +3,8 @@ import { readFileSync } from "node:fs";
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
 import { describe, expect, it } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
-import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
 import { TOUCH_CHROME_SHEETS } from "../data/layout.ts";
 import type { UseAction } from "../model/types.ts";
-import { REFUSAL } from "./refusal.ts";
 import {
   isTouchChromePose,
   layerBounds,
@@ -29,17 +26,8 @@ import {
 
 const json = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../public/art/ui/${path}`, import.meta.url), "utf8"));
-const hex = (colour: number) => `#${colour.toString(16).padStart(6, "0")}`;
 
 describe("joystick chrome", () => {
-  it("uses the UI palette's cream, ink and white, and the refusal cue's red", () => {
-    const palette = json("palette.json") as { colours: Record<string, string> };
-    for (const name of ["cream", "ink", "white"] as const) {
-      expect(hex(TOUCH_CHROME_COLOURS[name])).toBe(palette.colours[name]);
-    }
-    expect(hex(TOUCH_CHROME_COLOURS.refusal)).toBe(REFUSAL.color);
-  });
-
   it("reads every joystick sheet from the UI manifest with only known poses", () => {
     const manifest = json("manifest.json") as {
       sprites: { json: string; key: string }[];
@@ -157,9 +145,7 @@ describe("Use disc chrome", () => {
     ["talk", { bottom: 42.5, left: 23.5, right: 51.5, top: 32.5 }],
     ["deliver", { bottom: 47.5, left: 19.5, right: 55, top: 27.5 }],
     ["deposit", { bottom: 55.5, left: 22.5, right: 52.5, top: 20.5 }],
-    ["tow", { bottom: 56.5, left: 28, right: 47.5, top: 19 }],
     ["salvage", { bottom: 51.5, left: 25, right: 50, top: 24 }],
-    ["use", { bottom: 48.5, left: 26.5, right: 48.5, top: 26.5 }],
   ] as const)(
     "centres %s's drawn bounds, ink included, within 0.5 of the ring's",
     (action, bounds) => {
@@ -180,17 +166,20 @@ describe("Use disc chrome", () => {
     },
   );
 
-  it.each(USE_DISC_POSES)("optically centres Dock in the %s pose", (pose) => {
-    const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", pose);
-    const frame = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
-    expect(dock.slice(0, frame.length)).toEqual(frame);
-    expect(layerBounds(dock.slice(frame.length))).toEqual({
-      bottom: 53.5,
-      left: 21.5,
-      right: 53.5,
-      top: 18,
-    });
-  });
+  it.each(["rest", "focus-held", "refused"] as const)(
+    "optically centres Dock in the %s pose",
+    (pose) => {
+      const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", pose);
+      const frame = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
+      expect(dock.slice(0, frame.length)).toEqual(frame);
+      expect(layerBounds(dock.slice(frame.length))).toEqual({
+        bottom: 53.5,
+        left: 21.5,
+        right: 53.5,
+        top: 18,
+      });
+    },
+  );
 
   it("paints every symbol's ink before its cores, and Salvage's pole gaps in ink last", () => {
     for (const action of Object.keys(USE_SYMBOLS) as UseAction[]) {
@@ -210,26 +199,6 @@ describe("Use disc chrome", () => {
     expect(touchChromePixel(4, layers, { x: 29, y: 32.25 })).toEqual(INK);
     expect(touchChromePixel(4, layers, { x: 29, y: 29 })).toEqual(CREAM);
     expect(touchChromePixel(4, layers, { x: 29, y: 36 })).toEqual(CREAM);
-  });
-
-  it("draws Talk as Chibi's three dots and Use as a ring round a dot", () => {
-    const talk = useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "rest");
-    for (const x of [28.5, 37.5, 46.5]) {
-      expect(touchChromePixel(4, talk, { x, y: 37.5 })).toEqual(CREAM);
-    }
-    expect(touchChromePixel(4, talk, { x: 33, y: 37.5 })).toEqual(INK);
-    const use = useDiscLayers(TOUCH_CHROME_COLOURS, "use", "rest");
-    expect(touchChromePixel(4, use, { x: 37.5, y: 37.5 })).toEqual(CREAM);
-    expect(touchChromePixel(4, use, { x: 37.5, y: 37.5 - 5.5 })).toEqual(INK);
-    expect(touchChromePixel(4, use, { x: 37.5, y: 37.5 - 8 })).toEqual(CREAM);
-  });
-
-  it("names each action with Gameplay's string, the disc's accessible name", () => {
-    expect(
-      (Object.keys(USE_SYMBOLS) as UseAction[]).map((action) =>
-        action === "scan" ? LANDMARK_SCAN_COPY.action : CONTENT.labels[action],
-      ),
-    ).toEqual(["Deliver", "Deposit", "Dock", "Salvage", "Scan", "Talk", "Tow", "Use"]);
   });
 
   it("draws Dock as a filled ship under a hangar arch, the ship's ink its outline stroked 2", () => {

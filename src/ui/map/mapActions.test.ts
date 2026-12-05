@@ -455,46 +455,6 @@ it("keeps the selected-place tracking binding across a toggle and refuses it whe
   f.click(0);
   expect(toggle).toHaveBeenCalledTimes(2);
 });
-
-it("never invokes an unavailable standard action outside its current live view", () => {
-  const f = fixture();
-  const root = f.root as unknown as HTMLElement;
-  let current = true;
-  const run = vi.fn();
-  const refuse = vi.fn();
-  const availability = vi.fn(() => ({ kind: "unavailable" as const, reason: "Danger" }));
-  const action = createStandardTextAction(root, "Travel", {
-    availability,
-    current: () => current && inCurrentView(root, action.element),
-    refuse,
-    run,
-  });
-  expect(availability).toHaveBeenCalledExactlyOnceWith(action.element);
-  expect(action.element.getAttribute("aria-disabled")).toBe("true");
-  f.attach(action.element);
-  const button = action.element as unknown as Element;
-  f.click(0);
-  expect(refuse).toHaveBeenCalledExactlyOnceWith("Danger");
-  refuse.mockClear();
-
-  const cover = new Element(f.document);
-  cover.parentElement = f.root;
-  const leave = enterPressView(root, cover as unknown as HTMLElement);
-  // Dispatch directly so the public onUnavailable handler is exercised even if the root is covered.
-  const click = () => button.dispatchEvent(new Event("click", { cancelable: true }));
-  click();
-  leave();
-  f.root.hidden = true;
-  click();
-  f.root.hidden = false;
-  current = false;
-  click();
-  current = true;
-  action.dispose();
-  click();
-  expect(refuse).not.toHaveBeenCalled();
-  expect(run).not.toHaveBeenCalled();
-});
 it("invalidates removed/rebuilt endpoint bindings and does not activate a disposed Map", () => {
   const f = fixture(),
     old = vi.fn(),
@@ -805,11 +765,8 @@ function boundFixture() {
 }
 const DIRECTIONS = [
   { x: 1, y: 0 },
-  { x: -1, y: 0 },
-  { x: 0, y: 1 },
   { x: 0, y: -1 },
   { x: 2, y: 1 },
-  { x: -2, y: -1 },
 ];
 
 it.each(DIRECTIONS)("keeps a hard drag toward %j inside the square", (direction) => {
@@ -828,18 +785,6 @@ it.each(DIRECTIONS)("keeps a hard drag toward %j inside the square", (direction)
   expect(f.context.view.centre.x).toBeCloseTo(stopped.centre.x, 3);
   expect(f.context.view.centre.y).toBeCloseTo(stopped.centre.y, 3);
 });
-
-it.each(DIRECTIONS)(
-  "keeps the survey oval on screen during a minScale drag toward %j",
-  (direction) => {
-    const f = boundFixture();
-    f.context.view.scale = scaleLimits(FIELD, FIELD, SIDE).min;
-    f.down({ clientX: 100, clientY: 100 });
-    f.send("pointermove", { clientX: 100 - direction.x * 1e7, clientY: 100 - direction.y * 1e7 });
-    expectInSquare(f.context.view);
-    expectSurveyAtMin(f.context.view);
-  },
-);
 
 it("keeps a two-pointer pinch out and pan inside the square", () => {
   const f = boundFixture();

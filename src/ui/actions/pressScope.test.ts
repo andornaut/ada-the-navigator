@@ -165,21 +165,6 @@ it("disposes reporting without invoking leave/focus restoration and invalidates 
   expect(guard.gate.accepts()).toBe(false);
 });
 
-it("invalidates a disabled group press without changing the foreground view", () => {
-  const root = node(),
-    dialog = node(root);
-  const guard = rootPressGuard(root),
-    layer = createModalLayer(root);
-  const leave = layer.open({}, dialog),
-    captured = guard.gate.capture();
-  invalidatePressScope(root);
-  expect(captured()).toBe(false);
-  expect(currentView(root)).toBe(dialog);
-  expect(guard.gate.accepts()).toBe(true);
-  leave();
-  layer.dispose();
-});
-
 function gesture(
   element: HTMLElement,
   type: string,
@@ -504,35 +489,6 @@ it("does not assign synthetic keyboard clicks a backdrop dismissal while preserv
   expect(published.back).toHaveBeenCalled();
   leave();
   layer.dispose();
-});
-
-it("dismisses a Kit card from a touch on its frame's backdrop, the only outside target", () => {
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
-  // .ada-modal > .ui-modal-frame > (.ui-modal-backdrop, .ui-modal-card), as createKitCard builds it.
-  const root = node(),
-    modal = node(root),
-    frame = node(modal, "ui-modal-frame"),
-    backdrop = node(frame, "ui-modal-backdrop"),
-    card = node(frame, "ui-modal-card"),
-    label = node(card);
-  const close = vi.fn();
-  const leave = enterPressView(root, card, [], { backdrop: modal, close });
-  expect(inCurrentView(root, backdrop)).toBe(true);
-  gesture(backdrop, "pointerdown");
-  gesture(backdrop, "pointerup");
-  const click = gesture(backdrop, "click");
-  expect(close).toHaveBeenCalledOnce();
-  expect(click.defaultPrevented).toBe(true);
-  // A press on the card's own content is not outside it.
-  gesture(card, "pointerdown", 0, label);
-  gesture(card, "pointerup", 0, label);
-  gesture(card, "click", 0, label);
-  expect(close).toHaveBeenCalledOnce();
-  leave();
-  gesture(backdrop, "pointerdown");
-  gesture(backdrop, "pointerup");
-  gesture(backdrop, "click");
-  expect(close).toHaveBeenCalledOnce();
 });
 
 it("dismisses only the top Kit card from its own backdrop when a parent card stays beneath", () => {

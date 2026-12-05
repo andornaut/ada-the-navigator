@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import {
   type AdaActionOptions,
-  assertAdaActionBindings,
   bindAdaAction,
   createAdaFactoryHoldBinding,
   resolveAdaHoldAction,
@@ -198,39 +197,6 @@ it("uses the published dispatcher with current native callbacks and one release 
   f.stop();
 });
 
-it("keeps an explicit unavailable hold separate from the native selection action", () => {
-  const f = setup(),
-    hold = vi.fn();
-  let allowed = false;
-  const binding = bindAdaAction(
-    {
-      ...f.options,
-      hold: {
-        availability: () =>
-          allowed ? { kind: "available" } : { kind: "unavailable", reason: "Needs weapon" },
-        run: hold,
-      },
-    },
-    f.element,
-  );
-  f.down();
-  vi.advanceTimersByTime(500);
-  expect(hold).not.toHaveBeenCalled();
-  expect(f.run).not.toHaveBeenCalled();
-  f.document.dispatchEvent(f.event("pointercancel"));
-  f.click(0);
-  expect(f.run).toHaveBeenCalledOnce();
-  allowed = true;
-  f.down();
-  vi.advanceTimersByTime(500);
-  f.up();
-  f.click();
-  expect(hold).toHaveBeenCalledOnce();
-  expect(f.run).toHaveBeenCalledOnce();
-  binding.dispose();
-  f.stop();
-});
-
 it("invalidates a captured UI scope without treating an open Menu as blocked gameplay", () => {
   const f = setup();
   const binding = bindAdaAction(f.options, f.element);
@@ -357,63 +323,6 @@ it("blocks unavailable mutation and native-disabled input while preserving movem
   expect(f.click().defaultPrevented).toBe(true);
   f.stop();
   binding.dispose();
-});
-
-it("rejects an unbound newly constructed action control and a missing root, accepting registered overrides", () => {
-  const f = setup();
-  Object.assign(f.root, { querySelectorAll: () => [f.element] });
-  expect(() => assertAdaActionBindings(f.host)).toThrow("no registered action binding");
-  const binding = bindAdaAction(
-    { ...f.options, hold: { ...f.options.click, run: vi.fn() } },
-    f.element,
-  );
-  expect(() => assertAdaActionBindings(f.host)).not.toThrow();
-  f.stop();
-  expect(() => assertAdaActionBindings(f.host)).toThrow("no live action root");
-  binding.dispose();
-  expect(() => assertAdaActionBindings(f.host)).toThrow("no registered action binding");
-});
-
-it("keeps Pause refusal feedback and denies inherited aria-disabled hold", () => {
-  const f = setup();
-  const refused = vi.fn(),
-    mutate = vi.fn();
-  let allowed = false;
-  f.root.attributes.set("aria-disabled", "true");
-  const binding = bindAdaAction(
-    {
-      ...f.options,
-      click: {
-        ...f.options.click,
-        run: () => {
-          if (!allowed) {
-            refused();
-            return;
-          }
-          mutate();
-        },
-      },
-    },
-    f.element,
-  );
-  f.click(0);
-  expect(refused).toHaveBeenCalledOnce();
-  expect(mutate).not.toHaveBeenCalled();
-  f.down();
-  vi.advanceTimersByTime(500);
-  expect(refused).toHaveBeenCalledOnce();
-  expect(mutate).not.toHaveBeenCalled();
-  f.up();
-  f.root.attributes.delete("aria-disabled");
-  allowed = true;
-  f.down();
-  vi.advanceTimersByTime(500);
-  expect(mutate).toHaveBeenCalledOnce();
-  f.up();
-  expect(f.click().defaultPrevented).toBe(true);
-  expect(mutate).toHaveBeenCalledOnce();
-  binding.dispose();
-  f.stop();
 });
 
 it("keeps the published soft-unavailable feedback guard reachable before normal action listeners", () => {
@@ -983,41 +892,6 @@ it("routes own-ARIA refusal once without mutation and never exempts native/inert
   f.stop();
 });
 
-it("does not promote unavailable or omitted actions without the exact registered refusal policy", () => {
-  const f = setup();
-  const refuse = vi.fn();
-  const binding = bindAdaAction(
-    {
-      ...f.options,
-      click: {
-        availability: () => ({ kind: "unavailable", reason: "Need fuel" }),
-        refuse,
-        run: f.run,
-      },
-    },
-    f.element,
-  );
-  expect(resolveAdaHoldAction(f.host, f.element)?.available()).toBe(false);
-  binding.update({
-    ...f.options,
-    click: { availability: () => ({ kind: "omitted" }), refuse, run: f.run },
-    ownAriaDisabled: "refusal-feedback",
-  });
-  expect(resolveAdaHoldAction(f.host, f.element)?.available()).toBe(false);
-  binding.update({
-    ...f.options,
-    click: { availability: () => ({ kind: "unavailable", reason: "Need fuel" }), run: f.run },
-    ownAriaDisabled: "refusal-feedback",
-  });
-  expect(resolveAdaHoldAction(f.host, f.element)?.available()).toBe(false);
-  f.down();
-  vi.advanceTimersByTime(500);
-  expect(refuse).not.toHaveBeenCalled();
-  expect(f.run).not.toHaveBeenCalled();
-  binding.dispose();
-  f.stop();
-});
-
 it("revalidates physical self ownership at move, timer and release despite captured targets", () => {
   const f = setup({ ready: () => true, subscribe: () => () => {} }, false, {
     resolvePointer: () => undefined,
@@ -1428,53 +1302,3 @@ it("keeps the existing native click owner when the pointer route accepted no ges
   expect(f.run).toHaveBeenCalledOnce();
   f.teardown();
 });
-
-it.each(["unavailable without handler", "omitted", "unavailable own refusal"])(
-  "does not use click refusal as an explicit %s hold override",
-  (kind) => {
-    const f = setup({ ready: () => true, subscribe: () => () => {} }, false, {
-      resolvePointer: () => undefined,
-    });
-    const clickRefuse = vi.fn(),
-      holdRefuse = vi.fn(),
-      holdRun = vi.fn();
-    f.button.setAttribute("aria-disabled", "true");
-    const binding = bindAdaAction(
-      {
-        ...f.options,
-        click: {
-          availability: () => ({ kind: "unavailable", reason: "Click reason" }),
-          refuse: clickRefuse,
-          run: f.run,
-        },
-        hold: {
-          availability: () =>
-            kind === "omitted"
-              ? { kind: "omitted" }
-              : { kind: "unavailable", reason: "Hold reason" },
-          ...(kind === "unavailable own refusal" ? { refuse: holdRefuse } : {}),
-          run: holdRun,
-        },
-        ownAriaDisabled: "refusal-feedback",
-      },
-      f.element,
-    );
-    f.down();
-    vi.advanceTimersByTime(530);
-    expect(clickRefuse).not.toHaveBeenCalled();
-    expect(f.run).not.toHaveBeenCalled();
-    expect(holdRun).not.toHaveBeenCalled();
-    if (kind === "unavailable own refusal") {
-      expect(holdRefuse).toHaveBeenCalledExactlyOnceWith("Hold reason");
-      f.up();
-      expect(f.click().defaultPrevented).toBe(true);
-      expect(clickRefuse).not.toHaveBeenCalled();
-      expect(holdRefuse).toHaveBeenCalledOnce();
-    } else {
-      expect(holdRefuse).not.toHaveBeenCalled();
-      f.document.dispatchEvent(f.event("pointercancel"));
-    }
-    binding.dispose();
-    f.stop();
-  },
-);

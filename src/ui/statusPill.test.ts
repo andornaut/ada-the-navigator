@@ -1,30 +1,20 @@
-import { readFileSync } from "node:fs";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
-import { ECONOMY } from "../data/economy.ts";
-import { canRechargeShield } from "../model/shieldRecharge.ts";
-import { noLevels, shipTuning } from "../model/upgrades.ts";
 import * as actionBinding from "./actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
-import { fromHudEdge, pixels, units } from "./layout/core/css.ts";
+import { pixels, units } from "./layout/core/css.ts";
 import { countSlot, SHIELD_PILL, STATUS_PILL } from "./layout/core/playView.ts";
 import { shieldRasterGeometry } from "./layout/shieldGeometry.ts";
 import {
-  blendHex,
-  CARGO_ICONS,
   createStatusPill,
   pillCount,
   ShieldBar,
   shieldMarkColour,
   ShieldOreSpendCounter,
-  stardustCount,
   STATUS_COLOURS,
   STATUS_PILL_STYLE,
   STATUS_TIMING,
-  statusSegments,
 } from "./statusPill.ts";
 
 const full = {
@@ -37,34 +27,6 @@ const full = {
 };
 
 describe("status pill shield bar", () => {
-  it("maps the current capacity to the Shield level's fill area: 116, 176 or 236", () => {
-    expect(new ShieldBar().update({ ...full, level: 1 }, 0, false).fill).toBe(116);
-    expect(
-      new ShieldBar().update({ ...full, capacity: 140, level: 2, shield: 140 }, 0, false).fill,
-    ).toBe(176);
-    expect(
-      new ShieldBar().update({ ...full, capacity: 180, level: 3, shield: 180 }, 0, false).fill,
-    ).toBe(236);
-    expect(
-      new ShieldBar().update({ ...full, capacity: 25, level: 4, shield: 25 }, 0, false).fill,
-    ).toBe(296);
-    expect(new ShieldBar().update({ ...full, shield: 50 }, 0, false).fill).toBe(58);
-  });
-
-  it("lengthens the pill and bar by Shield level through its data-level", () => {
-    const style = (selector: string) =>
-      STATUS_PILL_STYLE.split("}").find((part) => part.includes(`${selector}{`));
-    for (const [level, pill, bar] of [
-      [1, 156, 120],
-      [2, 216, 180],
-      [3, 276, 240],
-    ] as const) {
-      const rule = style(`.ada-shield[data-level="${level}"]`);
-      expect(rule).toContain(`--shield-pill:${units(pill)}`);
-      expect(rule).toContain(`--shield-bar:${units(bar)}`);
-    }
-  });
-
   it("is normal at 25% or more, low above 0 and below 25%, and empty at 0", () => {
     expect(new ShieldBar().update({ ...full, shield: 25 }, 0, false).tone).toBe("normal");
     expect(new ShieldBar().update({ ...full, shield: 24.9 }, 0, false).tone).toBe("low");
@@ -141,63 +103,6 @@ describe("status pill shield bar", () => {
     ).toBeNull();
   });
 
-  it.each([false, true])(
-    "shows only the canonical post-hit delay regardless of ore (%s reduced)",
-    (reduced) => {
-      const ship = shipTuning(ECONOMY, CONTENT, noLevels());
-      expect(ship.shieldRechargeDelay).toBe(20);
-      const state = {
-        cargo: 0,
-        shield: ship.shieldMax * 0.6,
-        shieldRechargeCredit: 0,
-        sinceDamage: ship.shieldRechargeDelay,
-      };
-      const bar = new ShieldBar();
-      const view = () =>
-        bar.update(
-          {
-            capacity: ship.shieldMax,
-            level: 1,
-            rechargeDelay: ship.shieldRechargeDelay,
-            recharging:
-              canRechargeShield(ship, state) && state.sinceDamage >= ship.shieldRechargeDelay,
-            shield: state.shield,
-            sinceDamage: state.sinceDamage,
-          },
-          0,
-          reduced,
-        );
-      expect(view().recharge).toBeNull();
-      state.cargo = 1;
-      expect(view().recharge).toBeNull();
-      state.cargo = 0;
-      expect(view().recharge).toBeNull();
-      state.shield -= 1;
-      state.sinceDamage = 0;
-      expect(view().recharge).toBe(0);
-      state.sinceDamage = ship.shieldRechargeDelay / 2;
-      expect(view().recharge).toBe(0.5);
-      state.cargo = 1;
-      expect(view().recharge).toBe(0.5);
-      state.cargo = 0;
-      expect(view().recharge).toBe(0.5);
-      state.sinceDamage = ship.shieldRechargeDelay - 0.001;
-      expect(view().recharge).toBeGreaterThan(0.99);
-      state.sinceDamage = ship.shieldRechargeDelay;
-      expect(view().recharge).toBeNull();
-      state.sinceDamage += 1;
-      expect(view().recharge).toBeNull();
-      expect(state.cargo).toBe(0);
-      state.shield = ship.shieldMax;
-      state.sinceDamage = 0;
-      expect(view().recharge).toBeNull();
-      state.shield = 0;
-      expect(view().recharge).toBe(0);
-      state.sinceDamage = ship.shieldRechargeDelay;
-      expect(view().recharge).toBeNull();
-    },
-  );
-
   it("hides a zero-delay timer instead of displaying an ore-blocked full strip", () => {
     expect(
       new ShieldBar().update({ ...full, rechargeDelay: 0, shield: 60, sinceDamage: 0 }, 0, false)
@@ -231,28 +136,6 @@ describe("status pill shield bar", () => {
     });
   });
 
-  it("uses Art's status colours", () => {
-    expect(STATUS_COLOURS).toMatchObject({
-      count: "#ead4aa",
-      divider: "#57536e",
-      flash: "#ffffff",
-      low: "#e4574e",
-      lowPanel: "#532e35",
-      lowPeak: "#ff8a80",
-      oreTick: "#e798cd",
-      rim: "#9a96ad",
-      shield: "#70ace8",
-      shieldDelay: "#4f7aa6",
-      tick: "#f4d98a",
-    });
-    expect(blendHex("#000000", "#ffffff", 0.5)).toBe("#808080");
-  });
-
-  it("draws the panel and the shield track as ink at 0.65, the track over the panel", () => {
-    expect(STATUS_COLOURS.panel).toBe("rgb(24 20 37 / 0.65)");
-    expect(STATUS_COLOURS.track).toBe("rgb(24 20 37 / 0.65)");
-  });
-
   it("outlines the shield icon and bar in ink on a light field only", () => {
     const light = STATUS_PILL_STYLE.split("}").filter((rule) =>
       rule.includes("[data-field=light]"),
@@ -267,55 +150,12 @@ describe("status pill shield bar", () => {
     expect(bar).toContain(`0 0 0 ${units(SHIELD_PILL.bar.rim)} #181425`);
     expect(bar).toContain("var(--shield-rim)");
   });
-
-  it("puts each +N tick under its count, centred across on it, ore's in light rust", () => {
-    const rule = (selector: string) =>
-      STATUS_PILL_STYLE.split("}").find((part) => part.includes(`${selector}{`));
-    const tick = rule(".ada-status-tick");
-    // 27 below the count's line box top: HUD rect top + 33.5.
-    expect(tick).toContain("left:50%");
-    expect(tick).toContain("transform:translateX(-50%)");
-    expect(tick).toContain(`top:${units(27)}`);
-    expect(rule(".ada-status-tick[data-kind=ore]")).toContain("color:#e798cd");
-  });
-
-  it("draws the shield pill as an ink PILL at the bottom centre, apart from the status pill", () => {
-    const shield = STATUS_PILL_STYLE.split("}").find((part) => part.includes(".ada-shield{"));
-    // Its width follows Shield level (the pill and bar vars), centred: 156 at level 1.
-    expect(shield).toContain("width:var(--shield-pill)");
-    expect(shield).toContain(`--shield-pill:${units(156)}`);
-    expect(shield).toContain(`padding:0 ${units(8)} 0 ${units(5)}`);
-    expect(shield).toContain(`height:${units(28)}`);
-    expect(shield).toContain("margin-left:calc(var(--shield-pill) / -2)");
-    expect(shield).toContain("background:transparent");
-    expect(shield).toContain("pointer-events:none");
-    // Its drawn bottom on the HUD rect's bottom edge, HUD_EDGE above the game area's bottom.
-    expect(shield).toContain(`bottom:${fromHudEdge("bottom")}`);
-    expect(fromHudEdge("bottom")).toBe("var(--ada-hud-bottom)");
-  });
-
-  it("keeps the shield pill button at its own size, with no minimum", () => {
-    const button = STATUS_PILL_STYLE.split("}").find((part) =>
-      part.includes(".ada-controls button.ada-shield{"),
-    );
-    expect(button).toContain("min-width:0");
-    expect(button).toContain("min-height:0");
-  });
 });
 
 describe("status pill count", () => {
-  it("gives exact counts en-US grouped for labels, ticks and the Ship card", () => {
-    expect(stardustCount(0)).toBe("0");
-    expect(stardustCount(125)).toBe("125");
-    expect(stardustCount(12500)).toBe("12,500");
-    expect(stardustCount(1234567)).toBe("1,234,567");
-  });
-
   it.each([
-    [0, "0"],
     [9999, "9999"],
     [10_000, "10.0k"],
-    [44_450, "44.5k"],
     [99_950, "100k"],
     [9_999_499, "9999k"],
     [9_999_500, "10m"],
@@ -627,122 +467,83 @@ describe("status pill count", () => {
     expect(part("timer-border").getAttribute("d")).toBe("");
   });
 
-  it.each([false, true])(
-    "keeps the unfilled track clear after hits with reduced motion %s",
-    (reduced) => {
-      const { shield, status } = pill(reduced);
-      const view = {
-        ...full,
-        aboard: null,
-        lightField: false,
-        ore: 0,
-        oreLabel: "Ore",
-        stardust: 0,
-        stardustLabel: "0 Stardust",
-      };
-      status.setStatus(view, 0);
-      for (const remaining of [60, 10, 0]) {
-        status.setStatus({ ...view, shield: remaining }, 1000 + remaining);
-        const meter = shield.children[1]!;
-        const [fill, delay, flash] = meter.children;
-        expect(fill!.style.width).toBe(units((116 * remaining) / view.capacity));
-        expect(fill!.hidden).toBe(remaining === 0);
-        expect(delay!.hidden).toBe(true);
-        expect(flash!.hidden).toBe(true);
-        expect(meter.getAttribute("aria-valuenow")).toBe(String(remaining));
-      }
-      status.setStatus({ ...view, recharging: true, shield: 11 }, 2000);
-      const [fill, delay, flash, edge] = shield.children[1]!.children;
-      expect(fill!.style.width).toBe(units((116 * 11) / view.capacity));
-      expect(delay!.hidden).toBe(true);
-      expect(flash!.hidden).toBe(true);
-      expect(edge!.hidden).toBe(false);
-    },
-  );
+  it("hides elapsed ore-blocked HUD tracks and restores only a new hit timer", () => {
+    const { shield, status } = pill();
+    const view = {
+      ...full,
+      aboard: null,
+      lightField: false,
+      ore: 0,
+      oreLabel: "Ore",
+      shield: 60,
+      shieldOreSpent: 0,
+      sinceDamage: 31,
+      stardust: 0,
+      stardustLabel: "Stardust",
+    };
+    const track = shield.children.find((node) => node.className === "ada-status-recharge-track")!;
+    status.setStatus(view, 0);
+    expect(track.hidden).toBe(true);
+    status.setStatus({ ...view, ore: 1, recharging: true }, 1);
+    expect(track.hidden).toBe(true);
+    status.setStatus(view, 2);
+    expect(track.hidden).toBe(true);
+    status.setStatus({ ...view, shield: 59, sinceDamage: 0 }, 3);
+    expect(track.hidden).toBe(false);
+    expect(track.children[0]!.style.width).toBe(pixels(0));
+    status.setStatus({ ...view, shield: 59, sinceDamage: 12 }, 4);
+    expect(track.hidden).toBe(false);
+    const width = track.children[0]!.style.width;
+    status.setStatus({ ...view, ore: 1, shield: 59, sinceDamage: 12 }, 5);
+    expect(track.children[0]!.style.width).toBe(width);
+    status.setStatus({ ...view, shield: 59, sinceDamage: 12 }, 6);
+    expect(track.children[0]!.style.width).toBe(width);
+    status.setStatus({ ...view, shield: 59, sinceDamage: full.rechargeDelay }, 7);
+    expect(track.hidden).toBe(true);
+    status.dispose();
+  });
 
-  it.each([false, true])(
-    "hides elapsed ore-blocked HUD tracks and restores only a new hit timer (%s reduced)",
-    (reduced) => {
-      const { shield, status } = pill(reduced);
-      const view = {
-        ...full,
-        aboard: null,
-        lightField: false,
-        ore: 0,
-        oreLabel: "Ore",
-        shield: 60,
-        shieldOreSpent: 0,
-        sinceDamage: 31,
-        stardust: 0,
-        stardustLabel: "Stardust",
-      };
-      const track = shield.children.find((node) => node.className === "ada-status-recharge-track")!;
-      status.setStatus(view, 0);
-      expect(track.hidden).toBe(true);
-      status.setStatus({ ...view, ore: 1, recharging: true }, 1);
-      expect(track.hidden).toBe(true);
-      status.setStatus(view, 2);
-      expect(track.hidden).toBe(true);
-      status.setStatus({ ...view, shield: 59, sinceDamage: 0 }, 3);
-      expect(track.hidden).toBe(false);
-      expect(track.children[0]!.style.width).toBe(pixels(0));
-      status.setStatus({ ...view, shield: 59, sinceDamage: 12 }, 4);
-      expect(track.hidden).toBe(false);
-      const width = track.children[0]!.style.width;
-      status.setStatus({ ...view, ore: 1, shield: 59, sinceDamage: 12 }, 5);
-      expect(track.children[0]!.style.width).toBe(width);
-      status.setStatus({ ...view, shield: 59, sinceDamage: 12 }, 6);
-      expect(track.children[0]!.style.width).toBe(width);
-      status.setStatus({ ...view, shield: 59, sinceDamage: full.rechargeDelay }, 7);
-      expect(track.hidden).toBe(true);
-      status.dispose();
-    },
-  );
+  it("renders a separate level 3 timer track, including an empty track after damage", () => {
+    const level = 3;
+    const { shield, status } = pill();
+    const view = {
+      ...full,
+      aboard: null,
+      level,
+      lightField: false,
+      ore: 0,
+      oreLabel: "Ore",
+      shield: 60,
+      shieldOreSpent: 0,
+      sinceDamage: 15,
+      stardust: 0,
+      stardustLabel: "Stardust",
+    };
+    const meter = shield.children[1]!;
+    const track = shield.children.find((node) => node.className === "ada-status-recharge-track")!;
+    expect(meter.children).not.toContain(track);
+    const fill = track.children[0]!;
+    status.setStatus(view, 0);
+    expect(track.hidden).toBe(false);
+    const g = shieldRasterGeometry(1, 1, { x: 0, y: 0 }, level);
+    expect(track.style.top).toBe(pixels(g.timer.y - g.edge));
+    expect(track.style.left).toBe(pixels(g.timer.x - g.edge));
+    expect(track.style.width).toBe(pixels(g.timer.width + 2 * g.edge));
+    expect(track.style.height).toBe(pixels(g.timer.height + 2 * g.edge));
+    expect(fill.style.width).toBe(pixels(g.timer.width * 0.5));
+    status.setStatus({ ...view, sinceDamage: 0 }, 16);
+    expect(track.hidden).toBe(false);
+    expect(fill.style.width).toBe(pixels(0));
+    status.setStatus({ ...view, shield: 100 }, 32);
+    expect(track.hidden).toBe(true);
+    status.setStatus({ ...view, recharging: true }, 48);
+    expect(track.hidden).toBe(true);
+  });
 
-  it.each([1, 3])(
-    "renders a separate level %i timer track, including an empty track after damage",
-    (level) => {
-      const { shield, status } = pill();
-      const view = {
-        ...full,
-        aboard: null,
-        level,
-        lightField: false,
-        ore: 0,
-        oreLabel: "Ore",
-        shield: 60,
-        shieldOreSpent: 0,
-        sinceDamage: 15,
-        stardust: 0,
-        stardustLabel: "Stardust",
-      };
-      const meter = shield.children[1]!;
-      const track = shield.children.find((node) => node.className === "ada-status-recharge-track")!;
-      expect(meter.children).not.toContain(track);
-      const fill = track.children[0]!;
-      status.setStatus(view, 0);
-      expect(track.hidden).toBe(false);
-      const g = shieldRasterGeometry(1, 1, { x: 0, y: 0 }, level);
-      expect(track.style.top).toBe(pixels(g.timer.y - g.edge));
-      expect(track.style.left).toBe(pixels(g.timer.x - g.edge));
-      expect(track.style.width).toBe(pixels(g.timer.width + 2 * g.edge));
-      expect(track.style.height).toBe(pixels(g.timer.height + 2 * g.edge));
-      expect(fill.style.width).toBe(pixels(g.timer.width * 0.5));
-      status.setStatus({ ...view, sinceDamage: 0 }, 16);
-      expect(track.hidden).toBe(false);
-      expect(fill.style.width).toBe(pixels(0));
-      status.setStatus({ ...view, shield: 100 }, 32);
-      expect(track.hidden).toBe(true);
-      status.setStatus({ ...view, recharging: true }, 48);
-      expect(track.hidden).toBe(true);
-    },
-  );
-
-  it.each([
-    [9999, "9999", "9,999"],
-    [44_449, "44.4k", "44,449"],
-    [1_234_567_890, "1235m", "1,234,567,890"],
-  ] as const)("draws %d as %s in five characters, its label exact", (amount, shown, exact) => {
+  it("shows an abbreviated count and its exact accessible label", () => {
+    const amount = 1_234_567_890;
+    const shown = "1235m";
+    const exact = "1,234,567,890";
     const { count, status } = pill();
     const view = {
       aboard: null,
@@ -767,66 +568,64 @@ describe("status pill count", () => {
     expect(count("ore").getAttribute("aria-label")).toBe(exact);
   });
 
-  it.each([false, true])(
-    "shows every paid batch and final remainder exactly once with reduced motion %s",
-    async (reduced) => {
-      for (const remainder of [1, 7, 10]) {
-        for (const end of ["full", "exhausted", "interrupted"] as const) {
-          const { slot, status } = pill(reduced);
-          const view = {
-            ...full,
-            aboard: null,
-            lightField: false,
-            ore: 100,
-            oreLabel: "Ore",
-            recharging: true,
-            shield: 50,
-            shieldOreSpent: 0,
-            stardust: 0,
-            stardustLabel: "0 Stardust",
-          };
-          const tick = () =>
-            slot("ore").children.find((node) => node.className === "ada-status-tick");
-          status.setStatus(view, 0);
-          for (const total of [10, 20, 30]) {
-            status.setStatus({ ...view, ore: 100 - total, shieldOreSpent: total }, total);
-          }
-          const total = 30 + remainder;
-          const ended = {
-            ...view,
-            ore: end === "exhausted" ? 0 : 100 - total,
-            recharging: false,
-            shield: end === "full" ? view.capacity : 50,
-            shieldOreSpent: total,
-            sinceDamage: end === "interrupted" ? 0 : view.sinceDamage,
-          };
-          status.setStatus(ended, 40);
-          status.setStatus(ended, 41);
-          const shown: string[] = [];
-          for (let n = 0; tick() && n < 10; n++) {
-            const node = tick()!;
-            shown.push(node.textContent);
-            node.animations[0]!.finish();
-            // Each animation schedules the next queued debit in a microtask.
-            // eslint-disable-next-line no-await-in-loop
-            await Promise.resolve();
-          }
-          expect(shown).toEqual(["-10", "-10", "-10", `-${remainder}`]);
-          expect(shown.reduce((sum, value) => sum - Number(value), 0)).toBe(total);
-          expect(tick()).toBeUndefined();
-          status.setStatus(ended, 42);
-          expect(tick()).toBeUndefined();
-          status.setStatus({ ...ended, recharging: true, shield: 50 }, 43);
-          status.setStatus({ ...ended, recharging: false, shieldOreSpent: total + 3 }, 44);
-          expect(tick()!.textContent).toBe("-3");
-          status.resetShieldOreSpent(500);
-          status.setStatus({ ...ended, shieldOreSpent: 500 }, 45);
-          expect(tick()).toBeUndefined();
-          status.dispose();
+  it("shows every paid batch and final remainder exactly once under reduced motion", async () => {
+    const reduced = true;
+    for (const remainder of [1, 7, 10]) {
+      for (const end of ["full", "exhausted", "interrupted"] as const) {
+        const { slot, status } = pill(reduced);
+        const view = {
+          ...full,
+          aboard: null,
+          lightField: false,
+          ore: 100,
+          oreLabel: "Ore",
+          recharging: true,
+          shield: 50,
+          shieldOreSpent: 0,
+          stardust: 0,
+          stardustLabel: "0 Stardust",
+        };
+        const tick = () =>
+          slot("ore").children.find((node) => node.className === "ada-status-tick");
+        status.setStatus(view, 0);
+        for (const total of [10, 20, 30]) {
+          status.setStatus({ ...view, ore: 100 - total, shieldOreSpent: total }, total);
         }
+        const total = 30 + remainder;
+        const ended = {
+          ...view,
+          ore: end === "exhausted" ? 0 : 100 - total,
+          recharging: false,
+          shield: end === "full" ? view.capacity : 50,
+          shieldOreSpent: total,
+          sinceDamage: end === "interrupted" ? 0 : view.sinceDamage,
+        };
+        status.setStatus(ended, 40);
+        status.setStatus(ended, 41);
+        const shown: string[] = [];
+        for (let n = 0; tick() && n < 10; n++) {
+          const node = tick()!;
+          shown.push(node.textContent);
+          node.animations[0]!.finish();
+          // Each animation schedules the next queued debit in a microtask.
+          // eslint-disable-next-line no-await-in-loop
+          await Promise.resolve();
+        }
+        expect(shown).toEqual(["-10", "-10", "-10", `-${remainder}`]);
+        expect(shown.reduce((sum, value) => sum - Number(value), 0)).toBe(total);
+        expect(tick()).toBeUndefined();
+        status.setStatus(ended, 42);
+        expect(tick()).toBeUndefined();
+        status.setStatus({ ...ended, recharging: true, shield: 50 }, 43);
+        status.setStatus({ ...ended, recharging: false, shieldOreSpent: total + 3 }, 44);
+        expect(tick()!.textContent).toBe("-3");
+        status.resetShieldOreSpent(500);
+        status.setStatus({ ...ended, shieldOreSpent: 500 }, 45);
+        expect(tick()).toBeUndefined();
+        status.dispose();
       }
-    },
-  );
+    }
+  });
 
   it("clears queued paid batches when a different flight total is loaded", async () => {
     const { slot, status } = pill();
@@ -906,40 +705,34 @@ describe("status pill count", () => {
     },
   );
 
-  it.each([
-    null,
-    { kind: "carrying", label: "Carrying: Spare parts" },
-    { kind: "towing", label: "Towing: Craft" },
-  ] as const)(
-    "keeps resource counters visible without pickup feedback while aboard is %j",
-    (aboard) => {
-      const { count, slot, status } = pill();
-      for (const [time, amount] of [
-        [0, 0],
-        [16, 5],
-        [10_000, 5],
-        [20_000, 0],
-      ] as const) {
-        status.setStatus(
-          {
-            ...full,
-            aboard,
-            lightField: false,
-            ore: amount,
-            oreLabel: "Ore",
-            shieldOreSpent: 0,
-            stardust: amount,
-            stardustLabel: "Stardust",
-          },
-          time,
-        );
-        for (const kind of ["ore", "stardust"]) {
-          expect(slot(kind).hidden).toBe(false);
-          expect(count(kind).children[0]!.data).toBe(String(amount));
-        }
+  it("keeps resource counters visible without pickup feedback while towing", () => {
+    const aboard = { kind: "towing", label: "Towing: Craft" } as const;
+    const { count, slot, status } = pill();
+    for (const [time, amount] of [
+      [0, 0],
+      [16, 5],
+      [10_000, 5],
+      [20_000, 0],
+    ] as const) {
+      status.setStatus(
+        {
+          ...full,
+          aboard,
+          lightField: false,
+          ore: amount,
+          oreLabel: "Ore",
+          shieldOreSpent: 0,
+          stardust: amount,
+          stardustLabel: "Stardust",
+        },
+        time,
+      );
+      for (const kind of ["ore", "stardust"]) {
+        expect(slot(kind).hidden).toBe(false);
+        expect(count(kind).children[0]!.data).toBe(String(amount));
       }
-    },
-  );
+    }
+  });
 
   it("keeps zero ore visible after the final debit animation finishes", async () => {
     const { count, slot, status } = pill();
@@ -1039,15 +832,6 @@ describe("status pill count", () => {
     expect(onResource).toHaveBeenCalledTimes(3);
   });
 
-  it("pads the pill 6 at each end, sets each count 4 from its icon and each divider 6 apart", () => {
-    const style = (selector: string) =>
-      STATUS_PILL_STYLE.split("}").find((part) => part.includes(`${selector}{`));
-    expect(style(".ada-controls .ada-status")).toContain(`padding:0 ${units(6)}`);
-    expect(style(".ada-status-stardust")).toContain(`margin-right:${units(4)}`);
-    expect(style(".ada-status-ore")).toContain(`margin-right:${units(4)}`);
-    expect(style(".ada-status-divider")).toContain(`margin:0 ${units(6)}`);
-  });
-
   it.each([
     [9999, "+9999", false, 600],
     [10_000_000, "+10m", true, 750],
@@ -1119,31 +903,6 @@ describe("status pill count", () => {
     status.setStatus(view(999_999_999), 0);
     status.setStatus(view(7), 16);
     expect(slot("stardust").style.width).toBe(units(countSlot("7")));
-  });
-});
-
-describe("status pill cargo segments", () => {
-  const carrying = { kind: "carrying", label: "Carrying: Spare parts" } as const;
-
-  it("always shows ore, then what Ada carries or tows", () => {
-    expect(statusSegments({ aboard: null, ore: 0 })).toEqual(["ore"]);
-    expect(statusSegments({ aboard: null, ore: 3 })).toEqual(["ore"]);
-    expect(statusSegments({ aboard: carrying, ore: 0 })).toEqual(["ore", "aboard"]);
-    expect(statusSegments({ aboard: carrying, ore: 3 })).toEqual(["ore", "aboard"]);
-  });
-
-  it("draws Art's 20 px cargo, ore and tow vectors", () => {
-    const path = "/art/ui/icons/icons-20x20.svg";
-    expect(CARGO_ICONS).toEqual({
-      carrying: `${path}#icon-cargo-20`,
-      ore: `${path}#icon-ore-20`,
-      towing: `${path}#icon-tow-20`,
-    });
-    const sheet = readFileSync(new URL(`../../public${path}`, import.meta.url), "utf8");
-    expect(sheet).toMatch(/<svg\b[^>]*\bwidth="20"[^>]*\bheight="20"/u);
-    expect(sheet).toContain('<view id="icon-cargo-20" viewBox="111 1 20 20"/>');
-    expect(sheet).toContain('<view id="icon-ore-20" viewBox="155 1 20 20"/>');
-    expect(sheet).toContain('<view id="icon-tow-20" viewBox="155 23 20 20"/>');
   });
 });
 

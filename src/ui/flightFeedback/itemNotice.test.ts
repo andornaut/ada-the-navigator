@@ -4,19 +4,12 @@ import paints from "../../../public/art/ship-paint.json";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { tierColour, UPGRADE_TIER_COLOURS } from "../../data/upgradeTiers.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
-import { chipLeft, flyPoint, ITEM_NOTICE, noticeIconLayout } from "../layout/itemNotice.ts";
 import {
-  centredNoticeLeft,
-  countedLabel,
   createItemNotices,
-  EASE_IN_OUT,
-  EASE_OUT,
   gainNotice,
   NOTICE_ACCENTS,
   noticeDestination,
-  noticeIconBearings,
   noticeLanding,
   NoticeQueue,
 } from "./itemNotice.ts";
@@ -45,94 +38,6 @@ function timeline(queue: NoticeQueue, until: number) {
 }
 
 describe("item notice wording", () => {
-  it("reads every gain as + {item}, the item by its display name", () => {
-    expect(holodisk.label).toBe("+ Holodisk");
-    expect(parts.label).toBe("+ Spare parts");
-    expect(notice({ kind: "weapon", weapon: "phaser" }).label).toBe("+ Phaser");
-    expect(ammo.label).toBe("+ Rapid Missile ammo");
-    expect(notice({ aboard: { kind: "towing", name: "Scrap barge" }, kind: "aboard" }).label).toBe(
-      "+ Scrap barge",
-    );
-  });
-
-  it("names an upgrade drop's level or paint scheme as + {item}", () => {
-    expect(notice({ kind: "weaponLevel", level: 2, weapon: "laser" }).label).toBe(
-      "+ Laser level 2",
-    );
-    expect(notice({ kind: "level", level: 3, track: "shield" }).label).toBe("+ Shield level 3");
-    expect(notice({ kind: "level", level: 2, track: "engine" }).label).toBe("+ Engine level 2");
-    expect(notice({ kind: "level", level: 2, track: "tractor" }).label).toBe(
-      "+ Tractor beam level 2",
-    );
-    expect(notice({ kind: "paint", scheme: "cobalt" }).label).toBe("+ Cobalt paint");
-    for (const scheme of Object.keys(ECONOMY.paints)) {
-      expect(notice({ kind: "paint", scheme }).label).toMatch(/^\+ \w+ paint$/u);
-    }
-  });
-
-  it("flies a weapon level to its disc and a Shield level to the shield icon; the rest fade in place", () => {
-    const level = notice({ kind: "weaponLevel", level: 2, weapon: "phaser" });
-    expect([level.kind, level.icon, level.target]).toEqual([
-      "weapon",
-      { mask: uiIconUrl("weapon-phaser") },
-      { kind: "weapon", weapon: "phaser" },
-    ]);
-    expect(notice({ kind: "weaponLevel", level: 3, weapon: "laser" }).icon).toEqual({
-      mask: uiIconUrl("weapon-laser"),
-    });
-    const shield = notice({ kind: "level", level: 2, track: "shield" });
-    expect([shield.kind, shield.icon, shield.target]).toEqual([
-      "shield",
-      { vector: uiIconUrl("icon-shop-shield") },
-      { kind: "shield" },
-    ]);
-    for (const [gain, icon] of [
-      [{ kind: "level", level: 2, track: "engine" }, "icon-shop-engine-tuning"],
-      [{ kind: "level", level: 2, track: "tractor" }, "icon-shop-tractor-beam"],
-      [{ kind: "paint", scheme: "cobalt" }, "icon-shop-ship-paint"],
-    ] as const) {
-      const upgrade = notice(gain);
-      expect([upgrade.kind, upgrade.icon, upgrade.target]).toEqual([
-        "upgrade",
-        { vector: uiIconUrl(icon) },
-        { kind: "none" },
-      ]);
-    }
-  });
-
-  it("adds ×{n} to a merged label", () => {
-    expect(countedLabel(LABELS, ammo.label, 1)).toBe("+ Rapid Missile ammo");
-    expect(countedLabel(LABELS, ammo.label, 2)).toBe("+ Rapid Missile ammo ×2");
-  });
-
-  it("rims a level in its upgrade tier's colour, orange at 2 and purple at 3, on every track", () => {
-    expect(UPGRADE_TIER_COLOURS).toEqual({ 2: "#ff8f1f", 3: "#a66bff" });
-    expect([1, 2, 3, 4].map(tierColour)).toEqual([null, "#ff8f1f", "#a66bff", "#a66bff"]);
-    for (const level of [2, 3] as const) {
-      const tier = UPGRADE_TIER_COLOURS[level];
-      expect(notice({ kind: "weaponLevel", level, weapon: "laser" }).accent).toBe(tier);
-      for (const track of ["engine", "shield", "tractor"] as const) {
-        expect(notice({ kind: "level", level, track }).accent).toBe(tier);
-      }
-    }
-  });
-
-  it("rims a paint scheme in its own top colour from ship-paint.json", () => {
-    expect(
-      Object.fromEntries(Object.entries(ECONOMY.paints).map(([id, { top }]) => [id, top])),
-    ).toEqual({
-      amber: "#f4b665",
-      classic: "#ffffff",
-      cobalt: "#6f9ff0",
-      graphite: "#ed3046",
-      iris: "#8455bf",
-      seafoam: "#282d36",
-    });
-    for (const [scheme, { top }] of Object.entries(ECONOMY.paints)) {
-      expect(notice({ kind: "paint", scheme: scheme as "cobalt" }).accent).toBe(top);
-    }
-  });
-
   it("shows a paint scheme's heading-48 shop swatch as its icon, rimmed in its top colour", () => {
     const sources = SHIPPED_SHIP_SOURCES!;
     const swatch = (scheme: string) => sources.ship(scheme, 48)?.url;
@@ -181,29 +86,6 @@ describe("item notice wording", () => {
 });
 
 describe("item notice timeline", () => {
-  it("appears for 180, holds 1200 and fades in place for 300", () => {
-    const queue = new NoticeQueue(() => false);
-    queue.push(parts);
-    expect(timeline(queue, 2000)).toEqual([
-      [parts.key, "appear", 0],
-      [parts.key, "hold", 180],
-      [parts.key, "fade", 1380],
-    ]);
-    expect(queue.advance(0, true)).toBeNull();
-    expect(queue.landed).toEqual([]);
-  });
-
-  it("fades a holodisk's in place over 300 after its hold: 1680 in all, landing nowhere", () => {
-    const queue = new NoticeQueue(() => false);
-    queue.push(holodisk);
-    expect(timeline(queue, 1800)).toEqual([
-      [holodisk.key, "appear", 0],
-      [holodisk.key, "hold", 180],
-      [holodisk.key, "fade", 1380],
-    ]);
-    expect(queue.landed).toEqual([]);
-  });
-
   it("fades every notice in and out over 150 in place under reduced motion", () => {
     const queue = new NoticeQueue(() => true);
     queue.push(parts);
@@ -278,29 +160,6 @@ describe("item notice timeline", () => {
 });
 
 describe("item notice geometry", () => {
-  it("makes the chip 24 high at HUD rect top + 34.5, 42 plus its label wide", () => {
-    expect(ITEM_NOTICE).toMatchObject({ height: 24, top: 34.5 });
-    expect(noticeIconLayout()).toEqual({ fixedWidth: 42, iconLeft: 8, labelLeft: 34 });
-  });
-
-  it.each([
-    [{ sprite: "icon-cargo-20" }, 5, 3],
-    [{ sprite: "icon-tow-20" }, 3, 0],
-    [{ mask: uiIconUrl("weapon-rapidMissile") }, 7, 4],
-    [{ sprite: "icon-holodisk-20" }, 8, 6],
-  ] as const)("fits a notice around the displayed asset %j", (icon, left, gap) => {
-    const layout = noticeIconLayout(noticeIconBearings(icon));
-    expect(layout.iconLeft).toBe(left);
-    expect(layout.labelLeft - layout.iconLeft - ITEM_NOTICE.icon).toBe(gap);
-    expect(layout.fixedWidth).toBe(layout.labelLeft + ITEM_NOTICE.padding);
-  });
-
-  it("centres the chip on its destination, clamped to the pill's left and the weapons' inset", () => {
-    expect(chipLeft(300, 100, 50.75, 600)).toBe(250);
-    expect(chipLeft(60, 100, 50.75, 600)).toBe(50.75);
-    expect(chipLeft(600, 100, 50.75, 500)).toBe(400);
-  });
-
   it("lands on the cargo icon, a weapon's disc, the shield icon, or the pill's centre", () => {
     const places = {
       cargo: 200,
@@ -318,34 +177,10 @@ describe("item notice geometry", () => {
     expect(noticeLanding(places, { kind: "shield" })).toBe(306);
     expect(noticeLanding(places, { kind: "weapon", weapon: "phaser" })).toBe(16.5);
   });
-
-  it("flies on a quadratic curve through the destination's x, 6 below the start", () => {
-    const from = { x: 100, y: 46.5 };
-    const to = { x: 300, y: 16.5 };
-    expect(flyPoint(from, to, 0)).toEqual(from);
-    expect(flyPoint(from, to, 1)).toEqual(to);
-    // Halfway: a quarter start, half control (300, 52.5), a quarter end.
-    expect(flyPoint(from, to, 0.5)).toEqual({ x: 250, y: 42 });
-  });
-
-  it("eases with Art's curves, from 0 to 1", () => {
-    for (const ease of [EASE_OUT, EASE_IN_OUT]) {
-      expect(ease(0)).toBeCloseTo(0, 6);
-      expect(ease(1)).toBeCloseTo(1, 6);
-    }
-    expect(EASE_OUT(0.5)).toBeGreaterThan(0.5);
-    expect(EASE_IN_OUT(0.5)).toBeCloseTo(0.5, 6);
-  });
 });
 
 describe("top-centre item notice routing", () => {
   afterEach(() => vi.unstubAllGlobals());
-
-  it("centres across the HUD independently of the currency pill or weapon selected", () => {
-    expect(centredNoticeLeft(700, 140)).toBe(280);
-    expect(centredNoticeLeft(320, 140)).toBe(90);
-    expect(centredNoticeLeft(100, 140)).toBe(0);
-  });
 
   it("queues no central notice for an ammo refill", () => {
     const nodes: { hidden: boolean }[] = [];

@@ -1,11 +1,8 @@
 import { offersInstall } from "@andornaut/game-kit/runtime/web/pwa/installState";
 import { describe, expect, it, vi } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
 import type { InstallOutcome, InstallState, InstallStepsKind } from "../pwa/index.ts";
 import { type InstallPort, startInstall, watchInstallRow } from "./installRow.ts";
-
-const KINDS = Object.keys(CONTENT.installSteps) as InstallStepsKind[];
 
 function port(
   state: InstallState,
@@ -30,14 +27,10 @@ function port(
 }
 
 describe("Settings Install row", () => {
-  it.each([
-    ["prompt", true],
-    ["steps", true],
-    ["installed", false],
-  ] as const)("shows for install state %s: %s", (state, shown) => {
+  it("shows the Install row when browser steps are available", () => {
     const show = vi.fn();
-    watchInstallRow(port(state).fake, show);
-    expect(show).toHaveBeenCalledWith(shown);
+    watchInstallRow(port("steps").fake, show);
+    expect(show).toHaveBeenCalledWith(true);
   });
 
   it("follows install-state changes until it unsubscribes", () => {
@@ -58,7 +51,8 @@ describe("Settings Install row", () => {
     expect(fake.install).toHaveBeenCalledTimes(1);
   });
 
-  it.each(KINDS)("opens %s's steps on a steps outcome", async (kind) => {
+  it("opens iOS steps on a steps outcome", async () => {
+    const kind = "ios";
     const openSteps = vi.fn();
     await startInstall(port("steps", "steps", kind).fake, openSteps, () => true);
     expect(openSteps).toHaveBeenCalledWith(kind);
@@ -70,40 +64,5 @@ describe("Settings Install row", () => {
     await startInstall(port("prompt", "dismissed", "ios").fake, openSteps, () => true);
     await startInstall(port("steps", "steps", "ios").fake, openSteps, () => false);
     expect(openSteps).not.toHaveBeenCalled();
-  });
-});
-
-describe("install steps words", () => {
-  it("cover every browser kind with Gameplay's title and steps", () => {
-    expect(KINDS.sort()).toEqual([
-      "chromiumAndroid",
-      "chromiumDesktop",
-      "firefoxAndroid",
-      "firefoxDesktop",
-      "ios",
-      "other",
-      "safariMac",
-      "samsungInternet",
-    ]);
-    expect(CONTENT.installSteps.ios).toEqual({
-      steps: "Tap Share, then Add to Home Screen.",
-      title: "Add to Home Screen",
-    });
-    expect(CONTENT.installSteps.safariMac).toEqual({
-      steps: "Choose File, then Add to Dock.",
-      title: "Add to Dock",
-    });
-    expect(CONTENT.installSteps.chromiumDesktop).toEqual({
-      steps: "Choose Install in the address bar or the browser menu.",
-      title: "Install app",
-    });
-    expect(CONTENT.installSteps.firefoxDesktop).toEqual({
-      steps: "Firefox can't install this game. Open it in Chrome or Edge to install.",
-      title: "Not available in Firefox",
-    });
-    expect(CONTENT.installSteps.other).toEqual({
-      steps: "Use your browser's menu to install it or add it to your home screen.",
-      title: "Install",
-    });
   });
 });

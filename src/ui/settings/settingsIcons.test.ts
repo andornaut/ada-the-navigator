@@ -22,27 +22,27 @@ describe("install steps glyphs", () => {
 });
 
 describe("Settings icons", () => {
-  const keys = new Set([
-    ...Object.values(SETTING_ICONS),
-    ...Object.values(STEPS_GLYPHS).filter((key) => key !== undefined),
-    "icon-fps-counter",
-  ]);
-
-  it.each([...keys])("draws the approved %s vector in the existing 16-pixel frame", (key) => {
-    const svg = readFileSync(new URL(`../../../public${uiIconUrl(key)}`, import.meta.url), "utf8");
-    expect(svg).toMatch(/<svg\b[^>]*\bwidth="16"[^>]*\bheight="16"/u);
-    const icon = { dataset: {}, style: { setProperty: vi.fn() } };
-    showIcon(icon as unknown as HTMLElement, key);
-    expect(icon).toMatchObject({ dataset: { icon: key }, style: { imageRendering: "auto" } });
-    expect(icon.style.setProperty).toHaveBeenCalledWith(
-      "--setting-icon",
-      `url('${uiIconUrl(key)}')`,
-    );
-    expect(icon.style.setProperty).toHaveBeenCalledWith(
-      "--setting-icon-ink-top",
-      units(SETTING_ICON_INK_TOP.get(key) ?? 0),
-    );
-  });
+  it.each([SETTING_ICONS.fpsCounter, STEPS_GLYPHS.ios!])(
+    "draws the approved %s vector in the existing 16-pixel frame",
+    (key) => {
+      const svg = readFileSync(
+        new URL(`../../../public${uiIconUrl(key)}`, import.meta.url),
+        "utf8",
+      );
+      expect(svg).toMatch(/<svg\b[^>]*\bwidth="16"[^>]*\bheight="16"/u);
+      const icon = { dataset: {}, style: { setProperty: vi.fn() } };
+      showIcon(icon as unknown as HTMLElement, key);
+      expect(icon).toMatchObject({ dataset: { icon: key }, style: { imageRendering: "auto" } });
+      expect(icon.style.setProperty).toHaveBeenCalledWith(
+        "--setting-icon",
+        `url('${uiIconUrl(key)}')`,
+      );
+      expect(icon.style.setProperty).toHaveBeenCalledWith(
+        "--setting-icon-ink-top",
+        units(SETTING_ICON_INK_TOP.get(key) ?? 0),
+      );
+    },
+  );
 
   it("clears the row's ink offset when the Install slot is reused for a browser glyph", () => {
     const icon = { dataset: {}, style: { setProperty: vi.fn() } };

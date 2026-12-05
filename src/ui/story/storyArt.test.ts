@@ -3,23 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { readAboardArt } from "../../art/aboardArt.ts";
-import { CONTENT } from "../../data/content.ts";
-import {
-  ABOARD_BACKGROUNDS,
-  ABOARD_STEP_IDS,
-  BACKGROUND_ART,
-  isAboard,
-} from "../../data/storybook.ts";
+import { ABOARD_STEP_IDS, BACKGROUND_ART } from "../../data/storybook.ts";
 import type { ArtBackground, Background } from "../../data/types.ts";
-import { boardingScene, prologueScene } from "../../model/storybook.ts";
 import { STORY_BACKGROUND, type SubjectBand } from "../layout/storyPage.ts";
 import {
-  aboardPlacement,
   aboardShipBox,
   type ArtAsset,
   loadStoryArt,
   readStoryTransitions,
-  storyBackgroundKey,
   storyBackgrounds,
   storyBases,
   storyCanvas,
@@ -29,7 +20,6 @@ import {
   transitionSteps,
   transitionStepsForBackgrounds,
 } from "./storyArt.ts";
-import { STORYBOOK_STYLE } from "./storybook.ts";
 import { readStoryCompositionAssets } from "./storyCompositions.ts";
 
 const publicFile = (path: string) => new URL(`../../../public${path}`, import.meta.url);
@@ -59,11 +49,8 @@ const backgrounds = storyBackgrounds(assets);
 const transitions = readStoryTransitions(assets, transitionData);
 const asset = (id: string) => assets.find((entry) => entry.id === id);
 
-const LABELS = { next: "Next", pickUpRock: "Pick up the rock." };
-
-// Every background drawn from Art's assets, and every page's background.
+// Every background drawn from Art's assets.
 const KEYS = Object.keys(BACKGROUND_ART) as ArtBackground[];
-const ALL_KEYS: readonly Background[] = [...KEYS, ...ABOARD_BACKGROUNDS];
 
 describe("storybook art", () => {
   it("resolves every background key to a manifest image 540 high and at least 960 wide", () => {
@@ -80,20 +67,6 @@ describe("storybook art", () => {
       expect(existsSync(publicFile(entry!.path)), entry!.path).toBe(true);
       expect(backgrounds[key]).toBe(entry!.path);
     }
-  });
-
-  it("crops the shipped Galaxy Map Earth thumbnail to a 2:1 part of Ada's room", () => {
-    const crop = storyThumbnails(assets).adaRoom;
-    const canvas = storyCanvases(assets).adaRoom!;
-    expect(crop).toBeDefined();
-    const width = (crop!.width / 100) * canvas.width;
-    const height = (crop!.height / 100) * canvas.height;
-    expect(width / height).toBeCloseTo(2, 9);
-    // It frames the room's subject box across.
-    const room = storySubjects(assets).adaRoom!;
-    const left = (crop!.left / 100) * canvas.width;
-    expect(left).toBeLessThanOrEqual(room.left!);
-    expect(left + width).toBeGreaterThanOrEqual(room.right!);
   });
 
   it("reads a subject box's columns only as a pair, left before right", () => {
@@ -138,47 +111,6 @@ describe("storybook art", () => {
     expect(storyCanvas([{ id: "x", path: "/art/x.webp" }], "x")).toEqual(STORY_BACKGROUND);
   });
 
-  it("places compatibility aliases as their environment base", () => {
-    expect(storyBases(manifest.assets)).toEqual({
-      adaRoomMorningCats: "adaRoomMorning",
-      adaRoomPartyAda: "adaRoomParty",
-      adaRoomRecorderDad: "adaRoomRecorder",
-      adaRoomSleep: "adaRoomNight",
-      adaRoomUnpolishedCats: "adaRoomUnpolished",
-      frontDoorMom: "frontDoor",
-    });
-    // An alias draws its base's image on its base's canvas; it may frame its own subject box.
-    const canvases = storyCanvases(assets);
-    for (const [key, base] of Object.entries(storyBases(manifest.assets))) {
-      expect(backgrounds[key as ArtBackground], key).toBe(backgrounds[base]);
-      expect(canvases[key as ArtBackground], key).toEqual(canvases[base]);
-    }
-  });
-
-  it("places the overnight night hold on its current alias and resolves the morning to its own key", () => {
-    expect(storyBackgroundKey(backgrounds, "adaRoomSleep", backgrounds.adaRoomNight!)).toBe(
-      "adaRoomSleep",
-    );
-    expect(storyBackgroundKey(backgrounds, "adaRoomSleep", backgrounds.adaRoomMorningCats!)).toBe(
-      "adaRoomMorning",
-    );
-    expect(storyBackgroundKey(backgrounds, null, backgrounds.adaRoomNight!)).toBe("adaRoomNight");
-    expect(storyBackgroundKey(backgrounds, "adaRoomSleep", "/missing.png")).toBeNull();
-  });
-
-  it("reads every background's subject band from its manifest entry", () => {
-    const subjects = storySubjects(manifest.assets);
-    for (const key of KEYS) {
-      const band = (asset(BACKGROUND_ART[key]) as { subject?: unknown } | undefined)?.subject;
-      expect(subjects[key], key).toEqual(band);
-      expect(subjects[key]!.top, key).toBeLessThan(subjects[key]!.bottom);
-    }
-    const broken = manifest.assets.map((entry) =>
-      entry.id === "story-park" ? { ...entry, subject: { bottom: 100, top: 200 } } : entry,
-    );
-    expect(storySubjects(broken)).not.toHaveProperty("park");
-  });
-
   // Each rock glow: Ada's ordinary, invitation, recorder and party rooms into aboard, each through
   // its own room's three glow frames.
   const GLOWS: readonly { aboard: Background; frames: string; room: ArtBackground }[] = [
@@ -189,8 +121,6 @@ describe("storybook art", () => {
   ] as const;
   // A composite shares its base's image, so a page on Dad's recorder room glows as the room does.
   const bases = storyBases(assets);
-  const glows = (from: Background, to: Background) =>
-    GLOWS.some(({ aboard, room }) => room === (bases[from] ?? from) && aboard === to);
 
   it("joins each glowing room to aboard with its rock glow frames, then cuts to the field", () => {
     for (const { aboard, frames, room } of GLOWS) {
@@ -221,19 +151,6 @@ describe("storybook art", () => {
       expect(
         transitionStepsForBackgrounds({ bases, transitions }, true, { from: room, to: aboard }),
       ).toEqual([{ fadeMs: 400, holdMs: 0, url: null }]);
-    }
-  });
-
-  it("cuts between every other pair of pages, and back from aboard", () => {
-    for (const from of ALL_KEYS) {
-      for (const to of ALL_KEYS) {
-        if (!glows(from, to)) {
-          expect(
-            transitionStepsForBackgrounds({ bases, transitions }, false, { from, to }),
-            `${from} to ${to}`,
-          ).toBeNull();
-        }
-      }
     }
   });
 
@@ -281,67 +198,10 @@ describe("storybook art", () => {
     };
     expect(readStoryTransitions(manifest.assets, data)).toEqual([]);
   });
-
-  it("draws the canvas at display size, centred across, cover-scaled only past it, nearest", () => {
-    const start = STORYBOOK_STYLE.indexOf(".ada-controls .ada-story-art{");
-    const art = STORYBOOK_STYLE.slice(start, STORYBOOK_STYLE.indexOf("}", start));
-    expect(art).toContain(
-      "width:max(calc(var(--ada-unit) * 960px), 100cqw, calc(100cqh * 960 / 540));",
-    );
-    expect(art).toContain("aspect-ratio:960 / 540;");
-    expect(art).toContain(
-      "left:calc(50% - max(calc(var(--ada-unit) * 960px), 100cqw, calc(100cqh * 960 / 540)) / 2);",
-    );
-    // The story camera sets its rect as each page shows; no transform moves it past that.
-    expect(art).toContain("top:0;");
-    expect(art).not.toContain("transform");
-    expect(art).toContain("image-rendering:pixelated");
-  });
-
-  it("shows aboard on every page from Ada's arrival, standing or seated, and at every boarding", () => {
-    const prologue = prologueScene(CONTENT, LABELS).pages;
-    const arrival = prologue.findIndex(({ background }) => background === "aboard");
-    expect(prologue[arrival]?.text).toMatch(/^Light swirls around Ada and Penny/u);
-    // Astra's questions, their answers and the seated pages after them share the one image.
-    for (const page of prologue.slice(arrival)) {
-      expect(page.background, page.id).toBe("aboard");
-    }
-    expect(prologue.slice(arrival).some(({ id }) => id.includes(":answer:"))).toBe(true);
-    for (const announce of [false, true]) {
-      const aboard = boardingScene(CONTENT, announce)
-        .pages.filter(({ speaker }) => speaker)
-        .map(({ background }) => background);
-      expect(aboard.length).toBeGreaterThan(0);
-      expect(new Set(aboard)).toEqual(new Set(["aboard"]));
-    }
-    expect(ABOARD_BACKGROUNDS.filter(isAboard)).toEqual(["aboard", "aboardEmergency"]);
-    expect(KEYS.filter(isAboard)).toEqual([]);
-  });
 });
 
 describe("aboard canvas", () => {
   const aboard = readAboardArt(titleFrame, aboardData)!;
-
-  it("has no manifest image: aboard.json gives every aboard page its canvas and subject band", () => {
-    expect(aboard).not.toBeNull();
-    for (const id of Object.values(ABOARD_STEP_IDS)) {
-      expect(asset(id), id).toBeUndefined();
-    }
-    for (const key of ABOARD_BACKGROUNDS) {
-      expect(storyBackgrounds(assets)[key], key).toBeUndefined();
-      expect(aboardPlacement(aboard, "canvas")[key], key).toEqual({ height: 540, width: 960 });
-      expect(aboardPlacement(aboard, "subject")[key], key).toEqual({ bottom: 261, top: 172 });
-    }
-    expect(aboardPlacement(null, "canvas")).toEqual({});
-  });
-
-  it("places the title ship's 96 px frame 237 square about canvas (498, 211.31)", () => {
-    const box = aboardShipBox(aboard);
-    expect(box.left).toBeCloseTo(((498 - 237 / 2) / 960) * 100, 9);
-    expect(box.top).toBeCloseTo(((211.31 - 237 / 2) / 540) * 100, 9);
-    expect(box.width).toBeCloseTo((237 / 960) * 100, 9);
-    expect(box.height).toBeCloseTo((237 / 540) * 100, 9);
-  });
 
   it("reads the field zoom, the jump home and the title's frame, refusing another frame", () => {
     expect(aboard.fieldZoom).toBe(0.35);

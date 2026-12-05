@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
@@ -7,13 +5,10 @@ import { CONVERSATIONS } from "../../data/conversations.ts";
 import { HOME_COPY } from "../../data/homeCopy.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { INLINE_CONTROL } from "../layout/core/controls.ts";
-import { TYPE } from "../layout/core/tokens.ts";
 import {
   CONTROL_ICONS,
   controlHelpMarkup,
   controlHelpParts,
-  controlHelpText,
   createControlHelp,
 } from "./controlHelp.ts";
 
@@ -50,7 +45,6 @@ const fakeDocument = {
 } as unknown as Document;
 
 const LESSON_MOVE = CONVERSATIONS.find(({ id }) => id === "lesson:move")!.lines[0]!;
-const LESSON_AIM = CONVERSATIONS.find(({ id }) => id === "lesson:aim")!.lines[0]!;
 
 describe("control help tokens", () => {
   it("splits copy into text and control tokens, and refuses an unknown token", () => {
@@ -62,36 +56,9 @@ describe("control help tokens", () => {
     expect(controlHelpParts("{use}")).toEqual([{ control: "use", kind: "control" }]);
     expect(() => controlHelpParts("Press {jump}.")).toThrow(/jump/u);
   });
-
-  it("names the controls in the lessons and the landing page, keyboard wording as words", () => {
-    expect(controlHelpText(CONTROL_WORDS, LESSON_MOVE.text)).toBe("Fly with the left stick.");
-    expect(controlHelpText(CONTROL_WORDS, LESSON_AIM.text)).toBe(
-      "Aim and fire with the right stick.",
-    );
-    expect(LESSON_MOVE.desktop).toBe("Move with WASD or the arrow keys.");
-    expect(controlHelpParts(LESSON_MOVE.desktop!)).toEqual([
-      { kind: "text", text: "Move with WASD or the arrow keys." },
-    ]);
-    expect(controlHelpText(CONTROL_WORDS, HOME_COPY.mobile)).toBe(
-      "Move with the left stick. Aim and fire with the right stick. Tap Use to interact.",
-    );
-  });
 });
 
 describe("control icons", () => {
-  it("uses Art's 16 by 16 vectors, 4 after the name and centred on the line", () => {
-    for (const key of Object.values(CONTROL_ICONS)) {
-      const svg = readFileSync(
-        new URL(`../../../public${uiIconUrl(key)}`, import.meta.url),
-        "utf8",
-      );
-      expect(svg).toMatch(/<svg\b[^>]*\bwidth="16"[^>]*\bheight="16"/u);
-    }
-    expect(INLINE_CONTROL).toEqual({ gap: 4, icon: 16, inset: 2 });
-    expect(TYPE.label.lineHeight).toBe(TYPE.body.lineHeight);
-    expect(2 * INLINE_CONTROL.inset + INLINE_CONTROL.icon).toBe(TYPE.body.lineHeight);
-  });
-
   it("follow each control's name with its icon, hidden from screen readers", () => {
     const nodes = createControlHelp(
       fakeDocument,

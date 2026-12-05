@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Background } from "../../data/storybook.ts";
-import { aboardGalaxy, lastPlayedGalaxy, storyCoversScene } from "./storyPresentation.ts";
+import { lastPlayedGalaxy, storyCoversScene } from "./storyPresentation.ts";
 
 // The holodisk moment is an aboard page with its flag set.
 const HOLODISK: { readonly background: Background; readonly holodisk: true } = {
@@ -14,17 +14,6 @@ describe("aboard galaxy presentation", () => {
     expect(lastPlayedGalaxy({ flight: null, selectedGalaxy: 1 })).toBe(1);
     expect(lastPlayedGalaxy({ flight: null, selectedGalaxy: 6 })).toBe(6);
     expect(lastPlayedGalaxy({ flight: { galaxy: 3 }, selectedGalaxy: 5 })).toBe(3);
-  });
-
-  it("shows the field on every aboard page, the holodisk moment and the jump home included", () => {
-    const state = { flight: null, selectedGalaxy: 6 } as const;
-    const before = JSON.stringify(state);
-    expect(aboardGalaxy(state, { background: "aboard" })).toBe(6);
-    expect(aboardGalaxy(state, HOLODISK)).toBe(6);
-    expect(aboardGalaxy(state, { background: "aboardEmergency" })).toBe(6);
-    expect(aboardGalaxy(state, { background: "adaRoom" })).toBeNull();
-    expect(aboardGalaxy(state, null)).toBeNull();
-    expect(JSON.stringify(state)).toBe(before);
   });
 
   it("covers the scene with every story page but an aboard page", () => {

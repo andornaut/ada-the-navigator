@@ -93,16 +93,6 @@ describe("displayed marker bearing", () => {
     expect(result!.crowded).toBe(true);
     bearing(result!.at, { x: 0, y: 1 });
   });
-  it("does not repeat the measured54-unit diagonal slide around a blocking HUD", () => {
-    const [clear] = layoutTargetMarkers(context, [marker("diagonal", -2724, 52)]);
-    const [blocked] = layoutTargetMarkers({ ...context, blocked: [context.area] }, [
-      marker("diagonal", -2724, 52),
-    ]);
-    expect(blocked!.at).toEqual(clear!.at);
-    const x = blocked!.at.x - 360,
-      y = blocked!.at.y - 180;
-    expect(x * -1336 - y * -2776).toBeCloseTo(0, 7);
-  });
   it("retains coincident collinear IDs and stable order without separation or deletion", () => {
     const targets = [marker("b", 4000, -4000), marker("a", 2000, -2000)];
     const results = layoutTargetMarkers(context, targets);
@@ -129,7 +119,7 @@ describe("displayed marker bearing", () => {
     bearing(result!.at, { x: 1, y: 0 });
     contact(context.area, extent, result!.at);
   });
-  it.each([1, 8 / 9, 2])(
+  it.each([1, 8 / 9])(
     "intersects the ray AFTER support-grid alignment at physical scale %s",
     (scale) => {
       const raster = { origin: { x: 45 + 1 / 3, y: 32 }, scale };

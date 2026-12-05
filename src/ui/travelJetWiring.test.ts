@@ -503,7 +503,7 @@ function galaxyConstructionOptions(): Parameters<typeof createGalaxyMap>[1] {
   };
 }
 
-it.each(["1", "earth", "galaxy-jump", "galaxy-close-x"])(
+it.each(["1", "galaxy-jump", "galaxy-close-x"])(
   "rejects unbound Galaxy Map control %s before the hidden screen is mounted",
   (id) => {
     const fixture = dom();

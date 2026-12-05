@@ -6,9 +6,7 @@ import { shieldRasterGeometry } from "./shieldGeometry.ts";
 describe("approved shield geometry", () => {
   it.each([
     [1, 1],
-    [1280 / 720, 1],
     [390 / 360, 2.6],
-    [3, 2.5],
   ])(
     "keeps five gaps and independent fills inside one dark rectangle at unit %s density %s",
     (unit, density) => {

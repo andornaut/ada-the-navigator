@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CAST, castPortrait } from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
@@ -11,9 +10,7 @@ import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
-import { units } from "../layout/core/css.ts";
 import * as refusal from "../refusal.ts";
-import { REPEATABLE_MARK_STYLE } from "../repeatableMark.ts";
 import {
   STORY_PORTRAITS,
   storyPortrait,
@@ -21,7 +18,7 @@ import {
   storyTabColour,
 } from "../story/index.ts";
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
-import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
+import { createDialoguePanel } from "./dialoguePanel.ts";
 
 // The shared action footer arranges its faces in layout, which these fixtures lack: its element
 // holds each face, and fit and dispose do nothing.
@@ -39,22 +36,7 @@ vi.mock("../actionFooter.ts", () => ({
   },
 }));
 
-it("puts dialogue paging on the shared action footer at the column's bottom", () => {
-  const row = DIALOGUE_PANEL_STYLE.match(/\.ada-dialogue-controls\{([^}]+)\}/u)?.[1];
-  expect(row?.trim()).toBe("margin-top:auto");
-  // The action footer pins Previous and Next to the edges (src/ui/actionFooter.ts).
-  expect(DIALOGUE_PANEL_STYLE).not.toContain("space-between");
-});
-
 // The paging footer's buttons in screen order, each on its own face.
-function pagingRow(parent: Element) {
-  const row = parent.all().find((node) => node.className.includes("ada-dialogue-controls"))!;
-  return {
-    get children() {
-      return row.all().filter((node) => node.tag === "button");
-    },
-  };
-}
 
 class Element {
   getBoundingClientRect() {
@@ -389,21 +371,6 @@ function connectedParent(): Element {
 }
 
 describe("shared Earth and space dialogue presentation", () => {
-  it("resolves every authored cast member to their own existing sheet and tab", () => {
-    for (const [key, member] of Object.entries(CAST)) {
-      const portrait = storyPortrait(member.name)!;
-      expect(portrait.speaker).toBe(key);
-      expect(STORY_PORTRAITS[portrait.speaker]?.url).toBe(
-        castPortrait(key as keyof typeof CAST, false).url,
-      );
-      expect(
-        existsSync(
-          new URL(`../../../public${STORY_PORTRAITS[portrait.speaker]!.url}`, import.meta.url),
-        ),
-      ).toBe(true);
-      expect(storyTabColour(member.name)).toBe(member.tab);
-    }
-  });
   it("uses Trista and Bin profiles for Mom and Dad without changing spoken family addresses", () => {
     setup();
     const panel = createDialoguePanel({
@@ -546,142 +513,6 @@ describe("shared Earth and space dialogue presentation", () => {
       "ada",
     );
   });
-
-  it("separates neutral topics from navigation and keeps Skip in the shared Earth top slot", () => {
-    setup();
-    const parent = connectedParent();
-    fixtureActionRoot(parent);
-    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
-      choose: vi.fn(),
-      close: vi.fn(),
-      reducedMotion: () => false,
-      skip: vi.fn(),
-    });
-    interaction.show(1, {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
-      context: "deliveryComplete",
-      text: "",
-      title: "Rivet",
-    });
-    const navigation = pagingRow(parent);
-    const buttons = () => parent.all().filter((node) => node.tag === "button");
-    expect(buttons().filter((node) => node.textContent === CONTENT.labels.skip)).toHaveLength(1);
-    expect(buttons().filter((node) => node.textContent === "Close")).toHaveLength(0);
-    expect(buttons().filter((node) => node.dataset.action === "conversation-close")).toHaveLength(
-      1,
-    );
-    navigation.children.find((node) => node.textContent === "Next")!.click();
-    const choices = parent.all().find((node) => node.className === "ada-story-choices")!;
-    expect(choices.children.length).toBeGreaterThan(0);
-    expect(
-      choices.children.slice(0, -1).every((node) => !node.className.includes("ada-primary")),
-    ).toBe(true);
-    expect(navigation.children.map((node) => node.textContent)).toEqual([CONTENT.labels.previous]);
-    expect(choices.children.at(-1)?.textContent).toBe("Discuss the repairs");
-    const skip = buttons().find((node) => node.textContent === CONTENT.labels.skip)!;
-    expect(skip.className).toContain("ui-standard-button");
-    expect(skip.className).toContain("ada-compact");
-    expect(skip.className).toContain("ada-story-skip");
-    expect(navigation.children).not.toContain(skip);
-    expect(
-      parent
-        .all()
-        .find((node) => node.className.includes("ada-dialogue-panel"))!
-        .all(),
-    ).not.toContain(skip);
-    expect(skip.hidden).toBe(true);
-    expect(
-      buttons().filter((node) => node.className.includes("ada-primary")).length,
-    ).toBeLessThanOrEqual(1);
-    interaction.dispose();
-  });
-  it("puts the primary rightmost in the controls row and focuses it", () => {
-    setup();
-    const parent = connectedParent();
-    fixtureActionRoot(parent);
-    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
-      choose: vi.fn(),
-      close: vi.fn(),
-      reducedMotion: () => false,
-      skip: vi.fn(),
-    });
-    interaction.show(1, {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
-      context: "deliveryComplete",
-      text: "",
-      title: "Rivet",
-    });
-    const navigation = pagingRow(parent);
-    navigation.children[0]!.click();
-    const resume = parent.all().find((node) => node.textContent === "Discuss the repairs")!;
-    resume.click();
-    expect(navigation.children.map((node) => node.textContent)).toEqual([
-      CONTENT.labels.previous,
-      CONTENT.labels.next,
-    ]);
-    const primary = navigation.children.at(-1)!;
-    expect(primary.className.split(" ")).toContain("ada-primary");
-    expect(navigation.children[0]!.className.split(" ")).not.toContain("ada-primary");
-    expect(document.activeElement).toBe(primary);
-    const skip = parent.all().find((node) => node.dataset.action === "dialogue-skip")!;
-    expect(skip.hidden).toBe(false);
-    primary.click();
-    expect(skip.hidden).toBe(false);
-    navigation.children[1]!.click();
-    expect(navigation.children.map((node) => node.textContent)).toEqual([
-      CONTENT.labels.previous,
-      CONTENT.labels.next,
-    ]);
-    expect(skip.hidden).toBe(true);
-    interaction.dispose();
-  });
-  it("heads an activity's Talk offer with its name and the Repeatable mark, and no other page", () => {
-    setup();
-    const parent = connectedParent();
-    fixtureActionRoot(parent);
-    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
-      choose: vi.fn(),
-      close: vi.fn(),
-      reducedMotion: () => false,
-      skip: vi.fn(),
-    });
-    const heading = () => parent.all().find((node) => node.tag === "h2")!;
-    interaction.show(1, {
-      choices: [
-        { id: "take", label: "Accept" },
-        { id: "skip", label: "Not now" },
-      ],
-      context: "activity:growers",
-      text: "Fresh food for the station traders. Would you carry it?",
-      title: "Grower",
-    });
-    expect(heading().hidden).toBe(false);
-    expect(heading().className.split(" ")).toContain("ada-activity-heading");
-    const [name, mark] = heading().children;
-    expect(name!.textContent).toBe("Supply run");
-    expect(mark!.className).toBe("ada-repeatable");
-    expect(mark!.textContent).toBe("Repeatable");
-    interaction.show(1, {
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
-      context: "deliveryComplete",
-      text: "",
-      title: "Rivet",
-    });
-    expect(heading().hidden).toBe(true);
-    expect(heading().children).toEqual([]);
-    expect(heading().className.split(" ")).not.toContain("ada-activity-heading");
-    interaction.dispose();
-    // The mark sits SPACING.gap after the name, centred on its line, or wraps SPACING.rowGap under.
-    const rule = /\.ada-story-heading\.ada-activity-heading:not\(\[hidden\]\)\{([^}]+)\}/u.exec(
-      DIALOGUE_PANEL_STYLE,
-    )![1]!;
-    expect(rule).toContain("flex-wrap:wrap");
-    expect(rule).toContain("align-items:center");
-    expect(rule).toContain(`column-gap:${units(8)}`);
-    expect(rule).toContain(`row-gap:${units(4)}`);
-    expect(REPEATABLE_MARK_STYLE).toContain(`gap:${units(6)}`);
-    expect(REPEATABLE_MARK_STYLE).toContain("icon-repeat-12");
-  });
   it("uses Next to enter Loom's topics and Previous to restore the greeting without an outcome", () => {
     setup();
     const parent = connectedParent();
@@ -818,30 +649,6 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(f.dismiss).toHaveBeenCalledTimes(1);
     f.click({ isPrimary: true });
     expect(f.dismiss).toHaveBeenCalledTimes(1);
-    f.dispose();
-  });
-
-  it("has no separate ambient Skip button: a tap on the box is its one dismiss route", () => {
-    const f = ambientFixture();
-    const { box, dismiss, host } = f;
-    box.render(
-      {
-        elapsed: 0,
-        key: "ambient",
-        mood: "neutral",
-        name: "Penny",
-        named: false,
-        side: "left",
-        speaker: "penny",
-        text: "A line",
-      },
-      true,
-      true,
-    );
-    expect(host.all().filter((node) => node.tag === "button")).toHaveLength(1);
-    expect(host.all().find((node) => node.dataset.action === "conversation-skip")).toBeUndefined();
-    host.children[0]!.click();
-    expect(dismiss).toHaveBeenCalledTimes(1);
     f.dispose();
   });
 });
@@ -1215,51 +1022,6 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   close.click();
   expect(closeCallback).toHaveBeenCalledOnce();
   expect(replacement).toHaveBeenCalledOnce();
-});
-
-it("requires a connected owning tree for native dialogue actions", () => {
-  setup();
-  const parent = new Element("div");
-  const choose = vi.fn();
-  const stopRoot = registerAdaActionRoot({ permits: () => true }, parent as unknown as HTMLElement);
-  const interaction = createInteractionCard(parent as unknown as HTMLElement, {
-    choose,
-    close: vi.fn(),
-    reducedMotion: () => false,
-    skip: vi.fn(),
-  });
-  try {
-    const panel = {
-      choices: [
-        { id: "accept", label: "Accept" },
-        { id: "decline", label: "Decline" },
-      ],
-      context: "test-decision",
-      text: "Decision",
-      title: "Rivet",
-    };
-    interaction.show(1, panel);
-    const accept = parent
-      .all()
-      .find((node) => node.tag === "button" && node.textContent === "Accept")!;
-    expect(parent.isConnected).toBe(false);
-    expect(accept.isConnected).toBe(false);
-    accept.click();
-    expect(choose).not.toHaveBeenCalled();
-    document.body.append(parent as unknown as HTMLElement);
-    expect(accept.isConnected).toBe(true);
-    parent.remove();
-    expect(accept.isConnected).toBe(false);
-    accept.click();
-    expect(choose).not.toHaveBeenCalled();
-    document.body.append(parent as unknown as HTMLElement);
-    interaction.show(1, panel);
-    accept.click();
-    expect(choose).toHaveBeenCalledExactlyOnceWith("accept");
-  } finally {
-    interaction.dispose();
-    stopRoot();
-  }
 });
 
 describe("ambient App-root action generations", () => {

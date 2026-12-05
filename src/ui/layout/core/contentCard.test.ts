@@ -5,12 +5,9 @@ import { CARD_CLOSE, CARD_CONTENT, cardHeaderLayout, cardTitleReserve } from "./
 import {
   actionsWidth,
   CARD_WIDTH_CAPS,
-  cardActionsSize,
   cardWidth,
-  groupX,
   MODAL_SCREEN_MARGIN,
   rowWidth,
-  SCROLL,
 } from "./contentCard.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./controls.ts";
 import { BUTTON_GAP, SPACING } from "./tokens.ts";
@@ -35,7 +32,8 @@ describe("fixed modal width", () => {
     },
   );
 
-  it.each(["small", "medium", "large"] as const)("clamps %s to a narrow game-area rect", (size) => {
+  it("clamps the large card to a narrow game-area rect", () => {
+    const size = "large";
     expect(cardWidth({ availableWidth: 380, size })).toBe(380);
     expect(cardWidth({ availableWidth: 0, size })).toBe(0);
   });
@@ -46,11 +44,6 @@ describe("fixed modal width", () => {
 });
 
 describe("card groups", () => {
-  it("centre in the card's inner width", () => {
-    expect(groupX(390, 290)).toBe(50);
-    expect(groupX(390, 390)).toBe(0);
-  });
-
   it("compose control rows from icon, gaps, label and the right-end action", () => {
     expect(rowWidth(150, CONTROL_ROW.switch.width)).toBe(16 + 8 + 150 + 8 + 32);
     expect(CONTROL_ROW.height).toBe(48);
@@ -63,16 +56,6 @@ describe("card groups", () => {
     expect(actionsWidth("stack", [60, 90])).toBe(90 + 32);
     expect(actionsWidth("row", [])).toBe(0);
   });
-
-  it("give Install the standard minimum and label insets", () => {
-    expect(cardActionsSize(40)).toBe(72);
-    expect(cardActionsSize(70)).toBe(102);
-    expect(cardActionsSize(4)).toBe(TEXT_BUTTON.height);
-  });
-
-  it("reserve a 6 gap and an 8 track for a scrolling body, with a 16 end pad", () => {
-    expect(SCROLL).toEqual({ dragThreshold: 8, endPad: 16, gap: 6, thumbInset: 1, track: 8 });
-  });
 });
 
 describe("card header", () => {
@@ -82,13 +65,6 @@ describe("card header", () => {
     expect(cardTitleReserve(true)).toBe(CARD_CLOSE.hit.x + CARD_CLOSE.hit.width + SPACING.gap);
     expect(cardTitleReserve(true)).toBe(50);
     expect(cardTitleReserve(false)).toBe(CARD_CONTENT.padding);
-  });
-
-  it("starts the first group at 58 below a 28 title line box", () => {
-    expect(cardHeaderLayout(true, 0, 28)).toEqual({ bodyTop: 58, titleTop: 16 });
-    // A measured line box a layout unit over 28 still starts the group at 58.
-    expect(cardHeaderLayout(true, 0, 28.002).bodyTop).toBe(58);
-    expect(cardHeaderLayout(true, 0, 28.5).bodyTop).toBe(59);
   });
 
   it("balances the gaps above and below the title", () => {

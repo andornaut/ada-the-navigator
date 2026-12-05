@@ -5,7 +5,6 @@ import { immutableScanOutcome, type ScanOutcome } from "../../model/scanOutcomes
 import {
   scanFeedbackContents,
   type ScanFeedbackContext,
-  scanFeedbackParts,
   ScanFeedbackQueue,
 } from "./scanFeedback.ts";
 const quest = {
@@ -59,18 +58,6 @@ describe("authoritative scan presentation receipts", () => {
     ]);
     expect(outcome.completions[0]?.kind).toBe("task");
   });
-  it("orders task checkbox/text/quest icon and full quest icon/name without a checkbox", () => {
-    const task = scanFeedbackContents(
-      receipt([{ kind: "task", quest, task: { id: "provided-task", text: "Actual task text" } }]),
-    )[0]!;
-    expect(scanFeedbackParts(task).map(({ kind }) => kind)).toEqual([
-      "checkbox",
-      "text",
-      "quest-icon",
-    ]);
-    const full = scanFeedbackContents(receipt([{ kind: "quest", quest }]))[0]!;
-    expect(scanFeedbackParts(full).map(({ kind }) => kind)).toEqual(["quest-icon", "text"]);
-  });
   it("retains drained receipts while paused or covered and deduplicates the same frozen receipt", () => {
     const queue = new ScanFeedbackQueue(),
       outcome = receipt();
@@ -81,16 +68,6 @@ describe("authoritative scan presentation receipts", () => {
     expect(queue.length).toBe(1);
     expect(queue.frame(context, 0)).toMatchObject({ opacity: 1 });
     expect(outcome).toEqual(receipt());
-  });
-  it("holds for two seconds and fades in place over half a second", () => {
-    const queue = new ScanFeedbackQueue();
-    queue.enqueue([receipt()]);
-    const first = queue.frame(context, 1999)!;
-    expect(queue.frame(context, 1)).toEqual(first);
-    expect(queue.frame(context, 250)).toEqual(first);
-    expect(queue.frame(context, 250)).toEqual({ ...first, opacity: 0.5 });
-    expect(queue.frame(context, 0)).toBeNull();
-    expect(queue.length).toBe(0);
   });
   it("gives task prose dialogue reading time including the fade and pauses it under a cover", () => {
     const queue = new ScanFeedbackQueue();

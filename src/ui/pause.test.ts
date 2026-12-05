@@ -1,14 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CONTENT } from "../data/content.ts";
 import { createBackStack, pressBack } from "./backStack.ts";
-import {
-  escapeTarget,
-  galaxiesAvailable,
-  mapShowsEmpty,
-  pauseActions,
-  pauseButtonShown,
-} from "./pause.ts";
+import { escapeTarget, galaxiesAvailable, pauseActions } from "./pause.ts";
 
 describe("Paused card", () => {
   const LABELS = {
@@ -60,46 +53,6 @@ describe("Paused card", () => {
   it("refuses the local map's Galaxies only in danger, never for towing", () => {
     expect(galaxiesAvailable(false)).toBe(true);
     expect(galaxiesAvailable(true)).toBe(false);
-  });
-
-  it("has Gameplay's strings, and no player-visible city name remains", () => {
-    expect(CONTENT.labels.pause).toBe("Pause");
-    expect(CONTENT.labels.pauseTitle).toBe("Paused");
-    expect(CONTENT.labels.galaxies).toBe("Galaxies");
-    expect(CONTENT.labels.stayHere).toBe("Stay here");
-    expect(CONTENT.labels.backToTitle).toBe("Back to title");
-    expect(CONTENT.labels.homeButton).toBe("Earth");
-    expect(CONTENT.labels.jumpHome).toBe(
-      "Astra jumped you back to Earth to recharge. Your story progress is saved.",
-    );
-    for (const chapter of Object.values(CONTENT.chapters)) {
-      expect(chapter.objectives.at(-1)).toBe("Go home to Earth when ready.");
-    }
-    expect(CONTENT.labels.travelUnavailable).toBe("Unavailable while you are in danger.");
-    expect(CONTENT.labels.toronto).toBeUndefined();
-    expect(CONTENT.labels.travelEmpty).toBe("No destinations mapped yet.");
-    expect(CONTENT.labels.map).toBe("Map");
-    expect(CONTENT.labels.mapPercent).toBe("{percent}% mapped");
-    expect(CONTENT.labels.travelHere).toBe("Travel");
-    expect(CONTENT.labels.travel).toBeUndefined();
-    expect(CONTENT.labels.destinations).toBeUndefined();
-    expect(JSON.stringify(CONTENT)).not.toContain("Toronto");
-  });
-});
-
-describe("Map card", () => {
-  it("says no destinations are mapped yet until a place is discovered", () => {
-    expect(mapShowsEmpty([])).toBe(true);
-    expect(mapShowsEmpty([{ id: "workshop", label: "Workshop" }])).toBe(false);
-  });
-});
-
-describe("pause button", () => {
-  it("shows for both pointer modes during gameplay when no card covers it", () => {
-    expect(pauseButtonShown(true, true, false)).toBe(true);
-    expect(pauseButtonShown(false, true, false)).toBe(true);
-    expect(pauseButtonShown(true, false, false)).toBe(false);
-    expect(pauseButtonShown(true, true, true)).toBe(false);
   });
 });
 

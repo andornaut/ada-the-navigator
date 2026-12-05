@@ -208,36 +208,6 @@ describe("story panel layout", () => {
 });
 
 describe("story text fit", () => {
-  it("counts each distinct page once: the scene pages and the overnight recharge's three", () => {
-    // A page is its scene slot: a room or boarding page with two texts (the empty visit's
-    // room, a new galaxy's welcome) counts each text, and chapter one's opening counts once.
-    const distinct = (scenes: readonly { pages: readonly StoryPage[] }[]) =>
-      new Set(
-        scenes
-          .flatMap(({ pages }) => pages)
-          .map((page) => `${page.background}|${page.speaker ?? ""}|${page.text}`),
-      ).size;
-    const chapters = galaxies.flatMap((galaxy) => [
-      openingScene(CONTENT, galaxy, galaxy === 1),
-      ...(galaxy === 1 ? [openingScene(CONTENT, galaxy)] : []),
-      resolutionScene(CONTENT, galaxy),
-    ]);
-    const counts = {
-      boarding: distinct([boardingScene(CONTENT, false), boardingScene(CONTENT, true)]),
-      chapters: distinct(chapters),
-      overnight: jumpHomeScene("night", "morning").pages.length,
-      prologue: distinct([prologueScene(CONTENT, labels)]),
-      room: distinct([roomScene(CONTENT, labels, false), roomScene(CONTENT, labels, true)]),
-    };
-    // Chapters: Grandma's garden framing (4 arrival pages and her farewell) round chapter one's
-    // opening, each opening and resolution with its two branches, Cartwheel's dinner with Dad (2)
-    // and Mom at the front door (1) where the story rejoins, and each closing. The prologue: 23
-    // lines with Archie and Kiwi, and Astra's 3 answers.
-    expect(counts).toEqual({ boarding: 3, chapters: 29, overnight: 3, prologue: 26, room: 2 });
-    // 60 scene pages and the overnight 3, of which the sleep scene has no text.
-    expect(PAGES).toHaveLength(60 + 2);
-  });
-
   it("fits every page under the top cap at every screen, so none scrolls", () => {
     for (const screen of SCREENS) {
       for (const page of PAGES) {

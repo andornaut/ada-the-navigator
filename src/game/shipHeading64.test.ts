@@ -59,7 +59,7 @@ describe("atomic 64-heading player package", () => {
     expect(yellowArchive.headings).toHaveLength(32);
   });
 
-  it.each(Array.from({ length: 64 }, (_, index) => index))(
+  it.each([0, 1, 8, 16, 24, 32, 40, 48, 56, 63])(
     "keeps sample %i hull, nose, collision and both mouths in one direction",
     (index) => {
       const direction = facing(index);

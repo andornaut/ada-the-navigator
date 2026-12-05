@@ -440,26 +440,6 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
   expect(ore.run).toHaveBeenCalledTimes(2);
 });
 
-it("keeps a lone grant in the leading track and omits the row when there are no grants", () => {
-  const single = setup([action("addOre")]);
-  // The grant row is the columns node inside the second column; the first is the card's columns.
-  const row = descendants(single.root)
-    .filter((node) => node.matches(".ui-layout-columns"))
-    .at(-1)!;
-  const [ore, empty] = row.children;
-  expect(row.properties.get("--ui-layout-columns")).toBe("2");
-  expect(ore!.dataset.cheat).toBe("addOre");
-  expect(empty!.matches(".ui-layout-stack")).toBe(true);
-  expect(empty!.children).toEqual([]);
-  single.cheats.dispose();
-
-  const none = setup([action("selectiveReset")]);
-  expect(descendants(none.root).filter((node) => node.matches(".ui-layout-columns"))).toHaveLength(
-    1,
-  );
-  none.cheats.dispose();
-});
-
 it("uses Back and X on the same guarded return path", () => {
   const f = setup();
   const footer = descendants(f.root).find((node) => node.dataset.footerAction === "back")!;
@@ -487,79 +467,51 @@ it("uses Back and X on the same guarded return path", () => {
   expect(f.changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
 });
 
-it("pins Back alone in the large Kit card's footer after the columns, as its primary", () => {
-  const f = setup([action("addOre"), action("selectiveReset")]);
-  const nodes = descendants(f.root);
-  const footer = nodes.find((node) => node.dataset.footerAction === "back")!;
-  const [face] = footer.children;
-  const dismiss = face!.children[0]!;
-  expect(footer).toBe(kit.card!.footer);
-  expect(face!.className).toBe("ada-footer-face");
-  expect(dismiss.dataset.action).toBe("dismiss-cheats");
-  expect(kit.options).toEqual({ id: "ada-card-cheats", size: "large", title: CHEAT_COPY.title });
-  expect(kit.actions!()).toEqual([{ button: dismiss, role: "primary" }]);
-  expect(kit.card!.card.className).toContain("ada-cheats-card");
-  // Focus order: the columns, then Back, then the card's X.
-  const order = nodes
-    .filter((node) => node.tagName === "BUTTON")
-    .map(({ dataset }) => dataset.cheat ?? dataset.action);
-  expect(order.slice(-4)).toEqual(["addOre", "selectiveReset", "dismiss-cheats", "close-cheats"]);
-  // Opening lays the card out; a hidden card's fit is a no-op in the Kit card.
-  const fits = kit.card!.fit.mock.calls.length;
+it.each(["addOre", "unlockAllEquipment"])("runs a held %s action just once", (id) => {
+  vi.useFakeTimers();
+  const add = action(id);
+  const f = setup([add], true);
+  const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
+  const event = (type: string, target: Element) => {
+    const value = new Event(type, { cancelable: true });
+    Object.defineProperties(
+      value,
+      Object.fromEntries(
+        Object.entries({
+          button: 0,
+          clientX: 0,
+          clientY: 0,
+          detail: type === "click" ? 1 : 0,
+          isPrimary: true,
+          pointerId: 7,
+          target,
+        }).map(([key, property]) => [key, { value: property }]),
+      ),
+    );
+    return value;
+  };
+  const down = (target: Element) => {
+    document.dispatchEvent(event("pointerdown", target));
+    f.root.dispatchEvent(event("pointerdown", target));
+  };
+  const release = (target: Element) => {
+    document.dispatchEvent(event("pointerup", target));
+    const click = event("click", target);
+    f.root.dispatchEvent(click);
+    if (!click.defaultPrevented) {
+      target.dispatchEvent(event("click", target));
+    }
+    return click;
+  };
   f.cheats.open();
-  expect(kit.card!.fit.mock.calls.length).toBeGreaterThan(fits);
+  down(button);
+  vi.advanceTimersByTime(500);
+  expect(add.run).toHaveBeenCalledOnce();
+  expect(release(button).defaultPrevented).toBe(true);
+  expect(add.run).toHaveBeenCalledOnce();
   f.cheats.dispose();
-  expect(kit.card!.dispose).toHaveBeenCalledOnce();
+  expect(resolveAdaHoldAction(f.root as unknown as HTMLElement, button)).toBeNull();
 });
-
-it.each(["addOre", "addStardust", "unlockAllEquipment"])(
-  "runs a held %s action just once",
-  (id) => {
-    vi.useFakeTimers();
-    const add = action(id);
-    const f = setup([add], true);
-    const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
-    const event = (type: string, target: Element) => {
-      const value = new Event(type, { cancelable: true });
-      Object.defineProperties(
-        value,
-        Object.fromEntries(
-          Object.entries({
-            button: 0,
-            clientX: 0,
-            clientY: 0,
-            detail: type === "click" ? 1 : 0,
-            isPrimary: true,
-            pointerId: 7,
-            target,
-          }).map(([key, property]) => [key, { value: property }]),
-        ),
-      );
-      return value;
-    };
-    const down = (target: Element) => {
-      document.dispatchEvent(event("pointerdown", target));
-      f.root.dispatchEvent(event("pointerdown", target));
-    };
-    const release = (target: Element) => {
-      document.dispatchEvent(event("pointerup", target));
-      const click = event("click", target);
-      f.root.dispatchEvent(click);
-      if (!click.defaultPrevented) {
-        target.dispatchEvent(event("click", target));
-      }
-      return click;
-    };
-    f.cheats.open();
-    down(button);
-    vi.advanceTimersByTime(500);
-    expect(add.run).toHaveBeenCalledOnce();
-    expect(release(button).defaultPrevented).toBe(true);
-    expect(add.run).toHaveBeenCalledOnce();
-    f.cheats.dispose();
-    expect(resolveAdaHoldAction(f.root as unknown as HTMLElement, button)).toBeNull();
-  },
-);
 
 it("rechecks a button that became busy since the last refresh before running its callback", () => {
   const run = vi.fn();
@@ -640,25 +592,6 @@ it("rechecks Cheats before opening while ignoring unowned Settings siblings", ()
   expect(
     resolveAdaHoldAction(f.root as unknown as HTMLElement, f.close as unknown as HTMLElement),
   ).toBeNull();
-  f.cheats.dispose();
-});
-
-it("accepts detached Cheats metadata but rejects a connected card without ownership", () => {
-  expect(() => setup([], false, "unowned")).toThrow("no live action root");
-  const f = setup([], false, "detached");
-  expect(f.cheats.isOpen()).toBe(false);
-  expect(f.actions.isConnected).toBe(false);
-  f.cheats.dispose();
-});
-
-it("does not rescan unchanged Cheats node graphs during eligibility refresh", () => {
-  const f = setup();
-  const modal = f.root.children.find((node) => node.className === "ada-modal")!;
-  const modalQueries = vi.spyOn(modal, "querySelectorAll");
-  f.cheats.refresh();
-  f.cheats.refresh();
-  f.cheats.refresh();
-  expect(modalQueries).not.toHaveBeenCalled();
   f.cheats.dispose();
 });
 

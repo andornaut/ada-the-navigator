@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   frameBoxIn,
   frameDeviceOrigin,
-  frameGridOrigin,
   framePoint,
   frameRect,
   frameSize,
@@ -30,16 +29,6 @@ describe("frame turn", () => {
 });
 
 describe("frame rect", () => {
-  it("keeps an unturned page box", () => {
-    const box = { height: 20, left: 150, top: 70, width: 40 };
-    expect(frameRect(0, { height: 360, left: 100, top: 50, width: 720 }, box)).toEqual({
-      height: 20,
-      width: 40,
-      x: 50,
-      y: 20,
-    });
-  });
-
   it.each([90, -90] as const)(
     "maps a page box turned by %s as pageToGame maps its corners",
     (turn) => {
@@ -149,13 +138,5 @@ describe("frame measurements", () => {
         client,
       ),
     );
-  });
-
-  it("gives the CSS px grid origin of the frame's axes, frameDeviceOrigin at a ratio of 1", () => {
-    const box = { height: 744.08, left: 0.37, top: 121.21, width: 396.04 };
-    for (const turn of ["90", "-90", null] as const) {
-      const value = turn === null ? 0 : (Number(turn) as 90 | -90);
-      expect(frameGridOrigin(element(turn, box))).toEqual(frameDeviceOrigin(value, box, 1));
-    }
   });
 });

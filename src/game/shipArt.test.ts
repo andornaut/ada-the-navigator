@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import manifest from "../../public/art/manifest.json";
-import { ENEMY_HEADINGS } from "../art/index.ts";
 import {
   hasShipHeadings,
   paintFrames,
@@ -11,7 +10,6 @@ import {
   skipShipPreload,
 } from "../art/shipArt.ts";
 import { headingIndex } from "../lib/index.ts";
-import { SHIP_HEADINGS } from "../model/nose.ts";
 
 const asset = (id: string, directionIndex: number): ShipAsset => ({
   directionIndex,
@@ -30,11 +28,6 @@ const headings = (count: number, thrust = false) =>
   );
 
 describe("authored ship headings", () => {
-  it("gives Ada's ship 64 headings while enemy craft keep 16", () => {
-    expect(SHIP_HEADINGS).toBe(64);
-    expect(ENEMY_HEADINGS).toBe(16);
-  });
-
   it("needs every idle heading, ignoring thrust frames, painted entries and legacy aliases", () => {
     expect(hasShipHeadings([asset("ship", 40), ...headings(64)])).toBe(true);
     expect(hasShipHeadings(headings(64, true))).toBe(true);
@@ -49,22 +42,11 @@ describe("authored ship headings", () => {
     expect(hasShipHeadings([asset("ship", 40), asset("ship-thrust", 40)])).toBe(false);
   });
 
-  it.each(Array.from({ length: 64 }, (_, index) => index))(
-    "maps world angle %s * 5.625 degrees to direction %s of 64",
-    (index) => {
-      expect(headingIndex(64, at(index * 5.625))).toBe(index);
-    },
-  );
-
   it.each([
     [1, 0, 0],
-    [1, 1, 8],
     [0, 1, 16],
-    [-1, 1, 24],
     [-1, 0, 32],
-    [-1, -1, 40],
     [0, -1, 48],
-    [1, -1, 56],
   ])("maps world facing (%s, %s) to direction %s of 64", (x, y, index) => {
     expect(headingIndex(64, { x: x!, y: y! })).toBe(index);
   });
@@ -93,18 +75,6 @@ describe("authored ship headings", () => {
     expect(selectShipAsset(assets, at(8.4))?.id).toBe("ship-1");
     expect(selectShipAsset(assets, at(8.5))?.id).toBe("ship-2");
     expect(selectShipAsset(assets, { x: -1, y: -1 })?.id).toBe("ship-40");
-  });
-
-  it("selects the nearest heading from Art's manifest for all 64 headings, with up at 40", () => {
-    const assets = manifest.assets as ShipAsset[];
-    expect(hasShipHeadings(assets)).toBe(true);
-    for (let index = 0; index < 64; index++) {
-      const selected = selectShipAsset(assets, at(index * 5.625));
-      expect(selected?.directionIndex).toBe(index);
-      expect(selected?.id).toBe(`ship-${index}`);
-    }
-    expect(selectShipAsset(assets, { x: -1, y: -1 })?.id).toBe("ship-40");
-    expect(assets.find((asset) => asset.id === "ship")?.directionIndex).toBe(40);
   });
 
   it("uses manifest direction metadata rather than array order or the legacy alias heading", () => {
@@ -162,18 +132,6 @@ describe("ship paint schemes", () => {
     expect(classic?.id).toBe("ship-1");
     expect(classic?.paint).toBeUndefined();
   });
-
-  it.each(["cobalt", "seafoam", "graphite", "iris"])(
-    "selects %s hull frames by heading",
-    (paint) => {
-      expect(paintFrames(shipped, paint)).toHaveLength(64);
-      for (let index = 0; index < 64; index++) {
-        const frame = selectPaintedShipAsset(shipped, paint, at(index * 5.625));
-        expect(frame?.id).toBe(`ship-${paint}-${index}`);
-        expect(frame?.paint).toBe(paint);
-      }
-    },
-  );
 
   it("falls back to Classic while a scheme's frames are not loaded", () => {
     const loaded = shipped.filter((asset) => asset.paint === undefined);

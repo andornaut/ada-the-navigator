@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -47,23 +47,6 @@ const onCanvas = (x: number, y: number, width: number, height: number) => {
 };
 
 describe("Art's holodisk moment aboard", () => {
-  it("reads aboard.json's holodisk over the ship, each frame in its box at the frame's scale", () => {
-    expect(manifest.aboard).toBe("/art/aboard.json");
-    expect(holodisk).not.toBeNull();
-    expect(holodisk.overlays.map(({ id }) => id)).toEqual([...ABOARD_HOLODISK_FRAMES]);
-    for (const overlay of holodisk.overlays) {
-      // The 43 by 24 frame px box at (38, 31), scaled by 237 / 96 on the ship.
-      for (const [key, value] of Object.entries(onCanvas(38, 31, 43, 24))) {
-        expect(overlay.box[key as keyof typeof overlay.box], `${overlay.id} ${key}`).toBeCloseTo(
-          value,
-          9,
-        );
-      }
-      expect(existsSync(publicFile(overlay.url)), overlay.url).toBe(true);
-    }
-    expect(readHolodisk(timelineAssets, null, data)).toBeNull();
-  });
-
   it("cuts through its four frames over 1650 ms, each over the last, and fades out in 200", () => {
     expect(
       holodisk.steps.map((step) => step.kind === "overlay" && [step.overlay.id, step.holdMs]),

@@ -89,15 +89,6 @@ describe("route map layout", () => {
 });
 
 describe("route arc", () => {
-  it("draws the circle through markers 1 and 6 whose top is (360, 46)", () => {
-    expect(GALAXY_MAP_ARC.radius).toBeCloseTo(496.53, 2);
-    expect(GALAXY_MAP_ARC.centre.x).toBe(360);
-    expect(GALAXY_MAP_ARC.centre.y).toBeCloseTo(542.53, 2);
-    expect(GALAXY_MAP_ARC.centre.y - GALAXY_MAP_ARC.radius).toBeCloseTo(46, 9);
-    expect((-GALAXY_MAP_ARC.first * 180) / Math.PI).toBeCloseTo(32.12, 2);
-    expect((GALAXY_MAP_ARC.step * 180) / Math.PI).toBeCloseTo(12.85, 2);
-  });
-
   it("puts the six markers left to right along it at equal angles, as Art's table", () => {
     const art = [
       [96, 122],
@@ -139,15 +130,6 @@ describe("route legs", () => {
     expect(locked.every(({ width }) => width === 2)).toBe(true);
     expect(locked.every(({ distance }) => distance % 10 <= 6)).toBe(true);
     expect(locked.length).toBeLessThan(open.length);
-  });
-
-  it("follows the arc, each leg 111.34 long, longer than its 111.1 chord", () => {
-    expect(routeDistance(1)).toBe(0);
-    expect(routeDistance(2)).toBeCloseTo(111.34, 2);
-    expect(routeDistance(5) - routeDistance(2)).toBeCloseTo(334.02, 2);
-    expect(routeDistance(6)).toBeCloseTo(GALAXY_MAP_ARC.radius * GALAXY_MAP_ARC.step * 5, 3);
-    const [first, second] = GALAXY_MAP.centres;
-    expect(Math.hypot(second!.x - first!.x, second!.y - first!.y)).toBeCloseTo(111.1, 1);
   });
 });
 

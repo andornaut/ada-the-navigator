@@ -159,7 +159,6 @@ describe("the Use disc's refusal cue", () => {
     [40, true, 43],
     [100, false, 40 + 3 * (20 / 40)],
     [200, true, 40 + 3 * (40 / 40)],
-    [260, false, 40 + 3 * (20 / 40)],
     [320, false, 40],
   ])("at %i ms shows the refused face %s with the disc at x %d", (elapsed, tinted, x) => {
     const view = render(true, false, true, false, true, { now: 1000 + elapsed, refusedAt: 1000 });

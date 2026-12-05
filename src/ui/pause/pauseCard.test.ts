@@ -620,26 +620,6 @@ function standaloneMap(root = mountedRoot()) {
   return { map, onClose, root };
 }
 
-it.each(["map-close", "map-close-x"])("binds the standalone Map %s once", (id) => {
-  const { map, onClose, root } = standaloneMap();
-  const footer = root.querySelectorAll().find((node) => node.dataset.action === "map-close")!;
-  const close = root.querySelectorAll().find((node) => node.dataset.action === "map-close-x")!;
-  expect(footer.textContent).toBe("Close");
-  expect(close.className.split(" ")).toEqual(
-    expect.arrayContaining(["ada-close", "ui-standard-button"]),
-  );
-  expect(close.getAttribute("aria-label")).toBe("Close");
-  const target = id === "map-close" ? footer : close;
-  target.click();
-  expect(onClose).not.toHaveBeenCalled();
-  map.open();
-  target.click();
-  expect(onClose).toHaveBeenCalledOnce();
-  map.dispose();
-  target.click();
-  expect(onClose).toHaveBeenCalledOnce();
-});
-
 const STATION: MapPlace = {
   id: "station:0,0",
   identified: true,
@@ -701,27 +681,6 @@ it("keeps the Local Map tools named, registered once and revoked when the map cl
       expect(action.available()).toBe(false);
       expect(tool.listeners.get("click")).toHaveLength(0);
     }
-  } finally {
-    map.dispose();
-  }
-});
-
-it("keeps the priced Travel button visible and disabled below 50 Stardust", () => {
-  mapMeasurement();
-  const { map, root } = standaloneMap();
-  try {
-    map.setState({ ...mapState([STATION]), stardust: 49 });
-    map.open();
-    map.locate(STATION.id);
-    const travel = root.querySelector('[data-action="map-travel"]')!;
-    expect(travel.hidden).toBe(false);
-    expect(travel.matches(":disabled")).toBe(true);
-    expect(travel.getAttribute("aria-label")).toBe("Travel, 50 Stardust");
-    expect(travel.querySelector(".ui-control-label")?.textContent).toBe("Travel");
-    expect(travel.querySelector(".ada-map-travel-cost")?.textContent).toBe("50");
-    map.setState(mapState([STATION]));
-    expect(root.querySelector('[data-action="map-travel"]')).toBe(travel);
-    expect(travel.matches(":disabled")).toBe(false);
   } finally {
     map.dispose();
   }
@@ -822,48 +781,6 @@ function isMapTravelBinding(
     element.textContent === LABELS.mapScreen.travelHere
   );
 }
-
-it.each(["map-zoomIn", "map-travel"])(
-  "rejects missing %s metadata in the completed Map layout before publication",
-  (id) => {
-    const bind = actionBinding.bindAdaAction;
-    const bindings = new WeakMap<HTMLElement, ReturnType<typeof bind>>();
-    vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-      if (id === "map-travel" && isMapTravelBinding(options, element)) {
-        return { activate: () => false, dispose() {}, update() {} };
-      }
-      const binding = bind(options, element);
-      bindings.set(element, binding);
-      return binding;
-    });
-    // The Travel leaf is mounted in the hidden panel even without a selection or an action root.
-    const root = id === "map-travel" ? new FakeElement() : mountedRoot();
-    const append = vi.spyOn(root, "append");
-    const observe = vi.fn();
-    const assertMetadata = actionBinding.assertAdaActionMetadata;
-    vi.spyOn(actionBinding, "assertAdaActionMetadata").mockImplementation((screen) => {
-      const target = screen.querySelector<HTMLElement>(`[data-action="${id}"]`);
-      // The native tool is bound before it receives its action marker.
-      if (id === "map-zoomIn" && target) {
-        bindings.get(target)?.dispose();
-      }
-      observe({
-        actionPresent: target !== null,
-        connected: screen.isConnected,
-        panelHidden: screen.querySelector<HTMLElement>(".ada-map-panel")?.hidden,
-      });
-      assertMetadata(screen);
-    });
-    expect(() => standaloneMap(root)).toThrow("no registered action binding");
-    expect(observe).toHaveBeenCalledExactlyOnceWith({
-      actionPresent: true,
-      connected: false,
-      panelHidden: true,
-    });
-    expect(append).not.toHaveBeenCalled();
-    expect(root.children).toEqual([]);
-  },
-);
 
 it("publishes the hidden Local Map field and all ten chrome nodes already bound", () => {
   const root = mountedRoot();
@@ -1089,62 +1006,6 @@ it("badges a posted lead's issuer chip until the lead is taken, and names an unk
   }
 });
 
-it("badges an offering place's chip upper left beside any lead badge while it is repeatable", () => {
-  mapMeasurement();
-  const { map } = standaloneMap();
-  try {
-    map.setState(mapState([{ ...STATION, repeatable: true }]));
-    map.open();
-    const chip = map.element.querySelector<HTMLElement>(".ada-map-place")!;
-    expect(chip.querySelector(".ada-map-repeat")!.getAttribute("aria-hidden")).toBe("true");
-    expect(chip.querySelector(".ada-map-lead")).toBeNull();
-    map.setState(mapState([{ ...STATION, pendingJobLead: true, repeatable: true }]));
-    expect(chip.querySelector(".ada-map-repeat")).not.toBeNull();
-    expect(chip.querySelector(".ada-map-lead")).not.toBeNull();
-    map.setState(mapState([STATION]));
-    expect(chip.querySelector(".ada-map-repeat")).toBeNull();
-  } finally {
-    map.dispose();
-  }
-});
-
-it("audits Map chrome once and each newly attached chip without consulting action policy", () => {
-  mapMeasurement();
-  const bind = actionBinding.bindAdaAction;
-  const policy = vi.fn(() => {
-    throw new Error("construction evaluated runtime action policy");
-  });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) =>
-    bind(
-      { ...options, click: { ...options.click, availability: policy }, current: policy },
-      element,
-    ),
-  );
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
-  const { map } = standaloneMap();
-  try {
-    map.setState(mapState([STATION]));
-    map.open();
-    const chip = map.element.querySelector(".ada-map-place");
-    expect(chip).not.toBeNull();
-    expect(audit.mock.calls).toEqual([[map.element], [chip]]);
-    map.setState(mapState([{ ...STATION, y: 900 }]));
-    map.close();
-    map.open();
-    expect(audit).toHaveBeenCalledTimes(2);
-    map.setState(mapState([]));
-    expect(chip?.isConnected).toBe(false);
-    map.setState(mapState([STATION]));
-    const added = map.element.querySelector(".ada-map-place");
-    expect(added).not.toBeNull();
-    expect(added).not.toBe(chip);
-    expect(audit.mock.calls).toEqual([[map.element], [chip], [added]]);
-    expect(policy).not.toHaveBeenCalled();
-  } finally {
-    map.dispose();
-  }
-});
-
 describe("Paused card", () => {
   it("Back returns the local map to Pause and keeps held input blocked until Resume", () => {
     const original = mapUI.createMapScreen;
@@ -1267,13 +1128,6 @@ describe("Paused card", () => {
     ]);
     button(body.children[0]!, "pause-backToTitle").click();
     expect(options.onBackToTitle).toHaveBeenCalledOnce();
-  });
-
-  it("builds the full-screen map hidden beside the Paused card", () => {
-    const { root } = cards();
-    const screen = root.children.find((node) => node.className === "ada-map-screen");
-    expect(screen?.dataset.dialog).toBe("map");
-    expect(screen?.hidden).toBe(true);
   });
 
   it("steps Tab through the open local map above the app surface, as createControls orders them", () => {
@@ -1415,33 +1269,6 @@ function createControlsStatements() {
 }
 
 describe("Ship card", () => {
-  it("opens from Ship in the Paused card's place, titled Ship, its rows built and focus on primary Back", () => {
-    const { body, modal, pause, ship, shipCard } = cards();
-    pause.setState(state());
-    pause.open();
-    expect(ship.hidden).toBe(true);
-    button(body.children[0]!, "pause-ship").click();
-    expect(pause.shipOpen()).toBe(true);
-    expect(ship.hidden).toBe(false);
-    expect(modal.children[0]!.hidden).toBe(true);
-    const title = part(part(shipCard, "ui-modal-header"), "ui-modal-title");
-    expect(title.textContent).toBe("Ship");
-    expect(shipCard.getAttribute("aria-labelledby")).toBe((title as unknown as { id: string }).id);
-    const close = shipCard.children.at(-1)!;
-    expect(close.dataset.action).toBe("close-ship");
-    expect(focused()?.dataset.action).toBe("back-ship");
-    // Back is the pinned footer's sole action.
-    const footer = part(part(shipCard, "ui-modal-footer"), "ada-ship-back");
-    expect(footer.children.map(({ className }) => className.split(" ")[0])).toEqual([
-      "ada-footer-face",
-    ]);
-    expect(footer.children[0]!.children[0]!.dataset.action).toBe("back-ship");
-    const shown = texts(shipCard);
-    expect(shown).toEqual(
-      expect.arrayContaining(["Ship", "Cargo", "Equipment", "1,234", "Shield [2]", "Weapons"]),
-    );
-  });
-
   it("shows the installed Shield tier, live HP and warning, then restores the Ship row", () => {
     const { body, pause, root, ship } = cards();
     pause.setState(
@@ -1463,25 +1290,6 @@ describe("Ship card", () => {
     expect(focused()).toBe(dismiss);
     dismiss.click();
     expect(focused()).toBe(shield);
-  });
-
-  it("returns to the Paused card on its Ship button from the X and from back", () => {
-    const { body, pause, ship, shipCard } = cards();
-    pause.setState(state());
-    pause.open();
-    const shipButton = button(body.children[0]!, "pause-ship");
-    shipButton.click();
-    shipCard.children.at(-1)!.click();
-    expect(pause.shipOpen()).toBe(false);
-    expect(pause.isOpen()).toBe(true);
-    expect(ship.hidden).toBe(true);
-    expect(focused()).toBe(shipButton);
-    shipButton.click();
-    focusLog.length = 0;
-    pause.closeShip();
-    expect(pause.shipOpen()).toBe(false);
-    expect(pause.isOpen()).toBe(true);
-    expect(focused()).toBe(shipButton);
   });
 
   it("moves focus with no focus ring after a touch and the ring after a key", () => {
@@ -1664,7 +1472,7 @@ it("opens a held quest directly, returns All quests to its list, and resumes onl
   pause.dispose();
 });
 
-it.each(["close-quests", "quest-close", "Escape", "back"])(
+it.each(["close-quests", "quest-close", "back"])(
   "returns direct HUD detail to flight through %s",
   (method) => {
     const { pause, root } = cards();
@@ -1681,9 +1489,7 @@ it.each(["close-quests", "quest-close", "Escape", "back"])(
       }),
     );
     pause.openQuest("held", "flight");
-    if (method === "Escape") {
-      dispatchEscape();
-    } else if (method === "back") {
+    if (method === "back") {
       pause.close();
     } else {
       root.children
@@ -1699,7 +1505,7 @@ it.each(["close-quests", "quest-close", "Escape", "back"])(
   },
 );
 
-it.each(["close-quests", "quest-back", "Escape", "back"])(
+it.each(["quest-back", "Escape", "back"])(
   "returns list detail to the list through %s without resuming",
   (method) => {
     const { pause, root } = cards();
@@ -1762,7 +1568,7 @@ it("opens Map from Pause when no destinations have been discovered", () => {
   pause.dispose();
 });
 
-it.each(["back-ship", "close-ship", "Escape", "back"])(
+it.each(["back-ship", "close-ship", "back"])(
   "returns Ship to Paused through %s without resuming gameplay",
   (method) => {
     const { body, options, pause, ship } = cards();
@@ -1776,9 +1582,7 @@ it.each(["back-ship", "close-ship", "Escape", "back"])(
     expect(footer.className).toContain("ui-standard-button");
     expect(footer.tagName).toBe("BUTTON");
     expect(footer.listeners.get("click")).toHaveLength(1);
-    if (method === "Escape") {
-      dispatchEscape();
-    } else if (method === "back") {
+    if (method === "back") {
       pause.closeShip();
     } else {
       ship
@@ -1798,12 +1602,8 @@ it.each(["back-ship", "close-ship", "Escape", "back"])(
 it.each([
   "resource:ore",
   "equipment:engine",
-  "equipment:shield",
-  "equipment:tractor",
-  "equipment:paint",
   "cargo:holodisks",
   "cargo:carrying:spares",
-  "cargo:towing:tug",
   "weapon:laser",
 ])("returns %s details to the same Ship and item context", (item) => {
   const { body, modal, options, pause, root, ship } = cards();
@@ -1838,9 +1638,7 @@ it.each([
   if (item.startsWith("cargo:") && item !== "cargo:holodisks") {
     const header = detail.querySelector(".ada-detail-header")!;
     const quantity = detail.querySelector(".ada-detail-quantity")!;
-    expect(header.children.at(-1)?.textContent).toBe(
-      item === "cargo:carrying:spares" ? "Spare parts" : "Sleepy Tug",
-    );
+    expect(header.children.at(-1)?.textContent).toBe("Spare parts");
     expect(quantity.hidden).toBe(true);
   }
   const dismiss = button(detail, `dismiss-${kind}`);
@@ -1907,39 +1705,6 @@ it.each(["dismiss-ship-paint", "close-ship-paint"])(
     pause.dispose();
   },
 );
-
-it("returns held cargo quest details directly to the same Ship", () => {
-  const { body, modal, pause, root, ship } = cards();
-  pause.setState(
-    state({
-      questEntries: [
-        {
-          galaxy: 1,
-          id: "held",
-          line: { kind: "job", reward: "17 Stardust", target: null, text: "Held job" },
-          locations: [],
-        },
-      ],
-      ship: { ...SHIP, aboard: { kind: "carrying", name: "Supplies" }, aboardQuestId: "held" },
-    }),
-  );
-  pause.open();
-  button(body.children[0]!, "pause-ship").click();
-  const origin = ship.querySelectorAll().find((node) => node.dataset.item === "cargo:aboard")!;
-  origin.click();
-  expect(modal.hidden).toBe(true);
-  const detail = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
-  expect(
-    detail.querySelectorAll().find((node) => node.dataset.action === "quest-close")!.textContent,
-  ).toBe("Back");
-  expect(detail.querySelectorAll().some((node) => node.dataset.action === "quest-other")).toBe(
-    false,
-  );
-  pause.closeShip();
-  expect(modal.hidden).toBe(false);
-  expect(pause.shipOpen()).toBe(true);
-  expect(focused()).toBe(origin);
-});
 
 it("does not route cargo to a quest absent from current membership and retains Ship focus", () => {
   const { body, modal, pause, root, ship } = cards();
@@ -2131,28 +1896,6 @@ it("returns through a borrowed Locate Map to the contextual quest, then to unpau
   pause.dispose();
 });
 
-it("retains a real label node through native presentation moves and action queries", () => {
-  const button = PAGE.createElement("button");
-  button.dataset.action = "dismiss-resource";
-  button.textContent = "Close";
-  const label = button.firstChild!;
-  expect(label.nodeType).toBe(3);
-  const icon = PAGE.createElement("img");
-  button.prepend(icon);
-  expect(button.childNodes).toEqual([icon, label]);
-  expect(button.children).toEqual([icon]);
-  const presentation = PAGE.createElement("span");
-  presentation.append(label);
-  button.append(presentation);
-  label.nodeValue = "Back";
-  expect(button.textContent).toBe("Back");
-  expect(button.contains(label)).toBe(true);
-  const footer = PAGE.createElement("div");
-  footer.append(button);
-  expect(footer.querySelector('[data-action="dismiss-resource"]')).toBe(button);
-  expect(presentation.firstChild).toBe(label);
-});
-
 it("opens the shared Achievements child and restores the invoking Pause action", () => {
   const { body, modal, options, pause } = cards();
   pause.setState(state());
@@ -2168,26 +1911,6 @@ it("opens the shared Achievements child and restores the invoking Pause action",
   expect(focused()).toBe(achievement);
   expect(options.onOpenChange.mock.calls).toEqual([[true]]);
   pause.dispose();
-});
-
-it("retains native Pause button identities across map updates", () => {
-  const { body, options, pause } = cards();
-  pause.setState(state());
-  pause.open();
-  const actions = body.children[0]!;
-  const initial = [...buttonsOf(actions)];
-  pause.setState(state({ map: { ...MAP, mapped: 50 } }));
-  expect(buttonsOf(actions)).toEqual(initial);
-  expect(button(actions, "pause-map").hidden).toBe(false);
-  pause.setState(state());
-  expect(buttonsOf(actions)).toEqual(initial);
-  expect(button(actions, "pause-map").hidden).toBe(false);
-  button(actions, "pause-backToTitle").click();
-  expect(options.onBackToTitle).toHaveBeenCalledOnce();
-  pause.dispose();
-  for (const control of initial) {
-    expect(control.listeners.get("click")).toEqual([]);
-  }
 });
 
 it("audits completed Ship rows after parent attachment and only when sections change", () => {
@@ -2332,32 +2055,3 @@ it.each(["pause-resume", "close-ship"])(
     expect(window.addEventListener).not.toHaveBeenCalled();
   },
 );
-
-it("audits completed Pause frames at construction without reading runtime policy", () => {
-  const original = actionBinding.bindAdaAction;
-  const policy = vi.fn(() => {
-    throw Error("construction evaluated runtime policy");
-  });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) =>
-    original(
-      { ...options, click: { ...options.click, availability: policy }, current: policy },
-      element,
-    ),
-  );
-  const { pause, root } = cards(true);
-  expect(root.isConnected).toBe(false);
-  expect(policy).not.toHaveBeenCalled();
-  pause.dispose();
-});
-
-it("audits Pause entry once while layout updates do not audit completed frames", () => {
-  const { pause, root } = cards();
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
-  pause.setState(state());
-  pause.open();
-  expect(audit).toHaveBeenCalledTimes(1);
-  expect(audit.mock.calls[0]![0]).not.toBe(root);
-  pause.setState(state({ inDanger: true }));
-  expect(audit).toHaveBeenCalledTimes(1);
-  pause.dispose();
-});

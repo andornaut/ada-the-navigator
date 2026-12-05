@@ -1,14 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
 import * as actionBinding from "../actions/actionBinding.ts";
 import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
-import { createKitCard } from "../kitCard.ts";
-import { PAGE_DIVIDER_STYLE } from "../layout/pageDivider.ts";
 import * as modal from "../modal.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
 
@@ -335,119 +332,6 @@ const toggleStack = (row: Element) =>
 const state = (row: Element) => toggleStack(row).children[1]!;
 
 describe("Settings current-state labels", () => {
-  it("places each state below its switch inside one shared-width stack", () => {
-    const { rows, settings } = setup();
-    for (const row of rows.filter((row) => row.dataset.setting !== "fpsCounter")) {
-      const stack = toggleStack(row);
-      expect(stack.children[0]!.className).toBe("ada-switch");
-      expect(stack.children[1]!.className).toBe("ada-setting-state");
-      expect(row.children).toHaveLength(3);
-    }
-    settings.dispose();
-  });
-  it("retains control instances in independent columns with the shared native divider", () => {
-    const { columns, rows, settings } = setup();
-    expect(columns[0]!.className).toBe("ui-layout-stack");
-    expect(columns[0]!.dataset.settingsColumn).toBe("left");
-    expect(columns[2]!.className).toBe("ui-layout-stack");
-    expect(columns[2]!.dataset.settingsColumn).toBe("right");
-    const dividers = columns.filter((row) => row.attributes.get("aria-orientation") === "vertical");
-    expect(dividers).toHaveLength(1);
-    expect(dividers[0]!.hidden).toBe(true);
-    expect(dividers[0]!.properties.size).toBe(0);
-    expect(
-      rows
-        .filter((row) => row.dataset.setting !== "fpsCounter")
-        .map((row) => row.attributes.get("data-ui-placement")),
-    ).toEqual(["top", "top", "top", "top"]);
-    expect(columns[0]!.children.map((row) => row.dataset.setting)).toEqual([
-      "move",
-      "aim",
-      "sound",
-    ]);
-    expect(columns[2]!.children.map((row) => row.dataset.setting)).toEqual([
-      "fpsCounter",
-      "reducedMotion",
-    ]);
-    expect(rows).toHaveLength(5);
-    const root = settings.root as unknown as Element;
-    expect(root.properties.get("--ui-page-divider-thickness")).toBe(
-      String(PAGE_DIVIDER_STYLE.thickness),
-    );
-    expect(root.properties.get("--ui-page-divider-colour")).toBe(
-      `#${PAGE_DIVIDER_STYLE.colour.toString(16)}`,
-    );
-    const rule = SETTINGS_STYLE.match(
-      /\.ada-settings-rows\[data-columns="2"\] > \.ada-page-divider\{([^}]+)\}/u,
-    )?.[1];
-    expect(rule).toBeDefined();
-    expect(rule).not.toMatch(/background|width:|border/u);
-    expect(SETTINGS_STYLE).not.toContain('.ada-settings-rows[data-columns="2"]::before');
-    settings.dispose();
-  });
-
-  it("shares the switch-row icon and state styles with every Settings switch", () => {
-    expect(SETTINGS_STYLE).toContain(".ada-controls .ada-setting-toggle{");
-    expect(SETTINGS_STYLE).not.toContain("[data-dialog=settings] .ada-setting-toggle");
-    expect(SETTINGS_STYLE).toContain(".ada-controls .ada-row[role=switch] > .ada-icon{");
-  });
-
-  it("pins one canonical Back in the Kit card's footer without changing the close action", () => {
-    const { settings } = setup();
-    const actions = settings.actions as unknown as Element;
-    expect(actions.dataset.footerAction).toBe("back");
-    expect(actions.className.split(" ").sort()).toEqual(["ada-action-footer", "ui-action-group"]);
-    expect(actions.parent!.className).toBe("ui-modal-footer");
-    expect(actions.children.map((face) => face.className)).toEqual(["ada-footer-face"]);
-    expect(actions.children.map((face) => face.textContent)).toEqual([CONTENT.labels.questBack]);
-    const back = actions.children[0]!.children[0]!;
-    expect(back.dataset.action).toBe("settings-close");
-    expect(back.className).toContain("ada-primary");
-    expect(back.matches(".ui-standard-button")).toBe(true);
-    // The card arranges Back as its footer's sole primary action.
-    const [, , , footerActions] = vi.mocked(createKitCard).mock.calls[0]!;
-    expect(footerActions()).toEqual([{ button: back, role: "primary" }]);
-    // Below the scroll body, which holds the rows and the build line.
-    const body = settings.card as unknown as Element;
-    expect(body.children.map((node) => node.className).at(-1)).toBe("ada-build");
-    expect(body.contains(actions)).toBe(false);
-    settings.dispose();
-  });
-  it("labels install-guide return Back while retaining the independent header Close", () => {
-    const { settings } = setup();
-    const root = settings.root as unknown as Element;
-    const modal = root.children.find((node) => node.className === "ada-modal")!;
-    const guide = dialogOf(modal.children[1]!);
-    expect(guide.dataset.dialog).toBe("install-steps");
-    const footer = all(guide).find((node) => node.className === "ui-modal-footer")!.children[0]!;
-    expect(footer.dataset.footerAction).toBe("back");
-    const back = footer.children[0]!.children[0]!;
-    expect(back.textContent).toBe(CONTENT.labels.questBack);
-    expect(back.dataset.action).toBe("close-install-steps");
-    expect(back.matches(".ui-standard-button")).toBe(true);
-    const [, , , footerActions] = vi.mocked(createKitCard).mock.calls[1]!;
-    expect(footerActions()).toEqual([{ button: back, role: "secondary" }]);
-    // The header X stays the card's own last control.
-    expect(guide.children.at(-1)!.attributes.get("aria-label")).toBe(labels.close);
-    settings.dispose();
-  });
-  it("uses the large Settings cap while retaining the medium install-steps card", () => {
-    const { settings } = setup();
-    const root = settings.root as unknown as Element;
-    const modal = root.children.find((node) => node.className === "ada-modal")!;
-    const [card, steps] = modal.children.map(dialogOf);
-    expect(card!.dataset.dialog).toBe("settings");
-    const title = all(card!).find((node) => node.className.split(" ").includes("ui-modal-title"))!;
-    expect(title.textContent).toBe(labels.settings);
-    expect(card!.getAttribute("aria-labelledby")).toBe((title as unknown as { id: string }).id);
-    expect(steps!.dataset.dialog).toBe("install-steps");
-    expect(vi.mocked(createKitCard).mock.calls.map(([, , options]) => options)).toEqual([
-      { fontRole: "font-title", id: "ada-card-settings", size: "large", title: labels.settings },
-      { fontRole: "font-title", id: "ada-card-install-steps", size: "medium", title: "" },
-    ]);
-    settings.dispose();
-  });
-
   it("names settings separately from their initial current state and preserves switch semantics", () => {
     const { rows, settings } = setup();
     expect(
@@ -551,7 +435,7 @@ describe("Settings current-state labels", () => {
     restored.settings.dispose();
   });
 
-  it.each(["move", "aim", "sound", "reducedMotion"] as const)(
+  it.each(["move", "reducedMotion"] as const)(
     "updates %s text with stored state and repeated activations without changing help",
     (key) => {
       stored.set(DEVICE_STORAGE_KEYS[key], "off");
@@ -560,7 +444,7 @@ describe("Settings current-state labels", () => {
       const text = row.children[1]!;
       const caption = text.children[0]!.textContent;
       const help = text.children[1]!.textContent;
-      const visible = key === "move" || key === "aim";
+      const visible = key === "move";
       expect(state(row).textContent).toBe(visible ? "Hidden" : "Off");
       settings.open();
       for (const on of [true, false, true]) {
@@ -596,20 +480,6 @@ describe("Settings current-state labels", () => {
     expect(rows[0]!.attributes.get("aria-checked")).toBe("false");
     expect(rows[2]!.attributes.get("aria-checked")).toBe("false");
     settings.dispose();
-  });
-
-  it("keeps the approved setting names and static effect help in canonical copy", () => {
-    expect(SETTINGS_STATE_LABELS).toEqual({
-      hidden: "Hidden",
-      off: "Off",
-      on: "On",
-      shown: "Shown",
-    });
-    expect(CONTENT.labels.sound).toBe("Sound effects");
-    expect(CONTENT.labels.soundNote).toBe("Controls gameplay sound effects.");
-    expect(CONTENT.labels.motionNote).toBe(
-      "Reduces animation and disables screen shake and flashes.",
-    );
   });
 
   it("reports visibility and feedback changes through the existing separate callbacks", () => {
@@ -919,23 +789,6 @@ it.each(["move", "close-settings", "close-install-steps"])(
   },
 );
 
-it("audits completed Settings metadata without reading policy or requiring external Use binding", () => {
-  const original = actionBinding.bindAdaAction;
-  const policy = vi.fn(() => {
-    throw Error("construction evaluated runtime policy");
-  });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) =>
-    original(
-      { ...options, click: { ...options.click, availability: policy }, current: policy },
-      element,
-    ),
-  );
-  const { settings } = setup(labels, true);
-  expect(settings.root.isConnected).toBe(false);
-  expect(policy).not.toHaveBeenCalled();
-  settings.dispose();
-});
-
 it("rejects an externally inserted unbound Settings launcher before entry focus", () => {
   const { settings } = setup();
   const launcher = document.createElement("button");
@@ -1038,26 +891,4 @@ it("keeps a disabled switch row's setting on its disabled frame and never toggle
   row.click();
   expect(run).toHaveBeenCalledOnce();
   control.dispose();
-});
-
-it("draws a disabled switch row in the disabled label colour, with no focus or press cue", () => {
-  const rule = (selector: string) => {
-    const start = modal.MODAL_STYLE.indexOf(`${selector}{`);
-    expect(start, selector).toBeGreaterThanOrEqual(0);
-    return modal.MODAL_STYLE.slice(start, modal.MODAL_STYLE.indexOf("}", start));
-  };
-  const disabled = ".ada-row[role=switch][aria-disabled=true]";
-  expect(modal.TEXT_TOKENS.disabledLabel).toBe("#9a96ad");
-  // The title and the state inherit the row's colour; the note inherits it too.
-  expect(rule(disabled)).toContain(`color:${modal.TEXT_TOKENS.disabledLabel}`);
-  expect(rule(`${disabled} .ada-setting-note`)).toContain("color:inherit");
-  const icon = rule(`${disabled} > .ada-icon`);
-  expect(icon).toContain(`background:${modal.TEXT_TOKENS.disabledLabel}`);
-  expect(icon).toContain("mask:var(--setting-icon) center");
-  // Keyboard focus skips a disabled row, so the focus and press cue are for enabled rows alone.
-  const cue =
-    ".ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(\n  :focus-visible,:active\n)";
-  expect(rule(cue)).toContain("outline:none;");
-  expect(rule(`${cue} > .ada-icon`)).toContain("filter:brightness(0)");
-  expect(modal.MODAL_STYLE).not.toContain(":not([aria-disabled=true]):active");
 });

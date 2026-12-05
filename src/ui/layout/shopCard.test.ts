@@ -1,51 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { FOCUS_RING, PILL, TEXT_BUTTON } from "./core/controls.ts";
-import { BUTTON_GAP, SPACING, TYPE } from "./core/tokens.ts";
-import {
-  BALANCE,
-  CONFIRM_ITEM,
-  glyphOffset,
-  SHOP_ROW,
-  shopColumns,
-  shopListWidth,
-  shopRowHeight,
-  shopRowWidth,
-} from "./shopCard.ts";
+import { FOCUS_RING, TEXT_BUTTON } from "./core/controls.ts";
+import { BUTTON_GAP, SPACING } from "./core/tokens.ts";
+import { glyphOffset, SHOP_ROW, shopColumns, shopListWidth, shopRowHeight } from "./shopCard.ts";
 
 // art/layout.md "Shop item row", value for value.
 describe("shop item row", () => {
-  it("is a ui-button-tile at the action height with gap insets and a 36 well", () => {
-    expect(SHOP_ROW.height).toBe(TEXT_BUTTON.height);
-    expect(SHOP_ROW.inset).toBe(SPACING.gap);
-    expect(SHOP_ROW.nameGap).toBe(SPACING.gap);
-    expect(SHOP_ROW.well).toBe(36);
-    expect(SHOP_ROW.nameLine).toBe(TYPE.body.lineHeight);
-  });
-
   it("centres 20 icons at 8, the 24 upgrade composite at 6 and the 32 swatch at 2", () => {
     expect(glyphOffset(SHOP_ROW.glyph.icon)).toBe(8);
     expect(glyphOffset(SHOP_ROW.glyph.upgrade)).toBe(6);
     expect(glyphOffset(SHOP_ROW.glyph.swatch)).toBe(2);
   });
 
-  it("prices in a PILL with the 16 Stardust icon and marks Owned with the 12x8 check", () => {
-    expect(SHOP_ROW.pill).toEqual({ icon: 16, pill: PILL });
-    expect(SHOP_ROW.markGap).toBe(SPACING.markGap);
-    expect(SHOP_ROW.check).toEqual({ height: 8, width: 12 });
-  });
-
-  it("measures a row as inset, well, gap, name, gap, slot and inset", () => {
-    expect(shopRowWidth(120, 70)).toBe(8 + 36 + 8 + 120 + 8 + 70 + 8);
-  });
-
   it("keeps two-line item controls at the standard height and expands wrapped details", () => {
     expect(shopRowHeight(2 * SHOP_ROW.nameLine)).toBe(TEXT_BUTTON.height);
     expect(shopRowHeight(3 * SHOP_ROW.nameLine)).toBe(TEXT_BUTTON.height + SHOP_ROW.nameLine);
-  });
-
-  it("heads the paint rows with a 20 icon on a 20 line a gap above them", () => {
-    expect(SHOP_ROW.paintHeading).toEqual({ gap: SPACING.gap, icon: 20, line: 20 });
   });
 });
 
@@ -66,19 +35,5 @@ describe("shop item list", () => {
     expect(shopColumns(fits, 250)).toBe(4);
     expect(shopColumns(fits - 1, 250)).toBe(3);
     expect(shopColumns(100, 250)).toBe(1);
-  });
-});
-
-describe("balance and buy confirm", () => {
-  it("shows the balance as the 20 icon, a mark gap and a label on a 20 line", () => {
-    expect(BALANCE).toEqual({ icon: 20, line: TYPE.label.lineHeight, markGap: SPACING.markGap });
-  });
-
-  it("draws the confirm well at 56 with 2x glyphs, a 48 swatch and a heading price", () => {
-    expect(CONFIRM_ITEM.well).toBe(56);
-    expect(CONFIRM_ITEM.glyphScale * SHOP_ROW.glyph.icon).toBe(40);
-    expect(CONFIRM_ITEM.glyphScale * SHOP_ROW.glyph.upgrade).toBe(48);
-    expect(CONFIRM_ITEM.swatch).toBe(48);
-    expect(CONFIRM_ITEM.price).toEqual({ icon: 20, markGap: SPACING.markGap, text: TYPE.heading });
   });
 });

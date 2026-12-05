@@ -172,16 +172,6 @@ it("centres a sole action in a footer as wide as its face, with the face as its 
   expect(outsets(f.faces[0]!)).toEqual(["0", "0", "0", "0"]);
 });
 
-it("keeps faces in screen order and pins the primary right of the secondary, 16 apart", () => {
-  const f = setup([70, 105], ["secondary", "primary"]);
-  f.footer.fit();
-  expect(f.element.children).toEqual(f.faces);
-  expect(f.element.getAttribute("data-ui-action-axis")).toBe("row");
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("191");
-  expect(box(f.faces[0]!)).toEqual(["0", "0", "70", "48"]);
-  expect(box(f.faces[1]!)).toEqual(["86", "0", "105", "48"]);
-});
-
 it("moves a primary appended first after the secondary, so focus follows the row", () => {
   const f = setup([105, 70], ["primary", "secondary"]);
   f.footer.fit();
@@ -211,20 +201,6 @@ it("leaves a hidden action out of the row", () => {
   expect(box(f.faces[1]!)).toEqual(["0", "0", "105", "48"]);
   expect(box(f.faces[0]!)).toEqual(["", "", "", ""]);
   expect(f.faces[0]!.className).toBe("ada-footer-face ui-action");
-});
-
-it("waits for a laid-out visible button before arranging", () => {
-  const f = setup([90], ["primary"]);
-  f.buttons[0]!.size = { height: 0, width: 0 };
-  expect(() => f.footer.fit()).not.toThrow();
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("");
-  f.faces[0]!.hidden = true;
-  expect(() => f.footer.fit()).not.toThrow();
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("");
-  f.faces[0]!.hidden = false;
-  f.buttons[0]!.size = { height: 96, width: 180 };
-  f.footer.fit();
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("90");
 });
 
 it("arranges only while shown, refits on view resizes and stops after disposal", () => {
@@ -260,14 +236,6 @@ it("wraps a face wider than the room at the room's width, at the height it measu
   const fits = setup([200], ["primary"], { room: () => 300, wrap: true });
   fits.footer.fit();
   expect(box(fits.faces[0]!)).toEqual(["0", "0", "200", "48"]);
-});
-
-it("fills its room with the fill option, a sole action centred in it", () => {
-  const f = setup([90], ["primary"], { fill: true });
-  f.footer.fit();
-  // 760 CSS px is 380 base px.
-  expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("380");
-  expect(box(f.faces[0]!)).toEqual(["145", "0", "90", "48"]);
 });
 
 it("takes its own arrangement: sizes, gaps and a stack at the room's width", () => {

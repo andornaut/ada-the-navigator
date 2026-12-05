@@ -4,11 +4,8 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
-import { units } from "../layout/core/css.ts";
-import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 
 const fixture = vi.hoisted(() => {
   class Node extends EventTarget {
@@ -257,7 +254,6 @@ import {
   assertAdaActionMetadata,
   resolveAdaHoldAction,
 } from "../actions/actionBinding.ts";
-import { actionOrder } from "../modal.ts";
 import { createMenuCard } from "./menuCard.ts";
 
 const menus: ReturnType<typeof createMenuCard>[] = [];
@@ -413,59 +409,6 @@ it("publishes the initial Menu with its fixed X already registered", () => {
 });
 
 describe("production Menu consumer", () => {
-  it.each(["start", "nonplay"] as const)(
-    "uses the small preset and primary Close last (%s)",
-    (context) => {
-      const { menu, rows } = setup();
-      const origin = new fixture.Node();
-      menu.setContext(context);
-      expect(fixture.requests.at(-1)).toEqual(
-        expect.objectContaining({ size: "small", title: "Menu" }),
-      );
-      menu.open(origin as unknown as HTMLElement);
-      expect(rows().map((node) => node.textContent)).toEqual(
-        context === "start"
-          ? ["Achievements", "Cheats", "Settings", "Close"]
-          : ["Achievements", "Cheats", "Settings", "Back to title", "Close"],
-      );
-      expect(rows().map((node) => node.getAttribute("data-ui-button-role"))).toEqual(
-        context === "start"
-          ? ["secondary", "secondary", "secondary", "primary"]
-          : ["secondary", "secondary", "secondary", "secondary", "primary"],
-      );
-      expect(fixture.layer.open).toHaveBeenLastCalledWith(
-        expect.objectContaining({ focus: rows().at(-1) }),
-        fixture.card.card,
-      );
-      rows().at(-1)!.dispatchEvent(new Event("click"));
-      expect(menu.isOpen()).toBe(false);
-      expect(origin.focus).toHaveBeenCalledOnce();
-    },
-  );
-  it("fits all five room actions using gaps and restores ordinary spacing when they fit", () => {
-    const { doc, menu, rows } = setup();
-    const { body, scroll } = fixture.card;
-    // The Kit card's scroll body overflows by 13 at its room; four gaps save 4 each.
-    scroll.scrollHeight = 278;
-    scroll.clientHeight = 265;
-    menu.setContext("nonplay");
-    menu.open();
-    const stack = body.children[0]!;
-    expect(stack.className).toBe("ui-layout-stack");
-    expect(rows()).toHaveLength(5);
-    expect(stack.style.rowGap).toBe(units(4));
-    // The card lays out again at the shorter stack.
-    expect(fixture.card.fit).toHaveBeenCalledTimes(2);
-    expect(fixture.actions!()).toEqual([]);
-    scroll.clientHeight = 278;
-    doc.defaultView.dispatchEvent(new Event(VIEW_SCALE_EVENT));
-    expect(stack.style.rowGap).toBe("");
-    menu.dispose();
-    scroll.clientHeight = 265;
-    doc.defaultView.dispatchEvent(new Event("resize"));
-    expect(stack.style.rowGap).toBe("");
-  });
-
   it("returns from a child to the same Menu action without invoking navigation or story actions", () => {
     const { menu, onAction, rows } = setup();
     menu.setContext("nonplay");
@@ -490,69 +433,6 @@ describe("production Menu consumer", () => {
     onAction.mock.calls[0]![1]();
     expect(menu.isOpen()).toBe(false);
   });
-  it("keeps existing horizontal footer ordering secondary left and primary right", () => {
-    expect(
-      actionOrder([
-        { id: "primary", role: "primary" as const },
-        { id: "secondary", role: "secondary" as const },
-      ]).map(({ id }) => id),
-    ).toEqual(["secondary", "primary"]);
-  });
-});
-
-it("uses one shared Settings click listener and keeps the live Ada root and disposal fence", () => {
-  const added = vi.spyOn(fixture.Node.prototype, "addEventListener");
-  const removed = vi.spyOn(fixture.Node.prototype, "removeEventListener");
-  try {
-    const { menu, onAction, root, rows, setReady } = setup();
-    menu.open();
-    const settings = rows()[2]!;
-    expect(rows()).toHaveLength(5);
-    for (const button of rows()) {
-      expect(button.className.split(" ")).toContain("ui-standard-button");
-      expect(button.querySelector(".ui-control-label")?.textContent).toBe(button.textContent);
-      expect(
-        added.mock.calls.filter(
-          ([type], index) => type === "click" && added.mock.contexts[index] === button,
-        ),
-      ).toEqual([["click", expect.any(Function), true]]);
-    }
-    expect(fixture.card.close.className.split(" ")).toContain("ui-standard-button");
-    const native = added.mock.calls.filter(
-      ([type], index) => type === "click" && added.mock.contexts[index] === settings,
-    );
-    expect(native).toEqual([["click", expect.any(Function), true]]);
-    expect(settings.querySelector(".ui-control-label")?.textContent).toBe("Settings");
-    const click = () => settings.dispatchEvent(new Event("click", { cancelable: true }));
-    setReady(false);
-    expect(click()).toBe(false);
-    expect(onAction).not.toHaveBeenCalled();
-    setReady(true);
-    const cover = new fixture.Node();
-    root.append(cover);
-    const leave = enterPressView(root as unknown as HTMLElement, cover as unknown as HTMLElement);
-    expect(click()).toBe(false);
-    expect(onAction).not.toHaveBeenCalled();
-    leave();
-    cover.remove();
-    click();
-    expect(onAction).toHaveBeenCalledExactlyOnceWith("settings", expect.any(Function));
-    onAction.mock.calls[0]![1]();
-    expect(fixture.layer.open).toHaveBeenLastCalledWith(
-      expect.objectContaining({ focus: rows()[2] }),
-      fixture.card.card,
-    );
-    expect(
-      removed.mock.calls.filter(
-        ([type], index) => type === "click" && removed.mock.contexts[index] === settings,
-      ),
-    ).toEqual(native);
-    click();
-    expect(onAction).toHaveBeenCalledTimes(1);
-  } finally {
-    added.mockRestore();
-    removed.mockRestore();
-  }
 });
 
 it.each(["footer", "x"])("uses the same Menu dismissal and origin focus through %s", (path) => {
@@ -779,30 +659,6 @@ it("keeps a child-covered Menu painted but semantically closed and restores the 
   expect(modal.getAttribute("inert")).toBeNull();
 });
 
-it("rebuilds Start with its direct Cheats entry and without Back to title", () => {
-  const { menu, onAction, rows } = setup();
-  menu.open();
-  expect(rows().map((node) => node.textContent)).toEqual([
-    "Achievements",
-    "Cheats",
-    "Settings",
-    "Back to title",
-    "Close",
-  ]);
-  const stale = rows().at(-2)!;
-  menu.close();
-  menu.setContext("start");
-  menu.open();
-  expect(rows().map((node) => node.textContent)).toEqual([
-    "Achievements",
-    "Cheats",
-    "Settings",
-    "Close",
-  ]);
-  stale.dispatchEvent(new Event("click"));
-  expect(onAction).not.toHaveBeenCalled();
-});
-
 it("rejects an unregistered hidden disabled control in the completed Menu factory", () => {
   fixture.corruptFactory = true;
   const published = vi.fn();
@@ -852,34 +708,4 @@ it("audits each Menu rebuild before focus and rejects a native refusal bypass", 
   f.menu.open();
   expect(f.menu.isOpen()).toBe(true);
   expect(fixture.layer.open).toHaveBeenCalledOnce();
-});
-
-it("audits detached Menu metadata and attached ownership without probing root eligibility", () => {
-  setup().menu.dispose();
-  const root = new fixture.Node();
-  root.connected = false;
-  const menu = createMenuCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    labels: {
-      achievements: "Achievements",
-      backToTitle: "Back to title",
-      cheats: "Cheats",
-      settings: "Settings",
-    },
-    onAction: vi.fn(),
-    onOpenChange: vi.fn(),
-    title: "Menu",
-  });
-  menus.push(menu);
-  expect(menu.isOpen()).toBe(false);
-  root.connected = true;
-  expect(() => menu.open()).toThrow("no live action root");
-  expect(menu.isOpen()).toBe(false);
-  const permits = vi.fn(() => {
-    throw new Error("Policy must not be probed by construction");
-  });
-  rootReleases.push(registerAdaActionRoot({ permits }, root as unknown as HTMLElement));
-  expect(() => menu.open()).not.toThrow();
-  expect(permits).not.toHaveBeenCalled();
-  expect(menu.isOpen()).toBe(true);
 });

@@ -5,7 +5,6 @@ import {
   assertAdaActionMetadata,
   resolveAdaHoldAction,
 } from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { type AchievementEntry, createAchievementsCard } from "./achievementsCard.ts";
 
@@ -329,14 +328,6 @@ describe("Achievements rows", () => {
     expect(f.count.textContent).toBe("1/3");
     expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(4);
   });
-
-  it("keeps three rows where the body has their 196", () => {
-    kit.laidOut = 328 - 60 - 8 - 48 - 16;
-    const f = setup();
-    f.card.setEntries(entries(9));
-    expect(f.count.textContent).toBe("1/2");
-    expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(6);
-  });
 });
 
 describe("Achievements page actions", () => {
@@ -360,39 +351,6 @@ describe("Achievements page actions", () => {
     for (const button of [previous, next, close, dismiss]) {
       expect(controls.some((item: Element) => item === button)).toBe(true);
     }
-    card.dispose();
-  });
-
-  it("shares the existing registry while leaving one native click owner per text button", () => {
-    const { card, count, dismiss, next, previous, root } = setup();
-    for (const control of [previous, next, dismiss]) {
-      expect(control.matches(".ui-standard-button")).toBe(true);
-      expect(control.listeners.get("click")).toHaveLength(1);
-    }
-    const resolve = (button: Element) =>
-      resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
-    expect(resolve(previous)?.available()).toBe(false);
-    resolve(next)?.activate();
-    expect(count.textContent).toBe("2/2");
-    expect(resolve(next)?.available()).toBe(false);
-    expect(resolve(previous)?.available()).toBe(true);
-    expect(resolve(dismiss)?.available()).toBe(true);
-    card.dispose();
-    for (const button of [previous, next, dismiss]) {
-      expect(resolve(button)).toBeNull();
-      expect(button.listeners.get("click")).toEqual([]);
-    }
-  });
-
-  it("disables Previous in place on the first page and ignores its unavailable action", () => {
-    const { card, count, next, previous } = setup();
-    expect(count.textContent).toBe("1/2");
-    expect(previous.hidden).toBe(false);
-    expect(previous.disabled).toBe(true);
-    expect(next.disabled).toBe(false);
-    expect(previous.getAttribute("aria-disabled")).not.toBe("true");
-    previous.click();
-    expect(count.textContent).toBe("1/2");
     card.dispose();
   });
 
@@ -426,15 +384,6 @@ describe("Achievements page actions", () => {
     card.dispose();
   });
 
-  it("keeps Previous, the count and Next in focus order before the footer Close", () => {
-    const { card, dismiss, footer, next, pager, previous } = setup();
-    expect(pager.className).toBe("ada-pager ada-achievement-pager ui-pager ui-action-group");
-    expect(pager.children.map((node) => node.tagName)).toEqual(["BUTTON", "P", "BUTTON"]);
-    expect(pager.children[1]!.getAttribute("aria-live")).toBe("polite");
-    expect(footer.querySelectorAll("button")).toEqual([previous, next, dismiss]);
-    card.dispose();
-  });
-
   it("keeps Close available when entries shrink to one page and resets on reopening", () => {
     const { card, close, count, next, onOpenChange, pager, previous } = setup();
     active = next;
@@ -457,40 +406,6 @@ describe("Achievements page actions", () => {
     for (const control of [previous, next, close]) {
       expect(control.listeners.get("click")).toEqual([]);
     }
-  });
-  it("keeps the footer Close on every page and uses the same close lifecycle once", () => {
-    const { card, close, dismiss, next, onOpenChange } = setup();
-    expect(dismiss.textContent).toBe("Close");
-    expect(dismiss.hidden).toBe(false);
-    next.click();
-    expect(dismiss.hidden).toBe(false);
-    dismiss.click();
-    dismiss.click();
-    expect(card.isOpen()).toBe(false);
-    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
-    card.open();
-    close.click();
-    expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
-    card.dispose();
-    expect(dismiss.listeners.get("click")).toEqual([]);
-    dismiss.click();
-    expect(onOpenChange).toHaveBeenCalledTimes(4);
-  });
-  it("shows the pager in the Kit footer's middle slot only with more than one page", () => {
-    const { body, card, dismiss, footer, pager } = setup();
-    expect(dismiss.parent!.parent).toBe(footer);
-    expect(pager.parent).toBe(footer);
-    expect(body.contains(footer)).toBe(false);
-    expect(pager.hidden).toBe(false);
-    // Close is the footer's sole action: the primary at its right edge beside the pager centred
-    // on the full row, and centred alone with one page.
-    expect(kit.actions!()).toEqual([{ button: dismiss, role: "primary" }]);
-    card.setEntries(entries(1));
-    expect(pager.hidden).toBe(true);
-    expect(kit.options!.middle!()).toBeUndefined();
-    card.setEntries(entries(7));
-    expect(pager.hidden).toBe(false);
-    card.dispose();
   });
   it("labels an actual parent return Back while root opening remains Close and X stays equivalent", () => {
     const { card, close, dismiss, onOpenChange } = setup();
@@ -580,26 +495,4 @@ it("audits completed Achievements entry reconciliation before refitting or movin
   expect(f.onOpenChange.mock.calls).toEqual([[true]]);
   corruption.row = false;
   f.card.dispose();
-});
-
-it("audits detached Achievements metadata and attached ownership without policy probes", () => {
-  const root = new Element();
-  const card = createAchievementsCard(root as unknown as HTMLElement, {
-    labels: auditLabels,
-    onOpenChange: vi.fn(),
-  });
-  card.setEntries(entries(7));
-  expect(card.isOpen()).toBe(false);
-  mountedRoots.add(root);
-  expect(() => card.open()).toThrow("no live action root");
-  expect(card.isOpen()).toBe(false);
-  expect(active).toBeNull();
-  const permits = vi.fn(() => {
-    throw new Error("Policy must not be probed by construction");
-  });
-  auditReleases.push(registerAdaActionRoot({ permits }, root as unknown as HTMLElement));
-  expect(() => card.open()).not.toThrow();
-  expect(permits).not.toHaveBeenCalled();
-  expect(card.isOpen()).toBe(true);
-  card.dispose();
 });

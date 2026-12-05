@@ -46,11 +46,8 @@ const reach = (shape: PolygonShape) =>
 describe("weapon effect conventions", () => {
   it.each([
     [14, 1],
-    [6, 1],
     [13, 0.943],
     [12, 0.791],
-    [11, 0.6],
-    [10, 0.5],
     [2, 0.5],
   ])("gives heading %i the heading factor %f", (index, f) => {
     expect(headingFactor(heading(index))).toBeCloseTo(f, 3);

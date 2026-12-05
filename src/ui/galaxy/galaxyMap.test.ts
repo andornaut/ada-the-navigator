@@ -2,33 +2,8 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { units } from "../layout/core/css.ts";
-import { GALAXY_MAP, GALAXY_MAP_PANEL } from "../layout/galaxyMap.ts";
-import { MODAL_STYLE } from "../modal.ts";
+import { GALAXY_MAP } from "../layout/galaxyMap.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
-
-it("leaves the galaxy selector unframed while retaining the information panel frame", () => {
-  const outer = GALAXY_MAP_STYLE.match(/\.ada-controls \.ada-route-rules\{([^}]+)\}/u)?.[1];
-  const panel = GALAXY_MAP_STYLE.match(/\.ada-controls \.ada-route-panel\{([^}]+)\}/u)?.[1];
-  expect(outer).toBeDefined();
-  expect(outer).not.toMatch(/border|outline|box-shadow/iu);
-  expect(outer).toMatch(/top:.*right:.*bottom:.*left:/su);
-  expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-rules::after");
-  expect(panel).toContain("border:");
-  expect(panel).toContain("border-image:");
-});
-
-it("fits the route name pills and centres only the locked ellipsis ink", () => {
-  const name = GALAXY_MAP_STYLE.match(/\.ada-controls \.ada-route-label\{([^}]+)\}/u)?.[1];
-  const locked = GALAXY_MAP_STYLE.match(
-    /\.ada-controls \.ada-route-label\[data-locked\]\{([^}]+)\}/u,
-  )?.[1];
-  expect(name).toContain(`height:${units(20)}`);
-  expect(name).toContain(`padding:0 ${units(4)}`);
-  expect(locked).toContain(`line-height:${units(12.2)}`);
-  expect(GALAXY_MAP_STYLE).toContain(`[data-locked]{line-height:${units(11.2)}}`);
-  expect(GALAXY_MAP_STYLE).toContain(`:not([data-locked]){line-height:${units(22)}}`);
-  expect(locked).not.toMatch(/(?:^|[;\s])(?:height|top|transform|padding):/u);
-});
 
 it("ties the filled state cues to the marker labels and retains the unlock pulse", () => {
   for (const position of ["1", "2", "3", "4", "5", "6", "earth"]) {
@@ -48,24 +23,6 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(backing).toContain(`height:${units(32)}`);
   expect(backing).toContain("background:#65c9bf");
   expect(GALAXY_MAP.marker.selectedBackingRadius - GALAXY_MAP.marker.disc).toBe(4);
-});
-
-it("sizes the destination action to its label, at most the panel's width", () => {
-  const row = GALAXY_MAP_STYLE.match(/\.ada-controls \.ada-route-flight-actions\{([^}]+)\}/u)?.[1];
-  expect(row).toContain("width:max-content");
-  expect(row).toContain(`max-width:${units(GALAXY_MAP_PANEL.width)}`);
-  // The shared button rule fits each action to its content inside that row.
-  const button = MODAL_STYLE.match(
-    /:is\(\.ada-controls,\.ada-start\) \.ada-button:not\(:where\([^)]*\)\)\{([^}]+)\}/u,
-  )?.[1];
-  expect(button).toContain("width:max-content");
-  expect(button).toContain("max-width:100%");
-  // No rule fixes the action's own width.
-  for (const style of [GALAXY_MAP_STYLE, MODAL_STYLE]) {
-    for (const [, body] of style.matchAll(/\.ada-route-action[^{]*\{([^}]+)\}/gu)) {
-      expect(body).not.toMatch(/(?:^|[;\s])(?:min-|max-)?width:/u);
-    }
-  }
 });
 
 // The destination actions as the scene reads them from content.

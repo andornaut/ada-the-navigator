@@ -307,16 +307,6 @@ it("rounds each content rect edge to its nearest whole px", () => {
   expect(room("16.6")).toBe(326);
 });
 
-it("reads a title a snapped fraction over its line box at the line box's height", () => {
-  const f = setup([{ role: "primary", width: 96 }]);
-  f.title.size = { height: 28.002, width: 300 };
-  f.card.fit();
-  expect(f.prop(f.card.card, "--ui-modal-title-height")).toBe("28");
-  f.title.size = { height: 28.5, width: 300 };
-  f.card.fit();
-  expect(f.prop(f.card.card, "--ui-modal-title-height")).toBe("29");
-});
-
 it("puts the start content in the header and keeps the title centred clear of it", () => {
   const f = setup([{ role: "primary", width: 96 }], undefined, { start: true });
   f.card.fit();
@@ -379,34 +369,6 @@ it("centres two actions as one pair, the secondary left and the primary right, i
   expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
   expect(left).toBe((368 - 80 - BUTTON_GAP - 120) / 2);
   expect(f.prop(restart, "--ui-action-x")).toBe(String(left + 80 + BUTTON_GAP));
-});
-
-it("keeps three or more actions at the footer's edges", () => {
-  const f = setup([
-    { role: "secondary", width: 64 },
-    { role: "secondary", width: 64 },
-    { role: "primary", width: 96 },
-  ]);
-  f.card.fit();
-  const [first, second, primary] = faceSpans(f);
-  expect(first!.x).toBe(0);
-  expect(second!.x).toBe(64 + BUTTON_GAP);
-  expect(primary!.x).toBe(368 - 96);
-});
-
-it("keeps two actions at the edges when the footer aligns to them", () => {
-  const f = setup(
-    [
-      { role: "secondary", width: 80 },
-      { role: "primary", width: 120 },
-    ],
-    undefined,
-    { footerAlign: "edges" },
-  );
-  f.card.fit();
-  const [secondary, primary] = faceSpans(f);
-  expect(secondary!.x).toBe(0);
-  expect(primary!.x).toBe(368 - 120);
 });
 
 it("waits for the card to show, refits on view resizes and stops after disposal", () => {

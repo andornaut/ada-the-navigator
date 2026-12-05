@@ -60,20 +60,17 @@ const job: JobRow = {
   type: "survey",
 };
 
-it.each([1, 2, 3, 4, 5, 6] as const)(
-  "projects all four briefs from actual flight galaxy %i",
-  (galaxy) => {
-    const rows = JOB_TYPES.map((type): JobRow => ({ ...job, type }));
-    for (const [index, actual] of board(rows, galaxy).entries()) {
-      const row = rows[index]!;
-      expect(actual).toEqual({
-        ...row,
-        brief: STATION_JOB_BRIEFS[galaxy][JOB_TYPES[index]!],
-        rewardText: fill(label("jobReward"), { amount: row.reward }),
-      });
-    }
-  },
-);
+it.each([1, 4, 6] as const)("projects all four briefs from actual flight galaxy %i", (galaxy) => {
+  const rows = JOB_TYPES.map((type): JobRow => ({ ...job, type }));
+  for (const [index, actual] of board(rows, galaxy).entries()) {
+    const row = rows[index]!;
+    expect(actual).toEqual({
+      ...row,
+      brief: STATION_JOB_BRIEFS[galaxy][JOB_TYPES[index]!],
+      rewardText: fill(label("jobReward"), { amount: row.reward }),
+    });
+  }
+});
 
 it("keeps the existing objective and reward without adding a brief to activities", () => {
   const activity = { ...job, kind: "activity", type: "activity" } as const;

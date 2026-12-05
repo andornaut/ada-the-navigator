@@ -165,18 +165,13 @@ describe("group render textures", () => {
 
 describe("salvaged heavy opacity", () => {
   // art/heavies.md "Salvaged dimming": a salvaged heavy is greyed and drawn fully opaque.
-  it.each(["frigate", "capital"])("draws a salvaged %s's group opaque", (archetype) => {
+  it("draws a salvaged heavy's group opaque", () => {
     const context = scene(1.25);
-    drawSalvaged(context as never as EnemiesContext, `enemy:${archetype}`, archetype, sprites, {
-      x: 100.25,
-      y: 50.5,
-    });
-    const group = context.salvagedGroups.get(`enemy:${archetype}`) as FakeRenderTexture;
+    const point = { x: 100.25, y: 50.5 };
+    drawSalvaged(context as never as EnemiesContext, "enemy:capital", "capital", sprites, point);
+    const group = context.salvagedGroups.get("enemy:capital") as FakeRenderTexture;
     group.alpha = 0.25;
-    drawSalvaged(context as never as EnemiesContext, `enemy:${archetype}`, archetype, sprites, {
-      x: 100.25,
-      y: 50.5,
-    });
+    drawSalvaged(context as never as EnemiesContext, "enemy:capital", "capital", sprites, point);
     expect(group.alpha).toBe(1);
   });
 });

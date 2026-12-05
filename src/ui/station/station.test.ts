@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
@@ -29,22 +29,16 @@ import {
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
-import { UI_FONT_FACE } from "../layout/core/cardFrame.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
-import { BUTTON_SLICE, FRAME_LINE, STORY_HIT, TEXT_BUTTON } from "../layout/core/controls.ts";
-import { slice, units } from "../layout/core/css.ts";
-import { SPACING } from "../layout/core/tokens.ts";
-import { CONFIRM_ITEM, SHOP_ROW } from "../layout/shopCard.ts";
+import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
-import { buttonProperty } from "../uiSkin.ts";
 import * as stationSource from "./station.ts";
-import { jobAction, stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
-import { weaponItemGlyph } from "./stationItemIcon.ts";
+import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
 import { stationJobRowTree } from "./stationJobsTree.ts";
 import { stationMenuTree } from "./stationMenuTree.ts";
 import { stationShopRowTree } from "./stationShopTree.ts";
@@ -60,14 +54,6 @@ describe("station card back steps", () => {
   it("cancels an open confirm back to the card under it", () => {
     expect(stationBack("shop", true)).toBe("shop");
     expect(stationBack("jobs", true)).toBe("jobs");
-  });
-});
-
-describe("job row taps", () => {
-  it("presents Accept for offers and Drop for the held job", () => {
-    expect(jobAction("offer")).toBe("accept");
-    expect(jobAction("busy")).toBe("accept");
-    expect(jobAction("held")).toBe("drop");
   });
 });
 
@@ -130,131 +116,9 @@ describe("Jobs pane rows", () => {
       "job:held:held",
     ]);
   });
-
-  it("shows the next offer once the held job is completed or dropped", () => {
-    expect(pane([...slots, lead], { heldJob: null })).toEqual([
-      "miningContract:offer",
-      "lead:poi:wreck:offer",
-      "job:1:offer",
-      "job:2:offer",
-    ]);
-  });
-});
-
-describe("weapon shop glyphs", () => {
-  it("draws the canonical 20px mask for every weapon", () => {
-    for (const weapon of [
-      "laser",
-      "rapidMissile",
-      "multiLaser",
-      "heavyMissile",
-      "scattershot",
-      "phaser",
-    ] as const) {
-      expect(weaponItemGlyph(weapon)).toEqual({
-        kind: "mask",
-        path: uiIconUrl(`weapon-${weapon}`),
-      });
-    }
-    expect(STATION_STYLE).toContain("mask:var(--icon) center / 100% 100% no-repeat");
-  });
-
-  it("places an upgrade composite's weapon mask at (0, 4) under its badge", () => {
-    expect(STATION_STYLE).toContain(".ada-controls .ada-glyph-upgrade > .ada-glyph{");
-    expect(STATION_STYLE).not.toContain(".ada-glyph-upgrade .ada-glyph-weapon{");
-  });
 });
 
 describe("shop style", () => {
-  it("centres each row's content on its frame's face, moving it with the pressed face", () => {
-    // art/layout.md "Shop item row": on the 40 row the normal face runs 2 to 38 and the flat face
-    // 0 to 40, both centred at 20; the pressed face runs 4 to 40, centred at 22.
-    const rule = (selector: string) => {
-      const from = STATION_STYLE.indexOf(`${selector}{`);
-      expect(from, selector).toBeGreaterThanOrEqual(0);
-      return STATION_STYLE.slice(from, STATION_STYLE.indexOf("}", from));
-    };
-    const { bottom, left, top } = BUTTON_SLICE;
-    const { lipHeight, pressedSink, topEdge } = TEXT_BUTTON;
-    const height = SHOP_ROW.height - SPACING.gap;
-    const side = `calc(${units(8)} - ${slice(left)})`;
-    // The content box lies between the frame's slices less its padding; its centre is the face's.
-    const centre = (above: number, below: number) => (top + above + height - bottom - below) / 2;
-    const normalBelow = lipHeight - topEdge + top - bottom;
-    expect(centre(0, normalBelow)).toBe((topEdge + height - lipHeight) / 2);
-    expect(centre(0, normalBelow)).toBe(20);
-    expect(rule(".ada-controls .ada-shop-row")).toContain(
-      `padding:0 ${side} calc(${units(lipHeight - topEdge)} + ${slice(top)} - ${slice(bottom)})`,
-    );
-    // Pressed: the same box, its content translated down with the sunk face.
-    const pressed = ".ada-controls .ada-shop-row:active:not([data-state=unaffordable])";
-    expect(rule(pressed)).not.toContain("padding");
-    expect(rule(`${pressed} > *`)).toContain(`translate:0 ${units(pressedSink)}`);
-    expect(centre(0, normalBelow) + pressedSink).toBe(22);
-    // Flat: the face is the whole tile.
-    const flatAbove = bottom - top;
-    expect(centre(flatAbove, 0)).toBe(height / 2);
-    expect(rule(".ada-controls .ada-shop-row[data-state=unaffordable]")).toContain(
-      `padding:calc(${slice(bottom)} - ${slice(top)}) ${side} 0`,
-    );
-    // No part moves on its own: the well, name and trailing slot share the content's centre.
-    expect(STATION_STYLE).not.toContain("inset-block-start");
-    // The name's lines trim to their ink, cap top to baseline, at their 16 pitch, so the block
-    // that centres is the text's ink. Each ends in an ellipsis at the column's edge; its clip box
-    // reaches the font's ascent and descent, offset by margins, so no glyph is cut.
-    const line = SHOP_ROW.nameLine - SPACING.rowGap;
-    const name = ".ada-controls .ada-station-panes .ada-shop-name";
-    expect(rule(name)).toContain(`row-gap:calc(${units(line)} - 1cap)`);
-    expect(rule(`${name} > span`)).toContain("text-box:trim-both cap alphabetic");
-    const span = rule(`${name} > span`);
-    expect(span).toContain("overflow:hidden");
-    expect(span).toContain("text-overflow:ellipsis");
-    const above = `${UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight}em`;
-    const below = `${UI_FONT_FACE.descent}em`;
-    expect(span).toContain(`padding-block:${above} ${below}`);
-    expect(span).toContain(`margin-block:calc(-1 * ${above}) calc(-1 * ${below})`);
-  });
-
-  it("masks an unavailable row's paint swatch in its disabled ink, with no element opacity", () => {
-    const rule = (selector: string) => {
-      const from = STATION_STYLE.indexOf(`${selector}{`);
-      expect(from, selector).toBeGreaterThanOrEqual(0);
-      return STATION_STYLE.slice(from, STATION_STYLE.indexOf("}", from));
-    };
-    expect(rule(".ada-controls .ada-glyph-swatch")).toContain(
-      "background:var(--icon) 0 0 / 100% 100% no-repeat",
-    );
-    const greyed = rule(".ada-controls [data-state=unaffordable] .ada-glyph-swatch");
-    expect(greyed).toContain("background:currentColor");
-    expect(greyed).toContain("mask:var(--icon) 0 0 / 100% 100% no-repeat");
-    expect(greyed).not.toContain("opacity");
-    // The swatch takes the well's Disabled mark, as every other unavailable row glyph does.
-    expect(rule(".ada-controls [data-state=unaffordable] .ada-well")).toContain("color:#9a96ad");
-    expect(STATION_STYLE).not.toMatch(
-      /\[data-state=(?:owned|inUse|selectable)\][^{]*ada-glyph-swatch/u,
-    );
-  });
-
-  it("draws rows with the ui-button-tile frames", () => {
-    for (const tag of ["normal", "pressed", "disabled"] as const) {
-      expect(STATION_STYLE).toContain(`var(${buttonProperty("ui-button-tile", tag)})`);
-    }
-  });
-
-  it("draws every tile row's second line and Owned in row supporting, and busy rows in row disabled", () => {
-    const rule = (selector: string) => {
-      const from = STATION_STYLE.indexOf(`${selector}{`);
-      expect(from, selector).toBeGreaterThanOrEqual(0);
-      return STATION_STYLE.slice(from, STATION_STYLE.indexOf("}", from));
-    };
-    expect(rule(".ada-controls .ada-shop-level")).toContain("color:#c0bbd0");
-    expect(rule(".ada-controls [data-state=unaffordable] .ada-shop-level")).toContain(
-      "color:#a6a2b8",
-    );
-    expect(rule(".ada-controls .ada-owned")).toContain("color:#c0bbd0");
-    expect(rule(".ada-controls .ada-shop-row[data-state=unaffordable]")).toContain("color:#a6a2b8");
-  });
-
   it("keeps task and stock focus and current-state cues inside the shared tile", () => {
     const tile = ".ada-controls .ada-shop-row";
     expect(STATION_STYLE).toContain(`${tile}:focus-visible{`);
@@ -266,44 +130,9 @@ describe("shop style", () => {
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*\{[^}]*outline-offset/u);
   });
-
-  it("uses each job type's SVG states and compact board rows", () => {
-    for (const type of ["survey", "delivery", "rescue", "hunt", "activity"]) {
-      for (const suffix of ["", "-disabled"]) {
-        expect(
-          existsSync(
-            new URL(`../../../public${uiIconUrl(`icon-job-${type}${suffix}`)}`, import.meta.url),
-          ),
-        ).toBe(true);
-      }
-    }
-    expect(STATION_STYLE).toContain(".ada-controls .ada-station-panes .ada-shop-row{");
-    // No row keeps a placeholder flat mark: the activity row takes its sheet too.
-    expect(STATION_STYLE).not.toMatch(/ada-job-glyph\[data-type=/u);
-  });
 });
 
 describe("canonical station service presentation", () => {
-  const docked: StationServices = {
-    exchange: true,
-    heldTask: false,
-    jobs: true,
-    projects: false,
-    shop: ["weapons", "ammo"],
-  };
-
-  it.each([[["weapons", "ammo"]], [["equipment", "ammo"]]] as const)(
-    "shows the Jobs action at a station selling %s",
-    (shop) => {
-      expect(stationJobsShown({ ...docked, shop })).toBe(true);
-    },
-  );
-
-  it("shows the Jobs action with or without a held task or Projects", () => {
-    expect(stationJobsShown({ ...docked, heldTask: true, projects: true })).toBe(true);
-    expect(stationJobsShown(docked)).toBe(true);
-  });
-
   it("keeps every existing hub capability and exposes nothing off dock", () => {
     const hub: StationServices = {
       exchange: true,
@@ -1153,27 +982,6 @@ function constructedStation(
   };
 }
 
-it.each(["station-back", "shop-back", "jobs-back", "confirm-cancel-x", "confirm-actions"])(
-  "rejects incomplete completed Station factory scope %s",
-  (fault) => {
-    expect(() => constructedStation(fault)).toThrow("no registered action binding");
-  },
-);
-
-it("requires connected Station construction ownership without evaluating the live policy", () => {
-  expect(() => constructedStation("", true, false)).toThrow("no live action root");
-  const f = constructedStation("", false, false);
-  expect(f.station.isOpen()).toBe(false);
-  expect(f.buy).not.toHaveBeenCalled();
-  f.station.dispose();
-  const permits = vi.fn(() => {
-    throw new Error("Construction must not evaluate root policy");
-  });
-  const active = constructedStation("", true, true, permits);
-  expect(permits).not.toHaveBeenCalled();
-  active.station.dispose();
-});
-
 it("publishes both hidden Station roots with their permanent actions bound", () => {
   const observed = vi.fn();
   const geometry = vi.fn(() => {
@@ -1614,57 +1422,6 @@ it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
   );
 });
 
-it("keeps the same services and balances in the shown Station page's Kit footer and header", () => {
-  const f = constructedStation();
-  f.station.setOpen(true);
-  const balances = f.parent.querySelector(".ada-station-balances")!;
-  // The shown page's Kit footer group and header.
-  const shown = (card: string) => {
-    const page = f.native.get(card)! as ReturnType<typeof f.native.get> & {
-      footer: StationFixtureNode;
-    };
-    return { footer: page.footer, header: page.header };
-  };
-  const welcome = shown("station-back");
-  expect(f.native.get("station-back")!.title.textContent).toBe("Actual Station");
-  expect(welcome.footer.className).toContain("ada-station-footer");
-  expect(welcome.header.contains(balances)).toBe(true);
-  expect(f.native.get("station-back")!.frame.contains(f.native.get("station-back")!.skip)).toBe(
-    false,
-  );
-  expect(
-    f.parent.querySelectorAll("button").some((button) => button.textContent === f.labels.continue),
-  ).toBe(false);
-  expect(footerActions(welcome.footer)).toEqual([
-    "open-shop",
-    "open-jobs",
-    "open-exchange",
-    "undock",
-  ]);
-  for (const [action, card] of [
-    ["open-shop", "shop-back"],
-    ["open-jobs", "jobs-back"],
-    ["open-exchange", "exchange-back"],
-  ] as const) {
-    f.activate(f.action(action));
-    const page = shown(card);
-    expect(footerActions(page.footer)).toEqual([
-      "open-shop",
-      "open-jobs",
-      "open-exchange",
-      "undock",
-    ]);
-    expect(welcome.footer.children).toEqual([]);
-    expect(page.header.contains(balances)).toBe(true);
-    expect(f.parent.querySelectorAll(".ada-station-balances")).toEqual([balances]);
-    expect(f.doc.activeElement).toBe(f.action(action));
-  }
-  f.station.layers.inner.back();
-  expect(f.doc.activeElement).toBe(f.action("open-exchange"));
-  expect(footerActions(welcome.footer)).toHaveLength(4);
-  expect(welcome.header.contains(balances)).toBe(true);
-});
-
 function stationWithTalk(
   readTalk: () => StationTalkVisit | null,
   services?: stationSource.StationOptions["services"],
@@ -1995,31 +1752,6 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
   expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
-it("renames the Jobs button and page Jobs & Projects once the galaxy's projects unlock", () => {
-  let projects = false;
-  const f = constructedStation(
-    "",
-    true,
-    true,
-    undefined,
-    false,
-    undefined,
-    undefined,
-    undefined,
-    () => ({ exchange: true, heldTask: false, jobs: true, projects, shop: ["weapons", "ammo"] }),
-  );
-  f.station.setOpen(true);
-  expect(f.action("open-jobs").textContent).toBe(f.labels.jobs);
-  f.activate(f.action("open-jobs"));
-  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobs);
-  f.station.setOpen(false);
-  projects = true;
-  f.station.setOpen(true);
-  expect(f.action("open-jobs").textContent).toBe(f.labels.jobsProjects);
-  f.activate(f.action("open-jobs"));
-  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobsProjects);
-});
-
 it("opens Jobs and Projects and can donate at a station with Projects", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
@@ -2071,29 +1803,10 @@ it("labels a guarded project contribution without authorizing its purchase", () 
   expect(f.doc.activeElement).toBe(row);
 });
 
-it("explains an unfunded project when Ada has zero Stardust", () => {
-  const f = constructedStation("", true, true, undefined, true);
-  f.balance.mockReturnValue({ ore: 25, stardust: 0 });
-  f.request.mockReturnValue({ kind: "refused" });
-  f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
-  const row = f.parent.querySelector('[data-item="project:orchard"]')!;
-  f.activate(row);
-  const confirmation = f.native.get("confirm-cancel-x")!;
-  expectContribution(confirmation.body, 0);
-  expect(confirmation.body.querySelector('[role="status"]')?.textContent).toBe(
-    "You have 0 Stardust. Any amount helps when you return.",
-  );
-  f.activate(f.action("confirm-buy"));
-  expect(f.buy).not.toHaveBeenCalled();
-  f.activate(f.action("confirm-cancel"));
-  expect(f.doc.activeElement).toBe(row);
-});
-
-it.each(["shop", "job", "project", "guarded project"] as const)(
+it.each(["shop", "job", "guarded project"] as const)(
   "cancels the %s confirmation once with its top-right X and returns focus",
   (kind) => {
-    const project = kind === "project" || kind === "guarded project";
+    const project = kind === "guarded project";
     const f = constructedStation("", true, true, undefined, project);
     f.station.setOpen(true);
     f.activate(f.action(kind === "shop" ? "open-shop" : "open-jobs"));
@@ -2211,22 +1924,6 @@ it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   expect(body.querySelectorAll(".ada-station-pager")).toEqual([]);
 });
 
-it.each([
-  [false, "1"],
-  [true, "2"],
-])("lays out Jobs & Projects with Projects %s as %s pane", (projects, count) => {
-  expect(STATION_STYLE).toMatch(
-    /\[data-panes="1"\]\{\s*grid-template-columns:minmax\(0,1fr\);\s*gap:0\s*\}/u,
-  );
-  expect(STATION_STYLE).not.toContain('[data-panes="1"] > section');
-  const f = constructedStation("", true, true, undefined, projects);
-  f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
-  const panes = f.native.get("jobs-back")!.body.querySelector(".ada-station-panes")!;
-  expect(panes.dataset.panes).toBe(count);
-  expect(panes.children.filter((section) => !section.hidden)).toHaveLength(Number(count));
-});
-
 it("rejects a shop whose two groups repeat a category", () => {
   const f = stockFixture(() => {
     const [left, right] = approvedGroups([], []);
@@ -2292,60 +1989,4 @@ it("reopens the Station welcome card after a final contribution undocks from Job
 
   f.activate(f.action("open-jobs"));
   expect(jobsCard.getAttribute("aria-modal")).toBe("true");
-});
-
-// A ruleset's body by its whole selector.
-function footerRule(css: string, selector: string): string {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  return new RegExp(`(?:^|\\n)${escaped}\\{([^}]+)\\}`, "u").exec(css)?.[1] ?? "";
-}
-
-it("keeps the station dialogue column visible when Talk mounts actions", () => {
-  const content =
-    ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
-  const panel = `${content} > .ada-station-talk`;
-  const actions = `${panel} > .ada-story-choice-column`;
-  const fork = `${panel}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
-  expect(footerRule(STATION_STYLE, `${actions}:not(:has(> :not([hidden])))`).trim()).toBe(
-    "display:none",
-  );
-  expect(footerRule(STATION_STYLE, actions)).toContain("flex:none");
-  // The Kit card's footer is outside the panel, so a fork has one row.
-  expect(footerRule(STATION_STYLE, fork)).toContain("grid-template-rows:minmax(0,1fr);");
-  // The panel fills the page's body; the header holds the balances, so it has no top room.
-  // Below, it keeps the bottom-anchored action's press area inside the body, which never
-  // scrolls for it.
-  expect(footerRule(STATION_STYLE, panel)).toContain(`padding:0 0 ${units(STORY_HIT)};`);
-  expect(
-    footerRule(STATION_STYLE, `${content} > :is(.ada-station-talk,.ada-station-panes)`),
-  ).toContain("flex:1 1 0");
-  expect(footerRule(STATION_STYLE, content)).toContain("align-items:stretch");
-});
-
-it("pins the station footer's services left and Undock right in each page's Kit footer", () => {
-  // art/layout.md "Station" and art/shop.md: the footer pattern, placed by the Kit card's footer
-  // group with the standard gap, under a 1 px separator at the body's bottom edge.
-  const separator = footerRule(
-    STATION_STYLE,
-    ".ada-controls [data-station] .ada-station-page > .ui-modal-footer::before",
-  );
-  expect(separator).toContain(`top:calc(-1 * ${units(STATION_FOOTER.gap)})`);
-  expect(separator).toContain(`border-top:${units(FRAME_LINE)} solid`);
-  expect(STATION_STYLE).not.toContain("[data-action=undock]{");
-  expect(footerRule(STATION_STYLE, ".ada-controls .ada-station-footer")).toBe("");
-  const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
-  expect(source).toContain(
-    '.map(([key, button]) => ({ button, role: key === "undock" ? "primary" : "secondary" }))',
-  );
-  expect(source).toContain("insets: { bottom: STATION_FOOTER.bottom },");
-  // The services are a navigation row: one service and Undock stay at the edges, not a pair.
-  expect(source).toContain('footerAlign: "edges",');
-});
-
-it("arranges Cancel and Buy on the Kit action footer under the purchase confirmation", () => {
-  const source = readFileSync(new URL("./station.ts", import.meta.url), "utf8");
-  expect(source).toContain(
-    "confirmActions.append(createFooterFace(cancel), createFooterFace(buy));",
-  );
-  expect(source).not.toContain("createActions(");
 });

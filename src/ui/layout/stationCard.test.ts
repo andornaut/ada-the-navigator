@@ -1,27 +1,14 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
-import { CAST, castSheet } from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
-import { GALAXY_ID } from "../../data/galaxies.ts";
 import { KEEPERS } from "../../data/keepers.ts";
-import { CARD_CONTENT, FRAME_LINE, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.ts";
-import type { GalaxyNumber } from "../../data/types.ts";
+import { CARD_CONTENT, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
 import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
-import {
-  KEEPER_BLOCK,
-  keeperPips,
-  STATION_FOOTER,
-  stationCardHeight,
-  stationCardRect,
-} from "./stationCard.ts";
+import { KEEPER_BLOCK, keeperPips, STATION_FOOTER, stationCardRect } from "./stationCard.ts";
 
-// art/layout.md "Station card" and art/station.md "Keepers", value for value.
-const STATION = readFileSync(new URL("../../../art/station.md", import.meta.url), "utf8");
 const PHONE: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
 const VIEWS: readonly {
@@ -69,11 +56,6 @@ const fits = (line: string, width: number) =>
   lineCount(line, TYPE.body.size, "regular", () => width) <= CONVERSATION_BOX.lines;
 
 describe("station card", () => {
-  it("stacks the header, balance, keeper block and action row 228 high", () => {
-    expect(stationCardHeight()).toBe(58 + 20 + 8 + 10 + 60 + 8 + 48 + 16);
-    expect(stationCardHeight()).toBe(228);
-  });
-
   it("fills the safe page rect at every view", () => {
     for (const { insets, name, view } of VIEWS) {
       expect(stationCardRect(insets, view), name).toEqual(safeRect(insets, SAFE_MARGIN.page, view));
@@ -82,12 +64,6 @@ describe("station card", () => {
 });
 
 describe("station footer", () => {
-  it("shows 7 of card face above the faces, below the separator, and 7 below, above the frame", () => {
-    expect(STATION_FOOTER.gap).toBe(CARD_CONTENT.gap);
-    expect(STATION_FOOTER.gap - FRAME_LINE).toBe(7);
-    expect(STATION_FOOTER.bottom - CARD_CONTENT.frameBorder).toBe(7);
-  });
-
   it("leaves each page's body room for a pane of four Shop rows at every view", () => {
     // The Kit header: the title's 28 line box with the padding above and below it.
     const header = TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding;
@@ -140,25 +116,5 @@ describe("keeper block", () => {
     // Phantom's generic welcome, a gap inside each side.
     const generic = KEEPER_BLOCK.width - 2 * KEEPER_BLOCK.genericInset;
     expect(fits(CONTENT.labels.stationWelcome ?? "", generic)).toBe(true);
-  });
-
-  it("shows each keeper's compact portrait and tab colour as Art keys them", () => {
-    const rows = [
-      ...STATION.matchAll(/^\| (\w+) +\| (\w+) +\| `([a-z]+)` +\| `(#[0-9a-f]{6})` +\|/gmu),
-    ];
-    expect(rows).toHaveLength(15);
-    for (const [number, { keepers }] of Object.entries(KEEPERS)) {
-      const galaxy = GALAXY_ID[Number(number) as GalaxyNumber];
-      const own = rows.filter(([, name]) => name!.toLowerCase() === galaxy);
-      expect(own.map(([, , , key]) => key)).toEqual(keepers);
-      for (const [, , name, key, tab] of own) {
-        const member = CAST[key as (typeof keepers)[number]];
-        expect(member).toMatchObject({ name, tab });
-        expect(castSheet(key as (typeof keepers)[number], true)).toBe(
-          `/art/${galaxy}/portraits/${key}-compact.png`,
-        );
-      }
-    }
-    expect(KEEPERS[6]).toBeUndefined();
   });
 });

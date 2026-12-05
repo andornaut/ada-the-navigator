@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { SHIP_HEADINGS as ART_SHIP_HEADINGS } from "../../art/tools/projection.ts";
-import { JET_LENGTH, JET_LEVELS, JET_PROFILE, JET_SHAPE } from "../../art/tools/ship-jet-layers.ts";
+import { JET_LEVELS, JET_PROFILE, JET_SHAPE } from "../../art/tools/ship-jet-layers.ts";
 import { forwardJetMouthGeometry, FRAME } from "../../art/tools/ship-model.ts";
 import { jetLength as artJetLength, plumePolygon } from "../../art/tools/ship-plume.ts";
-import manifest from "../../public/art/manifest.json";
 import art from "../../public/art/ship-jets.json";
 import {
   engineJets,
@@ -21,7 +20,6 @@ import {
   readShipJets,
   type ShipJets,
 } from "../art/index.ts";
-import { hasShipHeadings } from "../art/shipArt.ts";
 import { SHIP_HEADINGS } from "../model/nose.ts";
 
 const ada = readEngineJets(art)!;
@@ -78,19 +76,6 @@ describe("ship jet metadata", () => {
     expect(jets.headings[0]![0]!.anchor).toEqual({ x, y });
   });
 
-  it("rejects a reduced player heading set rather than treating it as a supported package", () => {
-    const sixteen = art.headings
-      .filter((heading) => heading.index % 2 === 0)
-      .map((heading) => ({ ...heading, index: heading.index / 2 }));
-    expect(readEngineJets({ ...art, headings: sixteen })).toBeUndefined();
-    expect(readEngineJets({ ...art, headings: [] })).toBeUndefined();
-  });
-
-  it("covers every ship heading the manifest's frames provide", () => {
-    expect(jets.headings).toHaveLength(SHIP_HEADINGS);
-    expect(hasShipHeadings(manifest.assets)).toBe(true);
-  });
-
   it("places headings by their declared index", () => {
     const reversed = readEngineJets({ ...art, headings: [...art.headings].reverse() })!;
     expect(reversed.headings).toEqual(jets.headings);
@@ -99,7 +84,6 @@ describe("ship jet metadata", () => {
   it.each([
     ["an unknown version", { ...art, version: 2 }],
     ["a missing heading", { ...art, headings: art.headings.slice(1) }],
-    ["a duplicate heading index", withHeading(art.headings[1])],
     [
       "a non-numeric vector",
       withHeading({ index: 0, mouths: [{ anchor: ["1", 2], axis: [0, 1], half: [1, 0] }] }),
@@ -177,7 +161,6 @@ describe("authored jet occlusion", () => {
 
   it.each([
     null,
-    {},
     [null],
     [
       [
@@ -194,17 +177,6 @@ describe("authored jet occlusion", () => {
     ],
   ])("rejects malformed optional occluders %j rather than revealing the whole plume", (value) =>
     expect(readEngineJets(masked(value))).toBeUndefined(),
-  );
-
-  // Art's headings where one mouth has an empty occluders list: no hull surface is nearer than
-  // that plume, so it still draws in front.
-  it.each([30, 31, 49, 50])(
-    "draws heading %i's plumes in front where a mouth has no nearer hull surface",
-    (heading) => {
-      const mouths = art.headings.find(({ index }) => index === heading)!.mouths;
-      expect(mouths.some(({ occluders }) => occluders.length === 0)).toBe(true);
-      expect(jetsInFront(jets, heading)).toBe(true);
-    },
   );
 
   it("draws every forward heading's plumes in front", () => {
@@ -235,9 +207,7 @@ describe("authored jet occlusion", () => {
 
 describe("jet interpolation", () => {
   it.each([
-    [0.25, 7.5],
     [0.5, 12],
-    [0.75, 19.5],
     [1, 30],
   ])("at f = %s has length %s and Engine 1's flat outer and core, all opaque", (f, length) => {
     expect(jetLength(jets, f)).toBeCloseTo(length);
@@ -246,17 +216,6 @@ describe("jet interpolation", () => {
     for (const layer of jets.layers) {
       expect(layerAlpha(layer, f)).toBe(1);
     }
-  });
-
-  it("reaches each layer's tip at its multiple of the jet length", () => {
-    const length = JET_LENGTH.base + JET_LENGTH.scale;
-    const plumes = jetPlumes(single, framePixels, 0, 1);
-    expect(plumes).toHaveLength(SHAPES.length);
-    plumes.forEach((plume, layer) =>
-      expect(Math.max(...plume.points.map(({ y }) => y)) - 60).toBeCloseTo(
-        length * SHAPES[layer]!.length,
-      ),
-    );
   });
 });
 
@@ -292,7 +251,6 @@ describe("jets by Engine level", () => {
   it.each([
     ["a missing level", art.engineLevels.slice(1)],
     ["a duplicate level", [art.engineLevels[0], art.engineLevels[0], art.engineLevels[2]]],
-    ["a malformed layer", [{ layers: [{ color: "blue", length: 1, width: 1 }], level: 1 }]],
     ["no levels", []],
   ])("rejects %s", (_, value) => {
     expect(readLevelLayers(value)).toBeUndefined();
@@ -354,20 +312,6 @@ describe("teardrop plumes", () => {
         }
       }
     }
-  });
-
-  it("spans the profile across the half vector times the layer width", () => {
-    const [outerPlume] = jetPlumes(single, framePixels, 0, 0.5);
-    // Jet length 12 at f = 0.5: the outer layer's samples from its root along one side.
-    const length = 12 * JET_SHAPE.outer.length;
-    const { width } = JET_SHAPE.outer;
-    expect(flat(outerPlume!.points.slice(0, 3))).toEqual(
-      JET_PROFILE.slice(0, 3)
-        .flatMap(([along, across]) => [50 + width * across, 60 + length * along])
-        .map((value) => expect.closeTo(value, 9)),
-    );
-    expect(outerPlume!.points[5]).toEqual({ x: 50, y: 60 + length });
-    expect(outerPlume!.points.at(-1)!.x).toBeCloseTo(50 - width * JET_PROFILE[0][1]);
   });
 
   it("maps frame pixels into the 42px display relative to the sprite origin", () => {

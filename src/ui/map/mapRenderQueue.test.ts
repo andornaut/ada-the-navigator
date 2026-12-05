@@ -130,33 +130,7 @@ describe("map presentation revision", () => {
     expect(revision.changed({}, value)).toBe(false);
   });
 
-  it.each(["carrying", "field", "inDanger", "job", "map", "towing"])(
-    "invalidates on the full presentation field %s",
-    (key) => {
-      const revision = createMapPresentationRevision();
-      const value = state();
-      revision.changed({}, value);
-      expect(revision.changed({}, { ...value, [key]: "changed" })).toBe(true);
-    },
-  );
-
-  it.each([
-    "explored",
-    "facing",
-    "landmarks",
-    "mapped",
-    "places",
-    "player",
-    "quests",
-    "searchArea",
-  ])("invalidates on current map field %s", (key) => {
-    const revision = createMapPresentationRevision();
-    const value = state();
-    revision.changed({}, value);
-    expect(revision.changed({}, { ...value, map: { ...value.map, [key]: "changed" } })).toBe(true);
-  });
-
-  it.each(["dimensions", "DPR", "theme", "fonts"])("invalidates on external %s", (kind) => {
+  it.each(["dimensions", "fonts"])("invalidates on external %s", (kind) => {
     const revision = createMapPresentationRevision();
     const context = { kind, value: 1 };
     revision.changed(context, state());

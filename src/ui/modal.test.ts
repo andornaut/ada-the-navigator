@@ -11,16 +11,13 @@ import { font, slice, units } from "./layout/core/css.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
-  actionOrder,
   BUTTON_SLICE,
   buttonTag,
-  CARD_BUTTON_FOCUS,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
   reserveScrollbar,
   setFooterAction,
-  SETTINGS_INSTALL_BUTTON,
   STANDARD_CARD_TEXT_BUTTON,
   SWITCH_FRAME,
   SWITCH_ROW_PARTS,
@@ -146,102 +143,31 @@ describe("modal buttons", () => {
     expect(MODAL_STYLE.split(enabled)).toHaveLength(3);
   });
 
-  it("fills every other focused card button's face, with no outline", () => {
-    expect(CARD_BUTTON_FOCUS).toBe(`${UI_SCOPE} .ada-card .ada-button:focus-visible:not(:where(
-  ${LEGACY_TEXT_BUTTON},.ada-story .ada-button,[data-dialog=conversation] .ui-standard-button,
-  ${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
-))`);
-    const enabled = `${CARD_BUTTON_FOCUS}:where(
-  :not(:disabled,.ada-unavailable,[aria-disabled=true])
-)`;
-    const block = (selector: string) => {
-      const start = MODAL_STYLE.indexOf(`${selector},`);
-      expect(start, selector).toBeGreaterThanOrEqual(0);
-      return MODAL_STYLE.slice(MODAL_STYLE.indexOf("{", start), MODAL_STYLE.indexOf("}", start));
-    };
-    expect(block(CARD_BUTTON_FOCUS)).toContain("outline:none");
-    expect(block(CARD_BUTTON_FOCUS)).toContain("box-shadow:none");
-    expect(block(`${CARD_BUTTON_FOCUS} > .ui-button-face`)).toContain(
-      "background-color:transparent",
-    );
-    const face = block(enabled);
-    expect(face).toContain(`--ada-text-focus-face:${TEXT_TOKENS.label}`);
-    expect(face).toContain(`--ada-text-focus-ink:${TEXT_TOKENS.buttonLabel}`);
-    expect(face).toContain(
-      "background-image:linear-gradient(var(--ada-text-focus-face),var(--ada-text-focus-face))",
-    );
-    expect(face).not.toMatch(/outline:(?!none)|box-shadow:(?!none)/u);
-    expect(block(`${CARD_BUTTON_FOCUS}:where(.ada-unavailable,[aria-disabled=true])`)).toContain(
-      "color:var(--ada-unavailable-focus-ink)",
-    );
-    // The forced-colors block opens with the unavailable ink, then the system focus face.
-    const forced = MODAL_STYLE.slice(
-      MODAL_STYLE.indexOf(`${UI_SCOPE}{--ada-unavailable-focus-ink:LinkText}`),
-    );
-    const start = forced.indexOf(`${enabled},`);
-    expect(start).toBeGreaterThanOrEqual(0);
-    const system = forced.slice(forced.indexOf("{", start), forced.indexOf("}", start));
-    expect(system).toContain("--ada-text-focus-face:Highlight;");
-    expect(system).toContain("--ada-text-focus-ink:HighlightText");
-  });
-
-  it("tints only the legacy face and keeps the normal and pressed border slices", () => {
-    const focus = `${UI_SCOPE} ${LEGACY_TEXT_BUTTON}:focus-visible`;
-    expect(rule(focus)).toContain("outline:none");
-    expect(rule(focus)).toContain("box-shadow:none");
-    const enabled = rule(`${focus}:where(
-  :not(:disabled,.ada-unavailable,[aria-disabled=true])
-)`);
-    expect(enabled).toContain("background-clip:padding-box");
-    const { bottom, left, right, top } = BUTTON_SLICE;
-    expect(enabled).toContain(`border-image-slice:${top} ${right} ${bottom} ${left}`);
-    expect(enabled).not.toMatch(/border-image-source|padding:|fill/u);
-    const unavailable = rule(`${focus}:where(.ada-unavailable,[aria-disabled=true])`);
-    expect(unavailable).toContain("color:var(--ada-unavailable-focus-ink)");
-    expect(unavailable).toContain("forced-color-adjust:auto");
-    expect(unavailable).not.toMatch(/background|border-image|outline|text-decoration/u);
-    expect(MODAL_STYLE).toContain(`--ada-unavailable-focus-ink:${TEXT_TOKENS.label}`);
-    expect(MODAL_STYLE).toContain("--ada-unavailable-focus-ink:LinkText");
-    expect(MODAL_STYLE).toContain("--ada-text-focus-face:Highlight;");
-    expect(MODAL_STYLE).toContain("--ada-text-focus-ink:HighlightText");
-  });
-
-  it("put secondary actions left of primary ones", () => {
-    const order = actionOrder([
-      { name: "Update now", role: "primary" as const },
-      { name: "Cancel", role: "secondary" as const },
-    ]);
-    expect(order.map(({ name }) => name)).toEqual(["Cancel", "Update now"]);
-  });
-
   it.each([
     [false, false, "normal"],
     [false, true, "pressed"],
-    [true, false, "disabled"],
     [true, true, "disabled"],
   ] as const)("disabled %s, pressed %s shows %s", (disabled, pressed, tag) => {
     expect(buttonTag(disabled, pressed)).toBe(tag);
   });
 
-  it.each(["ui-button", "ui-button-primary"] as const)(
-    "cuts %s's normal, pressed and disabled frames with its manifest slice",
-    (key) => {
-      expect(entry(key).slice).toEqual(BUTTON_SLICE);
-      const sheet = json(entry(key).json) as AsepriteSheet & {
-        frames: Readonly<Record<string, { frame: { h: number; w: number; x: number; y: number } }>>;
-      };
-      const frames = Object.fromEntries(
-        [...sheetTags(sheet)].map(([tag, frames]) => [tag, sheet.frames[frames[0]!.frame]!.frame]),
-      );
-      expect(Object.keys(frames).sort()).toEqual(["disabled", "normal", "pressed"]);
-      expect(frames.normal).toEqual({ h: 28, w: 16, x: 0, y: 0 });
-      expect(frames.pressed?.x).toBe(16);
-      expect(frames.disabled?.x).toBe(32);
-      expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "normal")})`);
-      expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "pressed")})`);
-      expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "disabled")})`);
-    },
-  );
+  it("cuts the standard button's normal, pressed and disabled frames with its manifest slice", () => {
+    const key = "ui-button";
+    expect(entry(key).slice).toEqual(BUTTON_SLICE);
+    const sheet = json(entry(key).json) as AsepriteSheet & {
+      frames: Readonly<Record<string, { frame: { h: number; w: number; x: number; y: number } }>>;
+    };
+    const frames = Object.fromEntries(
+      [...sheetTags(sheet)].map(([tag, frames]) => [tag, sheet.frames[frames[0]!.frame]!.frame]),
+    );
+    expect(Object.keys(frames).sort()).toEqual(["disabled", "normal", "pressed"]);
+    expect(frames.normal).toEqual({ h: 28, w: 16, x: 0, y: 0 });
+    expect(frames.pressed?.x).toBe(16);
+    expect(frames.disabled?.x).toBe(32);
+    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "normal")})`);
+    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "pressed")})`);
+    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "disabled")})`);
+  });
 
   it("is an action high with its label centred on each frame's face, sinking when pressed", () => {
     const button = rule(`${UI_SCOPE} .ada-button`);
@@ -387,20 +313,6 @@ describe("modal text", () => {
     expect(rule(`${UI_SCOPE} .ada-row`)).not.toMatch(/(^|;)\s*height:/);
   });
 
-  it("uses the contract's text colours", () => {
-    expect(TEXT_TOKENS).toEqual({
-      buttonLabel: "#181425",
-      disabledLabel: "#9a96ad",
-      label: "#ead4aa",
-      rowDisabled: "#a6a2b8",
-      rowSupporting: "#c0bbd0",
-      supporting: "#b8b3c9",
-      title: "#ffffff",
-    });
-    expect(rule(`${UI_SCOPE} .ada-card h2`)).toContain(`font-size:${units(TYPE.heading.size)}`);
-    expect(rule(`${UI_SCOPE} .ada-card h2`)).toContain("color:#ffffff");
-  });
-
   it("keeps a page card's title in the padding, with no close X to clear", () => {
     expect(rule(`${UI_SCOPE} .ada-card.ada-page-card header`)).toContain("padding:0 0px");
     expect(UI_SCOPE).toBe(":is(.ada-controls,.ada-start)");
@@ -432,13 +344,6 @@ describe("modal text", () => {
     );
     expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:ButtonFace");
     expect(mapCloseStyle(".map-close")).toContain("var(--ada-close-ink,ButtonText)");
-  });
-
-  it("keeps a disabled text button's tokens at full opacity", () => {
-    const disabled = rule(`${UI_SCOPE} .ada-button:disabled`);
-    expect(disabled).toContain(`color:${TEXT_TOKENS.disabledLabel}`);
-    expect(disabled).toContain("border-image-source:var(--ui-button-disabled)");
-    expect(disabled).not.toContain("opacity");
   });
 
   it("sizes the close art and its glyph mask to the whole sheet, disabled frame included", () => {

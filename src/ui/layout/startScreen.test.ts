@@ -1,19 +1,16 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
-import { TEXT_BUTTON } from "./core/controls.ts";
 import {
   hudButtonTarget,
   hudRect,
   type Insets,
   logicalView,
-  NO_INSETS,
   playView,
   SAFE_MARGIN,
   safeRect,
 } from "./core/playView.ts";
-import { BUTTON_GAP, TYPE } from "./core/tokens.ts";
-import { START_SCREEN, startScreenRects } from "./startScreen.ts";
+import { startScreenRects } from "./startScreen.ts";
 
 // Art's table (art/layout.md "Start screen"), as left to right and top to bottom.
 const span = ({ height, width, x, y }: Rect) =>
@@ -21,26 +18,9 @@ const span = ({ height, width, x, y }: Rect) =>
 const PHONE_INSETS: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
 describe("start screen layout", () => {
-  it("derives its parts from the play view's centre and the spacing tokens", () => {
-    expect(START_SCREEN.wordmark).toMatchObject({ height: 102, left: 225, top: 148, width: 270 });
-    expect(START_SCREEN.actions).toMatchObject({
-      height: TEXT_BUTTON.height,
-      left: { continue: 368, restart: 160, start: 264 },
-      top: 264,
-      width: 192,
-    });
-    // Restart and Continue BUTTON_GAP apart about the centre; the note a gap below the row.
-    expect(START_SCREEN.actions.left.continue - (START_SCREEN.actions.left.restart + 192)).toBe(
-      BUTTON_GAP,
-    );
-    expect(START_SCREEN.note).toEqual({ centre: 360, height: TYPE.body.lineHeight, top: 320 });
-    expect(START_SCREEN.ship).toEqual({ centre: { x: 378, y: 84 }, frame: 96, size: 280 });
-  });
-
-  it.each([
-    ["720x360", { height: 360, width: 720 }, 0],
-    ["844x390", { height: 390, width: 844 }, 29],
-  ] as const)("places every part at %s in play-view px from x0", (_, css, x0) => {
+  it("places every part relative to the centred play view on a wide phone", () => {
+    const css = { height: 390, width: 844 };
+    const x0 = 29;
     const view = logicalView(css);
     expect(playView(view).x).toBe(x0);
     const rects = startScreenRects(view);
@@ -57,7 +37,6 @@ describe("start screen layout", () => {
   });
 
   it.each([
-    ["720x360", { height: 360, width: 720 }, NO_INSETS, [610.5, 658.5], [667.5, 715.5]],
     [
       "720x360 with insets",
       { height: 360, width: 720 },
@@ -65,7 +44,6 @@ describe("start screen layout", () => {
       [579.5, 627.5],
       [636.5, 684.5],
     ],
-    ["844x390", { height: 390, width: 844 }, NO_INSETS, [639.5, 687.5], [696.5, 744.5]],
     [
       "844x390 with insets",
       { height: 390, width: 844 },

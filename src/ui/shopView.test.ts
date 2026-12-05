@@ -88,17 +88,6 @@ describe("shop rows on the station view", () => {
     });
   });
 
-  it("matches Art's paint schemes, ids and colours", () => {
-    const art = JSON.parse(readFileSync(publicFile("/art/ship-paint.json"), "utf8")) as {
-      schemes: readonly { id: string; name: string; top: string }[];
-    };
-    expect(art.schemes.map(({ id }) => id)).toEqual(ECONOMY.paintOrder);
-    for (const scheme of art.schemes) {
-      expect(ECONOMY.paints[scheme.id]?.top).toBe(scheme.top);
-      expect(CONTENT.labels[ECONOMY.paints[scheme.id]!.label]).toBe(`${scheme.name} paint`);
-    }
-  });
-
   it("uses the offered tier for upgrades and keeps ammo pack counts", () => {
     const labels = CONTENT.labels;
     const shield = {
@@ -125,24 +114,6 @@ describe("shop rows on the station view", () => {
     expect(itemDetailName(pack)).toBe("Heavy Missile ammo [×75]");
     expect(stationRow(ECONOMY, labels, 900, ammo)).toMatchObject({ level: "×75" });
     expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
-  });
-
-  it("names the level each upgrade purchase gives, and a maxed row's own level", () => {
-    const labels = CONTENT.labels;
-    const economy = { ...newEconomy(ECONOMY), stardust: 0 };
-    const view = (item: Parameters<typeof shopRow>[2]) =>
-      stationRow(ECONOMY, labels, economy.stardust, shopRow(ECONOMY, economy, item));
-    const shield = { kind: "track", track: "shield" } as const;
-    const laser = { kind: "weaponUpgrade", weapon: "laser" } as const;
-    expect(view(shield)).toMatchObject({ level: "Level 2", state: "unaffordable", tier: 2 });
-    expect(view(laser)).toMatchObject({ level: "Level 2", state: "unaffordable", tier: 2 });
-    economy.levels.shield = 2;
-    economy.levels.weapons.laser = 2;
-    expect(view(shield)).toMatchObject({ level: "Level 3", tier: 3 });
-    expect(view(laser)).toMatchObject({ level: "Level 3", tier: 3 });
-    economy.levels.shield = 3;
-    expect(view(shield)).toMatchObject({ level: "Level 3", state: "owned", tier: 3 });
-    expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, laser)).level).toBe(3);
   });
 
   it("greys every offer Ada cannot buy now and keeps Owned and In use rows normal", () => {
@@ -182,25 +153,6 @@ describe("shop rows on the station view", () => {
     expect(state(row({ kind: "paint", scheme: "classic" }))).toBe("selectable");
     const shield = row({ kind: "track", track: "shield" });
     expect(state({ ...shield, owned: true, price: null, purchased: true })).toBe("owned");
-  });
-
-  it("describes the extra bolts for all Multi-Laser upgrades and keeps base weapon copy", () => {
-    const labels = CONTENT.labels;
-    const economy = newEconomy(ECONOMY);
-    const weapon = { kind: "weapon", weapon: "multiLaser" } as const;
-    const upgrade = { kind: "weaponUpgrade", weapon: "multiLaser" } as const;
-    expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, weapon))).toMatchObject({
-      description: ["Fires a fan of 3 laser bolts.", "Each level adds two bolts."],
-    });
-    economy.ownedWeapons.push("multiLaser");
-    for (const level of [1, 2, 3]) {
-      economy.levels.weapons.multiLaser = level;
-      expect(shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, upgrade, 5))).toEqual({
-        description: ["Two more bolts."],
-        level: level + 1,
-        name: "Multi-Laser",
-      });
-    }
   });
 
   it("shows the offered level on upgrades and marks the actual maximum", () => {

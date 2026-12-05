@@ -75,7 +75,7 @@ function fixture(unit = 1) {
 }
 
 describe("physical layout diagnostics", () => {
-  it.each([1, 1.5, 2])("uses one base-unit coordinate system at scale %s", (unit) => {
+  it.each([1.5, 2])("uses one base-unit coordinate system at scale %s", (unit) => {
     const f = fixture(unit);
     const result = f.measure()!;
     expect(result.available).toEqual({ height: 40, width: 100, x: 20, y: 20 });

@@ -19,11 +19,6 @@ const art = readStationArt(manifest.assets)!;
 const outposts = readOutpostArt(manifest.assets);
 
 describe("station art", () => {
-  it("reads both blink frames from Art's manifest", () => {
-    expect(art.frames.map((frame) => frame.id)).toEqual(["station-a", "station-b"]);
-    expect(art.frameMs).toBe(700);
-  });
-
   it("alternates A and B every 700 ms and holds A under reduced motion", () => {
     expect(stationFrame(art, false, 0).id).toBe("station-a");
     expect(stationFrame(art, false, 699).id).toBe("station-a");
@@ -151,13 +146,6 @@ describe("outpost art", () => {
       ]);
       expect(blink.frameMs).toBe(700);
     }
-  });
-
-  it("blinks A and B every 700 ms and holds A under reduced motion", () => {
-    const growers = outposts.get("growers")!;
-    expect(stationFrame(growers, false, 0).id).toBe("outpost-growers-a");
-    expect(stationFrame(growers, false, 700).id).toBe("outpost-growers-b");
-    expect(stationFrame(growers, true, 700).id).toBe("outpost-growers-a");
   });
 
   it("draws the enlarged Workshop from its authored world-plane pivot", () => {

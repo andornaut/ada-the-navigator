@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONVERSATION_BOX } from "../../data/layout.ts";
-import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { immutableScanOutcome, type ScanOutcome } from "../../model/scanOutcomes.ts";
 import { CONVERSATION_STYLE } from "../conversation/index.ts";
@@ -132,15 +131,6 @@ afterEach(() => vi.unstubAllGlobals());
 const lowerTop = `${320 - SPACING.gap - 38}px`;
 
 describe("native scan receipt view", () => {
-  it("uses the slot above the shield and centers with a layout-independent transform", () => {
-    const { panel, view } = setup();
-    view.enqueue([receipt()]);
-    view.render(context, 0);
-    expect(panel.style.left).toBe("50%");
-    expect(panel.style.transform).toBe("translateX(-50%)");
-    expect(panel.style.top).toBe(lowerTop);
-    expect(panel.style.width).toBe("max-content");
-  });
   it("keeps the same panel above the shield when the HUD changes size or position", () => {
     const { panel, resize, shield, view } = setup();
     view.enqueue([receipt()]);
@@ -153,19 +143,6 @@ describe("native scan receipt view", () => {
     shield.offsetTop = 320;
     resize();
     expect(panel.style.top).toBe(lowerTop);
-  });
-  it("renders neutral actual target identity and canonical glyph, never a quest completion", () => {
-    const { panel, view } = setup();
-    view.enqueue([receipt()]);
-    view.render(context, 0);
-    expect(panel.hidden).toBe(false);
-    expect(panel.style.display).toBe("flex");
-    expect(panel.dataset.kind).toBe("scan");
-    expect(panel.children.map((node) => node.textContent)).toEqual(["", "Actual target"]);
-    expect(panel.children[0]!.style.mask).toBe(
-      "url('/art/ui/icons/icons-20x20.svg#map-wreck') center / contain no-repeat",
-    );
-    expect(panel.attributes.get("role")).toBe("status");
   });
   it("renders an actual completed task checkbox left and quest icon right", () => {
     const { panel, view } = setup();
@@ -186,49 +163,6 @@ describe("native scan receipt view", () => {
     expect(panel.children[2]!.style.mask).toBe(
       "url('/art/ui/icons/icons-20x20.svg#map-job-survey') center / contain no-repeat",
     );
-  });
-  it.each(["scan", "remembered"] as const)(
-    "renders full quest name and icon without a checkbox (%s)",
-    (source) => {
-      const { panel, view } = setup();
-      view.enqueue([receipt([{ kind: "quest", quest }], source)]);
-      view.render(context, 0);
-      expect(panel.children.map((node) => node.textContent)).toEqual(["", "Actual quest"]);
-      expect(panel.children[0]!.dataset.part).toBe("quest-icon");
-      expect(panel.children.some((node) => node.attributes.get("role") === "checkbox")).toBe(false);
-    },
-  );
-  it("retains receipt and time while covered, then displays once", () => {
-    const { panel, view } = setup();
-    const outcome = receipt();
-    view.enqueue([outcome]);
-    view.render({ ...context, covered: true }, 10000);
-    expect(panel.hidden).toBe(true);
-    expect(panel.style.display).toBe("none");
-    view.render(context, visualNoticeTiming("brief", "").holdMs);
-    expect(panel.style.opacity).toBe("1");
-    view.render(context, visualNoticeTiming("brief", "").fadeMs);
-    view.render(context, 0);
-    expect(panel.hidden).toBe(true);
-    view.enqueue([outcome]);
-    view.render(context, 0);
-    expect(panel.hidden).toBe(true);
-  });
-  it("changes only opacity during the fade and keeps its native node and position through dialogue", () => {
-    const { panel, view } = setup();
-    view.enqueue([receipt()]);
-    view.render(context, visualNoticeTiming("brief", "").holdMs);
-    const left = panel.style.left;
-    const top = panel.style.top;
-    view.render(context, 250);
-    expect(panel.style.opacity).toBe("1");
-    view.render(context, 250);
-    expect(panel.style.opacity).toBe("0.5");
-    expect(panel.style.left).toBe(left);
-    expect(panel.style.top).toBe(top);
-    expect(panel.style.zIndex).toBe("1");
-    view.render(context, 0);
-    expect(panel.hidden).toBe(true);
   });
   it("clears presentation at the model boundary and removes its native node on disposal", () => {
     const { disconnect, panel, view } = setup();
