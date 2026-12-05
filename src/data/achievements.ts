@@ -20,7 +20,13 @@ export type AchievementGoal =
   | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "projects"; readonly need: number }
   /** Ship paints owned, Classic included, of every paint. */
-  | { readonly kind: "paints" };
+  | { readonly kind: "paints" }
+  | { readonly kind: "weaponLevel" }
+  | { readonly kind: "weaponsMaxed" }
+  | { readonly kind: "trackLevel" }
+  | { readonly kind: "tracksMaxed" }
+  | { readonly kind: "ammo" }
+  | { readonly kind: "defeats"; readonly need: number };
 
 export interface Achievement {
   readonly astra: string;
@@ -145,6 +151,62 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "paints" },
     id: "fullPalette",
     name: "Full Palette",
+  },
+  {
+    astra: "That weapon is as tuned as it gets. Ready when you are.",
+    condition: "Upgrade one weapon to its final level.",
+    counted: true,
+    goal: { kind: "weaponLevel" },
+    id: "fullyArmed",
+    name: "Fully Armed",
+  },
+  {
+    astra: "Every weapon at its best. Good thing you only need one trigger.",
+    condition: "Upgrade every weapon to its final level.",
+    counted: true,
+    goal: { kind: "weaponsMaxed" },
+    id: "completeArsenal",
+    name: "Complete Arsenal",
+  },
+  {
+    astra: "That’s the last upgrade for this part. I can hear it humming.",
+    condition: "Upgrade one piece of equipment to its final level.",
+    counted: true,
+    goal: { kind: "trackLevel" },
+    id: "shipshape",
+    name: "Shipshape",
+  },
+  {
+    astra: "Engines, shields, tractor beam. All set. Penny inspected the seats.",
+    condition: "Upgrade every piece of equipment to its final level.",
+    counted: true,
+    goal: { kind: "tracksMaxed" },
+    id: "fullRefit",
+    name: "Full Refit",
+  },
+  {
+    astra: "The ammo locker’s full. I checked twice.",
+    condition: "Hold 9,999 ammo for one weapon.",
+    counted: true,
+    goal: { kind: "ammo" },
+    id: "fullMagazine",
+    name: "Full Magazine",
+  },
+  {
+    astra: "A hundred enemies down. You’ve gotten good at keeping us safe.",
+    condition: "Defeat 100 enemies.",
+    counted: true,
+    goal: { kind: "defeats", need: 100 },
+    id: "seasonedPilot",
+    name: "Seasoned Pilot",
+  },
+  {
+    astra: "A thousand enemies down. I still remember the first time we flew together.",
+    condition: "Defeat 1,000 enemies.",
+    counted: true,
+    goal: { kind: "defeats", need: 1000 },
+    id: "veteranNavigator",
+    name: "Veteran Navigator",
   },
 ];
 

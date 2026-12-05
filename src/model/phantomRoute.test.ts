@@ -162,6 +162,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       expect(flagship.hp).toBe(definition.hp - 1);
       expect(flagship.enemy!.hardpoints.map(({ hp }) => hp)).toEqual(mounts);
       const before = model.state.economy.stardust;
+      const defeats = model.state.achievements.defeats!;
       // Save immediately after physics latches surrender, before the model can consume its event.
       const pending = reload(model);
       const pendingFlight = pending.state.flight!;
@@ -178,8 +179,11 @@ describe("Phantom full route under test-only chapter admission, not production r
         questComplete: true,
       });
       expect(restoredLatch.state.economy.stardust).toBe(before + 50);
+      expect(restoredLatch.state.achievements.defeats).toBe(defeats + 1);
       expect(restoredLatch.state.dialogue).toBeNull();
-      expect(reload(restoredLatch).state.economy.stardust).toBe(before + 50);
+      const settled = reload(restoredLatch);
+      expect(settled.state.economy.stardust).toBe(before + 50);
+      expect(settled.state.achievements.defeats).toBe(defeats + 1);
 
       hitEnemy(model, flagship, definition.hp * 2);
       expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
@@ -194,6 +198,7 @@ describe("Phantom full route under test-only chapter admission, not production r
         surrendered: true,
       };
       expect(model.bossHud()).toMatchObject(surrenderHud);
+      expect(model.state.achievements.defeats).toBe(defeats + 1);
       expect(model.state.economy.stardust).toBe(before + 50);
       expect(model.state.progress[6]).toMatchObject({ holodisk: true, questComplete: true });
       expect(model.state.dialogue).toBeNull();
@@ -217,6 +222,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       hitEnemy(model, resumed, definition.hp * 2);
       expect(resumed.hp).toBe(16);
       expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
+      expect(model.state.achievements.defeats).toBe(defeats + 1);
       hear("archie", "All right. Take the disk.");
       expect(model.state.dialogue).toBeNull();
       const memoryStart =

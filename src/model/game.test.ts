@@ -482,6 +482,7 @@ describe("Captain Tally in Sunflower", () => {
 
   it("marks a flight route after defeat and allows exactly one Ore claim across flights", () => {
     let model = traded();
+    model.state.achievements.defeats = 99;
     approach(model);
     fireAtHammer(model);
     model.step(1 / 60, idle);
@@ -493,9 +494,12 @@ describe("Captain Tally in Sunflower", () => {
       phase: "resolved",
     });
     expect(model.state.achievements.unlocked).toContain("captainsChallenge");
+    expect(model.state.achievements.defeats).toBe(100);
+    expect(model.state.achievements.unlocked).toContain("seasonedPilot");
     model.step(1 / 60, idle);
     expect(model.flightEvents).not.toContainEqual({ id, type: "enemyDestroyed" });
     model = relaunch(CONTENT, model.save());
+    expect(model.state.achievements.defeats).toBe(100);
     const waypoint = model.map!.places.find((place) => place.id === routeId)!;
     expect(waypoint).toMatchObject({ label: "Safer route and supply cache", travel: false });
     expect(model.map?.places.some((place) => place.id === id)).toBe(false);

@@ -2,7 +2,7 @@ import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 
 import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
-import { ECONOMY } from "../data/economy.ts";
+import { ECONOMY, type UpgradeTrack, type UpgradeWeapon } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import {
   type JobType,
@@ -10,12 +10,14 @@ import {
   STATION_JOB_TYPE_LABELS,
 } from "../data/jobs.ts";
 import { galaxyProjects } from "../data/projects.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
-import type { GameState } from "./types.ts";
+import type { StationRestockState } from "./stations/commerce/index.ts";
+import type { AmmoCounts, GameState } from "./types.ts";
+import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 // Achievements (gameplay/quests.md "Achievements"). They and their progress survive Restart, so
 // their state holds every count it needs rather than reading story progress that Restart clears;
@@ -48,6 +50,12 @@ export interface AchievementState {
   /** Legacy one-captain fact, with no encounter identity. */
   captainDefeated?: true;
   defeatedCaptains?: OptionalCaptain[];
+  defeats?: number;
+  earnedTrackLevels?: Partial<Record<UpgradeTrack, number>>;
+  earnedWeaponLevels?: Partial<Record<Weapon, number>>;
+  /** Current ammo from known normal-play gains, excluding cheat grants and unverified balances. */
+  earnedAmmo?: Partial<AmmoCounts>;
+  highestAmmo?: number;
   homeAgain?: true;
   activities: number;
   allies: string[];
@@ -73,6 +81,11 @@ export interface AchievementTotals {
   readonly paints: number;
   readonly projects: number;
 }
+
+const WEAPONS = ["laser", ...UPGRADE_WEAPONS] as const;
+const TRACKS = Object.keys(ECONOMY.trackPrices) as UpgradeTrack[];
+const weaponFinalLevel = (weapon: Weapon): number => ECONOMY.weaponUpgradePrices[weapon].length + 1;
+const trackFinalLevel = (track: UpgradeTrack): number => ECONOMY.trackPrices[track].length + 1;
 
 const PROJECT_IDS_BY_GALAXY = new Map(
   GALAXY_NUMBERS.map((galaxy) => [galaxy, new Set(galaxyProjects(galaxy).map(({ id }) => id))]),
@@ -171,6 +184,59 @@ export function recordChapterAchievementFacts(
   }
 }
 
+/** Called only after a successful purchase or world upgrade changes the live loadout. */
+export function recordEarnedUpgrade(
+  achievements: AchievementState,
+  upgrade: { readonly weapon: Weapon } | { readonly track: UpgradeTrack },
+  level: number,
+): void {
+  if ("weapon" in upgrade) {
+    const { weapon } = upgrade;
+    const earned = (achievements.earnedWeaponLevels ??= {});
+    earned[weapon] = Math.max(earned[weapon] ?? 1, level);
+  } else {
+    const { track } = upgrade;
+    const earned = (achievements.earnedTrackLevels ??= {});
+    earned[track] = Math.max(earned[track] ?? 1, level);
+  }
+}
+
+/** Only actual ammo credited by an owned weapon's normal purchase or pickup contributes. */
+export function recordEarnedAmmoGain(
+  achievements: AchievementState,
+  weapon: UpgradeWeapon,
+  before: number,
+  after: number,
+): void {
+  if (after <= before || achievements.highestAmmo === ECONOMY.ammo.capacity) {
+    return;
+  }
+  const ammo = (achievements.earnedAmmo ??= {});
+  const balance = Math.min(ammo[weapon] ?? 0, before) + (after - before);
+  ammo[weapon] = balance;
+  achievements.highestAmmo = Math.max(achievements.highestAmmo ?? 0, balance);
+}
+
+export function recordEarnedAmmoSpend(
+  ammo: Partial<AmmoCounts>,
+  before: Readonly<AmmoCounts>,
+  after: Readonly<AmmoCounts>,
+): void {
+  for (const weapon of UPGRADE_WEAPONS) {
+    const earned = ammo[weapon];
+    if (earned && after[weapon] < before[weapon]) {
+      ammo[weapon] = Math.max(
+        0,
+        Math.min(earned, before[weapon]) - (before[weapon] - after[weapon]),
+      );
+    }
+  }
+}
+
+export function recordCombatDefeats(achievements: AchievementState, count: number): void {
+  achievements.defeats = Math.min(Number.MAX_SAFE_INTEGER, (achievements.defeats ?? 0) + count);
+}
+
 /** Updates lifetime map coverage from the same flown record the Local Map reads. */
 export function recordMappedCoverage(
   achievements: AchievementState,
@@ -188,12 +254,30 @@ export function recordMappedCoverage(
   return mapped === 100;
 }
 
-/** Legacy station news proves one success and one type per galaxy, never the aggregate history. */
+/** Backfills facts retained by old saves before a Continue or campaign rewind. */
 export function recordSavedAchievementFacts(
   achievements: AchievementState,
   progress: AchievementGame["progress"],
+  restock?: StationRestockState,
 ): void {
   recordChapterAchievementFacts(achievements, progress);
+  if (achievements.defeats === undefined) {
+    const historical = GALAXY_NUMBERS.reduce(
+      (sum, galaxy) => sum + Math.floor(progress[galaxy].destroyedEnemies),
+      0,
+    );
+    recordCombatDefeats(achievements, historical);
+  }
+  for (const slots of Object.values(restock?.stations ?? {})) {
+    for (const entry of Object.values(slots)) {
+      const level = entry?.purchased?.level?.current;
+      const item = entry?.item;
+      if (level !== undefined && (item?.kind === "weaponUpgrade" || item?.kind === "track")) {
+        recordEarnedUpgrade(achievements, item, level);
+      }
+    }
+  }
+  // Station news proves one success and one job type in each galaxy.
   for (const galaxy of GALAXY_NUMBERS) {
     recordMappedCoverage(achievements, galaxy, progress[galaxy].explored);
     const type = progress[galaxy].lastCompletedStationJob;
@@ -278,6 +362,34 @@ export function achievementProgress(
         have: GALAXY_NUMBERS.filter((galaxy) => achievements.mapped?.[galaxy] === 100).length,
         need: GALAXY_NUMBERS.length,
       };
+    case "weaponLevel":
+      return {
+        have: Math.max(1, ...Object.values(achievements.earnedWeaponLevels ?? {})),
+        need: Math.max(...WEAPONS.map(weaponFinalLevel)),
+      };
+    case "weaponsMaxed":
+      return {
+        have: WEAPONS.filter(
+          (weapon) => achievements.earnedWeaponLevels?.[weapon] === weaponFinalLevel(weapon),
+        ).length,
+        need: WEAPONS.length,
+      };
+    case "trackLevel":
+      return {
+        have: Math.max(1, ...Object.values(achievements.earnedTrackLevels ?? {})),
+        need: Math.max(...TRACKS.map(trackFinalLevel)),
+      };
+    case "tracksMaxed":
+      return {
+        have: TRACKS.filter(
+          (track) => achievements.earnedTrackLevels?.[track] === trackFinalLevel(track),
+        ).length,
+        need: TRACKS.length,
+      };
+    case "ammo":
+      return { have: achievements.highestAmmo ?? 0, need: ECONOMY.ammo.capacity };
+    case "defeats":
+      return { have: achievements.defeats ?? 0, need: goal.need };
     case "jobs":
       return { have: achievements.jobs, need: goal.need };
     case "localJobs":
@@ -374,6 +486,7 @@ const counted = {
 
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   allies: counted,
+  ammo: counted,
   builder: counted,
   captain: counted,
   chartAll: counted,
@@ -385,6 +498,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
       ),
     scopes: ["game"],
   },
+  defeats: counted,
   homeAgain: counted,
   jobTypes: counted,
   jobs: counted,
@@ -397,6 +511,10 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
+  trackLevel: counted,
+  tracksMaxed: counted,
+  weaponLevel: counted,
+  weaponsMaxed: counted,
 });
 
 const entriesFor = (catalog: readonly Achievement[]) =>

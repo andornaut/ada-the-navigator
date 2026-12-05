@@ -33,7 +33,7 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec, Weapon, WeaponLevel } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { finite, isRecord, nonnegative } from "../lib/index.ts";
@@ -212,6 +212,27 @@ function achievementStationJobs(value: unknown): boolean {
   );
 }
 
+function achievementQuantities(
+  value: unknown,
+  maximum: (id: string) => number | undefined,
+  minimum: number,
+): boolean {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      Object.entries(value).every(([id, count]) => {
+        const max = maximum(id);
+        return (
+          max !== undefined &&
+          finite(count) &&
+          Number.isInteger(count) &&
+          count >= minimum &&
+          count <= max
+        );
+      }))
+  );
+}
+
 function achievementState(value: unknown): boolean {
   return (
     isRecord(value) &&
@@ -230,6 +251,33 @@ function achievementState(value: unknown): boolean {
             Number.isInteger(percent) &&
             Number(percent) <= 100,
         ))) &&
+    (value.defeats === undefined ||
+      (nonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
+    (value.highestAmmo === undefined ||
+      (nonnegative(value.highestAmmo) &&
+        Number.isInteger(value.highestAmmo) &&
+        Number(value.highestAmmo) <= ECONOMY.ammo.capacity)) &&
+    achievementQuantities(
+      value.earnedAmmo,
+      (id) => (UPGRADE_WEAPONS.some((weapon) => weapon === id) ? ECONOMY.ammo.capacity : undefined),
+      0,
+    ) &&
+    achievementQuantities(
+      value.earnedTrackLevels,
+      (id) =>
+        Object.hasOwn(ECONOMY.trackPrices, id)
+          ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1
+          : undefined,
+      1,
+    ) &&
+    achievementQuantities(
+      value.earnedWeaponLevels,
+      (id) =>
+        Object.hasOwn(ECONOMY.weaponUpgradePrices, id)
+          ? ECONOMY.weaponUpgradePrices[id as Weapon].length + 1
+          : undefined,
+      1,
+    ) &&
     achievementStationJobs(value.stationJobs) &&
     ["captainDefeated", "smoothFlight", "homeAgain"].every(
       (key) => value[key] === undefined || value[key] === true,
