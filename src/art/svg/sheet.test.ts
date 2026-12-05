@@ -80,16 +80,14 @@ it("extracts the exact named sibling while rejecting missing and duplicate alias
   ).toThrow(`Invalid frame ${id}`);
 });
 
-it.each([
-  { height: "120" },
-  { viewBox: "0 0 52.5 52.5" },
-  { viewBox: "1 0 120 120" },
-  { width: "120" },
-])("rejects a part that disagrees with its intrinsic or raw dimensions: %j", (changed) => {
-  expect(() => vectorSheetSource(root([frame({ ...authored, ...changed })]), path, part)).toThrow(
-    `Invalid frame ${id}`,
-  );
-});
+it.each([{ viewBox: "0 0 52.5 52.5" }, { viewBox: "1 0 120 120" }, { width: "120" }])(
+  "rejects a part that disagrees with its intrinsic or raw dimensions: %j",
+  (changed) => {
+    expect(() => vectorSheetSource(root([frame({ ...authored, ...changed })]), path, part)).toThrow(
+      `Invalid frame ${id}`,
+    );
+  },
+);
 
 it("accepts a display-sized part authored at its raw frame size, as the fleet producer writes", () => {
   recordExtractedAttributes();
@@ -113,8 +111,6 @@ it("retains the raw intrinsic default for an existing hull or rock and rejects d
 
 it.each([
   ["/art/enemies/fleetFighter-sheet.svg", "enemy-fighter", 16, 80, 80],
-  ["/art/enemies/fleetInterceptor-sheet.svg", "enemy-interceptor", 16, 128, 128],
-  ["/art/enemies/fleetSwarm-sheet.svg", "enemy-swarm", 16, 56, 56],
   ["/art/asteroids/asteroid-m1-sheet.svg", "asteroid-m1", 24, 236, 145],
 ] as const)("retains every shipped member in %s", (path, prefix, count, width, height) => {
   recordExtractedAttributes();

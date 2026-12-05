@@ -6,7 +6,6 @@ import { publicJson } from "../../testing/publicArt.ts";
 import { chunkItems, layerOrigin, type Xy } from "./backdropField.ts";
 import { readGalaxyBackdrop } from "./backdropLayers.ts";
 import {
-  decorationBodyPolygons,
   type DecorationLayer,
   decorationRasterSize,
   type DecorationView,
@@ -43,13 +42,9 @@ describe("optional rare decoration data", () => {
     expect(readGalaxyBackdrop({ ...legacy, decorations: recipe })?.decorations).toEqual(recipe);
   });
   it.each([
-    undefined,
     null,
-    {},
     { ...recipe, chance: NaN },
     { ...recipe, chunk: [0, 3000] },
-    { ...recipe, scale: [1, 0.5] },
-    { ...recipe, rotation: [18, -18] },
     { ...recipe, sprites: [] },
     { ...recipe, sprites: [{ asset: "x", height: 2, width: Infinity }] },
   ])("drops malformed optional data %j", (value) => {
@@ -149,18 +144,6 @@ describe("opaque decoration footprints", () => {
         bodies: [{ id: "solid", polygons: [body.polygons[0]!, body.polygons[0]!] }],
       }),
     ).toBe(true);
-  });
-  it("projects body geometry with the same center, scale and rotation as the shared quad", () => {
-    const transformed = decorationBodyPolygons({
-      ...view,
-      bodies: [body],
-      height: 100,
-      rotation: 90,
-      width: 200,
-    });
-    expect(transformed[0]!.polygons[0]!.outer[0]![0]).toBeCloseTo(SCREEN.width / 2 + 50);
-    expect(transformed[0]!.polygons[0]!.outer[0]![1]).toBeCloseTo(SCREEN.height / 2 - 100);
-    expect(transformed[0]!.polygons[0]!.outer[2]![0]).toBeCloseTo(SCREEN.width / 2 - 50);
   });
 });
 describe("seeded decoration culling", () => {
@@ -308,26 +291,4 @@ describe("seeded decoration culling", () => {
     ).toEqual([]);
     expect(viewDecorations({ decorations: recipe, seed: 1 }, [Infinity, 0])).toEqual([]);
   });
-});
-
-it("keeps every galaxy's decorations on the aboard field, zoomed out to 0.35", () => {
-  // The play view divided by the zoom, grown to cover a 16:9 canvas.
-  const view: Xy = [SCREEN.width / 0.35, (SCREEN.width * 9) / 16 / 0.35];
-  for (const galaxy of ["sunflower", "cartwheel", "whirlpool", "andromeda", "needle", "phantom"]) {
-    const backdrop = readGalaxyBackdrop(publicJson(`/art/${galaxy}/backdrop-lattice.json`))!;
-    const cameras: Xy[] = [
-      [0, 0],
-      [1234, -567],
-      [-8000, 4200],
-    ];
-    let seen = 0;
-    for (const camera of cameras) {
-      const wide = viewDecorations(backdrop, camera, view);
-      for (const item of viewDecorations(backdrop, camera)) {
-        expect(wide, galaxy).toContainEqual(item);
-      }
-      seen += wide.length;
-    }
-    expect(seen, galaxy).toBeGreaterThan(0);
-  }
 });

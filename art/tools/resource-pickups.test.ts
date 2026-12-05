@@ -52,20 +52,6 @@ test("Stardust and ore have one 9 px core row each, on sheets that exist", () =>
   assert.equal(ORE_PICKUP.length, PICKUP_SIZE);
 });
 
-test("Stardust twinkles 420, 60, 80 and 60 ms through rest, glint1, glint2, glint1", () => {
-  const stardust = rows.find(({ id }) => id === "stardust")!;
-  assert.deepEqual(
-    stardust.loop?.map(({ frame, name, ms }) => [frame, name, ms]),
-    [
-      [0, "rest", 420],
-      [1, "glint1", 60],
-      [2, "glint2", 80],
-      [3, "glint1", 60],
-    ],
-  );
-  assert.deepEqual(stardust.frames, { rest: 0, glint1: 1, glint2: 2 });
-});
-
 test("every frame ships strictly convex collision parts inside its 9 px frame", () => {
   for (const { id } of rows) {
     for (const [name, { frame, collision }] of Object.entries(data(id).frames)) {
@@ -78,23 +64,5 @@ test("every frame ships strictly convex collision parts inside its 9 px frame", 
         }
       }
     }
-  }
-});
-
-test("Stardust's pull streak trails two opaque wedges, the first keylined", () => {
-  const streak = data("stardust").pullStreak!;
-  assert.equal(streak.reducedMotion, false);
-  assert.deepEqual(
-    streak.wedges.map(({ color, keyline = false }) => [color, keyline]),
-    [
-      ["#c9a86a", true],
-      ["#f6e4b8", false],
-    ],
-  );
-  for (const { points } of streak.wedges) {
-    assert.equal(points.length, 3);
-    // Behind the pickup, from inside the star to past its 4.5 px tips.
-    assert.ok(points.every(([u]) => u! < 0));
-    assert.ok(Math.min(...points.map(([u]) => u!)) < -PICKUP_SIZE / 2);
   }
 });

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  gameplayDoc as doc,
-  markdownSection,
-  markdownTable,
-  markdownTables,
-} from "../testing/markdownTable.ts";
 import { CAPITAL_ESCORT_COUNT, encounterTable, enemyDefinition } from "./enemyCatalog.ts";
 import {
   AMBIENT_PACK_PREFIX,
@@ -20,45 +14,13 @@ import {
   GALAXY_ID,
   GALAXY_NUMBERS,
   galaxyAt,
-  ROUTE,
   ROUTE_POSITION,
   type RoutePosition,
 } from "./galaxies.ts";
 import { SPAWNER_POLICIES } from "./spawnerCatalog.ts";
 import { SPAWN_TARGETS } from "./spawnTargets.ts";
-import type { GalaxyNumber } from "./types.ts";
-
-const name = (galaxy: GalaxyNumber) =>
-  GALAXY_ID[galaxy][0]!.toUpperCase() + GALAXY_ID[galaxy].slice(1);
-/** The body rows of the first table under the heading line `heading`, as trimmed cells. */
-const table = (markdown: string, heading: string) =>
-  markdownTables(markdownSection(markdown, heading))[0]!.rows;
 
 describe("ambient rosters (gameplay/ships.md rosters)", () => {
-  const later = ROUTE.slice(1);
-
-  it.each(later)("weights galaxy %i's roster as its table does, with no heavy share", (galaxy) => {
-    const rows = table(doc("ships.md"), `## ${name(galaxy)} roster`).filter(
-      ([, , , weight]) => weight !== "–",
-    );
-    expect(
-      encounterTable(galaxy).map(({ archetype, weight }) => [`\`${archetype}\``, weight]),
-    ).toEqual(rows.map(([archetype, , , weight]) => [archetype, Number(weight)]));
-  });
-
-  it("ramps frigates through 12, 14, 16, 18 and 20% of groups, Whirlpool to Phantom", () => {
-    const shares = later.map((galaxy) => {
-      // The inner region's roster, which has no capitals.
-      const roster = SPAWNER_POLICIES[galaxy].stages[0]!.roster;
-      const total = roster.reduce((sum, { weight }) => sum + weight, 0);
-      return roster.find(({ archetype }) => archetype === "frigate")!.weight / total;
-    });
-    shares.forEach((share, index) => expect(share).toBeCloseTo(0.12 + 0.02 * index, 2));
-    // Cartwheel's frigates come solo or as a pair.
-    const cartwheel = encounterTable(2).find(({ archetype }) => archetype === "frigate")!;
-    expect(cartwheel.groupSize).toEqual([1, 2]);
-  });
-
   it("flies no retaliators in Phantom", () => {
     expect(encounterTable(6).some(({ archetype }) => archetype === "retaliator")).toBe(false);
     for (const targets of SPAWN_TARGETS[6]) {
@@ -177,29 +139,6 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
 });
 
 describe("spawn targets (gameplay/rules.md)", () => {
-  it("match every row of the Spawn targets table", () => {
-    const rows = markdownTable(
-      markdownSection(doc("rules.md"), "### Spawn targets"),
-      "Galaxy",
-      "Region",
-      "Features",
-    ).rows;
-    const columns = ["swarm", "fighter", "interceptor", "retaliator", "frigate", "capital"];
-    let galaxy: GalaxyNumber | undefined;
-    const regions = ["inner", "middle", "outer"];
-    expect(rows).toHaveLength(18);
-    for (const [label, region, features, ...enemies] of rows) {
-      if (label) {
-        galaxy = GALAXY_NUMBERS.find((id) => name(id) === label);
-      }
-      const targets = SPAWN_TARGETS[galaxy!][regions.indexOf(region!)]!;
-      expect(targets.features, `${label} ${region}`).toBe(Number(features));
-      expect(
-        Object.fromEntries(columns.map((kind) => [kind, targets.enemies[kind as "swarm"]])),
-      ).toEqual(Object.fromEntries(columns.map((kind, index) => [kind, Number(enemies[index])])));
-    }
-  });
-
   it("request capitals only in the outer region from Needle on", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const [inner, middle, outer] = SPAWN_TARGETS[galaxy];

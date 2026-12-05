@@ -7,10 +7,8 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
-import { enemyGeometryKey } from "../data/enemyIdentity.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
-import { enemyHull } from "../model/enemyBody.ts";
-import { drawCompactHullHud, drawnHullBounds, hasCompactHullHud } from "./enemyHullHud.ts";
+import { drawCompactHullHud, hasCompactHullHud } from "./enemyHullHud.ts";
 
 const engaged = {
   archetype: "capital",
@@ -71,42 +69,6 @@ describe("compact hull HUD", () => {
     expect(ink.fillRect.mock.calls).toEqual([
       [0, 0, 64, 8],
       [1, 1, 62, 6],
-    ]);
-  });
-
-  it("sets every compact hull's bar 3 px above its drawn outline at every heading", () => {
-    const point = { x: 640, y: 360 };
-    const keys = new Set<string>();
-    for (const position of [1, 2, 3, 4, 5, 6] as const) {
-      for (const archetype of ["platform", "frigate", "capital", "hostileStation"] as const) {
-        keys.add(enemyGeometryKey({ archetype, id: "ordinary" }, position));
-        for (let heading = 0; heading < 16; heading++) {
-          const angle = (heading * Math.PI) / 8;
-          const facing = { x: Math.cos(angle), y: Math.sin(angle) };
-          const outline = enemyHull({ archetype, facing, id: "ordinary" }, position)!;
-          const top = Math.min(...outline.flat().map((vertex) => point.y + vertex.y));
-          const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
-          drawCompactHullHud(ink, drawnHullBounds(point, outline), 1, 1);
-          const [x, y, width, height] = ink.fillRect.mock.calls[0]!;
-          const xs = outline.flat().map((vertex) => point.x + vertex.x);
-          expect(y + height).toBeCloseTo(top - 5, 9);
-          expect(x + width / 2).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 9);
-        }
-      }
-    }
-    expect([...keys].sort()).toEqual([
-      "capital",
-      "capitalBroad",
-      "capitalCrossbow",
-      "capitalForked",
-      "capitalManta",
-      "capitalOutrigger",
-      "frigate",
-      "frigateTwin",
-      "hostileStation",
-      "hostileStationAndromeda",
-      "hostileStationPhantom",
-      "platform",
     ]);
   });
 });

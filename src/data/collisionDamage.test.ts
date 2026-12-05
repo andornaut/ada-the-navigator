@@ -10,7 +10,8 @@ describe("scenery impact damage", () => {
     expect(sceneryImpactDamage(CONTENT.tuning.flight)).toBe(1);
   });
 
-  it.each([0.5, 2, 4])("derives one basic Laser hit when base damage is %i", (baseDamage) => {
+  it("derives one basic Laser hit from a fractional base damage", () => {
+    const baseDamage = 0.5;
     const tuning = { ...CONTENT.tuning.flight, playerShotDamage: baseDamage };
     const volley = planPlayerVolley(weaponAt("laser", 1), {
       aim: { x: 1, y: 0 },

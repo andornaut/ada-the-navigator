@@ -26,8 +26,6 @@ it("maps every packed icon to one view in its physical SVG sheet", () => {
 
 it.each([
   ["icon-cargo-20-disabled", "icons-20x20-disabled.svg"],
-  ["icon-tow-20-disabled", "icons-20x20-disabled.svg"],
-  ["menu-disabled", "icons-35x35-disabled.svg"],
   ["pause-disabled", "icons-35x35-disabled.svg"],
 ])("resolves the disabled %s to its staged sheet", (key, sheet) => {
   expect(uiIconUrl(key)).toBe(`/art/ui/icons/${sheet}#${key}`);

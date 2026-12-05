@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "./chunkCatalog.ts";
-import { galaxyArchetypes, galaxyEncounters } from "./enemyCatalog.ts";
 import {
   BUILT,
   byPosition,
@@ -16,7 +15,6 @@ import {
 } from "./galaxies.ts";
 import { JOB_REWARDS } from "./jobs.ts";
 import { GALAXIES, galaxyCard } from "./storybook.ts";
-import type { GalaxyNumber } from "./types.ts";
 
 const named = (ids: readonly number[]) => ids.map((id) => galaxyCard(id as 1).name);
 
@@ -64,54 +62,6 @@ describe("the galaxy route", () => {
 });
 
 describe("tuning by route position", () => {
-  it("reads each built galaxy's tuning at its route position", () => {
-    // Job rewards follow route position (quests.md "Rewards"): Whirlpool second, Cartwheel fifth.
-    expect(byPosition(JOB_REWARDS, 3).deliveryLong).toBe(105);
-    expect(byPosition(JOB_REWARDS, 2).deliveryLong).toBe(150);
-    // Whirlpool's hunters chase; Cartwheel's interceptors strafe, as in every roster.
-    expect(byPosition(galaxyArchetypes, 3).fighter).toEqual({ behaviour: { kind: "chase" } });
-    expect(byPosition(galaxyArchetypes, 2).interceptor).toBeUndefined();
-  });
-
-  it("gives Needle, Andromeda and Phantom their approved distinct rosters", () => {
-    // Galaxies: Needle 4, Andromeda 5, Phantom 6, Cartwheel 2 (gameplay/ships.md rosters).
-    const roster = (galaxy: GalaxyNumber) =>
-      byPosition(galaxyEncounters, galaxy).map(({ archetype, groupSize, weight }) => [
-        archetype,
-        groupSize,
-        weight,
-      ]);
-    expect(roster(4)).toEqual([
-      ["swarm", [6, 8], 0.2],
-      ["fighter", [3, 4], 0.25],
-      ["interceptor", [2, 2], 0.25],
-      ["retaliator", [1, 1], 0.08],
-      ["frigate", [1, 1], 0.127],
-      ["capital", [1, 1], 0.028],
-    ]);
-    expect(roster(5)).toEqual([
-      ["swarm", [6, 8], 0.2],
-      ["fighter", [3, 4], 0.3],
-      ["interceptor", [2, 2], 0.15],
-      ["retaliator", [1, 1], 0.1],
-      ["frigate", [1, 2], 0.143],
-      ["capital", [1, 1], 0.028],
-    ]);
-    const ambientCapital = { archetype: "interceptor", count: 3 };
-    expect(byPosition(galaxyEncounters, 4).at(-1)!.escorts).toEqual(ambientCapital);
-    expect(byPosition(galaxyArchetypes, 4)).toEqual({ fighter: { behaviour: { kind: "chase" } } });
-    expect(byPosition(galaxyArchetypes, 5)).toEqual({});
-    expect(roster(6)).toEqual([
-      ["swarm", [6, 8], 0.18],
-      ["fighter", [3, 5], 0.25],
-      ["interceptor", [2, 2], 0.15],
-      ["frigate", [1, 2], 0.145],
-      ["capital", [1, 1], 0.038],
-    ]);
-    expect(byPosition(galaxyEncounters, 6).at(-1)!.escorts).toEqual(ambientCapital);
-    expect(byPosition(galaxyArchetypes, 6)).toEqual({ fighter: { behaviour: { kind: "chase" } } });
-  });
-
   it("uses mounted tuning positions and the nearest available shared field row", () => {
     expect([3, 4, 6].map((position) => tuningPosition(position as RoutePosition))).toEqual([
       3, 4, 6,

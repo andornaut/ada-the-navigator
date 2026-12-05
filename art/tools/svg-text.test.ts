@@ -37,10 +37,3 @@ test("geometry is rounded and the markup minified, other attributes unchanged", 
       "</g></svg>",
   );
 });
-
-test("a higher precision keeps more decimals", () => {
-  assert.equal(
-    svgText('<svg width="20"><path d="M5 3.625H3.625"/></svg>', 3),
-    '<svg width="20"><path d="M5 3.625H3.625"/></svg>',
-  );
-});

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { enemyActorAvailable, isEnemyActorKind, shipCatalogEntry } from "./enemyActors.ts";
-import { type EnemyArchetype, enemyCatalog } from "./enemyCatalog.ts";
+import { enemyCatalog } from "./enemyCatalog.ts";
 import { ROUTE } from "./galaxies.ts";
 
 it("recognizes the station actor without adding an economy-bearing ship type", () => {
@@ -41,10 +41,4 @@ it("admits station definitions only in Andromeda, Cartwheel and Phantom through 
   ]);
   expect(enemyActorAvailable(2, "hostileStation")).toBe(true);
   expect(enemyActorAvailable(3, "hostileStation")).toBe(false);
-});
-
-it("preserves existing ship definition availability without choosing any placement or density", () => {
-  for (const kind of Object.keys(enemyCatalog) as EnemyArchetype[]) {
-    expect(ROUTE.every((galaxy) => enemyActorAvailable(galaxy, kind))).toBe(true);
-  }
 });

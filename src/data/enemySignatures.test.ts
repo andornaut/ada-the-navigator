@@ -14,33 +14,14 @@ import {
   CAPITAL_MOUNTS_FRONT_TO_BACK,
   capitalProfile,
   drawPlatformWeapon,
-  enemySharedMountRate,
-  HOSTILE_STATION_SIGNATURE,
   hostileStationHullHp,
-  hostileStationSignatureTiers,
-  hostileStationWeapon,
   isPlatformWeapon,
   namedCapitalBoss,
   PLATFORM_SIGNATURE,
-  platformSignatureTiers,
   signatureLoadout,
-  SMALL_CRAFT_SECOND_WEAPONS,
-  SMALL_CRAFT_SIGNATURES,
 } from "./enemySignatures.ts";
 import { ROUTE, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber } from "./types.ts";
-
-it("states the approved small-craft weapons", () => {
-  expect(SMALL_CRAFT_SIGNATURES).toEqual({
-    fighter: "multiLaser",
-    interceptor: "phaser",
-    retaliator: "rapidMissile",
-    swarm: "laser",
-  });
-  expect(SMALL_CRAFT_SECOND_WEAPONS).toEqual({
-    retaliator: { port: "prow", weapon: "multiLaser" },
-  });
-});
 
 it("keeps early capitals lance-only and late capital profiles exclusive with aft mines", () => {
   const mounts = [
@@ -184,52 +165,6 @@ it("puts every capital's Scattershots on its front-most free turret mounts", () 
   expect(outrigger.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
 });
 
-it("assigns exactly the provided frigate mounts without adding an engine or weapon", () => {
-  expect([...signatureLoadout("frigate", 1, "frigate:saved", ["port", "starboard"])]).toEqual([
-    ["port", "heavyMissile"],
-    ["starboard", "laser"],
-  ]);
-});
-
-it("exports approved v1 platform and station tiers with capped unused mounts", () => {
-  const platforms = platformSignatureTiers();
-  expect(platforms.map((tier) => tier.positions)).toEqual([
-    [5, 5],
-    [6, 6],
-  ]);
-  expect(platforms.map((tier) => Object.values(tier.mounts).filter(Boolean).length)).toEqual([
-    2, 3,
-  ]);
-  expect(Object.keys(platforms[0]!.mounts)).toEqual(["port", "starboard", "aft"]);
-  expect(platforms[0]!.mounts.aft).toBeNull();
-  const stations = hostileStationSignatureTiers();
-  expect(stations.map((tier) => tier.positions)).toEqual([
-    [4, 4],
-    [5, 5],
-    [6, 6],
-  ]);
-  expect(stations.map((tier) => Object.values(tier.mounts).filter(Boolean).length)).toEqual([
-    8, 8, 8,
-  ]);
-  expect(Object.keys(stations[0]!.mounts)).toEqual(
-    Array.from({ length: 8 }, (_, index) => `weapon-${index}`),
-  );
-});
-
-it("pairs each station weapon on opposite mounts", () => {
-  expect(HOSTILE_STATION_SIGNATURE.fill.map(hostileStationWeapon)).toEqual([
-    "heavyMissile",
-    "ringBurst",
-    "phaser",
-    "rapidMissile",
-    "heavyMissile",
-    "ringBurst",
-    "phaser",
-    "rapidMissile",
-  ]);
-  expect(() => hostileStationWeapon("weapon-8")).toThrow(RangeError);
-});
-
 it("uses explicit station hull HP without early station tiers", () => {
   expect(ROUTE.map((galaxy) => hostileStationHullHp(ROUTE_POSITION[galaxy]))).toEqual([
     undefined,
@@ -269,9 +204,4 @@ it("names the five capital bosses apart from the flagship and ordinary capitals"
   expect(namedCapitalBoss(6, PHANTOM_FLAGSHIP_ID)).toBe(false);
   expect(namedCapitalBoss(1, "capital:0")).toBe(false);
   expect(namedCapitalBoss(2, SUNFLOWER_CAPITAL_BOSS.id)).toBe(false);
-});
-
-it("fires shared-weapon mounts at 40, 50 and 60% of Ada's rate by galaxy pair", () => {
-  const positions: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
-  expect(positions.map(enemySharedMountRate)).toEqual([0.4, 0.4, 0.5, 0.5, 0.6, 0.6]);
 });

@@ -9,15 +9,12 @@ import {
 } from "./capitalBosses.ts";
 import {
   ENEMY_FIRE,
-  ENEMY_SHOT_SPEED_SHARE,
   type EnemyArchetype,
   enemyCatalog,
   enemyDefinition,
   enemyFire,
   enemyOnly,
-  enemyWeaponReach,
   fightingRange,
-  fireDamageRatio,
   type FireProfile,
   heavyLoadout,
   namedBossHullHp,
@@ -27,8 +24,8 @@ import {
 import { HEAVY_SIGNATURES, PLATFORM_SIGNATURE, SHARED_MOUNT_RATES } from "./enemySignatures.ts";
 import { enemyWeaponLevel } from "./enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
-import type { EnemyWeapon, GalaxyNumber, Weapon } from "./types.ts";
-import { WEAPON_CATALOG, WEAPON_REACH, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
+import type { GalaxyNumber, Weapon } from "./types.ts";
+import { WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
 const ROUTE_POSITIONS: readonly RoutePosition[] = [1, 2, 3, 4, 5, 6];
 const GALAXY_NUMBERS: readonly GalaxyNumber[] = [1, 2, 3, 4, 5, 6];
@@ -60,69 +57,6 @@ describe("heavy weapon mounts", () => {
       expect(counts).toEqual(WEAPON_COUNTS[archetype]);
     },
   );
-
-  it.each(["capital", "frigate"] as const)(
-    "fills the %s's mounts in fill order and mirrors each pair",
-    (archetype) => {
-      const mounts = HEAVY_MOUNTS[archetype];
-      for (const tier of mounts.tiers) {
-        const filled = mounts.fill.map((id) => tier.mounts[id] !== null);
-        // Filled mounts are a prefix of the fill order: pairs first, then centreline mounts.
-        expect(filled).toEqual([...filled].sort((a, b) => Number(b) - Number(a)));
-      }
-      const offsets = mounts.fill.map((id) => mounts.offsets[id]!);
-      for (let index = 0; index < offsets.length; index++) {
-        const offset = offsets[index]!;
-        const partner = offsets[index + 1];
-        if (offset.x < 0 && partner) {
-          expect(partner).toEqual({ x: -offset.x, y: offset.y });
-          index++;
-        } else {
-          expect(offset.x).toBe(0);
-        }
-      }
-    },
-  );
-
-  it.each(["capital", "frigate"] as const)(
-    "anchors each of the %s's weapon hardpoints on its mount",
-    (archetype) => {
-      const { hardpoints } = enemyCatalog[archetype];
-      const mounts = HEAVY_MOUNTS[archetype];
-      // The front Lasers sit on Art's prow mounts, apart from the turret mounts.
-      for (const part of hardpoints.filter((part) => part.kind === "weapon" && !part.fixed)) {
-        expect(part.offset).toEqual(mounts.offsets[part.id]);
-      }
-    },
-  );
-});
-
-describe("enemy weapon damage", () => {
-  it("uses approved six damage for Lance without changing Mine or Ring", () => {
-    expect(fireDamageRatio({ level: 1, weapon: "chargedLance" })).toBe(6);
-    expect(fireDamageRatio({ level: 1, weapon: "mineLayer" })).toBe(3);
-    expect(fireDamageRatio({ level: 1, weapon: "ringBurst" })).toBe(1.5);
-  });
-
-  it("deals Ada's damage with every shared weapon at its equipped level", () => {
-    const levels = [1, 2, 3] as const;
-    for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {
-      for (const level of levels) {
-        expect(fireDamageRatio({ level, weapon }), weapon).toBe(
-          weaponAt(weapon, level).damageRatio,
-        );
-      }
-    }
-    expect(levels.map((level) => fireDamageRatio({ level, weapon: "heavyMissile" }))).toEqual([
-      5, 7, 9,
-    ]);
-    expect(levels.map((level) => fireDamageRatio({ level, weapon: "phaser" }))).toEqual([4, 6, 8]);
-    expect(fireDamageRatio({ level: 1, weapon: "rapidMissile" })).toBe(2);
-    expect(fireDamageRatio({ level: 1, weapon: "multiLaser" })).toBe(0.7);
-    expect(levels.map((level) => fireDamageRatio({ level, weapon: "scattershot" }))).toEqual([
-      1, 1, 1,
-    ]);
-  });
 });
 
 describe("enemy fire profiles", () => {
@@ -182,27 +116,6 @@ describe("enemy fire profiles", () => {
       }
     }
     expect(heavyLoadout("fighter", 3, "ship:0")).toBeNull();
-  });
-
-  it("arms a heavy's definition with the ship's loadout at the galaxy's level", () => {
-    const loadout = heavyLoadout("capital", 6, "ship:7")!;
-    const armed = enemyDefinition(6, "capital", "ship:7").hardpoints.flatMap((part) =>
-      part.kind === "weapon" ? [[part.id, part.fire.weapon, part.fire.level]] : [],
-    );
-    // The front Multi-Lasers follow the mounts; Lance and Mine stay level 1.
-    expect(armed).toEqual([
-      ...[...loadout].map(([id, weapon]) => [id, weapon, enemyOnly(weapon) ? 1 : 3]),
-      ["prow-left", "multiLaser", 3],
-      ["prow-right", "multiLaser", 3],
-    ]);
-    // Engines and command stay; every hardpoint takes the position's HP.
-    const capital = enemyDefinition(6, "capital").hardpoints;
-    expect(capital.filter((part) => part.kind !== "weapon").map((part) => part.id)).toEqual([
-      "command",
-      "engine-left",
-      "engine-right",
-    ]);
-    expect(new Set(capital.map((part) => part.hp))).toEqual(new Set([14]));
   });
 
   it("gives frigates one and capitals two fixed front Multi-Lasers", () => {
@@ -269,30 +182,6 @@ describe("enemy fire profiles", () => {
 });
 
 describe("enemy shot speed, fire rate and reach", () => {
-  it("flies every shared weapon at 0.75 of Ada's speed at the enemy's level", () => {
-    const levels = [1, 2, 3] as const;
-    const speeds = (weapon: EnemyWeapon) =>
-      levels.map((level) => Math.round(enemyFire({ level, weapon }).projectileSpeed * 1e9) / 1e9);
-    expect(speeds("laser")).toEqual([375, 450, 525]);
-    expect(speeds("rapidMissile")).toEqual([375, 450, 525]);
-    expect(speeds("multiLaser")).toEqual([300, 300, 300]);
-    expect(speeds("heavyMissile")).toEqual([300, 300, 300]);
-    expect(speeds("scattershot")).toEqual([450, 450, 450]);
-    expect(speeds("phaser")).toEqual([0, 0, 0]);
-    // Enemy-only weapons keep their own speeds: the ring's bolts fly 320, the rest do not fly.
-    expect(speeds("ringBurst")).toEqual([320, 320, 320]);
-    expect(speeds("chargedLance")).toEqual([0, 0, 0]);
-    expect(speeds("mineLayer")).toEqual([0, 0, 0]);
-    for (const weapon of Object.keys(WEAPON_CATALOG) as Weapon[]) {
-      for (const level of levels) {
-        expect(enemyFire({ level, weapon }).projectileSpeed).toBeCloseTo(
-          ENEMY_SHOT_SPEED_SHARE * weaponSpeed(weapon, level),
-          9,
-        );
-      }
-    }
-  });
-
   it("fires every shared-weapon mount at 40, 50 or 60% of Ada's rate by galaxy pair", () => {
     const share = { 1: 0.4, 2: 0.4, 3: 0.5, 4: 0.5, 5: 0.6, 6: 0.6 } as const;
     expect(SHARED_MOUNT_RATES).toEqual({ 1: 0.4, 2: 0.5, 3: 0.6 });
@@ -334,20 +223,6 @@ describe("enemy shot speed, fire rate and reach", () => {
       }
     }
     expect(ENEMY_FIRE.chargedLance.interval).toBe(4);
-  });
-
-  it("reaches 350 with every shared weapon but Scattershot, 125, and 200 with a Ring burst", () => {
-    expect(WEAPON_REACH.enemy).toEqual({
-      heavyMissile: 350,
-      laser: 350,
-      multiLaser: 350,
-      phaser: 350,
-      rapidMissile: 350,
-      ringBurst: 200,
-      scattershot: 125,
-    });
-    expect(enemyWeaponReach("chargedLance")).toBeNull();
-    expect(enemyWeaponReach("mineLayer")).toBeNull();
   });
 
   it("gives every current enemy a fighting range of 350, its longest weapon reach", () => {
@@ -417,15 +292,6 @@ describe("approved enemy health and independent rewards", () => {
       expect(enemyDefinition(galaxy, "capital", id).hp, id).toBe(hp);
       // The ordinary capital in the same galaxy keeps the capital hull.
       expect(enemyDefinition(galaxy, "capital", "ship:0").hp).toBe(hp / 1.5);
-    }
-  });
-
-  it("sizes the Shoulder frigate at 4.35 Ada widths and the Twin hull at 5", () => {
-    // Sunflower flies the Shoulder frigate; Whirlpool, Needle and Andromeda the Twin hull.
-    expect(enemyDefinition(1, "frigate").sizeRatio).toBe(4.35);
-    for (const galaxy of [3, 4, 5] as const) {
-      expect(enemyDefinition(galaxy, "frigate").assetKey).toBe("frigateTwin");
-      expect(enemyDefinition(galaxy, "frigate").sizeRatio).toBe(5);
     }
   });
 

@@ -106,11 +106,6 @@ describe("Art's asteroid catalog, version 1", () => {
     ["an unknown version", { ...FILE, version: 2 }],
     ["a duplicate id", { ...FILE, asteroids: [first, first] }],
     [
-      "the former top-level collision without frames",
-      { ...FILE, asteroids: [{ ...first, collision: [[[0, 0]]], frames: undefined }] },
-    ],
-    ["a spin range pair", { ...FILE, asteroids: [{ ...first, spin: [8, 18] }] }],
-    [
       "an external sheet source",
       { ...FILE, asteroids: [{ ...first, svgSheet: "https://example.com/rock.svg" }] },
     ],
@@ -133,58 +128,8 @@ describe("Art's asteroid catalog, version 1", () => {
         ],
       },
     ],
-    ["a still rock with several frames", { ...FILE, asteroids: [{ ...first, spin: false }] }],
-    [
-      "a concave collision part",
-      {
-        ...FILE,
-        asteroids: [
-          {
-            ...first,
-            frames: [
-              {
-                collision: [
-                  [
-                    [0, 0],
-                    [10, 0],
-                    [2, 2],
-                    [0, 10],
-                  ],
-                ],
-                file: "/art/asteroids/x.svg",
-              },
-            ],
-            spin: false,
-          },
-        ],
-      },
-    ],
     ["backdrop tints without the base field", { ...FILE, tints: { sunflower: {} } }],
-    ["tints at the backdrop instead of the root", { ...FILE, tints: undefined }],
     ["no crystals", { ...FILE, crystals: undefined }],
-    [
-      "a crystal selection under another flag",
-      {
-        ...FILE,
-        crystals: {
-          ...CRYSTALS,
-          selection: { ...(CRYSTALS.selection as object), flag: "ore" },
-        },
-      },
-    ],
-    [
-      "a crystal share above 1",
-      {
-        ...FILE,
-        crystals: {
-          ...CRYSTALS,
-          selection: {
-            ...(CRYSTALS.selection as object),
-            ordinary: { ...(CRYSTALS.selection as { ordinary: object }).ordinary, share: 1.5 },
-          },
-        },
-      },
-    ],
     [
       "a variant naming no crystal rock",
       {

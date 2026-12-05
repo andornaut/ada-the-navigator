@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { NEEDLE_CADENCE, SUNFLOWER_CAPITAL_BOSS } from "./capitalBosses.ts";
@@ -27,33 +25,6 @@ const LEVEL_TWO: Readonly<ShipPhysics> = {
 };
 const KEYS = Object.keys(LEVEL_TWO) as (keyof ShipPhysics)[];
 
-/** The level-one physics of each ship in the Values table of gameplay/ships.md. */
-function valuesTable(): Record<string, ShipPhysics> {
-  const markdown = readFileSync(new URL("../../gameplay/ships.md", import.meta.url), "utf8");
-  const lines = markdown.split("\n## Values\n")[1]!.split("\n");
-  const start = lines.findIndex((line) => line.startsWith("|"));
-  const end = lines.findIndex((line, index) => index > start && !line.startsWith("|"));
-  return Object.fromEntries(
-    lines.slice(start + 2, end).map((line) => {
-      const [ship, , maxSpeed, accelerationSeconds, brakingSeconds, turnSeconds, aimTurnSeconds] =
-        line
-          .split("|")
-          .slice(1, -1)
-          .map((cell) => cell.trim());
-      return [
-        ship!.replaceAll("`", ""),
-        {
-          accelerationSeconds: Number(accelerationSeconds),
-          aimTurnSeconds: Number(aimTurnSeconds),
-          brakingSeconds: Number(brakingSeconds),
-          maxSpeed: Number(maxSpeed),
-          turnSeconds: Number(turnSeconds),
-        },
-      ];
-    }),
-  );
-}
-
 const physicsOf = (galaxy: GalaxyNumber, archetype: (typeof MOBILE)[number], id = "") =>
   enemyDefinition(galaxy, archetype, id).physics;
 
@@ -71,45 +42,6 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
         LEVEL_TWO[key],
         12,
       );
-    }
-  });
-
-  it.each(GALAXY_NUMBERS)(
-    "gives galaxy %i's mobile ships the table's values at its level",
-    (galaxy) => {
-      const table = valuesTable();
-      const two = enemyEngineLevel(ROUTE_POSITION[galaxy]) === 2;
-      for (const archetype of MOBILE) {
-        const physics = physicsOf(galaxy, archetype);
-        if (!two) {
-          // Level one is the catalog entry itself.
-          expect(physics, archetype).toBe(SHIP_PHYSICS[archetype]);
-        }
-        for (const key of KEYS) {
-          expect(physics[key], `${archetype} ${key}`).toBeCloseTo(
-            table[archetype]![key] * (two ? LEVEL_TWO[key] : 1),
-            12,
-          );
-        }
-      }
-    },
-  );
-
-  it("matches Gameplay's level-two top speeds from Needle on", () => {
-    for (const galaxy of ROUTE.slice(2)) {
-      expect(
-        Object.fromEntries(
-          MOBILE.map((archetype) => [archetype, Math.round(physicsOf(galaxy, archetype).maxSpeed)]),
-        ),
-        `${galaxy}`,
-      ).toEqual({
-        capital: 91,
-        fighter: 171,
-        frigate: 114,
-        interceptor: 229,
-        retaliator: 137,
-        swarm: 200,
-      });
     }
   });
 

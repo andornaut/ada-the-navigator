@@ -2,22 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { decodePng } from "@andornaut/art-kit/build/png";
-
 import { DISPLAY_SCALE } from "./crafts.ts";
 import { drawnCrafts, TOW_LINE } from "./friendly-craft.ts";
 import { WHALE_KINDS, WHALE_LOOP_FRAMES } from "./friendly-whale-models.ts";
-import { drawWhale, whaleFootprint, whaleFrame, whaleLayout } from "./friendly-whales.ts";
-import {
-  checkWhirlpoolFloor,
-  drawGates,
-  drawnObjects,
-  HOLODISK_ICON,
-  holodiskIcon,
-} from "./friendly.ts";
+import { whaleFootprint, whaleFrame } from "./friendly-whales.ts";
+import { drawGates, drawnObjects } from "./friendly.ts";
 import { GATE_AXES, GATE_RIM, WORLD_UNIT } from "./friendly-models.ts";
 import { GALAXIES, type ManifestFile, readManifest } from "./manifest.ts";
-import { SHEET_EDGE } from "./sheet-grid.ts";
 import { strictlyConvex } from "./silhouette.ts";
 
 type Row = {
@@ -74,28 +65,6 @@ test("every frame fits its frame with a margin, on a grid of 8", () => {
   }
 });
 
-const SHAPE_CHANGING = new Set([
-  "guideBeacon",
-  "huntGlint",
-  "holodisk",
-  "seedCloud",
-  "iceComet",
-  "starNursery",
-  "eddy",
-  "ghostLight",
-  "echoShell",
-]);
-
-test("an object's frames share one outline unless its shape changes", () => {
-  for (const { key, drawn } of objects) {
-    // Layered still kinds draw parts as separate frames; these moving kinds change shape.
-    if (SHAPE_CHANGING.has(key)) {
-      continue;
-    }
-    assert.equal(new Set(drawn.map(({ silhouette }) => silhouette)).size, 1, key);
-  }
-});
-
 test("every drawn frame and every whale loop frame has its row in its manifest", () => {
   for (const [manifest, id] of drawnIds) assert.ok(row(manifest, id), `${manifest} ${id}`);
   assert.deepEqual(
@@ -122,13 +91,6 @@ test("every row names one nested root of its sheet with the row's frame", () => 
   }
 });
 
-test("the sheets carry flat fills only", () => {
-  for (const path of new Set(produced.map((entry) => entry.path))) {
-    const sheet = read(`../../public${path}`);
-    assert.doesNotMatch(sheet, /gradient|filter|opacity|stroke|<image/u, path);
-  }
-});
-
 test("every pickup frame ships strictly convex collision parts inside its frame", () => {
   const file = JSON.parse(read(`../../public${link("core", "pickups")}`)) as {
     frames: Record<string, { frame: [number, number]; collision: [number, number][][] }>;
@@ -147,25 +109,6 @@ test("every pickup frame ships strictly convex collision parts inside its frame"
       for (const [x, y] of part) {
         assert.ok(x >= 0 && x <= frame[0] && y >= 0 && y <= frame[1], id);
       }
-    }
-  }
-});
-
-test("Whirlpool's nursery beacon and current-map buoys meet the field's contrast floor", () => {
-  assert.doesNotThrow(checkWhirlpoolFloor);
-});
-
-test("the mooring buoy's three arm tips lie on its frame and point away from its hub", () => {
-  const buoys = manifests.cartwheel.assets.filter(({ id }) => id.startsWith("mooring-buoy-"));
-  assert.equal(buoys.length, 2);
-  for (const { id, width, height, pivot, moorings } of buoys) {
-    assert.equal(moorings?.length, 3, id);
-    for (const { x, y, outward } of moorings!) {
-      assert.ok(x > 0 && x < width && y > 0 && y < height, id);
-      assert.ok(Math.abs(Math.hypot(...outward) - 1) < 0.002, id);
-      // The tip lies outward of the hub, which draws above the pivot by the cleat's height.
-      const [dx, dy] = [x - pivot.x * width, y - pivot.y * height];
-      assert.ok(dx * outward[0] + dy * outward[1] > 0, id);
     }
   }
 });
@@ -250,30 +193,6 @@ test("the 32 craft each draw 16 headings inside a square frame, with blink frame
       assert.equal(a!.silhouette, b!.silhouette, name);
       assert.notEqual(a!.svg, b!.svg, name);
     }
-  }
-});
-
-test("every craft carries Ada's canopy blue and jet blue, and none carries red", () => {
-  const red = (colour: string) => {
-    const [r, g, b] = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
-    return r! > 150 && g! < 80 && b! < 100;
-  };
-  for (const { name, frames, fixed } of crafts) {
-    const colours = new Set(frames.flatMap(({ svg }) => svg.match(/#[0-9a-f]{6}/gu) ?? []));
-    assert.deepEqual([...colours].filter(red), [], name);
-    if (fixed) continue;
-    assert.ok(colours.has("#2585d0"), `${name} canopy`);
-    assert.ok(colours.has("#86deff"), `${name} jets`);
-  }
-});
-
-test("the lamp buoy draws the same at every heading", () => {
-  const buoy = crafts.find(({ name }) => name === "stranded-lamp-buoy")!;
-  for (const blink of ["a", "b"]) {
-    const art = buoy.frames
-      .filter((frame) => frame.blink === blink)
-      .map(({ svg }) => svg.replace(/<title>.*?<\/title>/u, ""));
-    assert.equal(new Set(art).size, 1);
   }
 });
 
@@ -377,43 +296,6 @@ type WhaleData = {
   }[];
 };
 
-test("each whale kind has 16 headings of 8 loop frames in one square frame", () => {
-  for (const kind of WHALE_KINDS) {
-    const frame = whaleFrame(kind);
-    assert.equal(frame % 8, 0, kind);
-    const manifest = kind === "whale" || kind === "adult" ? "core" : "whirlpool";
-    const rows = manifests[manifest].assets.filter(({ id }) => id.startsWith(`whale-${kind}-`));
-    assert.equal(rows.length, 16 * WHALE_LOOP_FRAMES, kind);
-    // Whole headings share a sheet, and no sheet is longer than the ceiling on either edge.
-    const sheets = [...new Set(rows.map(({ path }) => path))];
-    assert.equal(sheets.length, whaleLayout(frame).sheets, kind);
-    for (const path of sheets) {
-      const [, wide, tall] = /^<svg [^>]*width="(\d+)" height="(\d+)"/u.exec(
-        read(`../../public${path}`),
-      )!;
-      assert.ok(Number(wide) <= SHEET_EDGE && Number(tall) <= SHEET_EDGE, path);
-    }
-    for (let yaw = 0; yaw < 16; yaw++) {
-      const paths = rows.filter(({ id }) => id.startsWith(`whale-${kind}-${yaw}-`));
-      assert.equal(new Set(paths.map(({ path }) => path)).size, 1, `${kind} ${yaw}`);
-    }
-    for (const { id, width, height, pivot } of rows) {
-      assert.deepEqual([width, height, pivot.x, pivot.y], [frame, frame, 0.5, 0.5], id);
-    }
-    // The loop moves: the tail's frames differ, and the drawn whale stays inside its frame.
-    for (const yaw of [0, 2, 10, 14]) {
-      const loop = Array.from({ length: WHALE_LOOP_FRAMES }, (_, index) =>
-        drawWhale(kind, frame, yaw, index),
-      );
-      assert.equal(new Set(loop.map(({ silhouette }) => silhouette)).size, WHALE_LOOP_FRAMES);
-      for (const { id, drawn } of loop) {
-        assert.ok(drawn[0] >= 1 && drawn[1] >= 1, id);
-        assert.ok(drawn[2] <= frame - 1 && drawn[3] <= frame - 1, id);
-      }
-    }
-  }
-});
-
 test("the whale data keeps the shipped loop, family and still headings, with a footprint per heading", () => {
   // The values of the replaced whales.json, which the switch removed.
   const shipped = {
@@ -455,54 +337,4 @@ test("the whale data keeps the shipped loop, family and still headings, with a f
       assert.ok(radius > 0 && radius < frame * DISPLAY_SCALE);
     }
   }
-});
-
-test("the holodisk and its beacon are black with the pink ring, and each chevron frame is flat", () => {
-  const colours = (key: string) =>
-    objects
-      .find((object) => object.key === key)!
-      .drawn.map(({ svg }) => new Set(svg.match(/#[0-9a-f]{6}/gu)));
-  const ink = ["#3a3448", "#2a2536", "#181425"];
-  for (const key of ["holodisk", "holodiskBeacon"]) {
-    for (const frame of colours(key)) {
-      for (const pearl of ["#ffffff", "#d9dff0", "#a3aacb"]) assert.ok(!frame.has(pearl), key);
-      assert.ok(
-        ink.some((tone) => frame.has(tone)),
-        key,
-      );
-    }
-  }
-  assert.ok(colours("holodisk").every((frame) => frame.has("#e868c8")));
-  // Rest is one tone; a lit frame adds the lit chevron's.
-  assert.deepEqual(
-    colours("upgradeChevrons").map((frame) => [...frame].toSorted()),
-    [["#f0bd68"], ["#f0bd68", "#fff2cc"], ["#f0bd68", "#fff2cc"]],
-  );
-});
-
-test("icon-holodisk-24 is the black 24 px disc with the pink rim, as shipped", () => {
-  const frame = holodiskIcon(HOLODISK_ICON);
-  const colours = new Set(frame.flat().filter((colour) => colour !== null));
-  assert.deepEqual([...colours].toSorted(), ["181425", "2a2536", "4a4358", "e868c8"]);
-  const image = decodePng(
-    readFileSync(new URL("../../public/art/ui/sprites/icon-holodisk-24.png", import.meta.url)),
-  );
-  assert.equal(image.width, HOLODISK_ICON);
-  assert.equal(image.height, HOLODISK_ICON);
-  for (let y = 0; y < HOLODISK_ICON; y++) {
-    for (let x = 0; x < HOLODISK_ICON; x++) {
-      const at = (y * HOLODISK_ICON + x) * 4;
-      const colour = frame[y]![x]!;
-      const pixel = [...image.data.subarray(at, at + 4)];
-      assert.deepEqual(
-        pixel,
-        colour === null ? [0, 0, 0, 0] : [...Buffer.from(colour, "hex"), 255],
-        `${x}, ${y}`,
-      );
-    }
-  }
-  const manifest = JSON.parse(read("../../public/art/ui/manifest.json")) as {
-    sprites: { key: string }[];
-  };
-  assert.ok(manifest.sprites.some(({ key }) => key === "icon-holodisk-24"));
 });

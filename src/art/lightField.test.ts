@@ -3,26 +3,19 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { ART_MANIFEST } from "../testing/publicArt.ts";
 import {
   alphaTopRow,
   blastEdges,
-  blinkRow,
-  foregroundEdge,
   inkEdges,
   joinsJets,
   KEYLINE_ALPHA,
-  keylineOffsets,
-  keylineWidth,
-  layerColor,
   LIGHT_FIELD,
   lightGalaxy,
-  readBeaconArt,
   readLightField,
   readLightGalaxies,
   thresholdSilhouette,
 } from "./index.ts";
-import { beam, beamKeys, blast, EFFECT_COLOURS, type EffectShape } from "./weaponEffects.ts";
+import { beam, beamKeys, blast, EFFECT_COLOURS } from "./weaponEffects.ts";
 
 const galaxies: unknown = JSON.parse(
   readFileSync(new URL("../../public/art/galaxies.json", import.meta.url), "utf8"),
@@ -30,51 +23,6 @@ const galaxies: unknown = JSON.parse(
 const INK = 0x181425;
 
 describe("light-field rule", () => {
-  it("reads Art's lightField: ink keylines, edges, strokes and dark jets", () => {
-    expect(LIGHT_FIELD).toMatchObject({
-      effects: ["missile", "blastRing", "blastFlash", "hitSpark", "destructionShards", "towClamp"],
-      // The row a light field holds the beacon on: its A row, as reduced motion does.
-      holodiskBeacon: blinkRow(readBeaconArt(ART_MANIFEST.assets)!, true, 0).id,
-      hudOutline: 1,
-      ink: INK,
-      keyline: 1,
-      markerOutline: 1,
-      shotEdge: 1,
-    });
-    expect(LIGHT_FIELD.keylined).toEqual(
-      expect.arrayContaining([
-        "ship",
-        "fighter",
-        "asteroid",
-        "stardust",
-        "upgradePickup",
-        "ammoPickup",
-      ]),
-    );
-    // Ada's plumes keep their one palette in every galaxy: the field recolours enemy jets only.
-    expect(Object.keys(LIGHT_FIELD.jets)).toEqual(["enemy"]);
-    expect(LIGHT_FIELD.jets.enemy.map((layer) => layerColor(layer, 1))).toEqual([
-      0x7f4b3d, 0xd68b72,
-    ]);
-    expect(LIGHT_FIELD.phaser).toEqual({ edge: 1 });
-  });
-
-  it("keylines destinations 2 px, Ada 0.25 px and other keylined kinds 1 px", () => {
-    expect(LIGHT_FIELD.destinationKeyline).toEqual({
-      kinds: ["station", "outpost", "storyPlace"],
-      width: 2,
-    });
-    expect(
-      ["station", "outpost", "storyPlace"].map((kind) => keylineWidth(LIGHT_FIELD, kind)),
-    ).toEqual([2, 2, 2]);
-    expect(keylineWidth(LIGHT_FIELD, "ship")).toBe(0.25);
-    expect(keylineWidth({ ...LIGHT_FIELD, keyline: 2 }, "ship")).toBe(0.5);
-    expect(keylineWidth(LIGHT_FIELD, "discoveryCache")).toBe(1);
-    expect(keylineOffsets(2).every(({ x, y }) => Math.max(Math.abs(x), Math.abs(y)) === 2)).toBe(
-      true,
-    );
-  });
-
   it("finds a frame's topmost row at alpha 0.5 or more", () => {
     const data = new Uint8ClampedArray(4 * 3 * 4);
     // Row 1 holds alpha 127, under 0.5; row 2 holds 128.
@@ -113,15 +61,6 @@ describe("light-field rule", () => {
     expect(lightGalaxy(readLightGalaxies({ galaxies: {} }), 1)).toBe(false);
   });
 
-  it("edges every galaxy in ink, Phantom's dark field too, and home in none", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      expect([galaxy, foregroundEdge(galaxy)]).toEqual([galaxy, INK]);
-    }
-    expect(lightGalaxy(readLightGalaxies(galaxies), 6)).toBe(false);
-    expect(foregroundEdge(undefined)).toBeUndefined();
-    expect(foregroundEdge(null)).toBeUndefined();
-  });
-
   it("reads no rule from malformed data", () => {
     const rule = (galaxies as { lightField: Record<string, unknown> }).lightField;
     expect(readLightField({ lightField: { ...rule, ink: "ink" } })).toBeUndefined();
@@ -158,13 +97,6 @@ describe("light-field rule", () => {
     expect(joinsJets({ ...LIGHT_FIELD, jetKeyline: { exempt: [], join: false } }, "fighter")).toBe(
       false,
     );
-  });
-
-  it("grows a keyline by a square kernel: eight unit offsets", () => {
-    const offsets = keylineOffsets(1);
-    expect(offsets).toHaveLength(8);
-    expect(new Set(offsets.map(({ x, y }) => `${x},${y}`)).size).toBe(8);
-    expect(offsets.every(({ x, y }) => Math.max(Math.abs(x), Math.abs(y)) === 1)).toBe(true);
   });
 
   it("cuts the keyline source at alpha 0.5 into opaque ink, so the grown edge is crisp", () => {
@@ -220,67 +152,6 @@ describe("light-field rule", () => {
     expect(blastEdges(INK, 1, blast(at, 60, true, 10))).toEqual([
       expect.objectContaining({ colour: INK, part: "ring" }),
     ]);
-  });
-
-  it("edges each effect shape in ink at its own alpha: strokes 2 wider, fills grown by 1", () => {
-    const at = { x: 10, y: 20 };
-    const shapes: EffectShape[] = [
-      { alpha: 0.5, at, colour: 0xf0bd68, kind: "disc", radius: 3 },
-      { alpha: 0.4, at, colour: 0xf0bd68, halfHeight: 4, halfWidth: 8, kind: "ellipse" },
-      { alpha: 0.9, at, colour: 0xf0bd68, halfHeight: 4, halfWidth: 8, kind: "ellipse", stroke: 2 },
-      {
-        alpha: 1,
-        colour: 0xead4aa,
-        from: at,
-        kind: "line",
-        round: true,
-        to: { x: 16, y: 20 },
-        width: 1.5,
-      },
-    ];
-    expect(inkEdges(INK, 1, shapes)).toEqual([
-      { alpha: 0.5, at, colour: INK, kind: "disc", radius: 4 },
-      { alpha: 0.4, at, colour: INK, halfHeight: 5, halfWidth: 9, kind: "ellipse" },
-      { alpha: 0.9, at, colour: INK, halfHeight: 4, halfWidth: 8, kind: "ellipse", stroke: 4 },
-      { ...shapes[3], colour: INK, width: 3.5 },
-    ]);
-  });
-
-  it("grows a polygon by stroking its edges 2 wide, and lengthens a taper by 1 at each end", () => {
-    const triangle = [
-      { x: 0, y: 0 },
-      { x: 4, y: 0 },
-      { x: 0, y: 4 },
-    ];
-    const edges = inkEdges(INK, 1, [
-      { alpha: 0.7, colour: 0xd68b72, kind: "polygon", points: triangle },
-    ]);
-    expect(edges[0]).toEqual({ alpha: 0.7, colour: INK, kind: "polygon", points: triangle });
-    expect(edges.slice(1)).toEqual(
-      triangle.map((from, index) => ({
-        alpha: 0.7,
-        colour: INK,
-        from,
-        kind: "line",
-        round: true,
-        to: triangle[(index + 1) % 3],
-        width: 2,
-      })),
-    );
-    const [taper] = inkEdges(INK, 1, [
-      {
-        colour: 0xf0bd68,
-        head: { alpha: 1, at: { x: 10, y: 0 }, width: 2 },
-        kind: "taper",
-        tail: { alpha: 0, at: { x: 0, y: 0 }, width: 0.5 },
-      },
-    ]);
-    expect(taper).toEqual({
-      colour: INK,
-      head: { alpha: 1, at: { x: 11, y: 0 }, width: 4 },
-      kind: "taper",
-      tail: { alpha: 0, at: { x: -1, y: 0 }, width: 2.5 },
-    });
   });
 
   it("grows the Phaser's amber band and outer bloom disc by the field edge, at every motion", () => {

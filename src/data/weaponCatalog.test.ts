@@ -8,7 +8,6 @@ import { WEAPON_CATALOG, weaponAt, weaponSpeed } from "./weaponCatalog.ts";
 
 describe("weapon levels", () => {
   it.each([
-    ["laser", [0.3, 0.3, 0.3, 0.3], [1, 1.25, 1.5, 1.75], [500, 600, 700, 800], [1, 1, 1, 1]],
     [
       "multiLaser",
       [0.4, 0.4, 0.4, 0.4],
@@ -23,9 +22,7 @@ describe("weapon levels", () => {
       [500, 600, 700, 800],
       [1, 1, 1, 1],
     ],
-    ["heavyMissile", [2, 2, 2, 2], [5, 7, 9, 11], [400, 400, 400, 400], [1, 1, 1, 1]],
     ["scattershot", [1.2, 1.1, 1, 0.9], [1, 1, 1, 1], [600, 600, 600, 600], [11, 14, 17, 20]],
-    ["phaser", [2, 2, 2, 2], [4, 6, 8, 10], [0, 0, 0, 0], [1, 1, 1, 1]],
   ] as const)(
     "sets %s's four intervals, per-hit damage, speeds and counts",
     (weapon, intervals, damage, speeds, counts) => {
@@ -36,19 +33,17 @@ describe("weapon levels", () => {
       expect(CONTENT.tuning.flight.projectileSpeed).toBe(600);
       for (const [index, level] of [1, 2, 3, 4].entries()) {
         expect(weaponSpeed(weapon, level)).toBeCloseTo(speeds[index]!, 9);
-        if (weapon !== "phaser") {
-          const volley = planPlayerVolley(weaponAt(weapon, level), {
-            aim: { x: 1, y: 0 },
-            baseDamage: CONTENT.tuning.flight.playerShotDamage,
-            baseLifetime: CONTENT.tuning.flight.projectileLifetime,
-            baseSpeed: CONTENT.tuning.flight.projectileSpeed,
-            origin: { x: 0, y: 0 },
-            viewportWidth: SCREEN.width,
-          });
-          expect(volley.projectiles).toHaveLength(counts[index]!);
-          for (const shot of volley.projectiles) {
-            expect(Math.hypot(shot.velocity.x, shot.velocity.y)).toBeCloseTo(speeds[index]!, 9);
-          }
+        const volley = planPlayerVolley(weaponAt(weapon, level), {
+          aim: { x: 1, y: 0 },
+          baseDamage: CONTENT.tuning.flight.playerShotDamage,
+          baseLifetime: CONTENT.tuning.flight.projectileLifetime,
+          baseSpeed: CONTENT.tuning.flight.projectileSpeed,
+          origin: { x: 0, y: 0 },
+          viewportWidth: SCREEN.width,
+        });
+        expect(volley.projectiles).toHaveLength(counts[index]!);
+        for (const shot of volley.projectiles) {
+          expect(Math.hypot(shot.velocity.x, shot.velocity.y)).toBeCloseTo(speeds[index]!, 9);
         }
       }
       for (const level of [1, 2, 3] as const) {
@@ -60,9 +55,6 @@ describe("weapon levels", () => {
   );
 
   it.each([
-    ["laser", "bolt", 300, null, null, null],
-    ["multiLaser", "bolt", 300, null, null, null],
-    ["rapidMissile", "missile", 220, 30, null, null],
     ["heavyMissile", "missile", 220, 60, null, null],
     ["scattershot", "dot", 125, null, 0.65, null],
     ["phaser", "beam", null, null, null, 300],

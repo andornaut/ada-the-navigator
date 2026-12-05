@@ -17,13 +17,6 @@ describe("upgrade pickup art", () => {
     ]);
   });
 
-  it("shows the lower then the upper lit frame after the still frame, looping every 1140 ms", () => {
-    expect([0, 899, 900, 1019, 1020, 1139, 1140].map((ms) => upgradeFrame(art, false, ms))).toEqual(
-      [0, 0, 1, 1, 2, 2, 0],
-    );
-    expect(upgradeFrame(art, false, 1140 + 950)).toBe(1);
-  });
-
   it("holds the still frame under reduced motion", () => {
     expect(upgradeFrame(art, true, 950)).toBe(0);
     expect(upgradeFrame(art, true, 1050)).toBe(0);

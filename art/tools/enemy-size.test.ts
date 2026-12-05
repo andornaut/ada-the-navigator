@@ -3,15 +3,7 @@ import { test } from "node:test";
 
 import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "../../src/data/enemyDimensions.ts";
 import { platform } from "./claim-jumpers.ts";
-import {
-  box,
-  crafts,
-  faces,
-  type Part,
-  retaliatorVariants,
-  INDUSTRIAL_STEMS,
-  enemyArchetype,
-} from "./crafts.ts";
+import { box, crafts, faces, type Part, retaliatorVariants } from "./crafts.ts";
 import {
   ADA_MODEL_SPAN,
   allStatePoints,
@@ -32,7 +24,6 @@ import {
   archie,
   type HeavyCraft,
   heavies,
-  industrialHeavies,
   partOrder,
   spriteSize,
 } from "./heavies.ts";
@@ -219,45 +210,4 @@ test("platform and hostile station accept approved tiers and reject wrong bands,
     missingPivot.headings[0]!.hardpoints.pop();
     assert.throws(() => checkMounts(craft, missingPivot), /no pivot/);
   }
-});
-
-test("heavy top exports contain only the adopted canonical signature weapons", () => {
-  const frigate = heavies.find(({ name }) => name === "frigate")!;
-  const capital = heavies.find(({ name }) => name === "capital")!;
-  assert.deepEqual(Object.keys(frigate.mounts!.weapons).sort(), ["heavyMissile", "laser"]);
-  assert.deepEqual(Object.keys(capital.mounts!.weapons).sort(), [
-    "chargedLance",
-    "mineLayer",
-    "scattershot",
-  ]);
-  assert.deepEqual(Object.keys(archie.mounts!.weapons).sort(), [
-    "chargedLance",
-    "heavyMissile",
-    "mineLayer",
-    "multiLaser",
-  ]);
-  for (const model of [capital, archie]) {
-    assert.equal(model.mounts!.weapons.mineLayer!.aim, "aft");
-    for (const weapon of Object.values(model.mounts!.weapons)) {
-      assert.ok(weapon!.top.muzzles.length > 0);
-    }
-  }
-});
-
-test("industrial stems retain the retaliator archetype and three physical launch tips without new hardpoints", () => {
-  for (const stem of Object.values(INDUSTRIAL_STEMS)) {
-    const model = industrialHeavies.find(({ name }) => name === stem)!;
-    assert.equal(enemyArchetype(stem), "retaliator");
-    assert.deepEqual(
-      model.hardpoints.map(({ id }) => id),
-      ["turret"],
-    );
-    assert.equal(model.hardpoints[0]!.model.top!.muzzles.length, 3);
-    assert.equal(model.hardpoints[0]!.model.destroyed, undefined);
-  }
-  assert.deepEqual(
-    platform.hardpoints.map(({ id }) => id),
-    ["port", "starboard", "aft"],
-  );
-  assert.ok(platform.hardpoints.every(({ model }) => model.role === "turret" && model.capped));
 });

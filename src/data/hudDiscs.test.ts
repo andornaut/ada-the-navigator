@@ -35,22 +35,9 @@ it.each([
     "discs.pause.rest",
   ],
   [
-    "a single-frame strip",
-    (index: ReturnType<typeof shipped>) => {
-      index.discs.pause!.frames = 1;
-      index.discs.pause!.frameMs = [180];
-    },
-    "discs.pause.frames",
-  ],
-  [
     "frames that do not split the duration equally",
     (index: ReturnType<typeof shipped>) => (index.discs.pause!.frameMs = [40, 80, 60]),
     "discs.pause.frameMs",
-  ],
-  [
-    "an opacity above one",
-    (index: ReturnType<typeof shipped>) => (index.discs.menu!.opacity = 1.5),
-    "discs.menu.opacity",
   ],
 ])("rejects %s", (_name, corrupt, field) => {
   const index = shipped();

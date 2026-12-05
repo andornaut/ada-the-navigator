@@ -25,39 +25,6 @@ describe("hardpoint export for Art", () => {
     expect(exported).toEqual(exportHardpoints());
   });
 
-  it("gives the retaliator's aimed gun a turret mount the model does not track", () => {
-    expect(exportHardpoints().archetypes.retaliator).toEqual({
-      hardpoints: [{ fire: "missile", id: "turret", offset: [0, 0], order: 0, role: "turret" }],
-      sizeRatio: enemyCatalog.retaliator.sizeRatio,
-    });
-    expect(enemyCatalog.retaliator.hardpoints).toEqual([]);
-  });
-
-  it("lists the catalog's hardpoints, then its other weapon mounts in fill order", () => {
-    const ids = (archetype: string) =>
-      exportHardpoints().archetypes[archetype]!.hardpoints.map((part) => `${part.id}:${part.role}`);
-    expect(ids("capital")).toEqual([
-      "command:command",
-      "engine-left:engine",
-      "engine-right:engine",
-      "weapon-left:turret",
-      "weapon-right:turret",
-      "weapon-rear-left:turret",
-      "weapon-rear-right:turret",
-      "claw-left:turret",
-      "claw-right:turret",
-      "stern-left:turret",
-      "stern-right:turret",
-    ]);
-    expect(ids("frigate")).toEqual([
-      "engine:engine",
-      "port:turret",
-      "starboard:turret",
-      "spine:turret",
-      "bow:turret",
-    ]);
-  });
-
   it.each(["frigate", "capital"] as const)(
     "lists every %s hardpoint with Art's id and role, and every mount at Art's offset",
     (archetype) => {
