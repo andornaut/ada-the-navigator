@@ -1261,6 +1261,40 @@ Phantom:
 - Quiet stretch: Astra: "Whatever is waiting, I'm not running this time." Ada:
   "Neither am I."
 
+### Contextual flight quips
+
+Choose one exchange from a matching pool. Play it once per save, marking it
+heard when it shows. Use the ordinary conversation cooldown and listen for
+the actual flight event. Hold only one such exchange in the optional queue.
+Recheck that its subject is still relevant when it can show or resume. These
+lines yield to warnings, story actions, quest guidance and outcome dialogue.
+Use the shared timed dialogue duration. Penny's “Woof! Woof!” remains the
+cue for sensing a point of interest.
+
+| Galaxy    | Eligibility                                                                                                                                                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Safe flight with the growers' food actually aboard, after Clover's handoff. Drop the quip when Ada delivers it or loses it.                                                                                                                                 |
+| Whirlpool | After the current lesson, Ada has ridden with the current for at least two seconds. Drop on exit or reversal. While guiding the calf, keep the guide's cues.                                                                                                |
+| Needle    | After Ada clears the four practice gates and flies out, before the Eye starts. Keep active course and repeatable race cues.                                                                                                                                 |
+| Andromeda | At or departing the repaired beacon after the repair commits, outside required story dialogue. Pip's returning-traffic line takes priority. Use the same pool on marked approaches after repair so the dark-beacon line cannot replay against a lit beacon. |
+| Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
+| Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
+
+| Galaxy    | Exchange                                                                            |
+| --------- | ----------------------------------------------------------------------------------- |
+| Sunflower | Penny: “Sniff, sniff.” Ada: “That basket is for the workshop.”                      |
+| Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”             |
+| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”     |
+| Whirlpool | Ada: “We're really moving now.” Astra: “We're going with the flow.”                 |
+| Needle    | Ada: “That last turn felt smoother.” Penny: “Huff.”                                 |
+| Needle    | Astra: “You had more room when you slowed down.” Ada: “I felt that.”                |
+| Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”               |
+| Andromeda | Ada: “Look how far the light reaches.” Astra: “Travelers can find their way again.” |
+| Cartwheel | Penny: “Ruff!” Ada: “That one goes in the hold, Penny.”                             |
+| Cartwheel | Ada: “Did you see that sparkle?” Astra: “We've got the ore aboard.”                 |
+| Phantom   | Penny: “Huff.” Astra: “I’d like to stay out here a little longer.”                  |
+| Phantom   | Ada: “Feels different out here now.” Astra: “We can take the long way home.”        |
+
 ## Captain Tally and Hammer
 
 These [Sunflower boss cues](quests.md#captain-tally) appear in the small
