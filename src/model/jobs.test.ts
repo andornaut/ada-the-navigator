@@ -710,6 +710,7 @@ describe("jobs in play", () => {
     const { model } = docked();
     const held = take(model, "survey");
     Object.assign(model.state.progress[1], { introduced: true, stage: 1 });
+    expect(model.state.progress[1].lastCompletedStationJob).toBeUndefined();
     expect(model.trackQuest(`job:1:${held.id}`)).toBe(true);
     const stardust = model.state.economy.stardust;
     expectJobIndicatorRange(model, held.target);
@@ -720,6 +721,7 @@ describe("jobs in play", () => {
     // Charting and the completed job count toward Cartographer and Helping Hand.
     expect(model.state.achievements.charted[1]).toEqual([held.target.id]);
     expect(model.state.achievements.jobs).toBe(1);
+    expect(model.state.progress[1].lastCompletedStationJob).toBe("survey");
     expect(model.state.achievements.unlocked).toContain("helpingHand");
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.trackedQuestIds).toEqual(["story:1:1"]);

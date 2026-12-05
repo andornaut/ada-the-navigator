@@ -215,7 +215,7 @@ describe("projects introduction", () => {
     const unlocked = resumed(model);
     const welcome = dock(unlocked);
     expect(welcome.split(STATION_KEEPER_COPY.projects)).toHaveLength(2);
-    expect(welcome.endsWith(` ${STATION_KEEPER_COPY.projects}`)).toBe(true);
+    expect(welcome.indexOf(STATION_KEEPER_COPY.projects)).toBeGreaterThan(0);
     expect(unlocked.state.seenConversations).toContain(projectsWelcomeKey(1));
     unlocked.undock();
     expect(dock(unlocked)).not.toContain(STATION_KEEPER_COPY.projects);
@@ -232,11 +232,10 @@ describe("projects introduction", () => {
     const welcome = dock(model);
     const opening = [
       STATION_KEEPER_COPY.intro,
-      STATION_KEEPER_COPY.flavor[1],
       STATION_KEEPER_COPY.projects,
       "You've been charting! Here's 100 Stardust for your 2 new charts.",
     ].join(" ");
-    expect(welcome.startsWith(`${opening} Need `), welcome).toBe(true);
+    expect(welcome).toBe(opening);
   });
 
   it("keeps each galaxy's projects line to its own galaxy", () => {

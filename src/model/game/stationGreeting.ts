@@ -1,4 +1,5 @@
 import { ECONOMY } from "../../data/economy.ts";
+import { galaxyProjects } from "../../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import {
@@ -8,7 +9,8 @@ import {
   stationKeeperPersonalName,
   worldStationKeeper,
 } from "../keepers.ts";
-import { stationShop } from "../stations/commerce/index.ts";
+import { projectViews } from "../projects.ts";
+import { type StationServices, stationShop, stationShopSeed } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { GameState } from "../types.ts";
 
@@ -21,6 +23,12 @@ export interface StationGreetingVisit {
 
 type KeeperContext = Readonly<Pick<GameState, "flight" | "progress">>;
 type DockedContext = Readonly<Pick<GameState, "docked" | "flight">>;
+
+interface WelcomeOptions {
+  readonly news?: readonly string[];
+  readonly savedLines?: readonly string[];
+  readonly services: Pick<StationServices, "jobs" | "projects"> | null;
+}
 
 export function keeperAt(state: KeeperContext, galaxy: GalaxyNumber, id: string) {
   const { flight } = state;
@@ -43,40 +51,79 @@ export function keeperStationName(_galaxy: GalaxyNumber, id: string): string {
 }
 
 /**
- * A docking's keeper lines. Its news, the projects line and then a chart sale's line, follows the
- * welcome or later-docking line and precedes the specialty line (gameplay/player-copy.md
- * "Ordinary station welcome", "Projects introduction").
+ * Select one welcome for this visit. The local introduction and chart receipt have first claim
+ * on its two lines after the salutation (gameplay/player-copy.md "Greeters").
  */
 export function resolveStationGreeting(
   state: KeeperContext,
   galaxy: GalaxyNumber,
   id: string,
   docked: number,
-  news: readonly string[] = [],
+  { news = [], savedLines, services }: WelcomeOptions,
 ): StationGreetingVisit | null {
   const keeper = keeperAt(state, galaxy, id);
   if (!keeper) {
     return null;
   }
-  const shop = stationShop(galaxy, id);
   const station = keeperStationName(galaxy, id);
   const name = stationKeeperPersonalName(galaxy, id);
   const displayName = id === HUB_STATION ? name : `${name} of ${station}`;
   const lines =
-    id === HUB_STATION
-      ? [...greetingLines(keeper.greetings, docked), ...news]
-      : docked === 0
-        ? [
-            STATION_KEEPER_COPY.intro,
-            STATION_KEEPER_COPY.flavor[galaxy],
-            ...news,
-            STATION_KEEPER_COPY.shop[shop[0]],
-          ]
-        : [
-            STATION_KEEPER_COPY.returning[(docked - 1) % STATION_KEEPER_COPY.returning.length]!,
-            ...news,
-          ];
+    savedLines ?? welcomeLines(state, galaxy, id, docked, keeper.greetings, news, services);
   return { displayName, index: 0, keeper: keeper.key, lines };
+}
+
+function welcomeLines(
+  state: KeeperContext,
+  galaxy: GalaxyNumber,
+  id: string,
+  docked: number,
+  greetings: Parameters<typeof greetingLines>[0],
+  news: readonly string[],
+  services: WelcomeOptions["services"],
+): readonly string[] {
+  const copy = STATION_KEEPER_COPY;
+  const progress = state.progress[galaxy];
+  const seed = stationShopSeed(id) + galaxy;
+  const pick = <T>(choices: readonly T[]): T | undefined =>
+    choices[(seed + docked) % choices.length];
+  const fundedCopy: Readonly<Partial<Record<string, readonly string[]>>> = copy.funded;
+  const recognition: (readonly string[])[] = [];
+  if (progress.questComplete && progress.holodisk) {
+    recognition.push(copy.story[galaxy]);
+  }
+  for (const project of projectViews(galaxyProjects(galaxy), progress)) {
+    const lines = fundedCopy[project.id];
+    if (project.funded && lines) {
+      recognition.push(lines);
+    }
+  }
+  const completed = progress.lastCompletedStationJob;
+  if (completed) {
+    recognition.push(copy.job[completed]);
+  }
+
+  const hub = id === HUB_STATION;
+  const first = docked === 0;
+  const hubLines = hub ? greetingLines(greetings, docked) : [];
+  const salutation =
+    hubLines[0] ?? (first ? copy.intro : copy.returning[(docked - 1) % copy.returning.length]!);
+  const flavor = [copy.flavor[galaxy], ...copy.flavorAlternates[galaxy]];
+  const topics: (readonly string[])[] = [flavor];
+  if (!first && !completed) {
+    if (services?.jobs) {
+      topics.push(copy.board.jobs);
+    }
+    if (services?.projects) {
+      topics.push(copy.board.projects);
+    }
+  }
+  const topic = pick(recognition) ?? pick(topics)!;
+  const optional =
+    first && hub && !recognition.length
+      ? hubLines.slice(1)
+      : [pick(topic)!, ...(first && !hub ? [copy.shop[stationShop(galaxy, id)[0]]] : [])];
+  return [salutation, ...[...news, ...optional].slice(0, 2)];
 }
 
 export function projectStationGreeting(

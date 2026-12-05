@@ -5,11 +5,14 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { KEEPERS, PHANTOM_KEEPER_GREETINGS, SETTLER_GREETING } from "../data/keepers.ts";
+import { projectsWelcomeKey } from "../data/projects.ts";
+import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { resolveStationGreeting } from "./game/stationGreeting.ts";
 import { greetingLines, stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import {
@@ -203,7 +206,9 @@ describe("a keeper's greeting at the station card", () => {
     const lines = dockAndRead(model);
     expect(lines).toHaveLength(3);
     expect(lines[0]).toBe("Come on in.");
-    expect(lines[1]).toBe("We hum while we work.");
+    expect([STATION_KEEPER_COPY.flavor[1], ...STATION_KEEPER_COPY.flavorAlternates[1]]).toContain(
+      lines[1],
+    );
     const shop = stationShop(1, station.id);
     expect(lines[2]).toBe(
       { equipment: "Need anything for your ship?", weapons: "Need a new weapon?" }[shop[0]],
@@ -278,13 +283,87 @@ describe("a keeper's greeting at the station card", () => {
     const returning = loaded.stationGreeting!.line;
     const later = relaunch(CONTENT, loaded.save());
     expect(later.stationGreeting).toEqual({
-      count: 1,
+      count: 2,
       displayName,
       index: 0,
       keeper: keeper.key,
       line: returning,
     });
     expect(later.state.progress[1].greetings[station.id]).toBe(2);
+  });
+
+  it("uses only authoritative local story, funded-project and last-job facts", () => {
+    const { model } = beside();
+    const local = model.state.progress[1];
+    const copy = STATION_KEEPER_COPY;
+    model.state.achievements.jobs = 9;
+    Object.assign(model.state.progress[3], {
+      donated: { nurseryBeacon: 999 },
+      holodisk: true,
+      lastCompletedStationJob: "hunt",
+      questComplete: true,
+    });
+    Object.assign(local, { donated: { greenhouseRing: 299 }, questComplete: true, resolved: true });
+    model.state.seenConversations.push(projectsWelcomeKey(1));
+    const neutral = dockAndRead(model);
+    expect([copy.flavor[1], ...copy.flavorAlternates[1]]).toContain(neutral[1]);
+    model.undock();
+    local.holodisk = true;
+    const story = dockAndRead(model);
+    expect(copy.story[1]).toContain(story[1]);
+    model.undock();
+    local.donated.greenhouseRing = 300;
+    local.lastCompletedStationJob = "delivery";
+    const eligible = new Set([
+      ...copy.story[1],
+      ...copy.funded.greenhouseRing,
+      ...copy.job.delivery,
+    ]);
+    const chosen = Array.from({ length: 6 }, () => {
+      const lines = dockAndRead(model);
+      model.undock();
+      return lines[1]!;
+    });
+    expect(new Set(chosen).size).toBeGreaterThanOrEqual(3);
+    expect(chosen.every((line, index) => eligible.has(line) && line !== chosen[index - 1])).toBe(
+      true,
+    );
+    expect(chosen.some((line) => (copy.job.delivery as readonly string[]).includes(line))).toBe(
+      true,
+    );
+    expect(
+      chosen.some((line) => (copy.funded.greenhouseRing as readonly string[]).includes(line)),
+    ).toBe(true);
+    const savedModel = beside().model;
+    savedModel.state.progress[1].lastCompletedStationJob = "delivery";
+    savedModel.state.progress[3].lastCompletedStationJob = "hunt";
+    const restored = restoreSave(savedModel.save());
+    expect(restored?.progress[1].lastCompletedStationJob).toBe("delivery");
+    expect(restored?.progress[3].lastCompletedStationJob).toBe("hunt");
+    const malformed = savedModel.saveDocument();
+    const invalid = { ...malformed.progress[1], lastCompletedStationJob: "activity" };
+    expect(
+      restoreSave({ ...malformed, progress: { ...malformed.progress, 1: invalid } }),
+    ).toBeNull();
+  });
+
+  it("invites Ada only to boards the current station offers", () => {
+    const { model, station } = beside();
+    const copy = STATION_KEEPER_COPY;
+    const lines = (services: Parameters<typeof resolveStationGreeting>[4]["services"]) =>
+      Array.from(
+        { length: 8 },
+        (_, index) =>
+          resolveStationGreeting(model.state, 1, station.id, index + 1, { services })!.lines[1]!,
+      );
+    const ordinary = new Set<string>([copy.flavor[1], ...copy.flavorAlternates[1]]);
+    const jobs = new Set<string>(copy.board.jobs);
+    const projects = new Set<string>(copy.board.projects);
+    expect(lines(null).every((line) => ordinary.has(line))).toBe(true);
+    const jobsOnly = lines({ jobs: true, projects: false });
+    expect(jobsOnly.some((line) => jobs.has(line))).toBe(true);
+    expect(jobsOnly.some((line) => projects.has(line))).toBe(false);
+    expect(lines({ jobs: true, projects: true }).some((line) => projects.has(line))).toBe(true);
   });
 
   it.each([1, 2, 5] as const)(
@@ -334,7 +413,7 @@ describe("a keeper's greeting at the station card", () => {
     },
   );
 
-  it("greets later dockings with one line each, the three in turn", () => {
+  it("cycles the three return salutations and varies the accompanying local line", () => {
     const { model, station } = beside();
     dockAndRead(model);
     const later: string[][] = [];
@@ -342,12 +421,15 @@ describe("a keeper's greeting at the station card", () => {
       model.undock();
       later.push(dockAndRead(model));
     }
-    expect(later).toEqual([
-      ["Good to see you again."],
-      ["Back to trade?"],
-      ["How was the flight in?"],
-      ["Good to see you again."],
+    expect(later.map(([salutation]) => salutation)).toEqual([
+      "Good to see you again.",
+      "Back to trade?",
+      "How was the flight in?",
+      "Good to see you again.",
     ]);
+    expect(
+      later.every((lines, index) => lines.length === 2 && lines[1] !== later[index - 1]?.[1]),
+    ).toBe(true);
     expect(model.state.progress[1].greetings[station.id]).toBe(5);
   });
 
@@ -359,7 +441,7 @@ describe("a keeper's greeting at the station card", () => {
     expect(reloaded.state.progress[1].greetings).toEqual({ [station.id]: 1 });
     reloaded.state.flight!.player = { x: station.x, y: station.y };
     reloaded.state.dialogue = null;
-    expect(dockAndRead(reloaded)).toEqual(["Good to see you again."]);
+    expect(dockAndRead(reloaded)[0]).toBe("Good to see you again.");
     reloaded.undock();
     reloaded.backToTitle();
     reloaded.restart();

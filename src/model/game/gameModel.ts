@@ -3210,14 +3210,14 @@ export class GameModel {
   undock(): void {
     if (this.state.docked && this.state.flight) {
       undockFlight(this.content, this.state.flight);
+      delete this.state.flight.stationWelcome;
     }
     this.state.docked = null;
     this.greeting = null;
     this.stationTalkVisit = null;
   }
   /**
-   * A docking's keeper greeting (gameplay/rules.md "Species and greeters"): the full greeting the
-   * first time, then one later line in turn. The docking counts as greeted at once.
+   * Select the keeper's welcome once per docking and keep it with the docked flight.
    */
   private greet(galaxy: GalaxyNumber, id: string, chartLine?: string): void {
     const greetings = this.state.progress[galaxy].greetings;
@@ -3226,24 +3226,22 @@ export class GameModel {
     const welcome = projectsWelcomeKey(galaxy);
     const projects =
       this.projectsUnlocked(galaxy) && !this.state.seenConversations.includes(welcome);
-    this.restoreGreeting(galaxy, id, docked, [
-      ...(projects ? [STATION_KEEPER_COPY.projects] : []),
-      ...(chartLine === undefined ? [] : [chartLine]),
-    ]);
+    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, {
+      news: [
+        ...(projects ? [STATION_KEEPER_COPY.projects] : []),
+        ...(chartLine === undefined ? [] : [chartLine]),
+      ],
+      services: this.stationServices,
+    });
     if (this.greeting) {
       greetings[id] = docked + 1;
+      if (this.state.flight) {
+        this.state.flight.stationWelcome = { lines: this.greeting.lines, station: id };
+      }
       if (projects) {
         this.state.seenConversations.push(welcome);
       }
     }
-  }
-  private restoreGreeting(
-    galaxy: GalaxyNumber,
-    id: string,
-    docked: number,
-    news?: readonly string[],
-  ): void {
-    this.greeting = resolveStationGreeting(this.state, galaxy, id, docked, news);
   }
   /** The galaxy's community projects are open: its chapter is resolved and it has a catalog. */
   private projectsUnlocked(galaxy: GalaxyNumber): boolean {
@@ -5989,6 +5987,7 @@ export class GameModel {
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
     if (this.held?.id !== held.id) {
+      this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
       this.endJobTrack(flight, held);
       this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     }
@@ -6240,7 +6239,17 @@ export class GameModel {
       }
       if (docked && flight && !this.greeting) {
         const visits = this.state.progress[flight.galaxy].greetings[docked] ?? 0;
-        this.restoreGreeting(flight.galaxy, docked, Math.max(0, visits - 1));
+        const saved = flight.stationWelcome;
+        this.greeting = resolveStationGreeting(
+          this.state,
+          flight.galaxy,
+          docked,
+          Math.max(0, visits - 1),
+          {
+            ...(saved?.station === docked ? { savedLines: saved.lines } : {}),
+            services: this.stationServices,
+          },
+        );
       }
       this.beginConversations();
       const chapter = this.chapterContext();

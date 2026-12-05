@@ -1640,6 +1640,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !stationIds(id as GalaxyNumber, p.stations) ||
         !donations(id as GalaxyNumber, p.donated) ||
         !greetingCounts(id as GalaxyNumber, p.greetings) ||
+        (p.lastCompletedStationJob !== undefined &&
+          !JOB_TYPES.includes(p.lastCompletedStationJob as (typeof JOB_TYPES)[number])) ||
         !chartedIds(id as GalaxyNumber, p.charted) ||
         !unsoldCharts(p.charted as string[], p.unsoldCharts) ||
         !revealedProjects(id as GalaxyNumber, p.donated, p.revealed) ||
@@ -1750,6 +1752,18 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           )) ||
         (f.chartStation !== undefined && typeof f.chartStation !== "string") ||
         (f.storyUntracked !== undefined && f.storyUntracked !== true) ||
+        (f.stationWelcome !== undefined &&
+          !(
+            isRecord(f.stationWelcome) &&
+            typeof f.stationWelcome.station === "string" &&
+            namesSavedStation(ECONOMY, f.galaxy as GalaxyNumber, f.stationWelcome.station) &&
+            Array.isArray(f.stationWelcome.lines) &&
+            f.stationWelcome.lines.length >= 1 &&
+            f.stationWelcome.lines.length <= 3 &&
+            f.stationWelcome.lines.every(
+              (line) => typeof line === "string" && line.length > 0 && line.length <= 256,
+            )
+          )) ||
         !Number.isSafeInteger(f.cargo) ||
         !ammoCounts(f.ammo) ||
         (f.lastBump !== undefined && !Number.isFinite(f.lastBump)) ||

@@ -15,7 +15,6 @@ import { chartPrice, chartsQuestId } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { stationShop } from "./stations/commerce/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
 const QUESTS = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
@@ -267,22 +266,16 @@ describe("chart sales", () => {
     model.state.progress[3].charted.push(whirlpool.id);
     model.state.progress[3].unsoldCharts = [whirlpool.id];
     const stardust = model.state.economy.stardust;
-    const station = dock(model);
+    dock(model);
     expect(model.state.economy.stardust).toBe(stardust + 100);
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
     expect(model.state.progress[1].charted).toEqual([first!.id, second!.id]);
     expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
     const greeting = model.stationGreeting!;
-    expect(greeting.count).toBe(4);
-    const shopLine = STATION_KEEPER_COPY.shop[stationShop(1, station)[0]];
-    expect(model.dockWelcome()!.line).toBe(
-      [
-        "Come on in.",
-        "We hum while we work.",
-        "You've been charting! Here's 100 Stardust for your 2 new charts.",
-        shopLine,
-      ].join(" "),
-    );
+    expect(greeting.count).toBe(3);
+    const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
+    expect(model.dockWelcome()!.line).toContain(`Come on in. ${receipt} `);
+    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(model.dockWelcome());
     expect(model.state.notice).toBe("Charts sold: +100 Stardust");
     // The notice waits under the Station welcome and shows once it closes.
     expect(model.noticeOpacity).toBe(0);
@@ -297,14 +290,14 @@ describe("chart sales", () => {
     dock(model);
     expect(model.state.economy.stardust).toBe(before + 50);
     const name = landmarkLabel(label, landmarkSites(1)[2]!);
-    expect(model.dockWelcome()!.line).toBe(
+    expect(model.dockWelcome()!.line).toContain(
       `Good to see you again. You charted ${name}! Here's 50 Stardust for that chart.`,
     );
     model.undock();
     const after = model.state.economy.stardust;
     dock(model);
     expect(model.state.economy.stardust).toBe(after);
-    expect(model.dockWelcome()!.line).toBe("Back to trade?");
+    expect(model.dockWelcome()!.line).toMatch(/^Back to trade\? /u);
   });
 
   it("sells at the galaxy's own route-position price", () => {

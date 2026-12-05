@@ -3751,7 +3751,7 @@ try {
   assert.deepEqual(
     { line: later.line, next: later.next, tab: later.tab },
     { line: laterLine, next: false, tab: welcome.displayName },
-    "A later docking shows one return line without Continue",
+    "A later docking shows the selected welcome without Continue",
   );
   await stationCard.locator('[data-action="undock"]').click();
   await stationCard.waitFor({ state: "hidden" });

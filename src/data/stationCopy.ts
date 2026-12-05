@@ -45,6 +45,16 @@ export const KEEPER_NAME_PARTS = {
 } as const;
 
 export const STATION_KEEPER_COPY = {
+  board: {
+    jobs: [
+      "If you have time, take a look at the job board.",
+      "Someone on the board could use a pilot who knows the area.",
+    ],
+    projects: [
+      "Have a look at what we're building on the project board.",
+      "If you're staying a while, come see what we're funding.",
+    ],
+  },
   /** The keeper's line when a docking sells charts (gameplay/quests.md "Chart sales"). */
   charts: {
     one: "You charted {landmark}! Here's {amount} Stardust for that chart.",
@@ -58,7 +68,109 @@ export const STATION_KEEPER_COPY = {
     5: "We leave a light on for travelers.",
     6: "It’s quiet here. You can catch your breath.",
   },
+  flavorAlternates: {
+    1: [
+      "I'm keeping an eye on the growers' next harvest.",
+      "We see a lot of tool kits coming through here.",
+    ],
+    2: [
+      "Miners can tell where a ship’s been by the dust on it.",
+      "We hear about new ore seams before the charts do.",
+    ],
+    3: [
+      "We get used to hearing the whales from here.",
+      "I like watching the debris go by from inside.",
+    ],
+    4: [
+      "The first slow turn is the hardest one.",
+      "New pilots practice their braking right out there.",
+    ],
+    5: [
+      "There’s usually a courier passing through.",
+      "The settlers know which beacons to follow home.",
+    ],
+    6: [
+      "The haze makes the dock lights easy to pick out.",
+      "Take a minute before you head back into the shadows.",
+    ],
+  },
+  funded: {
+    channelLights: [
+      "We watched the late practice run from here last night.",
+      "Young pilots are staying for one more run after dark.",
+    ],
+    courierSchool: [
+      "Pip sent out a new courier on their first route today.",
+      "The new couriers know where to ask for help before they leave.",
+    ],
+    currentBuoys: [
+      "The new buoys gave us a quiet ride in this morning.",
+      "Travelers can follow the current without asking for a guide.",
+    ],
+    dockingBay: [
+      "We unloaded two crews at once this morning.",
+      "Mica has company at the dock every day now.",
+    ],
+    greenhouseRing: [
+      "The growers sent over more food than we could eat.",
+      "We traded for fresh greens this morning, right off the ring.",
+    ],
+    hubRepairs: [
+      "You can see the hub lights from the ore fields again.",
+      "We finished the morning shift without a single power cut.",
+    ],
+    loomHall: [
+      "The new hall is full of first-time pilots.",
+      "You can hear the students laughing when they miss a gate.",
+    ],
+    nurseryBeacon: [
+      "The calves have settled down by their light.",
+      "The nursery is easy to spot even from the far current now.",
+    ],
+    practiceBerth: [
+      "A pilot took a break at the new berth, then cleared the run.",
+      "We stopped at the new berth to watch the lesson this morning.",
+    ],
+    quietCrossing: [
+      "We waited for three calves to cross before leaving today.",
+      "The young ones are taking their time at the crossing now.",
+    ],
+    routeExchange: [
+      "A courier's note saved me a trip down the wrong lane.",
+      "Check the route rack if you get a chance. It's filling up.",
+    ],
+    salvageBeacons: [
+      "One of the new lights led us straight to a missing crate.",
+      "The salvage crews make it home earlier with those lights.",
+    ],
+    spareBeacon: [
+      "The backup light came on during yesterday's repair.",
+      "There's a spare light waiting if we ever need it again.",
+    ],
+    workshopCrane: [
+      "That crane lifted a whole hauler yesterday.",
+      "The workshop is taking on jobs we used to send away.",
+    ],
+  } satisfies Readonly<Record<string, readonly [string, string]>>,
   intro: "Come on in.",
+  job: {
+    delivery: [
+      "We heard your delivery made it through.",
+      "The crew at the other end sends their thanks.",
+    ],
+    hunt: [
+      "The person who lost that item came by to thank us.",
+      "Word is Penny has a good nose for missing things.",
+    ],
+    rescue: [
+      "Word got back that you brought a stranded crew to safety.",
+      "The rescue crews were glad to hear you got there in time.",
+    ],
+    survey: [
+      "That survey helped us update the local chart.",
+      "We've been using your survey to show pilots where to look.",
+    ],
+  },
   /**
    * The keeper's line on the galaxy's first docking after its projects unlock, before any chart
    * line (gameplay/player-copy.md "Projects introduction").
@@ -69,5 +181,31 @@ export const STATION_KEEPER_COPY = {
   shop: {
     equipment: "Need anything for your ship?",
     weapons: "Need a new weapon?",
+  },
+  story: {
+    1: [
+      "Good to see you, Ada. The outposts trade every day now.",
+      "We saved you a berth. You're always welcome in Sunflower.",
+    ],
+    2: [
+      "Ada! Mica came in with the others this morning.",
+      "Glad you're back. There’s a berth waiting for you, too.",
+    ],
+    3: [
+      "Word travels on the currents. The family is together again.",
+      "Ada! The calves have been following the grown-ups everywhere.",
+    ],
+    4: [
+      "Welcome back. We tell new pilots about your run through the Eye.",
+      "Come tie up, Ada. Even a good pilot needs a rest.",
+    ],
+    5: [
+      "We can see the guide lights from here again. Good to see you, Ada.",
+      "Pip still tells the new couriers about the day you went with him.",
+    ],
+    6: [
+      "The supply ships are coming through again. Welcome back, Ada.",
+      "We leave a dock light on for you now.",
+    ],
   },
 } as const;

@@ -200,6 +200,8 @@ export interface HostileStationEncounterState {
   rewarded: boolean;
 }
 export interface FlightState {
+  /** The selected welcome for the current docking, kept across Continue. */
+  stationWelcome?: { readonly station: string; readonly lines: readonly string[] };
   cartwheelMiningPatrol?: CartwheelMiningPatrol;
   exploration?: ExplorationState;
   hostileStations?: Record<string, HostileStationEncounterState>;
@@ -330,6 +332,8 @@ export interface GalaxyProgress {
   phantom?: PhantomProgress;
   /** At least one repeatable activity completed here, for this galaxy's finale ally. */
   activityCompleted?: boolean;
+  /** The last station job completed in this galaxy. Missing legacy history stays unknown. */
+  lastCompletedStationJob?: JobType;
   stage: number;
   introduced: boolean;
   questComplete: boolean;
