@@ -44,7 +44,7 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 16 campaign badges followed by the 14 catalog projects in route order", () => {
+  it("lists the 16 campaign badges followed by five galaxy Builders in route order", () => {
     expect(ACHIEVEMENTS.slice(0, 16).map(({ id }) => id)).toEqual([
       "newNavigator",
       "gardenBegins",
@@ -63,8 +63,7 @@ describe("Gameplay's achievements", () => {
       "goodNose",
       "fullPalette",
     ]);
-    const projects = ROUTE.flatMap(galaxyProjects);
-    expect(projects).toHaveLength(14);
+    expect(ACHIEVEMENTS).toHaveLength(21);
     expect(
       ACHIEVEMENTS.slice(16).map(({ condition, counted, id, name }) => ({
         condition,
@@ -73,11 +72,11 @@ describe("Gameplay's achievements", () => {
         name,
       })),
     ).toEqual(
-      projects.map(({ id, name }) => ({
-        condition: `Fully fund ${name}.`,
-        counted: false,
-        id: `project:${id}`,
-        name,
+      ["Sunflower", "Whirlpool", "Needle", "Andromeda", "Cartwheel"].map((name) => ({
+        condition: `Fully fund every project in ${name}.`,
+        counted: true,
+        id: `builder:${name.toLowerCase()}`,
+        name: `${name} Builder`,
       })),
     );
     expect(ACHIEVEMENTS.every(({ astra }) => astra.length > 0)).toBe(true);
@@ -92,6 +91,11 @@ describe("Gameplay's achievements", () => {
       "communityBuilder",
       "goodNose",
       "fullPalette",
+      "builder:sunflower",
+      "builder:whirlpool",
+      "builder:needle",
+      "builder:andromeda",
+      "builder:cartwheel",
     ]);
   });
 });
@@ -315,11 +319,30 @@ describe("collections and helping", () => {
       have: 1,
       need: ACHIEVEMENT_TOTALS.projects,
     });
-    expect(unlocked(model)).toEqual([id("Good Cause"), "project:greenhouseRing"]);
+    expect(unlocked(model)).toEqual([id("Good Cause")]);
+    expect(view(model, "Sunflower Builder").progress).toEqual({ have: 1, need: 3 });
+    expect(view(model, "Cartwheel Builder").progress).toEqual({ have: 0, need: 2 });
     for (const site of landmarkSites(2).slice(3)) {
       model.recordAchievement({ galaxy: 2, id: site.id, kind: "landmarkCharted" });
     }
     expect(unlocked(model)).toContain(id("Cartographer"));
+  });
+
+  it("counts only distinct funded ids in the local catalog, including retained lifetime ids", () => {
+    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
+    old.achievements.projects = ["greenhouseRing", "greenhouseRing", "dockingBay", "unknown"];
+    old.achievements.unlocked = ["project:greenhouseRing", "project:workshopCrane"];
+    const model = relaunch(CONTENT, old);
+    expect(view(model, "Sunflower Builder")).toMatchObject({
+      progress: { have: 1, need: 3 },
+      unlocked: false,
+    });
+    expect(view(model, "Cartwheel Builder")).toMatchObject({
+      progress: { have: 1, need: 2 },
+      unlocked: false,
+    });
+    expect(model.achievements.some(({ id }) => id.startsWith("project:"))).toBe(false);
+    expect(unlocked(model)).toContain("project:workshopCrane");
   });
 
   it("counts Astra's Atlas over all six galaxies and exposes the eligible ally total", () => {
@@ -368,7 +391,6 @@ describe("collections and helping", () => {
     expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
       "Cartographer",
       "Good Cause",
-      "Greenhouse ring",
     ]);
     game.progress[2].activityCompleted = true;
     recordCampaignAchievementFacts(state, game.progress);
@@ -378,8 +400,6 @@ describe("collections and helping", () => {
     expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
       "Friends Everywhere",
       "Community Builder",
-      "Courier school",
-      "Second docking bay",
     ]);
   });
 });
@@ -412,7 +432,7 @@ describe("notices and persistence", () => {
     const saved = JSON.parse(old.save()) as GameSave;
     saved.achievements.activities = 80;
     saved.achievements.allies = ["not-in-roster"];
-    saved.achievements.unlocked = ["grandfathered"];
+    saved.achievements.unlocked = ["grandfathered", "project:greenhouseRing"];
     for (const galaxy of [4, 5] as const) {
       Object.assign(saved.progress[galaxy], {
         holodisk: true,
@@ -436,12 +456,20 @@ describe("notices and persistence", () => {
         "steadyHands",
         "truthTeller",
         "project:greenhouseRing",
-        "project:hubRepairs",
+        "builder:sunflower",
+        "builder:whirlpool",
+        "builder:needle",
+        "builder:andromeda",
+        "builder:cartwheel",
         "goodCause",
         "communityBuilder",
         "goodNeighbor",
       ]),
     );
+    expect(unlocked(model).filter((id) => id.startsWith("project:"))).toEqual([
+      "project:greenhouseRing",
+    ]);
+    expect(model.achievements.some(({ id }) => id.startsWith("project:"))).toBe(false);
     expect(view(model, "Friends Everywhere").progress).toEqual({ have: 18, need: 19 });
     expect(model.state.achievements.activities).toBe(80);
     const silentlyRestored = model.save();

@@ -752,7 +752,10 @@ export class GameModel {
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
   private greeting: StationGreetingVisit | null = null;
   /** Achievements unlocked whose notice has not shown yet; notices show in flight. */
-  private achievementUnlocks: Achievement[] = [];
+  private readonly achievementUnlocks: {
+    readonly achievement: Achievement;
+    readonly fundedProject?: string;
+  }[] = [];
   private achievementCovered = false;
   private previousSeed = 0;
   // Every launch shows the title. Continue restores a saved story cursor or the held flight.
@@ -6935,7 +6938,7 @@ export class GameModel {
     this.syncAchievements();
   }
   /** Unlocks every achievement now reached, queueing its celebration for flight. */
-  private syncAchievements(): void {
+  private syncAchievements(fundedProject?: string): void {
     recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     const unlocked = unlockAchievements(
       ACHIEVEMENTS,
@@ -6943,22 +6946,40 @@ export class GameModel {
       this.state.achievements,
       this.state,
     );
-    unlocked.sort((a, b) => Number(b.goal.kind === "project") - Number(a.goal.kind === "project"));
-    this.achievementUnlocks.push(...unlocked);
+    unlocked.sort((a, b) => Number(b.goal.kind === "builder") - Number(a.goal.kind === "builder"));
+    for (const achievement of unlocked) {
+      this.achievementUnlocks.push({
+        achievement,
+        ...(fundedProject === undefined ? {} : { fundedProject }),
+      });
+    }
   }
   private offerAchievement(): void {
     const first = this.achievementUnlocks[0];
     if (!first) {
       return;
     }
-    const id = `achievement:${first.id}`;
-    if (
-      this.talk.pending(id) ||
-      (first.goal.kind === "project" && this.talk.pending(`funded:${first.goal.project}`))
-    ) {
+    const { achievement, fundedProject } = first;
+    const id = `achievement:${achievement.id}`;
+    if (this.talk.pending(id)) {
       return;
     }
-    this.talk.achievementCue(id, first.name, first.astra, () => this.achievementUnlocks.shift());
+    if (fundedProject !== undefined) {
+      const thanks = `funded:${fundedProject}`;
+      if (this.talk.pending(thanks)) {
+        return;
+      }
+      // A flight change can drop the director's queue before the keeper first speaks.
+      if (!this.state.seenConversations.includes(thanks)) {
+        this.talk.thank(fundedProject);
+        if (this.talk.pending(thanks)) {
+          return;
+        }
+      }
+    }
+    this.talk.achievementCue(id, achievement.name, achievement.astra, () =>
+      this.achievementUnlocks.shift(),
+    );
   }
   /** Records an achievement event from a system that counts toward one (data/achievements.ts). */
   recordAchievement(event: AchievementEvent): void {
@@ -6966,7 +6987,7 @@ export class GameModel {
     if (event.kind === "activityCompleted" || event.kind === "projectFunded") {
       recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
     }
-    this.syncAchievements();
+    this.syncAchievements(event.kind === "projectFunded" ? event.id : undefined);
   }
   /** The Achievements card's entries, in Gameplay's table order. */
   get achievements(): readonly AchievementView[] {

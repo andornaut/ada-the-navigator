@@ -18,7 +18,12 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
   save.flight!.cargo = 67;
   save.achievements.jobs = 3;
   save.achievements.projects = ["greenhouseRing"];
-  save.achievements.unlocked = ["goodCause", "newNavigator", "helpingHand"];
+  save.achievements.unlocked = [
+    "goodCause",
+    "newNavigator",
+    "helpingHand",
+    "project:greenhouseRing",
+  ];
   const progress = save.progress[1];
   Object.assign(progress, {
     charted: [landmarkSites(1)[0]!.id],
@@ -81,10 +86,12 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
   });
   expect(rewind.achievements).not.toBe(save.achievements);
   const next = openRewoundCampaign(CONTENT, supportEntropy, SAVE_RESTORE, save);
-  expect(next.state.achievements.unlocked).toEqual([
-    ...save.achievements.unlocked,
-    "project:greenhouseRing",
-  ]);
+  expect(next.state.achievements.unlocked).toEqual(save.achievements.unlocked);
+  expect(next.achievements.some(({ id }) => id === "project:greenhouseRing")).toBe(false);
+  expect(next.achievements.find(({ id }) => id === "builder:sunflower")).toMatchObject({
+    progress: { have: 1, need: 3 },
+    unlocked: false,
+  });
   expect(next.achievementNotice).toBeUndefined();
   expect(inspectAdaSave(next.save()).status).toBe("valid");
   expect(save.flight!.cargo).toBe(67);

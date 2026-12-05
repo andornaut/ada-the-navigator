@@ -182,6 +182,9 @@ interface Active extends Request {
   line: number;
 }
 
+const fundingOrAchievement = (request: Request): boolean =>
+  Boolean(request.achievement) || request.conversation.trigger.kind === "funded";
+
 /** A request's place in BOX_PRIORITIES, highest first. */
 const rank = (
   request: Pick<Request, "achievement" | "conversation" | "notice" | "optional" | "timedWarning">,
@@ -431,7 +434,7 @@ export class ConversationDirector {
   get showing(): ShowingConversation | null {
     this.revalidate();
     const active = this.active;
-    if (active?.achievement && this.latestFacts?.achievementCovered) {
+    if (active && this.latestFacts?.achievementCovered && fundingOrAchievement(active)) {
       return null;
     }
     const line = active?.conversation.lines[active.line];
@@ -873,9 +876,12 @@ export class ConversationDirector {
       }
       return;
     }
-    if (this.active?.achievement) {
+    if (
+      this.active?.achievement ||
+      (this.active && facts.achievementCovered && fundingOrAchievement(this.active))
+    ) {
       this.schedule(facts);
-      if (this.active?.achievement && facts.achievementCovered) {
+      if (this.active && facts.achievementCovered && fundingOrAchievement(this.active)) {
         return;
       }
     }
@@ -1236,7 +1242,7 @@ export class ConversationDirector {
     this.queue = this.queue.filter((request) => this.valid(facts, request));
     // By rank, interrupted ones first within a rank, then in request order (a stable sort).
     const [next] = this.queue
-      .filter(({ achievement }) => !achievement || !facts.achievementCovered)
+      .filter((request) => !facts.achievementCovered || !fundingOrAchievement(request))
       .sort(
         (a, b) =>
           rank(a) - rank(b) || Number(b.resume !== undefined) - Number(a.resume !== undefined),

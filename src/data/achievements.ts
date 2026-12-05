@@ -1,5 +1,6 @@
-import { ROUTE } from "./galaxies.ts";
+import { GALAXY_ID, ROUTE } from "./galaxies.ts";
 import { galaxyProjects } from "./projects.ts";
+import { galaxyCard } from "./storybook.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 export type AchievementGoal =
@@ -14,7 +15,7 @@ export type AchievementGoal =
   /** Station jobs and repeatable activities together. */
   | { readonly kind: "helps"; readonly need: number }
   | { readonly kind: "allies" }
-  | { readonly kind: "project"; readonly project: string }
+  | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "projects"; readonly need?: number }
   | { readonly kind: "pennyFinds"; readonly need: number }
   /** Ship paints owned, Classic included, of every paint. */
@@ -162,33 +163,27 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
 ];
 
-const PROJECT_LINES: Readonly<Record<string, string>> = {
-  channelLights: "Pilots can see the practice channel even in the dark.",
-  courierSchool: "Pip has a place to teach the next couriers.",
-  currentBuoys: "Travelers can see where the current will take them.",
-  dockingBay: "Another berth is open. Miners can come in together.",
-  greenhouseRing: "The growers have room to share their harvest now.",
-  hubRepairs: "The mining hub is lit and ready for arrivals.",
-  loomHall: "Elder Loom has a place for the next group of pilots.",
-  nurseryBeacon: "The calves have a quiet light to gather around.",
-  practiceBerth: "A pilot who needs a break has somewhere to land.",
-  quietCrossing: "The young whales have room to cross.",
-  routeExchange: "Couriers can leave each other notes before they fly.",
-  salvageBeacons: "Those lights will guide the salvagers back to lost cargo.",
-  spareBeacon: "The settlers have a light ready if another beacon goes out.",
-  workshopCrane: "The workshop can lift whole ships now.",
+const BUILDER_LINES: Readonly<Partial<Record<GalaxyNumber, string>>> = {
+  1: "The growers, tinkerers and salvagers are all set. Even the spare parts have a home.",
+  2: "The hub is fixed, and there’s room for one more ship. A little elbow room goes a long way.",
+  3: "Safer routes, a little light to rest by. I hope the whale calves give it a goodnight song.",
+  4: "Needle’s young pilots have a place to practice and a place to nap afterward. Both are important.",
+  5: "A school, a spare light and notes to share. Andromeda’s couriers are cleared for homework.",
 };
 
 export const ACHIEVEMENTS: readonly Achievement[] = [
   ...CAMPAIGN_ACHIEVEMENTS,
-  ...ROUTE.flatMap(galaxyProjects).map(({ id, name }): Achievement => ({
-    astra: PROJECT_LINES[id]!,
-    condition: `Fully fund ${name}.`,
-    counted: false,
-    goal: { kind: "project", project: id },
-    id: `project:${id}`,
-    name,
-  })),
+  ...ROUTE.filter((galaxy) => galaxyProjects(galaxy).length > 0).map((galaxy): Achievement => {
+    const { name } = galaxyCard(galaxy);
+    return {
+      astra: BUILDER_LINES[galaxy]!,
+      condition: `Fully fund every project in ${name}.`,
+      counted: true,
+      goal: { galaxy, kind: "builder" },
+      id: `builder:${GALAXY_ID[galaxy]}`,
+      name: `${name} Builder`,
+    };
+  }),
 ];
 
 /** A Penny find: a point she sensed that Ada then reaches within this many world units. */

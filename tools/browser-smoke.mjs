@@ -1231,7 +1231,8 @@ try {
   assert.equal(await startCheats.evaluate((node) => node === document.activeElement), true);
   await menuCard().locator('[data-action="menu-achievements"]').click();
   const firstAchievements = await achievementsPage();
-  assert.equal(firstAchievements.count, "1/5", "The 30 achievements page six at a time");
+  assert.equal(ACHIEVEMENTS.length, 21);
+  assert.equal(firstAchievements.count, "1/4", "The 21 achievements page six at a time");
   assert.deepEqual(
     firstAchievements.entries.map(([name]) => name),
     ACHIEVEMENTS.slice(0, 6).map(({ name }) => name),
@@ -1262,7 +1263,7 @@ try {
     "The open Achievements modal draws above the Menu disc",
   );
   await page.locator('[data-action="achievements-next"]').click();
-  assert.equal((await achievementsPage()).count, "2/5");
+  assert.equal((await achievementsPage()).count, "2/4");
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });
   await menuCard().waitFor({ state: "visible" });
@@ -3296,7 +3297,7 @@ try {
     "The title's Menu is the start Menu, with no Exit in a browser tab",
   );
   await menuCard().locator('[data-action="menu-achievements"]').click();
-  assert.equal((await achievementsPage()).count, "1/5", "Achievements opens from the title");
+  assert.equal((await achievementsPage()).count, "1/4", "Achievements opens from the title");
   await page.screenshot({ path: `${output}/achievements-title.png` });
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });

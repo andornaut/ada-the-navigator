@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, SPEAKERS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { BUILT } from "../data/galaxies.ts";
+import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
 import { GALAXIES } from "../data/storybook.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -353,9 +353,11 @@ describe("donating at a station", () => {
     expect(model.donate("salvageBeacons")).toMatchObject({ funded: true, kind: "paid" });
     // A funded project counts toward Good Cause and Community Builder.
     expect(model.state.achievements.projects).toEqual(["salvageBeacons"]);
-    expect(model.state.achievements.unlocked).toEqual(
-      expect.arrayContaining(["goodCause", "project:salvageBeacons"]),
-    );
+    expect(model.state.achievements.unlocked).toContain("goodCause");
+    expect(model.achievements.find(({ id }) => id === "builder:sunflower")).toMatchObject({
+      progress: { have: 1, need: 3 },
+      unlocked: false,
+    });
     expect(model.state.achievements.allies).toEqual(["project:1:salvageBeacons"]);
     expect(model.state.economy.stardust).toBe(1000 - (cost("salvageBeacons") - 100));
     expect(model.state.docked).toBeNull();
@@ -365,6 +367,7 @@ describe("donating at a station", () => {
     for (let t = 0; t < CONVERSATION_TUNING.cooldownSeconds * 4; t += 0.5) {
       model.step(0.5, idle);
       const line = model.conversation;
+      expect(model.achievementNotice).toBeUndefined();
       if (line?.text === thanks) {
         acknowledgement = line;
         break;
@@ -393,7 +396,6 @@ describe("donating at a station", () => {
         model.dismissConversation();
       }
     }
-    expect(offered[0]).toBe("Salvage beacons");
     expect(offered).toContain("Good Cause");
     expect(model.contextAction).toBe("dock");
     model.interact();
@@ -402,6 +404,67 @@ describe("donating at a station", () => {
     expect(model.projects?.find(({ id }) => id === "salvageBeacons")).toMatchObject({
       funded: true,
       paid: cost("salvageBeacons"),
+    });
+  });
+
+  it("holds all final-funding awards behind the triggering keeper and celebrates the Builder first", () => {
+    const seed = docked(1);
+    const last = sunflower.at(-1)!;
+    for (const galaxy of ROUTE) {
+      for (const project of galaxyProjects(galaxy)) {
+        seed.state.progress[galaxy].donated[project.id] = project.cost - Number(project === last);
+      }
+      if (galaxy !== 6) {
+        seed.state.progress[galaxy].activityCompleted = true;
+      }
+    }
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, seed.save());
+    model.continueGame();
+    expect(model.state.docked).toBe("station:0,0");
+    expect(model.achievements.find(({ id }) => id === "builder:sunflower")?.progress).toEqual({
+      have: 2,
+      need: 3,
+    });
+    expect(model.donate(last.id)).toEqual({ amount: 1, funded: true, kind: "paid" });
+    expect(model.state.economy.stardust).toBe(0);
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    for (let step = 0; step < 2; step++) {
+      model.step(0.25, idle, undefined, false, true);
+      expect(model.conversation?.text).not.toBe(last.thanks);
+      expect(model.achievementNotice).toBeUndefined();
+    }
+    for (let step = 0; step < 100 && model.conversation?.text !== last.thanks; step++) {
+      model.step(0.25, idle);
+      expect(model.achievementNotice).toBeUndefined();
+    }
+    expect(model.conversation).toMatchObject({ speaker: last.speaker, text: last.thanks });
+    const heard = model.conversation!.elapsed;
+    expect(heard).toBe(0);
+    model.step(0.25, idle, undefined, false, true);
+    expect(model.conversation).toBeNull();
+    expect(model.achievementNotice).toBeUndefined();
+    model.step(0.25, idle);
+    expect(model.conversation?.text).toBe(last.thanks);
+    expect(model.conversation?.elapsed).toBeCloseTo(heard + 0.25);
+    expect(model.achievementNotice).toBeUndefined();
+    model.dismissConversation();
+    for (const name of ["Sunflower Builder", "Friends Everywhere", "Community Builder"]) {
+      model.step(0.05, idle);
+      expect(model.achievementNotice).toEqual({ name });
+      expect(model.conversation).toMatchObject({ achievement: true, speaker: "astra" });
+      if (name === "Sunflower Builder") {
+        expect(model.conversation?.text).toBe(
+          "The growers, tinkerers and salvagers are all set. Even the spare parts have a home.",
+        );
+      }
+      model.dismissConversation();
+    }
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toBeUndefined();
+    expect(model.worldChanges(1)).toContainEqual({
+      project: last.id,
+      revealed: false,
+      site: last.site,
     });
   });
 

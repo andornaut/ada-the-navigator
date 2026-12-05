@@ -59,7 +59,10 @@ export interface AchievementTotals {
   readonly projects: number;
 }
 
-const PROJECT_IDS = new Set(GALAXY_NUMBERS.flatMap(galaxyProjects).map(({ id }) => id));
+const PROJECT_IDS_BY_GALAXY = new Map(
+  GALAXY_NUMBERS.map((galaxy) => [galaxy, new Set(galaxyProjects(galaxy).map(({ id }) => id))]),
+);
+const PROJECT_IDS = new Set([...PROJECT_IDS_BY_GALAXY.values()].flatMap((ids) => [...ids]));
 
 /** Each game's real roster, projects, landmarks and paints. */
 export const ACHIEVEMENT_TOTALS: AchievementTotals = {
@@ -234,8 +237,10 @@ export function achievementProgress(
       return { have: achievements.jobs + achievements.activities, need: goal.need };
     case "allies":
       return { have: knownCount(achievements.allies, FINALE_ALLY_IDS), need: totals.allies };
-    case "project":
-      return { have: Number(achievements.projects.includes(goal.project)), need: 1 };
+    case "builder": {
+      const projects = PROJECT_IDS_BY_GALAXY.get(goal.galaxy)!;
+      return { have: knownCount(achievements.projects, projects), need: projects.size };
+    }
     case "projects":
       return {
         have: knownCount(achievements.projects, PROJECT_IDS),
@@ -288,6 +293,7 @@ const counted = {
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   allies: counted,
   blockade: counted,
+  builder: counted,
   chapter: {
     holds: ({ game }, goal) => game.progress[goal.galaxy].resolved,
     scopes: ["game"],
@@ -305,7 +311,6 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   jobs: counted,
   paints: counted,
   pennyFinds: counted,
-  project: counted,
   projects: counted,
   prologue: {
     holds: ({ game }) => game.prologueSeen,
