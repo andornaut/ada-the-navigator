@@ -1108,8 +1108,17 @@ other places "the mining hub", "the whale family" or "the settlement". So:
 ## Achievements
 
 Open the Achievements card from Menu or Pause and return to the same
-parent. Achievements and their progress survive Restart. None depends on
-a missable dialogue choice.
+parent. Every achievement is earnable through normal play without using
+Cheats. None depends on a missable dialogue choice.
+
+Restart from the Start screen creates a fresh campaign and preserves all
+achievement unlocks and lifetime progress, including partial counters,
+distinct credited IDs and highest values reached. Reset jobs, projects &
+quests preserves that same achievement record. Preserve achievement facts
+when clearing the campaign state that supplied them. In older saves, credit
+verified prior facts once without recounting progress on subsequent loads or
+resets. The campaign inventory, quests and map still follow their own reset
+rules.
 
 | Name                | Condition                                                     |
 | ------------------- | ------------------------------------------------------------- |
@@ -1207,8 +1216,9 @@ around each galaxy’s center. Exactly 100% is required in each qualifying
 galaxy. Discovering or scanning landmarks has its own achievements,
 Cartographer and Astra’s Atlas.
 
-Full Circle shows the highest mapped percentage in any galaxy. Six Full
-Circles counts how many galaxies have reached 100%, out of six. Record each
+Full Circle shows the highest mapped percentage Ada has reached in a single
+galaxy map. Separate campaign maps do not add their percentages together.
+Six Full Circles counts how many galaxies have reached 100%, out of six. Record each
 qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 campaign rewinds.
