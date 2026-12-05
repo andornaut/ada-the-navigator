@@ -81,7 +81,11 @@ it("rewinds the campaign while keeping persisted equipment, ore, geography and e
   });
   expect(rewind.achievements).not.toBe(save.achievements);
   const next = openRewoundCampaign(CONTENT, supportEntropy, SAVE_RESTORE, save);
-  expect(next.state.achievements.unlocked).toEqual(save.achievements.unlocked);
+  expect(next.state.achievements.unlocked).toEqual([
+    ...save.achievements.unlocked,
+    "project:greenhouseRing",
+  ]);
+  expect(next.achievementNotice).toBeUndefined();
   expect(inspectAdaSave(next.save()).status).toBe("valid");
   expect(save.flight!.cargo).toBe(67);
   expect(save.progress[1].holodisk).toBe(true);
