@@ -711,10 +711,13 @@ tracked objective below has its own range.
 
 ### Tracked quest objective
 
-Track at most two objectives in the current galaxy: one story quest and one
-job. Story quests use the story track, which defaults to the active story step.
-Jobs, repeatable activities, posted leads and the chart sale row use the job
-track. Accepting a job
+Track one story quest and one optional task in the current galaxy, alongside
+one manually tracked map point. Story quests use the story track, which
+defaults to the active story step. Jobs, community projects, repeatable
+activities, posted leads and the chart sale row share the optional task track.
+Tracking a project guides to its known project site. Tracking a different
+optional task replaces that selection without dropping the previous task.
+Accepting a job
 or activity tracks it, even after Ada stopped the job track. With no job
 tracked and the job track not stopped, a held activity guides on the job track.
 Each track follows its quest's current step as it updates and ends when that
@@ -731,13 +734,12 @@ revealing its identity or type. Details retains its existing tracking return
 path. Stopping a quest track holds until Ada tracks or accepts a quest on that
 track, or leaves the galaxy.
 
-The tracked badge is the tracked highlight's own badge: the destination glyph
-on a disc in the quest's [task tint](#task-category-colours), story teal or job
-amber. It marks a tracked quest at the right end of its Quests row and beside
-its Quest Details title, with the accessible name “Tracked”. The row shows no
-“Tracked” text. Both tracked highlights draw at once, each in its own tint.
-When both tracks target one place, it draws one highlight, in the story tint,
-as for any shared target.
+The tracked badge uses the destination flag glyph on a disc. It marks a
+tracked task at the right end of its Quests row and beside its Details title,
+with the accessible name “Tracked”. The row shows no “Tracked” text. Tracked
+highlights use their [task tint](#task-category-colours) or a neutral badge for
+a manual map point. Multiple tracks targeting the same point draw one highlight.
+Use the existing story, job, project priority, with a manual track last.
 
 A tracked, explicitly revealed destination remains marked at any distance in
 the current galaxy, and gets its tracked highlight whether or not it is already
@@ -750,6 +752,29 @@ stays directly above the target and draws under the HUD, like edge markers; it
 never moves to avoid HUD overlap.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
+
+### Track a point from the local map
+
+The selected point's details card shows a tracking action beside any Travel
+here and Quest actions. It stays on the map and updates the button and its
+accessible label immediately. A known task objective toggles the same track as
+that task's details. When several tasks are linked, offer the existing filtered
+task chooser and use the same track action on the chosen task. Travel here and
+Quest remain separate actions.
+
+A visible point without a known task association toggles the manual map track
+for this visit. This includes friendly stations and unidentified signals. One
+manual point at a time can be tracked without replacing the task tracks.
+Continue preserves that selection within the current flight, and leaving the
+galaxy ends it. When a selected target is resolved or removed and can no longer
+be represented, clear its manual track.
+
+Manual guidance uses the shared marker registry, wrapped bearing and existing
+tracked highlight at any distance in the current galaxy. Off screen it keeps
+the point's ordinary icon and adds the existing flag badge beside the label.
+On screen apply the existing above-target highlight. A signal keeps its question
+mark and “Unknown signal” label until ordinary discovery identifies it. Tracking
+a signal neither identifies it nor advances its quest or map progress.
 
 After Elder Loom's briefing, highlight the Practice Channel's green-flag start.
 When Ada starts the course, move guidance to the next uncleared ring. Use the
