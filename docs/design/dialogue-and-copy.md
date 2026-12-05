@@ -29,5 +29,6 @@ explicit answer.
 | ada-0520 | Use one reading time for timed in-flight dialogue           | [ada-0520.md](../work/ada-0520.md) |
 | ada-0544 | Vary station keeper welcomes with local progress            | [ada-0544.md](../work/ada-0544.md) |
 | ada-0545 | Add contextual flight dialogue across the six galaxies      | [ada-0545.md](../work/ada-0545.md) |
+| ada-0556 | Give flight dialogue consistent panel padding               | [ada-0556.md](../work/ada-0556.md) |
 | ada-0548 | Put Stardust and cargo icons inline in dialogue             | [ada-0548.md](../work/ada-0548.md) |
 | ada-0553 | Label station jobs by their shared category                 | [ada-0553.md](../work/ada-0553.md) |
