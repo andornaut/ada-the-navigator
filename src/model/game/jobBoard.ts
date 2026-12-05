@@ -1,5 +1,5 @@
 import { ACTIVITIES } from "../../data/activities.ts";
-import type { JobType } from "../../data/jobs.ts";
+import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { questReward } from "../../data/questRewards.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { isPostedLead } from "../jobs.ts";
@@ -28,8 +28,8 @@ interface JobBoardViewContext {
 }
 
 /**
- * Projects the docked board in the Jobs pane's order (quests.md "Job board"): the held job or
- * activity, the hub activity, the posted lead, then the ordinary offers in slot order.
+ * Projects the hub activity, posted leads, and ordinary offers in slot order. A held job
+ * on this board keeps its slot. A held job from outside this board takes the first row.
  */
 export function dockedJobRows(context: JobBoardViewContext, board: readonly JobOffer[]): JobRow[] {
   const { activity, busy, galaxy, held, jobText, label } = context;
@@ -54,13 +54,30 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
         },
       ]
     : [];
-  const offers = board.filter((offer) => offer.id !== held?.id);
-  const lead = offers.find(isPostedLead);
   const offerState = busy ? "busy" : "offer";
-  return [
-    ...(held ? [row(held, "held")] : []),
-    ...activityRow,
-    ...(lead ? [row(lead, offerState)] : []),
-    ...offers.filter((offer) => !isPostedLead(offer)).map((offer) => row(offer, offerState)),
+  const local = held && board.find(({ id, station }) => id === held.id && station === held.station);
+  const offers = board.filter((offer) => offer.id !== held?.id || offer === local);
+  const posted = [
+    ...offers.filter(isPostedLead),
+    ...offers.filter((offer) => !isPostedLead(offer)),
   ];
+  const rows = [
+    ...activityRow,
+    ...posted.map((offer) =>
+      held && offer === local ? row(held, "held") : row(offer, offerState),
+    ),
+  ];
+  if (!held) {
+    return rows;
+  }
+  const activeIndex = rows.findIndex(({ kind, state }) => kind === "job" && state === "held");
+  if (activeIndex < 0) {
+    return [row(held, "held"), ...rows];
+  }
+  if (activeIndex >= JOB_TUNING.paneRows) {
+    // A later posting can fill the visible rows. Keep Drop reachable in the last visible slot.
+    const [active] = rows.splice(activeIndex, 1);
+    rows.splice(JOB_TUNING.paneRows - 1, 0, active!);
+  }
+  return rows;
 }

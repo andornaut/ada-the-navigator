@@ -332,11 +332,19 @@ describe("donating at a station", () => {
 
   it("spends the Stardust, and funding the last part closes the card and thanks Ada", () => {
     const model = docked(100);
+    const stationId = model.state.docked!;
+    const authoredOrder = sunflower.map(({ id }) => id);
+    expect(model.projects?.map(({ id }) => id)).toEqual(authoredOrder);
     expect(model.donationRequest("salvageBeacons")).toMatchObject({
       amount: 100,
       stillNeeded: cost("salvageBeacons") - 100,
     });
     expect(model.donate("salvageBeacons")).toMatchObject({ funded: false, kind: "paid" });
+    expect(model.projects?.map(({ id }) => id)).toEqual(authoredOrder);
+    expect(model.projects?.find(({ id }) => id === "salvageBeacons")).toMatchObject({
+      funded: false,
+      paid: 100,
+    });
     expect(model.state.achievements.projects).toEqual([]);
     expect(model.state.economy.stardust).toBe(0);
     expect(model.state.docked).not.toBeNull();
@@ -364,6 +372,21 @@ describe("donating at a station", () => {
       quest: { category: "project" },
       speaker: "salvager",
       text: thanks,
+    });
+
+    const flight = model.state.flight!;
+    const station = ensureStation(CONTENT, stationId, flight)!;
+    model.state.progress[1].stations = [stationId];
+    flight.player = { x: station.x, y: station.y };
+    flight.velocity = { x: 0, y: 0 };
+    flight.dangerFor = 0;
+    expect(model.contextAction).toBe("dock");
+    model.interact();
+    expect(model.state.docked).toBe(stationId);
+    expect(model.projects?.map(({ id }) => id)).toEqual(authoredOrder);
+    expect(model.projects?.find(({ id }) => id === "salvageBeacons")).toMatchObject({
+      funded: true,
+      paid: cost("salvageBeacons"),
     });
   });
 

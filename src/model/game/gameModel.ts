@@ -5245,8 +5245,8 @@ export class GameModel {
     );
   }
   /**
-   * The docked station's job board: the held job first, marked Active, then the station's
-   * offers, which refuse while the galaxy's optional task slot is taken.
+   * The docked station's offers in board order, with the held job marked Active. Offers
+   * refuse while the galaxy's optional task slot is taken.
    */
   jobBoard(): JobRow[] {
     const f = this.state.flight;

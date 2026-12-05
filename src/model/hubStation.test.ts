@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
+import { JOB_TUNING } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -9,6 +10,7 @@ import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { postExplorationLead } from "./jobs.ts";
 import { HUB_STATION } from "./stations/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -182,21 +184,53 @@ describe("the mining hub as a station", () => {
         .every(({ target }) => target.id !== HUB_STATION),
     ).toBe(true);
     expect(model.acceptJob("miningContract")).toBe("accepted");
-    expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "held" });
+    expect(model.jobBoard()).toEqual(
+      board.map((row) => ({ ...row, state: row.kind === "activity" ? "held" : "busy" })),
+    );
     // Cartwheel's two projects show at the hub once the chapter is resolved.
     expect(model.projects?.map(({ id }) => id).sort()).toEqual(["dockingBay", "hubRepairs"]);
   });
 
-  it("refuses the contract while the galaxy's task slot is taken", () => {
+  it("keeps a later ordinary offer in place through Accept and Drop", () => {
     const model = atHub(true);
     model.interact();
-    const job = model.jobBoard().find((row) => row.kind === "job")!;
+    const board = model.jobBoard();
+    expect(board).toHaveLength(JOB_TUNING.paneRows);
+    const job = board.at(-1)!;
+    expect(job.kind).toBe("job");
     expect(model.acceptJob(job.id)).toBe("accepted");
-    expect(model.jobBoard().slice(0, 2)).toMatchObject([
-      { id: job.id, state: "held" },
-      { id: "miningContract", state: "busy" },
-    ]);
+    expect(model.jobBoard()).toEqual(
+      board.map((row) => ({ ...row, state: row.id === job.id ? "held" : "busy" })),
+    );
     expect(model.acceptJob("miningContract")).toBe("busy");
+    expect(model.dropJob()).toBe(true);
+    expect(model.jobBoard()).toEqual(board);
+
+    expect(model.acceptJob(job.id)).toBe("accepted");
+    const hub = model.state.flight!.objects.find(({ id }) => id === HUB_STATION)!;
+    const lead = "lead:poi:2:0,0:0";
+    postExplorationLead(2, model.state, {
+      id: lead,
+      item: "an ore pod",
+      reward: 35,
+      station: HUB_STATION,
+      target: { id: "", x: hub.x + 1800, y: hub.y },
+      type: "rescue",
+    });
+    const rows = model.jobBoard();
+    expect(rows.slice(0, JOB_TUNING.paneRows).map(({ id }) => id)).toEqual([
+      board[0]!.id,
+      lead,
+      board[1]!.id,
+      job.id,
+    ]);
+    expect(rows[JOB_TUNING.paneRows - 1]).toMatchObject({ id: job.id, state: "held" });
+    expect(model.dropJob()).toBe(true);
+    expect(model.jobBoard().map(({ id }) => id)).toEqual([
+      board[0]!.id,
+      lead,
+      ...board.slice(1).map(({ id }) => id),
+    ]);
   });
 
   it("saves and restores while docked at the hub with its board", () => {

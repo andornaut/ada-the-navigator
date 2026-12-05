@@ -19,7 +19,7 @@ import { ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
-import { jobHostiles, rerollBoards } from "./jobs.ts";
+import { jobHostiles, postExplorationLead, rerollBoards } from "./jobs.ts";
 import { proceduralPoisNear } from "./proceduralPois.ts";
 import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
@@ -503,11 +503,26 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       ).map((row) => `${row.id}:${row.state}`);
     expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map((row) => `${row.id}:offer`)]);
     expect(model.acceptJob(id)).toBe("accepted");
-    // Taking the lead removes its row and badge, and its issuer is no longer trackable.
+    // Taking the lead marks its board row Active and clears the issuer's pending lead quest.
     expect(model.quests.some((entry) => entry.id === leadQuest)).toBe(false);
     expect(model.canTrackQuest(leadQuest)).toBe(false);
     expect(displayed()).toEqual([`${id}:held`, ...ordinary.map((row) => `${row.id}:busy`)]);
     expect(model.acceptJob(ordinary[0]!.id)).toBe("busy");
+    const nextLead = "lead:poi:1:1,0:0";
+    postExplorationLead(1, model.state, { ...offer!, id: nextLead });
+    expect(model.jobBoard().map(({ id }) => id)).toEqual([
+      id,
+      nextLead,
+      ...ordinary.map(({ id }) => id),
+    ]);
+    expect(displayed()).toEqual([
+      `${id}:held`,
+      `${nextLead}:busy`,
+      ...ordinary.slice(0, 2).map(({ id }) => `${id}:busy`),
+    ]);
+    expect(model.dropJob()).toBe(true);
+    expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map(({ id }) => `${id}:offer`)]);
+    expect(model.acceptJob(id)).toBe("accepted");
     model.undock();
     expect(issuerMarker(model)?.pendingJobLead).toBeUndefined();
     const balance = model.state.economy.stardust;

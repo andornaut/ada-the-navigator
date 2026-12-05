@@ -677,8 +677,9 @@ describe("jobs in play", () => {
     expect(flight.trackedJob).toBe(tracked);
   });
 
-  it("show the held job at the top of every board in its galaxy, marked Active", () => {
+  it("shows the held job first on other stations' boards and drops it back to its issuer", () => {
     const { model } = docked();
+    const issuerRows = model.jobBoard();
     const held = take(model, "survey");
     const flight = model.state.flight!;
     const sites = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 30_000, {
@@ -701,9 +702,7 @@ describe("jobs in play", () => {
     // Dropping at another station returns it to the board that offered it.
     expect(model.dropJob()).toBe(true);
     model.state.docked = held.station;
-    expect(model.jobBoard().some(({ id, state }) => id === held.id && state === "offer")).toBe(
-      true,
-    );
+    expect(model.jobBoard()).toEqual(issuerRows);
   });
 
   it("complete a survey on charting its landmark: notice, reward, refill and a lore line", () => {
