@@ -1641,9 +1641,9 @@ Exact values for the list above:
 
 | Item                                       | Value              |
 | ------------------------------------------ | ------------------ |
-| Exchange immediate amounts (ore)           | 1, 10 and 100      |
-| Exchange buy rate                          | 2 Stardust per ore |
-| Exchange sell rate                         | 1 Stardust per ore |
+| Exchange immediate amounts (units bought)  | 1, 10 and 100      |
+| Exchange price to buy ore                  | 2 Stardust per ore |
+| Exchange price to buy Stardust             | 2 ore per Stardust |
 | Shield `{delay}` (seconds)                 | 30                 |
 | Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
