@@ -2952,13 +2952,14 @@ try {
     ),
     `Map names only identified places: ${JSON.stringify(shownChips)}`,
   );
+  const mapDistancePattern = /^(?:\d{1,3}|[1-9]\d{0,2}(?:\.[1-9])?[KM]) km$/u;
   const unknownChips = mapScreen.locator('.ada-map-places .ada-map-place[data-identified="false"]');
   if ((await unknownChips.count()) > 0) {
     await unknownChips.first().dispatchEvent("click");
     const unknownLine = (await mapScreen.locator(".ada-map-detail").first().textContent()) ?? "";
     assert.match(
       unknownLine,
-      /^(?:\d[\d,]*(?:\.\d)? light-years|1 light-year)$/u,
+      mapDistancePattern,
       "An unknown place's panel shows its distance alone",
     );
     await unknownChips.first().dispatchEvent("click");
@@ -2982,7 +2983,7 @@ try {
     const typeLine = (await mapScreen.locator(".ada-map-detail").first().textContent()) ?? "";
     const [kind, distance] = typeLine.split(" · ");
     assert.ok(
-      kinds.includes(kind) && /^(?:\d[\d,]*(?:\.\d)? light-years|1 light-year)$/u.test(distance),
+      kinds.includes(kind) && mapDistancePattern.test(distance),
       `The place panel's type line names a kind and a distance: ${typeLine}`,
     );
   }

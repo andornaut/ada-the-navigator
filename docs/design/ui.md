@@ -123,3 +123,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0505 | Keep flight scale through Warp Home and preserve galaxy colors aboard           | [ada-0505.md](../work/ada-0505.md) |
 | ada-0506 | Match weapon HUD and Local Map selection rings                                  | [ada-0506.md](../work/ada-0506.md) |
 | ada-0508 | Restrict Local Map travel to discovered friendly stations                       | [ada-0508.md](../work/ada-0508.md) |
+| ada-0535 | Show compact kilometer distances on navigation cards                            | [ada-0535.md](../work/ada-0535.md) |
