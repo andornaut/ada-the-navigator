@@ -270,6 +270,7 @@ afterEach(() => {
 const entries = (count: number): AchievementEntry[] =>
   Array.from({ length: count }, (_, index) => ({
     condition: `condition:${index}`,
+    id: `entry:${index}`,
     name: `entry:${index}`,
     unlocked: false,
   }));
@@ -287,15 +288,17 @@ function setup(onPublish?: (modal: Element) => void) {
   const card = createAchievementsCard(root as unknown as HTMLElement, {
     labels: {
       close: "Close",
+      mapped: "{percent}% mapped",
       next: "Next",
       page: "{page}/{pages}",
       previous: "Previous",
-      progress: "{have}/{need}",
+      progress: "{have} of {need}",
+      summary: "{percent}% unlocked",
       title: "Achievements",
     },
     onOpenChange,
   });
-  card.setEntries(entries(7));
+  card.setEntries(entries(7), 0);
   card.open();
   const modal = root.children[0]!;
   const frame = modal.children[0]!;
@@ -319,12 +322,11 @@ function setup(onPublish?: (modal: Element) => void) {
 
 describe("Achievements rows", () => {
   it("fits the rows to the body the Kit card leaves at the phone-inset height", () => {
-    // The 328 safe rect fits three rows before the first layout. With phone insets the content
-    // rect is 325 high: less the 60 header and the 8 gap, 48 footer and 16 padding below the
-    // list, the body has 193, which fits two 60 rows and their 8 gap.
+    // With phone insets the 325 px safe rect leaves 193 for the body. The summary takes 28,
+    // leaving two 60 px rows and their gap.
     kit.laidOut = 325 - 60 - 8 - 48 - 16;
     const f = setup();
-    f.card.setEntries(entries(9));
+    f.card.setEntries(entries(9), 0);
     expect(f.count.textContent).toBe("1/3");
     expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(4);
   });
@@ -388,7 +390,7 @@ describe("Achievements page actions", () => {
     const { card, close, count, next, onOpenChange, pager, previous } = setup();
     active = next;
     next.click();
-    card.setEntries(entries(1));
+    card.setEntries(entries(1), 0);
     expect(count.textContent).toBe("1/1");
     expect(pager.hidden).toBe(true);
     expect([previous.disabled, next.disabled]).toEqual([true, true]);
@@ -396,7 +398,7 @@ describe("Achievements page actions", () => {
     close.click();
     expect(card.isOpen()).toBe(false);
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    card.setEntries(entries(7));
+    card.setEntries(entries(7), 0);
     card.open();
     expect(count.textContent).toBe("1/2");
     expect(pager.hidden).toBe(false);
@@ -431,10 +433,12 @@ describe("Achievements page actions", () => {
 
 const auditLabels = {
   close: "Close",
+  mapped: "{percent}% mapped",
   next: "Next",
   page: "{page}/{pages}",
   previous: "Previous",
-  progress: "{have}/{need}",
+  progress: "{have} of {need}",
+  summary: "{percent}% unlocked",
   title: "Achievements",
 };
 const auditReleases: (() => void)[] = [];
@@ -489,10 +493,32 @@ it("audits completed Achievements entry reconciliation before refitting or movin
   const f = setup();
   const focused = active;
   corruption.row = true;
-  expect(() => f.card.setEntries(entries(8))).toThrow("no registered action binding");
+  expect(() => f.card.setEntries(entries(8), 0)).toThrow("no registered action binding");
   expect(f.card.isOpen()).toBe(false);
   expect(active).toBe(focused);
   expect(f.onOpenChange.mock.calls).toEqual([[true]]);
   corruption.row = false;
   f.card.dispose();
+});
+
+it("keeps one catalog summary across pages and uses only the applicable locked progress format", () => {
+  const { body, card, next, previous } = setup();
+  const formatted = entries(7);
+  formatted[0] = { ...formatted[0]!, id: "fullCircle", progress: { have: 83, need: 100 } };
+  formatted[1] = { ...formatted[1]!, id: "localRegular", progress: { have: 3, need: 5 } };
+  formatted[2] = { ...formatted[2]!, unlocked: true, progress: { have: 5, need: 5 } };
+  card.setEntries(formatted, 14);
+  const summary = body.querySelectorAll(".ada-achievement-summary")[0]!;
+  expect(summary.textContent).toBe("14% unlocked");
+  expect(
+    body.querySelectorAll(".ada-achievement-progress").map((node) => node.textContent),
+  ).toEqual(["83% mapped", "3 of 5", "", ""]);
+  next.click();
+  expect(body.querySelectorAll(".ada-achievement-summary")[0]).toBe(summary);
+  expect(summary.textContent).toBe("14% unlocked");
+  previous.click();
+  expect(summary.textContent).toBe("14% unlocked");
+  card.setEntries([], 0);
+  expect(summary.textContent).toBe("0% unlocked");
+  card.dispose();
 });

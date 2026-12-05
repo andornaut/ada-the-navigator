@@ -4399,8 +4399,8 @@ export function batchCaptures(ctx) {
   async function achievementsInsets() {
     await inTurn(
       [
-        // The 328 content rect fits three rows; the phone insets' 325 fits two.
-        { insets: false, rows: "3", viewport: { height: 720, width: 1280 } },
+        // The summary leaves two rows at all three sizes.
+        { insets: false, rows: "2", viewport: { height: 720, width: 1280 } },
         { insets: true, rows: "2", viewport: { height: 360, width: 720 } },
         { insets: true, rows: "2", viewport: { height: 390, width: 844 } },
       ],

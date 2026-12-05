@@ -1157,6 +1157,7 @@ try {
     await card.waitFor({ state: "visible" });
     return {
       count: (await card.locator(".ada-achievement-pager > .ui-pager-count").textContent())?.trim(),
+      summary: (await card.locator(".ada-achievement-summary").textContent())?.trim(),
       entries: await card
         .locator(".ada-achievement")
         .evaluateAll((nodes) =>
@@ -1231,11 +1232,12 @@ try {
   assert.equal(await startCheats.evaluate((node) => node === document.activeElement), true);
   await menuCard().locator('[data-action="menu-achievements"]').click();
   const firstAchievements = await achievementsPage();
-  assert.equal(ACHIEVEMENTS.length, 21);
-  assert.equal(firstAchievements.count, "1/4", "The 21 achievements page six at a time");
+  assert.equal(ACHIEVEMENTS.length, 26);
+  assert.equal(firstAchievements.count, "1/7", "The 26 achievements page four at a time");
+  assert.equal(firstAchievements.summary, "0% unlocked");
   assert.deepEqual(
     firstAchievements.entries.map(([name]) => name),
-    ACHIEVEMENTS.slice(0, 6).map(({ name }) => name),
+    ACHIEVEMENTS.slice(0, 4).map(({ name }) => name),
     "Achievements list in Gameplay's order",
   );
   assert.ok(
@@ -1263,7 +1265,9 @@ try {
     "The open Achievements modal draws above the Menu disc",
   );
   await page.locator('[data-action="achievements-next"]').click();
-  assert.equal((await achievementsPage()).count, "2/4");
+  const nextAchievements = await achievementsPage();
+  assert.equal(nextAchievements.count, "2/7");
+  assert.equal(nextAchievements.summary, firstAchievements.summary);
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });
   await menuCard().waitFor({ state: "visible" });
@@ -3005,7 +3009,7 @@ try {
       "no inapplicable or duplicate contextual control shows",
   );
   events.checks.push(
-    "Achievements open from the start screen's Menu in Gameplay's order, paging six at a time, " +
+    "Achievements open from the start screen's Menu in Gameplay's order, paging four at a time, " +
       "and close back to the Menu; the start actions hold no Achievements and the Paused card does",
   );
   // A held job's long Job line wraps inside the place panel, which stays clear of the tool
@@ -3297,7 +3301,7 @@ try {
     "The title's Menu is the start Menu, with no Exit in a browser tab",
   );
   await menuCard().locator('[data-action="menu-achievements"]').click();
-  assert.equal((await achievementsPage()).count, "1/4", "Achievements opens from the title");
+  assert.equal((await achievementsPage()).count, "1/7", "Achievements opens from the title");
   await page.screenshot({ path: `${output}/achievements-title.png` });
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });

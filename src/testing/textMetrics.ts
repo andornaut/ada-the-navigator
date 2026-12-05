@@ -6,6 +6,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
   bold: {
     " ": 278,
     "!": 333,
+    "%": 889,
     "'": 238,
     ",": 278,
     "-": 333,
@@ -71,6 +72,7 @@ const WIDTHS: Readonly<Record<"bold" | "regular", Readonly<Record<string, number
   regular: {
     " ": 278,
     "!": 278,
+    "%": 889,
     "'": 191,
     ",": 278,
     "-": 333,
