@@ -3812,7 +3812,7 @@ export function batchCaptures(ctx) {
       false,
       "The yard retains its objective information without offering station travel",
     );
-    const stopOnMap = map.getByRole("button", { exact: true, name: "Stop tracking" });
+    const stopOnMap = map.getByRole("button", { exact: true, name: "Untrack" });
     await stopOnMap.waitFor();
     const questOnMap = map.locator('[data-action="map-quest"]');
     const buttonColors = (locator) =>
@@ -3831,7 +3831,7 @@ export function batchCaptures(ctx) {
     const trackingButton = await stopOnMap.elementHandle();
     assert.ok(trackingButton);
     await tap(stopOnMap);
-    const trackOnMap = map.getByRole("button", { exact: true, name: "Track quest" });
+    const trackOnMap = map.getByRole("button", { exact: true, name: "Track" });
     await trackOnMap.waitFor();
     assert.equal(
       await trackOnMap.evaluate((current, original) => current === original, trackingButton),
@@ -7017,7 +7017,7 @@ export function batchCaptures(ctx) {
 
   // Quest tracking (gameplay/quests.md "Tracked quest objective") at 800x360: Sunflower's story
   // step and a survey taken from the nearest jobs board, Ada between them. The flight, the Quests
-  // list, the survey's and the story's Quest Details, a Track job press where the build offers
+  // list, the survey's and the story's Quest Details, a Track press where the build offers
   // one for the survey, then the list and the flight again.
   async function questTracking() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -7058,7 +7058,7 @@ export function batchCaptures(ctx) {
     await quests.locator('[data-quest-id^="job:1:"]').first().click();
     await page.waitForTimeout(300);
     await ctx.pageShot("quest-tracking-3-job.png");
-    const track = page.getByRole("button", { exact: true, name: "Track job" });
+    const track = page.getByRole("button", { exact: true, name: "Track" });
     if (await track.count()) {
       await track.first().click();
       await page.waitForTimeout(300);
@@ -7120,8 +7120,8 @@ export function batchCaptures(ctx) {
       const label = marker.locator(".ada-penny-tracked");
       const quests = page.locator('[data-dialog="quests"]');
       const detail = quests.locator(".ada-quest-content");
-      const stop = quests.getByRole("button", { exact: true, name: "Stop tracking" });
-      const track = quests.getByRole("button", { exact: true, name: "Track job" });
+      const stop = quests.getByRole("button", { exact: true, name: "Untrack" });
+      const track = quests.getByRole("button", { exact: true, name: "Track" });
       const close = quests.locator('[data-action="quest-close"]:visible');
 
       await label.waitFor();
@@ -7244,7 +7244,7 @@ export function batchCaptures(ctx) {
 
   // Chart sale tracking (gameplay/quests.md "Chart sales") at 844x390 with the phone insets:
   // Sunflower with two unsold charts and no station discovered. The chart row's Quest Details
-  // stays open and updates through Track and Stop tracking. Back returns to the list, then the
+  // stays open and updates through Track and Untrack. Back returns to the list, then the
   // flight and Local Map show the revealed station as the job-tinted objective.
   async function chartTrack() {
     const viewport = { height: 390, width: 844 };
@@ -7266,12 +7266,12 @@ export function batchCaptures(ctx) {
     const quests = page.locator('[data-dialog="quests"]');
     await quests.waitFor({ state: "visible" });
     await quests.locator('[data-quest-id="charts:1"]').click();
-    const track = page.getByRole("button", { exact: true, name: "Track job" });
+    const track = page.getByRole("button", { exact: true, name: "Track" });
     await track.waitFor();
     await page.waitForTimeout(300);
     await ctx.pageShot("chart-track-1-quest.png");
     const detail = quests.locator(".ada-quest-content");
-    const stop = page.getByRole("button", { exact: true, name: "Stop tracking" });
+    const stop = page.getByRole("button", { exact: true, name: "Untrack" });
     await track.click();
     await stop.waitFor();
     assert.equal(await detail.locator(".ada-tracked-badge").count(), 1);

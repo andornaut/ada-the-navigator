@@ -562,7 +562,7 @@ as in the table below. Chart prices are final amounts and do not use
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
 "Station jobs", with the Survey job icon. The row takes no task slot and has no
-Drop. It offers “Track job” on the job track. Its target is the
+Drop. “Track” uses the job track. Its target is the
 nearest station Ada has discovered, chosen when tracking starts and held until
 the charts sell; with no discovered station, tracking reveals the nearest
 station as a quest-revealed destination, shown on the map's fog with its edge
@@ -779,13 +779,10 @@ quest ends or Ada leaves its galaxy; the story track then moves to the next
 active story step. Each visit to a galaxy starts with no job tracked, the story
 track on the active story step and neither track stopped.
 
-Details and local map tracking actions use the same label rule. An untracked
-story quest says “Track quest,” a job says “Track job,” and a community project
-says “Track project.” A tracked item always says “Stop tracking.” On the map,
-an identified station without a linked tracking task says “Track station”.
-Other places, unknown signals and places with multiple linked tracking tasks
-say “Track”. Labels use the action's known target and preserve undisclosed
-identities and types. Details retains its existing tracking return path.
+Details and the Local Map use “Track” to start tracking and “Untrack” to stop.
+Places with multiple linked tracking tasks show “Track” and open the filtered
+chooser. Labels preserve undisclosed identities and types. Details retains
+its existing tracking return path.
 Stopping a quest track holds until Ada tracks or accepts a quest on that track,
 or leaves the galaxy.
 
@@ -828,7 +825,7 @@ A visible point without a known task association uses the Other slot for this
 visit. Slot assignment is set when tracking starts. Identifying a tracked
 signal updates its icon and label in place, even if it turns out to be linked
 to a quest, job or project. It stays in Other and leaves active task tracks
-alone. The map's “Stop tracking” for that point clears its Other entry. A new
+alone. The map's “Untrack” for that point clears its Other entry. A new
 tracking selection after stopping uses the point's then-known type. Continue
 preserves the slot and target within the current flight. Leaving the galaxy
 ends that selection. Clear it if its target is removed and can no longer be
@@ -843,7 +840,7 @@ a signal neither identifies it nor advances its quest or map progress.
 
 A flight marker's own details also offer tracking. A marker with linked quest
 details uses the existing task action. Point details use the Other slot and
-show Track, Track station when identified as a station, or Stop tracking. The
+show “Track” or “Untrack” according to their tracking state. The
 card stays open and updates the action in place. An unknown signal keeps its
 name, icon and disclosure state when tracking changes.
 

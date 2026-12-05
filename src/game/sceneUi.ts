@@ -394,7 +394,7 @@ export function buildScene(scene: UiContext): void {
               tracking: {
                 label: () => {
                   const action = scene.model.markerPointTracking(marker);
-                  return action ? trackingLabel(action.kind, action.tracked) : null;
+                  return action ? trackingLabel(action.tracked) : null;
                 },
                 toggle: () => {
                   if (!scene.model.toggleMarkerPointTracking(marker)) {
@@ -848,7 +848,7 @@ export function buildScene(scene: UiContext): void {
         },
         label: (place) => {
           const action = scene.model.mapTracking(place);
-          return action ? trackingLabel(action.kind, action.tracked) : null;
+          return action ? trackingLabel(action.tracked) : null;
         },
         toggle: (place) => {
           const action = scene.model.mapTracking(place);

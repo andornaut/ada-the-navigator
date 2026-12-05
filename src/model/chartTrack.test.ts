@@ -93,7 +93,7 @@ const mapPlace = (model: GameModel, id: string) =>
   model.map?.places.find((entry) => entry.id === id);
 
 describe("chart sale tracking", () => {
-  it("offers Track quest and Stop tracking on the charts row, on the job track", () => {
+  it("offers tracking and untracking on the charts row, on the job track", () => {
     const model = flying();
     const [near] = twoStations(model);
     model.state.progress[1].stations.push(near.id);

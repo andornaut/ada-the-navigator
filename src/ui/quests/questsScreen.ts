@@ -327,7 +327,7 @@ export function createQuestsScreen(
     }
     const stop = tracking.isTracked(entry.id);
     return stop || tracking.canTrack(entry.id)
-      ? { id: entry.id, label: trackingLabel(questCategory(entry), stop), stop }
+      ? { id: entry.id, label: trackingLabel(stop), stop }
       : null;
   };
   const trackKey = (action: ReturnType<typeof trackAction>) =>

@@ -11,7 +11,7 @@ export interface QuestFooterData {
   readonly other?: { readonly label: string };
   /** The list page, from 0, of pages; the caller's Kit pager pages it. */
   readonly pager?: { readonly page: number; readonly pages: number };
-  /** Track quest, or Stop tracking for a tracked quest. */
+  /** Track or Untrack, depending on current tracking. */
   readonly track?: {
     readonly actionId: "quest-track";
     readonly label: string;

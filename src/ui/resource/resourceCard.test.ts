@@ -380,7 +380,7 @@ it("shows canonical supplied content and secondary Quests before primary Close w
   resource.dispose();
 });
 
-it("routes Track and Stop tracking through the same focused action and drops it on unrelated reopen", () => {
+it("routes Track and Untrack through the same focused action and drops it on unrelated reopen", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>
       Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
@@ -397,7 +397,7 @@ it("routes Track and Stop tracking through the same focused action and drops it 
     return true;
   });
   detail.open("Unknown signal", "A distant signal", origin as unknown as HTMLElement, {
-    tracking: { label: () => (tracked ? "Stop tracking" : "Track"), toggle },
+    tracking: { label: () => (tracked ? "Untrack" : "Track"), toggle },
   });
   const footer = detailParts()[2]!;
   const track = footer.querySelector('[data-action="resource-track"]')!;
@@ -415,7 +415,7 @@ it("routes Track and Stop tracking through the same focused action and drops it 
 
   track.dispatchEvent(new Event("click"));
   expect(toggle).toHaveBeenCalledOnce();
-  expect(track.textContent).toBe("Stop tracking");
+  expect(track.textContent).toBe("Untrack");
   expect(footer.querySelector('[data-action="resource-track"]')).toBe(track);
   expect(document.activeElement).toBe(track);
   expect(track.focus).toHaveBeenCalledOnce();
@@ -457,10 +457,10 @@ it("uses the live label after a rejected toggle and removes a stale action befor
   const track = footer.querySelector('[data-action="resource-track"]')!;
   track.focus();
 
-  label = "Stop tracking";
+  label = "Untrack";
   track.dispatchEvent(new Event("click"));
   expect(toggle).toHaveBeenCalledOnce();
-  expect(track.textContent).toBe("Stop tracking");
+  expect(track.textContent).toBe("Untrack");
   expect(document.activeElement).toBe(track);
 
   label = null;

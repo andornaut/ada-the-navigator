@@ -437,11 +437,11 @@ it("keeps the selected-place tracking binding across a toggle and refuses it whe
   const place = { id: "station" };
   const toggle = vi.fn();
   const render = vi.fn(() => {
-    f.execute('shownTrackingLabel = "Stop tracking"; trackAction.setLabel(shownTrackingLabel);');
+    f.execute('shownTrackingLabel = "Untrack"; trackAction.setLabel(shownTrackingLabel);');
   });
   Object.assign(f.context, { placeTracking: { toggle }, render, selectedPlace: () => place });
   const action = f.execute(
-    `let shownTrackingLabel = "Track station"; const trackAction = ${actual("trackAction")}; trackAction;`,
+    `let shownTrackingLabel = "Track"; const trackAction = ${actual("trackAction")}; trackAction;`,
   ) as ReturnType<typeof createStandardTextAction>;
   cleanup.push(action.dispose);
   f.attach(action.element);

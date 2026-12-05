@@ -417,15 +417,11 @@ const trackableJob: QuestEntry = {
 const trackButton = (root: QuestNode) =>
   root
     .querySelectorAll("button")
-    .find(
-      (button) => button.dataset.action === "quest-track" && button.textContent !== "Stop tracking",
-    );
+    .find((button) => button.dataset.action === "quest-track" && button.textContent === "Track");
 const stopButton = (root: QuestNode) =>
   root
     .querySelectorAll("button")
-    .find(
-      (button) => button.dataset.action === "quest-track" && button.textContent === "Stop tracking",
-    );
+    .find((button) => button.dataset.action === "quest-track" && button.textContent === "Untrack");
 const clickQuestAction = (button: QuestNode) =>
   button.dispatchEvent(new Event("click", { cancelable: true }));
 /** Tracking where nothing is tracked, every given quest trackable. */
@@ -456,7 +452,7 @@ it("tracks the chosen project through the selected map place without replacing t
   expect(row?.querySelectorAll("img")[0]?.src).toBe(uiIconUrl("icon-project-greenhouse-ring"));
   clickQuestAction(row!);
   const button = trackButton(root)!;
-  expect(button.textContent).toBe("Track project");
+  expect(button.textContent).toBe("Track");
   expect(root.querySelectorAll(".ada-quest-reward")).toHaveLength(0);
   clickQuestAction(button);
   expect(toggleTracking).toHaveBeenCalledExactlyOnceWith(project.id);
@@ -549,7 +545,7 @@ it("tracks in place, then Back returns to the same list page and row", () => {
   expect(track).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
   expect(trackButton(root)).toBeUndefined();
   expect(stopButton(root)).toBe(button);
-  expect(stopButton(root)?.textContent).toBe("Stop tracking");
+  expect(stopButton(root)?.textContent).toBe("Untrack");
   expect(document.activeElement).toBe(stopButton(root));
   expect(body.scrollTop).toBe(18);
   expect(producer.reveal).toHaveBeenCalledTimes(reveals);
@@ -975,7 +971,7 @@ it("shows an unavailable endpoint in Disabled label and underlines it on focus, 
   expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
 });
 
-it("offers Track job and Stop tracking on a galaxy's chart sale row", () => {
+it("offers Track and Untrack on a galaxy's chart sale row", () => {
   const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
   let tracked = false;
   const track = vi.fn(() => {
@@ -994,17 +990,17 @@ it("offers Track job and Stop tracking on a galaxy's chart sale row", () => {
   });
   screen.setState([entry, charts], [], 1);
   screen.open(charts.id);
-  expect(trackButton(root)?.textContent).toBe("Track job");
+  expect(trackButton(root)?.textContent).toBe("Track");
   clickQuestAction(trackButton(root)!);
   expect(track).toHaveBeenCalledExactlyOnceWith(charts.id);
   screen.setState([entry, { ...charts, line: { ...charts.line, target: "buyer" } }], [], 1);
   expect(trackButton(root)).toBeUndefined();
-  expect(stopButton(root)?.textContent).toBe("Stop tracking");
+  expect(stopButton(root)?.textContent).toBe("Untrack");
   expect(document.activeElement).toBe(stopButton(root));
   expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(1);
   clickQuestAction(stopButton(root)!);
   expect(stop).toHaveBeenCalledExactlyOnceWith(charts.id);
-  expect(trackButton(root)?.textContent).toBe("Track job");
+  expect(trackButton(root)?.textContent).toBe("Track");
   expect(document.activeElement).toBe(trackButton(root));
   expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(0);
   expect(screen.isOpen()).toBe(true);
