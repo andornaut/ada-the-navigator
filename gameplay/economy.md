@@ -676,21 +676,30 @@ with each galaxy that offers projects.
 | Second docking bay | Cartwheel |   850 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
 | Hub repairs        | Cartwheel |   650 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
-Unlocked projects appear in the right Community projects pane of
-Jobs & Projects, with Jobs on the left. The project pane lists only this
-galaxy's projects in table order. A contribution updates its row in place.
+Jobs & Projects shows Jobs on the left and Community projects on the right.
+The Jobs heading pairs the “Rewards” hint with a plus sign and the Stardust
+icon. Community projects pairs “Donations” with a minus sign and the Stardust
+icon. The spoken headings are “Jobs, earn Stardust” and “Community projects,
+spend Stardust.” Treat the signs and cue icons as decorative for assistive
+technology. Keep “Reward” on job detail amounts and use “Donation” on
+project detail amounts wherever the amount has its own label. Speak the
+amount followed by “Stardust.”
+
+The project pane lists only this galaxy's projects in table order. A contribution updates its row in place.
 The row shows the effect until Ada contributes, then `{paid} of {price}` and the
 remaining cost. Completed projects show Funded in the same position.
 On saves created before Cartwheel's price increase, keep previously completed
 projects funded. Apply existing partial donations at face value toward the
 new price.
 
-Activating a row opens a donation confirmation with the project's description
-and the contribution amount. The donation pays
+Activating a row opens the “Donate to {name}?” confirmation with the project’s
+description. Its primary action reads “Donate [Stardust icon] {amount}
+Stardust” and speaks “Donate {amount} Stardust”. The amount is the current
+quoted payment. The donation pays
 `min(balance, remaining)`, so a short balance makes a part payment that
 persists across flights. A row is unaffordable only at a balance of 0. Its
-details then show a contribution of 0 with the
-[zero-balance note](player-copy.md#shared-interface-text), and Accept refuses
+details then show a donation amount of 0 with the
+[zero-balance note](player-copy.md#shared-interface-text), and Donate refuses
 with the shared refusal feedback. Funding the last part closes the card
 and plays the thank-you line in the conversation card. A world change is Art's
 sprite placed at its site and shows on every later flight; until its art lands,
@@ -777,6 +786,13 @@ The shield shop row reuses the existing `shield` label.
 | `confirmCancel`      | Cancel                                                                    |
 | `projects`           | Projects                                                                  |
 | `donate`             | Donate                                                                    |
+| `jobsRewards`        | Rewards |
+| `projectContributions`   | Donations |
+| `projectContribution`    | Donation |
+| `questReward`          | Reward |
+| `jobsEarnStardust`   | Jobs, earn Stardust |
+| `projectsSpendStardust` | Community projects, spend Stardust |
+| `donateAmount`       | Donate {amount} Stardust |
 | `projectFunded`      | Funded                                                                    |
 | `ammoPack`           | {weapon} ammo                                                             |
 | `ammoPackCount`      | ×{count}                                                                  |
