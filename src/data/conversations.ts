@@ -125,7 +125,7 @@ export interface Conversation {
   readonly lines: readonly ConversationLine[];
   /**
    * The repeating trigger's pool this is one variant of; each request draws one variant in a
-   * shuffled order (model/conversations.ts).
+   * shuffled order (model/conversations/flight/index.ts).
    */
   readonly pool?: string;
   readonly priority: ConversationPriority;
