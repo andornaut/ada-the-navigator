@@ -1,12 +1,6 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import {
-  type Achievement,
-  ACHIEVEMENTS,
-  DEFERRED_FLIGHT_ACHIEVEMENTS,
-  type DeferredFlightAchievement,
-} from "../../data/achievements.ts";
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
@@ -86,20 +80,15 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
 import {
-  ACHIEVEMENT_TOTALS,
   type AchievementEvent,
   achievementUnlockedPercent,
   type AchievementView,
   achievementViews,
   reconcileCampaignAchievements,
-  recordAchievement,
-  recordCampaignAchievementFacts,
-  recordChapterAchievementFacts,
   recordCombatDefeats,
   recordEarnedPaint,
   recordEarnedUpgrade,
   recordMappedCoverage,
-  unlockAchievements,
 } from "../achievements.ts";
 import {
   acceptActivity,
@@ -403,6 +392,7 @@ import {
   worldPoint,
   wrapPoint,
 } from "../world/index.ts";
+import { AchievementCelebrations } from "./achievementCelebrations.ts";
 import { type BossCueGalaxy, projectBossCue } from "./bossCues.ts";
 import { projectCapitalBossHud } from "./bossHud.ts";
 import {
@@ -773,11 +763,7 @@ export class GameModel {
   private dockedThisFlight = false;
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
   private greeting: StationGreetingVisit | null = null;
-  /** Achievements unlocked whose notice has not shown yet; notices show in flight. */
-  private readonly achievementUnlocks: {
-    readonly achievement: Achievement;
-    readonly fundedProject?: string;
-  }[] = [];
+  private readonly achievementCelebrations = new AchievementCelebrations(() => this.state);
   private achievementCovered = false;
   private previousSeed = 0;
   // Every launch shows the title. Continue restores a saved story cursor or the held flight.
@@ -951,7 +937,7 @@ export class GameModel {
     delete (this.state as GameSave).pendingInteraction;
     // Saved facts restore lifetime progress without queueing new celebrations.
     reconcileCampaignAchievements(this.state, this.state.flight);
-    this.restorePendingAchievementCelebrations();
+    this.achievementCelebrations.restore();
     this.talk = new ConversationDirector(
       [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
       this.state.seenConversations,
@@ -3059,7 +3045,7 @@ export class GameModel {
       }
       this.pushLoadout();
     }
-    this.syncAchievements();
+    this.achievementCelebrations.sync();
   }
   /**
    * Gives an ammo pack pickup's pack, for an owned weapon other than Laser in any galaxy, chosen
@@ -3170,7 +3156,7 @@ export class GameModel {
       this.state.economy.stardust -= request.price;
       this.undock();
       this.recoverHolodisk();
-      this.syncAchievements();
+      this.achievementCelebrations.sync();
       return { kind: "bought", price: request.price };
     }
     this.pullLoadout();
@@ -3197,7 +3183,7 @@ export class GameModel {
       }
     }
     this.pushLoadout();
-    this.syncAchievements();
+    this.achievementCelebrations.sync();
     return result;
   }
   /**
@@ -4328,7 +4314,7 @@ export class GameModel {
     }
     this.complete();
     recordCombatDefeats(this.state.achievements, 1);
-    this.syncAchievements();
+    this.achievementCelebrations.sync();
   }
 
   private showPhantomAftermath(): void {
@@ -4540,7 +4526,7 @@ export class GameModel {
       }
       if (event.type === "depleted") {
         if (finishedMap || defeated) {
-          this.syncAchievements();
+          this.achievementCelebrations.sync();
         }
         this.jumpHome();
         return;
@@ -4779,7 +4765,7 @@ export class GameModel {
     }
     const achievementPresentationCovered = this.achievementPresentationCovered;
     if (!achievementPresentationCovered) {
-      this.offerAchievement();
+      this.achievementCelebrations.offer(this.talk);
     }
     this.talk.step(dt, held, {
       achievementCovered: achievementPresentationCovered,
@@ -4885,7 +4871,7 @@ export class GameModel {
         }
       }
     }
-    this.syncAchievements();
+    this.achievementCelebrations.sync();
     if (this.suspendedInteraction) {
       return;
     }
@@ -6427,7 +6413,7 @@ export class GameModel {
       this.current.phantom.aftermathComplete = true;
       delete this.current.phantom.surrenderAftermathDue;
       this.state.dialogue = null;
-      this.syncAchievements();
+      this.achievementCelebrations.sync();
       return;
     }
     const context = this.chapterContext();
@@ -6601,8 +6587,7 @@ export class GameModel {
     achievements.found = [];
     achievements.sensed = [];
     this.state = { ...newGameState(), achievements };
-    this.achievementUnlocks.length = 0;
-    this.restorePendingAchievementCelebrations();
+    this.achievementCelebrations.restore();
     this.rescueHandoffs = [];
     this.suspendedInteraction = null;
     this.pickupFeedback = [];
@@ -7058,99 +7043,11 @@ export class GameModel {
     } else if (effect?.kind === "prologue") {
       this.state.prologueSeen = true;
     }
-    this.syncAchievements();
-  }
-  private restorePendingAchievementCelebrations(): void {
-    for (const id of this.state.achievements.pendingFlightCelebrations ?? []) {
-      const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
-      if (achievement) {
-        this.achievementUnlocks.push({ achievement });
-      }
-    }
-  }
-  /** Unlocks every achievement now reached, queueing its celebration for flight. */
-  private syncAchievements(fundedProject?: string): void {
-    recordChapterAchievementFacts(this.state.achievements, this.state.progress);
-    const unlocked = unlockAchievements(
-      ACHIEVEMENTS,
-      ACHIEVEMENT_TOTALS,
-      this.state.achievements,
-      this.state,
-    );
-    unlocked.sort((a, b) => Number(b.goal.kind === "builder") - Number(a.goal.kind === "builder"));
-    for (const achievement of unlocked) {
-      const deferred = DEFERRED_FLIGHT_ACHIEVEMENTS.find((id) => id === achievement.id);
-      if (deferred) {
-        (this.state.achievements.pendingFlightCelebrations ??= []).push(deferred);
-      }
-      this.achievementUnlocks.push({
-        achievement,
-        ...(fundedProject === undefined ? {} : { fundedProject }),
-      });
-    }
-  }
-  private offerAchievement(): void {
-    const first = this.achievementUnlocks[0];
-    if (!first) {
-      return;
-    }
-    const { achievement, fundedProject } = first;
-    const id = `achievement:${achievement.id}`;
-    if (this.talk.pending(id)) {
-      return;
-    }
-    const deferred = DEFERRED_FLIGHT_ACHIEVEMENTS.find((candidate) => candidate === achievement.id);
-    if (
-      deferred !== undefined &&
-      !this.state.achievements.pendingFlightCelebrations?.includes(deferred)
-    ) {
-      this.achievementUnlocks.shift();
-      return;
-    }
-    if (fundedProject !== undefined) {
-      const thanks = `funded:${fundedProject}`;
-      if (this.talk.pending(thanks)) {
-        return;
-      }
-      // A flight change can drop the director's queue before the keeper first speaks.
-      if (!this.state.seenConversations.includes(thanks)) {
-        this.talk.thank(fundedProject);
-        if (this.talk.pending(thanks)) {
-          return;
-        }
-      }
-    }
-    const acknowledge =
-      deferred === undefined
-        ? undefined
-        : () => this.acknowledgeDeferredFlightAchievement(deferred);
-    this.talk.achievementCue(
-      id,
-      achievement.name,
-      achievement.astra,
-      () => {
-        acknowledge?.();
-        this.achievementUnlocks.shift();
-      },
-      acknowledge,
-    );
-  }
-  private acknowledgeDeferredFlightAchievement(id: DeferredFlightAchievement): void {
-    const achievements = this.state.achievements;
-    const remaining = achievements.pendingFlightCelebrations?.filter((entry) => entry !== id);
-    if (remaining?.length) {
-      achievements.pendingFlightCelebrations = remaining;
-    } else {
-      delete achievements.pendingFlightCelebrations;
-    }
+    this.achievementCelebrations.sync();
   }
   /** Records an achievement event from a system that counts toward one (data/achievements.ts). */
   recordAchievement(event: AchievementEvent): void {
-    recordAchievement(this.state.achievements, event);
-    if (event.kind === "activityCompleted" || event.kind === "projectFunded") {
-      recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
-    }
-    this.syncAchievements(event.kind === "projectFunded" ? event.id : undefined);
+    this.achievementCelebrations.record(event);
   }
   get achievementUnlockedPercent(): number {
     return achievementUnlockedPercent(this.state.achievements);
