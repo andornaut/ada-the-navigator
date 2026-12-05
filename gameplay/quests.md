@@ -186,12 +186,19 @@ it. Warnings retain their existing priority.
 Resolve the next action, named destination and carried or towed item from
 the same current objective that supplies automatic tracking. Respect the
 existing tracking opt-out. Confirm that the step and destination are still
-current when the line is about to show. Show the instruction once per
-committed transition, including through Continue. Do not repeat it when the
-player reopens details, re-enters range or idles on the same step. Skip
-obsolete instructions if the objective changes again. Announce objective
-changes within a multi-step task, not routine partial progress toward an
-unchanged objective.
+current when the line is about to show. Play the automatic instruction once
+per committed transition, including through Continue. Opening details,
+re-entering range or idling on the same step does not repeat it. Skip obsolete
+instructions if the objective changes again. Announce objective changes within
+a multi-step task and leave routine partial progress alone.
+
+A deliberate Use on a completed step’s object can repeat the current
+instruction for its ongoing task. For example, Use on a scanned item asks
+Astra what to do next even after Scan is no longer offered. Real actions
+retain priority. If the repeated interaction has its own dialogue, let it
+finish before the reminder. Replay only the current instruction. It gives
+no second acknowledgement, scan, progress, reward or tracking change.
+While an identical instruction is pending or visible, keep one copy.
 
 If the task is complete, show its thanks, reward and completion notice.
 Only give a next instruction if the progression actually starts a new
@@ -935,9 +942,12 @@ The contextual Use replacement remains approved; full interaction checks and
 acceptance remain unverified. Real Scan, Dock, Deliver and
 other immediate actions take priority, including every available repeatable
 action. Dock remains repeatable on every visit: a visited or action-done flag
-must never replace available Dock with Quest details. Only when no real action
-is currently available on a
-quest-linked nearby object, offer Quest details through Use. Center the actual
+must never replace available Dock with Quest details. When a nearby object
+has no real action and is the completed step of exactly one ongoing linked
+task with actionable guidance, offer “Repeat next step” through Use. Use the
+[guidance rule](#guidance-after-a-task-step) and the usual interaction range.
+Otherwise offer Quest details for an eligible quest-linked object with no
+real action. Center the actual
 quest icon in the Use button when the selected action directly advances a quest
 or opens its details. Use the ordinary action glyph for other actions, including
 Dock at a station that offers quests. The accessible name describes the action.
