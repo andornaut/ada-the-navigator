@@ -1607,10 +1607,10 @@ or replay rewards.
   Ada has not seen is named Unknown signal, on its chip and panel title, and its
   second line shows only the distance.
 - Tracked edge label: the target's map name ("Comet Nova Station").
-- Map distance: world units divided by the divisor in the exact values table
-  below, in light-years: one decimal below the decimal threshold
-  ("0.4 light-years"), whole numbers from it ("12 light-years"), en-US
-  grouping, and "1 light-year" when it rounds to 1.
+- Map distance: use the shortest wrapped distance from Ada to the point. Scale
+  kilometers so that half the galaxy's width equals 1,000,000 km. This is the
+  distance from the center to the wrap boundary along one axis. Show rounded
+  distances with the `km` suffix. Use this scale for navigation labels.
 - Unavailable in danger: Unavailable while you are in danger.
 - Shield depletion: Astra jumped you back to Earth to recharge. Your story progress is
   saved.
@@ -1639,15 +1639,14 @@ or replay rewards.
 
 Exact values for the list above:
 
-| Item                                         | Value              |
-| -------------------------------------------- | ------------------ |
-| Exchange immediate amounts (ore)             | 1, 10 and 100      |
-| Exchange buy rate                            | 2 Stardust per ore |
-| Exchange sell rate                           | 1 Stardust per ore |
-| Shield `{delay}` (seconds)                   | 30                 |
-| Shield `{freePercent}` (percent)             | 10                 |
-| Map distance divisor (world units)           | 1000               |
-| Map distance decimal threshold (light-years) | 10                 |
+| Item                                       | Value              |
+| ------------------------------------------ | ------------------ |
+| Exchange immediate amounts (ore)           | 1, 10 and 100      |
+| Exchange buy rate                          | 2 Stardust per ore |
+| Exchange sell rate                         | 1 Stardust per ore |
+| Shield `{delay}` (seconds)                 | 30                 |
+| Shield `{freePercent}` (percent)           | 10                 |
+| Map distance at half the galaxy width (km) | 1,000,000          |
 
 ### Carried item names
 
