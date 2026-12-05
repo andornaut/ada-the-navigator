@@ -384,11 +384,14 @@ describe("Map tracking", () => {
     progress.introduced = true;
     expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
     expect(model.mapTracking(mapPlace(model, workshop.id))).toEqual({
-      kind: "other",
+      kind: "story",
+      questIds: ["story:1:1"],
       tracked: true,
     });
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
-    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
+    expect(tracked(model)).toEqual([]);
+    expect(model.state.flight?.storyUntracked).toBe(true);
+    expect(model.state.flight?.trackedOther).toBeUndefined();
   });
 
   it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit empty", () => {
@@ -456,6 +459,14 @@ describe("Map tracking", () => {
     expect(model.isTrackedQuest(project.id)).toBe(true);
     expect(flight.trackedJob).toBe(project.id);
     expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "project" }]);
+    const chooser = mapPlace(model, growers.id);
+    expect(model.mapTracking(chooser)).toEqual({
+      kind: "other",
+      questIds: ["job:1:delivery", project.id],
+      tracked: false,
+    });
+    expect(model.toggleMapTracking(chooser, project.id)).toBe(true);
+    expect(model.isTrackedQuest(project.id)).toBe(false);
     expect(model.trackQuest("job:1:delivery")).toBe(true);
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
     expect(model.canTrackQuest(project.id)).toBe(true);

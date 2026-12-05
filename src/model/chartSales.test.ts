@@ -9,6 +9,7 @@ import { CHART_PRICES } from "../data/jobs.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsQuestId } from "./chartSales.ts";
@@ -212,6 +213,7 @@ describe("chart sales", () => {
       const chartSite = landmarkSites(1)[0]!;
       if (visibility === "discovered") {
         progress.stations.push(iris.id);
+        exploreAround(progress, [iris]);
       }
       scan(model, chartSite.id);
       expect(model.isTrackedQuest(chart)).toBe(true);
@@ -240,6 +242,9 @@ describe("chart sales", () => {
       } else {
         flight.trackedOther = { id: other };
       }
+      const place = model.map!.places.find(({ id }) => id === iris.id)!;
+      expect(place.label).toBe(marker.trackedLabel);
+      expect(model.mapTracking(place)).toEqual({ kind: "job", questIds: [chart], tracked: true });
       const tracks = model.trackedQuestIds.filter((id) => id !== chart);
       const knowledge = structuredClone(progress.markerKnowledge);
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
@@ -250,6 +255,7 @@ describe("chart sales", () => {
       expect(markerAtIris()?.trackedLabel).toBeUndefined();
       expect(model.markerPointTracking(stale)).toBeNull();
       expect(model.toggleMarkerPointTracking(stale)).toBe(false);
+      expect(model.toggleMapTracking(place)).toBe(false);
       const resumed = relaunch(CONTENT, model.save());
       expect(resumed.isTrackedQuest(chart)).toBe(false);
 

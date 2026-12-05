@@ -129,7 +129,6 @@ function mapAreaPlaces(
   context: LocalMapContext,
   f: FlightState,
   labels: ReadonlyMap<string, string>,
-  objective: string | null,
 ): AreaMapPlace[] {
   const progress = context.current();
   const store = context.markerStore(f);
@@ -166,8 +165,7 @@ function mapAreaPlaces(
         identified: progress.stations.includes(id) || seen(id),
         ...sensed(id),
         kind: "station",
-        label:
-          id === objective ? context.keeperStationName(f.galaxy, id) : context.label("station"),
+        label: context.keeperStationName(f.galaxy, id),
         symbol: "station",
         x,
         y,
@@ -288,7 +286,7 @@ export function mapTrackingWaypoint(
 }
 
 /** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
-export function projectLocalMap(context: LocalMapContext, f: FlightState): LocalMap {
+export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const landmarks = landmarkSites(f.galaxy);
   const revealed = context.revealedPlaces(f);
   const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
@@ -297,7 +295,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
   const map = localMap({
     ...flightStationContext(f),
     ...(chapterWaypoint ? { chapterWaypoint } : {}),
-    areaPlaces: mapAreaPlaces(context, f, labels, objective),
+    areaPlaces: mapAreaPlaces(context, f, labels),
     canTravelToStation: (id) => canTravelToStation(f, context.state().progress[f.galaxy], id),
     explored: context.current().explored,
     flight: f,
@@ -373,7 +371,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
     f,
   );
   const repeatable = context.repeatablePlaces(f);
-  return {
+  const projectedMap: LocalMap = {
     ...map,
     places: map.places.map((place) => {
       const pendingJobLead =
@@ -396,9 +394,8 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
       );
       const projected = {
         ...place,
-        ...(pendingJobLead
-          ? { label: context.keeperStationName(f.galaxy, place.id), pendingJobLead: true as const }
-          : {}),
+
+        ...(pendingJobLead ? { pendingJobLead: true as const } : {}),
         ...((pendingJobLead && place.id === trackedLead) || place.id === chartStation
           ? { objective: true }
           : {}),
@@ -425,4 +422,5 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState): Local
       };
     }),
   };
+  return { map: projectedMap, revealed, storyTargets: tasks.storyTargets };
 }

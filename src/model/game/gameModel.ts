@@ -453,7 +453,7 @@ import {
   projectLocalMap,
 } from "./localMapProjection.ts";
 import { projectMarkerDetails } from "./markerDetails.ts";
-import type { MarkerSensingContext } from "./markerSensing.ts";
+import { knownTargetPlace, type MarkerSensingContext } from "./markerSensing.ts";
 import { stepNeedleThread } from "./needleThread.ts";
 import {
   type ContextQuestLookup,
@@ -503,7 +503,13 @@ import {
   type TaskGuidance,
   taskGuidance,
 } from "./taskGuidance.ts";
-import { shortStationName, storyTrackTarget, type TrackedTargetContext } from "./trackedTargets.ts";
+import {
+  questTrackOwners,
+  storyTrackTarget,
+  trackedMarkers,
+  trackedStationName,
+  type TrackedTargetContext,
+} from "./trackedTargets.ts";
 import {
   floatingHolodisk,
   holodiskTouched,
@@ -713,7 +719,10 @@ export class GameModel {
   private readonly encounterDraw = () => (this.entropy() >>> 0) / 2 ** 32;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
   private readonly scanLeads = new WeakMap<FlightState, ScanActionLead & { origin: Vec }>();
-  private readonly mapPlaceFlights = new WeakMap<MapPlace, FlightState>();
+  private readonly mapPlaceViews = new WeakMap<
+    MapPlace,
+    { flight: FlightState; owner: string | undefined }
+  >();
   private readonly markerViews = new WeakMap<
     PennyMarker,
     {
@@ -1954,15 +1963,12 @@ export class GameModel {
     if (!track) {
       return false;
     }
-    const { action, flight, id, questId, view } = track;
+    const { action, flight, questId, view } = track;
+    const id = marker.id;
+    if (!this.togglePointTrack(flight, marker, questId)) {
+      return false;
+    }
     if (action.tracked) {
-      if (questId && !this.stopTrackingQuest(questId)) {
-        return false;
-      }
-      // The two tracks may guide to the same object. Leave other destinations alone.
-      if (flight.trackedOther?.id === id) {
-        delete flight.trackedOther;
-      }
       if (this.markerPoint(flight, id)) {
         this.markerViews.set(marker, {
           ...view,
@@ -1970,16 +1976,6 @@ export class GameModel {
         });
       }
     } else {
-      if (questId === chartsQuestId(flight.galaxy)) {
-        // The modal still refers to the original station, even if Ada is now nearer another.
-        this.setJobTrack(flight, questId, id);
-      } else if (questId) {
-        if (!this.startQuestTrack(flight, questId, action.kind === "station" ? id : undefined)) {
-          return false;
-        }
-      } else {
-        flight.trackedOther = { id };
-      }
       delete view.stoppedPoint;
     }
     return true;
@@ -1991,7 +1987,7 @@ export class GameModel {
     if (!live || live.details.kind !== "point") {
       return null;
     }
-    const { current, details, flight, questId: liveQuest, view } = live;
+    const { current, flight, questId: liveQuest, view } = live;
     const questId = view.questTracks.get(current.id);
     if (questId !== liveQuest) {
       const sameStoppedQuest =
@@ -2004,16 +2000,11 @@ export class GameModel {
         return null;
       }
     }
-    const tracked = questId ? liveQuest === questId : flight.trackedOther?.id === current.id;
-    if (!tracked && !this.markerPoint(flight, current.id)) {
+    const action = this.pointTrackingAction(flight, current, questId);
+    if (!action.tracked && !this.markerPoint(flight, current.id)) {
       return null;
     }
-    const { identified, symbol } = details.point;
-    const kind =
-      identified && (symbol === "station" || symbol === "hostileStation")
-        ? ("station" as const)
-        : ("other" as const);
-    return { action: { kind, tracked }, flight, id: current.id, questId, view };
+    return { action, flight, questId, view };
   }
 
   private liveMarkerDetails(
@@ -5109,29 +5100,53 @@ export class GameModel {
     if (!f || this.state.mode !== "space") {
       return null;
     }
-    const map = this.inProjection(f, () => projectLocalMap(this.localMap, f));
-    for (const place of map.places) {
-      this.mapPlaceFlights.set(place, f);
-    }
-    return map;
+    return this.inProjection(f, () => {
+      const { map, revealed, storyTargets } = projectLocalMap(this.localMap, f);
+      const store = this.markerStore(f);
+      const known = {
+        has: (id: string) =>
+          knownTargetPlace(this.markerSensingContext, f, store, store.rank?.(id), id) !== null,
+      };
+      const owners = questTrackOwners(
+        trackedMarkers(
+          this.trackedTargets,
+          f,
+          known,
+          storyTargets,
+          this.jobIndicator(f),
+          this.needleMarkerObjective(f),
+          revealed,
+        ),
+      );
+      for (const place of map.places) {
+        this.mapPlaceViews.set(place, {
+          flight: f,
+          owner: place.identified ? owners.get(place.id) : undefined,
+        });
+      }
+      return map;
+    });
   }
 
   /** The selected place's tracking action, using its projected disclosure. */
   mapTracking(place: MapPlace): MapTracking | null {
     const flight = this.trackingFlight;
-    return flight ? this.mapTrackingAction(flight, place) : null;
+    return flight && this.mapPlaceViews.get(place)?.flight === flight
+      ? this.mapTrackingAction(flight, place)
+      : null;
   }
 
   /** Revalidate a single action or filtered chooser selection against the live map. */
   toggleMapTracking(place: MapPlace, questId?: string): boolean {
     const flight = this.trackingFlight;
-    if (!flight || this.mapPlaceFlights.get(place) !== flight) {
+    if (!flight || this.mapPlaceViews.get(place)?.flight !== flight) {
       return false;
     }
     const current = this.map?.places.find(({ id }) => id === place.id);
     if (
       !current ||
       place.identified !== current.identified ||
+      this.mapPlaceViews.get(place)?.owner !== this.mapPlaceViews.get(current)?.owner ||
       this.targetObject(flight, current.id).state === "removed"
     ) {
       return false;
@@ -5146,32 +5161,57 @@ export class GameModel {
     ) {
       return false;
     }
-    if (action.questIds) {
-      const id = questId ?? (action.questIds.length === 1 ? action.questIds[0] : undefined);
-      if (!id || !action.questIds.includes(id)) {
-        return false;
-      }
-      return this.isTrackedQuest(id)
-        ? this.stopTrackingQuest(id)
-        : this.startQuestTrack(flight, id, current.kind === "station" ? current.id : undefined);
-    }
-    if (questId !== undefined) {
+    const choices = action.questIds;
+    const selected = questId ?? (choices?.length === 1 ? choices[0] : undefined);
+    if (choices ? !selected || !choices.includes(selected) : selected !== undefined) {
       return false;
     }
-    if (action.tracked) {
+    const waypoint =
+      !selected &&
+      current.identified &&
+      !action.tracked &&
+      (!this.markerPoint(flight, current.id) ||
+        Boolean(current.optionalEncounter) ||
+        current.kind === "holodisk" ||
+        current.kind === "hostileStation");
+    return this.togglePointTrack(flight, current, selected, waypoint);
+  }
+
+  private pointTrackingAction(
+    flight: FlightState,
+    point: Pick<PennyMarker, "id" | "identified" | "symbol">,
+    quest?: string,
+  ) {
+    const station =
+      point.identified && (point.symbol === "station" || point.symbol === "hostileStation");
+    return {
+      kind: station ? ("station" as const) : ("other" as const),
+      tracked: quest ? this.isTrackedQuest(quest) : flight.trackedOther?.id === point.id,
+    };
+  }
+
+  /** Apply an admitted point action to its owning slot. A coincident manual highlight stops with it. */
+  private togglePointTrack(
+    flight: FlightState,
+    point: Pick<PennyMarker, "id" | "identified" | "symbol">,
+    quest: string | undefined,
+    waypoint = false,
+  ): boolean {
+    const { id } = point;
+    const action = this.pointTrackingAction(flight, point, quest);
+    if (quest) {
+      if (!action.tracked) {
+        return this.startQuestTrack(flight, quest, action.kind === "station" ? id : undefined);
+      }
+      if (!this.stopTrackingQuest(quest)) {
+        return false;
+      }
+    } else if (flight.trackedOther?.id !== id) {
+      flight.trackedOther = { id, ...(waypoint ? { waypoint: true } : {}) };
+      return true;
+    }
+    if (flight.trackedOther?.id === id) {
       delete flight.trackedOther;
-    } else {
-      const point = this.markerPoint(flight, current.id);
-      flight.trackedOther = {
-        id: current.id,
-        ...(current.identified &&
-        (!point ||
-          current.optionalEncounter ||
-          current.kind === "holodisk" ||
-          current.kind === "hostileStation")
-          ? { waypoint: true }
-          : {}),
-      };
     }
     return true;
   }
@@ -5180,12 +5220,22 @@ export class GameModel {
     if (place.hostileStationStatus === "removed") {
       return null;
     }
-    if (f.trackedOther?.id === place.id) {
+    const owner = this.mapPlaceViews.get(place)?.owner;
+    const point = this.pointTrackingAction(f, place, owner);
+    if (!owner && point.tracked) {
       return { kind: "other", tracked: true };
     }
-    const questIds = place.identified
+    const linked = place.identified
       ? (place.trackingLinks ?? place.questLinks)?.map(({ id }) => id)
       : undefined;
+    let questIds = linked;
+    if (owner) {
+      if (!linked || linked.length < 2) {
+        questIds = [owner];
+      } else if (!linked.includes(owner)) {
+        questIds = [...linked, owner];
+      }
+    }
     const first = questIds?.[0];
     if (questIds && first) {
       return {
@@ -5201,13 +5251,7 @@ export class GameModel {
         tracked: questIds.length === 1 && this.isTrackedQuest(first),
       };
     }
-    return {
-      kind:
-        place.identified && (place.symbol === "station" || place.symbol === "hostileStation")
-          ? "station"
-          : "other",
-      tracked: false,
-    };
+    return point;
   }
 
   private mapTrackingLinks(f: FlightState, place: MapPlace): readonly MapTrackingLink[] {
@@ -5276,7 +5320,7 @@ export class GameModel {
             ? this.label(site.name)
             : landmarkLabel((key) => this.label(key), site)
           : point?.symbol === "station"
-            ? shortStationName(id)
+            ? trackedStationName(id)
             : id === "holodisk"
               ? this.label("mapHolodiskWaypoint")
               : this.destinationLabel(id));
@@ -6077,7 +6121,15 @@ export class GameModel {
       delete f.storyUntracked;
     } else if (f.trackedJob !== id) {
       const project = this.trackableProject(f.galaxy, id);
-      this.setJobTrack(f, id, project?.site === "station" ? (projectSite ?? undefined) : undefined);
+      this.setJobTrack(
+        f,
+        id,
+        id === chartsQuestId(f.galaxy)
+          ? station
+          : project?.site === "station"
+            ? (projectSite ?? undefined)
+            : undefined,
+      );
     }
     return true;
   }

@@ -29,7 +29,7 @@ import { storyBoss } from "./capitalBossPlacement.ts";
 import { explorationSites } from "./explorationOffers.ts";
 import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.ts";
 import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
-import { trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
+import { questTrackOwners, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
 
 /** What the target-marker projection reads from GameModel. */
 export interface TargetMarkerContext {
@@ -336,9 +336,7 @@ export function projectTargetMarkers(
   return {
     known: knownIds,
     markers,
-    questTracks: new Map(
-      tracked.flatMap(({ id, questId }) => (questId ? [[id, questId] as const] : [])),
-    ),
+    questTracks: questTrackOwners(tracked),
     storyTargets: tasks.storyTargets,
     waypoints: new Map(
       tracked.flatMap(({ questId, waypoint }) =>

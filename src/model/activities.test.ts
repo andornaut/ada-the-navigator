@@ -33,7 +33,7 @@ import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { activityTerms } from "./game/stationVisits.ts";
-import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, HeldActivity } from "./types.ts";
 
 // Counts how often GameModel works out a place's activity terms (repeat badge offers).
@@ -720,7 +720,7 @@ describe("repeatable activities", () => {
       target: { id: site.id, x: site.x, y: site.y },
     });
     expect(model.jobObjective).toBe("Carry fresh food to the station.");
-    // Sentences name a known station in lower case, as delivery titles do; the Map keeps Station.
+    // The delivery sentence uses its generic noun. The identified Map point names the station.
     const delivery = {
       id: "job:x",
       item: "seeds",
@@ -730,7 +730,9 @@ describe("repeatable activities", () => {
       type: "delivery",
     } as const;
     expect(model.jobText(delivery).title).toBe("Deliver seeds to the station");
-    expect(model.map?.places.find(({ id }) => id === site.id)?.label).toBe("Station");
+    expect(model.map?.places.find(({ id }) => id === site.id)?.label).toBe(
+      stationDisplayName(site.id),
+    );
     expectJobIndicatorRange(model, site);
     // Kept with the activity on leaving the galaxy (rules.md "What each event keeps").
     flight.dangerFor = 0;

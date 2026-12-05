@@ -37,6 +37,7 @@ import {
 } from "./map.ts";
 import {
   flightStationContext,
+  stationDisplayName,
   type StationSite,
   stationsNear,
   worldStationById,
@@ -487,7 +488,7 @@ describe("galaxy map", () => {
     expect(model.map?.explored).toEqual([]);
   });
 
-  it("is the model's Map in flight, labelled as the destinations list, and absent at home", () => {
+  it("is the model's Map in flight, names the discovered station, and is absent at home", () => {
     const model = flying();
     expect(model.map?.places).toEqual([]);
     expect(model.map?.mapped).toBe(0);
@@ -497,7 +498,7 @@ describe("galaxy map", () => {
     ]);
     expect(
       model.map?.places.filter(({ identified }) => identified).map(({ label }) => label),
-    ).toEqual([CONTENT.labels.station]);
+    ).toEqual([stationDisplayName(flightInside[0]!.id)]);
     model.returnHome();
     expect(model.map).toBeNull();
   });

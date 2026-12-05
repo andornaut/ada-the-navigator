@@ -20,7 +20,7 @@ import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { PennyPoint } from "../pennyMarkers.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { leadIssuer, taskQuestId } from "../questDetails.ts";
-import { stationWords } from "../stations/index.ts";
+import { HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
@@ -34,6 +34,13 @@ type ProjectedTrackedTarget = TrackedTarget & {
   readonly questId?: string;
   readonly waypoint?: PennyPoint;
 };
+
+/** The winning quest for each highlighted object after shared targets have been deduplicated. */
+export function questTrackOwners(
+  targets: readonly ProjectedTrackedTarget[],
+): ReadonlyMap<string, string> {
+  return new Map(targets.flatMap(({ id, questId }) => (questId ? [[id, questId] as const] : [])));
+}
 
 /** What the tracked targets read from GameModel. */
 export interface TrackedTargetContext {
@@ -55,8 +62,8 @@ export interface TrackedTargetContext {
 }
 
 /** A procedural station's map name without its galaxy word, as an edge marker's label shows it. */
-export const shortStationName = (id: string): string =>
-  id.startsWith("station:") ? `${stationWords(id)} Station` : "Station";
+export const trackedStationName = (id: string): string =>
+  id.startsWith("station:") || id === HUB_STATION ? stationDisplayName(id) : "Station";
 
 /**
  * Each track's tracked target in the current galaxy (gameplay/quests.md "Tracked quest
@@ -148,7 +155,7 @@ function trackedPlace(
     const site = landmarkById(f.galaxy, id);
     const label =
       id.startsWith("station:") || model.current().stations.includes(id)
-        ? shortStationName(id)
+        ? trackedStationName(id)
         : site
           ? landmarkLabel((key) => model.label(key), site)
           : model.destinationLabel(id);
@@ -176,7 +183,7 @@ function jobTrackTarget(
   // A tracked lead marks its issuer, a station Ada has docked at.
   const issuer = leadIssuer(f.galaxy, quest);
   if (issuer !== null) {
-    return { id: issuer, label: shortStationName(issuer) };
+    return { id: issuer, label: trackedStationName(issuer) };
   }
   // A tracked chart sale marks its held station, revealed until Ada discovers it.
   const chartStation = chartTrackStation(quest, f);
