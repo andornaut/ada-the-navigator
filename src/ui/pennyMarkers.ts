@@ -251,6 +251,9 @@ interface EdgeLabel {
   readonly size: Pick<Rect, "height" | "width">;
 }
 
+// A ray to the midpoint can land a fraction of a pixel beyond it after projection.
+const MIDPOINT_EPSILON = 1e-6;
+
 const labelOverlaps = (a: Rect, b: Rect): boolean =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
@@ -285,7 +288,7 @@ export function layoutTrackedLabels(
       high,
       id,
       low,
-      towardHigh: at[axis] <= area[axis] + area[length] / 2,
+      towardHigh: at[axis] <= area[axis] + area[length] / 2 + MIDPOINT_EPSILON,
     };
   });
   candidates.sort(

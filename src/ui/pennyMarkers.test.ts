@@ -167,6 +167,8 @@ describe("tracked labels at the viewport edge", () => {
     expect(position(label("right-high", "right", 704, 179))).toMatchObject({ x: 640, y: 197 });
     expect(position(label("left-low", "left", 16, 181))).toMatchObject({ x: 0, y: 139 });
     expect(position(label("right-centre", "right", 704, 180))).toMatchObject({ x: 640, y: 198 });
+    const nearlyCentred = position(label("projection-noise", "left", 16, 180 + 1e-10));
+    expect(nearlyCentred?.y).toBeCloseTo(198);
   });
 
   it("mirrors colliding pairs outward on their edge and resolves tied positions by ID", () => {
