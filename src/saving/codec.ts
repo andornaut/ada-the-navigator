@@ -221,6 +221,15 @@ function achievementState(value: unknown): boolean {
     ["jobs", "activities", "finds"].every(
       (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
     ) &&
+    (value.mapped === undefined ||
+      (isRecord(value.mapped) &&
+        Object.entries(value.mapped).every(
+          ([galaxy, percent]) =>
+            GALAXY_NUMBERS.some((id) => String(id) === galaxy) &&
+            nonnegative(percent) &&
+            Number.isInteger(percent) &&
+            Number(percent) <= 100,
+        ))) &&
     achievementStationJobs(value.stationJobs) &&
     ["captainDefeated", "smoothFlight", "homeAgain"].every(
       (key) => value[key] === undefined || value[key] === true,

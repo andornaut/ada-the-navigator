@@ -11,6 +11,7 @@ import {
 } from "../data/jobs.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { exploredPercent } from "./explored.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
@@ -41,6 +42,8 @@ export interface AchievementState {
   /** Landmarks charted, by galaxy number, Phantom's included. */
   charted: Record<string, string[]>;
   jobs: number;
+  /** The highest Local Map coverage reached in each galaxy. */
+  mapped?: Partial<Record<GalaxyNumber, number>>;
   stationJobs?: Partial<Record<GalaxyNumber, { count: number; types: JobType[] }>>;
   /** Legacy one-captain fact, with no encounter identity. */
   captainDefeated?: true;
@@ -168,6 +171,23 @@ export function recordChapterAchievementFacts(
   }
 }
 
+/** Updates lifetime map coverage from the same flown record the Local Map reads. */
+export function recordMappedCoverage(
+  achievements: AchievementState,
+  galaxy: GalaxyNumber,
+  explored: string,
+): boolean {
+  const highest = achievements.mapped?.[galaxy] ?? 0;
+  if (!explored || highest === 100) {
+    return false;
+  }
+  const mapped = exploredPercent(explored);
+  if (mapped > highest) {
+    (achievements.mapped ??= {})[galaxy] = mapped;
+  }
+  return mapped === 100;
+}
+
 /** Legacy station news proves one success and one type per galaxy, never the aggregate history. */
 export function recordSavedAchievementFacts(
   achievements: AchievementState,
@@ -175,6 +195,7 @@ export function recordSavedAchievementFacts(
 ): void {
   recordChapterAchievementFacts(achievements, progress);
   for (const galaxy of GALAXY_NUMBERS) {
+    recordMappedCoverage(achievements, galaxy, progress[galaxy].explored);
     const type = progress[galaxy].lastCompletedStationJob;
     if (type !== undefined) {
       const jobs = (achievements.stationJobs ??= {});
@@ -250,6 +271,13 @@ export function achievementProgress(
       );
       return { have, need };
     }
+    case "mapOne":
+      return { have: Math.max(0, ...Object.values(achievements.mapped ?? {})), need: 100 };
+    case "mapAll":
+      return {
+        have: GALAXY_NUMBERS.filter((galaxy) => achievements.mapped?.[galaxy] === 100).length,
+        need: GALAXY_NUMBERS.length,
+      };
     case "jobs":
       return { have: achievements.jobs, need: goal.need };
     case "localJobs":
@@ -361,6 +389,8 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   jobTypes: counted,
   jobs: counted,
   localJobs: counted,
+  mapAll: counted,
+  mapOne: counted,
   paints: counted,
   projects: counted,
   prologue: {

@@ -89,6 +89,7 @@ import {
   recordAchievement,
   recordCampaignAchievementFacts,
   recordChapterAchievementFacts,
+  recordMappedCoverage,
   recordSavedAchievementFacts,
   unlockAchievements,
 } from "../achievements.ts";
@@ -3951,12 +3952,17 @@ export class GameModel {
    * Adds the path Ada flew this step to the galaxy's explored record, which the Map reveals. A
    * Travel or jump moves her without flying, so it adds nothing (gameplay/rules.md "Pause").
    */
-  private explore(f: FlightState, from: Vec): void {
+  private explore(f: FlightState, from: Vec): boolean {
     const delta = worldDelta(flightWorldContext(f), from, f.player);
     if (Math.hypot(delta.x, delta.y) <= FLOWN_STEP) {
       const to = { x: from.x + delta.x, y: from.y + delta.y };
-      this.current.explored = recordFlownPath(this.current.explored, from, to);
+      const explored = recordFlownPath(this.current.explored, from, to);
+      if (explored !== this.current.explored) {
+        this.current.explored = explored;
+        return recordMappedCoverage(this.state.achievements, f.galaxy, explored);
+      }
     }
+    return false;
   }
   /** Whether a cheat has anything left to grant (gameplay/cheats.md "Cheats"). */
   cheatAvailable(id: CheatId): boolean {
@@ -4410,7 +4416,7 @@ export class GameModel {
       }
     }
     this.carryStoryPickups(dt, f);
-    this.explore(f, flownFrom);
+    const finishedMap = this.explore(f, flownFrom);
     this.flightEvents = events;
     this.pullLoadout();
     const mapped: string[] = this.scannedLandmarks.splice(0);
@@ -4479,6 +4485,9 @@ export class GameModel {
         this.markerRegistry.forget({ store: this.markerStore(f) }, event.id);
       }
       if (event.type === "depleted") {
+        if (finishedMap) {
+          this.syncAchievements();
+        }
         this.jumpHome();
         return;
       }

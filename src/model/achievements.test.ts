@@ -18,6 +18,8 @@ import {
   recordSavedAchievementFacts,
   unlockAchievements,
 } from "./achievements.ts";
+import { exploredCell, exploredPercent, recordFlownPath } from "./explored.ts";
+import { rewindCampaign } from "./game/campaignRewind.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import type { FlightInput, GameSave } from "./types.ts";
@@ -37,14 +39,16 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 12 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 12).map(({ id }) => id)).toEqual([
+  it("lists the 14 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 14).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "captainsChallenge",
       "clearSkies",
       "cartographer",
       "astrasAtlas",
+      "fullCircle",
+      "sixFullCircles",
       "helpingHand",
       "localRegular",
       "goodNeighbor",
@@ -52,9 +56,9 @@ describe("Gameplay's achievements", () => {
       "goodCause",
       "fullPalette",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(17);
+    expect(ACHIEVEMENTS).toHaveLength(19);
     expect(
-      ACHIEVEMENTS.slice(12).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(14).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -90,6 +94,8 @@ describe("Gameplay's achievements", () => {
       "clearSkies",
       "cartographer",
       "astrasAtlas",
+      "fullCircle",
+      "sixFullCircles",
       "localRegular",
       "goodNeighbor",
       "friendsEverywhere",
@@ -172,6 +178,57 @@ describe("recorded chapter outcomes", () => {
         achievements: state,
       })?.achievements.defeatedCaptains,
     ).toEqual(["captainTally", "captainCadence", "captainRedact", "captainClaim"]);
+  });
+});
+
+describe("lifetime map coverage", () => {
+  it("backfills five full charts silently and unlocks the sixth only at the Map's 100%", () => {
+    // A lattice of flown cells covers the charting circle, except for the omitted central cell.
+    const runs: string[] = [];
+    let next = 0;
+    for (let y = -28000; y <= 28000; y += 4000) {
+      for (let x = -28000; x <= 28000; x += 4000) {
+        if (x !== 0 || y !== 0) {
+          const index = exploredCell({ x, y });
+          runs.push((index - next).toString(36), "1");
+          next = index + 1;
+        }
+      }
+    }
+    const partial = runs.join(".");
+    const centre = { x: 0, y: 0 };
+    const full = recordFlownPath(partial, centre, centre);
+    expect(exploredPercent(partial)).toBe(99);
+    expect(exploredPercent(full)).toBe(100);
+
+    const saved = launched().saveDocument();
+    saved.progress[1].explored = partial;
+    const single = relaunch(CONTENT, saved);
+    expect(view(single, "Full Circle")).toMatchObject({
+      progress: { have: 99, need: 100 },
+      unlocked: false,
+    });
+    for (const galaxy of GALAXY_NUMBERS.filter((id) => id !== 1)) {
+      saved.progress[galaxy].explored = full;
+    }
+    const model = relaunch(CONTENT, saved);
+    expect(view(model, "Full Circle").unlocked).toBe(true);
+    expect(view(model, "Six Full Circles").progress).toEqual({ have: 5, need: 6 });
+    expect(model.achievementNotice).toBeUndefined();
+    expect(model.map?.mapped).toBe(99);
+    const flight = model.state.flight!;
+    flight.objects = [];
+    flight.player = { ...centre };
+    flight.velocity = { x: 0, y: 0 };
+    model.step(0.001, idle);
+    expect(model.map?.mapped).toBe(100);
+    expect(view(model, "Six Full Circles").unlocked).toBe(true);
+    expect(unlocked(model).filter((id) => id === "sixFullCircles")).toHaveLength(1);
+    const nextModel = relaunch(CONTENT, rewindCampaign(model.saveDocument()));
+    expect(view(nextModel, "Six Full Circles").unlocked).toBe(true);
+    expect(nextModel.state.achievements.mapped).toEqual(model.state.achievements.mapped);
+    nextModel.restart();
+    expect(view(nextModel, "Six Full Circles").unlocked).toBe(true);
   });
 });
 

@@ -9,6 +9,8 @@ export type AchievementGoal =
   | { readonly kind: "chartOne" }
   /** Landmarks charted across all six galaxies, of all their landmarks. */
   | { readonly kind: "chartAll" }
+  | { readonly kind: "mapOne" }
+  | { readonly kind: "mapAll" }
   | { readonly kind: "jobs"; readonly need: number }
   | { readonly kind: "localJobs"; readonly need: number }
   | { readonly kind: "jobTypes" }
@@ -79,6 +81,22 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "chartAll" },
     id: "astrasAtlas",
     name: "Astra's Atlas",
+  },
+  {
+    astra: "No blank spots left on this chart. Penny, you can stop looking now.",
+    condition: "Reach 100% mapped in any galaxy.",
+    counted: true,
+    goal: { kind: "mapOne" },
+    id: "fullCircle",
+    name: "Full Circle",
+  },
+  {
+    astra: "Six maps filled in. I think that calls for six treats, Penny.",
+    condition: "Reach 100% mapped in all six galaxies.",
+    counted: true,
+    goal: { kind: "mapAll" },
+    id: "sixFullCircles",
+    name: "Six Full Circles",
   },
   {
     astra: "That's your first station job finished.",
