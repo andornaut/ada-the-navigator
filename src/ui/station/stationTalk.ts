@@ -9,9 +9,9 @@ import {
   interactionCopy,
 } from "../../model/index.ts";
 import { invalidatePressScope } from "../actions/index.ts";
-import { matchingDialogueText } from "../conversation/dialogueText.ts";
 import type { createDialoguePanel } from "../conversation/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import { matchingDialogueText } from "../dialogueText.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 
 /** The caller supplies the eligible conversation and accepts only the current panel's choice. */

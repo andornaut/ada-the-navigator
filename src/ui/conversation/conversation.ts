@@ -44,10 +44,10 @@ import {
   selectPortraitCrop,
   TAB_COLOURS,
 } from "../dialoguePortraits.ts";
+import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
-import { matchingDialogueText, setDialogueText } from "./dialogueText.ts";
 export {
   AWAITING_TAB,
   COMPACT_PORTRAITS,

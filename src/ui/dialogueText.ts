@@ -1,7 +1,7 @@
-import type { DialogueIcon, DialogueText } from "../../data/dialogueText.ts";
-import { INLINE_CONTROL } from "../../data/layout.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { units } from "../layout/index.ts";
+import type { DialogueIcon, DialogueText } from "../data/dialogueText.ts";
+import { INLINE_CONTROL } from "../data/layout.ts";
+import { uiIconUrl } from "../data/uiIconUrl.ts";
+import { units } from "./layout/index.ts";
 
 const ICONS: Readonly<Record<DialogueIcon, string>> = {
   cargo: "icon-cargo-20",

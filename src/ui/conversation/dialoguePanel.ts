@@ -12,6 +12,7 @@ import {
   dialoguePanelTree,
 } from "../dialoguePanelTree.ts";
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
+import { DIALOGUE_TEXT_STYLE, setDialogueText } from "../dialogueText.ts";
 import {
   font,
   FRAME_LINE,
@@ -28,7 +29,6 @@ import {
   storyPortraitFrame,
   storyTabColour,
 } from "../story/index.ts";
-import { DIALOGUE_TEXT_STYLE, setDialogueText } from "./dialogueText.ts";
 
 export const DIALOGUE_PANEL_STYLE = `
 ${DIALOGUE_TEXT_STYLE}

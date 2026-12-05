@@ -12,7 +12,7 @@ import {
   assertAdaActionMetadata,
   bindAdaAction,
 } from "../actions/index.ts";
-import { matchingDialogueText, setDialogueText } from "../conversation/dialogueText.ts";
+import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createStartScreen } from "./startScreen.ts";
