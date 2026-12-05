@@ -9,7 +9,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
-import { ConversationDirector } from "./conversations.ts";
+import { ConversationDirector } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { flightLandmarkSites } from "./landmarks.ts";
 import { lateEncounterCue } from "./lateEncounter.ts";

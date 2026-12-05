@@ -6,7 +6,7 @@ import {
   ConversationDirector,
   type ConversationEligibilityFacts,
   type ConversationFacts,
-} from "./conversations.ts";
+} from "./conversations/flight/index.ts";
 
 const calm: ConversationFacts = {
   aimed: false,

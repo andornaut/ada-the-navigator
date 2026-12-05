@@ -26,7 +26,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { chartPrice } from "./chartSales.ts";
-import { interactionCopy } from "./conversations.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { dropRandom } from "./drops.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";

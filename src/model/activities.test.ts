@@ -28,7 +28,7 @@ import {
   validActivity,
 } from "./activities.ts";
 import { calfRouteMidpoint, calfStart, crossesCurrent } from "./calf.ts";
-import { interactionCopy } from "./conversations.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";

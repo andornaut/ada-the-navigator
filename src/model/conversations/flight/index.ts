@@ -1,12 +1,7 @@
 import { type Random, seededRandom, shuffled } from "@andornaut/game-kit/runtime/random";
 
-import {
-  ANDROMEDA_CONVERSATIONS,
-  andromedaConversation,
-  type AndromedaConversationId,
-} from "../data/andromeda.ts";
-import { CAST, SPEAKER_CAST } from "../data/cast.ts";
-import { contextualFlightQuips, flightQuipId } from "../data/contextualFlightQuips.ts";
+import { CAST, SPEAKER_CAST } from "../../../data/cast.ts";
+import { contextualFlightQuips, flightQuipId } from "../../../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
   BOX_PRIORITIES,
@@ -14,35 +9,28 @@ import {
   CONVERSATION_TUNING,
   type ConversationLine,
   conversationLineDuration,
-  CONVERSATIONS,
   type EncounterCue,
-  holodiskHandoverCopy,
-  INTERACTION_COPY,
-  type InteractionCopy,
-  type InteractionLine,
-  type InteractionTopic,
   type JobMoment,
   type Lesson,
   type NoticeRank,
   type Speaker,
   SPEAKERS,
-  SUNFLOWER_APPROACH_COPY,
-} from "../data/conversations.ts";
-import { BUILT } from "../data/galaxies.ts";
+} from "../../../data/conversations.ts";
+import { BUILT } from "../../../data/galaxies.ts";
 import {
   type PoiApproachKind,
   poiApproachPool,
   poiDiscoveryPool,
   type PoiLoreCue,
-} from "../data/poiDiscoveryLore.ts";
-import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { phantomSettlementCopy } from "./phantom/authored/index.ts";
-import type { PhantomChatter } from "./phantom/index.ts";
-import type { ScanOutcome } from "./scanOutcomes.ts";
-import { scanOutcomeLines } from "./scanOutcomeSpeech.ts";
-import { taskPanelInlineText } from "./taskDialogue.ts";
-import type { DialogueChoice, FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
-import { nearestImage } from "./world/index.ts";
+} from "../../../data/poiDiscoveryLore.ts";
+import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import type { PhantomChatter } from "../../phantom/index.ts";
+import { holodisksHeld } from "../../progress.ts";
+import type { ScanOutcome } from "../../scanOutcomes.ts";
+import { scanOutcomeLines } from "../../scanOutcomeSpeech.ts";
+import type { FlightState, GalaxyProgress } from "../../types.ts";
+import { onScreen } from "../../viewport.ts";
+import { nearestImage } from "../../world/index.ts";
 
 // The in-flight conversation box's schedule (gameplay/rules.md "Astra and Penny in flight"):
 // one conversation at a time, chosen by priority (BOX_PRIORITIES). A higher one interrupts a lower
@@ -221,13 +209,6 @@ export function pennyInstance(galaxy: GalaxyNumber, point: string): string {
   return `penny:${galaxy}:${point}`;
 }
 
-/** Holodisks recovered across every galaxy, the count memory lines and broadcasts follow. */
-export function holodisksHeld(
-  progress: Readonly<Partial<Record<GalaxyNumber, Pick<GalaxyProgress, "holodisk">>>>,
-): number {
-  return Object.values(progress).filter((p) => p?.holodisk).length;
-}
-
 /**
  * The name on a speaker's tab: a cast member's own name in place of the copy's role label, and the
  * Archie's unknown until the third holodisk is in.
@@ -246,30 +227,13 @@ export function speakerName(
 }
 
 /**
- * Whether object shows on Ada's screen: the view's isometric projection around her, with its hull.
- * The view is the 720x360 play view.
- */
-export function onScreen(
-  view: { readonly height: number; readonly width: number },
-  player: Vec,
-  object: Pick<SpaceObject, "radius" | "x" | "y">,
-): boolean {
-  const dx = object.x - player.x;
-  const dy = object.y - player.y;
-  return (
-    Math.abs(dx - dy) <= view.width / 2 + object.radius &&
-    Math.abs((dx + dy) / 2) <= view.height / 2 + object.radius
-  );
-}
-
-/**
- * Whether a heavy ship's battle is in sight: a live frigate or capital on screen, or one or its
+ * Whether a heavy ship's battle is in sight: a live frigate or capital on screen, or one of its
  * escorts engaging Ada, so a battle that opens with its escorts still counts.
  */
 export function heavyInSight(
-  archetype: "capital" | "frigate",
   view: { readonly height: number; readonly width: number },
   flight: Pick<FlightState, "objects" | "player">,
+  archetype: "capital" | "frigate",
   authoredId?: string,
 ): boolean {
   const heavies = flight.objects.filter(
@@ -298,14 +262,21 @@ export function heavyInSight(
 /**
  * Undiscovered points of interest within Penny's range of Ada, even off screen, nearest first:
  * unmapped destinations, the guarded holodisk while its waypoint shows, undiscovered stations
- * and the uncharted landmarks given.
+ * and the uncharted landmarks or off-page stations given.
  */
 export function pennyPoints(
-  progress: Pick<GalaxyProgress, "known" | "stations">,
-  holodiskWaypoint: boolean,
-  landmarks: readonly (Vec & { readonly id: string })[],
-  flight: Pick<FlightState, "objects" | "player">,
-  worldSide?: number,
+  {
+    flight,
+    holodiskWaypoint,
+    progress,
+    worldSide,
+  }: {
+    readonly progress: Pick<GalaxyProgress, "known" | "stations">;
+    readonly holodiskWaypoint: boolean;
+    readonly flight: Pick<FlightState, "objects" | "player">;
+    readonly worldSide?: number | undefined;
+  },
+  candidates: readonly (Vec & { readonly id: string })[],
 ): string[] {
   const distance = (point: Vec) => {
     const at =
@@ -320,7 +291,7 @@ export function pennyPoints(
           : !progress.known.includes(object.id)
         : object.kind === "station" && !progress.stations.includes(object.id),
     ),
-    ...landmarks,
+    ...candidates,
   ]
     .filter((point) => distance(point) <= CONVERSATION_TUNING.pennyRange)
     .sort((a, b) => distance(a) - distance(b))
@@ -1369,494 +1340,4 @@ export class ConversationDirector {
     this.scanLessonAfterPenny = false;
     this.scanLessonValid = () => true;
   }
-}
-
-/** A generic continuation may advance or be skipped without choosing a named action. */
-export function linearDialogueContinuation(
-  choices: readonly DialogueChoice[],
-): "continue" | undefined {
-  const visible = choices.filter(({ id }) => id !== "optional");
-  const choice = visible[0];
-  return visible.length === 1 &&
-    choice?.id === "continue" &&
-    !choice.refused &&
-    (choice.label === "Continue" || choice.label === "Next")
-    ? "continue"
-    : undefined;
-}
-
-type InteractionThread = readonly { key: string; topic: InteractionTopic }[];
-
-type InteractionPage =
-  | { kind: "main"; index: number }
-  | { kind: "topics" }
-  | { kind: "answer"; index: number; thread: InteractionThread }
-  | { kind: "fork"; thread: InteractionThread };
-
-type ResolvedTopicExit = { readonly index: number; readonly label: string };
-
-interface InteractionFrame {
-  readonly copy: InteractionCopy;
-  readonly page: InteractionPage;
-  readonly panel: import("./types.ts").DialogueState;
-  readonly topicExit: ResolvedTopicExit | undefined;
-}
-
-function interactionAtOutcome({ copy, page, topicExit }: InteractionFrame): boolean {
-  return (
-    page.kind === "main" && page.index >= copy.lines.length - 1 && (page.index !== 0 || !topicExit)
-  );
-}
-
-function interactionNextPage(frame: InteractionFrame): InteractionPage | undefined {
-  const { page, topicExit } = frame;
-  if (page.kind === "answer") {
-    const topic = page.thread.at(-1)!.topic;
-    if (page.index + 1 < topic.lines.length) {
-      return { ...page, index: page.index + 1 };
-    }
-    return topic.choices ? { kind: "fork", thread: page.thread } : { kind: topic.returnTo };
-  }
-  if (page.kind === "main" && !interactionAtOutcome(frame)) {
-    return page.index === 0 && topicExit
-      ? { kind: "topics" }
-      : { index: page.index + 1, kind: "main" };
-  }
-  return undefined;
-}
-
-function interactionNextAction(frame: InteractionFrame): "page" | "continue" | undefined {
-  if (interactionNextPage(frame)) {
-    return "page";
-  }
-  return interactionAtOutcome(frame) ? linearDialogueContinuation(frame.panel.choices) : undefined;
-}
-
-/** Reject an ambiguous or incomplete path before offering its topic menu. */
-function validInteractionTopics(
-  topics: readonly InteractionTopic[],
-  ancestors: readonly InteractionTopic[] = [],
-): boolean {
-  const ids = new Set<string>();
-  for (const topic of topics) {
-    if (!topic.id?.trim() || ids.has(topic.id) || !topic.label.trim()) {
-      return false;
-    }
-    ids.add(topic.id);
-    if (topic.choices) {
-      if (
-        topic.returnTo !== undefined ||
-        !topic.choices.length ||
-        ancestors.includes(topic) ||
-        !validInteractionTopics(topic.choices, [...ancestors, topic])
-      ) {
-        return false;
-      }
-    } else if (topic.returnTo !== "topics" || !topic.lines.length) {
-      return false;
-    }
-  }
-  return true;
-}
-
-/** Validate the authored edge before displaying or dispatching it. */
-function interactionTopicExit(copy: InteractionCopy): ResolvedTopicExit | undefined {
-  const edge = copy.topicExit;
-  if (copy.topics.length && edge?.label.trim() && edge.target.trim()) {
-    const index = copy.lines.findIndex(({ id }) => id === edge.target);
-    if (
-      index > 0 &&
-      copy.lines.findLastIndex(({ id }) => id === edge.target) === index &&
-      validInteractionTopics(copy.topics)
-    ) {
-      return { index, label: edge.label };
-    }
-  }
-  // An invalid edge leaves the main exchange available as ordinary linear pages.
-  return undefined;
-}
-
-/** Traverses presentation pages and remembers the continuation of outcomes already applied. */
-export class InteractionConversation {
-  private live: InteractionFrame["panel"] | null = null;
-  private frame: InteractionFrame | null = null;
-  private history: InteractionFrame[] = [];
-  private readonly applied = new Map<
-    InteractionFrame["panel"],
-    { id: string; next: InteractionFrame }
-  >();
-  private choosing: string | undefined;
-  private readonly completed = new Set<string>();
-  private docked: string | undefined;
-
-  show(copy: InteractionCopy, panel: InteractionFrame["panel"]): void {
-    if (panel === this.live) {
-      return;
-    }
-    const next: InteractionFrame = {
-      copy,
-      page: { index: 0, kind: "main" },
-      panel,
-      topicExit: interactionTopicExit(copy),
-    };
-    if (this.choosing && this.live && this.frame?.panel === this.live) {
-      this.applied.set(this.live, { id: this.choosing, next });
-      this.history.push(this.frame);
-    } else {
-      this.clearPage();
-    }
-    this.live = panel;
-    this.frame = next;
-  }
-
-  private get page(): InteractionPage {
-    return this.frame?.page ?? { index: 0, kind: "main" };
-  }
-
-  private get copy(): InteractionCopy | null {
-    return this.frame?.copy ?? null;
-  }
-
-  private get panel(): InteractionFrame["panel"] | null {
-    return this.frame?.panel ?? null;
-  }
-
-  get afterAppliedOutcome(): boolean {
-    return this.panel !== this.live;
-  }
-
-  canReplayChoice(id: string): boolean {
-    return (
-      !this.afterAppliedOutcome || (this.panel && this.applied.get(this.panel)?.id === id) === true
-    );
-  }
-
-  choose(id: string, apply: () => void): void {
-    if (!this.frame) {
-      return;
-    }
-    const past = this.applied.get(this.frame.panel);
-    if (past) {
-      if (past.id === id) {
-        this.history.push(this.frame);
-        this.frame = { ...past.next };
-      }
-    } else if (!this.afterAppliedOutcome) {
-      this.choosing = id;
-      try {
-        apply();
-      } finally {
-        this.choosing = undefined;
-      }
-    }
-  }
-
-  get line(): InteractionLine | null {
-    const page = this.page;
-    if (page.kind === "answer" || page.kind === "fork") {
-      const lines = page.thread.at(-1)?.topic.lines;
-      return (page.kind === "answer" ? lines?.[page.index] : lines?.at(-1)) ?? null;
-    }
-    const lines = this.copy?.lines;
-    return (page.kind === "main" ? (lines?.[page.index] ?? lines?.at(-1)) : lines?.[0]) ?? null;
-  }
-
-  get atOutcome(): boolean {
-    return this.frame !== null && interactionAtOutcome(this.frame);
-  }
-
-  get choices() {
-    const panel = this.panel;
-    if (!this.atOutcome || !panel) {
-      return [];
-    }
-    return panel.choices.filter(({ id }) => id !== "optional");
-  }
-
-  get atChoice(): boolean {
-    return this.choices.length > 0 && this.linearContinuation === undefined;
-  }
-
-  get linearContinuation(): "continue" | undefined {
-    return linearDialogueContinuation(this.choices);
-  }
-
-  get nextAction(): "page" | "continue" | undefined {
-    return this.frame ? interactionNextAction(this.frame) : undefined;
-  }
-
-  /** An unvisited model continuation has no known successor until the caller commits it. */
-  get canSkip(): boolean {
-    const frame = this.frame;
-    if (!frame) {
-      return false;
-    }
-    const page = interactionNextPage(frame);
-    if (page) {
-      return interactionNextAction({ ...frame, page }) !== undefined;
-    }
-    const applied = this.applied.get(frame.panel);
-    return (
-      this.nextAction === "continue" &&
-      applied?.id === "continue" &&
-      interactionNextAction(applied.next) !== undefined
-    );
-  }
-
-  get party(): string {
-    return this.copy?.party ?? "Astra";
-  }
-
-  get topics(): readonly InteractionTopic[] {
-    if (this.page.kind === "topics") {
-      return this.copy?.topics ?? [];
-    }
-    if (this.page.kind === "fork") {
-      return this.page.thread.at(-1)?.topic.choices ?? [];
-    }
-    return [];
-  }
-
-  get topicExitLabel(): string | undefined {
-    return this.currentTopicExit?.label;
-  }
-
-  private get currentTopicExit() {
-    return this.page.kind === "topics" ? this.frame?.topicExit : undefined;
-  }
-
-  get hasPrevious(): boolean {
-    return this.history.length > 0;
-  }
-
-  previous(): void {
-    const previous = this.history.pop();
-    if (previous) {
-      this.frame = { ...previous };
-    }
-  }
-
-  private showPage(page: InteractionPage): void {
-    if (this.frame) {
-      this.history.push(this.frame);
-      this.frame = { ...this.frame, page };
-    }
-  }
-
-  private topicKey(id: string): string {
-    const ancestors =
-      this.page.kind === "fork" ? this.page.thread.map(({ topic }) => topic.id) : [];
-    return JSON.stringify([this.panel?.context, ...ancestors, id]);
-  }
-
-  completedTopic(id: string): boolean {
-    return this.topics.some((topic) => topic.id === id) && this.completed.has(this.topicKey(id));
-  }
-
-  /** A control's selection is valid only on the page that offered it. */
-  private onCurrentPage(run: () => void): () => void {
-    const frame = this.frame;
-    return () => {
-      if (frame && this.frame === frame) {
-        run();
-      }
-    };
-  }
-
-  topicAction(id: string): () => void {
-    return this.onCurrentPage(() => {
-      const topic = this.topics.find((option) => option.id === id);
-      if (topic) {
-        const parents = this.page.kind === "fork" ? this.page.thread : [];
-        const thread = [...parents, { key: this.topicKey(id), topic }];
-        this.showPage(
-          topic.lines.length > 0 ? { index: 0, kind: "answer", thread } : { kind: "fork", thread },
-        );
-      }
-    });
-  }
-
-  topicExitAction(): () => void {
-    return this.onCurrentPage(() => {
-      const exit = this.currentTopicExit;
-      if (exit) {
-        this.showPage({ index: exit.index, kind: "main" });
-      }
-    });
-  }
-
-  advance(): void {
-    const frame = this.frame;
-    const next = frame && interactionNextPage(frame);
-    if (!frame || !next) {
-      return;
-    }
-    if (frame.page.kind === "answer" && next.kind === "topics") {
-      for (const { key } of frame.page.thread) {
-        this.completed.add(key);
-      }
-    }
-    this.showPage(next);
-  }
-
-  /** Leave material outcomes for explicit selection; Skip never marks a topic as read. */
-  skip(): void {
-    const from = this.frame;
-    let next = from && this.applied.get(from.panel);
-    if (from && next) {
-      this.history.push(from);
-      while (next) {
-        this.frame = { ...next.next };
-        next = this.applied.get(this.frame.panel);
-      }
-    }
-    if (this.copy && !this.atOutcome) {
-      this.showPage({
-        index: Math.max(0, this.copy.lines.length - 1),
-        kind: "main",
-      });
-    }
-  }
-
-  questChoice(id: string, context: InteractionContext): boolean {
-    return (
-      !this.afterAppliedOutcome &&
-      this.panel?.context === "needle.learning" &&
-      ["show", "feedback", "independent"].includes(id) &&
-      (typeof context === "number" ||
-        (context.progress.needle?.met === true && !context.progress.needle.briefed))
-    );
-  }
-
-  setDocked(docked: string | undefined): void {
-    if (docked !== this.docked) {
-      this.docked = docked;
-      this.reset();
-    }
-  }
-
-  hide(): void {
-    this.clearPage();
-    if (!this.docked) {
-      this.completed.clear();
-    }
-  }
-
-  reset(): void {
-    this.clearPage();
-    this.completed.clear();
-  }
-
-  private clearPage(): void {
-    this.live = null;
-    this.frame = null;
-    this.history = [];
-    this.applied.clear();
-  }
-}
-
-export type InteractionContext =
-  | number
-  | {
-      readonly galaxy: number;
-      readonly docked?: string;
-      readonly progress: Pick<GalaxyProgress, "needle" | "phantom" | "stage">;
-    };
-
-/** Resolves authored chapter lines and legacy role labels through the existing cast. */
-export function interactionCopy(
-  context: InteractionContext,
-  panel: import("./types.ts").DialogueState,
-): InteractionCopy {
-  const galaxy = typeof context === "number" ? context : context.galaxy;
-  const chapter = /^andromeda:([A-Za-z]+)$/u.exec(panel.context)?.[1];
-  if (
-    galaxy === 5 &&
-    typeof context !== "number" &&
-    chapter &&
-    Object.hasOwn(ANDROMEDA_CONVERSATIONS, chapter)
-  ) {
-    const copy = andromedaConversation(context.progress, chapter as AndromedaConversationId);
-    return {
-      lines: copy.lines.map(({ speaker, ...line }) => ({ ...line, speaker: speaker ?? "" })),
-      party: copy.party,
-      ...(copy.topicExit && { topicExit: copy.topicExit }),
-      topics: (copy.questions ?? []).map(({ id, label, returnTo, speaker, text }) => ({
-        id,
-        label,
-        lines: [{ speaker: speaker ?? "", text }],
-        returnTo,
-      })),
-    };
-  }
-  const roles: Readonly<Record<string, string>> = {
-    Grower: "Clover",
-    Miner: "Mica",
-    "Regular visitor": panel.context === "approach" ? "Jasper" : "Opal",
-    Salvager: "Patch",
-    Station: "Quartz",
-    Whale: "Marlo",
-    Workshop: "Rivet",
-  };
-  const name = roles[panel.title] ?? panel.title;
-  if (panel.context === "holodiskHandover") {
-    const party = ["Clover", "Rivet", "Patch"].includes(name) ? name : "Clover";
-    return holodiskHandoverCopy(party);
-  }
-  if (panel.context === "tow") {
-    const tow = CONVERSATIONS.find(
-      ({ trigger }) => trigger.kind === "job" && trigger.moment === "towAttached",
-    );
-    return {
-      lines:
-        tow?.lines.map(({ speaker, text }) => ({ speaker: SPEAKERS[speaker].name, text })) ?? [],
-      party: "Astra",
-      topics: [],
-    };
-  }
-  let copyContext: string | null = panel.context;
-  const settlement = /^phantom\.(phantomSettlement[123])$/u.exec(panel.context)?.[1];
-  if (galaxy === 6 && typeof context !== "number" && context.progress.phantom && settlement) {
-    const key = phantomSettlementCopy(context.progress.phantom.freed, settlement);
-    copyContext = key === null ? null : `phantom.${key}`;
-  }
-  const authored =
-    copyContext === null
-      ? undefined
-      : (INTERACTION_COPY[`${galaxy}.${copyContext}`] ?? INTERACTION_COPY[copyContext]);
-  if (authored) {
-    if (
-      galaxy === 1 &&
-      panel.context === "salvager" &&
-      panel.choices.some(({ id }) => id === "viaGrowers")
-    ) {
-      return {
-        ...authored,
-        lines: [...authored.lines, { speaker: "Patch", text: SUNFLOWER_APPROACH_COPY.question }],
-      };
-    }
-    if (panel.context === "holodiskLead") {
-      return { ...authored, lines: authored.lines.slice(0, 2), topics: [] };
-    }
-    if (panel.context === "holodiskLeadSong") {
-      return { ...authored, lines: authored.lines.slice(2) };
-    }
-    return authored;
-  }
-  const narration = ["reunionDeparture", "approachDocking"].includes(panel.context);
-  const known = ["Ada", "Astra", "Penny", ...Object.values(CAST).map(({ name }) => name)].includes(
-    name,
-  );
-  const inlineText = taskPanelInlineText(galaxy, panel);
-  return {
-    lines: [
-      {
-        ...(inlineText ? { inlineText } : {}),
-        speaker: narration ? "" : known ? name : "Astra",
-        text: panel.text,
-      },
-    ],
-    party: narration ? (galaxy === 3 ? "Marlo" : "Jasper") : known ? name : "Astra",
-    topics: [],
-  };
 }

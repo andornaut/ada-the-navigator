@@ -130,12 +130,11 @@ import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
   heavyInSight,
-  holodisksHeld,
   pennyPoints,
   type PoiApproach,
   type PoiConfirmation,
   speakerName,
-} from "../conversations.ts";
+} from "../conversations/flight/index.ts";
 import { inCurrent } from "../currents.ts";
 import { carriesStardust, dropRandom, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
@@ -248,6 +247,7 @@ import {
 import { HUNT_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
+import { holodisksHeld } from "../progress.ts";
 import {
   donate,
   type DonationRequest,
@@ -4694,19 +4694,20 @@ export class GameModel {
       const near = siteIndexesNear(index, CONVERSATION_TUNING.pennyRange, f.player);
       const worldSide = flightWorldContext(f).worldSide;
       const sensed = pennyPoints(
-        this.current,
-        this.holodiskWaypoint,
+        { flight: f, holodiskWaypoint: this.holodiskWaypoint, progress: this.current, worldSide },
         near.map((at) => index.list[at]!).filter(({ id }) => !this.scannedSite(id)),
-        f,
-        worldSide,
       );
       // Stations load as objects only within the respawn radius, so the undiscovered ones beyond
       // it come from the flight's station layout: each one within Penny's range gains its marker
       // and map entry now, and her line waits until it loads.
       const loaded = new Set(f.objects.map(({ id }) => id));
       const stations = pennyPoints(
-        this.current,
-        false,
+        {
+          flight: { objects: [], player: f.player },
+          holodiskWaypoint: false,
+          progress: this.current,
+          worldSide,
+        },
         worldStationsNear(
           this.stationContext(f),
           ECONOMY,
@@ -4714,8 +4715,6 @@ export class GameModel {
           CONVERSATION_TUNING.pennyRange,
           f.player,
         ).filter(({ id }) => !loaded.has(id) && !this.current.stations.includes(id)),
-        { objects: [], player: f.player },
-        worldSide,
       );
       // Sensing is the range alone: each place within it gains its `?` marker and map entry,
       // whether or not Penny's line has played for it.
@@ -4770,14 +4769,14 @@ export class GameModel {
     this.talk.step(dt, held, {
       achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
-      capitalInSight: heavyInSight("capital", SCREEN, f, NAMED_CAPITAL_IDS[f.galaxy]),
+      capitalInSight: heavyInSight(SCREEN, f, "capital", NAMED_CAPITAL_IDS[f.galaxy]),
       chartedForSale,
       collectedStardust: events.some((event) => event.type === "stardust"),
       desktopDialogue,
       docked: this.dockedThisFlight,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
-      frigateInSight: heavyInSight("frigate", SCREEN, f),
+      frigateInSight: heavyInSight(SCREEN, f, "frigate"),
       guardCues: events.flatMap((event) =>
         event.type === "guardCue"
           ? [{ destination: event.id, pick: dropRandom(f.seed, `guard-line:${event.id}`)() }]

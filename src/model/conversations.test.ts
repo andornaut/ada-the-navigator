@@ -23,12 +23,11 @@ import {
   ConversationDirector,
   type ConversationFacts,
   heavyInSight,
-  InteractionConversation,
-  interactionCopy,
   pennyInstance,
   pennyPoints,
   speakerName,
-} from "./conversations.ts";
+} from "./conversations/flight/index.ts";
+import { InteractionConversation, interactionCopy } from "./conversations/interaction/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { PhantomChatter } from "./phantom/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
@@ -807,10 +806,12 @@ describe("Penny's points of interest", () => {
   };
 
   it("are the undiscovered ones within range, even off screen, nearest first, never a cache", () => {
-    expect(pennyPoints({ known: ["growers"], stations: [] }, false, [], flight)).toEqual([
-      "station:1:0",
-      "workshop",
-    ]);
+    expect(
+      pennyPoints(
+        { flight, holodiskWaypoint: false, progress: { known: ["growers"], stations: [] } },
+        [],
+      ),
+    ).toEqual(["station:1:0", "workshop"]);
   });
 
   it("include the uncharted landmarks given within range, by distance", () => {
@@ -818,16 +819,24 @@ describe("Penny's points of interest", () => {
       { id: "landmark:1:0", x: 250, y: 0 },
       { id: "landmark:1:1", x: pennyRange + 50, y: 0 },
     ];
-    expect(pennyPoints({ known: ["growers"], stations: [] }, false, landmarks, flight)).toEqual([
-      "station:1:0",
-      "landmark:1:0",
-      "workshop",
-    ]);
+    expect(
+      pennyPoints(
+        { flight, holodiskWaypoint: false, progress: { known: ["growers"], stations: [] } },
+        landmarks,
+      ),
+    ).toEqual(["station:1:0", "landmark:1:0", "workshop"]);
   });
 
   it("include the guarded holodisk only while its waypoint shows", () => {
     expect(
-      pennyPoints({ known: ["growers"], stations: ["station:1:0"] }, true, [], flight),
+      pennyPoints(
+        {
+          flight,
+          holodiskWaypoint: true,
+          progress: { known: ["growers"], stations: ["station:1:0"] },
+        },
+        [],
+      ),
     ).toEqual(["holodisk", "workshop"]);
   });
 });
@@ -855,7 +864,7 @@ describe("capital sightings", () => {
     y: 0,
   });
   const sighted = (objects: SpaceObject[]) =>
-    heavyInSight("capital", SCREEN, { objects, player: { x: 0, y: 0 } });
+    heavyInSight(SCREEN, { objects, player: { x: 0, y: 0 } }, "capital");
 
   it("count a live capital on screen, hull and all", () => {
     expect(sighted([enemy("capital", "capital", 300)])).toBe(true);

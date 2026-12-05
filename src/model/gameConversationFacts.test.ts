@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { ConversationDirector } from "./conversations.ts";
+import { ConversationDirector } from "./conversations/flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 
 afterEach(() => vi.restoreAllMocks());

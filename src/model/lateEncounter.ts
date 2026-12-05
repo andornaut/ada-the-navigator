@@ -1,9 +1,9 @@
 import type { EncounterCue } from "../data/conversations.ts";
 import type { EconomyCatalog } from "../data/economy.ts";
 import { settlementsNear } from "./andromeda/places/index.ts";
-import { onScreen } from "./conversations.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 
 /** Only the visible teacher, a mounted station or a verified settlement identifies its people. */
 export function lateEncounterCue(

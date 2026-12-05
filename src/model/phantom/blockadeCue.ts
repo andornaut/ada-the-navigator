@@ -1,5 +1,5 @@
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
-import type { ConversationDirector } from "../conversations.ts";
+import type { ConversationDirector } from "../conversations/flight/index.ts";
 import {
   acknowledgePhantomBlockadeRecovery,
   phantomBlockadeSignal,

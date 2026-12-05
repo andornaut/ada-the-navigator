@@ -6,12 +6,11 @@ export { galaxyRoute, newGameState } from "./campaignState.ts";
 export { validCartwheelApproach } from "./cartwheel/approach/index.ts";
 export { type ChunkCache, planChunkCaches } from "./chunkCaches.ts";
 export {
-  holodisksHeld,
   type InteractionContext,
   InteractionConversation,
   interactionCopy,
   linearDialogueContinuation,
-} from "./conversations.ts";
+} from "./conversations/interaction/index.ts";
 export { closestOnSegment, type Parts, partsReach, worldParts } from "./convex.ts";
 export {
   type Current,
@@ -107,6 +106,7 @@ export {
   stardustPickupReach,
 } from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";
+export { holodisksHeld } from "./progress.ts";
 export { projectFunded } from "./projects.ts";
 export { activityQuestId, type QuestEntry, type QuestObjective } from "./questDetails.ts";
 export { type ContextQuestDetails } from "./questObjectLinks.ts";

@@ -14,9 +14,9 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
-import { onScreen } from "../conversations.ts";
 import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
+import { onScreen } from "../viewport.ts";
 
 export { rollEncounter } from "../encounterRoll.ts";
 

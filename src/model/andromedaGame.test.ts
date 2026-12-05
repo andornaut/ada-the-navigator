@@ -35,7 +35,7 @@ import {
 } from "./andromeda/runtime.ts";
 import { worldSceneryBlocksSegment } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
-import { interactionCopy } from "./conversations.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";

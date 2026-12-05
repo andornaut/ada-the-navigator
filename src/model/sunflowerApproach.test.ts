@@ -11,7 +11,7 @@ import {
   readCards,
   useAtSunflowerPlace,
 } from "../testing/sunflowerStory.fixture.ts";
-import { InteractionConversation, interactionCopy } from "./conversations.ts";
+import { InteractionConversation, interactionCopy } from "./conversations/interaction/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { activateRequiredRoute, ensureDestination, syncFlightRegion } from "./flight/index.ts";
 import { GameModel } from "./game/index.ts";

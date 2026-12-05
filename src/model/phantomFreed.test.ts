@@ -10,7 +10,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { enemyIntegrity, hardpointOffset } from "./ai/index.ts";
-import { interactionCopy } from "./conversations.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { worldParts } from "./convex.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
 import { ensureDestination } from "./flight/index.ts";

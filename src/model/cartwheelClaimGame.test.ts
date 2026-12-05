@@ -18,7 +18,7 @@ import {
 } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
-import { pennyInstance, pennyPoints } from "./conversations.ts";
+import { pennyInstance, pennyPoints } from "./conversations/flight/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
@@ -548,11 +548,13 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   model.flightMarkerShown(marker!);
   flyTo(model, { x: station.x + 100, y: station.y });
   const sensed = pennyPoints(
-    model.state.progress[2],
-    false,
+    {
+      flight,
+      holodiskWaypoint: false,
+      progress: model.state.progress[2],
+      worldSide: flight.topology?.side,
+    },
     flightLandmarkSites(flight),
-    flight,
-    flight.topology?.side,
   );
   model.state.seenConversations.push(...sensed.map((id) => pennyInstance(2, id)));
   const arrivalKey = `poi:arrival:2:${other.id}:0`;

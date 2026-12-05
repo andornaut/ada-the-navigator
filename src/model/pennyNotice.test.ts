@@ -7,7 +7,11 @@ import { JOB_TUNING } from "../data/jobs.ts";
 import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { ConversationDirector, type ConversationFacts, pennyPoints } from "./conversations.ts";
+import {
+  ConversationDirector,
+  type ConversationFacts,
+  pennyPoints,
+} from "./conversations/flight/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -106,8 +110,20 @@ describe("Penny's actual presentation acknowledgement", () => {
     flight.player = { x: 4900, y: 0 };
     flight.objects[0]!.x = -3600;
     flight.objects[0]!.y = 0;
-    expect(pennyPoints({ known: [], stations: [] }, false, [], flight, 10000)).toEqual([site.id]);
-    expect(pennyPoints({ known: [], stations: [] }, false, [], flight)).toEqual([]);
+    expect(
+      pennyPoints(
+        {
+          flight,
+          holodiskWaypoint: false,
+          progress: { known: [], stations: [] },
+          worldSide: 10000,
+        },
+        [],
+      ),
+    ).toEqual([site.id]);
+    expect(
+      pennyPoints({ flight, holodiskWaypoint: false, progress: { known: [], stations: [] } }, []),
+    ).toEqual([]);
     expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
 });
@@ -125,7 +141,9 @@ it("never senses or marks a discovery cache, seen or not", () => {
     y: flight.player.y,
   };
   flight.objects = [cache];
-  expect(pennyPoints({ known: [], stations: [] }, false, [], flight)).toEqual([]);
+  expect(
+    pennyPoints({ flight, holodiskWaypoint: false, progress: { known: [], stations: [] } }, []),
+  ).toEqual([]);
   expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
   model.markerTargetDisplayed(cache.id);
   flight.player = { x: cache.x - 1500, y: cache.y };

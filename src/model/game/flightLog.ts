@@ -1,8 +1,8 @@
 import { ANDROMEDA_REDACT } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
 import { andromedaRelayWaypoint } from "../andromeda/relay/index.ts";
-import { holodisksHeld } from "../conversations.ts";
 import { needleCadenceTransmission } from "../needle/runtime/index.ts";
+import { holodisksHeld } from "../progress.ts";
 import type { FlightLogEntry, GameState } from "../types.ts";
 
 /** Read the existing intercepted entries in their display order. */

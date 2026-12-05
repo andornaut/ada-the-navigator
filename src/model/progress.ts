@@ -1,3 +1,4 @@
+import type { GalaxyNumber } from "../data/types.ts";
 import { NO_EXPLORED } from "./explored.ts";
 import type { GalaxyProgress } from "./types.ts";
 
@@ -22,4 +23,11 @@ export function newProgress(): GalaxyProgress {
     stage: 0,
     stations: [],
   };
+}
+
+/** Holodisks recovered across every galaxy, the count memory lines and broadcasts follow. */
+export function holodisksHeld(
+  progress: Readonly<Partial<Record<GalaxyNumber, Pick<GalaxyProgress, "holodisk">>>>,
+): number {
+  return Object.values(progress).filter((p) => p?.holodisk).length;
 }

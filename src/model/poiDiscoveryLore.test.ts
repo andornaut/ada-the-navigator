@@ -21,7 +21,7 @@ import {
   type ConversationFacts,
   pennyInstance,
   pennyPoints,
-} from "./conversations.ts";
+} from "./conversations/flight/index.ts";
 import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA, gameAreaPoint, inGameArea } from "./edgeMarkers.ts";
 import { enemyHull } from "./enemyBody.ts";
@@ -172,11 +172,8 @@ function settleUnrelatedCues(model: GameModel) {
   const flight = model.state.flight!;
   const progress = model.state.progress[flight.galaxy];
   const nearby = pennyPoints(
-    progress,
-    false,
+    { flight, holodiskWaypoint: false, progress, worldSide: flight.topology?.side },
     flightLandmarkSites(flight),
-    flight,
-    flight.topology?.side,
   );
   model.state.seenConversations.push(...nearby.map((id) => pennyInstance(flight.galaxy, id)));
 }
@@ -596,11 +593,13 @@ function markUnknownPoi(model: GameModel, id: string, point: { x: number; y: num
   const flight = model.state.flight!;
   moveTo(model, { x: point.x - 1200, y: point.y });
   const otherPoints = pennyPoints(
-    model.state.progress[flight.galaxy],
-    false,
+    {
+      flight,
+      holodiskWaypoint: false,
+      progress: model.state.progress[flight.galaxy],
+      worldSide: flight.topology?.side,
+    },
     flightLandmarkSites(flight),
-    flight,
-    flight.topology?.side,
   ).filter((other) => other !== id);
   model.state.seenConversations.push(
     ...otherPoints.map((other) => pennyInstance(flight.galaxy, other)),

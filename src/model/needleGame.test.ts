@@ -19,7 +19,7 @@ import { scenarioStages } from "../testing/stages.ts";
 import { enemyFireLine } from "./ai/index.ts";
 import { worldSceneryBlocksSegment, worldSceneryBodyContact } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
-import { interactionCopy } from "./conversations.ts";
+import { interactionCopy } from "./conversations/interaction/index.ts";
 import { partsReach, worldParts } from "./convex.ts";
 import { crossbowContainsAttack } from "./earlyEncounterPatterns.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
