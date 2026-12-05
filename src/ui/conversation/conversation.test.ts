@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
@@ -346,6 +347,7 @@ describe("conversation dismiss publication", () => {
     const { doc } = conversationDocument(host);
     const append = host.append.bind(host);
     const publish = vi.spyOn(host, "append").mockImplementation((button) => {
+      assert(button instanceof ConversationElement);
       append(button);
       expect(button.hidden).toBe(true);
       expect(button.dataset.action).toBe("conversation");
@@ -438,7 +440,8 @@ describe("conversation dismiss publication", () => {
       } finally {
         box.dispose();
       }
-      const button = publish.mock.calls[0]![0]!;
+      const button = publish.mock.calls[0]?.[0];
+      assert(button instanceof ConversationElement);
       expect(button.parentElement).toBeNull();
       expect(() => assertAdaActionMetadata(asHTMLElement(button))).toThrow(
         "no registered action binding",
@@ -455,6 +458,7 @@ describe("conversation dismiss publication", () => {
     conversationDocument(host);
     const append = host.append.bind(host);
     const publish = vi.spyOn(host, "append").mockImplementation((button) => {
+      assert(button instanceof ConversationElement);
       append(button);
       assertAdaActionMetadata(asHTMLElement(button));
       throw new Error("publication interrupted");
@@ -462,7 +466,9 @@ describe("conversation dismiss publication", () => {
     try {
       expect(() => createConversationBox(vi.fn())).toThrow("publication interrupted");
       expect(host.children).toEqual([]);
-      expect(() => assertAdaActionMetadata(asHTMLElement(publish.mock.calls[0]![0]!))).toThrow(
+      const button = publish.mock.calls[0]?.[0];
+      assert(button instanceof ConversationElement);
+      expect(() => assertAdaActionMetadata(asHTMLElement(button))).toThrow(
         "no registered action binding",
       );
     } finally {
