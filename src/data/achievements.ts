@@ -3,6 +3,10 @@ import { galaxyProjects } from "./projects.ts";
 import { galaxyCard } from "./storybook.ts";
 import type { GalaxyNumber } from "./types.ts";
 
+/** Earned at Earth or on the way there, with a celebration due in the next flight. */
+export const HOME_ACHIEVEMENTS = ["stillFlying"] as const;
+export type HomeAchievement = (typeof HOME_ACHIEVEMENTS)[number];
+
 export type AchievementGoal =
   | { readonly kind: "prologue" }
   /** Landmarks charted in the galaxy with the most charted, of that galaxy's landmarks. */
@@ -25,7 +29,8 @@ export type AchievementGoal =
   | { readonly kind: "tracksMaxed" }
   | { readonly kind: "ammo" }
   | { readonly kind: "defeats"; readonly need: number }
-  | { readonly kind: "secondWind" };
+  | { readonly kind: "secondWind" }
+  | { readonly kind: "emergencyReturns"; readonly need: number };
 
 export interface Achievement {
   readonly astra: string;
@@ -206,6 +211,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "secondWind" },
     id: "secondWind",
     name: "Second Wind",
+  },
+  {
+    astra: "Twenty-five emergency jumps. Penny still takes the good seat.",
+    condition: "Make 25 emergency returns after shield failure.",
+    counted: true,
+    goal: { kind: "emergencyReturns", need: 25 },
+    id: "stillFlying",
+    name: "Still Flying",
   },
 ];
 

@@ -1,7 +1,12 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { type Achievement, ACHIEVEMENTS } from "../../data/achievements.ts";
+import {
+  type Achievement,
+  ACHIEVEMENTS,
+  HOME_ACHIEVEMENTS,
+  type HomeAchievement,
+} from "../../data/achievements.ts";
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
@@ -951,6 +956,12 @@ export class GameModel {
       this.state.stationRestock,
     );
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
+    for (const id of this.state.achievements.pendingHomeCelebrations ?? []) {
+      const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
+      if (achievement) {
+        this.achievementUnlocks.push({ achievement });
+      }
+    }
     this.talk = new ConversationDirector(
       [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
       this.state.seenConversations,
@@ -4250,6 +4261,7 @@ export class GameModel {
       return;
     }
     const oreLost = this.state.flight.cargo > 0;
+    this.recordAchievement({ kind: "emergencyReturn" });
     this.home(true);
     const line = this.label("jumpHome");
     const page = oreLost ? `${line}\n${this.label("jumpHomeOreLost")}` : line;
@@ -7063,6 +7075,10 @@ export class GameModel {
     );
     unlocked.sort((a, b) => Number(b.goal.kind === "builder") - Number(a.goal.kind === "builder"));
     for (const achievement of unlocked) {
+      const home = HOME_ACHIEVEMENTS.find((id) => id === achievement.id);
+      if (home) {
+        (this.state.achievements.pendingHomeCelebrations ??= []).push(home);
+      }
       this.achievementUnlocks.push({
         achievement,
         ...(fundedProject === undefined ? {} : { fundedProject }),
@@ -7079,6 +7095,11 @@ export class GameModel {
     if (this.talk.pending(id)) {
       return;
     }
+    const home = HOME_ACHIEVEMENTS.find((candidate) => candidate === achievement.id);
+    if (home !== undefined && !this.state.achievements.pendingHomeCelebrations?.includes(home)) {
+      this.achievementUnlocks.shift();
+      return;
+    }
     if (fundedProject !== undefined) {
       const thanks = `funded:${fundedProject}`;
       if (this.talk.pending(thanks)) {
@@ -7092,9 +7113,27 @@ export class GameModel {
         }
       }
     }
-    this.talk.achievementCue(id, achievement.name, achievement.astra, () =>
-      this.achievementUnlocks.shift(),
+    const acknowledge =
+      home === undefined ? undefined : () => this.acknowledgeHomeAchievement(home);
+    this.talk.achievementCue(
+      id,
+      achievement.name,
+      achievement.astra,
+      () => {
+        acknowledge?.();
+        this.achievementUnlocks.shift();
+      },
+      acknowledge,
     );
+  }
+  private acknowledgeHomeAchievement(id: HomeAchievement): void {
+    const achievements = this.state.achievements;
+    const remaining = achievements.pendingHomeCelebrations?.filter((entry) => entry !== id);
+    if (remaining?.length) {
+      achievements.pendingHomeCelebrations = remaining;
+    } else {
+      delete achievements.pendingHomeCelebrations;
+    }
   }
   /** Records an achievement event from a system that counts toward one (data/achievements.ts). */
   recordAchievement(event: AchievementEvent): void {

@@ -1,6 +1,11 @@
 import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 
-import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
+import {
+  type Achievement,
+  type AchievementGoal,
+  ACHIEVEMENTS,
+  type HomeAchievement,
+} from "../data/achievements.ts";
 import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
 import { ECONOMY, type UpgradeTrack, type UpgradeWeapon } from "../data/economy.ts";
@@ -50,6 +55,8 @@ export interface AchievementState {
   activities: number;
   completedActivities?: ActivityId[];
   secondWind?: true;
+  emergencyReturns?: number;
+  pendingHomeCelebrations?: HomeAchievement[];
   allies: string[];
   projects: string[];
   /** Retired achievement facts, retained for old saves. */
@@ -97,7 +104,8 @@ export type AchievementEvent =
   | { readonly kind: "jobCompleted" }
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
   | { readonly id: string; readonly kind: "projectFunded" }
-  | { readonly kind: "shieldRecoveredFromCritical" };
+  | { readonly kind: "shieldRecoveredFromCritical" }
+  | { readonly kind: "emergencyReturn" };
 
 /** The story progress the story achievements read when they are reached. */
 export type AchievementGame = Pick<GameState, "economy" | "progress" | "prologueSeen">;
@@ -132,6 +140,12 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       return;
     case "jobCompleted":
       achievements.jobs++;
+      return;
+    case "emergencyReturn":
+      achievements.emergencyReturns = Math.min(
+        Number.MAX_SAFE_INTEGER,
+        (achievements.emergencyReturns ?? 0) + 1,
+      );
       return;
     case "shieldRecoveredFromCritical":
       achievements.secondWind = true;
@@ -369,6 +383,8 @@ export function achievementProgress(
       return { have: achievements.jobs, need: goal.need };
     case "activities":
       return { have: achievements.completedActivities?.length ?? 0, need: goal.need };
+    case "emergencyReturns":
+      return { have: achievements.emergencyReturns ?? 0, need: goal.need };
     case "secondWind":
       return { have: Number(achievements.secondWind === true), need: 1 };
     case "captain":
@@ -445,6 +461,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     scopes: ["game"],
   },
   defeats: counted,
+  emergencyReturns: counted,
   homeAgain: counted,
   jobs: counted,
   mapAll: counted,

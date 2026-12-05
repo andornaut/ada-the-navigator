@@ -1,3 +1,4 @@
+import { HOME_ACHIEVEMENTS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
@@ -231,6 +232,17 @@ function achievementState(value: unknown): boolean {
             nonnegative(percent) &&
             Number.isInteger(percent) &&
             Number(percent) <= 100,
+        ))) &&
+    (value.emergencyReturns === undefined ||
+      (nonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
+    (value.pendingHomeCelebrations === undefined ||
+      (Array.isArray(value.pendingHomeCelebrations) &&
+        new Set(value.pendingHomeCelebrations).size === value.pendingHomeCelebrations.length &&
+        value.pendingHomeCelebrations.every(
+          (id) =>
+            HOME_ACHIEVEMENTS.some((badge) => badge === id) &&
+            Array.isArray(value.unlocked) &&
+            value.unlocked.includes(id),
         ))) &&
     (value.defeats === undefined ||
       (nonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&

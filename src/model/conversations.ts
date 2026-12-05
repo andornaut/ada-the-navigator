@@ -543,7 +543,13 @@ export class ConversationDirector {
   }
 
   /** A real unlock gets one Astra line, below notices, receipts and warnings. */
-  achievementCue(id: string, name: string, text: string, finished: () => void): void {
+  achievementCue(
+    id: string,
+    name: string,
+    text: string,
+    finished: () => void,
+    onFirstShowing?: () => void,
+  ): void {
     const galaxy = this.galaxy;
     if (galaxy === null) {
       return;
@@ -559,6 +565,7 @@ export class ConversationDirector {
       },
       holds: always,
       instance: id,
+      ...(onFirstShowing && { onFirstShowing }),
     });
   }
 

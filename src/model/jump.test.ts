@@ -359,6 +359,47 @@ describe("quantum jump home", () => {
     expect(model.screen).toBe("selector");
   });
 
+  it("counts the 25th real emergency once and celebrates in flight after Continue", () => {
+    const model = launched();
+    expect(model.state.achievements.emergencyReturns).toBeUndefined();
+    seenHome(model);
+    model.returnHome();
+    expect(model.state.achievements.emergencyReturns).toBeUndefined();
+    model.startGalaxy(1);
+
+    model.state.achievements.emergencyReturns = 24;
+    deplete(model);
+    expect(model.state.achievements.emergencyReturns).toBe(25);
+    expect(model.state.achievements.unlocked).toContain("stillFlying");
+    expect(model.achievementNotice).toBeUndefined();
+
+    const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+    continued.continueGame();
+    expect(continued.storyView?.page.id).toBe("jumpHome");
+    continued.storyNext();
+    continued.storyTick(OVERNIGHT_SLEEP.seconds, OVERNIGHT_SLEEP.seconds);
+    expect(continued.achievementNotice).toBeUndefined();
+    continued.storySkip();
+    expect(continued.jump()).toBe(true);
+    for (let step = 0; step < 100; step++) {
+      continued.step(0.1, idle);
+      if (
+        continued.conversation?.text ===
+        "Twenty-five emergency jumps. Penny still takes the good seat."
+      ) {
+        break;
+      }
+      continued.dismissConversation();
+    }
+    expect(continued.achievementNotice).toEqual({ name: "Still Flying" });
+    expect(continued.state.achievements.emergencyReturns).toBe(25);
+    expect(continued.state.achievements.pendingHomeCelebrations).toBeUndefined();
+    const after = relaunch(CONTENT, continued.save());
+    after.step(0.1, idle);
+    expect(after.achievementNotice).toBeUndefined();
+    expect(after.state.achievements.emergencyReturns).toBe(25);
+  });
+
   it("moves to morning after the sleep length it is given, as Art's reduced-motion 2.4 s", () => {
     const model = launched();
     seenHome(model);
