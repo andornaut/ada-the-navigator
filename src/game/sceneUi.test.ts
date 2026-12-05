@@ -445,15 +445,24 @@ describe("in-flight weapon selection", () => {
     current.ownedWeapons = ["rapidMissile"];
     current.ammo.rapidMissile = 1;
     expect(model.selectWeapon("rapidMissile")).toBe(true);
-    const scene = { model, settingsOpen: false };
+    const scene = {
+      canStepFlight: () => true,
+      flightClock: 0,
+      model,
+      settingsOpen: false,
+    };
     const equip = vi.fn();
     const scan = { state, view: { equip } };
     const context = createContext({
       CONTENT,
-      coarsePointer: () => false,
+      desktopDialogue: true,
+      observeFeedback: () => {},
+      openDetails: () => {},
       scanViews: new Map([[scene, scan]]),
+      startRockBreaks: () => {},
+      startZips: () => {},
+      time: 0,
       weaponName,
-      window: {},
     });
     context.observeWeaponEquip = runInContext(callback("observeWeaponEquip"), context);
     const sceneSource = ts.createSourceFile(
@@ -462,19 +471,19 @@ describe("in-flight weapon selection", () => {
       ts.ScriptTarget.Latest,
       true,
     );
-    let step: ts.IfStatement | undefined;
+    let step: ts.Block | undefined;
     function visit(node: ts.Node): void {
       if (
-        ts.isIfStatement(node) &&
-        ts.isBlock(node.thenStatement) &&
-        node.thenStatement.statements.some(
+        ts.isArrowFunction(node) &&
+        ts.isBlock(node.body) &&
+        node.body.statements.some(
           (statement) =>
             ts.isExpressionStatement(statement) &&
             ts.isCallExpression(statement.expression) &&
             statement.expression.expression.getText(sceneSource) === "this.model.step",
         )
       ) {
-        step = node;
+        step = node.body;
       }
       ts.forEachChild(node, visit);
     }
@@ -483,7 +492,7 @@ describe("in-flight weapon selection", () => {
       throw new Error("Missing production flight step");
     }
     const dispatch = runInContext(
-      `(function (flight, milliseconds, input) { ${step.getText(sceneSource)} })`,
+      `(function (flight, stepMs, input) ${step.getText(sceneSource)})`,
       context,
     ) as (this: typeof scene, flight: typeof current, milliseconds: number, input: object) => void;
     const input = { aim: { x: 0, y: -1 }, fire: true, move: { x: 0, y: 0 }, use: false };

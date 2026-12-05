@@ -127,6 +127,7 @@ import {
 } from "../model/flight/index.ts";
 import { type Entropy, GameModel } from "../model/game/index.ts";
 import {
+  type ContextQuestDetails,
   type Current,
   type FlightInput,
   type FlightState,
@@ -163,6 +164,7 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
+import { FlightFrameClock } from "./flightFrameClock.ts";
 import {
   clearPhantomJump,
   clearPhantomSong,
@@ -343,6 +345,7 @@ export class GameScene extends Scene {
   /** Last frame's storybook cover, so the conversation box settles once as a page covers it. */
   storyCovered = false;
   flightClock = 0;
+  private readonly flightFrameClock = new FlightFrameClock();
   reveals = new Map<string, number>();
   revealGroups = new Map<string, GameObjects.RenderTexture>();
   /** Art's enemy-only weapon effects, once enemy-weapons.json loads and validates. */
@@ -466,6 +469,7 @@ export class GameScene extends Scene {
     return this.holdSource;
   }
   private displayedFlight: FlightState | null = null;
+  private arrivalDraw: { flight: FlightState; onRender: () => void } | undefined;
   rescueHandoff: RescueHandoffDisplay | undefined;
   private readonly drawGuideLights = createGuideLights();
   private needleFlight: FlightState | undefined;
@@ -778,6 +782,9 @@ export class GameScene extends Scene {
       viewport: SCREEN,
     });
     this.needleRenderer = renderer;
+    const resetFlightFrameClock = () => this.flightFrameClock.reset();
+    document.addEventListener("visibilitychange", resetFlightFrameClock);
+    resetFlightFrameClock();
     let disposedRenderer = false;
     const disposeRenderer = () => {
       if (disposedRenderer) {
@@ -786,6 +793,11 @@ export class GameScene extends Scene {
       disposedRenderer = true;
       this.events.off(Scenes.Events.SHUTDOWN, disposeRenderer);
       this.events.off(Scenes.Events.DESTROY, disposeRenderer);
+      document.removeEventListener("visibilitychange", resetFlightFrameClock);
+      if (this.arrivalDraw) {
+        this.events.off(Scenes.Events.RENDER, this.arrivalDraw.onRender);
+        this.arrivalDraw = undefined;
+      }
       renderer.dispose();
       this.load.off(`filecomplete-json-${FORWARD_FLIGHT_KEY}`, this.acceptForwardFlight);
       this.forwardJetComposition?.destroy();
@@ -810,17 +822,54 @@ export class GameScene extends Scene {
     this.registerEntryCleanup?.(disposeRenderer);
   }
 
+  /** Wait for a newly drawn destination to reach Phaser's renderer. */
+  afterFlightDraw(flight: FlightState, ready: () => void): () => void {
+    if (this.arrivalDraw) {
+      this.events.off(Scenes.Events.RENDER, this.arrivalDraw.onRender);
+    }
+    const cancel = () => {
+      this.events.off(Scenes.Events.RENDER, onRender);
+      if (this.arrivalDraw?.onRender === onRender) {
+        this.arrivalDraw = undefined;
+      }
+    };
+    const onRender = () => {
+      cancel();
+      if (this.model.state.flight === flight) {
+        ready();
+      }
+    };
+    this.arrivalDraw = { flight, onRender };
+    return cancel;
+  }
+
+  private canStepFlight(flight: FlightState | null): flight is FlightState {
+    const state = this.model.state;
+    return (
+      flight !== null &&
+      flight === state.flight &&
+      !this.jumping &&
+      !this.settingsOpen &&
+      !document.hidden &&
+      state.mode === "space" &&
+      !state.dialogue &&
+      !state.docked
+    );
+  }
+
   override update(time: number, milliseconds: number): void {
     if (!this.controls) {
       return;
     }
     if (!this.entryCurrent() || !requiredReady()) {
+      this.flightFrameClock.reset();
       this.controls.setEnabled(false);
       this.controls.reset();
       return;
     }
     const state = this.model.state;
     if (!this.holdSource && state.flight !== this.displayedFlight) {
+      this.flightFrameClock.reset();
       if (this.displayedFlight) {
         this.releaseFlightDisplay();
       }
@@ -829,16 +878,11 @@ export class GameScene extends Scene {
     this.feedback.advance(Math.min(milliseconds / 1000, 0.05));
     const wasInSpace = state.mode === "space";
     const returnHeading = state.flight ? shipHeading(state.flight.facing) : null;
-    this.flightLive =
-      !this.jumping &&
-      !this.settingsOpen &&
-      !document.hidden &&
-      state.mode === "space" &&
-      !state.dialogue &&
-      !state.docked;
-    if (this.flightLive) {
-      this.flightClock += milliseconds;
-      const flight = state.flight!;
+    const flight = state.flight;
+    this.flightLive = false;
+    let catchingUp = false;
+    if (this.canStepFlight(flight)) {
+      this.flightLive = true;
       const point = this.project(flight.player);
       const shift = viewShift(sceneFit(this));
       const sampled = this.controls.sample({
@@ -863,24 +907,37 @@ export class GameScene extends Scene {
         viewportWidth: this.cameras.main.width / this.cameras.main.zoom,
       };
       // Sampling handles current Quest Details. Use can find a new winner after flight moves.
-      if (!this.settingsOpen) {
-        const previousWeapon = flight.weapon;
-        this.model.step(
-          Math.min(milliseconds / 1000, 0.05),
-          input,
-          (details) => this.controls.openContextQuests(details),
-          !coarsePointer(window),
-          !this.enabled || this.controls.navigationCovered(),
-        );
-        const [handoff] = this.model.drainRescueHandoffs();
-        if (handoff) {
-          this.rescueHandoff = { flight, handoff, started: flight.time };
-        }
-        observeWeaponEquip(this, flight, previousWeapon);
+      if (this.canStepFlight(flight)) {
+        const openDetails = (details: ContextQuestDetails) =>
+          this.controls.openContextQuests(details);
+        const desktopDialogue = !coarsePointer(window);
+        catchingUp = this.flightFrameClock.advance(this.game.loop.rawDelta, (stepMs) => {
+          const previousWeapon = flight.weapon;
+          this.flightClock += stepMs;
+          this.model.step(
+            stepMs / 1000,
+            input,
+            openDetails,
+            desktopDialogue,
+            !this.enabled || this.controls.navigationCovered(),
+          );
+          // Use is a press. Movement and weapon inputs stay held during catch-up.
+          input.use = false;
+          const [handoff] = this.model.drainRescueHandoffs();
+          if (handoff) {
+            this.rescueHandoff = { flight, handoff, started: flight.time };
+          }
+          observeWeaponEquip(this, flight, previousWeapon);
+          observeFeedback(this);
+          startRockBreaks(this, time);
+          startZips(this, time);
+          return this.canStepFlight(flight);
+        });
+      } else {
+        this.flightFrameClock.reset();
       }
-      observeFeedback(this);
-      startRockBreaks(this, time);
-      startZips(this, time);
+    } else {
+      this.flightFrameClock.reset();
     }
     // The overnight sleep scene plays on while the page shows, as flight does.
     if (!this.jumping && !this.settingsOpen && !document.hidden) {
@@ -941,12 +998,17 @@ export class GameScene extends Scene {
     // rendered, so the canvas is not presented again until the page closes. The story clock above
     // and the save below keep running, and refreshScene keeps showing the page and navigation.
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
-    setRendering(this.game, !covered);
-    if (!this.holdSource) {
+    setRendering(this.game, !covered && !catchingUp);
+    if (!this.holdSource && !catchingUp) {
       refreshScene(this, covered);
       if (!covered) {
         this.draw();
         rasterDrawn(this);
+        const arrival = this.arrivalDraw;
+        if (arrival?.flight === this.displayedFlight) {
+          this.events.off(Scenes.Events.RENDER, arrival.onRender);
+          this.events.once(Scenes.Events.RENDER, arrival.onRender);
+        }
       }
     }
     // The box follows the model even while a jump holds its source frame. As a page covers it, it
