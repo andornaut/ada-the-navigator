@@ -1,5 +1,6 @@
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import type { DialogueText } from "../../data/dialogueText.ts";
 import { type DialogueCategory, TASK_COLORS } from "../../data/taskCategories.ts";
 import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -27,8 +28,10 @@ import {
   storyPortraitFrame,
   storyTabColour,
 } from "../story/index.ts";
+import { DIALOGUE_TEXT_STYLE, setDialogueText } from "./dialogueText.ts";
 
 export const DIALOGUE_PANEL_STYLE = `
+${DIALOGUE_TEXT_STYLE}
 :is(.ada-conversation,.ada-dialogue-panel)[data-quest="story"]{
   --ada-dialogue-accent:${TASK_COLORS.story};
   --ada-dialogue-glyph:url('${uiIconUrl("map-destination")}')
@@ -254,7 +257,11 @@ export function createDialoguePanel(options: {
     setControls(buttons: readonly HTMLElement[]): void {
       controls.replaceChildren(...buttons.map((button) => createFooterFace(button)));
     },
-    showLine(name: DialogueSpeaker | undefined, text: string, category?: DialogueCategory): void {
+    showLine(
+      name: DialogueSpeaker | undefined,
+      text: DialogueText,
+      category?: DialogueCategory,
+    ): void {
       if (category) {
         card.dataset.quest = category;
       } else {
@@ -268,8 +275,8 @@ export function createDialoguePanel(options: {
       speaker.hidden = !displayName;
       speaker.textContent = displayName;
       speaker.style.background = portraitName ? storyTabColour(portraitName) : "";
-      words.textContent = text;
-      words.hidden = text === "";
+      setDialogueText(words, text);
+      words.hidden = (typeof text === "string" ? text : text.text) === "";
       body.dataset.side = resolved?.side ?? "right";
       const sheet = resolved ? STORY_PORTRAITS[resolved.speaker] : undefined;
       selectPortraitCrop(face, sheet);

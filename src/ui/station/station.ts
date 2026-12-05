@@ -443,8 +443,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
   stationCard.body.append(panel.card);
   const showWelcome = () => {
-    const welcome = stationWelcome(options.stationTitle() ?? labels.station, options.greeting());
-    panel.showLine(welcome.speaker, welcome.text);
+    const greeting = options.greeting();
+    const welcome = stationWelcome(options.stationTitle() ?? labels.station, greeting);
+    const payout = greeting?.chartPayout;
+    panel.showLine(
+      welcome.speaker,
+      payout
+        ? { icons: [{ end: payout[1], icon: "stardust", start: payout[0] }], text: welcome.text }
+        : welcome.text,
+    );
   };
   const readTalk = () => (options.talk && options.services() ? options.talk() : null);
   const talk =

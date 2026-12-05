@@ -274,8 +274,10 @@ describe("chart sales", () => {
     const greeting = model.stationGreeting!;
     expect(greeting.count).toBe(3);
     const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
-    expect(model.dockWelcome()!.line).toContain(`Come on in. ${receipt} `);
-    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(model.dockWelcome());
+    const plural = model.dockWelcome()!;
+    expect(plural.line).toContain(`Come on in. ${receipt} `);
+    expect(plural.line.slice(...plural.chartPayout!)).toBe("100");
+    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(plural);
     expect(model.state.notice).toBe("Charts sold: +100 Stardust");
     // The notice waits under the Station welcome and shows once it closes.
     expect(model.noticeOpacity).toBe(0);
@@ -290,14 +292,18 @@ describe("chart sales", () => {
     dock(model);
     expect(model.state.economy.stardust).toBe(before + 50);
     const name = landmarkLabel(label, landmarkSites(1)[2]!);
-    expect(model.dockWelcome()!.line).toContain(
+    const singular = model.dockWelcome()!;
+    expect(singular.line).toContain(
       `Good to see you again. You charted ${name}! Here's 50 Stardust for that chart.`,
     );
+    expect(singular.line.slice(...singular.chartPayout!)).toBe("50");
+    expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(singular);
     model.undock();
     const after = model.state.economy.stardust;
     dock(model);
     expect(model.state.economy.stardust).toBe(after);
     expect(model.dockWelcome()!.line).toMatch(/^Back to trade\? /u);
+    expect(model.dockWelcome()!.chartPayout).toBeUndefined();
   });
 
   it("sells at the galaxy's own route-position price", () => {

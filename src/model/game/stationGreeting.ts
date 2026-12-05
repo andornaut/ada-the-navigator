@@ -2,6 +2,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
+import { chartSaleAmountRange } from "../chartSales.ts";
 import {
   greetingLines,
   type KeeperKey,
@@ -155,5 +156,17 @@ export function projectStationWelcome(
   visit: Readonly<StationGreetingVisit> | null,
   greeting: StationGreeting,
 ): StationGreeting | null {
-  return visit ? { ...greeting, line: visit.lines.join(" ") } : null;
+  if (!visit) {
+    return null;
+  }
+  const line = visit.lines.join(" ");
+  let offset = 0;
+  for (const sentence of visit.lines) {
+    const amount = chartSaleAmountRange(sentence);
+    if (amount) {
+      return { ...greeting, chartPayout: [offset + amount[0], offset + amount[1]], line };
+    }
+    offset += sentence.length + 1;
+  }
+  return { ...greeting, line };
 }

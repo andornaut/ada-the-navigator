@@ -28,6 +28,41 @@ export function chartSaleLine(
     : fill(STATION_KEEPER_COPY.charts.several, { amount, count: charts.length });
 }
 
+const chartSalePatterns = Object.values(STATION_KEEPER_COPY.charts).map(
+  (template) =>
+    new RegExp(
+      `^${template
+        .split(/(\{\w+\})/u)
+        .map((part) => {
+          if (part === "{amount}") {
+            return "(?<amount>[1-9]\\d*)";
+          }
+          if (part === "{count}") {
+            return "[1-9]\\d*";
+          }
+          if (part === "{landmark}") {
+            return ".+";
+          }
+          return part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+        })
+        .join("")}$`,
+      "du",
+    ),
+);
+
+/** Find the amount in a saved keeper receipt using the same authored templates as the sale. */
+export function chartSaleAmountRange(
+  line: string,
+): readonly [start: number, end: number] | undefined {
+  for (const pattern of chartSalePatterns) {
+    const range = pattern.exec(line)?.indices?.groups?.amount;
+    if (range) {
+      return range;
+    }
+  }
+  return undefined;
+}
+
 /** A galaxy's unsold charts' Quests row id. */
 export function chartsQuestId(galaxy: GalaxyNumber): string {
   return `charts:${galaxy}`;
