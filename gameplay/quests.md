@@ -313,8 +313,6 @@ existing known patrol is nearby, point to its known area and say “Drones are
 patrolling nearby. Give them room.” Use only the normal known-target range.
 Drop the cue when the patrol is no longer there. Other sites keep their
 ordinary scan receipt. Scan exposes no hidden target and accepts no job.
-The wreck recovery and receipt are approved and pending at combat revision
-`1d059acf6`.
 
 ### Site kinds
 
@@ -733,11 +731,12 @@ track on the active story step and neither track stopped.
 Details and local map tracking actions use the same label rule. An untracked
 story quest says “Track quest,” a job says “Track job,” and a community project
 says “Track project.” A tracked item always says “Stop tracking.” On the map,
-a station without a task action says “Track station”; other places and unknown
-signals say “Track.” Choose the label from the action's known target, without
-revealing its identity or type. Details retains its existing tracking return
-path. Stopping a quest track holds until Ada tracks or accepts a quest on that
-track, or leaves the galaxy.
+an identified station without a linked tracking task says “Track station”.
+Other places, unknown signals and places with multiple linked tracking tasks
+say “Track”. Labels use the action's known target and preserve undisclosed
+identities and types. Details retains its existing tracking return path.
+Stopping a quest track holds until Ada tracks or accepts a quest on that track,
+or leaves the galaxy.
 
 The tracked badge uses the destination flag glyph on a disc. It marks a
 tracked task at the right end of its Quests row and beside its Details title,

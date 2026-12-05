@@ -407,10 +407,8 @@ close X, an outside tap, back and Escape all undock.
 
 ## Shop
 
-Shop, Jobs and Projects use Large cards; buy and donation confirms and detail
-cards are Small cards over their parent. Their existing contents, actions and
-dismissal rules apply.
-Pause, Settings and the Map keep their layout.
+Shop, Jobs and Projects use Large cards. Donation confirmations use a Small
+card over Projects.
 
 ### Weapon unlocks
 
@@ -461,13 +459,11 @@ matches its level 2 upgrade:
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
-slot marked “Owned.” Ammunition never sells out: an ammunition row stays
-buyable after every purchase and does not rotate for being bought.
-After the restock time of active flight since the purchase, a later docking can
-replace it with a distinct eligible offer in the same category. If there is
-no such offer, the slot stays “Owned” and tries again on a later docking.
-Time paused, docked, hidden or offline does not count. Each galaxy, station and
-slot tracks its own rotation.
+slot marked “Owned.” After the restock interval, docking can replace it with
+a distinct eligible offer in the same category. If none is eligible, the slot
+stays “Owned” and tries again on a later docking. Time paused, docked, hidden
+or offline does not count. Each galaxy, station and slot tracks its own
+rotation. Ammunition never sells out or starts a slot rotation.
 
 | Shop value                   |      Amount |
 | ---------------------------- | ----------: |
@@ -475,35 +471,39 @@ slot tracks its own rotation.
 
 Ownership, shop categories, prices and the one-time story
 holodisk follow their existing rules. Restocking never buys gear for Ada.
-Unowned ammunition stays visible with “Requires {weapon}” and its purchase
-guard. Names, prices and unlocks follow the canonical catalogue.
+Names, prices and unlocks follow the canonical catalogue.
 
-Shop displays both stock panes at once. Each purchase opens a small Buy or
-Cancel confirmation with the item, icon and price. On return, restore focus to
-the same offer or the nearest available one. An unaffordable offer stays visible
-and reports refusal if activated. An offer Ada cannot buy now draws greyed out:
-unaffordable, locked with “Requires {weapon}” or ammunition already at the
-ammunition cap. This covers every row, paint swatches included, and greyed rows
-still report refusal if activated. Owned and In use rows keep their normal look.
+A purchasable Shop row opens a Buy or Cancel confirmation with the item,
+icon and price. Most confirmations use a Small card. Ammo uses a Medium card
+with the pack quantity in the heading, such as “Multi-Laser ammo [×90]”.
+The ammo card omits the description row. On return, focus goes to the same
+offer or the nearest available one. Unaffordable, locked and full-ammo rows
+stay visible with grey styling, including paint swatches. Activating one
+opens the item details with the refusal reason and an unavailable Buy action.
+On a refused press, the Buy face stays flat and feedback uses a label flash
+and shake. Reduced motion uses the label flash alone. Locked ammo shows
+“Requires {weapon}”. Owned and In use rows keep their normal look.
+
 Weapon and equipment upgrade rows show the offered level as “Level {n}” and
-display its level pips along the bottom of the item icon. An offer for Ada to
-upgrade from level 1 to level 2 reads “Level 2” and shows two pips, even when
-Ada cannot buy it yet. Owned upgrade rows show their current level. The purchase
-detail describes the offered level. The Cartwheel hub's story offer uses
-“Holodisk” and “Restores part of Astra's memory.” while available.
+display its level pips along the bottom of the item icon. Weapon rows use the
+plain weapon name at every level. The engine row is named “Engine”. An offer
+for Ada to upgrade from level 1 to level 2 reads “Level 2” and shows two pips,
+even when Ada cannot buy it yet. A purchased slot shows the level it sold until
+restock. The purchase detail describes the offered level. The Cartwheel hub's
+story offer uses “Holodisk” and “Restores part of Astra's memory.” while available.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
-Obsidian, Crimson, Iris and Amber. Tapping an owned scheme puts it in use at
-once, with no confirm. The current scheme shows In use instead of Owned. The
-five paid schemes cost by purchase order (table below), whichever scheme Ada
-chooses next. Classic stays free and does not advance that order. Buy new paints
-at shops. In Paused → Ship → Equipment, one button shows the current paint
-swatch and name on the first line and “Change paint” below. The whole button
-opens the picker for owned schemes, including Classic. Apply equips a paint
-immediately for free and keeps the card open. The selected scheme shows In use.
-Close returns to Ship. The selected paint is saved with the loadout. Each scheme
-has a main colour and a wing-tip accent colour. Shop swatches, Paint swatches
-and the paint notice show both.
+Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. Selecting
+an owned scheme from selectable Shop stock applies it directly. The equipped
+scheme in live stock shows “In use”. A purchased slot shows “Owned” until
+restock. The five paid schemes cost by purchase order (table below), whichever
+scheme Ada chooses next. Classic stays free and does not advance that order.
+In Paused → Ship → Equipment, the paint button shows the current swatch and name
+with “(Click to change)” below. It opens the picker for owned schemes, including
+Classic. Apply equips a paint immediately for free and keeps the card open.
+The selected scheme shows In use. Back returns to Ship. The selected paint is
+saved with the loadout. Each scheme has a main colour and a wing-tip accent
+colour. Shop swatches, Paint swatches and the paint notice show both.
 
 | Paint purchase order | Price |
 | -------------------: | ----: |
@@ -564,19 +564,11 @@ immediately. The selected weapon's icon has a treatment like Chibi's power-ups.
 
 ## Detail cards
 
-Pressing and holding a weapon or upgrade opens its detail card: a short, plain
-description with no exact figures. Holding 500 ms, the shared hold duration for
-discrete controls in every game, opens the card instead of acting; a shorter tap
-acts as before.
+In flight, holding a top-right weapon icon for 500 ms pauses play and opens
+that weapon's detail card without selecting it. The card's Close button,
+close X, an outside tap, Back and Escape close it and resume play.
 
-- In flight, holding a top-right weapon icon pauses play and opens that
-  weapon's card without selecting it. The card's
-  Close button, close X, an outside tap, back and Escape close it and resume
-  play.
-- In the shop, holding a weapon row or an upgrade row (weapon upgrades, Shield,
-  Engine tuning and Tractor beam) opens its card over the shop instead of the
-  buy confirm. Back and the other dismissals return to the same Shop pane with
-  that row focused. Ammunition, paint, holodisk and project rows have no card.
+Shop rows use the same action for a tap or a hold.
 
 A weapon card's header shows its canonical weapon glyph and existing compact
 name: level 1 has no suffix, and levels 2 and 3 use `[2]` and `[3]`. The body
@@ -797,9 +789,8 @@ The shield shop row reuses the existing `shield` label.
 | `aboutScattershot`   | A wide spread, strongest up close.                                        |
 | `aboutPhaser`        | An instant beam that pierces targets in its path.                         |
 | `jumpHome`           | Astra jumped you back to Earth to recharge. Your story progress is saved. |
-| `engineTuning`       | Engine tuning                                                             |
+| `engineTuning`       | Engine                                                                    |
 | `tractorBeam`        | Tractor beam                                                              |
-| `weaponUpgrade`      | {weapon} upgrade                                                          |
 | `shipPaint`          | Ship paint                                                                |
 | `detailNextLevel`    | Next level                                                                |
 | `detailMaxed`        | Fully upgraded.                                                           |

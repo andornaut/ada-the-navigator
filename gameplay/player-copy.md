@@ -49,13 +49,15 @@ availability and play verification are separate:
   Andromeda, Cartwheel and Phantom.
 - Needle's arrival, practice and practice-complete exchanges have runtime steps.
   Andromeda and Phantom have authored runtime source, including their essential
-  exchanges and Phantom's map-and-docks exchange. The approved finale surrender
-  overlay and handover remain pending at combat revision `1d059acf6`.
+  exchanges and Phantom's map-and-docks exchange. Surrender awards the final
+  holodisk. Phantom's in-flight surrender lines precede the aftermath card.
 - Rivet's "Spare parts really help!", Quartz's "There's docking space for
   everyone." and Mica's "I'd like some company next time. That would help."
   responses are present in runtime copy.
-- The approved [Skip behavior](rules.md#dialogue-navigation) remains a runtime
-  follow-up.
+- Earth story Skip follows Next across scenes and stops for material choices.
+  Space interaction Skip follows known continuations and stays hidden when the
+  next page depends on an unvisited outcome. See
+  [Dialogue navigation](rules.md#dialogue-navigation).
 
 Normal-route availability does not establish complete source/model, browser,
 ambient, rendering or final-polish acceptance. Those checks remain open until
@@ -1446,8 +1448,7 @@ retry ([Posted leads](quests.md#posted-leads)).
 
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
 brief in-flight receipt “I recovered supplies from the wreck.” A repeat uses
-`outcomeRemembered`. Neither opens a modal. The recovery receipt is approved
-and pending at combat revision `1d059acf6`.
+`outcomeRemembered`. Both receipts appear in flight.
 
 The receipt has notice priority in the conversation priority order
 ([Rules](rules.md#astra-and-penny-in-flight)): a warning, such as "Drones ahead.",

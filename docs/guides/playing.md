@@ -30,9 +30,11 @@ community projects in galaxies that have them. Confirmed part payments persist. 
 [economy](../../gameplay/economy.md) for shops, drops, weapon levels and project funding, and
 [galaxy art](../../art/galaxies.md) for the visual reference.
 
-The Paused card's Map shows discovered places and survey progress. Travel here checks danger,
-tow and cargo. The galaxy map offers travel between galaxies and back to Earth. The
-[flight rules](../../gameplay/rules.md#flight-and-combat) cover the travel conditions, and
+Open Map from the Paused card to see discovered places and survey progress. Select a place to see
+its details and use any available Quest or tracking action. Travel takes Ada to a
+discovered friendly station for 50 Stardust when she is out of danger, towing nothing and carrying
+no job or activity item. Outside danger, Galaxies opens the galaxy map for travel between galaxies
+and back to Earth. The [flight rules](../../gameplay/rules.md#flight-and-combat) cover the travel conditions, and
 [quests](../../gameplay/quests.md) covers the story objective and jobs. See the
 [enemy rule interface](../../gameplay/enemies.md) for encounter and combat rules.
 
@@ -62,3 +64,5 @@ Each named control's icon follows its name.
 | Pause, go back or skip | `Escape` acts on the top surface and invokes Skip when visible and eligible. You can also click or tap Pause, Menu, Back or Close. |
 | Move focus             | `WASD`, `HJKL` or arrow keys. `Tab` cycles focus. `Shift` + `Tab` cycles in reverse.                                               |
 | Activate a button      | Click, tap, or focus and press `E`, `F`, `Enter` or `Space`.                                                                       |
+
+Right-click an available action on the foreground menu or card to activate it.

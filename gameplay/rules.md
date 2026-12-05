@@ -1022,8 +1022,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   save guards, and block underlying gameplay input while the menu remains open.
   In the active menu, WASD, HJKL and the arrow keys move focus. Tab cycles
   focus, with Shift+Tab cycling in reverse. E, F, Enter and Space activate the
-  focused action. Escape acts on the top surface and invokes Skip when that
-  surface shows an eligible Skip action.
+  focused action. Right-click activates an available action under the pointer
+  on the foreground surface. Escape acts on the top surface and invokes Skip
+  when that surface shows an eligible Skip action.
 - Pause is visible at the top left during active pausable flight. It opens a
   card titled "Paused" over the dimmed game without advancing story or dialogue.
   The left column lists Cheats, Map, Quests and Ship in label order. The right
@@ -1393,8 +1394,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   ownership of the other weapons. In flight, Ada can immediately switch to Laser
   or any owned weapon with ammo, including in combat and between consecutive taps.
 - Pressing and holding a weapon icon pauses play and opens that weapon's detail
-  card instead of selecting it; shop weapon and upgrade rows open their cards
-  the same way (see [Economy](economy.md#detail-cards)).
+  card without changing the equipped weapon (see [Economy](economy.md#detail-cards)).
 - Enemy behavior uses data-defined archetypes and reusable behavior rules for
   solo ships, packs, frigates and capital ships. Sunflower's roster is in
   [Ships](ships.md).
@@ -1491,8 +1491,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   "Captain Tally". Nothing appears below the meter. The flagship's large HUD
   reads "Surrendered" on surrender.
   Keep existing boss engagement behavior. Remove hardpoint meters and target
-  routing, and retire the Disabled and Salvage prompts. The HUD changes are
-  pending at combat revision `1d059acf6`.
+  routing, and retire the Disabled and Salvage prompts.
 - Weapon equip notice: when Ada's equipped weapon changes in flight, show its
   name in the [scan notice style](quests.md#completion-presentation). Center it
   below the top HUD icon row, clear of any visible boss bar. When it overlaps
@@ -1850,8 +1849,9 @@ conversation and skips its remaining lines, for every in-flight line: Ada's,
 Astra's and Penny's lines, drone warnings and the Admiral's broadcasts. The box
 takes the press even where it overlaps the Use disc. Use one reading-time
 calculation for all timed dialogue, including first-flight lessons, discovery
-lines, warnings and quest dialogue. A line's fade, if present, is included in
-its display time. Talk and story pages advance through their own controls.
+lines, warnings and quest dialogue. Count the displayed wording, including
+visible control words. Icon-only tokens contribute no characters. The display
+time includes any fade. Talk and story pages advance through their own controls.
 Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
 a time, with a cooldown between ordinary conversations. Hints are always on.
 
