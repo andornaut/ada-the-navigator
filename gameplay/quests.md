@@ -1122,6 +1122,7 @@ a missable dialogue choice.
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Six Full Circles    | Reach 100% mapped in all six galaxies.                        |
+| Port of Call        | Dock at 10 different stations.                                |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
@@ -1203,6 +1204,13 @@ qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 campaign rewinds.
 
+Port of Call counts successful dockings at ten distinct friendly stations
+across any galaxies. Identify a station by its galaxy and stable station ID.
+Count each station once. Map discovery, a jump to the station without
+docking, and an unsuccessful Dock attempt contribute nothing. Preserve
+visited station IDs across Continue and campaign rewind. Backfill silently
+from saved positive keeper visit counts that prove a prior docking.
+
 The upgrade achievements use the final catalog level, currently Level 4,
 even when earlier galaxies cap their shop offers at Level 3. The weapon
 roster includes Laser, Multi-Laser, Rapid Missile, Heavy Missile, Scattershot
@@ -1270,6 +1278,7 @@ Preserve urgent dialogue priority.
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Six Full Circles    | Six maps filled in. I think that calls for six treats, Penny.              |
+| Port of Call        | Ten stations. Penny’s already picked her favorite welcome mat.             |
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
 | Back for More       | Three different runs. Penny packs for all of them now.                     |
@@ -1315,6 +1324,7 @@ counts once however often Restart lets Ada repeat it.
 | Astra's Atlas      | Landmarks ever charted across all six galaxies             |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100            |
 | Six Full Circles   | Galaxies ever 100% mapped, of 6                            |
+| Port of Call       | Distinct stations Ada has docked at, of 10                 |
 | Reliable Hand      | Lifetime completed station jobs, of 10                     |
 | Back for More      | Distinct completed repeatable activities, of 3             |
 | Clear Skies        | Distinct optional captains defeated, of 4                  |
