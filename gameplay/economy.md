@@ -90,8 +90,10 @@ unloading, despawning or restoring a survivor grants no defeat loot. Continue
 preserves already paid or claimed outcomes.
 
 The active finale flagship (`PHANTOM_FLAGSHIP`, object ID `phantomFlagship`)
-awards the last holodisk and its flagship payout once on surrender, outside the
-ordinary heavy roll. Existing environmental wrecks yield their site's existing
+awards the last holodisk and its flagship payout once per completed surrender,
+outside the ordinary heavy roll. A campaign rewind restores the encounter and
+allows the next completed surrender to pay again. Existing environmental
+wrecks yield their site's existing
 loot once through [Scan](quests.md#actionable-scan-results). A discovery cache
 pays its cache payout.
 
@@ -99,7 +101,7 @@ pays its cache payout.
 | ------------------------------------------- | ---------------------: |
 | Pickup collection distance                  |         20 world units |
 | Discovery cache payout                      |             4 Stardust |
-| Finale flagship payout (with last holodisk) |            50 Stardust |
+| Finale flagship payout (with last holodisk) |           100 Stardust |
 | Asteroid drop delay after destruction       |                 240 ms |
 | Asteroid drop spread from the rock's centre | up to 7.68 world units |
 

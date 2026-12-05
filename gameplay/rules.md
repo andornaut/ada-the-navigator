@@ -890,7 +890,9 @@ space story runs in three acts:
    stops firing and stays damage-immune and noncombat. The large HUD reads
    "Surrendered". The [surrender exchange](player-copy.md#chapter-six-the-garden-party)
    plays in order in the nonblocking flight overlay. Surrender awards the last
-   holodisk and exactly the table's Stardust reward once, without a Use action or pickup modal.
+   holodisk and exactly the table's Stardust reward once per completed
+   surrender, without a Use action or pickup modal. A fresh finale after
+   campaign rewind can pay again.
    At Ada's request, the restored Astra shows him her whole map, with galaxies
    past galaxies, without end. He relents and stays in Phantom to help the Blurbs
    mend the docks his blockades broke.
@@ -902,7 +904,7 @@ space story runs in three acts:
 | 1500        | Distance from the waypoint that starts the battle, world units | Act 2 fleet battle |
 | 16          | Hull HP at which the active flagship is pinned and surrenders  | Act 3 flagship     |
 | 320         | Flagship full hull HP                                          | Act 3 flagship     |
-| 50 Stardust | Surrender reward, awarded once with the last holodisk          | Act 3 flagship     |
+| 100 Stardust | Surrender reward, awarded once with the last holodisk          | Act 3 flagship     |
 
 If the shield fails during the fleet battle or the flagship fight, the emergency
 jump works as usual: broken blockades and freed settlements stay, and the battle
