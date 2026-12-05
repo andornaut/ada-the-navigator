@@ -1173,13 +1173,13 @@ surface waits for flight. Preserve urgent dialogue priority.
 | Good Nose          | Penny's nose led us to ten discoveries.                         |
 | Full Palette       | Every paint scheme is ready to wear.                            |
 
-| Achievement       | Condition                              | Astra                                                         |
-| ----------------- | -------------------------------------- | ------------------------------------------------------------- |
-| Sunflower Builder | Fully fund every project in Sunflower. | The growers, tinkerers and salvagers are all set. Even the spare parts have a home.  |
-| Whirlpool Builder | Fully fund every project in Whirlpool. | Safer routes, a little light to rest by. I hope the whale calves give it a goodnight song.  |
-| Needle Builder    | Fully fund every project in Needle.    | Needle’s young pilots have a place to practice and a place to nap afterward. Both are important.   |
-| Andromeda Builder | Fully fund every project in Andromeda. | A school, a spare light and notes to share. Andromeda’s couriers are cleared for homework. |
-| Cartwheel Builder | Fully fund every project in Cartwheel. | The hub is fixed, and there’s room for one more ship. A little elbow room goes a long way.               |
+| Achievement       | Condition                              | Astra                                                                                            |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Sunflower Builder | Fully fund every project in Sunflower. | The growers, tinkerers and salvagers are all set. Even the spare parts have a home.              |
+| Whirlpool Builder | Fully fund every project in Whirlpool. | Safer routes, a little light to rest by. I hope the whale calves give it a goodnight song.       |
+| Needle Builder    | Fully fund every project in Needle.    | Needle’s young pilots have a place to practice and a place to nap afterward. Both are important. |
+| Andromeda Builder | Fully fund every project in Andromeda. | A school, a spare light and notes to share. Andromeda’s couriers are cleared for homework.       |
+| Cartwheel Builder | Fully fund every project in Cartwheel. | The hub is fixed, and there’s room for one more ship. A little elbow room goes a long way.       |
 
 ### Achievements card
 
