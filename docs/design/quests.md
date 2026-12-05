@@ -45,3 +45,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0542 | Place in-world POI markers above their artwork                               | [ada-0542.md](../work/ada-0542.md) |
 | ada-0543 | Recognize achievement unlocks with Astra and rose feedback                   | [ada-0543.md](../work/ada-0543.md) |
 | ada-0546 | Guide Whirlpool's return to the whale through a current                      | [ada-0546.md](../work/ada-0546.md) |
+| ada-0547 | Offer two Sunflower spare-parts approaches                                   | [ada-0547.md](../work/ada-0547.md) |
