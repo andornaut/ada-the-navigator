@@ -711,13 +711,18 @@ tracked objective below has its own range.
 
 ### Tracked quest objective
 
-Track one story quest and one optional task in the current galaxy, alongside
-one manually tracked map point. Story quests use the story track, which
-defaults to the active story step. Jobs, community projects, repeatable
-activities, posted leads and the chart sale row share the optional task track.
-Tracking a project guides to its known project site. Tracking a different
-optional task replaces that selection without dropping the previous task.
-Accepting a job
+The current galaxy has three independent tracking slots:
+
+| Slot           | Assigned when tracking                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Quest          | Identified story quests                                                                  |
+| Job or project | Identified jobs, community projects, repeatable activities, posted leads and chart sales |
+| Other          | Stations, unidentified signals and other points without a known task association         |
+
+Tracking a new target immediately replaces the old target in that slot. It
+leaves the other two slots alone and never drops an accepted task. Tracking a
+project guides to its known project site. The quest slot defaults to the active
+story step. Accepting a job
 or activity tracks it, even after Ada stopped the job track. With no job
 tracked and the job track not stopped, a held activity guides on the job track.
 Each track follows its quest's current step as it updates and ends when that
@@ -753,6 +758,10 @@ never moves to avoid HUD overlap.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 
+After Elder Loom's briefing, highlight the Practice Channel's green-flag start.
+When Ada starts the course, move guidance to the next uncleared ring. Use the
+same handoff for the Eye once it becomes the current step.
+
 ### Track a point from the local map
 
 The selected point's details card shows a tracking action beside any Travel
@@ -762,12 +771,15 @@ that task's details. When several tasks are linked, offer the existing filtered
 task chooser and use the same track action on the chosen task. Travel here and
 Quest remain separate actions.
 
-A visible point without a known task association toggles the manual map track
-for this visit. This includes friendly stations and unidentified signals. One
-manual point at a time can be tracked without replacing the task tracks.
-Continue preserves that selection within the current flight, and leaving the
-galaxy ends it. When a selected target is resolved or removed and can no longer
-be represented, clear its manual track.
+A visible point without a known task association uses the Other slot for this
+visit. Slot assignment is set when tracking starts. Identifying a tracked
+signal updates its icon and label in place, even if it turns out to be linked
+to a quest, job or project. It stays in Other and leaves active task tracks
+alone. The map's “Stop tracking” for that point clears its Other entry. A new
+tracking selection after stopping uses the point's then-known type. Continue
+preserves the slot and target within the current flight. Leaving the galaxy
+ends that selection. Clear it if its target is removed and can no longer be
+represented.
 
 Manual guidance uses the shared marker registry, wrapped bearing and existing
 tracked highlight at any distance in the current galaxy. Off screen it keeps
@@ -775,10 +787,6 @@ the point's ordinary icon and adds the existing flag badge beside the label.
 On screen apply the existing above-target highlight. A signal keeps its question
 mark and “Unknown signal” label until ordinary discovery identifies it. Tracking
 a signal neither identifies it nor advances its quest or map progress.
-
-After Elder Loom's briefing, highlight the Practice Channel's green-flag start.
-When Ada starts the course, move guidance to the next uncleared ring. Use the
-same handoff for the Eye once it becomes the current step.
 
 ### Task category colours
 
