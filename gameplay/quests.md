@@ -74,8 +74,9 @@ when present. For example, a row titled “Deliver seeds to the station” can
 show “**Delivery** · They’re waiting for it.” Keep the existing job icon.
 
 Use the same type labels in Good Neighbor. Show one checkbox per type in
-Survey, Hunt, Delivery, Rescue order. Both delivery distances use Delivery
-and check the same box. Apply these labels only to station jobs, including
+Survey, Hunt, Delivery, Rescue order, then a “Help in at least two galaxies”
+checkbox. Both delivery distances use Delivery and check the same box. Apply
+these labels only to station jobs, including
 posted leads and held jobs.
 
 - **Survey**: chart one uncharted landmark for Astra's map (see
@@ -1125,7 +1126,7 @@ a missable dialogue choice.
 | Six Full Circles   | Reach 100% mapped in all six galaxies.               |
 | Helping Hand       | Complete a station job.                             |
 | Local Regular      | Complete five station jobs in one galaxy.           |
-| Good Neighbor      | Complete a survey, hunt, delivery and rescue job.   |
+| Good Neighbor      | Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies. |
 | Friends Everywhere | Make every optional ally: quest and project allies. |
 | Good Cause         | Fund a community project.                           |
 | Community Builder  | Fund every community project.                       |
@@ -1167,12 +1168,14 @@ verified combat victories from existing saves silently where the encounter
 outcome is recorded.
 
 Local Regular counts completed station jobs in one galaxy. Good Neighbor
-counts four distinct station-job types across the campaign. Short and long
-delivery are the same type for this achievement. Count successful
-turn-ins, including repeat offers, and exclude chapter activities and
-community projects. Preserve any already-earned Good Neighbor badge.
-Initialize new progress from verifiable historical completions only. An
-aggregate count cannot identify their types or galaxies.
+requires all four station-job types and qualifying turn-ins in at least two
+different galaxies. Record the type and galaxy of each successful turn-in.
+Repeating a type in a second galaxy satisfies the galaxy requirement but
+does not fill another type checkbox. Short and long delivery are the same
+type. Count repeat station-job offers. Exclude chapter activities and community
+projects. Preserve any already-earned Good Neighbor badge. Initialize new
+progress from verifiable historical completions only. An aggregate count
+cannot identify their types or galaxies.
 
 Backfill these achievements and galaxy funding badges silently from recorded
 save facts. Preserve project funding and lifetime counts. Any old individual
@@ -1272,7 +1275,7 @@ The card lists every achievement in catalog order. Locked entries show their
 name and condition in muted grey with a grey badge. Unlocked entries show
 an ink name and a coloured badge. Show one progress format on a locked entry
 with tracked progress. Use “{have} of {need}” for counts and “{percent}% mapped”
-for Full Circle. Use the four job-type checkboxes for Good Neighbor. Counts
+for Full Circle. Use the job-type and galaxy checkboxes for Good Neighbor. Counts
 are lifetime progress and survive Restart. A landmark, project, ally or paint
 counts once however often Restart lets Ada repeat it.
 
@@ -1284,7 +1287,7 @@ counts once however often Restart lets Ada repeat it.
 | Six Full Circles   | Galaxies ever 100% mapped, of 6                               |
 | Local Regular      | Completed station jobs in the galaxy with the most, of 5     |
 | Clear Skies        | Distinct optional captains defeated, of 4                   |
-| Good Neighbor      | Distinct completed station-job types, of 4                   |
+| Good Neighbor      | All 4 station-job types and at least 2 galaxies with completed station jobs |
 | Friends Everywhere | Optional allies ever made                                    |
 | Community Builder  | Community projects ever funded                               |
 | Galaxy Builder     | Community projects ever funded in that galaxy                |
