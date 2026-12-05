@@ -555,9 +555,8 @@ export function itemName(
 ): string {
   switch (item.kind) {
     case "weapon":
-      return weaponName(labels, item.weapon);
     case "weaponUpgrade":
-      return fill(labels.weaponUpgrade ?? "", { weapon: weaponName(labels, item.weapon) });
+      return weaponName(labels, item.weapon);
     case "ammo":
       return fill(labels.ammoPack ?? "", { weapon: weaponName(labels, item.weapon) });
     case "track":

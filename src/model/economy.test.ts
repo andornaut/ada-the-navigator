@@ -1938,7 +1938,7 @@ describe("shop purchases", () => {
       "Phaser",
     ]);
     expect(itemName(ECONOMY, labels, { kind: "weaponUpgrade", weapon: "multiLaser" })).toBe(
-      "Multi-Laser upgrade",
+      "Multi-Laser",
     );
     // Each weapon costs its level 2 upgrade price.
     expect(UPGRADE_WEAPONS.map((weapon) => ECONOMY.weaponPrices[weapon])).toEqual([
@@ -1963,7 +1963,7 @@ describe("shop purchases", () => {
   it("names items and fills confirm strings from the player strings", () => {
     const labels = CONTENT.labels;
     const name = (item: Parameters<typeof itemName>[2]) => itemName(ECONOMY, labels, item);
-    expect(name({ kind: "weaponUpgrade", weapon: "laser" })).toBe("Laser upgrade");
+    expect(name({ kind: "weaponUpgrade", weapon: "laser" })).toBe("Laser");
     expect(name({ kind: "track", track: "shield" })).toBe("Shield");
     expect(name({ kind: "track", track: "engine" })).toBe("Engine");
     expect(name({ kind: "track", track: "tractor" })).toBe("Tractor beam");

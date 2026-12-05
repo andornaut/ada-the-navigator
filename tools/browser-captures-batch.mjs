@@ -6548,14 +6548,15 @@ export function batchCaptures(ctx) {
     await page.locator('[data-station] [data-action="open-shop"]:visible').click();
     await inTurn(
       [
-        ["laser", 2],
-        ["rapidMissile", 3],
+        ["laser", 2, "Laser"],
+        ["rapidMissile", 3, "Rapid Missile"],
       ],
-      async ([weapon, tier]) => {
+      async ([weapon, tier, name]) => {
         const item = JSON.stringify({ kind: "weaponUpgrade", weapon });
         const row = page.locator(`[data-shop-stock] .ada-shop-row[data-item='${item}']`);
         await row.waitFor();
         assert.equal(await row.getAttribute("data-state"), "unaffordable");
+        assert.equal(await row.locator(".ada-shop-name > span:first-child").textContent(), name);
         assert.equal(await row.locator(".ada-shop-level").textContent(), `Level ${tier}`);
         assert.equal(await row.locator(".ada-shop-tier-pips > span").count(), tier);
       },

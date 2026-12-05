@@ -820,7 +820,6 @@ export const CONTENT: GameContent = {
     weaponPhaser: "Phaser",
     weaponRapidMissile: "Rapid Missile",
     weaponScattershot: "Scattershot",
-    weaponUpgrade: "{weapon} upgrade",
   },
   premise: PREMISE,
   // Provisional starting values for playtesting, not fixed balance requirements.
