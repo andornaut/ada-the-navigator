@@ -61,6 +61,13 @@ export function shopItemDetail(
 ): ItemDetail {
   const { item, level } = row;
   const offered = offeredLevel(row);
+  if (item.kind === "ammo") {
+    return {
+      description: "",
+      name: itemName(catalog, labels, item),
+      quantity: packCount(catalog, labels, item.weapon),
+    };
+  }
   if (item.kind === "weapon" || item.kind === "weaponUpgrade") {
     return {
       name: weaponName(labels, item.weapon),

@@ -8,6 +8,7 @@ import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { type ShopRow, shopRow, shopRows } from "../model/shop.ts";
 import { newEconomy } from "../model/upgrades.ts";
 import { SHIPPED_SHIP_SOURCES } from "../testing/shippedShipSources.ts";
+import { itemDetailName } from "./itemDetailContent.ts";
 import { itemGlyph, shopItemDetail, stationRow } from "./shopView.ts";
 
 const publicFile = (path: string) => new URL(`../../public${path}`, import.meta.url);
@@ -119,7 +120,10 @@ describe("shop rows on the station view", () => {
       item: { kind: "ammo", weapon: "heavyMissile" },
       level: null,
     } as const;
-    expect(shopItemDetail(ECONOMY, labels, ammo)).toMatchObject({ description: "×75" });
+    const pack = shopItemDetail(ECONOMY, labels, ammo);
+    expect(pack).toEqual({ description: "", name: "Heavy Missile ammo", quantity: "×75" });
+    expect(itemDetailName(pack)).toBe("Heavy Missile ammo [×75]");
+    expect(stationRow(ECONOMY, labels, 900, ammo)).toMatchObject({ level: "×75" });
     expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
   });
 

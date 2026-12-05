@@ -46,3 +46,4 @@ prices and pacing.
 | ada-0494 | Introduce each galaxy's community projects                                             | [ada-0494.md](../work/ada-0494.md) |
 | ada-0502 | Place a starter station near the flight start                                          | [ada-0502.md](../work/ada-0502.md) |
 | ada-0518 | Name the shop engine upgrade Engine                                                    | [ada-0518.md](../work/ada-0518.md) |
+| ada-0519 | Center Shop descriptions and put ammo quantities in titles                             | [ada-0519.md](../work/ada-0519.md) |

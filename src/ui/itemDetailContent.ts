@@ -4,6 +4,7 @@ import { createProse } from "./prose.ts";
 export interface ItemDetail {
   readonly name: string;
   readonly level?: number;
+  readonly quantity?: string;
   readonly description: string | readonly string[];
 }
 
@@ -33,11 +34,14 @@ export function renderItemDetailDescription(
 }
 
 export function itemDetailName(item: ItemDetail): string {
-  return compactLevelName(item.level, item.name);
+  return item.quantity
+    ? `${item.name} [${item.quantity}]`
+    : compactLevelName(item.level, item.name);
 }
 
 export function itemDetailProse(text: ItemDetail["description"]): HTMLParagraphElement {
   const description = createProse();
+  description.classList.add("ada-shop-item-description");
   renderItemDetailDescription(description, text);
   return description;
 }

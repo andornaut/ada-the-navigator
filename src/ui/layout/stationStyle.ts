@@ -424,6 +424,12 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   clip-path:inset(50%)
 }
 
+.ada-controls [data-station-confirm] .ada-detail-header{
+  gap:${units(SPACING.rowGap)}
+}
+.ada-controls [data-station-confirm] .ada-shop-item-description{
+  text-align:center
+}
 .ada-controls .ada-card .ada-confirm-about{
   color:${TEXT_TOKENS.label}
 }

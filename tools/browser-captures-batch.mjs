@@ -6456,6 +6456,11 @@ export function batchCaptures(ctx) {
         await page.locator(`[data-shop-stock] [data-item='${shield.item}']`).click();
         const detail = "[data-station-confirm]:visible";
         const header = page.locator(`${detail} .ada-detail-header`);
+        const description = page.locator(`${detail} .ada-shop-item-description`);
+        assert.equal(
+          await description.evaluate((node) => getComputedStyle(node).textAlign),
+          "center",
+        );
         assert.equal(await header.locator(".ada-shop-tier-pips > span").count(), shieldLevel);
         await assertShopPipColours(page, false, detail);
         const disabled = balance === "low";
@@ -6475,6 +6480,25 @@ export function batchCaptures(ctx) {
         }
         await page.locator(detail).waitFor({ state: "hidden" });
         if (disabled) {
+          const ammo = JSON.stringify({ kind: "ammo", weapon: "multiLaser" });
+          await page.locator(`[data-shop-stock] [data-item='${ammo}']`).click();
+          assert.equal(await header.textContent(), "Multi-Laser ammo [×90]");
+          const titleLayout = await header.evaluate((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node.lastElementChild);
+            const icon = node.firstElementChild.getBoundingClientRect();
+            const text = range.getBoundingClientRect();
+            return {
+              gap: text.left - icon.right,
+              fontSize: parseFloat(getComputedStyle(node).fontSize),
+              lines: range.getClientRects().length,
+            };
+          });
+          assert.equal(titleLayout.lines, 1, "The title and quantity fit on one line");
+          assert.ok(titleLayout.gap > 0 && titleLayout.gap < titleLayout.fontSize / 4);
+          assert.equal(await description.count(), 0, "The quantity uses the title alone");
+          await ctx.pageShot(`${shot}-ammo-detail.png`);
+          await page.locator('[data-action="confirm-cancel"]:visible').click();
           await inTurn(
             [
               [{ kind: "track", track: "engine" }, CONTENT.labels.shopAlreadyOwned],

@@ -32,7 +32,7 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { CONFIRM_ITEM, SCROLL, STATION_FOOTER } from "../layout/index.ts";
+import { type CardSize, CONFIRM_ITEM, SCROLL, STATION_FOOTER } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -1069,9 +1069,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     options: {
       readonly item?: { readonly name: string; readonly icon: HTMLElement };
       readonly reason?: string;
+      readonly size?: CardSize;
     } = {},
   ): void => {
-    const { item, reason } = options;
+    const { item, reason, size = "small" } = options;
+    confirmCard.frame.dataset.cardSize = size;
     confirmationRefusal = reason;
     confirmCard.frame.hidden = false;
     dropHost.hidden = true;
@@ -1171,6 +1173,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             },
           }
         : {}),
+      ...(detail?.quantity ? { size: "medium" } : {}),
       ...(request.kind === "inspect" ? { reason: request.reason } : {}),
     });
   };
