@@ -3,9 +3,9 @@ import { galaxyProjects } from "./projects.ts";
 import { galaxyCard } from "./storybook.ts";
 import type { GalaxyNumber } from "./types.ts";
 
-/** Earned at Earth or on the way there, with a celebration due in the next flight. */
-export const HOME_ACHIEVEMENTS = ["aDifferentWay", "stillFlying"] as const;
-export type HomeAchievement = (typeof HOME_ACHIEVEMENTS)[number];
+/** Celebrations that wait for flight to resume after an Earth or station scene. */
+export const DEFERRED_FLIGHT_ACHIEVEMENTS = ["aDifferentWay", "portOfCall", "stillFlying"] as const;
+export type DeferredFlightAchievement = (typeof DEFERRED_FLIGHT_ACHIEVEMENTS)[number];
 
 export type AchievementGoal =
   | { readonly kind: "prologue" }
@@ -32,7 +32,9 @@ export type AchievementGoal =
   | { readonly kind: "defeats"; readonly need: number }
   | { readonly kind: "secondWind" }
   | { readonly kind: "emergencyReturns"; readonly need: number }
-  | { readonly kind: "oreCollected"; readonly need: number };
+  | { readonly kind: "oreCollected"; readonly need: number }
+  | { readonly kind: "dockedStations"; readonly need: number }
+  | { readonly kind: "hostileStations"; readonly need: number };
 
 export interface Achievement {
   readonly astra: string;
@@ -87,6 +89,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Clear Skies",
   },
   {
+    astra: "Ten hostile stations offline. Penny, you can stop barking at the map.",
+    condition: "Defeat 10 distinct hostile stations.",
+    counted: true,
+    goal: { kind: "hostileStations", need: 10 },
+    id: "strongholdBreaker",
+    name: "Stronghold Breaker",
+  },
+  {
     astra: "You charted every landmark in this galaxy.",
     condition: "Chart every landmark in one galaxy.",
     counted: true,
@@ -117,6 +127,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "mapAll" },
     id: "sixFullCircles",
     name: "Six Full Circles",
+  },
+  {
+    astra: "Twenty stations. Penny’s already picked her favorite welcome mat.",
+    condition: "Dock at 20 different stations.",
+    counted: true,
+    goal: { kind: "dockedStations", need: 20 },
+    id: "portOfCall",
+    name: "Port of Call",
   },
   {
     astra: "That's your first station job finished.",

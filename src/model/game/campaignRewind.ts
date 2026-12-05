@@ -57,7 +57,12 @@ export function rewindCampaign(saved: GameSave): GameSave {
     next.progress[galaxy] = rewindProgress(saved.progress[galaxy]);
   }
   const copy = structuredClone(next);
-  recordSavedAchievementFacts(copy.achievements, saved.progress, saved.stationRestock);
+  recordSavedAchievementFacts(
+    copy.achievements,
+    saved.progress,
+    saved.stationRestock,
+    saved.flight,
+  );
   return copy;
 }
 

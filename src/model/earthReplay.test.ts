@@ -74,7 +74,7 @@ describe("optional Earth chapter replay", () => {
     };
     before.achievements.differentReplay = true;
     before.achievements.unlocked.push("aDifferentWay");
-    before.achievements.pendingHomeCelebrations = ["aDifferentWay"];
+    before.achievements.pendingFlightCelebrations = ["aDifferentWay"];
     expect(loaded.state).toEqual(before);
     expect(restoreSave(loaded.save())?.progress[1].earthChoices).toEqual(
       before.progress[1].earthChoices,

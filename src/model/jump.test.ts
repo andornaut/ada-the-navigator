@@ -393,7 +393,7 @@ describe("quantum jump home", () => {
     }
     expect(continued.achievementNotice).toEqual({ name: "Still Flying" });
     expect(continued.state.achievements.emergencyReturns).toBe(25);
-    expect(continued.state.achievements.pendingHomeCelebrations).toBeUndefined();
+    expect(continued.state.achievements.pendingFlightCelebrations).toBeUndefined();
     const after = relaunch(CONTENT, continued.save());
     after.step(0.1, idle);
     expect(after.achievementNotice).toBeUndefined();

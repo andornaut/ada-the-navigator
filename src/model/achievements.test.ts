@@ -20,6 +20,7 @@ import {
   unlockAchievements,
 } from "./achievements.ts";
 import { exploredCell, exploredPercent, recordFlownPath } from "./explored.ts";
+import { ensureStation } from "./flight/index.ts";
 import { rewindCampaign } from "./game/campaignRewind.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -41,17 +42,19 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 24 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 24).map(({ id }) => id)).toEqual([
+  it("lists the 26 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 26).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
       "captainsChallenge",
       "clearSkies",
+      "strongholdBreaker",
       "cartographer",
       "astrasAtlas",
       "fullCircle",
       "sixFullCircles",
+      "portOfCall",
       "helpingHand",
       "reliableHand",
       "backForMore",
@@ -68,9 +71,9 @@ describe("Gameplay's achievements", () => {
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(29);
+    expect(ACHIEVEMENTS).toHaveLength(31);
     expect(
-      ACHIEVEMENTS.slice(24).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(26).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -112,10 +115,12 @@ describe("Gameplay's achievements", () => {
   it("counts exactly the retained achievement categories", () => {
     expect(ACHIEVEMENTS.filter(({ counted }) => counted).map(({ id }) => id)).toEqual([
       "clearSkies",
+      "strongholdBreaker",
       "cartographer",
       "astrasAtlas",
       "fullCircle",
       "sixFullCircles",
+      "portOfCall",
       "reliableHand",
       "backForMore",
       "friendsEverywhere",
@@ -465,6 +470,56 @@ describe("collections and helping", () => {
       "Friends Everywhere",
     ]);
   });
+});
+
+it("earns Port of Call on the twentieth real Dock and deduplicates a return visit", () => {
+  const first = launched();
+  const flight = first.state.flight!;
+  const stations = worldStationsNear(
+    flightStationContext(flight),
+    ECONOMY,
+    1,
+    60_000,
+    flight.player,
+  );
+  expect(stations.length).toBeGreaterThanOrEqual(20);
+  const [destination, ...others] = stations;
+  const saved = first.saveDocument();
+  saved.progress[1].greetings = Object.fromEntries(others.slice(0, 19).map(({ id }) => [id, 2]));
+  saved.progress[1].stations.push(destination!.id);
+  const model = relaunch(CONTENT, saved);
+  expect(view(model, "Port of Call").progress).toEqual({ have: 19, need: 20 });
+  const current = model.state.flight!;
+  current.objects = [];
+  const station = ensureStation(CONTENT, destination!.id, current)!;
+  current.player = { x: station.x, y: station.y };
+  current.velocity = { x: 0, y: 0 };
+  expect(model.contextAction).toBe("dock");
+  model.interact();
+  expect(model.state.docked).toBe(destination!.id);
+  expect(view(model, "Port of Call").unlocked).toBe(true);
+  expect(model.achievementNotice).toBeUndefined();
+  const continued = relaunch(CONTENT, model.save());
+  expect(continued.state.achievements.pendingFlightCelebrations).toContain("portOfCall");
+  continued.undock();
+  for (let step = 0; step < 100; step++) {
+    continued.step(0.1, idle);
+    if (
+      continued.conversation?.text ===
+      "Twenty stations. Penny’s already picked her favorite welcome mat."
+    ) {
+      break;
+    }
+    continued.dismissConversation();
+  }
+  expect(continued.achievementNotice).toEqual({ name: "Port of Call" });
+  expect(continued.state.achievements.pendingFlightCelebrations).toBeUndefined();
+  continued.interact();
+  expect(continued.state.achievements.dockedStations?.[1]).toHaveLength(20);
+  expect(unlocked(continued).filter((id) => id === "portOfCall")).toHaveLength(1);
+  expect(rewindCampaign(continued.saveDocument()).achievements.dockedStations?.[1]).toHaveLength(
+    20,
+  );
 });
 
 it("credits the exact real ore pickup and ignores cargo from a legacy hold or cheat", () => {

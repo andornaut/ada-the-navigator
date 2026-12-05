@@ -4,8 +4,8 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import {
   type Achievement,
   ACHIEVEMENTS,
-  HOME_ACHIEVEMENTS,
-  type HomeAchievement,
+  DEFERRED_FLIGHT_ACHIEVEMENTS,
+  type DeferredFlightAchievement,
 } from "../../data/achievements.ts";
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
@@ -956,9 +956,10 @@ export class GameModel {
       this.state.achievements,
       this.state.progress,
       this.state.stationRestock,
+      this.state.flight,
     );
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
-    for (const id of this.state.achievements.pendingHomeCelebrations ?? []) {
+    for (const id of this.state.achievements.pendingFlightCelebrations ?? []) {
       const achievement = ACHIEVEMENTS.find((entry) => entry.id === id);
       if (achievement) {
         this.achievementUnlocks.push({ achievement });
@@ -3557,6 +3558,7 @@ export class GameModel {
       return;
     }
     this.state.docked = id;
+    this.recordAchievement({ galaxy: f.galaxy, id, kind: "dockedStation" });
     this.stationTalkVisit = null;
     if (this.state.stationRestock) {
       const supply = this.shopSupply();
@@ -4565,6 +4567,9 @@ export class GameModel {
         event.type === "asteroidDestroyed"
       ) {
         this.markerRegistry.forget({ store: this.markerStore(f) }, event.id);
+      }
+      if (event.type === "hostileStationDefeated") {
+        this.recordAchievement({ id: event.id, kind: "hostileStationDefeated" });
       }
       if (event.type === "shieldRecoveredFromCritical") {
         this.recordAchievement({ kind: "shieldRecoveredFromCritical" });
@@ -7095,9 +7100,9 @@ export class GameModel {
     );
     unlocked.sort((a, b) => Number(b.goal.kind === "builder") - Number(a.goal.kind === "builder"));
     for (const achievement of unlocked) {
-      const home = HOME_ACHIEVEMENTS.find((id) => id === achievement.id);
-      if (home) {
-        (this.state.achievements.pendingHomeCelebrations ??= []).push(home);
+      const deferred = DEFERRED_FLIGHT_ACHIEVEMENTS.find((id) => id === achievement.id);
+      if (deferred) {
+        (this.state.achievements.pendingFlightCelebrations ??= []).push(deferred);
       }
       this.achievementUnlocks.push({
         achievement,
@@ -7115,8 +7120,11 @@ export class GameModel {
     if (this.talk.pending(id)) {
       return;
     }
-    const home = HOME_ACHIEVEMENTS.find((candidate) => candidate === achievement.id);
-    if (home !== undefined && !this.state.achievements.pendingHomeCelebrations?.includes(home)) {
+    const deferred = DEFERRED_FLIGHT_ACHIEVEMENTS.find((candidate) => candidate === achievement.id);
+    if (
+      deferred !== undefined &&
+      !this.state.achievements.pendingFlightCelebrations?.includes(deferred)
+    ) {
       this.achievementUnlocks.shift();
       return;
     }
@@ -7134,7 +7142,9 @@ export class GameModel {
       }
     }
     const acknowledge =
-      home === undefined ? undefined : () => this.acknowledgeHomeAchievement(home);
+      deferred === undefined
+        ? undefined
+        : () => this.acknowledgeDeferredFlightAchievement(deferred);
     this.talk.achievementCue(
       id,
       achievement.name,
@@ -7146,13 +7156,13 @@ export class GameModel {
       acknowledge,
     );
   }
-  private acknowledgeHomeAchievement(id: HomeAchievement): void {
+  private acknowledgeDeferredFlightAchievement(id: DeferredFlightAchievement): void {
     const achievements = this.state.achievements;
-    const remaining = achievements.pendingHomeCelebrations?.filter((entry) => entry !== id);
+    const remaining = achievements.pendingFlightCelebrations?.filter((entry) => entry !== id);
     if (remaining?.length) {
-      achievements.pendingHomeCelebrations = remaining;
+      achievements.pendingFlightCelebrations = remaining;
     } else {
-      delete achievements.pendingHomeCelebrations;
+      delete achievements.pendingFlightCelebrations;
     }
   }
   /** Records an achievement event from a system that counts toward one (data/achievements.ts). */

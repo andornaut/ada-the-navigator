@@ -251,34 +251,59 @@ export function acknowledgeHostileStationIdentification(
   return true;
 }
 
-function rewardClaim(
+function stationDefeat(
   flight: FlightState,
   body: SpaceObject,
 ): {
+  readonly id: string;
   readonly amount: number;
   readonly encounter: HostileStationEncounterState;
 } | null {
-  const encounter = Object.values(flight.hostileStations ?? {}).find(
-    (entry) => entry.bodyId === body.id,
+  if (
+    !hasHostileStationSites(flight.galaxy) ||
+    actorFor(flight, body.id) !== body ||
+    !bodyRole(body) ||
+    !(body.hp <= 0 || body.enemy!.hp <= 0)
+  ) {
+    return null;
+  }
+  const entry = Object.entries(flight.hostileStations ?? {}).find(
+    ([, record]) => record.bodyId === body.id,
   );
-  return encounter &&
-    !encounter.rewarded &&
-    hasHostileStationSites(flight.galaxy) &&
-    actorFor(flight, body.id) === body &&
-    bodyRole(body) &&
-    (body.hp <= 0 || body.enemy!.hp <= 0)
-    ? { amount: enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation"), encounter }
-    : null;
+  if (!entry) {
+    return null;
+  }
+  const [id, encounter] = entry;
+  const amount = encounter.rewarded
+    ? 0
+    : enemyStardust({ id: body.id, seed: flight.seed }, "hostileStation");
+  return { amount, encounter, id };
+}
+
+/** A legacy reward flag alone can also mean disable; require a durable removed hull. */
+export function defeatedHostileStationSites(flight: FlightState): readonly string[] {
+  return Object.entries(flight.hostileStations ?? {}).flatMap(([id, entry]) =>
+    entry.rewarded && resolveHostileStationEncounter(flight, id).state === "removed" ? [id] : [],
+  );
+}
+
+/** The hull defeat can still be credited when a legacy disable already paid. */
+export function claimHostileStationDefeat(
+  flight: FlightState,
+  body: SpaceObject,
+): { readonly amount: number; readonly id: string } | null {
+  const defeat = stationDefeat(flight, body);
+  if (!defeat) {
+    return null;
+  }
+  const { amount, encounter, id } = defeat;
+  encounter.rewarded = true;
+  return { amount, id };
 }
 
 /** Emit the returned amount through the existing Stardust event in the same model step. */
 export function claimHostileStationEncounterReward(flight: FlightState, body: SpaceObject): number {
-  const claim = rewardClaim(flight, body);
-  if (!claim) {
-    return 0;
-  }
-  claim.encounter.rewarded = true;
-  return claim.amount;
+  return claimHostileStationDefeat(flight, body)?.amount ?? 0;
 }
 
 /** A transition pays synchronously while its authoritative body still exists, before removal. */
@@ -287,8 +312,8 @@ export function awardHostileStationEncounterReward(
   flight: FlightState,
   body: SpaceObject,
 ): number {
-  const claim = rewardClaim(flight, body);
-  if (!claim) {
+  const claim = stationDefeat(flight, body);
+  if (!claim || claim.amount <= 0) {
     return 0;
   }
   const total = economy.stardust + claim.amount;

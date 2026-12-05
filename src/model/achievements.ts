@@ -4,7 +4,7 @@ import {
   type Achievement,
   type AchievementGoal,
   ACHIEVEMENTS,
-  type HomeAchievement,
+  type DeferredFlightAchievement,
 } from "../data/achievements.ts";
 import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
@@ -13,11 +13,12 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
+import { defeatedHostileStationSites } from "./hostileStations/index.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
-import type { AmmoCounts, GameState } from "./types.ts";
+import type { AmmoCounts, FlightState, GameState } from "./types.ts";
 import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 // Achievements (gameplay/quests.md "Achievements"). They and their progress survive Restart, so
@@ -57,8 +58,10 @@ export interface AchievementState {
   secondWind?: true;
   emergencyReturns?: number;
   oreCollected?: number;
+  dockedStations?: Partial<Record<GalaxyNumber, string[]>>;
+  hostileStationsDefeated?: string[];
   differentReplay?: true;
-  pendingHomeCelebrations?: HomeAchievement[];
+  pendingFlightCelebrations?: DeferredFlightAchievement[];
   allies: string[];
   projects: string[];
   /** Retired achievement facts, retained for old saves. */
@@ -109,7 +112,9 @@ export type AchievementEvent =
   | { readonly kind: "shieldRecoveredFromCritical" }
   | { readonly kind: "emergencyReturn" }
   | { readonly kind: "differentReplayAdvanced" }
-  | { readonly kind: "oreCollected"; readonly amount: number };
+  | { readonly kind: "oreCollected"; readonly amount: number }
+  | { readonly kind: "dockedStation"; readonly galaxy: GalaxyNumber; readonly id: string }
+  | { readonly kind: "hostileStationDefeated"; readonly id: string };
 
 /** The story progress the story achievements read when they are reached. */
 export type AchievementGame = Pick<GameState, "economy" | "progress" | "prologueSeen">;
@@ -147,6 +152,12 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       return;
     case "differentReplayAdvanced":
       achievements.differentReplay = true;
+      return;
+    case "dockedStation":
+      addOnce(((achievements.dockedStations ??= {})[event.galaxy] ??= []), event.id);
+      return;
+    case "hostileStationDefeated":
+      addOnce((achievements.hostileStationsDefeated ??= []), event.id);
       return;
     case "oreCollected":
       achievements.oreCollected = Math.min(
@@ -272,6 +283,7 @@ export function recordSavedAchievementFacts(
   achievements: AchievementState,
   progress: AchievementGame["progress"],
   restock?: StationRestockState,
+  flight?: FlightState | null,
 ): void {
   recordChapterAchievementFacts(achievements, progress);
   if (achievements.defeats === undefined) {
@@ -290,7 +302,17 @@ export function recordSavedAchievementFacts(
       }
     }
   }
+  if (flight) {
+    for (const id of defeatedHostileStationSites(flight)) {
+      recordAchievement(achievements, { id, kind: "hostileStationDefeated" });
+    }
+  }
   for (const galaxy of GALAXY_NUMBERS) {
+    for (const [id, visits] of Object.entries(progress[galaxy].greetings)) {
+      if (visits > 0) {
+        recordAchievement(achievements, { galaxy, id, kind: "dockedStation" });
+      }
+    }
     recordMappedCoverage(achievements, galaxy, progress[galaxy].explored);
     const activity = ACTIVITIES[galaxy];
     if (activity && progress[galaxy].activityCompleted === true) {
@@ -396,6 +418,16 @@ export function achievementProgress(
       return { have: achievements.jobs, need: goal.need };
     case "activities":
       return { have: achievements.completedActivities?.length ?? 0, need: goal.need };
+    case "dockedStations":
+      return {
+        have: Object.values(achievements.dockedStations ?? {}).reduce(
+          (total, ids) => total + ids.length,
+          0,
+        ),
+        need: goal.need,
+      };
+    case "hostileStations":
+      return { have: achievements.hostileStationsDefeated?.length ?? 0, need: goal.need };
     case "differentReplay":
       return { have: Number(achievements.differentReplay === true), need: 1 };
     case "oreCollected":
@@ -479,8 +511,10 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   },
   defeats: counted,
   differentReplay: counted,
+  dockedStations: counted,
   emergencyReturns: counted,
   homeAgain: counted,
+  hostileStations: counted,
   jobs: counted,
   mapAll: counted,
   mapOne: counted,

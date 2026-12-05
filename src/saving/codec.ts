@@ -1,4 +1,4 @@
-import { HOME_ACHIEVEMENTS } from "../data/achievements.ts";
+import { DEFERRED_FLIGHT_ACHIEVEMENTS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
@@ -42,6 +42,7 @@ import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
 import {
+  isHostileStationSiteId,
   validHostileStationEncounters,
   validHostileStationSites,
 } from "../model/hostileStations/index.ts";
@@ -233,16 +234,31 @@ function achievementState(value: unknown): boolean {
             Number.isInteger(percent) &&
             Number(percent) <= 100,
         ))) &&
+    (value.dockedStations === undefined ||
+      (isRecord(value.dockedStations) &&
+        Object.entries(value.dockedStations).every(([key, ids]) => {
+          const galaxy = GALAXY_NUMBERS.find((id) => String(id) === key);
+          return (
+            galaxy !== undefined &&
+            Array.isArray(ids) &&
+            new Set(ids).size === ids.length &&
+            ids.every((id) => typeof id === "string" && namesSavedStation(ECONOMY, galaxy, id))
+          );
+        }))) &&
+    (value.hostileStationsDefeated === undefined ||
+      (Array.isArray(value.hostileStationsDefeated) &&
+        new Set(value.hostileStationsDefeated).size === value.hostileStationsDefeated.length &&
+        value.hostileStationsDefeated.every(isHostileStationSiteId))) &&
     (value.oreCollected === undefined ||
       (nonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
     (value.emergencyReturns === undefined ||
       (nonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
-    (value.pendingHomeCelebrations === undefined ||
-      (Array.isArray(value.pendingHomeCelebrations) &&
-        new Set(value.pendingHomeCelebrations).size === value.pendingHomeCelebrations.length &&
-        value.pendingHomeCelebrations.every(
+    (value.pendingFlightCelebrations === undefined ||
+      (Array.isArray(value.pendingFlightCelebrations) &&
+        new Set(value.pendingFlightCelebrations).size === value.pendingFlightCelebrations.length &&
+        value.pendingFlightCelebrations.every(
           (id) =>
-            HOME_ACHIEVEMENTS.some((badge) => badge === id) &&
+            DEFERRED_FLIGHT_ACHIEVEMENTS.some((badge) => badge === id) &&
             Array.isArray(value.unlocked) &&
             value.unlocked.includes(id),
         ))) &&

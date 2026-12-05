@@ -1,6 +1,8 @@
 export { hostileStationMapPlaces } from "./map.ts";
 export {
   acknowledgeHostileStationIdentification,
+  defeatedHostileStationSites,
+  isHostileStationSiteId,
   validHostileStationEncounters,
   validHostileStationSites,
 } from "./persistence.ts";

@@ -2,7 +2,7 @@ import { ECONOMY } from "../../../data/economy.ts";
 import type { GameContent } from "../../../data/types.ts";
 import { rollHeavyDefeatUpgrade } from "../../drops.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
-import { claimHostileStationEncounterReward } from "../persistence.ts";
+import { claimHostileStationDefeat } from "../persistence.ts";
 
 /** Claims while the authoritative body is owned, before cleanup or depletion leaves flight. */
 export function queueHostileStationReward(
@@ -14,7 +14,18 @@ export function queueHostileStationReward(
   if (body.enemy?.archetype !== "hostileStation") {
     return;
   }
-  const amount = claimHostileStationEncounterReward(flight, body);
+  const defeat = claimHostileStationDefeat(flight, body);
+  if (!defeat) {
+    return;
+  }
+  const { amount, id } = defeat;
+  if (!events.some((event) => event.type === "hostileStationDefeated" && event.id === id)) {
+    const depleted = events.findIndex((event) => event.type === "depleted");
+    events.splice(depleted < 0 ? events.length : depleted, 0, {
+      id,
+      type: "hostileStationDefeated",
+    });
+  }
   if (amount <= 0) {
     return;
   }

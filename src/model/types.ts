@@ -580,6 +580,7 @@ export type FlightEvent =
   | { type: "shieldOreSpent"; amount: number; total: number }
   | { type: "stationDiscovered"; id: string }
   | { id: string; type: "enemyDestroyed" }
+  | { id: string; type: "hostileStationDefeated" }
   /** Ada collected an upgrade pickup. */
   | { id: string; type: "upgradeCollected" }
   | { id: string; type: "ammoCollected" }

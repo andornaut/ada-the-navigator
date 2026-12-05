@@ -127,7 +127,10 @@ it("reads live, legacy paid, and removed bodies without map side effects", () =>
   expect(resumed.state).toEqual(paid);
   const prior = retained.objects.length;
   hit(CONTENT, legacy.hp, null, legacy, retained, events);
-  expect(events).toEqual([{ id: body.id, type: "enemyDestroyed" }]);
+  expect(events).toEqual([
+    { id: body.id, type: "hostileStationDefeated" },
+    { id: body.id, type: "enemyDestroyed" },
+  ]);
   expect(retained.objects).toHaveLength(prior);
   worldRecordObjectRemoval(flightWorldContext(retained), CONTENT, legacy, retained);
   expect(resumed.map!.places.find(({ id }) => id === site.id)?.hostileStationStatus).toBe(
