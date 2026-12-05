@@ -1,4 +1,3 @@
-import { DEFERRED_FLIGHT_ACHIEVEMENTS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
@@ -9,7 +8,6 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../data/capitalBosses.ts";
-import { OPTIONAL_CAPTAINS } from "../data/capitalCaptains.ts";
 import { CONTENT } from "../data/content.ts";
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY, upgradeLevelCap, type UpgradeTrack } from "../data/economy.ts";
@@ -34,7 +32,7 @@ import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { CARTWHEEL_PREVIOUS_PROJECT_COSTS, galaxyProjects } from "../data/projects.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
-import type { GalaxyNumber, GameContent, Vec, Weapon, WeaponLevel } from "../data/types.ts";
+import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { finite, isRecord, nonnegative } from "../lib/index.ts";
@@ -42,7 +40,6 @@ import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
 import {
-  isHostileStationSiteId,
   validHostileStationEncounters,
   validHostileStationSites,
 } from "../model/hostileStations/index.ts";
@@ -117,6 +114,7 @@ import {
   validFlightTopology,
   worldCellKey,
 } from "../model/world/index.ts";
+import { achievementState } from "./achievementState.ts";
 
 function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: unknown): boolean {
   if (value === undefined) {
@@ -194,116 +192,6 @@ const destinationIds: Record<number, readonly string[]> = {
   5: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip],
   6: PHANTOM_DESTINATIONS,
 };
-/** Saved achievement counts and identities, including optional lifetime blockade ids. */
-function achievementQuantities(
-  value: unknown,
-  maximum: (id: string) => number | undefined,
-): boolean {
-  return (
-    value === undefined ||
-    (isRecord(value) &&
-      Object.entries(value).every(([id, count]) => {
-        const max = maximum(id);
-        return (
-          max !== undefined &&
-          finite(count) &&
-          Number.isInteger(count) &&
-          count >= 1 &&
-          count <= max
-        );
-      }))
-  );
-}
-
-function achievementState(value: unknown): boolean {
-  return (
-    isRecord(value) &&
-    ["unlocked", "allies", "projects", "paints", "sensed", "found"].every((key) =>
-      strings(value[key]),
-    ) &&
-    (value.earnedPaints === undefined ||
-      (Array.isArray(value.earnedPaints) &&
-        new Set(value.earnedPaints).size === value.earnedPaints.length &&
-        value.earnedPaints.every(
-          (scheme) => typeof scheme === "string" && Object.hasOwn(ECONOMY.paints, scheme),
-        ))) &&
-    ["jobs", "activities", "finds"].every(
-      (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
-    ) &&
-    (value.mapped === undefined ||
-      (isRecord(value.mapped) &&
-        Object.entries(value.mapped).every(
-          ([galaxy, percent]) =>
-            GALAXY_NUMBERS.some((id) => String(id) === galaxy) &&
-            nonnegative(percent) &&
-            Number.isInteger(percent) &&
-            Number(percent) <= 100,
-        ))) &&
-    (value.dockedStations === undefined ||
-      (isRecord(value.dockedStations) &&
-        Object.entries(value.dockedStations).every(([key, ids]) => {
-          const galaxy = GALAXY_NUMBERS.find((id) => String(id) === key);
-          return (
-            galaxy !== undefined &&
-            Array.isArray(ids) &&
-            new Set(ids).size === ids.length &&
-            ids.every((id) => typeof id === "string" && namesSavedStation(ECONOMY, galaxy, id))
-          );
-        }))) &&
-    (value.hostileStationsDefeated === undefined ||
-      (Array.isArray(value.hostileStationsDefeated) &&
-        new Set(value.hostileStationsDefeated).size === value.hostileStationsDefeated.length &&
-        value.hostileStationsDefeated.every(isHostileStationSiteId))) &&
-    (value.oreCollected === undefined ||
-      (nonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
-    (value.emergencyReturns === undefined ||
-      (nonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
-    (value.pendingFlightCelebrations === undefined ||
-      (Array.isArray(value.pendingFlightCelebrations) &&
-        new Set(value.pendingFlightCelebrations).size === value.pendingFlightCelebrations.length &&
-        value.pendingFlightCelebrations.every(
-          (id) =>
-            DEFERRED_FLIGHT_ACHIEVEMENTS.some((badge) => badge === id) &&
-            Array.isArray(value.unlocked) &&
-            value.unlocked.includes(id),
-        ))) &&
-    (value.defeats === undefined ||
-      (nonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
-    achievementQuantities(value.earnedTrackLevels, (id) =>
-      Object.hasOwn(ECONOMY.trackPrices, id)
-        ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1
-        : undefined,
-    ) &&
-    achievementQuantities(value.earnedWeaponLevels, (id) =>
-      Object.hasOwn(ECONOMY.weaponUpgradePrices, id)
-        ? ECONOMY.weaponUpgradePrices[id as Weapon].length + 1
-        : undefined,
-    ) &&
-    (value.completedActivities === undefined ||
-      (Array.isArray(value.completedActivities) &&
-        new Set(value.completedActivities).size === value.completedActivities.length &&
-        value.completedActivities.every((id) =>
-          Object.values(ACTIVITIES).some((activity) => activity.id === id),
-        ))) &&
-    ["captainDefeated", "smoothFlight", "homeAgain", "secondWind", "differentReplay"].every(
-      (key) => value[key] === undefined || value[key] === true,
-    ) &&
-    (value.defeatedCaptains === undefined ||
-      (Array.isArray(value.defeatedCaptains) &&
-        new Set(value.defeatedCaptains).size === value.defeatedCaptains.length &&
-        value.defeatedCaptains.every((id) =>
-          OPTIONAL_CAPTAINS.some((captain) => captain === id),
-        ))) &&
-    typeof value.blockade === "boolean" &&
-    (value.brokenBlockades === undefined ||
-      (Array.isArray(value.brokenBlockades) &&
-        new Set(value.brokenBlockades).size === value.brokenBlockades.length &&
-        value.brokenBlockades.every((id) => PHANTOM_DESTINATIONS.some((site) => site === id)))) &&
-    isRecord(value.charted) &&
-    Object.values(value.charted).every(strings)
-  );
-}
-
 function validCartwheelPatrol(value: unknown, time: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.plan) || !Array.isArray(value.actors)) {
     return false;
