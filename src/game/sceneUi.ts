@@ -130,6 +130,7 @@ import {
   stardustCount,
   stationRow,
   storyPageView,
+  trackingLabel,
 } from "../ui/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
@@ -840,6 +841,22 @@ export function buildScene(scene: UiContext): void {
             },
           );
         }
+      },
+      mapTracking: {
+        label: (place) => {
+          const action = scene.model.mapTracking(place);
+          return action ? trackingLabel(action.kind, action.tracked) : null;
+        },
+        toggle: (place) => {
+          const action = scene.model.mapTracking(place);
+          if (action?.questIds && action.questIds.length > 1) {
+            return action.questIds;
+          }
+          if (scene.model.toggleMapTracking(place)) {
+            renderConversation(scene, true);
+          }
+          return undefined;
+        },
       },
       paint: {
         applyLabel: CONTENT.labels.shipPaintApply ?? "",

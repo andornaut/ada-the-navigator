@@ -165,6 +165,7 @@ export interface ControlsOptions {
     readonly onGalaxies: () => void;
     readonly onTravel: (destination: string) => void;
     readonly questTracking?: PauseOptions["questTracking"];
+    readonly mapTracking?: PauseOptions["mapTracking"];
   };
   // The scene's SVG raster scale when the controls are made; the scene emits
   // RASTER_SCALE_EVENT with each new one, and the touch chrome paints again at it.
@@ -452,6 +453,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     onTravel: (destination) => options.pause.onTravel(destination),
     ...(options.pause.paint ? { paint: options.pause.paint } : {}),
     ...(options.pause.questTracking ? { questTracking: options.pause.questTracking } : {}),
+    ...(options.pause.mapTracking ? { mapTracking: options.pause.mapTracking } : {}),
     reducedMotion: () => reducedMotion,
     shipFrame: (heading) => options.pause.shipFrame?.(heading),
   });

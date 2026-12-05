@@ -41,6 +41,7 @@ import { spriteIconPath } from "../spriteIconPath.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
 import { createTrackedBadge } from "../trackedBadge.ts";
+import { trackingLabel } from "../trackingLabel.ts";
 import {
   type QuestFlightLogEntry,
   type QuestsBodyData,
@@ -56,8 +57,6 @@ import {
 
 export type QuestOrigin = "flight" | "list" | "ship";
 const FLIGHT_LOG_LABEL = "Flight log";
-const TRACK_QUEST_LABEL = "Track quest";
-const STOP_TRACKING_LABEL = "Stop tracking";
 
 interface LocatedEndpoint {
   readonly kind: "source" | "target";
@@ -300,8 +299,11 @@ export function createQuestsScreen(
     }
     return image;
   };
-  /** The shown quest's tracking action: Stop tracking while tracked, else Track quest. */
-  const trackAction = (): { readonly id: string; readonly stop: boolean } | null => {
+  const trackAction = (): {
+    readonly id: string;
+    readonly label: string;
+    readonly stop: boolean;
+  } | null => {
     if (!tracking || selected === null || showingFlightLog) {
       return null;
     }
@@ -309,11 +311,10 @@ export function createQuestsScreen(
     if (!entry || entry.galaxy !== galaxy) {
       return null;
     }
-    return tracking.isTracked(entry.id)
-      ? { id: entry.id, stop: true }
-      : tracking.canTrack(entry.id)
-        ? { id: entry.id, stop: false }
-        : null;
+    const stop = tracking.isTracked(entry.id);
+    return stop || tracking.canTrack(entry.id)
+      ? { id: entry.id, label: trackingLabel(entry.line.kind, stop), stop }
+      : null;
   };
   const trackKey = (action: ReturnType<typeof trackAction>) =>
     action && `${action.stop ? "stop" : "track"}:${action.id}`;
@@ -346,7 +347,7 @@ export function createQuestsScreen(
     let questFocus: HTMLButtonElement | undefined;
     let objectiveText: HTMLParagraphElement | undefined;
     let objectiveBadge: HTMLElement | undefined;
-    let updateTrackButton: ((stop: boolean) => void) | undefined;
+    let updateTrackButton: ((label: string) => void) | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
     const scrollTop = focus.track ? card.body.scrollTop : 0;
     renderedTrackButton = undefined;
@@ -737,7 +738,7 @@ export function createQuestsScreen(
         // Keep the same registered button under the touch's native follow-up click.
         // The root can then suppress that click for the gesture it already handled.
         renderedTrack = trackKey(next);
-        updateTrackButton(next.stop);
+        updateTrackButton(next.label);
         const face = entry && trackedFace(entry);
         if (face && !objectiveBadge) {
           objectiveBadge = createTrackedBadge(document, face);
@@ -764,7 +765,7 @@ export function createQuestsScreen(
         : {
             track: {
               actionId: "quest-track",
-              label: track.stop ? STOP_TRACKING_LABEL : TRACK_QUEST_LABEL,
+              label: track.label,
             },
           }),
     };
@@ -804,8 +805,8 @@ export function createQuestsScreen(
               }
               if (initial.action === "track") {
                 renderedTrackButton = button;
-                updateTrackButton = (stop) => {
-                  action.setLabel(stop ? STOP_TRACKING_LABEL : TRACK_QUEST_LABEL);
+                updateTrackButton = (label) => {
+                  action.setLabel(label);
                   action.refresh();
                 };
                 if (focus.track) {

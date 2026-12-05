@@ -898,6 +898,9 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(layer.children).toEqual([node]);
   expect(node.children[5]).toBe(tag);
   expect(node.style.left).not.toBe(edge);
+  expect(tag.dataset.world).toBe("");
+  expect(tag.style.left).toBe("");
+  expect(tag.style.top).toBe("");
   expect(node.pulses).toBe(1);
 
   ui.place(player, area, undefined, [{ ...onScreen, trackedLabel: "Ring 2" }]);
@@ -914,4 +917,12 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(node.children).toHaveLength(5);
   expect(node.dataset).not.toHaveProperty("tracked");
   expect(node.dataset).not.toHaveProperty("target");
+
+  ui.place(player, area, undefined, [
+    { ...onScreen, identified: false, trackedLabel: "Unknown signal" },
+  ]);
+  expect(layer.children).toEqual([node]);
+  expect(node.dataset.tracked).toBe("true");
+  expect(node.dataset).not.toHaveProperty("target");
+  expect(node.children[5]!.children[1]!.textContent).toBe("Unknown signal");
 });

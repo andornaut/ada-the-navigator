@@ -90,6 +90,7 @@ height:${units(TRACKED_BADGE.size + 2 * TRACKED.padding)};border-radius:${units(
 background:color-mix(in srgb,${MAP_COLORS.ink} 65%,transparent);color:${COLOURS.cream};
 font:${font(TYPE.label)};
 white-space:nowrap;pointer-events:none}
+.ada-penny-tracked[data-world]{left:50%;bottom:calc(100% + ${units(TRACKED.gap)});translate:-50% 0}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
@@ -467,7 +468,10 @@ export function createPennyMarkerLayer(
         } else {
           node.style.removeProperty("--glyph");
         }
-        const label = marker.identified ? marker.trackedLabel : undefined;
+        const label =
+          marker.identified || marker.trackedLabel === UNKNOWN_SIGNAL
+            ? marker.trackedLabel
+            : undefined;
         if (label) {
           node.dataset.tracked = "true";
           tracked.push({ face, id: marker.id, label, node });
@@ -565,8 +569,7 @@ export function createPennyMarkerLayer(
           style.markerShown?.(target);
         }
       }
-      // The current quest label follows its chip both in the world and at the edge. Both
-      // surfaces stay inside the marker's single shared action.
+      // The label and chip share one action on screen and at the edge.
       const labelled = new Set<string>();
       const placedLabels: (Vec & { height: number; width: number })[] = [];
       for (const entry of tracked) {
@@ -594,6 +597,15 @@ export function createPennyMarkerLayer(
         if (text.textContent !== entry.label) {
           text.textContent = entry.label;
         }
+        if (trackedAt.target.onScreen) {
+          if (pill.dataset.world === undefined) {
+            pill.dataset.world = "";
+            pill.style.left = "";
+            pill.style.top = "";
+          }
+          continue;
+        }
+        delete pill.dataset.world;
         const box = frameRect(turn, layer.getBoundingClientRect(), pill.getBoundingClientRect());
         const size = { height: box.height / unit, width: box.width / unit };
         const centre = gameAreaPoint(player, player);

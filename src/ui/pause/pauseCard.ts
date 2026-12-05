@@ -74,6 +74,10 @@ export interface PauseOptions {
   readonly onSettings: () => void;
   readonly onTravel: (destination: string) => void;
   readonly questTracking?: Parameters<typeof createQuestsScreen>[1]["tracking"];
+  readonly mapTracking?: {
+    readonly label: (place: MapPlace) => string | null;
+    readonly toggle: (place: MapPlace) => readonly string[] | undefined;
+  };
   // Whether the player chose Reduced motion, which keeps the refusal cue still.
   readonly reducedMotion: () => boolean;
 }
@@ -273,6 +277,17 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     // The galaxy map opens over the local map, which stays open beneath it.
     onGalaxies: () => options.onGalaxies(),
     onPlaceQuest: openPlaceQuest,
+    ...(options.mapTracking && {
+      placeTracking: {
+        label: options.mapTracking.label,
+        toggle: (place) => {
+          const choices = options.mapTracking?.toggle(place);
+          if (choices?.length) {
+            openPlaceQuest(place, choices);
+          }
+        },
+      },
+    }),
     onQuests: () => openQuests(),
     onTravel: (id) => {
       setOpen(false);
@@ -570,13 +585,13 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     modal.hidden = true;
     mapScreen.close();
   }
-  function openPlaceQuest(place: MapPlace): void {
+  function openPlaceQuest(place: MapPlace, questIds?: readonly string[]): void {
     if (quests.isSuspended()) {
       closeMap();
       return;
     }
-    const linked = (state.questEntries ?? []).filter(({ id }) =>
-      place.questLinks?.some((quest) => quest.id === id),
+    const linked = (state.questEntries ?? []).filter(
+      ({ id }) => questIds?.includes(id) ?? place.questLinks?.some((quest) => quest.id === id),
     );
     if (linked.length) {
       questRoot = "map";

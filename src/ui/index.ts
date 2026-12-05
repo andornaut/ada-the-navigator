@@ -71,6 +71,7 @@ export {
   useCalloutLayers,
   useCalloutLift,
 } from "./touchChrome.ts";
+export { trackingLabel } from "./trackingLabel.ts";
 export { createUpdateDialog, type UpdateLabels } from "./updateDialog.ts";
 export { createUseDisc } from "./useDisc.ts";
 export { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "./weapons.ts";

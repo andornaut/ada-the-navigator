@@ -546,7 +546,7 @@ const trackButton = (root: QuestNode) =>
   root
     .querySelectorAll("button")
     .find(
-      (button) => button.dataset.action === "quest-track" && button.textContent === "Track quest",
+      (button) => button.dataset.action === "quest-track" && button.textContent !== "Stop tracking",
     );
 const stopButton = (root: QuestNode) =>
   root
@@ -564,7 +564,7 @@ const untracked = (canTrack: (id: string) => boolean = () => true) => ({
   track: vi.fn(() => true),
 });
 
-it("offers Track quest for an untracked active quest and Stop tracking for a tracked one", () => {
+it("offers Track job for an untracked active job and Stop tracking for a tracked one", () => {
   const completed = { ...trackableJob, id: "survey:complete" };
   const away = { ...trackableJob, galaxy: 2 as const, id: "survey:away" };
   const canTrack = vi.fn((id: string) => id !== completed.id && id !== entry.id);
@@ -586,10 +586,10 @@ it("offers Track quest for an untracked active quest and Stop tracking for a tra
   screen.open(completed.id);
   expect(trackButton(root)).toBeUndefined();
   screen.open(trackableJob.id);
-  expect(trackButton(root)?.textContent).toBe("Track quest");
+  expect(trackButton(root)?.textContent).toBe("Track job");
   expect(stopButton(root)).toBeUndefined();
   expect(
-    root.querySelectorAll("button").filter((node) => node.textContent === "Track quest"),
+    root.querySelectorAll("button").filter((node) => node.textContent === "Track job"),
   ).toHaveLength(1);
   expect(track).not.toHaveBeenCalled();
   expect(stop).not.toHaveBeenCalled();
@@ -1153,7 +1153,7 @@ it("leaves the Quests footer's placement to the Kit card, the pager in its middl
   screen.dispose();
 });
 
-it("offers Track quest and Stop tracking on a galaxy's chart sale row", () => {
+it("offers Track job and Stop tracking on a galaxy's chart sale row", () => {
   const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
   let tracked = false;
   const track = vi.fn(() => {
@@ -1172,7 +1172,7 @@ it("offers Track quest and Stop tracking on a galaxy's chart sale row", () => {
   });
   screen.setState([entry, charts], [], 1);
   screen.open(charts.id);
-  expect(trackButton(root)?.textContent).toBe("Track quest");
+  expect(trackButton(root)?.textContent).toBe("Track job");
   clickQuestAction(trackButton(root)!);
   expect(track).toHaveBeenCalledExactlyOnceWith(charts.id);
   screen.setState([entry, { ...charts, line: { ...charts.line, target: "buyer" } }], [], 1);
@@ -1182,7 +1182,7 @@ it("offers Track quest and Stop tracking on a galaxy's chart sale row", () => {
   expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(1);
   clickQuestAction(stopButton(root)!);
   expect(stop).toHaveBeenCalledExactlyOnceWith(charts.id);
-  expect(trackButton(root)?.textContent).toBe("Track quest");
+  expect(trackButton(root)?.textContent).toBe("Track job");
   expect(document.activeElement).toBe(trackButton(root));
   expect(root.querySelectorAll(".ada-tracked-badge")).toHaveLength(0);
   expect(screen.isOpen()).toBe(true);
