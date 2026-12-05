@@ -1,7 +1,7 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
-import { ACHIEVEMENTS, PENNY_FIND_RANGE } from "../../data/achievements.ts";
+import { type Achievement, ACHIEVEMENTS, PENNY_FIND_RANGE } from "../../data/achievements.ts";
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
   ANDROMEDA_CHAPTER,
@@ -83,6 +83,8 @@ import {
   achievementViews,
   reachSensed,
   recordAchievement,
+  recordBrokenBlockades,
+  recordCampaignAchievementFacts,
   recordSensed,
   unlockAchievements,
 } from "../achievements.ts";
@@ -228,7 +230,7 @@ import {
   needleTrackedObjective,
 } from "../needle/runtime/index.ts";
 import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts";
-import { phantomAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
+import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
   type PhantomContext,
   phantomWaypoint,
@@ -596,6 +598,7 @@ const NO_OFFER: ContextOffer = { kind: "none" };
 
 /** The conversation line the box shows, with its speaker's name tab and portrait side. */
 export interface ConversationView {
+  readonly achievement?: true;
   readonly opacity?: number;
   readonly portrait?: CastKey;
   /** Flight seconds at which the final discovery line finishes fading. */
@@ -740,7 +743,8 @@ export class GameModel {
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
   private greeting: StationGreetingVisit | null = null;
   /** Achievements unlocked whose notice has not shown yet; notices show in flight. */
-  private achievementNotices: string[] = [];
+  private achievementUnlocks: Achievement[] = [];
+  private achievementCovered = false;
   private previousSeed = 0;
   // Every launch shows the title. Continue restores a saved story cursor or the held flight.
   private startShown = true;
@@ -909,7 +913,9 @@ export class GameModel {
     // The save's navigation fields live on the model, not in its state.
     delete (this.state as GameSave).depletionContinuation;
     delete (this.state as GameSave).pendingInteraction;
-    // Achievements the save already reached unlock without notices.
+    // Saved facts restore lifetime progress without queueing new celebrations.
+    recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
+    recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     unlockAchievements(ACHIEVEMENTS, ACHIEVEMENT_TOTALS, this.state.achievements, this.state);
     this.talk = new ConversationDirector(
       [...CONVERSATIONS, ...PROJECT_THANKS, ...PROJECT_RELAYS],
@@ -1006,6 +1012,22 @@ export class GameModel {
       (Boolean(this.state.dialogue || this.state.docked) || this.screen === "story")
     );
   }
+  private get achievementPresentationCovered(): boolean {
+    return (
+      this.achievementCovered ||
+      this.screen !== "space" ||
+      Boolean(this.state.dialogue || this.state.docked) ||
+      this.hubSceneCoversFlightDialogue
+    );
+  }
+  /** The trophy notice follows exactly the currently shown Astra unlock line. */
+  get achievementNotice(): { readonly name: string } | undefined {
+    if (this.achievementPresentationCovered || this.noticeShowing) {
+      return undefined;
+    }
+    const name = this.talk.achievementName;
+    return name === undefined ? undefined : { name };
+  }
   /** A warning shows in the box, over any notice but a press refusal. */
   get warningShowing(): boolean {
     return this.state.mode === "space" && this.talk.warningShowing && !this.refusalShowing;
@@ -1055,7 +1077,7 @@ export class GameModel {
       };
     }
     const showing = this.talk.showing;
-    if (!showing) {
+    if (!showing || (showing.achievement && this.achievementPresentationCovered)) {
       return null;
     }
     const { desktop, mood = "neutral", speaker, text } = showing.line;
@@ -1071,6 +1093,7 @@ export class GameModel {
             ? "story"
             : undefined;
     return {
+      ...(showing.achievement ? { achievement: true as const } : {}),
       ...(discoveryFadeEnd === undefined ? {} : { discoveryFadeEnd }),
       ...(desktop === undefined ? {} : { desktop }),
       elapsed: showing.elapsed,
@@ -2044,14 +2067,7 @@ export class GameModel {
     setNeedleActivity(flight, heldActivity(flight.galaxy, this.state)?.id === "threadNeedle");
     let allies = this.chapterRosters.get(flight);
     if (flight.galaxy === 6 && !allies) {
-      allies = phantomAllyRoster(
-        GALAXY_NUMBERS.filter((galaxy) => galaxy !== 6).map((galaxy) => ({
-          activityCompleted: this.state.progress[galaxy].activityCompleted === true,
-          galaxy,
-          projects: this.allies(galaxy),
-        })),
-        SHIP_REACH,
-      );
+      allies = campaignAllyRoster(this.state.progress, SHIP_REACH);
       this.chapterRosters.set(flight, allies);
     }
     return { content: this.content, flight, progress: this.current, ...(allies ? { allies } : {}) };
@@ -4148,7 +4164,9 @@ export class GameModel {
     input: FlightInput,
     openQuestDetails?: (details: ContextQuestDetails) => void,
     desktopDialogue = false,
+    achievementCovered = false,
   ): void {
+    this.achievementCovered = achievementCovered;
     this.flightEvents = [];
     const f = this.state.flight;
     if (
@@ -4525,7 +4543,12 @@ export class GameModel {
         }
       }
     }
+    const achievementPresentationCovered = this.achievementPresentationCovered;
+    if (!achievementPresentationCovered) {
+      this.offerAchievement();
+    }
     this.talk.step(dt, held, {
+      achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
       capitalInSight: heavyInSight("capital", SCREEN, f, NAMED_CAPITAL_IDS[f.galaxy]),
       chartedForSale,
@@ -4617,11 +4640,6 @@ export class GameModel {
       }
     }
     this.syncAchievements();
-    // One achievement notice at a time, each once the notice slot is free.
-    const unlocked = this.state.notice ? undefined : this.achievementNotices.shift();
-    if (unlocked !== undefined) {
-      this.notify(fill(this.label("achievement"), { name: unlocked }));
-    }
     if (this.suspendedInteraction) {
       return;
     }
@@ -6740,19 +6758,38 @@ export class GameModel {
     }
     this.syncAchievements();
   }
-  /** Unlocks every achievement now reached, queueing its notice for the next flight step. */
+  /** Unlocks every achievement now reached, queueing its celebration for flight. */
   private syncAchievements(): void {
+    recordBrokenBlockades(this.state.achievements, this.state.progress[6].phantom?.broken);
     const unlocked = unlockAchievements(
       ACHIEVEMENTS,
       ACHIEVEMENT_TOTALS,
       this.state.achievements,
       this.state,
     );
-    this.achievementNotices.push(...unlocked.map(({ name }) => name));
+    unlocked.sort((a, b) => Number(b.goal.kind === "project") - Number(a.goal.kind === "project"));
+    this.achievementUnlocks.push(...unlocked);
+  }
+  private offerAchievement(): void {
+    const first = this.achievementUnlocks[0];
+    if (!first) {
+      return;
+    }
+    const id = `achievement:${first.id}`;
+    if (
+      this.talk.pending(id) ||
+      (first.goal.kind === "project" && this.talk.pending(`funded:${first.goal.project}`))
+    ) {
+      return;
+    }
+    this.talk.achievementCue(id, first.name, first.astra, () => this.achievementUnlocks.shift());
   }
   /** Records an achievement event from a system that counts toward one (data/achievements.ts). */
   recordAchievement(event: AchievementEvent): void {
     recordAchievement(this.state.achievements, event);
+    if (event.kind === "activityCompleted" || event.kind === "projectFunded") {
+      recordCampaignAchievementFacts(this.state.achievements, this.state.progress);
+    }
     this.syncAchievements();
   }
   /** The Achievements card's entries, in Gameplay's table order. */

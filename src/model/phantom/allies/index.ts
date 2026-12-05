@@ -2,17 +2,19 @@ import WHALES from "../../../../public/art/friendly-whales.json" with { type: "j
 import { CALF } from "../../../data/activities.ts";
 import { enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING as T } from "../../../data/phantom.ts";
-import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import type { Vec } from "../../../data/types.ts";
 import { distance } from "../../../lib/index.ts";
 import { hardpointOffset } from "../../ai/index.ts";
+import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
-export interface PhantomAllySpec {
-  id: string;
-  galaxy: GalaxyNumber;
-  behavior: "escort" | "chase" | "whale";
-  song?: boolean;
-  radius: number;
-}
+
+export {
+  type AllyEligibility,
+  campaignAllyRoster,
+  phantomAllyRoster,
+  type PhantomAllySpec,
+} from "../../phantomAllyRoster.ts";
+
 export interface PhantomAlly extends PhantomAllySpec, Vec {
   velocity: Vec;
   facing: Vec;
@@ -26,39 +28,6 @@ export interface AllyFire {
   ally: string;
   weapon: "laser";
   level: 2;
-}
-export interface AllyEligibility {
-  galaxy: GalaxyNumber;
-  activityCompleted: boolean;
-  projects: readonly {
-    project: string;
-    ally: "chase" | "current" | "escort";
-  }[];
-}
-const quests: Partial<Record<GalaxyNumber, Pick<PhantomAllySpec, "id" | "behavior" | "song">>> = {
-  1: { behavior: "escort", id: "clover" },
-  2: { behavior: "chase", id: "mica" },
-  3: { behavior: "whale", id: "marlo", song: true },
-  4: { behavior: "escort", id: "reed" },
-  5: { behavior: "escort", id: "pip" },
-};
-/** Eligibility is explicit per galaxy; aggregate historical activity totals do not imply it. */
-export function phantomAllyRoster(
-  galaxies: readonly AllyEligibility[],
-  radius: number,
-): PhantomAllySpec[] {
-  return galaxies.flatMap(({ activityCompleted, galaxy, projects }) => {
-    const quest = quests[galaxy];
-    return [
-      ...projects.map(({ ally, project }): PhantomAllySpec => ({
-        behavior: ally === "current" ? "whale" : ally,
-        galaxy,
-        id: `project:${galaxy}:${project}`,
-        radius,
-      })),
-      ...(activityCompleted && quest ? [{ ...quest, galaxy, radius }] : []),
-    ];
-  });
 }
 /** The first eight slots advance through the roster at each wave boundary. */
 export function rotatePhantomAllies(

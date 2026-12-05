@@ -67,6 +67,7 @@ export interface PoiConfirmation {
 
 /** What the flight did and what is around Ada this step. */
 export interface ConversationFacts {
+  readonly achievementCovered?: boolean;
   readonly aimed: boolean;
   /** A capital ship within sight range. */
   readonly capitalInSight: boolean;
@@ -131,6 +132,7 @@ export interface ConversationEligibilityFacts {
 }
 
 export interface ShowingConversation {
+  readonly achievement?: true;
   readonly discoveryFadeEnd?: number;
   readonly conversation: Conversation;
   /** Seconds the current line has shown. */
@@ -152,6 +154,7 @@ function fadesAfterLine(conversation: Conversation, index: number): boolean {
 type Holds = (facts: ConversationFacts) => boolean;
 
 interface Request {
+  readonly achievement?: { readonly name: string; readonly finished: () => void };
   readonly conversation: Conversation;
   /** Its trigger, re-checked whenever it could show; a request whose trigger lapsed is dropped. */
   readonly holds: Holds;
@@ -177,7 +180,12 @@ interface Active extends Request {
 }
 
 /** A request's place in BOX_PRIORITIES, highest first. */
-const rank = (request: Pick<Request, "conversation" | "notice" | "optional" | "timedWarning">) => {
+const rank = (
+  request: Pick<Request, "achievement" | "conversation" | "notice" | "optional" | "timedWarning">,
+) => {
+  if (request.achievement) {
+    return BOX_PRIORITIES.indexOf("lesson") - 0.25;
+  }
   if (request.optional === "chapterArrival") {
     return BOX_PRIORITIES.indexOf("notice") + 0.5;
   }
@@ -414,6 +422,9 @@ export class ConversationDirector {
   get showing(): ShowingConversation | null {
     this.revalidate();
     const active = this.active;
+    if (active?.achievement && this.latestFacts?.achievementCovered) {
+      return null;
+    }
     const line = active?.conversation.lines[active.line];
     if (active && line && !active.exposed) {
       active.exposed = true;
@@ -433,6 +444,7 @@ export class ConversationDirector {
     const desktop = this.latestFacts?.desktopDialogue ?? false;
     return active && line
       ? {
+          ...(active.achievement ? { achievement: true as const } : {}),
           ...(fadesAfterLine(active.conversation, active.line)
             ? { discoveryFadeEnd: conversationLineDuration(line, desktop) }
             : {}),
@@ -515,6 +527,31 @@ export class ConversationDirector {
   /** A funded project's thank-you line, which waits its turn in the queue. */
   thank(project: string): void {
     this.request((trigger) => trigger.kind === "funded" && trigger.project === project);
+  }
+
+  /** A real unlock gets one Astra line, below notices, receipts and warnings. */
+  achievementCue(id: string, name: string, text: string, finished: () => void): void {
+    const galaxy = this.galaxy;
+    if (galaxy === null) {
+      return;
+    }
+    this.enqueue({
+      achievement: { finished, name },
+      conversation: {
+        id,
+        lines: [{ speaker: "astra", text }],
+        priority: "lesson",
+        repeat: "always",
+        trigger: { galaxy, id, kind: "chapter" },
+      },
+      holds: always,
+      instance: id,
+    });
+  }
+
+  get achievementName(): string | undefined {
+    this.revalidate();
+    return this.latestFacts?.achievementCovered ? undefined : this.active?.achievement?.name;
   }
 
   /** Astra relays the galaxy's projects message, once a save (data/projects.ts). */
@@ -806,6 +843,12 @@ export class ConversationDirector {
         this.start(over);
       }
       return;
+    }
+    if (this.active?.achievement) {
+      this.schedule(facts);
+      if (this.active?.achievement && facts.achievementCovered) {
+        return;
+      }
     }
     if (this.active) {
       this.active.elapsed += dt;
@@ -1159,10 +1202,12 @@ export class ConversationDirector {
   private schedule(facts: ConversationFacts): void {
     this.queue = this.queue.filter((request) => this.valid(facts, request));
     // By rank, interrupted ones first within a rank, then in request order (a stable sort).
-    const [next] = [...this.queue].sort(
-      (a, b) =>
-        rank(a) - rank(b) || Number(b.resume !== undefined) - Number(a.resume !== undefined),
-    );
+    const [next] = this.queue
+      .filter(({ achievement }) => !achievement || !facts.achievementCovered)
+      .sort(
+        (a, b) =>
+          rank(a) - rank(b) || Number(b.resume !== undefined) - Number(a.resume !== undefined),
+      );
     if (!next) {
       return;
     }
@@ -1174,6 +1219,7 @@ export class ConversationDirector {
     }
     if (
       next.resume !== undefined ||
+      next.achievement ||
       next.optional === "reaction" ||
       next.optional === "chapterArrival" ||
       rank(next) <= BOX_PRIORITIES.indexOf("notice") ||
@@ -1256,6 +1302,7 @@ export class ConversationDirector {
       return;
     }
     this.active = null;
+    active.achievement?.finished();
     this.cooldown = CONVERSATION_TUNING.cooldownSeconds;
     this.quietFor = 0;
   }

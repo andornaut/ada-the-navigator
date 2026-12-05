@@ -368,7 +368,7 @@ export const CONTENT: GameContent = {
     aboutPhaser: "An instant beam that pierces targets in its path.",
     aboutRapidMissile: "Quick missiles with a small blast.",
     aboutScattershot: "A shotgun spread, strongest up close.",
-    achievement: "Achievement: {name}",
+    achievement: "Achievement unlocked: {name}",
     achievementProgress: "{have}/{need}",
     achievements: "Achievements",
     achievementsPage: "{page}/{pages}",

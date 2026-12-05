@@ -3,9 +3,12 @@ import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { PROJECTS } from "../data/projects.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { landmarkSites } from "./landmarks.ts";
+import { campaignAllyRoster, FINALE_ALLY_IDS } from "./phantomAllyRoster.ts";
+import { fundedProjects } from "./projects.ts";
 import type { GameState } from "./types.ts";
 
 // Achievements (gameplay/quests.md "Achievements"). They and their progress survive Restart, so
@@ -31,7 +34,9 @@ export interface AchievementState {
   activities: number;
   allies: string[];
   projects: string[];
+  /** Kept for old saves. Only the actual settlement ids prove blockade completion. */
   blockade: boolean;
+  brokenBlockades?: string[];
   /** Ship paints ever owned, Classic included. */
   paints: string[];
   /** Points Penny sensed that Ada has not reached yet, as `penny:{galaxy}:{point}` instances. */
@@ -54,26 +59,21 @@ export interface AchievementTotals {
   readonly projects: number;
 }
 
-/**
- * The game's totals: each galaxy's landmarks, every community project and every paint. Optional
- * allies stay at zero until the ally roster exists. A placeholder galaxy has no landmarks, so it
- * never counts toward charting one galaxy, and Astra's Atlas, which needs every galaxy, stays
- * locked without a count.
- */
+const PROJECT_IDS = new Set(GALAXY_NUMBERS.flatMap(galaxyProjects).map(({ id }) => id));
+
+/** Each game's real roster, projects, landmarks and paints. */
 export const ACHIEVEMENT_TOTALS: AchievementTotals = {
-  allies: 0,
+  allies: FINALE_ALLY_IDS.size,
   landmarks: Object.fromEntries(
     GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
   ),
   paints: Object.keys(ECONOMY.paints).length,
-  projects: Object.values(PROJECTS).flat().length,
+  projects: PROJECT_IDS.size,
 };
 
-/** What the game's systems record when they happen; activities, allies and the finale to come. */
+/** What the game records as its repeatable activities, jobs and collections occur. */
 export type AchievementEvent =
   | { readonly kind: "activityCompleted" }
-  | { readonly id: string; readonly kind: "allyMade" }
-  | { readonly kind: "blockadeBroken" }
   | { readonly kind: "jobCompleted" }
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
   | { readonly id: string; readonly kind: "projectFunded" };
@@ -108,12 +108,6 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
     case "activityCompleted":
       achievements.activities++;
       return;
-    case "allyMade":
-      addOnce(achievements.allies, event.id);
-      return;
-    case "blockadeBroken":
-      achievements.blockade = true;
-      return;
     case "jobCompleted":
       achievements.jobs++;
       return;
@@ -124,6 +118,38 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       addOnce(achievements.projects, event.id);
   }
 }
+
+/** Lifelong identities from this campaign's funded projects and first activity completions. */
+export function recordCampaignAchievementFacts(
+  achievements: AchievementState,
+  progress: AchievementGame["progress"],
+): void {
+  for (const galaxy of GALAXY_NUMBERS) {
+    for (const { id } of fundedProjects(galaxyProjects(galaxy), progress[galaxy])) {
+      addOnce(achievements.projects, id);
+    }
+  }
+  for (const { id } of campaignAllyRoster(progress, 0)) {
+    addOnce(achievements.allies, id);
+  }
+}
+
+export function recordBrokenBlockades(
+  achievements: AchievementState,
+  broken: readonly string[] | undefined,
+): void {
+  if (!broken?.length) {
+    return;
+  }
+  for (const id of PHANTOM_DESTINATIONS) {
+    if (broken.includes(id)) {
+      addOnce((achievements.brokenBlockades ??= []), id);
+    }
+  }
+}
+
+const knownCount = (values: readonly string[], ids: ReadonlySet<string>): number =>
+  new Set(values.filter((id) => ids.has(id))).size;
 
 /** Penny sensed these points; each counts as a find once Ada reaches it. */
 export function recordSensed(achievements: AchievementState, instances: readonly string[]): void {
@@ -207,10 +233,12 @@ export function achievementProgress(
     case "helps":
       return { have: achievements.jobs + achievements.activities, need: goal.need };
     case "allies":
-      return { have: achievements.allies.length, need: totals.allies };
+      return { have: knownCount(achievements.allies, FINALE_ALLY_IDS), need: totals.allies };
+    case "project":
+      return { have: Number(achievements.projects.includes(goal.project)), need: 1 };
     case "projects":
       return {
-        have: achievements.projects.length,
+        have: knownCount(achievements.projects, PROJECT_IDS),
         need: totals.projects > 0 ? (goal.need ?? totals.projects) : 0,
       };
     case "pennyFinds":
@@ -218,7 +246,11 @@ export function achievementProgress(
     case "paints":
       return { have: achievements.paints.length, need: totals.paints };
     case "blockade":
-      return { have: Number(achievements.blockade), need: 1 };
+      return {
+        have: PHANTOM_DESTINATIONS.filter((id) => achievements.brokenBlockades?.includes(id))
+          .length,
+        need: PHANTOM_DESTINATIONS.length,
+      };
     default:
       // The prologue and chapters unlock when reached; a locked one has nothing counted yet.
       return { have: 0, need: 1 };
@@ -273,12 +305,17 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   jobs: counted,
   paints: counted,
   pennyFinds: counted,
+  project: counted,
   projects: counted,
   prologue: {
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
 });
+
+const entriesFor = (catalog: readonly Achievement[]) =>
+  catalog.map(({ goal, id }) => ({ conditions: [goal] as const, id, tier: "" }));
+const campaignEntries = entriesFor(ACHIEVEMENTS);
 
 /**
  * Brings the counts up to date with the game (paints owned) and unlocks every achievement now
@@ -295,7 +332,7 @@ export function unlockAchievements(
   }
   const ids = newlyEarned(
     achievementJudge,
-    catalog.map(({ goal, id }) => ({ conditions: [goal] as const, id, tier: "" })),
+    catalog === ACHIEVEMENTS ? campaignEntries : entriesFor(catalog),
     "game",
     { achievements, game, totals },
     achievements.unlocked,

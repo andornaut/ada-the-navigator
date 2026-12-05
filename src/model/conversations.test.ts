@@ -220,6 +220,33 @@ describe("conversation schedule", () => {
     expect(talk.showing?.line).toEqual(line);
   });
 
+  it("suspends an achievement for a warning and resumes its shared reading time", () => {
+    const talk = new ConversationDirector([], [], inOrder);
+    const finished = vi.fn();
+    const text = "You charted every landmark in this galaxy.";
+    talk.beginFlight(1);
+    talk.achievementCue("achievement:cartographer", "Cartographer", text, finished);
+    run(talk, 0.05, { achievementCovered: true });
+    expect(talk.showing).toBeNull();
+    run(talk, 0.55);
+    expect(talk.showing).toMatchObject({ achievement: true, line: { text } });
+    expect(talk.showing!.elapsed).toBeCloseTo(0.5);
+    talk.encounterCue("warning", { speaker: "astra", text: "Fighters ahead." }, () => true);
+    run(talk, 0.05);
+    expect(talk.warningShowing).toBe(true);
+    expect(talk.achievementName).toBeUndefined();
+    expect(finished).not.toHaveBeenCalled();
+    talk.skip();
+    run(talk, 0.05);
+    expect(talk.showing).toMatchObject({ achievement: true, line: { text } });
+    expect(talk.showing!.elapsed).toBeCloseTo(0.5);
+    run(talk, lineDuration(text) - 0.55);
+    expect(talk.achievementName).toBe("Cartographer");
+    run(talk, 0.05);
+    expect(talk.achievementName).toBeUndefined();
+    expect(finished).toHaveBeenCalledOnce();
+  });
+
   it.each([8, 100])("times an ordinary or notice-priority line with %s characters", (length) => {
     const line = { speaker: "astra", text: "x".repeat(length) } as const;
     for (const notice of [false, true]) {

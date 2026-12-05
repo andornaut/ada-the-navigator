@@ -189,7 +189,7 @@ const destinationIds: Record<number, readonly string[]> = {
   5: [ANDROMEDA_PLACES.beacon, ANDROMEDA_PLACES.pip],
   6: PHANTOM_DESTINATIONS,
 };
-/** Saved achievements: id and count lists, non-negative counts and a blockade flag. */
+/** Saved achievement counts and identities, including optional lifetime blockade ids. */
 function achievementState(value: unknown): boolean {
   return (
     isRecord(value) &&
@@ -200,6 +200,10 @@ function achievementState(value: unknown): boolean {
       (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
     ) &&
     typeof value.blockade === "boolean" &&
+    (value.brokenBlockades === undefined ||
+      (Array.isArray(value.brokenBlockades) &&
+        new Set(value.brokenBlockades).size === value.brokenBlockades.length &&
+        value.brokenBlockades.every((id) => PHANTOM_DESTINATIONS.some((site) => site === id)))) &&
     isRecord(value.charted) &&
     Object.values(value.charted).every(strings)
   );

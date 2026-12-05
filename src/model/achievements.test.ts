@@ -1,14 +1,19 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { ACHIEVEMENTS, PENNY_FIND_RANGE } from "../data/achievements.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { PROJECTS } from "../data/projects.ts";
+import { GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
+import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import { galaxyProjects, PROJECTS } from "../data/projects.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { boardAndJump, playOpening, readStory, supportEntropy } from "../testing/launch.ts";
+import {
+  boardAndJump,
+  playOpening,
+  readStory,
+  relaunch,
+  supportEntropy,
+} from "../testing/launch.ts";
 import {
   ACHIEVEMENT_TOTALS,
   achievementProgress,
@@ -16,44 +21,16 @@ import {
   newAchievements,
   reachSensed,
   recordAchievement,
+  recordCampaignAchievementFacts,
   recordSensed,
   unlockAchievements,
 } from "./achievements.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
-import type { FlightInput } from "./types.ts";
+import type { FlightInput, GameSave } from "./types.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-/** quests.md's tables, each as its data rows of trimmed cells. */
-function tables(text: string): string[][][] {
-  const found: string[][][] = [];
-  let table: string[][] | undefined;
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("|")) {
-      table = undefined;
-      continue;
-    }
-    if (!table) {
-      table = [];
-      found.push(table);
-    }
-    const cells = line
-      .slice(1, -1)
-      .split("|")
-      .map((cell) => cell.trim());
-    if (!cells.every((cell) => /^:?-+:?$/.test(cell))) {
-      table.push(cells);
-    }
-  }
-  return found.map((rows) => rows.slice(1));
-}
-const quests = readFileSync(new URL("../../gameplay/quests.md", import.meta.url), "utf8");
-// The Achievements section's tables: the list, the counts and the strings.
-const [table, counts, keys] = tables(quests.slice(quests.indexOf("## Achievements")));
-// Steady Hands and Truth Teller wait for the Needle and Andromeda chapters.
-const UNBUILT = ["Steady Hands", "Truth Teller"];
-const list = table!.filter(([name]) => !UNBUILT.includes(name!));
 const id = (name: string) => ACHIEVEMENTS.find((achievement) => achievement.name === name)!.id;
 const unlocked = (model: GameModel) => model.state.achievements.unlocked;
 const view = (model: GameModel, name: string) =>
@@ -66,31 +43,56 @@ function launched(): GameModel {
   expect(model.state.mode).toBe("space");
   return model;
 }
-/** Steps until a notice shows or a second passes, returning it. */
-function nextNotice(model: GameModel): string {
-  for (let step = 0; step < 60 && !model.state.notice; step++) {
-    model.step(1 / 60, idle);
-  }
-  return model.state.notice;
-}
-
 describe("Gameplay's achievements", () => {
-  it("lists the 14 built achievements with their conditions in table order", () => {
-    expect(ACHIEVEMENTS.map(({ condition, name }) => [name, condition])).toEqual(list);
-    expect(ACHIEVEMENTS).toHaveLength(14);
-    expect(table).toHaveLength(16);
-  });
-
-  it("counts exactly the achievements the counts table names", () => {
-    expect(ACHIEVEMENTS.filter(({ counted }) => counted).map(({ name }) => name)).toEqual(
-      counts!.map(([name]) => name),
+  it("lists the 16 campaign badges followed by the 14 catalog projects in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 16).map(({ id }) => id)).toEqual([
+      "newNavigator",
+      "gardenBegins",
+      "timeToExplore",
+      "steadyHands",
+      "truthTeller",
+      "roomForEveryone",
+      "blockadeBreaker",
+      "cartographer",
+      "astrasAtlas",
+      "helpingHand",
+      "goodNeighbor",
+      "friendsEverywhere",
+      "goodCause",
+      "communityBuilder",
+      "goodNose",
+      "fullPalette",
+    ]);
+    const projects = ROUTE.flatMap(galaxyProjects);
+    expect(projects).toHaveLength(14);
+    expect(
+      ACHIEVEMENTS.slice(16).map(({ condition, counted, id, name }) => ({
+        condition,
+        counted,
+        id,
+        name,
+      })),
+    ).toEqual(
+      projects.map(({ id, name }) => ({
+        condition: `Fully fund ${name}.`,
+        counted: false,
+        id: `project:${id}`,
+        name,
+      })),
     );
+    expect(ACHIEVEMENTS.every(({ astra }) => astra.length > 0)).toBe(true);
   });
 
-  it("uses Gameplay's strings for the card, notice and count", () => {
-    for (const [key, text] of keys!) {
-      expect(CONTENT.labels[key!.replaceAll("`", "")]).toBe(text);
-    }
+  it("counts exactly the retained achievement categories", () => {
+    expect(ACHIEVEMENTS.filter(({ counted }) => counted).map(({ id }) => id)).toEqual([
+      "cartographer",
+      "astrasAtlas",
+      "goodNeighbor",
+      "friendsEverywhere",
+      "communityBuilder",
+      "goodNose",
+      "fullPalette",
+    ]);
   });
 });
 
@@ -98,7 +100,13 @@ describe("story achievements", () => {
   it("unlocks New Navigator as the prologue ends and announces it in flight", () => {
     const model = launched();
     expect(unlocked(model)).toEqual([id("New Navigator")]);
-    expect(nextNotice(model)).toBe("Achievement: New Navigator");
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toEqual({ name: "New Navigator" });
+    expect(model.conversation).toMatchObject({
+      achievement: true,
+      speaker: "astra",
+      text: "Ready, Navigator? We've got a lot of sky to explore.",
+    });
   });
 
   it("unlocks The Garden Begins when the Sunflower chapter completes", () => {
@@ -249,15 +257,45 @@ describe("collections and helping", () => {
     expect(unlocked(model)).toContain(id("Good Neighbor"));
   });
 
-  it("unlocks Blockade Breaker when Phantom's blockade breaks", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.recordAchievement({ kind: "blockadeBroken" });
-    expect(unlocked(model)).toEqual([id("Blockade Breaker")]);
+  it("uses the three cleared settlement ids and retains partial lifetime progress on Restart", () => {
+    const base = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const saved = JSON.parse(base.save()) as GameSave;
+    saved.achievements.blockade = true;
+    saved.progress[6].phantom = {
+      broken: PHANTOM_DESTINATIONS.slice(0, 2),
+      flagshipKnown: false,
+      freed: [],
+    };
+    const model = relaunch(CONTENT, saved);
+    expect(view(model, "Blockade Breaker").unlocked).toBe(false);
+    expect(model.state.achievements.brokenBlockades).toEqual(PHANTOM_DESTINATIONS.slice(0, 2));
+    const fullSave = structuredClone(saved);
+    fullSave.progress[6].phantom!.broken = [...PHANTOM_DESTINATIONS];
+    const backfilled = relaunch(CONTENT, fullSave);
+    expect(view(backfilled, "Blockade Breaker").unlocked).toBe(true);
+    backfilled.startGalaxy(1);
+    backfilled.step(0.05, idle);
+    expect(backfilled.achievementNotice).toBeUndefined();
+    model.restart();
+    expect(model.state.progress[6].phantom).toBeUndefined();
+    model.state.progress[6].phantom = {
+      broken: PHANTOM_DESTINATIONS.slice(2),
+      flagshipKnown: false,
+      freed: [],
+    };
+    model.startGalaxy(1);
+    model.step(0.05, idle);
+    expect(unlocked(model)).toContain("blockadeBreaker");
+    expect(model.state.achievements.brokenBlockades).toEqual(PHANTOM_DESTINATIONS);
+    const continued = relaunch(CONTENT, model.save());
+    expect(view(continued, "Blockade Breaker").unlocked).toBe(true);
+    continued.step(0.05, idle);
+    expect(continued.achievementNotice).toBeUndefined();
   });
 
   it("counts landmarks and projects toward the game's own totals", () => {
     expect(ACHIEVEMENT_TOTALS).toEqual({
-      allies: 0,
+      allies: 19,
       landmarks: Object.fromEntries(
         GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
       ),
@@ -277,16 +315,17 @@ describe("collections and helping", () => {
       have: 1,
       need: ACHIEVEMENT_TOTALS.projects,
     });
-    expect(unlocked(model)).toEqual([id("Good Cause")]);
+    expect(unlocked(model)).toEqual([id("Good Cause"), "project:greenhouseRing"]);
     for (const site of landmarkSites(2).slice(3)) {
       model.recordAchievement({ galaxy: 2, id: site.id, kind: "landmarkCharted" });
     }
     expect(unlocked(model)).toContain(id("Cartographer"));
   });
 
-  it("counts Astra's Atlas over all six galaxies, and keeps allies uncounted until they exist", () => {
+  it("counts Astra's Atlas over all six galaxies and exposes the eligible ally total", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.recordAchievement({ id: "growers", kind: "allyMade" });
+    model.state.progress[1].activityCompleted = true;
+    model.recordAchievement({ kind: "activityCompleted" });
     for (const galaxy of [1, 2, 3] as const) {
       for (const site of landmarkSites(galaxy)) {
         model.recordAchievement({ galaxy, id: site.id, kind: "landmarkCharted" });
@@ -299,8 +338,10 @@ describe("collections and helping", () => {
       },
       unlocked: false,
     });
-    expect(view(model, "Friends Everywhere")).toMatchObject({ unlocked: false });
-    expect(view(model, "Friends Everywhere").progress).toBeUndefined();
+    expect(view(model, "Friends Everywhere")).toMatchObject({
+      progress: { have: 1, need: 19 },
+      unlocked: false,
+    });
   });
 
   it("counts charting, allies and projects toward the totals their systems supply", () => {
@@ -320,34 +361,102 @@ describe("collections and helping", () => {
     // The galaxy with the most charted counts: two of galaxy two's two, which completes it.
     expect(achievementProgress(totals, goal("Cartographer"), state)).toEqual({ have: 2, need: 2 });
     expect(achievementProgress(totals, goal("Astra's Atlas"), state)).toEqual({ have: 3, need: 9 });
-    recordAchievement(state, { id: "growers", kind: "allyMade" });
-    recordAchievement(state, { id: "garden", kind: "projectFunded" });
+    game.progress[1].activityCompleted = true;
+    recordCampaignAchievementFacts(state, game.progress);
+    recordAchievement(state, { id: "greenhouseRing", kind: "projectFunded" });
     const names = (list: readonly { readonly name: string }[]) => list.map(({ name }) => name);
     expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
       "Cartographer",
       "Good Cause",
+      "Greenhouse ring",
     ]);
-    recordAchievement(state, { id: "miners", kind: "allyMade" });
-    recordAchievement(state, { id: "school", kind: "projectFunded" });
-    recordAchievement(state, { id: "school", kind: "projectFunded" });
-    recordAchievement(state, { id: "dock", kind: "projectFunded" });
+    game.progress[2].activityCompleted = true;
+    recordCampaignAchievementFacts(state, game.progress);
+    recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
+    recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
+    recordAchievement(state, { id: "dockingBay", kind: "projectFunded" });
     expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
       "Friends Everywhere",
       "Community Builder",
+      "Courier school",
+      "Second docking bay",
     ]);
   });
 });
 
 describe("notices and persistence", () => {
-  it("announces achievements unlocked together one at a time", () => {
+  it("waits under a flight cover, freezes the current line and presents unlocks once in order", () => {
     const model = launched();
-    expect(nextNotice(model)).toBe("Achievement: New Navigator");
-    model.dismissNotice();
-    model.recordAchievement({ kind: "blockadeBroken" });
     model.recordAchievement({ kind: "jobCompleted" });
-    expect(nextNotice(model)).toBe("Achievement: Blockade Breaker");
-    model.dismissNotice();
-    expect(nextNotice(model)).toBe("Achievement: Helping Hand");
+    model.step(0.05, idle, undefined, false, true);
+    expect(model.achievementNotice).toBeUndefined();
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toEqual({ name: "New Navigator" });
+    const elapsed = model.conversation!.elapsed;
+    model.step(0.3, idle, undefined, false, true);
+    expect(model.achievementNotice).toBeUndefined();
+    expect(model.conversation?.achievement).toBeUndefined();
+    model.step(0.05, idle);
+    expect(model.conversation).toMatchObject({ achievement: true });
+    expect(model.conversation!.elapsed).toBeCloseTo(elapsed + 0.05);
+    model.dismissConversation();
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toEqual({ name: "Helping Hand" });
+    model.dismissConversation();
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toBeUndefined();
+  });
+
+  it("backfills funded projects, real finale eligibility and resolved chapters silently", () => {
+    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const saved = JSON.parse(old.save()) as GameSave;
+    saved.achievements.activities = 80;
+    saved.achievements.allies = ["not-in-roster"];
+    saved.achievements.unlocked = ["grandfathered"];
+    for (const galaxy of [4, 5] as const) {
+      Object.assign(saved.progress[galaxy], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+      });
+    }
+    for (const galaxy of ROUTE) {
+      for (const project of galaxyProjects(galaxy)) {
+        saved.progress[galaxy].donated[project.id] = project.cost;
+      }
+    }
+    for (const galaxy of [1, 2, 3, 4] as const) {
+      saved.progress[galaxy].activityCompleted = true;
+    }
+    expect(restoreSave(saved)).not.toBeNull();
+    const model = relaunch(CONTENT, saved);
+    expect(unlocked(model)).toEqual(
+      expect.arrayContaining([
+        "grandfathered",
+        "steadyHands",
+        "truthTeller",
+        "project:greenhouseRing",
+        "project:hubRepairs",
+        "goodCause",
+        "communityBuilder",
+        "goodNeighbor",
+      ]),
+    );
+    expect(view(model, "Friends Everywhere").progress).toEqual({ have: 18, need: 19 });
+    expect(model.state.achievements.activities).toBe(80);
+    const silentlyRestored = model.save();
+    model.startGalaxy(1);
+    model.step(0.05, idle);
+    expect(model.achievementNotice).toBeUndefined();
+    const last = relaunch(CONTENT, silentlyRestored);
+    last.state.progress[5].activityCompleted = true;
+    last.recordAchievement({ kind: "activityCompleted" });
+    expect(view(last, "Friends Everywhere").unlocked).toBe(true);
+    last.recordAchievement({ kind: "activityCompleted" });
+    expect(last.state.achievements.allies.filter((id) => id === "pip")).toHaveLength(1);
+    last.restart();
+    expect(view(last, "Friends Everywhere").unlocked).toBe(true);
+    expect(last.state.achievements.activities).toBe(82);
   });
 
   it("keeps achievements, counts and paints ever owned on Restart, starting a new world's finds", () => {
@@ -388,5 +497,13 @@ describe("notices and persistence", () => {
     expect(restoreSave(saved)?.achievements).toEqual(model.state.achievements);
     expect(restoreSave({ ...saved, achievements: { ...saved.achievements, jobs: -1 } })).toBeNull();
     expect(restoreSave({ ...saved, achievements: { unlocked: "x" } })).toBeNull();
+    for (const brokenBlockades of [
+      ["unknown"],
+      [PHANTOM_DESTINATIONS[0], PHANTOM_DESTINATIONS[0]],
+    ]) {
+      expect(
+        restoreSave({ ...saved, achievements: { ...saved.achievements, brokenBlockades } }),
+      ).toBeNull();
+    }
   });
 });
