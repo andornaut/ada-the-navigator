@@ -100,6 +100,16 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(introduced.stationTalk?.panel).toBeNull();
   introduced.undock();
   expect(introduced.contextAction).toBe("deposit");
+  const introducedFlight = introduced.state.flight!;
+  introducedFlight.cargo = flight.cargo - 1;
+  introduced.interact();
+  expect(introduced.state.progress[2]).toMatchObject({
+    deposited: flight.cargo - 1,
+    stage: 1,
+  });
+  expect(introducedFlight.storyScene).toBeUndefined();
+  introduced.choose("continue");
+  introducedFlight.cargo = 1;
   introduced.interact();
   expect(introduced.state.dialogue?.context).toBe("deposit");
   expect(introduced.state.progress[2]).toMatchObject({

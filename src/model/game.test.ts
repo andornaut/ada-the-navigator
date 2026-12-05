@@ -643,15 +643,16 @@ describe("story and persistence", () => {
     model.state.unlocked.push(2);
     launch(model, 2);
     introduce(model, "hub");
-    for (let i = 0; i < 6; i++) {
-      model.state.flight!.cargo = 4;
+    const [first, second, final] = CONTENT.tuning.miningMilestones;
+    for (const load of [first - 4, 4, second - first]) {
+      model.state.flight!.cargo = load;
       talk(model, "hub");
     }
-    expect(model.state.progress[2].deposited).toBe(24);
+    expect(model.state.progress[2].deposited).toBe(second);
     expect(model.state.progress[2].questComplete).toBe(false);
     talk(model, "miner");
     talk(model, "visitors");
-    model.state.flight!.cargo = 12;
+    model.state.flight!.cargo = final - model.state.progress[2].deposited;
     talk(model, "hub");
     expect(model.state.progress[2].questComplete).toBe(true);
     recoverHolodisk(model);

@@ -116,8 +116,8 @@ describe("reviewed rules", () => {
     expect(lineDuration("x".repeat(40))).toBe(5);
   });
 
-  it("places Cartwheel's story milestones at 10, 20 and 30 ore", () => {
-    expect(CONTENT.tuning.miningMilestones).toEqual([10, 20, 30]);
+  it("places Cartwheel's story milestones at 100, 150 and 200 ore", () => {
+    expect(CONTENT.tuning.miningMilestones).toEqual([100, 150, 200]);
   });
 
   it("puts Ada in danger only in battle or with an enemy shot in the battle square", () => {
