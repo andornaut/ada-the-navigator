@@ -1121,20 +1121,21 @@ count and starts a new list of found points.
 | Good Nose          | Reach 10 things Penny sensed.                       |
 | Full Palette       | Own every ship paint.                               |
 
-Add one achievement per community project, with the project's name and the
-condition “Fully fund {project}.” Derive these entries from the project catalog
-in galaxy and project order, using stable project identities. Unlock on full
-funding. Good Cause and Community Builder still mark the first and final
-project milestones. The project itself retains its thank-you, world change
-and optional finale ally.
+Each galaxy with community projects has one achievement for fully funding all
+of them. Use stable galaxy IDs, route order and the local project catalog to
+count distinct funded projects. Phantom has no community projects or funding
+badge. Good Cause and Community Builder mark the first and final milestones
+across the game. Each project retains its thank-you, world change and optional
+finale ally.
 
 Friends Everywhere counts the distinct allies in the eligible finale roster,
 from fully funded projects and the first completion of activities that supply
 an ally. Count eligibility even before the finale or when only some allies can
 appear at once. Blockade Breaker checks the three persisted broken blockade IDs.
 Steady Hands and Truth Teller use the existing chapter completion condition.
-Backfill these achievements and individual project badges silently from
-recorded save facts. Preserve existing unlocks and lifetime counts.
+Backfill these achievements and galaxy funding badges silently from recorded
+save facts. Preserve project funding and lifetime counts. Any old individual
+project unlock IDs stay earned in save history and are omitted from the card.
 
 ### Unlock feedback
 
@@ -1149,8 +1150,8 @@ After a project, allow the keeper's thank-you to finish before celebrating.
 An achievement earned at home or under a covered flight surface waits for
 flight. Read one unlock at a time and preserve urgent dialogue priority.
 Related unlocks from one event may share an Astra line while each name gets
-its own notice. Show the project achievement first when its funding also
-unlocks Good Cause or Community Builder.
+its own notice. Show the galaxy funding badge first when its last project
+also unlocks Community Builder.
 
 | Achievement        | Astra                                                           |
 | ------------------ | --------------------------------------------------------------- |
@@ -1171,22 +1172,13 @@ unlocks Good Cause or Community Builder.
 | Good Nose          | Penny's nose led us to ten discoveries.                         |
 | Full Palette       | Every paint scheme is ready to wear.                            |
 
-| Project            | Astra                                                       |
-| ------------------ | ----------------------------------------------------------- |
-| Greenhouse ring    | The growers have room to share their harvest now.           |
-| Workshop crane     | The workshop can lift whole ships now.                      |
-| Salvage beacons    | Those lights will guide the salvagers back to lost cargo.   |
-| Nursery beacon     | The calves have a quiet light to gather around.             |
-| Current-map buoys  | Travelers can see where the current will take them.         |
-| Quiet crossing     | The young whales have room to cross.                        |
-| Channel lights     | Pilots can see the practice channel even in the dark.       |
-| Loom hall          | Elder Loom has a place for the next group of pilots.        |
-| Practice berth     | A pilot who needs a break has somewhere to land.            |
-| Courier school     | Pip has a place to teach the next couriers.                 |
-| Spare beacon       | The settlers have a light ready if another beacon goes out. |
-| Route exchange     | Couriers can leave each other notes before they fly.        |
-| Second docking bay | Another berth is open. Miners can come in together.         |
-| Hub repairs        | The mining hub is lit and ready for arrivals.               |
+| Achievement       | Condition                              | Astra                                                         |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------- |
+| Sunflower Builder | Fully fund every project in Sunflower. | The growers, workshop and salvagers all have what they need.  |
+| Whirlpool Builder | Fully fund every project in Whirlpool. | The whale families have safer routes and a light to rest by.  |
+| Needle Builder    | Fully fund every project in Needle.    | The next pilots have somewhere to learn, practice and rest.   |
+| Andromeda Builder | Fully fund every project in Andromeda. | The couriers have a school, a spare light and notes to share. |
+| Cartwheel Builder | Fully fund every project in Cartwheel. | The hub is repaired, and another berth is open.               |
 
 ### Achievements card
 
@@ -1204,6 +1196,7 @@ however often Restart lets Ada repeat it:
 | Good Neighbor      | Station jobs and repeatable activities ever completed, of 25 |
 | Friends Everywhere | Optional allies ever made                                    |
 | Community Builder  | Community projects ever funded                               |
+| Galaxy Builder     | Community projects ever funded in that galaxy                |
 | Good Nose          | Penny finds ever made, of 10                                 |
 | Full Palette       | Ship paints ever owned, Classic included                     |
 
