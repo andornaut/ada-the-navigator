@@ -948,8 +948,8 @@ On surrender, play these lines in order in the in-flight overlay.
 Award the last holodisk and the Stardust in the table once. Keep the existing
 holodisk outcome and sixth memory line, then play the map-and-docks exchange.
 
-| Surrender award | Value             |
-| --------------- | ----------------- |
+| Surrender award | Value                    |
+| --------------- | ------------------------ |
 | Stardust        | 100 (once per surrender) |
 
 ### Phantom copy anchor: map and docks: PARTY Admiral Archie
