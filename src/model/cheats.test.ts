@@ -160,7 +160,7 @@ describe("cheats", () => {
       model.cheat(id);
     }
     model.recordAchievement({ kind: "jobCompleted" });
-    model.recordAchievement({ kind: "activityCompleted" });
+    model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
     model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(model.state.achievements.jobs).toBe(jobs + 1);
     expect(model.state.achievements.activities).toBe(activities + 1);

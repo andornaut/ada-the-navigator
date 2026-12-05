@@ -456,9 +456,8 @@ describe("donating at a station", () => {
     expect(model.donationRequest("salvageBeacons")).toEqual({ kind: "refused" });
     model.state.economy.stardust = 1000;
     expect(model.donate("salvageBeacons")).toMatchObject({ funded: true, kind: "paid" });
-    // A funded project counts toward Good Cause.
     expect(model.state.achievements.projects).toEqual(["salvageBeacons"]);
-    expect(model.state.achievements.unlocked).toContain("goodCause");
+    expect(model.state.achievements.unlocked).not.toContain("goodCause");
     expect(model.achievements.find(({ id }) => id === "builder:sunflower")).toMatchObject({
       progress: { have: 1, need: 3 },
       unlocked: false,
@@ -492,16 +491,10 @@ describe("donating at a station", () => {
     flight.velocity = { x: 0, y: 0 };
     flight.dangerFor = 0;
     expect(model.achievementNotice).toBeUndefined();
-    const offered: string[] = [];
-    for (let step = 0; step < 100 && !offered.includes("Good Cause"); step++) {
+    for (let step = 0; step < 24; step++) {
       model.step(0.25, idle);
-      const achievement = model.achievementNotice;
-      if (achievement) {
-        offered.push(achievement.name);
-        model.dismissConversation();
-      }
+      expect(model.achievementNotice).toBeUndefined();
     }
-    expect(offered).toContain("Good Cause");
     expect(model.contextAction).toBe("dock");
     model.interact();
     expect(model.state.docked).toBe(stationId);

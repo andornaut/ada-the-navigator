@@ -3100,6 +3100,9 @@ export class GameModel {
     // A bought shield level adds its capacity to the current charge.
     const after = shipTuning(ECONOMY, this.content, flight.levels).shieldMax;
     flight.shield = Math.min(after, flight.shield + Math.max(0, after - before));
+    if (flight.shield === after && before !== after) {
+      delete flight.secondWindPending;
+    }
   }
   get stationServices(): StationServices | null {
     const flight = this.state.flight;
@@ -3844,15 +3847,18 @@ export class GameModel {
   }
   /** Pays the held activity with the job completion notice and frees the galaxy's slot. */
   private finishActivity(galaxy: GalaxyNumber, completionNote?: string): void {
-    const giver = heldActivity(galaxy, this.state)?.place;
+    const activity = heldActivity(galaxy, this.state);
+    if (!activity) {
+      return;
+    }
     const reward = completeActivity(galaxy, this.state);
     if (!reward) {
       return;
     }
     this.state.progress[galaxy].activityCompleted = true;
     this.state.economy.stardust += reward;
-    this.notifyJobCompletion(galaxy, giver, reward, completionNote);
-    this.recordAchievement({ kind: "activityCompleted" });
+    this.notifyJobCompletion(galaxy, activity.place, reward, completionNote);
+    this.recordAchievement({ id: activity.id, kind: "activityCompleted" });
   }
   private sunflowerApproachCue(flight: FlightState, text: string, viaGrowers: boolean): void {
     this.talk.chapterCue(
@@ -4538,6 +4544,9 @@ export class GameModel {
         event.type === "asteroidDestroyed"
       ) {
         this.markerRegistry.forget({ store: this.markerStore(f) }, event.id);
+      }
+      if (event.type === "shieldRecoveredFromCritical") {
+        this.recordAchievement({ kind: "shieldRecoveredFromCritical" });
       }
       if (event.type === "depleted") {
         if (finishedMap || defeated) {
@@ -6278,7 +6287,7 @@ export class GameModel {
       this.jobMoments.push("jobComplete");
     }
     if (completed) {
-      this.recordAchievement({ galaxy: flight.galaxy, jobType: held.type, kind: "jobCompleted" });
+      this.recordAchievement({ kind: "jobCompleted" });
     }
     return reward;
   }

@@ -1,14 +1,10 @@
 import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
 
 import { type Achievement, type AchievementGoal, ACHIEVEMENTS } from "../data/achievements.ts";
+import { ACTIVITIES, type ActivityId } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS, type OptionalCaptain } from "../data/capitalCaptains.ts";
 import { ECONOMY, type UpgradeTrack, type UpgradeWeapon } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import {
-  type JobType,
-  STATION_JOB_CHECKLIST_ORDER,
-  STATION_JOB_TYPE_LABELS,
-} from "../data/jobs.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import type { GalaxyNumber, Weapon } from "../data/types.ts";
 import { exploredPercent } from "./explored.ts";
@@ -25,11 +21,6 @@ import { UPGRADE_WEAPONS } from "./weapons.ts";
 
 /** One entry on the Achievements card, in Gameplay's table order. */
 export interface AchievementView {
-  readonly checklist?: readonly {
-    readonly checked: boolean;
-    readonly id: JobType | "twoGalaxies";
-    readonly label: string;
-  }[];
   readonly condition: string;
   readonly id: string;
   readonly name: string;
@@ -46,7 +37,6 @@ export interface AchievementState {
   jobs: number;
   /** The highest Local Map coverage reached in each galaxy. */
   mapped?: Partial<Record<GalaxyNumber, number>>;
-  stationJobs?: Partial<Record<GalaxyNumber, { count: number; types: JobType[] }>>;
   /** Legacy one-captain fact, with no encounter identity. */
   captainDefeated?: true;
   defeatedCaptains?: OptionalCaptain[];
@@ -58,6 +48,8 @@ export interface AchievementState {
   highestAmmo?: number;
   homeAgain?: true;
   activities: number;
+  completedActivities?: ActivityId[];
+  secondWind?: true;
   allies: string[];
   projects: string[];
   /** Retired achievement facts, retained for old saves. */
@@ -79,7 +71,6 @@ export interface AchievementTotals {
   /** Landmarks to chart, by galaxy number 1 to 4. */
   readonly landmarks: Readonly<Record<number, number>>;
   readonly paints: number;
-  readonly projects: number;
 }
 
 const WEAPONS = ["laser", ...UPGRADE_WEAPONS] as const;
@@ -90,24 +81,23 @@ const trackFinalLevel = (track: UpgradeTrack): number => ECONOMY.trackPrices[tra
 const PROJECT_IDS_BY_GALAXY = new Map(
   GALAXY_NUMBERS.map((galaxy) => [galaxy, new Set(galaxyProjects(galaxy).map(({ id }) => id))]),
 );
-const PROJECT_IDS = new Set([...PROJECT_IDS_BY_GALAXY.values()].flatMap((ids) => [...ids]));
 
-/** Each game's real roster, projects, landmarks and paints. */
+/** Each game's real roster, landmarks and paints. */
 export const ACHIEVEMENT_TOTALS: AchievementTotals = {
   allies: FINALE_ALLY_IDS.size,
   landmarks: Object.fromEntries(
     GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
   ),
   paints: Object.keys(ECONOMY.paints).length,
-  projects: PROJECT_IDS.size,
 };
 
 /** What the game records as its repeatable activities, jobs and collections occur. */
 export type AchievementEvent =
-  | { readonly kind: "activityCompleted" }
-  | { readonly kind: "jobCompleted"; readonly galaxy?: GalaxyNumber; readonly jobType?: JobType }
+  | { readonly id: ActivityId; readonly kind: "activityCompleted" }
+  | { readonly kind: "jobCompleted" }
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
-  | { readonly id: string; readonly kind: "projectFunded" };
+  | { readonly id: string; readonly kind: "projectFunded" }
+  | { readonly kind: "shieldRecoveredFromCritical" };
 
 /** The story progress the story achievements read when they are reached. */
 export type AchievementGame = Pick<GameState, "economy" | "progress" | "prologueSeen">;
@@ -128,7 +118,7 @@ export function newAchievements(): AchievementState {
   };
 }
 
-const addOnce = (list: string[], id: string): void => {
+const addOnce = <T extends string>(list: T[], id: T): void => {
   if (!list.includes(id)) {
     list.push(id);
   }
@@ -138,17 +128,13 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
   switch (event.kind) {
     case "activityCompleted":
       achievements.activities++;
+      addOnce((achievements.completedActivities ??= []), event.id);
       return;
     case "jobCompleted":
       achievements.jobs++;
-      if (event.galaxy !== undefined && event.jobType !== undefined) {
-        const jobs = (achievements.stationJobs ??= {});
-        const local = (jobs[event.galaxy] ??= { count: 0, types: [] });
-        local.count++;
-        if (!local.types.includes(event.jobType)) {
-          local.types.push(event.jobType);
-        }
-      }
+      return;
+    case "shieldRecoveredFromCritical":
+      achievements.secondWind = true;
       return;
     case "landmarkCharted":
       addOnce((achievements.charted[event.galaxy] ??= []), event.id);
@@ -277,16 +263,11 @@ export function recordSavedAchievementFacts(
       }
     }
   }
-  // Station news proves one success and one job type in each galaxy.
   for (const galaxy of GALAXY_NUMBERS) {
     recordMappedCoverage(achievements, galaxy, progress[galaxy].explored);
-    const type = progress[galaxy].lastCompletedStationJob;
-    if (type !== undefined) {
-      const jobs = (achievements.stationJobs ??= {});
-      const local = (jobs[galaxy] ??= { count: 1, types: [] });
-      if (!local.types.includes(type)) {
-        local.types.push(type);
-      }
+    const activity = ACTIVITIES[galaxy];
+    if (activity && progress[galaxy].activityCompleted === true) {
+      addOnce((achievements.completedActivities ??= []), activity.id);
     }
   }
 }
@@ -311,12 +292,6 @@ const knownCount = (values: readonly string[], ids: ReadonlySet<string>): number
 
 const charted = (achievements: AchievementState, galaxy: number): number =>
   achievements.charted[galaxy]?.length ?? 0;
-
-const completedJobType = (achievements: AchievementState, type: JobType): boolean =>
-  Object.values(achievements.stationJobs ?? {}).some(({ types }) => types.includes(type));
-
-const jobsInTwoGalaxies = (achievements: AchievementState): boolean =>
-  Object.values(achievements.stationJobs ?? {}).filter(({ count }) => count > 0).length >= 2;
 
 /** An achievement's count toward it; a need of zero means its system is not built yet. */
 export function achievementProgress(
@@ -392,21 +367,10 @@ export function achievementProgress(
       return { have: achievements.defeats ?? 0, need: goal.need };
     case "jobs":
       return { have: achievements.jobs, need: goal.need };
-    case "localJobs":
-      return {
-        have: Math.max(
-          0,
-          ...Object.values(achievements.stationJobs ?? {}).map(({ count }) => count),
-        ),
-        need: goal.need,
-      };
-    case "jobTypes":
-      return {
-        have:
-          STATION_JOB_CHECKLIST_ORDER.filter((type) => completedJobType(achievements, type))
-            .length + Number(jobsInTwoGalaxies(achievements)),
-        need: STATION_JOB_CHECKLIST_ORDER.length + 1,
-      };
+    case "activities":
+      return { have: achievements.completedActivities?.length ?? 0, need: goal.need };
+    case "secondWind":
+      return { have: Number(achievements.secondWind === true), need: 1 };
     case "captain":
       return {
         have: Math.max(
@@ -423,11 +387,6 @@ export function achievementProgress(
       const projects = PROJECT_IDS_BY_GALAXY.get(goal.galaxy)!;
       return { have: knownCount(achievements.projects, projects), need: projects.size };
     }
-    case "projects":
-      return {
-        have: knownCount(achievements.projects, PROJECT_IDS),
-        need: totals.projects > 0 ? goal.need : 0,
-      };
     case "paints":
       return { have: achievements.paints.length, need: totals.paints };
     default:
@@ -441,20 +400,6 @@ export function achievementViews(state: Readonly<AchievementState>): readonly Ac
     const unlocked = state.unlocked.includes(id);
     const progress = achievementProgress(ACHIEVEMENT_TOTALS, goal, state);
     return {
-      ...(goal.kind === "jobTypes" && {
-        checklist: [
-          ...STATION_JOB_CHECKLIST_ORDER.map((type) => ({
-            checked: completedJobType(state, type),
-            id: type,
-            label: STATION_JOB_TYPE_LABELS[type],
-          })),
-          {
-            checked: jobsInTwoGalaxies(state),
-            id: "twoGalaxies" as const,
-            label: "Help in at least two galaxies",
-          },
-        ],
-      }),
       condition,
       id,
       name,
@@ -485,6 +430,7 @@ const counted = {
 };
 
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
+  activities: counted,
   allies: counted,
   ammo: counted,
   builder: counted,
@@ -500,17 +446,15 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   },
   defeats: counted,
   homeAgain: counted,
-  jobTypes: counted,
   jobs: counted,
-  localJobs: counted,
   mapAll: counted,
   mapOne: counted,
   paints: counted,
-  projects: counted,
   prologue: {
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
+  secondWind: counted,
   trackLevel: counted,
   tracksMaxed: counted,
   weaponLevel: counted,

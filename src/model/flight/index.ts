@@ -996,9 +996,26 @@ export function stepFlight(
       }
     }
     flight.dangerFor = inDanger(content, viewportWidth, flight) ? flight.dangerFor + slice : 0;
+    const shieldBeforeRecharge = flight.shield;
+    // The slice advances the timer before combat. Only admitted damage resets it to zero.
+    if (
+      flight.sinceDamage === 0 &&
+      shieldBeforeRecharge > 0 &&
+      shieldBeforeRecharge <= ship.shieldMax * 0.1
+    ) {
+      flight.secondWindPending = true;
+    }
     rechargeShield(ship, slice, flight);
     if (flight.shield <= 0) {
+      delete flight.secondWindPending;
       events.push({ type: "depleted" });
+    } else if (
+      flight.secondWindPending &&
+      shieldBeforeRecharge < ship.shieldMax &&
+      flight.shield === ship.shieldMax
+    ) {
+      delete flight.secondWindPending;
+      events.push({ type: "shieldRecoveredFromCritical" });
     }
   }
   if (flight.topology) {

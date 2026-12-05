@@ -101,6 +101,7 @@ describe("activity completion eligibility and run lifecycle", () => {
     model.state.flight!.cargo = 100;
     model.interact();
     expect(model.state.progress[2].activityCompleted).toBe(true);
+    expect(model.state.achievements.completedActivities).toEqual(["miningContract"]);
     expect(model.state.progress[1].activityCompleted).toBeUndefined();
     const paid = model.state.economy.stardust;
     const count = model.state.achievements.activities;

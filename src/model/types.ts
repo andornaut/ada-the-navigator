@@ -256,6 +256,8 @@ export interface FlightState {
   facing: Vec;
   shield: number;
   sinceDamage: number;
+  /** Survived damage at critical shields during this flight. */
+  secondWindPending?: true;
   /** Unused paid recharge as a fraction of maximum capacity, at most 0.01. */
   shieldRechargeCredit?: number;
   /** Cumulative whole ore paid for recharge, including credit not consumed yet. */
@@ -568,6 +570,7 @@ export interface FlightLogEntry {
 
 export type FlightEvent =
   | { type: "depleted" }
+  | { type: "shieldRecoveredFromCritical" }
   | { type: "cartwheelPatrolWarning" }
   | { type: "earlyEncounterCue"; encounter: EarlyEncounterState["kind"]; id: string }
   /** The equipped weapon ran out of ammunition and Ada switched to Laser. */

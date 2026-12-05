@@ -251,3 +251,101 @@ describe("ore-funded shield recharge", () => {
     }
   });
 });
+
+describe("Second Wind", () => {
+  function hit(model: GameModel, damage: number): void {
+    const flight = model.state.flight!;
+    flight.shots = [
+      {
+        ...flight.player,
+        damage,
+        enemy: true,
+        hitIds: [],
+        id: "second-wind-hit",
+        life: 1,
+        piercing: false,
+        velocity: { x: 0, y: 0 },
+      },
+    ];
+    model.step(0.01, idle);
+  }
+
+  function finishRecharge(model: GameModel): void {
+    const flight = model.state.flight!;
+    calm(flight);
+    flight.cargo = 60;
+    flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+    model.step(CONTENT.tuning.shieldFillSeconds, idle);
+    expect(flight.shield).toBe(model.shieldMax);
+  }
+
+  it("survives at exactly 10%, then reaches full by recharge after Continue", () => {
+    const model = launched();
+    const flight = model.state.flight!;
+    flight.shield = 2;
+    hit(model, 1);
+    expect(flight.shield).toBe(1);
+    expect(flight.secondWindPending).toBe(true);
+    expect(model.state.achievements.unlocked).not.toContain("secondWind");
+    const saved = model.saveDocument();
+    const continued = relaunch(CONTENT, saved);
+    expect(continued.state.flight!.secondWindPending).toBe(true);
+    finishRecharge(continued);
+    expect(
+      continued.flightEvents.filter(({ type }) => type === "shieldRecoveredFromCritical"),
+    ).toEqual([{ type: "shieldRecoveredFromCritical" }]);
+    expect(continued.state.flight!.secondWindPending).toBeUndefined();
+    continued.step(0.01, idle);
+    expect(continued.flightEvents.some(({ type }) => type === "shieldRecoveredFromCritical")).toBe(
+      false,
+    );
+    expect(continued.state.achievements.unlocked.filter((id) => id === "secondWind")).toHaveLength(
+      1,
+    );
+    expect(relaunch(CONTENT, continued.save()).state.achievements.unlocked).toContain("secondWind");
+  });
+
+  it.each([false, true])("requires qualifying damage before recharge, hit=%s", (takesDamage) => {
+    const model = launched();
+    const flight = model.state.flight!;
+    flight.shield = takesDamage ? 2.01 : 1;
+    if (takesDamage) {
+      hit(model, 1);
+    }
+    expect(flight.secondWindPending).toBeUndefined();
+    finishRecharge(model);
+    expect(model.state.achievements.unlocked).not.toContain("secondWind");
+  });
+
+  it.each([false, true])("ends the attempt on leaving the flight, depleted=%s", (depleted) => {
+    const model = launched();
+    const flight = model.state.flight!;
+    flight.shield = 2;
+    hit(model, 1);
+    expect(flight.secondWindPending).toBe(true);
+    if (depleted) {
+      hit(model, 1);
+      expect(flight.secondWindPending).toBeUndefined();
+    } else {
+      model.returnHome();
+    }
+    expect(model.state.flight).toBeNull();
+    model.startGalaxy(1);
+    expect(model.state.flight?.secondWindPending).toBeUndefined();
+    expect(model.state.flight?.shield).toBe(model.shieldMax);
+    expect(model.state.achievements.unlocked).not.toContain("secondWind");
+  });
+
+  it("does not consume the attempt as a success on a shield equipment change", () => {
+    const model = launched();
+    const flight = model.state.flight!;
+    flight.shield = 2;
+    hit(model, 1);
+    expect(flight.secondWindPending).toBe(true);
+    expect(model.cheat("unlockAllEquipment")).toBe(true);
+    expect(model.shieldMax).toBeGreaterThan(10);
+    expect(flight.shield).toBeLessThan(model.shieldMax);
+    expect(model.state.achievements.unlocked).not.toContain("secondWind");
+    expect(flight.secondWindPending).toBe(true);
+  });
+});

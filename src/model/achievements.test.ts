@@ -52,10 +52,9 @@ describe("Gameplay's achievements", () => {
       "fullCircle",
       "sixFullCircles",
       "helpingHand",
-      "localRegular",
-      "goodNeighbor",
+      "reliableHand",
+      "backForMore",
       "friendsEverywhere",
-      "goodCause",
       "fullPalette",
       "fullyArmed",
       "completeArsenal",
@@ -64,6 +63,7 @@ describe("Gameplay's achievements", () => {
       "fullMagazine",
       "seasonedPilot",
       "veteranNavigator",
+      "secondWind",
     ]);
     expect(ACHIEVEMENTS).toHaveLength(26);
     expect(
@@ -87,7 +87,15 @@ describe("Gameplay's achievements", () => {
   it("counts unique active unlocks across the entire catalog", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const history = model.state.achievements.unlocked;
-    history.push("steadyHands", "communityBuilder", "blockadeBreaker", "project:greenhouseRing");
+    history.push(
+      "steadyHands",
+      "communityBuilder",
+      "blockadeBreaker",
+      "project:greenhouseRing",
+      "goodCause",
+      "goodNeighbor",
+      "localRegular",
+    );
     expect(model.achievementUnlockedPercent).toBe(0);
     history.push(ACHIEVEMENTS[0]!.id, ACHIEVEMENTS[0]!.id);
     expect(model.achievementUnlockedPercent).toBe(Math.floor(100 / ACHIEVEMENTS.length));
@@ -105,8 +113,8 @@ describe("Gameplay's achievements", () => {
       "astrasAtlas",
       "fullCircle",
       "sixFullCircles",
-      "localRegular",
-      "goodNeighbor",
+      "reliableHand",
+      "backForMore",
       "friendsEverywhere",
       "fullPalette",
       "fullyArmed",
@@ -287,11 +295,10 @@ describe("collections and helping", () => {
   it("keeps unavailable totals locked even when their retained counters are positive", () => {
     const state = newAchievements();
     state.allies = ["friend"];
-    state.projects = ["project"];
     state.paints = ["classic"];
-    const totals = { allies: 0, landmarks: {}, paints: 0, projects: 0 };
+    const totals = { allies: 0, landmarks: {}, paints: 0 };
     const catalog = ACHIEVEMENTS.filter(({ goal }) =>
-      ["allies", "projects", "paints", "chartOne", "chartAll"].includes(goal.kind),
+      ["allies", "paints", "chartOne", "chartAll"].includes(goal.kind),
     );
     expect(catalog.length).toBeGreaterThan(0);
     expect(unlockAchievements(catalog, totals, state, newGameState())).toEqual([]);
@@ -309,71 +316,62 @@ describe("collections and helping", () => {
     expect(view(model, "Full Palette").progress).toBeUndefined();
   });
 
-  it("counts successful jobs by local galaxy and distinct types across galaxies", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    expect(view(model, "Good Neighbor").progress).toEqual({ have: 0, need: 5 });
-    for (let index = 0; index < 25; index++) {
-      model.recordAchievement({ kind: "activityCompleted" });
-    }
-    for (let index = 0; index < 4; index++) {
-      model.recordAchievement({ galaxy: 1, jobType: "delivery", kind: "jobCompleted" });
-    }
-    model.recordAchievement({ galaxy: 2, jobType: "survey", kind: "jobCompleted" });
-    expect(unlocked(model)).toEqual([id("Helping Hand")]);
-    expect(view(model, "Local Regular").progress).toEqual({ have: 4, need: 5 });
-    expect(view(model, "Good Neighbor").checklist).toEqual([
-      { checked: true, id: "survey", label: "Survey" },
-      { checked: false, id: "hunt", label: "Hunt" },
-      { checked: true, id: "delivery", label: "Delivery" },
-      { checked: false, id: "rescue", label: "Rescue" },
-      { checked: true, id: "twoGalaxies", label: "Help in at least two galaxies" },
-    ]);
-    model.recordAchievement({ galaxy: 1, jobType: "hunt", kind: "jobCompleted" });
-    model.recordAchievement({ galaxy: 3, jobType: "rescue", kind: "jobCompleted" });
-    expect(unlocked(model)).toEqual([id("Helping Hand"), id("Local Regular"), id("Good Neighbor")]);
-    expect(relaunch(CONTENT, model.save()).state.achievements).toEqual(model.state.achievements);
-  });
-
-  it("requires a second galaxy even with all four types, and accepts a repeat type there", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    for (const jobType of ["survey", "hunt", "delivery", "rescue"] as const) {
-      model.recordAchievement({ galaxy: 1, jobType, kind: "jobCompleted" });
-    }
-    expect(view(model, "Good Neighbor")).toMatchObject({
-      progress: { have: 4, need: 5 },
-      unlocked: false,
-    });
-    expect(view(model, "Good Neighbor").checklist?.at(-1)?.checked).toBe(false);
-    model.recordAchievement({ galaxy: 2, jobType: "delivery", kind: "jobCompleted" });
-    expect(view(model, "Good Neighbor").unlocked).toBe(true);
-  });
-
-  it("backfills only verified legacy job facts and preserves the older Good Neighbor unlock", () => {
-    const base = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
-    base.achievements.jobs = 30;
-    base.achievements.unlocked = ["goodNeighbor"];
-    base.progress[1].lastCompletedStationJob = "delivery";
-    base.progress[2].lastCompletedStationJob = "delivery";
-    base.progress[6].lastCompletedStationJob = "rescue";
-    const model = relaunch(CONTENT, base);
-    expect(view(model, "Local Regular").progress).toEqual({ have: 1, need: 5 });
-    expect(view(model, "Good Neighbor").unlocked).toBe(true);
-    expect(view(model, "Good Neighbor").checklist?.filter(({ checked }) => checked)).toHaveLength(
-      3,
-    );
+  it("counts lifetime jobs separately from activities and restores the tenth without replay", () => {
+    const save = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
+    save.achievements.jobs = 9;
+    save.achievements.unlocked = ["goodNeighbor", "goodCause", "localRegular", "helpingHand"];
+    save.progress[1].lastCompletedStationJob = "delivery";
+    save.progress[2].lastCompletedStationJob = "survey";
+    const model = relaunch(CONTENT, save);
+    expect(view(model, "Reliable Hand").progress).toEqual({ have: 9, need: 10 });
+    model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
+    expect(view(model, "Reliable Hand").progress).toEqual({ have: 9, need: 10 });
+    model.recordAchievement({ kind: "jobCompleted" });
+    expect(view(model, "Reliable Hand").unlocked).toBe(true);
     const resumed = relaunch(CONTENT, model.save());
-    expect(resumed.state.achievements.stationJobs).toEqual(model.state.achievements.stationJobs);
+    expect(unlocked(resumed)).toEqual([
+      "goodNeighbor",
+      "goodCause",
+      "localRegular",
+      "helpingHand",
+      "reliableHand",
+    ]);
+    expect(
+      resumed.achievements.some(({ id }) =>
+        ["goodCause", "goodNeighbor", "localRegular"].includes(id),
+      ),
+    ).toBe(false);
     expect(resumed.achievementNotice).toBeUndefined();
   });
 
-  it("counts landmarks and projects toward the game's own totals", () => {
+  it("backfills first-completion flags only, then counts each run ID once through rewind", () => {
+    const save = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
+    save.achievements.activities = 80;
+    save.progress[4].activityCompleted = true;
+    save.progress[6].activityCompleted = true;
+    const model = relaunch(CONTENT, rewindCampaign(save));
+    expect(view(model, "Back for More").progress).toEqual({ have: 2, need: 3 });
+    model.recordAchievement({ id: "dockRepairRun", kind: "activityCompleted" });
+    expect(view(model, "Back for More").progress).toEqual({ have: 2, need: 3 });
+    model.recordAchievement({ id: "miningContract", kind: "activityCompleted" });
+    expect(view(model, "Back for More").unlocked).toBe(true);
+    expect(model.state.achievements.completedActivities).toEqual([
+      "threadNeedle",
+      "dockRepairRun",
+      "miningContract",
+    ]);
+    expect(relaunch(CONTENT, model.save()).state.achievements.completedActivities).toEqual(
+      model.state.achievements.completedActivities,
+    );
+  });
+
+  it("counts landmarks and projects toward their own catalogs", () => {
     expect(ACHIEVEMENT_TOTALS).toEqual({
       allies: 19,
       landmarks: Object.fromEntries(
         GALAXY_NUMBERS.map((galaxy) => [galaxy, landmarkSites(galaxy).length]),
       ),
       paints: Object.keys(ECONOMY.paints).length,
-      projects: Object.values(PROJECTS).flat().length,
     });
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     for (const site of landmarkSites(2).slice(0, 3)) {
@@ -384,7 +382,7 @@ describe("collections and helping", () => {
       have: 3,
       need: landmarkSites(2).length,
     });
-    expect(unlocked(model)).toEqual([id("Good Cause")]);
+    expect(unlocked(model)).toEqual([]);
     expect(view(model, "Sunflower Builder").progress).toEqual({ have: 1, need: 3 });
     expect(view(model, "Cartwheel Builder").progress).toEqual({ have: 0, need: 2 });
     for (const site of landmarkSites(2).slice(3)) {
@@ -413,7 +411,7 @@ describe("collections and helping", () => {
   it("counts Astra's Atlas over all six galaxies and exposes the eligible ally total", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.progress[1].activityCompleted = true;
-    model.recordAchievement({ kind: "activityCompleted" });
+    model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
     for (const galaxy of [1, 2, 3] as const) {
       for (const site of landmarkSites(galaxy)) {
         model.recordAchievement({ galaxy, id: site.id, kind: "landmarkCharted" });
@@ -432,12 +430,11 @@ describe("collections and helping", () => {
     });
   });
 
-  it("counts charting, allies and projects toward the totals their systems supply", () => {
+  it("counts charting and allies toward the totals their systems supply", () => {
     const totals: AchievementTotals = {
       ...ACHIEVEMENT_TOTALS,
       allies: 2,
       landmarks: { 1: 2, 2: 2, 3: 2, 4: 1, 5: 1, 6: 1 },
-      projects: 3,
     };
     const state = newAchievements();
     const game = newGameState();
@@ -453,10 +450,7 @@ describe("collections and helping", () => {
     recordCampaignAchievementFacts(state, game.progress);
     recordAchievement(state, { id: "greenhouseRing", kind: "projectFunded" });
     const names = (list: readonly { readonly name: string }[]) => list.map(({ name }) => name);
-    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([
-      "Cartographer",
-      "Good Cause",
-    ]);
+    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual(["Cartographer"]);
     game.progress[2].activityCompleted = true;
     recordCampaignAchievementFacts(state, game.progress);
     recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
@@ -661,7 +655,7 @@ describe("notices and persistence", () => {
         "builder:needle",
         "builder:andromeda",
         "builder:cartwheel",
-        "goodCause",
+        "backForMore",
       ]),
     );
     expect(unlocked(model).filter((id) => id.startsWith("project:"))).toEqual([
@@ -676,9 +670,9 @@ describe("notices and persistence", () => {
     expect(model.achievementNotice).toBeUndefined();
     const last = relaunch(CONTENT, silentlyRestored);
     last.state.progress[5].activityCompleted = true;
-    last.recordAchievement({ kind: "activityCompleted" });
+    last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
     expect(view(last, "Friends Everywhere").unlocked).toBe(true);
-    last.recordAchievement({ kind: "activityCompleted" });
+    last.recordAchievement({ id: "courierRun", kind: "activityCompleted" });
     expect(last.state.achievements.allies.filter((id) => id === "pip")).toHaveLength(1);
     last.restart();
     expect(view(last, "Friends Everywhere").unlocked).toBe(true);
@@ -691,7 +685,7 @@ describe("notices and persistence", () => {
     model.recordAchievement({ kind: "jobCompleted" });
     model.recordAchievement({ galaxy: 1, id: "nebula", kind: "landmarkCharted" });
     model.state.economy.paints.push("iris");
-    model.recordAchievement({ kind: "activityCompleted" });
+    model.recordAchievement({ id: "supplyRun", kind: "activityCompleted" });
     model.restart();
     expect(model.state.started).toBe(false);
     expect(model.state.economy.paints).toEqual([ECONOMY.defaultPaint]);

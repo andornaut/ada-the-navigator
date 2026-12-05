@@ -193,25 +193,6 @@ const destinationIds: Record<number, readonly string[]> = {
   6: PHANTOM_DESTINATIONS,
 };
 /** Saved achievement counts and identities, including optional lifetime blockade ids. */
-function achievementStationJobs(value: unknown): boolean {
-  return (
-    value === undefined ||
-    (isRecord(value) &&
-      Object.entries(value).every(
-        ([galaxy, local]) =>
-          GALAXY_NUMBERS.some((id) => galaxy === String(id)) &&
-          isRecord(local) &&
-          Number.isSafeInteger(local.count) &&
-          Number(local.count) > 0 &&
-          Array.isArray(local.types) &&
-          local.types.length > 0 &&
-          local.types.length <= Number(local.count) &&
-          new Set(local.types).size === local.types.length &&
-          local.types.every((type) => JOB_TYPES.some((job) => job === type)),
-      ))
-  );
-}
-
 function achievementQuantities(
   value: unknown,
   maximum: (id: string) => number | undefined,
@@ -278,8 +259,13 @@ function achievementState(value: unknown): boolean {
           : undefined,
       1,
     ) &&
-    achievementStationJobs(value.stationJobs) &&
-    ["captainDefeated", "smoothFlight", "homeAgain"].every(
+    (value.completedActivities === undefined ||
+      (Array.isArray(value.completedActivities) &&
+        new Set(value.completedActivities).size === value.completedActivities.length &&
+        value.completedActivities.every((id) =>
+          Object.values(ACTIVITIES).some((activity) => activity.id === id),
+        ))) &&
+    ["captainDefeated", "smoothFlight", "homeAgain", "secondWind"].every(
       (key) => value[key] === undefined || value[key] === true,
     ) &&
     (value.defeatedCaptains === undefined ||
@@ -1900,6 +1886,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           "weaponSwitchFor",
         ].every((k) => nonnegative(f[k])) ||
         !rechargeState(f) ||
+        (f.secondWindPending !== undefined &&
+          (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
         (f.trackedJob !== undefined && f.trackedJob !== null && typeof f.trackedJob !== "string") ||
         (f.projectTrackStation !== undefined && typeof f.projectTrackStation !== "string") ||
         (f.trackedOther !== undefined &&

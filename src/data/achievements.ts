@@ -12,13 +12,11 @@ export type AchievementGoal =
   | { readonly kind: "mapOne" }
   | { readonly kind: "mapAll" }
   | { readonly kind: "jobs"; readonly need: number }
-  | { readonly kind: "localJobs"; readonly need: number }
-  | { readonly kind: "jobTypes" }
+  | { readonly kind: "activities"; readonly need: number }
   | { readonly kind: "captain"; readonly need: number }
   | { readonly kind: "homeAgain" }
   | { readonly kind: "allies" }
   | { readonly kind: "builder"; readonly galaxy: GalaxyNumber }
-  | { readonly kind: "projects"; readonly need: number }
   /** Ship paints owned, Classic included, of every paint. */
   | { readonly kind: "paints" }
   | { readonly kind: "weaponLevel" }
@@ -26,7 +24,8 @@ export type AchievementGoal =
   | { readonly kind: "trackLevel" }
   | { readonly kind: "tracksMaxed" }
   | { readonly kind: "ammo" }
-  | { readonly kind: "defeats"; readonly need: number };
+  | { readonly kind: "defeats"; readonly need: number }
+  | { readonly kind: "secondWind" };
 
 export interface Achievement {
   readonly astra: string;
@@ -113,20 +112,20 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Helping Hand",
   },
   {
-    astra: "Five jobs in one galaxy. Think they’ve learned our names yet?",
-    condition: "Complete five station jobs in one galaxy.",
+    astra: "Ten jobs done. We’re getting very good at showing up.",
+    condition: "Complete 10 station jobs.",
     counted: true,
-    goal: { kind: "localJobs", need: 5 },
-    id: "localRegular",
-    name: "Local Regular",
+    goal: { kind: "jobs", need: 10 },
+    id: "reliableHand",
+    name: "Reliable Hand",
   },
   {
-    astra: "Surveyor, hunter, courier and rescuer. We’ll need a bigger name tag.",
-    condition: "Complete a Survey, Hunt, Delivery and Rescue across at least two galaxies.",
+    astra: "Three different runs. Penny packs for all of them now.",
+    condition: "Complete three different repeatable activities.",
     counted: true,
-    goal: { kind: "jobTypes" },
-    id: "goodNeighbor",
-    name: "Good Neighbor",
+    goal: { kind: "activities", need: 3 },
+    id: "backForMore",
+    name: "Back for More",
   },
   {
     astra: "Every ally is ready to answer our call.",
@@ -135,14 +134,6 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "allies" },
     id: "friendsEverywhere",
     name: "Friends Everywhere",
-  },
-  {
-    astra: "Your first community project is ready.",
-    condition: "Fund a community project.",
-    counted: false,
-    goal: { kind: "projects", need: 1 },
-    id: "goodCause",
-    name: "Good Cause",
   },
   {
     astra: "Every paint scheme is ready to wear.",
@@ -207,6 +198,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "defeats", need: 1000 },
     id: "veteranNavigator",
     name: "Veteran Navigator",
+  },
+  {
+    astra: "Shields full again. You can let go of the seat now, Penny.",
+    condition: "Recharge from 10% shields or lower to full during one flight.",
+    counted: false,
+    goal: { kind: "secondWind" },
+    id: "secondWind",
+    name: "Second Wind",
   },
 ];
 
