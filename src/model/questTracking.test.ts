@@ -230,6 +230,50 @@ describe("edge marker point tracking", () => {
     expect(progress).toEqual(before);
   });
 
+  it("tracks a retained unknown point again from the same modal after stopping it at 8600", () => {
+    const { flight, growers, model, progress } = fixture();
+    progress.known = progress.known.filter((id) => id !== growers.id);
+    const knowledge = markerKnowledgeStore(progress, flight, (id) => id === growers.id);
+    knowledge.set(growers.id, "sensed");
+    growers.y = 2000;
+    const findMarker = () =>
+      model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === growers.id);
+    expect(model.toggleMarkerPointTracking(findMarker()!)).toBe(true);
+
+    growers.y = 8600;
+    flight.world.notables[growers.id] = growers;
+    flight.objects = flight.objects.filter(({ id }) => id !== growers.id);
+    const far = findMarker()!;
+    const otherView = findMarker()!;
+    expect(model.markerDetails(far)).toMatchObject({
+      kind: "point",
+      point: { distance: 8600, identified: false },
+    });
+    expect(model.markerPointTracking(far)).toEqual({ kind: "other", tracked: true });
+    expect(model.toggleMarkerPointTracking(far)).toBe(true);
+    expect(findMarker()).toBeUndefined();
+    expect(model.markerPointTracking(otherView)).toBeNull();
+    expect(model.markerPointTracking(far)).toEqual({ kind: "other", tracked: false });
+    expect(model.toggleMarkerPointTracking(far)).toBe(true);
+    expect(findMarker()).toMatchObject({
+      id: growers.id,
+      identified: false,
+      trackedLabel: "Unknown signal",
+    });
+    expect(knowledge.get(growers.id)).toBe("sensed");
+    expect(progress.charted).toEqual([]);
+
+    expect(model.toggleMarkerPointTracking(far)).toBe(true);
+    flight.world.notables[growers.id] = null;
+    expect(model.markerPointTracking(far)).toBeNull();
+    expect(model.toggleMarkerPointTracking(far)).toBe(false);
+    flight.world.notables[growers.id] = growers;
+    knowledge.set(growers.id, "identified");
+    expect(model.markerPointTracking(far)).toBeNull();
+    expect(model.toggleMarkerPointTracking(far)).toBe(false);
+    expect(flight.trackedOther).toBeUndefined();
+  });
+
   it("revalidates the flight, marker disclosure, quests and live target before changing the track", () => {
     const { flight, growers, model, progress, salvagers } = fixture();
     progress.known = progress.known.filter((id) => id !== growers.id);

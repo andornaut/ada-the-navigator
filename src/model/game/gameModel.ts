@@ -679,6 +679,8 @@ export class GameModel {
     {
       area: Rect;
       flight: FlightState;
+      /** A live point this projection stopped tracking while its Details modal was open. */
+      stoppedPoint?: { readonly id: string; readonly identified: boolean };
       /** Each tracked waypoint's quest, by the waypoint's id. */
       waypoints: ReadonlyMap<string, string>;
     }
@@ -1752,11 +1754,18 @@ export class GameModel {
     if (!track) {
       return false;
     }
-    const { action, flight, id } = track;
+    const { action, flight, id, view } = track;
     if (action.tracked) {
       delete flight.trackedOther;
+      if (this.markerPoint(flight, id)) {
+        this.markerViews.set(marker, {
+          ...view,
+          stoppedPoint: { id, identified: marker.identified },
+        });
+      }
     } else {
       flight.trackedOther = { id };
+      delete view.stoppedPoint;
     }
     return true;
   }
@@ -1767,7 +1776,7 @@ export class GameModel {
     if (!live || live.details.kind !== "point") {
       return null;
     }
-    const { current, details, flight } = live;
+    const { current, details, flight, view } = live;
     const tracked = flight.trackedOther?.id === current.id;
     if (!tracked && !this.markerPoint(flight, current.id)) {
       return null;
@@ -1777,7 +1786,7 @@ export class GameModel {
       identified && (symbol === "station" || symbol === "hostileStation")
         ? ("station" as const)
         : ("other" as const);
-    return { action: { kind, tracked }, flight, id: current.id };
+    return { action: { kind, tracked }, flight, id: current.id, view };
   }
 
   private liveMarkerDetails(
@@ -1801,7 +1810,22 @@ export class GameModel {
       view.area,
       true,
     );
-    const current = markers.find(({ id }) => id === marker.id);
+    let current: PennyMarker | undefined = markers.find(({ id }) => id === marker.id);
+    // Stopping a distant point can remove its edge marker while the same Details modal is open.
+    // Only that marker's own successful Stop can admit an unprojected physical point here.
+    if (
+      !current &&
+      options.allowTrackedLabelChange &&
+      view.stoppedPoint?.id === marker.id &&
+      view.stoppedPoint.identified === marker.identified &&
+      !waypoints.has(marker.id) &&
+      !this.revealedPlaces(flight).some(({ id }) => id === marker.id)
+    ) {
+      const point = this.markerPoint(flight, marker.id);
+      if (point) {
+        current = { ...point, identified: point.known || known.has(point.id) };
+      }
+    }
     if (
       !current ||
       current.identified !== marker.identified ||
@@ -1820,7 +1844,7 @@ export class GameModel {
       { known, storyTargets, waypoints },
       current,
     );
-    return { current, details, flight };
+    return { current, details, flight, view };
   }
 
   /** Retained presentation facade; all targets now use the same registry. */
