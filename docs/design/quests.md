@@ -39,3 +39,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0534 | Stabilize tracked badges along viewport edges                                | [ada-0534.md](../work/ada-0534.md) |
 | ada-0536 | Flatten station job payouts and ship Cartwheel ore                           | [ada-0536.md](../work/ada-0536.md) |
 | ada-0537 | Raise the Cartwheel story ore milestones                                     | [ada-0537.md](../work/ada-0537.md) |
+| ada-0542 | Place in-world POI markers above their artwork                               | [ada-0542.md](../work/ada-0542.md) |
