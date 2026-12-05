@@ -43,7 +43,9 @@ import {
 // entry styles; replace the entry styles once Art's design lands.
 
 export interface AchievementEntry {
+  readonly checklist?: readonly { readonly label: string; readonly checked: boolean }[];
   readonly condition: string;
+  readonly id: string;
   readonly name: string;
   readonly progress?: { readonly have: number; readonly need: number };
   readonly unlocked: boolean;
@@ -55,8 +57,12 @@ export interface AchievementsLabels {
   /** `{page}/{pages}`. */
   readonly page: string;
   readonly previous: string;
-  /** `{have}/{need}`. */
+  /** `{have} of {need}`. */
   readonly progress: string;
+  /** `{percent}% mapped`. */
+  readonly mapped: string;
+  /** `{percent}% unlocked`. */
+  readonly summary: string;
   readonly title: string;
 }
 
@@ -77,7 +83,10 @@ export const ACHIEVEMENTS_CARD = {
 
 const { badge, badgeGap, columnGap, columns, conditionLines, rowGap } = ACHIEVEMENTS_CARD;
 /** One entry's height: its name's line and its condition's lines, each a body line. */
-const ENTRY_HEIGHT = (1 + conditionLines) * TYPE.body.lineHeight;
+const ENTRY_HEIGHT = TYPE.label.lineHeight + conditionLines * TYPE.body.lineHeight;
+const SUMMARY_HEIGHT = TYPE.body.lineHeight + SPACING.gap;
+// A checklist has two paired rows and one full-width row in the condition slot.
+const CHECKLIST_EXTRA_HEIGHT = TYPE.body.lineHeight;
 /**
  * The list's top below the card's top: the Kit header, the title's line box with the card
  * padding above and below it, or the close X's clearance where that is taller.
@@ -88,8 +97,9 @@ export const ACHIEVEMENTS_LIST_TOP = Math.max(
 );
 
 /** How many rows fit a list `room` logical px high, as in Chibi: entries and row gaps. */
-export function achievementRowsIn(room: number): number {
-  return Math.max(1, Math.floor((room + rowGap) / (ENTRY_HEIGHT + rowGap)));
+export function achievementRowsIn(room: number, hasChecklist = false): number {
+  const remaining = room - SUMMARY_HEIGHT - (hasChecklist ? CHECKLIST_EXTRA_HEIGHT : 0);
+  return Math.max(1, Math.floor((remaining + rowGap) / (ENTRY_HEIGHT + rowGap)));
 }
 
 /**
@@ -97,13 +107,14 @@ export function achievementRowsIn(room: number): number {
  * as fit between the list's top and the pager, a gap and a text button above the card's bottom
  * padding.
  */
-export function achievementRows(available: number): number {
+export function achievementRows(available: number, hasChecklist = false): number {
   return achievementRowsIn(
     available - ACHIEVEMENTS_LIST_TOP - SPACING.gap - TEXT_BUTTON.height - SPACING.panelPadding,
+    hasChecklist,
   );
 }
 
-/** Entries on one page in the 720x360 view: two columns of three rows. */
+/** Initial entries per page before the Kit card measures its safe area. */
 export const ACHIEVEMENTS_PER_PAGE =
   columns * achievementRows(SCREEN.height - 2 * SPACING.pageInset);
 
@@ -143,9 +154,18 @@ export function fillPage(template: string, page: number, pages: number): string 
 const LARGE_COLUMN_WIDTH = achievementColumnWidth(CARD_WIDTH_CAPS.large);
 
 export const ACHIEVEMENTS_STYLE = `
+${UI_SCOPE} .ada-achievement-summary{
+  margin:0;
+  padding-bottom:${units(SPACING.gap)};
+  text-align:center;
+  color:${TEXT_TOKENS.supporting};
+  font-size:${units(TYPE.body.size)};
+  line-height:${units(TYPE.body.lineHeight)}
+}
 ${UI_SCOPE} .ada-achievement-list > .ui-layout-columns > .ui-layout-stack{
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:repeat(var(--ada-achievement-rows,1),${units(ENTRY_HEIGHT)});
+  grid-template-rows:repeat(var(--ada-achievement-rows,1),minmax(${units(ENTRY_HEIGHT)},max-content));
+  align-content:start;
   align-items:stretch
 }
 ${UI_SCOPE} .ada-achievement{
@@ -171,6 +191,19 @@ ${UI_SCOPE} .ada-achievement-condition{
   font-size:${units(TYPE.body.size)};
   line-height:${units(TYPE.body.lineHeight)}
 }
+${UI_SCOPE} .ada-achievement-checklist{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:${units(SPACING.markGap)}
+}
+${UI_SCOPE} .ada-achievement-checklist > :last-child{
+  grid-column:1 / -1
+}
+${UI_SCOPE} .ada-achievement-checklist-item{
+  display:flex;
+  align-items:center;
+  gap:${units(SPACING.markGap)}
+}
 ${UI_SCOPE} .ada-achievement[data-unlocked="true"] .ada-achievement-condition{
   color:${TEXT_TOKENS.supporting}
 }
@@ -193,12 +226,30 @@ function entryNode(
   name.textContent = entry.name;
   const count = document.createElement("span");
   count.className = "ada-achievement-progress";
-  count.textContent = entry.progress
-    ? fillCount(labels.progress, entry.progress.have, entry.progress.need)
-    : "";
+  const checklist = entry.unlocked ? undefined : entry.checklist;
+  if (!entry.unlocked && !checklist?.length && entry.progress) {
+    const { have, need } = entry.progress;
+    count.textContent =
+      entry.id === "fullCircle"
+        ? labels.mapped.replace("{percent}", String(have))
+        : fillCount(labels.progress, have, need);
+  }
   const condition = document.createElement("span");
   condition.className = "ada-achievement-condition";
-  condition.textContent = entry.condition;
+  if (checklist?.length) {
+    condition.classList.add("ada-achievement-checklist");
+    for (const check of checklist) {
+      const row = document.createElement("span");
+      row.className = "ada-achievement-checklist-item";
+      const label = document.createElement("span");
+      label.textContent = check.label;
+      label.setAttribute("aria-hidden", "true");
+      row.append(createCompletionIndicator(check.label, check.checked), label);
+      condition.append(row);
+    }
+  } else {
+    condition.textContent = entry.condition;
+  }
   node.replaceChildren(badge, name, count, condition);
   return node;
 }
@@ -285,7 +336,11 @@ export function createAchievementsCard(
   list.className = "ada-achievement-list";
   list.setAttribute("role", "list");
   list.dataset.inkTop = "0";
+  const summary = document.createElement("p");
+  summary.className = "ada-achievement-summary";
   let entries: readonly AchievementEntry[] = [];
+  let unlockedPercent = 0;
+  let hasChecklist = false;
   let page = 0;
   let perPage = ACHIEVEMENTS_PER_PAGE;
   const dismissAction = textAction("achievements-close-footer", labels.close, () => close());
@@ -307,7 +362,7 @@ export function createAchievementsCard(
   const footer = card.footer;
   footer.append(pager.element, createFooterFace(dismiss));
   setFooterAction("close", footer);
-  card.body.append(list);
+  card.body.append(summary, list);
   modal.append(card.frame);
   const mount = () =>
     mountLayout<AchievementsLayoutSchema>(
@@ -358,8 +413,8 @@ export function createAchievementsCard(
     perPage =
       columns *
       (room === undefined
-        ? achievementRows((modal.clientHeight - down) / unit)
-        : achievementRowsIn(room));
+        ? achievementRows((modal.clientHeight - down) / unit, hasChecklist)
+        : achievementRowsIn(room, hasChecklist));
   };
   const render = () => {
     if (!mounted) {
@@ -368,6 +423,10 @@ export function createAchievementsCard(
     const focused = document.activeElement;
     if (!modal.hidden) {
       measure();
+    }
+    const subtitle = labels.summary.replace("{percent}", String(unlockedPercent));
+    if (summary.textContent !== subtitle) {
+      summary.textContent = subtitle;
     }
     const pages = achievementPages(entries.length, perPage);
     page = Math.min(page, pages - 1);
@@ -397,7 +456,7 @@ export function createAchievementsCard(
       // The first layout, or a resized view, can leave the body a room for other rows: lay the
       // page out again at that room's rows, which the same room keeps.
       const room = card.bodyRoom();
-      if (room !== undefined && columns * achievementRowsIn(room) !== perPage) {
+      if (room !== undefined && columns * achievementRowsIn(room, hasChecklist) !== perPage) {
         render();
         return;
       }
@@ -482,11 +541,13 @@ export function createAchievementsCard(
       setOpen(true);
     },
     /** The entries to list; an open card redraws its page. */
-    setEntries(next: readonly AchievementEntry[]): void {
-      if (JSON.stringify(next) === JSON.stringify(entries)) {
+    setEntries(next: readonly AchievementEntry[], percent: number): void {
+      if (percent === unlockedPercent && JSON.stringify(next) === JSON.stringify(entries)) {
         return;
       }
       entries = next;
+      unlockedPercent = percent;
+      hasChecklist = entries.some((entry) => !entry.unlocked && entry.checklist?.length);
       render();
     },
   };
