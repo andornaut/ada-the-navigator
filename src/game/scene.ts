@@ -782,7 +782,10 @@ export class GameScene extends Scene {
       viewport: SCREEN,
     });
     this.needleRenderer = renderer;
-    const resetFlightFrameClock = () => this.flightFrameClock.reset();
+    const resetFlightFrameClock = () => {
+      this.flightFrameClock.reset();
+      this.flightLive = false;
+    };
     document.addEventListener("visibilitychange", resetFlightFrameClock);
     resetFlightFrameClock();
     let disposedRenderer = false;
@@ -863,11 +866,13 @@ export class GameScene extends Scene {
     }
     if (!this.entryCurrent() || !requiredReady()) {
       this.flightFrameClock.reset();
+      this.flightLive = false;
       this.controls.setEnabled(false);
       this.controls.reset();
       return;
     }
     const state = this.model.state;
+    const continuedFlight = this.flightLive && this.displayedFlight === state.flight;
     if (!this.holdSource && state.flight !== this.displayedFlight) {
       this.flightFrameClock.reset();
       if (this.displayedFlight) {
@@ -879,10 +884,10 @@ export class GameScene extends Scene {
     const wasInSpace = state.mode === "space";
     const returnHeading = state.flight ? shipHeading(state.flight.facing) : null;
     const flight = state.flight;
-    this.flightLive = false;
+    this.flightLive = this.canStepFlight(flight);
     let catchingUp = false;
-    if (this.canStepFlight(flight)) {
-      this.flightLive = true;
+    // The interval before the first active frame belongs to the transition or pause.
+    if (continuedFlight && this.canStepFlight(flight) && this.game.loop.rawDelta > 0) {
       const point = this.project(flight.player);
       const shift = viewShift(sceneFit(this));
       const sampled = this.controls.sample({
@@ -936,7 +941,8 @@ export class GameScene extends Scene {
       } else {
         this.flightFrameClock.reset();
       }
-    } else {
+      this.flightLive = this.canStepFlight(flight);
+    } else if (!this.flightLive || !continuedFlight) {
       this.flightFrameClock.reset();
     }
     // The overnight sleep scene plays on while the page shows, as flight does.
