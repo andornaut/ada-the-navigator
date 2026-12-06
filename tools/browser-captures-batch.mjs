@@ -1092,7 +1092,11 @@ export function batchCaptures(ctx) {
           });
           const full = name === "ignition-cover" || name === "apex";
           assert.ok(pixels.centre, `${direction} ${name} covers the ship`);
-          assert.deepEqual(pixels.corners, [full, full, full, full], `${direction} ${name} corners`);
+          assert.deepEqual(
+            pixels.corners,
+            [full, full, full, full],
+            `${direction} ${name} corners`,
+          );
         }
         await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
       });
