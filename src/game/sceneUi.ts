@@ -537,7 +537,7 @@ export function buildScene(scene: UiContext): void {
     action: () => boolean | void,
     prepare?: () => void,
     continuing = false,
-    routeWarp?: "to-map" | "to-flight" | "to-earth",
+    routeWarp?: "to-map" | "to-flight" | "to-earth" | "from-title" | "to-title",
   ): void => {
     if (!jumpAvailable()) {
       return;
@@ -549,7 +549,9 @@ export function buildScene(scene: UiContext): void {
       apply(action);
       return;
     }
-    const liveWarp = !scene.reducedMotion;
+    const title =
+      routeWarp === "from-title" ? "departure" : routeWarp === "to-title" ? "arrival" : undefined;
+    const liveWarp = !scene.reducedMotion && !title;
     const concealMap = liveWarp && routeWarp === "to-map";
     const loads = prepare && arrivalLoads(scene);
     let destinationFlight: FlightState | undefined;
@@ -566,7 +568,12 @@ export function buildScene(scene: UiContext): void {
       cancelDraw?.();
       loads?.dispose();
     };
-    blockJumpInput = liveWarp || continuing || routeWarp === "to-map" || routeWarp === "to-flight";
+    blockJumpInput =
+      liveWarp ||
+      continuing ||
+      title !== undefined ||
+      routeWarp === "to-map" ||
+      routeWarp === "to-flight";
     if (concealMap) {
       // Keep Pause's local map and its return target open under the warp.
       scene.controls.overlay.setAttribute("data-route-warp-entering", "");
@@ -674,6 +681,7 @@ export function buildScene(scene: UiContext): void {
       },
       reducedMotion: scene.reducedMotion,
       source: jumpScene(scene),
+      ...(title ? { title } : {}),
     });
   };
   scene.openGalaxies = () => {
@@ -711,14 +719,10 @@ export function buildScene(scene: UiContext): void {
   };
   scene.shell = new StoryShell({
     continueGame: () => {
-      if (scene.jumping) {
+      if (scene.model.screen !== "start" || !scene.model.canContinue) {
         return;
       }
       const galaxy = scene.model.continueFlightGalaxy;
-      if (galaxy === undefined || scene.galaxyLoads.has(galaxy)) {
-        apply(() => scene.model.continueGame());
-        return;
-      }
       jumpThen(
         () => {
           if (scene.model.continueFlightGalaxy !== galaxy) {
@@ -727,8 +731,15 @@ export function buildScene(scene: UiContext): void {
           scene.model.continueGame();
           return scene.model.state.mode === "space";
         },
-        () => loadGalaxyArt(scene, galaxy),
+        galaxy === undefined
+          ? undefined
+          : () => {
+              if (!scene.galaxyLoads.has(galaxy)) {
+                loadGalaxyArt(scene, galaxy);
+              }
+            },
         true,
+        "from-title",
       );
     },
     // A tap on a notice dismisses it without touching flight input.
@@ -737,7 +748,11 @@ export function buildScene(scene: UiContext): void {
       refreshScene(scene);
     },
     restart: () => scene.restartCard.open(),
-    start: () => apply(() => scene.model.start()),
+    start: () => {
+      if (scene.model.screen === "start" && !scene.model.canContinue) {
+        jumpThen(() => scene.model.start(), undefined, false, "from-title");
+      }
+    },
   });
   partial.push(() => scene.shell.dispose());
   // The start screen's art: its field, wordmark, each paint's ship frame and the speed jets at
@@ -953,10 +968,9 @@ export function buildScene(scene: UiContext): void {
         },
       },
       menuLabel: CONTENT.labels.menu ?? "Menu",
-      // The start screen needs no quantum jump; it covers the flight at once.
       onBackToTitle: () => {
-        if (!scene.jumping) {
-          apply(() => scene.model.backToTitle());
+        if (scene.model.screen !== "start") {
+          jumpThen(() => scene.model.backToTitle(), undefined, false, "to-title");
         }
       },
       onGalaxies: () => scene.openGalaxies(),

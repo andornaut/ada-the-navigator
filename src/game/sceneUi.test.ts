@@ -595,7 +595,7 @@ it.each([false, true])(
 );
 
 it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
-  "only plays the Continue warp for an open cold flight (%s)",
+  "leaves title under the warp and preloads only a directly resumed flight (%s)",
   (kind) => {
     const live = flight();
     if (kind === "docked") {
@@ -619,44 +619,63 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
       jumping: false,
       model,
     };
-    const apply = vi.fn((work: () => void) => work());
     const jumpThen =
-      vi.fn<(action: () => boolean, prepare: () => void, continuing: boolean) => void>();
+      vi.fn<
+        (
+          action: () => boolean,
+          prepare: (() => void) | undefined,
+          continuing: boolean,
+          route: string,
+        ) => void
+      >();
     const loadGalaxyArt = vi.fn();
     const resume = runInContext(
       callback("continueGame"),
-      createContext({ apply, jumpThen, loadGalaxyArt, scene }),
+      createContext({ jumpThen, loadGalaxyArt, scene }),
     ) as () => void;
-    if (kind === "cold") {
-      const view = {
-        galaxies: { isOpen: () => false },
-        model,
-        scale: { gameSize: { height: 360, width: 720 }, zoom: 1 },
-        specks: [],
-      } as unknown as Parameters<typeof jumpScene>[0];
-      const saved = model.saveDocument();
-      expect(jumpScene(view).heading).toBeNull();
-      resume();
-      expect(model.saveDocument()).toEqual(saved);
-      expect(apply).not.toHaveBeenCalled();
-      const [commit, prepare, continuing] = jumpThen.mock.calls[0]!;
-      expect(continuing).toBe(true);
-      prepare();
-      expect(loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(scene, 1);
-      scene.jumping = true;
-      resume();
-      expect(jumpThen).toHaveBeenCalledOnce();
+    const openFlight = kind === "cold" || kind === "warm";
+    const view = {
+      galaxies: { isOpen: () => false },
+      model,
+      scale: {
+        displaySize: { height: 360, width: 720 },
+        gameSize: { height: 360, width: 720 },
+        zoom: 1,
+      },
+      specks: [],
+    } as unknown as Parameters<typeof jumpScene>[0];
+    expect(jumpScene(view).heading).toBeNull();
+    expect(model.continueFlightGalaxy).toBe(openFlight ? 1 : undefined);
+    const before = model.saveDocument();
+    resume();
+    expect(model.saveDocument()).toEqual(before);
+    expect(jumpThen).toHaveBeenCalledOnce();
+    const [commit, prepare, continuing, route] = jumpThen.mock.calls[0]!;
+    expect(continuing).toBe(true);
+    expect(route).toBe("from-title");
+    if (openFlight) {
+      expect(prepare).toBeTypeOf("function");
+      prepare!();
+      if (kind === "cold") {
+        expect(loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(scene, 1);
+      } else {
+        expect(loadGalaxyArt).not.toHaveBeenCalled();
+      }
       expect(commit()).toBe(true);
       expect(model.state.flight?.player).toEqual(saved.flight?.player);
       expect(jumpScene(view).heading).not.toBeNull();
-      expect(model.continueFlightGalaxy).toBeUndefined();
     } else {
-      expect(model.continueFlightGalaxy).toBe(kind === "warm" ? 1 : undefined);
-      resume();
-      expect(apply).toHaveBeenCalledOnce();
-      expect(jumpThen).not.toHaveBeenCalled();
+      expect(prepare).toBeUndefined();
       expect(loadGalaxyArt).not.toHaveBeenCalled();
+      commit();
+      expect(model.screen).not.toBe("start");
+      if (kind === "story") {
+        expect(model.saveDocument().pendingStory).toEqual(saved.pendingStory);
+      }
     }
+    expect(model.continueFlightGalaxy).toBeUndefined();
+    resume();
+    expect(jumpThen).toHaveBeenCalledOnce();
   },
 );
 
@@ -1229,6 +1248,7 @@ describe("universal pause caller", () => {
     const context = createContext({
       apply: (action: () => void) => action(),
       galaxiesAvailable,
+      jumpThen: (action: () => void) => action(),
       scene,
     });
     const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
@@ -1298,7 +1318,7 @@ describe("universal pause caller", () => {
     };
     const dialogue = structuredClone(model.state.dialogue);
     const context = createContext({
-      apply: (action: () => void) => action(),
+      jumpThen: (action: () => void) => action(),
       scene: { jumping: false, model },
     });
     const leave = runInContext(callback("onBackToTitle"), context) as () => void;
@@ -1581,6 +1601,7 @@ function cheatScene(model: GameModel) {
     entryCurrent: () => true,
     galaxyLoads: new Set<number>(),
     held: undefined as unknown,
+    jumping: false,
     model,
     savingUnavailable: false,
     shell: { setSavingAvailable: vi.fn() },
@@ -1610,6 +1631,8 @@ function cheatScene(model: GameModel) {
     "campaignRewindAllowed",
     "commitCampaignRewind",
     "apply",
+    "jumpAvailable",
+    "jumpThen",
     "replaceModel",
   ]) {
     context[name] = runInContext(callback(name), context);
@@ -1685,7 +1708,7 @@ it("checks for updates when Continue leaves Start and when play returns to it", 
   const model = flight();
   model.backToTitle();
   const f = cheatScene(model);
-  f.scene.galaxyLoads.add(1);
+  f.context.loadGalaxyArt = vi.fn();
   const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
   const resume = runInContext(callback("continueGame"), f.context) as () => void;
   const check = f.context.requestUpdateCheck;
@@ -1708,14 +1731,57 @@ it("checks for updates when Continue leaves Start and when play returns to it", 
   expect(check).toHaveBeenCalledTimes(2);
 });
 
-it("checks for updates when starting a new game from Start", async () => {
+it("commits Start and story Back to title only under their covered switches", async () => {
   const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+  const play = vi.fn<(options: JumpPlay) => void>();
+  Object.assign(f.scene, { quantum: { play }, reducedMotion: true });
+  Object.assign(f.context, {
+    blockJumpInput: false,
+    coverShip: vi.fn(),
+    disposeArrival: undefined,
+    endJump: () => {
+      f.scene.jumping = false;
+    },
+    jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
+  });
   const start = runInContext(callback("start"), f.context) as () => void;
-  expect(f.scene.model.screen).toBe("start");
+  const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
+  const blocked = runInContext(callback("transitionInputBlocked"), f.context) as () => boolean;
+  const check = f.context.requestUpdateCheck;
+  await f.flush();
+  const before = f.stored();
   start();
+  start();
+  expect(play).toHaveBeenCalledOnce();
+  const departure = play.mock.calls[0]![0];
+  expect(departure).toMatchObject({ reducedMotion: true, title: "departure" });
+  expect(departure.onView).toBeUndefined();
+  expect(blocked()).toBe(true);
+  expect(f.scene.model.screen).toBe("start");
+  expect(f.stored()).toEqual(before);
+  expect(check).not.toHaveBeenCalled();
+  departure.onSwitch();
+  expect(f.scene.model.screen).toBe("story");
+  leave();
+  expect(play).toHaveBeenCalledOnce();
+  departure.onDone();
+  expect(blocked()).toBe(false);
+  expect(check).toHaveBeenCalledOnce();
+
+  leave();
+  leave();
+  expect(play).toHaveBeenCalledTimes(2);
+  const arrival = play.mock.calls[1]![0];
+  expect(arrival).toMatchObject({ reducedMotion: true, title: "arrival" });
+  expect(blocked()).toBe(true);
+  expect(f.scene.model.screen).toBe("story");
+  arrival.onSwitch();
+  arrival.onDone();
   await f.settle();
-  expect(f.scene.model.screen).not.toBe("start");
-  expect(f.context.requestUpdateCheck).toHaveBeenCalledOnce();
+  expect(f.scene.model.screen).toBe("start");
+  expect(blocked()).toBe(false);
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(f.stored().pendingStory).toBeDefined();
 });
 
 describe("cheats on the real save", () => {
