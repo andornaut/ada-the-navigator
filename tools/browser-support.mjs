@@ -52,6 +52,21 @@ export async function pauseClock(target, lead = 100, attempt = 0) {
   }
 }
 
+// Step only to the model switch. A cold Continue uses a covered warp before the flight appears.
+export async function stepContinueIntoFlight(page) {
+  await pauseClock(page);
+  await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+  const space = page.locator('#game-status[data-mode="space"]');
+  async function step(frames) {
+    assert.ok(frames < 80, "Continue reaches the flight within 80 frames");
+    await page.clock.runFor(16);
+    if ((await space.count()) === 0) {
+      await step(frames + 1);
+    }
+  }
+  await step(0);
+}
+
 // A CSP violation in any page logs a console error, which the run's error check fails on.
 export function reportViolations() {
   document.addEventListener("securitypolicyviolation", (event) => {

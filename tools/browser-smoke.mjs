@@ -22,6 +22,7 @@ import {
   reseedFlight,
   save,
   served,
+  stepContinueIntoFlight,
   storageKey,
   unexpectedFailures,
 } from "./browser-support.mjs";
@@ -6055,16 +6056,7 @@ try {
     await proof.clock.install();
     await proof.goto("http://ada-preview:4173/play/");
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-    await pauseClock(proof);
-    await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
-    const space = proof.locator('#game-status[data-mode="space"]');
-    // Each 16 ms frame may step the flight once Continue has run.
-    async function goLive(frames) {
-      assert.ok(frames < 20, "Continue reaches the flight within 20 frames");
-      await proof.clock.runFor(16);
-      return (await space.count()) > 0 ? frames + 1 : goLive(frames + 1);
-    }
-    await goLive(0);
+    await stepContinueIntoFlight(proof);
     await proof.evaluate(() => {
       window.adaSmokeFrozen = true;
     });

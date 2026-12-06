@@ -24,6 +24,7 @@ import {
   reportViolations,
   save,
   served,
+  stepContinueIntoFlight,
   storageKey,
   toScreen,
   toWorld,
@@ -144,20 +145,7 @@ async function openFixture(
   await page.clock.install();
   await page.goto(`${previewOrigin}/play/`);
   await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
-  // Continue takes effect only on a showing page, so it runs on the paused clock and the frames
-  // it takes are stepped one at a time; the flight is then held hidden while its art loads.
-  await pauseClock(page);
-  await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
-  const space = page.locator('#game-status[data-mode="space"]');
-  async function goLive(frames) {
-    // A cold Continue switches the model at the covered frame of its warp.
-    assert.ok(frames < 80, "Continue reaches the flight within 80 frames");
-    await page.clock.runFor(16);
-    if ((await space.count()) === 0) {
-      await goLive(frames + 1);
-    }
-  }
-  await goLive(0);
+  await stepContinueIntoFlight(page);
   await page.evaluate((held) => {
     window.adaCaptureFrozen = held;
   }, frozen);
