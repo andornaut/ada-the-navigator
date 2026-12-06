@@ -62,16 +62,17 @@ Selecting a project opens its detail over the dimmed Jobs & Projects page.
 Cancel, the close X, outside tap, back and Escape dismiss one layer and
 return focus to the project row or an available board control.
 
-1. The header uses `donateTitle` ("Donate to {name}?") for an eligible
-   contribution. A guarded detail uses the project name.
-2. Centre the project glyph at 2x in the item well and show the project's
-   `projectAbout<Project>` description.
-3. Show Contribution with the Stardust icon, offered amount and equivalent
-   spoken text. The detail omits projected player balance and the amount
-   that would remain unfunded after the contribution.
-4. Place Cancel (secondary) on the left and Accept (primary) on the right.
-   Accept rechecks the live offer and uses the
-   [refusal cue](controls.md#refusal-cue) if the contribution is unavailable.
+Use the [shared Station detail layout](shop.md#buy-confirm). The project
+glyph sits to the left of the title. An eligible donation uses
+`donateTitle` ("Donate to {name}?"). A guarded detail uses the project name.
+
+Below the header, show the `projectAbout<Project>` description and the
+Donation amount with the Stardust icon and equivalent spoken text. Omit
+the projected balance and the amount that would remain unfunded.
+
+Cancel is on the left and Donate is on the right. An eligible Donate action
+shows the quoted amount. An unavailable donation keeps its reason and the
+[refusal cue](controls.md#refusal-cue).
 
 An eligible contribution pays as much of the remaining cost as Ada's
 Stardust covers. After a partial contribution, the detail closes and

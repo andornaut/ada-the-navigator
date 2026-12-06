@@ -954,7 +954,7 @@ token above; strings are Gameplay's.
 | Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                     | None         |
 | Job board     | Kit header: shared balances, centred Jobs & Projects title, close X. Fixed Jobs and Community projects panes. Pinned Kit footer                                                                                                         | None         |
 | Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
-| Buy confirm   | Header with top-right X. Item well. Description (weapons). Offered price. Action row with Cancel (secondary, left) and Buy (primary, right). The X invokes Cancel. See [Buy confirm](shop.md#buy-confirm).                              | None         |
+| Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                           | None         |
 | Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred | Body         |
 
 The Paused card shows no objective or job lines. Both columns start at the same
@@ -1430,7 +1430,7 @@ Station pane rules in `src/ui/layout/stationStyle.ts`.
 | Trailing slot | Content-width price or status, 8 px from the text and aligned to the right inset                      |
 | Price pill    | 28 px high, with 8 px side padding and a 16 px icon 6 px from the price                               |
 | Status        | 12x8 check with a 6 px gap to its label                                                               |
-| Confirm well  | 56 square. Centre the glyph at 2x (40, or 48 for the composite) or a 48 px swatch                     |
+| Detail glyph  | Place the item well to the left of the [shared title](shop.md#buy-confirm)                            |
 | Confirm price | 20 px Stardust icon, 6 px gap and price in `TYPE.heading`                                             |
 
 Vertical centring: every part centres on the visible face of the row's

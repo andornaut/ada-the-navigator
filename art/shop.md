@@ -181,18 +181,17 @@ status pattern: a small icon, `SHOP_ROW.markGap` (6), then the word in
   text system colour.
 - Station jobs and posted leads carry no mark.
 
-A job offer opens its details and Cancel and Accept. Reward shows the amount
-and Stardust icon with equivalent spoken text. Ore in descriptions stays
-text. A busy job shows the refusal reason in its dialog and retains the
-acceptance guard. A held task opens a Cancel and Drop confirmation. The
-non-Dock `activityDrop` model confirmation uses the
+Job and activity offers use the [shared Station detail layout](#buy-confirm)
+with Cancel and Accept. The job glyph and name share the header. Reward
+shows the amount and Stardust icon with equivalent spoken text. A busy offer
+shows the refusal reason and keeps Accept unavailable. A held task uses
+the same layout with the Drop question in the header, then the task name
+and the same category-prefixed description and brief. Its actions are
+Cancel and Drop. The non-Dock `activityDrop` model confirmation uses the
 [interaction material-choice path](layout.md#conversation-card).
 
-A project opens its details and the applicable guarded contribution action
-with Cancel. Contribution shows the offered Stardust amount, with no
-projected player balance or amount remaining to fund the project. Funded
-project rows cannot activate. See [Community projects](projects.md) for
-project art and scope. Closing a detail restores focus to its row or an
+Funded project rows cannot activate. See [Donation confirm](projects.md#donation-confirm)
+for project details. Closing a detail restores focus to its row or an
 available board control.
 
 ## Exchange
@@ -218,13 +217,16 @@ path where dismissal is allowed. Keep the shop open and restore focus to
 the invoking item, the nearest available offer after a stock change or
 the Shop footer action.
 
-1. `confirmTitle` ("Buy {name}?") and the top-right X.
-2. Item well with an ink edge and navy face. Centre the glyph at 2x, or use the
-   larger paint swatch. SVG masks and painted vectors draw with smooth
-   sampling. Paint swatches retain nearest-neighbour sampling.
-3. The offer's description where supplied, centred. A weapon offer uses
-   its description and an ammunition pack uses the pack count.
-4. Offered price, centred in cream with `icon-stardust-20`. Omit the
+Station purchases, job and activity offers, held Drop and project donations
+share the same detail card.
+
+1. The existing item or task glyph is to the left of the title. Centre both
+   as a group, clear of the top-right X. Wrapped title text is start aligned.
+   Shop titles show the item name and applicable level or pack quantity.
+2. A distinct subject, such as the held job name in a Drop confirmation.
+3. The centred description with any category prefix on the same line,
+   followed by the keeper's brief when supplied.
+4. The applicable amount and refusal text. A Shop quote is centred in cream
+   with `icon-stardust-20`, including when Buy is unavailable. Omit the
    projected remaining Stardust balance.
-5. Cancel (`confirmCancel`, secondary) left, Buy (`confirmBuy`, primary) right.
-   Buy is subject to the current purchase guard.
+5. Cancel on the left and the guarded primary action on the right. Shop uses Buy.
