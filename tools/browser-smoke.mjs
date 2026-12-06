@@ -16,6 +16,7 @@ import {
   output,
   pauseClock,
   previewOnly,
+  previewOrigin,
   reportViolations,
   reseedFlight,
   save,
@@ -97,6 +98,116 @@ function fakeWakeLock() {
       },
     },
   });
+}
+
+async function assertSettingsDiagnostics(context, page) {
+  const previousViewport = page.viewportSize();
+  const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+  const metadata = settings.locator(".ada-build-info");
+  const copy = metadata.getByRole("button", { name: "Copy diagnostics", exact: true });
+  const manual = metadata.getByRole("textbox", { name: "Graphics diagnostics" });
+  const fallback = metadata.getByText("Copy the diagnostics from the text field.", { exact: true });
+  const success = metadata.getByText("Diagnostics copied.", { exact: true });
+  const readLayout = () =>
+    settings.evaluate((card) => {
+      const box = (element) => {
+        const { height, width, x, y } = element.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      const scrollBox = (element) => ({
+        ...box(element),
+        client: element.clientHeight,
+        scroll: element.scrollHeight,
+        offset: element.scrollTop,
+      });
+      const action = (name) => box(card.querySelector(`[data-action="${name}"]`));
+      return {
+        body: scrollBox(card.querySelector(".ui-modal-body")),
+        rows: scrollBox(card.querySelector(".ada-settings-rows")),
+        switches: [...card.querySelectorAll('[role="switch"]')].map(box),
+        install: action("install"),
+        back: action("settings-close"),
+        close: action("close-settings"),
+        copy: action("copy-graphics-diagnostics"),
+      };
+    });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: previewOrigin });
+  try {
+    await page.setViewportSize({ width: 720, height: 360 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    });
+    assert.match(await metadata.innerText(), /Graphics:\s*(?:Hardware|Software|Unknown)/u);
+    const before = await readLayout();
+    assert.equal(before.switches.length, 5);
+    assert.equal(before.body.scroll, before.body.client, "The 720×360 Settings body fits");
+    assert.equal(before.rows.scroll, before.rows.client, "All five Settings options fit");
+    assert.equal(before.install.height, 48);
+    assert.equal(before.back.height, 48);
+    assert.equal(before.back.y, before.install.y);
+    assert.equal(before.back.x - (before.install.x + before.install.width), 16);
+    assert.ok(Math.abs((before.install.x + before.back.x + before.back.width) / 2 - 360) <= 0.5);
+    assert.equal(before.copy.height, 24);
+    assert.ok(before.copy.y + before.copy.height <= before.install.y);
+
+    async function copyWith(method, activate) {
+      const sentinel = `Ada Settings smoke before ${method}`;
+      await page.evaluate((value) => navigator.clipboard.writeText(value), sentinel);
+      await activate();
+      await page.waitForFunction(
+        async (value) => (await navigator.clipboard.readText()) !== value,
+        sentinel,
+      );
+      const text = await page.evaluate(() => navigator.clipboard.readText());
+      assert.match(
+        text,
+        /^Graphics: .+\nGraphics API: .+/u,
+        `${method} writes graphics diagnostics`,
+      );
+      assert.equal(await success.isVisible(), false, `${method} has no success message`);
+      assert.equal(await fallback.isVisible(), false, `${method} has no fallback message`);
+      assert.equal(await manual.isVisible(), false, `${method} has no manual text field`);
+      assert.deepEqual(await readLayout(), before, `${method} keeps the Settings layout stable`);
+      return text;
+    }
+    const touch = await copyWith("Touch", () =>
+      page.touchscreen.tap(
+        before.copy.x + before.copy.width / 2,
+        before.copy.y + before.copy.height - 1,
+      ),
+    );
+    const keyboard = await copyWith("Keyboard", () => copy.press("Enter"));
+    assert.equal(keyboard, touch, "Touch and keyboard copy the same diagnostics");
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.clipboard, "writeText", {
+        configurable: true,
+        value: async () => {
+          throw new DOMException("Clipboard access denied", "NotAllowedError");
+        },
+      });
+    });
+    try {
+      await copy.press("Enter");
+      await fallback.waitFor({ state: "visible" });
+      await manual.waitFor({ state: "visible" });
+      assert.equal(
+        await manual.inputValue(),
+        touch,
+        "Denied clipboard access shows the same diagnostics",
+      );
+      assert.equal(await success.isVisible(), false);
+    } finally {
+      await page.evaluate(() => delete navigator.clipboard.writeText);
+    }
+    await copyWith("Retry", () => copy.press("Enter"));
+  } finally {
+    await context.clearPermissions();
+    await page.setViewportSize(previousViewport);
+  }
 }
 
 let browser;
@@ -1314,18 +1425,11 @@ try {
     "Settings shows this build's version and commit after its rows",
   );
   events.checks.push(`Settings shows the build label v${version} · ${commit}`);
-  const graphicsRow = page.locator(".ada-build-info");
-  assert.match(await graphicsRow.innerText(), /Graphics\s*:?\s*(?:Hardware|Software|Unknown)/);
-  await graphicsRow.locator('[data-action="copy-graphics-diagnostics"]').click();
-  const graphicsFeedback = graphicsRow.getByText(
-    /^(?:Diagnostics copied\.|Copy the diagnostics from the text field\.)$/,
+  await assertSettingsDiagnostics(context, page);
+  events.checks.push(
+    "At 720×360, Settings keeps its centered Install and Back footer and copies diagnostics silently " +
+      "with touch and keyboard. Denied clipboard access shows the manual fallback.",
   );
-  await graphicsFeedback.waitFor({ state: "visible" });
-  const manualGraphics = graphicsRow.getByRole("textbox", { name: "Graphics diagnostics" });
-  if (await manualGraphics.isVisible()) {
-    assert.match(await manualGraphics.inputValue(), /^Graphics: .+\nGraphics API: .+/);
-  }
-  events.checks.push("Settings shows the active renderer and makes its diagnostics copyable");
   await page.locator('[data-action="close-settings"]').click();
   await page.locator('[data-action="close-settings"]').waitFor({ state: "hidden" });
   // Closing Settings returns to the Menu; its Close returns to the start screen.
