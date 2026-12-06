@@ -293,6 +293,33 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   expect(model.state.economy.stardust).toBe(0);
 });
 
+it("starts the route warp from Local Map and opens Galaxies only on its covered switch", () => {
+  const model = flight();
+  const scene = { model };
+  const jumpThen = vi.fn<(action: () => boolean) => void>();
+  const open = runInContext(
+    callback("scene.openGalaxies"),
+    createContext({ galaxiesAvailable, jumpThen, scene }),
+  );
+
+  open();
+  expect(jumpThen).toHaveBeenCalledExactlyOnceWith(
+    expect.any(Function),
+    undefined,
+    false,
+    "to-map",
+  );
+  expect(model.galaxyMapOpen).toBe(false);
+  expect(jumpThen.mock.calls[0]![0]()).toBe(true);
+  expect(model.galaxyMapShownInFlight).toBe(true);
+  model.closeGalaxyMap();
+  model.state.flight!.dangerFor = 1;
+  jumpThen.mockClear();
+  open();
+  expect(jumpThen).not.toHaveBeenCalled();
+  expect(model.galaxyMapOpen).toBe(false);
+});
+
 it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
   "ends the cover when the confirmed switch has no drawing flight (%s)",
   (blocked) => {

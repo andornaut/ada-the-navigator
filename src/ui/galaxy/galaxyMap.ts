@@ -32,7 +32,6 @@ import {
   GALAXY_MAP_MOVE,
   GALAXY_MAP_PANEL,
   GALAXY_MAP_SKY,
-  GALAXY_MAP_SKY_LEFT,
   pathStamps,
   pixels,
   type Point,
@@ -193,6 +192,20 @@ const routeTitleShift =
   cardTitleInkOffset(capTop(TYPE.body)) + (GALAXY_MAP_PANEL.rowGap - GALAXY_MAP_PANEL.padding) / 2;
 
 export const GALAXY_MAP_STYLE = `
+.ada-controls[data-route-warp-entering] .ada-map-screen{
+  visibility:hidden
+}
+.ada-controls .ada-warp-filter{
+  position:absolute;
+  width:0;
+  height:0;
+  pointer-events:none
+}
+#game-canvas > canvas[data-route-warp-distorted],
+.ada-controls .ada-route[data-warp-distorted] .ada-route-world{
+  filter:url(#ada-route-warp-bend) saturate(calc(1 + 0.25 * var(--ada-warp-distortion,0)));
+  scale:calc(1 + 0.08 * var(--ada-warp-distortion,0))
+}
 .ada-controls .ada-route{
   position:absolute;
   inset:0;
@@ -207,16 +220,29 @@ export const GALAXY_MAP_STYLE = `
   z-index:1
 }
 ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
+.ada-controls .ada-route-world,
+.ada-controls .ada-route-backdrop{
+  position:absolute
+}
+.ada-controls .ada-route-world{
+  inset:0
+}
+.ada-controls .ada-route-backdrop{
+  inset:calc(50% - 50% / min(1,var(--ada-route-warp-zoom,1)));
+  transform:scale(var(--ada-route-warp-zoom,1));
+  pointer-events:none
+}
 .ada-controls .ada-route-sky,
 .ada-controls .ada-route-ground{
   position:absolute;
-  left:${fromAreaLeft(GALAXY_MAP_SKY_LEFT)};
-  width:${units(GALAXY_MAP_SKY.sky.width)};
+  left:50%;
+  translate:-50% 0;
+  width:max(100%, ${units(GALAXY_MAP_SKY.sky.width)});
   background:center / 100% 100% no-repeat
 }
 .ada-controls .ada-route-sky{
-  top:${fromAreaTop(0)};
-  height:${units(GALAXY_MAP_SKY.sky.height)}
+  top:0;
+  height:max(100%, ${units(GALAXY_MAP_SKY.sky.height)})
 }
 .ada-controls .ada-route-ground{
   bottom:0;
@@ -241,6 +267,7 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
   position:absolute;
   top:${fromAreaTop(0)};
   left:${fromAreaLeft(0)};
+  scale:var(--ada-route-warp-zoom,1);
   width:${units(SCREEN.width)};
   height:${units(SCREEN.height)};
   pointer-events:none
@@ -551,6 +578,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   screen.setAttribute("role", "dialog");
   screen.setAttribute("aria-modal", "true");
   screen.hidden = true;
+  const world = document.createElement("div");
+  world.className = "ada-route-world";
+  const backdrop = document.createElement("div");
+  backdrop.className = "ada-route-backdrop";
   const sky = document.createElement("div");
   sky.className = "ada-route-sky";
   const rules = document.createElement("div");
@@ -741,7 +772,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   });
   bindings.push(closeXAction);
   const closeX = closeXAction.element;
-  screen.append(sky, rules, ground, chart, closeX);
+  backdrop.append(sky, ground);
+  world.append(backdrop, rules, chart);
+  screen.append(world, closeX);
   const panelGroups: Readonly<Record<GalaxyPanelGroup, HTMLElement>> = {
     footer: flightActions,
     panel,
@@ -1200,7 +1233,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         ...art.figures.map((figure) => {
           const element = document.createElement("div");
           element.className = "ada-route-figure";
-          element.style.left = units(figure.x);
+          element.style.left = `${(100 * figure.x) / GALAXY_MAP_SKY.sky.width}%`;
           element.style.top = units(figure.y);
           element.style.width = units(figure.width);
           element.style.height = units(figure.height);
@@ -1212,6 +1245,26 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       frame = -1;
       if (view && !unlock) {
         restShip(view.ship);
+      }
+    },
+    setWarpArrival(active: boolean): void {
+      screen.toggleAttribute("data-jumping", active);
+      closeX.hidden = active;
+      if (!active) {
+        delete screen.dataset.shipCovered;
+        if (view) {
+          focusTarget(jump);
+        }
+      }
+    },
+    setWarpView(zoom: number, distortion: number): void {
+      screen.toggleAttribute("data-warp-distorted", distortion > 0);
+      if (zoom === 1 && distortion === 0) {
+        screen.style.removeProperty("--ada-route-warp-zoom");
+        screen.style.removeProperty("--ada-route-warp-distortion");
+      } else {
+        screen.style.setProperty("--ada-route-warp-zoom", String(zoom));
+        screen.style.setProperty("--ada-route-warp-distortion", String(distortion));
       }
     },
     /** Ada's heading frame as drawn: at rest, the galaxy's rest heading. */

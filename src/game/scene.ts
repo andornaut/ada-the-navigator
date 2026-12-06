@@ -462,6 +462,7 @@ export class GameScene extends Scene {
   // presentation holds the source scene, whether the warp ship covers Ada's, the last drawn space
   // scene's specks, and the warp ship's paint: its source and the scheme last loaded.
   quantum: ReturnType<typeof createJumpOverlay> | null = null;
+  warpZoom: number | null = null;
   jumping = false;
   readonly emergencyReturn = new EmergencyReturn();
   private holdSource = false;
@@ -1321,7 +1322,11 @@ export class GameScene extends Scene {
     }
     const field =
       flight && this.model.state.mode === "space"
-        ? { camera: [flight.player.x, flight.player.y] as const, galaxy: flight.galaxy, zoom: null }
+        ? {
+            camera: [flight.player.x, flight.player.y] as const,
+            galaxy: flight.galaxy,
+            zoom: this.warpZoom,
+          }
         : presentationGalaxy === null
           ? null
           : aboardField(this.aboardArt, this.model.state.flight, presentationGalaxy);
@@ -1333,7 +1338,7 @@ export class GameScene extends Scene {
       drawUseCallout(this, undefined);
       return;
     }
-    drawBackdrop(this, flight);
+    drawBackdrop(this, flight, field?.zoom ?? null);
     // Dust specks, the debris layer's motion cue at its parallax and cell, in the galaxy's
     // backdropSide. Only specks the camera can show are drawn, its view grown past a hit shake's
     // reach (about HIT_SHAKE.offset).

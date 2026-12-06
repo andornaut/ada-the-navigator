@@ -189,6 +189,28 @@ it.each([1, 2])(
   },
 );
 
+it("shows a live warp at half and double scale before restoring the play viewport", () => {
+  const fake = fakeScene({ height: 390, width: 844 }, 2);
+  let field: number | null = null;
+  fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => field);
+  const zoom = fake.camera.zoom;
+  const viewport = fake.camera.viewport;
+  const center = [viewport[0]! + 360 * zoom, viewport[1]! + 180 * zoom];
+  for (const factor of [0.5, 2]) {
+    field = factor;
+    fake.tick();
+    expect(fake.camera.viewport).toEqual([0, 0, 1688, 780]);
+    expect(fake.camera.zoom).toBeCloseTo(zoom * factor);
+    expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(center[0]!);
+    expect((180 - fake.camera.scroll[1]!) * fake.camera.zoom).toBeCloseTo(center[1]!);
+  }
+  field = null;
+  fake.tick();
+  expect(fake.camera.viewport).toEqual(viewport);
+  expect(fake.camera.zoom).toBe(zoom);
+  expect(fake.camera.scroll).toEqual([0, 0]);
+});
+
 describe("play cameras", () => {
   it("keeps the main camera on the game area at the fit's zoom from the top-left", () => {
     const fake = fakeScene({ height: 390, width: 844 }, 2);

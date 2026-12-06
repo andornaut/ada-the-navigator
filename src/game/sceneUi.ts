@@ -158,7 +158,7 @@ import {
   readEnemyArt,
   readGalaxyArt,
 } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpScene } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, setRouteWarpView } from "./sceneJump.ts";
 import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
@@ -309,6 +309,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "warpCover"
     | "warpPaint"
     | "warpScheme"
+    | "warpZoom"
     | "weaponSolids"
     | "whaleArt"
     | "whaleRequests"
@@ -357,7 +358,7 @@ export function buildScene(scene: UiContext): void {
     scene.holdingJumpSource || aboardGalaxy(scene.model.state, scene.model.storyView?.page) === null
       ? null
       : (scene.aboardArt?.fieldZoom ?? 1);
-  fitPlayCamera(scene, scene.cameras.main, aboardZoom);
+  fitPlayCamera(scene, scene.cameras.main, () => scene.warpZoom ?? aboardZoom());
   // SVGs (as each is next drawn, rasterDrawn), and the touch chrome on RASTER_SCALE_EVENT,
   // rasterise again once a resize moves the camera's zoom far enough (art/svg/rasters.ts).
   const followZoom = (): void => {
@@ -536,6 +537,7 @@ export function buildScene(scene: UiContext): void {
     action: () => boolean | void,
     prepare?: () => void,
     continuing = false,
+    routeWarp?: "to-map" | "to-flight",
   ): void => {
     if (!jumpAvailable()) {
       return;
@@ -553,10 +555,18 @@ export function buildScene(scene: UiContext): void {
     let destinationDrawn = false;
     disposeArrival = () => {
       blockContinueInput = false;
+      if (routeWarp) {
+        setRouteWarpView(scene, 1, 0);
+        scene.controls.overlay.removeAttribute("data-route-warp-entering");
+      }
       cancelDraw?.();
       loads?.dispose();
     };
-    blockContinueInput = continuing;
+    blockContinueInput = continuing || routeWarp !== undefined;
+    if (routeWarp === "to-map" && !scene.reducedMotion) {
+      // Keep Pause's local map and its return target open under the warp.
+      scene.controls.overlay.setAttribute("data-route-warp-entering", "");
+    }
     scene.jumping = true;
     if (loads && prepare) {
       loads.queue(prepare);
@@ -597,6 +607,11 @@ export function buildScene(scene: UiContext): void {
       return destinationDrawn;
     };
     scene.quantum.play({
+      ...(routeWarp
+        ? {
+            onView: (zoom: number, distortion: number) => setRouteWarpView(scene, zoom, distortion),
+          }
+        : {}),
       ...(loads
         ? {
             arrivalReady,
@@ -617,7 +632,13 @@ export function buildScene(scene: UiContext): void {
         disposeArrival?.();
         disposeArrival = undefined;
         endJump(scene);
-        if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
+        if (scene.entryCurrent() && routeWarp === "to-map") {
+          if (scene.model.galaxyMapOpen) {
+            scene.galaxies.setWarpArrival(false);
+          } else {
+            scene.controls.focusGalaxies();
+          }
+        } else if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
           // A refused or cancelled switch leaves the map open. Restore its hidden actions.
           scene.galaxies.show(null);
           if (requiredReady()) {
@@ -634,7 +655,11 @@ export function buildScene(scene: UiContext): void {
           return;
         }
         apply(() => {
-          if (action() && loads && scene.model.state.mode === "space" && !scene.model.storyView) {
+          const switched = action();
+          if (switched && routeWarp === "to-map") {
+            scene.galaxies.setWarpArrival(true);
+          }
+          if (switched && loads && scene.model.state.mode === "space" && !scene.model.storyView) {
             const flight = scene.model.state.flight;
             if (flight) {
               destinationFlight = flight;
@@ -649,16 +674,20 @@ export function buildScene(scene: UiContext): void {
   };
   scene.openGalaxies = () => {
     if (galaxiesAvailable(scene.model.inDanger)) {
-      apply(() => scene.model.openGalaxyMap());
+      jumpThen(() => scene.model.openGalaxyMap(), undefined, false, "to-map");
     }
   };
   // Leaving the flight from the galaxy map closes the Paused card and the local map under it, so
   // the jump plays over the flight.
-  const leaveFlight = (action: () => boolean | void, prepare?: () => void): void => {
+  const leaveFlight = (
+    action: () => boolean | void,
+    prepare?: () => void,
+    routeWarp?: "to-flight",
+  ): void => {
     if (scene.model.galaxyMapShownInFlight) {
       scene.controls.closePause();
     }
-    jumpThen(action, prepare);
+    jumpThen(action, prepare, false, routeWarp);
   };
   // The galaxy map's back and Escape, and Stay, one step back: in flight the local map again, focus
   // back on its Galaxies; at boarding the Welcome back page, whose page focuses its Next.
@@ -1363,6 +1392,7 @@ export function buildScene(scene: UiContext): void {
         leaveFlight(
           () => scene.model.galaxyMapSelection === selected && scene.model.jump(),
           () => loadGalaxyArt(scene, selected),
+          "to-flight",
         );
       } else {
         apply(() => scene.model.jump());

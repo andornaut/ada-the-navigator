@@ -463,6 +463,7 @@ interface RockWindow {
   readonly gy: number;
   readonly rule: BackdropRockRule;
   readonly seed: number;
+  readonly span: number;
 }
 
 const rockWindows = new WeakMap<BackdropContext, Map<string, RockWindow>>();
@@ -493,6 +494,7 @@ function rockWindow(
   flight: FlightState,
   depth: (typeof ROCK_DEPTHS)[number],
   rule: BackdropRockRule,
+  span: number,
 ): RockWindow {
   const windows = rockWindows.get(scene) ?? new Map<string, RockWindow>();
   rockWindows.set(scene, windows);
@@ -505,10 +507,9 @@ function rockWindow(
     last.rule === rule &&
     last.galaxy === flight.galaxy &&
     last.seed === flight.seed;
-  if (same && last.gx === gx && last.gy === gy) {
+  if (same && last.gx === gx && last.gy === gy && last.span === span) {
     return last;
   }
-  const span = Math.ceil((Math.max(SCREEN.width, SCREEN.height) * 1.5) / cell) + 1;
   const cells: RockCell[] = [];
   for (let x = gx - span; x <= gx + span; x++) {
     for (let y = gy - span; y <= gy + span; y++) {
@@ -535,7 +536,7 @@ function rockWindow(
       }
     }
   }
-  const window = { catalog, cells, galaxy: flight.galaxy, gx, gy, rule, seed: flight.seed };
+  const window = { catalog, cells, galaxy: flight.galaxy, gx, gy, rule, seed: flight.seed, span };
   windows.set(depth.name, window);
   return window;
 }
@@ -552,6 +553,7 @@ function rockWindow(
 export function drawBackdrop(
   scene: BackdropContext,
   flight: NonNullable<typeof scene.model.state.flight>,
+  zoom: number | null = null,
 ): void {
   const catalog = scene.asteroidArt;
   const rules = scene.backdropRules;
@@ -561,9 +563,14 @@ export function drawBackdrop(
   }
   const tint = hexNumber(backdropTint(catalog, flight.galaxy).backdropLit);
   const background = hexNumber(backdrop.background);
+  const [viewWidth, viewHeight] = fieldView(scene, zoom);
+  const [widest, tallest] = fieldView(scene, zoom === null ? null : 0.5);
+  const extraX = Math.max(0, (viewWidth - SCREEN.width) / 2);
+  const extraY = Math.max(0, (viewHeight - SCREEN.height) / 2);
   for (const depth of ROCK_DEPTHS) {
     const rule = depth.rule(rules);
-    const window = rockWindow(scene, catalog, flight, depth, rule);
+    const span = Math.ceil((Math.max(widest, tallest) * 1.5) / rule.cell) + 1;
+    const window = rockWindow(scene, catalog, flight, depth, rule, span);
     // The layer origin as projectLayer takes it, applied inline so a frame allocates no points.
     const ox = flight.player.x * rule.parallax;
     const oy = flight.player.y * rule.parallax;
@@ -575,10 +582,10 @@ export function drawBackdrop(
       const sy = SCREEN.height / 2 + (x + y) / 2;
       if (
         !rockTexture(scene, rock.sprite.file) ||
-        sx < -width ||
-        sy < -height ||
-        sx > SCREEN.width + width ||
-        sy > SCREEN.height + height
+        sx < -width - extraX ||
+        sy < -height - extraY ||
+        sx > SCREEN.width + width + extraX ||
+        sy > SCREEN.height + height + extraY
       ) {
         releaseRock(scene, cell);
         continue;
