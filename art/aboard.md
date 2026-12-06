@@ -42,8 +42,8 @@ shape, scaled with the ship. Held still.
 - Placement: on the aboard canvas (`aboard.json` `canvas`, 960 by 540 logical
   px), the 96 px frame drawn 237 by 237 about canvas (498, 211.31) (`ship`).
   The keyline is 0.25 \* 237 / 42 = 1.41 px.
-- Across, the frame keeps the title ship's offset from the play view's centre
-  (+18). Its size is the largest whole size whose subject band fits the
+- The frame sits 18 logical px right of the aboard canvas centre. Its size is
+  the largest whole size whose subject band fits the
   tightest aboard run strip with 2 px spare (see below).
 - Ordinary and holodisk pages: Engine 1 jets, outer `#2585d0`, core
   `#64caff`.

@@ -1,8 +1,7 @@
 # Title screen art
 
-The start screen follows Chibi's: a static screen with the protagonist above a
-two-line block wordmark and the actions under it. Ada's ship takes the place of
-Chibi's bird, in flight over a quiet space field. There are no character
+The two-line block wordmark sits above Ada’s ship, which stays centred in
+the play view over a quiet space field. Actions sit below the ship. There are no character
 portraits. Placement and press areas are in [Layout](layout.md#start-screen).
 
 - Rebuild with `node art/tools/title-screen.ts` (under a second). It writes

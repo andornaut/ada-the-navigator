@@ -10,8 +10,6 @@ import { fileURLToPath } from "node:url";
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { jetPlumes, readEngineJets, readJetMouths } from "../../src/art/shipJets.ts";
-import { START_SCREEN } from "../../src/data/layout.ts";
-import { SCREEN } from "../../src/data/screen.ts";
 import { editManifest, linkData, placeEntries } from "./manifest.ts";
 import { INK } from "./palette.ts";
 import { json, SHIP_HEADING_CONTRACT } from "./projection.ts";
@@ -204,12 +202,12 @@ placeEntries(
 // the ship's frame box on it, and its subject band, everything aboard pages draw (the ship ink
 // and every holodisk frame). The ship takes the largest whole frame size whose band fits the
 // tightest aboard run strip (the first launch's, 93 rows above the questions page's panel at a
-// 360 high view) with 2 px spare above and below; across, it keeps the title ship's offset from
-// the play view's centre.
+// 360 high view) with 2 px spare above and below. Its horizontal placement is authored on the aboard canvas.
 const CANVAS = { width: 960, height: 540 } as const;
 const STRIP = 93;
 const SPARE = 2;
 const BAND_TOP = 172;
+const SHIP_CENTRE_X = 498;
 const drawn = union([shipInk, ...frames.map(({ reach }) => reach)]);
 let size = Math.floor(((STRIP - 2 * SPARE) * FRAME) / (drawn.y1 - drawn.y0));
 const bandRows = (s: number) =>
@@ -217,7 +215,7 @@ const bandRows = (s: number) =>
 while (bandRows(size) > STRIP - 2 * SPARE) size--;
 const ship = {
   centre: {
-    x: CANVAS.width / 2 + START_SCREEN.ship.centre.x - SCREEN.width / 2,
+    x: SHIP_CENTRE_X,
     y: Number((BAND_TOP - ((drawn.y0 - FRAME / 2) * size) / FRAME).toFixed(2)),
   },
   size,

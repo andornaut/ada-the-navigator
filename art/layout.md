@@ -1290,8 +1290,8 @@ amount in `TYPE.label`, on a 20 line. The shop's row and well geometry is in
 ### Start screen
 
 A full screen modelled on Chibi's start screen (`chibis-way-home`
-`src/ui/layout/startScreen.ts`, `START_SCREEN`): Ada's ship in flight above the
-two-line wordmark, the action row under it, then the note. There is no card,
+`src/ui/layout/startScreen.ts`, `START_SCREEN`): the two-line wordmark above the
+centred ship, the action row beneath it, then the note. There is no card,
 header, dim or portrait; the Ada and Penny portraits and the start card are
 removed. Art, colours and contrast are in [Title screen art](title-screen.md).
 The HUD row's top left holds the Menu button in the pause button's place; it
@@ -1313,9 +1313,9 @@ at every aspect.
 | Token             | Value                                               | Rule                                                                                                | Constant                                    |
 | ----------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | Field             | `title-field`, 960x660, top-left (-120, -120)       | Under everything; the space background fills beyond it                                              | `titleScreen.field.at`, `title-screen.json` |
-| Ship              | 280 square frame centred on (378, 84)               | The selected paint's `ship-52` with speed jets at `titleScreen.ship.jetSpeed` (0.8)                 | `START_SCREEN.ship`, `startScreen.ts`       |
-| Wordmark          | `title-wordmark`, 270x102, top-left (225, 148)      | Centred on the play view (`360 - 270 / 2`); Chibi's logo top is 60 under its nav bar                | `START_SCREEN.wordmark`, `startScreen.ts`   |
-| Action row        | Top 264, `TEXT_BUTTON.height`                       | Centred, 14 below the wordmark (Chibi's 15 from logo to actions). Chibi's row is at 268.            | `START_SCREEN.actions`, `startScreen.ts`    |
+| Ship              | 280 square frame centred on (360, 180)              | The selected paint's `ship-52` with speed jets at `titleScreen.ship.jetSpeed` (0.8)                 | `START_SCREEN.ship`, `startScreen.ts`       |
+| Wordmark          | `title-wordmark`, 270x102, top-left (225, 16)       | Centred above the ship (`360 - 270 / 2`)                                                            | `START_SCREEN.wordmark`, `startScreen.ts`   |
+| Action row        | Top 264, `TEXT_BUTTON.height`                       | Centred below the ship's visible art.                                                               | `START_SCREEN.actions`, `startScreen.ts`    |
 | Start             | Content width, centred on the game area             | Primary, `ui-button-primary`. First run only.                                                       | `START_SCREEN.actions`                      |
 | Restart, Continue | Content widths, `BUTTON_GAP` apart                  | With saved progress, Restart secondary (`ui-button`) on the left and Continue primary on the right. | `START_SCREEN.actions`                      |
 | Note              | One `TYPE.body` line box, top 320, centred on x 360 | Cream `#ead4aa`, no panel or shadow; `SPACING.gap` below the action row                             | `START_SCREEN.note`, `startScreen.ts`       |
@@ -1345,9 +1345,9 @@ at 844x390 the logical view is 779.08x360 and `x0` is 29.
 | HUD rect         | 12 to 708, top 12            | 43 to 677, top 12             | 41 to 737, top 12             | 43 to 735, top 12             |
 | Available rect   | 16 to 704, 16 to 344         | 43 to 677, 16 to 341          | 16 to 763.08, 16 to 344       | 43 to 736.08, 16 to 341       |
 | Field            | -120 to 840, -120 to 540     | -120 to 840, -120 to 540      | -91 to 869, -120 to 540       | -91 to 869, -120 to 540       |
-| Ship frame       | 238 to 518, -56 to 224       | 238 to 518, -56 to 224        | 267 to 547, -56 to 224        | 267 to 547, -56 to 224        |
-| Ship ink         | 211.2 to 484, 40.5 to 141    | 211.2 to 484, 40.5 to 141     | 240.2 to 513, 40.5 to 141     | 240.2 to 513, 40.5 to 141     |
-| Wordmark         | 225 to 495, 148 to 250       | 225 to 495, 148 to 250        | 254 to 524, 148 to 250        | 254 to 524, 148 to 250        |
+| Ship frame       | 220 to 500, 40 to 320        | 220 to 500, 40 to 320         | 249 to 529, 40 to 320         | 249 to 529, 40 to 320         |
+| Ship ink         | 193.2 to 466, 136.5 to 237   | 193.2 to 466, 136.5 to 237    | 222.2 to 495, 136.5 to 237    | 222.2 to 495, 136.5 to 237    |
+| Wordmark         | 225 to 495, 16 to 118        | 225 to 495, 16 to 118         | 254 to 524, 16 to 118         | 254 to 524, 16 to 118         |
 | Note line box    | Centre 360, 320 to 340       | Centre 360, 320 to 340        | Centre 389, 320 to 340        | Centre 389, 320 to 340        |
 | Menu             | 2.25 to 54.75, 2.25 to 54.75 | 33.25 to 85.75, 2.25 to 54.75 | 31.25 to 83.75, 2.25 to 54.75 | 33.25 to 85.75, 2.25 to 54.75 |
 | Exit, when shown | 667.5 to 715.5, 4.5 to 52.5  | 636.5 to 684.5, 4.5 to 52.5   | 696.5 to 744.5, 4.5 to 52.5   | 694.5 to 742.5, 4.5 to 52.5   |
@@ -1356,16 +1356,16 @@ Clearances, smallest at 720x360 with insets:
 
 | Pair                              | Arithmetic      | Result                                    |
 | --------------------------------- | --------------- | ----------------------------------------- |
-| Menu to ship ink                  | `211.2 - 85.75` | 125.45                                    |
+| Menu to ship ink                  | `193.2 - 85.75` | 107.45                                    |
 | Menu to wordmark                  | `225 - 85.75`   | 139.25                                    |
-| Ship ink to Exit, shown           | `636.5 - 484`   | 152.5, beside the HUD row, never under it |
+| Ship ink to Exit, shown           | `636.5 - 466`   | 170.5, beside the HUD row, never under it |
 | Wordmark to Exit, shown           | `636.5 - 495`   | 141.5 (170.5 at 844x390 with insets)      |
-| Ship ink to wordmark              | `148 - 141`     | 7                                         |
-| Wordmark to the action row        | `264 - 250`     | 14                                        |
+| Wordmark to ship ink              | `136.5 - 118`   | 18.5                                      |
+| Ship ink to the action row        | `264 - 237`     | 27                                        |
 | Action row to the note            | `320 - 312`     | 8, `SPACING.gap`                          |
 | Note to the available rect bottom | `341 - 340`     | 1 (4 without a bottom inset)              |
 
-- Keep the 16 gap and the 14 above the row. Start actions show focus in
+- Keep the 16 gap between the actions and the 27 from the ship ink to the row. Start actions show focus in
   the face ([button state cues](controls.md#buttons)), with no outset.
   Menu and Exit show focus by tinting the disc's inner face, and in forced
   colors by inverting the face and glyph, keeping the authored rim. Each
@@ -1963,7 +1963,7 @@ Tests:
 - On the start screen at 720x360 with phone insets, the Menu target is the
   pause press area (33.25 to 85.75, top 2.25) and the Exit target, when shown,
   is `hudButtonTarget(0)` (636.5 to 684.5, top 4.5), 141.5 from the wordmark
-  and 152.5 from the ship's ink. Keep the row top at 264 and the note at
+  and 170.5 from the ship's ink. Keep the row top at 264 and the note at
   320 to 340 at 720x360 and 844x390, with and without insets.
   Check the centred, content-sized row against the
   [Start screen](#start-screen) sizing rule and measure Start on its own.
