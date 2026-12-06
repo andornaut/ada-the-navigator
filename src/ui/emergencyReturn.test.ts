@@ -96,8 +96,12 @@ function setup(quantum = true) {
     flightLive: true,
     game: { loop: { rawDelta: 0 } },
     holdSource: false,
+    jetKeyline: { clear: vi.fn() },
+    jets: { clear: vi.fn() },
     jumping: false,
+    keylines: new Map([["player-ship", [{ setVisible: vi.fn() }]]]),
     model,
+    occludedHull: { image: { setVisible: vi.fn() } },
     overlay: { clear: vi.fn() },
     quantum: quantum ? { play: vi.fn<(play: JumpPlay) => void>() } : undefined,
     reducedMotion: false,
@@ -155,6 +159,7 @@ function setup(quantum = true) {
   });
   Object.assign(scene, {
     canStepFlight: runInContext(projectionCode("canStepFlight"), context),
+    coverEmergencyShip: runInContext(projectionCode("coverEmergencyShip"), context),
     project: runInContext(projectionCode("project"), context),
     projectLayer: runInContext(projectionCode("projectLayer"), context),
   });
@@ -399,7 +404,13 @@ describe("compromised shield return sequence", () => {
       expect(compromisedShield.mock.invocationCallOrder.at(-1)!).toBeLessThan(clear);
       expect(clear).toBeLessThan(scene.quantum!.play.mock.invocationCallOrder[0]!);
       const held = compromisedShield.mock.calls.length;
+      const ringClears = scene.overlay.clear.mock.calls.length;
       play.onCover();
+      expect(scene.jets.clear).toHaveBeenCalledOnce();
+      expect(scene.jetKeyline.clear).toHaveBeenCalledOnce();
+      expect(scene.keylines.get("player-ship")![0]!.setVisible).toHaveBeenCalledWith(false);
+      expect(scene.occludedHull.image.setVisible).toHaveBeenCalledWith(false);
+      expect(scene.overlay.clear).toHaveBeenCalledTimes(ringClears);
       play.onSwitch();
       frame();
       expect(compromisedShield).toHaveBeenCalledTimes(held);

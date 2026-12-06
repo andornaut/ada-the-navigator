@@ -862,6 +862,17 @@ export class GameScene extends Scene {
     );
   }
 
+  private coverEmergencyShip(): void {
+    coverShip(this);
+    // A held frame is not redrawn to remove these source-only ship layers.
+    this.jets.clear();
+    this.jetKeyline.clear();
+    this.occludedHull?.image.setVisible(false);
+    for (const copy of this.keylines.get("player-ship") ?? []) {
+      copy.setVisible(false);
+    }
+  }
+
   override update(time: number, milliseconds: number): void {
     if (!this.controls) {
       return;
@@ -989,7 +1000,7 @@ export class GameScene extends Scene {
             destination: () => jumpScene(this),
             earthArrival: !this.reducedMotion,
             emergency: this.reducedMotion,
-            onCover: () => coverShip(this),
+            onCover: () => this.coverEmergencyShip(),
             onDone: done,
             onSwitch: () => {
               this.holdSource = false;
