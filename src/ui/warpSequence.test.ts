@@ -253,9 +253,14 @@ it.each([true, false])(
         arrivalReady.mockReturnValue(false);
         overlay.play({ ...play, arrivalReady, destination: () => to, source: from, title });
 
+        const corner = (centre: typeof source.center) =>
+          Math.hypot(Math.max(centre.x, 720 - centre.x), Math.max(centre.y, 360 - centre.y));
+        render(0);
+        expect(context.arc.mock.calls.at(-3)?.[2]).toBeGreaterThan(corner(from.center));
         resetPaint();
         render(75);
         expect(context.arc.mock.calls.at(-3)?.slice(0, 2)).toEqual([from.center.x, from.center.y]);
+        expect(context.arc.mock.calls.at(-3)?.[2]).toBeCloseTo((corner(from.center) + 1) / 2);
         expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
 
         resetPaint();
@@ -272,10 +277,13 @@ it.each([true, false])(
         resetPaint();
         arrivalReady.mockReturnValue(true);
         render(480);
-        expect(context.arc.mock.calls.at(-3)?.slice(0, 3)).toEqual([to.center.x, to.center.y, 46]);
+        expect(context.arc.mock.calls.at(-3)?.slice(0, 3)).toEqual([to.center.x, to.center.y, 0]);
         expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
         expect(canvas.style.backgroundColor).toBe("");
+        render(680);
+        expect(context.arc.mock.calls.at(-3)?.[2]).toBeCloseTo((corner(to.center) + 1) / 2);
         render(879);
+        expect(context.arc.mock.calls.at(-3)?.[2]).toBeGreaterThan(corner(to.center));
         expect(onDone).not.toHaveBeenCalled();
         render(880);
         expect(onDone).toHaveBeenCalledOnce();

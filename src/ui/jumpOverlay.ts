@@ -26,6 +26,7 @@ import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
 import {
   drawWarpPortal,
   IGNITION_TURN_MS,
+  titleApertureRadius,
   WARP_APEX_MS,
   WARP_COVER_MS,
   WARP_DURATION_MS,
@@ -631,7 +632,18 @@ export function createJumpOverlay(
             : { phase: "open", progress: (visualMs - reopenAt) / tunnelOpeningMs };
       play.onView?.(1, 0);
       const centre = iris.phase === "open" ? scene.center : play.source.center;
-      drawTunnel(context, view, centre, irisStep(iris), true);
+      const step = irisStep(iris);
+      if (iris.phase === "covered") {
+        drawTunnel(context, view, centre, step, true);
+      } else {
+        drawTunnel(
+          context,
+          view,
+          centre,
+          { ...step, iris: { radius: titleApertureRadius(view, centre, iris) } },
+          true,
+        );
+      }
     } else if (sequence) {
       const frame = warpFrameAt(visualMs);
       if (play.earthArrival && frame.heading === "arrival") {

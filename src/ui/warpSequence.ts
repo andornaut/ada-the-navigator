@@ -31,6 +31,22 @@ const ease = (from: number, to: number, ms: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** Open to the farthest corner even when the live ship is off-centre. */
+export function titleApertureRadius(
+  view: { readonly height: number; readonly width: number },
+  centre: Vec,
+  iris: WarpIris,
+): number {
+  const farthest = Math.hypot(
+    Math.max(centre.x, view.width - centre.x),
+    Math.max(centre.y, view.height - centre.y),
+  );
+  // Leave a logical pixel of clearance for antialiasing at the edge of the hole.
+  const fullRadius = farthest + 1;
+  const progress = ease(0, 1, iris.progress);
+  return fullRadius * (iris.phase === "close" ? 1 - progress : progress);
+}
+
 function irisAt(ms: number): WarpIris | null {
   const phase = (name: IrisPhase, from: number, to: number): WarpIris => ({
     phase: name,
