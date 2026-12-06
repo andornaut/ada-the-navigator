@@ -224,6 +224,9 @@ below.
 
 - A one-line title's line box spans 16 to 44 below the card's top and the
   body starts at 60. A two-line title spans 16 to 72 and the body starts at 88.
+- Centre each detail title and its leading glyph as a group with a 10 px gap.
+  Keep 8 px between the title and a tracked badge, and between a quantity glyph
+  and its value (`src/ui/layout/detailCard.ts`).
 - Footer rule: each face is its button's measured border box rounded up to a
   whole logical px. A sole visible action with no middle slot is centred.
   Exactly two visible actions with no middle slot centre together as one
