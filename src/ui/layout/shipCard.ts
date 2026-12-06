@@ -1,4 +1,13 @@
-import { BUTTON_FACE, font, SPACING, TEXT_TOKENS, TYPE, UI_SCOPE, units } from "./core/index.ts";
+import {
+  BUTTON_FACE,
+  capTop,
+  font,
+  SPACING,
+  TEXT_TOKENS,
+  TYPE,
+  UI_SCOPE,
+  units,
+} from "./core/index.ts";
 import { SHOP_ROW } from "./shopCard.ts";
 
 /** Ship geometry uses the shared card and text roles, in logical px. */
@@ -7,6 +16,9 @@ export const SHIP_CARD = {
   row: TYPE.body.lineHeight,
   rowGap: (SPACING.rowGap + SPACING.gap) / 2,
 } as const;
+
+// The heading-48 paint has six clear rows in the Ship card's 20 px swatch.
+const PAINT_SWATCH_INK_TOP = 6;
 
 export const SHIP_CARD_STYLE = `
 ${UI_SCOPE} .ada-ship-sections{
@@ -85,6 +97,9 @@ ${UI_SCOPE} .ada-ship-icon{
   width:${units(SHIP_CARD.icon)};
   height:${units(SHIP_CARD.icon)};
   image-rendering:pixelated
+}
+${UI_SCOPE} .ada-ship-row[data-item="equipment:paint"] > .ada-ship-icon{
+  --ada-ship-swatch-offset:${units(Math.floor(capTop(TYPE.body)) - PAINT_SWATCH_INK_TOP)}
 }
 ${UI_SCOPE} .ada-ship-text{
   display:flex;

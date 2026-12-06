@@ -226,7 +226,7 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
     node.style.setProperty("-webkit-mask", `url('${icon.mask}') center / 100% 100% no-repeat`);
     node.style.setProperty("mask", `url('${icon.mask}') center / 100% 100% no-repeat`);
   } else if ("vector" in icon) {
-    node.style.background = `url('${icon.vector}') 0 0 / 100% 100% no-repeat`;
+    node.style.background = `url('${icon.vector}') 0 var(--ada-ship-swatch-offset, 0px) / 100% 100% no-repeat`;
     node.style.imageRendering = "auto";
   } else {
     node.style.background = `url('${spriteIconPath(icon.sprite)}') 0 0 / ${icon.frames * 100}% 100% no-repeat`;
