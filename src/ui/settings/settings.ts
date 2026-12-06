@@ -262,8 +262,7 @@ ${DEFAULT_CONTROL_FOCUS}{
   align-self:stretch;
   min-height:0;
   overflow-y:auto;
-  overscroll-behavior:contain;
-  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
+  overscroll-behavior:contain
 }
 
 /* Keep the implicit track so long help can wrap inside each Kit stack. */
