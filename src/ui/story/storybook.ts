@@ -354,11 +354,12 @@ const HALF_GUTTER = `calc((100% - ${units(SCREEN.width)}) / 2)`;
 const HALF_PANEL_LEFT = `max(${HALF_GUTTER}, ${safeEdge("left", 0)}, var(--ada-story-inset-left))`;
 const HALF_PANEL_RIGHT = `max(${HALF_GUTTER}, ${safeEdge("right", 0)}, var(--ada-story-inset-right))`;
 const HALF_PANEL_BOTTOM = `max(${safeEdge("bottom", 0)}, var(--ada-story-inset-bottom))`;
+const HALF_TEXT_PADDING = `calc(${PANEL_PADDING} + var(${VIEW_PROPERTIES.areaLeft}) - ${HALF_GUTTER})`;
 const halfPanelHeight = (top: number) =>
   `calc(100% - max(${fromHudEdge("top", top)}, var(--ada-story-inset-top)) - ${HALF_PANEL_BOTTOM})`;
 const HALF_ACTION_RIGHT = "--ada-story-action-right";
 const halfActionRight = (skipOffset: number) =>
-  `max(${fromHudEdge("right", skipOffset)}, calc(${HALF_PANEL_RIGHT} + ${slice(2)}))`;
+  `max(${fromHudEdge("right", skipOffset)}, calc(${HALF_PANEL_RIGHT} + ${slice(2)} + ${HALF_TEXT_PADDING}))`;
 
 const { choiceColumn, columnGap, rule } = STORY_PANEL;
 // The choice column: its share of the inner width less the column gap, within its min and max.
@@ -400,7 +401,7 @@ export const STORYBOOK_STYLE = `
   overflow:visible
 }
 /* The bottom spread sits over the full backdrop, within the safe 720-unit game width.
-   The copy keeps the game area's snapped inset, and Next shares Skip's outer right edge. */
+   The controls share the copy's inset, with room for Settings when shown beside Skip. */
 .ada-controls .ada-story-half{
   --ada-story-inset-top:env(safe-area-inset-top,0px);
   --ada-story-inset-right:env(safe-area-inset-right,0px);
@@ -429,7 +430,7 @@ export const STORYBOOK_STYLE = `
   bottom:${HALF_PANEL_BOTTOM};
   transform:none;
   width:auto;
-  padding-left:calc(${PANEL_PADDING} + var(${VIEW_PROPERTIES.areaLeft}) - ${HALF_GUTTER});
+  padding-left:${HALF_TEXT_PADDING};
   padding-right:calc(var(${HALF_ACTION_RIGHT}) - ${HALF_PANEL_RIGHT} - ${slice(2)});
   min-height:min(50%, ${halfPanelHeight(STORY_PANEL_TOP)});
   max-height:${halfPanelHeight(STORY_PANEL_TOP)}

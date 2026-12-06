@@ -138,17 +138,13 @@ function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
   const panel = declarations(".ada-controls .ada-story.ada-story-half .ada-story-panel");
   const length = (property: string, rule = panel) => px(rule.get(property)!, scope, width);
   const frame = px(slice(CARD_SLICE), scope, width);
-  const inner =
-    width -
-    length("left") -
-    length("right") -
-    length("padding-left") -
-    length("padding-right") -
-    2 * frame;
+  const leftPadding = length("padding-left");
+  const rightPadding = length("padding-right");
+  const inner = width - length("left") - length("right") - leftPadding - rightPadding - 2 * frame;
   const gap = length("gap", declarations(".ada-controls .ada-story-panel"));
   const basis = declarations(".ada-controls .ada-story-choice-column").get("flex")!;
   const choice = px(basis.replace(/^0 0 /u, ""), scope, inner);
-  return { choice, text: Math.max(0, inner - gap - choice) };
+  return { choice, leftPadding, rightPadding, text: Math.max(0, inner - gap - choice) };
 }
 
 const SIZES: Record<string, Size> = {
@@ -193,6 +189,7 @@ describe("the story page across a resize", () => {
       expect(columns).toEqual(storyColumns(fresh, size.width));
       const unit = Number(fresh.get("--ada-unit"));
       expect(columns.choice).toBeGreaterThanOrEqual(STORY_PANEL.choiceColumn.min * unit - 1e-9);
+      expect(columns.rightPadding).toBeGreaterThanOrEqual(columns.leftPadding - 1e-9);
       expect(columns.text).toBeGreaterThan(0);
     },
   );
