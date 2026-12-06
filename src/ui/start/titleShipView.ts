@@ -9,9 +9,7 @@ let nextJetMask = 0;
 let nextKeyline = 0;
 
 export const TITLE_SHIP_STYLE = `
-.ada-start .ada-start-keyline,
-.ada-start .ada-start-jets,
-.ada-start .ada-start-ship{
+:is(.ada-start,.ada-warp-arrival) :is(.ada-start-keyline,.ada-start-jets,.ada-start-ship){
   position:absolute;
   left:${fromAreaLeft(ship.centre.x - ship.size / 2)};
   top:${fromAreaTop(ship.centre.y - ship.size / 2)};

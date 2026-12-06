@@ -379,17 +379,25 @@ it.each([false, true])(
   "queues arrival art before the switch and waits for the destination render (reduced motion %s)",
   (reducedMotion) => {
     const model = flight();
+    const paint = reducedMotion ? "cobalt" : ECONOMY.defaultPaint;
+    model.state.economy.paint = paint;
     const source = { center: { x: 0, y: 0 }, heading: null, specks: [] };
     const firstFlight = model.state.flight!;
     const destination = { ...firstFlight, player: { x: 10, y: 20 } };
     const play = vi.fn<(options: JumpPlay) => void>();
     const cancelDraw = vi.fn();
     const dispose = vi.fn();
+    const removeArrivalLoading = vi.fn();
+    const finishProgress = vi.fn();
+    const mountArrivalLoading = vi.fn(() => removeArrivalLoading);
+    const showArrivalProgress = vi.fn(() => finishProgress);
+    const titleArt = {};
     const afterFlightDraw = vi
       .fn<(flight: typeof destination, ready: () => void) => () => void>()
       .mockReturnValue(cancelDraw);
     const scene = {
       afterFlightDraw,
+      controls: { overlay: {} },
       emergencyReturn: { active: false },
       entryCurrent: () => true,
       model,
@@ -402,6 +410,7 @@ it.each([false, true])(
     const preloadTravelArt = vi.fn();
     const readGalaxyArt = vi.fn();
     const fields = createContext({
+      ECONOMY,
       apply: (action: () => void) => action(),
       arrivalLoads: () => ({
         dispose,
@@ -415,12 +424,14 @@ it.each([false, true])(
       endJump: vi.fn(),
       jumpAvailable: () => true,
       jumpScene: () => source,
+      mountArrivalLoading,
       newer: false,
       preloadTravelArt,
       readGalaxyArt,
       requiredReady: () => true,
       scene,
-      showArrivalProgress: vi.fn(),
+      showArrivalProgress,
+      titleArt,
     });
     const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
     fields.transitionInputBlocked = blocked;
@@ -446,7 +457,8 @@ it.each([false, true])(
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
     expect(options.reducedMotion).toBe(reducedMotion);
-    expect(options.onArrivalWait).toBe(fields.showArrivalProgress);
+    expect(mountArrivalLoading).not.toHaveBeenCalled();
+    expect(showArrivalProgress).not.toHaveBeenCalled();
     options.onSwitch();
     expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
       scene,
@@ -455,6 +467,14 @@ it.each([false, true])(
     );
     expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).not.toHaveBeenCalled();
+    const finishWait = options.onArrivalWait!();
+    expect(mountArrivalLoading).toHaveBeenCalledExactlyOnceWith(
+      scene.controls.overlay,
+      titleArt,
+      paint === ECONOMY.defaultPaint ? null : paint,
+    );
+    expect(showArrivalProgress).toHaveBeenCalledOnce();
+    expect(removeArrivalLoading).not.toHaveBeenCalled();
 
     pending = false;
     preloadTravelArt.mockImplementationOnce(() => {
@@ -472,6 +492,9 @@ it.each([false, true])(
     rendered();
     expect(options.arrivalReady?.()).toBe(true);
 
+    finishWait();
+    expect(removeArrivalLoading).toHaveBeenCalledOnce();
+    expect(finishProgress).toHaveBeenCalledOnce();
     options.onDone();
     expect(blocked()).toBe(false);
     blockInput(input);

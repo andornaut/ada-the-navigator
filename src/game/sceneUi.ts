@@ -138,7 +138,12 @@ import {
 } from "../ui/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
-import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
+import {
+  mountArrivalLoading,
+  readTitleScreen,
+  StoryShell,
+  type TitleScreenArt,
+} from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
 import type { GameScene } from "./scene.ts";
@@ -596,7 +601,24 @@ export function buildScene(scene: UiContext): void {
       return destinationDrawn;
     };
     scene.quantum.play({
-      ...(loads ? { arrivalReady, onArrivalWait: showArrivalProgress } : {}),
+      ...(loads
+        ? {
+            arrivalReady,
+            onArrivalWait: () => {
+              const paint = sourceModel.state.economy.paint;
+              const remove = mountArrivalLoading(
+                scene.controls.overlay,
+                titleArt,
+                paint === ECONOMY.defaultPaint ? null : paint,
+              );
+              const finishProgress = showArrivalProgress();
+              return () => {
+                remove();
+                finishProgress();
+              };
+            },
+          }
+        : {}),
       destination: () => jumpScene(scene),
       emergency: false,
       onCover: () => coverShip(scene),

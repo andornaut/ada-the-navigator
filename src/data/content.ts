@@ -615,6 +615,7 @@ export const CONTENT: GameContent = {
     landmark6Wreck3: "Cold Freighter",
     landmark6Wreck4: "Old Patrol Ship",
     level: "Level {level} of {max}",
+    loading: "Loading",
     map: "Map",
     mapCenterOnAda: "Center on Ada",
     mapDistance: "{distance} km",
