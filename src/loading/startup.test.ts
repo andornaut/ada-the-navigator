@@ -357,11 +357,11 @@ it.each([
       lipHeightPx: 2,
       maxWidthPx: 328,
       paddingBottomPx: 16,
-      paddingTopPx: 24,
+      paddingTopPx: 20,
       paddingXPx: 16,
       safeInsetPx: 16,
       shadowOffsetPx: 4,
-      titleBodyGapPx: 16,
+      titleBodyGapPx: 20,
     },
     text: {
       action: { lineHeight: 1.2, sizePx: 18, synthesis: "weight", weight: 900 },
