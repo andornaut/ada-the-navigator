@@ -452,6 +452,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     actionBindings.push(control);
     const { row, show } = control;
     row.dataset.setting = setting;
+    row.setAttribute("data-card-contents", "");
     const currentState = document.createElement("span");
     currentState.className = "ada-setting-state";
     // The switch's aria-checked already exposes its current state to assistive technology.
@@ -537,6 +538,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   // Chibi's steps glyphs: the browser's own button for the first step, then Install.
   const stepsLine = document.createElement("div");
   stepsLine.className = "ada-steps ada-prose";
+  stepsLine.setAttribute("data-card-contents", "");
   // The kind's glyph replaces the Install glyph each time the steps open (openSteps).
   const stepsGlyph = settingsIcon(SETTING_ICONS.install);
   const stepsText = document.createElement("p");
@@ -596,7 +598,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     const right = switches.fpsCounter.parentElement!;
     rows = left.parentElement!;
     rows.classList.add("ada-settings-rows");
-    rows.dataset.inkTop = String((CONTROL_ROW.height - TYPE.body.lineHeight) / 2);
     rows.dataset.columns = String(arrangementColumns);
     left.dataset.settingsColumn = "left";
     right.dataset.settingsColumn = "right";

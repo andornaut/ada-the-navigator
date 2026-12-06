@@ -96,7 +96,7 @@ function fitCard(
   const titleHeight = text ? logicalSize(title, unit).height : undefined;
   const { bodyTop, titleTop } = list
     ? listCardHeader(TYPE.label)
-    : cardHeaderLayout(close, cardBodyInkTop(body), titleHeight);
+    : cardHeaderLayout(close, cardBodyInkTop(unit, body), titleHeight);
   // Layout measures from the card's outer edge; its content starts inside the frame.
   card.style.setProperty("--title-top", units(titleTop - CARD_CONTENT.frameBorder));
   card.style.setProperty("--body-gap", units(bodyTop - titleTop - (titleHeight ?? 0)));

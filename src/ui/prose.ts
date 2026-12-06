@@ -9,6 +9,13 @@ export function createProse(text = ""): HTMLParagraphElement {
   return prose;
 }
 
+/** Standalone card copy, aligned separately from rows and narrative columns. */
+export function createCardNote(): HTMLParagraphElement {
+  const note = createProse();
+  note.classList.add("ada-card-note");
+  return note;
+}
+
 /** Leads a text run with a semantic label and adds a separator when there is body copy. */
 export function setProseText(element: HTMLElement, text: DialogueText, lead?: string): void {
   if (!lead) {

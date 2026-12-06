@@ -133,4 +133,5 @@ The same 48-pixel press target handles dismissal.
 | ada-0587 | Center Install and Back together in Settings                                    | [ada-0587.md](../work/ada-0587.md) |
 | ada-0589 | Copy diagnostics silently in Settings                                           | [ada-0589.md](../work/ada-0589.md) |
 | ada-0595 | Balance the space above and below detail titles                                 | [ada-0595.md](../work/ada-0595.md) |
+| ada-0596 | Use the shared heading balance on all modal cards                               | [ada-0596.md](../work/ada-0596.md) |
 | ada-0590 | Recognize PowerVR D-Series graphics in Settings                                 | [ada-0590.md](../work/ada-0590.md) |

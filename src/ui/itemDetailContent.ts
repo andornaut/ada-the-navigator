@@ -1,5 +1,5 @@
 import { compactLevelName } from "./compactLevelName.ts";
-import { createProse } from "./prose.ts";
+import { createCardNote } from "./prose.ts";
 
 export interface ItemDetail {
   readonly name: string;
@@ -41,7 +41,7 @@ export function itemDetailName(item: ItemDetail): string {
 }
 
 export function itemDetailProse(text: ItemDetail["description"]): HTMLParagraphElement {
-  const description = createProse();
+  const description = createCardNote();
   description.classList.add("ada-shop-item-description");
   renderItemDetailDescription(description, text);
   return description;

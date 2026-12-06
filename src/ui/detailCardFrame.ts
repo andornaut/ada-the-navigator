@@ -3,7 +3,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { createKitCard, presentedFooterActions } from "./kitCard.ts";
 import { CARD_CONTENT } from "./layout/index.ts";
 import { setFooterAction } from "./modal.ts";
-import { createProse } from "./prose.ts";
+import { createCardNote } from "./prose.ts";
 
 type DetailContentSchema = {
   field: { props: HTMLElement; slots: never };
@@ -29,7 +29,7 @@ export function createDetailCardFrame(
     () => presentedFooterActions(card.footer),
   );
   card.card.dataset.dialog = dialog;
-  const description = createProse();
+  const description = createCardNote();
   const quantity = document.createElement("div");
   quantity.hidden = true;
   const content = mountLayout<DetailContentSchema>(

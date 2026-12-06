@@ -25,6 +25,7 @@ class Node {
   size = { height: 0, width: 0 };
   tabIndex = 0;
   text = "";
+  top = 0;
   readonly style = {
     getPropertyValue: (name: string) => this.properties.get(name) ?? "",
     removeProperty: (name: string) => this.properties.delete(name),
@@ -124,7 +125,7 @@ class Node {
     }
   }
   getBoundingClientRect() {
-    return { ...this.size, x: 0, y: 0 };
+    return { ...this.size, left: 0, top: this.top, x: 0, y: this.top };
   }
   getClientRects() {
     return this.closest() === null ? [this.size] : [];
@@ -435,7 +436,8 @@ it.each([
   { first: "ada-prose", inkTop: capTop(TYPE.body) },
   { first: "ada-detail-quantity", inkTop: 0 },
   { first: "ada-quest-content", inkTop: 0 },
-])("balances a detail heading against $first inside the card rim", ({ first, inkTop }) => {
+  { first: "ui-standard-button", inkTop: 0 },
+])("balances a plain heading against $first inside the card rim", ({ first, inkTop }) => {
   const f = setup([{ role: "primary", width: 96 }]);
   const stack = new Node(f.body.ownerDocument);
   stack.className = "ui-layout-stack";
@@ -444,19 +446,28 @@ it.each([
   hidden.hidden = true;
   const group = new Node(f.body.ownerDocument);
   group.className = first;
+  group.top = CARD_CONTENT.rowGap;
   stack.append(hidden, group);
   f.body.append(stack);
-  f.title.classList.add("ada-detail-header");
   f.card.fit();
 
   const titleTop = Number(f.prop(f.card.card, "--ui-modal-title-y"));
   const bodyTop = Number(f.prop(f.card.card, "--ui-modal-body-y"));
   const above = titleTop - CARD_CONTENT.frameBorder;
-  const below = bodyTop + inkTop - titleTop - f.title.size.height;
+  const below = bodyTop + group.top + inkTop - titleTop - f.title.size.height;
   expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
   expect(bodyTop).toBeGreaterThanOrEqual(
     CARD_CLOSE.hit.y + CARD_CLOSE.hit.height + CARD_CONTENT.gap,
   );
+});
+
+it("uses the footer as the first visible group for a heading-only card", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  f.body.size.height = 0;
+  f.card.fit();
+  const titleTop = Number(f.prop(f.card.card, "--ui-modal-title-y"));
+  const footerTop = Number(f.prop(f.card.card, "--ui-modal-footer-y"));
+  expect(titleTop - CARD_CONTENT.frameBorder).toBe(footerTop - titleTop - f.title.size.height);
 });
 
 it("reads the title at its text's height rather than the height the Kit last placed", () => {

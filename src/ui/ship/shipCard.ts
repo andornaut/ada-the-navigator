@@ -336,6 +336,7 @@ export function renderShipSections(
       create(initial) {
         const section = document.createElement("section");
         section.className = "ada-ship-section";
+        section.setAttribute("data-card-contents", "");
         const heading = document.createElement("h3");
         const grid = document.createElement("div");
         grid.className = "ada-ship-grid";
@@ -361,7 +362,6 @@ export function renderShipSections(
   const layout = mountLayout({ components, host }, shipTree(headings, sections));
   const root = host.firstElementChild as HTMLDivElement;
   root.classList.add("ada-ship-sections");
-  root.dataset.inkTop = "0";
   applyAdaControlTheme(root);
   assertAdaActionMetadata(root);
   sectionLayouts.set(root, layout);

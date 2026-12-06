@@ -155,6 +155,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
           () => presentedFooterActions(parts.footer),
         );
         const body = document.createElement("div");
+        body.setAttribute("data-card-contents", "");
         body.style.alignSelf = "stretch";
         body.style.minWidth = "0";
         body.hidden = initial.body === false;

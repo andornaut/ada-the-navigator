@@ -491,9 +491,6 @@ ${EXCHANGE_DISABLED}:focus-visible{
   text-align:start;
   text-wrap:pretty
 }
-.ada-controls [data-station-confirm] .ada-shop-item-description{
-  text-align:center
-}
 .ada-controls .ada-card .ada-confirm-emphasis{
   color:${TEXT_TOKENS.label}
 }

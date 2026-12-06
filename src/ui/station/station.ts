@@ -40,7 +40,7 @@ import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { createProse, setProseText } from "../prose.ts";
+import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -314,8 +314,8 @@ function well(glyph: ItemGlyph, { tier = 1 } = {}): HTMLElement {
 }
 
 function prose(className: string, text: DialogueText, lead?: string): HTMLParagraphElement {
-  const node = createProse();
-  node.classList.add("ada-card-note", ...className.split(" "));
+  const node = createCardNote();
+  node.classList.add(...className.split(" "));
   setProseText(node, text, lead);
   return node;
 }
@@ -611,6 +611,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   shopCard.frame.hidden = true;
   const shopStock = document.createElement("div");
   shopStock.className = "ada-station-panes";
+  shopStock.setAttribute("data-card-contents", "");
   shopCard.body.setAttribute("data-shop-stock", "");
   shopCard.body.append(shopStock);
   const exchangeCard = pageCard(
@@ -720,6 +721,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   projectList.className = "ada-station-projects";
   const jobsPanes = document.createElement("div");
   jobsPanes.className = "ada-station-panes";
+  jobsPanes.setAttribute("data-card-contents", "");
   const jobsPane = document.createElement("section");
   const projectsPane = document.createElement("section");
   for (const [pane, label, term, direction, spoken, category] of [
@@ -740,6 +742,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       "project",
     ],
   ] as const) {
+    pane.setAttribute("data-card-contents", "");
     const heading = document.createElement("h3");
     heading.textContent = label;
     heading.style.color = TASK_COLORS[category];
@@ -952,6 +955,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     try {
       const sections = groups.map((group) => {
         const section = document.createElement("section");
+        section.setAttribute("data-card-contents", "");
         section.dataset.stockGroup = group.category;
         const heading = document.createElement("h3");
         heading.textContent = group.label;

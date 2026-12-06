@@ -221,13 +221,15 @@ export function createKitCard(
       // measures the footer's own actions, so a middle slot measured before then reads empty.
       // The first pass shows the slot, so the middle is measured again for the second.
       middle ??= options.middle?.();
-      const firstInkTop = view.title.classList.contains("ada-detail-header")
-        ? cardBodyInkTop(view.content)
+      const measuredBody = Math.max(0, whole(view.content) - inset);
+      const firstInkTop = view.title.textContent?.trim()
+        ? (cardBodyInkTop(unit, view.content) ??
+          (visible.length > 0 && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
         : undefined;
       const { units } = view.layout(context, {
         ...parts(middle),
         // A filling body asks for the whole content height, which the Kit caps at its room.
-        body: options.fill ? content.height : Math.max(0, whole(view.content) - inset),
+        body: options.fill ? content.height : measuredBody,
         title: {
           height: textHeight(view.title),
           ...(firstInkTop === undefined
