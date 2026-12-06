@@ -8,7 +8,7 @@ import type { GameScene } from "./scene.ts";
 import { setWarpBend } from "./warpBend.ts";
 
 /** The scene state and methods this module's functions use. */
-export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition" | "light">> &
+export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
   Pick<GameScene, "galaxies" | "jumping" | "model" | "scale" | "ship" | "specks" | "warpCover">;
 
 /**
@@ -34,9 +34,7 @@ export function jumpScene(scene: JumpContext): JumpScene {
 export function spaceJumpScene(scene: JumpContext): JumpScene {
   const offset = viewShift(sceneFit(scene));
   const flight = scene.model.state.flight;
-  const colour = { lightField: scene.light ?? false };
   return {
-    ...colour,
     center: { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 },
     heading: flight ? shipHeading(flight.facing) : null,
     specks: scene.specks.map((speck) => ({ x: speck.x + offset.x, y: speck.y + offset.y })),

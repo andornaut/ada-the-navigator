@@ -19,9 +19,6 @@ export const WARP_COLOURS = {
     [0.84, "#3b3465"],
     [1, "#252044"],
   ],
-  // The reference's full-field apex samples, by the source field.
-  darkApex: "#f8cbf4",
-  lightApex: "#c1ddfd",
 } as const;
 
 export const COLOURS = {

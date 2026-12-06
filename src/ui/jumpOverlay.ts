@@ -62,8 +62,6 @@ export interface JumpScene {
   readonly center: Vec;
   /** Ada's ship heading in the scene; null for a scene without her ship, which draws no warp ship. */
   readonly heading: number | null;
-  /** The source field selects the hue of the apex flash. */
-  readonly lightField?: boolean;
   /** Background specks that streak toward the centre. */
   readonly specks: readonly Vec[];
 }
