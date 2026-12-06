@@ -8,7 +8,8 @@
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
   leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
 - Normal-motion transitions between flight and Galaxies use the three-second
-  camera warp below. Local Travel, Return to Earth, emergency return, reduced
+  camera warp below. The shield-failure sequence uses the Earth camera warp
+  after its warning in normal motion. Local Travel, Return to Earth, reduced
   motion and cold Continue use their existing authored timelines. Boarding
   from Ada's room uses the rock's glow.
 - Jump ship art comes from the shared [ship model](ship.md) in the selected
@@ -147,16 +148,17 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
   turning from the heading the route map ship shows.
 - A flight destination arrives with the ship at heading 48 at the jump centre,
   where the warp ship ends.
-- A destination without the ship (Ada's room after Return to Earth or the
-  emergency jump) draws no warp ship from 520 ms: the ship leaves in the jump
-  flash and the room opens without it.
+- In the authored jump timeline, a destination without a ship draws no warp
+  ship from 520 ms. The ship leaves in the jump flash.
 
 ### Emergency jump
 
-Astra's emergency jump when the shield fails tints only the charge steps red:
-glow `emergency` (`#e43b44`) instead of `full`, and a `#e43b44` wash at 15%
-over the whole view. Every other step is unchanged. Its reduced-motion version
-holds `still-emergency`, the still in-between with the same 15% red.
+When the shield fails, the broken shield ring expands while Astra's warning
+stays visible for three seconds. In normal motion the shared Earth camera warp
+then widens the flight view and pushes in on the ship. The faceted iris covers
+the switch and opens onto Aboard. The warp's ship overlay ends at the apex.
+The ship drawn by Aboard belongs to that scene. Reduced motion uses the
+existing cross-fade through `still-emergency`, with its 15% red tint.
 
 ### Reduced motion
 
@@ -186,8 +188,8 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 ## Flashing
 
 The camera warp has one 100 ms full-screen flash at the apex. The authored
-normal-motion sequence has one 80 ms bright step. Its emergency charge adds a
-red tint. Reduced motion uses the still cross-fade.
+normal-motion sequence has one 80 ms bright step. Reduced motion uses the
+still cross-fade.
 
 ## In-between field and tunnel
 
