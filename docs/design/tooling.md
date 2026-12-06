@@ -66,3 +66,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0585 | Pin Markdown checks to markdownlint-cli2 0.24.2                           | [ada-0585.md](../work/ada-0585.md) |
 | ada-0588 | Qualify the Delivery Kit 8.10.0 app pin                                   | [ada-0588.md](../work/ada-0588.md) |
 | ada-0591 | Prepare the GitHub CI delivery build                                      | [ada-0591.md](../work/ada-0591.md) |
+| ada-0592 | Qualify the Delivery Kit 8.10.1 app pin                                   | [ada-0592.md](../work/ada-0592.md) |
