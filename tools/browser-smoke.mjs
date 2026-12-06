@@ -25,6 +25,7 @@ import {
   stepContinueIntoFlight,
   storageKey,
   unexpectedFailures,
+  waitForWarpEnd,
 } from "./browser-support.mjs";
 import { SMOKE_LIMIT_SECONDS } from "./smoke-limit.mjs";
 
@@ -904,6 +905,7 @@ try {
       { text: label },
     );
     await action.click();
+    await waitForWarpEnd(page);
   }
   // A key press switches flight to the desktop controls, which hide the sticks and the Use disc; a
   // touch on the game surface switches back (src/input/desktop.ts). The spot is clear of the HUD,
@@ -1625,6 +1627,7 @@ try {
       "selection's Jump begins the flight",
   );
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+  await waitForWarpEnd(page);
   // The first flight opens on Astra's move lesson in the conversation box: her compact sheet on
   // the right, its speaking loop running, and her teal tab.
   const astraBox = page.locator('.ada-conversation[data-speaker="astra"]:not([hidden])');
@@ -1755,6 +1758,7 @@ try {
     await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+    await waitForWarpEnd(page);
   }
   // A flight control's box once the flight layout has settled: the mode flips to space before
   // the controls lay out after Continue, so this waits, bounded, for a non-zero box first.
@@ -2006,6 +2010,7 @@ try {
       "resumes the flight at its saved position",
   );
 
+  await waitForWarpEnd(page);
   await page.waitForFunction((key) => {
     const status = document.querySelector("#game-status");
     const saved = JSON.parse(localStorage.getItem(key));
@@ -3446,6 +3451,7 @@ try {
   );
   await page.locator('[data-action="continue"]').click();
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+  await waitForWarpEnd(page);
   assert.equal(
     await page.locator('[data-action="continue"]').isVisible(),
     false,
@@ -6061,6 +6067,7 @@ try {
       window.adaSmokeFrozen = true;
     });
     await proof.clock.resume();
+    await waitForWarpEnd(proof);
     await proof.locator('#game-status[data-enemies="art"]').waitFor({ state: "attached" });
     const canvas = proof.locator("#game-canvas > canvas");
     await canvas.waitFor({ state: "visible" });
@@ -6309,6 +6316,7 @@ try {
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await proof.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+    await waitForWarpEnd(proof);
     await proof.locator('#game-status[data-enemies="art"]').waitFor({ state: "attached" });
     const canvas = proof.locator("#game-canvas > canvas");
     await canvas.waitFor({ state: "visible" });
@@ -6443,6 +6451,7 @@ try {
     await proof.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     await proof.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await proof.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+    await waitForWarpEnd(proof);
     await proof.waitForFunction(
       () => document.documentElement.getAttribute("data-frame-turn") === "90",
     );
@@ -7339,6 +7348,7 @@ try {
     await tab.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
     await tab.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await tab.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+    await waitForWarpEnd(tab);
     const paused = tab.locator('[data-dialog="pause"]');
     await tab.locator('[data-action="pause"]').click();
     await paused.waitFor({ state: "visible" });
@@ -7464,6 +7474,7 @@ try {
       await fresh.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
       await fresh.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
       await fresh.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+      await waitForWarpEnd(fresh);
       await settledRaster(fresh);
       await fresh.screenshot({
         path: `${output}/resize-fresh-${viewport.width}x${viewport.height}.png`,

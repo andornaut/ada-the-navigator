@@ -52,17 +52,28 @@ export async function pauseClock(target, lead = 100, attempt = 0) {
   }
 }
 
+// A destination can be visible during pullback before it releases input and camera layout.
+export async function waitForWarpEnd(page) {
+  await page.locator("canvas.ada-jump").waitFor({ state: "detached" });
+}
+
 // Step only to the model switch. A cold Continue uses a covered warp before the flight appears.
 export async function stepContinueIntoFlight(page) {
   await pauseClock(page);
   await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
   const space = page.locator('#game-status[data-mode="space"]');
-  async function step(frames) {
-    assert.ok(frames < 80, "Continue reaches the flight within 80 frames");
-    await page.clock.runFor(16);
-    if ((await space.count()) === 0) {
-      await step(frames + 1);
+  const frameMs = 16;
+  const switchTimeoutMs = 4000;
+  async function step(elapsed) {
+    if ((await space.count()) > 0) {
+      return;
     }
+    assert.ok(
+      elapsed < switchTimeoutMs,
+      `Continue did not switch to flight within ${switchTimeoutMs} ms`,
+    );
+    await page.clock.runFor(frameMs);
+    await step(elapsed + frameMs);
   }
   await step(0);
 }

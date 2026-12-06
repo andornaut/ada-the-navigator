@@ -29,6 +29,7 @@ import {
   toScreen,
   toWorld,
   unexpectedFailures,
+  waitForWarpEnd,
 } from "./browser-support.mjs";
 
 // Art review captures (art/heavies.md, art/weapons.md, art/asteroids.md): screenshots of
@@ -150,6 +151,7 @@ async function openFixture(
     window.adaCaptureFrozen = held;
   }, frozen);
   await page.clock.resume();
+  await waitForWarpEnd(page);
   await page.locator('#game-status[data-enemies="art"]').waitFor({ state: "attached" });
   await page.locator('#game-status[data-asteroids="art"]').waitFor({ state: "attached" });
   await page.locator("#game-canvas > canvas").waitFor({ state: "visible" });
