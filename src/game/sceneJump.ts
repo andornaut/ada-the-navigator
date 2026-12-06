@@ -17,14 +17,15 @@ export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition" | "lig
  */
 export function jumpScene(scene: JumpContext): JumpScene {
   const flight = scene.model.state.flight;
-  if (!scene.galaxies.isOpen() && scene.model.state.mode === "space" && flight) {
+  const map = scene.galaxies.isOpen();
+  if (!map && scene.model.state.mode === "space" && flight && !scene.model.storyView) {
     return spaceJumpScene(scene);
   }
   const offset = viewShift(sceneFit(scene));
   const center = { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 };
   return {
     center,
-    heading: scene.galaxies.isOpen() ? scene.galaxies.shipHeading() : null,
+    heading: map ? scene.galaxies.shipHeading() : null,
     specks: [],
   };
 }
@@ -56,20 +57,25 @@ export function endJump(scene: JumpContext): void {
 }
 
 /** Direct the warp view to the visible live layer. The overlay is a separate canvas. */
-export function setRouteWarpView(
-  scene: Pick<GameScene, "controls" | "galaxies" | "game" | "warpZoom">,
+export function setJumpView(
+  scene: Pick<GameScene, "controls" | "galaxies" | "game" | "model" | "warpZoom">,
   zoom: number,
   distortion: number,
 ): void {
   const factor = Math.min(2, Math.max(0.5, zoom));
   const amount = Math.min(1, Math.max(0, distortion));
   const map = scene.galaxies.isOpen();
+  const flight =
+    !map &&
+    scene.model.state.mode === "space" &&
+    scene.model.state.flight !== null &&
+    !scene.model.storyView;
   const canvas = scene.game.canvas;
-  setWarpBend(scene.controls.overlay, canvas, amount);
+  setWarpBend(scene.controls.overlay, canvas, flight || map ? amount : 0);
   scene.galaxies.setWarpView(map ? factor : 1, map ? amount : 0);
-  scene.warpZoom = !map && (factor !== 1 || amount !== 0) ? factor : null;
-  canvas.toggleAttribute("data-route-warp-distorted", !map && amount > 0);
-  if (!map && amount) {
+  scene.warpZoom = flight && (factor !== 1 || amount !== 0) ? factor : null;
+  canvas.toggleAttribute("data-route-warp-distorted", flight && amount > 0);
+  if (flight && amount) {
     canvas.style.setProperty("--ada-warp-distortion", String(amount));
   } else {
     canvas.style.removeProperty("--ada-warp-distortion");

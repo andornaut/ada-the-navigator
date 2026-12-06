@@ -39,6 +39,7 @@ import type { PauseState } from "../ui/pause/index.ts";
 import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
+import { jumpScene } from "./sceneJump.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 // Execute production UI wiring against the real model without loading Phaser's DOM.
@@ -238,8 +239,17 @@ function navigation(model: GameModel) {
   context.jumpAvailable = runInContext(callback("jumpAvailable"), context);
   context.closeGalaxyMap = runInContext(callback("closeGalaxyMap"), context);
   context.leaveFlight = runInContext(callback("leaveFlight"), context);
+  const onEarth = runInContext(callback("onEarth"), context) as () => void;
   const onJump = runInContext(callback("onJump"), context) as () => void;
-  return { controls, jumpThen, loadGalaxyArt, localMapOpen: () => localMapOpen, onJump, scene };
+  return {
+    controls,
+    jumpThen,
+    loadGalaxyArt,
+    localMapOpen: () => localMapOpen,
+    onEarth,
+    onJump,
+    scene,
+  };
 }
 
 it("passes the live balance to Map and charges Travel here only at the quantum switch", () => {
@@ -339,7 +349,7 @@ it.each([false, true])(
     };
     const context = createContext({
       apply: (action: () => void) => action(),
-      blockContinueInput: false,
+      blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
       endJump: () => {
@@ -349,7 +359,7 @@ it.each([false, true])(
       jumpAvailable: () => true,
       jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
       scene,
-      setRouteWarpView: vi.fn(),
+      setJumpView: vi.fn(),
     });
     context.jumpThen = runInContext(callback("jumpThen"), context);
     const openGalaxies = runInContext(callback("scene.openGalaxies"), context);
@@ -404,7 +414,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
         }
       },
       arrivalLoads: () => ({ dispose, pending, queue: (work: () => void) => work() }),
-      blockContinueInput: false,
+      blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
       endJump: () => {
@@ -416,6 +426,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       refreshScene: vi.fn(),
       requiredReady,
       scene,
+      setJumpView: vi.fn(),
       showArrivalProgress: vi.fn(),
     });
     fields.jumpAvailable = runInContext(callback("jumpAvailable"), fields);
@@ -461,6 +472,7 @@ it.each([false, true])(
     const hideSplash = vi.fn();
     const finishProgress = vi.fn();
     const showArrivalSplash = vi.fn(() => hideSplash);
+    const setJumpView = vi.fn();
     const showArrivalProgress = vi.fn(() => finishProgress);
     const document = {};
     const afterFlightDraw = vi
@@ -487,7 +499,7 @@ it.each([false, true])(
         queue: (work: () => void) => work(),
         requested: true,
       }),
-      blockContinueInput: false,
+      blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
       document,
@@ -499,6 +511,7 @@ it.each([false, true])(
       readGalaxyArt,
       requiredReady: () => true,
       scene,
+      setJumpView,
       showArrivalProgress,
       showArrivalSplash,
     });
@@ -526,6 +539,12 @@ it.each([false, true])(
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
     expect(options.reducedMotion).toBe(reducedMotion);
+    if (reducedMotion) {
+      expect(options.onView).toBeUndefined();
+    } else {
+      options.onView?.(0.5, 1);
+      expect(setJumpView).toHaveBeenCalledWith(scene, 0.5, 1);
+    }
     expect(showArrivalSplash).not.toHaveBeenCalled();
     expect(showArrivalProgress).not.toHaveBeenCalled();
     options.onSwitch();
@@ -562,6 +581,11 @@ it.each([false, true])(
     expect(finishProgress).toHaveBeenCalledOnce();
     options.onDone();
     expect(blocked()).toBe(false);
+    if (reducedMotion) {
+      expect(setJumpView).not.toHaveBeenCalled();
+    } else {
+      expect(setJumpView).toHaveBeenLastCalledWith(scene, 1, 0);
+    }
     blockInput(input);
     expect(input.preventDefault).toHaveBeenCalledOnce();
     expect(input.stopImmediatePropagation).toHaveBeenCalledOnce();
@@ -604,7 +628,14 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
       createContext({ apply, jumpThen, loadGalaxyArt, scene }),
     ) as () => void;
     if (kind === "cold") {
+      const view = {
+        galaxies: { isOpen: () => false },
+        model,
+        scale: { gameSize: { height: 360, width: 720 }, zoom: 1 },
+        specks: [],
+      } as unknown as Parameters<typeof jumpScene>[0];
       const saved = model.saveDocument();
+      expect(jumpScene(view).heading).toBeNull();
       resume();
       expect(model.saveDocument()).toEqual(saved);
       expect(apply).not.toHaveBeenCalled();
@@ -617,6 +648,7 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
       expect(jumpThen).toHaveBeenCalledOnce();
       expect(commit()).toBe(true);
       expect(model.state.flight?.player).toEqual(saved.flight?.player);
+      expect(jumpScene(view).heading).not.toBeNull();
       expect(model.continueFlightGalaxy).toBeUndefined();
     } else {
       expect(model.continueFlightGalaxy).toBe(kind === "warm" ? 1 : undefined);
@@ -1363,6 +1395,27 @@ describe("galaxy map UI navigation", () => {
     expect(ui.scene.galaxies.jump).toHaveBeenCalledOnce();
     expect(ui.loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(ui.scene, 3);
   });
+
+  it.each([false, true])(
+    "reveals Earth's story through warp only when leaving an active flight (%s)",
+    (inFlight) => {
+      const model = flight();
+      if (inFlight) {
+        expect(model.openGalaxyMap()).toBe(true);
+      } else {
+        model.returnHome();
+        readStory(model);
+        expect(model.screen).toBe("selector");
+      }
+      const ui = navigation(model);
+      ui.onEarth();
+      expect(ui.jumpThen).toHaveBeenCalledTimes(inFlight ? 1 : 0);
+      expect(ui.controls.closePause).toHaveBeenCalledTimes(inFlight ? 1 : 0);
+      expect(model.screen).toBe("story");
+      expect(model.storyView).not.toBeNull();
+      expect(model.state.flight).toBeNull();
+    },
+  );
 
   it("a locked marker refuses Jump without closing either map", () => {
     const model = flight();

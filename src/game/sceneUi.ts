@@ -158,7 +158,7 @@ import {
   readEnemyArt,
   readGalaxyArt,
 } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpScene, setRouteWarpView } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
@@ -530,7 +530,7 @@ export function buildScene(scene: UiContext): void {
     !newer &&
     !scene.emergencyReturn.active;
   let disposeArrival: (() => void) | undefined;
-  let blockContinueInput = false;
+  let blockJumpInput = false;
   partial.push(() => disposeArrival?.());
   // The source stays covered through the model transaction and the first usable destination draw.
   const jumpThen = (
@@ -549,21 +549,25 @@ export function buildScene(scene: UiContext): void {
       apply(action);
       return;
     }
+    const liveWarp = !scene.reducedMotion;
+    const concealMap = liveWarp && routeWarp === "to-map";
     const loads = prepare && arrivalLoads(scene);
     let destinationFlight: FlightState | undefined;
     let cancelDraw: (() => void) | undefined;
     let destinationDrawn = false;
     disposeArrival = () => {
-      blockContinueInput = false;
-      if (routeWarp) {
-        setRouteWarpView(scene, 1, 0);
+      blockJumpInput = false;
+      if (liveWarp) {
+        setJumpView(scene, 1, 0);
+      }
+      if (concealMap) {
         scene.controls.overlay.removeAttribute("data-route-warp-entering");
       }
       cancelDraw?.();
       loads?.dispose();
     };
-    blockContinueInput = continuing || routeWarp !== undefined;
-    if (routeWarp === "to-map" && !scene.reducedMotion) {
+    blockJumpInput = liveWarp || continuing || routeWarp !== undefined;
+    if (concealMap) {
       // Keep Pause's local map and its return target open under the warp.
       scene.controls.overlay.setAttribute("data-route-warp-entering", "");
     }
@@ -607,10 +611,8 @@ export function buildScene(scene: UiContext): void {
       return destinationDrawn;
     };
     scene.quantum.play({
-      ...(routeWarp
-        ? {
-            onView: (zoom: number, distortion: number) => setRouteWarpView(scene, zoom, distortion),
-          }
+      ...(liveWarp
+        ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
         : {}),
       ...(loads
         ? {
@@ -1548,7 +1550,7 @@ export function buildScene(scene: UiContext): void {
     scene.controls.reset();
     flushScene(scene);
   };
-  const transitionInputBlocked = () => scene.emergencyReturn.active || blockContinueInput;
+  const transitionInputBlocked = () => scene.emergencyReturn.active || blockJumpInput;
   partial.push(registerForegroundBlock(document, transitionInputBlocked));
   const blockReturnInput = (event: Event): void => {
     if (transitionInputBlocked()) {
