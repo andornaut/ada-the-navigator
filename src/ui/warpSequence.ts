@@ -72,8 +72,13 @@ function irisAt(ms: number): WarpIris | null {
     : phase("open", WARP_REOPEN_MS, WARP_RETURN_MS);
 }
 
+/** Fade the held shield ring through the wide view's return to normal scale. */
+export function warpOpeningOpacity(ms: number): number {
+  return 1 - ease(530, IGNITION_START_MS, ms);
+}
+
 export function warpFrameAt(ms: number): WarpFrame {
-  const wide = ease(0, 360, ms) * (1 - ease(530, IGNITION_START_MS, ms));
+  const wide = ease(0, 360, ms) * warpOpeningOpacity(ms);
   const iris = irisAt(ms);
   const arrival = ms >= WARP_REOPEN_MS;
   const pullback = ease(WARP_RETURN_MS, WARP_DURATION_MS, ms);

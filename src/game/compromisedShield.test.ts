@@ -43,6 +43,7 @@ function fixture(light: boolean, reducedMotion = false) {
   const draw = runInContext(production("drawCompromisedShield"), context) as (
     scene: unknown,
     elapsed: number,
+    options?: { readonly opacity?: number; readonly zoom?: number },
   ) => void;
   return {
     draw,
@@ -84,6 +85,16 @@ describe("compromised shield presentation", () => {
       (-3 * Math.PI) / 4,
       -Math.PI / 4,
     );
+  });
+
+  it("preserves screen-space radius and fades every ring stroke through the wide view", () => {
+    const { draw, overlay, scene } = fixture(true);
+    draw(scene, 1, { opacity: 0.5, zoom: 0.5 });
+    expect(overlay.strokeCircle).toHaveBeenLastCalledWith(100, 150, 156);
+    expect(overlay.lineStyle.mock.calls.map((call) => call[2])).toEqual([0.5, 0.5, 0.5]);
+    expect(overlay.lineStyle).toHaveBeenLastCalledWith(6, 0x300c14, 0.5);
+    draw(scene, 1, { opacity: 0 });
+    expect(overlay.strokeCircle).toHaveBeenCalledTimes(2);
   });
 
   it("retains normal damage's fading feedback instead of applying the held shield style globally", () => {

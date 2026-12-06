@@ -542,26 +542,47 @@ export function drawFeedback(scene: HudContext): void {
 }
 
 /** The depletion cue advances independently over the held flight, with its light-field keyline. */
-export function drawCompromisedShield(scene: HudContext, elapsed: number): void {
+export function drawCompromisedShield(
+  scene: HudContext,
+  elapsed: number,
+  {
+    opacity = 1,
+    reducedMotion = scene.reducedMotion,
+    zoom = 1,
+  }: { readonly opacity?: number; readonly reducedMotion?: boolean; readonly zoom?: number } = {},
+): void {
+  if (opacity <= 0) {
+    return;
+  }
+  // Hold the ring in view units so its expansion continues as the camera pulls wide.
+  const appearance = { opacity, scale: 1 / zoom };
   const pulse: FeedbackPulse = {
-    age: EMERGENCY_RETURN.shield.age + (scene.reducedMotion ? 0 : elapsed),
+    age: EMERGENCY_RETURN.shield.age + (reducedMotion ? 0 : elapsed),
     compromised: true,
     kind: "damage",
     x: 0,
     y: 0,
   };
   if (scene.light) {
-    drawPulse(scene, LIGHT_FIELD.keyline, pulse);
+    drawPulse(scene, LIGHT_FIELD.keyline, pulse, appearance);
   }
-  drawPulse(scene, 0, pulse);
+  drawPulse(scene, 0, pulse, appearance);
 }
 
 /** One feedback pulse, or with `grow` its ink edge: the same strokes `2 grow` wider in ink. */
-export function drawPulse(scene: HudContext, grow: number, pulse: FeedbackPulse): void {
+export function drawPulse(
+  scene: HudContext,
+  grow: number,
+  pulse: FeedbackPulse,
+  appearance?: { readonly opacity: number; readonly scale: number },
+): void {
   const at = scene.project(pulse);
-  const radius = 12 + pulse.age * (pulse.kind === "teleport" ? 140 : 55);
+  const scale = appearance?.scale ?? 1;
+  const radius = (12 + pulse.age * (pulse.kind === "teleport" ? 140 : 55)) * scale;
+  const opacity =
+    appearance?.opacity ?? (pulse.compromised ? 1 : Math.max(0, 1 - pulse.age / 0.65));
   scene.overlay.lineStyle(
-    (pulse.kind === "damage" ? 3 : 1.5) + 2 * grow,
+    ((pulse.kind === "damage" ? 3 : 1.5) + 2 * grow) * scale,
     grow
       ? LIGHT_FIELD.ink
       : pulse.compromised
@@ -573,7 +594,7 @@ export function drawPulse(scene: HudContext, grow: number, pulse: FeedbackPulse)
             : pulse.kind === "hit"
               ? scene.palette.weapon
               : scene.palette.pointOfInterest,
-    pulse.compromised ? 1 : Math.max(0, 1 - pulse.age / 0.65),
+    opacity,
   );
   if (pulse.kind === "hit" || pulse.kind === "disabled") {
     for (let i = 0; i < 6; i++) {
@@ -618,7 +639,7 @@ export function drawPulse(scene: HudContext, grow: number, pulse: FeedbackPulse)
       );
     }
     if (pulse.compromised && !grow) {
-      scene.overlay.lineStyle(3, EMERGENCY_RETURN.shield.damagedColour, 1);
+      scene.overlay.lineStyle(3 * scale, EMERGENCY_RETURN.shield.damagedColour, opacity);
       scene.overlay.beginPath();
       scene.overlay.arc(
         at.x,

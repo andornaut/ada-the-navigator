@@ -227,7 +227,18 @@ it.each([true, false])(
       // An Earth arrival has only the original 400 ms tunnel opening and clear.
       onDone.mockClear();
       onSwitch.mockClear();
-      overlay.play({ ...play, earthArrival: true });
+      const onOpeningFrame = vi.fn();
+      overlay.play({ ...play, earthArrival: true, onOpeningFrame });
+      render(0);
+      render(360);
+      render(790);
+      render(1050);
+      expect(onOpeningFrame.mock.calls).toEqual([
+        [0, 1, 1],
+        [360, 1, 0.5],
+        [790, 0.5, 0.75],
+        [1050, 0, 1],
+      ]);
       render(WARP_APEX_MS);
       render(WARP_APEX_MS + 16);
       expect(onSwitch).toHaveBeenCalledOnce();

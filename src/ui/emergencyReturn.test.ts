@@ -103,7 +103,9 @@ function setup(quantum = true) {
     model,
     occludedHull: { image: { setVisible: vi.fn() } },
     overlay: { clear: vi.fn() },
-    quantum: quantum ? { play: vi.fn<(play: JumpPlay) => void>() } : undefined,
+    quantum: quantum
+      ? { active: vi.fn(() => true), play: vi.fn<(play: JumpPlay) => void>() }
+      : undefined,
     reducedMotion: false,
     releaseFlightDisplay: vi.fn(),
     savedAt: 0,
@@ -160,6 +162,8 @@ function setup(quantum = true) {
   Object.assign(scene, {
     canStepFlight: runInContext(projectionCode("canStepFlight"), context),
     coverEmergencyShip: runInContext(projectionCode("coverEmergencyShip"), context),
+    finishEmergencyJump: runInContext(projectionCode("finishEmergencyJump"), context),
+    playEmergencyJump: runInContext(projectionCode("playEmergencyJump"), context),
     project: runInContext(projectionCode("project"), context),
     projectLayer: runInContext(projectionCode("projectLayer"), context),
   });
@@ -236,7 +240,7 @@ describe("emergency return presentation", () => {
   });
 
   it.each([false, true])(
-    "holds three visible seconds before the jump, preserving the return once (reduced motion: %s)",
+    "locks input through the visible warning and preserves the return once (reduced motion: %s)",
     (reducedMotion) => {
       const { drawBackdrop, flight, frame, model, scene, setJumpView } = setup();
       scene.reducedMotion = reducedMotion;
@@ -255,7 +259,7 @@ describe("emergency return presentation", () => {
       for (let i = 0; i < 94; i++) {
         frame();
       }
-      expect(scene.quantum!.play).not.toHaveBeenCalled();
+      expect(scene.quantum!.play).toHaveBeenCalledTimes(reducedMotion ? 0 : 1);
       expect(scene.controls.sample).toHaveBeenCalledTimes(1);
       expect(scene.releaseFlightDisplay).not.toHaveBeenCalled();
       expect(flight).toEqual(frozen);
@@ -305,16 +309,22 @@ describe("emergency return presentation", () => {
     document.hidden = false;
     frame(60000);
     expect(scene.emergencyReturn.pending).toBe(true);
-    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    const play = scene.quantum!.play.mock.calls[0]![0];
+    play.onSwitch();
+    scene.quantum!.active.mockReturnValue(false);
+    play.onDone();
+    expect(scene.controls.overlay.inert).toBe(true);
     for (let i = 0; i < 93; i++) {
       frame();
     }
-    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    expect(scene.emergencyReturn.pending).toBe(true);
     frame();
     expect(scene.quantum!.play).toHaveBeenCalledTimes(1);
+    expect(scene.emergencyReturn.line).toBeNull();
+    expect(scene.controls.overlay.inert).toBe(false);
   });
   it("advances only the failure visual clock while world and paused time stay held", () => {
-    const { compromisedShield, document, flight, frame, scene } = setup();
+    const { compromisedShield, document, flight, frame, scene } = setup(false);
     frame();
     const frozen = structuredClone(flight);
     frame();
@@ -335,7 +345,7 @@ describe("emergency return presentation", () => {
     frame();
     expect(compromisedShield.mock.lastCall![1]).toBeGreaterThan(age);
     expect(flight).toEqual(frozen);
-    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    expect(scene.quantum).toBeUndefined();
   });
   it("finishes without jump art and releases the input lock", () => {
     const { frame, scene } = setup(false);
@@ -384,42 +394,68 @@ describe("emergency return presentation", () => {
 });
 
 describe("compromised shield return sequence", () => {
-  it.each([false, true])(
-    "holds the shield, clears it before warp and keeps Astra through transition (reduced: %s)",
-    (reduced) => {
-      const { compromisedShield, frame, scene } = setup();
-      scene.reducedMotion = reduced;
+  it("starts one shared warp with the expanding ring and keeps Astra above the arrival", () => {
+    const { compromisedShield, frame, scene } = setup();
+    frame();
+    expect(compromisedShield).toHaveBeenCalledWith(scene, 0);
+    expect(scene.quantum!.play).toHaveBeenCalledOnce();
+    expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
+    const play = scene.quantum!.play.mock.calls[0]![0];
+    scene.reducedMotion = true;
+    play.onOpeningFrame!(790, 0.5, 0.75);
+    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.79, {
+      opacity: 0.5,
+      reducedMotion: false,
+      zoom: 0.75,
+    });
+    const held = compromisedShield.mock.calls.length;
+    const ringClears = scene.overlay.clear.mock.calls.length;
+    play.onCover();
+    expect(scene.jets.clear).toHaveBeenCalledOnce();
+    expect(scene.jetKeyline.clear).toHaveBeenCalledOnce();
+    expect(scene.keylines.get("player-ship")![0]!.setVisible).toHaveBeenCalledWith(false);
+    expect(scene.occludedHull.image.setVisible).toHaveBeenCalledWith(false);
+    expect(scene.overlay.clear).toHaveBeenCalledTimes(ringClears);
+    play.onSwitch();
+    for (let i = 0; i < 96; i++) {
       frame();
-      expect(compromisedShield).toHaveBeenCalledWith(scene, 0);
-      expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
-      for (let i = 0; i < 94; i++) {
-        frame();
-      }
-      expect(scene.quantum!.play).not.toHaveBeenCalled();
+    }
+    expect(scene.quantum!.play).toHaveBeenCalledOnce();
+    expect(compromisedShield).toHaveBeenCalledTimes(held);
+    expect(scene.holdSource).toBe(false);
+    expect(scene.emergencyReturn.line).not.toBeNull();
+    expect(scene.controls.overlay.inert).toBe(true);
+  });
+
+  it("holds the still ring for the existing warning before a reduced-motion warp", () => {
+    const { compromisedShield, frame, scene } = setup();
+    scene.reducedMotion = true;
+    frame();
+    expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: true });
+    scene.reducedMotion = false;
+    for (let i = 0; i < 94; i++) {
       frame();
-      const play = scene.quantum!.play.mock.calls[0]![0];
-      expect(scene.emergencyReturn.pending).toBe(false);
-      expect(scene.emergencyReturn.line).not.toBeNull();
-      const clear = scene.overlay.clear.mock.invocationCallOrder.at(-1)!;
-      expect(compromisedShield.mock.invocationCallOrder.at(-1)!).toBeLessThan(clear);
-      expect(clear).toBeLessThan(scene.quantum!.play.mock.invocationCallOrder[0]!);
-      const held = compromisedShield.mock.calls.length;
-      const ringClears = scene.overlay.clear.mock.calls.length;
-      play.onCover();
-      expect(scene.jets.clear).toHaveBeenCalledOnce();
-      expect(scene.jetKeyline.clear).toHaveBeenCalledOnce();
-      expect(scene.keylines.get("player-ship")![0]!.setVisible).toHaveBeenCalledWith(false);
-      expect(scene.occludedHull.image.setVisible).toHaveBeenCalledWith(false);
-      expect(scene.overlay.clear).toHaveBeenCalledTimes(ringClears);
-      play.onSwitch();
-      frame();
-      expect(compromisedShield).toHaveBeenCalledTimes(held);
-      expect(scene.emergencyReturn.line).not.toBeNull();
-      play.onDone();
-      expect(scene.emergencyReturn.line).toBeNull();
-      expect(scene.controls.overlay.inert).toBe(false);
-    },
-  );
+    }
+    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    frame();
+    const play = scene.quantum!.play.mock.calls[0]![0];
+    expect(play.onOpeningFrame).toBeUndefined();
+    expect(play.reducedMotion).toBe(true);
+    expect(scene.emergencyReturn.pending).toBe(false);
+    expect(scene.emergencyReturn.line).not.toBeNull();
+    const clear = scene.overlay.clear.mock.invocationCallOrder.at(-1)!;
+    expect(compromisedShield.mock.invocationCallOrder.at(-1)!).toBeLessThan(clear);
+    expect(clear).toBeLessThan(scene.quantum!.play.mock.invocationCallOrder[0]!);
+    const held = compromisedShield.mock.calls.length;
+    play.onCover();
+    play.onSwitch();
+    frame();
+    expect(compromisedShield).toHaveBeenCalledTimes(held);
+    expect(scene.emergencyReturn.line).not.toBeNull();
+    play.onDone();
+    expect(scene.emergencyReturn.line).toBeNull();
+    expect(scene.controls.overlay.inert).toBe(false);
+  });
 });
 
 describe("failure visual rendering clock", () => {
@@ -435,7 +471,7 @@ describe("failure visual rendering clock", () => {
       const draw = hud.statements.find(
         (node) => ts.isFunctionDeclaration(node) && node.name?.text === "drawCompromisedShield",
       ) as ts.FunctionDeclaration;
-      const code = ts.transpileModule(`(function(scene, elapsed) ${draw.body!.getText(hud)})`, {
+      const code = ts.transpileModule(`(${draw.getText(hud).replace(/^export /u, "")})`, {
         compilerOptions: { target: ts.ScriptTarget.ES2023 },
       }).outputText;
       const drawPulse = vi.fn();

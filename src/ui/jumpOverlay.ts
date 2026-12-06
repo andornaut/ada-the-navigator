@@ -34,6 +34,7 @@ import {
   type WarpFrame,
   warpFrameAt,
   type WarpIris,
+  warpOpeningOpacity,
 } from "./warpSequence.ts";
 
 // Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
@@ -78,6 +79,8 @@ export interface JumpPlay {
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   readonly onDone: () => void;
+  /** Synchronize a transient source cue with the shared wide-view phase. */
+  readonly onOpeningFrame?: (elapsedMs: number, opacity: number, zoom: number) => void;
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
   /** Compose the cinematic warp's view scale and distortion. */
@@ -650,6 +653,9 @@ export function createJumpOverlay(
         play.onView?.(1, 0);
       } else {
         play.onView?.(frame.zoom, frame.distortion);
+      }
+      if (!play.switched) {
+        play.onOpeningFrame?.(visualMs, warpOpeningOpacity(visualMs), frame.zoom);
       }
       const needsIgnitionCover =
         !play.ignitionCovered &&

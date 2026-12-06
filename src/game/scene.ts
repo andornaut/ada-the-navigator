@@ -155,6 +155,7 @@ import {
   type createStorybook,
   EmergencyReturn,
   type GalaxyMapView,
+  type JumpScene,
   returnedOnDepletion,
   storyCoversScene,
   type WarpPaint,
@@ -247,6 +248,8 @@ import {
   drawStoryShips,
   drawWhirlpoolProjects,
 } from "./sceneWorld.ts";
+
+type EmergencyMotion = "overlap" | "reduced" | "deferred";
 
 export class GameScene extends Scene {
   // Read from the save once the launch's update check lets the first screen show (build).
@@ -465,6 +468,7 @@ export class GameScene extends Scene {
   warpZoom: number | null = null;
   jumping = false;
   readonly emergencyReturn = new EmergencyReturn();
+  private emergencyMotion: EmergencyMotion = "deferred";
   private holdSource = false;
   get holdingJumpSource(): boolean {
     return this.holdSource;
@@ -766,6 +770,7 @@ export class GameScene extends Scene {
     this.forwardFlight = undefined;
     this.forwardFlightRequested = false;
     this.emergencyReturn.cancel();
+    this.emergencyMotion = "deferred";
     buildScene(this);
     const chipColor = () => {
       const color = this.asteroidArt?.stone[1];
@@ -860,6 +865,51 @@ export class GameScene extends Scene {
       !state.dialogue &&
       !state.docked
     );
+  }
+
+  private finishEmergencyJump(): void {
+    this.emergencyReturn.cancel();
+    endJump(this);
+    this.controls.overlay.inert = false;
+  }
+
+  private playEmergencyJump(
+    quantum: NonNullable<GameScene["quantum"]>,
+    motion: EmergencyMotion,
+    source: JumpScene,
+  ): void {
+    const reducedMotion = motion === "reduced";
+    quantum.play({
+      destination: () => jumpScene(this),
+      earthArrival: !reducedMotion,
+      emergency: reducedMotion,
+      onCover: () => this.coverEmergencyShip(),
+      onDone: () => {
+        // The warp can finish first. Keep Astra and the input lock until the warning has run.
+        if (!this.emergencyReturn.pending) {
+          this.finishEmergencyJump();
+        }
+      },
+      ...(motion === "overlap"
+        ? {
+            onOpeningFrame: (elapsedMs, opacity, zoom) => {
+              this.overlay.clear();
+              drawCompromisedShield(this, elapsedMs / 1000, { opacity, reducedMotion, zoom });
+            },
+          }
+        : {}),
+      onSwitch: () => {
+        if (motion === "overlap") {
+          this.overlay.clear();
+        }
+        this.holdSource = false;
+      },
+      ...(reducedMotion
+        ? {}
+        : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),
+      reducedMotion,
+      source,
+    });
   }
 
   private coverEmergencyShip(): void {
@@ -969,51 +1019,52 @@ export class GameScene extends Scene {
     // Outcomes are already durable. Only the presentation waits over the last flight frame.
     if (
       !this.jumping &&
-      returnedOnDepletion(wasInSpace, this.model.state, this.model.flightEvents) &&
-      this.emergencyReturn.begin(true, { ...spaceJumpScene(this), heading: returnHeading })
+      returnedOnDepletion(wasInSpace, this.model.state, this.model.flightEvents)
     ) {
-      this.jumping = true;
-      this.holdSource = true;
-      this.enabled = false;
-      this.controls.setEnabled(false);
-      this.controls.reset();
-      this.controls.overlay.inert = true;
-      this.feedbackSound.play(["damage"]);
-      flushScene(this);
+      const source = { ...spaceJumpScene(this), heading: returnHeading };
+      if (this.emergencyReturn.begin(true, source)) {
+        this.jumping = true;
+        this.holdSource = true;
+        this.enabled = false;
+        this.controls.setEnabled(false);
+        this.controls.reset();
+        this.controls.overlay.inert = true;
+        this.feedbackSound.play(["damage"]);
+        flushScene(this);
+        this.emergencyMotion = this.reducedMotion
+          ? "reduced"
+          : this.quantum
+            ? "overlap"
+            : "deferred";
+        if (this.quantum && this.emergencyMotion === "overlap") {
+          this.overlay.clear();
+          drawCompromisedShield(this, 0);
+          this.playEmergencyJump(this.quantum, "overlap", source);
+        }
+      }
     }
     if (this.emergencyReturn.pending) {
-      this.overlay.clear();
-      drawCompromisedShield(this, this.emergencyReturn.line!.elapsed);
+      const quantum = this.quantum;
+      const motion = this.emergencyMotion;
+      if (motion !== "overlap") {
+        this.overlay.clear();
+        drawCompromisedShield(this, this.emergencyReturn.line!.elapsed, {
+          reducedMotion: motion === "reduced",
+        });
+      }
       const source = this.emergencyReturn.advance(
         !document.hidden && !this.settingsOpen,
         milliseconds / 1000,
       );
       if (source) {
-        this.overlay.clear();
-        const done = () => {
-          this.emergencyReturn.cancel();
-          endJump(this);
-          this.controls.overlay.inert = false;
-        };
-        if (this.quantum) {
-          this.quantum.play({
-            destination: () => jumpScene(this),
-            earthArrival: !this.reducedMotion,
-            emergency: this.reducedMotion,
-            onCover: () => this.coverEmergencyShip(),
-            onDone: done,
-            onSwitch: () => {
-              this.holdSource = false;
-            },
-            ...(this.reducedMotion
-              ? {}
-              : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),
-            reducedMotion: this.reducedMotion,
-            source,
-          });
-        } else {
+        if (!quantum) {
           this.holdSource = false;
-          done();
+          this.finishEmergencyJump();
+        } else if (motion !== "overlap") {
+          this.overlay.clear();
+          this.playEmergencyJump(quantum, motion, source);
+        } else if (!quantum.active()) {
+          this.finishEmergencyJump();
         }
       }
     }
