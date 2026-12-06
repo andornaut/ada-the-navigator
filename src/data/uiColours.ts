@@ -2,6 +2,20 @@
 // serves every role that shares its colour. UNLISTED_COLOURS holds the colours the UI draws that
 // art/controls.md does not list, at their current values.
 
+export const WARP_COLOURS = {
+  bands: [
+    [0, "#211737"],
+    [0.23, "#57466e"],
+    [0.43, "#302750"],
+    [0.65, "#694261"],
+    [0.84, "#3b3465"],
+    [1, "#252044"],
+  ],
+  // The reference's full-field apex samples, by the source field.
+  darkApex: "#f8cbf4",
+  lightApex: "#c1ddfd",
+} as const;
+
 export const COLOURS = {
   /** Ada's ship blue: the shield fill and icon, her name tab and the map's ship canopy. */
   adaBlue: "#70ace8",

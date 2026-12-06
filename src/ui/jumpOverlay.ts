@@ -23,6 +23,15 @@ import { SHIP_HEADINGS } from "../model/index.ts";
 import { COLOURS } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
+import {
+  drawWarpPortal,
+  WARP_APEX_MS,
+  WARP_DURATION_MS,
+  WARP_SHIP_FRAME,
+  warpFlashColour,
+  type WarpFrame,
+  warpFrameAt,
+} from "./warpSequence.ts";
 
 // Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
 // the transparent canvas: the source until the switch, then the destination the game switched to.
@@ -51,6 +60,8 @@ export interface JumpScene {
   readonly center: Vec;
   /** Ada's ship heading in the scene; null for a scene without her ship, which draws no warp ship. */
   readonly heading: number | null;
+  /** The source field selects the hue of the apex flash. */
+  readonly lightField?: boolean;
   /** Background specks that streak toward the centre. */
   readonly specks: readonly Vec[];
 }
@@ -66,6 +77,8 @@ export interface JumpPlay {
   readonly onDone: () => void;
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
+  /** Opt in to the ordinary galaxy sequence and compose its view scale and distortion. */
+  readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
 }
@@ -160,6 +173,7 @@ export function createJumpOverlay(
     running = null;
     canvas.remove();
     play?.stopLoading?.();
+    play?.onView?.(1, 0);
   };
 
   const raster = (image: HTMLImageElement, pixels: number, white: boolean): HTMLCanvasElement => {
@@ -229,6 +243,7 @@ export function createJumpOverlay(
       readonly heading: number;
       readonly pixels: number;
       readonly pose: string | null;
+      readonly push?: number;
       readonly scale: number;
       readonly white: number;
     },
@@ -250,6 +265,12 @@ export function createJumpOverlay(
     if (!image) {
       return false;
     }
+    const { push } = options;
+    if (push !== undefined) {
+      size += (WARP_SHIP_FRAME - size) * push;
+    }
+    // A continuously changing draw size reuses one backing raster per heading and view scale.
+    const rasterPixels = (push === undefined ? size : WARP_SHIP_FRAME) * options.pixels;
     const x = options.centre.x - size / 2;
     const y = options.centre.y - size / 2;
     context.imageSmoothingEnabled = true;
@@ -285,10 +306,10 @@ export function createJumpOverlay(
     }
     const drawHull = () => {
       context.globalAlpha = options.alpha;
-      context.drawImage(raster(image, size * options.pixels, false), x, y, size, size);
+      context.drawImage(raster(image, rasterPixels, false), x, y, size, size);
       if (options.white > 0) {
         context.globalAlpha = options.alpha * options.white;
-        context.drawImage(raster(image, size * options.pixels, true), x, y, size, size);
+        context.drawImage(raster(image, rasterPixels, true), x, y, size, size);
       }
     };
     drawHull();
@@ -400,17 +421,90 @@ export function createJumpOverlay(
     return drewShip;
   };
 
+  const drawSequence = (
+    context: CanvasRenderingContext2D,
+    {
+      frame,
+      ms,
+      pixels,
+      play,
+      scene,
+      view,
+    }: {
+      readonly frame: WarpFrame;
+      readonly ms: number;
+      readonly pixels: number;
+      readonly play: JumpPlay;
+      readonly scene: JumpScene;
+      readonly view: { readonly height: number; readonly width: number };
+    },
+  ): boolean => {
+    if (frame.flash) {
+      context.fillStyle = warpFlashColour(play.source.lightField === true);
+      context.fillRect(0, 0, view.width, view.height);
+      return false;
+    }
+    const centre = scene.center;
+    if (frame.distortion > 0) {
+      drawWarpPortal(context, view, centre, ms, frame.distortion);
+    }
+    const heading =
+      frame.heading === "arrival"
+        ? scene.heading
+        : frame.heading === "warp" && play.source.heading !== null
+          ? warp.heading
+          : play.source.heading;
+    const drewShip =
+      heading !== null &&
+      frame.shipAlpha > 0 &&
+      drawShip(context, {
+        alpha: frame.shipAlpha,
+        centre,
+        heading,
+        pixels,
+        pose: null,
+        push: frame.push,
+        scale: frame.zoom,
+        white: 0,
+      });
+    if (frame.ignition > 0) {
+      drawSheet(
+        context,
+        art.glow,
+        images.glow,
+        "full",
+        centred(art.glow, centre, 0.65),
+        frame.ignition,
+      );
+      drawSheet(
+        context,
+        art.star,
+        images.star,
+        "jump",
+        centred(art.star, centre, 1),
+        frame.ignition,
+      );
+    }
+    return drewShip;
+  };
+
   const render = (now: number): void => {
     if (!running) {
       return;
     }
     const play = running;
     const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
-    const switchAt = switchMs(jump, play.reducedMotion);
+    const sequence = play.emergency || play.reducedMotion ? undefined : play.onView;
+    const switchAt = sequence ? WARP_APEX_MS : switchMs(jump, play.reducedMotion);
+    let visualMs = ms;
     if (!play.switched && ms >= switchAt) {
-      if (play.arrivalReady && play.coverStartedAt === undefined) {
+      if ((sequence || play.arrivalReady) && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
         play.coverStartedAt = now;
+        if (sequence) {
+          // A missed RAF still needs one apex frame. The next RAF resumes the absolute clock.
+          visualMs = WARP_APEX_MS;
+        }
       } else {
         play.switched = true;
         play.onSwitch();
@@ -426,7 +520,11 @@ export function createJumpOverlay(
     if (!holding) {
       delete play.coverStartedAt;
     }
-    const done = play.reducedMotion ? reducedWeights(jump, ms) === null : !jumpStepAt(jump, ms);
+    const done = sequence
+      ? visualMs >= WARP_DURATION_MS
+      : play.reducedMotion
+        ? reducedWeights(jump, ms) === null
+        : !jumpStepAt(jump, ms);
     // The background also covers a frame whose artwork is still decoding.
     canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
     if (done) {
@@ -435,6 +533,7 @@ export function createJumpOverlay(
           // Drop the last authored pixels. The opaque surface still masks the scene and captures
           // input below the existing loading bar, which is mounted above the controls.
           canvas.width = 0;
+          sequence?.(1, 0);
           play.stopLoading = play.onArrivalWait?.() ?? (() => {});
         }
         request = requestAnimationFrame(render);
@@ -466,7 +565,18 @@ export function createJumpOverlay(
     const view = { height: height / s, width: width / s };
     const scene = play.switched ? play.destination() : play.source;
     let drewShip = false;
-    if (play.reducedMotion) {
+    if (sequence) {
+      const frame = warpFrameAt(visualMs);
+      sequence(frame.zoom, frame.distortion);
+      drewShip = drawSequence(context, {
+        frame,
+        ms: visualMs,
+        pixels: ratio * s,
+        play,
+        scene,
+        view,
+      });
+    } else if (play.reducedMotion) {
       // A cross-fade through the still in-between, the ship held over it: no iris, streaks, glow,
       // whitening or star.
       const weights = reducedWeights(jump, ms)!;
@@ -528,6 +638,7 @@ export function createJumpOverlay(
       }
       // A hidden page draws no frames, so the jump completes at once.
       if (document.hidden) {
+        play.onView?.(1, 0);
         play.onSwitch();
         play.onDone();
         return;
