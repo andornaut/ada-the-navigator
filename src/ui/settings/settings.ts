@@ -1,6 +1,10 @@
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import {
+  type GraphicsContext,
+  mountGraphicsStatus,
+} from "@andornaut/game-kit/runtime/web/view/graphicsStatus";
 
 import { CONTENT } from "../../data/content.ts";
 import { FPS_COUNTER_LABEL, SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
@@ -94,9 +98,11 @@ export type InstallSteps = Readonly<
 >;
 
 export interface SettingsOptions {
-  // The build's version and commit (src/buildLabel.ts), the card's last line.
+  // The build's version and commit (src/buildLabel.ts).
   readonly build: string;
   readonly fpsCounter: { readonly set: (on: boolean) => void };
+  /** Read the active context on demand so restoration replaces a lost context. */
+  readonly graphicsContext?: () => GraphicsContext | undefined;
   // The Install row's install functions and each menu browser's steps; without them no row.
   readonly install?: { readonly port: InstallPort; readonly steps: InstallSteps } | undefined;
   readonly labels: SettingsLabels;
@@ -292,7 +298,16 @@ ${DEFAULT_CONTROL_FOCUS}{
   --ui-button-focus-fill:${BUTTON_FACE.secondary};
   --ui-button-focus-text:${TEXT_TOKENS.buttonLabel}
 }
-.ada-controls [data-dialog=settings] .ada-build{align-self:stretch}
+.ada-controls [data-dialog=settings] .ada-build-info{
+  align-self:stretch;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:${units(SPACING.rowGap)};
+  font:${font(TYPE.body)};
+  color:${TEXT_TOKENS.supporting}
+}
 
 .ada-controls .ada-build{
   margin:0;
@@ -329,12 +344,11 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       current: () => !disposed,
       run,
     });
-    actionBindings.push(action);
     const button = action.element;
     button.dataset.action = id;
     button.classList.toggle("ada-primary", role === "primary");
     setButtonRole(role, button);
-    return button;
+    return action;
   };
   const closeControl = (action: string, run: () => void) => {
     const close = createStandardCloseAction(root, action, options.labels.close, {
@@ -434,24 +448,37 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   };
   const divider = createAdaPageDivider(document);
   divider.hidden = true;
-  // The build line, after the rows as in Chibi: plain text screen readers read with the card.
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
   );
   // Back is the pinned footer's sole action; the layout tree places its face there.
   const actions = settingsCard.footer;
-  const dismissFace = createFooterFace(dismiss);
+  const dismissFace = createFooterFace(dismiss.element);
   setFooterAction("back", actions);
   const build = document.createElement("p");
   build.className = "ada-build";
   build.textContent = options.build;
+  const buildInfo = document.createElement("div");
+  buildInfo.className = "ada-build-info";
+  buildInfo.append(build);
+  const graphics = options.graphicsContext
+    ? mountGraphicsStatus(
+        {
+          createCopyAction: ({ label, activate }) =>
+            textAction("copy-graphics-diagnostics", label, "secondary", activate),
+          getContext: options.graphicsContext,
+        },
+        buildInfo,
+      )
+    : undefined;
   // The button asks for the native prompt or opens the browser's steps in place of Settings.
   const installRow = document.createElement("div");
   installRow.className = "ada-row ada-install-row";
   installRow.hidden = true;
-  const installButton = textAction("install", options.labels.install, "secondary", () =>
+  const installAction = textAction("install", options.labels.install, "secondary", () =>
     requestInstall(),
   );
+  const installButton = installAction.element;
   installButton.classList.add("ada-compact");
   const installIcon = document.createElement("span");
   installIcon.className = "ada-install-icon";
@@ -480,7 +507,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     closeSteps(),
   );
   const stepsActions = stepsParts.footer;
-  stepsActions.append(createFooterFace(stepsClose));
+  stepsActions.append(createFooterFace(stepsClose.element));
+  actionBindings.push(dismiss, installAction, stepsClose);
   setFooterAction("back", stepsActions);
   stepsBody.append(stepsLine);
   options.onFeedbackChange?.(feedback());
@@ -500,7 +528,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const nativeNodes: Readonly<Record<SettingsNative, HTMLElement>> = {
     ...switches,
     actions: dismissFace,
-    build,
+    build: buildInfo,
     divider,
     install: installRow,
   };
@@ -603,6 +631,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       leaveStepsPressView = undefined;
       stepsFrame.hidden = true;
       cardFrame.hidden = false;
+      graphics?.refresh();
       fitSettings();
       assertAdaActionBindings(cardFrame);
       leaveSettingsPressView = layer.open(
@@ -641,7 +670,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       {
         backdrop: modal,
         close: closeSteps,
-        focus: stepsClose,
+        focus: stepsClose.element,
         isolation: "dialog",
         restore: () => installButton,
       },
@@ -679,9 +708,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     open = value;
     modal.hidden = !open;
     if (open) {
+      graphics?.refresh();
       fitSettings();
-    }
-    if (open) {
       previousFocus =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
       assertAdaActionBindings(cardFrame);
@@ -707,6 +735,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     setOpen(false);
     disposed = true;
     layer.dispose();
+    graphics?.dispose();
     for (const binding of actionBindings) {
       binding.dispose();
     }
@@ -738,6 +767,12 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     isOpen: () => open,
     joystickTargets,
     open: () => setOpen(true),
+    refreshGraphics: () => {
+      if (open && !stepsOpen()) {
+        graphics?.refresh();
+        fitSettings();
+      }
+    },
     root,
     stepsOpen,
     useHost,

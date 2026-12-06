@@ -1283,13 +1283,14 @@ try {
     "The open Settings modal draws above the Menu disc",
   );
   assert.equal(await page.locator('[data-action="cheats"]').count(), 0);
-  // The build line: the card's last text, right after the rows' layout-tree arrangement
-  // (.ada-settings-rows), naming package.json's version and the gated revision, read with the
-  // card and never focused.
+  // The build line names the version and gated revision, and is read with the card.
   const { version } = JSON.parse(readFileSync("/source/package.json", "utf8"));
   const commit = process.env.CHECK_REVISION?.slice(0, 8) ?? "dev";
   const buildLine = await page.locator(".ada-build").evaluate((line) => ({
-    afterRows: line.previousElementSibling?.classList.contains("ada-settings-rows") ?? false,
+    afterRows:
+      line
+        .closest(".ada-build-info")
+        ?.previousElementSibling?.classList.contains("ada-settings-rows") ?? false,
     color: getComputedStyle(line).color,
     hidden: line.closest("[aria-hidden='true']") !== null,
     inCard: line.closest(".ada-card") !== null,
@@ -1313,6 +1314,18 @@ try {
     "Settings shows this build's version and commit after its rows",
   );
   events.checks.push(`Settings shows the build label v${version} · ${commit}`);
+  const graphicsRow = page.locator(".ada-build-info");
+  assert.match(await graphicsRow.innerText(), /Graphics\s*:?\s*(?:Hardware|Software|Unknown)/);
+  await graphicsRow.locator('[data-action="copy-graphics-diagnostics"]').click();
+  const graphicsFeedback = graphicsRow.getByText(
+    /^(?:Diagnostics copied\.|Copy the diagnostics from the text field\.)$/,
+  );
+  await graphicsFeedback.waitFor({ state: "visible" });
+  const manualGraphics = graphicsRow.getByRole("textbox", { name: "Graphics diagnostics" });
+  if (await manualGraphics.isVisible()) {
+    assert.match(await manualGraphics.inputValue(), /^Graphics: .+\nGraphics API: .+/);
+  }
+  events.checks.push("Settings shows the active renderer and makes its diagnostics copyable");
   await page.locator('[data-action="close-settings"]').click();
   await page.locator('[data-action="close-settings"]').waitFor({ state: "hidden" });
   // Closing Settings returns to the Menu; its Close returns to the start screen.

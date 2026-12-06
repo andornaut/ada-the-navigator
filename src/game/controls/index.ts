@@ -323,6 +323,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const settings = createSettings(parent, {
     build: BUILD_LABEL,
     fpsCounter: options.fpsCounter,
+    graphicsContext: () => {
+      const renderer = scene.game.renderer;
+      return renderer && ("gl" in renderer ? renderer.gl : renderer.gameContext);
+    },
     install: options.install,
     labels: options.labels,
     onFeedbackChange(value) {
@@ -1067,6 +1071,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   scene.events.on("preupdate", draw);
   scene.events.on("pause", reset);
   scene.events.on("sleep", reset);
+  canvas.addEventListener("webglcontextlost", settings.refreshGraphics);
+  canvas.addEventListener("webglcontextrestored", settings.refreshGraphics);
   const controls: Controls = {
     closePause: () => pause.close(),
     closeSettings: () => {
@@ -1106,6 +1112,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       exit?.dispose();
       achievements.dispose();
       pause.dispose();
+      canvas.removeEventListener("webglcontextlost", settings.refreshGraphics);
+      canvas.removeEventListener("webglcontextrestored", settings.refreshGraphics);
       settings.dispose();
       scene.events.off("prerender", fitControls);
       scene.scale.off("resize", fitControls);
