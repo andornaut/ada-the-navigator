@@ -1143,6 +1143,17 @@ export function batchCaptures(ctx) {
       const steps = beats.map(([name, at], index) => [name, at - (beats[index - 1]?.[1] ?? 0)]);
       await inTurn(steps, async ([name, duration]) => {
         await page.clock.runFor(duration);
+        if (direction === "map-to-flight" && name.startsWith("release-")) {
+          const edges = await page.locator("#game-canvas > canvas").evaluate((canvas) => {
+            const host = canvas.parentElement.getBoundingClientRect();
+            const view = canvas.getBoundingClientRect();
+            return { left: view.left - host.left, right: host.right - view.right };
+          });
+          assert.ok(
+            Math.abs(edges.left) < 1 && Math.abs(edges.right) < 1,
+            `${name} fills its host without an edge strip: ${JSON.stringify(edges)}`,
+          );
+        }
         const covered = name === "ignition-cover" || name === "apex";
         const partial = name === "ignition-expand" || name === "ignition-collapse";
         const openField = name === "close-up" || name === "release-tight";
