@@ -91,7 +91,7 @@ jobs:
 
       # Runs tools/ci-evidence.mjs; the checks themselves run in the container.
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -161,7 +161,7 @@ jobs:
 
       # Runs tools/ci-evidence.mjs; the checks themselves run in the container.
       - name: Set up Node.js
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
 
