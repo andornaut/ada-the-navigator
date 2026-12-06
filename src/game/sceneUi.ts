@@ -60,7 +60,7 @@ import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.t
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { coarsePointer } from "../input/index.ts";
 import { fields } from "../lib/index.ts";
-import { requiredLoading, requiredReady, showArrivalProgress } from "../loading/index.ts";
+import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
   fill,
@@ -131,7 +131,6 @@ import {
   type ShipView,
   shopDisplayPrice,
   shopItemDetail,
-  showArrivalSplash,
   stardustCount,
   stationRow,
   storyPageView,
@@ -144,7 +143,6 @@ import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
 import type { GameScene } from "./scene.ts";
 import {
-  arrivalLoads,
   loadAsteroidArt,
   loadGalaxyArt,
   materialClassicShipFrame,
@@ -156,7 +154,6 @@ import {
   preloadTravelArt,
   publishCoreShards,
   readEnemyArt,
-  readGalaxyArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
@@ -553,7 +550,6 @@ export function buildScene(scene: UiContext): void {
       routeWarp === "from-title" ? "departure" : routeWarp === "to-title" ? "arrival" : undefined;
     const liveWarp = !scene.reducedMotion && !title;
     const concealMap = liveWarp && routeWarp === "to-map";
-    const loads = prepare && arrivalLoads(scene);
     let destinationFlight: FlightState | undefined;
     let cancelDraw: (() => void) | undefined;
     let destinationDrawn = false;
@@ -566,7 +562,6 @@ export function buildScene(scene: UiContext): void {
         scene.controls.overlay.removeAttribute("data-route-warp-entering");
       }
       cancelDraw?.();
-      loads?.dispose();
     };
     blockJumpInput =
       liveWarp ||
@@ -579,61 +574,23 @@ export function buildScene(scene: UiContext): void {
       scene.controls.overlay.setAttribute("data-route-warp-entering", "");
     }
     scene.jumping = true;
-    if (loads && prepare) {
-      loads.queue(prepare);
-    }
-    const arrivalReady = () => {
-      if (
-        !loads ||
-        !destinationFlight ||
-        scene.model !== sourceModel ||
-        scene.model.state.flight !== destinationFlight ||
-        scene.model.state.mode !== "space" ||
-        scene.model.storyView ||
-        !scene.entryCurrent() ||
-        !requiredReady() ||
-        scene.settingsOpen ||
-        newer
-      ) {
-        return true;
-      }
-      if (loads.pending()) {
-        return false;
-      }
-      if (!cancelDraw) {
-        // Publish the destination package even if unrelated work delays the loader's COMPLETE.
-        if (loads.requested) {
-          readGalaxyArt(scene);
-        }
-        const flight = destinationFlight;
-        loads.queue(() => preloadTravelArt(scene, flight, flight.player));
-        if (loads.pending()) {
-          return false;
-        }
-        // Wait for the first actual render of this flight after publishing arrival art.
-        cancelDraw = scene.afterFlightDraw(flight, () => {
-          destinationDrawn = true;
-        });
-      }
-      return destinationDrawn;
-    };
+    prepare?.();
+    const arrivalReady = () =>
+      destinationDrawn ||
+      !destinationFlight ||
+      scene.model !== sourceModel ||
+      scene.model.state.flight !== destinationFlight ||
+      scene.model.state.mode !== "space" ||
+      !!scene.model.storyView ||
+      !scene.entryCurrent() ||
+      !requiredReady() ||
+      scene.settingsOpen ||
+      newer;
     scene.quantum.play({
       ...(liveWarp
         ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
         : {}),
-      ...(loads
-        ? {
-            arrivalReady,
-            onArrivalWait: () => {
-              const hideSplash = showArrivalSplash(document);
-              const finishProgress = showArrivalProgress();
-              return () => {
-                hideSplash();
-                finishProgress();
-              };
-            },
-          }
-        : {}),
+      ...(prepare ? { arrivalReady } : {}),
       destination: () => jumpScene(scene),
       ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
       emergency: false,
@@ -670,11 +627,15 @@ export function buildScene(scene: UiContext): void {
           if (switched && routeWarp === "to-map") {
             scene.galaxies.setWarpArrival(true);
           }
-          if (switched && loads && scene.model.state.mode === "space" && !scene.model.storyView) {
+          if (switched && prepare && scene.model.state.mode === "space" && !scene.model.storyView) {
             const flight = scene.model.state.flight;
             if (flight) {
               destinationFlight = flight;
-              loads.queue(() => preloadTravelArt(scene, flight, flight.player));
+              // Optional art can keep loading over this flight once Phaser presents its first frame.
+              preloadTravelArt(scene, flight, flight.player);
+              cancelDraw = scene.afterFlightDraw(flight, () => {
+                destinationDrawn = true;
+              });
             }
           }
         });

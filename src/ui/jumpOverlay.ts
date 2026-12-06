@@ -69,14 +69,12 @@ export interface JumpScene {
   readonly specks: readonly Vec[];
 }
 export interface JumpPlay {
-  /** Lets the covered destination finish its first draw and optional asset batch. */
+  /** Lets the covered destination finish its first actual draw. */
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
   /** Enter Earth through its authored tunnel with no live-flight pullback. */
   readonly earthArrival?: boolean;
   readonly emergency: boolean;
-  /** Show the existing loading presentation while the destination is covered. Returns cleanup. */
-  readonly onArrivalWait?: () => () => void;
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   readonly onDone: () => void;
@@ -117,9 +115,6 @@ export function sheetFrame(
     y: Math.floor(index / columns) * sheet.frameHeight,
   };
 }
-
-// Optional art can fail offline or retry in the background after the reveal.
-const MAX_ARRIVAL_HOLD_MS = 2500;
 
 const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
@@ -168,12 +163,12 @@ export function createJumpOverlay(
   let rasters = new Map<string, HTMLCanvasElement>();
   let running:
     | (JumpPlay & {
+        arrivalPaused?: true;
         arrivalStartedAt?: number;
         coverStartedAt?: number;
         covered: boolean;
         ignitionCovered?: true;
         readonly start: number;
-        stopLoading?: () => void;
         switched: boolean;
       })
     | null = null;
@@ -183,7 +178,6 @@ export function createJumpOverlay(
     const play = running;
     running = null;
     canvas.remove();
-    play?.stopLoading?.();
     play?.onView?.(1, 0);
   };
 
@@ -396,6 +390,9 @@ export function createJumpOverlay(
   const opening = jump.frames.find(({ name }) => name === "open");
   const clearing = jump.frames.find(({ name }) => name === "clear");
   const lastIris = clearing ?? opening;
+  const reducedHold = jump.reducedMotion.steps.find(
+    (step) => "show" in step && step.show === "still",
+  );
   const tunnelOpeningMs =
     opening && lastIris ? lastIris.startMs + lastIris.ms - opening.startMs : 0;
   const irisStep = ({ phase, progress }: WarpIris): Pick<JumpStep, "iris" | "tunnel"> => {
@@ -541,7 +538,9 @@ export function createJumpOverlay(
       : sequence
         ? WARP_APEX_MS
         : switchMs(jump, play.reducedMotion);
-    const reopenAt = switchAt + WARP_COVER_MS;
+    const reopenAt = sequence
+      ? switchAt + WARP_COVER_MS
+      : ((play.reducedMotion ? reducedHold?.toMs : opening?.startMs) ?? switchAt);
     if (!play.switched && ms >= switchAt) {
       if ((sequence || title || play.arrivalReady) && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
@@ -556,29 +555,30 @@ export function createJumpOverlay(
     }
     const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
     const holding =
-      play.coverStartedAt !== undefined &&
-      (!play.switched || (coveredFor < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
+      play.coverStartedAt !== undefined && (!play.switched || play.arrivalReady?.() === false);
     let visualMs = ms;
-    if (sequence && play.coverStartedAt !== undefined) {
-      if (coveredFor < WARP_COVER_MS || !play.switched) {
-        visualMs = switchAt + Math.min(coveredFor, WARP_COVER_MS - 1);
-      } else if (holding) {
-        canvas.style.backgroundColor = COLOURS.baseField;
-        if (!play.stopLoading) {
-          canvas.width = 0;
-          play.stopLoading = play.onArrivalWait?.() ?? (() => {});
+    if (play.coverStartedAt !== undefined) {
+      if (sequence) {
+        if (coveredFor < WARP_COVER_MS || holding) {
+          visualMs = switchAt + Math.min(coveredFor, WARP_COVER_MS - 1);
+        } else {
+          play.arrivalStartedAt = now;
+          delete play.coverStartedAt;
         }
-        request = requestAnimationFrame(render);
-        return;
+      } else if (holding) {
+        if (!play.switched) {
+          visualMs = switchAt;
+        } else if (ms >= reopenAt) {
+          // A delayed render extends the authored opaque still, leaving the reveal intact.
+          visualMs = Math.max(switchAt, reopenAt - 1);
+          play.arrivalPaused = true;
+        }
       } else {
-        // Start the entire pullback at the tight destination, even after an asset wait.
-        play.arrivalStartedAt = now;
-        play.stopLoading?.();
-        delete play.stopLoading;
+        if (play.arrivalPaused) {
+          play.arrivalStartedAt = now;
+        }
         delete play.coverStartedAt;
       }
-    } else if (!holding) {
-      delete play.coverStartedAt;
     }
     if (play.arrivalStartedAt !== undefined) {
       visualMs = reopenAt + now - play.arrivalStartedAt;
@@ -586,23 +586,13 @@ export function createJumpOverlay(
     const done = sequence
       ? visualMs >= (titleIris || play.earthArrival ? reopenAt + tunnelOpeningMs : WARP_DURATION_MS)
       : play.reducedMotion
-        ? reducedWeights(jump, ms) === null
-        : !jumpStepAt(jump, ms);
-    // The background also covers a frame whose artwork is still decoding.
+        ? reducedWeights(jump, visualMs) === null
+        : !jumpStepAt(jump, visualMs);
+    // The opaque base covers authored assets that are still decoding.
     canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
     if (done) {
-      if (holding) {
-        if (!play.stopLoading) {
-          // Drop the last authored pixels. The opaque surface still masks the scene and captures
-          // input below the existing loading bar, which is mounted above the controls.
-          canvas.width = 0;
-          play.stopLoading = play.onArrivalWait?.() ?? (() => {});
-        }
-        request = requestAnimationFrame(render);
-      } else {
-        stop();
-        play.onDone();
-      }
+      stop();
+      play.onDone();
       return;
     }
     const s = readViewUnit(host);
@@ -678,7 +668,7 @@ export function createJumpOverlay(
     } else if (play.reducedMotion) {
       // A cross-fade through the still in-between, the ship held over it: no iris, streaks, glow,
       // whitening or star.
-      const weights = reducedWeights(jump, ms)!;
+      const weights = reducedWeights(jump, visualMs)!;
       const fit = canvasFit({ height: art.field.frameHeight, width: art.field.frameWidth }, view);
       const still = play.emergency ? jump.emergency.still : jump.reducedMotion.still;
       drawSheet(
@@ -695,7 +685,7 @@ export function createJumpOverlay(
         weights.still,
       );
       if (!title) {
-        const ship = reducedShipWeights(jump, ms);
+        const ship = reducedShipWeights(jump, visualMs);
         const arrival = play.destination().heading;
         for (const [heading, alpha] of [
           [play.source.heading, ship.source],
@@ -716,7 +706,7 @@ export function createJumpOverlay(
         }
       }
     } else {
-      const { frame, step } = jumpStepAt(jump, ms)!;
+      const { frame, step } = jumpStepAt(jump, visualMs)!;
       drewShip = drawStep(context, play, scene, frame, step, view, ratio * s);
     }
     if (drewShip && !play.covered) {

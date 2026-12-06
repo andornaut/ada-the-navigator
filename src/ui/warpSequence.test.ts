@@ -127,12 +127,9 @@ it.each([true, false])(
       const onSwitch = vi.fn();
       const onView = vi.fn();
       const onDone = vi.fn();
-      const finishLoading = vi.fn();
-      const onArrivalWait = vi.fn(() => finishLoading);
       const play = {
         destination: () => ({ ...source, heading: 2 }),
         emergency: false,
-        onArrivalWait,
         onCover: vi.fn(),
         onDone,
         onSwitch,
@@ -183,14 +180,18 @@ it.each([true, false])(
       expect(onSwitch).not.toHaveBeenCalled();
       render(WARP_APEX_MS + 16);
       expect(onSwitch).toHaveBeenCalledOnce();
+      resetPaint();
       render(WARP_REOPEN_MS);
+      verifyFullCover(4);
+      expect(canvas.width).toBe(720);
       expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
-      expect(onArrivalWait).toHaveBeenCalledOnce();
-      render(WARP_DURATION_MS);
+      resetPaint();
+      render(WARP_DURATION_MS + 3000);
+      verifyFullCover(4);
       expect(onDone).not.toHaveBeenCalled();
 
       arrivalReady.mockReturnValue(true);
-      const firstArrival = WARP_DURATION_MS + 16;
+      const firstArrival = WARP_DURATION_MS + 3016;
       const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
       resetPaint();
       render(firstArrival);
@@ -199,7 +200,6 @@ it.each([true, false])(
       expect(context.arc.mock.calls.at(-3)?.[2]).toBe(46);
       expect(onView).toHaveBeenLastCalledWith(2, 1);
       expect(canvas.style.backgroundColor).toBe("");
-      expect(finishLoading).toHaveBeenCalledOnce();
       render(firstArrival + openTime);
       expect(onView).toHaveBeenLastCalledWith(2, 1);
       render(firstArrival + openTime + 350);
@@ -213,7 +213,6 @@ it.each([true, false])(
       // A coalesced frame still draws the closed iris before the switch.
       onSwitch.mockClear();
       onDone.mockClear();
-      onArrivalWait.mockClear();
       overlay.play(play);
       resetPaint();
       const skipped = WARP_DURATION_MS + 100;
@@ -227,7 +226,6 @@ it.each([true, false])(
       expect(onView).toHaveBeenLastCalledWith(2, 1);
       render(skipped + WARP_COVER_MS + openTime + 700);
       expect(onDone).toHaveBeenCalledOnce();
-      expect(onArrivalWait).not.toHaveBeenCalled();
 
       // An Earth arrival has only the original 400 ms tunnel opening and clear.
       onDone.mockClear();
@@ -257,13 +255,11 @@ it.each([true, false])(
       expect(onDone).not.toHaveBeenCalled();
       render(WARP_REOPEN_MS + 400);
       expect(onDone).toHaveBeenCalledOnce();
-      expect(onArrivalWait).not.toHaveBeenCalled();
       const titleScene = { ...source, center: { x: 378, y: 84 }, heading: null };
       for (const title of ["departure", "arrival"] as const) {
         const [from, to] = title === "departure" ? [titleScene, source] : [source, titleScene];
         onDone.mockClear();
         onSwitch.mockClear();
-        onArrivalWait.mockClear();
         onView.mockClear();
         play.onCover.mockClear();
         arrivalReady.mockReturnValue(false);
@@ -286,8 +282,10 @@ it.each([true, false])(
         expect(onSwitch).not.toHaveBeenCalled();
         render(216);
         expect(onSwitch).toHaveBeenCalledOnce();
+        resetPaint();
         render(300);
-        expect(onArrivalWait).toHaveBeenCalledOnce();
+        verifyFullCover(4);
+        expect(canvas.width).toBe(720);
         expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
 
         resetPaint();

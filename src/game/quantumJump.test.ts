@@ -288,7 +288,7 @@ describe("quantum jump data", () => {
 
 it.each([
   { reducedMotion: false, result: "ready after animation" },
-  { reducedMotion: true, result: "timeout" },
+  { reducedMotion: true, result: "ready after animation" },
   { reducedMotion: false, result: "ready during animation" },
   { reducedMotion: true, result: "disposed" },
 ])(
@@ -345,8 +345,6 @@ it.each([
       });
       const onSwitch = vi.fn();
       const onDone = vi.fn();
-      const stopLoading = vi.fn();
-      const onArrivalWait = vi.fn(() => stopLoading);
       const arrivalReady = vi.fn(() => false);
       const source = { center: { x: 160, y: 80 }, heading: null, specks: [] };
       const cover = switchMs(jump, reducedMotion);
@@ -355,7 +353,6 @@ it.each([
         arrivalReady,
         destination: () => source,
         emergency: false,
-        onArrivalWait,
         onCover: vi.fn(),
         onDone,
         onSwitch,
@@ -379,41 +376,42 @@ it.each([
       expect(canvas.style.backgroundColor).toBe(
         result === "ready during animation" ? "" : COLOURS.baseField,
       );
-      if (reducedMotion) {
-        expect(paints).toContainEqual({ alpha: 0.25, url: sheet("quantum-jump-field").url });
-      } else {
-        expect(paints.map(({ url }) => url)).not.toContain(sheet("quantum-jump-star").url);
+      const coverArt = sheet(reducedMotion ? "quantum-jump-field" : "quantum-jump-star").url;
+      if (result === "ready during animation") {
+        expect(paints.map(({ url }) => url)).not.toContain(coverArt);
         expect(paints.map(({ url }) => url)).toContain(sheet("quantum-jump-tunnel").url);
+      } else {
+        expect(paints).toContainEqual({ alpha: 1, url: coverArt });
       }
       render(finish - 1);
       expect(overlay.active()).toBe(true);
-      expect(onArrivalWait).not.toHaveBeenCalled();
-      paints.length = 0;
       render(finish);
       if (result !== "ready during animation") {
         expect(overlay.active()).toBe(true);
-        expect(onArrivalWait).toHaveBeenCalledOnce();
+        expect(canvas.width).toBe(320);
         expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
-        expect(canvas.width).toBe(0);
         expect(onDone).not.toHaveBeenCalled();
-        render(finish + 32);
-        expect(onArrivalWait).toHaveBeenCalledOnce();
+        paints.length = 0;
+        const late = finish + 3000;
+        render(late);
+        expect(paints).toContainEqual({ alpha: 1, url: coverArt });
+        if (result === "disposed") {
+          overlay.dispose();
+        } else {
+          arrivalReady.mockReturnValue(true);
+          const reveal = late + 16;
+          render(reveal);
+          expect(canvas.style.backgroundColor).toBe("");
+          expect(overlay.active()).toBe(true);
+          const reopenAt = reducedMotion ? 550 : 600;
+          render(reveal + finish - reopenAt - 1);
+          expect(overlay.active()).toBe(true);
+          render(reveal + finish - reopenAt);
+        }
       }
-      if (result === "timeout") {
-        // The offline path must finish even while the optional loader stays busy.
-        render(cover + 2500);
-        expect(arrivalReady).toHaveReturnedWith(false);
-      } else if (result === "ready after animation") {
-        arrivalReady.mockReturnValue(true);
-        render(finish + 48);
-      } else if (result === "disposed") {
-        overlay.dispose();
-      }
-      expect(paints).toEqual([]);
       expect(overlay.active()).toBe(false);
       expect(remove).toHaveBeenCalledOnce();
       expect(onSwitch).toHaveBeenCalledOnce();
-      expect(stopLoading).toHaveBeenCalledTimes(result === "ready during animation" ? 0 : 1);
       expect(onDone).toHaveBeenCalledTimes(result === "disposed" ? 0 : 1);
     } finally {
       vi.unstubAllGlobals();

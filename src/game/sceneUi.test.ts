@@ -395,8 +395,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     };
     const requiredReady = vi.fn(() => false);
     const prepare = vi.fn();
-    const pending = vi.fn(() => true);
-    const dispose = vi.fn();
     const action = vi.fn(() => {
       if (blocked === "story") {
         model.storyView = {};
@@ -413,7 +411,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
           doAction();
         }
       },
-      arrivalLoads: () => ({ dispose, pending, queue: (work: () => void) => work() }),
+      afterFlightDraw: vi.fn(),
       blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
@@ -427,7 +425,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       requiredReady,
       scene,
       setJumpView: vi.fn(),
-      showArrivalProgress: vi.fn(),
     });
     fields.jumpAvailable = runInContext(callback("jumpAvailable"), fields);
     const run = runInContext(callback("jumpThen"), fields) as (
@@ -450,17 +447,15 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     options.onSwitch();
     expect(action).toHaveBeenCalledTimes(blocked === "entry" || blocked === "flight" ? 0 : 1);
     expect(options.arrivalReady?.()).toBe(true);
-    expect(pending).not.toHaveBeenCalled();
     expect(preloadTravelArt).not.toHaveBeenCalled();
     options.onDone();
-    expect(dispose).toHaveBeenCalledOnce();
     expect(scene.galaxies.show).toHaveBeenCalledExactlyOnceWith(null);
     expect(scene.jumping).toBe(false);
   },
 );
 
 it.each([false, true])(
-  "queues arrival art before the switch and waits for the destination render (reduced motion %s)",
+  "streams arrival art and waits only for the destination render (reduced motion %s)",
   (reducedMotion) => {
     const model = flight();
     const source = { center: { x: 0, y: 0 }, heading: null, specks: [] };
@@ -468,13 +463,7 @@ it.each([false, true])(
     const destination = { ...firstFlight, player: { x: 10, y: 20 } };
     const play = vi.fn<(options: JumpPlay) => void>();
     const cancelDraw = vi.fn();
-    const dispose = vi.fn();
-    const hideSplash = vi.fn();
-    const finishProgress = vi.fn();
-    const showArrivalSplash = vi.fn(() => hideSplash);
     const setJumpView = vi.fn();
-    const showArrivalProgress = vi.fn(() => finishProgress);
-    const document = {};
     const afterFlightDraw = vi
       .fn<(flight: typeof destination, ready: () => void) => () => void>()
       .mockReturnValue(cancelDraw);
@@ -487,33 +476,22 @@ it.each([false, true])(
       reducedMotion,
       settingsOpen: false,
     };
-    let pending = true;
-    const prepare = vi.fn();
-    const preloadTravelArt = vi.fn();
-    const readGalaxyArt = vi.fn();
+    const optionalArt = new Promise<void>(() => {});
+    const prepare = vi.fn(() => optionalArt);
+    const preloadTravelArt = vi.fn(() => optionalArt);
     const fields = createContext({
       apply: (action: () => void) => action(),
-      arrivalLoads: () => ({
-        dispose,
-        pending: () => pending,
-        queue: (work: () => void) => work(),
-        requested: true,
-      }),
       blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
-      document,
       endJump: vi.fn(),
       jumpAvailable: () => true,
       jumpScene: () => source,
       newer: false,
       preloadTravelArt,
-      readGalaxyArt,
       requiredReady: () => true,
       scene,
       setJumpView,
-      showArrivalProgress,
-      showArrivalSplash,
     });
     const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
     fields.transitionInputBlocked = blocked;
@@ -545,8 +523,6 @@ it.each([false, true])(
       options.onView?.(0.5, 1);
       expect(setJumpView).toHaveBeenCalledWith(scene, 0.5, 1);
     }
-    expect(showArrivalSplash).not.toHaveBeenCalled();
-    expect(showArrivalProgress).not.toHaveBeenCalled();
     options.onSwitch();
     expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
       scene,
@@ -554,21 +530,6 @@ it.each([false, true])(
       destination.player,
     );
     expect(options.arrivalReady?.()).toBe(false);
-    expect(afterFlightDraw).not.toHaveBeenCalled();
-    const finishWait = options.onArrivalWait!();
-    expect(showArrivalSplash).toHaveBeenCalledExactlyOnceWith(document);
-    expect(showArrivalProgress).toHaveBeenCalledOnce();
-    expect(hideSplash).not.toHaveBeenCalled();
-
-    pending = false;
-    preloadTravelArt.mockImplementationOnce(() => {
-      pending = true;
-    });
-    expect(options.arrivalReady?.()).toBe(false);
-    expect(readGalaxyArt).toHaveBeenCalledExactlyOnceWith(scene);
-    expect(afterFlightDraw).not.toHaveBeenCalled();
-
-    pending = false;
     expect(options.arrivalReady?.()).toBe(false);
     expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
@@ -576,9 +537,6 @@ it.each([false, true])(
     rendered();
     expect(options.arrivalReady?.()).toBe(true);
 
-    finishWait();
-    expect(hideSplash).toHaveBeenCalledOnce();
-    expect(finishProgress).toHaveBeenCalledOnce();
     options.onDone();
     expect(blocked()).toBe(false);
     if (reducedMotion) {
@@ -590,7 +548,6 @@ it.each([false, true])(
     expect(input.preventDefault).toHaveBeenCalledOnce();
     expect(input.stopImmediatePropagation).toHaveBeenCalledOnce();
     expect(cancelDraw).toHaveBeenCalledOnce();
-    expect(dispose).toHaveBeenCalledOnce();
   },
 );
 
