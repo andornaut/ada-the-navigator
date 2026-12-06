@@ -37,27 +37,30 @@ around Ada, then returns to normal framing before ignition. The opening camera
 moves stay undistorted. At ignition, an opaque circle expands quickly from
 the ship to cover the viewport. It hides the turn from the source heading to
 the authored Start heading, currently frame 52, then collapses to reveal that
-pose. The field distorts as the camera and ship push in to the 280 logical px
-Start ship frame size. A tinted full-screen flash at the apex covers the
-destination switch. A flight destination reveals its actual heading as the
-camera and ship pull back to normal framing. Fresh galaxy flights start at
-the Start heading. Continuing a saved flight uses its recorded heading.
+pose. The live field twists with twice its original angular displacement
+while keeping the same inward pull at the edges. The purple iris closes
+while the camera and ship are still pushing in to the 280 logical px Start
+ship frame size. Full cover hides the destination switch. In flight the
+iris opens on the destination at its actual ship heading, then the view
+pulls back to normal framing. Earth arrivals open onto Aboard at its scene
+scale. Fresh galaxy flights start at the Start heading. Continuing a saved
+flight uses its recorded heading.
 
-| Time (ms)    | Beat                                             |
-| ------------ | ------------------------------------------------ |
-| 0 to 360     | Ease out to half scale                           |
-| 360 to 530   | Hold the wide view                               |
-| 530 to 1050  | Return to normal framing                         |
-| 1050 to 1350 | Expanding and collapsing ignition circle         |
-| 1350 to 2130 | Distort the live field and push in with the ship |
-| 2130 to 2200 | Hold the tight view before the flash             |
-| 2200 to 2300 | Full-screen color flash over the switch          |
-| 2300 to 3000 | Reveal the tight destination and pull back       |
+| Time (ms)    | Beat                                               |
+| ------------ | -------------------------------------------------- |
+| 0 to 360     | Ease out to half scale                             |
+| 360 to 530   | Hold the wide view                                 |
+| 530 to 1050  | Return to normal framing                           |
+| 1050 to 1350 | Expanding and collapsing ignition circle           |
+| 1350 to 2150 | Twist the live field and push in with the ship     |
+| 2150 to 2200 | Close the purple iris as the push-in finishes      |
+| 2200 to 2300 | Hold full purple cover over the switch             |
+| 2300 to 2390 | Open onto the tight flight or Galaxies destination |
+| 2390 to 3090 | Pull back to the normal flight or Galaxies view    |
 
-The camera warp has a 3000 ms authored timeline. Destination loading begins
-during the warp. The iris reveals the destination after its first usable
-draw, and optional art can finish loading in the live scene. The shared
-startup splash is used for app launch and recovery.
+Destination loading begins during the warp. The iris reveals the destination
+after its first usable draw, and optional art can finish loading in the live
+scene. The shared startup splash is used for app launch and recovery.
 
 ## Timeline
 
@@ -198,7 +201,7 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 
 ## Flashing
 
-The camera warp has one 100 ms full-screen flash at the apex. The authored
+The camera warp uses 100 ms of full iris cover at the apex. The authored
 normal-motion sequence has one 80 ms bright step. Reduced motion uses the
 still cross-fade.
 
