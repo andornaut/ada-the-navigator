@@ -37,20 +37,19 @@ export interface SpawnShape {
 }
 
 /**
- * The clumped part of a rock target. A chunk places `scattered` of its request under the usual
- * slot rules; with a seeded `chance` it also holds one clump of `scale` times its full request,
- * rounded down, whose rock centres lie within `radius` of a seeded centre in the chunk. Clump
- * rocks keep the gap and use the target's size weights but not the quadrant lanes, so a clump
- * can reach into neighbouring chunks. A clump rock with no clear position spills into the
- * chunk's scattered layer under the slot rules.
+ * The clumped part of a rock target. A chunk scatters its own share and can hold one seeded
+ * clump. Its count entries have equal weight. Its members keep a separate gap and can reach
+ * into neighbouring chunks. Unplaced members keep their variant and spill under the slot rules.
  */
 export interface ClumpTarget {
   readonly chance: number;
+  readonly counts: readonly number[];
+  readonly gap: number;
   /** The report and id kind of clump rocks. */
   readonly kind: string;
   readonly radius: number;
-  readonly scale: number;
   readonly scattered: number;
+  readonly sizes: Readonly<Record<AsteroidSize, number>>;
   /** The report and id kind of spilled clump rocks. */
   readonly spill: string;
   /**
@@ -623,18 +622,32 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
     clumps.some(
       (targets) =>
         targets.length > 1 ||
-        targets.some(
-          ({ clump }) =>
-            !unit(clump!.chance) ||
-            !unit(clump!.scattered) ||
+        targets.some(({ clump, shapes }) => {
+          const { chance, counts, gap, radius, scattered, sizes, spillNeighbours } = clump!;
+          const weights = Object.values(sizes);
+          const max = Math.max(...counts);
+          return (
+            !unit(chance) ||
+            !unit(scattered) ||
+            !counts.length ||
+            counts.some((count) => !Number.isSafeInteger(count) || count < 3 || count > 8) ||
+            !(Number.isFinite(gap) && gap >= 0) ||
+            !(Number.isFinite(radius) && radius >= 0) ||
             !(
-              Number.isSafeInteger(clump!.spillNeighbours) &&
-              clump!.spillNeighbours >= 0 &&
-              clump!.spillNeighbours <= 8
+              Number.isSafeInteger(spillNeighbours) &&
+              spillNeighbours >= 0 &&
+              spillNeighbours <= 8
             ) ||
-            !(Number.isFinite(clump!.radius) && clump!.radius >= 0) ||
-            !(Number.isFinite(clump!.scale) && clump!.scale >= 0),
-        ),
+            !weights.every(unit) ||
+            Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > EPSILON ||
+            sizes.small + sizes.medium <= 0 ||
+            max * sizes.huge >= 1 ||
+            max * sizes.large > 2 * (1 - max * sizes.huge) ||
+            Object.entries(sizes).some(
+              ([size, weight]) => weight > 0 && !shapes.some((shape) => shape.size === size),
+            )
+          );
+        }),
     ) ||
     rules.bands.some((band) =>
       band.moving.some((target) =>
@@ -929,6 +942,34 @@ function clumpCentre(
   const holds = seeded() < clump.chance;
   const centre = { x: seeded() * size, y: seeded() * size };
   return holds ? centre : undefined;
+}
+
+/** Keep the expected size weights while preventing a huge/large mix or more than two large. */
+function clumpRequests(
+  target: RockTarget,
+  sizes: ClumpTarget["sizes"],
+  next: Random,
+  count: number,
+): { shape: SpawnShape; spawn: number }[] {
+  const hugeChance = count * sizes.huge;
+  const huge = Number(next() < hugeChance);
+  // Only clumps without a huge rock draw large rocks. Condition the two draws on that outcome.
+  const largeChance = (count * sizes.large) / (2 * (1 - hugeChance));
+  const large = huge ? 0 : Number(next() < largeChance) + Number(next() < largeChance);
+  const rest = count - huge - large;
+  const small = chanceRound(next, (rest * sizes.small) / (sizes.small + sizes.medium));
+  const variantOf = slotVariant(target);
+  const requested = { huge, large, medium: rest - small, small };
+  let spawn = 0;
+  return Object.entries(requested)
+    .flatMap(([size, count]) => {
+      const variants = target.shapes.filter((shape) => shape.size === size);
+      return Array.from({ length: count }, () => ({
+        shape: variantOf(variants[randomInt(next, 0, variants.length)]!),
+        spawn: spawn++,
+      }));
+    })
+    .sort((a, b) => b.shape.radius - a.shape.radius);
 }
 
 /**
@@ -1515,9 +1556,8 @@ export function planRegion(
       return undefined;
     }
     const kind = clump.kind;
-    const count = Math.floor(
-      clump.scale * chanceRound(stream(seeds.world, kind, chunk, "count"), target.density),
-    );
+    const count =
+      clump.counts[randomInt(stream(seeds.world, kind, chunk, "count"), 0, clump.counts.length)]!;
     const result = {
       clump,
       count,
@@ -1530,9 +1570,6 @@ export function planRegion(
       rejected: [] as string[],
       target,
     };
-    if (!count) {
-      return result;
-    }
     const largest = Math.max(...target.shapes.map((shape) => shape.radius));
     const reach = clump.radius + 2 * largest + rules.gap;
     const rivals: Vec[] = [];
@@ -1556,12 +1593,7 @@ export function planRegion(
       }
     }
     const next = stream(seeds.world, kind, chunk, "place");
-    const weights = target.shapes.map(({ weight }) => weight);
-    const variantOf = slotVariant(target);
-    const drawn = Array.from({ length: count }, (_, spawn) => ({
-      shape: variantOf(weightedPick(() => (spawn + next()) / count, target.shapes, weights)),
-      spawn,
-    })).sort((a, b) => b.shape.radius - a.shape.radius);
+    const drawn = clumpRequests(target, clump.sizes, next, count);
     const own = new SpatialIndex(Math.max(64, size / 4));
     for (const { shape, spawn } of drawn) {
       let rule: string | undefined;
@@ -1575,7 +1607,7 @@ export function planRegion(
         )
           ? SPAWN_RULE.clump
           : (excludedBy(rules, zonesNear(chunk, "clump"), "rock", at) ??
-            ((own.overlap(rules.gap, at) ??
+            ((own.overlap(clump.gap, at) ??
             nearby.overlap(rules.gap, at) ??
             enemyIndex.overlap(rules.gap, at))
               ? SPAWN_RULE.overlap

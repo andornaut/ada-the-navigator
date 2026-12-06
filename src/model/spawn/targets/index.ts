@@ -54,6 +54,8 @@ import {
 } from "../planner/index.ts";
 
 const MOVING_KIND = "moving-rock";
+const CLUMP_MEAN_COUNT =
+  SLOT_ROCK_CLUMPS.counts.reduce((sum, count) => sum + count, 0) / SLOT_ROCK_CLUMPS.counts.length;
 /**
  * Planner search effort by pass: candidate positions per slot or feature rock and anchors per
  * enemy group, each before the spawn is dropped.
@@ -189,7 +191,7 @@ function enemyTargets(
 /**
  * The spawn target catalog as planner rules (gameplay/rules.md "Spawn targets"): enemy groups
  * first, then feature and slot rocks, all ordinary asteroids, then moving rocks chosen from them.
- * Half of each chunk's slot request is scattered and the rest gathers in seeded clumps. Movers
+ * Part of each chunk's slot request is scattered and the rest gathers in seeded clumps. Movers
  * take a flat share of admitted scattered and clumped slot rocks, at speeds set by size.
  * Large-only features and enemy groups follow the table. Enemy groups sit on the encounter
  * lattice, one seeded anchor per occupied cell with the kind drawn by the table's densities.
@@ -201,6 +203,14 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
   const field = byPosition(ASTEROID_FIELDS, galaxy);
   const policy = SPAWNER_POLICIES[galaxy];
   const slotsPerChunk = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
+  const { scattered, sizes } = SLOT_ROCK_CLUMPS;
+  const clumped = 1 - scattered;
+  const scatteredSizes = {
+    huge: ((field.slotSizes.huge ?? 0) - clumped * sizes.huge) / scattered,
+    large: ((field.slotSizes.large ?? 0) - clumped * sizes.large) / scattered,
+    medium: ((field.slotSizes.medium ?? 0) - clumped * sizes.medium) / scattered,
+    small: ((field.slotSizes.small ?? 0) - clumped * sizes.small) / scattered,
+  };
   const bands: SpawnBand[] = policy.stages.map((stage, index) => {
     const targets = SPAWN_TARGETS[galaxy][index]!;
     return {
@@ -225,11 +235,11 @@ export function spawnRules(galaxy: GalaxyNumber, worldSide?: number): SpawnRules
           tries: PLACEMENT_TRIES.rocks,
         },
         {
-          clump: SLOT_ROCK_CLUMPS,
+          clump: { ...SLOT_ROCK_CLUMPS, chance: (slotsPerChunk * clumped) / CLUMP_MEAN_COUNT },
           density: slotsPerChunk,
           kind: "rock",
           packing: { compactFrom: SLOT_ROCK_COMPACT_FROM },
-          shapes: sized(field.slotSizes),
+          shapes: sized(scatteredSizes),
           tries: PLACEMENT_TRIES.rocks,
         },
       ],

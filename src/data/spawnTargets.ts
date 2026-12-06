@@ -35,20 +35,14 @@ export const SLOT_ROCKS_PER_AREA: Readonly<Record<GalaxyNumber, number>> = {
  * compact silhouette (gameplay/rules.md "Spawn targets").
  */
 export const SLOT_ROCK_COMPACT_FROM = 7;
-/**
- * Clumped ordinary slot rocks (gameplay/rules.md "Spawn targets"): the share of each chunk's
- * request that is scattered, the chance a chunk holds a clump, the clump's size as a multiple of
- * the chunk's full request (rounded down), the farthest a clump rock's centre lies from the
- * clump's seeded centre, the kind that names clump rocks and prefixes their ids, the kind of
- * clump rocks that found no room and spilled into a scattered layer, and how many neighbouring
- * chunks a spilled rock with no room in its own chunk tries.
- */
+/** Ordinary clumps use equal-weight count entries and size weights before placement. */
 export const SLOT_ROCK_CLUMPS = {
-  chance: 1 / 3,
+  counts: [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 8],
+  gap: 30,
   kind: "rock-clump",
-  radius: 300,
-  scale: 1.5,
-  scattered: 0.5,
+  radius: 350,
+  scattered: 0.65,
+  sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.55 },
   spill: "rock-spill",
   spillNeighbours: 8,
 } as const;
@@ -69,7 +63,7 @@ export const MOVING_ROCKS: {
   readonly speed: Readonly<Record<AsteroidSize, readonly [number, number]>>;
 } = {
   cluster: { radius: 300, share: 0.5, size: [1, 3] },
-  share: 0.3,
+  share: 0.4,
   speed: { huge: [20, 60], large: [30, 90], medium: [40, 120], small: [50, 150] },
 };
 /** The fastest any rock launches or leaves a ricochet, in world units per second. */

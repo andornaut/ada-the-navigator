@@ -1,4 +1,4 @@
-import { chanceRound, randomStream } from "@andornaut/game-kit/runtime/random";
+import { chanceRound, randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import type { Vec } from "../data/types.ts";
@@ -1274,11 +1274,13 @@ describe("planRegion", () => {
 
 describe("clumps", () => {
   const CLUMP = {
-    chance: 1 / 3,
+    chance: 0.4,
+    counts: [3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 8],
+    gap: 30,
     kind: "clump",
-    radius: 300,
-    scale: 1.5,
-    scattered: 0.5,
+    radius: 350,
+    scattered: 0.65,
+    sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.55 },
     spill: "spill",
     spillNeighbours: 8,
   } as const;
@@ -1319,14 +1321,19 @@ describe("clumps", () => {
     }
   };
 
-  it("seeds a clump in a third of chunks, 1.5 times the full request, within its radius", () => {
+  it("seeds varied clumps with capped sizes and their own gap, and spills blocked rocks", () => {
     let holding = 0;
     let outside = 0;
-    let scattered = 0;
-    let clumpRocks = 0;
     let spilled = 0;
     let landedAway = 0;
     const landed = new Set<string>();
+    const composition = new Map<string, SpawnPlacement[]>();
+    const sizes = new Set<number>();
+    const record = (source: string, rock: SpawnPlacement) => {
+      const group = composition.get(source) ?? [];
+      group.push(rock);
+      composition.set(source, group);
+    };
     let requestedSpills = 0;
     const all = cells(-8, -8, 16, 16);
     for (const cell of all) {
@@ -1336,12 +1343,14 @@ describe("clumps", () => {
       const holds = seeded() < CLUMP.chance;
       const origin = { x: cell.x * grid.pitch + grid.phase, y: cell.y * grid.pitch + grid.phase };
       const centre = { x: origin.x + seeded() * grid.pitch, y: origin.y + seeded() * grid.pitch };
-      const request = chanceRound(randomStream(5, `spawn:clump:${key}:count`), slot.density);
+      const request =
+        CLUMP.counts[
+          randomInt(randomStream(5, `spawn:clump:${key}:count`), 0, CLUMP.counts.length)
+        ]!;
       const report = plan.report.kinds.clump;
       expect(plan.report.kinds.slot!.requested).toBe(
         chanceRound(randomStream(5, `spawn:slot:${key}:count`), slot.density * CLUMP.scattered),
       );
-      scattered += plan.report.kinds.slot!.delivered;
       // Spilled rocks land inside the lanes of the chunk that places them, their own clump's
       // chunk or a neighbour's.
       for (const rock of plan.placements.filter(({ kind }) => kind === "spill")) {
@@ -1349,6 +1358,7 @@ describe("clumps", () => {
         landedAway += Number(rock.id.split(":")[2] !== key);
         expect(landed.has(rock.id), rock.id).toBe(false);
         landed.add(rock.id);
+        record(rock.id.split(":")[2]!, rock);
         for (const [at, from] of [
           [rock.x, origin.x],
           [rock.y, origin.y],
@@ -1363,13 +1373,19 @@ describe("clumps", () => {
         continue;
       }
       holding++;
-      expect(report!.requested).toBe(Math.floor(CLUMP.scale * request));
+      expect(report!.requested).toBe(request);
       expect(report!.delivered + report!.dropped).toBe(report!.requested);
-      clumpRocks += rocks.length;
+      sizes.add(request);
       // Every clump rock without room is requested again as a spill.
       expect(plan.report.kinds.spill?.requested ?? 0).toBe(report!.dropped);
       requestedSpills += report!.dropped;
+      for (const [a, b] of pairs(rocks)) {
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(
+          a.radius + b.radius + CLUMP.gap - 1e-6,
+        );
+      }
       for (const rock of rocks) {
+        record(key, rock);
         expect(Math.hypot(rock.x - centre.x, rock.y - centre.y)).toBeLessThanOrEqual(CLUMP.radius);
         if (
           rock.x < origin.x ||
@@ -1381,16 +1397,26 @@ describe("clumps", () => {
         }
       }
     }
-    expect(holding / all.length).toBeGreaterThan(0.27);
-    expect(holding / all.length).toBeLessThan(0.4);
-    // Clumps reach into neighbouring chunks and hold about as many rocks as are scattered.
+    expect(holding / all.length).toBeGreaterThan(0.3);
+    expect(holding / all.length).toBeLessThan(0.5);
+    expect([...sizes].sort()).toEqual([3, 4, 5, 6, 7, 8]);
+    let withHuge = 0;
+    let withTwoLarge = 0;
+    for (const group of composition.values()) {
+      const huge = group.filter(({ size }) => size === "huge").length;
+      const large = group.filter(({ size }) => size === "large").length;
+      expect(huge).toBeLessThanOrEqual(1);
+      expect(large).toBeLessThanOrEqual(huge ? 0 : 2);
+      withHuge += Number(huge === 1);
+      withTwoLarge += Number(large === 2);
+    }
+    expect(withHuge).toBeGreaterThan(0);
+    expect(withTwoLarge).toBeGreaterThan(0);
     expect(outside).toBeGreaterThan(0);
     // Spills land, some of them in neighbouring chunks, and never more than were requested.
     expect(landedAway).toBeGreaterThan(0);
     expect(spilled).toBeGreaterThan(landedAway);
     expect(spilled).toBeLessThanOrEqual(requestedSpills);
-    expect(clumpRocks / scattered).toBeGreaterThan(0.75);
-    expect(clumpRocks / scattered).toBeLessThan(1.25);
   });
 
   it("plans each chunk the same alone, in a region or across the seam, in any order", () => {
