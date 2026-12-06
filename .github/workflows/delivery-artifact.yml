@@ -1,0 +1,24 @@
+name: Delivery artifact
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  protected-delivery:
+    name: Protected delivery
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@2b69113fe6f09701f048249b4126f416c00ce288
+    with:
+      admission_actor_id: ${{ fromJSON(vars.DELIVERY_ADMISSION_ACTOR_ID) }}
+      build_command: make build
+      output_directory: dist
+      wrangler_config: wrangler.jsonc
+      required_checks: >-
+        [{"workflow":"ai-attributions.yml","jobs":["AI attributions"]},
+        {"workflow":"test.yml","jobs":["Changes","Lint","Test"]}]

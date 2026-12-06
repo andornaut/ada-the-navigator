@@ -64,19 +64,21 @@ explicit `make test` exports only configured
 paths, removing stale content.
 
 The `Test` workflow (`.github/workflows/test.yml`) runs on every pushed branch
-and on pull requests to `main`, with two jobs that use Make and this custom
-Dockerfile: `Lint` runs `make lint`; `Test` runs `make test build`. `Lint` runs
-for every change. A `Changes` job compares a push with its previous commit, or a
-pull request with its base, and `Test` reports as skipped when every changed
-path is under `docs/`. A forced push, a new branch, a manual run, a base that
-is not an ancestor or a failed `Changes` job runs `Test`. Both Make jobs set
-up Node.js from `.nvmrc` for the evidence script and pinned Docker and Buildx
-versions. `tools/ci-evidence.mjs` records source fingerprints around those
-commands and copies the actual exported build into `.check-results/ci-test/`. It
-verifies that the exported `dist/` and its evidence copy match. Receipts label
-these explicit Make commands separately from detached adapter execution. Both
-jobs preserve their logs and receipts as CI artifacts. `AI attributions` is a
-separate workflow.
+and on pull requests to `main`. `Lint` runs `make lint` for every change.
+A successful delivery admission on the exact main push selects
+`make test`, and the [protected delivery producer](delivery-artifact.md)
+owns `make build` and the production artifact. Other pushes, pull requests,
+and a failed or inconclusive admission probe keep `make test build`.
+
+The `Changes` job compares a push with its previous commit, or a pull
+request with its base. `Test` reports as skipped for a verified, nonempty
+diff entirely under `docs/`. A forced push, a new branch, a manual run,
+a base that is not an ancestor or a failed `Changes` job runs `Test`.
+Both Make jobs set up Node.js from `.nvmrc` and use pinned Docker and Buildx.
+`tools/ci-evidence.mjs` records the command, exit code and source fingerprints.
+Both jobs retain their logs and receipts as CI artifacts. A successful legacy
+build also retains the verified `dist/` copy. `AI attributions` is a separate
+workflow.
 
 See [container compatibility](container-adoption.md) for runner boundaries.
 

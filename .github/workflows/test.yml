@@ -106,17 +106,33 @@ jobs:
           version: v0.38.2
           driver: docker
 
-      # The gate is the whole repo, not the lines a change touched. The evidence
-      # records source fingerprints around the run and the exported build.
-      - name: Test and build
+      - name: Check delivery admission
+        id: delivery-admission
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        uses: andornaut/delivery-kit/.github/actions/delivery-admission@2b69113fe6f09701f048249b4126f416c00ce288
+        with:
+          admission_actor_id: ${{ vars.DELIVERY_ADMISSION_ACTOR_ID }}
+
+      # Only a successful admission leaves the build to the shared producer.
+      - name: Test
+        env:
+          ADMISSION_OUTCOME: ${{ steps.delivery-admission.outcome }}
+          ADMISSION_STATE: ${{ steps.delivery-admission.outputs.state }}
         run: |
           set -o pipefail
-          node tools/ci-evidence.mjs begin test
+          mode=test-build
+          targets=(test build)
+          if [[ "$ADMISSION_OUTCOME" == success && "$ADMISSION_STATE" == admitted ]]; then
+            mode='test'
+            targets=(test)
+          fi
+          node tools/ci-evidence.mjs begin "$mode"
           set +e
-          make test build 2>&1 | tee .check-results/ci-test/check.log
+          make "${targets[@]}" 2>&1 | tee .check-results/ci-test/check.log
           status=$?
           set -e
-          node tools/ci-evidence.mjs finish test "$status"
+          node tools/ci-evidence.mjs finish "$mode" "$status"
 
       - name: Preserve check evidence
         if: always()

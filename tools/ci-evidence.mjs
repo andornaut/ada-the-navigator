@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { snapshot } from "./checks.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const commands = { lint: "make lint", test: "make test build" };
+const commands = { lint: "make lint", test: "make test", "test-build": "make test build" };
 const [action, mode, status, ...extra] = process.argv.slice(2);
 if (
   !Object.hasOwn(commands, mode) ||
@@ -15,10 +15,10 @@ if (
   (action === "begin" ? status !== undefined : !/^\d+$/.test(status ?? ""))
 ) {
   throw new Error(
-    "Usage: node tools/ci-evidence.mjs begin <lint|test> | finish <lint|test> <status>",
+    "Usage: node tools/ci-evidence.mjs begin <lint|test|test-build> | finish <lint|test|test-build> <status>",
   );
 }
-const directory = join(root, ".check-results", `ci-${mode}`);
+const directory = join(root, ".check-results", `ci-${mode === "test-build" ? "test" : mode}`);
 mkdirSync(directory, { recursive: true });
 function save(name, value) {
   writeFileSync(join(directory, name), `${JSON.stringify(value, null, 2)}\n`);
@@ -57,7 +57,7 @@ if (action === "begin") {
     provenance:
       "Explicit Make targets using the repository Dockerfile, not detached checks.mjs execution.",
   };
-  if (proof.stable && proof.exitCode === 0 && mode === "test") {
+  if (proof.stable && proof.exitCode === 0 && mode === "test-build") {
     try {
       const dist = join(root, "dist");
       const artifact = artifactHash(dist);
