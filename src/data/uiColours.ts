@@ -131,6 +131,8 @@ export const UNLISTED_COLOURS = {
   questDetailEdge: "#777186",
   /** The quest route panel's border. */
   questRouteEdge: "#55516b",
+  /** The quiet Copy diagnostics text action in Settings. */
+  settingsDiagnostics: "#d9d3ea",
   /** An unaffordable tile row's focus face and an unavailable exchange amount's face. */
   unavailableFace: "#514b68",
 } as const;

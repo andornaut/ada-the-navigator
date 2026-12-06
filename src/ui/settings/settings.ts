@@ -24,6 +24,7 @@ import {
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
+  FOCUS_RING,
   font,
   fromHudEdge,
   hudButtonTarget,
@@ -329,13 +330,13 @@ ${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
   border:0;
   border-image:none;
   background:none;
-  color:#d9d3ea;
+  color:${UNLISTED_COLOURS.settingsDiagnostics};
   font:inherit;
   text-decoration:underline
 }
 ${DIAGNOSTICS_ACTION}:is(:focus-visible,[data-ui-pressed]){
   color:${TEXT_TOKENS.title};
-  text-decoration-thickness:${units(2)}
+  text-decoration-thickness:${units(FOCUS_RING.band)}
 }
 
 .ada-controls .ada-build{
