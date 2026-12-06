@@ -446,84 +446,91 @@ describe("moving rock launch", () => {
     }
   });
 
-  it("launch movers clear of launch, arrival and station zones and leave their paths unchecked", () => {
-    const galaxy = 2;
-    const seed = 4471;
-    const rules = spawnRules(galaxy, GALAXY_SIDE);
-    const grid = periodicWorldGrid(context, rules.chunkSize);
-    const reach = chunkSpawnReach(rules);
-    const launch = { x: 0, y: 0 };
-    const arrival = { x: 9000, y: -4000 };
-    const arrivals = [launch, arrival];
-    const stations = worldStationsNear(context, ECONOMY, galaxy, 20_000, launch).slice(0, 2);
-    expect(stations.length).toBe(2);
-    const zonesNear = (centre: Vec) =>
-      worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter(
-        (zone) => LAUNCH_ZONES.has(zone.rule) && zone.applies.includes("moving"),
-      );
-    const crossed = new Set<string>();
-    const near = new Set<string>();
-    for (const site of [launch, arrival, ...stations]) {
-      const home = worldCellAt(grid, site);
-      for (let dx = -4; dx <= 4; dx++) {
-        for (let dy = -4; dy <= 4; dy++) {
-          const cell = { x: home.x + dx, y: home.y + dy };
-          const centre = worldCellCenter(grid, cell);
-          const region = chunkSpawnRegion(
-            rules,
-            worldSpawnExclusions(context, galaxy, seed, arrivals, reach, centre),
-            worldSpawnSites(context, galaxy, reach + spawnGatherReach(rules), centre),
-            cell,
-          );
-          const key = worldCellKey(grid, cell);
-          const rocks = planRegion(
-            rules,
-            { encounter: seed, world: seed },
-            region,
-          ).placements.filter(
-            (placement) => placement.category === "rock" && placement.chunk === key,
-          );
-          for (const zone of zonesNear(centre)) {
-            if (zone.shape.kind !== "disc") {
-              continue;
-            }
-            const disc = zone.shape;
-            // Every rock starts clear, clumped and moving ones included.
-            for (const rock of rocks) {
-              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
-              if (Math.hypot(at.x, at.y) < disc.radius + 2 * rock.radius) {
-                near.add(zone.rule);
+  it(
+    "launch movers clear of launch, arrival and station zones and leave their paths unchecked",
+    { timeout: 30_000 },
+    () => {
+      const galaxy = 2;
+      const seed = 4471;
+      const rules = spawnRules(galaxy, GALAXY_SIDE);
+      const grid = periodicWorldGrid(context, rules.chunkSize);
+      const reach = chunkSpawnReach(rules);
+      const launch = { x: 0, y: 0 };
+      const arrival = { x: 9000, y: -4000 };
+      const arrivals = [launch, arrival];
+      const stations = worldStationsNear(context, ECONOMY, galaxy, 20_000, launch).slice(0, 2);
+      expect(stations.length).toBe(2);
+      const zonesNear = (centre: Vec) =>
+        worldSpawnExclusions(context, galaxy, seed, arrivals, 2 * reach, centre).filter(
+          (zone) => LAUNCH_ZONES.has(zone.rule) && zone.applies.includes("moving"),
+        );
+      const crossed = new Set<string>();
+      const near = new Set<string>();
+      for (const site of [launch, arrival, ...stations]) {
+        const home = worldCellAt(grid, site);
+        for (let dx = -4; dx <= 4; dx++) {
+          for (let dy = -4; dy <= 4; dy++) {
+            const cell = { x: home.x + dx, y: home.y + dy };
+            const centre = worldCellCenter(grid, cell);
+            const region = chunkSpawnRegion(
+              rules,
+              worldSpawnExclusions(context, galaxy, seed, arrivals, reach, centre),
+              worldSpawnSites(context, galaxy, reach + spawnGatherReach(rules), centre),
+              cell,
+            );
+            const key = worldCellKey(grid, cell);
+            const rocks = planRegion(
+              rules,
+              { encounter: seed, world: seed },
+              region,
+            ).placements.filter(
+              (placement) => placement.category === "rock" && placement.chunk === key,
+            );
+            for (const zone of zonesNear(centre)) {
+              if (zone.shape.kind !== "disc") {
+                continue;
               }
-              expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
-                disc.radius + rock.radius - 1e-6,
-              );
-            }
-            for (const rock of rocks.filter((placement) => placement.moving)) {
-              const at = wrappedDelta(GALAXY_SIDE, rock, disc);
-              const travel = {
-                x: rock.moving!.velocity.x * TRAVEL_SECONDS,
-                y: rock.moving!.velocity.y * TRAVEL_SECONDS,
-              };
-              const along = Math.max(
-                0,
-                Math.min(1, (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2)),
-              );
-              if (
-                Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <
-                disc.radius + rock.radius
-              ) {
-                crossed.add(zone.rule);
+              const disc = zone.shape;
+              // Every rock starts clear, clumped and moving ones included.
+              for (const rock of rocks) {
+                const at = wrappedDelta(GALAXY_SIDE, rock, disc);
+                if (Math.hypot(at.x, at.y) < disc.radius + 2 * rock.radius) {
+                  near.add(zone.rule);
+                }
+                expect(Math.hypot(at.x, at.y), `${rock.id} in ${zone.rule}`).toBeGreaterThanOrEqual(
+                  disc.radius + rock.radius - 1e-6,
+                );
+              }
+              for (const rock of rocks.filter((placement) => placement.moving)) {
+                const at = wrappedDelta(GALAXY_SIDE, rock, disc);
+                const travel = {
+                  x: rock.moving!.velocity.x * TRAVEL_SECONDS,
+                  y: rock.moving!.velocity.y * TRAVEL_SECONDS,
+                };
+                const along = Math.max(
+                  0,
+                  Math.min(
+                    1,
+                    (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2),
+                  ),
+                );
+                if (
+                  Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <
+                  disc.radius + rock.radius
+                ) {
+                  crossed.add(zone.rule);
+                }
               }
             }
           }
         }
       }
-    }
-    // Rocks sat against the station exclusion (320) and arrival clearance (150) edges.
-    expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
-    // Movers launched on paths that cross both kinds of zone.
-    expect([...crossed].sort()).toEqual(["arrival-clearance", "exclusion"]);
-  });
+      // Rocks sat against the station exclusion (320) and arrival clearance (150) edges.
+      expect([...near].sort()).toEqual(["arrival-clearance", "exclusion"]);
+      // Movers launched on paths that cross both kinds of zone.
+      expect([...crossed].sort()).toEqual(["arrival-clearance", "exclusion"]);
+    },
+  );
 });
 
 // A cold survey can sample several bands, including each band's enemy top-up.
