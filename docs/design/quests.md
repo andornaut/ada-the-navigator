@@ -55,3 +55,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0575 | Match Station job descriptions to Shop description gray                      | [ada-0575.md](../work/ada-0575.md) |
 | ada-0576 | Share the item detail modal layout                                           | [ada-0576.md](../work/ada-0576.md) |
 | ada-0577 | Add space between detail title icons and labels                              | [ada-0577.md](../work/ada-0577.md) |
+| ada-0578 | Balance the Quest detail body padding                                        | [ada-0578.md](../work/ada-0578.md) |

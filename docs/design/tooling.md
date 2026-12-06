@@ -62,3 +62,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0498 | Share duplicated helpers and finish the remaining layer moves             | [ada-0498.md](../work/ada-0498.md) |
 | ada-0531 | Prune the routine test suite                                              | [ada-0531.md](../work/ada-0531.md) |
 | ada-0560 | Refine source layout and cooperating interfaces                           | [ada-0560.md](../work/ada-0560.md) |
+| ada-0579 | Pin source and test tooling to Node 24.23.0                               | [ada-0579.md](../work/ada-0579.md) |
