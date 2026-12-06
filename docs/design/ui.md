@@ -145,3 +145,5 @@ The same 48-pixel press target handles dismissal.
 | ada-0605 | Unify normal jumps and make the world visibly swirl                             | [ada-0605.md](../work/ada-0605.md) |
 | ada-0606 | Restore the Earth iris wipe on live warps                                       | [ada-0606.md](../work/ada-0606.md) |
 | ada-0607 | Align the warp with the Start screen ship                                       | [ada-0607.md](../work/ada-0607.md) |
+| ada-0608 | Show whole kilometers for nearby map distances                                  | [ada-0608.md](../work/ada-0608.md) |
+| ada-0609 | Use the normal warp for shield escape                                           | [ada-0609.md](../work/ada-0609.md) |
