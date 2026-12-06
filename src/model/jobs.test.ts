@@ -1119,7 +1119,7 @@ describe("jobs in play", () => {
     flyTo(model, { x: spot.x + 161, y: spot.y });
     expect(model.jobScenery.glint).toBeNull();
     flyTo(model, { x: spot.x + 150, y: spot.y });
-    expect(model.jobScenery.glint).toEqual(spot);
+    expect(model.jobScenery.glint).toEqual({ ...spot, id: `job:${held.id}` });
     const stardust = model.state.economy.stardust;
     flyTo(model, spot);
     expect(model.state.tasks[1]).toBeUndefined();

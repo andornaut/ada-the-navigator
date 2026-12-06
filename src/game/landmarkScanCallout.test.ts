@@ -10,6 +10,7 @@ import { explorationWreckId, explorationWreckSite } from "../model/flight/index.
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
 import type { Asset } from "./sceneShared.ts";
+import { beginPoiArtFrame, poiArtTops, recordPoiArtTop } from "./sceneTargetMarkers.ts";
 
 function functions(file: string, names: readonly string[]): string {
   const source = ts.createSourceFile(
@@ -60,6 +61,7 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     explorationWreckId,
     explorationWreckSite,
     frameTop: () => 0.25,
+    poiArtTops,
     spriteOwner,
     useCalloutAlpha,
     useCalloutLift,
@@ -72,6 +74,11 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
   expect(callout.setFrame).toHaveBeenLastCalledWith("scan");
   expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(21));
   expect(callout.setVisible).toHaveBeenLastCalledWith(true);
+  const flight = { objects: [] };
+  beginPoiArtFrame(scene, flight);
+  recordPoiArtTop(scene, id, 65);
+  render(scene, flight);
+  expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(35));
   scene.model.useTarget = undefined;
   render(scene, { objects: [] });
   expect(callout.setVisible).toHaveBeenLastCalledWith(false);
@@ -147,6 +154,7 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     keylineSprite,
     objectSprite,
     playDepth: (y: number) => y,
+    poiArtTops,
     selectEnemyFrame,
     spriteOwner,
     useCalloutAlpha,
@@ -291,6 +299,7 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     frameTop: () => 0.25,
     landmarkMotionFrame: () => 0,
     partKey,
+    poiArtTops,
     spriteOwner,
     useCalloutAlpha,
     useCalloutLift,

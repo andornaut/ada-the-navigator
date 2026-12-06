@@ -13,6 +13,7 @@ vi.mock("./sceneHud.ts", () => ({
   frameTop: vi.fn(() => 0.25),
   keylineSilhouette: vi.fn(),
   keylineSprite: vi.fn(),
+  recordPoiSpriteTop: vi.fn(),
 }));
 vi.mock("./sceneTargetMarkers.ts", () => ({ acknowledgePrimitiveTarget: vi.fn() }));
 

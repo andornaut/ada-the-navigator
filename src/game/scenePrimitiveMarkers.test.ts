@@ -27,7 +27,10 @@ import {
   acknowledgeCacheSprite,
   acknowledgePrimitiveGlint,
   acknowledgePrimitiveTarget,
+  beginPoiArtFrame,
+  poiArtTops,
   primitiveTargetInView,
+  recordPoiArtTop,
 } from "./sceneTargetMarkers.ts";
 
 function production(file: string, names: readonly string[], globals: object) {
@@ -119,6 +122,7 @@ function fixture() {
     hullOffset,
     isDiscoveryCache,
     loadEnemyParts: vi.fn(),
+    recordPoiArtTop,
     scenerySilhouette: () => undefined,
     stardustShown: (release?: { at: number }) => !release,
   };
@@ -588,11 +592,14 @@ describe("emitted primitive marker geometry", () => {
   it("acknowledges the actual hunt cross through the canonical glint facade", () => {
     const f = fixture();
     Object.defineProperty(f.model, "jobScenery", {
-      value: { glint: { x: -2, y: 100 }, landmarks: [] },
+      value: { glint: { id: "job:lost", x: -2, y: 100 }, landmarks: [] },
     });
+    const flight = f.model.state.flight;
+    beginPoiArtFrame(f.scene, flight);
     const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
     code.drawJobs(f.scene);
     expect(f.glint).toHaveBeenCalled();
+    expect(poiArtTops(f.scene, flight)?.get("job:lost")).toBe(95);
   });
   it.each(["hidden", "transparent", "masked", "covered"])(
     "suppresses %s primitive acknowledgments",

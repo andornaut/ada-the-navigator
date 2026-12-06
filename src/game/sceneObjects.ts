@@ -100,13 +100,14 @@ import {
   whaleTexture,
 } from "./sceneAssets.ts";
 import { drawEffect, drawEnemy } from "./sceneEnemies.ts";
-import { keylineEdges, keylineSilhouette, keylineSprite } from "./sceneHud.ts";
+import { keylineEdges, keylineSilhouette, keylineSprite, recordPoiSpriteTop } from "./sceneHud.ts";
 import { type Asset, passingRockDepth } from "./sceneShared.ts";
 import { groupTexture, objectSprite } from "./sceneSprites.ts";
 import {
   acknowledgeCachePrimitive,
   acknowledgeCacheSprite,
   acknowledgePrimitiveTarget,
+  recordPoiArtTop,
 } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
@@ -508,6 +509,19 @@ export function drawRevealGroup(
   group.clear();
   const stamps = parts.map((part) => {
     const frame = scene.textures.getFrame(part.frame.id);
+    if (alpha > 0) {
+      recordPoiSpriteTop(
+        scene,
+        id,
+        {
+          displayHeight: part.frame.displayHeight!,
+          frame,
+          originY: part.frame.pivot.y,
+          y: point.y + part.offset.y,
+        },
+        grow,
+      );
+    }
     return {
       config: {
         originX: part.frame.pivot.x,
@@ -663,7 +677,7 @@ export function drawGuidedCalf(scene: ObjectsContext): void {
   if (speed > 1) {
     scene.calfHeading = headingIndex(kind?.frames.length ?? 16, calf.velocity);
   }
-  drawWhale(scene, "calf", partKey("family", "guidedCalf"), calf, {
+  drawWhale(scene, "calf", "activity:calf", calf, {
     heading: scene.calfHeading,
     moving: speed > 1,
   });
@@ -1071,6 +1085,7 @@ export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
       break;
     case "hazard":
       scene.ink.strokeCircle(point.x, point.y, radius);
+      recordPoiArtTop(scene, object.id, point.y - radius - 0.75);
       scene.ink.lineBetween(
         point.x - radius / 2,
         point.y - radius / 2,
@@ -1122,6 +1137,7 @@ export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
         break;
       }
       scene.ink.strokeRect(point.x - radius, point.y - radius, radius * 2, radius * 2);
+      recordPoiArtTop(scene, object.id, point.y - radius - 0.75);
       if (object.role === "cargo") {
         scene.ink.fillStyle(color);
         scene.ink.fillCircle(point.x, point.y, radius / 3);
@@ -1140,6 +1156,7 @@ export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
       }
       scene.ink.fillEllipse(point.x, point.y, radius * 2, radius * 1.4);
       scene.ink.strokeEllipse(point.x, point.y, radius * 2, radius * 1.4);
+      recordPoiArtTop(scene, object.id, point.y - radius * 0.7 - 0.75);
       if (object.kind === "rock") {
         const detail = sceneryDetail(object.id);
         scene.ink.lineStyle(1, scene.palette.environmentDetail);

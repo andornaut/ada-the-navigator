@@ -13,7 +13,7 @@ import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDistance, worldPoint, wrapPoint } from "../../world/index.ts";
 import { inNeedleChannel, needleCourses } from "../geometry.ts";
 
-export const NEEDLE_ACTIVITY_TARGET = "needle:activity:course";
+export { NEEDLE_ACTIVITY_TARGET } from "../../../data/needle.ts";
 const PATROL_SHIPS = ["swarm", "fighter", "interceptor"] as const;
 const patrolPrefix = (id: number) => `needle:activity:patrol:${id}:`;
 

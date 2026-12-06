@@ -1,5 +1,5 @@
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
-import { NEEDLE } from "../data/needle.ts";
+import { NEEDLE, NEEDLE_ACTIVITY_TARGET } from "../data/needle.ts";
 import type { Vec } from "../data/types.ts";
 import { modulo, toScreen } from "../lib/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
@@ -13,6 +13,7 @@ import {
   type NeedleProgress,
   unfinishedNeedleCourse,
 } from "../model/needle/index.ts";
+import type { NeedleTrackedObjective } from "../model/needle/runtime/index.ts";
 import { flightWorldContext, type WorldContext, worldPoint } from "../model/world/index.ts";
 import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/index.ts";
 
@@ -155,7 +156,12 @@ export interface NeedleRenderContext {
    * Records a drawn image of a keylined kind for this frame's light-field keyline; each gate
    * layer and channel debris piece keylines in its own depth slot.
    */
-  readonly keyline?: (kind: "debris" | "needleGate", key: string, image: NeedleImage) => void;
+  readonly keyline?: (
+    kind: "debris" | "needleGate",
+    key: string,
+    image: NeedleImage,
+    targetId?: string | null,
+  ) => void;
   /** The caller supplies one coherent world image for each course, including at a seam. */
   readonly project: (position: Vec) => Vec;
   readonly textures: { exists(key: string): boolean };
@@ -177,6 +183,7 @@ export interface NeedleRenderFrame {
   readonly seed: number;
   /** Paused flight time, not wall time, in milliseconds. */
   readonly timeMs: number;
+  readonly trackedObjective?: NeedleTrackedObjective | null;
   readonly world?: WorldContext;
 }
 
@@ -193,6 +200,7 @@ export function needleRenderFrame(
     readonly progress: Readonly<NeedleProgress> | undefined;
     readonly reducedMotion: boolean;
     readonly topSpeed: number;
+    readonly trackedObjective?: NeedleTrackedObjective | null;
   },
   flight: FlightState,
 ): NeedleRenderFrame | null {
@@ -240,6 +248,7 @@ export function needleRenderFrame(
     reducedMotion: context.reducedMotion,
     seed: flight.seed,
     timeMs: flight.time * 1000,
+    trackedObjective: context.trackedObjective ?? null,
     world: flightWorldContext(flight),
   };
 }
@@ -359,6 +368,15 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
             context.textures.exists(litPair.front);
           const pair = useLit ? litPair : dark;
           const tint = next && useLit ? gateTint[frame.readiness] : untinted;
+          const tracked = frame.trackedObjective;
+          const targetId =
+            course.kind === "activity" && index === lit
+              ? NEEDLE_ACTIVITY_TARGET
+              : course.kind === frame.activeCourse &&
+                  tracked?.step === "ring" &&
+                  tracked.ringIndex === index
+                ? tracked.id
+                : null;
           for (const layer of ["back", "front"] as const) {
             const texture = pair[layer];
             if (!context.textures.exists(texture)) {
@@ -370,7 +388,7 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
             const id = `gate:${course.kind}:${index}:${layer}`;
             const image = place(id, texture, at, size, size, { x: 0.5, y: 0.5 }, depth, 1);
             image.setTint(tint);
-            context.keyline?.("needleGate", `needle:${id}`, image);
+            context.keyline?.("needleGate", `needle:${id}`, image, targetId);
           }
         });
       }
@@ -427,7 +445,7 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
             playDepth(at.y),
             1,
           );
-          context.keyline?.("debris", `needle:debris:${object.id}`, image);
+          context.keyline?.("debris", `needle:debris:${object.id}`, image, object.id);
         }
       }
       for (const [key, image] of images) {

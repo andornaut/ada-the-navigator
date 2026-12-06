@@ -36,3 +36,4 @@ export const NEEDLE_PLACES = ["elderLoom", "needlePractice", "needleEye", "holod
 export function isNeedleCourseStart(id: string): boolean {
   return id === "needlePractice" || id === "needleEye";
 }
+export const NEEDLE_ACTIVITY_TARGET = "needle:activity:course";

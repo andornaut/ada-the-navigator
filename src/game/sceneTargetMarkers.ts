@@ -5,7 +5,10 @@ import { explorationWreckSite } from "../model/flight/index.ts";
 import type { GameModel } from "../model/game/index.ts";
 import { edgeMarkerKind } from "../model/index.ts";
 
-const poiArtFrames = new WeakMap<object, { flight: object; tops: Map<string, number> }>();
+const poiArtFrames = new WeakMap<
+  object,
+  { flight: object; pending: Map<string, (() => number)[]>; tops: Map<string, number> }
+>();
 
 /** Discard the previous draw before any of this frame's world art is placed. */
 export function beginPoiArtFrame(scene: object, flight: object | null): void {
@@ -13,17 +16,43 @@ export function beginPoiArtFrame(scene: object, flight: object | null): void {
     poiArtFrames.delete(scene);
     return;
   }
-  const tops = poiArtFrames.get(scene)?.tops ?? new Map<string, number>();
-  tops.clear();
-  poiArtFrames.set(scene, { flight, tops });
+  const frame = poiArtFrames.get(scene) ?? { flight, pending: new Map(), tops: new Map() };
+  frame.flight = flight;
+  frame.pending.clear();
+  frame.tops.clear();
+  poiArtFrames.set(scene, frame);
 }
 
 export function poiArtTops(
   scene: object,
   flight: object | null,
+  ids: Iterable<string> = [],
 ): ReadonlyMap<string, number> | undefined {
   const frame = poiArtFrames.get(scene);
-  return flight && frame?.flight === flight ? frame.tops : undefined;
+  if (!flight || frame?.flight !== flight) {
+    return undefined;
+  }
+  for (const id of ids) {
+    const layers = frame.pending.get(id);
+    if (layers) {
+      for (const top of layers) {
+        recordPoiArtTop(scene, id, top());
+      }
+      frame.pending.delete(id);
+    }
+  }
+  return frame.tops;
+}
+
+/** Sample sprite pixels only when the object has a visible marker or Use callout. */
+export function recordTargetArtLayer(scene: object, id: string, top: () => number): void {
+  const pending = poiArtFrames.get(scene)?.pending;
+  const layers = pending?.get(id);
+  if (layers) {
+    layers.push(top);
+  } else {
+    pending?.set(id, [top]);
+  }
 }
 
 export function recordPoiArtTop(scene: object, id: string, top: number): void {
@@ -374,14 +403,15 @@ export function acknowledgePrimitiveTarget(
   id: string,
   landmark = false,
 ): void {
-  const site = poiArtFrames.has(context) && (landmark ? id : explorationWreckSite(id));
   const acknowledge = context.model.state.flight && targetDrawVisible(context);
-  if ((!site && !acknowledge) || !visibleInk(ink) || !primitiveTargetInView(shape)) {
+  if (
+    (!poiArtFrames.has(context) && !acknowledge) ||
+    !visibleInk(ink) ||
+    !primitiveTargetInView(shape)
+  ) {
     return;
   }
-  if (site) {
-    recordPoiArtTop(context, site, primitiveTop(shape));
-  }
+  recordPoiArtTop(context, landmark ? id : (explorationWreckSite(id) ?? id), primitiveTop(shape));
   if (acknowledge) {
     context.model.markerTargetDisplayed(id);
   }

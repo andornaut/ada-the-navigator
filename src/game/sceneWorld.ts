@@ -70,7 +70,11 @@ import {
 } from "./sceneRescueHandoff.ts";
 import { LANDMARK_DEPTH, STORY_SHIP } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
-import { acknowledgePrimitiveGlint, acknowledgePrimitiveTarget } from "./sceneTargetMarkers.ts";
+import {
+  acknowledgePrimitiveGlint,
+  acknowledgePrimitiveTarget,
+  recordPoiArtTop,
+} from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
 export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
@@ -188,7 +192,7 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
         .setOrigin(frame.pivot.x, frame.pivot.y)
         .setPosition(point.x, point.y)
         .setDepth(playDepth(point.y));
-      keylineSprite(scene, "mooringBuoy", key, sprite);
+      keylineSprite(scene, "mooringBuoy", key, sprite, undefined, null);
       scene.passes(sprite);
     }
   }
@@ -211,7 +215,7 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
         .setOrigin(frame.pivot.x, frame.pivot.y)
         .setPosition(point.x, point.y)
         .setDepth(depth);
-      keylineSprite(scene, "storyCraft", key, sprite, depth - 2e-6);
+      keylineSprite(scene, "storyCraft", key, sprite, depth - 2e-6, null);
       scene.passes(sprite);
       drawCraftJets(
         scene,
@@ -631,6 +635,12 @@ export function drawJobs(scene: WorldContext): void {
       if (sprite.keyline) {
         keylineSprite(scene, sprite.keyline, "hunt-glint", image);
       }
+      recordPoiSpriteTop(
+        scene,
+        scenery.glint.id,
+        image,
+        sprite.keyline ? keylineReach(scene, sprite.keyline) : 0,
+      );
     } else {
       const size = 4 + pulse * 4;
       scene.overlay.lineStyle(2, scene.palette.active, 1 - pulse * 0.5);
@@ -646,6 +656,7 @@ export function drawJobs(scene: WorldContext): void {
         ],
         strokeWidth: 2,
       });
+      recordPoiArtTop(scene, scenery.glint.id, glint.y - size - 1);
       acknowledgePrimitiveGlint(scene, scene.overlay, {
         closed: false,
         filled: false,
@@ -705,13 +716,9 @@ export function drawLandmarkLayer(
   scene.landmarksDrawn.add(key);
   if (style.keyline) {
     keylineSprite(scene, style.keyline, key, sprite);
+  } else {
+    recordPoiSpriteTop(scene, spriteOwner(key), sprite, 0);
   }
-  recordPoiSpriteTop(
-    scene,
-    spriteOwner(key),
-    sprite,
-    style.keyline ? keylineReach(scene, style.keyline) : 0,
-  );
 }
 
 /**
@@ -720,7 +727,7 @@ export function drawLandmarkLayer(
  */
 export function drawTow(
   scene: WorldContext,
-  craft: Vec & { readonly item: string },
+  craft: Vec & { readonly id?: string; readonly item: string },
   towing: boolean,
   alpha = 1,
 ): void {
@@ -753,12 +760,18 @@ export function drawTow(
       .setVisible(true);
     scene.passes(scene.towSprite);
     keylineSprite(scene, "strandedCraft", "tow-craft", scene.towSprite);
+    if (craft.id) {
+      recordPoiSpriteTop(scene, craft.id, scene.towSprite, keylineReach(scene, "strandedCraft"));
+    }
     return;
   }
   scene.ink.fillStyle(scene.palette.environmentDetail, alpha);
   scene.ink.fillEllipse(point.x, point.y, 22, 12);
   scene.ink.lineStyle(1, scene.palette.active, alpha * 0.9);
   scene.ink.strokeEllipse(point.x, point.y, 22, 12);
+  if (craft.id) {
+    recordPoiArtTop(scene, craft.id, point.y - 6.5);
+  }
 }
 
 export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDisplay): void {

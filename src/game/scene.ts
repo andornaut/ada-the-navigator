@@ -776,7 +776,8 @@ export class GameScene extends Scene {
         return chipColor();
       },
       ink: this.ink,
-      keyline: (kind, key, image) => keylineSprite(this, kind, key, image as GameObjects.Image),
+      keyline: (kind, key, image, targetId) =>
+        keylineSprite(this, kind, key, image as GameObjects.Image, undefined, targetId),
       project: (point) => this.project(point),
       textures: this.textures,
       viewport: SCREEN,
@@ -1376,6 +1377,7 @@ export class GameScene extends Scene {
               progress: this.model.state.progress[4].needle,
               reducedMotion: this.reducedMotion,
               topSpeed: shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed,
+              trackedObjective: this.model.needleMarkerObjective(flight),
             },
             flight,
           )
@@ -1517,6 +1519,9 @@ export class GameScene extends Scene {
       this.drawOccludedHull(tailRegions);
     }
     const activeIds = new Set([...flight.objects.map((object) => object.id), ...guideLights]);
+    if (this.model.guidedCalf) {
+      activeIds.add("activity:calf");
+    }
     for (const ally of flight.phantom?.allies ?? []) {
       activeIds.add(`phantomAlly:${ally.id}`);
     }

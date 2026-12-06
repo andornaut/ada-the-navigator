@@ -1677,9 +1677,9 @@ export class GameModel {
 
   /** The active hunt's actual glint uses the same stable target as its sensed contribution. */
   markerGlintDisplayed(): void {
-    const held = this.held;
-    if (held?.type === "hunt" && this.jobScenery.glint) {
-      this.markerTargetDisplayed(`job:${held.id}`);
+    const glint = this.jobScenery.glint;
+    if (glint) {
+      this.markerTargetDisplayed(glint.id);
     }
   }
 
@@ -5060,7 +5060,7 @@ export class GameModel {
     }
     return this.flightIndicators(f, this.jobIndicator(f), this.needleMarkerObjective(f));
   }
-  private needleMarkerObjective(f: FlightState): NeedleTrackedObjective | null {
+  needleMarkerObjective(f: FlightState): NeedleTrackedObjective | null {
     if (f.galaxy !== 4 || heldActivity(f.galaxy, this.state)?.id === "threadNeedle") {
       return null;
     }

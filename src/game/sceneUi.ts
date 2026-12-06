@@ -1822,7 +1822,11 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     flight?.player ?? { x: 0, y: 0 },
     area,
     {
-      artTops: poiArtTops(scene, flight),
+      artTops: poiArtTops(
+        scene,
+        flight,
+        markers.filter((marker) => marker.identified && marker.onScreen).map(({ id }) => id),
+      ),
       blocked,
       color: `#${scene.palette.pointOfInterest.toString(16).padStart(6, "0")}`,
       light: scene.light,

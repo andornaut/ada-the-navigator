@@ -31,13 +31,15 @@ export interface JobScenery {
     readonly wreck: boolean;
   })[];
   /** A rescue's stranded or towed craft, with the pool item it is. */
-  readonly craft: (Vec & { readonly item: string }) | null;
+  readonly craft: (JobTarget & { readonly item: string }) | null;
   readonly towing: boolean;
   /** A hunt's search area. */
   readonly area: (Vec & { readonly radius: number }) | null;
   /** A hunt's lost item while it glints, within glint range of Ada. */
-  readonly glint: Vec | null;
+  readonly glint: JobTarget | null;
 }
+
+const jobPointId = (job: HeldJob, id?: string): string => id || `job:${job.id}`;
 
 /** A held hunt's lost item within Penny's hunt range, as its point id. */
 export function lostItemNear(context: JobNavigationContext, f: FlightState): string | null {
@@ -45,7 +47,7 @@ export function lostItemNear(context: JobNavigationContext, f: FlightState): str
   return held?.type === "hunt" &&
     held.spot &&
     worldDistance(flightWorldContext(f), held.spot, f.player) <= JOB_TUNING.hunt.penny
-    ? `job:${held.id}`
+    ? jobPointId(held)
     : null;
 }
 
@@ -64,12 +66,12 @@ export function projectJobScenery(
     area: hunt ? { radius: JOB_TUNING.hunt.radius, x: hunt.target.x, y: hunt.target.y } : null,
     craft:
       held?.type === "rescue"
-        ? { item: held.item, x: (f.tow ?? held.target).x, y: (f.tow ?? held.target).y }
+        ? { ...(f.tow ?? held.target), id: jobPointId(held, held.target.id), item: held.item }
         : null,
     glint:
       hunt?.spot &&
       worldDistance(flightWorldContext(f), hunt.spot, f.player) <= JOB_TUNING.hunt.glint
-        ? { ...hunt.spot }
+        ? { ...hunt.spot, id: jobPointId(hunt) }
         : null,
     landmarks: context.scannableSites(f).map((site) => ({
       ...site,
@@ -121,7 +123,7 @@ export function jobTarget(context: JobNavigationContext, f: FlightState): Indica
     return activityTarget(context, f);
   }
   const mark = ({ id, x, y }: JobTarget): IndicatorTarget => ({
-    id: id || `job:${held.id}`,
+    id: jobPointId(held, id),
     kind: "job",
     x,
     y,

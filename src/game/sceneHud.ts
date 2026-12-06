@@ -26,7 +26,7 @@ import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/inde
 import { createUseCallout } from "./chrome/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture } from "./sceneAssets.ts";
-import { recordPoiArtTop } from "./sceneTargetMarkers.ts";
+import { poiArtTops, recordTargetArtLayer } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
 export type HudContext = Partial<Pick<GameScene, "fieldLight">> &
@@ -123,8 +123,11 @@ export function drawUseCallout(
       state.id = target.id;
     }
     const point = scene.project(object);
+    const artTop = poiArtTops(scene, flight ?? null, [target.id])?.get(target.id);
     const top =
-      scene.destinationPlaceholderTops.get(target.id) ?? drawnTop(scene, target.id, point);
+      artTop === undefined
+        ? (scene.destinationPlaceholderTops.get(target.id) ?? drawnTop(scene, target.id, point))
+        : point.y - artTop;
     state.at = { x: point.x, y: point.y - useCalloutLift(top) };
     scene.useCallout.setFrame(target.action);
   } else if (state.showing) {
@@ -223,21 +226,27 @@ export function frameTop(
   return fraction;
 }
 
-/** The placed POI frame's visible ink and the reach of its keyline, when drawn. */
+/** The placed frame's visible ink and the reach of its keyline, when drawn. */
 export function recordPoiSpriteTop(
   scene: Pick<HudContext, "frameTops">,
   id: string,
-  sprite: Pick<GameObjects.Image, "displayHeight" | "frame" | "originY" | "y">,
+  sprite: Pick<GameObjects.Image, "displayHeight" | "frame" | "originY" | "y"> &
+    Partial<Pick<GameObjects.Image, "getBounds" | "rotation">>,
   keyline: number,
 ): void {
-  const { displayHeight, frame, originY, y } = sprite;
-  const rowAt = (fraction: number) =>
-    fraction < 1
-      ? y + (fraction - originY - 0.5 / Math.max(1, frame.cutHeight)) * displayHeight
-      : Infinity;
-  const ink = rowAt(frameTop(scene, frame, 1 / 255));
-  const outline = keyline > 0 ? rowAt(frameTop(scene, frame)) - keyline : Infinity;
-  recordPoiArtTop(scene, id, Math.min(ink, outline));
+  recordTargetArtLayer(scene, id, () => {
+    if (sprite.rotation && sprite.getBounds) {
+      return sprite.getBounds().top - keyline;
+    }
+    const { displayHeight, frame, originY, y } = sprite;
+    const rowAt = (fraction: number) =>
+      fraction < 1
+        ? y + (fraction - originY - 0.5 / Math.max(1, frame.cutHeight)) * displayHeight
+        : Infinity;
+    const ink = rowAt(frameTop(scene, frame, 1 / 255));
+    const outline = keyline > 0 ? rowAt(frameTop(scene, frame)) - keyline : Infinity;
+    return Math.min(ink, outline);
+  });
 }
 
 /**
@@ -250,8 +259,12 @@ export function keylineSprite(
   key: string,
   sprite: GameObjects.Image,
   depth?: number,
+  targetId: string | null = spriteOwner(key),
 ): void {
   const width = keylineReach(scene, kind);
+  if (targetId !== null && sprite.visible && sprite.alpha > 0) {
+    recordPoiSpriteTop(scene, explorationWreckSite(targetId) ?? targetId, sprite, width);
+  }
   if (width) {
     scene.keyed.push({ depth, key, sprite, width });
   }

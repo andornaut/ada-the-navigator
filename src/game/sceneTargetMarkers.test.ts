@@ -12,6 +12,7 @@ import {
   beginPoiArtFrame,
   poiArtTops,
   recordPoiArtTop,
+  recordTargetArtLayer,
 } from "./sceneTargetMarkers.ts";
 
 function fixture() {
@@ -166,6 +167,23 @@ describe("current POI art top", () => {
     expect(poiArtTops(scene, flight)?.get("seed-cloud")).toBe(172.55);
   });
 
+  it("measures only requested sprite layers and shares the highest top with subsequent readers", () => {
+    const scene = {};
+    const flight = {};
+    const lower = vi.fn(() => 148);
+    const higher = vi.fn(() => 128);
+    const unrelated = vi.fn(() => 40);
+    beginPoiArtFrame(scene, flight);
+    recordTargetArtLayer(scene, "station:0,0", lower);
+    recordTargetArtLayer(scene, "station:0,0", higher);
+    recordTargetArtLayer(scene, "enemy:1", unrelated);
+    expect(poiArtTops(scene, flight, ["station:0,0"])?.get("station:0,0")).toBe(128);
+    expect(poiArtTops(scene, flight, ["station:0,0"])?.get("station:0,0")).toBe(128);
+    expect(lower).toHaveBeenCalledTimes(1);
+    expect(higher).toHaveBeenCalledTimes(1);
+    expect(unrelated).not.toHaveBeenCalled();
+  });
+
   it("uses the primitive's stroke top and keeps knowledge acknowledgment independently covered", () => {
     const { context, displayed } = fixture();
     const flight = context.model.state.flight!;
@@ -183,7 +201,6 @@ describe("current POI art top", () => {
         width: 36,
       },
       "landmark:1:30",
-      true,
     );
     expect(poiArtTops(context, flight)?.get("landmark:1:30")).toBe(161.5);
     expect(displayed).not.toHaveBeenCalled();
