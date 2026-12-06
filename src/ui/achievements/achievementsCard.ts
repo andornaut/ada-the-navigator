@@ -83,7 +83,8 @@ export const ACHIEVEMENTS_CARD = {
 const { badge, badgeGap, columnGap, columns, conditionLines, rowGap } = ACHIEVEMENTS_CARD;
 /** One entry's height: its name's line and its condition's lines, each a body line. */
 const ENTRY_HEIGHT = TYPE.label.lineHeight + conditionLines * TYPE.body.lineHeight;
-const SUMMARY_HEIGHT = TYPE.body.lineHeight + SPACING.gap;
+/** The summary line and the shared Kit body gap before the list. */
+const SUMMARY_ROOM = TYPE.body.lineHeight + CARD_CONTENT.gap;
 /**
  * The list's top below the card's top: the Kit header, the title's line box with the card
  * padding above and below it, or the close X's clearance where that is taller.
@@ -95,7 +96,7 @@ export const ACHIEVEMENTS_LIST_TOP = Math.max(
 
 /** How many rows fit a list `room` logical px high, as in Chibi: entries and row gaps. */
 export function achievementRowsIn(room: number): number {
-  const remaining = room - SUMMARY_HEIGHT;
+  const remaining = room - SUMMARY_ROOM;
   return Math.max(1, Math.floor((remaining + rowGap) / (ENTRY_HEIGHT + rowGap)));
 }
 
@@ -152,7 +153,6 @@ const LARGE_COLUMN_WIDTH = achievementColumnWidth(CARD_WIDTH_CAPS.large);
 export const ACHIEVEMENTS_STYLE = `
 ${UI_SCOPE} .ada-achievement-summary{
   margin:0;
-  padding-bottom:${units(SPACING.gap)};
   text-align:center;
   color:${TEXT_TOKENS.supporting};
   font-size:${units(TYPE.body.size)};
