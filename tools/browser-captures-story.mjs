@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { pauseClock, save } from "./browser-support.mjs";
+import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 
 // The story scene review sets for tools/browser-captures.mjs, each at 844x390 with the phone
 // insets (`-phone`), 960x540 (`-desktop-960`), 1280x720 (`-desktop`) and 1920x1080
@@ -205,6 +205,7 @@ export function storyCaptures(ctx) {
       await page.clock.resume();
     }
     await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+    await waitForWarpEnd(page);
     if (paused) {
       await pauseClock(page, 50);
     }

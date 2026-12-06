@@ -1451,6 +1451,7 @@ try {
   await page
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
     .waitFor({ state: "visible" });
+  await waitForWarpEnd(page);
   await page.waitForFunction(() => window.adaWakeLock.held === 1);
   await page.screenshot({ path: `${output}/story-opening.png` });
   const launchPages = await readStory();
@@ -3410,6 +3411,7 @@ try {
   await openPause();
   await page.locator('[data-action="pause-backToTitle"]').click();
   await page.locator('[data-action="continue"]').waitFor({ state: "visible" });
+  await waitForWarpEnd(page);
   await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
   const titled = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   assert.ok(
@@ -4521,6 +4523,7 @@ try {
   const showsText = (text) =>
     storyPanel.locator(".ada-story-paragraph", { hasText: text }).waitFor();
   await showsText(CONTENT.premise.gardenArrival[0].text);
+  await waitForWarpEnd(page);
   const opening = await storyPage();
   // Next through each page in turn, each shown before the next press.
   async function nextThrough(texts) {
@@ -5259,6 +5262,7 @@ try {
   await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
   // A launch at home shows the start screen; Continue plays the waiting resolution first.
   await page.locator('[data-action="continue"]').click();
+  await waitForWarpEnd(page);
   await contextControlProof(0, "home resolution");
   const choices = page.locator('[data-action="story-choice"]');
   await page.getByText(CONTENT.chapters[1].resolution, { exact: true }).waitFor();

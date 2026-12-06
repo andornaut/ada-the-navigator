@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
-import { pauseClock, save, toWorld } from "./browser-support.mjs";
+import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
 // The visible-art batch review sets for tools/browser-captures.mjs: canonical saves of each view
@@ -4973,6 +4973,7 @@ export function batchCaptures(ctx) {
             open: async (page) => {
               await page.locator('[data-action="start"]').click();
               await page.locator(`${next} >> visible=true`).waitFor();
+              await waitForWarpEnd(page);
             },
           },
           {
@@ -8071,9 +8072,10 @@ export function batchCaptures(ctx) {
         await page.keyboard.press("Escape");
         await shows(page, pause);
       });
-      await run.step(view, "back-to-title-enter", () =>
-        keyOpen(page, action("pause-backToTitle"), "Enter", `.ada-start ${action("continue")}`),
-      );
+      await run.step(view, "back-to-title-enter", async () => {
+        await keyOpen(page, action("pause-backToTitle"), "Enter", `.ada-start ${action("continue")}`);
+        await waitForWarpEnd(page);
+      });
       await run.step(view, "start-escape-menu", async () => {
         await page.keyboard.press("Escape");
         await shows(page, menu);
