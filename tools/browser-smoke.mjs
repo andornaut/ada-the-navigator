@@ -3469,12 +3469,12 @@ try {
   await page.screenshot({ path: `${output}/map-earth.png` });
   const galaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
   const localMap = page.locator('[data-dialog="map"]');
-  const warp = page.locator("canvas.ada-jump");
+  const warp = () => page.locator("canvas.ada-jump");
   const galaxiesAction = localMap.locator('[data-action="map-galaxies"]');
   async function openGalaxiesFromFlight() {
     await galaxiesAction.click();
-    await warp.waitFor({ state: "attached" });
-    await warp.waitFor({ state: "detached" });
+    await warp().waitFor({ state: "attached" });
+    await warp().waitFor({ state: "detached" });
     await galaxyMap.waitFor({ state: "visible" });
   }
   const flightSaved = () =>
@@ -3541,9 +3541,9 @@ try {
     "The destination action reads Jump to Whirlpool on another open galaxy",
   );
   await galaxyMap.locator('[data-action="galaxy-jump"]').click();
-  await warp.waitFor({ state: "attached" });
+  await warp().waitFor({ state: "attached" });
   await galaxyMap.waitFor({ state: "hidden" });
-  await warp.waitFor({ state: "detached" });
+  await warp().waitFor({ state: "detached" });
   const jumped = await page
     .waitForFunction(
       (key) => {
@@ -3810,7 +3810,8 @@ try {
         }, storageKey);
   assert.equal(towDisabled, null, `Towing keeps Galaxies available: ${JSON.stringify(towDanger)}`);
   await towGalaxies.click();
-  await warp.waitFor({ state: "detached" });
+  await warp().waitFor({ state: "attached" });
+  await warp().waitFor({ state: "detached" });
   const towGalaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
   await towGalaxyMap.waitFor({ state: "visible" });
   await chooseEarth(towGalaxyMap, "Jump to Earth");
