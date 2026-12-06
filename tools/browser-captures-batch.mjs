@@ -8073,7 +8073,12 @@ export function batchCaptures(ctx) {
         await shows(page, pause);
       });
       await run.step(view, "back-to-title-enter", async () => {
-        await keyOpen(page, action("pause-backToTitle"), "Enter", `.ada-start ${action("continue")}`);
+        await keyOpen(
+          page,
+          action("pause-backToTitle"),
+          "Enter",
+          `.ada-start ${action("continue")}`,
+        );
         await waitForWarpEnd(page);
       });
       await run.step(view, "start-escape-menu", async () => {
