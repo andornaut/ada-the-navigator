@@ -9,7 +9,7 @@ export const WARP_SHIP_FRAME = 237;
 const IGNITION_START_MS = 1050;
 export const IGNITION_TURN_MS = 1200;
 const PUSH_START_MS = 1350;
-const RETURN_START_MS = WARP_APEX_MS + WARP_FLASH_MS;
+export const WARP_RETURN_MS = WARP_APEX_MS + WARP_FLASH_MS;
 
 export interface WarpFrame {
   readonly distortion: number;
@@ -31,12 +31,12 @@ export function warpFrameAt(ms: number): WarpFrame {
   const ignition =
     ease(IGNITION_START_MS, IGNITION_TURN_MS - 35, ms) *
     (1 - ease(IGNITION_TURN_MS + 35, PUSH_START_MS, ms));
-  const arrival = ms >= RETURN_START_MS;
+  const arrival = ms >= WARP_RETURN_MS;
   const flash = ms >= WARP_APEX_MS && !arrival;
-  const pullback = ease(RETURN_START_MS, WARP_DURATION_MS, ms);
+  const pullback = ease(WARP_RETURN_MS, WARP_DURATION_MS, ms);
   const push = arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS - 70, ms);
   return {
-    distortion: ease(IGNITION_START_MS, PUSH_START_MS, ms) * (arrival || flash ? 0 : 1),
+    distortion: arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS - 70, ms),
     flash,
     heading: ms < IGNITION_TURN_MS ? "source" : arrival ? "arrival" : "warp",
     ignition,
@@ -57,6 +57,7 @@ export function drawWarpPortal(
   centre: Vec,
   ms: number,
   strength: number,
+  arrival: boolean,
 ): void {
   const radius = Math.hypot(
     Math.max(centre.x, view.width - centre.x),
@@ -71,10 +72,10 @@ export function drawWarpPortal(
     centre.y + radius * 0.08,
     radius,
   );
-  for (const [offset, colour] of WARP_COLOURS.bands) {
+  for (const [offset, colour] of arrival ? WARP_COLOURS.arrivalBands : WARP_COLOURS.bands) {
     band.addColorStop(offset, colour);
   }
-  context.globalAlpha = strength * 0.18;
+  context.globalAlpha = strength * (arrival ? 0.25 : 0.18);
   context.fillStyle = band;
   context.fillRect(0, 0, view.width, view.height);
   context.globalAlpha = 1;

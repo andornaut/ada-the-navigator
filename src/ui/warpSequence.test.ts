@@ -24,13 +24,14 @@ it("widens smoothly, hides the turn, reaches the unflashed apex pose and pulls b
   expect(warpFrameAt(1199)).toMatchObject({ heading: "source", shipAlpha: 0 });
   expect(warpFrameAt(1200)).toMatchObject({ heading: "warp", shipAlpha: 0 });
   expect(warpFrameAt(1235).ignition).toBe(1);
-  expect(warpFrameAt(1350).ignition).toBe(0);
+  expect(warpFrameAt(1350)).toMatchObject({ distortion: 0, ignition: 0, zoom: 1 });
+  expect(warpFrameAt(1740)).toMatchObject({ distortion: 0.5, zoom: 1.5 });
   expect(warpFrameAt(2100)).toMatchObject({ flash: false, heading: "warp", ignition: 0 });
   expect(warpFrameAt(2199)).toMatchObject({ flash: false, push: 1, shipAlpha: 1, zoom: 2 });
   expect(warpFrameAt(2200)).toMatchObject({ flash: true, shipAlpha: 0, zoom: 2 });
   expect(warpFrameAt(2299).flash).toBe(true);
-  expect(warpFrameAt(2300)).toMatchObject({ flash: false, heading: "arrival", push: 1, zoom: 2 });
-  expect(warpFrameAt(2650)).toMatchObject({ flash: false, push: 0.5, zoom: 1.5 });
+  expect(warpFrameAt(2300)).toMatchObject({ distortion: 1, heading: "arrival", push: 1, zoom: 2 });
+  expect(warpFrameAt(2650)).toMatchObject({ distortion: 0.5, flash: false, push: 0.5, zoom: 1.5 });
   expect(warpFrameAt(3000)).toMatchObject({ distortion: 0, push: 0, zoom: 1 });
 });
 
@@ -131,21 +132,31 @@ it.each([false, true])(
       expect(fills.at(-1)).toBe(flash);
       const flashPaints = fills.filter((fill) => fill === flash).length;
       render(WARP_APEX_MS + WARP_FLASH_MS);
-      expect(onView).toHaveBeenLastCalledWith(2, 0);
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+      expect(onArrivalWait).toHaveBeenCalledOnce();
       for (let ms = WARP_APEX_MS + WARP_FLASH_MS + 16; ms < WARP_DURATION_MS; ms += 16) {
         render(ms);
       }
       expect(fills.filter((fill) => fill === flash)).toHaveLength(flashPaints);
       expect(makeCanvas).toHaveBeenCalledTimes(4);
-      render(WARP_DURATION_MS - 1);
-      expect(context.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
       render(WARP_DURATION_MS);
       expect(onDone).not.toHaveBeenCalled();
-      expect(onView).toHaveBeenLastCalledWith(1, 0);
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
       arrivalReady.mockReturnValue(true);
-      render(WARP_DURATION_MS + 16);
-      expect(onDone).toHaveBeenCalledOnce();
+      const firstArrival = WARP_DURATION_MS + 16;
+      const pullback = WARP_DURATION_MS - WARP_APEX_MS - WARP_FLASH_MS;
+      render(firstArrival);
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      expect(canvas.style.backgroundColor).toBe("");
       expect(finishLoading).toHaveBeenCalledOnce();
+      expect(onDone).not.toHaveBeenCalled();
+      render(firstArrival + pullback / 2);
+      expect(onView).toHaveBeenLastCalledWith(1.5, 0.5);
+      render(firstArrival + pullback - 1);
+      expect(context.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
+      render(firstArrival + pullback);
+      expect(onDone).toHaveBeenCalledOnce();
       expect(onView).toHaveBeenLastCalledWith(1, 0);
 
       // Missing the full ignition forces one cover before the new orientation is drawn.
@@ -164,15 +175,19 @@ it.each([false, true])(
       expect(context.drawImage).toHaveBeenCalledOnce();
       expect(onSwitch).not.toHaveBeenCalled();
 
-      // A skipped apex still covers exactly one RAF before the model transaction.
+      // A skipped apex still covers before switching and shows a full pullback.
       fills.length = 0;
       render(WARP_DURATION_MS + 100);
       expect(fills).toEqual([flash]);
       expect(onSwitch).not.toHaveBeenCalled();
       expect(onDone).not.toHaveBeenCalled();
       render(WARP_DURATION_MS + 116);
-      expect(fills).toEqual([flash]);
+      expect(fills).toEqual([flash, flash]);
       expect(onSwitch).toHaveBeenCalledOnce();
+      expect(onDone).not.toHaveBeenCalled();
+      render(WARP_DURATION_MS + 100 + WARP_FLASH_MS);
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      render(WARP_DURATION_MS + 100 + WARP_FLASH_MS + pullback);
       expect(onDone).toHaveBeenCalledOnce();
 
       // A route map is ready synchronously and has no arrival-readiness port.

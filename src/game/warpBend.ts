@@ -1,6 +1,6 @@
 const SVG = "http://www.w3.org/2000/svg";
 const FIELD_SIDE = 65;
-const EDGE_STRENGTH = 0.2;
+const FIELD_STRENGTH = 0.58;
 
 interface Viewport {
   readonly height: number;
@@ -16,18 +16,22 @@ interface WarpBend {
 
 const bends = new WeakMap<HTMLCanvasElement, WarpBend>();
 
-/** Inverse samples move toward the centre, making the live scenery appear to bend outward. */
+/** Inverse samples twist around the ship and pull inward at the edges to keep the world filled. */
 export function writeWarpBendField({ height, width }: Viewport, data: Uint8ClampedArray): void {
-  const extent = Math.max(width, height) / 2;
-  const radiusSquared = (width * width + height * height) / 4;
+  const scale = Math.max(width, height) * FIELD_STRENGTH;
   for (let row = 0; row < FIELD_SIDE; row++) {
-    const y = ((row + 0.5) / FIELD_SIDE - 0.5) * height;
+    const y = (2 * row + 1) / FIELD_SIDE - 1;
     for (let column = 0; column < FIELD_SIDE; column++) {
-      const x = ((column + 0.5) / FIELD_SIDE - 0.5) * width;
-      const edge = (x * x + y * y) / radiusSquared;
+      const x = (2 * column + 1) / FIELD_SIDE - 1;
+      const radius = Math.hypot(x, y);
+      const edge = Math.max(Math.abs(x), Math.abs(y));
+      const angle = 1.05 * Math.min(1, 2 * radius) * (1 - edge ** 2) ** 2;
+      const inward = 1 - 0.12 * radius ** 2;
+      const sampleX = inward * (x * Math.cos(angle) - y * Math.sin(angle));
+      const sampleY = inward * (x * Math.sin(angle) + y * Math.cos(angle));
       const offset = (row * FIELD_SIDE + column) * 4;
-      data[offset] = 128 - 127 * (x / extent) * edge;
-      data[offset + 1] = 128 - 127 * (y / extent) * edge;
+      data[offset] = 128 + (127 * width * (sampleX - x)) / scale;
+      data[offset + 1] = 128 + (127 * height * (sampleY - y)) / scale;
       data[offset + 3] = 255;
     }
   }
@@ -101,5 +105,5 @@ export function setWarpBend(host: HTMLElement, canvas: HTMLCanvasElement, amount
     host.append(bend.svg);
     bends.set(canvas, bend);
   }
-  bend.warp.setAttribute("scale", String(Math.max(width, height) * EDGE_STRENGTH * amount));
+  bend.warp.setAttribute("scale", String(Math.max(width, height) * FIELD_STRENGTH * amount));
 }

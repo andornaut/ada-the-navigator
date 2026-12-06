@@ -142,3 +142,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0601 | Reuse the boot splash for blocking loading screens                              | [ada-0601.md](../work/ada-0601.md) |
 | ada-0602 | Show the approved warp in both directions                                       | [ada-0602.md](../work/ada-0602.md) |
 | ada-0603 | Bend live scenery through the warp push-in                                      | [ada-0603.md](../work/ada-0603.md) |
+| ada-0605 | Unify normal jumps and make the world visibly swirl                             | [ada-0605.md](../work/ada-0605.md) |

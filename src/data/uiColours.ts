@@ -3,6 +3,14 @@
 // art/controls.md does not list, at their current values.
 
 export const WARP_COLOURS = {
+  arrivalBands: [
+    [0, "#133342"],
+    [0.23, "#40737e"],
+    [0.43, "#233f60"],
+    [0.65, "#4c8494"],
+    [0.84, "#34596f"],
+    [1, "#18304c"],
+  ],
   bands: [
     [0, "#211737"],
     [0.23, "#57466e"],

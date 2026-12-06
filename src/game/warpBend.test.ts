@@ -9,33 +9,38 @@ it.each([
   { height: 360, width: 720 },
   { height: 480, width: 960 },
   { height: 680, width: 360 },
-])("moves samples inward with growing edge gain in $width×$height", (viewport) => {
+])("swirls around the centre and samples inside the full $width×$height viewport", (viewport) => {
   const data = new Uint8ClampedArray(SIDE * SIDE * 4);
   writeWarpBendField(viewport, data);
   const sample = (x: number, y: number) => [
     ...data.slice((y * SIDE + x) * 4, (y * SIDE + x) * 4 + 4),
   ];
   expect(sample(CENTRE, CENTRE)).toEqual([128, 128, 0, 255]);
-  const inside = sample(CENTRE + 8, CENTRE)[0]!;
-  const midway = sample(CENTRE + 16, CENTRE)[0]!;
+  const [, above] = sample(CENTRE - 16, CENTRE);
+  const [, below] = sample(CENTRE + 16, CENTRE);
+  expect(above).toBeLessThan(100);
+  expect(below).toBeGreaterThan(156);
+  expect(sample(CENTRE, CENTRE + 16)[0]).toBeLessThan(100);
   const edge = sample(SIDE - 1, CENTRE)[0]!;
-  expect(128 - edge).toBeGreaterThan(2 * (128 - midway));
-  expect(128 - midway).toBeGreaterThan(2 * (128 - inside));
+  expect(edge).toBeLessThan(128);
   expect(sample(0, CENTRE)[0]! + edge).toBe(256);
   expect(sample(CENTRE, 0)[1]! + sample(CENTRE, SIDE - 1)[1]!).toBe(256);
   expect(sample(SIDE - 1, SIDE - 1)[0]).toBeLessThan(edge);
   expect(sample(SIDE - 1, SIDE - 1)[1]).toBeLessThan(sample(CENTRE, SIDE - 1)[1]!);
 
-  const scale = Math.max(viewport.width, viewport.height) * 0.2;
-  let previous = 0;
-  for (let column = 0; column < SIDE; column++) {
-    const x = ((column + 0.5) / SIDE) * viewport.width;
-    const value = sample(column, SIDE - 1)[0]!;
-    const source = x + ((value - 128) / 254) * scale;
-    expect(source).toBeGreaterThan(previous);
-    expect(source).toBeLessThan(viewport.width);
-    previous = source;
+  const scale = Math.max(viewport.width, viewport.height) * 0.58;
+  const leaks = [];
+  for (let row = 0; row < SIDE; row++) {
+    for (let column = 0; column < SIDE; column++) {
+      const [red, green] = sample(column, row) as [number, number];
+      const x = ((column + 0.5) / SIDE) * viewport.width + ((red - 128) / 254) * scale;
+      const y = ((row + 0.5) / SIDE) * viewport.height + ((green - 128) / 254) * scale;
+      if (x < 0 || x > viewport.width || y < 0 || y > viewport.height) {
+        leaks.push({ column, row, x, y });
+      }
+    }
   }
+  expect(leaks).toEqual([]);
 });
 
 it("reuses the field across strength changes, rebuilds on resize and releases at zero", () => {
@@ -72,15 +77,15 @@ it("reuses the field across strength changes, rebuilds on resize and releases at
   expect(createElement).not.toHaveBeenCalled();
   apply(canvas, 0.5);
   expect(context.putImageData).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", "72");
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.58 * 0.5));
   apply(canvas, 1);
   expect(context.putImageData).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", "144");
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.58));
   host.clientWidth = 960;
   apply(canvas, 1);
   expect(context.putImageData).toHaveBeenCalledTimes(2);
   expect(svg.remove).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", "192");
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(960 * 0.58));
   apply(canvas, 0);
   expect(svg.remove).toHaveBeenCalledTimes(2);
 });

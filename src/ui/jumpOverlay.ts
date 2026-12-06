@@ -28,6 +28,8 @@ import {
   IGNITION_TURN_MS,
   WARP_APEX_MS,
   WARP_DURATION_MS,
+  WARP_FLASH_MS,
+  WARP_RETURN_MS,
   WARP_SHIP_FRAME,
   warpFlashColour,
   type WarpFrame,
@@ -71,14 +73,14 @@ export interface JumpPlay {
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
   readonly emergency: boolean;
-  /** Show the existing loading presentation after the animation. Returns its cleanup. */
+  /** Show the existing loading presentation while the destination is covered. Returns cleanup. */
   readonly onArrivalWait?: () => () => void;
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   readonly onDone: () => void;
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
-  /** Opt in to the ordinary galaxy sequence and compose its view scale and distortion. */
+  /** Compose the cinematic warp's view scale and distortion. */
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
@@ -160,6 +162,7 @@ export function createJumpOverlay(
   let rasters = new Map<string, HTMLCanvasElement>();
   let running:
     | (JumpPlay & {
+        arrivalStartedAt?: number;
         coverStartedAt?: number;
         covered: boolean;
         ignitionCovered?: true;
@@ -448,7 +451,7 @@ export function createJumpOverlay(
     }
     const centre = scene.center;
     if (frame.distortion > 0) {
-      drawWarpPortal(context, view, centre, ms, frame.distortion);
+      drawWarpPortal(context, view, centre, ms, frame.distortion, frame.heading === "arrival");
     }
     const heading =
       frame.heading === "arrival"
@@ -491,15 +494,10 @@ export function createJumpOverlay(
     const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
     const sequence = play.emergency || play.reducedMotion ? undefined : play.onView;
     const switchAt = sequence ? WARP_APEX_MS : switchMs(jump, play.reducedMotion);
-    let visualMs = ms;
     if (!play.switched && ms >= switchAt) {
       if ((sequence || play.arrivalReady) && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
         play.coverStartedAt = now;
-        if (sequence) {
-          // A missed RAF still needs one apex frame. The next RAF resumes the absolute clock.
-          visualMs = WARP_APEX_MS;
-        }
       } else {
         play.switched = true;
         play.onSwitch();
@@ -508,12 +506,34 @@ export function createJumpOverlay(
         }
       }
     }
+    const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
     const holding =
       play.coverStartedAt !== undefined &&
-      (!play.switched ||
-        (now - play.coverStartedAt < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
-    if (!holding) {
+      (!play.switched || (coveredFor < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
+    let visualMs = ms;
+    if (sequence && play.coverStartedAt !== undefined) {
+      if (coveredFor < WARP_FLASH_MS || !play.switched) {
+        visualMs = WARP_APEX_MS;
+      } else if (holding) {
+        canvas.style.backgroundColor = COLOURS.baseField;
+        if (!play.stopLoading) {
+          canvas.width = 0;
+          play.stopLoading = play.onArrivalWait?.() ?? (() => {});
+        }
+        request = requestAnimationFrame(render);
+        return;
+      } else {
+        // Start the entire pullback at the tight destination, even after an asset wait.
+        play.arrivalStartedAt = now;
+        play.stopLoading?.();
+        delete play.stopLoading;
+        delete play.coverStartedAt;
+      }
+    } else if (!holding) {
       delete play.coverStartedAt;
+    }
+    if (play.arrivalStartedAt !== undefined) {
+      visualMs = WARP_RETURN_MS + now - play.arrivalStartedAt;
     }
     const done = sequence
       ? visualMs >= WARP_DURATION_MS
@@ -528,7 +548,6 @@ export function createJumpOverlay(
           // Drop the last authored pixels. The opaque surface still masks the scene and captures
           // input below the existing loading bar, which is mounted above the controls.
           canvas.width = 0;
-          sequence?.(1, 0);
           play.stopLoading = play.onArrivalWait?.() ?? (() => {});
         }
         request = requestAnimationFrame(render);
