@@ -34,10 +34,10 @@ centres with that pose's occluders.
 
 Both directions use the live scene and existing ship art. The camera widens
 around Ada, then returns to normal framing before ignition. The opening camera
-moves stay undistorted. At ignition, an opaque circle expands quickly from
-the ship to cover the viewport. It hides the turn from the source heading to
-the authored Start heading, currently frame 52, then collapses to reveal that
-pose. The live field twists with twice its original angular displacement
+moves stay undistorted. At ignition, the faceted tunnel iris closes around
+the ship. Full cover hides the turn from the source heading to the authored
+Start heading, currently frame 52. The iris reopens to reveal that pose.
+The live field twists with twice its original angular displacement
 while keeping the same inward pull at the edges. The purple iris closes
 while the camera and ship are still pushing in to the 280 logical px Start
 ship frame size. Full cover hides the destination switch. In flight the
@@ -51,7 +51,7 @@ flight uses its recorded heading.
 | 0 to 360     | Ease out to half scale                             |
 | 360 to 530   | Hold the wide view                                 |
 | 530 to 1050  | Return to normal framing                           |
-| 1050 to 1350 | Expanding and collapsing ignition circle           |
+| 1050 to 1350 | Close and reopen the faceted ignition iris         |
 | 1350 to 2150 | Twist the live field and push in with the ship     |
 | 2150 to 2200 | Close the purple iris as the push-in finishes      |
 | 2200 to 2300 | Hold full purple cover over the switch             |
