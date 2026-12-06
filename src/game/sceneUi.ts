@@ -60,7 +60,7 @@ import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.t
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { coarsePointer } from "../input/index.ts";
 import { fields } from "../lib/index.ts";
-import { requiredLoading, requiredReady } from "../loading/index.ts";
+import { requiredLoading, requiredReady, showArrivalProgress } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
   fill,
@@ -596,7 +596,7 @@ export function buildScene(scene: UiContext): void {
       return destinationDrawn;
     };
     scene.quantum.play({
-      ...(loads ? { arrivalReady } : {}),
+      ...(loads ? { arrivalReady, onArrivalWait: showArrivalProgress } : {}),
       destination: () => jumpScene(scene),
       emergency: false,
       onCover: () => coverShip(scene),

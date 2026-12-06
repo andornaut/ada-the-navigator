@@ -55,10 +55,12 @@ export interface JumpScene {
   readonly specks: readonly Vec[];
 }
 export interface JumpPlay {
-  /** Lets the covered destination finish its first draws and optional asset batch. */
+  /** Lets the covered destination finish its first draw and optional asset batch. */
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
   readonly emergency: boolean;
+  /** Show the existing loading presentation after the animation. Returns its cleanup. */
+  readonly onArrivalWait?: () => () => void;
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   readonly onDone: () => void;
@@ -143,9 +145,22 @@ export function createJumpOverlay(
   let sprites: readonly (HTMLImageElement | null)[] = [];
   let rasters = new Map<string, HTMLCanvasElement>();
   let running:
-    | (JumpPlay & { coverStartedAt?: number; covered: boolean; start: number; switched: boolean })
+    | (JumpPlay & {
+        coverStartedAt?: number;
+        covered: boolean;
+        readonly start: number;
+        stopLoading?: () => void;
+        switched: boolean;
+      })
     | null = null;
   let request = 0;
+
+  const stop = () => {
+    const play = running;
+    running = null;
+    canvas.remove();
+    play?.stopLoading?.();
+  };
 
   const raster = (image: HTMLImageElement, pixels: number, white: boolean): HTMLCanvasElement => {
     const size = Math.max(1, Math.round(pixels));
@@ -390,37 +405,43 @@ export function createJumpOverlay(
       return;
     }
     const play = running;
-    let ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
+    const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
     const switchAt = switchMs(jump, play.reducedMotion);
-    const hold = () => {
-      play.start += ms - switchAt;
-      ms = switchAt;
-    };
     if (!play.switched && ms >= switchAt) {
       if (play.arrivalReady && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
         play.coverStartedAt = now;
-        hold();
       } else {
         play.switched = true;
         play.onSwitch();
+        if (running !== play) {
+          return;
+        }
       }
     }
     const holding =
       play.coverStartedAt !== undefined &&
       (!play.switched ||
         (now - play.coverStartedAt < MAX_ARRIVAL_HOLD_MS && !play.arrivalReady?.()));
-    if (holding) {
-      hold();
-    } else {
+    if (!holding) {
       delete play.coverStartedAt;
     }
     const done = play.reducedMotion ? reducedWeights(jump, ms) === null : !jumpStepAt(jump, ms);
+    // The background also covers a frame whose artwork is still decoding.
+    canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
     if (done) {
-      running = null;
-      // The canvas is in the page only while a jump plays.
-      canvas.remove();
-      play.onDone();
+      if (holding) {
+        if (!play.stopLoading) {
+          // Drop the last authored pixels. The opaque surface still masks the scene and captures
+          // input below the existing loading bar, which is mounted above the controls.
+          canvas.width = 0;
+          play.stopLoading = play.onArrivalWait?.() ?? (() => {});
+        }
+        request = requestAnimationFrame(render);
+      } else {
+        stop();
+        play.onDone();
+      }
       return;
     }
     const s = readViewUnit(host);
@@ -443,11 +464,6 @@ export function createJumpOverlay(
     // Everything below is in view logical px.
     context.setTransform(ratio * s, 0, 0, ratio * s, 0, 0);
     const view = { height: height / s, width: width / s };
-    if (holding) {
-      // The art can itself still be decoding. Keep the destination hidden even in that case.
-      context.fillStyle = COLOURS.baseField;
-      context.fillRect(0, 0, view.width, view.height);
-    }
     const scene = play.switched ? play.destination() : play.source;
     let drewShip = false;
     if (play.reducedMotion) {
@@ -503,11 +519,13 @@ export function createJumpOverlay(
     active: () => running !== null,
     dispose: () => {
       cancelAnimationFrame(request);
-      running = null;
-      canvas.remove();
+      stop();
     },
     play: (play) => {
       cancelAnimationFrame(request);
+      if (running) {
+        stop();
+      }
       // A hidden page draws no frames, so the jump completes at once.
       if (document.hidden) {
         play.onSwitch();
@@ -515,6 +533,7 @@ export function createJumpOverlay(
         return;
       }
       running = { ...play, covered: false, start: clock(), switched: false };
+      canvas.style.backgroundColor = "";
       host.append(canvas);
       request = requestAnimationFrame(render);
     },

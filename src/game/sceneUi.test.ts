@@ -343,6 +343,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
       refreshScene: vi.fn(),
       requiredReady,
       scene,
+      showArrivalProgress: vi.fn(),
     });
     fields.jumpAvailable = runInContext(callback("jumpAvailable"), fields);
     const run = runInContext(callback("jumpThen"), fields) as (
@@ -419,6 +420,7 @@ it.each([false, true])(
       readGalaxyArt,
       requiredReady: () => true,
       scene,
+      showArrivalProgress: vi.fn(),
     });
     const blocked = runInContext(callback("transitionInputBlocked"), fields) as () => boolean;
     fields.transitionInputBlocked = blocked;
@@ -444,6 +446,7 @@ it.each([false, true])(
     expect(model.state.flight).toBe(firstFlight);
     const options = play.mock.calls[0]![0];
     expect(options.reducedMotion).toBe(reducedMotion);
+    expect(options.onArrivalWait).toBe(fields.showArrivalProgress);
     options.onSwitch();
     expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
       scene,

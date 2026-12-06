@@ -28,8 +28,15 @@ export type WaitedLoad = "boot" | "galaxy";
 export const launchProgress = createProgressState();
 /** The waited-for loads, each measured by the kit's loader watch (src/game/scene.ts). */
 export const loadingProgress = createProgressState();
+// The arrival can still be waiting for optional art or a render after the loader settles.
+const arrivalProgress = createProgressState();
 /** The background work: a staging update, Update now's switch and forced updates. */
 export const installProgress = createProgressState();
+
+export function showArrivalProgress(): () => void {
+  const handle = arrivalProgress.begin();
+  return () => handle.finish();
+}
 
 // The boot reads' share, reported to the launch as the boot preload settles (reportBoot).
 let bootReport: ((value: number) => void) | undefined;
@@ -134,7 +141,7 @@ export function requiredUpdateActivity(state: RequiredUpdateState): void {
   showBackground("required", state === "updating");
 }
 
-/** Subscribe to launch over waited loads over updates for one mounted bar. */
+/** Subscribe to launch over the covered arrival, waited loads and updates for one mounted bar. */
 export function subscribeLoadingProgress(
   timer: Timer,
   hold: ProgressHold,
@@ -144,14 +151,19 @@ export function subscribeLoadingProgress(
     background: installProgress,
     foreground: loadingProgress,
   });
-  const layered = createLayeredProgress(timer, hold, {
+  const arrival = createLayeredProgress(timer, hold, {
     background: waited,
+    foreground: arrivalProgress,
+  });
+  const layered = createLayeredProgress(timer, hold, {
+    background: arrival,
     foreground: launchProgress,
   });
   const unsubscribe = layered.subscribe(report);
   return () => {
     unsubscribe();
     layered.dispose();
+    arrival.dispose();
     waited.dispose();
   };
 }

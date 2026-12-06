@@ -8,6 +8,7 @@ import {
   loadingProgress,
   reportBoot,
   requiredUpdateActivity,
+  showArrivalProgress,
   subscribeLoadingProgress,
   updateProgressActivity,
   waitedProgress,
@@ -67,6 +68,24 @@ describe("the launch's progress", () => {
     reportBoot(undefined);
     loads.stop();
   });
+});
+
+it("uses the same bar for an arrival pending after its measured assets settle", () => {
+  const timer = { clearTimeout: vi.fn(), setTimeout: vi.fn(() => 0) };
+  const snapshots: ProgressSnapshot[] = [];
+  const stop = subscribeLoadingProgress(timer, { fadeMs: 0, fullMs: 0 }, (snapshot) =>
+    snapshots.push(snapshot),
+  );
+  const loads = waitedProgress.begin();
+  loads.progress(0.5);
+  expect(snapshots.at(-1)).toEqual({ active: true, value: 0.5 });
+  const finish = showArrivalProgress();
+  expect(snapshots.at(-1)).toEqual({ active: true, value: undefined });
+  loads.finish();
+  expect(snapshots.at(-1)).toEqual({ active: true, value: undefined });
+  finish();
+  expect(snapshots.at(-1)).toEqual({ active: false, value: undefined });
+  stop();
 });
 
 describe("the loading bar's background layer", () => {

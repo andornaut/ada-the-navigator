@@ -24,6 +24,7 @@ import {
   warpPoseSize,
 } from "../art/index.ts";
 import { createJumpOverlay, type SheetArt, sheetFrame } from "../ui/jumpOverlay.ts";
+import { COLOURS } from "../ui/layout/index.ts";
 
 const jump = readQuantumJump(data)!;
 const sheet = (id: string): SheetArt => {
@@ -285,29 +286,49 @@ describe("quantum jump data", () => {
   });
 });
 
-it.each([false, true])(
-  "holds the covered arrival until ready (reduced motion %s)",
-  (reducedMotion) => {
+it.each([
+  { reducedMotion: false, result: "ready after animation" },
+  { reducedMotion: true, result: "timeout" },
+  { reducedMotion: false, result: "ready during animation" },
+  { reducedMotion: true, result: "disposed" },
+])(
+  "ends authored warp on time and respects arrival $result (reduced motion $reducedMotion)",
+  ({ reducedMotion, result }) => {
     let render: FrameRequestCallback = () => {};
     const cancel = vi.fn();
     const remove = vi.fn();
-    const fillRect = vi.fn();
+    const paints: { alpha: number; url: string }[] = [];
+    const context = {
+      arc: vi.fn(),
+      beginPath: vi.fn(),
+      clearRect: vi.fn(),
+      clip: vi.fn(),
+      drawImage: ({ src }: HTMLImageElement) =>
+        paints.push({ alpha: context.globalAlpha, url: src }),
+      globalAlpha: 1,
+      rect: vi.fn(),
+      restore: vi.fn(),
+      save: vi.fn(),
+      setTransform: vi.fn(),
+      stroke: vi.fn(),
+    };
     const canvas = {
-      getContext: () => ({
-        clearRect: vi.fn(),
-        fillRect,
-        restore: vi.fn(),
-        save: vi.fn(),
-        setTransform: vi.fn(),
-      }),
+      getContext: () => context,
       remove,
       setAttribute: vi.fn(),
-      style: {},
+      style: { backgroundColor: "" },
+      width: 0,
     };
     const host = { append: vi.fn(), clientHeight: 160, clientWidth: 320 } as unknown as HTMLElement;
     vi.stubGlobal("document", { createElement: () => canvas, hidden: false });
     vi.stubGlobal("window", { devicePixelRatio: 1 });
-    vi.stubGlobal("Image", class {});
+    vi.stubGlobal(
+      "Image",
+      class {
+        complete = true;
+        naturalWidth = 1;
+      },
+    );
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
     vi.stubGlobal("cancelAnimationFrame", cancel);
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
@@ -324,13 +345,17 @@ it.each([false, true])(
       });
       const onSwitch = vi.fn();
       const onDone = vi.fn();
+      const stopLoading = vi.fn();
+      const onArrivalWait = vi.fn(() => stopLoading);
       const arrivalReady = vi.fn(() => false);
       const source = { center: { x: 160, y: 80 }, heading: null, specks: [] };
       const cover = switchMs(jump, reducedMotion);
+      const finish = reducedMotion ? jump.reducedMotion.durationMs : jump.durationMs;
       overlay.play({
         arrivalReady,
         destination: () => source,
         emergency: false,
+        onArrivalWait,
         onCover: vi.fn(),
         onDone,
         onSwitch,
@@ -339,27 +364,57 @@ it.each([false, true])(
       });
       render(cover);
       expect(onSwitch).not.toHaveBeenCalled();
-      expect(fillRect).toHaveBeenCalledOnce();
+      expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+      expect(paints).toContainEqual({
+        alpha: 1,
+        url: sheet(reducedMotion ? "quantum-jump-field" : "quantum-jump-star").url,
+      });
       render(cover + 16);
       expect(onSwitch).toHaveBeenCalledOnce();
-      render(cover + 1000);
-      expect(overlay.active()).toBe(true);
-      expect(fillRect).toHaveBeenCalledTimes(3);
-      expect(onDone).not.toHaveBeenCalled();
+      paints.length = 0;
+      if (result === "ready during animation") {
+        arrivalReady.mockReturnValue(true);
+      }
+      render(700);
+      expect(canvas.style.backgroundColor).toBe(
+        result === "ready during animation" ? "" : COLOURS.baseField,
+      );
       if (reducedMotion) {
+        expect(paints).toContainEqual({ alpha: 0.25, url: sheet("quantum-jump-field").url });
+      } else {
+        expect(paints.map(({ url }) => url)).not.toContain(sheet("quantum-jump-star").url);
+        expect(paints.map(({ url }) => url)).toContain(sheet("quantum-jump-tunnel").url);
+      }
+      render(finish - 1);
+      expect(overlay.active()).toBe(true);
+      expect(onArrivalWait).not.toHaveBeenCalled();
+      paints.length = 0;
+      render(finish);
+      if (result !== "ready during animation") {
+        expect(overlay.active()).toBe(true);
+        expect(onArrivalWait).toHaveBeenCalledOnce();
+        expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+        expect(canvas.width).toBe(0);
+        expect(onDone).not.toHaveBeenCalled();
+        render(finish + 32);
+        expect(onArrivalWait).toHaveBeenCalledOnce();
+      }
+      if (result === "timeout") {
         // The offline path must finish even while the optional loader stays busy.
         render(cover + 2500);
         expect(arrivalReady).toHaveReturnedWith(false);
-      } else {
+      } else if (result === "ready after animation") {
         arrivalReady.mockReturnValue(true);
-        render(cover + 1016);
-        expect(overlay.active()).toBe(true);
-        expect(fillRect).toHaveBeenCalledTimes(3);
-        render(cover + 2000);
+        render(finish + 48);
+      } else if (result === "disposed") {
+        overlay.dispose();
       }
+      expect(paints).toEqual([]);
+      expect(overlay.active()).toBe(false);
       expect(remove).toHaveBeenCalledOnce();
       expect(onSwitch).toHaveBeenCalledOnce();
-      expect(onDone).toHaveBeenCalledOnce();
+      expect(stopLoading).toHaveBeenCalledTimes(result === "ready during animation" ? 0 : 1);
+      expect(onDone).toHaveBeenCalledTimes(result === "disposed" ? 0 : 1);
     } finally {
       vi.unstubAllGlobals();
     }

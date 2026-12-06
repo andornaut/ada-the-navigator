@@ -14,6 +14,7 @@ export {
   launchProgressReport,
   reportBoot,
   requiredUpdateActivity,
+  showArrivalProgress,
   subscribeLoadingProgress,
   updateProgressActivity,
   type WaitedLoad,
