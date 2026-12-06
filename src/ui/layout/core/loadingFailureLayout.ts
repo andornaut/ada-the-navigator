@@ -4,17 +4,20 @@ import { FRAME_LINE, SPACING, TEXT_BUTTON, TYPE } from "../../../data/layout.ts"
 import { COLOURS } from "./colours.ts";
 import { BUTTON_GAP } from "./tokens.ts";
 
+// Split the existing space around the title so the body starts at the same position.
+const HEADING_GAP = (SPACING.panelPadding + SPACING.gap + BUTTON_GAP) / 2;
+
 const PANEL = {
   bodyActionGapPx: 24,
   borderWidthPx: FRAME_LINE,
   lipHeightPx: TEXT_BUTTON.lipHeight,
   maxWidthPx: 328,
   paddingBottomPx: SPACING.panelPadding,
-  paddingTopPx: 24,
+  paddingTopPx: HEADING_GAP,
   paddingXPx: SPACING.panelPadding,
   safeInsetPx: SPACING.pageInset,
   shadowOffsetPx: 4,
-  titleBodyGapPx: BUTTON_GAP,
+  titleBodyGapPx: HEADING_GAP,
 } as const;
 
 const TEXT = {

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { loadingFailureLayout } from "./core/loadingFailureLayout.ts";
 import { CRASH_RECOVERY_STYLE } from "./crashRecovery.ts";
 
 // Each crash rule's declarations by selector, comments and at-rule wrappers dropped.
@@ -18,4 +19,22 @@ it("draws a disabled crash button with the standard disabled look at full opacit
     "color:GrayText;",
   ]);
   expect(CRASH_RECOVERY_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")).not.toMatch(/opacity/u);
+});
+
+it("balances the startup title without moving the body or scaling its panel", () => {
+  const normal = loadingFailureLayout(1);
+  const compact = loadingFailureLayout(0.75);
+  expect(normal.panel).toMatchObject({ paddingTopPx: 20, titleBodyGapPx: 20 });
+  expect(compact.panel).toEqual(normal.panel);
+  expect(compact.action.heightPx).toBe(normal.action.heightPx * 0.75);
+});
+
+it("balances the crash title and retains the short viewport bottom inset", () => {
+  const panel = declarations(".crash > .crash-panel");
+  expect(panel[0]).toContain("padding-block-start:18px;");
+  expect(panel[1]).toBe("padding-block:14px16px;");
+  expect(declarations(".crash-panel > .crash-title")).toEqual([
+    "margin-block-end:18px;",
+    "margin-block-end:14px;",
+  ]);
 });

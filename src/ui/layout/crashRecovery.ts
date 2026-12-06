@@ -11,6 +11,11 @@ const CRASH_RECOVERY = {
   shortViewportHeight: 400,
 } as const;
 
+// Keep the Kit's combined title spacing in both height modes and split it evenly.
+const KIT_TITLE_MARGIN = SPACING.gap + SPACING.rowGap;
+const CRASH_HEADING_GAP = (SPACING.panelPadding + SPACING.gap + KIT_TITLE_MARGIN) / 2;
+const CRASH_SHORT_HEADING_GAP = (SPACING.pageInset + KIT_TITLE_MARGIN) / 2;
+
 // A flat disabled face splits the lip evenly above and below the label.
 const CRASH_FLAT_INSET = TEXT_BUTTON.lipHeight / 2;
 
@@ -18,6 +23,11 @@ export const CRASH_RECOVERY_STYLE = `
 .crash > .crash-panel {
   max-width: var(--ada-crash-panel-width, ${pixels(CRASH_RECOVERY.fallbackPanelWidth)});
   min-width: 0;
+  padding-block-start: ${pixels(CRASH_HEADING_GAP)};
+}
+
+.crash-panel > .crash-title {
+  margin-block-end: ${pixels(CRASH_HEADING_GAP)};
 }
 
 .crash-panel > :is(.crash-body, .crash-details) {
@@ -36,7 +46,11 @@ export const CRASH_RECOVERY_STYLE = `
 
 @media (max-height: ${pixels(CRASH_RECOVERY.shortViewportHeight)}) {
   .crash > .crash-panel {
-    padding-block: ${pixels(SPACING.pageInset)};
+    padding-block: ${pixels(CRASH_SHORT_HEADING_GAP)} ${pixels(SPACING.pageInset)};
+  }
+
+  .crash-panel > .crash-title {
+    margin-block-end: ${pixels(CRASH_SHORT_HEADING_GAP)};
   }
 
   .crash-panel > :is(.crash-body, .crash-details) {
