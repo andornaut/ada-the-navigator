@@ -219,7 +219,7 @@ import {
   keylineEdges,
   keylineSprite,
 } from "./sceneHud.ts";
-import { coverShip, endJump, jumpScene, spaceJumpScene } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, setJumpView, spaceJumpScene } from "./sceneJump.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
 import type { RescueHandoffDisplay } from "./sceneRescueHandoff.ts";
@@ -987,12 +987,16 @@ export class GameScene extends Scene {
         if (this.quantum) {
           this.quantum.play({
             destination: () => jumpScene(this),
-            emergency: true,
+            earthArrival: !this.reducedMotion,
+            emergency: this.reducedMotion,
             onCover: () => coverShip(this),
             onDone: done,
             onSwitch: () => {
               this.holdSource = false;
             },
+            ...(this.reducedMotion
+              ? {}
+              : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),
             reducedMotion: this.reducedMotion,
             source,
           });
@@ -1007,6 +1011,14 @@ export class GameScene extends Scene {
     // and the save below keep running, and refreshScene keeps showing the page and navigation.
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
     setRendering(this.game, !covered && !catchingUp);
+    if (this.holdSource && this.displayedFlight && this.warpZoom !== null) {
+      // The model has committed Home; render the expanded field from the retained flight.
+      const { galaxy, player } = this.displayedFlight;
+      const field = { camera: [player.x, player.y] as const, galaxy, zoom: this.warpZoom };
+      drawBackdropLayer(this, field);
+      drawBackdropLayers(this, field);
+      drawBackdrop(this, this.displayedFlight, field.zoom);
+    }
     if (!this.holdSource && !catchingUp) {
       refreshScene(this, covered);
       if (!covered) {

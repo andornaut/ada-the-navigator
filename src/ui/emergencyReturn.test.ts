@@ -106,6 +106,7 @@ function setup(quantum = true) {
     scale: { gameSize: { height: SCREEN.height, width: SCREEN.width }, zoom: 1 },
     settingsOpen: false,
     storybook: { sleepSeconds: () => 1 },
+    warpZoom: null as number | null,
   };
   const document = { hidden: false };
   const flushScene = vi.fn();
@@ -114,6 +115,8 @@ function setup(quantum = true) {
   const refreshScene = vi.fn();
   const renderConversation = vi.fn();
   const setRendering = vi.fn();
+  const drawBackdrop = vi.fn();
+  const setJumpView = vi.fn();
   const context = createContext({
     OVERNIGHT_SLEEP: { seconds: 1 },
     SCREEN,
@@ -121,6 +124,9 @@ function setup(quantum = true) {
     coverShip: vi.fn(),
     direction,
     document,
+    drawBackdrop,
+    drawBackdropLayer: vi.fn(),
+    drawBackdropLayers: vi.fn(),
     drawCompromisedShield: compromisedShield,
     endJump: () => {
       scene.jumping = false;
@@ -137,6 +143,7 @@ function setup(quantum = true) {
     safeGameArea,
     sceneFit,
     screenToWorld: (v: unknown) => v,
+    setJumpView,
     setRendering,
     shipHeading,
     spaceJumpScene: snapshotSource,
@@ -156,6 +163,7 @@ function setup(quantum = true) {
   return {
     compromisedShield,
     document,
+    drawBackdrop,
     flight,
     flushScene,
     frame: (ms = 31.25) => {
@@ -167,6 +175,7 @@ function setup(quantum = true) {
     refreshScene,
     renderConversation,
     scene,
+    setJumpView,
     setRendering,
     snapshotSource,
   };
@@ -224,7 +233,7 @@ describe("emergency return presentation", () => {
   it.each([false, true])(
     "holds three visible seconds before the jump, preserving the return once (reduced motion: %s)",
     (reducedMotion) => {
-      const { flight, frame, model, scene } = setup();
+      const { drawBackdrop, flight, frame, model, scene, setJumpView } = setup();
       scene.reducedMotion = reducedMotion;
       frame();
       expect(scene.emergencyReturn.line).toMatchObject({
@@ -247,9 +256,24 @@ describe("emergency return presentation", () => {
       expect(flight).toEqual(frozen);
       frame();
       expect(scene.quantum!.play).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ emergency: true, reducedMotion, source: jumpSource }),
+        expect.objectContaining({
+          earthArrival: !reducedMotion,
+          emergency: reducedMotion,
+          reducedMotion,
+          source: jumpSource,
+        }),
       );
       const play = scene.quantum!.play.mock.calls[0]![0];
+      if (reducedMotion) {
+        expect(play.onView).toBeUndefined();
+      } else {
+        play.onView!(0.5, 0);
+        expect(setJumpView).toHaveBeenCalledWith(scene, 0.5, 0);
+        scene.warpZoom = 0.5;
+        frame();
+        expect(drawBackdrop).toHaveBeenCalledExactlyOnceWith(scene, flight, 0.5);
+        scene.warpZoom = null;
+      }
       play.onSwitch();
       expect(scene.holdSource).toBe(false);
       play.onDone();

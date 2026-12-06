@@ -62,7 +62,10 @@ export function endJump(scene: JumpContext): void {
 
 /** Direct the warp view to the visible live layer. The overlay is a separate canvas. */
 export function setJumpView(
-  scene: Pick<GameScene, "controls" | "galaxies" | "game" | "model" | "warpZoom">,
+  scene: Pick<
+    GameScene,
+    "controls" | "galaxies" | "game" | "holdingJumpSource" | "model" | "warpZoom"
+  >,
   zoom: number,
   distortion: number,
 ): void {
@@ -71,9 +74,10 @@ export function setJumpView(
   const map = scene.galaxies.isOpen();
   const flight =
     !map &&
-    scene.model.state.mode === "space" &&
-    scene.model.state.flight !== null &&
-    !scene.model.storyView;
+    (scene.holdingJumpSource ||
+      (scene.model.state.mode === "space" &&
+        scene.model.state.flight !== null &&
+        !scene.model.storyView));
   const canvas = scene.game.canvas;
   setWarpBend(scene.controls.overlay, canvas, flight || map ? amount : 0);
   scene.galaxies.setWarpView(map ? factor : 1, map ? amount : 0);
