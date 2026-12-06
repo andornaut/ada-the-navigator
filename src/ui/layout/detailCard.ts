@@ -1,4 +1,4 @@
-import { SPACING, units } from "./core/index.ts";
+import { SPACING, TEXT_TOKENS, units } from "./core/index.ts";
 import { SHIP_CARD } from "./shipCard.ts";
 
 const TITLE_GLYPH_GAP = 10;
@@ -9,6 +9,7 @@ export const DETAIL_CARD_STYLE = `
   align-self:stretch;grid-template-columns:minmax(0,1fr)
 }
 .ada-controls .ada-detail-body .ada-detail-quantity{justify-self:center}
+.ada-controls .ada-card .ada-detail-level{color:${TEXT_TOKENS.label}}
 .ada-controls .ada-detail-header,.ada-controls .ada-detail-quantity{
   display:flex;align-items:center;justify-content:center
 }

@@ -263,8 +263,8 @@ function attach(root: InstanceType<typeof fixture.Node>) {
   return root;
 }
 function detailParts() {
-  // The body stack, then the pinned footer.
-  return [...fixture.card.body.children[0]!.children, fixture.card.footer];
+  // The description and quantity follow the optional subtitle in the body stack.
+  return [...fixture.card.body.children[0]!.children.slice(1), fixture.card.footer];
 }
 
 function attachedActionRoot(root = new fixture.Node()) {
@@ -508,6 +508,27 @@ it("shows current resource quantities including zero separately and updates them
   }
   detail.open("Ore", "Approved ore description", origin);
   expect(detailParts()[1]!.hidden).toBe(true);
+  detail.dispose();
+});
+
+it("shows the equipment level before the description and clears it for resources", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const detail = createResourceCard(attachedActionRoot() as unknown as HTMLElement, {
+    closeLabel: "Close",
+    onOpenChange: vi.fn(),
+  });
+  const origin = new fixture.Node() as unknown as HTMLElement;
+  detail.open("Engine", "Raises top speed.", origin, { levelSubtitle: "Level 2 of 4" });
+  const [subtitle, description] = fixture.card.body.children[0]!.children;
+  expect(fixture.card.title.textContent).toBe("Engine");
+  expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 2 of 4" });
+  expect(description!.textContent).toBe("Raises top speed.");
+  detail.close();
+  detail.open("Ore", "Ore description", origin);
+  expect(subtitle).toMatchObject({ hidden: true, textContent: "" });
   detail.dispose();
 });
 

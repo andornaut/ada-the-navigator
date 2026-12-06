@@ -29,6 +29,7 @@ import {
 type WeaponDetailIdentity = {
   readonly id: Weapon;
   readonly level?: number;
+  readonly levelSubtitle?: string | undefined;
   readonly ammo?: number | null;
   readonly ammoLabel?: string;
 };
@@ -60,7 +61,7 @@ export function createWeaponDetailCard(
     "weapon-detail",
     options.backLabel === undefined ? "close" : "back",
   );
-  const { actions, card, description, modal, quantity } = frame;
+  const { actions, card, description, levelSubtitle, modal, quantity } = frame;
   let visible = false;
   const layer = createModalLayer(modal);
   let leaveView: (() => void) | undefined;
@@ -95,7 +96,7 @@ export function createWeaponDetailCard(
   const renderContent = (data: WeaponDetailData) => {
     const { lines, title } = data;
     const identity = currentIdentity;
-    const name = compactLevelName(identity?.level, title);
+    const name = identity?.levelSubtitle ? title : compactLevelName(identity?.level, title);
     card.title.textContent = name;
     if (identity) {
       const icon = document.createElement("span");
@@ -138,6 +139,7 @@ export function createWeaponDetailCard(
         identity.ammo === null ? WEAPON_DETAIL_LABELS.detailUnlimited : detailCount(identity.ammo);
     }
     renderDetailQuantity(quantity, ammoIcon, amount, identity?.ammoLabel);
+    renderItemDetailDescription(levelSubtitle, identity?.levelSubtitle ?? "");
     renderItemDetailDescription(description, lines);
   };
   const mounted = mountLayout<WeaponDetailSchema>(

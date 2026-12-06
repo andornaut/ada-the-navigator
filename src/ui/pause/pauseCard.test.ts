@@ -1632,10 +1632,22 @@ it.each([
     (node) => node !== modal && node.className === "ada-modal" && !node.hidden,
   )!;
   const kind = item.startsWith("weapon:") ? "weapon-detail" : "resource";
+  const subtitle = detail.querySelector(".ada-detail-level")!;
+  if (item === "equipment:engine" || item === "weapon:laser") {
+    const header = detail.querySelector(".ada-detail-header")!;
+    const engine = item === "equipment:engine";
+    expect(header.children.at(-1)?.textContent).toBe(engine ? "Engine" : "Laser");
+    expect(subtitle.hidden).toBe(false);
+    expect(subtitle.textContent).toBe(
+      `Level ${engine ? SHIP.engine : SHIP.weapons[0]!.level} of 4`,
+    );
+  } else {
+    expect(subtitle.hidden).toBe(true);
+  }
   if (item === "cargo:holodisks") {
     const header = detail.querySelector(".ada-detail-header")!;
     const quantity = detail.querySelector(".ada-detail-quantity")!;
-    const [description, amount] = quantity.parentElement!.children;
+    const [, description, amount] = quantity.parentElement!.children;
     expect(header.children.at(-1)?.textContent).toBe("Holodisks");
     expect(description?.textContent).toBe(CONTENT.labels.holodiskAbout);
     expect(amount).toBe(quantity);

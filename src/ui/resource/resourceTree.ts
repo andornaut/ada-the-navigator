@@ -58,6 +58,7 @@ export interface ResourceLayoutData extends ResourceFooterData {
   readonly title: string;
   readonly description: string;
   readonly quantity?: string;
+  readonly levelSubtitle?: string | undefined;
 }
 
 export type ResourceLayoutSchema = AdaLayoutSchema<ResourceAction> & {

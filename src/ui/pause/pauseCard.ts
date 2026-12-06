@@ -3,6 +3,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { CONTENT } from "../../data/content.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { EQUIPMENT_DESCRIPTIONS } from "../../data/equipmentDetails.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
@@ -10,7 +11,7 @@ import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
-import { compactLevelName } from "../compactLevelName.ts";
+import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
@@ -436,6 +437,11 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         ammoLabel: labels.shipHeadings.ammo,
         id: weapon.id,
         level: weapon.level,
+        levelSubtitle: itemLevelSubtitle(
+          labels.shipRows.level,
+          weapon.level,
+          ECONOMY.weaponUpgradePrices[weapon.id].length + 1,
+        ),
       });
     } else if (
       row.item.kind === "cargo" &&
@@ -445,7 +451,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       questRoot = "ship";
       quests.open(row.questId, "ship", questParentDismissal);
     } else {
-      let title = compactLevelName(row.tier, row.label);
+      let title = row.label;
+      let levelSubtitle: string | undefined;
       let text = row.level ?? "";
       let quantity = row.count;
       if (row.item.kind === "resource") {
@@ -459,6 +466,11 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         }
       } else if (row.item.kind === "equipment" && row.item.id !== "paint") {
         text = EQUIPMENT_DESCRIPTIONS[row.item.id];
+        levelSubtitle = itemLevelSubtitle(
+          labels.shipRows.level,
+          row.tier,
+          ECONOMY.trackPrices[row.item.id].length + 1,
+        );
         if (row.item.id === "shield" && view.shieldHealth) {
           const shield = shieldDetails(row.label, { ...view.shieldHealth, level: view.shield });
           text = `${text} ${shield.text}`;
@@ -467,6 +479,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       }
       shipResource.open(title, text, origin, {
         icon: shipIconNode(row.icon),
+        levelSubtitle,
         ...(quantity ? { quantity } : {}),
       });
     }

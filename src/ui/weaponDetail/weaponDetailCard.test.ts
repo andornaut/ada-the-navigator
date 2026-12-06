@@ -268,8 +268,8 @@ function attach(root: InstanceType<typeof fixture.Node>) {
   return root;
 }
 function detailParts() {
-  // The body stack, then the pinned footer.
-  return [...fixture.card.body.children[0]!.children, fixture.card.footer];
+  // The description and quantity follow the optional subtitle in the body stack.
+  return [...fixture.card.body.children[0]!.children.slice(1), fixture.card.footer];
 }
 
 function attachedActionRoot(root = new fixture.Node()) {
@@ -335,6 +335,34 @@ it("reopens with current content and traps Tab on the close control", () => {
   expect(fixture.card.title.textContent).toBe("Stardust");
   expect(detailParts()[0]!.children[0]!.textContent).toBe("Second");
   resource.dispose();
+});
+
+it("puts a Ship level subtitle before the description and clears it on reuse", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const detail = createWeaponDetailCard(attachedActionRoot() as unknown as HTMLElement, {
+    closeLabel: "Close",
+    onOpenChange: vi.fn(),
+  });
+  const origin = new fixture.Node() as unknown as HTMLElement;
+  const identity = { ammo: 0, id: "rapidMissile", level: 3 } as const;
+  detail.open("Rapid Missile", ["Description"], origin, {
+    ...identity,
+    levelSubtitle: "Level 3 of 4",
+  });
+  const [subtitle, description, amount] = fixture.card.body.children[0]!.children;
+  expect(fixture.card.title.textContent).toBe("Rapid Missile");
+  expect(fixture.card.title.children[0]!.children[1]!.children).toHaveLength(3);
+  expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 3 of 4" });
+  expect(description!.textContent).toBe("Description");
+  expect(amount!.textContent).toBe("0");
+  detail.close();
+  detail.open("Rapid Missile", ["Description"], origin, identity);
+  expect(fixture.card.title.textContent).toBe("Rapid Missile [3]");
+  expect(subtitle).toMatchObject({ hidden: true, textContent: "" });
+  detail.dispose();
 });
 
 it.each([1, 3])(

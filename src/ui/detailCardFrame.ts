@@ -1,5 +1,6 @@
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
+import { createItemLevelSubtitle } from "./itemDetailContent.ts";
 import { createKitCard, presentedFooterActions } from "./kitCard.ts";
 import { CARD_CONTENT } from "./layout/index.ts";
 import { setFooterAction } from "./modal.ts";
@@ -29,6 +30,7 @@ export function createDetailCardFrame(
     () => presentedFooterActions(card.footer),
   );
   card.card.dataset.dialog = dialog;
+  const levelSubtitle = createItemLevelSubtitle();
   const description = createCardNote();
   const quantity = document.createElement("div");
   quantity.hidden = true;
@@ -44,6 +46,7 @@ export function createDetailCardFrame(
     },
     {
       children: [
+        { component: "field", key: "level", kind: "component", props: levelSubtitle },
         { component: "field", key: "description", kind: "component", props: description },
         { component: "field", key: "quantity", kind: "component", props: quantity },
       ],
@@ -66,6 +69,7 @@ export function createDetailCardFrame(
       content.dispose();
       card.dispose();
     },
+    levelSubtitle,
     modal,
     quantity,
   };

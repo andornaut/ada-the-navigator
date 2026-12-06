@@ -98,8 +98,9 @@ describe("shop rows on the station view", () => {
       price: 900,
     } as const;
     expect(shopItemDetail(ECONOMY, labels, shield)).toEqual({
-      description: ["Level 3 of 4", "A bigger shield that refills faster."],
+      description: ["A bigger shield that refills faster."],
       level: 3,
+      levelSubtitle: "Level 3 of 4",
       name: "Shield",
     });
     expect(stationRow(ECONOMY, labels, 900, shield)).toMatchObject({ level: "Level 3", tier: 3 });
@@ -176,8 +177,9 @@ describe("shop rows on the station view", () => {
       const list = stationRow(ECONOMY, labels, 0, row);
       const detail = shopItemDetail(ECONOMY, labels, row);
       expect(list.level).toBe("Level 2");
-      expect(itemDetailName(detail)).toBe(`${list.name} [2]`);
-      expect(detail.description[0]).toBe("Level 2 of 4");
+      expect(itemDetailName(detail)).toBe(list.name);
+      expect(detail.levelSubtitle).toBe("Level 2 of 4");
+      expect(detail.description).not.toContain(detail.levelSubtitle);
     }
   });
 
@@ -187,20 +189,22 @@ describe("shop rows on the station view", () => {
     const item = { kind: "track", track: "engine" } as const;
     economy.levels.engine = 3;
     const early = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 4));
-    expect(early.description).toEqual([
-      "Level 3 of 4",
-      "Raises your top speed and helps you accelerate and turn faster.",
-    ]);
+    expect(early).toMatchObject({
+      description: ["Raises your top speed and helps you accelerate and turn faster."],
+      levelSubtitle: "Level 3 of 4",
+    });
     const available = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 5));
     expect(available).toMatchObject({
-      description: ["Level 4 of 4", "Raises top speed and shortens acceleration."],
+      description: ["Raises top speed and shortens acceleration."],
       level: 4,
+      levelSubtitle: "Level 4 of 4",
     });
     economy.levels.engine = 4;
     const retained = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 1));
     expect(retained).toMatchObject({
-      description: ["Level 4 of 4", "Fully upgraded."],
+      description: ["Fully upgraded."],
       level: 4,
+      levelSubtitle: "Level 4 of 4",
     });
   });
 

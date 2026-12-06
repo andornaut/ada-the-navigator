@@ -28,6 +28,7 @@ import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
 import {
+  createItemLevelSubtitle,
   type ItemDetail,
   itemDetailName,
   itemDetailProse,
@@ -124,6 +125,7 @@ interface StationDetail {
   readonly tier?: number | undefined;
   readonly size?: CardSize;
   readonly subject?: string;
+  readonly levelSubtitle?: string | undefined;
   readonly description?:
     | { readonly item: ItemDetail["description"] }
     | {
@@ -1205,6 +1207,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (detail.subject) {
       content.push(prose("ada-confirm-about ada-confirm-emphasis", detail.subject));
     }
+    if (detail.levelSubtitle) {
+      content.push(createItemLevelSubtitle(detail.levelSubtitle));
+    }
     if (detail.description) {
       const description = detail.description;
       content.push(
@@ -1293,6 +1298,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title,
         ...(item?.quantity ? { size: "medium" } : {}),
+        levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
         ...(item
           ? item.description.length > 0

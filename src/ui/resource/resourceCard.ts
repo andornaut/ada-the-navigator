@@ -26,6 +26,7 @@ export interface ResourceDetails {
   readonly icon?: HTMLElement;
   readonly count?: number;
   readonly quantity?: string;
+  readonly levelSubtitle?: string | undefined;
   readonly quests?: { readonly label: string; readonly onOpen: () => void };
   readonly tracking?: { readonly label: () => string | null; readonly toggle: () => boolean };
 }
@@ -57,7 +58,7 @@ export function createResourceCard(
     "resource",
     options.backLabel === undefined ? "close" : "back",
   );
-  const { actions, card, description, modal, quantity } = frame;
+  const { actions, card, description, levelSubtitle, modal, quantity } = frame;
   let visible = false;
   const layer = createModalLayer(modal);
   let leaveView: (() => void) | undefined;
@@ -136,6 +137,7 @@ export function createResourceCard(
     }
     rendered = data;
     renderItemDetailHeader(card.title, data.title, headerIcon);
+    renderItemDetailDescription(levelSubtitle, data.levelSubtitle ?? "");
     renderItemDetailDescription(description, data.description);
     renderDetailQuantity(quantity, quantityIcon, data.quantity, data.title);
   };
@@ -192,6 +194,7 @@ export function createResourceCard(
       data = {
         closeLabel: dismissLabel,
         description: text,
+        levelSubtitle: details.levelSubtitle,
         title,
         ...(amount === undefined ? {} : { quantity: amount }),
         ...(details.quests ? { questsLabel: details.quests.label } : {}),

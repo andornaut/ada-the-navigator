@@ -15,7 +15,7 @@ import {
   shopRowState,
   weaponName,
 } from "../model/index.ts";
-import type { ItemDetail } from "./itemDetailContent.ts";
+import { type ItemDetail, itemLevelSubtitle } from "./itemDetailContent.ts";
 import { type ItemGlyph, type StationRow, weaponItemGlyph } from "./station/index.ts";
 
 // Maps the model's shop rows to the station view's rows (art/shop.md, art/shop-icons.md).
@@ -74,6 +74,11 @@ export function shopItemDetail(
   if (item.kind === "weapon") {
     return {
       description: weaponDetailLines(item.weapon, 1),
+      levelSubtitle: itemLevelSubtitle(
+        labels.level,
+        1,
+        catalog.weaponUpgradePrices[item.weapon].length + 1,
+      ),
       name: weaponName(labels, item.weapon),
     };
   }
@@ -84,7 +89,7 @@ export function shopItemDetail(
         : catalog.trackPrices[item.track];
     const max = prices.length + 1;
     const displayedLevel = offered ?? level.current;
-    const levelLine = fill(labels.level ?? "", { level: displayedLevel, max });
+    const levelSubtitle = itemLevelSubtitle(labels.level, displayedLevel, max);
     const name =
       item.kind === "weaponUpgrade"
         ? weaponName(labels, item.weapon)
@@ -103,7 +108,7 @@ export function shopItemDetail(
         : [EQUIPMENT_DESCRIPTIONS[item.track]];
     const details =
       level.current >= max ? [labels.detailMaxed ?? ""] : offered === undefined ? overview : effect;
-    return { description: [levelLine, ...details], level: displayedLevel, name };
+    return { description: details, level: displayedLevel, levelSubtitle, name };
   }
   return {
     description: itemAbout(catalog, labels, item),

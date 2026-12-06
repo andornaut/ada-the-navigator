@@ -31,7 +31,12 @@ import {
 import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
-import { itemDetailName, itemDetailProse, renderItemDetailHeader } from "../itemDetailContent.ts";
+import {
+  createItemLevelSubtitle,
+  itemDetailName,
+  itemDetailProse,
+  renderItemDetailHeader,
+} from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { STATION_FOOTER } from "../layout/stationCard.ts";
@@ -922,6 +927,7 @@ function constructedStation(
       face.append(button);
       return face;
     },
+    createItemLevelSubtitle,
     createKitCard: kitCard,
     createModalLayer,
     createStandardCloseAction,
@@ -1106,10 +1112,15 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   const row = f.parent.querySelector('[data-item="item-0"]')!;
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
-    item: { description: "Absorbs damage.", level: 3, name: "Shield" },
+    item: {
+      description: "Absorbs damage.",
+      level: 3,
+      levelSubtitle: "Level 3 of 4",
+      name: "Shield",
+    },
     kind: "confirm",
     price: 10,
-    title: "Buy Shield [3]?",
+    title: "Buy Shield?",
   });
   expect(
     resolveAdaHoldAction(f.parent as unknown as HTMLElement, row as unknown as HTMLElement),
@@ -1117,12 +1128,18 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   f.activate(row);
   expect(f.request).toHaveBeenCalledExactlyOnceWith("item-0");
   const confirmation = f.native.get("confirm-cancel-x")!;
-  expect(confirmation.title.textContent).toBe("Shield [3]");
+  expect(confirmation.title.textContent).toBe("Shield");
+  expect(confirmation.frame.getAttribute("aria-label")).toBe("Buy Shield?");
   expect(confirmation.title.children).toHaveLength(2);
   expect(confirmation.title.querySelector(".ada-shop-tier-pips")?.children).toHaveLength(3);
   expect(f.doc.activeElement).toBe(f.action("confirm-buy"));
   const detail = confirmation.body;
-  expect(detail.querySelector(".ada-prose")?.textContent).toBe("Absorbs damage.");
+  expect(detail.children.slice(0, 3).map((node) => node.textContent)).toEqual([
+    "Level 3 of 4",
+    "Absorbs damage.",
+    "10",
+  ]);
+  expect(detail.children[0]!.classList.contains("ada-detail-level")).toBe(true);
   expect(detail.querySelectorAll(".ada-confirm-left")).toEqual([]);
   expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe("10");
   f.activate(f.action("confirm-cancel"));
