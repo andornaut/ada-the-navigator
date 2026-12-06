@@ -110,7 +110,7 @@ it.each([true, false])(
         width: 960,
       };
       const overlay = createJumpOverlay(() => 0, host as unknown as HTMLElement, {
-        field: sheet,
+        field: { ...sheet, frames: { still: 0 }, url: "field" },
         glow: sheet,
         jump,
         star: sheet,
@@ -242,6 +242,74 @@ it.each([true, false])(
       render(WARP_REOPEN_MS + 400);
       expect(onDone).toHaveBeenCalledOnce();
       expect(onArrivalWait).not.toHaveBeenCalled();
+      const titleScene = { ...source, center: { x: 378, y: 84 }, heading: null };
+      for (const title of ["departure", "arrival"] as const) {
+        const [from, to] = title === "departure" ? [titleScene, source] : [source, titleScene];
+        onDone.mockClear();
+        onSwitch.mockClear();
+        onArrivalWait.mockClear();
+        onView.mockClear();
+        play.onCover.mockClear();
+        arrivalReady.mockReturnValue(false);
+        overlay.play({ ...play, arrivalReady, destination: () => to, source: from, title });
+
+        resetPaint();
+        render(75);
+        expect(context.arc.mock.calls.at(-3)?.slice(0, 2)).toEqual([from.center.x, from.center.y]);
+        expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
+
+        resetPaint();
+        // A late RAF still paints the covered source before the transaction.
+        render(200);
+        verifyFullCover(3);
+        expect(onSwitch).not.toHaveBeenCalled();
+        render(216);
+        expect(onSwitch).toHaveBeenCalledOnce();
+        render(300);
+        expect(onArrivalWait).toHaveBeenCalledOnce();
+        expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+
+        resetPaint();
+        arrivalReady.mockReturnValue(true);
+        render(480);
+        expect(context.arc.mock.calls.at(-3)?.slice(0, 3)).toEqual([to.center.x, to.center.y, 46]);
+        expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
+        expect(canvas.style.backgroundColor).toBe("");
+        render(879);
+        expect(onDone).not.toHaveBeenCalled();
+        render(880);
+        expect(onDone).toHaveBeenCalledOnce();
+        expect(play.onCover).not.toHaveBeenCalled();
+        expect(
+          onView.mock.calls.every(([zoom, distortion]) => zoom === 1 && distortion === 0),
+        ).toBe(true);
+      }
+
+      onSwitch.mockClear();
+      onDone.mockClear();
+      overlay.play({
+        ...play,
+        destination: () => source,
+        reducedMotion: true,
+        source: titleScene,
+        title: "departure",
+      });
+      resetPaint();
+      render(400);
+      expect(onSwitch).not.toHaveBeenCalled();
+      expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+      render(416);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      render(650);
+      expect(context.clip).not.toHaveBeenCalled();
+      expect(context.drawImage.mock.calls.map(([image]) => image.src)).toEqual([
+        "field",
+        "field",
+        "field",
+      ]);
+      expect(play.onCover).not.toHaveBeenCalled();
+      render(900);
+      expect(onDone).toHaveBeenCalledOnce();
     } finally {
       vi.unstubAllGlobals();
     }

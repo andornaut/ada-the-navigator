@@ -58,7 +58,7 @@ export interface JumpArt {
 }
 /** A scene as the effect needs it, in view logical px. */
 export interface JumpScene {
-  /** The jump centre: the play view's centre. */
+  /** The jump centre in the live scene, including the title ship's authored anchor. */
   readonly center: Vec;
   /** Ada's ship heading in the scene; null for a scene without her ship, which draws no warp ship. */
   readonly heading: number | null;
@@ -83,6 +83,8 @@ export interface JumpPlay {
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
+  /** Close or open on the live title without replacing its ship. */
+  readonly title?: "departure" | "arrival";
 }
 /** The paint in use: its scheme for the warp poses and its in-game idle frame URL per heading. */
 export interface WarpPaint {
@@ -389,7 +391,8 @@ export function createJumpOverlay(
   const opening = jump.frames.find(({ name }) => name === "open");
   const clearing = jump.frames.find(({ name }) => name === "clear");
   const lastIris = clearing ?? opening;
-  const earthOpeningMs = opening && lastIris ? lastIris.startMs + lastIris.ms - opening.startMs : 0;
+  const tunnelOpeningMs =
+    opening && lastIris ? lastIris.startMs + lastIris.ms - opening.startMs : 0;
   const irisStep = ({ phase, progress }: WarpIris): Pick<JumpStep, "iris" | "tunnel"> => {
     const frame = phase === "close" ? closing : phase === "covered" ? covered : opening;
     if (!frame) {
@@ -484,7 +487,7 @@ export function createJumpOverlay(
       return false;
     }
     if (play.earthArrival && frame.heading === "arrival") {
-      const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / earthOpeningMs });
+      const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / tunnelOpeningMs });
       drawTunnel(context, view, centre, iris, true);
       return false;
     }
@@ -522,11 +525,20 @@ export function createJumpOverlay(
     }
     const play = running;
     const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
+    const title = !play.emergency && play.title !== undefined;
+    const titleIris = title && !play.reducedMotion;
     const sequence =
-      !play.emergency && !play.reducedMotion && (play.earthArrival || play.onView !== undefined);
-    const switchAt = sequence ? WARP_APEX_MS : switchMs(jump, play.reducedMotion);
+      !play.emergency &&
+      !play.reducedMotion &&
+      (titleIris || play.earthArrival || play.onView !== undefined);
+    const switchAt = titleIris
+      ? (closing?.ms ?? 0)
+      : sequence
+        ? WARP_APEX_MS
+        : switchMs(jump, play.reducedMotion);
+    const reopenAt = switchAt + WARP_COVER_MS;
     if (!play.switched && ms >= switchAt) {
-      if ((sequence || play.arrivalReady) && play.coverStartedAt === undefined) {
+      if ((sequence || title || play.arrivalReady) && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
         play.coverStartedAt = now;
       } else {
@@ -544,7 +556,7 @@ export function createJumpOverlay(
     let visualMs = ms;
     if (sequence && play.coverStartedAt !== undefined) {
       if (coveredFor < WARP_COVER_MS || !play.switched) {
-        visualMs = WARP_APEX_MS + Math.min(coveredFor, WARP_COVER_MS - 1);
+        visualMs = switchAt + Math.min(coveredFor, WARP_COVER_MS - 1);
       } else if (holding) {
         canvas.style.backgroundColor = COLOURS.baseField;
         if (!play.stopLoading) {
@@ -564,10 +576,10 @@ export function createJumpOverlay(
       delete play.coverStartedAt;
     }
     if (play.arrivalStartedAt !== undefined) {
-      visualMs = WARP_REOPEN_MS + now - play.arrivalStartedAt;
+      visualMs = reopenAt + now - play.arrivalStartedAt;
     }
     const done = sequence
-      ? visualMs >= (play.earthArrival ? WARP_REOPEN_MS + earthOpeningMs : WARP_DURATION_MS)
+      ? visualMs >= (titleIris || play.earthArrival ? reopenAt + tunnelOpeningMs : WARP_DURATION_MS)
       : play.reducedMotion
         ? reducedWeights(jump, ms) === null
         : !jumpStepAt(jump, ms);
@@ -610,7 +622,17 @@ export function createJumpOverlay(
     const view = { height: height / s, width: width / s };
     const scene = play.switched ? play.destination() : play.source;
     let drewShip = false;
-    if (sequence) {
+    if (titleIris) {
+      const iris: WarpIris =
+        visualMs < switchAt
+          ? { phase: "close", progress: visualMs / switchAt }
+          : visualMs < reopenAt
+            ? { phase: "covered", progress: (visualMs - switchAt) / WARP_COVER_MS }
+            : { phase: "open", progress: (visualMs - reopenAt) / tunnelOpeningMs };
+      play.onView?.(1, 0);
+      const centre = iris.phase === "open" ? scene.center : play.source.center;
+      drawTunnel(context, view, centre, irisStep(iris), true);
+    } else if (sequence) {
       const frame = warpFrameAt(visualMs);
       if (play.earthArrival && frame.heading === "arrival") {
         play.onView?.(1, 0);
@@ -653,23 +675,25 @@ export function createJumpOverlay(
         },
         weights.still,
       );
-      const ship = reducedShipWeights(jump, ms);
-      const arrival = play.destination().heading;
-      for (const [heading, alpha] of [
-        [play.source.heading, ship.source],
-        [play.switched ? arrival : null, ship.destination],
-      ] as const) {
-        if (heading !== null && alpha > 0) {
-          const drawn = drawShip(context, {
-            alpha,
-            centre: scene.center,
-            heading,
-            pixels: ratio * s,
-            pose: null,
-            scale: 1,
-            white: 0,
-          });
-          drewShip ||= drawn;
+      if (!title) {
+        const ship = reducedShipWeights(jump, ms);
+        const arrival = play.destination().heading;
+        for (const [heading, alpha] of [
+          [play.source.heading, ship.source],
+          [play.switched ? arrival : null, ship.destination],
+        ] as const) {
+          if (heading !== null && alpha > 0) {
+            const drawn = drawShip(context, {
+              alpha,
+              centre: scene.center,
+              heading,
+              pixels: ratio * s,
+              pose: null,
+              scale: 1,
+              white: 0,
+            });
+            drewShip ||= drawn;
+          }
         }
       }
     } else {
