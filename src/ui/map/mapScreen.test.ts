@@ -46,7 +46,7 @@ describe("explored places and posted leads on the map", () => {
     expect(existsSync(new URL(`../../../public${uiIconUrl("map-unknown")}`, import.meta.url))).toBe(
       true,
     );
-    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, unknown)).toEqual(["4.4K km"]);
+    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, unknown)).toEqual(["4K km"]);
     expect(placeName(unknown)).toBe(UNKNOWN_SIGNAL);
     expect(placeName(place("growers"))).toBe("growers");
     // A task tint shows on the unknown face as on its edge marker.
@@ -71,10 +71,10 @@ describe("explored places and posted leads on the map", () => {
 
 describe("map distances", () => {
   it("uses the active side and the nearest wrapped image in the Local Map type line", () => {
-    expect(mapDistance(LABELS, 90_000)).toBe("1M km");
-    expect(mapDistance(LABELS, Math.hypot(90_000, 90_000))).toBe("1.4M km");
+    expect(mapDistance(LABELS, 90_000)).toBe("1,000K km");
+    expect(mapDistance(LABELS, Math.hypot(90_000, 90_000))).toBe("1,414K km");
     expect(placeLines(LABELS, ADA, null, 2_000, place("station", { x: 1_000 }))).toEqual([
-      "Station · 1M km",
+      "Station · 1,000K km",
     ]);
     const from = { x: 89_990, y: 0 };
     const station = place("station", { x: -89_990 });
@@ -84,22 +84,26 @@ describe("map distances", () => {
     ]);
   });
 
-  it("rounds each compact band, promoting when rounding reaches the next one", () => {
+  it("rounds kilometers and thousands half up, and groups thousands with commas", () => {
     // With this side, one world unit is one kilometer.
     const at = (km: number) => mapDistance(LABELS, km, 2_000_000);
     expect(
-      [300, 999.4, 999.5, 4_404, 99_949, 99_950, 133_499, 999_499, 999_500, 1_380_000].map(at),
+      [0, 119.5, 950, 999.4, 999.5, 1_000, 1_499, 1_500, 4_404, 999_499, 999_500, 1_400_000].map(
+        at,
+      ),
     ).toEqual([
-      "300 km",
+      "0 km",
+      "120 km",
+      "950 km",
       "999 km",
       "1K km",
-      "4.4K km",
-      "99.9K km",
-      "100K km",
-      "133K km",
+      "1K km",
+      "1K km",
+      "2K km",
+      "4K km",
       "999K km",
-      "1M km",
-      "1.4M km",
+      "1,000K km",
+      "1,400K km",
     ]);
   });
 });
@@ -112,7 +116,7 @@ describe("map place type lines", () => {
       "Job: Deliver a seed pod",
     ]);
     expect(placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, place("station"))).toEqual([
-      "Station · 4.4K km",
+      "Station · 4K km",
     ]);
     // A job's own spot is named by the job: it has no type line and no second job line.
     const spot = place("job", { job: true, kind: "job", label: "Find a lost toolbox" });
@@ -122,13 +126,13 @@ describe("map place type lines", () => {
   it("labels a pending lead and an optional boss without replacing the place name", () => {
     const lead = place("station", { pendingJobLead: true });
     expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, lead)).toEqual([
-      "Station · 4.4K km",
+      "Station · 4K km",
       "Jobs & Projects",
     ]);
     expect(chipFace(lead)).toBe("#feae34");
     expect(
       placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, { ...lead, job: true }),
-    ).toEqual(["Station · 4.4K km", "Job: Deliver a seed pod · Jobs & Projects"]);
+    ).toEqual(["Station · 4K km", "Job: Deliver a seed pod · Jobs & Projects"]);
     expect(
       placeLines(
         LABELS,
@@ -137,7 +141,7 @@ describe("map place type lines", () => {
         GALAXY_SIDE,
         place("destination", { label: "Crossbow", optionalEncounter: true }),
       ),
-    ).toEqual(["Story place · 4.4K km", "Optional encounter: Crossbow"]);
+    ).toEqual(["Story place · 4K km", "Optional encounter: Crossbow"]);
   });
 });
 

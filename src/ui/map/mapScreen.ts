@@ -290,6 +290,8 @@ export interface MapScreenOptions {
   readonly reducedMotion: () => boolean;
 }
 
+const DISTANCE_THOUSANDS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
 /** Format a measured world distance, with one million kilometers per half galaxy side. */
 export function mapDistance(
   labels: Pick<MapScreenLabels, "distance">,
@@ -298,16 +300,7 @@ export function mapDistance(
 ): string {
   const km = (units / (worldSide / 2)) * 1_000_000;
   const whole = Math.round(km);
-  const tenthsK = Math.round(km / 100);
-  const wholeK = Math.round(km / 1000);
-  const value =
-    whole < 1000
-      ? String(whole)
-      : tenthsK < 1000
-        ? `${tenthsK / 10}K`
-        : wholeK < 1000
-          ? `${wholeK}K`
-          : `${Math.round(km / 100_000) / 10}M`;
+  const value = whole < 1000 ? String(whole) : `${DISTANCE_THOUSANDS.format(km / 1000)}K`;
   return labels.distance.replace("{distance}", value);
 }
 
