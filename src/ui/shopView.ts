@@ -83,13 +83,12 @@ export function shopItemDetail(
         ? catalog.weaponUpgradePrices[item.weapon]
         : catalog.trackPrices[item.track];
     const max = prices.length + 1;
-    const current = fill(labels.level ?? "", { level: level.current, max });
+    const displayedLevel = offered ?? level.current;
+    const levelLine = fill(labels.level ?? "", { level: displayedLevel, max });
     const name =
       item.kind === "weaponUpgrade"
         ? weaponName(labels, item.weapon)
-        : item.track === "engine"
-          ? (labels.engine ?? itemName(catalog, labels, item))
-          : itemName(catalog, labels, item);
+        : itemName(catalog, labels, item);
     const effect =
       item.kind === "weaponUpgrade"
         ? WEAPON_UPGRADE_LINES[item.weapon]
@@ -102,16 +101,9 @@ export function shopItemDetail(
       item.kind === "weaponUpgrade"
         ? weaponDetailLines(item.weapon, level.current)
         : [EQUIPMENT_DESCRIPTIONS[item.track]];
-    return {
-      description:
-        level.current >= max
-          ? [current, labels.detailMaxed ?? ""]
-          : offered === undefined
-            ? [current, ...overview]
-            : effect,
-      level: offered ?? level.current,
-      name,
-    };
+    const details =
+      level.current >= max ? [labels.detailMaxed ?? ""] : offered === undefined ? overview : effect;
+    return { description: [levelLine, ...details], level: displayedLevel, name };
   }
   return {
     description: itemAbout(catalog, labels, item),

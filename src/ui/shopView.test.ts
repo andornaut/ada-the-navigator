@@ -98,7 +98,7 @@ describe("shop rows on the station view", () => {
       price: 900,
     } as const;
     expect(shopItemDetail(ECONOMY, labels, shield)).toEqual({
-      description: ["A bigger shield that refills faster."],
+      description: ["Level 3 of 4", "A bigger shield that refills faster."],
       level: 3,
       name: "Shield",
     });
@@ -156,16 +156,44 @@ describe("shop rows on the station view", () => {
     expect(state({ ...shield, owned: true, price: null, purchased: true })).toBe("owned");
   });
 
+  it.each([
+    { kind: "track", track: "engine" },
+    { kind: "track", track: "shield" },
+    { kind: "track", track: "tractor" },
+    { kind: "weaponUpgrade", weapon: "laser" },
+  ] as const)("keeps list and detail tiers in sync for %j", (item) => {
+    const labels = CONTENT.labels;
+    const offer = shopRow(ECONOMY, newEconomy(ECONOMY), item);
+    const purchased = {
+      ...offer,
+      level: { current: 2, max: 3 },
+      owned: true,
+      price: null,
+      purchased: true,
+    } as const;
+
+    for (const row of [offer, purchased]) {
+      const list = stationRow(ECONOMY, labels, 0, row);
+      const detail = shopItemDetail(ECONOMY, labels, row);
+      expect(list.level).toBe("Level 2");
+      expect(itemDetailName(detail)).toBe(`${list.name} [2]`);
+      expect(detail.description[0]).toBe("Level 2 of 4");
+    }
+  });
+
   it("shows the offered level on upgrades and marks the actual maximum", () => {
     const labels = CONTENT.labels;
     const economy = newEconomy(ECONOMY);
     const item = { kind: "track", track: "engine" } as const;
     economy.levels.engine = 3;
     const early = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 4));
-    expect(early.description).not.toContain("Fully upgraded.");
+    expect(early.description).toEqual([
+      "Level 3 of 4",
+      "Raises your top speed and helps you accelerate and turn faster.",
+    ]);
     const available = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 5));
     expect(available).toMatchObject({
-      description: ["Raises top speed and shortens acceleration."],
+      description: ["Level 4 of 4", "Raises top speed and shortens acceleration."],
       level: 4,
     });
     economy.levels.engine = 4;

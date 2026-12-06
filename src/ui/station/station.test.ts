@@ -1272,15 +1272,17 @@ it.each([
   expect(row.disabled).toBe(false);
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
+    item: { description: "", name: "Offer" },
     kind: "inspect",
     price,
     reason,
-    title: "Offer",
+    title: "Buy Offer?",
   });
   f.activate(row);
   expect(f.request).toHaveBeenCalledExactlyOnceWith(id);
   const details = f.native.get("confirm-cancel-x")!;
   expect(details.frame.closest("[hidden]")).toBeNull();
+  expect(details.frame.getAttribute("aria-label")).toBe("Offer");
   expect(details.title.dataset.state).toBe("unaffordable");
   expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
   expect(details.body.querySelector(".ada-confirm-price")?.textContent).toBe(

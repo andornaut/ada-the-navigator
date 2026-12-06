@@ -1272,6 +1272,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     origin: HTMLElement,
   ) => {
     const item = catalog === "shop" ? request.item : undefined;
+    const title = item ? itemDetailName(item) : request.title;
     const donation =
       catalog === "projects" && request.kind === "confirm" ? request.price : undefined;
     showConfirmation(
@@ -1283,10 +1284,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       },
       {
         action: request.action,
-        ariaLabel: request.title,
+        ariaLabel: request.kind === "inspect" ? title : request.title,
         glyph: row.glyph,
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
-        title: item ? itemDetailName(item) : request.title,
+        title,
         ...(item?.quantity ? { size: "medium" } : {}),
         tier: row.tier ?? item?.level,
         ...(item
